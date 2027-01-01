@@ -318,7 +318,7 @@ impl Stmt {
         self.each(&mut |own| match own {
             // What stands for steps that are not there yet, or for a sentence that is not read.
             Stmt::Do(Expr::Call(name, _))
-                if ["steps", "items"].contains(&&**name) || name.starts_with("section ") => {}
+                if ["steps", "items", "behind"].contains(&&**name) || name.starts_with("section ") => {}
             // Two conditions stand in one place: that of the case, and that of all others when these are no case of their own.
             Stmt::If(own, _, no) => {
                 own.placed(place);

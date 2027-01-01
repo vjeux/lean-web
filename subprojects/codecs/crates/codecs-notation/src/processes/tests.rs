@@ -316,6 +316,30 @@ fn variables_define_functions() {
     assert!(does(&all, "process_7_1").starts_with("Hay = 1"), "{}", does(&all, "process_7_1"));
 }
 
+/// spec 068 FR9, FR21: the steps of a list can go in parts, with what stands behind the list between them (H.264 §8.6.1.2). No item may be lost, or done twice.
+#[test]
+fn lists_go_in_parts() {
+    let steps = "For each sheep :\n\n1. Wool is set equal to 1.\n\n2. Wool is set equal to 2.\n\n3. Wool is set equal to 3.\n\nMilk is set equal to 4.\n";
+    let of = |parts: &str| tried(&[("7.1", "Shear process", steps)], &format!("means 7.1 1\n{parts}"));
+    let all = of("  Hay = 1\n  items( 1, 2 )\n  behind( )\n  items( 3, 3 )\n").unwrap();
+    let signs: Vec<char> = does(&all, "process_7_1").chars().filter(char::is_ascii_digit).collect();
+    assert_eq!(signs, ['1', '1', '2', '4', '3']);
+    for parts in ["  items( 1, 2 )\n", "  items( 1, 2 )\n  items( 2, 3 )\n"] {
+        assert!(of(parts).unwrap_err().root_cause().to_string().contains("nowhere, or twice"), "{parts}");
+    }
+}
+
+/// spec 068 FR9, FR21: what goes through several numbers can leave some of them out (H.264 §8.6.1.2, units 19 and 22).
+#[test]
+fn loops_leave_places_out() {
+    let all = read(
+        &[("7.1", "Shear process", "It rains on them.\n\nWool[ i ] is set equal to 1.\n")],
+        "each 7.1 1-2 i 0 3 i>0",
+    );
+    let does = does(&all, "process_7_1");
+    assert_eq!(does, "for ( i = 0 ; i <= 3 ; i ++ ) { if ( i > 0 ) { Wool [ i ] = 1 } }");
+}
+
 /// spec 068 FR21: a syntax element is read by the array of probabilities that its paragraphs choose, with what they compute before.
 #[test]
 fn symbols_are_chosen() {

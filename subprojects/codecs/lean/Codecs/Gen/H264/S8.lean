@@ -43,7 +43,11 @@ def decode_macroblock : Function where
         .branch (.between .eq (.call "MbModeOf" [.name "CurrMbAddr"]) (.name "Intra_16x16"))
           (.step (.call "process_8_5_2" [])) .skip,
         .branch (.between .ne (.name "ChromaArrayType") (.num 0))
-          (.step (.call "process_8_5_4" [])) .skip]) .skip]
+          (.branch (.call "IsPrimary" [])
+            (.step (.call "process_8_6_1_2" []))
+            (.branch (.call "IsSwitching" [])
+              (.step (.call "process_8_6_2_2" []))
+              (.step (.call "process_8_5_4" [])))) .skip]) .skip]
 
 /-- H264 8, from its words. -/
 def begin_picture : Function where

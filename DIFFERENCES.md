@@ -2095,14 +2095,23 @@ The reference is VP9's specification, version 0.7 of 22 February 2017. It may no
 
 The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, so an entry says in our words what is there, with its section. A slip of the text is a correction in `subprojects/codecs/crates/codecs-notation/src/h264/corrections.txt`, by its place and with the name of its page, as for AV1. What programs do otherwise than a clear text is in [docs/disagreements.md](docs/disagreements.md#itu-t-h264).
 
-### Signs too many or too few, and wrong names (H.264 §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2, §8.5.13.1, §8.5.14)
+### Signs too many or too few, and wrong names (H.264 §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2, §8.5.13.1, §8.5.14, §8.6.1.2)
 
-- **The reference**: eleven places of its notation with a brace or a parenthesis too much or too few, with another name than the one that is meant, or with two names exchanged.
+- **The reference**: twelve places of its notation with a brace or a parenthesis too much or too few, with another name than the one that is meant, or with two names exchanged.
 - **Here** ([h264-slips](docs/spec-issues/h264-slips.md)): the signs and names that are meant, each by its place in `corrections.txt`.
-- **Why**: as they are written, those with signs too many or too few give no program at all, four of the names have no value, and the others a wrong one.
+- **Why**: as they are written, those with signs too many or too few give no program at all, five of the names have no value, and the others a wrong one.
 - **Who does so**: the JM reference software 19.1 and FFmpeg 9.1's own decoder, run on Dec 31 2026 and Jan 1 2027, on four streams of ITU-T H.264.1 that come to six of these places, and on small pictures of our own that come to the others. Both give the same bytes.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_h264_have_a_page_and_an_entry`; `cargo xtask gen --check` (every piece that is read prints back); the suites `codecs/notation` and `codecs/examples`.
+
+### The chroma of SP and SI slices: an index, a sign and a scale (H.264 §8.6.1.2, §8.6.2.2)
+
+- **The reference**: the four DC coefficients of a chroma plane go line by line into a 2×2 matrix, and the levels are taken and the results put back column by column (Equations 8-428, 8-431, 8-440, 8-441). The sign of a coefficient is multiplied in before the shift, where luma has it behind (8-425, 8-429, 8-435, 8-439). In pictures that switch, the DC coefficients are copied without a scale (8-441).
+- **Here** ([h264-switching-chroma](docs/spec-issues/h264-switching-chroma.md)): line by line in all of them, the sign behind the shift, and the scale that an ordinary SP picture has (8-431).
+- **Why**: as it stands, the text exchanges two blocks of each chroma plane. `sp1_bt_a` of ITU's conformance suite has the suite's samples only with the index and the sign read like this, and a picture that switches gives the samples of an ordinary SP picture, which is what it is for (§8.6), only with all three.
+- **Who does so**: whoever made the decoded pictures of the conformance suite, for the 800 pictures of `sp1_bt_a` and `sp2_bt_b`. The JM reference software 19.1 has the sign and the scale like this, and one of the indices as the text has it, so its pictures differ from the suite's. FFmpeg 9.1 has none of these transforms.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris, of slips of the texts in general: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator, Jan 1 2027: the suite's own pictures count. vjeux has not seen this entry yet.
+- **Tests**: `corrections_of_h264_have_a_page_and_an_entry`; `pictures_that_switch_give_the_same_samples`; the suite `codecs/examples`.
 
 ### Frames that fill a gap can have the order counts of other frames (H.264 §8.2.1, §8.2.1.2, §8.2.5.2)
 

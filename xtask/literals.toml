@@ -222,6 +222,7 @@
 "0102040810204080" = "FIPS 204, algorithm 42: how far apart the numbers are that each layer of NTT⁻¹ joins, twice as far as in the one before it"
 "0102010203010304010405010506010607" = "ISO 32000-2, Figure 40: the triangles of its second mesh, by the numbers of their vertices, as `edge_flags_of_figure` makes them of its flags"
 "0202020202020202000102030405060708" = "the tags on OpenType's page about `MVAR`: the 2 of eight fields of `OS/2`, and the numbers of `gaspRange` from 0 on"
+"01010101020101020101010101020201" = "H.264, §8.6.1.1, Equation 8-415: the numbers of the 4x4 forward transform without their signs, which the page has apart from them; any integer transform of this size has the same ones and twos"
 "0202020101020101" = "T.81, figure A.3: the sampling factors of its four components"
 "020305070b0d1113171d1f25292b2f35" = "the first 16 primes: libstdc++'s table of the numbers of buckets begins with them, and any other list of primes does"
 "0a030103020303030403050306030703" = "the numbers of the sections of RFC 9260 from §3.3.10.1 on, in the list of the names of its drawings"

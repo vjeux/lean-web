@@ -103,9 +103,13 @@ def process_8_5 : Function where
   «section» := "8.5"
   parameters := ["blkIdx"]
   body := [
-    .branch (.name "transform_size_8x8_flag")
-      (.step (.call "process_8_5_3" [.name "blkIdx"]))
-      (.step (.call "process_8_5_1" [.name "blkIdx"]))]
+    .branch (.call "IsPrimary" [])
+      (.step (.call "process_8_6_1_1" [.name "blkIdx"]))
+      (.branch (.call "IsSwitching" [])
+        (.step (.call "process_8_6_2_1" [.name "blkIdx"]))
+        (.branch (.name "transform_size_8x8_flag")
+          (.step (.call "process_8_5_3" [.name "blkIdx"]))
+          (.step (.call "process_8_5_1" [.name "blkIdx"]))))]
 
 /-- H264 8.5.1, from its words. -/
 def process_8_5_1 : Function where
@@ -282,7 +286,9 @@ def process_8_5_8 : Function where
         .block [
           .assign (.name "QPprime_C") .is (.between .plus (.name "QP_C") (.name "QpBdOffset_C"))]]],
     .branch (.between .ge (.between .mod (.name "slice_type") (.num 5)) (.num 3))
-      (.step (.call "switching_slices" [])) .skip]
+      (.block [
+        .assign (.name "qS_I") .is (.call "Clip3" [.before .minus (.name "QpBdOffset_C"), .num 51, .between .plus (.name "QS_Y") (.name "qP_Offset")]),
+        .assign (.name "QS_C") .is (.choice (.between .lt (.name "qS_I") (.num 30)) (.name "qS_I") (.at (.name "QpOfIndex") (.between .minus (.name "qS_I") (.num 30))))]) .skip]
 
 /-- H264 8.5.9, from its words. -/
 def process_8_5_9 : Function where

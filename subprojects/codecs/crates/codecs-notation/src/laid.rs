@@ -55,7 +55,7 @@ pub fn sections(directory: &Path, names: &Names) -> Result<Vec<Section>> {
 const CUT: &[(&str, usize)] = &[("8.7", 69), ("8.7", 87)];
 
 /// Sentences that define something by what stands below them, and have another one before them that does something: each is a paragraph of its own.
-const PARTED: &[(&str, usize)] = &[("8.2.2", 22)];
+const PARTED: &[(&str, usize)] = &[("8.2.2", 22), ("8.6.2.2", 8)];
 
 /// Cut a paragraph in two before each of them.
 fn parted(section: &mut Section) {
@@ -213,7 +213,7 @@ pub fn signs(text: &str) -> String {
                 rest = more;
                 continue;
             }
-            let blank = if rest[2..end].ends_with(' ') { " " } else { "" };
+            let mut blank = if rest[2..end].ends_with(' ') { " " } else { "" };
             // What ends the sentence, or stands between two names, can have the size of the script before it.
             let (own, mark) = match own.strip_suffix([',', '.']) {
                 Some(short) => (short.trim_end(), &own[own.len() - 1..]),
@@ -227,6 +227,7 @@ pub fn signs(text: &str) -> String {
                 let of = match rest.strip_prefix("^{").and_then(|own| own.split_once('}')) {
                     Some((of, more)) if own.len() == 2 => {
                         rest = more;
+                        blank = if of.ends_with(' ') { " " } else { blank };
                         format!("_{}", of.trim())
                     }
                     _ => String::new(),
@@ -262,7 +263,7 @@ pub fn signs(text: &str) -> String {
     ] {
         out = out.replace(from, to);
     }
-    families::places(&indices(&out.replace('′', "prime")))
+    of_blocks(&families::places(&indices(&out.replace('′', "prime"))))
 }
 
 /// A power: that of two is a shift, and another one is a function.
@@ -278,11 +279,49 @@ fn raise(out: &mut String, own: &str) {
     }
 }
 
+/// Names whose two subscripts are the arguments of a function, for the name alone means something else: `A` is the macroblock to the left, too.
+const BY_PLACE: &[&str] = &["A"];
+
+/// The arrays of coefficients that 8.6 has for each block of the chroma, and how it says which block: `c_{ij}^{p}( b )` is `c_p[ b ][ i ][ j ]`.
+const OF_BLOCKS: (&[&str], &[&str]) = (&["c", "c_p", "c_r"], &["chroma4x4BlkIdx", "j * 2 + i"]);
+
+/// Have the number of a block as the first index of its array.
+fn of_blocks(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find('(') {
+        out.push_str(&rest[..at]);
+        rest = &rest[at..];
+        let inside = rest[1..].split_once(')').map(|(own, more)| (own.trim(), more));
+        // `[ i ][ j ]` can stand between the name and the number.
+        let end = if out.ends_with(']') {
+            out.rmatch_indices('[').nth(1).map_or(out.len(), |(at, _)| at)
+        } else {
+            out.len()
+        };
+        let start = out[..end].trim_end_matches(|c: char| c.is_alphanumeric() || c == '_').len();
+        match inside.filter(|(own, _)| OF_BLOCKS.0.contains(&&out[start..end]) && OF_BLOCKS.1.contains(own)) {
+            Some((own, more)) => {
+                out.insert_str(end, &format!("[ {own} ]"));
+                rest = more;
+            }
+            None => {
+                out.push('(');
+                rest = &rest[1..];
+            }
+        }
+    }
+    out + rest
+}
+
 /// A subscript: indices, or a part of the name.
 fn lower(out: &mut String, own: &str) {
     let is_index = |c: char| matches!(c, 'i'..='k') || c.is_ascii_digit();
     let start = out.trim_end_matches(|c: char| c.is_alphanumeric() || matches!(c, '_' | '′')).len();
-    if own.len() == 2 && own.chars().all(is_index) {
+    if own.len() == 2 && own.chars().all(is_index) && BY_PLACE.contains(&&out[start..]) {
+        let places: Vec<String> = own.chars().map(String::from).collect();
+        out.push_str(&format!("_ij( {} )", places.join(", ")));
+    } else if own.len() == 2 && own.chars().all(is_index) {
         out.extend(own.chars().map(|c| format!("[ {c} ]")));
     } else if LISTS.contains(&&out[start..]) {
         out.push_str(&format!("[ {own} ]"));
@@ -668,6 +707,18 @@ mod tests {
         let before = other.clone();
         joined(&mut other);
         assert_eq!(format!("{:?}", other.blocks), format!("{:?}", before.blocks));
+    }
+
+    /// spec 068 FR9, FR21: what stands in parentheses behind an array of coefficients is the number of its block, and comes first; `A` with two subscripts is a function (H.264 §8.6.1.1).
+    #[test]
+    fn blocks_come_before_their_places() {
+        assert_eq!(
+            signs("c_{ij}^{p}( chroma4x4BlkIdx ) + c( chroma4x4BlkIdx )"),
+            "c_p[ chroma4x4BlkIdx ][ i ][ j ] + c[ chroma4x4BlkIdx ]"
+        );
+        assert_eq!(signs("c_{00}( j * 2 + i ) = A_{00}"), "c[ j * 2 + i ][ 0 ][ 0 ] = A_ij( 0, 0 )");
+        // A condition behind a name is none, and neither is another function.
+        assert_eq!(signs("c( i ) + Clip1( c_{ij} )"), "c( i ) + Clip1( c[ i ][ j ] )");
     }
 
     /// spec 068 FR9, FR21: a sentence that defines a function stands apart from the one before it in its paragraph, and each keeps its unit (H.264 §8.2.2).

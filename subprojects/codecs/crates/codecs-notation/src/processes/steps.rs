@@ -246,6 +246,9 @@ const REPEAT: &str = "steps";
 /// What stands for the items of a list in what is said by hand about its head.
 const ITEMS: &str = "items";
 
+/// And for all that comes behind that list in its section: some of its steps can need that.
+const BEHIND: &str = "behind";
+
 /// What stands where a paragraph was not read: a function that nobody has, which ends the run by its place.
 fn open(section: &str, what: &str) -> Stmt {
     Stmt::Do(Expr::Call(format!("section {section}, {what}"), vec![]))
@@ -278,7 +281,11 @@ impl Reader<'_> {
                 self.around.truncate(count);
                 match own {
                     // `i,j` are two loops.
-                    Reading::Each(names, from, to, _) => {
+                    Reading::Each(names, from, to, condition, _) => {
+                        if let Some(condition) = condition {
+                            let all = std::mem::take(&mut inside.all);
+                            inside.all.push(Stmt::If(condition.clone(), Box::new(Stmt::Block(all)), None));
+                        }
                         let range = |name: &str| Range {
                             words: vec![],
                             name: name.into(),
@@ -306,6 +313,19 @@ impl Reader<'_> {
             if !node.is_words() {
                 let place = format!("{}/{}", self.section, node.number);
                 steps.all.iter_mut().skip(before).for_each(|own| own.placed(&place));
+            }
+            let asks = |own: &&mut Stmt| {
+                let mut is_there = false;
+                own.walk(&mut |one| {
+                    is_there |= matches!(one, Stmt::Do(Expr::Call(name, _)) if name == BEHIND)
+                });
+                is_there
+            };
+            if let Some(own) = steps.all.iter_mut().skip(before).find(asks) {
+                let mut rest = Steps::default();
+                self.list(&all[at..], &mut rest)?;
+                put(own, BEHIND, &|_| Some(rest.all.clone()));
+                return Ok(());
             }
         }
         Ok(())
@@ -419,7 +439,7 @@ impl Reader<'_> {
                     let mut inside = Steps::default();
                     self.list(&node.children, &mut inside)?;
                     let mut means = reading.steps(&self.sets)?;
-                    let has_items = put_items(&mut means, &inside.all);
+                    let has_items = put_items(&mut means, &inside).with_context(|| self.section.clone())?;
                     let is_all = has_items || inside.all.is_empty();
                     ensure!(is_all, "{} {}: what stands under it is lost", self.section, node.number);
                     // It is one step, whatever else is done before it.
@@ -1045,8 +1065,34 @@ fn put(one: &mut Stmt, name: &str, own: &dyn Fn(&[Expr]) -> Option<Vec<Stmt>>) -
     }
 }
 
-fn put_items(all: &mut [Stmt], items: &[Stmt]) -> bool {
-    all.iter_mut().map(|one| put(one, ITEMS, &|_| Some(items.to_vec()))).sum::<usize>() > 0
+/// `items( )` is all that stands under a sentence, and `items( 2, 5 )` the items of its list with these numbers. Then each item has to be somewhere, and once.
+fn put_items(all: &mut [Stmt], own: &Steps) -> Result<bool> {
+    let start = |number: usize| {
+        let mark = format!("{number}.");
+        own.items.iter().find(|(own, _)| *own == mark).map(|(_, at)| *at)
+    };
+    let taken = std::cell::RefCell::new(Vec::new());
+    let of = |inputs: &[Expr]| {
+        let numbers: Option<Vec<usize>> = inputs
+            .iter()
+            .map(|own| if let Expr::Number(own) = own { own.parse().ok() } else { None })
+            .collect();
+        let (from, to) = match numbers?[..] {
+            [] => (0, own.all.len()),
+            [from, to] => (start(from)?, start(to + 1).unwrap_or(own.all.len())),
+            _ => return None,
+        };
+        taken.borrow_mut().extend(from..to);
+        Some(own.all.get(from..to)?.to_vec())
+    };
+    let count = all.iter_mut().map(|one| put(one, ITEMS, &of)).sum::<usize>();
+    let mut taken = taken.into_inner();
+    taken.sort_unstable();
+    ensure!(
+        count == 0 || taken == (0..own.all.len()).collect::<Vec<_>>(),
+        "items that are nowhere, or twice"
+    );
+    Ok(count > 0)
 }
 
 /// Do steps of a list again where its last one says so.

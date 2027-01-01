@@ -604,6 +604,14 @@ defines 8.6 3
   IsInterInSp( address ) {
     return slice_type % 5 == 3 && MbIsInter( address )
   }
+defines 8.6.1 1
+  IsPrimary( ) {
+    return IsInterInSp( CurrMbAddr ) && !sp_for_switch_flag
+  }
+defines 8.6.2 1
+  IsSwitching( ) {
+    return mb_type == SiMacroblock || IsInterInSp( CurrMbAddr ) && sp_for_switch_flag
+  }
 
 # How far a location is from the block that asks for its neighbour (Table 6-2), and where it lies (Table 6-3).
 defines 6.4.8 5
@@ -652,7 +660,11 @@ means 8.3.2 6
     ModesOf8x8[ CurrMbAddr ] = Intra8x8PredMode
   }
 means 8.5 4
-  if ( transform_size_8x8_flag )
+  if ( IsPrimary( ) )
+    process_8_6_1_1( blkIdx )
+  else if ( IsSwitching( ) )
+    process_8_6_2_1( blkIdx )
+  else if ( transform_size_8x8_flag )
     process_8_5_3( blkIdx )
   else
     process_8_5_1( blkIdx )
@@ -684,7 +696,12 @@ defines 8 5
       if ( MbModeOf( CurrMbAddr ) == Intra_16x16 )
         process_8_5_2( )
       if ( ChromaArrayType != 0 )
-        process_8_5_4( )
+        if ( IsPrimary( ) )
+          process_8_6_1_2( )
+        else if ( IsSwitching( ) )
+          process_8_6_2_2( )
+        else
+          process_8_5_4( )
     }
   }
 after 7.4.5 106 slice_data macroblock_layer
@@ -798,8 +815,10 @@ means 8.5.8 17
   QP_C = qP_I < 30 ? qP_I : QpOfIndex[ qP_I - 30 ]
   items( )
 means 8.5.8 20
-  if ( slice_type % 5 >= 3 )
-    switching_slices( )
+  if ( slice_type % 5 >= 3 ) {
+    qS_I = Clip3( -QpBdOffset_C, 51, QS_Y + qP_Offset )
+    QS_C = qS_I < 30 ? qS_I : QpOfIndex[ qS_I - 30 ]
+  }
 defines 8.5.12.1 10
   HasOwnDc( ) {
     return MbModeOf( CurrMbAddr ) == Intra_16x16 || Component > 0 && ChromaArrayType != 3
@@ -1006,10 +1025,6 @@ defines 8.5 1
   }
 reads-at 8.3 16 55 #9-18 @s #20-22 ...a #33-35 => the process in @s is invoked with cS_C set equal to Sprime as the input
 
-defines 8.6 1
-  switching_slices( ) {
-    require( 0 )
-  }
 constant B_Direct_8x8 400 7.4.5.2 13
 given QS_C 0
 reads The 4x4 @p block specified by ...b is assigned to blkN[ 0 ] , and the 4x4 @q block specified by ...e is assigned to blkN[ 1 ] . =>
@@ -1020,6 +1035,7 @@ reads The elements rMb[ x ] [ y ] of ...a are derived by : => For i = 0 .. 3 and
 each 8.5.12.1 6-17 i,j 0 3
 reads-at 8.5.14 25 70 #1-12 ...a #37-50 @s #52 ...b #56-58 => Otherwise , the process in [6.4.3] is invoked with blkIdx as the input
 reads-at 8.5.14 26 89 #1-32 ...a #56-69 @s #71-77 => Otherwise , nW is set equal to 8 , nH is set equal to 8 , and the process in [6.4.5] is invoked with blkIdx as the input
+reads-at 8.6.1.2 6 49 #1-49 => run [6.4.7] on chroma4x4BlkIdx give xO , yO .
 reads-at 8.5.14 24 58 #26-40 @s #42-46 => is derived by invoking the process in @s with blkIdx as the input
 # The array is the one of the macroblock beside it (unit 21).
 means 8.3.2.1 22
@@ -2620,3 +2636,119 @@ remarks 8.2.2.7 4
 means 8.2.2.8 2
   for ( i = 0; i < PicSizeInMbs; i++ )
     items( )
+
+# SP and SI slices (8.6). What is predicted of a macroblock goes through the transform too and is quantized with a parameter of its own, and the levels are added there: so two different
+# predictions can give the same samples. Luma goes block by block (`means 8.5 4`), and chroma when all of it is predicted (`decode_macroblock`).
+remarks 8.6 5-9
+# The levels of a skipped macroblock were none before its first block (`decode_macroblock`).
+elsewhere 8.6 12,14
+remarks 8.6.1 4-5
+takes 8.6.2 ->
+process 8.6.1.1
+process 8.6.1.2
+process 8.6.2.1
+process 8.6.2.2
+takes 8.6.1.1 luma4x4BlkIdx ->
+takes 8.6.1.2 ->
+takes 8.6.2.1 luma4x4BlkIdx ->
+takes 8.6.2.2 ->
+own 8.6.1.1 c_p c_r c_s
+own 8.6.1.2 c_p c_r c_s dc_p dc_s dc_r
+own 8.6.2.1 c_p c_r c_s
+own 8.6.2.2 c_p c_r c_s dc_p dc_s dc_r
+defines 5.7 30-31
+  Sign( x ) {
+    return x >= 0 ? 1 : -1
+  }
+defines 8.6.1.1 1
+  predicted_block( own, plane, x, y ) {
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ )
+        own[ i ][ j ] = pred_C[ plane ][ x + j ][ y + i ]
+  }
+  transform_block( own, to ) {
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ ) {
+        half[ i ][ j ] = 0
+        for ( k = 0; k < 4; k++ )
+          half[ i ][ j ] += ForwardSigns[ 4 * i + k ] * own[ k ][ j ]
+      }
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 4; j++ ) {
+        to[ i ][ j ] = 0
+        for ( k = 0; k < 4; k++ )
+          to[ i ][ j ] += half[ i ][ k ] * ForwardSigns[ 4 * j + k ]
+      }
+  }
+head 8.6.1.1 5
+means 8.6.1.1 6
+  transform_block( p, c_p )
+rows signs 8.6.1.1 6 ForwardSigns 1 1 1 1 2 1 -1 -2 1 -1 -1 1 1 -2 2 -1
+defines 8.6.1.1 12
+  A_ij( i, j ) {
+    return i % 2 == 0 && j % 2 == 0 ? 16 : i % 2 == 1 && j % 2 == 1 ? 25 : 20
+  }
+defines 8.6.1.1 14-15
+  LevelScale2( m, i, j ) {
+    return w[ 3 * m + ( i % 2 == 0 && j % 2 == 0 ? 0 : i % 2 == 1 && j % 2 == 1 ? 1 : 2 ) ]
+  }
+remarks 8.6.1.1 7,11,13,16-17,19
+rows drawn 8.6.1.1 18 w 0 18
+reads-at 8.6.1.1 8 48 #26-34 $a #36-47 => , isScaling set equal to 0 as the input and $a as the output
+reads-at 8.6.2.1 5 48 #26-34 $a #36-47 => , isScaling set equal to 0 as the input and $a as the output
+reads-at 8.6.1.2 16 31 #20-26 $a #28-30 => , isScaling set equal to 0 as the input and $a as the output
+reads-at 8.6.2.2 14 48 #20-28 $a #33-47 => , isScaling set equal to 0 as the input and $a as the output
+reads-at 8.6.1.2 30 21 #14-20 => with u , blkSize set equal to 4 , blkIdx set equal to chroma4x4BlkIdx as the inputs
+reads-at 8.6.2.2 25 21 #14-20 => with u , blkSize set equal to 4 , blkIdx set equal to chroma4x4BlkIdx as the inputs
+
+# Both components of the chroma, one after the other. What its blocks have in common is worked out between two steps of their list.
+each 8.6.1.2 2-44 iCbCr 0 1
+each 8.6.2.2 2-35 iCbCr 0 1
+reads-at 8.6.1.2 13 41 #1-15 $a #20-41 => $a is set equal to 0 . For k = 1 .. 15 , the following applies :
+reads-at 8.6.2.2 11 41 #1-15 $a #20-41 => $a is set equal to 0 . For k = 1 .. 15 , the following applies :
+head 8.6.1.2 32,40
+head 8.6.2.2 34
+defines 8.6.1.2 1
+  begin_chroma( number ) {
+    Component = 1 + number
+    process_8_5_8( )
+    process_8_5_9( )
+  }
+  transform_twice( a, b, c, d, to ) {
+    to[ 0 ][ 0 ] = a + b + ( c + d )
+    to[ 0 ][ 1 ] = a - b + ( c - d )
+    to[ 1 ][ 0 ] = a + b - ( c + d )
+    to[ 1 ][ 1 ] = a - b - ( c - d )
+  }
+means 8.6.1.2 5
+  begin_chroma( iCbCr )
+  C = 1 + iCbCr
+  for ( chroma4x4BlkIdx = 0; chroma4x4BlkIdx < 4; chroma4x4BlkIdx++ )
+    items( 1, 7 )
+  behind( )
+  for ( chroma4x4BlkIdx = 0; chroma4x4BlkIdx < 4; chroma4x4BlkIdx++ )
+    items( 8, 10 )
+means 8.6.2.2 5
+  begin_chroma( iCbCr )
+  C = 1 + iCbCr
+  for ( chroma4x4BlkIdx = 0; chroma4x4BlkIdx < 4; chroma4x4BlkIdx++ )
+    items( 1, 4 )
+  behind( )
+  for ( chroma4x4BlkIdx = 0; chroma4x4BlkIdx < 4; chroma4x4BlkIdx++ )
+    items( 5, 7 )
+means 8.6.1.2 11
+  transform_block( p, c_p[ chroma4x4BlkIdx ] )
+each 8.6.1.2 18-20 i,j 0 3 i>0||j>0
+each 8.6.1.2 21-24 i,j 0 3 i>0||j>0
+means 8.6.1.2 34
+  transform_twice( c_p[ 0 ][ 0 ][ 0 ], c_p[ 1 ][ 0 ][ 0 ], c_p[ 2 ][ 0 ][ 0 ], c_p[ 3 ][ 0 ][ 0 ], dc_p )
+means 8.6.1.2 41
+  transform_twice( dc_r[ 0 ][ 0 ], dc_r[ 0 ][ 1 ], dc_r[ 1 ][ 0 ], dc_r[ 1 ][ 1 ], f )
+reads-at 8.6.2.1 2 56 #1-41 => run [6.4.3] on luma4x4BlkIdx give x , y . The function predicted_block( p , 0 , x , y ) is invoked . The function transform_block( p , c_p ) is invoked .
+reads-at 8.6.2.2 6 44 #1-44 => run [6.4.7] on chroma4x4BlkIdx give xO , yO . The function predicted_block( p , C , xO , yO ) is invoked . The function transform_block( p , c_p[ chroma4x4BlkIdx ] ) is invoked .
+each 8.6.2.2 8-10 i,j 0 3 i>0||j>0
+each 8.6.2.2 16-19 i,j 0 3 i>0||j>0
+means 8.6.2.2 27
+  transform_twice( c_p[ 0 ][ 0 ][ 0 ], c_p[ 1 ][ 0 ][ 0 ], c_p[ 2 ][ 0 ][ 0 ], c_p[ 3 ][ 0 ][ 0 ], dc_p )
+means 8.6.2.2 33
+  transform_twice( dc_r[ 0 ][ 0 ], dc_r[ 0 ][ 1 ], dc_r[ 1 ][ 0 ], dc_r[ 1 ][ 1 ], f )

@@ -137,26 +137,39 @@ pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
             let length: usize = own.rest.first().context("how many digits a number has")?.parse()?;
             let signs = |own: &&Block| own.source.chars().filter(char::is_ascii_digit).collect::<Vec<_>>();
             let digits: Vec<char> = blocks.iter().flat_map(signs).collect();
+            // Numbers of other lengths stand apart on their page: then the line says 0 digits.
+            let apart = blocks.iter().flat_map(|own| own.source.split(|c: char| !c.is_ascii_digit()));
             ensure!(
-                length > 0 && digits.len().is_multiple_of(length),
+                length == 0 || digits.len().is_multiple_of(length),
                 "{} digits are no numbers of {length}",
                 digits.len()
             );
             let number = |own: &[char]| own.iter().collect::<String>().parse::<i64>();
-            let all: Vec<i64> = digits.rchunks(length).map(number).collect::<Result<_, _>>()?;
+            let mut all: Vec<i64> = if length == 0 {
+                apart.filter(|own| !own.is_empty()).map(str::parse).collect::<Result<_, _>>()?
+            } else {
+                digits.rchunks(length).map(number).collect::<Result<_, _>>()?
+            };
+            if length == 0 {
+                all.reverse();
+            }
             let count: usize = own.rest.get(1).context("how many numbers it has")?.parse()?;
             ensure!(all.len() == count, "the page has {} numbers, and not {count}", all.len());
             Ok(vec![(name.clone(), list(&all))])
         }
-        // One of ones, whose page has the signs apart from them: so many ones and so many signs as it has, however often it is drawn there, and lines that are
+        // One of ones and twos, whose page has the signs apart from them, and the numbers from the last one to the first: so many ones and so many signs as it has, however often it is drawn there, and lines that are
         // orthogonal, as those of such a transform are.
         "signs" => {
             let all: Vec<i64> = own.rest.iter().map(|own| own.parse()).collect::<Result<_, _>>()?;
             let size = all.len().isqrt();
             ensure!(
-                size * size == all.len() && all.iter().all(|own| own.abs() == 1),
-                "{name} is no square of ones"
+                size * size == all.len() && all.iter().all(|own| (1..=2).contains(&own.abs())),
+                "{name} is no square of ones and twos"
             );
+            let digits: String = all.iter().rev().map(|own| own.abs().to_string()).collect();
+            let page: String =
+                blocks.iter().flat_map(|own| own.source.chars()).filter(|c| !c.is_whitespace()).collect();
+            ensure!(page.contains(&digits), "the page has no {digits}");
             let of =
                 |a: usize, b: usize| (0..size).map(|at| all[size * a + at] * all[size * b + at]).sum::<i64>();
             let is_orthogonal = (0..size).all(|a| (0..size).all(|b| (of(a, b) == 0) == (a != b)));
@@ -706,7 +719,11 @@ mod tests {
         assert_eq!(one("drawn", "2 3", "] 13 [ 16 10 =").unwrap(), [10, 16, 13]);
         assert!(one("drawn", "2 4", "] 13 [ 16 10 =").is_err(), "it has another count");
         assert!(one("drawn", "2 3", "] 13 [ 16 1 =").is_err(), "digits that are no numbers");
+        assert_eq!(one("drawn", "0 3", "] 7 130 [ 16 w").unwrap(), [16, 130, 7], "numbers that stand apart");
+        assert!(one("drawn", "0 2", "] 7 130 [ 16 w").is_err(), "it has another count");
         assert_eq!(one("signs", "1 1 1 -1", "[ 11 11 ] −").unwrap(), [1, 1, 1, -1]);
+        assert_eq!(one("signs", "2 1 1 -2", "[ 21 12 ] −").unwrap(), [2, 1, 1, -2], "with twos");
+        assert!(one("signs", "1 2 2 -1", "[ 21 12 ] −").is_err(), "the page has them elsewhere");
         assert!(one("signs", "1 1 1 -1", "[ 11 11 ] − − − [ 1 ]").is_ok(), "it is drawn three times");
         assert!(one("signs", "1 1 1 1", "[ 11 11 ] −").is_err(), "lines that are not orthogonal");
         assert!(one("signs", "-1 -1 -1 1", "[ 11 11 ] − −").is_err(), "more signs than the page has");

@@ -333,3 +333,13 @@ check 7.4.1.2.5 6,15 process_8_2_2 last
   if ( Last_Group >= 0 && group != Last_Group )
     Group_Is_Over[ Last_Group ] = 1
   Last_Group = group
+
+# A type of slices from 5 on says that all slices of its picture are of one kind (7.4.3).
+given First_Kind 0
+given Has_One_Kind 0
+note 7.4.3 11 begin_picture last
+  First_Kind = slice_type % 5
+  Has_One_Kind = 0
+check 7.4.3 11 slice_data first
+  Has_One_Kind = Has_One_Kind || slice_type >= 5
+  require( !Has_One_Kind || slice_type % 5 == First_Kind )

@@ -81,6 +81,7 @@ def processes : List Function := [
   bits_for,
   Clip3,
   InverseRasterScan,
+  Sign,
   HasSubTypes,
   MbPartWidth,
   MbPartHeight,
@@ -180,8 +181,15 @@ def processes : List Function := [
   weightScale8x8,
   normAdjust4x4,
   normAdjust8x8,
-  switching_slices,
   IsInterInSp,
+  IsPrimary,
+  predicted_block,
+  transform_block,
+  A_ij,
+  LevelScale2,
+  begin_chroma,
+  transform_twice,
+  IsSwitching,
   begin_filtering,
   begin_edge,
   XOfSide,
@@ -486,7 +494,9 @@ def tables : List Table := [
   SubWidthOfB,
   SubHeightOfB,
   XDZ,
-  YDZ]
+  YDZ,
+  ForwardSigns,
+  w]
 
 /-- Every name for a number. -/
 def constants : List Constant := [

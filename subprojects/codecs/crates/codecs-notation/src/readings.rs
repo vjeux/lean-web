@@ -32,8 +32,8 @@ pub enum Reading {
     Defines(String, usize),
     /// What stands behind it, up to this paragraph, is done when this holds.
     Case(Expr, usize),
-    /// The same for every number of a variable, from one to another.
-    Each(String, Expr, Expr, usize),
+    /// The same for every number of a variable, from one to another, where the condition holds.
+    Each(String, Expr, Expr, Option<Expr>, usize),
     /// A variable is the array of probabilities that another syntax element has.
     As(String, String),
 }
@@ -278,11 +278,13 @@ impl Readings {
                         asked(parse::expression(&Piece::cut(&condition, Form::Code, at + 1)?.signs)?);
                     own.add(section, all[0], Reading::Case(condition, all[all.len() - 1]))?;
                 }
-                // `each 1.2 3-9 C 1 2`
-                ["each", section, all, name, from, to] => {
+                // `each 1.2 3-9 C 1 2`, and with `i>0||j>0` behind it for the others alone.
+                ["each", section, all, name, from, to, ref condition @ ..] if condition.len() < 2 => {
                     let all = numbers(all).with_context(what)?;
                     let of = |own: &str| parse::expression(&Piece::cut(own, Form::Code, at + 1)?.signs);
-                    let own_loop = Reading::Each(name.into(), of(from)?, of(to)?, all[all.len() - 1]);
+                    let condition = condition.first().map(|own| of(own)).transpose()?;
+                    let until = all[all.len() - 1];
+                    let own_loop = Reading::Each(name.into(), of(from)?, of(to)?, condition, until);
                     own.add(section, all[0], own_loop)?;
                 }
                 ["as", section, all, name, element] => {

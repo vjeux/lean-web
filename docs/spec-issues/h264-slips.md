@@ -1,8 +1,8 @@
 # Signs too many or too few, and a wrong name, in H.264's specification
 
-**Clause**: ITU-T H.264, edition of June 2026: §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2 in three places, §8.5.13.1, and §8.5.14 in two places.
+**Clause**: ITU-T H.264, edition of June 2026: §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2 in three places, §8.5.13.1, §8.5.14 in two places, and §8.6.1.2.
 
-**What the text says.** Eleven places of its notation cannot be meant as they are written. A unit is a sentence, a formula or a table, counted in its section from 1.
+**What the text says.** Twelve places of its notation cannot be meant as they are written. A unit is a sentence, a formula or a table, counted in its section from 1.
 
 | Section, and where in it | What is there | What is read |
 |---|---|---|
@@ -16,6 +16,7 @@
 | §8.5.11.2, unit 18 | the quantization parameter of the chroma DC coefficients has another name in one of its three places | the name of the other two |
 | §8.5.13.1, unit 10 | the sum is closed before its second part, so a closing parenthesis is left over | closed behind that part, as in §8.5.12.1 |
 | §8.5.14, units 30 and 32 | the width of a chroma sample begins with a small letter, a name that nothing defines | the name with a capital letter, as everywhere else |
+| §8.6.1.2, unit 10 | the place of a chroma block is in two variables that nothing in the section gives a value | the two that unit 7, just before, puts the place into |
 
 **What shows it.** Streams of ITU-T H.264.1 that come to each of these places, decoded on Dec 31 2026 by the JM reference software 19.1 and by FFmpeg 9.1's own decoder, which are written independently of each other. Both give the same bytes.
 

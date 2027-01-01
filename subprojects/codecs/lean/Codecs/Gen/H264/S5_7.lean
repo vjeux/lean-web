@@ -66,4 +66,12 @@ def InverseRasterScan : Function where
   body := [
     .give (some (.choice (.between .eq (.name "e") (.num 0)) (.between .times (.paren (.between .mod (.name "a") (.paren (.between .over (.name "d") (.name "b"))))) (.name "b")) (.between .times (.paren (.between .over (.name "a") (.paren (.between .over (.name "d") (.name "b"))))) (.name "c"))))]
 
+/-- H264 5.7, from its words. -/
+def Sign : Function where
+  name := "Sign"
+  «section» := "5.7"
+  parameters := ["x"]
+  body := [
+    .give (some (.choice (.between .ge (.name "x") (.num 0)) (.num 1) (.before .minus (.num 1))))]
+
 end Codecs.H264

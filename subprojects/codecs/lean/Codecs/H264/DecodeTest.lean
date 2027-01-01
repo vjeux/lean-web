@@ -34,12 +34,11 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, slices of other kinds, groups of slices, fields, pairs of macroblocks, separate
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, fields, pairs of macroblocks, separate
 planes, a slice in three parts, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
   is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
-    && is "0000012742000ada7900000128ce3c80000001258a84d7fffe1e8a7e" "8.6"
     && is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
     && is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
@@ -259,5 +258,19 @@ def groups_of_slices_have_their_maps : Bool :=
     && shown "000001274d000ada109900000128c4b1e4000001258884affffc3d7e4e4f0000012542212bffff0f45f93939393939393c00000125102212bffff0f451f272727278"
       == ([], some (.error (.refused "7.4.1.2.5/6,15")))
 #guard groups_of_slices_have_their_maps
+
+/-- spec 068 FR9: an SP picture, one that switches to it, and an SI picture have different levels and predictions, and the same samples (H.264 §8.6, units 6 and 8): what is predicted goes through the
+transform too, and is quantized before the levels are added. The levels of the two others were worked out from the samples of the first one, as another decoder gives them. Decoded as a P slice, the same
+levels give other samples. -/
+def pictures_that_switch_give_the_same_samples : Bool :=
+  let samples (hex : String) : Option (List (Array UInt16)) := match checkedLinked with
+    | .error _ => none
+    | .ok l => let (all, e) := decode l (bytes hex); if e matches .done then all[1]?.map (·.planes.toList.map (·.samples)) else none
+  let primary := samples "0000012758000ada2e4000000128ce3c80000001258884afffff03cc12fe203fc1e1ff14c233080d2189fff14fffff1bc1e3ff14fc1d0b840e8a1183d8af11fc0000012189888182c24100a42e5542928aaa5fb5f2ec41ede81d62c486037a78065e4f89fc"
+  primary.isSome
+    && primary == samples "0000012758000ada2e4000000128ce3c80000001258884afffff03cc12fe203fc1e1ff14c233080d2189fff14fffff1bc1e3ff14fc1d0b840e8a1183d8af11fc000001218988c182c60e56f0a2d6"
+    && primary == samples "0000012758000ada2e4000000128ce3c80000001258884afffff03cc12fe203fc1e1ff14c233080d2189fff14fffff1bc1e3ff14fc1d0b840e8a1183d8af11fc000001218a8a0c17fffe1bafdd6cff5ffffc15493bf4fc"
+    && primary != samples "0000012758000ada2e4000000128ce3c80000001258884afffff03cc12fe203fc1e1ff14c233080d2189fff14fffff1bc1e3ff14fc1d0b840e8a1183d8af11fc000001219a22b09040290b9550a4a2aa97ed7cbb107b7a0758b12180de9e019793e27f"
+#guard pictures_that_switch_give_the_same_samples
 
 end Codecs.H264.DecodeTest

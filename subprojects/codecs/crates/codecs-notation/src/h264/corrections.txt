@@ -20,3 +20,52 @@
 8.4.2.2 34 + 15 [ h264-slips
 8.4.2.2 34 + 15 X h264-slips
 8.4.2.2 34 + 15 ] h264-slips
+8.6.1.2 10 = 41 x xO h264-slips
+8.6.1.2 10 = 46 y yO h264-slips
+8.6.1.2 24 - 12 ( h264-switching-chroma
+8.6.1.2 24 + 24 ( h264-switching-chroma
+8.6.1.2 24 - 59 ) h264-switching-chroma
+8.6.1.2 24 + 68 ) h264-switching-chroma
+8.6.1.2 37 = 52 j i h264-switching-chroma
+8.6.1.2 37 = 56 i j h264-switching-chroma
+8.6.1.2 39 - 36 ( h264-switching-chroma
+8.6.1.2 39 + 48 ( h264-switching-chroma
+8.6.1.2 39 - 83 ) h264-switching-chroma
+8.6.1.2 39 + 92 ) h264-switching-chroma
+8.6.1.2 44 = 30 j i h264-switching-chroma
+8.6.1.2 44 = 34 i j h264-switching-chroma
+8.6.2.2 10 - 9 ( h264-switching-chroma
+8.6.2.2 10 + 24 ( h264-switching-chroma
+8.6.2.2 10 - 62 ) h264-switching-chroma
+8.6.2.2 10 + 71 ) h264-switching-chroma
+8.6.2.2 30 - 36 ( h264-switching-chroma
+8.6.2.2 30 + 48 ( h264-switching-chroma
+8.6.2.2 30 - 83 ) h264-switching-chroma
+8.6.2.2 30 + 92 ) h264-switching-chroma
+8.6.2.2 32 = 49 j i h264-switching-chroma
+8.6.2.2 32 = 53 i j h264-switching-chroma
+8.6.2.2 35 = 30 j i h264-switching-chroma
+8.6.2.2 35 = 34 i j h264-switching-chroma
+8.6.2.2 35 + 43 ( h264-switching-chroma
+8.6.2.2 35 + 43 ( h264-switching-chroma
+8.6.2.2 35 + 50 * h264-switching-chroma
+8.6.2.2 35 + 50 LevelScale4x4 h264-switching-chroma
+8.6.2.2 35 + 50 ( h264-switching-chroma
+8.6.2.2 35 + 50 QS_C h264-switching-chroma
+8.6.2.2 35 + 50 % h264-switching-chroma
+8.6.2.2 35 + 50 6 h264-switching-chroma
+8.6.2.2 35 + 50 , h264-switching-chroma
+8.6.2.2 35 + 50 0 h264-switching-chroma
+8.6.2.2 35 + 50 , h264-switching-chroma
+8.6.2.2 35 + 50 0 h264-switching-chroma
+8.6.2.2 35 + 50 ) h264-switching-chroma
+8.6.2.2 35 + 50 ) h264-switching-chroma
+8.6.2.2 35 + 50 << h264-switching-chroma
+8.6.2.2 35 + 50 ( h264-switching-chroma
+8.6.2.2 35 + 50 QS_C h264-switching-chroma
+8.6.2.2 35 + 50 / h264-switching-chroma
+8.6.2.2 35 + 50 6 h264-switching-chroma
+8.6.2.2 35 + 50 ) h264-switching-chroma
+8.6.2.2 35 + 50 ) h264-switching-chroma
+8.6.2.2 35 + 50 >> h264-switching-chroma
+8.6.2.2 35 + 50 5 h264-switching-chroma
