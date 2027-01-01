@@ -3,7 +3,8 @@ import Ecma.Machine.Addresses.Taken
 /-!
 # What `never_again` asks for, computed
 
-`isReady`, `isOut` and `staysCalm` say of a configuration, of an address, and of a run without a choice, whether they are as `never_again` needs them (spec 013 FR5). So a test can ask a run that is there.
+`isReady` and `isOut` say of a configuration and of an address whether they are as `never_again` needs them (spec 013 FR5), and `isDisturbed` of a run whether something else goes on in it while a
+collection asks for its jobs. So a test can ask a run that is there.
 -/
 
 namespace Ecma.Machine.Addresses
@@ -281,37 +282,41 @@ end
 
 /-! ## The run -/
 
-variable {H : HostOps M} [Holds H.State] {P : Program}
+variable {H : HostOps M} {P : Program}
 
 def isCalm (P : Program) (c : Config M H) : Bool := !Reach.looksBelow P c || (c.frames.drop 1).all fun f => !isAsking f
 
-omit [Holds H.State] in
-theorem isCalm_spec {c : Config M H} (h : isCalm P c = true) : IsCalm P c := fun hb f hf => by
-  unfold isCalm at h
-  rw [hb, Bool.not_true, Bool.false_or, List.all_eq_true] at h
-  exact Bool.not_eq_true' _ ▸ h f hf
+theorem isCalm_iff {c : Config M H} : isCalm P c = true ↔ Reach.IsCalm P c := by
+  unfold isCalm Reach.IsCalm NoneAsks
+  cases Reach.looksBelow P c <;> simp
 
-/-- Whether a run that takes no choice and ends within `n` steps is calm at each of them. -/
-def staysCalm (P : Program) (H : HostOps M) : Nat → Config M H → Bool
-  | 0, _ => false
-  | n + 1, c => isCalm P c && match step P H c with
-    | .next c' => staysCalm P H n c'
-    | .needs _ _ => false
-    | _ => true
+/-- Whether a run with these choices comes, within `n` steps, to a configuration in which something else goes on while a collection asks for its jobs. -/
+def isDisturbed (P : Program) (H : HostOps M) : Nat → Config M H → List H.Choice → Bool
+  | 0, _, _ => false
+  | n + 1, c, cs => !isCalm P c || match step P H c, cs with
+    | .next c', _ => isDisturbed P H n c' cs
+    | .needs _ k, x :: cs => match k x with
+      | some c' => isDisturbed P H n c' cs
+      | none => false
+    | _, _ => false
 
-omit [Holds H.State] in
-/-- spec 013 FR5: then all that it comes to is calm. -/
-theorem calm_of : ∀ {n : Nat} {c : Config M H}, staysCalm P H n c = true → ∀ cs e, Reaches P H c cs e → IsCalm P e
-  | 0, _, h => by cases h
-  | n + 1, c, h => by
-    unfold staysCalm at h
-    rw [Bool.and_eq_true] at h
-    intro cs e run
-    cases run with
-    | refl => exact isCalm_spec h.1
-    | step hs run =>
-      rcases step_spec.1 hs with ⟨hs, _⟩ | ⟨_, _, hs, _⟩
-      · rw [hs] at h; exact calm_of h.2 _ _ run
-      · rw [hs] at h; cases h.2
+/-- spec 013 FR5: then a run does come there. -/
+theorem disturbed_spec : ∀ {n : Nat} {c : Config M H} {cs : List H.Choice}, isDisturbed P H n c cs = true → ∃ cs e, Reaches P H c cs e ∧ ¬Reach.IsCalm P e
+  | 0, _, _, h => by cases h
+  | n + 1, c, cs, h => by
+    unfold isDisturbed at h
+    rw [Bool.or_eq_true, Bool.not_eq_true'] at h
+    rcases h with h | h
+    · exact ⟨[], c, .refl, fun hc => by rw [isCalm_iff.2 hc] at h; cases h⟩
+    · split at h
+      · next hs => obtain ⟨cs, e, run, hn⟩ := disturbed_spec h; exact ⟨_, e, .step (x := none) (step_spec.2 (.inl ⟨hs, rfl⟩)) run, hn⟩
+      · next hs =>
+        split at h
+        · next hk =>
+          obtain rfl := needs_config hs
+          obtain ⟨cs, e, run, hn⟩ := disturbed_spec h
+          exact ⟨_, e, .step (x := some _) (step_spec.2 (.inr ⟨_, _, hs, rfl, hk⟩)) run, hn⟩
+        · cases h
+      · cases h
 
 end Ecma.Machine.Addresses

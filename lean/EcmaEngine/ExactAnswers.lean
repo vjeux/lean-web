@@ -13,12 +13,12 @@ open Ecma Ecma.Machine EcmaEngine
 
 variable {p : Profile} {answers : Answers} {σ : Store}
 
-/-- An answer, if there is one, leaves each cell as it was, and only new cells are in it and in what it made. None of these has [[Intrinsics]]. -/
+/-- An answer, if there is one, leaves each cell as it was, and only new cells are in it and in what it made. None of these has [[Intrinsics]], or a collection that waits. -/
 def Added (p : Profile) (answers : Answers) (σ : Store) (x : Option (Except Name (Val sorts × Store))) : Prop :=
   ∀ v τ, x = some (.ok (v, τ)) →
     (∀ r, Has (M := withAnswers p answers) σ r → Has (M := withAnswers p answers) τ r ∧ cellAt (M := withAnswers p answers) τ r = cellAt (M := withAnswers p answers) σ r) ∧
     (∀ r c, ¬Has (M := withAnswers p answers) σ r → cellAt (M := withAnswers p answers) τ r = some c →
-      (∀ t ∈ c.leads hidden, ¬Has (M := withAnswers p answers) σ t ∧ Has (M := withAnswers p answers) τ t) ∧ ∀ q ∈ c.fields, q.1 ≠ n%"Intrinsics") ∧
+      (∀ t ∈ c.leads hidden, ¬Has (M := withAnswers p answers) σ t ∧ Has (M := withAnswers p answers) τ t) ∧ (∀ q ∈ c.fields, q.1 ≠ n%"Intrinsics") ∧ NoneAsks c.suspended) ∧
     ∀ t ∈ v.refs, ¬Has (M := withAnswers p answers) σ t ∧ Has (M := withAnswers p answers) τ t
 
 /-- Answers that only add cells, whatever the model answers beside. -/
@@ -70,7 +70,7 @@ theorem Added.alloc {τ : Store} {w : Val sorts} (h : Added p answers σ (some (
   · rw [show cellAt (M := withAnswers p answers) (τ.alloc k fs).2 r = _ from cells r] at hx
     split at hx
     · cases hx
-      refine ⟨fun t ht => ?_, fun q hq => (hf q (mem_present_of hq)).1⟩
+      refine ⟨fun t ht => ?_, fun q hq => (hf q (mem_present_of hq)).1, nofun⟩
       have ht : t ∈ Holds.refs (followed (M := withAnswers p answers) hidden (present fs)) := by simpa [Cell.leads, Holds.refs, allRefs] using ht
       obtain ⟨q, hq, ht⟩ := List.mem_flatMap.1 ht
       have := (hf q (mem_present_of (List.mem_filter.1 hq).1)).2 t ht

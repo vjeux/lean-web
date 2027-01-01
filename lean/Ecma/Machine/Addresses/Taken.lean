@@ -312,15 +312,23 @@ theorem shut_after {agent : Ref} (hM : CellLaws M) (h : collect home σ roots ch
   · obtain ⟨g, hg, ht⟩ := List.mem_flatMap.1 ht
     rw [e₃, cs] at hg; exact hs g hg t ht
 
-/-! ## The instruction that takes the garbage -/
+/-- What waits in a cell stays as it is. -/
+theorem suspended_take (hM : CellLaws M) {isTaken : Value M → Bool} (rs : List Ref) (σ : M.Store) (r : Ref) (hn : NoneAsks (M.suspended σ r)) : NoneAsks (M.suspended (take isTaken rs σ) r) := by
+  rw [suspended_at] at hn ⊢
+  cases hx : cellAt (take isTaken rs σ) r with
+  | none => exact nofun
+  | some x =>
+    obtain ⟨c, hc, _, _, e⟩ := (sameElse_take hM rs σ).cell hx
+    rw [hc] at hn
+    show NoneAsks x.suspended
+    rw [e]; exact hn
 
-/-- Instruction 6 of the algorithm that collects: the chosen ones are in the local 3, what the host has is in the local 1, and the local 4 has a List for the registries that lose something. -/
-def takes : Instr := .act .takeGarbage [.var 3, .var 1, .var 4]
+/-! ## The instruction that takes the garbage -/
 
 end
 
 section
-variable {H : HostOps M} {P : Program} {c c' : Config M H} {L : Locals M} {dst : Nat} {fs : List (Frame M.toSorts)} {p : Notation.StepPath} {home : Name} {held chosen list : Ref}
+variable {H : HostOps M} {P : Program} {c₀ c c' : Config M H} {L : Locals M} {dst : Nat} {fs : List (Frame M.toSorts)} {p : Notation.StepPath} {home : Name} {held chosen list : Ref}
 
 /-- What that instruction does, when it does not reach the limit of a search. `none_` says that no error is thrown at that limit, so the run ends there. -/
 theorem taking {x : Option H.Choice} (none_ : M.limits.error? n%"garbage" collector = none) (hl : fetch P collector 6 = some ⟨p, takes⟩) (hf : c.frames = .alg collector 6 L dst :: fs)
@@ -440,13 +448,17 @@ theorem IsGone.not_in {o : Ref} {d : Config M H} (h : IsGone o c' d) {f : Frame 
 /-- spec 013 FR5 (§9.9.2, §9.9.3): **after a collection no run gets to what was out of reach.** `c` is a configuration in which `#collectGarbage` is about to take what was chosen, and `c'` the one after
 that step. However the run goes on from there, nothing in it has a cell `o` that was not there for the agent (`IsGone`).
 
-What it asks: the program keeps to `Keeps`, which is computed; the host gives away only what it was given (`HostKeeps`); the store is as the algorithms of the standard leave it (`Collectable`); and while
-a collection asks for its jobs no other one runs, and no context is suspended (`IsCalm`). -/
-theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : Reach.HostKeeps H) (none_ : M.limits.error? n%"garbage" collector = none)
-    (hl : fetch P collector 6 = some ⟨p, takes⟩) (at_ : AboutToTake c L dst fs home held chosen list)
+What it asks: the program keeps to `Keeps`, which is computed; the host gives away only what it was given (`HostKeeps`); both collect atomically, as §9.9.3 wants it (`CollectsAtomically`); the run began
+where no collection was at its last steps (`AtRest`), as the first one of an agent does and each job after it; and the store is as the algorithms of the standard leave it (`Collectable`).
+
+The run is one of a single agent. Where several share a store, what the others do in between is not in it. -/
+theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : Reach.HostKeeps H) (hJ : CollectsAtomically P H) (none_ : M.limits.error? n%"garbage" collector = none)
+    (hl : fetch P collector 6 = some ⟨p, takes⟩) (rest : AtRest c₀) {cs₀ : List H.Choice} (before : Reaches P H c₀ cs₀ c) (at_ : AboutToTake c L dst fs home held chosen list)
     (hc : Collectable home c.store (roots fs c.context c.agent ++ Val.refsOfList (M.elems c.store held)) (M.elems c.store chosen) c.agent)
-    {x : Option H.Choice} (h : Step P H c x c') {cs : List H.Choice} {d : Config M H} (run : Reaches P H c' cs d) (calm : ∀ cs e, Reaches P H c' cs e → IsCalm P e)
+    {x : Option H.Choice} (h : Step P H c x c') {cs : List H.Choice} {d : Config M H} (run : Reaches P H c' cs d)
     {o : Ref} (ho : Has c.store o) (out : ¬There c fs home held chosen o) (hne : o ≠ list) : IsGone o c' d := by
+  have quiet (r : Ref) : NoneAsks (M.suspended c.store r) := (reaches_fine hP hH before (rest.fine hM hA) fun _ _ => hJ rest).1.good.2.2 r (.inl trivial)
+  have calm : ∀ cs e, Reaches P H c' cs e → Reach.IsCalm P e := fun _ _ after => hJ rest (reaches_append before (.step h after))
   obtain ⟨registries, σ', hcol, rfl⟩ := taking none_ hl at_.frames at_.one at_.three at_.four at_.home h
   have shut : Shut hidden (fun r => There c fs home held chosen r ∨ r = list) (M.setElems σ' list (M.elems σ' list ++ registries.map .obj)) := shut_there hM hcol hc at_
   obtain ⟨t, ht, hσ', _⟩ := take_of_collect hcol
@@ -467,6 +479,13 @@ theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : R
     · cases cellAt σ' r <;> rfl
     · rfl
   have field (r : Ref) (f : Name) : M.field σ₁ r f = M.field σ' r f := by rw [M.laws.fields_eq, M.laws.fields_eq, fields]
+  have waits (r : Ref) : NoneAsks (M.suspended σ₁ r) := by
+    have hw : NoneAsks (M.suspended σ' r) := hσ' ▸ suspended_take hM _ _ r (quiet r)
+    rw [suspended_at] at hw
+    rw [suspended_at, change.cells r]
+    split
+    · revert hw; cases cellAt σ' r <;> exact id
+    · exact hw
   have noField : M.fields σ₁ list = [] := by rw [fields, hσ']; exact none_take (absent_not_taken ht) _ _ at_.empty.1.1
   have once {r : Ref} (hr : There c fs home held chosen r ∨ r = list) : Once σ₁ r := by
     unfold Once
@@ -498,7 +517,7 @@ theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : R
   have agent : There c fs home held chosen c.agent := root (List.mem_append_left _ (List.mem_append_left _ (.head _)))
   have fine : (Reach.from hM hA (fun r => There c fs home held chosen r ∨ r = list) σ₁).Fine
       ({ tick c with frames := .alg collector 7 L dst :: fs, store := σ₁ } : Config M H) := by
-    refine ⟨⟨.refl shut, fun r is hr hm => ?_⟩, ?_, fun r hr => .inl (.inl (root (List.mem_append_left _ (List.mem_append_left _ (.tail _ hr))))), .inl (.inl agent),
+    refine ⟨⟨.refl shut, fun r is hr hm => ?_, fun r _ => waits r⟩, ?_, fun r hr => .inl (.inl (root (List.mem_append_left _ (List.mem_append_left _ (.tail _ hr))))), .inl (.inl agent),
       whole (.inl agent) (hc.tokens _ (.inl rfl)), fun r hr => ?_⟩
     · rw [andNew_self] at hr
       have hm' := field_of_mem (once hr) hm

@@ -17,7 +17,13 @@ structure Keeps (P : Program) : Prop where
   /-- The algorithm that collects is no syntax-directed operation. -/
   node : ∀ {q}, P.def? collector = some (.proc q) → q.node = none
   /-- It reads none of its first four locals once it has taken what it takes. -/
-  asks : ∀ {pc l}, 7 ≤ pc → fetch P collector pc = some l → isAskingLine pc l.instr = true
+  asks : ∀ {pc l}, 6 ≤ pc → fetch P collector pc = some l → isCollectorLine pc l.instr = true
+
+/-- The algorithms that can run while a collection asks for its jobs, `S`: what it asks for is one of them, and they call only each other. All of it can be computed. -/
+structure Quiet (P : Program) (S : AlgId → Bool) : Prop where
+  first : ∀ {l d b es}, fetch P collector 9 = some l → l.instr = .call d (.alg b) es → S b = true
+  lines : ∀ {a pc l}, S a = true → fetch P a pc = some l → staysQuiet S l.instr = true
+  ids : ∀ {a q}, S a = true → P.def? a = some (.proc q) → S q.id = true
 
 namespace Reach
 

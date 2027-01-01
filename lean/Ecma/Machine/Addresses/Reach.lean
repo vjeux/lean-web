@@ -29,6 +29,8 @@ structure Reach (M : Model) where
   cell : ∀ {σ r x}, Good σ → Has σ r → cellAt σ r = some x → ∀ t ∈ x.leads hidden, Has σ t
   /-- The Record in [[Intrinsics]] is read by names that a program makes while it runs, so all of its fields are followed. -/
   intrinsics : ∀ {σ r is}, Good σ → Has σ r → (n%"Intrinsics", .record is) ∈ M.fields σ r → WholeIn Has σ is
+  /-- No context that waits has a collection in it that asks for its jobs. -/
+  waits : ∀ {σ r}, Good σ → Has σ r → NoneAsks (M.suspended σ r)
   /-- What is made can be got to. -/
   alloc : ∀ {σ k fs}, Good σ → (∀ t ∈ Holds.refs (followed hidden (present fs)), Has σ t) → (∀ is, (n%"Intrinsics", .record is) ∈ present fs → WholeIn Has σ is) →
     Good (M.alloc σ k fs).2 ∧ Has (M.alloc σ k fs).2 (M.alloc σ k fs).1 ∧ ∀ t, Has σ t → Has (M.alloc σ k fs).2 t ∧ (WholeIn Has σ t → WholeIn Has (M.alloc σ k fs).2 t)
@@ -36,7 +38,7 @@ structure Reach (M : Model) where
   change : ∀ {σ τ r} {f : Cell M → Cell M}, Good σ → Has σ r → (∀ c, (∀ t ∈ c.leads hidden, Has σ t) → ∀ t ∈ (f c).leads hidden, Has σ t) →
     (∀ c, (∀ t ∈ Holds.refs c.fields, Has σ t) → ∀ t ∈ Holds.refs (f c).fields, Has σ t) →
     (∀ c is, (n%"Intrinsics", .record is) ∈ (f c).fields → (n%"Intrinsics", .record is) ∈ c.fields ∨ WholeIn Has σ is) →
-    Changes σ τ r f → Good τ ∧ ∀ t, Has σ t → Has τ t ∧ (WholeIn Has σ t → WholeIn Has τ t)
+    (∀ c, (f c).suspended = c.suspended ∨ NoneAsks (f c).suspended) → Changes σ τ r f → Good τ ∧ ∀ t, Has σ t → Has τ t ∧ (WholeIn Has σ t → WholeIn Has τ t)
   /-- The implementation gets no further either. -/
   answers : ∀ {σ τ what args v}, Good σ → (∀ t ∈ Holds.refs args, Has σ t) → M.implementation what args σ = some (.ok (v, τ)) →
     Good τ ∧ (∀ t, Has σ t → Has τ t ∧ (WholeIn Has σ t → WholeIn Has τ t)) ∧ ∀ t ∈ v.refs, Has τ t
@@ -373,13 +375,13 @@ def Goes (G : Reach M) (σ τ : M.Store) : Prop := G.Good τ ∧ G.Later σ τ
 @[grind =] theorem goes_eq : G.Goes σ τ = (G.Good τ ∧ G.Later σ τ) := rfl
 
 /-- A change that is not one of the fields. -/
-theorem beside_goes {f : Cell M → Cell M} (hσ : G.Good σ) (hr : G.Has σ r) (h : Changes σ τ r f) (he : ∀ c, (f c).fields = c.fields)
+theorem beside_goes {f : Cell M → Cell M} (hσ : G.Good σ) (hr : G.Has σ r) (h : Changes σ τ r f) (he : ∀ c, (f c).fields = c.fields) (hs : ∀ c, (f c).suspended = c.suspended ∨ NoneAsks (f c).suspended)
     (hf : ∀ c, (∀ t ∈ c.leads hidden, G.Has σ t) → ∀ t ∈ (f c).leads hidden, G.Has σ t) : G.Goes σ τ :=
-  G.change hσ hr hf (fun c hc => by rw [he]; exact hc) (fun c is hi => .inl (by rw [he] at hi; exact hi)) h
+  G.change hσ hr hf (fun c hc => by rw [he]; exact hc) (fun c is hi => .inl (by rw [he] at hi; exact hi)) hs h
 
 theorem setField_fits {f : Name} {v : Value M} (hσ : G.Good σ) (hr : G.Has σ r) (hv : G.In σ v) (hi : f = n%"Intrinsics" → ∀ is, v = .record is → G.Whole σ is) :
     G.Goes σ (M.setField σ r f v) := by
-  have step := fun h₁ h₂ h₃ => G.change hσ hr h₁ h₂ h₃ (G.laws.setField σ r f v)
+  have step := fun h₁ h₂ h₃ => G.change (f := fun c => { c with fields := setIn f v c.fields }) hσ hr h₁ h₂ h₃ (fun _ => .inl rfl) (G.laws.setField σ r f v)
   refine step (fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨setIn_in hc.1 hv, hc.2⟩) (fun c hc => ?_)
     fun _ is h => (mem_setIn h).imp id fun e => hi (congrArg Prod.fst e).symm is (congrArg Prod.snd e).symm
   show G.In σ (setIn f v c.fields)
@@ -387,23 +389,23 @@ theorem setField_fits {f : Name} {v : Value M} (hσ : G.Good σ) (hr : G.Has σ 
 theorem setField_goes {f : Name} {v : Value M} (hσ : G.Good σ) (hr : G.Has σ r) (hv : G.In σ v) (hi : f = n%"Intrinsics" → ∀ is, v = .record is → G.Whole σ is := by fits) :
     G.Goes σ (M.setField σ r f v) := setField_fits hσ hr hv hi
 theorem setElems_goes {vs : List (Value M)} (hσ : G.Good σ) (hr : G.Has σ r) (hv : G.In σ vs) : G.Goes σ (M.setElems σ r vs) := by
-  have step := beside_goes hσ hr (G.laws.setElems σ r vs) (fun _ => rfl)
+  have step := beside_goes hσ hr (G.laws.setElems σ r vs) (fun _ => rfl) (fun _ => .inl rfl)
   exact step fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨hc.1, hv, hc.2.2⟩
 theorem extend_goes {o : Ref} {vs : List (Value M)} (hσ : G.Good σ) (hr : G.Has σ r) (ho : G.Has σ o) (hv : G.In σ vs) : G.Goes σ (M.extend σ r o vs) := by
-  have step := beside_goes hσ hr (G.laws.extend σ r o vs) (fun _ => rfl)
+  have step := beside_goes hσ hr (G.laws.extend σ r o vs) (fun _ => rfl) (fun _ => .inl rfl)
   exact step fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨hc.1, by rw [in_append]; exact ⟨elems_in hσ ho, hv⟩, hc.2.2⟩
 theorem setElem_goes {i : Nat} {v : Value M} (hσ : G.Good σ) (hr : G.Has σ r) (hv : G.In σ v) : G.Goes σ (M.setElem σ r i v) := by
-  have step := beside_goes hσ hr (G.laws.setElem σ r i v) (fun _ => rfl)
+  have step := beside_goes hσ hr (G.laws.setElem σ r i v) (fun _ => rfl) (fun _ => .inl rfl)
   exact step fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨hc.1, in_set hc.2.1 hv, hc.2.2⟩
 theorem push_goes {v : Value M} (hσ : G.Good σ) (hr : G.Has σ r) (hv : G.In σ v) : G.Goes σ (M.push σ r v) := by
-  have step := beside_goes hσ hr (G.laws.push σ r v) (fun _ => rfl)
+  have step := beside_goes hσ hr (G.laws.push σ r v) (fun _ => rfl) (fun _ => .inl rfl)
   exact step fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨hc.1, by rw [in_append, in_cons, in_nil]; exact ⟨hc.2.1, hv, trivial⟩, hc.2.2⟩
 theorem removeFirst_goes (hσ : G.Good σ) (hr : G.Has σ r) : G.Goes σ (M.removeFirst σ r) := by
-  have step := beside_goes hσ hr (G.laws.removeFirst σ r) (fun _ => rfl)
+  have step := beside_goes hσ hr (G.laws.removeFirst σ r) (fun _ => rfl) (fun _ => .inl rfl)
   exact step fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨hc.1, in_tail hc.2.1, hc.2.2⟩
 theorem setProp_goes {k : Key M.toSorts} {p : Ecma.Property M.toSorts} (hσ : G.Good σ) (hr : G.Has σ r) (hk : G.In σ k) (hp : G.In σ p) : G.Goes σ (M.setProp σ r k p) := by
   obtain ⟨f, hf, h⟩ := G.laws.setProp σ r k p
-  have step := beside_goes hσ hr h (fun _ => rfl)
+  have step := beside_goes hσ hr h (fun _ => rfl) (fun _ => .inl rfl)
   refine step fun c hc => ?_
   rw [cell_in] at hc ⊢
   refine ⟨hc.1, hc.2.1, in_list.2 fun q hq => ?_, hc.2.2.2⟩
@@ -419,13 +421,13 @@ theorem setProp_goes {k : Key M.toSorts} {p : Ecma.Property M.toSorts} (hσ : G.
     · exact ((in_pair (G := G) (x := q.1) (y := p')).mp (in_list.1 hc.2.2.1 _ h₁)).1
 theorem removeProp_goes {k : Key M.toSorts} (hσ : G.Good σ) (hr : G.Has σ r) : G.Goes σ (M.removeProp σ r k) := by
   obtain ⟨f, hf, h⟩ := G.laws.removeProp σ r k
-  have step := beside_goes hσ hr h (fun _ => rfl)
+  have step := beside_goes hσ hr h (fun _ => rfl) (fun _ => .inl rfl)
   refine step fun c hc => ?_
   rw [cell_in] at hc ⊢
   exact ⟨hc.1, hc.2.1, in_sub hc.2.2.1 (hf c), hc.2.2.2⟩
 theorem setBinding_goes {n : M.Str} {b : Binding M.toSorts} (hσ : G.Good σ) (hr : G.Has σ r) (hb : G.In σ b) : G.Goes σ (M.setBinding σ r n b) := by
   obtain ⟨f, hf, h⟩ := G.laws.setBinding σ r n b
-  have step := beside_goes hσ hr h (fun _ => rfl)
+  have step := beside_goes hσ hr h (fun _ => rfl) (fun _ => .inl rfl)
   refine step fun c hc => ?_
   rw [cell_in] at hc ⊢
   refine ⟨hc.1, hc.2.1, hc.2.2.1, in_list.2 fun q hq => ?_, hc.2.2.2.2⟩
@@ -435,12 +437,12 @@ theorem setBinding_goes {n : M.Str} {b : Binding M.toSorts} (hσ : G.Good σ) (h
     rw [h₂]; exact hb
 theorem removeBinding_goes {n : M.Str} (hσ : G.Good σ) (hr : G.Has σ r) : G.Goes σ (M.removeBinding σ r n) := by
   obtain ⟨f, hf, h⟩ := G.laws.removeBinding σ r n
-  have step := beside_goes hσ hr h (fun _ => rfl)
+  have step := beside_goes hσ hr h (fun _ => rfl) (fun _ => .inl rfl)
   refine step fun c hc => ?_
   rw [cell_in] at hc ⊢
   exact ⟨hc.1, hc.2.1, hc.2.2.1, in_sub hc.2.2.2.1 (hf c), hc.2.2.2.2⟩
-theorem setSuspended_goes {fs : List (Frame M.toSorts)} (hσ : G.Good σ) (hr : G.Has σ r) (hf : G.Full σ fs) : G.Goes σ (M.setSuspended σ r fs) := by
-  have step := beside_goes hσ hr (G.laws.setSuspended σ r fs) (fun _ => rfl)
+theorem setSuspended_goes {fs : List (Frame M.toSorts)} (hσ : G.Good σ) (hr : G.Has σ r) (hf : G.Full σ fs) (hn : NoneAsks fs) : G.Goes σ (M.setSuspended σ r fs) := by
+  have step := beside_goes hσ hr (G.laws.setSuspended σ r fs) (fun _ => rfl) (fun _ => .inr hn)
   exact step fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, hf⟩
 theorem setFields_fits {fs : List (Name × Value M)} (hσ : G.Good σ) (hr : G.Has σ r) (hf : G.In σ fs) (hi : G.Fits σ fs) : G.Goes σ (M.setFields σ r fs) := by
   rw [M.laws.setFields_eq]

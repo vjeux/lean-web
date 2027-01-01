@@ -108,11 +108,21 @@ def isQuiet : Instr → Bool
   | .suspend _ _ _ _ => false
   | i => !looksForGarbage i
 
-/-- What the algorithm that collects does from instruction 7 on, when it has taken what it takes: it asks for a job for each registry. None of this reads one of its first four locals, which have
-the garbage. -/
-def isAskingLine : Nat → Instr → Bool
+/-- Instruction 6 of the algorithm that collects: the chosen ones are in the local 3, what the host has is in the local 1, and the local 4 has a List for the registries that lose something. -/
+def takes : Instr := .act .takeGarbage [.var 3, .var 1, .var 4]
+
+/-- What the algorithm that collects does from there on: when it has taken what it takes, it asks for a job for each registry. None of this reads one of its first four locals, which have the
+garbage. -/
+def isCollectorLine : Nat → Instr → Bool
+  | 6, .act .takeGarbage [.var 3, .var 1, .var 4] => true
   | 7, .eval 6 (.elements (.var 4)) | 8, .next 5 6 2 | 9, .call 7 (.alg _) [.var 5] | 10, .loop 2 | 11, .ret (.lit (.enum _)) => true
   | _, _ => false
+
+/-- Whether an instruction can run while a collection asks for its jobs: it doesn't look for garbage, no context is suspended or goes on, and it calls only algorithms that `S` names. -/
+def staysQuiet (S : AlgId → Bool) : Instr → Bool
+  | .call _ (.alg b) _ => S b
+  | .call _ _ _ | .suspend _ _ _ _ | .resume _ _ _ => false
+  | i => !looksForGarbage i
 
 /-- Whether an instruction keeps to what this file says. -/
 def _root_.Ecma.Machine.Instr.isPlain : Instr → Bool

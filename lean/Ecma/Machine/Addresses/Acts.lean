@@ -132,6 +132,7 @@ theorem initialLocals_in {vs : List (Value M)} {n : Nat} (h : G.In σ vs) : G.In
   cases r with
   | ok vs τ =>
     have := setSuspended_goes (G := G) (fs := [.alg q.id 0 (initialLocals vs q.size) 0]) h.1 (h.2.1.has hc) (full_cons.2 ⟨fun r hr => initialLocals_in h.2.2 r (mem_refs_vals.2 hr), by rw [full_nil]; trivial⟩)
+      fun f hf => by rw [List.mem_singleton.1 hf]; exact Bool.and_false _
     exact ⟨this.1, h.2.1.trans this.2, (h.2.1.trans this.2).all hx⟩
   | fail => trivial
 

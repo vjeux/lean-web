@@ -116,6 +116,15 @@ theorem host_keeps {job : Job} (hj : ∀ (G : Reach M) r σ, G.Good σ → G.Has
   · rw [Reach.in_cons, Reach.in_obj] at ha; exact hj G _ σ hσ ha.1
   · trivial
 
+/-- A host answers a request with an algorithm only when it does so for a job. -/
+theorem host_schedules {job : Job} (hj : ∀ r σ b vs τ s, job r σ ≠ .call b vs τ s) : SchedulesItself (host job) := by
+  intro args k σ h b vs τ s he
+  unfold host at he
+  simp only at he
+  split at he <;> first | exact hj _ _ _ _ _ _ he | cases he
+
+theorem notes_schedules : SchedulesItself (host notes) := host_schedules fun _ _ _ _ _ _ h => by cases h
+
 theorem notes_keeps : Reach.HostKeeps (host notes) := host_keeps fun _ _ σ hσ _ => ⟨⟨hσ, .refl σ⟩, by rw [Reach.in_enum]; trivial, nofun⟩
 
 theorem cleansAtOnce_keeps : Reach.HostKeeps (host cleansAtOnce) := host_keeps fun _ _ σ hσ hr => ⟨⟨hσ, .refl σ⟩, by rw [Reach.in_cons, Reach.in_obj, Reach.in_nil]; exact ⟨hr, trivial⟩, nofun⟩
@@ -140,6 +149,28 @@ def first (after : List Notation.Step) (job : Job) : Option (Config M (host job)
   | .error _ => none
   | .ok c => moment (program after) (host job) 1000 c [true]
 
+theorem moment_reaches {P : Machine.Program} {H : HostOps M} [Holds H.State] : ∀ {n : Nat} {c d : Config M H} {cs : List H.Choice}, moment P H n c cs = some d → ∃ cs, Reaches P H c cs d
+  | 0, _, _, _, h => by cases h
+  | n + 1, c, d, cs, h => by
+    unfold moment at h
+    split at h
+    · cases h; exact ⟨[], .refl⟩
+    · split at h
+      · next hs => obtain ⟨cs, hr⟩ := moment_reaches h; exact ⟨_, .step (x := none) (step_spec.2 (.inl ⟨hs, rfl⟩)) hr⟩
+      · next hs =>
+        obtain ⟨c', hk, h⟩ := Option.bind_eq_some_iff.1 h
+        obtain rfl := needs_config hs
+        obtain ⟨cs, hr⟩ := moment_reaches h
+        exact ⟨_, .step (x := some _) (step_spec.2 (.inr ⟨_, _, hs, rfl, hk⟩)) hr⟩
+      · cases h
+
+/-- It comes there from where the run starts. -/
+theorem first_reaches {after : List Notation.Step} {d : Config M (host job)} (h : first after job = some d) : ∃ c₀, AtRest c₀ ∧ ∃ cs, Reaches (program after) (host job) c₀ cs d := by
+  unfold first at h
+  split at h
+  · cases h
+  · next hs => exact ⟨_, start_atRest (exact_cells _ _) (answers_add _ _) hs, moment_reaches h⟩
+
 /-- What was chosen there. -/
 def chosen (c : Config M (host job)) : List Ref := match moment? c with
   | some m => Val.refsOfList (M.elems c.store m.chosen)
@@ -158,11 +189,6 @@ def givesChosen (after : List Notation.Step) (c : Config M (host job)) : Bool :=
 /-- Whether the configuration, and each object that was chosen, is as `gone_in` asks. -/
 def isGood (c : Config M (host job)) : Bool := isReady c && (chosen c).all (isOut c)
 
-/-- Whether the run from there is, too. -/
-def runIsCalm (after : List Notation.Step) (c : Config M (host job)) : Bool := match step (program after) (host job) c with
-  | .next c' => staysCalm (program after) (host job) 1000 c'
-  | _ => false
-
 /-- Whether a run that always takes everything comes to an activation with something that was out of reach in `c`. -/
 def readsLost (after : List Notation.Step) (c : Config M (host job)) : Nat → Config M (host job) → Bool
   | 0, _ => false
@@ -180,32 +206,32 @@ def losesSomething (after : List Notation.Step) (c : Config M (host job)) : Bool
 
 end
 
-/-- spec 013 FR5: there is a run with everything that the theorem asks for. One object is chosen in it, and the WeakRef gives *undefined* then. -/
-theorem covers_a_run : (first asks notes).map (fun c => (isGood c, runIsCalm asks c, (chosen c).length, givesNothing asks c, losesSomething asks c)) = some (true, true, 1, true, false) := by decide +kernel
+/-- spec 013 FR5: there is a run with all that the theorem asks of a configuration. One object is chosen in it, and the WeakRef gives *undefined* then. -/
+theorem covers_a_run : (first asks notes).map (fun c => (isGood c, (chosen c).length, givesNothing asks c, losesSomething asks c)) = some (true, 1, true, false) := by decide +kernel
 
 /-- The program keeps to what a step needs. -/
 theorem program_keeps : Keeps (program asks) ∧ haveCollector (program asks).defs = true := by
   have h : haveCollector (program asks).defs = true := by decide +kernel
   exact ⟨keeps_of h (fetch_all (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)) (by decide +kernel), h⟩
 
+/-- With a host that only notes that there is something to clean up, it collects atomically. -/
+theorem collects_atomically : CollectsAtomically (program asks) (host notes) :=
+  atomic_of (exact_cells _ _) (answers_add _ _) program_keeps.1 (quiet_of (ids := [enqueues]) (by decide +kernel)) notes_keeps (stays_of notes_schedules)
+
 /-- spec 013 FR5: so what is chosen in that run is gone for good, with nothing left that is assumed. -/
 theorem gone_in_a_run : ∃ c, first asks notes = some c ∧ chosen c ≠ [] ∧
     ∀ o ∈ chosen c, ∀ x c', Step (program asks) (host notes) c x c' → ∀ cs d, Reaches (program asks) (host notes) c' cs d → IsGone o c' d := by
   obtain ⟨c, hc, covered⟩ := Option.map_eq_some_iff.1 covers_a_run
   simp only [Prod.mk.injEq] at covered
-  obtain ⟨good, calm, one, _⟩ := covered
+  obtain ⟨good, one, _⟩ := covered
   refine ⟨c, hc, fun h => ?_, fun o ho x c' h cs d run => ?_⟩
   · rw [h] at one; cases one
   · unfold isGood at good
     rw [Bool.and_eq_true, List.all_eq_true] at good
     obtain ⟨m, hm, collectable⟩ := ready_spec (exact_cells _ _) good.1
     have out := out_spec (exact_cells _ _) hm (good.2 o ho)
-    have calm : ∀ cs e, Reaches (program asks) (host notes) c' cs e → IsCalm (program asks) e := by
-      unfold runIsCalm at calm
-      rcases step_spec.1 h with ⟨hs, _⟩ | ⟨_, _, hs, _⟩
-      · rw [hs] at calm; exact calm_of calm
-      · rw [hs] at calm; cases calm
-    exact gone_in program_keeps.1 program_keeps.2 (by decide +kernel) notes_keeps (moment_spec hm) collectable h run calm out.1 out.2.1 out.2.2
+    obtain ⟨c₀, rest, cs₀, before⟩ := first_reaches hc
+    exact gone_in program_keeps.1 program_keeps.2 (by decide +kernel) notes_keeps collects_atomically rest before (moment_spec hm) collectable h run out.1 out.2.1 out.2.2
 
 /-! ## What is refused -/
 
@@ -213,10 +239,19 @@ theorem gone_in_a_run : ∃ c, first asks notes = some c ∧ chosen c ≠ [] ∧
 theorem refuses_a_program_that_reads_the_token : (first readsToken notes).map (givesChosen readsToken) = some true ∧
     Everywhere.all (inAlg (text readsToken) Instr.isFine) (text readsToken).algs = false ∧ Everywhere.all (inAlg (text asks) Instr.isFine) (text asks).algs = true := by decide +kernel
 
-/-- spec 005 FR13, spec 013 FR5: a host that cleans up at once. y is garbage then, and the next collection begins at the activation of the first one, which still has x. So it finds the registry that only
-x leads to, and asks for a job for it, though it was out of reach. Only `IsCalm` refuses this: the host keeps its promise (`cleansAtOnce_keeps`), and the configuration is as it has to be. -/
-theorem refuses_a_collection_within_another :
-    (first asks cleansAtOnce).map (fun c => (isGood c, runIsCalm asks c, losesSomething asks c)) = some (true, false, true) := by decide +kernel
+/-- spec 005 FR13, spec 013 FR5: a host that cleans up at once, as §9.9.3 and §9.9.4.1 do not allow it. y is garbage then, and the next collection begins at the activation of the first one, which still has
+x. So it finds the registry that only x leads to, and asks for a job for it, though it was out of reach. The host gives away only what it was given (`cleansAtOnce_keeps`), and the configuration is as it
+has to be: only `CollectsAtomically` refuses this. -/
+theorem refuses_a_collection_within_another : (first asks cleansAtOnce).map (fun c => (isGood c, losesSomething asks c)) = some (true, true) ∧ ¬CollectsAtomically (program asks) (host cleansAtOnce) := by
+  refine ⟨by decide +kernel, fun h => ?_⟩
+  have found : (match start (program asks) (host cleansAtOnce) n%"Main" [] (0 : Nat) with
+    | .ok c => isDisturbed (program asks) (host cleansAtOnce) 1000 c [true, true]
+    | .error _ => false) = true := by decide +kernel
+  split at found
+  · next hs =>
+    obtain ⟨_, _, run, hn⟩ := disturbed_spec found
+    exact hn (h (start_atRest (exact_cells _ _) (answers_add _ _) hs) run)
+  · cases found
 
 /-- A store with one object that nobody has. -/
 def lonely : M.Store := (M.alloc M.empty n%"Object" []).2
@@ -224,7 +259,7 @@ def lonely : M.Store := (M.alloc M.empty n%"Object" []).2
 /-- What somebody gets to in it who has nothing. -/
 abbrev nobody : Reach M := .from (exact_cells _ _) (answers_add _ _) (fun _ => False) lonely
 
-theorem good_lonely : nobody.Good lonely := ⟨.refl nofun, fun _ _ hr => (hr.elim id fun h => h.1 h.2).elim⟩
+theorem good_lonely : nobody.Good lonely := ⟨.refl nofun, fun _ _ hr => (hr.elim id fun h => h.1 h.2).elim, fun _ hr => (hr.elim id fun h => h.1 h.2).elim⟩
 
 /-- A host that gives the first object of the store to whoever asks. -/
 def finder : HostOps M := { State := Unit, Choice := Empty, op := fun _ _ _ σ _ => .value (.obj 0) σ () }

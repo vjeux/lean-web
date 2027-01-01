@@ -388,7 +388,7 @@ theorem runContext_ends {c : Ref} {d : Nat} {above : Option (List (Frame M.toSor
   cases above with
   | none => exact r.stops
   | some gs =>
-    have hs := setSuspended_goes (G := G) (fs := []) r.good hc (by rw [full_nil]; trivial)
+    have hs := setSuspended_goes (G := G) (fs := []) r.good hc (by rw [full_nil]; trivial) nofun
     have r := r.later hs
     refine ⟨⟨hs.1, ?_, r.context, r.agent, r.whole, r.host⟩, hs.2⟩
     rw [in_append, in_cons, in_resumed]
@@ -429,7 +429,25 @@ theorem split_in : ∀ {fs above : List (Frame M.toSorts)} {q : List (Frame M.to
     have hf := full_cons.1 hf
     exact split_in hf.2 (full_cons.2 ⟨hf.1, ha⟩) h
 
-theorem suspendWith_ends {d : Nat} {x : Res M (List (Value M))} (hL : G.Here σ L) (hf : G.Full σ fs) (hx : G.Gives σ x) : G.Ends σ (suspendWith (H := H) alg pc L dst fs cx ag h k p d x) := by
+omit r in
+/-- What `split` cuts off has no activation that was not in the stack. -/
+theorem split_sub : ∀ {fs above : List (Frame M.toSorts)} {q : List (Frame M.toSorts) × Ref × Nat × List (Frame M.toSorts)}, split fs above = some q →
+    (∀ f ∈ q.1, f ∈ fs ∨ f ∈ above) ∧ ∀ f ∈ q.2.2.2, f ∈ fs
+  | [], _, _, h => by cases h
+  | .resumed c d :: fs, above, q, h => by
+    unfold Machine.split at h; cases h
+    exact ⟨fun f hf => .inr (List.mem_reverse.1 hf), fun f hf => .tail _ hf⟩
+  | .alg a pc L d :: fs, above, q, h => by
+    unfold Machine.split at h
+    have hs := split_sub h
+    refine ⟨fun f hf => ?_, fun f hf => .tail _ (hs.2 f hf)⟩
+    rcases hs.1 f hf with h | h
+    · exact .inl (.tail _ h)
+    · rcases List.mem_cons.1 h with rfl | h
+      · exact .inl (.head _)
+      · exact .inr h
+
+theorem suspendWith_ends {d : Nat} {x : Res M (List (Value M))} (hL : G.Here σ L) (hf : G.Full σ fs) (hn : NoneAsks fs) (ha : ¬(alg = collector ∧ 7 ≤ pc + 1)) (hx : G.Gives σ x) : G.Ends σ (suspendWith (H := H) alg pc L dst fs cx ag h k p d x) := by
   cases x with
   | ok vs τ =>
     obtain ⟨hτ, hl, hv⟩ := hx
@@ -442,10 +460,18 @@ theorem suspendWith_ends {d : Nat} {x : Res M (List (Value M))} (hL : G.Here σ 
       rw [in_cons, in_cons, in_cons, in_record, in_record] at hv
       split
       · next above c' d' below _ hs =>
+        have quiet : NoneAsks (.resumed c d :: .alg alg (pc + 1) L dst :: above) := fun f hm => by
+          rcases List.mem_cons.1 hm with rfl | hm
+          · rfl
+          · rcases List.mem_cons.1 hm with rfl | hm
+            · show (Nat.beq alg collector && Nat.ble 7 (pc + 1)) = false
+              rw [← Bool.not_eq_true, Bool.and_eq_true]
+              exact fun h => ha ⟨Nat.eq_of_beq_eq_true h.1, Nat.le_of_ble_eq_true h.2⟩
+            · exact ((split_sub hs).1 f hm).elim (hn f) nofun
         have hs := split_in (fun t ht => hl.has (hf t ht)) (by rw [full_nil]; trivial) hs
         split
         · have h := setSuspended_goes (G := G) (fs := .resumed c d :: .alg alg (pc + 1) L dst :: above) hτ hv.2.2.1
-            (full_cons.2 ⟨fun t ht => by rw [List.mem_singleton.1 ht]; exact hv.2.2.1, full_cons.2 ⟨fun t ht => hl.has (hL t (mem_refs_vals.2 ht)), hs.1⟩⟩)
+            (full_cons.2 ⟨fun t ht => by rw [List.mem_singleton.1 ht]; exact hv.2.2.1, full_cons.2 ⟨fun t ht => hl.has (hL t (mem_refs_vals.2 ht)), hs.1⟩⟩) quiet
           have r := r.later h
           exact (returnValue_ends h.1 (h.2.in hs.2.2.in) r.context r.agent r.whole r.host (h.2.in hv.2.1)).before h.2
         · exact r.stops
@@ -557,7 +583,7 @@ theorem new_whole {e : Exp} (he : isNew e = true) {E : Env M} {v : Value M} {σ 
 
 /-- A plain instruction. Of those below it, it sees only the Parse Node that is evaluated, unless it is `suspend`, which takes some of them into a context. -/
 theorem plain_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) (r : G.Ready alg pc L fs cx ag h σ) (hL : G.Here σ L) (i : Instr) (hi : i.isPlain = true)
-    (hs : ∀ d a b c, i = .suspend d a b c → G.Full σ fs) : G.Ends σ (exec alg pc L dst fs cx ag k p H h ⟨P, fs, cx, ag⟩ σ i) := by
+    (hs : ∀ d a b c, i = .suspend d a b c → G.Full σ fs ∧ NoneAsks fs ∧ ¬(alg = collector ∧ 7 ≤ pc + 1)) : G.Ends σ (exec alg pc L dst fs cx ag k p H h ⟨P, fs, cx, ag⟩ σ i) := by
   have hE := r.around hP
   have hσ := r.good
   unfold Instr.isPlain at hi
@@ -594,7 +620,8 @@ theorem plain_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) (r : G.Ready alg 
   | resume d c v => have hp := both hi; exact resumeWith_ends r (evalAll_gives [c, v] (by unfold allPlain allPlain allPlain; rw [hp.1, hp.2]; rfl) hE hL hσ)
   | suspend d a b c =>
     have hp := both hi
-    exact suspendWith_ends r hL (hs d a b c rfl) (evalAll_gives [a, b, c] (by unfold allPlain allPlain allPlain allPlain; rw [(both hp.1).1, (both hp.1).2, hp.2]; rfl) hE hL hσ)
+    have hs := hs d a b c rfl
+    exact suspendWith_ends r hL hs.1 hs.2.1 hs.2.2 (evalAll_gives [a, b, c] (by unfold allPlain allPlain allPlain allPlain; rw [(both hp.1).1, (both hp.1).2, hp.2]; rfl) hE hL hσ)
   | unsupported what => exact r.stops
 
 /-- The two instructions that look for garbage: they begin at all that the activations below have. -/
@@ -616,15 +643,16 @@ theorem garbage_ends (hP : Addresses.Keeps P) (r : G.Ready alg pc L fs cx ag h �
   · cases hi
 
 /-- What a collection does when it has taken what it takes. None of these five instructions reads a local that has the garbage. -/
-theorem asking_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) (r : G.Ready alg pc L fs cx ag h σ) (ha : alg = collector ∧ 7 ≤ pc) (i : Instr) (hi : isAskingLine pc i = true) :
+theorem asking_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) (r : G.Ready alg pc L fs cx ag h σ) (ha : alg = collector ∧ 7 ≤ pc) (i : Instr) (hi : isCollectorLine pc i = true) :
     G.Ends σ (exec alg pc L dst fs cx ag k p H h ⟨P, fs, cx, ag⟩ σ i) := by
   have top := r.top
   unfold TopIn at top
   rw [readsFrom_asking ha.1 ha.2] at top
   have at_ {i : Nat} (hi : 4 ≤ i) : G.In σ (local? L i) := local_drop top hi
   have read {i : Nat} (hi : 4 ≤ i) : G.Gives σ (eval ⟨P, fs, cx, ag⟩ L (.var i) σ) := by unfold eval; exact readLocal_gives r.good (at_ hi)
-  unfold isAskingLine at hi
+  unfold isCollectorLine at hi
   split at hi
+  · exact absurd ha.2 (by decide)
   · exact putIn_ends r (by unfold eval; exact elementsOf_gives (read (by decide)))
   · exact nextOf_ends r (at_ (by decide))
   · next a =>
@@ -691,9 +719,11 @@ def looksBelow (P : Program) (c : Config M H) : Bool := match c.frames with
     | none => false
   | _ => false
 
-/-- spec 013 FR5: after a step only what could be got to before, and what is new, can be. `hb` is about a collection that runs, or a context that is suspended, while another collection asks for its
-jobs: that step would see what the other one has taken. -/
-theorem step_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) {c : Config M H} (hc : G.Fine c) (hb : looksBelow P c = true → ∀ f ∈ c.frames.drop 1, isAsking f = false) :
+/-- Whether a configuration is calm: while a collection asks for its jobs, nothing looks for garbage, and no context is suspended. Such a step would see what that collection has taken. -/
+def IsCalm (P : Program) (c : Config M H) : Prop := looksBelow P c = true → NoneAsks (c.frames.drop 1)
+
+/-- spec 013 FR5: after a step only what could be got to before, and what is new, can be. -/
+theorem step_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) {c : Config M H} (hc : G.Fine c) (hb : IsCalm P c) :
     G.Ends c.store (Machine.step P H c) := by
   obtain ⟨fs, cx, ag, σ, h, k⟩ := c
   rcases fs with _ | ⟨f, fs⟩
@@ -711,15 +741,20 @@ theorem step_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) {c : Config M H} (
       obtain ⟨p, i⟩ := l
       refine seenByProgram_ends hP ?_
       by_cases ha : alg = collector ∧ 7 ≤ pc
-      · exact asking_ends hP hH r ha i (hP.asks ha.2 (ha.1 ▸ hl))
+      · exact asking_ends hP hH r ha i (hP.asks (Nat.le_of_succ_le ha.2) (ha.1 ▸ hl))
       · have hL := r.top.all ha
         have full (hb' : looksBelow P (⟨.alg alg pc L dst :: fs, cx, ag, σ, h, k⟩ : Config M H) = true) : G.Full σ fs := full_of hf.2 (hb hb')
         have fine := hP.lines hl
         unfold Instr.isFine at fine
         rw [Bool.or_eq_true] at fine
         rcases fine with hi | hi
-        · refine plain_ends hP hH r hL i hi fun d a b c hs => full ?_
-          unfold looksBelow; simp only [hl, hs]; rfl
+        · refine plain_ends hP hH r hL i hi fun d a b c hs => ?_
+          have hb' : looksBelow P (⟨.alg alg pc L dst :: fs, cx, ag, σ, h, k⟩ : Config M H) = true := by unfold looksBelow; simp only [hl, hs]; rfl
+          refine ⟨full hb', hb hb', fun h => ?_⟩
+          have := hP.asks (Nat.le_of_succ_le_succ h.2) (h.1 ▸ hl)
+          rw [show (⟨p, i⟩ : Line).instr = .suspend d a b c from hs] at this
+          unfold isCollectorLine at this
+          split at this <;> first | (rename_i he; cases he) | cases this
         · refine garbage_ends hP r hL (full ?_) i hi
           unfold looksBelow
           simp only [hl]

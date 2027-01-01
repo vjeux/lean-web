@@ -45,6 +45,9 @@ def isAsking : Frame S → Bool
   | .alg a pc _ _ => Nat.beq a collector && Nat.ble 7 pc
   | .resumed _ _ => false
 
+/-- None of these activations is. -/
+def NoneAsks (fs : List (Frame S)) : Prop := ∀ f ∈ fs, isAsking f = false
+
 /-- The first local of an activation that counts. The algorithm that collects has the garbage in its first four locals until it returns, and reads none of them once it has taken what it takes, at
 instruction 7 (`Keeps.asks`). All locals of other activations count. -/
 def readsFrom (a : AlgId) (pc : Nat) : Nat := match Nat.beq a collector && Nat.ble 7 pc with
