@@ -130,11 +130,11 @@ impl Same {
         Ok(Same(lines))
     }
 
-    /// How many lines a lane has signed that is none of these, whatever Lean stands there now: a record can't count more.
-    pub fn signed(&self, lanes: &BTreeSet<String>) -> usize {
+    /// The changes whose line a lane has signed that is none of these, whatever Lean stands there now: a record can't count more.
+    pub fn signed(&self, lanes: &BTreeSet<String>) -> BTreeSet<&str> {
         let is_signed =
-            |line: &&Line| line.number.is_some() && line.by.as_ref().is_some_and(|by| !lanes.contains(by));
-        self.0.values().filter(is_signed).count()
+            |line: &Line| line.number.is_some() && line.by.as_ref().is_some_and(|by| !lanes.contains(by));
+        self.0.iter().filter(|(_, line)| is_signed(line)).map(|(name, _)| name.as_str()).collect()
     }
 
     /// The file, a line for each change.
@@ -285,7 +285,7 @@ mod tests {
         // One that the lane itself has signed says nothing.
         let other = Same::read(&text.replace("coordinator", "compression-unicode")).unwrap();
         assert_eq!(stands(&other, f, g), Stands::Waits);
-        assert_eq!([again.signed(&lanes), other.signed(&lanes)], [1, 0]);
+        assert_eq!([again.signed(&lanes).len(), other.signed(&lanes).len()], [1, 0]);
     }
 
     /// spec 004 FR13: a line of a change that isn't there, that is another one now, or that something notices is wrong, and goes.
@@ -315,7 +315,7 @@ mod tests {
         assert_eq!(open, "\"A.f neighbor/2\" = { was = \"1\", now = \"2\", why = \"\" }\n");
         assert!(Same::read(&open).unwrap_err().to_string().starts_with("A.f neighbor/2: a line says why"));
         let said = open.replace("why = \"\"", "why = \"so\"");
-        assert_eq!(Same::read(&said).unwrap().signed(&BTreeSet::new()), 0);
+        assert!(Same::read(&said).unwrap().signed(&BTreeSet::new()).is_empty());
         assert_eq!(by_name(&[change("2")]).len(), 1);
         assert_eq!(by_name(&[change("2"), change("0")]).len(), 0);
     }

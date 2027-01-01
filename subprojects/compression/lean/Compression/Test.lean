@@ -17,7 +17,7 @@ def stream (fields : List (Nat × Nat)) : ByteArray :=
 /-- spec 062 FR6: bytes in hexadecimal digits, large or small, with white space between them; half a byte and other signs are
 none. -/
 theorem bytes_are_written_as_digits :
-    hex "1f8B 08\n00" = ⟨#[0x1F, 0x8B, 8, 0]⟩ ∧ hex "" = .empty ∧ hex? "1f8" = none ∧ hex? "1g" = none ∧ hex? "0x1f" = none := by
+    hex "1f8B 08\n00" = ⟨#[0x1F, 0x8B, 8, 0]⟩ ∧ hex "09af AF" = ⟨#[0x09, 0xAF, 0xAF]⟩ ∧ hex "" = .empty ∧ "/:@G`g".toList.all (digit? · = none) ∧ hex? "1f8" = none ∧ hex? "1g" = none ∧ hex? "0x1f" = none := by
   decide +kernel
 
 /-- What is shown of a result. -/

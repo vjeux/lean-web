@@ -244,16 +244,36 @@ impl Measures {
     /// All that is wrong with the entries, held against the texts, the lanes and the modules of this checkout. No suite is asked for that.
     pub fn all_wrong(&self, repo: &Repo, texts: &Texts, lanes: &Lanes) -> Result<Vec<Finding>> {
         let names = texts.names().collect();
-        let mut wrong = self.wrong(&modules::load(repo)?, &names);
+        let modules = modules::load(repo)?;
+        let mut wrong = self.wrong(&modules, &names);
         wrong.extend(self.wrong_lanes(lanes, &names));
         let mut found: Vec<Finding> =
             wrong.into_iter().map(|what| Finding::new(FILE, 0, format!("{what} (spec 006 FR16)"))).collect();
         for entry in self.0.keys() {
             let Some(record) = mutated_of(repo, entry)? else { continue };
-            let signed = Same::of(repo, entry)?.signed(&self.lanes_of(entry, lanes, texts));
+            let mut signed = Same::of(repo, entry)?.signed(&self.lanes_of(entry, lanes, texts)).len();
+            if record.same > signed {
+                let others: Vec<(Same, BTreeSet<String>)> = self
+                    .0
+                    .keys()
+                    .map(|entry| Ok((Same::of(repo, entry)?, self.lanes_of(entry, lanes, texts))))
+                    .collect::<Result<_>>()?;
+                signed = self.signed_about(entry, &modules, &others);
+            }
             found.extend(too_many_signed(entry, &record, signed));
         }
         Ok(found)
+    }
+
+    /// How many lines other lanes have signed that are about the Lean of an entry, in whichever file they stand: one in that of another entry with the same module counts for both, as `mutate` counts it.
+    fn signed_about(&self, entry: &str, modules: &[Module], of: &[(Same, BTreeSet<String>)]) -> usize {
+        let is_own = |module: &&Module| self.0[entry].lean.iter().any(|start| is_within(&module.name, start));
+        let own = modules.iter().filter(is_own).flat_map(|module| units::marks::Declared::of(&module.text));
+        let own: BTreeSet<String> = own.map(|declared| declared.name).collect();
+        let signed = of.iter().flat_map(|(same, lanes)| same.signed(lanes));
+        let signed: BTreeSet<&str> =
+            signed.filter(|name| own.contains(name.rsplit_once(' ').map_or(*name, |(of, _)| of))).collect();
+        signed.len()
     }
 
     /// What is wrong with the names, held against the texts, each with a subsystem, and the modules that there are.
@@ -291,9 +311,8 @@ impl Measures {
 /// A record of mutations that counts more of them as signed than other lanes have signed lines of.
 fn too_many_signed(entry: &str, record: &Mutated, signed: usize) -> Option<Finding> {
     let why = format!(
-        "counts {} mutations as signed, and {} has {signed} lines that another lane has signed (spec 004 FR13)",
-        record.same,
-        same::file(entry)
+        "counts {} mutations as signed, and other lanes have signed {signed} lines about its Lean (spec 004 FR13)",
+        record.same
     );
     (record.same > signed).then(|| Finding::new(&format!("{RECORDS}{entry}/{MUTATIONS}.toml"), 0, why))
 }
@@ -1473,7 +1492,7 @@ pub mod tests {
              \"A.f step/3\" = { was = \"a\", now = \"\", why = \"b\" }\n",
         )
         .unwrap();
-        let signed = same.signed(&BTreeSet::from(["net".to_string()]));
+        let signed = same.signed(&BTreeSet::from(["net".to_string()])).len();
         let of = |same: usize| {
             let text = format!(
                 "lean = \"1\"\nseed = \"1\"\nbroken = 0\nsame = {same}\nnot-reached = 0\nsurvived = 0\ntime = 1\n[inputs]\n[places]\n[noticed]\n"
@@ -1483,7 +1502,35 @@ pub mod tests {
         assert_eq!([of(0), of(1)], [None, None]);
         let (path, why) = of(2).unwrap();
         assert_eq!(path, "tests/measured/a/mutations.toml");
-        assert!(why.contains("tests/measured/a/same.toml has 1 lines that another lane has signed"), "{why}");
+        assert!(why.contains("other lanes have signed 1 lines about its Lean"), "{why}");
+    }
+
+    /// spec 004 FR13: a line about a module that two entries have counts for both, in whichever file it stands, and one about another module doesn't.
+    #[test]
+    fn a_line_counts_for_every_entry_with_its_module() {
+        let entry =
+            |lean: &str| format!("lean = [{lean}]\nsuites = \"none: no\"\ncomparisons = \"none: no\"\n");
+        let measures = format!("[a]\n{}[b]\n{}", entry("\"A\", \"C\""), entry("\"B\", \"C\""));
+        let measures: Measures = toml::from_str(&measures).unwrap();
+        let module = |name: &str| {
+            Module::new(
+                &format!("lean/{name}.lean"),
+                &format!("namespace {name}\n\ndef f := 1\n\nend {name}\n"),
+            )
+        };
+        let line = |name: &str, by: &str| {
+            format!(
+                "\"{name}.f step/1\" = {{ was = \"a\", now = \"\", why = \"b\", by = \"{by}\", number = \"00ff\" }}\n"
+            )
+        };
+        let of = |text: String, lane: &str| (Same::read(&text).unwrap(), BTreeSet::from([lane.to_string()]));
+        let lines = [
+            of(line("A", "net") + &line("C", "net"), "css"),
+            // The line about `C` again, which is one change, and one that its own lane has signed.
+            of(line("C", "crypto") + &line("B", "net"), "net"),
+        ];
+        let modules = ["A", "B", "C"].map(module);
+        assert_eq!(["a", "b"].map(|entry| measures.signed_about(entry, &modules, &lines)), [2, 1]);
     }
 
     /// spec 006 FR16, spec 004 FR13: a text that lacks nothing else is not through before every mutation of its Lean is noticed, or a second agent has signed why nobody can tell it from the original: a record of other Lean or of other

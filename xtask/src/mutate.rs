@@ -255,7 +255,7 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
         let tried = suite.try_mutations(repo, DEFAULT_SET, &program, slices, &left(&report), most)?;
         take(&mut report, &suite.name, "runs pass", tried, started);
     }
-    let definitions = found.definitions();
+    let (definitions, _) = rested_on(repo, entry, all, &sharing, &runners)?;
     let there = same::by_name(report.iter().map(|own| &own.own));
     for own in report.iter_mut().filter(|own| own.own.broken.is_none() && own.noticed.is_none()) {
         let has_a_name = there.contains_key(&own.own.name());
@@ -347,6 +347,21 @@ enum Said {
     OfTheorems,
 }
 
+/// The declarations that lines of these entries can rest on, and the changes of their Lean by their names. They are those of all the entries, also when one is asked: a line is signed with what they say, and that has to be the same wherever it
+/// is looked at.
+fn rested_on(
+    repo: &Repo,
+    entry: &str,
+    all: &[Module],
+    sharing: &[Sharing<'_>],
+    runners: &BTreeSet<String>,
+) -> Result<(Definitions, BTreeMap<String, Mutation>)> {
+    let lean: Vec<String> = sharing.iter().flat_map(|of| of.measure.lean.iter().cloned()).collect();
+    let copy = Copy::of(repo, entry, all, (&lean, &lean), runners)?;
+    let found = copy.found_as_built(&Toolchain::pinned(repo)?)?;
+    Ok((found.definitions(), same::by_name(&found.mutations(&Left::default()))))
+}
+
 /// `--show`: the lines about what nobody can tell from the original that wait for a second agent, each with the Lean that it rests on. `--sign <lane>`: sign them, and say so in the record of each entry that has these modules.
 fn read_lines(repo: &Repo, args: &Args, measures: &Measures, entry: &str) -> Result<Verdict> {
     generate::write_silently(repo)?;
@@ -356,11 +371,7 @@ fn read_lines(repo: &Repo, args: &Args, measures: &Measures, entry: &str) -> Res
     let runners = suites_of(repo, &entries, None)?.into_iter().map(|(suite, _)| suite.runner().to_string());
     let (comparisons, _) = comparisons_of(repo, &entries, false)?;
     let runners = runners.chain(comparisons.iter().map(|own| own.runner().to_string())).collect();
-    let lean: Vec<String> = entries.iter().flat_map(|own| own.lean.iter().cloned()).collect();
-    let copy = Copy::of(repo, entry, all, (&lean, &lean), &runners)?;
-    let found = copy.found_as_built(&Toolchain::pinned(repo)?)?;
-    let definitions = found.definitions();
-    let there = same::by_name(&found.mutations(&Left::default()));
+    let (definitions, there) = rested_on(repo, entry, all, &sharing, &runners)?;
     let waits = |of: &Sharing<'_>, name: &str| {
         there.get(name).is_some_and(|own| of.same.stands(own, &definitions, &of.lanes) == Stands::Waits)
     };
@@ -625,6 +636,10 @@ impl<'a> Copy<'a> {
                 self.write(mutate_tests::NAMES, &(names.join("\n") + "\n"))?;
                 let failed = self.lake(&toolchain, &[mutate_tests::PROGRAM.to_string()])?;
                 ensure!(failed.is_empty(), "{} does not build: {}", mutate_tests::PROGRAM, failed.join(", "));
+                if !left_out.is_empty() {
+                    let names: Vec<&str> = left_out.iter().map(String::as_str).collect();
+                    println!("  without these tests, which are no program: {}", names.join(", "));
+                }
                 return self.holding(&names);
             }
             let lines: Vec<&str> = lean.lines().collect();

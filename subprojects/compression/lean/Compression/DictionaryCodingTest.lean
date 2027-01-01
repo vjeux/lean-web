@@ -35,7 +35,7 @@ def dcb_and_dcz_bodies : Bool :=
   -- Without the header the stream is one, too, and a decoder of Zstandard passes over the header.
   (Zstd.decodeFrames second).whole? second == some "able".toUTF8 &&
   -- A dictionary of fewer than 8 bytes is none for Zstandard.
-  (dcz second { known with content := "able".toUTF8 }).ended == .error .unusable
+  (dcz second { known with content := "able".toUTF8 }) == ⟨.empty, 0, .error .unusable⟩
 
 #guard dcb_and_dcz_bodies
 

@@ -79,6 +79,33 @@ def halves_of_xxh3 : Bool :=
 
 #guard halves_of_xxh3
 
+/-- spec 062 FR18: XXH3-64 and XXH3-128 on both sides of each border between their algorithms, where a large input of 1,024 bytes is one block and one of 1,025 two; as xxHash's own C gives them with the seed 1, with a secret of 200 bytes, and with both, which takes the seed up to 240 bytes and the secret from there
+on. Each row has how many bytes there are. -/
+def digests_of_xxh3_at_their_borders : Bool :=
+  let all := bytes 2200
+  let own := all.extract 2000 2200
+  let rows : List (Nat × List UInt64 × List (UInt64 × UInt64)) := [
+      (0, [0x4dc5b0cc826f6703, 0x13633e42d5ff144d, 0x4dc5b0cc826f6703], [(0x6131b78f753823cd, 0xd9265cc53bb2b9ae), (0x5a6dcaf7e8078eb3, 0x40e2c0149f4593a2), (0x6131b78f753823cd, 0xd9265cc53bb2b9ae)]),
+      (1, [0x9b32046428a1166c, 0x13cd4922232cfb94, 0x9b32046428a1166c], [(0x9b32046428a1166c, 0x4ada91b67b73e0b3), (0x13cd4922232cfb94, 0xd08255ee44a74d24), (0x9b32046428a1166c, 0x4ada91b67b73e0b3)]),
+      (3, [0x49685983f0bb1bcb, 0xe717785c33208440, 0x49685983f0bb1bcb], [(0x49685983f0bb1bcb, 0xebcc6f8cb9c2f6dc), (0xe717785c33208440, 0xac1c99e82e835abb), (0x49685983f0bb1bcb, 0xebcc6f8cb9c2f6dc)]),
+      (4, [0xa30a3a241b660d10, 0x10201b8174e75a2c, 0xa30a3a241b660d10], [(0x31051ec50dad9358, 0x594b8ddae194aeaa), (0x1c1da594e1d553d1, 0x7c3a10491267919d), (0x31051ec50dad9358, 0x594b8ddae194aeaa)]),
+      (8, [0x4670482b3be901e1, 0x11126bd25d0a86cb, 0x4670482b3be901e1], [(0x3d2a6fc49fd4bf73, 0xf07e1405dd08b2de), (0x0286fd5a8b6364d7, 0x4c8d5105d7e66f71), (0x3d2a6fc49fd4bf73, 0xf07e1405dd08b2de)]),
+      (9, [0x11629054bda7e870, 0xfccd1c72596e082c, 0x11629054bda7e870], [(0x38f122e5fc871ad8, 0x0556f91a6519e371), (0x311a45e2d583ac0c, 0xfbd2300a7dcd88eb), (0x38f122e5fc871ad8, 0x0556f91a6519e371)]),
+      (16, [0xe1961ad59c819d4e, 0x23913213fc506826, 0xe1961ad59c819d4e], [(0xc14ac2b795d37098, 0x104334a7732de940), (0x5f141c59b6fd17b8, 0x89c3f53b891b72a2), (0xc14ac2b795d37098, 0x104334a7732de940)]),
+      (17, [0xdf994c60b1b378cb, 0xe9bf292f52673b6a, 0xdf994c60b1b378cb], [(0xce4f438eb33dbeaa, 0xb42f180c3a51ae54), (0x8f63add35a0e091f, 0xa4c6a8f20d1b4c82), (0xce4f438eb33dbeaa, 0xb42f180c3a51ae54)]),
+      (128, [0x210cd6251ac36f80, 0xfe5ba28e070547c8, 0x210cd6251ac36f80], [(0x3a2b847187ed2a6a, 0x46c8cd09113eebfe), (0x67dbf7cab79564cf, 0xbc1def8b178f7dae), (0x3a2b847187ed2a6a, 0x46c8cd09113eebfe)]),
+      (129, [0x9c46ffc9b3a24973, 0xed69648d8527e7eb, 0x9c46ffc9b3a24973], [(0x040d2f4775733a89, 0x59012f16ece98ba3), (0xb4fff96ce8161fef, 0xaacad73ff365d472), (0x040d2f4775733a89, 0x59012f16ece98ba3)]),
+      (240, [0xfde2fa3c7c7e0390, 0x31b8f8ef58912693, 0xfde2fa3c7c7e0390], [(0xba0494ec8a816930, 0x15c3d08ea888b8f5), (0x9a03c02e6f540049, 0xef4fe914a32ddf97), (0xba0494ec8a816930, 0x15c3d08ea888b8f5)]),
+      (241, [0xb09684a525128f03, 0x8c3d0c2678e78e3e, 0x8c3d0c2678e78e3e], [(0xb09684a525128f03, 0x10466a9c721c6cab), (0x8c3d0c2678e78e3e, 0xcc330a760e57fcc4), (0x8c3d0c2678e78e3e, 0xcc330a760e57fcc4)]),
+      (1024, [0xd827947d006f2c24, 0x16f5f18c34af948b, 0x16f5f18c34af948b], [(0xd827947d006f2c24, 0x84ad14f96a87c526), (0x16f5f18c34af948b, 0x52f04c5bd2a5b44c), (0x16f5f18c34af948b, 0x52f04c5bd2a5b44c)]),
+      (1025, [0x88c55f02d39d82cc, 0xbb2e14a066ec1eeb, 0xbb2e14a066ec1eeb], [(0x88c55f02d39d82cc, 0x1d6322de080e610e), (0xbb2e14a066ec1eeb, 0x04a48657212503ba), (0xbb2e14a066ec1eeb, 0x04a48657212503ba)])]
+  if h : 136 ≤ own.size then
+    let keys := [Key.seed 1, .secret own h, .both own h 1]
+    rows.all fun (n, short, long) => let data := all.extract 0 n; keys.map (digest3 data ·) == short && keys.map (digest128 data ·) == long
+  else false
+
+#guard digests_of_xxh3_at_their_borders
+
 /-- spec 062 FR18: the bytes of a digest, the most significant first. -/
 theorem digests_as_bytes : canonical 8 0x0123456789ABCDEF = [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF] := by decide +kernel
 

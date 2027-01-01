@@ -8,6 +8,14 @@ import Compression.Zlib
 "Content coding values indicate an encoding transformation that has been or can be applied to a representation" (RFC 9110 §8.4.1): a response says which
 ones were, and whoever gets it undoes them. What becomes of a body that is not what its coding says is for the recipient to choose, and browsers choose
 otherwise than the texts of the formats: `Rules` has each choice by its name.
+
+What `Rules.chromium`, `Rules.firefox` and `Rules.webkit` choose was seen in the pinned browsers, asked from a page: `docs/disagreements.md` has it in rows, with
+cases in `tests/profiles/`, and the comparisons with the three hold the library to them. What Zstandard's decoder lets through is by its source
+(`Compression.Zstd.Loose`, `Compression.Zstd.Wrapped`, `Compression.Zstd.History`).
+
+Two of the rules also say how something works inside, and it isn't recorded where they come from: how large the buffers of Firefox's converters are, and what
+they begin with (`buffersOf`, `gzipHeader`), and in which calls libsoup undoes a coding for WebKit (`undoInCalls`, with `brotliCalls`, `zlibCalls` and
+`Rules.comesFirst`). What comes of them was compared with the two browsers like the rest.
 -/
 
 namespace Compression
@@ -433,6 +441,13 @@ def zlibCalls (room : Nat) (usedAt : Nat → Nat) (pieces : List (Nat × Nat)) :
       upTo :: if isUsed ∧ rest ≠ [] then go fuel rest upTo else if upTo = out then [] else go fuel ((stop, out) :: rest) upTo
   go (pieces.length + (pieces.getLast?.map (·.2)).getD 0 / max room 1 + 1) pieces 0
 
+/-- How many bytes of a stream zlib has used when it has given `out` bytes and there is no room for more. It reads the code of what comes next before it looks for room. But of a stored block
+it takes only what it can copy, so a byte that shows that there is more is still to come. `block` is where in DEFLATE a state of the format is. -/
+def usedWithoutRoom {σ ε : Type} (format : Format σ ε) (block : σ → Option Deflate.State) (limits : Limits) (body : ByteArray) (out : Nat) : Nat :=
+  let stop := format.runFrom { limits with output := some out } body 0 .empty format.start
+  let isToCome := (stop.why matches .limit _) && (block stop.state).any (· matches .stored ..)
+  (stop.pos + 7) / 8 - if isToCome then 1 else 0
+
 /-- Where the pieces of output end, by how much there is after each call: some calls give nothing. -/
 def placesOf (calls : List Nat) : List Nat := calls.foldl (init := []) fun places n => if places.getLastD 0 < n then places ++ [n] else places
 
@@ -443,18 +458,20 @@ def undoInCalls (rules : Rules) (room : Nat) (dictionary : Option DictionaryCodi
   let failsAtOnce {ε : Type} (decode : ByteArray → Limits → Decoded ε) : Bool :=
     let d := decode (body.extract 0 (ends.headD body.size)) limits
     d.ended matches .error _ && d.output.size ≤ room
-  let zlib {ε : Type} (decode : ByteArray → Limits → Decoded ε) (error : ε → Error) : Decoded Error × List Nat :=
-    let usedAt (out : Nat) := (decode body { limits with output := some out }).used
+  let zlib {ε : Type} (decode : ByteArray → Limits → Decoded ε) (usedAt : Nat → Nat) (error : ε → Error) : Decoded Error × List Nat :=
     (settle rules body error (decode body limits),
       placesOf (zlibCalls room usedAt (ends.map fun n => (n, (decode (body.extract 0 n) limits).output.size))))
   match coding with
-  | .gzip => if rules.givesBack ∧ failsAtOnce (gunzip rules) then asItCame else zlib (gunzip rules) .gzip
+  | .gzip =>
+    if rules.givesBack ∧ failsAtOnce (gunzip rules) then asItCame
+    else zlib (gunzip rules) (usedWithoutRoom (Gzip.format rules.deflate rules.gzip) (fun | .body _ s => some s | _ => none) limits body) .gzip
   | .deflate =>
     let wrapped := fun bytes limits => Zlib.decode bytes limits rules.deflate
     let raw := fun bytes limits => Deflate.decode bytes limits rules.deflate
-    if ¬ (rules.takesRaw ∧ failsAtOnce wrapped) then zlib wrapped .deflate
+    if ¬ (rules.takesRaw ∧ failsAtOnce wrapped) then
+      zlib wrapped (usedWithoutRoom (Zlib.format rules.deflate []) (fun | .body _ _ s => some s | _ => none) limits body) .deflate
     else if rules.givesBack ∧ failsAtOnce raw then asItCame
-    else zlib raw fun e => .deflate (.deflate e)
+    else zlib raw (usedWithoutRoom (Deflate.format rules.deflate .empty) some limits body) fun e => .deflate (.deflate e)
   | .br =>
     let outAt (n : Nat) := (Brotli.decode (body.extract 0 n) limits rules.brotli).output.size
     let usedAt (out : Nat) := (Brotli.decode body { limits with output := some (out - 1) } rules.brotli).used

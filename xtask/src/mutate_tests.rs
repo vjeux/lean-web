@@ -64,8 +64,10 @@ pub fn cases_of(module: &Module) -> Vec<Case> {
             let name = full_name(&spaces, term);
             cases.push(Case { holds: name.clone(), name, module: module.name.clone() });
         } else if let Some(rest) = line.strip_prefix("theorem ") {
-            // All of it stands in its first line and in the ones that are indented below that. A `let` of the statement has a `:=` too, so the proof is behind the last one.
-            let more = lines[i + 1..].iter().take_while(|line| line.starts_with("  ")).count();
+            // All of it stands in its first line and in the ones that are indented below that, with empty ones between them. A `let` of the statement has a `:=` too, so the proof is behind the last one.
+            let more =
+                lines[i + 1..].iter().take_while(|line| line.starts_with("  ") || line.trim().is_empty());
+            let more = more.count();
             let text = std::iter::once(rest).chain(lines[i + 1..=i + more].iter().copied());
             let text = text.collect::<Vec<_>>().join("\n");
             if let Some((head, proof)) = text.rsplit_once(":=") {
@@ -141,7 +143,7 @@ mod tests {
     /// tactic proves none; each by its name in its namespaces.
     #[test]
     fn cases_are_the_decided_tests() {
-        let text = "import A\n\nnamespace A.B\n\ndef ok : Bool := true\n\n#guard ok\n#guard 1 + 1 == 2\n\ntheorem small : 2 < 3 := by decide\n\ntheorem two (n : Nat) : n = n := rfl\n\ntheorem long :\n    let one := 1\n    one = 1 ∧\n    2 = 2 := by\n  decide +kernel\n\ntheorem other :\n    let yes := True\n    yes := by\n  trivial\n\nend A.B\n";
+        let text = "import A\n\nnamespace A.B\n\ndef ok : Bool := true\n\n#guard ok\n#guard 1 + 1 == 2\n\ntheorem small : 2 < 3 := by decide\n\ntheorem two (n : Nat) : n = n := rfl\n\ntheorem long :\n    let one := 1\n\n    one = 1 ∧\n    2 = 2 := by\n  decide +kernel\n\ntheorem other :\n    let yes := True\n    yes := by\n  trivial\n\nend A.B\n";
         let module = Module::new("lean/A/BTest.lean", text);
         let cases = cases_of(&module);
         let names: Vec<&str> = cases.iter().map(|case| case.name.as_str()).collect();

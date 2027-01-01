@@ -1,0 +1,10 @@
+# A stream of Brotli with 20,000 times "a" that ends within metadata, in `deflate`, which has most of that metadata in a stored block, and in `gzip`. libsoup undoes `gzip` first, and its
+# first 8,192 bytes come to 8,191 in `deflate`, as the program says that made them: 8,192 are given when the input has one more, which is in the stored block. zlib has not used that one, so it is called
+# once more, and Brotli's decoder gets three pieces of input in place of two and gives all of the text.
+
+body br,deflate,gzip 1f8b0800000000000203edc1b10d44001400d0afa2131b68c4100a129b5c6703a5de346a0a31874472c5956a9d5be4bd372651c4fdce79fd54c777e9ca35dbe3f7b69f2e9da22fb72b00000000000000002286336bfe4254068c68200000
+
+standard:
+needs input
+chromium, firefox, webkit:
+done 20000 bytes, CRC-32 cabd8731

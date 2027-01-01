@@ -266,4 +266,180 @@ def bodies_that_are_given_back : Bool :=
 
 #guard bodies_that_are_given_back
 
+/-! ## Buffers and calls at their borders -/
+
+/-- What a recipient with buffers gets of a stream of `deflate` in pieces: the output, how much of the body is used, how it ends, and where its pieces of output end. -/
+def inPieces (body : ByteArray) (ends : List Nat) (rules : Rules := .firefox) : Option String × Nat × End Zlib.Error × List Nat :=
+  let (d, outEnds) := inflateIn rules body {} ends
+  (String.fromUTF8? d.output, d.used, d.ended, outEnds)
+
+/-- A stored block of DEFLATE that has a byte so many times. -/
+def storedBlock (isLast : Bool) (n : Nat) (c : Char) : ByteArray := ⟨#[if isLast then 1 else 0, n.toUInt8, 0, (255 - n).toUInt8, 255] ++ Array.replicate n c.toNat.toUInt8⟩
+
+/-- spec 062 FR16: Firefox's converter of `deflate` piece by piece: what it has given at the end of each, as much as its buffer holds and then the rest; a stream that stops in the middle; and the three ways in which one is no zlib stream: raw data, which begin again with the piece in which the wrapper was found missing, a stream
+that asks for a dictionary, and for a recipient that takes no raw data. -/
+def streams_in_pieces : Bool :=
+  let both := storedBlock false 5 'a' ++ storedBlock true 4 'b'
+  -- "aaaaabbbb" with its wrapper: two bytes before the blocks, and ADLER32 behind them.
+  let whole := (⟨#[0x78, 0x01]⟩ : ByteArray) ++ both ++ ⟨#[0x11, 0x20, 0x03, 0x6E]⟩
+  inPieces whole [25] == (some "aaaaabbbb", 25, .done, [9]) && inPieces whole [4, 9, 25] == (some "aaaaabbbb", 25, .done, [2, 9]) &&
+  -- Pieces of one byte have a buffer of three, and the piece of five bytes behind them one of fifteen.
+  inPieces whole [1, 2, 3, 4, 9, 10, 25] == (some "aaaaabbbb", 25, .done, [2, 3, 9]) && inPieces (whole.extract 0 21) [9, 21] == (some "aaaaabbbb", 21, .needsInput, [2, 9]) &&
+  inPieces both [19] == (some "aaaaabbbb", 19, .needsInput, [9]) && inPieces both [1, 7, 19] { Rules.firefox with takesRaw := false } == (some "", 0, .error .headerCheck, []) &&
+  inPieces both [19] { Rules.firefox with takesRaw := false } == (some "", 0, .error .headerCheck, []) && inPieces (hex "782000000001") [6] == (some "", 0, .error .dictionary, []) &&
+  -- "aaaaa" and then no sum but another stream: both are there, the first from the blocks with their wrapper and the second as it is read again.
+  inPieces ((⟨#[0x78, 0x01]⟩ : ByteArray) ++ storedBlock true 5 'a' ++ both) [12, 31] == (some "aaaaaaaaaabbbb", 31, .needsInput, [5, 14])
+
+#guard streams_in_pieces
+
+/-- spec 062 FR16: the buffer of Firefox's converters is three times the first piece of input, and for a longer piece three times that one if it is not twice as long yet; a piece of no bytes leaves the next one the first. What a converter gives ends where a buffer is full and where a piece of its input does, once when both are so. -/
+theorem buffers_of_converters :
+    [[], [35], [0, 4, 7], [7, 7], [1, 1], [1, 0, 2], [5, 10, 7, 16], [10, 15], [10, 16]].map buffersOf = [[], [105], [0, 12, 21], [21, 21], [3, 3], [3, 3, 6], [15, 30, 30, 48], [30, 30], [30, 48]] ∧
+    given [10, 10, 25] [4, 9, 6] = [4, 8, 10, 16, 22, 25] ∧ given [3] [0] = [1, 2, 3] ∧ given [4, 8] [4, 4] = [4, 8] ∧ given [1, 3, 4] [1, 1, 1] = [1, 2, 3, 4] ∧ given [1, 3, 9] [2, 2, 2] = [1, 3, 5, 7, 9] ∧ lengthsOf [1, 7, 19] = [1, 6, 12] := by
+  decide +kernel
+
+/-- spec 062 FR16: the header of a gzip member that Firefox takes before its first piece: ten bytes, two and the field for FEXTRA, a name and a comment each with the zero that ends it, and two for FHCRC; each alone and all of them. A body that ends before its header does counts as one with ten. -/
+def headers_of_gzip : Bool :=
+  let of (flags : UInt8) (rest : List UInt8) := gzipHeader (member flags rest.toByteArray)
+  -- CRC16 is the lower half of the CRC-32 of all that comes before it.
+  let checked (flags : UInt8) (rest : List UInt8) := let crc := Crc32.of ((member flags rest.toByteArray).extract 0 (10 + rest.length)); of flags (rest ++ [crc.toUInt8, (crc / 256).toUInt8])
+  of 0 [] == 10 && of 1 [] == 10 && checked 2 [] == 12 && of 4 [3, 0, 7, 8, 9] == 15 && of 8 [65, 66, 0] == 13 && of 16 [65, 0] == 12 && checked 30 [3, 0, 7, 8, 9, 65, 66, 0, 65, 0] == 22 && gzipHeader (member.extract 0 9) == 10
+
+#guard headers_of_gzip
+
+/-- spec 062 FR16: where the pieces of output end that the decoders give when they are called as libsoup calls them: for bodies in pieces that end at some places, with room for so many bytes. The places are those that Brotli 1.2.1 and zlib 1.4 gave in such calls, for 60,000 bodies by chance of which these tell most of the single changes of the functions here
+from them. The last three have a window of 1,008 bytes and 16 more, and bytes as they are: as many as both, one more, and some more. -/
+def calls_as_the_decoders_take_them : Bool :=
+  let of (coding : Coding) (room : Nat) (body : ByteArray) (ends : List Nat) := (undoInCalls { Rules.webkit with givesBack := false } room none {} coding body ends).2
+  let plain (head : String) (n : Nat) : ByteArray := (hex? head).getD .empty ++ ⟨Array.replicate n 0x61⟩
+  -- A piece that ends in a stored block, a byte behind what there is room for and with it: zlib is called once more for the byte that it could not copy.
+  let stored := hex "7801011200edff9b78de53a950b891647a86a7965f038fb8e15c3209b2"
+  of .deflate 2 stored [24, 29] == [2, 4, 6, 8, 10, 12, 14, 16, 17, 18] && of .deflate 2 stored [25, 29] == [2, 4, 6, 8, 10, 12, 14, 16, 18] && of .deflate 1 (hex "000200fdff6162010200fdff6364") [6, 7, 11, 12, 13, 14] == [1, 2, 3, 4] &&
+  of .br 1 (hex "510c0004aeeb4a4803") [3, 9] == [1, 2, 3, 4] && of .deflate 1 (hex "ab8500") [3] == [1, 2, 3, 4, 5, 6, 7] && of .deflate 7 (hex "53768502f36eed9e3e2120842100") [5, 12, 14] == [7, 10, 17, 24, 26] &&
+  of .br 2 (hex "5110000461476f451d03") [1, 2, 10] == [2, 4, 5] && of .br 2 (hex "5110000461476f451d03") [] == [2, 4, 5] && of .br 2048 (hex "31") [1] == [] && of .br 64 (hex "31400004b36086") [3, 7] == [3] &&
+  of .br 1 (plain "21fc0f04" 1024) [1028] == (List.range 1024).map (· + 1) && of .br 512 (plain "21001004" 1025) [1028, 1029] == [512, 1024] && of .br 512 (plain "212c1104" 1100) [1029, 1104] == [512, 1024, 1100]
+
+#guard calls_as_the_decoders_take_them
+
+/-- spec 062 FR16: how many bytes zlib 1.4 has used after one call with room for 0, 1, 2 and more bytes: of "abcd" in one stored block and in two, of "aaaa" by a literal and a copy, and of bytes with long codes, as they are, in a zlib stream and in gzip members. -/
+def bytes_that_zlib_has_used : Bool :=
+  let raw (body : String) := (List.range 5).map (usedWithoutRoom (Deflate.format .zlib .empty) some {} ((hex? body).getD .empty))
+  let zlib (body : String) := (List.range 5).map (usedWithoutRoom (Zlib.format .zlib []) (fun | .body _ _ s => some s | _ => none) {} ((hex? body).getD .empty))
+  let gzip (body : String) := (List.range 5).map (usedWithoutRoom (Gzip.format .zlib {}) (fun | .body _ s => some s | _ => none) {} ((hex? body).getD .empty))
+  raw "010400fbff61626364" == [5, 6, 7, 8, 9] && raw "000200fdff6162010200fdff6364" == [5, 6, 12, 13, 14] && raw "4b040200" == [2, 3, 3, 3, 4] &&
+    -- Seven times 0xFF, whose code has nine bits: the sixth ends a bit behind the seventh byte.
+    (List.range 9).map (usedWithoutRoom (Deflate.format .zlib .empty) some {} (hex "fbffffffffffffff0300")) == [2, 3, 4, 5, 6, 8, 9, 10, 10] && zlib "7801010400fbff6162636403d8018b" == [7, 8, 9, 10, 15] &&
+    gzip "1f8b0800000000000003010400fbff6162636411cd82ed04000000" == [15, 16, 17, 18, 27] && gzip "1f8b08000000000002034b4c4c4c040045e598ad04000000" == [12, 13, 14, 15, 24]
+
+#guard bytes_that_zlib_has_used
+
+/-- spec 062 FR16: the pieces of a body, of which the first comes with the head of its response and has a byte at least, and the others have as much as there is room for; each place once, and the last one where the body ends. -/
+theorem pieces_of_a_body :
+    let of (first room size : Nat) := { Rules.webkit with comesFirst := first }.pieces room size
+    of 8192 1 3 = [3] ∧ of 1 1 5 = [1, 2, 3, 4, 5] ∧ of 0 2 5 = [1, 3, 5] ∧ of 1 0 2 = [1] ∧ of 2 3 2 = [2] ∧ of 2 3 5 = [2, 5] ∧ of 2 3 6 = [2, 5, 6] ∧ of 2 3 0 = [0] ∧
+    -- A decoder whose window of five bytes is full once more than what it has given is called again; with nine of ten bytes it is not, and the last three stay.
+    brotliCalls 3 5 id [(10, 10)] = [3, 6, 9, 10] ∧ brotliCalls 3 5 id [(9, 9)] = [3, 6] ∧ zlibCalls 3 id [(2, 2), (9, 9)] = [2, 5, 8, 9] ∧ zlibCalls 3 id [] = [] ∧
+    -- Without any room nothing comes, however often it is called: once for each byte, for each piece, and once more.
+    brotliCalls 0 5 id [(10, 10)] = List.replicate 12 0 ∧ zlibCalls 0 id [(10, 10)] = List.replicate 12 0 := by
+  decide +kernel
+
+/-! ## Frames of Zstandard as the browsers decode them -/
+
+/-- spec 062 FR16: how much room a frame needs that comes in pieces, and whether it fits into what there is: by its header, a skippable one by the size of its data, and one that is cut short by nothing. -/
+def rooms_by_their_frames : Bool :=
+  let skippable := hex "502a4d180500000001020304 05"
+  -- Windows of 1 KB, twice a block of as much, and 64 bytes; and no more than the content, when that is there.
+  needs (frame 10) 0 == 3136 && needs (sized 10 100) 0 == 100 && needs ((⟨#[9]⟩ : ByteArray) ++ sized 10 100) 8 == 100 && needs skippable 0 == 5 && needs (hex "502a4d18ffffffff") 0 == 1088 && needs (hex "502a4d1805000010") 0 == 1088 &&
+  [hex "28b52ffd", hex "28b52f", hex "502a4d18050000", hex "01020304", .empty].all (needs · 0 == 0) &&
+  fits 100 (sized 10 100) 0 && !fits 99 (sized 10 100) 0 && !fits 99999 (frame 10) 0 && !fits 99999 skippable 0 && !fits 99999 (hex "28b52ffd") 0 && !fits 99999 .empty 0
+
+#guard rooms_by_their_frames
+
+/-- spec 062 FR2, FR16: a limit stops a frame that is decoded at once, when all of it is there, and one that is cut short comes in pieces: so a window of 4 GB, which a frame that says its size can have, is no error of the first, and its output stops where the limit has it. A window of 2³² bytes is too large also there. -/
+def limits_of_frames : Bool :=
+  let few (rules : Rules) (body : ByteArray) := let d := decode ["zstd"] body { output := some 3 } rules; (d.ended, d.output.size)
+  let cut := (sized 10 100).extract 0 12
+  few .chromium (sized 24 100) == (.limit .output, 3) && few .chromium (sized 10 100) == (.limit .output, 3) && (few .chromium cut).2 == 0 && (few .firefox (sized 24 100)) == (.limit .output, 3) &&
+  -- Window_Descriptor 0xB0 is 2³², and 0xAF the one before it, 15/8 of 2³¹.
+  let wide (descriptor : UInt8) : ByteArray := ⟨#[0x28, 0xB5, 0x2F, 0xFD, 0x80, descriptor, 1, 0, 0, 0, 0x0B, 0, 0, 0x61]⟩
+  get .chromium ["zstd"] (wide 0xAF) == some "a".toUTF8 && get .chromium ["zstd"] (wide 0xB0) == none && get .firefox ["zstd"] (wide 0xAF) == some "a".toUTF8 && get .firefox ["zstd"] (wide 0xB0) == none &&
+  -- And one of 2³² - 1 bytes isn't, in a frame that says so much content for a recipient with room for it, and has one byte.
+  (decode ["zstd"] (hex "28b52ffd a0 ffffffff 090000 61") {} { Rules.chromium with room := 2 ^ 32 - 1 }).ended == .error (.zstd .contentSize)
+
+#guard limits_of_frames
+
+/-- spec 062 FR16: what a recipient chooses by itself, by the names of `Rules`: the texts' choices, and those of the browsers that no other test here has. The room of Chromium's and Firefox's decoders, the window that Firefox takes for a dictionary of any size, and that the loops for a fast processor are there. -/
+def choices_by_their_names : Bool :=
+  let r := Rules.standard
+  !r.hasCases && !r.keepsFiles && !r.looksAtBytes && r.hasMembers && !r.takesCut && !r.takesCutHeader && r.readsCutHeader && !r.ignoresRest && !r.takesRaw && !r.hasBuffers && r.givesAtATime.isNone && !r.givesBack && r.room == 0 && r.isFast && r.comesWhole &&
+    r.isHeldToHash && r.readsDczHeader && r.comesFirst == 8192 && Rules.chromium.room == 65536 && Rules.firefox.room == 131072 && [0, 1, 2 ^ 27].all (Rules.firefox.dczWindow · == 2 ^ 23) && !Rules.firefox.readsCutHeader &&
+    Rules.chromium.looksAtBytes && Rules.firefox.looksAtBytes && !Rules.webkit.looksAtBytes
+
+#guard choices_by_their_names
+
+/-- spec 062 FR16: how much of a body is used when it fails or when there is no more: nothing where no stream begins, whatever the reason is, and with a wrapper that was put in front of raw data only what the body has. -/
+def bytes_that_are_used : Bool :=
+  let used (rules : Rules) (name : String) (body : ByteArray) (known : Option DictionaryCoding.Raw := none) := (decode [name] body {} rules known).used
+  let known : DictionaryCoding.Raw := { content := "abcdefgh".toUTF8, hash := ⟨Array.replicate 32 0xAB⟩ }
+  let header : ByteArray := ⟨#[0xFF, 0x44, 0x43, 0x42] ++ Array.replicate 32 0xAB⟩
+  used .chromium "deflate" raw == 7 && used .chromium "gzip" hello == 0 && used .standard "dcb" header == 0 && used .standard "dcz" header == 0 && used .standard "dcz" header (some { known with content := "abc".toUTF8 }) == 0 &&
+  used .firefox "dcb" (header.extract 0 35) (some known) == 0 && used .standard "dcb" (header.extract 0 35) (some known) == 0 && used .standard "dcb" (header.set! 0 0) (some known) == 0 && used .standard "dcb" (header.set! 9 0) (some known) == 0 && used .standard "dcb" header (some known) == 36 &&
+  used .firefox "dcb" header (some known) == 36 && (decode (List.replicate 11 "gzip") member {} .chromium).used == 0
+
+#guard bytes_that_are_used
+
+/-- spec 062 FR16: of two codings that both go wrong a page sees the error of the one that was applied last, which is undone first; each recipient by its own way: all at once, in buffers and in calls. The texts' recipient looks at all of a member. -/
+def errors_of_two_codings : Bool :=
+  -- A gzip member whose CRC-32 is another one and that has no gzip member inside; and one that is right around a member that is not.
+  let inner := member (check := 0x83)
+  let outer (content : ByteArray) : ByteArray := ⟨#[0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 3, 1, content.size.toUInt8, 0, (255 - content.size).toUInt8, 255]⟩ ++ content ++ ⟨Array.replicate 8 0⟩
+  let of (rules : Rules) (body : ByteArray) := (decode ["gzip", "gzip"] body {} rules).ended
+  let strict (rules : Rules) : Rules := { rules with gzip := {}, givesBack := false, takesCut := false }
+  [Rules.standard, .chromium, .firefox, .webkit].all (fun rules => of (strict rules) (outer hello) == .error (.gzip .dataCheck) && of (strict rules) inner == .error (.gzip .dataCheck)) &&
+    [Rules.chromium, .firefox, .webkit].all fun rules => of { strict rules with gzip := { trailer := false } } (outer hello) == .error (.gzip .identification)
+
+#guard errors_of_two_codings
+
+/-- spec 062 FR16: a body in `gzip` with one byte that no member begins with: a recipient that looks at each byte by itself has the error, and one that takes two at a time asks for more. -/
+def first_bytes_of_gzip : Bool :=
+  let of (rules : Rules) (body : List UInt8) := (decode ["gzip"] body.toByteArray {} { rules with takesCut := false }).ended
+  [Rules.chromium, .firefox].all (fun rules => of rules [0] == .error (.gzip .identification) && of rules [0x1F] == .needsInput && of rules [0x1F, 0] == .error (.gzip .identification) && of rules [0x1F, 0x8B, 7] == .error (.gzip .method)) &&
+    [Rules.standard, .webkit].all (fun rules => of { rules with givesAtATime := none } [0] == .needsInput && of { rules with givesAtATime := none } [0x1F, 0] == .error (.gzip .identification))
+
+#guard first_bytes_of_gzip
+
+/-- spec 062 FR16: a stream of `deflate` whose second piece fills its buffer twelve times: "a" and 259 times "b", where a piece of four bytes gives the "a", and the next of seven bytes has a buffer of 21. With a wrong ADLER32 what was in the buffer then is lost; a recipient that takes raw data begins again with the second piece. And a stream that
+is read again twice, since its second and its third piece each begin a new one while the one before still has two bytes to come. -/
+def buffers_of_a_piece : Bool :=
+  let text : ByteArray := ⟨#[0x61] ++ Array.replicate 259 0x62⟩
+  let sum := (Adler32.of text).toNat
+  let body (sum : Nat) : ByteArray := hex "7801 4b4c1a0500" ++ ⟨#[(sum / 2 ^ 24).toUInt8, (sum / 2 ^ 16).toUInt8, (sum / 2 ^ 8).toUInt8, sum.toUInt8]⟩
+  let full := (List.range 12).map fun k => 1 + 21 * (k + 1)
+  let strict := { Rules.firefox with takesRaw := false }
+  let (right, rightEnds) := inflateIn .firefox (body sum) {} [4, 11]
+  let (wrong, wrongEnds) := inflateIn strict (body (sum + 1)) {} [4, 11]
+  let (again, againEnds) := inflateIn .firefox (body (sum + 1)) {} [4, 11]
+  right.ended == .done && right.output == text && rightEnds == [1] ++ full ++ [260] && wrong.ended == .error .dataCheck && wrong.output == text.extract 0 253 && wrongEnds == [1] ++ full &&
+    again.output.extract 0 253 == text.extract 0 253 && againEnds.take 13 == [1] ++ full &&
+  -- Places that stop before the body does: what comes behind them is given at the end, without more output.
+  inPieces (hex "7801 01 0500 faff" ++ "abcde".toUTF8 ++ hex "05c801f0") [8, 9] == (some "ab", 16, .done, [1, 2, 2]) &&
+  let cut (isLast : Bool) (n : Nat) (c : Char) (count : Nat) := (storedBlock isLast n c).extract 0 (5 + count)
+  inPieces (hex "7801" ++ cut false 5 'a' 3 ++ cut false 6 'b' 4 ++ storedBlock true 3 'c') [10, 19, 27] == (some "aaabbbbccc", 27, .needsInput, [3, 7, 10])
+
+#guard buffers_of_a_piece
+
+/-- spec 062 FR16: frames of a body that come in pieces, one after the other. The decoder keeps the largest buffer that it had: the third frame says that it has 256 bytes and has 1,000, which a buffer for 256 shows at once, and one of 3,136 from the frame before only at the end. -/
+def buffers_that_are_kept : Bool :=
+  let pieces := { Rules.chromium with comesWhole := false }
+  let third : ByteArray := ⟨#[0x28, 0xB5, 0x2F, 0xFD, 0x40, 0x00, 0x00, 0x00, 0x41, 0x1F, 0x00] ++ Array.replicate 1000 0x62⟩
+  let of (body : ByteArray) := let d := decode ["zstd"] body {} pieces; (d.ended, d.output.size)
+  of third == (.error (.zstd .contentSize), 256) && of (sized 10 3 ++ third) == (.error (.zstd .contentSize), 3 + 256) && of (sized 10 3 ++ frame 10 ++ third) == (.error (.zstd .contentSize), 3 + 5 + 999) &&
+  -- A body of frames ends where the last one does, also for a recipient that takes none which is cut.
+  (decode ["zstd"] (frame 10) {} { Rules.chromium with takesCut := false }).ended == .done && (decode ["zstd"] (frame 10 ++ frame 10) {} { Rules.chromium with takesCut := false }).ended == .done &&
+  -- For one that doesn't look at the header of `dcz`, a body of nothing ends before its first frame, and not in a header.
+  let known : DictionaryCoding.Raw := { content := "abcdefgh".toUTF8, hash := ⟨Array.replicate 32 0xAB⟩ }
+  (decode ["dcz"] .empty {} { Rules.firefox with takesCutHeader := false } known).ended == .done && (decode ["dcz"] .empty {} { Rules.firefox with takesCut := false } known).ended == .needsInput
+
+#guard buffers_that_are_kept
+
 end Compression.Coding.CodingTest

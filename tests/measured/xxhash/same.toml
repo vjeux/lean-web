@@ -1,0 +1,3 @@
+# Single changes of this entry's Lean that nobody can tell from the original (spec 004 FR13), a line for each by its name: what was there and what is there with the change, why no input shows a difference, and the lane that has read the line, with a number
+# of the definition and of the line as they were then. `cargo xtask mutate --sign <lane> <entry>` writes the last two. A lane writes `why` for its own text, and another one reads it.
+"Compression.XxHash.Key.parts neighbor/4" = { was = "0", now = "1", why = "This is the seed for a large input with both, which has a secret of its own. The functions for large inputs, `Gen.XxHash.Xxh3.XXH3_64_large` and `XXH3_128_large` and what goes before them, take the secret and no seed." }
