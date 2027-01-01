@@ -26,6 +26,9 @@ Compiled code is faster than its definition in one way that needs no entry here:
 - `Ecma.Machine.earlyErrorsIn_eq`, for the early error rules of a tree, which are found while going along it, without a list of all its nodes;
 - `Utf16.ofUnits_eq` and `log2_eq_nat`, for packing code units and for the highest bit of a number;
 - `Raster.widen_eq` and `Raster.narrow_eq`, for the conversions between binary32 and binary64: a few operations on the bits, in the place of a mantissa and an exponent of any size.
+- `Raster.Real.quotient_eq`, `Raster.Real.Interval.mul_eq` and `Raster.Real.Interval.div_eq`, for the quotient of two numbers as one division of integers, and for bounds that are one number, which have fewer products and quotients;
+- `Shaders.Wgsl.linearOver_eq`, for the linear numbers of sRGB, which come from tables that are made once;
+- `Protocol.Json.bytesOfHex?_eq` and `Protocol.Json.hexOf_eq`, for the hexadecimal digits of bytes, which go along the string and the bytes without a list of either;
 - `EcmaEngine.Pairs.set_eq`, for the properties of an object and the bindings of an Environment Record: with more than 16 keys they go over from a list to a table;
 - the theorems `…_eq` beside the operations of `EcmaEngine.Store` whose names end with `Knowing`: they keep what is known of Lists that were asked for elements by their keys, and give the same store;
 - `Ecma.Machine.lookFor_eq`, `lookForFirst_eq`, `positionOf_eq`, `containsOf_eq` and `haveDuplicates_eq`, for what steps ask of the elements of a List by their keys: with 16 elements and more they ask the model where it has a key;

@@ -318,7 +318,7 @@ def parametersFor (parameters : List FormalParameter) (count : Nat) : Option (Li
   match parameters with
   | [.one _ type, .more, .one last _] =>
     let isAny := last = "eN"
-    let isThis := (last.drop 1).toNat? = some count
+    let isThis := last = "e" ++ toString count
     if count > 0 ∧ (isAny ∨ isThis) then some (List.replicate count type, if isAny then [("N", .count (.is count))] else []) else none
   | all => do
     let types ← all.mapM fun | .one _ type => some type | .more => none

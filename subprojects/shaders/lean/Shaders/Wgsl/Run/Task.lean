@@ -116,8 +116,7 @@ def error (e : DynamicError) : Run Unit := modify fun s => { s with errors := e 
 /-- A value that was worked out while the shader runs, where nothing is an error. -/
 def ofEvaluated {α : Type} : Evaluated α → Run α
   | .ok a => pure a
-  | .error (.unsupported what) => stop what
-  | .error f => stop (reprStr f)
+  | .error f => stop f.said
 
 /-- What a part of an invocation does if it asks for nothing. -/
 def alone {α : Type} (r : Run α) (s : Private) : Option (α × Private) := match r s with

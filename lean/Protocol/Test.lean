@@ -35,4 +35,20 @@ theorem strings_that_are_refused :
     (["\"\n\"", "\"\x00\"", "\"\x1f\""].map wrong).all (· = some "control character in a string") := by
   decide +kernel
 
+/-- spec 004 FR18: what is printed: a string with something to escape and one without, also as the name of a field, and values in each other. Reading it gives the value again. -/
+def texts_of_answers : Bool :=
+  let inner : Json := .obj [("plain", .str "é 😀"), ("a\"b", .str "\\ \x00\x1f\n"), ("n", .arr [.num (-7), .num 0, .null, .bool true, .bool false]), ("e", .arr []), ("o", .obj [])]
+  toString inner = "{\"plain\":\"é 😀\",\"a\\\"b\":\"\\\\ \\u0000\\u001f\\u000a\",\"n\":[-7,0,null,true,false],\"e\":[],\"o\":{}}" &&
+    (read (toString inner)).toOption.map toString == some (toString inner)
+
+#guard texts_of_answers
+
+/-- spec 004 FR18: bytes go as hexadecimal digits, in capitals or not, and what is no whole number of pairs of digits is none. -/
+def bytes_in_digits : Bool :=
+  let bytes : List UInt8 := [0, 9, 10, 127, 171, 255]
+  (ofHex ⟨bytes.toArray⟩).str? = some "00090a7fabff" && (hex? (.str "00090A7fabFF")).map (·.toList) = some bytes && (hex? (.str "")).map (·.size) = some 0 &&
+    ["0", "000", "0g", "g0", "00 0", "é0"].all fun text => (hex? (.str text)).isNone
+
+#guard bytes_in_digits
+
 end Protocol.Json.Test

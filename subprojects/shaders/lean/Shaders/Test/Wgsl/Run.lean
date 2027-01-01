@@ -60,7 +60,11 @@ def programs_leave_their_results : Bool := programs.all fun (declarations, body,
 def runs_stop_at_their_limit : Bool :=
   let body := "for (var j = 0u; j < 100u; j++) { a[0] += 1u; }"
   let stopped (mostRequests : Nat) : Option (Option String) := (outcome "" body [0] (choices := { mostRequests })).map (·.stopped)
-  stopped 50 = some (some tooManyRequests) ∧ stopped 1000 = some none
+  -- Workgroups after each other have as many requests each.
+  let count (groups atOnce : Nat) : Option (Option String) := match createModule "@group(0) @binding(0) var<storage, read_write> a: array<atomic<u32>>; @compute @workgroup_size(1) fn main() { atomicAdd(&a[0], 1); atomicAdd(&a[0], 1); }" with
+    | .error _ => none
+    | .ok c => (createStage c.program "main").toOption.map fun stage => (dispatch stage (groups, 1, 1) [("a", bufferOf [0])] { mostRequests := 10, atOnce }).stopped
+  stopped 50 = some (some tooManyRequests) ∧ stopped 1000 = some none ∧ count 20 2 = some none ∧ count 20 20 = some (some tooManyRequests)
 
 #guard runs_stop_at_their_limit
 

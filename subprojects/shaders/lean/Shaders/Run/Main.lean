@@ -1,6 +1,6 @@
 import Shaders.DataFormat.Pvrtc
 import Shaders.Run.Glsl
-import Shaders.Run.Textures
+import Shaders.Run.Known
 
 /-!
 # The program that answers about shaders
@@ -100,70 +100,38 @@ def readBound (one : Json) : Except String Bound := do
   | _, some _ => return { place, what := .sampler (← one.get "sampler" Json.nat?) }
   | _, _ => return { place, what := .buffer (← one.get "buffer" Json.nat?) (← one.get "offset" Json.nat?) (← one.get "size" Json.nat?) }
 
-/-- The device with what a pass works with, too. -/
-structure Gpu extends Device where
-  textures : Textures := {}
+/-- The places whose parts of buffers overlap. -/
+def overlaps (bound : List Bound) : List ((Nat × Nat) × (Nat × Nat)) :=
+  let named := bound.zipIdx.filterMap fun (b, i) => match b.what with
+    | .buffer id offset size => some (i, b.place, id, offset, size)
+    | _ => none
+  named.flatMap fun (i, a, x, start, size) => named.filterMap fun (j, b, y, start', size') => if i < j ∧ x = y ∧ start < start' + size' ∧ start' < start + size then some (a, b) else none
+
+/-- A stage that is made, with what it is made of. -/
+structure MadeStage where
+  of : StageOf
+  is : ShaderStage
+  isOf : of.made = .ok is
+
+/-- The same for a pipeline, and the vertex buffers that it reads. -/
+structure MadePipeline where
+  of : PipelineOf StageOf
+  is : RenderPipeline
+  isOf : of.made = .ok is
+  layouts : List (Option VertexBuffer)
+
+/-- A device for a test, whose objects are known by their numbers, and what is known from before. -/
+structure Gpu where
+  support : Support := {}
+  modules : Std.HashMap Nat (Marked ModuleOf) := {}
+  stages : Std.HashMap Nat MadeStage := {}
+  pipelines : Std.HashMap Nat MadePipeline := {}
+  buffers : Std.HashMap Nat (Marked Buffer) := {}
+  textures : Std.HashMap Nat TextureOf := {}
   samplers : Std.HashMap Nat SamplerState := {}
-  pipelines : Std.HashMap Nat (RenderPipeline × List (Option VertexBuffer)) := {}
+  known : Known := {}
 
-namespace Gpu
-
-/-- A texture that has changed. -/
-def withTexture (d : Gpu) (id : Nat) (change : TextureOf → TextureOf) : Gpu := { d with textures := d.textures.modify id change }
-
-/-- Whether a variable at this place is a storage texture, whose texels stay as they are in memory. -/
-def isStorage (stages : List ShaderStage) (place : Nat × Nat) : Bool := stages.any fun stage => stage.variables.any fun v => v.binding = some place && match v.store with
-  | .texture (.storage ..) => true
-  | _ => false
-
-/-- The device that knows what shaders see of the textures that they only read. -/
-def looking (d : Gpu) (stages : List ShaderStage) (bound : List Bound) : Gpu :=
-  let views := bound.filterMap fun b => match b.what with
-    | .view v => if isStorage stages b.place then none else some v
-    | _ => none
-  { d with textures := d.textures.looking views }
-
-/-- What a shader finds at a place; none if there is nothing with that number. -/
-def resource? (d : Gpu) (stages : List ShaderStage) (b : Bound) : Option Resource := match b.what with
-  | .buffer id offset size => some (.buffer (((d.buffers[id]?).getD #[]).extract (offset / 2) ((offset + size) / 2)))
-  | .view v => (if isStorage stages b.place then d.textures.image? v else (d.textures.seen? v).or (d.textures.image? v)).map fun image => .handle (.texture image)
-  | .sampler id => (d.samplers[id]?).map fun s => .handle (.sampler s)
-
-/-- spec 067 FR9, FR15: what a shader reads of a view is what its texture has now, though a view is worked out only once for all draws in between. -/
-theorem views_are_read (d : Gpu) (stages : List ShaderStage) (b : Bound) (v : View) (image : Image) (hb : b.what = .view v) (h : d.resource? stages b = some (.handle (.texture image))) :
-    ∃ own, d.textures.image? v = some own ∧ ∀ a, image.read? a = own.read? a := by
-  simp only [resource?, hb, Option.map_eq_some_iff, Resource.handle.injEq, Handle.texture.injEq, exists_eq_right] at h
-  split at h
-  · exact ⟨image, h, fun _ => rfl⟩
-  · cases hs : d.textures.seen? v with
-    | none => rw [hs, Option.none_or] at h; exact ⟨image, h, fun _ => rfl⟩
-    | some kept =>
-      rw [hs, Option.some_or] at h
-      obtain ⟨own, ho, e⟩ := d.textures.seen_is_of_now v kept hs
-      exact ⟨own, ho, fun a => by rw [← Option.some.inj h, e]; exact texels_are_seen own a⟩
-
-/-- What is bound, for the shaders. -/
-def bindings? (d : Gpu) (stages : List ShaderStage) (bound : List Bound) : Option Bindings := bound.mapM fun b => (d.resource? stages b).map (b.place, ·)
-
-/-- Put back what some stages could write to. -/
-def putBack (d : Gpu) (stages : List ShaderStage) (bound : List Bound) (after : Bindings) : Gpu := (bound.zip after).foldl (init := d) fun d (b, _, r) =>
-  let isWritten : Bool := stages.any fun stage => stage.variables.any fun v => v.binding = some b.place && match v.store with
-    | .texture (.storage _ _ _ (.is mode)) => mode ≠ .read
-    | _ => v.space = .storage ∧ v.access ≠ .read
-  if !isWritten then d
-  else match b.what, r with
-    | .buffer id offset _, .buffer part =>
-      { d with buffers := d.buffers.modify id fun whole => (whole.extract 0 (offset / 2)) ++ part ++ whole.extract (offset / 2 + part.size) whole.size }
-    | .view v, .handle (.texture t) => d.withTexture v.texture (v.putBack · t)
-    | _, _ => d
-
-/-- The variables whose parts of buffers overlap. -/
-def overlaps (stage : ShaderStage) (bound : List Bound) : List (String × String) :=
-  let named := stage.variables.filterMap fun v => (bound.find? fun b => some b.place = v.binding).bind fun b => match b.what with
-    | .buffer id offset size => some (v.name, id, offset, size)
-    | _ => none
-  named.flatMap fun (a, x, start, size) => named.filterMap fun (b, y, start', size') => if a < b ∧ x = y ∧ start < start' + size' ∧ start' < start + size then some (a, b) else none
-
+/-- What a run leaves, for who asks. -/
 private def said (errors : List DynamicError) (isUnsure : Bool) (more : List (String × Json) := []) : Json :=
   .obj ([("errors", .arr (errors.map fun e => .str (reprStr e))), ("isUnsure", .bool isUnsure)] ++ more)
 
@@ -179,82 +147,110 @@ private def verdict : Verdict → Json
   | .exactInside => .str "exact"
   | .consistentWithBounds => .str "bounds"
 
+namespace Gpu
+
+def given? (d : Gpu) (b : Bound) : Option ((Nat × Nat) × Given) := (b.place, ·) <$> match b.what with
+  | .buffer id offset size =>
+    let whole := (d.buffers[id]?).getD default
+    some (.buffer (if offset = 0 ∧ whole.is.size ≤ size / 2 then whole else { is := whole.is.extract (offset / 2) ((offset + size) / 2) }))
+  | .view v => ((d.textures[v.texture]?).bind v.sight?).map fun s => .view { is := s }
+  | .sampler id => (d.samplers[id]?).map .sampler
+
+/-- What is bound, if all of it is there. -/
+def around? (d : Gpu) (bound : List Bound) (immediates : ByteArray) : Option Around := (bound.mapM d.given?).map fun bound => { bound, immediates }
+
+/-- Put back what a run has left in what was bound. -/
+def putBack (d : Gpu) (bound : List Bound) (l : Left) : Gpu := bound.foldl (init := d) fun d b => match b.what, l.written.lookup b.place with
+  | .buffer id offset _, some (.buffer part) =>
+    { d with buffers := d.buffers.modify id fun whole =>
+        if offset = 0 ∧ part.is.size = whole.is.size then part else whole.change fun whole => whole.extract 0 (offset / 2) ++ part.is ++ whole.extract (offset / 2 + part.is.size) whole.size }
+  | .view v, some (.view planes) => { d with textures := d.textures.modify v.texture fun t => match v.aspectOf t with
+      | none => t
+      | some aspect => planes.zipIdx.foldl (init := t) fun t (layers, i) => layers.zipIdx.foldl (init := t) fun t (plane, k) => t.put (v.firstLevel + i) (v.firstLayer + k) aspect.name plane }
+  | _, _ => d
+
 /-- Run a compute shader. `theirs` has what something else has in some of the buffers after the same run, by their places: each is held to what is allowed (spec 067 FR13). -/
-def dispatch (d : Gpu) (stage : ShaderStage) (count : Nat × Nat × Nat) (bound : List Bound) (immediates : ByteArray) (theirs : List ((Nat × Nat) × ByteArray) := []) : Json × Gpu :=
-  let d := d.looking [stage] bound
-  match d.bindings? [stage] bound with
-  | none => (Protocol.unsupported "what is bound", d)
-  | some bindings =>
-    let (buffers, handles) := resourcesOf stage bindings (writeBytes (.zero immediates.size) 0 immediates)
-    let o := Wgsl.dispatch stage count buffers { overlaps := overlaps stage bound } handles
-    match o.stopped with
-    | some what => (stoppedBy what, d)
-    | none =>
-      let verdicts := theirs.map fun (place, bytes) => match stage.variables.find? (·.binding = some place) with
-        | some v => verdict (o.check v.name (numbersIn 2 bytes))
-        | none => .null
-      (said o.errors o.isUnsure (if theirs.isEmpty then [] else [("verdicts", .arr verdicts)]), d.putBack [stage] bound (bindings.after stage o))
+def dispatch (d : Gpu) (made : MadeStage) (count : Nat × Nat × Nat) (bound : List Bound) (immediates : ByteArray) (theirs : List ((Nat × Nat) × ByteArray) := []) : Json × Gpu := match d.around? bound immediates with
+  | none => (Protocol.unsupported nothingIsBound, d)
+  | some around => match d.known.dispatch { stage := made.of, count, overlaps := overlaps bound, around } made.is made.isOf with
+    | (⟨l, _⟩, known) =>
+      let d := { d with known }
+      match l.stopped with
+      | some what => (stoppedBy what, d)
+      | none =>
+        let verdicts := theirs.map fun (place, bytes) =>
+          if !l.errors.isEmpty ∨ l.isUnsure then verdict .consistentWithBounds
+          else match l.written.lookup place, around.bound.lookup place with
+            | some (.buffer b), _ | _, some (.buffer b) => verdict (b.is.compare (numbersIn 2 bytes))
+            | _, _ => .null
+        (said l.errors l.isUnsure (if theirs.isEmpty then [] else [("verdicts", .arr verdicts)]), d.putBack bound l)
 
-/-- The attachments of a pass. -/
-structure Pass where
-  colors : List (Option Target) := []
-  depthStencil : Option Target := none
-
-def attachment? (d : Gpu) (a : Target) (aspect : String) : Option (Aspect × Attachment) := do
-  let t ← d.textures.all[a.view.texture]?
+/-- What an attachment is made of, with its aspect. -/
+def ground? (d : Gpu) (a : Target) (aspect : String) : Option (Aspect × Ground) := do
+  let t ← d.textures[a.view.texture]?
   let own ← if aspect = "all" then a.view.aspectOf t else (aspectsOf t.format).find? (·.name = aspect)
-  return (own, ← a.attachment t own)
+  return (own, ← a.ground? t own)
 
-def putAttachment (d : Gpu) (a : Option Target) (own : Option (Aspect × Attachment)) (after : Option Attachment) : Gpu := match a, own, after with
-  | some a, some (aspect, _), some after => d.withTexture a.view.texture (a.putBack · aspect after)
+def putPlane (d : Gpu) (a : Option Target) (own : Option (Aspect × Ground)) (after : Option (Marked Plane)) : Gpu := match a, own, after with
+  | some a, some (aspect, _), some after => { d with textures := d.textures.modify a.view.texture fun t => t.put a.view.firstLevel a.view.firstLayer aspect.name after }
   | _, _, _ => d
 
 /-- Draw into the attachments of a pass. `theirs` has the texels that something else has in the color attachments after the same draw, and in the depth and the stencil behind them; each is held to what is allowed
 (spec 067 FR13). -/
-def draw (d : Gpu) (p : RenderPipeline) (s : RenderState) (call : DrawCall) (pass : Pass) (bound : List Bound) (theirs : List (Option ByteArray) := []) : Json × Gpu :=
-  let stages := p.vertex :: p.fragment.toList
-  let d := d.looking stages bound
-  match d.bindings? stages bound with
-  | none => (Protocol.unsupported "what is bound", d)
-  | some bindings =>
-    let colors := pass.colors.map fun a => a.bind fun a => d.attachment? a "all"
-    let depth := pass.depthStencil.bind fun a => d.attachment? a "depth-only"
-    let stencil := pass.depthStencil.bind fun a => d.attachment? a "stencil-only"
-    let o := Render.draw p { s with bindings } call { colors := colors.map (·.map (·.2)), depthStencil := { depth := depth.map (·.2), stencil := stencil.map (·.2) } }
-    match o.stopped with
-    | some what => (stoppedBy what, d)
-    | none =>
-      let d := (pass.colors.zip (colors.zip o.attachments.colors)).foldl (init := d) fun d (a, own, after) => d.putAttachment a own after
-      let d := d.putAttachment pass.depthStencil depth o.attachments.depthStencil.depth
-      let d := d.putAttachment pass.depthStencil stencil o.attachments.depthStencil.stencil
-      let after := o.attachments.colors ++ [o.attachments.depthStencil.depth, o.attachments.depthStencil.stencil]
-      let verdicts := (after.zip theirs).map fun
-        | (some a, some bytes) => verdict (o.check a (numbersIn ((a.image.layout.bits + 7) / 8) bytes))
-        | _ => .null
-      (said o.errors o.isUnsure ([("passed", .num o.attachments.passed.1)] ++ if theirs.isEmpty then [] else [("verdicts", .arr verdicts)]), d.putBack stages bound o.bindings)
+def draw (d : Gpu) (made : MadePipeline) (state : RenderState) (streams : List (Marked Buffer)) (indices : Marked Buffer) (call : DrawCall) (colors : List (Option Target)) (depthStencil : Option Target)
+    (bound : List Bound) (immediates : ByteArray) (theirs : List (Option ByteArray) := []) : Json × Gpu := match d.around? bound immediates with
+  | none => (Protocol.unsupported nothingIsBound, d)
+  | some around =>
+    let grounds := colors.map fun a => a.bind fun a => d.ground? a "all"
+    let depth := depthStencil.bind fun a => d.ground? a "depth-only"
+    let stencil := depthStencil.bind fun a => d.ground? a "stencil-only"
+    let pass : Pass := { colors := grounds.map (·.map (·.2)), depth := depth.map (·.2), stencil := stencil.map (·.2) }
+    match d.known.draw { pipeline := made.of, state, streams, indices, call, pass, around } made.is made.isOf with
+    | (⟨l, _⟩, known) =>
+      let d := { d with known }
+      match l.stopped with
+      | some what => (stoppedBy what, d)
+      | none =>
+        let d := (colors.zip (grounds.zip l.colors)).foldl (init := d) fun d (a, own, after) => d.putPlane a own after
+        let d := (d.putPlane depthStencil depth l.depth).putPlane depthStencil stencil l.stencil
+        let after := l.attachments.colors ++ [l.attachments.depthStencil.depth, l.attachments.depthStencil.stencil]
+        let verdicts := (after.zip theirs).map fun
+          | (some a, some bytes) =>
+            if !l.errors.isEmpty ∨ l.isUnsure then verdict .consistentWithBounds else verdict (a.image.compare a.level (numbersIn ((a.image.layout.bits + 7) / 8) bytes))
+          | _ => .null
+        (said l.errors l.isUnsure ([("passed", .num l.attachments.passed.1)] ++ if theirs.isEmpty then [] else [("verdicts", .arr verdicts)]), d.putBack bound l.toLeft)
 
 /-- All texels of an attachment with the same components. -/
-def clear (d : Gpu) (a : Target) (aspect : String) (components : List Dyadic) : Gpu := match d.attachment? a aspect with
+def clear (d : Gpu) (a : Target) (aspect : String) (components : List Dyadic) : Gpu := match d.ground? a aspect with
   | none => d
-  | some (own, before) =>
-    let l := before.image.layout
-    let texel := l.write (components.map fun x => if l.value.1.isInteger then .ofInt (truncate x) else .ofFloat x)
-    let levels := before.image.levels.map fun level => { level with texels := .replicate level.texels.size texel }
-    d.putAttachment (some a) (some (own, before)) (some { before with image := { before.image with levels } })
+  | some (own, ground) => match ground.attachment? with
+    | none => d
+    | some before =>
+      let l := before.image.layout
+      let texel := l.write (components.map fun x => if l.value.1.isInteger then .ofInt (truncate x) else .ofFloat x)
+      let levels := before.image.levels.map fun level => { level with texels := .replicate level.texels.size texel }
+      d.putPlane (some a) (some (own, ground)) (some (ground.after { before with image := { before.image with levels } }))
 
 /-- The mean of the samples of each texel. -/
-def resolve (d : Gpu) (source target : Target) : Gpu := match d.attachment? source "all", d.attachment? target "all" with
-  | some (_, from_), some (own, to) =>
-    let n := max from_.image.samples 1
-    let l := from_.image.layout
-    let texels := ((from_.image.levels[0]?).map (·.texels)).getD #[]
-    let number : Approx → Dyadic := fun | .float (.finite x) _ _ => x | .int i _ _ => (i : Dyadic) | _ => 0
-    let mean (i : Nat) : Texel :=
-      let sum := (List.range n).foldl (init := [(0 : Dyadic), 0, 0, 0]) fun sum k => (sum.zip (l.read (texels.getD (i * n + k) (.bits 0)))).map fun (x, y) => x + number y
-      to.image.layout.write (sum.map fun x => .ofFloat (quotient 60 x (n : Dyadic)).middle)
-    let levels := to.image.levels.map fun level => { level with texels := .ofFn fun (i : Fin (texels.size / n)) => mean i.val }
-    d.putAttachment (some target) (some (own, to)) (some { to with image := { to.image with levels } })
+def resolve (d : Gpu) (source target : Target) : Gpu := match (d.ground? source "all").bind (·.2.attachment?), d.ground? target "all" with
+  | some from_, some (own, ground) => match ground.attachment? with
+    | none => d
+    | some to =>
+      let n := max from_.image.samples 1
+      let l := from_.image.layout
+      let texels := ((from_.image.levels[0]?).map (·.texels)).getD #[]
+      let number : Approx → Dyadic := fun | .float (.finite x) _ _ => x | .int i _ _ => (i : Dyadic) | _ => 0
+      let mean (i : Nat) : Texel :=
+        let sum := (List.range n).foldl (init := [(0 : Dyadic), 0, 0, 0]) fun sum k => (sum.zip (l.read (texels.getD (i * n + k) (.bits 0)))).map fun (x, y) => x + number y
+        to.image.layout.write (sum.map fun x => .ofFloat (quotient 60 x (n : Dyadic)).middle)
+      let levels := to.image.levels.map fun level => { level with texels := .ofFn fun (i : Fin (texels.size / n)) => mean i.val }
+      d.putPlane (some target) (some (own, ground)) (some (ground.after { to with image := { to.image with levels } }))
   | _, _ => d
+
+/-- Create a stage of a pipeline by the number of its module. -/
+def makeStage (d : Gpu) (stage : Stage) (module : Nat) (entry : Option String) (constants : List (String × Dyadic)) : Except Json StageOf := match d.modules[module]? with
+  | some m => .ok { module := m, stage, entry, constants }
+  | none => .error (refused "the module is invalid")
 
 end Gpu
 
@@ -265,12 +261,12 @@ def readTarget (j : Json) : Except String (Option Target) := match j with
   | j => do return some { view := ← readView (← j.get "view" some), slice := ← j.getD "slice" Json.nat? 0 }
 
 /-- A stage of a render pipeline, and what is refused. -/
-def readStage (d : Device) (stage : Stage) (j : Json) : Except String (Except Json ShaderStage) := do
+def readStage (d : Gpu) (stage : Stage) (j : Json) : Except String (Except Json StageOf) := do
   let entry ← j.getD "entry" (fun j => j.str?.map some) none
-  return makeStage d stage (← j.get "module" Json.nat?) entry (← readConstants j)
+  return d.makeStage stage (← j.get "module" Json.nat?) entry (← readConstants j)
 
 /-- `GPURenderPipelineDescriptor` (§10.3), without its layout. -/
-def readRenderPipeline (d : Device) (j : Json) : Except String (Except Json (RenderPipeline × List (Option VertexBuffer))) := do
+def readRenderPipeline (d : Gpu) (j : Json) : Except String (Except Json (PipelineOf StageOf × List (Option VertexBuffer))) := do
   let primitive ← j.getD "primitive" some (.obj [])
   let multisample ← j.getD "multisample" some (.obj [])
   let vertex ← readStage d .vertex (← j.get "vertex" some)
@@ -291,33 +287,29 @@ def readRenderPipeline (d : Device) (j : Json) : Except String (Except Json (Ren
   let sampleMask ← multisample.getD "mask" Json.nat? 0xFFFFFFFF
   let alphaToCoverage ← multisample.getD "alphaToCoverageEnabled" Json.bool? false
   return do
-    let made : RenderPipeline := {
-      vertex := ← vertex, fragment := ← fragment, topology, stripIndexFormat, isCounterClockwise, cull, unclippedDepth, samples, sampleMask, alphaToCoverage, targets, depthStencil }
-    if let some why := made.fragment.bind (checkInterstage made.vertex) then throw (refused (reprStr why))
-    return (made, buffers)
+    return ({ vertex := ← vertex, fragment := ← fragment, topology, stripIndexFormat, isCounterClockwise, cull, unclippedDepth, samples, sampleMask, alphaToCoverage, targets, depthStencil }, buffers)
 
-/-- What a pass has set when a draw is issued, without what is bound for the shaders. -/
-def readRenderState (d : Device) (j : Json) (layouts : List (Option VertexBuffer)) : Except String RenderState := do
+/-- What a pass has set when a draw is issued, without what is bound for the shaders; the contents of the buffers of vertices and of indices stand beside it. -/
+def readRenderState (d : Gpu) (j : Json) (layouts : List (Option VertexBuffer)) : Except String (RenderState × List (Marked Buffer) × Marked Buffer) := do
   let some [x, y, width, height, minDepth, maxDepth] := (← j.get "viewport" Json.arr?).mapM double? | .error "a viewport has six numbers"
   let some [left, top, right, bottom] := (← j.get "scissor" Json.arr?).mapM Json.int? | .error "a scissor rectangle has four numbers"
   let some blendConstant := (← j.get "constant for blending" Json.arr?).mapM double? | .error "a blend constant has four numbers"
-  let part (b : Json) : Except String (Buffer × Nat × Nat) := do
+  let part (b : Json) : Except String (Marked Buffer × Nat × Nat) := do
     let id ← b.get "buffer" Json.nat?
     let some contents := d.buffers[id]? | .error s!"no buffer {id}"
     return (contents, ← b.get "offset" Json.nat?, ← b.get "size" Json.nat?)
   let set ← (← j.getD "buffers of vertices" Json.arr? []).mapM fun | .null => pure none | b => some <$> part b
-  let vertexBuffers := layouts.zipIdx.filterMap fun (layout, i) => match layout, (set.getD i none) with
-    | some layout, some (contents, offset, size) => some { layout with contents, offset, size }
+  let streams := layouts.zipIdx.filterMap fun (layout, i) => match layout, (set.getD i none) with
+    | some layout, some (contents, offset, size) => some ({ layout with offset, size }, contents)
     | _, _ => none
-  let indexBuffer ← match j.field? "buffer of indices" with
-    | none | some .null => pure none
+  let (indexBuffer, indices) ← match j.field? "buffer of indices" with
+    | none | some .null => pure (none, default)
     | some b => do
       let (contents, offset, size) ← part b
-      pure (some ({ contents, offset, size, format := ← b.get "format" (oneOf Names.indexFormats) } : IndexBuffer))
-  let immediates ← j.getD "immediates" Json.hex? .empty
-  return {
+      pure (some ({ contents := #[], offset, size, format := ← b.get "format" (oneOf Names.indexFormats) } : IndexBuffer), contents)
+  return ({
     viewport := { x, y, width, height, minDepth, maxDepth }, scissor := ((left, top), (right, bottom)), blendConstant, stencilReference := ← j.getD "reference for the stencil" Json.nat? 0
-    indexBuffer, vertexBuffers, immediates := writeBytes (.zero immediates.size) 0 immediates }
+    indexBuffer, vertexBuffers := streams.map (·.1) }, streams.map (·.2), indices)
 
 def readCall (j : Json) : Except String DrawCall := do
   return { count := ← j.get "count" Json.nat?, instanceCount := ← j.get "instances" Json.nat?, first := ← j.get "first" Json.nat?, baseVertex := ← j.getD "baseVertex" Json.int? 0
@@ -328,7 +320,7 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
   let ask ← request.get "ask" Json.str?
   let of (name : String) := request.get name Json.nat?
   match ask with
-  | "reset" => return pure (done, {})
+  | "reset" => return pure (done, { known := d.known })
   | "glsl" => return pure (← Glsl.compileOne request, d)
   | "glsl program" => return pure (← Glsl.runProgram request, d)
   | "module" =>
@@ -341,31 +333,35 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
     let id ← request.getD "id" Json.nat? 0
     let code ← request.get "code" Json.str?
     return do
-      let (said, own) := makeModule { d.toDevice with support := { support with enable, language } } id code
-      return (said, { d with toDevice := own })
+      let m : Marked ModuleOf := { is := { code, support := { support with enable, language } } }
+      let (made, known) := d.known.module m
+      return (saidOf made.1, { d with modules := d.modules.insert id m, known })
   | "compute pipeline" =>
     let (id, module) := (← of "id", ← of "module")
     let entry ← request.getD "entry" (fun j => j.str?.map some) none
     let constants ← readConstants request
-    return do return match makeStage d.toDevice .compute module entry constants with
-      | .ok stage => (done, { d with stages := d.stages.insert id stage })
+    return do return match d.makeStage .compute module entry constants with
       | .error why => (why, d)
+      | .ok stage => match d.known.stage stage with
+        | (⟨made, h⟩, known) => match made, h with
+          | .ok made, h => (done, { d with stages := d.stages.insert id { of := stage, is := made, isOf := h.symm }, known })
+          | .error why, _ => (why.said, { d with known })
   | "buffer" =>
     let (id, size) := (← of "id", ← of "size")
-    return do return (done, { d with buffers := d.buffers.insert id (.zero size) })
+    return do return (done, { d with buffers := d.buffers.insert id { is := .zero size } })
   | "write" =>
     let (id, offset) := (← of "buffer", ← of "offset")
     let bytes ← request.get "data" Json.hex?
-    return do return (done, { d with buffers := d.buffers.modify id fun b => writeBytes b offset bytes })
+    return do return (done, { d with buffers := d.buffers.modify id (·.change (writeBytes · offset bytes)) })
   | "read" =>
     let (id, offset, size) := (← of "buffer", ← of "offset", ← of "size")
     let some b := d.buffers[id]? | .error s!"no buffer {id}"
-    return do return (.obj [("data", .ofHex (bytesOf .taken b offset size))], d)
+    return do return (.obj [("data", .ofHex (bytesOf .taken b.is offset size))], d)
   | "copy" =>
     let (from_, start, to, offset, size) := (← of "from", ← of "start", ← of "buffer", ← of "offset", ← of "size")
     let some b := d.buffers[from_]? | .error s!"no buffer {from_}"
-    let part := b.extract (start / 2) ((start + size) / 2)
-    return do return (done, { d with buffers := d.buffers.modify to fun whole => (whole.extract 0 (offset / 2)) ++ part ++ whole.extract ((offset + size) / 2) whole.size })
+    let part := b.is.extract (start / 2) ((start + size) / 2)
+    return do return (done, { d with buffers := d.buffers.modify to (·.change fun whole => whole.extract 0 (offset / 2) ++ part ++ whole.extract ((offset + size) / 2) whole.size) })
   | "image" =>
     let (width, height) := (← of "width", ← of "height")
     match imageIn (← request.get "format" Json.str?) width height (← request.get "data" Json.hex?) with
@@ -389,15 +385,18 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
     return do return (done, { d with textures := d.textures.insert id t })
   | "write texels" =>
     let id ← of "texture"
-    let some t := d.textures.all[id]? | .error s!"no texture {id}"
+    let some t := d.textures[id]? | .error s!"no texture {id}"
     let part ← readPart request t
     let bytes ← request.get "data" Json.hex?
     match t.write part bytes with
     | none => return pure (Protocol.unsupported s!"texels of the format {t.format}", d)
-    | some t => return do return (done, d.withTexture id fun _ => t)
+    | some t => return do return match t.plane? part.level part.layer part.aspect.name with
+      | none => (done, { d with textures := d.textures.insert id t })
+      | some plane => match d.known.plane plane with
+        | (plane, known) => (done, { d with textures := d.textures.insert id (t.put part.level part.layer part.aspect.name plane), known })
   | "read texels" =>
     let id ← of "texture"
-    let some t := d.textures.all[id]? | .error s!"no texture {id}"
+    let some t := d.textures[id]? | .error s!"no texture {id}"
     match t.read (← readPart request t) with
     | none => return pure (Protocol.unsupported s!"texels of the format {t.format}", d)
     | some bytes => return do return (.obj [("data", .ofHex bytes)], d)
@@ -420,13 +419,19 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
     return do return (done, { d with samplers := d.samplers.insert id s })
   | "render pipeline" =>
     let id ← of "id"
-    match ← readRenderPipeline d.toDevice request with
+    match ← readRenderPipeline d request with
     | .error why => return pure (why, d)
-    | .ok p => return do return (done, { d with pipelines := d.pipelines.insert id p })
+    | .ok (p, layouts) => return do return match d.known.pipeline p with
+      | (⟨made, h⟩, known) => match made, h with
+        | .error why, _ => (why.said, { d with known })
+        | .ok made, h => match made.fragment.bind (checkInterstage made.vertex) with
+          | some why => (refused (reprStr why), { d with known })
+          | none => (done, { d with pipelines := d.pipelines.insert id { of := p, is := made, isOf := h.symm, layouts }, known })
   | "draw" =>
-    let some (p, layouts) := d.pipelines[← of "pipeline"]? | return pure (refused "the pipeline is invalid", d)
+    let some made := d.pipelines[← of "pipeline"]? | return pure (refused "the pipeline is invalid", d)
     let bound ← (← request.getD "bindings" Json.arr? []).mapM readBound
-    let state ← readRenderState d.toDevice request layouts
+    let (state, streams, indices) ← readRenderState d request made.layouts
+    let immediates ← request.getD "immediates" Json.hex? .empty
     let call ← readCall (← request.get "call" some)
     let colors ← (← request.getD "colors" Json.arr? []).mapM readTarget
     let depthStencil ← readTarget ((request.field? "depthStencil").getD .null)
@@ -435,7 +440,7 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
       | bytes => match bytes.hex? with
         | some bytes => pure (some bytes)
         | none => throw "the texels of an attachment are bytes"
-    return do return d.draw p state call { colors, depthStencil } bound theirs
+    return do return d.draw made state streams indices call colors depthStencil bound immediates theirs
   | "dispatch" =>
     let count ← match (← request.get "count" Json.arr?).mapM Json.nat? with
       | some [x, y, z] => pure (x, y, z)
@@ -445,7 +450,7 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
     let theirs ← (← request.getD "given" Json.arr? []).mapM fun one => do return ((← one.get "group" Json.nat?, ← one.get "binding" Json.nat?), ← one.get "data" Json.hex?)
     match d.stages[← of "pipeline"]? with
     | none => return pure (refused "the pipeline is invalid", d)
-    | some stage => return do return d.dispatch stage count bound immediates theirs
+    | some made => return do return d.dispatch made count bound immediates theirs
   | other => return pure (Protocol.unsupported other, d)
 
 end Shaders.Run

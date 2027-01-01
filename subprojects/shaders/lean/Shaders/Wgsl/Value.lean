@@ -96,6 +96,20 @@ inductive Fault where
   | unsupported (what : String)
 deriving DecidableEq, Repr
 
+/-- A fault in words, for a run that has stopped at one. -/
+def Fault.said : Fault → String
+  | .abstractOverflow => "an abstract number that overflows"
+  | .floatOverflow => "a floating point number that overflows"
+  | .formulaOverflow => "a formula that overflows"
+  | .divisionByZero => "a division by zero"
+  | .quotientOverflow => "a quotient that overflows"
+  | .shiftTooFar => "a shift by too many bits"
+  | .shiftOverflow => "a shift that overflows"
+  | .notRepresentable => "a number that its type does not have"
+  | .outOfBounds => "an index out of bounds"
+  | .argumentsOf function => "the arguments of " ++ function
+  | .unsupported what => what
+
 /-- A fault that came up inside of the expression that a function is as accurate as. -/
 def Fault.inside : Fault → Fault
   | .floatOverflow => .formulaOverflow

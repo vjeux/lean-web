@@ -9,13 +9,17 @@ namespace Raster.Real
 
 deriving instance Repr for Dyadic
 
+instance : Hashable Dyadic where
+  hash
+    | .zero => 7
+    | .ofOdd n k _ => mixHash (hash n) (hash k)
 instance : Inhabited Dyadic := ⟨.zero⟩
 
 /-- All real numbers from one to another, both included. -/
 structure Interval where
   low : Dyadic
   high : Dyadic
-deriving DecidableEq, Repr, Inhabited
+deriving DecidableEq, Hashable, Repr, Inhabited
 
 /-- One number. -/
 def Interval.point (x : Dyadic) : Interval := ⟨x, x⟩
@@ -138,6 +142,185 @@ def risingBounds (f : Dyadic → Option Interval) (a : Interval) : Option Interv
 /-- What a function that never rises makes of an interval, from bounds of its values at the ends. -/
 def fallingBounds (f : Dyadic → Option Interval) (a : Interval) : Option Interval := do
   return ⟨(← f a.high).low, (← f a.low).high⟩
+
+end Interval
+
+/-! ## The same with fewer steps
+
+Compiled code uses these (`@[csimp]`), and the theorems say that they give the same. -/
+
+/-- `quotient` by one division of integers, where that of two fractions first brings them to lowest terms. -/
+def quotientOfIntegers (count : Nat) (a b : Dyadic) : Interval := match a, b with
+  | .ofOdd n k _, .ofOdd m l _ =>
+    let precision : Int := count + 1 - ((n.natAbs.log2 - k) - (m.natAbs.log2 - l))
+    let (n, m) := if m < 0 then (-n, -m) else (n, m)
+    let (n, m) := if 0 ≤ precision - k + l then (n <<< (precision - k + l).toNat, m) else (n, m <<< (-(precision - k + l)).toNat)
+    let low := n / m
+    if low * m = n then .point (.ofIntWithPrec low precision) else ⟨.ofIntWithPrec low precision, .ofIntWithPrec (low + 1) precision⟩
+  | _, _ => .point 0
+
+private theorem two_ne : (2 : Rat) ≠ 0 := by decide
+
+private theorem cancel_right {a b c : Rat} (h : a * c = b * c) (hc : c ≠ 0) : a = b := by
+  have := congrArg (· * c⁻¹) h
+  simpa only [Rat.mul_assoc, Rat.mul_inv_cancel c hc, Rat.mul_one] using this
+
+/-- The floor of a fraction is the quotient of its integers. -/
+private theorem floor_div (n m : Int) (hm : 0 < m) : ((n : Rat) / (m : Rat)).floor = n / m := by
+  have pos : (0 : Rat) < m := Rat.intCast_lt_intCast.mpr hm
+  have cancel : (n : Rat) / m * m = n := Rat.div_mul_cancel (Rat.ne_of_gt pos)
+  apply Int.le_antisymm
+  · rw [Int.le_ediv_iff_mul_le hm]
+    have h := Rat.mul_le_mul_of_nonneg_right (Rat.floor_le ((n : Rat) / m)) (Rat.le_of_lt pos)
+    rw [cancel, ← Rat.intCast_mul] at h
+    exact Rat.intCast_le_intCast.mp h
+  · rw [Rat.le_floor_iff]
+    refine Rat.le_of_mul_le_mul_right (c := m) ?_ pos
+    rw [cancel, ← Rat.intCast_mul]
+    exact Rat.intCast_le_intCast.mpr (Int.ediv_mul_le n (by omega))
+
+/-- What a quotient is for two integers whose fraction is `2ᵖ` times as great. -/
+private theorem quotient_of_integers {a b : Dyadic} {n m p : Int} (hm : 0 < m) (hb : b.toRat ≠ 0) (h : a.toRat / b.toRat * 2 ^ p = (n : Rat) / m) :
+    (let low := a.divAtPrec b p; if low * b = a then Interval.point low else ⟨low, low + twoTo (-p)⟩) =
+      if n / m * m = n then .point (.ofIntWithPrec (n / m) p) else ⟨.ofIntWithPrec (n / m) p, .ofIntWithPrec (n / m + 1) p⟩ := by
+  have pos : (0 : Rat) < m := Rat.intCast_lt_intCast.mpr hm
+  have hp : (2 : Rat) ^ p ≠ 0 := Rat.ne_of_gt (Rat.zpow_pos (by decide))
+  have low : a.divAtPrec b p = .ofIntWithPrec (n / m) p := by
+    apply Dyadic.toRat_inj.mp
+    rw [Dyadic.toRat_ofIntWithPrec_eq_mul_two_pow, Rat.zpow_neg, ← Rat.div_def]
+    unfold Dyadic.divAtPrec
+    split
+    · exact absurd rfl hb
+    · rw [Rat.toRat_toDyadic, h, floor_div n m hm]
+  have next : Dyadic.ofIntWithPrec (n / m) p + twoTo (-p) = .ofIntWithPrec (n / m + 1) p := by
+    apply Dyadic.toRat_inj.mp
+    rw [Dyadic.toRat_add, twoTo, scaled, Dyadic.toRat_ofIntWithPrec_eq_mul_two_pow, Dyadic.toRat_ofIntWithPrec_eq_mul_two_pow, Dyadic.toRat_ofIntWithPrec_eq_mul_two_pow, Int.neg_neg, Rat.intCast_add, Rat.add_mul]
+  have same : Dyadic.ofIntWithPrec (n / m) p * b = a ↔ n / m * m = n := by
+    rw [← Dyadic.toRat_inj, Dyadic.toRat_mul, Dyadic.toRat_ofIntWithPrec_eq_mul_two_pow, Rat.zpow_neg, ← Rat.intCast_inj, Rat.intCast_mul]
+    generalize ((n / m : Int) : Rat) = q at *
+    generalize (2 : Rat) ^ p = t at *
+    generalize a.toRat = x at *
+    generalize b.toRat = y at *
+    have ht : t⁻¹ * t = 1 := Rat.inv_mul_cancel t hp
+    have hx : x / y * y = x := Rat.div_mul_cancel hb
+    have hn : (n : Rat) / m * m = n := Rat.div_mul_cancel (Rat.ne_of_gt pos)
+    have hm0 : (m : Rat) ≠ 0 := Rat.ne_of_gt pos
+    constructor
+    · intro e
+      have : q = x / y * t := by
+        have : q * t⁻¹ * y * t = x / y * y * t := by rw [e, hx]
+        have : q * y = x / y * t * y := by grind
+        exact cancel_right this hb
+      rw [this, h, hn]
+    · intro e
+      have : q = x / y * t := by
+        rw [h]; exact cancel_right (by rw [e, hn]) hm0
+      rw [this]; grind
+  simp only [low, next, same]
+
+/-- A power of two beside an integer, where its exponent is not below 0. -/
+private theorem shiftLeft_cast (n : Int) {e : Int} (he : 0 ≤ e) : ((n <<< e.toNat : Int) : Rat) = n * 2 ^ e := by
+  obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le he
+  rw [Int.toNat_natCast, Int.shiftLeft_eq, Rat.intCast_mul, Rat.zpow_natCast, Rat.intCast_pow]
+  rfl
+
+private theorem inv_mul (a b : Rat) : (a * b)⁻¹ = a⁻¹ * b⁻¹ := by
+  by_cases ha : a = 0
+  · rw [ha, Rat.zero_mul, Rat.inv_zero, Rat.zero_mul]
+  by_cases hb : b = 0
+  · rw [hb, Rat.mul_zero, Rat.inv_zero, Rat.mul_zero]
+  have hab : a * b ≠ 0 := fun e => (Rat.mul_eq_zero.mp e).elim ha hb
+  apply cancel_right (c := a * b) _ hab
+  have x := Rat.inv_mul_cancel a ha
+  have y := Rat.inv_mul_cancel b hb
+  rw [Rat.inv_mul_cancel _ hab]
+  grind
+
+/-- spec 065 FR5: one division of integers gives the same bounds as that of the fractions. -/
+@[csimp] theorem quotient_eq : @quotient = @quotientOfIntegers := by
+  funext count a b
+  match a, b with
+  | .zero, b => cases b <;> rfl
+  | .ofOdd _ _ _, .zero => rfl
+  | .ofOdd n k hn, .ofOdd m l hm =>
+    have hb : (Dyadic.ofOdd m l hm).toRat ≠ 0 := fun h => Dyadic.of_ne_zero (Dyadic.toRat_eq_zero_iff.mp h)
+    have h0 : m ≠ 0 := fun e => by rw [e] at hm; simp at hm
+    simp only [quotient, exponent, quotientOfIntegers]
+    generalize (count : Int) + 1 - ((n.natAbs.log2 : Int) - k - ((m.natAbs.log2 : Int) - l)) = p
+    -- With a positive divisor the fraction is the same.
+    have hsign : ∀ n' m' : Int, (if m < 0 then (-n, -m) else (n, m)) = (n', m') → 0 < m' ∧ (n' : Rat) * m = n * m' := by
+      intro n' m' e
+      split at e <;> cases e
+      · exact ⟨by omega, by rw [Rat.intCast_neg, Rat.intCast_neg, Rat.neg_mul, Rat.mul_neg]⟩
+      · exact ⟨by omega, rfl⟩
+    generalize hs : (if m < 0 then (-n, -m) else (n, m)) = s
+    obtain ⟨n', m'⟩ := s
+    obtain ⟨hpos, hcross⟩ := hsign n' m' hs
+    have hm' : (m' : Rat) ≠ 0 := Rat.ne_of_gt (Rat.intCast_lt_intCast.mpr hpos)
+    have hmr : (m : Rat) ≠ 0 := fun e => h0 (Rat.intCast_inj.mp e)
+    have same : (n : Rat) / m = n' / m' := by
+      apply cancel_right (c := m') _ hm'
+      rw [Rat.div_mul_cancel hm']
+      apply cancel_right (c := m) _ hmr
+      rw [hcross, Rat.mul_assoc, Rat.mul_comm (m' : Rat) m, ← Rat.mul_assoc, Rat.div_mul_cancel hmr]
+    have whole : (Dyadic.ofOdd n k hn).toRat / (Dyadic.ofOdd m l hm).toRat * 2 ^ p = (n' : Rat) / m' * 2 ^ (p - k + l) := by
+      rw [Dyadic.toRat_ofOdd_eq_mul_two_pow, Dyadic.toRat_ofOdd_eq_mul_two_pow, ← same, show p - k + l = -k + (l + p) by omega, Rat.zpow_add two_ne, Rat.zpow_add two_ne, Rat.div_def, Rat.div_def, inv_mul,
+        ← Rat.zpow_neg, Int.neg_neg]
+      grind
+    by_cases he : 0 ≤ p - k + l
+    · simp only [he, ↓reduceIte]
+      refine quotient_of_integers (a := .ofOdd n k hn) (b := .ofOdd m l hm) hpos hb ?_
+      rw [whole, shiftLeft_cast n' he, Rat.div_def, Rat.div_def]; grind
+    · simp only [he, ↓reduceIte]
+      have he : 0 ≤ -(p - k + l) := by omega
+      have pow : (0 : Rat) < 2 ^ (-(p - k + l)) := Rat.zpow_pos (by decide)
+      have cast := shiftLeft_cast m' he
+      have hpos' : 0 < m' <<< (-(p - k + l)).toNat := by
+        rw [Int.shiftLeft_eq]; exact Int.mul_pos hpos (Int.pow_pos (by decide))
+      refine quotient_of_integers (a := .ofOdd n k hn) (b := .ofOdd m l hm) hpos' hb ?_
+      rw [whole, cast, Rat.div_def, Rat.div_def, inv_mul, ← Rat.zpow_neg, Int.neg_neg, Rat.mul_assoc]
+
+namespace Interval
+
+/-- `mul`, where a single number has two products and not four. -/
+def mulByEnds (a b : Interval) : Interval :=
+  if a.low = a.high then let (p, q) := (a.low * b.low, a.low * b.high); ⟨least p q, greatest p q⟩
+  else if b.low = b.high then let (p, r) := (a.low * b.low, a.high * b.low); ⟨least p r, greatest p r⟩
+  else
+    let (p, q, r, s) := (a.low * b.low, a.low * b.high, a.high * b.low, a.high * b.high)
+    ⟨least (least p q) (least r s), greatest (greatest p q) (greatest r s)⟩
+
+/-- `div`, where a single number has two quotients and not four, and two of them have one. -/
+def divByEnds (count : Nat) (a b : Interval) : Interval :=
+  if a.low = a.high then if b.low = b.high then quotient count a.low b.low else (quotient count a.low b.low).hull (quotient count a.low b.high)
+  else if b.low = b.high then (quotient count a.low b.low).hull (quotient count a.high b.low)
+  else ((quotient count a.low b.low).hull (quotient count a.low b.high)).hull ((quotient count a.high b.low).hull (quotient count a.high b.high))
+
+private theorem least_self (x : Dyadic) : least x x = x := ite_self x
+private theorem greatest_self (x : Dyadic) : greatest x x = x := ite_self x
+private theorem hull_self (i : Interval) : i.hull i = i := by rw [hull, least_self, greatest_self]
+
+/-- spec 065 FR5: with the products of fewer ends the result is the same. -/
+@[csimp] theorem mul_eq : @mul = @mulByEnds := by
+  funext a b
+  unfold mul mulByEnds
+  split
+  · next h => simp only [← h, least_self, greatest_self]
+  · split
+    · next h => simp only [← h, least_self, greatest_self]
+    · rfl
+
+/-- spec 065 FR5: with the quotients of fewer ends the result is the same. -/
+@[csimp] theorem div_eq : @div = @divByEnds := by
+  funext count a b
+  unfold div divByEnds
+  split
+  · next h => split
+              · next h' => simp only [← h, ← h', hull_self]
+              · simp only [← h, hull_self]
+  · split
+    · next h => simp only [← h, hull_self]
+    · rfl
 
 end Interval
 

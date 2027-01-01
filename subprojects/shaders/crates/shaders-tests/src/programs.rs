@@ -756,7 +756,9 @@ impl Writer<'_> {
         let mut taken: Vec<String> = Vec::new();
         for (of, is_pointer) in &parameters {
             if !is_pointer {
-                given.push(self.expression(of, depth));
+                let own = self.expression(of, depth);
+                // As for a `let`: one whose parts somebody may know (`wgsl/zeros-in-a-vector`).
+                given.push(if matches!(of, Type::Vector(1, _)) { own } else { self.passed(of, &own) });
                 continue;
             }
             // Two pointers to one variable would be an error.

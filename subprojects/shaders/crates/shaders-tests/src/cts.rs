@@ -28,8 +28,8 @@ struct Kit {
     node: Program,
     /// What Node runs.
     _script: Script,
-    /// Those that have nothing to do. There is one for each thread that asks.
-    idle: Mutex<Vec<Worker>>,
+    /// Those that have nothing to do, each with the test that it has read last. There is one for each thread that asks.
+    idle: Mutex<Vec<(String, Worker)>>,
 }
 
 impl Kit {
@@ -52,13 +52,15 @@ impl Kit {
         Ok(Kit { node, _script: script, idle: Mutex::default() })
     }
 
-    fn take(&self) -> Worker {
-        let idle = self.idle.lock().unwrap_or_else(PoisonError::into_inner).pop();
-        idle.unwrap_or_else(|| Worker::new(self.node.clone(), LIMITS))
+    /// One that has read this test, if there is one: a test can have 36,000 cases, and Node makes all of them to find the first.
+    fn take(&self, test: &str) -> Worker {
+        let mut idle = self.idle.lock().unwrap_or_else(PoisonError::into_inner);
+        let at = idle.iter().rposition(|(read, _)| read == test).or(idle.len().checked_sub(1));
+        at.map_or_else(|| Worker::new(self.node.clone(), LIMITS), |at| idle.remove(at).1)
     }
 
-    fn put_back(&self, worker: Worker) {
-        self.idle.lock().unwrap_or_else(PoisonError::into_inner).push(worker);
+    fn put_back(&self, test: &str, worker: Worker) {
+        self.idle.lock().unwrap_or_else(PoisonError::into_inner).push((test.to_string(), worker));
     }
 }
 
@@ -69,12 +71,12 @@ impl Suite for Cts {
 
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
         let kit = Kit::new(|input| inputs.directory(input).map(Path::to_path_buf))?;
-        let mut node = kit.take();
+        let mut node = kit.take("");
         let cases = match node.ask(&json!({ "list": DIRECTORY }))? {
             Outcome::Answer(Value::Object(mut answer)) => answer.remove("cases").unwrap_or_default(),
             other => bail!("the suite has no list of its cases: {}", broken(&other)),
         };
-        kit.put_back(node);
+        kit.put_back("", node);
         let Value::Array(names) = cases else { bail!("the list of cases is none") };
         ensure!(self.0.set(kit).is_ok(), "the cases are read twice");
         let case = |name: Value| match name {
@@ -108,9 +110,15 @@ impl Suite for Cts {
         }
     }
 
+    /// The cases of a test with one format fill the same textures, and the Lean program keeps what its draws and dispatches gave (spec 067 DEC-11).
+    fn begins_with(&self, case: &Case) -> Option<String> {
+        with_the_same_textures(&case.id).map(str::to_string)
+    }
+
     fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
         let kit = self.0.get().context("no cases are read")?;
-        let mut node = kit.take();
+        let test = test_of(&case.id);
+        let mut node = kit.take(test);
         let mut over = None;
         let mut said: Outcome<Value> = node.ask(&json!({ "case": case.id }))?;
         loop {
@@ -129,13 +137,26 @@ impl Suite for Cts {
             });
             said = node.ask(&answer)?;
         }
-        kit.put_back(node);
+        kit.put_back(test, node);
         match (over, said) {
             (Some(over), _) => Err(over),
             (None, Outcome::Answer(said)) => Ok(self.judge(case, &said)),
             (None, _) => Err(anyhow!("the case has no end").into()),
         }
     }
+}
+
+/// The name of a case up to the format of its textures, which is among the first parameters. One without a format has no textures that take long to fill.
+fn with_the_same_textures(name: &str) -> Option<&str> {
+    const FORMAT: &str = "format=\"";
+    let begin = name.find(FORMAT)? + FORMAT.len();
+    Some(&name[..begin + name[begin..].find('"')?])
+}
+
+/// The name of a case without its parameters.
+fn test_of(name: &str) -> &str {
+    let Some((test, _)) = name.split_once('=') else { return name };
+    test.rsplit_once('/').map_or(test, |(test, _)| test)
 }
 
 /// What is wrong with the suite's program.
@@ -155,7 +176,7 @@ pub fn show(case: &str) -> Result<()> {
     let set = versions.set(versions::DEFAULT_SET)?;
     // Node takes a path that does not begin with `/` from where its module is.
     let kit = Kit::new(|input| Ok(set.directory(input)?.canonicalize()?))?;
-    let mut node = kit.take();
+    let mut node = kit.take("");
     let path = root.join(".lake/build/bin/lean-web-shaders");
     let mut lean = Worker::new(Program { path, args: Vec::new() }, LIMITS);
     let mut said: Outcome<Value> = node.ask(&json!({ "case": case, "words": true }))?;
@@ -191,6 +212,16 @@ pub fn show(case: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 067 FR15, spec 004 FR2: the cases of one test with textures of one format begin with the same, and no others.
+    #[test]
+    fn cases_stay_with_their_textures() {
+        let of = with_the_same_textures;
+        let sampled = "a/textureGather/b/stage=\"c\";format=\"bc1-rgba-unorm\"";
+        assert_eq!(of(&format!("{sampled};filt=\"linear\"")), Some(sampled.trim_end_matches('"')));
+        assert_eq!(of(&format!("{sampled};filt=\"nearest\"")), Some(sampled.trim_end_matches('"')));
+        assert_eq!((of("a/memory/b/type=\"x\";flags=\"a/b\""), of("a/memory/c")), (None, None));
+    }
 
     /// spec 067 FR15: a case ends as the suite says. What it only warns of is no pass, a skip keeps its reason, and an end without a word is a crash.
     #[test]

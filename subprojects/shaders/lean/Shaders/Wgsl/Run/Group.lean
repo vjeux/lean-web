@@ -481,13 +481,13 @@ def step : Machine → Nat → Machine
         | .atomic name r t arguments => match r.base with
           | .shared variable_ => match shared.atomic m name r t arguments variable_ with
             | (shared, .ok v) => set { shared, members } i (.running (next (.value v)))
-            | (shared, .error f) => set { shared, members } i (.stopped (reprStr f))
+            | (shared, .error f) => set { shared, members } i (.stopped f.said)
           | _ => set { shared, members } i (.stopped name)
         | .texture name types arguments =>
           if TextureCall.needsQuad name then set { shared, members } i (.waiting request next)
           else match shared.texture m name types arguments with
             | .ok (shared, item) => set { shared, members } i (.running (next item))
-            | .error f => set { shared, members } i (.stopped (reprStr f))
+            | .error f => set { shared, members } i (.stopped f.said)
         | request => set { shared, members } i (.waiting request next)
       | none => { shared, members }
 
@@ -548,7 +548,7 @@ def meet (s : Machine) (group : List Nat) : Machine :=
         | .derivative .. => match derivative name values (place i).2 with
           -- “If one of these functions is called in non-uniform control flow, then the result is an indeterminate value.”
           | .ok v => s.set i (.running (next (.value v)))
-          | .error f => s.set i (.stopped (reprStr f))
+          | .error f => s.set i (.stopped f.said)
         | .texture _ types _ =>
           -- “Implicit and explicit derivatives have an implicit quad execution scope.”
           let numbersOf (v : Evaluated Value) : List Dyadic := match v with
@@ -561,18 +561,18 @@ def meet (s : Machine) (group : List Nat) : Machine :=
             match s.shared.texture m name types arguments (some gradients) with
             -- “An indeterminate value results if called in non-uniform control flow.”
             | .ok (shared, item) => { s with shared }.set i (.running (next (if all.length = 4 then item else match item with | .value v => .value v.unsure | item => item)))
-            | .error f => s.set i (.stopped (reprStr f))
+            | .error f => s.set i (.stopped f.said)
           | _, _ => s
         | _ => match together name values (place i).2 with
           | .ok (v, isDefined) =>
             let s := if isDefined then s else { s with shared := s.shared.error .noInvocation }
             s.set i (.running (next (.value v)))
-          | .error f => s.set i (.stopped (reprStr f))
+          | .error f => s.set i (.stopped f.said)
 
-/-- Run all invocations until none can go on, and tell how many requests are left of those that they may have. `groups` has the places of the invocations of each workgroup that are left, and `pick` can name one
+/-- Run all invocations until none can go on, or for as many requests as they may have. `groups` has the places of the invocations of each workgroup that are left, and `pick` can name one
 that goes on now, for every number of a request: “WebGPU provides no guarantees about” any order (§15.3). Without one the first that can go on does. -/
-def run (pick : Nat → Option Nat) (groups : List (List Nat)) : (fuel k current : Nat) → Machine → Nat × Machine
-  | 0, _, _, s => (0, s)
+def run (pick : Nat → Option Nat) (groups : List (List Nat)) : (fuel k current : Nat) → Machine → Machine
+  | 0, _, _, s => s
   | fuel + 1, k, current, s =>
     let isAble (i : Nat) : Bool := (s.members[i]?).any isRunning
     let isStuck (group : List Nat) : Bool := group.any fun i => match s.members[i]? with
@@ -586,7 +586,7 @@ def run (pick : Nat → Option Nat) (groups : List (List Nat)) : (fuel k current
         -- A workgroup whose invocations are all at their end is over, and is not looked at again.
         let groups := groups.dropWhile fun group => !(group.any isAble || isStuck group)
         match groups with
-        | [] => (fuel, s)
+        | [] => s
         | group :: _ => match group.find? isAble with
           | some i => run pick groups fuel (k + 1) i (s.step i)
           | none => run pick groups fuel (k + 1) current (s.meet group)

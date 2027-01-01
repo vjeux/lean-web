@@ -17,7 +17,7 @@ structure Choices where
   /-- “The actual size depends on the shader, device properties, and the device compiler.” (§15.5) -/
   subgroupSize : Nat := 4
   mostIterations : Nat := 100000
-  /-- The run stops after this many requests. -/
+  /-- Invocations that run at once stop after this many requests together. Others after them have as many again, for a draw can have a million vertices that each ask for little. -/
   mostRequests : Nat := 10000000
   /-- How many workgroups, or quads, begin before others are over: “you cannot assume more than one workgroup executes at a time.” -/
   atOnce : Nat := 1024
@@ -96,12 +96,11 @@ def sharedOf (stage : ShaderStage) (buffers : List (String × Buffer)) (handles 
 def begin (stage : ShaderStage) (world : World) (arguments : List Item) (own : Private) : Task (Option Item × Private) :=
   (callFunction world stage.functions stage.entry.name arguments).run own
 
-/-- What is left of invocations of a stage that ran: what they share, what each of them begins with, how many there were, and how many requests the others may still have. -/
+/-- What is left of invocations of a stage that ran: what they share, what each of them begins with, and how many there were. -/
 structure Ran where
   shared : Shared
   privates : List (String × Value)
   done : Nat := 0
-  left : Nat
   /-- What each of the last ones gave. -/
   results : Array (Option Value) := #[]
   helpers : Array Bool := #[]
@@ -110,13 +109,13 @@ structure Ran where
 
 /-- Nothing has run yet. -/
 def Ran.start (stage : ShaderStage) (buffers : List (String × Buffer)) (handles : List (String × Handle)) (choices : Choices) : Ran :=
-  { shared := sharedOf stage buffers handles choices, privates := privatesOf stage, left := choices.mostRequests }
+  { shared := sharedOf stage buffers handles choices, privates := privatesOf stage }
 
 /-- Run some invocations at once, each of which has its place in one of `groups`. What they share goes to them and comes back, so that nothing of it is copied. -/
-private def Ran.together (order : Nat → Option Nat) (members : Array Invocation) (groups : List (List Nat)) : Ran → Ran
-  | { shared, privates, done, left, results, helpers, isUnsure, stopped } => match Machine.run order groups left 0 0 { shared, members } with
-    | (left, { shared, members }) => {
-      shared, privates, done := done + members.size, left
+private def Ran.together (choices : Choices) (members : Array Invocation) (groups : List (List Nat)) : Ran → Ran
+  | { shared, privates, done, results, helpers, isUnsure, stopped } => match Machine.run choices.order groups choices.mostRequests 0 0 { shared, members } with
+    | { shared, members } => {
+      shared, privates, done := done + members.size
       results := results ++ members.map fun m => match m.status with
         | .finished (some (.value v)) .. => some v
         | _ => none
@@ -140,7 +139,7 @@ def Ran.more (ran : Ran) (choices : Choices) (count width : Nat) (member : Nat �
       let first := part * most
       let size := min most (count - first)
       let groups := (List.range ((size + width - 1) / max width 1)).map fun g => ((List.range width).map (g * width + ·)).filter (· < size)
-      ran.together choices.order ((Array.range size).map fun i => member (first + i)) groups
+      ran.together choices ((Array.range size).map fun i => member (first + i)) groups
 
 /-- What all invocations gave. -/
 def outcomeOf (stage : ShaderStage) (ran : Ran) : Outcome :=

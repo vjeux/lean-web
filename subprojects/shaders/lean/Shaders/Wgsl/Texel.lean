@@ -33,6 +33,44 @@ def fromSRGB (x : Dyadic) : Interval :=
   if x * 100000 ≤ 4045 then low
   else (Interval.pow precision (quotient precision (x * 1000 + 55) 1055) (quotient precision 24 10)).getD low
 
+/-- The linear numbers that a quotient with this denominator stands for, which is between two bounds itself. -/
+def linearOver (d : Nat) (x : Dyadic) : Interval := let i := quotient 64 x (d : Dyadic); ⟨(fromSRGB i.low).low, (fromSRGB i.high).high⟩
+
+/-- `linearOver` for all whole numbers from 0 to a denominator. Each takes a power between bounds, and a texture has the same few again and again. -/
+structure LinearTable where
+  denominator : Nat
+  all : Thunk (Array Interval)
+  areOf : ∀ (n : Nat) (h : n < all.get.size), all.get[n] = linearOver denominator (n : Dyadic)
+
+def LinearTable.of (denominator : Nat) : LinearTable where
+  denominator
+  all := .mk fun _ => .ofFn fun (n : Fin (denominator + 1)) => linearOver denominator (n.val : Dyadic)
+  areOf n h := by simp only [Thunk.get, Array.getElem_ofFn]
+
+/-- The denominators of colors: that of bytes, and in the blocks of BC1 those of 5 and 6 bits, which are two or three times as great between two colors. -/
+def linearTables : List LinearTable := [255, 31, 62, 93, 63, 126, 189].map .of
+
+def linearOverKnown (d : Nat) (x : Dyadic) : Interval :=
+  let n := (floor x).toNat
+  match linearTables.find? (·.denominator = d) with
+  | none => linearOver d x
+  | some t => if h : n < t.all.get.size then if x = (n : Dyadic) then t.all.get[n] else linearOver d x else linearOver d x
+
+/-- spec 067 FR8: compiled code takes from the tables what the formulae give. -/
+@[csimp] theorem linearOver_eq : @linearOver = @linearOverKnown := by
+  funext d x
+  unfold linearOverKnown
+  simp only
+  split
+  · rfl
+  · next t ht =>
+    have hd : t.denominator = d := by simpa using List.find?_some ht
+    split
+    · split
+      · next h e => rw [t.areOf, hd, ← e]
+      · rfl
+    · rfl
+
 /-- The other way round (13.3.2, “sRGB EOTF⁻¹”): “R × 12.92, R ≤ 0.0031308; 1.055 × R^(1/2.4) − 0.055, R > 0.0031308”. -/
 def toSRGB (x : Dyadic) : Interval :=
   let precision := 60
@@ -83,7 +121,7 @@ def load (c : ChannelLayout) (code : Code) : Approx :=
   else
     let exact (n : Int) : Option Interval := (c.number? n).map fun v => match c.loaded with
       | .over n => quotient 64 (greatest v (-(n : Dyadic))) (n : Dyadic)
-      | .overSRGB n => let i := quotient 64 v (n : Dyadic); ⟨(fromSRGB i.low).low, (fromSRGB i.high).high⟩
+      | .overSRGB n => linearOver n v
       | .itself => .point v
     let range := do return (← exact code.low).hull (← exact code.high)
     match exact code.value with

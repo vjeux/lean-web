@@ -1,4 +1,6 @@
+import Shaders.Render.Same
 import Protocol.Batch
+import Shaders.Once
 import Shaders.Render.Draw
 import Shaders.Wgsl.Check.Program
 
@@ -16,12 +18,21 @@ namespace Shaders.Run
 open Protocol (Json)
 open Shaders.Wgsl Shaders.Render Raster.Real
 
-/-- What a device has. -/
-structure Device where
-  support : Support := {}
-  modules : Std.HashMap Nat Checked := {}
-  stages : Std.HashMap Nat ShaderStage := {}
-  buffers : Std.HashMap Nat Buffer := {}
+/-- The text of a module, and what the device has for which it is checked. What becomes of it hangs on nothing else. -/
+structure ModuleOf where
+  code : String
+  support : Support
+deriving DecidableEq, Hashable
+
+def ModuleOf.made (m : ModuleOf) : Except ModuleError Checked := createModule m.code m.support
+
+/-- A stage of a pipeline, by its module, the name of its entry point and its constants (WebGPU §10.1.2). -/
+structure StageOf where
+  module : Marked ModuleOf
+  stage : Stage
+  entry : Option String
+  constants : List (String × Dyadic)
+deriving DecidableEq, Hashable
 
 /-- Which of the numbers that a result can be is read. -/
 inductive Pick where
@@ -51,9 +62,12 @@ def bytesOf (p : Pick) (b : Buffer) (offset size : Nat) : ByteArray :=
     | .first s x => .first s (p.from x)
     | .half x => .half (p.from x)
     | cell => cell
-  (List.range size).foldl (init := ByteArray.emptyWithCapacity size) fun out i =>
-    let n := (b.bitsAt ((offset + i) / 2)).value
-    out.push (UInt8.ofNat (if (offset + i) % 2 = 0 then n else n >>> 8))
+  let first := offset / 2
+  -- Two bytes of each cell, and of the first and the last one what belongs to the part.
+  let all := Nat.fold ((offset + size + 1) / 2 - first) (init := ByteArray.emptyWithCapacity (size + 2)) fun i _ out =>
+    let n := b.valueAt (first + i)
+    (out.push (UInt8.ofNat n)).push (UInt8.ofNat (n >>> 8))
+  if offset % 2 = 0 ∧ size % 2 = 0 then all else all.extract (offset % 2) (offset % 2 + size)
 
 /-- Write bytes into a buffer. -/
 def writeBytes (b : Buffer) (offset : Nat) (bytes : ByteArray) : Buffer :=
@@ -61,7 +75,7 @@ def writeBytes (b : Buffer) (offset : Nat) (bytes : ByteArray) : Buffer :=
   let last := (offset + bytes.size + 1) / 2
   (List.range (last - first)).foldl (init := b) fun b i =>
     let at_ (place : Nat) : Option Nat := if place < offset then none else (bytes[place - offset]?).map (·.toNat)
-    let old := (b.bitsAt (first + i)).value
+    let old := b.valueAt (first + i)
     let low := (at_ (2 * (first + i))).getD (old % 256)
     let high := (at_ (2 * (first + i) + 1)).getD (old / 256)
     b.setBits (first + i) (low + 256 * high)
@@ -76,17 +90,17 @@ def placeOf : SyntaxError → Nat
   | .nullCodePoint n | .openComment n | .noToken n | .unexpected n _ | .reserved n _ | .underscores n _ => n
   | .unfinished | .broken => 0
 
-/-- Create a module, and what is said of it: the diagnostics that are no errors, by their severity, and the places where another implementation can refuse it, for the text allows other numbers there. -/
-def makeModule (d : Device) (id : Nat) (code : String) : Json × Device := match createModule code d.support with
+/-- What is said of a module: the diagnostics that are no errors, by their severity, and the places where another implementation can refuse it, for the text allows other numbers there. -/
+def saidOf : Except ModuleError Checked → Json
   | .ok m =>
     let warnings := m.unknownRules.map fun (_, name) => ("warning", s!"the rule {name} is not known")
     let messages := m.diagnostics.map (fun x => (x.severity.name, reprStr x.trigger.rule)) ++ warnings
-    (.obj [("taken", .bool true), ("choices", .arr (m.program.unsure.map fun (place : Nat) => .num place)), ("messages", .arr (messages.map fun (severity, text) => .arr [.str severity, .str text]))], { d with modules := d.modules.insert id m })
+    .obj [("taken", .bool true), ("choices", .arr (m.program.unsure.map fun (place : Nat) => .num place)), ("messages", .arr (messages.map fun (severity, text) => .arr [.str severity, .str text]))]
   -- This says something of our parser, and nothing of the module.
-  | .error (.syntax .broken) => (Protocol.unsupported "the parser has lost its way in the module", d)
-  | .error (.syntax e) => (refused (reprStr e) (placeOf e), d)
-  | .error (.rejected ⟨_, .unsupported what, _⟩) | .error (.rejected ⟨_, .fault (.unsupported what), _⟩) => (Protocol.unsupported what, d)
-  | .error (.rejected ⟨place, why, isChoice⟩) => (refused (reprStr why) place isChoice, d)
+  | .error (.syntax .broken) => Protocol.unsupported "the parser has lost its way in the module"
+  | .error (.syntax e) => refused (reprStr e) (placeOf e)
+  | .error (.rejected ⟨_, .unsupported what, _⟩) | .error (.rejected ⟨_, .fault (.unsupported what), _⟩) => Protocol.unsupported what
+  | .error (.rejected ⟨place, why, isChoice⟩) => refused (reprStr why) place isChoice
 
 /-- WebGPU §3.12: “To convert an IDL value idlValue of type double or float to WGSL type T, possibly throwing a TypeError”. The number is exact. -/
 def toWgslType (s : Scalar) (x : Dyadic) : Option Value :=
@@ -121,15 +135,31 @@ def entryOf (p : Program) (stage : Stage) (name : Option String) : Option String
     | [f] => some f.name
     | _ => none
 
-/-- Create a stage of a pipeline. -/
-def makeStage (d : Device) (stage : Stage) (module : Nat) (entry : Option String) (constants : List (String × Dyadic)) : Except Json ShaderStage := do
-  -- A pipeline with a module that is none is an error too.
-  let some m := d.modules[module]? | throw (refused "the module is invalid")
-  let some name := entryOf m.program stage entry | throw (refused "no entry point")
-  let constants ← (constantsOf m.program constants).mapError refused
-  match createStage m.program name constants with
-  | .ok made => if made.stage = stage then return made else throw (refused "an entry point of another stage")
-  | .error (.fault (.unsupported what)) => throw (Protocol.unsupported what)
-  | .error why => throw (refused (reprStr why))
+/-- Why a stage cannot be made. -/
+inductive NoStage where
+  /-- A pipeline with a module that is none is an error too. -/
+  | noModule
+  | noEntryPoint
+  | otherStage
+  | constant (why : String)
+  | pipeline (why : PipelineError)
+
+def NoStage.said : NoStage → Json
+  | .noModule => refused "the module is invalid"
+  | .noEntryPoint => refused "no entry point"
+  | .otherStage => refused "an entry point of another stage"
+  | .constant why => refused why
+  | .pipeline (.fault (.unsupported what)) => Protocol.unsupported what
+  | .pipeline why => refused (reprStr why)
+
+/-- A stage of a pipeline with a module. -/
+def stageIn (module : Except ModuleError Checked) (s : StageOf) : Except NoStage ShaderStage := do
+  let .ok m := module | throw .noModule
+  let some name := entryOf m.program s.stage s.entry | throw .noEntryPoint
+  let constants ← (constantsOf m.program s.constants).mapError .constant
+  let made ← (createStage m.program name constants).mapError .pipeline
+  if made.stage = s.stage then return made else throw .otherStage
+
+def StageOf.made (s : StageOf) : Except NoStage ShaderStage := stageIn s.module.is.made s
 
 end Shaders.Run

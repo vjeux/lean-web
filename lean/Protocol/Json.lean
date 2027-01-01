@@ -61,55 +61,81 @@ def printFields : List (String × Json) → List Char
   | (k, v) :: fs => printString k ++ ':' :: print v ++ ',' :: printFields fs
 end
 
+/-- Whether a character stands in a string literal as it is. -/
+def standsAsItIs (c : Char) : Bool := c ≠ '"' ∧ c ≠ '\\' ∧ 32 ≤ c.toNat
+
+theorem escapeChar_of_standsAsItIs {c : Char} (h : standsAsItIs c = true) : escapeChar c = [c] := by
+  simp only [standsAsItIs, decide_eq_true_eq] at h
+  unfold escapeChar
+  rw [ite_eq_right h.1, ite_eq_right h.2.1, ite_eq_right (Nat.not_lt.mpr h.2.2)]
+
+theorem flatMap_escapeChar : ∀ {cs : List Char}, cs.all standsAsItIs = true → cs.flatMap escapeChar = cs
+  | [], _ => rfl
+  | c :: cs, h => by
+    rw [List.all_cons, Bool.and_eq_true] at h
+    rw [List.flatMap_cons, escapeChar_of_standsAsItIs h.1, flatMap_escapeChar h.2]; rfl
+
+/-- A string literal behind a text. One that has nothing to escape goes there as a whole. -/
+def literalOnto (done s : String) : String :=
+  if s.all standsAsItIs then ((done.push '"') ++ s).push '"' else done ++ String.ofList (printString s)
+
+theorem literalOnto_eq (done s : String) : literalOnto done s = done ++ String.ofList (printString s) := by
+  unfold literalOnto
+  split
+  · next h =>
+    rw [String.all_bool_eq] at h
+    apply String.toList_inj.mp
+    simp [printString, flatMap_escapeChar h]
+  · rfl
+
 mutual
-/-- `print` in a loop: `done` is the text before this value, the last character first. What a program prints is an array in its answer, with an item for
-each line, and there can be millions (spec 011 FR17). -/
-def printOnto (done : List Char) : Json → List Char
-  | .null => ['n', 'u', 'l', 'l'].reverseAux done
-  | .bool true => ['t', 'r', 'u', 'e'].reverseAux done
-  | .bool false => ['f', 'a', 'l', 's', 'e'].reverseAux done
-  | .num n => (toString n).toList.reverseAux done
-  | .str s => (printString s).reverseAux done
-  | .arr items => ']' :: printItemsOnto ('[' :: done) items
-  | .obj fields => '}' :: printFieldsOnto ('{' :: done) fields
-def printItemsOnto (done : List Char) : List Json → List Char
+/-- `print` in a loop, onto the text before this value. What a program prints is an array in its answer, with an item for each line, and there can be millions (spec 011 FR17); and what a shader
+leaves in a buffer is a string with two digits for each byte (spec 067 FR15). -/
+def printOnto (done : String) : Json → String
+  | .null => done ++ "null"
+  | .bool true => done ++ "true"
+  | .bool false => done ++ "false"
+  | .num n => done ++ toString n
+  | .str s => literalOnto done s
+  | .arr items => (printItemsOnto (done.push '[') items).push ']'
+  | .obj fields => (printFieldsOnto (done.push '{') fields).push '}'
+def printItemsOnto (done : String) : List Json → String
   | [] => done
   | [j] => printOnto done j
-  | j :: js => printItemsOnto (',' :: printOnto done j) js
-def printFieldsOnto (done : List Char) : List (String × Json) → List Char
+  | j :: js => printItemsOnto ((printOnto done j).push ',') js
+def printFieldsOnto (done : String) : List (String × Json) → String
   | [] => done
-  | [(k, v)] => printOnto (':' :: (printString k).reverseAux done) v
-  | (k, v) :: fs => printFieldsOnto (',' :: printOnto (':' :: (printString k).reverseAux done) v) fs
+  | [(k, v)] => printOnto ((literalOnto done k).push ':') v
+  | (k, v) :: fs => printFieldsOnto ((printOnto ((literalOnto done k).push ':') v).push ',') fs
 end
 
 mutual
-theorem printOnto_eq (done : List Char) : ∀ j : Json, printOnto done j = (print j).reverse ++ done
-  | .null | .bool true | .bool false | .num _ | .str _ => by simp only [printOnto, print, List.reverseAux_eq]
-  | .arr items => by simp only [printOnto, print, printItemsOnto_eq _ items, List.reverse_append, List.reverse_cons, List.reverse_nil,
-      List.nil_append, List.append_assoc, List.cons_append]
-  | .obj fields => by simp only [printOnto, print, printFieldsOnto_eq _ fields, List.reverse_append, List.reverse_cons, List.reverse_nil,
-      List.nil_append, List.append_assoc, List.cons_append]
-theorem printItemsOnto_eq (done : List Char) : ∀ js : List Json, printItemsOnto done js = (printItems js).reverse ++ done
-  | [] => rfl
+theorem printOnto_eq (done : String) : ∀ j : Json, (printOnto done j).toList = done.toList ++ print j
+  | .null | .bool true | .bool false | .num _ => by simp [printOnto, print]
+  | .str s => by simp [printOnto, print, literalOnto_eq]
+  | .arr items => by simp [printOnto, print, printItemsOnto_eq _ items]
+  | .obj fields => by simp [printOnto, print, printFieldsOnto_eq _ fields]
+theorem printItemsOnto_eq (done : String) : ∀ js : List Json, (printItemsOnto done js).toList = done.toList ++ printItems js
+  | [] => by simp [printItemsOnto, printItems]
   | [j] => by simp only [printItemsOnto, printItems, printOnto_eq done j]
-  | j :: i :: js => by simp only [printItemsOnto, printItems, printOnto_eq done j, printItemsOnto_eq _ (i :: js), List.reverse_append,
-      List.reverse_cons, List.nil_append, List.append_assoc, List.cons_append]
-theorem printFieldsOnto_eq (done : List Char) : ∀ fs : List (String × Json), printFieldsOnto done fs = (printFields fs).reverse ++ done
-  | [] => rfl
-  | [(k, v)] => by simp only [printFieldsOnto, printFields, printOnto_eq _ v, List.reverseAux_eq, List.reverse_append, List.reverse_cons,
-      List.nil_append, List.append_assoc, List.cons_append]
-  | (k, v) :: f :: fs => by simp only [printFieldsOnto, printFields, printOnto_eq _ v, printFieldsOnto_eq _ (f :: fs), List.reverseAux_eq,
-      List.reverse_append, List.reverse_cons, List.nil_append, List.append_assoc, List.cons_append]
+  | j :: i :: js => by simp [printItemsOnto, printItems, printOnto_eq done j, printItemsOnto_eq _ (i :: js)]
+theorem printFieldsOnto_eq (done : String) : ∀ fs : List (String × Json), (printFieldsOnto done fs).toList = done.toList ++ printFields fs
+  | [] => by simp [printFieldsOnto, printFields]
+  | [(k, v)] => by simp [printFieldsOnto, printFields, printOnto_eq _ v, literalOnto_eq]
+  | (k, v) :: f :: fs => by simp [printFieldsOnto, printFields, printOnto_eq _ v, printFieldsOnto_eq _ (f :: fs), literalOnto_eq]
 end
 
-def printByLoop (j : Json) : List Char := (printOnto [] j).reverse
+/-- The text of a value. -/
+def text (j : Json) : String := String.ofList j.print
+
+def textByLoop (j : Json) : String := printOnto "" j
 
 /-- spec 011 FR17: the loop prints the same. -/
-@[csimp] theorem print_eq : @print = @printByLoop := by
-  funext j; rw [printByLoop, printOnto_eq, List.append_nil, List.reverse_reverse]
+@[csimp] theorem text_eq : @text = @textByLoop := by
+  funext j; apply String.toList_inj.mp; simp [text, textByLoop, printOnto_eq]
 
 instance : ToString Json where
-  toString j := String.ofList j.print
+  toString := text
 
 /-! ## Reading -/
 
@@ -308,14 +334,101 @@ def readHex : List Char → ByteArray → Option ByteArray
     let b ← hexValue? b
     readHex cs (bytes.push (UInt8.ofNat (a * 16 + b)))
 
-/-- The bytes that a string of hexadecimal digits stands for. -/
-def hex? : Json → Option ByteArray
-  | .str s => readHex s.toList .empty
+/-- The bytes that a string of hexadecimal digits stands for, if it is one. -/
+def bytesOfHex? (s : String) : Option ByteArray := readHex s.toList .empty
+
+/-- What a string's first digits stand for: the whole bytes, and the value of a digit whose other one is still to come. -/
+inductive Halfway where
+  | bytes (whole : ByteArray)
+  | digit (whole : ByteArray) (high : Nat)
+  | wrong
+
+def Halfway.and : Halfway → Char → Halfway
+  | .bytes whole, c => match hexValue? c with
+    | some n => .digit whole n
+    | none => .wrong
+  | .digit whole high, c => match hexValue? c with
+    | some n => .bytes (whole.push (UInt8.ofNat (high * 16 + n)))
+    | none => .wrong
+  | .wrong, _ => .wrong
+
+def Halfway.end? : Halfway → Option ByteArray
+  | .bytes whole => some whole
   | _ => none
 
+/-- What a string stands for from a place in it on, whose characters are no more than `n`. -/
+def halfwayFrom (s : String) (p : s.Pos) (so : Halfway) : Nat → Halfway
+  | 0 => so
+  | n + 1 => if h : p = s.endPos then so else halfwayFrom s (p.next h) (so.and (p.get h)) n
+
+/-- `bytesOfHex?` along the string itself. -/
+def bytesOfHexInPlace? (s : String) : Option ByteArray := (halfwayFrom s s.startPos (.bytes .empty) s.length).end?
+
+private theorem halfwayFrom_eq (s : String) : ∀ (n : Nat) (p : s.Pos) (so : Halfway) {before rest : String}, p.Splits before rest → rest.toList.length ≤ n →
+    halfwayFrom s p so n = rest.toList.foldl Halfway.and so
+  | 0, p, so, _, rest, _, hn => by
+    rw [List.length_eq_zero_iff.mp (Nat.le_zero.mp hn)]; rfl
+  | n + 1, p, so, _, rest, h, hn => by
+    unfold halfwayFrom
+    split
+    · next he => rw [h.eq_endPos_iff.mp he]; simp
+    · next he =>
+      obtain ⟨rest', rfl⟩ := h.exists_eq_singleton_append he
+      rw [halfwayFrom_eq s n (p.next he) _ h.next (by simp at hn ⊢; omega)]; simp
+
+private theorem wrong_stays : ∀ cs : List Char, cs.foldl Halfway.and .wrong = .wrong
+  | [] => rfl
+  | _ :: cs => wrong_stays cs
+
+private theorem readHex_eq : ∀ (cs : List Char) (whole : ByteArray), (cs.foldl Halfway.and (.bytes whole)).end? = readHex cs whole
+  | [], _ => rfl
+  | [a], whole => by
+    simp only [List.foldl_cons, List.foldl_nil, Halfway.and, readHex]
+    cases hexValue? a <;> rfl
+  | a :: b :: cs, whole => by
+    simp only [List.foldl_cons, readHex]
+    cases ha : hexValue? a with
+    | none => simp only [Halfway.and, ha, wrong_stays]; rfl
+    | some m => cases hb : hexValue? b with
+      | none => simp only [Halfway.and, ha, hb, wrong_stays]; rfl
+      | some n => simp only [Halfway.and, ha, hb, readHex_eq cs]; rfl
+
+@[csimp] theorem bytesOfHex?_eq : @bytesOfHex? = @bytesOfHexInPlace? := by
+  funext s
+  rw [bytesOfHexInPlace?, halfwayFrom_eq s _ _ _ s.splits_startPos (Nat.le_of_eq String.length_toList), readHex_eq]; rfl
+
+def hex? : Json → Option ByteArray
+  | .str s => bytesOfHex? s
+  | _ => none
+
+/-- Bytes as hexadecimal digits. -/
+def hexOf (b : ByteArray) : String := String.ofList (b.data.toList.flatMap fun x => [hexDigit (x.toNat / 16), hexDigit (x.toNat % 16)])
+
+/-- The digits of `n` bytes from one on, behind a text. -/
+def hexOnto (b : ByteArray) (i : Nat) : Nat → String → String
+  | 0, s => s
+  | n + 1, s => if h : i < b.size then hexOnto b (i + 1) n ((s.push (hexDigit (b[i].toNat / 16))).push (hexDigit (b[i].toNat % 16))) else s
+
+def hexByLoop (b : ByteArray) : String := hexOnto b 0 b.size ""
+
+private theorem hexOnto_eq (b : ByteArray) : ∀ (n i : Nat) (s : String), i + n = b.size →
+    (hexOnto b i n s).toList = s.toList ++ (b.data.toList.drop i).flatMap fun x => [hexDigit (x.toNat / 16), hexDigit (x.toNat % 16)]
+  | 0, i, s, h => by
+    have : b.data.toList.length ≤ i := by rw [Array.length_toList]; show b.size ≤ i; omega
+    rw [hexOnto, List.drop_eq_nil_of_le this]; simp
+  | n + 1, i, s, h => by
+    have hi : i < b.size := by omega
+    have hl : i < b.data.toList.length := by rw [Array.length_toList]; exact hi
+    rw [hexOnto, dite_eq_left hi, hexOnto_eq b n (i + 1) _ (by omega), List.drop_eq_getElem_cons hl, List.flatMap_cons]
+    simp only [String.toList_push, List.append_assoc, List.cons_append, List.nil_append]
+    rfl
+
+@[csimp] theorem hexOf_eq : @hexOf = @hexByLoop := by
+  funext b; apply String.toList_inj.mp
+  rw [hexByLoop, hexOnto_eq b b.size 0 "" (by omega), hexOf]; simp
+
 /-- Bytes as a string of hexadecimal digits. -/
-def ofHex (b : ByteArray) : Json :=
-  .str (String.ofList (b.toList.flatMap fun x => [hexDigit (x.toNat / 16), hexDigit (x.toNat % 16)]))
+def ofHex (b : ByteArray) : Json := .str (hexOf b)
 
 /-! ## Fields -/
 

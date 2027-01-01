@@ -90,9 +90,11 @@ where
 /-- The linear numbers of the 256 bytes of sRGB. -/
 def linearBytes : Array Approx := .ofFn fun (n : Fin 256) => ofComponent true (.over n.val 255)
 
-/-- `ofComponent`, which takes the number of a byte of sRGB from the table: nearly every texel of such a format has some of these, and each takes a power between bounds (`bytes_are_known`). -/
+/-- `ofComponent`, which takes the number of a byte of sRGB from the table: nearly every texel of such a format has some of these, and each takes a power between bounds (`bytes_are_known`). So do the numbers between
+two colors of a block, whose bounds have a table for each denominator (`linearOver`). -/
 def ofKnownComponent (isSRGB : Bool) (x : DataFormat.Component) : Approx := match isSRGB, x with
   | true, .over (.ofNat n) 255 => if h : n < linearBytes.size then linearBytes[n] else ofComponent true (.over (.ofNat n) 255)
+  | true, .over n d => let i := linearOver d (n : Dyadic); .float (roundNearest binary32 i.middle) (roundedRange binary32 i) none
   | isSRGB, x => ofComponent isSRGB x
 
 /-- spec 067 FR8: a number from the table is the one that the formulae give. -/
@@ -102,6 +104,7 @@ theorem bytes_are_known (isSRGB : Bool) (x : DataFormat.Component) : ofKnownComp
   · split
     · simp [linearBytes]
     · rfl
+  · rfl
   · rfl
 
 /-- Whether an `f32` with these bits is what a decoded number can be in a shader. Where the text leaves a choice it is one of the two and nothing between them, and “no number” is a choice of its own: the error color

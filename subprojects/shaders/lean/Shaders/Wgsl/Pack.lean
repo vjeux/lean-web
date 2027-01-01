@@ -37,17 +37,21 @@ def modulo (width : Nat) (low high : Int) : List (Nat × Nat) :=
 /-- The last bits of an integer between two others: “It uses the two’s complement representation, with the sign bit in the most significant bit position.” -/
 def ofInt (width : Nat) (n low high : Int) : Bits := { width, value := (n % 2 ^ width).toNat, within := modulo width low high }
 
+/-- The bits of a floating point number that is taken. -/
+def valueOfFloat (f : Format) (x : Extended) : Nat :=
+  let infinity := (2 ^ f.exponentBits - 1) * 2 ^ f.fractionBits
+  match x with
+  | .finite x => f.bitsOf x
+  | .infinity isNegative => if isNegative then 2 ^ (f.exponentBits + f.fractionBits) + infinity else infinity
+  | .nan bits => bits.getD (infinity + 2 ^ (f.fractionBits - 1))
+
 /-- The bits of a floating point number. §15.7.2: “Implementations may ignore the sign field of a floating point zero value. That is, a zero with a positive sign may
 behave like a zero a with a negative sign, and vice versa.” So a zero can have either sign here. -/
 def ofFloat (f : Format) (x : Extended) (range : Option Interval) : Bits :=
   let width := 1 + f.exponentBits + f.fractionBits
   let half := 2 ^ (width - 1)
-  let infinity := (2 ^ f.exponentBits - 1) * 2 ^ f.fractionBits
   { width
-    value := match x with
-      | .finite x => f.bitsOf x
-      | .infinity isNegative => if isNegative then half + infinity else infinity
-      | .nan bits => bits.getD (infinity + 2 ^ (f.fractionBits - 1))
+    value := valueOfFloat f x
     within := match range with
       | none => modulo width 0 (2 ^ width - 1)
       -- Without their first bit, the bits of a number that is further from 0 are a greater number.

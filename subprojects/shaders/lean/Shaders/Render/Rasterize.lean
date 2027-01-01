@@ -54,6 +54,19 @@ namespace Plane
 
 def at_ (p : Plane) (x y : Dyadic) : Number := (p.a.times x).add ((p.b.times y).add p.c)
 
+/-- The same with the bounds of all that the plane has as far around the place as a vertex can be off: each coefficient goes with its own side of that square (`around_has`). -/
+def around (p : Plane) (l : Latitude) (x y : Dyadic) : Number :=
+  let s := l.subpixel
+  { value := (p.at_ x y).value, range := (p.a.range.mul ⟨x - s, x + s⟩).add ((p.b.range.mul ⟨y - s, y + s⟩).add p.c.range) }
+
+/-- spec 067 FR6: whatever the coefficients are between their bounds, the plane is between those of `around` at every place that a vertex can be off to. -/
+theorem around_has (p : Plane) (l : Latitude) (x y : Dyadic) {a b c u v : Rat} (ha : p.a.range.Has a) (hb : p.b.range.Has b) (hc : p.c.range.Has c)
+    (hu : Interval.Has ⟨x - l.subpixel, x + l.subpixel⟩ u) (hv : Interval.Has ⟨y - l.subpixel, y + l.subpixel⟩ v) : (p.around l x y).range.Has (a * u + (b * v + c)) :=
+  (ha.mul hu).add ((hb.mul hv).add hc)
+
+/-- Whether the plane is the same everywhere. -/
+def isLevel (p : Plane) : Bool := p.a.range = .point 0 ∧ p.b.range = .point 0
+
 def scale (p : Plane) (k : Number) : Plane := ⟨p.a.mul k, p.b.mul k, p.c.mul k⟩
 
 /-- Some planes, each with a factor. -/
@@ -79,7 +92,7 @@ def isPositive (p : Plane) (l : Latitude) (x y : Dyadic) : Decision :=
 
 end Plane
 
-/-- A quotient near a place: with the bounds of those at the four corners that a vertex can be off to. It has no greater and no less one between them, for it goes evenly along each line. -/
+/-- A quotient of two planes near a place: with the bounds of those at the four corners that a vertex can be off to. It has no greater and no less one between them, for it goes evenly along each line. -/
 def near (l : Latitude) (x y : Dyadic) (f : Dyadic → Dyadic → Option Number) : Option Number :=
   (f x y).map fun own =>
     let s := l.subpixel
@@ -219,8 +232,8 @@ def triangle (corners : List Corner) (vp : Viewport) (l : Latitude) (unclippedDe
     isPolygon := true
     covers := fun _ x y => .all (isInViewport vp l x y :: sides.map (·.isInside l x y) ++ (bounds ++ distances).map (·.isPositive l x y))
     -- “depth = ∑ (b_i × d_i)” with the coordinates bᵢ·wᵢ/w of the place in the framebuffer: the wᵢ go out.
-    depth := fun x y => near l x y fun x y => (depths.at_ x y).div? determinant
-    divisor := fun x y => near l x y fun x y => (sum.at_ x y).div? determinant
+    depth := fun x y => (depths.around l x y).div? determinant
+    divisor := fun x y => (sum.around l x y).div? determinant
     interpolate := fun isLinear values x y =>
       -- A number that all vertices have in common is what it is.
       match values with
@@ -228,11 +241,12 @@ def triangle (corners : List Corner) (vp : Viewport) (l : Latitude) (unclippedDe
         -- “The interpolation ratio gets adjusted against the perspective coordinates of the clip positions, so that the result of interpolation is linear in screen space.”
         else if isLinear then
           let plane := Plane.blend edges ((values.zip corners).map fun (v, c) => v.mul c.w)
-          near l x y fun x y => (plane.at_ x y).div? determinant
+          (plane.around l x y).div? determinant
         -- “The value is linearly interpolated in clip space, producing perspective-correct values.”
         else
           let plane := Plane.blend edges values
-          near l x y fun x y => (plane.at_ x y).div? (sum.at_ x y)
+          -- Where all corners are as far from the eye, the divisor is one number.
+          if sum.isLevel then (plane.around l x y).div? sum.c else near l x y fun x y => (plane.at_ x y).div? (sum.at_ x y)
       | [] => none
     slope := slope.getD (.exact 0)
     greatestDepth := if unclippedDepth then greatestDepth else ⟨least 1 greatestDepth.value, greatestDepth.range.rising (least 1)⟩ }

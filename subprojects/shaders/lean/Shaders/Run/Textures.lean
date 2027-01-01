@@ -34,7 +34,7 @@ structure Plane where
   size : Nat × Nat × Nat
   /-- The texels, the samples of each beside each other; of a format with blocks the blocks, each with the number that its bytes are. -/
   texels : Array Texel
-deriving Inhabited
+deriving DecidableEq, Hashable, Inhabited
 
 /-- What a texture has at first in each place: “zero” for a texture that nothing has written (§6.1). -/
 def Plane.blank (format : String) (size : Nat × Nat × Nat) (samples : Nat) : Plane := match Blocks.named? format with
@@ -51,8 +51,9 @@ structure TextureOf where
   isVolume : Bool
   levels : Nat
   samples : Nat
-  /-- By level, layer, and the name of the aspect. -/
-  planes : Std.HashMap (Nat × Nat × String) Plane
+  /-- By the level, then the layer, then the aspect. -/
+  planes : Array (Marked Plane)
+deriving Inhabited
 
 def TextureOf.layers (t : TextureOf) : Nat := if t.isVolume then 1 else t.size.2.2
 
@@ -60,9 +61,22 @@ def TextureOf.layers (t : TextureOf) : Nat := if t.isVolume then 1 else t.size.2
 def TextureOf.sizeAt (t : TextureOf) (level : Nat) : Nat × Nat × Nat := Image.sizeAt (t.size.1, t.size.2.1, if t.isVolume then t.size.2.2 else 1) level
 
 def TextureOf.blank (format : String) (size : Nat × Nat × Nat) (isVolume : Bool) (levels samples : Nat) : TextureOf :=
-  let t : TextureOf := { format, size, isVolume, levels, samples, planes := {} }
-  { t with planes := .ofList ((List.range levels).flatMap fun level => (List.range t.layers).flatMap fun layer => (aspectsOf format).map fun a =>
-      ((level, layer, a.name), .blank a.format (t.sizeAt level) samples)) }
+  let t : TextureOf := { format, size, isVolume, levels, samples, planes := #[] }
+  { t with planes := ((List.range levels).flatMap fun level =>
+      let own : List (Marked Plane) := (aspectsOf format).map fun a => { is := .blank a.format (t.sizeAt level) samples }
+      (List.replicate t.layers own).flatten).toArray }
+
+/-- Where a plane is among those of a texture. -/
+def TextureOf.place? (t : TextureOf) (level layer : Nat) (aspect : String) : Option Nat :=
+  let all := aspectsOf t.format
+  if t.levels ≤ level ∨ t.layers ≤ layer then none else (all.findIdx? (·.name = aspect)).map fun i => (level * t.layers + layer) * all.length + i
+
+def TextureOf.plane? (t : TextureOf) (level layer : Nat) (aspect : String) : Option (Marked Plane) := (t.place? level layer aspect).bind (t.planes[·]?)
+
+/-- The texture with another plane. -/
+def TextureOf.put (t : TextureOf) (level layer : Nat) (aspect : String) (plane : Marked Plane) : TextureOf := match t.place? level layer aspect with
+  | some i => { t with planes := t.planes.setIfInBounds i plane }
+  | none => t
 
 /-- Where bytes go to or come from: a subresource, and in it the first block and how many there are along each axis. -/
 structure Part where
@@ -85,7 +99,7 @@ def shapeOf (format : String) (size : Nat × Nat × Nat) (samples : Nat) : Optio
 
 /-- The bytes of a part, block after block. -/
 def TextureOf.read (t : TextureOf) (p : Part) : Option ByteArray := do
-  let plane ← t.planes[(p.level, p.layer, p.aspect.name)]?
+  let { is := plane, .. } ← t.plane? p.level p.layer p.aspect.name
   let (columns, rows, _) ← shapeOf p.aspect.format plane.size t.samples
   let bytes : Texel → List Nat := match Blocks.named? p.aspect.format with
     | some b => fun | .bits n => (List.range b.bytes).map fun i => n / 256 ^ i % 256 | _ => List.replicate b.bytes 0
@@ -94,11 +108,11 @@ def TextureOf.read (t : TextureOf) (p : Part) : Option ByteArray := do
 
 /-- Bytes into a part, block after block. -/
 def TextureOf.write (t : TextureOf) (p : Part) (bytes : ByteArray) : Option TextureOf := do
-  let plane ← t.planes[(p.level, p.layer, p.aspect.name)]?
+  let { is := plane, .. } ← t.plane? p.level p.layer p.aspect.name
   let (columns, rows, width) ← shapeOf p.aspect.format plane.size t.samples
   let texels := (p.places columns rows).zipIdx.foldl (init := plane.texels) fun texels (place, i) =>
     texels.setIfInBounds place (.bits ((List.range width).foldr (fun k n => n * 256 + bytes[i * width + k]!.toNat) 0))
-  return { t with planes := t.planes.insert (p.level, p.layer, p.aspect.name) { plane with texels } }
+  return t.put p.level p.layer p.aspect.name { is := { plane with texels } }
 
 /-! ## Views -/
 
@@ -120,22 +134,42 @@ def View.aspectOf (v : View) (t : TextureOf) : Option Aspect := do
   let own ← (aspectsOf t.format).find? fun a => v.aspect = "all" ∨ v.aspect = a.name
   return if own.name = "all" then { own with format := v.format } else own
 
-/-- What a shader sees of a view. -/
-def View.image (v : View) (t : TextureOf) : Option Image := do
+
+/-- What a view is made of: two with the same are the same to a shader, whatever texture each is of. -/
+structure Sight where
+  format : String
+  dimension : Dimension
+  samples : Nat
+  swizzle : List ViewChannel
+  isFilterable : Bool
+  /-- By the level, and then by the layer. -/
+  planes : List (List (Marked Plane))
+deriving DecidableEq, Hashable
+
+def View.sight? (v : View) (t : TextureOf) : Option Sight := do
   let aspect ← v.aspectOf t
-  let blocks := Blocks.named? aspect.format
-  let layout ← if blocks.isSome then some Blocks.layout else TexelFormatLayout.named? aspect.format
-  let levels ← (List.range v.levels).mapM fun i => do
-    let planes ← (List.range v.layers).mapM fun k => t.planes[(v.firstLevel + i, v.firstLayer + k, aspect.name)]?
-    let (w, h, d) := t.sizeAt (v.firstLevel + i)
-    let texels := planes.foldl (init := #[]) fun all plane => match blocks with
-      | none => all ++ plane.texels
+  let planes ← (List.range v.levels).mapM fun i => (List.range v.layers).mapM fun k => t.plane? (v.firstLevel + i) (v.firstLayer + k) aspect.name
+  return { format := aspect.format, dimension := v.dimension, samples := t.samples, swizzle := v.swizzle, isFilterable := v.isFilterable, planes }
+
+/-- The image that a view is, whose texels are as they are in memory. -/
+def Sight.image? (s : Sight) : Option Image := do
+  let blocks := Blocks.named? s.format
+  let layout ← if blocks.isSome then some Blocks.layout else TexelFormatLayout.named? s.format
+  let levels := s.planes.map fun layers =>
+    let (w, h, d) := ((layers.head?).map (·.is.size)).getD (1, 1, 1)
+    let texels := layers.foldl (init := #[]) fun all plane => match blocks with
+      | none => all ++ plane.is.texels
       | some b =>
         let (columns, rows, _) := b.size w h 1
         let each := columns * rows
-        (List.range d).foldl (init := all) fun all z => all ++ b.image columns w h ((plane.texels.extract (z * each) ((z + 1) * each)).map fun | .bits n => n | _ => 0)
-    return ({ size := (w, h, d), texels } : Level)
-  return { layout, dimension := v.dimension, layers := v.layers, samples := t.samples, levels := levels.toArray, isFilterable := v.isFilterable, swizzle := v.swizzle }
+        (List.range d).foldl (init := all) fun all z => all ++ b.image columns w h ((plane.is.texels.extract (z * each) ((z + 1) * each)).map fun | .bits n => n | _ => 0)
+    ({ size := (w, h, d), texels } : Level)
+  return { layout, dimension := s.dimension, layers := ((s.planes.head?).map (·.length)).getD 1, samples := s.samples, levels := levels.toArray, isFilterable := s.isFilterable, swizzle := s.swizzle }
+
+/-- The planes of an image whose format has no blocks, by the level and then by the layer. -/
+def planesOf (t : Image) : List (List (Marked Plane)) := t.levels.toList.map fun level =>
+  let each := level.texels.size / max t.layers 1
+  (List.range t.layers).map fun k => { is := { size := level.size, texels := level.texels.extract (k * each) ((k + 1) * each) } }
 
 /-- An image with each texel as a shader sees it. What some bits stand for takes an exact division, so each number of bits is read once (`texels_are_seen`). -/
 def seen (t : Image) : Image :=
@@ -164,97 +198,43 @@ theorem texels_are_seen (t : Image) (a : Address) : (seen t).read? a = t.read? a
       simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some, Array.getElem?_map]
       cases l.texels[i]? <;> rfl
 
-/-- The textures of a device by their numbers, with what the shaders of the last draw or dispatch have seen of the views that they read: a test draws a hundred times with the same ones. -/
-structure Textures where
-  all : Std.HashMap Nat TextureOf := {}
-  kept : List (View × Image) := []
-  /-- What is kept is of the texture as it is now. -/
-  isOfNow : ∀ (v : View) (image : Image), (v, image) ∈ kept → ∃ own, (all[v.texture]?).bind v.image = some own ∧ image = seen own := by simp
+/-- What a shader sees of a view that it only reads. -/
+def Sight.seen? (s : Sight) : Option Image := s.image?.map seen
 
-namespace Textures
+/-- spec 067 FR9: a shader reads at every address of a view what is in the planes of its texture. -/
+theorem Sight.is_read (s : Sight) (image : Image) (h : s.seen? = some image) : ∃ own, s.image? = some own ∧ ∀ a, image.read? a = own.read? a := by
+  obtain ⟨own, ho, e⟩ := Option.map_eq_some_iff.mp h
+  exact ⟨own, ho, fun a => by rw [← e]; exact texels_are_seen own a⟩
 
-/-- What is kept without the views of a texture, which can be another one now. -/
-private def without (t : Textures) (id : Nat) : List (View × Image) := t.kept.filter fun (v, _) => v.texture ≠ id
+/-! ## What is drawn into -/
 
-private theorem without_spec {t : Textures} {id : Nat} {v : View} {image : Image} (h : (v, image) ∈ t.without id) : (v, image) ∈ t.kept ∧ ¬ (id == v.texture) = true := by
-  obtain ⟨hm, hi⟩ := List.mem_filter.mp h
-  refine ⟨hm, ?_⟩
-  simp only [decide_not, Bool.not_eq_true', decide_eq_false_iff_not] at hi
-  simpa using fun e => hi e.symm
-
-/-- A new texture. -/
-def insert (t : Textures) (id : Nat) (one : TextureOf) : Textures where
-  all := t.all.insert id one
-  kept := t.without id
-  isOfNow := by
-    intro v image h
-    obtain ⟨hm, hi⟩ := without_spec h
-    rw [Std.HashMap.getElem?_insert, ite_eq_right hi]; exact t.isOfNow v image hm
-
-/-- A texture that changes. -/
-def modify (t : Textures) (id : Nat) (change : TextureOf → TextureOf) : Textures where
-  all := t.all.modify id change
-  kept := t.without id
-  isOfNow := by
-    intro v image h
-    obtain ⟨hm, hi⟩ := without_spec h
-    rw [Std.HashMap.getElem?_modify, ite_eq_right hi]; exact t.isOfNow v image hm
-
-/-- What a view is of its texture. -/
-def image? (t : Textures) (v : View) : Option Image := (t.all[v.texture]?).bind v.image
-
-/-- What is kept of a view. -/
-def seen? (t : Textures) (v : View) : Option Image := t.kept.lookup v
-
-/-- The textures with what shaders see of one more view. -/
-private def look (t : Textures) (v : View) : Textures := if (t.seen? v).isSome then t else match h : t.image? v with
-  | none => t
-  | some image => {
-    all := t.all
-    kept := (v, seen image) :: t.kept
-    isOfNow := by
-      intro v' image' hm
-      rcases List.mem_cons.mp hm with e | hm
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e; exact ⟨image, h, rfl⟩
-      · exact t.isOfNow v' image' hm }
-
-/-- The textures with what shaders see of the views that they read now, and of no others: a test that makes a hundred textures reads most of them once, and what a shader sees of a texel is some twenty times as
-large as the texel. -/
-def looking (t : Textures) (views : List View) : Textures :=
-  let now : Textures := { all := t.all, kept := t.kept.filter fun (v, _) => v ∈ views, isOfNow := fun v image hm => t.isOfNow v image (List.mem_filter.mp hm).1 }
-  views.foldl look now
-
-/-- spec 067 FR9: what is kept of a view is what the view is of its texture now, as a shader sees it. -/
-theorem seen_is_of_now (t : Textures) (v : View) (image : Image) (h : t.seen? v = some image) : ∃ own, t.image? v = some own ∧ image = seen own := by
-  obtain ⟨before, behind, e, _⟩ := List.lookup_eq_some_iff.mp h
-  exact t.isOfNow v image (by simp [e])
-
-end Textures
-
-/-- The texture with what a shader has left in a view of it. -/
-def View.putBack (v : View) (t : TextureOf) (after : Image) : TextureOf := match v.aspectOf t with
-  | none => t
-  | some aspect => after.levels.toList.zipIdx.foldl (init := t) fun t (level, i) => (List.range v.layers).foldl (init := t) fun t k =>
-    let each := level.texels.size / max v.layers 1
-    { t with planes := t.planes.modify (v.firstLevel + i, v.firstLayer + k, aspect.name) fun plane => { plane with texels := level.texels.extract (k * each) ((k + 1) * each) } }
-
-/-- What is drawn into: a slice of one level and one layer. -/
+/-- A slice of one level and one layer. -/
 structure Target where
   view : View
   slice : Nat := 0
 
-/-- The attachment for an aspect of a view. -/
-def Target.attachment (a : Target) (t : TextureOf) (aspect : Aspect) : Option Attachment := do
-  let plane ← t.planes[(a.view.firstLevel, a.view.firstLayer, aspect.name)]?
-  let layout ← TexelFormatLayout.named? aspect.format
-  let each := plane.size.1 * plane.size.2.1 * t.samples
-  return { image := { layout, samples := t.samples, levels := #[{ size := (plane.size.1, plane.size.2.1, 1), texels := plane.texels.extract (a.slice * each) ((a.slice + 1) * each) }] } }
+/-- What an attachment is made of. -/
+structure Ground where
+  format : String
+  samples : Nat
+  slice : Nat
+  plane : Marked Plane
+deriving DecidableEq, Hashable
 
-/-- The texture with an attachment after a draw. -/
-def Target.putBack (a : Target) (t : TextureOf) (aspect : Aspect) (after : Attachment) : TextureOf :=
+/-- The ground for an aspect of a view. -/
+def Target.ground? (a : Target) (t : TextureOf) (aspect : Aspect) : Option Ground :=
+  (t.plane? a.view.firstLevel a.view.firstLayer aspect.name).map fun plane => { format := aspect.format, samples := t.samples, slice := a.slice, plane }
+
+def Ground.attachment? (g : Ground) : Option Attachment := (TexelFormatLayout.named? g.format).map fun layout =>
+  let plane := g.plane.is
+  let each := plane.size.1 * plane.size.2.1 * g.samples
+  { image := { layout, samples := g.samples, levels := #[{ size := (plane.size.1, plane.size.2.1, 1), texels := plane.texels.extract (g.slice * each) ((g.slice + 1) * each) }] } }
+
+/-- The plane with an attachment after a draw. -/
+def Ground.after (g : Ground) (after : Attachment) : Marked Plane :=
   let own := ((after.image.levels[0]?).map (·.texels)).getD #[]
-  { t with planes := t.planes.modify (a.view.firstLevel, a.view.firstLayer, aspect.name) fun plane =>
-      { plane with texels := plane.texels.extract 0 (a.slice * own.size) ++ own ++ plane.texels.extract ((a.slice + 1) * own.size) plane.texels.size } }
+  let plane := g.plane.is
+  { is := { plane with texels := plane.texels.extract 0 (g.slice * own.size) ++ own ++ plane.texels.extract ((g.slice + 1) * own.size) plane.texels.size } }
 
 /-! ## Reading requests -/
 

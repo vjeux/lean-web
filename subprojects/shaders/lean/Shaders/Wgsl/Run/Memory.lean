@@ -45,6 +45,51 @@ def bitsAt (b : Buffer) (i : Nat) : Bits := match b.getD i (.bits 0) with
 where
   half (all : Bits) (i : Nat) : Bits := ((all.split 16)[i]?).getD { width := 16, value := 0, within := [(0, 0)] }
 
+/-- The bits of a cell that are taken, without what else they can be. -/
+def valueAt (b : Buffer) (i : Nat) : Nat := match b.getD i (.bits 0) with
+  | .bits n => n
+  | .half x => (valueOf .f16 x).2
+  | .first t x => (valueOf t x).2 % 2 ^ 16
+  | .second => match b.getD (i - 1) (.bits 0) with
+    | .first t x => let (width, n) := valueOf t x; if 32 ≤ width then n >>> 16 % 2 ^ 16 else 0
+    | _ => 0
+where
+  valueOf (s : Scalar) : Approx → Nat × Nat
+    | .int n _ _ => (32, (n % 2 ^ 32).toNat)
+    | .float x _ _ => let f := s.format?.getD binary32; (1 + f.exponentBits + f.fractionBits, Bits.valueOfFloat f x)
+    | .bool b _ => (32, if b then 1 else 0)
+
+private theorem valueOf_eq (s : Scalar) (x : Approx) : valueAt.valueOf s x = ((bitsOf s x).width, (bitsOf s x).value) := by
+  cases x with
+  | int n low high => rfl
+  | float x range made => rfl
+  | bool b isSure => cases b <;> rfl
+
+private theorem width_says (s : Scalar) (x : Approx) : (bitsOf s x).width = 16 ∨ 32 ≤ (bitsOf s x).width := by
+  cases x with
+  | int n low high => exact .inr (Nat.le_refl 32)
+  | bool b isSure => exact .inr (Nat.le_refl 32)
+  | float x range made => cases s <;> first | exact .inl rfl | exact .inr (show 32 ≤ 32 by omega) | exact .inr (show 32 ≤ 64 by omega)
+
+private theorem half_value (f : Bits) (i : Nat) (hi : i < 2) (h : f.width = 16 ∨ 32 ≤ f.width) :
+    (bitsAt.half f i).value = if i = 0 ∨ 32 ≤ f.width then f.value >>> (i * 16) % 2 ^ 16 else 0 := by
+  have len : i < f.width / 16 ↔ i = 0 ∨ 32 ≤ f.width := by omega
+  simp only [bitsAt.half, Bits.split, List.getElem?_map]
+  split
+  · next c => rw [List.getElem?_range (len.mpr c)]; rfl
+  · next c => rw [List.getElem?_eq_none (by rw [List.length_range]; exact Nat.le_of_not_lt fun e => c (len.mp e))]; rfl
+
+/-- spec 067 FR2: the bits that are taken are those of the cell, though what else they can be isn't worked out. -/
+theorem valueAt_eq (b : Buffer) (i : Nat) : b.valueAt i = (b.bitsAt i).value := by
+  unfold valueAt bitsAt
+  split
+  · rfl
+  · next x _ => rw [valueOf_eq]
+  · next t x _ => rw [valueOf_eq, half_value _ 0 (by omega) (width_says t x)]; simp
+  · split
+    · next t x _ => rw [valueOf_eq, half_value _ 1 (by omega) (width_says t x)]; simp
+    · rfl
+
 /-- The scalar at a cell. “When a value V of type u32 or i32 is placed at byte offset k of a host-shared buffer, then: Byte k contains bits 0 through 7 of V; Byte
 k+1 contains bits 8 through 15 of V; Byte k+2 contains bits 16 through 23 of V; Byte k+3 contains bits 24 through 31 of V”. “A value V of type f32 is
 represented in IEEE-754 binary32 format.” “A value V of type f16 is represented in IEEE-754 binary16 format.” -/
@@ -94,10 +139,11 @@ namespace Types
 def columnStride (Γ : Types) (rows : Nat) (s : Scalar) : Nat := ((Γ.measure (.vec (.is rows) (.is s))).map (·.1)).getD (4 * s.size)
 
 /-- Where a member of a structure is: “The i'th member of the structure value is placed at byte offset k + OffsetOfMember(S,i).” -/
-def memberOffset (Γ : Types) (struct name : String) : Option (Nat × Ty) := do
-  let s ← Γ.structure? struct
-  let (m, offset) ← (s.members.zip s.offsets).find? (·.1.name = name)
-  return (offset, m.type)
+def memberOffset (Γ : Types) (struct name : String) : Option (Nat × Ty) := (Γ.structure? struct).bind fun s => among s.members s.offsets
+where
+  among : List Member → List Nat → Option (Nat × Ty)
+    | m :: members, offset :: offsets => if m.name = name then some (offset, m.type) else among members offsets
+    | _, _ => none
 
 /-- The value of a type at an offset in a buffer (§14.4.4). -/
 def read (Γ : Types) (b : Buffer) : (fuel : Nat) → Ty → (offset : Nat) → Value

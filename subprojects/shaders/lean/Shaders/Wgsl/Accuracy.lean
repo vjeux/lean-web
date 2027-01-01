@@ -34,7 +34,7 @@ deriving Repr
 /-- The name of what a row is about, and its parameters: `x + y` is `+` of `x` and `y`, and `-x` is `neg` of `x`. -/
 def accuracyKey (call : String) : Option (String × List String) :=
   -- `determinant(m:mat2x2<T>)` has a type in it, and says the same of all of them.
-  if call.contains ':' then some (String.ofList (call.toList.takeWhile (· ≠ '(')), ["m"])
+  if call.toList.contains ':' then some (String.ofList (call.toList.takeWhile (· ≠ '(')), ["m"])
   else match (parseFormula call).map Prod.snd with
     | some (.binary _ op (.name a none) (.name b none)) => some (op, [a.text, b.text])
     | some (.unary _ "-" (.name a none)) => some ("neg", [a.text])

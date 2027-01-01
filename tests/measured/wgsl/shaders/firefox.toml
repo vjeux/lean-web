@@ -1,12 +1,12 @@
 # Written by `cargo xtask measure wgsl` (spec 006 FR16), and by nobody else.
-lean = "ec9afc46b6353d2068f124c23a18e904"
-seed = "1798787204577"
+lean = "ca764d7f38179b7ca2f2a74f402836b1"
+seed = "1798818480745"
 seconds = 600
-cases = 384690
+cases = 374780
 differ = 0
-known = 25
+known = 32
 kinds = 3
-time = 1798787810
+time = 1798819086
 
 [inputs]
 chromium = "159.0.8154.112 sha256:030b6920141bad181d4f7909220246a34c70465cac5ac4479a58ea043c17ebc8"

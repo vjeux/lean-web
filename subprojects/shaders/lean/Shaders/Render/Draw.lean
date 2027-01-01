@@ -43,12 +43,13 @@ inductive Cull where
   | back
 deriving DecidableEq, Repr, Inhabited
 
-/-- `GPURenderPipeline` (§10.3), for what is computed with it: WGSL §13.1, “A draw command uses a GPURenderPipeline to run a multi-stage process with two programmable stages among other fixed-function stages”. -/
-structure RenderPipeline where
+/-- `GPURenderPipeline` (§10.3), for what is computed with it: WGSL §13.1, “A draw command uses a GPURenderPipeline to run a multi-stage process with two programmable stages among other fixed-function stages”. A stage
+can be something else than one that runs: what it is to be made of. -/
+structure PipelineOf (Stage : Type) where
   /-- “A vertex shader stage maps input attributes for a single vertex into output attributes for the vertex.” (WGSL §13.1) -/
-  vertex : ShaderStage
+  vertex : Stage
   /-- “A fragment shader stage processes each fragment, possibly producing a fragment output.” (WGSL §13.1) Without one “fragment.colors is empty”: “In no-color-output mode, pipeline does not produce any color attachment outputs.” (§23.2.8) -/
-  fragment : Option ShaderStage := .none
+  fragment : Option Stage := .none
   topology : Topology := .triangleList
   stripIndexFormat : Option IndexFormat := .none
   /-- `frontFace` is "ccw": “Polygons with vertices whose framebuffer coordinates are given in counter-clockwise order are considered front-facing.” Without it they are so “in clockwise order”. -/
@@ -62,6 +63,8 @@ structure RenderPipeline where
   alphaToCoverage : Bool := false
   targets : List (Option ColorTarget) := []
   depthStencil : Option DepthStencilState := .none
+
+abbrev RenderPipeline := PipelineOf ShaderStage
 
 /-- `RenderState` (§17.2): what is set in a pass when a draw is issued. -/
 structure RenderState where
@@ -109,7 +112,8 @@ def batchesOf (t : Topology) (lists : List (List Nat)) (size : Nat := 1024) : Li
   let batches := (List.range ((all.size + size - 1) / max size 1)).map fun i =>
     let own := (all.extract (i * size) ((i + 1) * size)).toList
     ({ primitives := own } : Batch).with (own.flatMap (·.1))
-  let others := lists.flatMap fun list => list.filter fun v => batches.all (!·.places.contains v)
+  let inPrimitives : Std.HashSet Nat := batches.foldl (fun all b => b.indices.foldl .insert all) {}
+  let others := lists.flatMap fun list => list.filter (!inPrimitives.contains ·)
   if others.isEmpty then batches else batches ++ [({} : Batch).with others]
 
 /-- What a draw has done up to now: what its vertex shader left, and what its primitives did. -/
