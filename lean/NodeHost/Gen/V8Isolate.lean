@@ -1073,7 +1073,10 @@ def «HostEnsureCanCompileStrings» : Alg :=
       { name := n%"realm" },
       { name := n%"parameters" },
       { name := n%"body" },
-      { name := n%"isDirect" }],
+      { name := n%"code" },
+      { name := n%"kind" },
+      { name := n%"arguments" },
+      { name := n%"argument" }],
     completion := true,
     body := .steps
       [
@@ -1164,6 +1167,12 @@ def «HostRequiresGlobalThis» : Alg :=
     clause := n%"deps/v8/src/execution/isolate.cc",
     params := [{ name := n%"realm" }],
     body := .steps [.return_ 0x01 (.lit (.bool false))] }
+
+def «HostCreateGlobalThis» : Alg :=
+  { id := n%"HostCreateGlobalThis",
+    clause := n%"deps/v8/src/execution/isolate.cc",
+    params := [{ name := n%"realm" }],
+    body := .steps [.return_ 0x01 (.field (.var n%"realm") n%"GlobalObject")] }
 
 def «HostEnqueueFinalizationRegistryCleanupJob» : Alg :=
   { id := n%"HostEnqueueFinalizationRegistryCleanupJob",

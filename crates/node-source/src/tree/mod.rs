@@ -8,6 +8,7 @@ pub mod forms;
 mod hand;
 mod json;
 mod lean;
+pub use lean::{Function, Step};
 pub mod linked;
 mod lower;
 mod object;

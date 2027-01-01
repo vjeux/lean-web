@@ -1596,7 +1596,21 @@ def «v8::Name::GetIdentityHash» : Alg :=
   { id := n%"v8::Name::GetIdentityHash",
     clause := n%"deps/v8/include/v8-primitive.h",
     params := [{ name := n%"name" }],
-    body := .untranscribed }
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"name") .symbol) [.return_ 0x0100 (.lit (.math 1 1))] [],
+        .let_ 0x02 n%"hash" (.lit (.math 0 1)),
+        .forEach 0x03 n%"unit" (.prim .codeUnits [.var n%"name"])
+          [
+            .set 0x0301 (.var n%"hash")
+              (.prim .modulo
+                [
+                  .prim .add
+                    [
+                      .prim .mul [.var n%"hash", .lit (.math 31 1)],
+                      .prim .numericValue [.var n%"unit"]],
+                  .lit (.math 1048575 1)])],
+        .return_ 0x04 (.prim .add [.var n%"hash", .lit (.math 1 1)])] }
 
 def «v8::Date::New» : Alg :=
   { id := n%"v8::Date::New",

@@ -1,10 +1,12 @@
 # NodeHost
 
-What runs Node: V8 for Node's own C++ ([`NodeProgram`](../NodeProgram/README.md)), on the machine that runs JavaScript. Spec [021](../../specs/021-node/spec.md) FR26, and its DEC-14 on how the two run together.
+What runs Node: V8, Linux and the libraries for Node's own C++ ([`NodeProgram`](../NodeProgram/README.md)), on the machine that runs JavaScript, and the program `lean-web-node`. Spec [021](../../specs/021-node/spec.md) FR26, and its DEC-14 on how the two run together.
 
 Node's C++ calls V8 by its API, `v8::Object::Get`. Here each such function is an algorithm in the notation that ECMA-262 is written in (`spec-data/node-source/26.15.1/v8-*.notation`), and it calls those of ECMA-262. So C++ and JavaScript see the same objects, and what is proved of `Get` holds for both. What a call of C++ gives to an algorithm, and what it gets back, the declaration in V8's headers says: a program writes that piece (`crates/node-host`).
 
-Nothing builds it by itself, for it needs all of `NodeProgram`, which is large. `lake build NodeHost` makes it.
+Nothing builds it by itself, for it needs all of `NodeProgram`, which is large. `lake build NodeHost` makes it, and `lake build lean-web-node` the program.
+
+**How far it is.** `cargo xtask conformance node` runs fourteen small programs of ours, `tests/node/programs/`, here and in the pinned Node. Eleven write the same bytes and end with the same code: files, paths, buffers, URLs, events, timers, `util.inspect`, modules of both kinds with their `package.json`, `process.exit`. `faults` has files `package.json` that are no JSON texts and that Node takes all the same ([why they are refused here](../../DIFFERENCES.md)). `errors` does not: an error that the language itself throws has an empty message here, and `stack` of every error is `undefined`. Neither does `prototypes`, about how `util.inspect` names some objects. The eleven stay away from all that, so they say nothing of it. **None of Node's own tests passes yet**: all that were tried stop at their end, where they look at every global and so load cryptography ([plan](../../specs/021-node/plan.md)). What a function of somebody else would do that nobody has written yet stops with its name, and `to-write.txt` has every such place: OpenSSL, c-ares, zlib, Brotli, Zstandard, SQLite, uvwasi, llhttp and most of nghttp2 are to come. `cargo xtask callers --apart` finds them in what Lean's kernel has checked, so the list can not be forgotten.
 
 | Module | Has |
 |---|---|
@@ -17,5 +19,13 @@ Nothing builds it by itself, for it needs all of `NodeProgram`, which is large. 
 | `Program.lean` | ES2026, the standards of the web that Node's C++ asks for, and V8, as one program |
 | `Gen/V8….lean`, `Gen/Ada.lean` | V8's algorithms and ada's, and `v8`, all of them |
 | `Gen/Pieces.lean` | `v8Api`, which answers every function of V8 that the program calls |
-| `Gen/to-write.txt` | which of these stop with their names, for nobody has written them yet |
+| `C.lean`, `System.lean` | C's library and the calls of Linux, by the pages of the Linux manual, and what of them has to wait or to ask |
+| `Others.lean`, `Base64.lean`, `Ada.lean`, `Json.lean` | every other library that Node's C++ calls, one value for each: simdutf, ada, simdjson, ICU, and of OpenSSL what a start asks for |
+| `Gen/Stops.lean` | for each of these a structure of what is there, and stops for the rest |
+| `to-write.txt`, `stopping.txt` | every function of others that stops with a name for some of what it can be given, with the words of each stop, and the functions of Node's C++ that come to one |
+| `Release.lean` | what differs between releases of Node and is not in their sources |
+| `Environment.lean`, `Into.lean` | the two sides as one environment of the machine: how JavaScript calls C++, and how C++ goes on after an answer |
+| `Process.lean`, `Main.lean` | a process with its threads, its files and its clock, and the program |
+| `Gen/Traced.lean` | the same calls, each noted by its name, for who looks where a run stops |
+| `Base64Test.lean` | base64 beside the algorithm of the Infra Standard |
 | `ApiTest.lean` | calls of V8 from C++, held to what an addon with the same calls prints in the pinned Node |

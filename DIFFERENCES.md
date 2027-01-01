@@ -3584,6 +3584,15 @@ Those about the compressed formats were seen with Node 26.15.1 (zlib 1.4, Brotli
 - **Node** refuses the stream with the error `ERR__ERROR_COMPOUND_DICTIONARY`.
 - **Tests**: `tests/profiles/rfc9841/copy-over-the-end-of-the-dictionary.case`.
 
+### A file `package.json` is a JSON text as a whole (ECMA-404 §2)
+
+- **The standard**: “A conforming processor of JSON texts should not accept any inputs that are not conforming JSON texts.”
+- **Node** reads such a file with simdjson's "On-Demand" interface, which looks at a value only when somebody asks for it. So it takes a file with a fault in a value that it doesn't use itself, as in `{"other":[1,,2],"main":"a.js"}`, `{"other":01}`, `{"other":tru}` or `{"other":"\x"}`. Where the brackets don't fit,
+  where a comma stands at the end, in a name, behind the whole value and for a control character or bytes that are no UTF-8 anywhere, it refuses the file, as here.
+- **Here**: the file is no JSON text, and `require` and `import` give the error that Node has for that, `ERR_INVALID_PACKAGE_CONFIG`. The same holds for a configuration file and for `node --run`.
+- **Seen** with Node 26.15.1 on Jan 1 2027, 25 files.
+- **Tests**: `cargo xtask conformance node`, `programs/faults`; what both take and refuse alike is in `programs/packages`.
+
 ### A path that is only separators keeps them all (C++20, [fs.path.generic])
 
 - **The reference**: several directory separators one after the other are taken for one, everywhere but in a root name, and Linux has none of these. So the root directory of `//` is written like that of `/`.

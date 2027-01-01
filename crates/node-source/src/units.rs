@@ -18,13 +18,20 @@ use crate::{config, files};
 /// What a function of C or C++ waits for before it is Lean.
 const NOT_MADE: &str = "its steps from clang's tree";
 
-/// What one waits for that is Lean in the program of Node's own C++: no build of everything has that, so `cargo xtask callers` can't say it (spec 003 FR17, spec 006 FR17). A member of a binding waits for the
-/// same when its function is there: the functions that put it into its binding are in the program too, and what they ask of V8 is in `lean/NodeHost/Gen`.
+/// What one waits for that is Lean in the program of Node's own C++, which `lean-web-node` runs: somebody who reads the rules by which C++ becomes Lean (spec 006 FR15). Where nothing in the program comes to it, it waits
+/// for whoever calls it, such as the functions that c-ares gets to call back. No build of everything has that program, so the list of these is written with it, and `cargo xtask callers --apart` holds the list to what
+/// Lean says (spec 003 FR17, spec 006 FR17). A member of a binding waits for the same as its function: those that put it into its binding are in the program too.
+const NOT_READ: &str = "a second reader";
 const NOT_USED: &str = "a caller";
 
-/// Where that program is, and in it the places of the functions that it has, as `node-program` writes them.
+/// Where that program is, and in it the places of the functions that it has, and of those that nothing in it comes to, as `node-program` writes them.
 const PROGRAM: &str = "lean/NodeProgram/Gen";
 pub const PLACES: &str = "places.txt";
+pub const UNCALLED: &str = "uncalled.txt";
+/// The functions that come to something which stops with a name, for nobody has written it yet, as `cargo xtask callers --apart` finds them in what Lean's kernel has checked. None of them is done.
+const STOPPING: &str = "lean/NodeHost/stopping.txt";
+/// What that list calls a function that stops by itself.
+const BY_ITSELF: &str = "node";
 
 /// What is written by hand between that program and V8, and the functions of V8's headers that are there and not in the program: each with the function that it is or that alone calls it, as the comment on the Lean
 /// names that.
@@ -210,14 +217,15 @@ impl Item {
     }
 
     /// Its unit, with the places of the functions that the program of Node's own C++ has.
-    fn unit(&self, list: &List, there: &BTreeSet<String>) -> Unit {
+    fn unit(&self, list: &List, there: &There) -> Unit {
         let of_function = self.function.as_ref().and_then(|f| f.place);
         let place = if self.sort == Sort::Made { self.by } else { of_function }.map(|place| list.show(place));
-        let waits = if place.is_some_and(|place| there.contains(&place)) { NOT_USED } else { NOT_DEFINED };
+        let waits =
+            place.and_then(|place| there.lacks(&place)).unwrap_or_else(|| vec![NOT_DEFINED.to_string()]);
         let (kind, waits) = match self.sort {
             Sort::Constants(_) => (Kind::Data, vec![]),
-            Sort::Made => (Kind::Structure, vec![waits.to_string()]),
-            _ => (Kind::Algorithm, vec![waits.to_string()]),
+            Sort::Made => (Kind::Structure, waits),
+            _ => (Kind::Algorithm, waits),
         };
         let excluded = (self.is_refused() && !waits.is_empty()).then(|| REFUSED_BY.to_string());
         Unit { text: TEXT.to_string(), unit: self.name.clone(), kind, waits, uses: vec![], excluded }
@@ -230,18 +238,62 @@ pub fn refused(list: &List) -> BTreeSet<String> {
     refused.filter_map(|item| Some(list.show(item.function?.place?))).collect()
 }
 
-/// The places of the functions that are Lean and that no build of everything has: those of Node's own program, and those of V8's headers that are written by hand.
-pub fn places_there() -> Result<BTreeSet<String>> {
-    let path = Path::new(BY_HAND);
-    let text = if asked::is_file(path) { asked::read(path)? } else { String::new() };
-    let has = |(_, name): &&(&str, &str)| text.contains(&format!("`{name}`"));
-    let by_hand = OF_HEADERS.iter().filter(has).map(|(place, _)| place.to_string());
-    Ok(places_of_program()?.into_iter().chain(by_hand).collect())
+/// The functions that are Lean and that no build of everything has, by their places: those of Node's own program, and those of V8's headers that are written by hand.
+pub struct There {
+    all: BTreeSet<String>,
+    /// Those of them that nothing comes to.
+    uncalled: BTreeSet<String>,
+    /// Those that call something of others which stops, each with whose that is.
+    stopping: BTreeMap<String, BTreeSet<String>>,
 }
 
-/// The places of the functions that the program of Node's own C++ has, as `places.txt` in it lists them: `src/node_file.cc: 390 401`.
-fn places_of_program() -> Result<BTreeSet<String>> {
-    let path = Path::new(PROGRAM).join(PLACES);
+impl There {
+    pub fn read() -> Result<There> {
+        let path = Path::new(BY_HAND);
+        let text = if asked::is_file(path) { asked::read(path)? } else { String::new() };
+        let has = |(_, name): &&(&str, &str)| text.contains(&format!("`{name}`"));
+        let by_hand = OF_HEADERS.iter().filter(has).map(|(place, _)| place.to_string());
+        let all = places_in(PLACES)?.into_iter().chain(by_hand).collect();
+        let list = Path::new(STOPPING);
+        let stopping = match asked::is_file(list) {
+            true => stopping(&asked::read(list)?),
+            false => BTreeMap::new(),
+        };
+        Ok(There { all, uncalled: places_in(UNCALLED)?, stopping })
+    }
+
+    /// What the function at a place waits for, when it is there.
+    pub fn lacks(&self, place: &str) -> Option<Vec<String>> {
+        if !self.all.contains(place) {
+            return None;
+        }
+        Some(match self.stopping.get(place) {
+            Some(owners) => owners.iter().map(waits_for).collect(),
+            None if self.uncalled.contains(place) => vec![NOT_USED.to_string()],
+            None => vec![NOT_READ.to_string()],
+        })
+    }
+}
+
+/// What a function waits for that comes to a stop of this owner.
+fn waits_for(owner: &String) -> String {
+    match owner == BY_ITSELF {
+        true => "a part of C++ that it has".to_string(),
+        false => format!("a function of {owner} that it calls"),
+    }
+}
+
+/// The lines of that list, `src/env.cc:712: c v8`: a place, and whose the functions are that stop.
+fn stopping(list: &str) -> BTreeMap<String, BTreeSet<String>> {
+    let lines = list.lines().filter(|line| !line.starts_with('#')).filter_map(|line| line.split_once(": "));
+    lines
+        .map(|(place, owners)| (place.to_string(), owners.split(' ').map(str::to_string).collect()))
+        .collect()
+}
+
+/// The places in a list beside the program of Node's own C++: `src/node_file.cc: 390 401`.
+fn places_in(list: &str) -> Result<BTreeSet<String>> {
+    let path = Path::new(PROGRAM).join(list);
     if !asked::is_file(&path) {
         return Ok(BTreeSet::new());
     }
@@ -255,9 +307,9 @@ fn places_of_program() -> Result<BTreeSet<String>> {
 }
 
 /// The lines that `cargo xtask coverage` reads: a unit for each member of a binding, and one for each function that a program of Node reaches (`functions`), by its file and line and its
-/// name there. A function of `config::LIBRARIES` is Lean that is made from it, one of the program of Node's own C++ is, too, and nothing runs it yet (`there` has its place), one of the others waits for that, and one
-/// whose source is not compiled here for somebody to write it.
-pub fn lines(list: &List, source: &Path, program: &Program, there: &BTreeSet<String>) -> Result<Vec<String>> {
+/// name there. A function of `config::LIBRARIES` is Lean that is made from it and held to its C; one of the program of Node's own C++ is made in the same way, and `there` says what it waits for; one of the others waits
+/// for that, and one whose source is not compiled here for somebody to write it.
+pub fn lines(list: &List, source: &Path, program: &Program, there: &There) -> Result<Vec<String>> {
     let reached = &program.functions;
     let mut files: BTreeMap<String, usize> = BTreeMap::new();
     let mut out = Vec::new();
@@ -278,8 +330,7 @@ pub fn lines(list: &List, source: &Path, program: &Program, there: &BTreeSet<Str
             kind: Kind::Algorithm,
             waits: match () {
                 () if is_made => vec![],
-                () if there.contains(place) => vec![NOT_USED.to_string()],
-                () => vec![NOT_MADE.to_string()],
+                () => there.lacks(place).unwrap_or_else(|| vec![NOT_MADE.to_string()]),
             },
             uses: function.uses.iter().map(name_of).collect(),
             excluded: function.is_refused.then(|| REFUSED_BY.to_string()),
@@ -365,4 +416,29 @@ pub fn numbers(list: &List, asked: &Asked) -> Vec<String> {
         )
     };
     rows.iter().map(|(name, row)| line(name, row)).chain(std::iter::once(line("all", &total))).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 021 FR25 (spec 004 FR25, spec 006 FR17): a function that is Lean waits for what it calls and nobody has written, then for somebody who calls it, and for a second reader only when it has both.
+    #[test]
+    fn a_function_waits_for_what_it_calls() {
+        let list = "# head: 1\nsrc/a.cc:3: c\nsrc/b.cc:1: c node openssl\n";
+        let places = |all: &[&str]| all.iter().map(ToString::to_string).collect::<BTreeSet<_>>();
+        let there = There {
+            all: places(&["src/a.cc:3", "src/a.cc:9", "src/a.cc:12", "src/b.cc:1"]),
+            uncalled: places(&["src/a.cc:12", "src/b.cc:1"]),
+            stopping: stopping(list),
+        };
+        let of = |place: &str| there.lacks(place).map(|own| own.join(", "));
+        assert_eq!(of("src/a.cc:3").as_deref(), Some("a function of c that it calls"));
+        assert_eq!(of("src/a.cc:9").as_deref(), Some("a second reader"));
+        assert_eq!(of("src/a.cc:12").as_deref(), Some("a caller"));
+        let both =
+            "a function of c that it calls, a part of C++ that it has, a function of openssl that it calls";
+        assert_eq!(of("src/b.cc:1").as_deref(), Some(both));
+        assert_eq!(of("src/c.cc:1"), None);
+    }
 }

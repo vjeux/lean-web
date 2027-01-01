@@ -1,0 +1,26 @@
+[package]
+name = "node-tests"
+description = "Programs in our Node and in the pinned one (spec 004 FR3)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Each run starts a whole process, which takes a minute until `JSON.parse` and the parser of `lib/` are quicker. A landing runs one.
+[package.metadata.suites.node]
+runner = "lean-web-node"
+subsystem = "Node"
+inputs = ["node", "node-source"]
+landing = ["programs/ends"]
+seconds = 600
+megabytes = 4_000
+together = 3_000
+
+[dependencies]
+anyhow.workspace = true
+conformance.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -184,24 +184,17 @@ clause deps/v8/include/v8-isolate.h
   operation v8::Isolate::NumberOfHeapSpaces(isolate)
     return #listLength(v8::heapSpaces())
 
-  operation v8::HeapSpaceStatistics::HeapSpaceStatistics(statistics)
-    set statistics.[[space_name_]] = ~nullptr~
-    set statistics.[[space_size_]] = 0
-    set statistics.[[space_used_size_]] = 0
-    set statistics.[[space_available_size_]] = 0
-    set statistics.[[physical_space_size_]] = 0
-    return ~unused~
+# The numbers of each kind stand in a List in the order of the fields in `v8-statistics.h`, which is where C++ has them; a space has its name before them.
 
-  operation v8::Isolate::GetHeapSpaceStatistics(isolate, statistics, index)
+  operation v8::Isolate::GetHeapSpaceStatistics(isolate, index)
     let spaces = v8::heapSpaces()
-    if index >= #listLength(spaces) then return false
-    set statistics.[[space_name_]] = spaces[index]
-    set statistics.[[space_size_]] = 0
-    set statistics.[[space_used_size_]] = 0
-    set statistics.[[space_available_size_]] = 0
-    set statistics.[[physical_space_size_]] = 0
-    if index != 0 then perform v8::sizesOfSpace(statistics, spaces[index])
-    return true
+    if index >= #listLength(spaces) then return ~empty~
+    let sizes = « 0, 0, 0, 0 »
+    if index != 0 then
+      let numbers = host::measured(#stringConcat("space ", spaces[index]), 4)
+      set sizes = « numbers[1], numbers[0], numbers[2], numbers[3] »
+    #prepend(spaces[index], sizes)
+    return sizes
 
 # How much memory V8 has is a choice of the run (FR8), and any numbers are one. Only two relations hold, which `Isolate::GetHeapStatistics` in `api.cc`
 # checks: no more of the heap and of the global handles is used than there is. Others that look as if they had to hold do not: Node 26.15.1 has given
@@ -209,45 +202,17 @@ clause deps/v8/include/v8-isolate.h
 
   host operation host::measured(what, count)
 
-  operation v8::sizesOfSpace(statistics, space)
-    let numbers = host::measured(#stringConcat("space ", space), 4)
-    set statistics.[[space_used_size_]] = numbers[0]
-    set statistics.[[space_size_]] = numbers[1]
-    set statistics.[[space_available_size_]] = numbers[2]
-    set statistics.[[physical_space_size_]] = numbers[3]
-    return ~unused~
+# `total_heap_size_`, `total_heap_size_executable_`, `total_physical_size_`, `total_available_size_`, `used_heap_size_`, `heap_size_limit_`, `malloced_memory_`,
+# `external_memory_`, `peak_malloced_memory_`, `does_zap_garbage_`, `number_of_native_contexts_`, `number_of_detached_contexts_`,
+# `total_global_handles_size_`, `used_global_handles_size_`, `total_allocated_bytes_`
 
-  operation v8::HeapCodeStatistics::HeapCodeStatistics(statistics)
-    set statistics.[[code_and_metadata_size_]] = 0
-    set statistics.[[bytecode_and_metadata_size_]] = 0
-    set statistics.[[external_script_source_size_]] = 0
-    set statistics.[[cpu_profiler_metadata_size_]] = 0
-    return ~unused~
-
-  operation v8::Isolate::GetHeapStatistics(isolate, statistics)
+  operation v8::Isolate::GetHeapStatistics(isolate)
     let numbers = host::measured("heap", 12)
-    set statistics.[[used_heap_size_]] = numbers[0]
-    set statistics.[[total_heap_size_]] = numbers[0] + numbers[1]
-    set statistics.[[used_global_handles_size_]] = numbers[2]
-    set statistics.[[total_global_handles_size_]] = numbers[2] + numbers[3]
-    set statistics.[[total_heap_size_executable_]] = numbers[4]
-    set statistics.[[total_physical_size_]] = numbers[5]
-    set statistics.[[total_available_size_]] = numbers[6]
-    set statistics.[[heap_size_limit_]] = numbers[7]
-    set statistics.[[malloced_memory_]] = numbers[8]
-    set statistics.[[peak_malloced_memory_]] = numbers[9]
-    set statistics.[[external_memory_]] = numbers[10]
-    set statistics.[[total_allocated_bytes_]] = numbers[11]
-    set statistics.[[number_of_native_contexts_]] = #agentRecord().[[ContextCount]]
-    return ~unused~
+    let contexts = #agentRecord().[[ContextCount]]
+    return « numbers[0] + numbers[1], numbers[4], numbers[5], numbers[6], numbers[0], numbers[7], numbers[8], numbers[10], numbers[9], 0, contexts, 0, numbers[2] + numbers[3], numbers[2], numbers[11] »
 
-  operation v8::Isolate::GetHeapCodeAndMetadataStatistics(isolate, statistics)
-    let numbers = host::measured("code", 4)
-    set statistics.[[code_and_metadata_size_]] = numbers[0]
-    set statistics.[[bytecode_and_metadata_size_]] = numbers[1]
-    set statistics.[[external_script_source_size_]] = numbers[2]
-    set statistics.[[cpu_profiler_metadata_size_]] = numbers[3]
-    return true
+  operation v8::Isolate::GetHeapCodeAndMetadataStatistics(isolate)
+    return host::measured("code", 4)
 
   operation v8::IsolateGroup::Create()
     return ~isolate group~
@@ -261,26 +226,6 @@ clause deps/v8/include/v8-profiler.h
     return ~unused~
 
   operation v8::CpuProfiler::UseDetailedSourcePositionsForProfiling(isolate)
-    return ~unused~
-
-clause deps/v8/include/v8-statistics.h
-
-# How much memory V8 has is a choice of the run; it says the same each time here.
-
-  operation v8::HeapStatistics::HeapStatistics(statistics)
-    set statistics.[[total_heap_size_]] = 0
-    set statistics.[[total_heap_size_executable_]] = 0
-    set statistics.[[total_physical_size_]] = 0
-    set statistics.[[total_available_size_]] = 0
-    set statistics.[[used_heap_size_]] = 0
-    set statistics.[[heap_size_limit_]] = 0
-    set statistics.[[malloced_memory_]] = 0
-    set statistics.[[external_memory_]] = 0
-    set statistics.[[peak_malloced_memory_]] = 0
-    set statistics.[[does_zap_garbage_]] = false
-    set statistics.[[number_of_native_contexts_]] = 0
-    set statistics.[[number_of_detached_contexts_]] = 0
-    set statistics.[[total_allocated_bytes_]] = 0
     return ~unused~
 
 clause deps/v8/include/v8-snapshot.h

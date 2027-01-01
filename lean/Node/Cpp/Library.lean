@@ -132,10 +132,10 @@ def free (p : Ptr) : M Unit := Node.Cpp.free p
 
 /-- `malloc(3)`: a program on x86-64 has 2 ^ 47 bytes of addresses, so for more there is never room, and that is so of a number of elements whose bytes have no number, too. Whether a machine
 has room for less nobody knows here. -/
-def malloc (n : UInt64) : M Ptr := if n.toNat ≥ 2 ^ 47 then pure .null else if n.toNat > 2 ^ 32 then missing "so much memory" else alloc n.toNat
+def malloc (n : UInt64) : M Ptr := if n.toNat ≥ 2 ^ 47 then pure .null else if n.toNat > 2 ^ 32 then limit "so much memory" else alloc n.toNat
 def calloc (n size : UInt64) : M Ptr :=
   if n.toNat * size.toNat ≥ 2 ^ 47 then pure .null
-  else if n.toNat * size.toNat > 2 ^ 32 then missing "so much memory"
+  else if n.toNat * size.toNat > 2 ^ 32 then limit "so much memory"
   else allocWith (Array.replicate (n.toNat * size.toNat) (.number 0))
 
 /-- `realloc(3)`: the same bytes at another place, and behind them some that nobody has written. With 0 it is `free`. -/
@@ -147,7 +147,7 @@ def realloc (p : Ptr) (n : UInt64) : M Ptr := do
       free p
       return .null
     if n.toNat ≥ 2 ^ 47 then return .null
-    if n.toNat > 2 ^ 32 then missing "so much memory"
+    if n.toNat > 2 ^ 32 then limit "so much memory"
     let old ← look p none fun b _ => .ok b
     let q ← allocWith (old.extract 0 n.toNat ++ Array.replicate (n.toNat - old.size) .blank)
     free p
@@ -349,6 +349,8 @@ def given [Surroundings] (variables : Store) (begin : M Unit) (call : M String) 
   | .error (.undefined _) _ => "undefined"
   | .error (.missing _) _ => "missing"
   | .error (.unsupported _) _ => "unsupported"
+  | .error (.broken _) _ => "broken"
+  | .error (.limit _) _ => "limit"
   | .error (.check _) _ => "it ends"
   | .error .forever _ => "it goes on"
   | .error .asks _ => "it asks"

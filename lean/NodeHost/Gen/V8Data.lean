@@ -887,12 +887,6 @@ def «memcpy» : Alg :=
     params := [{ name := n%"to" }, { name := n%"from" }, { name := n%"n" }],
     body := .hostDefined }
 
-def «cxx::address» : Alg :=
-  { id := n%"cxx::address",
-    clause := n%"deps/v8/include/v8-internal.h",
-    params := [{ name := n%"value" }],
-    body := .untranscribed }
-
 def «cxx::unit» : Alg :=
   { id := n%"cxx::unit",
     clause := n%"deps/v8/include/v8-internal.h",

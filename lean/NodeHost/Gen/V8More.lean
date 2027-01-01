@@ -436,40 +436,34 @@ def «v8::Isolate::NumberOfHeapSpaces» : Alg :=
     params := [{ name := n%"isolate" }],
     body := .steps [.return_ 0x01 (.prim .listLength [.call n%"v8::heapSpaces" []])] }
 
-def «v8::HeapSpaceStatistics::HeapSpaceStatistics» : Alg :=
-  { id := n%"v8::HeapSpaceStatistics::HeapSpaceStatistics",
-    clause := n%"deps/v8/include/v8-isolate.h",
-    params := [{ name := n%"statistics" }],
-    body := .steps
-      [
-        .set 0x01 (.field (.var n%"statistics") n%"space_name_") (.lit (.enum n%"nullptr")),
-        .set 0x02 (.field (.var n%"statistics") n%"space_size_") (.lit (.math 0 1)),
-        .set 0x03 (.field (.var n%"statistics") n%"space_used_size_") (.lit (.math 0 1)),
-        .set 0x04 (.field (.var n%"statistics") n%"space_available_size_") (.lit (.math 0 1)),
-        .set 0x05 (.field (.var n%"statistics") n%"physical_space_size_") (.lit (.math 0 1)),
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
-
 def «v8::Isolate::GetHeapSpaceStatistics» : Alg :=
   { id := n%"v8::Isolate::GetHeapSpaceStatistics",
     clause := n%"deps/v8/include/v8-isolate.h",
-    params := [{ name := n%"isolate" }, { name := n%"statistics" }, { name := n%"index" }],
+    params := [{ name := n%"isolate" }, { name := n%"index" }],
     body := .steps
       [
         .let_ 0x01 n%"spaces" (.call n%"v8::heapSpaces" []),
         .if_ 0x02 (.compare .ge (.var n%"index") (.prim .listLength [.var n%"spaces"]))
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .set 0x03 (.field (.var n%"statistics") n%"space_name_")
-          (.index (.var n%"spaces") (.var n%"index")),
-        .set 0x04 (.field (.var n%"statistics") n%"space_size_") (.lit (.math 0 1)),
-        .set 0x05 (.field (.var n%"statistics") n%"space_used_size_") (.lit (.math 0 1)),
-        .set 0x06 (.field (.var n%"statistics") n%"space_available_size_") (.lit (.math 0 1)),
-        .set 0x07 (.field (.var n%"statistics") n%"physical_space_size_") (.lit (.math 0 1)),
-        .if_ 0x08 (.compare .ne (.var n%"index") (.lit (.math 0 1)))
+          [.return_ 0x0200 (.lit (.enum n%"empty"))] [],
+        .let_ 0x03 n%"sizes"
+          (.list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)]),
+        .if_ 0x04 (.compare .ne (.var n%"index") (.lit (.math 0 1)))
           [
-            .perform 0x0800
-              (.call n%"v8::sizesOfSpace"
-                [.var n%"statistics", .index (.var n%"spaces") (.var n%"index")])] [],
-        .return_ 0x09 (.lit (.bool true))] }
+            .let_ 0x0401 n%"numbers"
+              (.call n%"host::measured"
+                [
+                  .prim .stringConcat
+                    [.lit (.string u%"space "), .index (.var n%"spaces") (.var n%"index")],
+                  .lit (.math 4 1)]),
+            .set 0x0402 (.var n%"sizes")
+              (.list
+                [
+                  .index (.var n%"numbers") (.lit (.math 1 1)),
+                  .index (.var n%"numbers") (.lit (.math 0 1)),
+                  .index (.var n%"numbers") (.lit (.math 2 1)),
+                  .index (.var n%"numbers") (.lit (.math 3 1))])] [],
+        .act 0x05 .prepend [.index (.var n%"spaces") (.var n%"index"), .var n%"sizes"],
+        .return_ 0x06 (.var n%"sizes")] }
 
 def «host::measured» : Alg :=
   { id := n%"host::measured",
@@ -477,96 +471,45 @@ def «host::measured» : Alg :=
     params := [{ name := n%"what" }, { name := n%"count" }],
     body := .hostDefined }
 
-def «v8::sizesOfSpace» : Alg :=
-  { id := n%"v8::sizesOfSpace",
-    clause := n%"deps/v8/include/v8-isolate.h",
-    params := [{ name := n%"statistics" }, { name := n%"space" }],
-    body := .steps
-      [
-        .let_ 0x01 n%"numbers"
-          (.call n%"host::measured"
-            [.prim .stringConcat [.lit (.string u%"space "), .var n%"space"], .lit (.math 4 1)]),
-        .set 0x02 (.field (.var n%"statistics") n%"space_used_size_")
-          (.index (.var n%"numbers") (.lit (.math 0 1))),
-        .set 0x03 (.field (.var n%"statistics") n%"space_size_")
-          (.index (.var n%"numbers") (.lit (.math 1 1))),
-        .set 0x04 (.field (.var n%"statistics") n%"space_available_size_")
-          (.index (.var n%"numbers") (.lit (.math 2 1))),
-        .set 0x05 (.field (.var n%"statistics") n%"physical_space_size_")
-          (.index (.var n%"numbers") (.lit (.math 3 1))),
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
-
-def «v8::HeapCodeStatistics::HeapCodeStatistics» : Alg :=
-  { id := n%"v8::HeapCodeStatistics::HeapCodeStatistics",
-    clause := n%"deps/v8/include/v8-isolate.h",
-    params := [{ name := n%"statistics" }],
-    body := .steps
-      [
-        .set 0x01 (.field (.var n%"statistics") n%"code_and_metadata_size_") (.lit (.math 0 1)),
-        .set 0x02 (.field (.var n%"statistics") n%"bytecode_and_metadata_size_") (.lit (.math 0 1)),
-        .set 0x03 (.field (.var n%"statistics") n%"external_script_source_size_") (.lit (.math 0 1)),
-        .set 0x04 (.field (.var n%"statistics") n%"cpu_profiler_metadata_size_") (.lit (.math 0 1)),
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
-
 def «v8::Isolate::GetHeapStatistics» : Alg :=
   { id := n%"v8::Isolate::GetHeapStatistics",
     clause := n%"deps/v8/include/v8-isolate.h",
-    params := [{ name := n%"isolate" }, { name := n%"statistics" }],
+    params := [{ name := n%"isolate" }],
     body := .steps
       [
         .let_ 0x01 n%"numbers"
           (.call n%"host::measured" [.lit (.string u%"heap"), .lit (.math 12 1)]),
-        .set 0x02 (.field (.var n%"statistics") n%"used_heap_size_")
-          (.index (.var n%"numbers") (.lit (.math 0 1))),
-        .set 0x03 (.field (.var n%"statistics") n%"total_heap_size_")
-          (.prim .add
+        .let_ 0x02 n%"contexts" (.field (.prim .agentRecord []) n%"ContextCount"),
+        .return_ 0x03
+          (.list
             [
+              .prim .add
+                [
+                  .index (.var n%"numbers") (.lit (.math 0 1)),
+                  .index (.var n%"numbers") (.lit (.math 1 1))],
+              .index (.var n%"numbers") (.lit (.math 4 1)),
+              .index (.var n%"numbers") (.lit (.math 5 1)),
+              .index (.var n%"numbers") (.lit (.math 6 1)),
               .index (.var n%"numbers") (.lit (.math 0 1)),
-              .index (.var n%"numbers") (.lit (.math 1 1))]),
-        .set 0x04 (.field (.var n%"statistics") n%"used_global_handles_size_")
-          (.index (.var n%"numbers") (.lit (.math 2 1))),
-        .set 0x05 (.field (.var n%"statistics") n%"total_global_handles_size_")
-          (.prim .add
-            [
+              .index (.var n%"numbers") (.lit (.math 7 1)),
+              .index (.var n%"numbers") (.lit (.math 8 1)),
+              .index (.var n%"numbers") (.lit (.math 10 1)),
+              .index (.var n%"numbers") (.lit (.math 9 1)),
+              .lit (.math 0 1),
+              .var n%"contexts",
+              .lit (.math 0 1),
+              .prim .add
+                [
+                  .index (.var n%"numbers") (.lit (.math 2 1)),
+                  .index (.var n%"numbers") (.lit (.math 3 1))],
               .index (.var n%"numbers") (.lit (.math 2 1)),
-              .index (.var n%"numbers") (.lit (.math 3 1))]),
-        .set 0x06 (.field (.var n%"statistics") n%"total_heap_size_executable_")
-          (.index (.var n%"numbers") (.lit (.math 4 1))),
-        .set 0x07 (.field (.var n%"statistics") n%"total_physical_size_")
-          (.index (.var n%"numbers") (.lit (.math 5 1))),
-        .set 0x08 (.field (.var n%"statistics") n%"total_available_size_")
-          (.index (.var n%"numbers") (.lit (.math 6 1))),
-        .set 0x09 (.field (.var n%"statistics") n%"heap_size_limit_")
-          (.index (.var n%"numbers") (.lit (.math 7 1))),
-        .set 0x0A (.field (.var n%"statistics") n%"malloced_memory_")
-          (.index (.var n%"numbers") (.lit (.math 8 1))),
-        .set 0x0B (.field (.var n%"statistics") n%"peak_malloced_memory_")
-          (.index (.var n%"numbers") (.lit (.math 9 1))),
-        .set 0x0C (.field (.var n%"statistics") n%"external_memory_")
-          (.index (.var n%"numbers") (.lit (.math 10 1))),
-        .set 0x0D (.field (.var n%"statistics") n%"total_allocated_bytes_")
-          (.index (.var n%"numbers") (.lit (.math 11 1))),
-        .set 0x0E (.field (.var n%"statistics") n%"number_of_native_contexts_")
-          (.field (.prim .agentRecord []) n%"ContextCount"),
-        .return_ 0x0F (.lit (.enum n%"unused"))] }
+              .index (.var n%"numbers") (.lit (.math 11 1))])] }
 
 def «v8::Isolate::GetHeapCodeAndMetadataStatistics» : Alg :=
   { id := n%"v8::Isolate::GetHeapCodeAndMetadataStatistics",
     clause := n%"deps/v8/include/v8-isolate.h",
-    params := [{ name := n%"isolate" }, { name := n%"statistics" }],
-    body := .steps
-      [
-        .let_ 0x01 n%"numbers"
-          (.call n%"host::measured" [.lit (.string u%"code"), .lit (.math 4 1)]),
-        .set 0x02 (.field (.var n%"statistics") n%"code_and_metadata_size_")
-          (.index (.var n%"numbers") (.lit (.math 0 1))),
-        .set 0x03 (.field (.var n%"statistics") n%"bytecode_and_metadata_size_")
-          (.index (.var n%"numbers") (.lit (.math 1 1))),
-        .set 0x04 (.field (.var n%"statistics") n%"external_script_source_size_")
-          (.index (.var n%"numbers") (.lit (.math 2 1))),
-        .set 0x05 (.field (.var n%"statistics") n%"cpu_profiler_metadata_size_")
-          (.index (.var n%"numbers") (.lit (.math 3 1))),
-        .return_ 0x06 (.lit (.bool true))] }
+    params := [{ name := n%"isolate" }],
+    body := .steps [.return_ 0x01 (.call n%"host::measured" [.lit (.string u%"code"), .lit (.math 4 1)])] }
 
 def «v8::IsolateGroup::Create» : Alg :=
   { id := n%"v8::IsolateGroup::Create",
@@ -590,27 +533,6 @@ def «v8::CpuProfiler::UseDetailedSourcePositionsForProfiling» : Alg :=
     clause := n%"deps/v8/include/v8-profiler.h",
     params := [{ name := n%"isolate" }],
     body := .steps [.return_ 0x01 (.lit (.enum n%"unused"))] }
-
-def «v8::HeapStatistics::HeapStatistics» : Alg :=
-  { id := n%"v8::HeapStatistics::HeapStatistics",
-    clause := n%"deps/v8/include/v8-statistics.h",
-    params := [{ name := n%"statistics" }],
-    body := .steps
-      [
-        .set 0x01 (.field (.var n%"statistics") n%"total_heap_size_") (.lit (.math 0 1)),
-        .set 0x02 (.field (.var n%"statistics") n%"total_heap_size_executable_") (.lit (.math 0 1)),
-        .set 0x03 (.field (.var n%"statistics") n%"total_physical_size_") (.lit (.math 0 1)),
-        .set 0x04 (.field (.var n%"statistics") n%"total_available_size_") (.lit (.math 0 1)),
-        .set 0x05 (.field (.var n%"statistics") n%"used_heap_size_") (.lit (.math 0 1)),
-        .set 0x06 (.field (.var n%"statistics") n%"heap_size_limit_") (.lit (.math 0 1)),
-        .set 0x07 (.field (.var n%"statistics") n%"malloced_memory_") (.lit (.math 0 1)),
-        .set 0x08 (.field (.var n%"statistics") n%"external_memory_") (.lit (.math 0 1)),
-        .set 0x09 (.field (.var n%"statistics") n%"peak_malloced_memory_") (.lit (.math 0 1)),
-        .set 0x0A (.field (.var n%"statistics") n%"does_zap_garbage_") (.lit (.bool false)),
-        .set 0x0B (.field (.var n%"statistics") n%"number_of_native_contexts_") (.lit (.math 0 1)),
-        .set 0x0C (.field (.var n%"statistics") n%"number_of_detached_contexts_") (.lit (.math 0 1)),
-        .set 0x0D (.field (.var n%"statistics") n%"total_allocated_bytes_") (.lit (.math 0 1)),
-        .return_ 0x0E (.lit (.enum n%"unused"))] }
 
 def «v8::platform::tracing::TracingController::TracingController()» : Alg :=
   { id := n%"v8::platform::tracing::TracingController::TracingController()",

@@ -195,6 +195,230 @@ fn judge(repo: &Repo, stock: &Stock, program: &Path, built: &Path, modules: &[Mo
     Judged::read(&in_parallel(&groups, of_group).into_iter().collect::<Result<Vec<_>>>()?.concat())
 }
 
+/// What no build of everything has (`deps::is_apart`) is not looked at with the rest, for every landing would wait for it. There is one such program, Node: its module, the library that has the functions of Node's own C++ as
+/// Lean, and the list of those that the program doesn't come to, which the generator writes from the calls that it has written. The reader of Node's source counts by that list.
+const APART: [&str; 3] = ["NodeHost.Main", "NodeProgram", "lean/NodeProgram/Gen/uncalled.txt"];
+
+/// The Lean program that finds what of that one stops with its name, for nobody has written it: `xtask/lean/Stops.lean`. And what it is asked about: V8 and the standards as one program of algorithms, what others give to the C++, and
+/// what answers the operations of a host.
+const STOPS: &str = "Stops";
+const ASKED_OF_STOPS: [&str; 5] =
+    ["NodeHost.linked", "NodeHost.outside", "NodeHost.H", "Web.Ops.operations", "Ecma.Lower.answered"];
+
+/// What it finds, which `callers --apart --write` writes and nobody by hand: what is to be written, each with the words that it stops with, and the functions of Node's C++ that come to it, which count as open by that
+/// (`crates/node-source/src/units.rs`).
+const TO_WRITE: &str = "lean/NodeHost/to-write.txt";
+const STOPPING: &str = "lean/NodeHost/stopping.txt";
+
+/// Hold that list to what Lean says of the program, and the two of what stops; or write these.
+fn of_apart(repo: &Repo, is_written: bool) -> Result<Vec<Finding>> {
+    let [root, library, list] = APART;
+    let program = root.split('.').next().unwrap_or(root);
+    ensure!(lake::build_libraries(repo, &[program])? == Verdict::Pass, "{program} does not build");
+    let stock = Stock::find(repo)?;
+    let answer = |name: &str, args: &[&str], input: &str| -> Result<String> {
+        let source = repo.path(format!("xtask/lean/{name}.lean"));
+        let source =
+            std::fs::read_to_string(&source).with_context(|| format!("reading {}", source.display()))?;
+        let asks = stock.compiled_from(repo, name, &source)?;
+        let mut command = stock.command(repo, &asks, &repo.path(lake::BUILD).join(lake::MODULES));
+        processes::answer(command.args(args), input)
+    };
+    let said = answer(PROGRAM, &["reach"], &format!("{root}\n"))?;
+    let reached: BTreeSet<String> =
+        said.lines().filter_map(|line| line.strip_prefix("reached\t")).map(without_quotes).collect();
+    let modules = modules::load(repo)?;
+    let modules = modules.iter().filter(|module| module.library() == library);
+    let placed = placed(modules.map(|module| (format!("{library}.Gen"), module.text.as_str())));
+    let found = uncalled(&reached, &placed);
+    let text = std::fs::read_to_string(repo.path(list)).with_context(|| format!("reading {list}"))?;
+    let listed = places_listed(&text);
+    println!("callers: {} functions of {library} that {root} doesn't come to", grouped(found.len()));
+    let wrong = found.symmetric_difference(&listed).map(|place| {
+        let why = match listed.contains(place) {
+            true => "is in the list, and the program comes to it",
+            false => "is not in the list, and nothing in the program comes to it",
+        };
+        Finding::new(list, 0, format!("`{place}` {why}: `cargo xtask gen node-program` writes it"))
+    });
+    let mut wrong: Vec<Finding> = wrong.collect();
+    let lines: String = placed.iter().map(|(name, place)| format!("{name}\t{place}\n")).collect();
+    let args: Vec<&str> = std::iter::once(root).chain(ASKED_OF_STOPS).collect();
+    let stops = Stopping::read(&answer(STOPS, &args, &lines)?)?;
+    println!(
+        "callers: {} functions of others stop with a name; {} functions of {library} come to one, or stop themselves",
+        grouped(stops.others.len()),
+        grouped(stops.places().len())
+    );
+    for (path, text) in [(TO_WRITE, stops.to_write()), (STOPPING, stops.stopping())] {
+        let here = repo.path(path);
+        if is_written {
+            std::fs::write(&here, &text).with_context(|| format!("writing {path}"))?;
+            continue;
+        }
+        let there = std::fs::read_to_string(&here)
+            .with_context(|| format!("reading {path}; `callers --apart --write` writes it"))?;
+        for (i, (one, other)) in there
+            .lines()
+            .map(Some)
+            .chain(std::iter::repeat(None))
+            .zip(text.lines().map(Some).chain(std::iter::repeat(None)))
+            .enumerate()
+            .take_while(|(_, pair)| *pair != (None, None))
+        {
+            if one != other {
+                let what = format!(
+                    "Lean says `{}`, and here stands `{}`: `cargo xtask callers --apart --write` writes it",
+                    other.unwrap_or("nothing"),
+                    one.unwrap_or("nothing")
+                );
+                wrong.push(Finding::new(path, i + 1, what));
+                break;
+            }
+        }
+    }
+    Ok(wrong)
+}
+
+/// What the program `Stops` says.
+#[derive(Debug, Default)]
+struct Stopping {
+    /// How many functions each owner has.
+    functions: BTreeMap<String, usize>,
+    /// The functions of others that stop, `c.fork`, each with the words.
+    others: BTreeMap<String, BTreeSet<String>>,
+    /// What each place asks of others.
+    calls: BTreeMap<String, BTreeSet<String>>,
+    /// The places that stop themselves, with the words.
+    own: BTreeMap<String, BTreeSet<String>>,
+}
+
+impl Stopping {
+    fn read(said: &str) -> Result<Stopping> {
+        let mut found = Stopping::default();
+        for line in said.lines() {
+            let parts: Vec<&str> = line.split('\t').collect();
+            match parts[..] {
+                ["function", name] => {
+                    *found.functions.entry(owner_of(name).to_string()).or_default() += 1;
+                }
+                ["other", name, words] => {
+                    found.others.entry(name.to_string()).or_default().insert(words.to_string());
+                }
+                ["calls", place, name] => {
+                    found.calls.entry(place.to_string()).or_default().insert(name.to_string());
+                }
+                ["place", place, words] => {
+                    found.own.entry(place.to_string()).or_default().insert(words.to_string());
+                }
+                _ => bail!("{STOPS} says `{line}`"),
+            }
+        }
+        ensure!(!found.functions.is_empty() && !found.calls.is_empty(), "{STOPS} says nothing");
+        Ok(found)
+    }
+
+    /// The places that come to something which stops, each with whose that is; `Node` for one that stops by itself.
+    fn places(&self) -> BTreeMap<&str, BTreeSet<&str>> {
+        let mut found: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for (place, names) in &self.calls {
+            let of: BTreeSet<&str> = names
+                .iter()
+                .filter(|name| self.others.contains_key(*name))
+                .map(|name| owner_of(name))
+                .collect();
+            if !of.is_empty() {
+                found.insert(place, of);
+            }
+        }
+        for place in self.own.keys() {
+            found.entry(place).or_default().insert(HERE);
+        }
+        found
+    }
+
+    /// What is to be written: for each owner how many of its functions are there whole, and then those that are not, `c.fork<TAB>fork`, with all the words that they stop with.
+    fn to_write(&self) -> String {
+        let mut out = String::from(
+            "# What of others stops with a name where Node's C++ comes to it, for nobody has written it (spec 021 FR25, FR26): the function, and behind a tab the words of each stop. Some do it only for some of what they can be given, and the words say for what. In front of each owner's stands how many of its functions stop nowhere. `cargo xtask callers --apart --write` writes this from what Lean's kernel has checked.\n",
+        );
+        for (owner, count) in &self.functions {
+            let own: Vec<_> = self.others.iter().filter(|(name, _)| owner_of(name) == owner).collect();
+            out.push_str(&format!("# {owner}: {} of {count}\n", count - own.len()));
+            for (name, words) in own {
+                let words: Vec<&str> = words.iter().map(String::as_str).collect();
+                out.push_str(&format!("{name}\t{}\n", words.join("\t")));
+            }
+        }
+        out.push_str("# In Node's C++ itself, by the place where the function begins: a form of C++ or a part of its library.\n");
+        for (place, words) in &self.own {
+            let words: Vec<&str> = words.iter().map(String::as_str).collect();
+            out.push_str(&format!("{place}\t{}\n", words.join("\t")));
+        }
+        out
+    }
+
+    /// The places, a line for each: `src/env.cc:712: c openssl`.
+    fn stopping(&self) -> String {
+        let mut out = String::from(
+            "# The functions of Node's C++ that come to something which stops with a name, by the places where they begin, each with whose that is; `node` where it stops by itself (spec 021 FR25). None of them is done. `cargo xtask callers --apart --write` writes this.\n",
+        );
+        for (place, owners) in self.places() {
+            out.push_str(&format!("{place}: {}\n", owners.into_iter().collect::<Vec<_>>().join(" ")));
+        }
+        out
+    }
+}
+
+/// Whose a place is that stops by itself.
+const HERE: &str = "node";
+
+/// The owner of `c.fork`.
+fn owner_of(name: &str) -> &str {
+    name.split('.').next().unwrap_or(name)
+}
+
+/// A name without the quotes that Lean puts around a part which is a word of its own.
+fn without_quotes(name: &str) -> String {
+    name.replace(['«', '»'], "")
+}
+
+/// The places of Node's source, `src/env.cc:12`, of which no function was reached. A module says in front of each what it is made from: `` /-- `node::Start`, src/node.cc:1540 -/ ``, with the line of its own behind that for a piece
+/// of one.
+fn uncalled(reached: &BTreeSet<String>, placed: &[(String, &str)]) -> BTreeSet<String> {
+    let mut found: BTreeMap<&str, bool> = BTreeMap::new();
+    for (name, place) in placed {
+        *found.entry(place).or_default() |= reached.contains(&without_quotes(name));
+    }
+    found.into_iter().filter(|(_, is_reached)| !is_reached).map(|(place, _)| place.to_string()).collect()
+}
+
+/// The functions of these modules that have a place, each by its name in Lean.
+fn placed<'t>(modules: impl Iterator<Item = (String, &'t str)>) -> Vec<(String, &'t str)> {
+    let mut found = Vec::new();
+    for (namespace, text) in modules {
+        let mut place = None;
+        for line in text.lines() {
+            if let Some(what) = line.strip_prefix("/-- `").and_then(|rest| rest.strip_suffix(" -/")) {
+                let own = what.rsplit_once("`, ").and_then(|(_, place)| place.split(' ').next());
+                place = own.filter(|own| own.starts_with("src/") || own.starts_with("deps/"));
+            } else if let Some(rest) = line.strip_prefix("def ")
+                && let Some(place) = place.take()
+            {
+                let name = rest.split([' ', ':']).next().unwrap_or_default();
+                found.push((format!("{namespace}.{name}"), place));
+            }
+        }
+    }
+    found
+}
+
+/// The places in such a list: `src/env.cc: 12 30`.
+fn places_listed(text: &str) -> BTreeSet<String> {
+    let lines = text.lines().filter(|line| !line.starts_with('#')).filter_map(|line| line.split_once(": "));
+    lines.flat_map(|(file, own)| own.split(' ').map(move |at| format!("{file}:{at}"))).collect()
+}
+
 /// The Lean that each unit of the texts has, by the text and the unit: the names in its mark, and the comments that cite its place, `<path>:<line>`.
 #[derive(Debug, Default)]
 struct Has(BTreeMap<(String, String), Lean>);
@@ -741,6 +965,11 @@ pub fn callers(repo: &Repo, args: &Args) -> Result<Verdict> {
     if let Some(base) = args.value("base") {
         wrong.extend(refused_since(repo, base, &found)?);
     }
+    if args.flag("apart") {
+        wrong.extend(of_apart(repo, args.flag("write"))?);
+    } else {
+        ensure!(!args.flag("write"), "`--write` goes with `--apart`");
+    }
     let verdict = tree::report("callers", &mut wrong);
     print!("{}", show(&found, !named.is_empty()));
     for name in named {
@@ -940,6 +1169,149 @@ mod tests {
     fn unit(place: &str, state: State) -> Listed {
         let (text, unit) = place.split_once(':').unwrap();
         Listed { text: text.into(), unit: unit.into(), subsystem: "Shapes".into(), state }
+    }
+
+    /// spec 006 FR17, spec 003 FR17: of a program that no build of everything has, a place counts as called when one of its functions is: a template has one for each thing that it is filled in with, and a long function has
+    /// pieces. What the generator made itself has no place.
+    #[test]
+    fn what_a_program_apart_does_not_come_to_is_named_by_its_place() {
+        let text = "/-- `a::f`, src/a.cc:3 -/\ndef a.f (x : Ptr) : M Unit := do\n\n/-- `a::f`, src/a.cc:3 :9 -/\ndef a.f.loop_9 : M Unit := do\n\n\
+                    /-- `a::g<int>`, src/a.h:7 -/\ndef a.g : M Unit := do\n\n/-- `a::g<char>`, src/a.h:7 -/\ndef a.g_2 : M Unit := do\n\n\
+                    /-- `a::end`, src/a.cc:12 -/\ndef a.«end» : M Unit := do\n\n/-- `a::h`, src/a.cc:20 -/\ndef a.h (x : Ptr) : M Unit := do\n\n\
+                    /-- a call through a pointer, made here -/\ndef called.p : M Unit := do\n\n/-- `std::x`, __memory/a.h:4 -/\ndef std.x : M Unit := do\n";
+        let reached =
+            |names: &[&str]| names.iter().map(|name| format!("P.Gen.{name}")).collect::<BTreeSet<_>>();
+        let of =
+            |names: &[&str]| uncalled(&reached(names), &placed(std::iter::once(("P.Gen".to_string(), text))));
+        let places = |all: &[&str]| all.iter().map(ToString::to_string).collect::<BTreeSet<_>>();
+        assert_eq!(of(&["a.f", "a.g_2", "a.end", "a.h"]), places(&[]));
+        assert_eq!(of(&["a.f.loop_9", "a.g"]), places(&["src/a.cc:12", "src/a.cc:20"]));
+        assert_eq!(of(&[]), places(&["src/a.cc:3", "src/a.cc:12", "src/a.cc:20", "src/a.h:7"]));
+        // The list has the same places, a line for each file.
+        assert_eq!(
+            places_listed("# head: 1\nsrc/a.cc: 12 20\nsrc/a.h: 7\n"),
+            places(&["src/a.cc:12", "src/a.cc:20", "src/a.h:7"])
+        );
+    }
+
+    /// A small program of the form that Node's has: two owners of functions, a list for any type of elements, two functions with a place, and the algorithms that the host's side calls.
+    const SMALL: &str = r#"
+namespace Ecma.Notation
+inductive Lit | algorithm (n : Nat) | num (n : Nat)
+inductive Expr | call (f : Nat) (args : List Expr) | lit (v : Lit) | method (o : Expr) (m : Nat) (args : List Expr)
+inductive Body | steps (e : Expr) | hostDefined | untranscribed
+structure Alg where
+  id : Nat
+  body : Body
+structure Schema where
+  id : Nat
+  methods : List (Nat × Nat)
+end Ecma.Notation
+namespace Ecma
+abbrev AlgId := Nat
+end Ecma
+namespace Node.Cpp
+abbrev M (α : Type) := Except String α
+def missing {α : Type} (what : String) : M α := .error what
+def broken {α : Type} (what : String) : M α := .error what
+end Node.Cpp
+open Node.Cpp Ecma.Notation
+structure OutsideC where
+  fork : Nat → M Nat
+  read : Nat → M Nat
+  kill : Nat → M Nat
+structure OutsideV8 where
+  get : Nat → M Nat
+  set : Nat → M Nat
+  on : Nat → M Nat
+  hash : Nat → M Nat
+structure Outside where
+  c : OutsideC
+  v8 : OutsideV8
+namespace NodeHost
+def call (alg : Ecma.AlgId) (_args : List Nat) : M Nat := .ok alg
+def callback (alg : Ecma.AlgId) (_p : Nat) : Nat := alg
+end NodeHost
+def steps : Alg := ⟨300, .steps (.call 301 [.lit (.num 1)])⟩
+def other : Alg := ⟨301, .steps (.method (.lit (.num 0)) 400 [])⟩
+def open_ : Alg := ⟨302, .untranscribed⟩
+def comesToOpen : Alg := ⟨303, .steps (.lit (.algorithm 302))⟩
+def ofHost : Alg := ⟨304, .hostDefined⟩
+def answered : Alg := ⟨305, .hostDefined⟩
+def asksHost : Alg := ⟨306, .steps (.call 304 [.call 305 []])⟩
+def linked : List Alg × List Schema := ([steps, other, open_, comesToOpen, ofHost, answered, asksHost], [⟨500, [(400, 300)]⟩])
+def host : List Nat := [305]
+/-- Only for zero. -/
+def killed (n : Nat) : M Nat := if n == 0 then .ok 1 else missing s!"kill of {n}"
+def given : OutsideC where
+  fork _ := missing "fork"
+  read n := .ok n
+  kill := killed
+def v8 : OutsideV8 where
+  get n := NodeHost.call 300 [n]
+  set n := NodeHost.call 303 [n]
+  on n :=
+    let f (kind : Ecma.AlgId) (k : Nat) := NodeHost.callback kind k
+    .ok (f 306 n + f 300 n)
+  hash n := if n == 7 then broken "never" else .ok n
+def outside : Outside := { c := given, v8 }
+structure Element where
+  isPlain : Bool
+  make : Nat → M Unit
+namespace List_
+def grow (T : Element) (n : Nat) : M Unit := do
+  if T.isPlain then return ()
+  T.make n
+def size (_T : Element) (n : Nat) : M Nat := .ok n
+end List_
+namespace P
+def atOnce (o : Outside) (n : Nat) : M Nat := do return (← o.c.read n) + (← o.v8.get n)
+def forks (o : Outside) (n : Nat) : M Nat := do
+  let m ← o.v8.set n
+  if m == 3 then o.c.fork m else atOnce o m
+def plain (n : Nat) : M Unit := List_.grow ⟨true, fun _ => missing "a plain one"⟩ n
+def whole (n : Nat) : M Unit := do
+  let _ ← List_.size ⟨false, fun _ => missing "never made"⟩ n
+  List_.grow ⟨false, fun _ => missing "a whole one"⟩ n
+end P
+"#;
+
+    /// spec 006 FR17, spec 004 FR25, spec 021 FR25, FR26: what stops with its name is found in the definitions that the kernel has checked, and who comes to it: through a function by hand that stops only for some of what it is given, through an algorithm
+    /// that has no steps or that the host doesn't answer, and through what a template does with its elements. A function with a place is looked at by itself, and a stop that can't be is none.
+    #[test]
+    fn what_stops_is_found_in_the_checked_terms() {
+        let repo = Repo::find().unwrap();
+        let directory = std::env::temp_dir().join(format!("lean-web-stops-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let stock = Stock::find(&repo).unwrap();
+        let file = directory.join("Small.lean");
+        std::fs::write(&file, SMALL).unwrap();
+        let mut compile = stock.command(&repo, &stock.program("lean"), &directory);
+        compile.arg("--root").arg(&directory).arg("-o").arg(file.with_extension("olean")).arg(&file);
+        repo::output(&mut compile).unwrap();
+        let mut program = stock.command(&repo, &stock.compiled(&repo, STOPS).unwrap(), &directory);
+        let places = "P.atOnce\ta.cc:1\nP.forks\ta.cc:5\nP.plain\ta.cc:9\nP.whole\ta.h:2\n";
+        let said = processes::answer(program.args(["Small", "linked", "outside", "host"]), places).unwrap();
+        std::fs::remove_dir_all(&directory).unwrap();
+        let found = Stopping::read(&said).unwrap();
+        let list = found.to_write();
+        let lines: Vec<&str> = list.lines().skip(1).collect();
+        assert_eq!(
+            lines,
+            [
+                "# c: 1 of 3",
+                "c.fork\tfork",
+                "c.kill\tkill of ",
+                "# v8: 2 of 4",
+                "v8.on\tnobody answers `\u{1}0`",
+                "v8.set\t`\u{1}.` has no steps",
+                "# In Node's C++ itself, by the place where the function begins: a form of C++ or a part of its library.",
+                "a.h:2\ta whole one",
+            ]
+        );
+        // The one that asks only for what is there, and the one whose elements are plain, are none of them.
+        assert_eq!(found.stopping().lines().skip(1).collect::<Vec<_>>(), ["a.cc:5: c v8", "a.h:2: node"]);
+        assert!(Stopping::read("function\tc.fork\n").is_err() && Stopping::read("what\n").is_err());
     }
 
     /// spec 006 FR17: a unit whose mark names Lean that nothing asks for is open, and so is one that only a comment accounts for, where that stands at such Lean. What has no

@@ -216,13 +216,28 @@ def asksAndGoesOn (P : Machine.Program) : Bool :=
 /-- The algorithms that a step calls or hands on. -/
 def calls : EcmaEngine.Everywhere.Look Name := { expr := fun | .call f _ => [f] | .lit (.algorithm f) => [f] | _ => [] }
 
-/-- The calls of V8's algorithms that nobody answers. A name that is written wrongly would only stop the program that comes to it. -/
-def ofNobody (all : Notation.Program) : List Name :=
-  (NodeHost.Gen.v8.algs.toList.flatMap fun (one : Name × Notation.Alg) => EcmaEngine.Everywhere.found calls one.2).filter fun f => (all.algs.find? f).isNone
+/-- Those that it calls, each with how many arguments it gives. -/
+def given : EcmaEngine.Everywhere.Look (Name × Nat) := { expr := fun | .call f all => [(f, all.length)] | _ => [] }
 
--- spec 021 FR26: each algorithm that one of V8's calls is there, here or in a standard.
+/-- The calls of V8's algorithms that nobody answers, and those with fewer or more arguments than the algorithm takes. Such a one would only stop the program that comes to it. -/
+def ofNobody (all : Notation.Program) : List Name :=
+  let own : List Notation.Alg := NodeHost.Gen.v8.algs.toList.map fun (one : Name × Notation.Alg) => one.2
+  let isThere (f : Name) : Bool := (all.algs.find? f).isSome
+  let takes : Name × Nat → Bool := fun (f, given) => match all.algs.find? f with
+    | some a => (a.params.countP fun p => p.mode matches .required) ≤ given && (given ≤ a.params.length || a.params.any fun p => p.mode matches .rest)
+    | none => false
+  (own.flatMap fun a => (EcmaEngine.Everywhere.found calls a).filter fun f => !isThere f) ++
+    (own.flatMap fun a => ((EcmaEngine.Everywhere.found given a).filter fun call => !takes call).map fun call => call.1)
+
+/-- The hooks of ECMA-262 that V8 fills with other parameters than the text has. -/
+def otherHooks (text : Notation.Program) : List Name :=
+  NodeHost.Gen.v8.fills.filterMap fun (own : Notation.Alg) => match text.algs.find? own.id with
+    | some of => if of.params.length == own.params.length then none else some own.id
+    | none => some own.id
+
+-- spec 021 FR26: each algorithm that one of V8's calls is there, here or in a standard, and takes what it is given; and V8's hooks are those of the text.
 #guard match linked with
-  | .ok all => ofNobody all == []
+  | .ok all => ofNobody all == [] && otherHooks Ecma.Gen.Es2026.AnnexB.Next.Later.program == []
   | .error _ => false
 
 end NodeHost.ApiTest

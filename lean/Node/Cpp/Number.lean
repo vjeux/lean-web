@@ -233,7 +233,7 @@ def storeBits {α : Type} [Whole α] (first width : Nat) (p : Ptr) (a : α) : M 
 def numberOf (p : Ptr) : M UInt64 := match p with
   | .address n => pure (UInt64.ofNat n)
   | .unwritten => undefined "a read of what was never written"
-  | p => if p.hasNumber then pure (UInt64.ofNat p.number) else missing "the number of such an address"
+  | p => if p.hasNumber then pure (UInt64.ofNat p.number) else limit "the number of such an address"
 
 /-- `reinterpret_cast<T *>(n)` -/
 def pointerOf (n : UInt64) : Ptr := .ofNumber n.toNat

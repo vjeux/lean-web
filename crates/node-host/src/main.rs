@@ -10,12 +10,11 @@ use anyhow::{Context, Result, bail};
 mod lean;
 mod operations;
 mod pieces;
+mod stops;
+mod traced;
 
 /// Where V8's algorithms are, in the notation, and ada's.
 const OPERATIONS: &str = "spec-data/node-source/26.15.1";
-
-/// The functions of V8 that stop with their names, each with why: what is still to be written.
-const MISSING: &str = "to-write.txt";
 
 /// Where the Lean goes.
 const DIRECTORY: &str = "lean/NodeHost/Gen";
@@ -25,6 +24,9 @@ const OUTSIDE: &str = "lean/NodeProgram/Gen/outside.txt";
 
 /// What is written by hand between C++ and V8: the functions in the namespace `NodeHost.Hand`, by their names.
 const HAND: &str = "lean/NodeHost/Hand/V8.lean";
+
+/// What is written by hand between C++ and everybody else, a value `Gen.<owner> { … }` for each.
+const OTHERS: [&str; 3] = ["lean/NodeHost/Others.lean", "lean/NodeHost/Ada.lean", "lean/NodeHost/Json.lean"];
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -44,9 +46,11 @@ fn run(args: &[String]) -> Result<bool> {
     let mut files = lean::modules(&all)?;
     let read = |path: &str| std::fs::read_to_string(path).with_context(|| format!("reading {path}"));
     let list = read(OUTSIDE)?;
-    let (text, missing) = pieces::module(&list, &all, &read(HAND)?)?;
-    files.insert("Pieces.lean".to_string(), text);
-    files.insert(MISSING.to_string(), missing);
+    files.insert("Pieces.lean".to_string(), pieces::module(&list, &all, &read(HAND)?)?);
+    let others = stops::others(&list)?;
+    let by_hand = OTHERS.iter().map(|path| read(path)).collect::<Result<Vec<_>>>()?.concat();
+    files.insert("Stops.lean".to_string(), stops::module(&others, &by_hand)?);
+    files.insert("Traced.lean".to_string(), traced::module(&list)?);
     match args[..] {
         ["gen"] => {
             println!("node-host: {}", generated::write(Path::new(DIRECTORY), &files)?);

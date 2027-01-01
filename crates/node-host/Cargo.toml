@@ -7,11 +7,11 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-# It reads the list of what the program in C++ calls of others, which `node-program` writes, and what is written by hand between that and V8.
+# It reads the list of what the program in C++ calls of others, which `node-program` writes, and what is written by hand between that and V8 and the other libraries.
 [package.metadata.gen]
 writes = "lean/NodeHost/Gen/"
-sees = ["lean/NodeHost/Hand", "lean/NodeProgram/Gen"]
-checks = ["lean/NodeHost/Hand/*.lean", "lean/NodeProgram/Gen/outside.txt"]
+sees = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen"]
+checks = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand/*.lean", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen/outside.txt"]
 
 [dependencies]
 anyhow.workspace = true

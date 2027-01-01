@@ -1,0 +1,407 @@
+import NodeHost.Gen.Pieces
+import NodeHost.Gen.Stops
+import NodeHost.Ada
+import NodeHost.Base64
+import NodeHost.C
+import NodeHost.Json
+import NodeHost.Release
+
+/-!
+# What others do for Node's C++
+
+Each library that Node uses has an owner in the program (`NodeProgram.Gen.Outside`). Here is what answers: V8 from its algorithms (`NodeHost.Gen.v8Api`), C's library from `NodeHost.C`, and of the other
+libraries what a start of Node asks, by what the standards say that they implement. Everything else stops with its name.
+-/
+
+namespace NodeHost
+
+open Ecma Ecma.Machine
+open Node.Cpp (M Ptr Byte Stop State Answer load store alloc missing undefined writeBytes)
+open Node.Cpp.Library (bytesAt bytesFrom)
+open NodeProgram.Gen
+
+/-- What others ask of the program itself: to call a function of it by its pointer, as C's library does and a `std::shared_ptr` at the end of its object, and for the task runner of an isolate. -/
+structure Asked where
+  run : Ptr → M Unit
+  finish : (f p : Ptr) → M Unit
+  /-- A function with one argument, and one with two, that gives a number. -/
+  choose : (f a : Ptr) → M Int32
+  compare : (f a b : Ptr) → M Int32
+  /-- `platform->GetForegroundTaskRunner(isolate)`: a `std::shared_ptr` at the first place. -/
+  taskRunner : (result platform isolate : Ptr) → M Unit
+
+/-! ## C's library -/
+
+/-- C's functions; those that call a function of the program by its pointer do it by `asked`. -/
+def cApi (asked : Asked) : OutsideC :=
+  Gen.c {
+    scandir := C.scandir asked.choose asked.compare
+    Exit := C.quickExit, access := C.access, atexit := C.atexit, atoll := C.atoll, chdir := C.chdir, chmod := C.chmod, chown := C.chown, clock_getres := C.clock_getres, clock_gettime := C.clock_gettime,
+    closedir := C.closedir, dup := C.dup, dup2 := C.dup2, dup3 := C.dup3, epoll_create1 := C.epoll_create1, epoll_ctl := C.epoll_ctl, epoll_pwait := C.epoll_pwait, errno_location := C.errno_location,
+    eventfd := C.eventfd, exit := C.exit, exit_2 := C.quickExit, fchmod := C.fchmod, fchown := C.fchown, fclose := C.fclose, fcntl := C.fcntl, fcntl_2 := C.fcntl, fdatasync := C.fsync, fdopen := C.fdopen,
+    fflush := C.fflush, fgets := C.fgets, fopen := C.fopen, fprintf := C.fprintf, fstat := C.fstat, fstat_2 := C.fstat, fsync := C.fsync, ftruncate := C.ftruncate, fwrite := C.fwrite, getauxval := C.getauxval,
+    getcwd := C.getcwd, getegid := C.getegid, getenv := C.getenv, geteuid := C.geteuid, getgid := C.getgid, getgroups := C.getgroups, gethostname := C.gethostname, getpagesize := C.getpagesize,
+    getpid := C.getpid, getppid := C.getppid, getrlimit := fun r p => C.getrlimit r.toNat p, getrlimit_2 := fun r p => C.getrlimit r.toNatClampNeg p, gettimeofday := C.gettimeofday, getuid := C.getuid,
+    gnu_dev_makedev := C.makedev, gnu_get_libc_version := C.gnu_get_libc_version, ioctl := C.ioctl, isatty := C.isatty, isxdigit := C.isxdigit, kill := C.kill, lchown := C.lchown, link := C.link, llabs := C.llabs,
+    llround := C.llround,
+    lstat := C.lstat, memmem := C.memmem, memrchr := C.memrchr, mkdir := C.mkdir, open_ := C.open_, open__2 := C.open_, opendir := C.opendir, pipe2 := C.pipe2,
+    place_of_environ := return (← kernel).environ, place_of_in6addr_any := return (← kernel).anyAddress, place_of_stderr := return (← kernel).stderr, place_of_stdout := return (← kernel).stdout,
+    poll := C.poll, prctl := C.prctl, pread := C.pread, printf := C.printf, pthread_atfork := fun _ _ _ => return 0, pthread_attr_destroy := C.done1, pthread_attr_init := C.done1,
+    pthread_attr_setstacksize := fun _ _ => return 0, pthread_cond_broadcast := C.pthread_cond_broadcast, pthread_cond_destroy := C.done1, pthread_cond_init := C.pthread_cond_init,
+    pthread_cond_signal := C.pthread_cond_signal, pthread_cond_timedwait := C.pthread_cond_timedwait, pthread_cond_wait := C.pthread_cond_wait, pthread_condattr_destroy := C.done1,
+    pthread_condattr_init := C.pthread_condattr_init, pthread_condattr_setclock := C.pthread_condattr_setclock, pthread_create := C.pthread_create, pthread_join := C.pthread_join,
+    pthread_mutex_destroy := C.pthread_mutex_destroy, pthread_mutex_init := C.pthread_mutex_init, pthread_mutex_lock := C.pthread_mutex_lock, pthread_mutex_unlock := C.pthread_mutex_unlock,
+    pthread_once := C.pthread_once asked.run, pthread_rwlock_destroy := C.done1, pthread_rwlock_init := C.pthread_rwlock_init, pthread_rwlock_rdlock := C.pthread_rwlock_rdlock,
+    pthread_rwlock_unlock := C.pthread_rwlock_unlock, pthread_rwlock_wrlock := C.pthread_rwlock_wrlock, pthread_self := C.pthread_self, pthread_setname_np := C.pthread_setname_np,
+    pthread_sigmask := C.pthread_sigmask, pwrite := C.pwrite, read_ := C.read_, readdir := C.readdir, readlink := C.readlink, readv := C.readv, realpath := C.realpath, rename := C.rename, rmdir := C.rmdir,
+    sched_cpucount := C.sched_cpucount, sched_getaffinity := C.sched_getaffinity, sched_yield := C.sched_yield, sem_destroy := C.done1, sem_init := C.sem_init, sem_post := C.sem_post, sem_wait := C.sem_wait,
+    setenv := C.setenv, setrlimit := fun r p => C.setrlimit r.toNatClampNeg p, setvbuf := C.setvbuf, sigaction := C.sigaction, sigaddset := C.sigaddset, sigdelset := C.sigdelset,
+    sigemptyset := C.sigemptyset, sigfillset := C.sigfillset, signal := C.signal, sigprocmask := C.pthread_sigmask, stat := C.stat, strcspn := C.strcspn, strdup := C.strdup, strerror := C.strerror,
+    strncpy := C.strncpy, strnlen := C.strnlen, strstr := C.strstr, strtoull := C.strtoull, symlink := C.symlink, syscall := C.syscall, sysconf := C.sysconf, tcgetattr := C.tcgetattr,
+    sscanf := C.sscanf, fscanf := C.fscanf, strtod := C.strtod,
+    tcsetattr := C.tcsetattr, trunc := C.trunc, tzset := C.tzset, umask := C.umask, uname := C.uname, unlink := C.unlink, unsetenv := C.unsetenv, write_ := C.write_, writev := C.writev }
+
+/-! ## Versions, which the headers and the files of the pinned source say -/
+
+def brotliApi : OutsideBrotli := Gen.brotli { BrotliEncoderVersion := return release.brotli }
+
+def icuApi : OutsideIcu :=
+  Gen.icu {
+    icu_78_TimeZone_getTZDataVersion := fun _ => C.newText release.zones
+    ulocdata_getCLDRVersion_78 := fun to_ _ => writeBytes to_ (release.locales.map .number)
+    -- `u_versionToString`: the numbers with points between them, without zeros at the end beyond the second.
+    u_versionToString_78 := fun version to_ => do
+      let all ← bytesFrom version 4
+      let n := max 2 (4 - (all.reverse.takeWhile (· == 0)).length)
+      C.putText to_ (".".intercalate ((all.take n).map fun b => toString b.toNat))
+    u_init_78 := fun _ => return ()
+    U_SUCCESS := fun n => return if n ≤ 0 then 1 else 0
+    U_FAILURE := fun n => return if n > 0 then 1 else 0 }
+
+/-- What `EVP_md5()` and its like give: a place that nobody reads but this library, a number for each digest. -/
+def digest (i : Nat) : M Ptr := return .address (2 ^ 56 + 8 * i)
+
+def opensslApi : OutsideOpenssl :=
+  Gen.openssl {
+    OpenSSL_version := fun _ => C.newText release.openssl
+    EVP_md5 := digest 1, EVP_sha1 := digest 2, EVP_sha256 := digest 3, EVP_sha384 := digest 4, EVP_sha512 := digest 5
+    -- OPENSSL_init_crypto(3): settings of its own form, and a library that needs no beginning. There is no file with a configuration, and FIPS is off.
+    OPENSSL_INIT_new := alloc 24
+    OPENSSL_INIT_free := fun p => Node.Cpp.free p
+    OPENSSL_INIT_set_config_filename := fun _ name => if name == .null then return 1 else missing "a configuration for OpenSSL"
+    OPENSSL_INIT_set_config_appname := fun _ _ => return 1
+    OPENSSL_INIT_set_config_file_flags := fun _ _ => return ()
+    OPENSSL_init_crypto := fun _ _ => return 1
+    OPENSSL_init_ssl := fun _ _ => return 1
+    EVP_default_properties_is_fips_enabled := fun _ => return 0
+    OSSL_INDICATOR_set_callback := fun _ _ => return ()
+    -- ERR_get_error(3): no function here has left an error.
+    ERR_peek_error := return 0
+    ERR_peek_last_error := return 0
+    ERR_get_error := return 0
+    ERR_clear_error := return ()
+    ERR_set_mark := return 1
+    ERR_pop_to_mark := return 1
+    -- RAND_bytes(3): the random numbers of the run.
+    RAND_status := return 1
+    RAND_poll := return 1
+    RAND_bytes_ex := fun _ p n _ => do C.randomBytes p n.toNat; return 1
+    -- OPENSSL_malloc(3)
+    CRYPTO_malloc := fun n _ _ => Node.Cpp.Library.malloc n
+    CRYPTO_zalloc := fun n _ _ => Node.Cpp.Library.calloc 1 n
+    CRYPTO_realloc := fun p n _ _ => Node.Cpp.Library.realloc p n
+    CRYPTO_free := fun p _ _ => Node.Cpp.free p
+    OPENSSL_cleanse := fun p n => Node.Cpp.zero n.toNat p
+    -- SSL_COMP_get_compression_methods(3): none. A stack is a word with its length here.
+    SSL_COMP_get_compression_methods := do let p ← alloc 8; store p (0 : UInt64); return p
+    OPENSSL_sk_num := fun p => do if p == .null then return -1 else return Node.Cpp.cast Int32 (← load UInt64 p)
+    ENGINE_load_builtin_engines := return ()
+    ENGINE_register_all_complete := return 1 }
+
+/-! ## nghttp2: a table of functions that a session gets. Its form is ours: a word for each function that Node sets, in their order here. -/
+
+/-- Puts a function into the table. -/
+def setCallback (i : Nat) (table f : Ptr) : M Unit := store (table +ₚ 8 * i) f
+
+def nghttp2Api : OutsideNghttp2 :=
+  Gen.nghttp2 {
+    nghttp2_session_callbacks_new := fun place => do
+      let p ← alloc 104
+      Node.Cpp.zero 104 p
+      store place p
+      return 0
+    nghttp2_session_callbacks_del := fun p => Node.Cpp.free p
+    nghttp2_session_callbacks_set_on_begin_headers_callback := setCallback 0
+    nghttp2_session_callbacks_set_on_header_callback2 := setCallback 1
+    nghttp2_session_callbacks_set_on_frame_recv_callback := setCallback 2
+    nghttp2_session_callbacks_set_on_stream_close_callback := setCallback 3
+    nghttp2_session_callbacks_set_on_data_chunk_recv_callback := setCallback 4
+    nghttp2_session_callbacks_set_on_frame_not_send_callback := setCallback 5
+    nghttp2_session_callbacks_set_on_invalid_header_callback2 := setCallback 6
+    nghttp2_session_callbacks_set_error_callback2 := setCallback 7
+    nghttp2_session_callbacks_set_send_data_callback := setCallback 8
+    nghttp2_session_callbacks_set_on_invalid_frame_recv_callback := setCallback 9
+    nghttp2_session_callbacks_set_on_frame_send_callback := setCallback 10
+    nghttp2_session_callbacks_set_select_padding_callback := setCallback 11
+    nghttp2_session_callbacks_set_on_begin_frame_callback := setCallback 12 }
+
+open Base64 (putResult)
+
+/-! ## simdutf: Unicode's encoding forms (§3.9 of the Unicode Standard)
+
+A `simdutf::result` is a code at 0 and a count at 8: the count is where the first error is, or how many units there are. -/
+
+/-- The errors that Node asks for by their numbers here. -/
+inductive Wrong where
+  | headerBits | tooShort | tooLong | overlong | tooLarge | surrogate
+def Wrong.code : Wrong → Int32
+  | .headerBits => 1 | .tooShort => 2 | .tooLong => 3 | .overlong => 4 | .tooLarge => 5 | .surrogate => 6
+
+/-- The code points of UTF-8 (table 3-7), or the first error with its place. -/
+def decoded (at_ : Nat) : List UInt8 → Except (Wrong × Nat) (List Nat)
+  | [] => .ok []
+  | b :: rest =>
+    let b := b.toNat
+    if b < 0x80 then (decoded (at_ + 1) rest).map (b :: ·)
+    else if b < 0xC0 then .error (.tooLong, at_)
+    else if b < 0xE0 then match rest with
+      | c :: rest => if c.toNat / 64 != 2 then .error (.tooShort, at_) else
+        if b < 0xC2 then .error (.overlong, at_) else (decoded (at_ + 2) rest).map ((b % 32 * 64 + c.toNat % 64) :: ·)
+      | _ => .error (.tooShort, at_)
+    else if b < 0xF0 then match rest with
+      | c :: d :: rest => if c.toNat / 64 != 2 || d.toNat / 64 != 2 then .error (.tooShort, at_) else
+        let n := b % 16 * 4096 + c.toNat % 64 * 64 + d.toNat % 64
+        if n < 0x800 then .error (.overlong, at_) else if 0xD800 ≤ n && n < 0xE000 then .error (.surrogate, at_) else (decoded (at_ + 3) rest).map (n :: ·)
+      | _ => .error (.tooShort, at_)
+    else if b < 0xF8 then match rest with
+      | c :: d :: e :: rest => if c.toNat / 64 != 2 || d.toNat / 64 != 2 || e.toNat / 64 != 2 then .error (.tooShort, at_) else
+        let n := b % 8 * 262144 + c.toNat % 64 * 4096 + d.toNat % 64 * 64 + e.toNat % 64
+        if n < 0x10000 then .error (.overlong, at_) else if n > 0x10FFFF then .error (.tooLarge, at_) else (decoded (at_ + 4) rest).map (n :: ·)
+      | _ => .error (.tooShort, at_)
+    else .error (.headerBits, at_)
+
+/-- The bytes of UTF-8 of a code point (table 3-6). -/
+def encoded (n : Nat) : List UInt8 :=
+  if n < 0x80 then [n.toUInt8]
+  else if n < 0x800 then [(0xC0 + n / 64).toUInt8, (0x80 + n % 64).toUInt8]
+  else if n < 0x10000 then [(0xE0 + n / 4096).toUInt8, (0x80 + n / 64 % 64).toUInt8, (0x80 + n % 64).toUInt8]
+  else [(0xF0 + n / 262144).toUInt8, (0x80 + n / 4096 % 64).toUInt8, (0x80 + n / 64 % 64).toUInt8, (0x80 + n % 64).toUInt8]
+
+/-- The code points of UTF-16 units, where a surrogate that stands alone is itself; each with the place of its first unit. -/
+def points (at_ : Nat) : List Nat → List (Nat × Nat)
+  | u :: v :: rest =>
+    if 0xD800 ≤ u && u < 0xDC00 && 0xDC00 ≤ v && v < 0xE000 then (at_, 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00)) :: points (at_ + 2) rest
+    else (at_, u) :: points (at_ + 1) (v :: rest)
+  | [u] => [(at_, u)]
+  | [] => []
+def isAlone (n : Nat) : Bool := 0xD800 ≤ n && n < 0xE000
+def unitsOf (n : Nat) : List Nat := if n < 0x10000 then [n] else [0xD800 + (n - 0x10000) / 1024, 0xDC00 + (n - 0x10000) % 1024]
+def wideAt (p : Ptr) (n : UInt64) : M (List Nat) := return wide (← bytesFrom p (2 * n.toNat))
+def putWide (p : Ptr) (units : List Nat) : M Unit := writeBytes p (units.flatMap fun u => [.number u.toUInt8, .number (u / 256).toUInt8])
+def putBytes (to_ : Ptr) (all : List UInt8) : M UInt64 := do
+  writeBytes to_ (all.map .number)
+  return UInt64.ofNat all.length
+
+/-- UTF-16 as UTF-8, when it's well-formed: nothing is written otherwise. -/
+def toUtf8 (p : Ptr) (n : UInt64) (to_ : Ptr) : M UInt64 := do
+  let all := points 0 (← wideAt p n)
+  if all.any (isAlone ·.2) then return 0
+  putBytes to_ (all.flatMap (encoded ·.2))
+/-- How many bytes of UTF-8 some units of UTF-16 are: 3 for a surrogate that stands alone, as for U+FFFD. -/
+def utf8Length (p : Ptr) (n : UInt64) : M UInt64 := return UInt64.ofNat ((points 0 (← wideAt p n)).foldl (fun n x => n + (encoded x.2).length) 0)
+/-- Latin-1 as UTF-8, at most so many bytes, and no character in part. -/
+def latin1ToUtf8 (p : Ptr) (n : UInt64) (to_ : Ptr) (most : Nat) : M UInt64 := do
+  let rec go : Nat → List UInt8 → List UInt8
+    | _, [] => []
+    | left, b :: rest => let e := encoded b.toNat; if e.length ≤ left then e ++ go (left - e.length) rest else []
+  putBytes to_ (go most (← bytesFrom p n.toNat))
+
+def simdutfApi : OutsideSimdutf :=
+  Gen.simdutf {
+    simdutf_result_result := fun p => putResult p 0 0
+    simdutf_validate_ascii := fun p n => return (← bytesFrom p n.toNat).all (· < 128)
+    simdutf_validate_ascii_with_errors := fun to_ p n => do
+      let all ← bytesFrom p n.toNat
+      match all.findIdx? (· ≥ 128) with
+      | some i => putResult to_ Wrong.tooLarge.code i
+      | none => putResult to_ 0 all.length
+    simdutf_validate_utf8 := fun p n => return (decoded 0 (← bytesFrom p n.toNat)) matches .ok _
+    simdutf_validate_utf8_with_errors := fun to_ p n => do
+      match decoded 0 (← bytesFrom p n.toNat) with
+      | .ok _ => putResult to_ 0 n.toNat
+      | .error (why, i) => putResult to_ why.code i
+    simdutf_validate_utf16 := fun p n => return !(points 0 (← wideAt p n)).any (isAlone ·.2)
+    simdutf_validate_utf16_with_errors := fun to_ p n => do
+      match (points 0 (← wideAt p n)).find? (isAlone ·.2) with
+      | some (i, _) => putResult to_ Wrong.surrogate.code i
+      | none => putResult to_ 0 n.toNat
+    simdutf_to_well_formed_utf16 := fun p n to_ => do putWide to_ ((points 0 (← wideAt p n)).flatMap fun x => unitsOf (if isAlone x.2 then 0xFFFD else x.2))
+    simdutf_utf16_length_from_utf8 := fun p n => do
+      -- A unit for each byte that isn't a continuation, and one more for each of the four-byte sequences.
+      return UInt64.ofNat ((← bytesFrom p n.toNat).foldl (fun n b => n + (if b.toNat / 64 == 2 then 0 else if b ≥ 0xF0 then 2 else 1)) 0)
+    simdutf_utf8_length_from_latin1 := fun p n => return UInt64.ofNat ((← bytesFrom p n.toNat).foldl (fun n b => n + (if b < 128 then 1 else 2)) 0)
+    simdutf_utf8_length_from_utf16 := utf8Length
+    simdutf_utf8_length_from_utf16le := utf8Length
+    simdutf_utf8_length_from_utf16_with_replacement := fun to_ p n => do
+      let all := points 0 (← wideAt p n)
+      putResult to_ (if all.any fun x => isAlone x.2 || x.2 ≥ 0x10000 then Wrong.surrogate.code else 0) (← utf8Length p n).toNat
+    simdutf_convert_latin1_to_utf8 := fun p n to_ => latin1ToUtf8 p n to_ (2 * n.toNat)
+    simdutf_convert_latin1_to_utf8_safe := fun p n to_ most => latin1ToUtf8 p n to_ most.toNat
+    simdutf_convert_latin1_to_utf16le := fun p n to_ => do putWide to_ ((← bytesFrom p n.toNat).map (·.toNat)); return n
+    simdutf_convert_utf16_to_latin1 := fun p n to_ => do
+      let all ← wideAt p n
+      if all.any (· > 255) then return 0
+      putBytes to_ (all.map (·.toUInt8))
+    simdutf_convert_utf16_to_utf8 := toUtf8
+    simdutf_convert_utf16le_to_utf8 := toUtf8
+    simdutf_convert_utf8_to_latin1_with_errors := fun to_ p n out => do
+      match decoded 0 (← bytesFrom p n.toNat) with
+      | .error (why, i) => putResult to_ why.code i
+      | .ok all =>
+        let rec place (i : Nat) : List Nat → Option Nat
+          | [] => none
+          | x :: rest => if x > 255 then some i else place (i + (encoded x).length) rest
+        match place 0 all with
+        | some i => putResult to_ Wrong.tooLarge.code i
+        | none => putResult to_ 0 (← putBytes out (all.map (·.toUInt8))).toNat
+    simdutf_convert_utf8_to_utf16_with_errors := fun to_ p n out => do
+      match decoded 0 (← bytesFrom p n.toNat) with
+      | .error (why, i) => putResult to_ why.code i
+      | .ok all => putWide out (all.flatMap unitsOf); putResult to_ 0 (all.flatMap unitsOf).length
+    simdutf_base64_length_from_binary := fun length options => return Base64.length length options
+    simdutf_maximal_binary_length_from_base64 := fun p n => return UInt64.ofNat (Base64.most ((← bytesFrom p n.toNat).map (·.toNat)))
+    simdutf_maximal_binary_length_from_base64_2 := fun p n => return UInt64.ofNat (Base64.most (← wideAt p n))
+    simdutf_binary_to_base64 := Base64.write
+    simdutf_base64_to_binary := fun result p n to_ options last => do Base64.read result ((← bytesFrom p n.toNat).map (·.toNat)) to_ options last
+    simdutf_base64_to_binary_2 := fun result p n to_ options last => do Base64.read result (← wideAt p n) to_ options last
+    simdutf_base64_to_binary_safe := fun result p n to_ room options last upToBad => do
+      Base64.readSafe result ((← bytesFrom p n.toNat).map (·.toNat)) to_ room options last upToBad
+    simdutf_base64_to_binary_safe_2 := fun result p n to_ room options last upToBad => do Base64.readSafe result (← wideAt p n) to_ room options last upToBad
+    simdutf_convert_utf8_to_utf16le := ofUtf8
+    simdutf_convert_valid_utf8_to_utf16 := ofUtf8 }
+where
+  ofUtf8 (p : Ptr) (n : UInt64) (to_ : Ptr) : M UInt64 := do
+    match decoded 0 (← bytesFrom p n.toNat) with
+    | .error _ => return 0
+    | .ok all => putWide to_ (all.flatMap unitsOf); return UInt64.ofNat (all.flatMap unitsOf).length
+
+/-! ## The inspector: nobody looks into a program (spec 021 DEC-7). It is there, and what it is told changes nothing. -/
+
+def inspectorApi : OutsideInspector :=
+  Gen.inspector {
+    node_inspector_Agent_Agent := fun this _ => Node.Cpp.zero size_of_node_inspector_Agent this
+    node_inspector_Agent_ContextCreated := fun _ _ _ => return ()
+    node_inspector_Agent_PauseOnNextJavascriptStatement := fun _ _ => return ()
+    node_inspector_Agent_ReportUncaughtException := fun _ _ _ => return ()
+    node_inspector_Agent_SetParentHandle := fun _ _ => return ()
+    node_inspector_Agent_Start := fun _ _ _ _ _ => return true
+    node_inspector_Agent_Stop := fun _ => return ()
+    node_inspector_Agent_StopIfWaitingForConnect := fun _ => return ()
+    node_inspector_Agent_WaitForConnectByOptions := fun _ => return false
+    -- Nobody listens, and nobody is connected.
+    node_inspector_Agent_IsActive := fun _ => return false
+    -- The two functions are for a debugger that asks for what happens later, and none will.
+    node_inspector_Agent_RegisterAsyncHook := fun _ _ _ _ => return ()
+    node_inspector_Agent_end_Agent := fun _ => return () }
+
+/-! ## Node's own JavaScript, which the build puts into the program (`tools/js2c.cc`) -/
+
+/-- Where the text of a file is: the address of a resource that only V8 looks at, by the number of the file among the sources. The first one is `config`. -/
+def sourceAddress (i : Nat) : Ptr := .address (2 ^ 60 + i)
+
+/-- `GetBuiltinSourceType`: what kind of text a file is, by its id and by whether it ends in `.mjs`. -/
+def sourceType (id : String) (isModule : Bool) : Int32 :=
+  if isModule then 5
+  else if id.startsWith "internal/bootstrap/realm" then 0
+  else if id.startsWith "internal/bootstrap/" then 1
+  else if id.startsWith "internal/per_context/" then 2
+  else if id.startsWith "internal/main/" then 3
+  else if id.startsWith "internal/deps/v8/tools/" then 5
+  else 4
+
+/-- `UnionBytes` of a text whose units are 16 bits wide. -/
+def unionBytes (to_ : Ptr) (i : Nat) : M Unit := do
+  store (to_ +ₚ at_node_UnionBytes_one_byte_resource) Ptr.null
+  store (to_ +ₚ at_node_UnionBytes_two_byte_resource) (sourceAddress i)
+
+/-- `BuiltinLoader::LoadJavaScriptSource`: the map that the loader shares with its copies gets all files. -/
+def loadSources (loader : Ptr) : M Unit := do
+  let impl ← load Ptr (loader +ₚ at_builtins_BuiltinLoader_source)
+  let map := impl +ₚ at_ThreadsafeCopyOnWrite_Impl_data
+  for (line, i) in (← kernel).sources.zipIdx do
+    let isModule := line.endsWith ".mjs"
+    let id := if isModule then (line.dropEnd 4).toString else line
+    let pair ← alloc size_of_std_pair_string_BuiltinSource
+    let source := pair +ₚ at_std_pair_string_BuiltinSource_second
+    Hand.newString (pair +ₚ at_std_pair_string_BuiltinSource_first) id
+    Hand.newString (source +ₚ at_builtins_BuiltinSource_id) id
+    unionBytes (source +ₚ at_builtins_BuiltinSource_source) (i + 1)
+    store (source +ₚ at_builtins_BuiltinSource_type) (sourceType id isModule)
+    let told ← alloc 16
+    Node.Cpp.Std.Sorted.insertMoved element_std_pair_string_BuiltinSource (Node.Cpp.Std.StringOf.less 1) told map pair
+
+def sourcesApi : OutsideNodesjavascript :=
+  Gen.nodesjavascript {
+    node_builtins_BuiltinLoader_GetConfig := fun result _ => unionBytes result 0
+    node_builtins_BuiltinLoader_LoadJavaScriptSource := loadSources
+    node_builtins_RegisterExternalReferencesForInternalizedBuiltinCode := fun _ => return () }
+
+/-! ## All together -/
+
+variable [Runner]
+
+/-- V8 with what the host gives it: a text of Node's own JavaScript comes from there. And an isolate has the one that runs its tasks from its beginning on up to its end, as V8 does (`Isolate::Init`, and
+the end of its heap): with it ends what Node has for the isolate. -/
+def v8Whole (asked : Asked) : OutsideV8 :=
+  { Gen.v8Api with
+    v8_V8_InitializePlatform := fun platform => modifyKernel fun k => { k with platform }
+    v8_V8_DisposePlatform := modifyKernel fun k => { k with platform := .null }
+    v8_Isolate_Initialize := fun isolate parameters => do
+      Gen.v8Api.v8_Isolate_Initialize isolate parameters
+      -- The heap that comes with the parameters is the isolate's from now on.
+      let heap ← load Ptr (parameters +ₚ at_Isolate_CreateParams_cpp_heap)
+      Hand.changeHeap heap fun h => { h with isolate }
+      let platform := (← kernel).platform
+      if platform == .null then undefined "an isolate without a platform"
+      let runner ← alloc 16
+      asked.taskRunner runner platform isolate
+      modifyKernel fun k => { k with taskRunners := (isolate, runner) :: k.taskRunners }
+    v8_Isolate_Deinitialize := fun isolate => do
+      Gen.v8Api.v8_Isolate_Deinitialize isolate
+      for h in (← kernel).heaps.filter (·.isolate == isolate) do Hand.endHeap asked.finish h.place
+      for (_, runner) in (← kernel).taskRunners.filter (·.1 == isolate) do Node.Cpp.Std.Shared.finish asked.finish runner
+      modifyKernel fun k => { k with taskRunners := k.taskRunners.filter (·.1 != isolate) }
+    v8_CppHeap_end_CppHeap := Hand.endHeap asked.finish
+    v8_String_NewExternalTwoByte := fun result isolate resource => match resource with
+      | .address n => if n ≥ 2 ^ 60 then do putLocal result (← ask ⟨n%"cpp::source", [num (n - 2 ^ 60 : Nat)]⟩) else Gen.v8Api.v8_String_NewExternalTwoByte result isolate resource
+      | _ => Gen.v8Api.v8_String_NewExternalTwoByte result isolate resource }
+
+/-- Abseil: whether its mutexes look for a deadlock. Nobody here has one of them. -/
+def abseilApi : OutsideAbseil := Gen.abseil { absl_SetMutexDeadlockDetectionMode := fun _ => return () }
+
+/-- All that Node's C++ calls of others. -/
+def outside (asked : Asked) : Outside where
+  abseil := abseilApi
+  ada := Ada.api
+  brotli := brotliApi
+  c := cApi asked
+  cares := Gen.cares
+  cpp := Gen.cpp
+  given := Gen.given
+  icu := icuApi
+  inspector := inspectorApi
+  llhttp := Gen.llhttp
+  nghttp2 := nghttp2Api
+  nodesjavascript := sourcesApi
+  nodessingleexecutables := Gen.nodessingleexecutables { node_sea_IsSingleExecutable := return false }
+  nodessnapshot := Gen.nodessnapshot { node_SnapshotBuilder_GetEmbeddedSnapshotData := return .null }
+  openssl := opensslApi
+  simdjson := Json.api
+  simdutf := simdutfApi
+  sqlite := Gen.sqlite
+  uvwasi := Gen.uvwasi
+  v8 := v8Whole asked
+  zlib := Gen.zlib
+  zstandard := Gen.zstandard
+
+end NodeHost

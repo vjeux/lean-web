@@ -367,6 +367,12 @@ name = "lean-web-heif"
 srcDir = "subprojects/images/lean"
 root = "Heif.Run.Main"
 
+# A script as the pinned Node runs it: its C++ and its JavaScript together (spec 021). Nothing builds it by itself, for it has all of Node's C++ in it.
+[[lean_exe]]
+name = "lean-web-node"
+srcDir = "lean"
+root = "NodeHost.Main"
+
 # JPEG XL.
 [[lean_exe]]
 name = "lean-web-jxl"

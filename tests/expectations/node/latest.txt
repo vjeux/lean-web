@@ -1,0 +1,24 @@
+# node with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance node --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run programs
+
+fail (spec 021 FR10): stdout: line 1 is `TypeError ""`, and the release has `TypeError "Cannot read properties of null (reading 'x')"`
+  programs/errors
+
+fail (DIFFERENCES.md): stdout: line 1 is `array ERR_INVALID_PACKAGE_CONFIG`, and the release has `array index.js`
+  programs/faults
+
+fail (spec 021 FR10): stdout: line 3 is `[Object: null prototype] {} [Map(1): null prototype] { 1 => 2 } [Array(1): null prototype] [ 1 ]`, and the release has `[Bar: null prototype] {} [Map(1): null prototype] { 1 => 2 } [Array(1): null prototype] [ 1 ]`
+  programs/prototypes

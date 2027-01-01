@@ -239,6 +239,58 @@ def codeCache (_script : Ptr) : M Ptr := do
 /-- `v8::ResourceConstraints::ConfigureDefaults`: how much memory V8 takes is its own affair, and here it has no limit. -/
 def constraints (_this : Ptr) (_memory _address : UInt64) : M Unit := return ()
 
+/-! ### How much memory V8 has -/
+
+section
+open NodeProgram.Gen
+
+/-- `v8::HeapStatistics::HeapStatistics`: zeros. -/
+def noHeapStatistics (this : Ptr) : M Unit := zero size_of_v8_HeapStatistics this
+/-- `v8::HeapSpaceStatistics::HeapSpaceStatistics`: no name of a space, and zeros. -/
+def noSpaceStatistics (this : Ptr) : M Unit := do
+  zero size_of_v8_HeapSpaceStatistics this
+  store this Ptr.null
+/-- `v8::HeapCodeStatistics::HeapCodeStatistics`: zeros. -/
+def noCodeStatistics (this : Ptr) : M Unit := zero size_of_v8_HeapCodeStatistics this
+
+/-- The numbers of a List, each in a word of its own. -/
+private def putNumbers (place : Ptr) (numbers : List Val) : M Unit := do
+  for (v, i) in numbers.zipIdx do store (word place i) (← (whole v : M UInt64))
+
+/-- The elements of a List. -/
+private def elementsOf (v : Val) : M (List Val) := do match v with
+  | .list r => return Js.elems (← inner).store r
+  | v => notSo v "a List"
+
+/-- `v8::Isolate::GetHeapStatistics` -/
+def heapStatistics (_isolate statistics : Ptr) : M Unit := do putNumbers statistics (← elementsOf (← call n%"v8::Isolate::GetHeapStatistics" [isolate]))
+
+/-- `v8::Isolate::GetHeapCodeAndMetadataStatistics` -/
+def codeStatistics (_isolate statistics : Ptr) : M Bool := do
+  putNumbers statistics (← elementsOf (← call n%"v8::Isolate::GetHeapCodeAndMetadataStatistics" [isolate]))
+  return true
+
+/-- `v8::Isolate::GetHeapSpaceStatistics` -/
+def spaceStatistics (_isolate statistics : Ptr) (index : UInt64) : M Bool := do
+  let v ← call n%"v8::Isolate::GetHeapSpaceStatistics" [isolate, .math (.int index.toNat)]
+  if isWord v n%"empty" then return false
+  let name :: sizes ← elementsOf v | notSo v "a space"
+  store statistics (← toText name)
+  putNumbers (word statistics 1) sizes
+  return true
+
+-- The fields stand in `v8-statistics.h` in the order in which the algorithms give them.
+example : [at_v8_HeapStatistics_total_heap_size, at_v8_HeapStatistics_total_heap_size_executable, at_v8_HeapStatistics_total_physical_size, at_v8_HeapStatistics_total_available_size,
+    at_v8_HeapStatistics_used_heap_size, at_v8_HeapStatistics_heap_size_limit, at_v8_HeapStatistics_malloced_memory, at_v8_HeapStatistics_external_memory, at_v8_HeapStatistics_peak_malloced_memory,
+    at_v8_HeapStatistics_does_zap_garbage, at_v8_HeapStatistics_number_of_native_contexts, at_v8_HeapStatistics_number_of_detached_contexts, at_v8_HeapStatistics_total_global_handles_size,
+    at_v8_HeapStatistics_used_global_handles_size, at_v8_HeapStatistics_total_allocated_bytes] = (List.range 15).map (8 * ·) := rfl
+example : [at_v8_HeapSpaceStatistics_space_name, at_v8_HeapSpaceStatistics_space_size, at_v8_HeapSpaceStatistics_space_used_size, at_v8_HeapSpaceStatistics_space_available_size,
+    at_v8_HeapSpaceStatistics_physical_space_size] = (List.range 5).map (8 * ·) := rfl
+example : [at_v8_HeapCodeStatistics_code_and_metadata_size, at_v8_HeapCodeStatistics_bytecode_and_metadata_size, at_v8_HeapCodeStatistics_external_script_source_size,
+    at_v8_HeapCodeStatistics_cpu_profiler_metadata_size] = (List.range 4).map (8 * ·) := rfl
+
+end
+
 /-- `v8::String::ValueView::ValueView`: the units of a String as an array of bytes, or of numbers of 16 bits when one is above 255. The word at 8 says where they are. -/
 def valueView (this _isolate string : Ptr) : M Unit := do
   let .str s := ← atLocal string | undefined "the units of no String"

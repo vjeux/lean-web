@@ -87,7 +87,7 @@ def numbers_as_the_manual_says : Bool :=
 #guard (after (malloc (2 ^ 63))).toOption == some .null
 #guard (after (malloc (2 ^ 47))).toOption == some .null
 #guard (after (calloc (2 ^ 32) (2 ^ 32))).toOption == some .null
-#guard after (malloc (2 ^ 40)) matches .error (.missing _)
+#guard after (malloc (2 ^ 40)) matches .error (.limit _)
 
 -- spec 021 FR25, DEC-9: the bytes of a number are those of the machine, the lowest first, and a union is the same bytes twice.
 #guard (after do let p ← alloc 4; store p (0x01020304 : UInt32); load UInt8 p).toOption == some 4

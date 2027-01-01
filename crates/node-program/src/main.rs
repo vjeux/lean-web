@@ -184,11 +184,24 @@ fn make_in(source: &Path, package: &Path, scratch: &Path) -> Result<Files> {
     let stops = whole.stops().into_iter().map(|(f, why)| (f.of.clone(), why, f.place.clone()));
     hold(&stops.collect::<Vec<_>>(), STOPS)?;
     let outside = outside(&whole);
-    let places = places_in(whole.functions.iter().map(|f| f.place.as_str()));
+    let places = places_in(HAS, whole.functions.iter().map(|f| f.place.as_str()));
+    // A place can have several functions, one for each thing that a template is filled in with: one that something calls is enough.
+    let is_called = whole.is_called();
+    let called: BTreeSet<&str> = whole
+        .functions
+        .iter()
+        .zip(&is_called)
+        .filter(|(_, is)| **is)
+        .map(|(f, _)| begins(&f.place))
+        .collect();
+    let uncalled =
+        whole.functions.iter().map(|f| f.place.as_str()).filter(|place| !called.contains(begins(place)));
+    let uncalled = places_in(WAITS, uncalled);
     let of_cpp = whole.outside.iter().filter(|((of, _), _)| of == OF_CPP);
     let to_write = to_write(of_cpp.map(|((_, name), of)| (name.as_str(), of.whole.as_str())));
     let mut files = whole.modules(NAMESPACE, linked::module_of)?;
     files.insert(units::PLACES.to_string(), places);
+    files.insert(units::UNCALLED.to_string(), uncalled);
     files.insert(TO_WRITE.to_string(), to_write);
     files.insert(OUTSIDE.to_string(), outside);
     Ok(files)
@@ -237,11 +250,21 @@ fn hold(stops: &[(String, String, String)], list: &[(&str, &str)]) -> Result<()>
     Ok(())
 }
 
-/// `src/node_file.cc: 390 401`: the lines where the functions of each file begin. A piece of one has the line of its own behind that.
-fn places_in<'a>(all: impl Iterator<Item = &'a str>) -> String {
+/// What the two lists of places say at their top.
+const HAS: &str =
+    "The functions of Node that the modules here have: for each file the lines where they begin.";
+const WAITS: &str = "Those of them that nothing in the program comes to, in the same form: they are for somebody who isn't there yet, such as what c-ares gets to call back. `cargo xtask callers --apart` holds this to what Lean says.";
+
+/// Where the function of a place begins. A piece of one has the line of its own behind that.
+fn begins(place: &str) -> &str {
+    place.split(' ').next().unwrap_or_default()
+}
+
+/// `src/node_file.cc: 390 401`: the lines where the functions of each file begin.
+fn places_in<'a>(what: &str, all: impl Iterator<Item = &'a str>) -> String {
     let mut lines: BTreeMap<&str, BTreeSet<u32>> = BTreeMap::new();
     for place in all {
-        let own = place.split(' ').next().unwrap_or_default();
+        let own = begins(place);
         if let Some((file, line)) = own.rsplit_once(':')
             && let Ok(line) = line.parse()
             && ["src/", "deps/"].iter().any(|top| file.starts_with(top))
@@ -249,9 +272,7 @@ fn places_in<'a>(all: impl Iterator<Item = &'a str>) -> String {
             lines.entry(file).or_default().insert(line);
         }
     }
-    let mut out = String::from(
-        "# The functions of Node that the modules here have: for each file the lines where they begin. `cargo xtask gen node-program` writes this.\n",
-    );
+    let mut out = format!("# {what} `cargo xtask gen node-program` writes this.\n");
     for (file, own) in lines {
         let own: Vec<String> = own.iter().map(ToString::to_string).collect();
         writeln!(out, "{file}: {}", own.join(" ")).expect("a text takes everything");
@@ -340,7 +361,8 @@ mod tests {
             "made here",
             "src/node_file.cc:12",
         ];
-        let lines: Vec<String> = places_in(all.into_iter()).lines().skip(1).map(str::to_string).collect();
+        let lines: Vec<String> =
+            places_in(HAS, all.into_iter()).lines().skip(1).map(str::to_string).collect();
         assert_eq!(lines, ["deps/ncrypto/ncrypto.cc: 7", "src/api/hooks.cc: 12", "src/node_file.cc: 12 390"]);
     }
 

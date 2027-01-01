@@ -487,7 +487,7 @@ clause deps/v8/src/execution/isolate.cc
     #removeLast(agent.[[Handlers]])
     return ~unused~
 
-  fill HostEnsureCanCompileStrings(realm, parameters, body, isDirect): normal(~unused~) | throw
+  fill HostEnsureCanCompileStrings(realm, parameters, body, code, kind, arguments, argument): normal(~unused~) | throw
     if realm has no field [[AllowsCode]] or realm.[[AllowsCode]] is true then return ~unused~
     let agent = #agentRecord()
     let callback = agent.[[ModifyCodeGeneration]]
@@ -520,6 +520,10 @@ clause deps/v8/src/execution/isolate.cc
 
   fill HostRequiresGlobalThis(realm)
     return false
+
+# Nobody asks for it, as the one before says no.
+  fill HostCreateGlobalThis(realm)
+    return realm.[[GlobalObject]]
 
   fill HostEnqueueFinalizationRegistryCleanupJob(registry)
     let job = job closure()

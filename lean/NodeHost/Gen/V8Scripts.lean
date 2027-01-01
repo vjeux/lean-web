@@ -679,7 +679,19 @@ def «v8::ModuleRequest::GetPhase» : Alg :=
   { id := n%"v8::ModuleRequest::GetPhase",
     clause := n%"deps/v8/include/v8-script.h",
     params := [{ name := n%"request" }],
-    body := .steps [.return_ 0x01 (.lit (.math 2 1))] }
+    body := .steps [.return_ 0x01 (.call n%"v8::phaseNumber" [.field (.var n%"request") n%"Phase"])] }
+
+def «v8::phaseNumber» : Alg :=
+  { id := n%"v8::phaseNumber",
+    clause := n%"deps/v8/include/v8-script.h",
+    params := [{ name := n%"phase" }],
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"phase") (.lit (.enum n%"source")))
+          [.return_ 0x0100 (.lit (.math 0 1))] [],
+        .if_ 0x02 (.is (.var n%"phase") (.lit (.enum n%"defer")))
+          [.return_ 0x0200 (.lit (.math 1 1))] [],
+        .return_ 0x03 (.lit (.math 2 1))] }
 
 def «v8::ModuleRequest::GetImportAttributes» : Alg :=
   { id := n%"v8::ModuleRequest::GetImportAttributes",
@@ -702,10 +714,7 @@ def «v8::Module::GetStatus» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.isA (.var n%"module") (.record n%"Synthetic Module Record"))
-          [
-            .if_ 0x0101 (.hasField (.var n%"module") n%"Status")
-              [.return_ 0x010100 (.field (.var n%"module") n%"Status")] [],
-            .return_ 0x0102 (.lit (.math 0 1))] [],
+          [.return_ 0x0100 (.field (.var n%"module") n%"Status")] [],
         .let_ 0x02 n%"status" (.field (.var n%"module") n%"Status"),
         .if_ 0x03 (.isOneOf (.var n%"status") [.lit (.enum n%"new"), .lit (.enum n%"unlinked")])
           [.return_ 0x0300 (.lit (.math 0 1))] [],
@@ -744,7 +753,18 @@ def «v8::Module::GetIdentityHash» : Alg :=
   { id := n%"v8::Module::GetIdentityHash",
     clause := n%"deps/v8/include/v8-script.h",
     params := [{ name := n%"module" }],
-    body := .steps [.return_ 0x01 (.call n%"cxx::address" [.var n%"module"])] }
+    body := .steps
+      [
+        .let_ 0x01 n%"agent" (.prim .agentRecord []),
+        .if_ 0x02 (.not (.hasField (.var n%"module") n%"IdentityHash"))
+          [
+            .if_ 0x0201 (.not (.hasField (.var n%"agent") n%"LastHash"))
+              [.set 0x020100 (.field (.var n%"agent") n%"LastHash") (.lit (.math 0 1))] [],
+            .set 0x0202 (.field (.var n%"agent") n%"LastHash")
+              (.prim .add [.field (.var n%"agent") n%"LastHash", .lit (.math 1 1)]),
+            .set 0x0203 (.field (.var n%"module") n%"IdentityHash")
+              (.field (.var n%"agent") n%"LastHash")] [],
+        .return_ 0x03 (.field (.var n%"module") n%"IdentityHash")] }
 
 def «v8::Module::IsSourceTextModule» : Alg :=
   { id := n%"v8::Module::IsSourceTextModule",
@@ -800,7 +820,8 @@ def «v8::Module::GetModuleNamespace» : Alg :=
   { id := n%"v8::Module::GetModuleNamespace",
     clause := n%"deps/v8/include/v8-script.h",
     params := [{ name := n%"module" }],
-    body := .steps [.return_ 0x01 (.call n%"GetModuleNamespace" [.var n%"module"])] }
+    body := .steps
+      [.return_ 0x01 (.call n%"GetModuleNamespace" [.var n%"module", .lit (.enum n%"evaluation")])] }
 
 def «v8::Module::GetUnboundModuleScript» : Alg :=
   { id := n%"v8::Module::GetUnboundModuleScript",
@@ -832,7 +853,7 @@ def «v8::resolveRequests» : Alg :=
             .let_ 0x0401 n%"isLoaded" (.lit (.bool false)),
             .if_ 0x0402
               (.exists_ n%"record" (.field (.var n%"module") n%"LoadedModules")
-                (.is (.call n%"ModuleRequestsEqual" [.var n%"record", .var n%"request"])
+                (.is (.call n%"ModuleRequestsKeyEqual" [.var n%"record", .var n%"request"])
                   (.lit (.bool true)))) [.set 0x040200 (.var n%"isLoaded") (.lit (.bool true))] [],
             .if_ 0x0403 (.is (.var n%"isLoaded") (.lit (.bool false)))
               [
@@ -890,12 +911,47 @@ def «v8::instantiateModule» : Alg :=
               [.var n%"module", .var n%"context", .var n%"resolve", .var n%"byIndex", .list []])
             (.lit (.enum n%"empty"))) [.return_ 0x0100 (.lit (.enum n%"empty"))] [],
         .let_ 0x02 n%"inner" (.call n%"v8::enter" [.var n%"context"]),
-        .if_ 0x03
-          (.is (.call n%"v8::done" [.var n%"inner", .method (.var n%"module") n%"Link" []])
-            (.lit (.enum n%"empty"))) [.return_ 0x0300 (.lit (.enum n%"empty"))] [],
-        .if_ 0x04 (.isA (.var n%"module") (.record n%"Synthetic Module Record"))
-          [.set 0x0400 (.field (.var n%"module") n%"Status") (.lit (.math 2 1))] [],
-        .return_ 0x05 (.lit (.bool true))] }
+        .let_ 0x03 n%"linked" (.call n%"Completion" [.method (.var n%"module") n%"Link" []]),
+        .perform 0x04 (.call n%"v8::keepEnvironments" [.var n%"module", .list []]),
+        .if_ 0x05
+          (.is (.call n%"v8::done" [.var n%"inner", .var n%"linked"]) (.lit (.enum n%"empty")))
+          [.return_ 0x0500 (.lit (.enum n%"empty"))] [],
+        .if_ 0x06
+          (.and
+            [
+              .isA (.var n%"module") (.record n%"Synthetic Module Record"),
+              .is (.field (.var n%"module") n%"Status") (.lit (.math 0 1))])
+          [.set 0x0600 (.field (.var n%"module") n%"Status") (.lit (.math 2 1))] [],
+        .return_ 0x07 (.lit (.bool true))] }
+
+def «v8::keepEnvironments» : Alg :=
+  { id := n%"v8::keepEnvironments",
+    clause := n%"deps/v8/include/v8-script.h",
+    params := [{ name := n%"module" }, { name := n%"seen" }],
+    body := .steps
+      [
+        .if_ 0x01 (.contains (.var n%"seen") (.var n%"module"))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .act 0x02 .append [.var n%"module", .var n%"seen"],
+        .if_ 0x03 (.isA (.var n%"module") (.record n%"Synthetic Module Record"))
+          [
+            .if_ 0x0301 (.hasField (.var n%"module") n%"KeptEnvironment")
+              [
+                .set 0x030100 (.field (.var n%"module") n%"Environment")
+                  (.field (.var n%"module") n%"KeptEnvironment")]
+              [
+                .if_ 0x0302
+                  (.not (.is (.field (.var n%"module") n%"Environment") (.lit (.enum n%"empty"))))
+                  [
+                    .set 0x030200 (.field (.var n%"module") n%"KeptEnvironment")
+                      (.field (.var n%"module") n%"Environment")] []],
+            .return_ 0x0303 (.lit (.enum n%"unused"))] [],
+        .forEach 0x04 n%"request" (.field (.var n%"module") n%"RequestedModules")
+          [
+            .perform 0x0401
+              (.call n%"v8::keepEnvironments"
+                [.call n%"GetImportedModule" [.var n%"module", .var n%"request"], .var n%"seen"])],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «v8::Module::InstantiateModule(v8::Local<v8::Context>, v8::MaybeLocal<v8::Module>(v8::Local<v8::Context>, v8::Local<v8::String>, v8::Local<v8::FixedArray>, v8::Local<v8::Module>)*, v8::MaybeLocal<v8::Object>(v8::Local<v8::Context>, v8::Local<v8::String>, v8::Local<v8::FixedArray>, v8::Local<v8::Module>)*)» : Alg :=
   { id := n%"v8::Module::InstantiateModule(v8::Local<v8::Context>, v8::MaybeLocal<v8::Module>(v8::Local<v8::Context>, v8::Local<v8::String>, v8::Local<v8::FixedArray>, v8::Local<v8::Module>)*, v8::MaybeLocal<v8::Object>(v8::Local<v8::Context>, v8::Local<v8::String>, v8::Local<v8::FixedArray>, v8::Local<v8::Module>)*)",
@@ -931,19 +987,37 @@ def «v8::Module::Evaluate» : Alg :=
     params := [{ name := n%"module" }, { name := n%"context" }],
     body := .steps
       [
-        .let_ 0x01 n%"inner" (.call n%"v8::enter" [.var n%"context"]),
-        .let_ 0x02 n%"promise" (.method (.var n%"module") n%"Evaluate" []),
-        .perform 0x03 (.call n%"v8::leave" [.var n%"inner"]),
-        .if_ 0x04 (.isA (.var n%"module") (.record n%"Synthetic Module Record"))
+        .if_ 0x01 (.hasField (.var n%"module") n%"Promise")
+          [.return_ 0x0100 (.field (.var n%"module") n%"Promise")] [],
+        .let_ 0x02 n%"isSynthetic" (.lit (.bool false)),
+        .if_ 0x03 (.isA (.var n%"module") (.record n%"Synthetic Module Record"))
           [
-            .if_ 0x0401
-              (.is (.field (.var n%"promise") n%"PromiseState") (.lit (.enum n%"rejected")))
+            .set 0x0301 (.var n%"isSynthetic") (.lit (.bool true)),
+            .if_ 0x0302 (.is (.field (.var n%"module") n%"Status") (.lit (.math 5 1)))
               [
-                .set 0x040101 (.field (.var n%"module") n%"Status") (.lit (.math 5 1)),
-                .set 0x040102 (.field (.var n%"module") n%"Exception")
-                  (.field (.var n%"promise") n%"PromiseResult")]
-              [.set 0x040201 (.field (.var n%"module") n%"Status") (.lit (.math 4 1))]] [],
-        .return_ 0x05 (.var n%"promise")] }
+                .let_ 0x030201 n%"refused"
+                  (.mustBeNormal (.call n%"NewPromiseCapability" [.lit (.intrinsic n%"Promise")])),
+                .perform 0x030202
+                  (.mustBeNormal
+                    (.call n%"Call"
+                      [
+                        .field (.var n%"refused") n%"Reject",
+                        .lit .undefined,
+                        .list [.field (.var n%"module") n%"Exception"]])),
+                .return_ 0x030203 (.field (.var n%"refused") n%"Promise")] [],
+            .set 0x0303 (.field (.var n%"module") n%"KeepsException") (.lit (.bool true))] [],
+        .let_ 0x04 n%"inner" (.call n%"v8::enter" [.var n%"context"]),
+        .let_ 0x05 n%"promise" (.method (.var n%"module") n%"Evaluate" []),
+        .perform 0x06 (.call n%"v8::leave" [.var n%"inner"]),
+        .if_ 0x07 (.is (.var n%"isSynthetic") (.lit (.bool true)))
+          [
+            .set 0x0701 (.field (.var n%"module") n%"KeepsException") (.lit (.bool false)),
+            .if_ 0x0702 (.is (.field (.var n%"module") n%"Status") (.lit (.math 5 1)))
+              [
+                .perform 0x070201 (.call n%"v8::threw" [.field (.var n%"module") n%"Exception"]),
+                .return_ 0x070202 (.lit (.enum n%"empty"))] [],
+            .set 0x0703 (.field (.var n%"module") n%"Promise") (.var n%"promise")] [],
+        .return_ 0x08 (.var n%"promise")] }
 
 def «v8::Module::CreateSyntheticModule» : Alg :=
   { id := n%"v8::Module::CreateSyntheticModule",
@@ -963,13 +1037,29 @@ def «v8::Module::CreateSyntheticModule» : Alg :=
         .let_ 0x03 n%"evaluation"
           (.closure false [{ name := n%"module" }] [n%"steps"]
             [
-              .let_ 0x0301 n%"handlers" (.field (.prim .agentRecord []) n%"Handlers"),
-              .act 0x0302 .append [.lit (.enum n%"javascript"), .var n%"handlers"],
-              .let_ 0x0303 n%"result"
+              .if_ 0x0301 (.is (.field (.var n%"module") n%"Status") (.lit (.math 4 1)))
+                [.return_ 0x030100 (.call n%"NormalCompletion" [.lit (.enum n%"unused")])] [],
+              .if_ 0x0302 (.is (.field (.var n%"module") n%"Status") (.lit (.math 5 1)))
+                [
+                  .return_ 0x030200
+                    (.call n%"ThrowCompletion" [.field (.var n%"module") n%"Exception"])] [],
+              .set 0x0303 (.field (.var n%"module") n%"Status") (.lit (.math 3 1)),
+              .let_ 0x0304 n%"handlers" (.field (.prim .agentRecord []) n%"Handlers"),
+              .act 0x0305 .append [.lit (.enum n%"javascript"), .var n%"handlers"],
+              .let_ 0x0306 n%"result"
                 (.apply (.var n%"steps") [.prim .currentRealm [], .var n%"module"]),
-              .act 0x0304 .removeLast [.var n%"handlers"],
-              .perform 0x0305 (.returnIfAbrupt (.call n%"v8::takePending" [])),
-              .return_ 0x0306 (.lit (.enum n%"unused"))]),
+              .act 0x0307 .removeLast [.var n%"handlers"],
+              .let_ 0x0308 n%"thrown" (.call n%"Completion" [.call n%"v8::takePending" []]),
+              .set 0x0309 (.field (.var n%"module") n%"Status") (.lit (.math 4 1)),
+              .if_ 0x030A (.isA (.var n%"thrown") (.completion .throw_ .any))
+                [
+                  .set 0x030A01 (.field (.var n%"module") n%"Status") (.lit (.math 5 1)),
+                  .set 0x030A02 (.field (.var n%"module") n%"Exception")
+                    (.field (.var n%"thrown") n%"Value"),
+                  .if_ 0x030A03
+                    (.is (.field (.var n%"module") n%"KeepsException") (.lit (.bool false)))
+                    [.return_ 0x030A0300 (.var n%"thrown")] []] [],
+              .return_ 0x030B (.call n%"NormalCompletion" [.lit (.enum n%"unused")])]),
         .return_ 0x04
           (.record n%"Synthetic Module Record"
             [
@@ -978,14 +1068,18 @@ def «v8::Module::CreateSyntheticModule» : Alg :=
               n%"Namespace",
               n%"HostDefined",
               n%"ExportNames",
-              n%"EvaluationSteps"]
+              n%"EvaluationSteps",
+              n%"Status",
+              n%"KeepsException"]
             [
               .prim .currentRealm [],
               .lit (.enum n%"empty"),
               .lit (.enum n%"empty"),
               .lit .undefined,
               .var n%"names",
-              .var n%"evaluation"])] }
+              .var n%"evaluation",
+              .lit (.math 0 1),
+              .lit (.bool false)])] }
 
 def «v8::Module::SetSyntheticModuleExport» : Alg :=
   { id := n%"v8::Module::SetSyntheticModuleExport",
@@ -999,7 +1093,10 @@ def «v8::Module::SetSyntheticModuleExport» : Alg :=
               (.call n%"v8::threw" [.call n%"v8::Exception::ReferenceErrorOf" [.var n%"name"]]),
             .return_ 0x0102 (.lit (.enum n%"empty"))] [],
         .if_ 0x02 (.is (.field (.var n%"module") n%"Environment") (.lit (.enum n%"empty")))
-          [.perform 0x0201 (.method (.var n%"module") n%"Link" [])] [],
+          [
+            .perform 0x0201 (.method (.var n%"module") n%"Link" []),
+            .set 0x0202 (.field (.var n%"module") n%"KeptEnvironment")
+              (.field (.var n%"module") n%"Environment")] [],
         .perform 0x03
           (.call n%"SetSyntheticModuleExport" [.var n%"module", .var n%"name", .var n%"value"]),
         .return_ 0x04 (.lit (.bool true))] }
@@ -1067,18 +1164,32 @@ def «HostLoadImportedModule» : Alg :=
             .act 0x0901 .append [.field (.var n%"attribute") n%"Key", .var n%"attributes"],
             .act 0x0902 .append [.field (.var n%"attribute") n%"Value", .var n%"attributes"]],
         .act 0x0A .append [.lit (.enum n%"javascript"), .field (.var n%"agent") n%"Handlers"],
-        .let_ 0x0B n%"promise"
-          (.apply (.var n%"callback")
-            [
-              .prim .currentRealm [],
-              .var n%"options",
-              .var n%"name",
-              .field (.var n%"moduleRequest") n%"Specifier",
-              .var n%"attributes"]),
-        .act 0x0C .removeLast [.field (.var n%"agent") n%"Handlers"],
-        .assert 0x0D (.not (.is (.var n%"promise") (.lit (.enum n%"empty")))),
-        .set 0x0E (.field (.var n%"payload") n%"Promise") (.var n%"promise"),
-        .return_ 0x0F (.lit (.enum n%"unused"))] }
+        .if_ 0x0B (.is (.field (.var n%"moduleRequest") n%"Phase") (.lit (.enum n%"evaluation")))
+          [
+            .let_ 0x0B00 n%"promise"
+              (.apply (.var n%"callback")
+                [
+                  .prim .currentRealm [],
+                  .var n%"options",
+                  .var n%"name",
+                  .field (.var n%"moduleRequest") n%"Specifier",
+                  .var n%"attributes"])]
+          [
+            .let_ 0x0C01 n%"withPhase" (.field (.var n%"agent") n%"ImportPhaseCallback"),
+            .assert 0x0C02 (.not (.is (.var n%"withPhase") (.lit (.enum n%"nullptr")))),
+            .let_ 0x0C03 n%"promise"
+              (.apply (.var n%"withPhase")
+                [
+                  .prim .currentRealm [],
+                  .var n%"options",
+                  .var n%"name",
+                  .field (.var n%"moduleRequest") n%"Specifier",
+                  .call n%"v8::phaseNumber" [.field (.var n%"moduleRequest") n%"Phase"],
+                  .var n%"attributes"])],
+        .act 0x0D .removeLast [.field (.var n%"agent") n%"Handlers"],
+        .assert 0x0E (.not (.is (.var n%"promise") (.lit (.enum n%"empty")))),
+        .set 0x0F (.field (.var n%"payload") n%"Promise") (.var n%"promise"),
+        .return_ 0x10 (.lit (.enum n%"unused"))] }
 
 def «HostGetImportMetaProperties» : Alg :=
   { id := n%"HostGetImportMetaProperties",

@@ -1,6 +1,6 @@
-import Ecma.Gen.Es2026.AnnexB.Program
+import Ecma.Gen.Es2026.AnnexB.Next.Later.Program
 import Ecma.Lower.Program
-import EcmaParse.Es2026.AnnexB.Parser
+import EcmaParse.Es2026.AnnexB.Next.Later.Parser
 import NodeHost.Gen.V8
 import NodeHost.Memory
 import Web.Gen.Encoding.R202612.Program
@@ -17,13 +17,13 @@ namespace NodeHost
 
 open Ecma Ecma.Machine
 
-/-- ES2026 with Annex B, the standards of the web that Node's C++ asks for, and V8. -/
+/-- ES2026 with Annex B and with the texts that came after it and that V8 ships (`EcmaEngine.Profile.v8` says what of them it lacks), the standards of the web that Node's C++ asks for, and V8. -/
 def linked : Except Notation.LinkError Notation.Program := Notation.Program.link
-  [Ecma.Gen.Es2026.AnnexB.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, NodeHost.Gen.v8]
+  [Ecma.Gen.Es2026.AnnexB.Next.Later.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, NodeHost.Gen.v8]
 
 def program? : Except String Machine.Program :=
   match linked with
-  | .ok p => .ok (lower p EcmaParse.Es2026.AnnexB.edition.ops)
+  | .ok p => .ok (lower p EcmaParse.Es2026.AnnexB.Next.Later.edition.ops)
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
 

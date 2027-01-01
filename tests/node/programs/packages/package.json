@@ -1,0 +1,7 @@
+{
+  "name": "packages",
+  "version": "1.0.0",
+  "private": true,
+  "exports": { ".": "./main.js", "./inner": { "import": "./none.mjs", "require": "./inner.js" }, "./data/*": "./data/*.json", "./hidden": null },
+  "imports": { "#own": "./inner.js", "#path": "node:path" }
+}

@@ -13,7 +13,7 @@ Each is a function on the same memory that C++'s functions have, so an algorithm
 namespace NodeHost
 
 open Ecma Ecma.Machine
-open Node.Cpp (M Ptr Byte Stop State Answer Double load store alloc missing undefined)
+open Node.Cpp (M Ptr Byte Stop State Answer Double load store alloc missing undefined broken limit)
 
 /-- A text with a character for each unit. -/
 def strOf (units : List Nat) : Val := .str (Js.strOfUnits units)
@@ -45,7 +45,7 @@ def loadAs (kind : Name) (p : Ptr) : M Val := do
   if kind == n%"double" then return .num (← load Double p)
   if kind == n%"pointer" then return ofPtr (← load Ptr p)
   if kind == n%"value" then return ← atLocal p
-  missing s!"a value of the kind {Name.toString kind} in memory"
+  broken s!"a value of the kind {Name.toString kind} in memory"
 where toInt {α : Type} [Node.Cpp.Whole α] (a : α) : Int := Node.Cpp.toInt a
 
 /-- How many bytes one has. -/
@@ -64,7 +64,7 @@ def storeAs (kind : Name) (p : Ptr) (v : Val) : M Unit := do
     match v with
     | .math (.int n) => Node.Cpp.writeBytes p (Node.Cpp.digits (n % (2 ^ 64 : Nat)).toNat (sizeOfKind kind))
     | v => notSo v "a number for memory"
-  else missing s!"a value of the kind {Name.toString kind} in memory"
+  else broken s!"a value of the kind {Name.toString kind} in memory"
 
 /-- So many values of a type one behind the other. -/
 def loadAll (kind : Name) (p : Ptr) : (n : Nat) → M (List Val)
@@ -96,16 +96,16 @@ A byte sequence (Infra §4.5) is a source text whose code points are its bytes, 
 /-- `BytesOf ( sequence )`: the bytes of one as a List. -/
 def listOfBytes (v : Val) : M Val := do match Web.bytesOf v with
   | some bs => newList (bs.map fun b => .math (.int (Int.ofNat b)))
-  | none => missing "the bytes of what is no byte sequence"
+  | none => broken "the bytes of what is no byte sequence"
 
 /-- `ByteSequenceOf ( parts )`: the byte sequence with the bytes in a List, and those of the byte sequences in it, one after the other. -/
 def byteSequenceOf (v : Val) : M Val := do match v with
   | .list r =>
     let parts ← (Js.elems (← inner).store r).mapM fun
-      | .math (.int (.ofNat b)) => if b < 256 then pure [b] else missing "a byte sequence of what is no byte"
-      | v => match Web.bytesOf v with | some bs => pure bs | none => missing "a byte sequence of what is no byte"
+      | .math (.int (.ofNat b)) => if b < 256 then pure [b] else broken "a byte sequence of what is no byte"
+      | v => match Web.bytesOf v with | some bs => pure bs | none => broken "a byte sequence of what is no byte"
     return .text (Js.strOfUnits parts.flatten)
-  | _ => missing "a byte sequence of what is no List"
+  | _ => broken "a byte sequence of what is no List"
 
 /-- What comes of a domain: a String, or ~failure~. -/
 def domainOr (domain : Option (List Nat)) : Val := match domain with | some units => strOf units | none => .enum n%"failure"

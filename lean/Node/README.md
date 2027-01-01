@@ -6,7 +6,16 @@ The Node environment. Node's own JavaScript runs as it is, and what that asks of
 
 ## Use it from Lean
 
-**No Node program runs yet.** There is the list of what `internalBinding('…')` gives to Node's own JavaScript, as objects of the notation that ECMA-262 is written in:
+**To run a script,** build the program that has all of it, and start it like Node, in the directory of the script. It needs Node's sources (`cargo xtask fetch node node-source`), and `3000000000` is the most steps that it may take:
+
+```
+lake build lean-web-node
+<the checkout>/.lake/build/bin/lean-web-node 3000000000 --external <the checkout>/external node script.js
+```
+
+Only small scripts come to their end yet, CommonJS and ES modules. The language's own errors have no message, and no error has a stack. A start takes a minute, for Node reads and runs its own JavaScript from the source each time. What nobody has written yet stops the run with its name, `unsupported: fork`; [`to-write.txt`](../NodeHost/to-write.txt) is the list of all such places, each with its words. How that program is made is in [`NodeHost`](../NodeHost/README.md).
+
+From Lean there is the list of what `internalBinding('…')` gives to Node's own JavaScript, as objects of the notation that ECMA-262 is written in:
 
 ```lean
 import Node.Gen.Program

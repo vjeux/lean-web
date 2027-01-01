@@ -2,7 +2,7 @@
 
 Node's own C++ as one program: every function of `src/`, libuv, HdrHistogram, ncrypto, merve and nbytes that a program of Node reaches from `node::Start`, as a Lean function under its name, with its file and line. Spec [021](../../specs/021-node/spec.md) FR25; `crates/node-program` writes it, `cargo xtask gen node-program`.
 
-**Nothing runs it yet.** No build of everything has it, for it is as much to build as all that it rests on: `lake build NodeProgram`. How it is used is for the [README of `Node`](../Node/README.md) to say, once a program runs on it.
+[`NodeHost`](../NodeHost/README.md) runs it, as `lean-web-node`; the [README of `Node`](../Node/README.md) says how to use that. No build of everything has it, for it is as much to build as all that it rests on: `lake build NodeProgram`.
 
 | Module | Has |
 |---|---|
@@ -12,6 +12,7 @@ Node's own C++ as one program: every function of `src/`, libuv, HdrHistogram, nc
 | `Gen/Src….lean`, `Gen/Deps….lean`, `Gen/Library….lean` | the functions, by the file of the C++ that has them |
 | `Gen/All.lean` | `through`, which says what each of the decided calls leads to, and `begin_`, what is done before `main` |
 | `Gen/places.txt` | the functions of Node that are here, for each file by their lines |
+| `Gen/uncalled.txt` | those of them that nothing in the program comes to: they are for what isn't there yet, such as the answers of c-ares |
 | `Gen/to-write.txt` | what the program calls of C++'s own library and nobody has written yet |
 | `Gen/made-from.txt` | a number for what all of it was made from, and one for what was made |
 

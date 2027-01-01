@@ -12,7 +12,7 @@ Each type that a function of V8's API has in its declaration, as a value of the 
 namespace NodeHost
 
 open Ecma Ecma.Machine
-open Node.Cpp (M Ptr Byte Stop State Answer Whole Double load store alloc toInt ofInt digits writeBytes readBytes missing undefined)
+open Node.Cpp (M Ptr Byte Stop State Answer Whole Double load store alloc toInt ofInt digits writeBytes readBytes missing undefined broken limit)
 open NodeProgram.Gen
 
 /-- The isolate: each thread that runs JavaScript has one, and no algorithm asks which. -/
@@ -99,7 +99,7 @@ example : [at_v8_IndexedPropertyHandlerConfiguration_getter, at_v8_IndexedProper
 
 /-- A value that the algorithm should have given, and hasn't. -/
 def notSo {α : Type} (v : Val) (what : String) : M α :=
-  missing s!"{what} from {match v with | .enum e => s!"~{Name.toString e}~" | .record _ => "a Record" | .list _ => "a List" | .math _ => "a number" | .str _ => "a String" | .obj _ => "an Object" | .undefined => "undefined" | .completion .. => "a completion" | _ => "another value"}"
+  broken s!"{what} from {match v with | .enum e => s!"~{Name.toString e}~" | .record _ => "a Record" | .list _ => "a List" | .math _ => "a number" | .str _ => "a String" | .obj _ => "an Object" | .undefined => "undefined" | .completion .. => "a completion" | _ => "another value"}"
 
 def whole {α : Type} [Whole α] (v : Val) : M α := match v with
   | .math (.int n) => return ofInt n

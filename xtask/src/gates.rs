@@ -483,7 +483,10 @@ impl Jobs<'_> {
         if is_counted {
             // Of all libraries, whichever are built anew, also when no module is another one: a program that is another one can ask for less of any of them, and a mark can name Lean that was
             // there before.
-            let callers = self.xtask(&["callers", "--base", base])?;
+            let mut callers = self.xtask(&["callers", "--base", base])?;
+            if plan.has_apart() {
+                callers.arg("--apart");
+            }
             jobs.push(job(CALLERS, callers, &[PROGRAMS, BUILDS], 16, takes::CALLERS).behind(COUNTS));
         }
         for (package, needs, command) in plan

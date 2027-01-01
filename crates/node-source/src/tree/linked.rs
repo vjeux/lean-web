@@ -980,6 +980,29 @@ impl Whole {
         own.flat_map(|(f, whys)| whys.into_iter().map(move |why| (f, why))).collect()
     }
 
+    /// Of each function whether the program comes to it: from `main`, from what is done before that, or from a call that an object or a pointer decides. The others are for somebody who isn't in the program, such as what
+    /// c-ares gets to call back.
+    pub fn is_called(&self) -> Vec<bool> {
+        let calls = lean::calls_of(&self.functions);
+        let is_first = |f: &Function| {
+            f.name.starts_with("called.")
+                || self.names.get("main") == Some(&f.name)
+                || self.begun.contains(&f.name)
+        };
+        let mut left: Vec<usize> =
+            (0..self.functions.len()).filter(|i| is_first(&self.functions[*i])).collect();
+        let mut is_called = vec![false; self.functions.len()];
+        left.iter().for_each(|i| is_called[*i] = true);
+        while let Some(i) = left.pop() {
+            for j in &calls[i] {
+                if !std::mem::replace(&mut is_called[*j], true) {
+                    left.push(*j);
+                }
+            }
+        }
+        is_called
+    }
+
     /// How many circles there are, and the largest of them.
     pub fn circles(&self) -> (usize, usize) {
         let calls = lean::calls_of(&self.functions);
@@ -1243,4 +1266,44 @@ fn decided(throughs: &BTreeMap<String, (Vec<String>, String)>, asks: &lean::Asks
     )
     .expect("a text takes everything");
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 021 FR25, spec 006 FR17: the program comes to what `main` calls, to what is done before it, and to what a pointer or an object can lead to. What only calls others is called by nobody.
+    #[test]
+    fn what_nothing_comes_to_is_told() {
+        let function = |name: &str, calls: &[&str]| Function {
+            name: name.to_string(),
+            steps: calls.iter().map(|call| Step::Do(format!("{call} a"))).collect(),
+            ..f_head(name.to_string(), "src/a.cc:1".to_string(), vec![])
+        };
+        let all = [
+            function("main", &["node.start"]),
+            function("node.start", &["node.run"]),
+            function("node.run", &[]),
+            function("before", &["node.table"]),
+            function("node.table", &[]),
+            function("called.byPointer", &["node.callback"]),
+            function("node.callback", &[]),
+            function("node.forNobody", &["node.run", "node.alone"]),
+            function("node.alone", &[]),
+        ];
+        let whole = Whole {
+            functions: all.to_vec(),
+            numbers: vec![],
+            outside: BTreeMap::new(),
+            stopping: BTreeMap::new(),
+            throughs: BTreeMap::new(),
+            cells: vec![],
+            begun: vec!["before".to_string()],
+            names: BTreeMap::from([("main".to_string(), "main".to_string())]),
+        };
+        let is_called = whole.is_called();
+        let left: Vec<&str> =
+            all.iter().zip(is_called).filter(|(_, is)| !is).map(|(f, _)| f.name.as_str()).collect();
+        assert_eq!(left, ["node.forNobody", "node.alone"]);
+    }
 }

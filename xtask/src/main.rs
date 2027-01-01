@@ -578,6 +578,11 @@ pub const COMMANDS: &[Command] = &[
                 value: "rev",
                 help: "say what the rule here for what is asked for changes against that of another commit, on the Lean that is here",
             },
+            Arg::Flag {
+                name: "apart",
+                help: "build what no build of everything has too, and hold the lists of the functions of Node's C++ that its program doesn't come to, and of what stops with a name, to what Lean says",
+            },
+            Arg::Flag { name: "write", help: "with --apart: write the lists of what stops with a name" },
             Arg::Positional {
                 name: "text",
                 help: "texts whose units are named, each with its Lean that nothing asks for",

@@ -1511,7 +1511,7 @@ license = "MIT, and the licenses of its parts (LICENSE)"
 # What Node's own JavaScript asks of C++: the text of spec 021 (FR1, FR24), with what its files include. `lib` is in `node`.
 [node-source]
 title = "Node's source beside its library: its C++, libuv, and the JavaScript of `deps`"
-used-by = ["gen", "conformance shaders/cts", "differential libraries"]
+used-by = ["gen", "conformance node", "conformance shaders/cts", "differential libraries"]
 latest = { fixed = "the version of the Node above" }
 
 [node-source.versions."26.15.1"]
@@ -1561,6 +1561,17 @@ commit = "6aea7f6be0895b9dd361c6562bdee2f3809e4fa0"
 paths = ["README.rst", "source"]
 hash = "sha256:445f37c20867495f05b0e30e90d07f4a6d7f0eb9666d5525530ede5e26172409"
 license = "none that the repository names"
+
+# What the calls of Linux and the functions of C's library do that Node's C++ calls: they are written from these pages by hand (`lean/NodeHost/C.lean`, spec 021 FR25), cited by the page's name and section, `scandir(3)`.
+[man-pages]
+title = "Linux man-pages: the system calls and the functions of the C library, with POSIX's pages"
+read-by = "people"
+latest = { page = "https://www.kernel.org/pub/linux/docs/man-pages/", pattern = "man-pages-{version}.tar.xz" }
+
+[man-pages.versions."6.21"]
+archives = { pages = "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.21.tar.xz", posix = "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-posix/man-pages-posix-2017-a.tar.xz" }
+hash = "sha256:3598a0cef87f7b145ed30ae99aea8fa8bf0aed3e987e0a4ddee53bcc6e49ca56"
+license = "Linux-man-pages-copyleft, GPL, BSD and MIT, as each page says (pages/man-pages-6.21/LICENSES); the pages of POSIX by permission of the IEEE and The Open Group (posix/man-pages-posix-2017/POSIX-COPYRIGHT)"
 
 # The shell of Firefox's engine, which Mozilla builds with each release: always the release of `firefox`.
 [spidermonkey]

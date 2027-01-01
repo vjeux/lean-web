@@ -40,7 +40,7 @@ checks = ["rust"]
 [[rule]]
 paths = [
   "external.toml", "versions.toml", "inputs/**", "spec-data/**", "DIFFERENCES.md", "docs/disagreements.md", "docs/spec-issues/**",
-  "tests/profiles/**", "tests/expectations/**", "tests/idl/**", "subprojects/*/spec-data/**", "subprojects/*/tests/**",
+  "tests/profiles/**", "tests/expectations/**", "tests/idl/**", "tests/node/**", "subprojects/*/spec-data/**", "subprojects/*/tests/**",
 ]
 checks = ["rust"]
 
@@ -100,9 +100,9 @@ inputs = ["coverage", "gen"]
 checks = ["coverage"]
 
 # Beside the modules of a generator that only the cycle has make everything again: what they were made from, and the places of what they have, which the reader of Node's source counts by. Its `gen --check` holds
-# both to the modules. And what of V8's API is still to be written, which `node-host` writes.
+# both to the modules. And what stops there with a name, which `callers --apart` holds to what Lean says.
 [[rule]]
-paths = ["lean/NodeHost/Gen/*.txt", "lean/NodeProgram/Gen/*.txt"]
+paths = ["lean/NodeHost/*.txt", "lean/NodeHost/Gen/*.txt", "lean/NodeProgram/Gen/*.txt"]
 checks = ["coverage"]
 
 # The comparison with real engines, and what each profile prints.

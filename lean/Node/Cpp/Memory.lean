@@ -44,6 +44,10 @@ inductive Stop where
   | missing (what : String)
   /-- What nobody is going to write, by its name (spec 021 FR21). -/
   | unsupported (what : String)
+  /-- What never is, as long as the Lean around it does what it says: a mistake of ours, and nothing that is to be written. -/
+  | broken (what : String)
+  /-- More than there is room for here: an object of 2^32 bytes, or 2^30 of them. -/
+  | limit (what : String)
   /-- It has asked for what takes steps of others, such as a function of JavaScript. What it asks stands in the world, and it begins anew once there is an answer. -/
   | asks
   /-- It never ends. -/
@@ -180,6 +184,8 @@ def stop {α : Type} (why : Stop) : M α := fun σ => .error why σ
 def undefined {α : Type} (what : String) : M α := stop (.undefined what)
 def missing {α : Type} (what : String) : M α := stop (.missing what)
 def unsupported {α : Type} (what : String) : M α := stop (.unsupported what)
+def broken {α : Type} (what : String) : M α := stop (.broken what)
+def limit {α : Type} (what : String) : M α := stop (.limit what)
 
 /-! ## Pointers -/
 
@@ -285,7 +291,7 @@ theorem Ptr.ofNumber_number {p : Ptr} (h : p.hasNumber) : Ptr.ofNumber p.number 
 def Byte.value : Byte → Except Stop UInt8
   | .number n => .ok n
   | .blank => .error (.undefined "a read of what was never written")
-  | .pointer p i => if p.hasNumber then .ok (p.number / 256 ^ i).toUInt8 else .error (.missing "the number of such an address")
+  | .pointer p i => if p.hasNumber then .ok (p.number / 256 ^ i).toUInt8 else .error (.limit "the number of such an address")
 
 /-- The number that `n` bytes from `k` on are, the lowest one first. -/
 def numberAt (b : Array Byte) (k : Nat) : (n : Nat) → Except Stop Nat
@@ -348,11 +354,12 @@ def blockAt (σ : State) (o : Nat) : Option Nat := match σ.store[o]? with
   | some (.block r) => some r
   | _ => none
 
-/-- Bytes as numbers, when somebody has written each of them and none is of a pointer. -/
-def numbersOf : List Byte → Option (List UInt8)
-  | [] => some []
-  | .number n :: rest => (numbersOf rest).map (n :: ·)
-  | _ :: _ => none
+/-- Bytes as numbers: those of a pointer are its number's. -/
+def numbersOf : List Byte → Except Stop (List UInt8)
+  | [] => .ok []
+  | b :: rest => match b.value, numbersOf rest with
+    | .ok n, .ok rest => .ok (n :: rest)
+    | .error why, _ | _, .error why => .error why
 
 /-- Writes bytes one behind the other. -/
 def writeBytes (p : Ptr) (bytes : List Byte) : M Unit := fun σ => match p with
@@ -360,8 +367,8 @@ def writeBytes (p : Ptr) (bytes : List Byte) : M Unit := fun σ => match p with
     | .ok n => match decide (k + bytes.length ≤ n), blockAt σ o with
       | true, none => .ok () { σ with store := σ.store.modify o fun | .bytes b => .bytes (patch b k bytes) | x => x }
       | true, some r => match numbersOf bytes with
-        | some all => .ok () { σ with world := Surroundings.write σ.world r k all }
-        | none => .error (.missing "what is no number, in memory that JavaScript has too") σ
+        | .ok all => .ok () { σ with world := Surroundings.write σ.world r k all }
+        | .error why => .error why σ
       | false, _ => .error (.undefined "a write outside of an object") σ
     | .error why => .error why σ
   | _ => .error (.undefined "a write to what is no object") σ

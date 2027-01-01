@@ -149,7 +149,7 @@ instance surroundings : Node.Cpp.Surroundings where
   read w r i n := bytesOf w.inner.store r n i
   write w r i bytes := { w with inner := { w.inner with store := withBytes w.inner.store r i bytes } }
 
-open Node.Cpp (M Ptr Stop State Answer load store alloc undefined missing)
+open Node.Cpp (M Ptr Stop State Answer load store alloc undefined missing broken limit)
 
 /-- The world that a function works with. -/
 @[inline] def inner : M Inner := fun σ => .ok σ.world.inner σ
@@ -264,6 +264,6 @@ def toPtr (v : Val) : M Ptr := do
       return p
   | v => match toPtr? v with
     | some p => return p
-    | none => missing "a value as a pointer"
+    | none => broken "a value as a pointer"
 
 end NodeHost

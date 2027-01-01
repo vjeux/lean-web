@@ -609,6 +609,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "node-tests"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "conformance",
+ "serde_json",
+]
+
+[[package]]
 name = "notation"
 version = "0.0.0"
 dependencies = [

@@ -16,7 +16,18 @@ Node's own JavaScript runs as it is, so the work is what it gets from C++: 1,505
 | `lean/Node/Binding.lean` | how a function of C++ is declared, and what a class of it is |
 | `lean/Node/LinkTest.lean` | the bindings beside ECMA-262 |
 
-What of V8's API stops with its name is in `lean/NodeHost/Gen/to-write.txt`: 108 functions and the calls of 11 kinds of callbacks, on Jan 1 2027.
+What stops with its name is in `lean/NodeHost/to-write.txt`, of V8's API, of every other library and of C++ itself, and the functions of Node that come to it are in `stopping.txt` beside it. `cargo xtask callers --apart --write` finds both in what Lean's kernel has checked, so nobody keeps them by hand.
+
+## How far programs come
+
+On Jan 1 2027, by `lean-web-node`:
+
+- **Programs of ours** (`cargo xtask conformance node`): eleven do what the pinned Node does, byte for byte, and none of them prints the message of an error that the language throws, or a stack. Three do not: `errors`, for such a message is empty here and `stack` is `undefined`; `prototypes`, for `util.inspect` names the class of an object whose prototype has no prototype otherwise; and `faults`, whose files `package.json` are no JSON texts and are refused here on purpose (`DIFFERENCES.md`).
+- **Node's own tests**, tried by hand and in no suite yet: **none of 176 passes** as Node's runner starts them. They are every ninth file of `test/parallel` about modules, files, buffers, events, timers, `util`, `vm` and the like; the network, child processes, workers and compression were not among them. 175 run to their end and stop there, at `OSSL_PROVIDER_do_all`: `test/common` looks at every global before a test may end, and so loads cryptography, of which nearly nothing is written. One ends with 9, for an option that is not known here.
+- **What is behind that** shows when the same files run with three things taken away: that `package.json`, cryptography (`NODE_SKIP_CRYPTO=1`) and the check at exit that reads every global and so loads cryptography (`NODE_TEST_KNOWN_GLOBALS=0`). Then 88 end with exit code 0, three of these because they skip themselves, 87 do not, and one had not ended after an hour. The release, run in the same way, passes the 175 that ended. This is no share of Node's tests that pass.
+- **A start** takes 96 million steps and near a minute.
+
+What stopped these 87: `std::filesystem` 28, `socketpair` and `socket` 9, the delegate of `v8::ValueSerializer` 8, `--expose-gc`, which gives no `gc`, 5, a report at a start with its options 4, a message or a stack that is not there 4, and for the other 29 some twenty causes, each one to four times.
 
 ## The C and C++, in this order
 

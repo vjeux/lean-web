@@ -1,0 +1,90 @@
+# Those of them that nothing in the program comes to, in the same form: they are for somebody who isn't there yet, such as what c-ares gets to call back. `cargo xtask callers --apart` holds this to what Lean says. `cargo xtask gen node-program` writes this.
+deps/ncrypto/ncrypto.cc: 879 883 905
+deps/simdjson/simdjson.h: 102638
+deps/uv/src/unix/linux.c: 732
+deps/uv/src/unix/poll.c: 67 96 118
+deps/v8/include/cppgc/garbage-collected.h: 63 109
+deps/v8/include/cppgc/internal/name-trait.h: 87 93
+deps/v8/include/cppgc/visitor.h: 507
+deps/v8/include/v8-array-buffer.h: 182 198
+deps/v8/include/v8-cppgc.h: 153
+deps/v8/include/v8-inspector.h: 61 62 66 67
+deps/v8/include/v8-internal.h: 493 1558 1574 1668 1678
+deps/v8/include/v8-local-handle.h: 649
+deps/v8/include/v8-object.h: 587
+deps/v8/include/v8-platform.h: 170 175 187 189 191 194 197 399 463 1212 1214 1215 1240 1251 1366 1446 1453 1472 1486 1496 1507 1514
+deps/v8/include/v8-primitive.h: 252 259 270 273 289 305 318 323
+deps/v8/include/v8-profiler.h: 208 220 908 916 925 979
+deps/v8/include/v8-snapshot.h: 291
+src/aliased_buffer-inl.h: 83 133
+src/api/environment.cc: 163 169
+src/api/hooks.cc: 129
+src/base_object.h: 185
+src/cares_wrap.cc: 93 125 181 200 212 225 229 318 365 421 492 577 630 691 710 720 890 945 1107 1383 1417 1451 1477 1504 1531 1558 1584 1610 1634 1661 1686 1715
+src/cares_wrap.h: 32 78 137 143 178 316 326 351 388
+src/crypto/crypto_bio.cc: 172 464
+src/crypto/crypto_bio.h: 114
+src/crypto/crypto_client_hello.cc: 117 124
+src/crypto/crypto_context.cc: 2841 2860 2957
+src/crypto/crypto_timing.cc: 53
+src/crypto/crypto_tls.cc: 109 247 459 1738 1777
+src/crypto/crypto_tls.h: 98 155 159
+src/crypto/crypto_util.cc: 194 213
+src/dataqueue/queue.cc: 112 138 151 165 171
+src/dataqueue/queue.h: 154
+src/encoding_binding.cc: 57 68
+src/env.cc: 712
+src/env.h: 597 601
+src/heap_utils.cc: 230 234 236 290 294 299
+src/histogram.cc: 2158 2938 2944 2950 2956 2962 2968 2974 2986 2997 3010 3024 3161 3172 3183
+src/inspector_profiler.cc: 91 116 136
+src/inspector_profiler.h: 67 69 89 113 132
+src/internal_only_v8.cc: 28
+src/memory_tracker-inl.h: 85
+src/node_blob.cc: 590 598
+src/node_buffer.cc: 657 1301 1541 1637 1809 1986
+src/node_diagnostics_channel.cc: 114 127
+src/node_env_var.cc: 404
+src/node_external_reference.h: 16
+src/node_file.cc: 5663 5681
+src/node_http2.cc: 994 1011 1155 1396 1437 1454 1549 1572 2192 2466 2622 2889 2947
+src/node_http2.h: 176 390 394 405 670 985
+src/node_http_common-inl.h: 82 107 115
+src/node_http_common.h: 290 371
+src/node_http_parser.cc: 84 86 87 198 356 367 378 410 523 616 1104 1113 1224
+src/node_internals.h: 132 135 387 393
+src/node_ipc_serdes.cc: 57 58 62 63 65 85 104 173 177 250
+src/node_locks.h: 161
+src/node_mem-inl.h: 76 87
+src/node_messaging.cc: 52 87 110 116 123 236 245 250 313 315 323 359 376 381 436
+src/node_metadata.h: 115 123 141
+src/node_modules.cc: 51 58
+src/node_options.cc: 577 582 591 597
+src/node_options.h: 53 554
+src/node_os.cc: 151 164 417
+src/node_perf.cc: 380
+src/node_platform.cc: 123 197 295 303 360 416 421 520 695 713 749 755 774 783 792 797
+src/node_platform.h: 127 128
+src/node_process_methods.cc: 743 754
+src/node_serdes.cc: 104 123 148 302
+src/node_snapshotable.cc: 1691 1702
+src/node_snapshotable.h: 47 108 110 149
+src/node_sockaddr.cc: 178 1040
+src/node_sqlite.cc: 1186 1332 3361 3437
+src/node_sqlite.h: 329 330 347 622 625
+src/node_url.cc: 88 98 337
+src/node_url_pattern.cc: 77 101 122
+src/node_v8.cc: 149 173
+src/node_wasi.cc: 265
+src/node_watchdog.cc: 899
+src/node_zlib.cc: 441 2140 2170
+src/permission/permission.cc: 162
+src/stream_base-inl.h: 92
+src/string_bytes.cc: 742
+src/timers.cc: 38 56 98 105
+src/tracing/agent_legacy.cc: 59 203 212 232 285
+src/tracing/agent_legacy.h: 35 58
+src/tracing/traced_value.cc: 137 142 191 216 240
+src/udp_wrap.cc: 688 692 696
+src/util-inl.h: 585
+src/util.h: 1125 1127 1129

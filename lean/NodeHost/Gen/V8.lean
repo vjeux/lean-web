@@ -18,9 +18,9 @@ set_option maxRecDepth 100000
 
 /-- What V8 does, to be linked with ECMA-262. -/
 def v8 : Program :=
-  { algs := .node n%"v8::Promise::MarkAsSilent" «v8::Promise::MarkAsSilent»
-      (.node n%"cpp::nativeSetter" «cpp::nativeSetter»
-        (.node n%"v8::elementAt" «v8::elementAt»
+  { algs := .node n%"v8::Object::IsConstructor" «v8::Object::IsConstructor»
+      (.node n%"v8::Array::Length" «v8::Array::Length»
+        (.node n%"v8::entriesOf" «v8::entriesOf»
           (.node n%"v8::console" «v8::console»
             (.node n%"cpp::begin" «cpp::begin»
               (.node n%"cpp::main" «cpp::main»
@@ -68,7 +68,7 @@ def v8 : Program :=
                       (.node n%"cpp::thread" «cpp::thread» .leaf .leaf) .leaf)
                     (.node n%"v8::builtin" «v8::builtin»
                       (.node n%"host::never" «host::never» .leaf .leaf) .leaf)))))
-            (.node n%"v8::Set::New" «v8::Set::New»
+            (.node n%"v8::describe" «v8::describe»
               (.node n%"cpp::message" «cpp::message»
                 (.node n%"v8::readSet" «v8::readSet»
                   (.node n%"v8::isSpace" «v8::isSpace»
@@ -82,101 +82,101 @@ def v8 : Program :=
                       (.node n%"v8::storeOf" «v8::storeOf» .leaf .leaf) .leaf)
                     (.node n%"cpp::entered" «cpp::entered»
                       (.node n%"cpp::definer" «cpp::definer» .leaf .leaf) .leaf)))
-                (.node n%"host::source" «host::source»
-                  (.node n%"cxx::forward" «cxx::forward»
-                    (.node n%"cxx::address" «cxx::address»
+                (.node n%"host::system" «host::system»
+                  (.node n%"cxx::isAmong" «cxx::isAmong»
+                    (.node n%"cxx::forward" «cxx::forward»
                       (.node n%"cpp::resolve" «cpp::resolve» .leaf .leaf) .leaf)
-                    (.node n%"host::atExit" «host::atExit»
-                      (.node n%"cxx::isAmong" «cxx::isAmong» .leaf .leaf) .leaf))
-                  (.node n%"v8::Map::New" «v8::Map::New»
-                    (.node n%"v8::Map::Get" «v8::Map::Get»
-                      (.node n%"host::system" «host::system» .leaf .leaf) .leaf)
-                    (.node n%"v8::Set::Add" «v8::Set::Add»
-                      (.node n%"v8::Map::Set" «v8::Map::Set» .leaf .leaf) .leaf))))
-              (.node n%"v8::viewTags" «v8::viewTags»
-                (.node n%"v8::ownValue" «v8::ownValue»
-                  (.node n%"v8::newError" «v8::newError»
-                    (.node n%"v8::isUnitOf" «v8::isUnitOf»
-                      (.node n%"v8::describe" «v8::describe» .leaf .leaf) .leaf)
-                    (.node n%"v8::originOf" «v8::originOf»
-                      (.node n%"v8::nextByte" «v8::nextByte» .leaf .leaf) .leaf))
-                  (.node n%"v8::readView" «v8::readView»
-                    (.node n%"v8::readUtf8" «v8::readUtf8»
-                      (.node n%"v8::readPart" «v8::readPart» .leaf .leaf) .leaf)
-                    (.node n%"v8::takesTag" «v8::takesTag»
-                      (.node n%"v8::sourceOf" «v8::sourceOf» .leaf .leaf) .leaf)))
-                (.node n%"cxx::toSigned" «cxx::toSigned»
-                  (.node n%"cpp::function" «cpp::function»
-                    (.node n%"v8::writeTag" «v8::writeTag»
-                      (.node n%"v8::writeKey" «v8::writeKey» .leaf .leaf) .leaf)
-                    (.node n%"cxx::distance" «cxx::distance»
-                      (.node n%"cpp::rejected" «cpp::rejected» .leaf .leaf) .leaf))
-                  (.node n%"v8::Undefined" «v8::Undefined»
-                    (.node n%"v8::Date::New" «v8::Date::New»
-                      (.node n%"cxx::wideText" «cxx::wideText» .leaf .leaf) .leaf)
-                    (.node n%"v8::configure" «v8::configure»
-                      (.node n%"v8::className" «v8::className» .leaf .leaf) .leaf))))))
-          (.node n%"v8::Symbol::For" «v8::Symbol::For»
-            (.node n%"v8::nativeData" «v8::nativeData»
-              (.node n%"cpp::microtask" «cpp::microtask»
-                (.node n%"v8::readValue" «v8::readValue»
-                  (.node n%"v8::isWritten" «v8::isWritten»
-                    (.node n%"v8::failClone" «v8::failClone»
-                      (.node n%"v8::entriesOf" «v8::entriesOf» .leaf .leaf)
-                      (.node n%"v8::intercept" «v8::intercept» .leaf .leaf))
-                    (.node n%"v8::readError" «v8::readError»
-                      (.node n%"v8::readBytes" «v8::readBytes» .leaf .leaf) .leaf))
-                  (.node n%"v8::writeView" «v8::writeView»
-                    (.node n%"v8::writeByte" «v8::writeByte»
-                      (.node n%"v8::shortened" «v8::shortened» .leaf .leaf) .leaf)
-                    (.node n%"cpp::iteration" «cpp::iteration»
-                      (.node n%"ada::can_parse" «ada::can_parse» .leaf .leaf) .leaf)))
-                (.node n%"v8::decodeUtf8" «v8::decodeUtf8»
-                  (.node n%"v8::attributes" «v8::attributes»
-                    (.node n%"host::measured" «host::measured»
-                      (.node n%"cxx::dataBlock" «cxx::dataBlock» .leaf .leaf) .leaf)
-                    (.node n%"v8::declaredAs" «v8::declaredAs»
-                      (.node n%"v8::builtinsOf" «v8::builtinsOf» .leaf .leaf) .leaf))
-                  (.node n%"v8::isMadeFrom" «v8::isMadeFrom»
-                    (.node n%"v8::heapSpaces" «v8::heapSpaces»
-                      (.node n%"v8::encodeUtf8" «v8::encodeUtf8» .leaf .leaf) .leaf)
-                    (.node n%"v8::magicValue" «v8::magicValue»
-                      (.node n%"v8::keepObject" «v8::keepObject» .leaf .leaf) .leaf))))
-              (.node n%"v8::writeError" «v8::writeError»
-                (.node n%"v8::readRegExp" «v8::readRegExp»
-                  (.node n%"v8::readBigInt" «v8::readBigInt»
-                    (.node n%"v8::newPromise" «v8::newPromise»
-                      (.node n%"v8::newBuiltin" «v8::newBuiltin» .leaf .leaf) .leaf)
-                    (.node n%"v8::readObject" «v8::readObject»
-                      (.node n%"v8::readDouble" «v8::readDouble» .leaf .leaf) .leaf))
-                  (.node n%"v8::readZigZag" «v8::readZigZag»
-                    (.node n%"v8::readVarint" «v8::readVarint»
-                      (.node n%"v8::readString" «v8::readString» .leaf .leaf) .leaf)
-                    (.node n%"v8::writeArray" «v8::writeArray»
-                      (.node n%"v8::realHolder" «v8::realHolder» .leaf .leaf) .leaf)))
-                (.node n%"cpp::stackTrace" «cpp::stackTrace»
-                  (.node n%"cpp::evaluation" «cpp::evaluation»
-                    (.node n%"cpp::enumerator" «cpp::enumerator»
-                      (.node n%"v8::writeValue" «v8::writeValue» .leaf .leaf) .leaf)
-                    (.node n%"cpp::modifyCode" «cpp::modifyCode»
-                      (.node n%"cpp::importMeta" «cpp::importMeta» .leaf .leaf) .leaf))
-                  (.node n%"v8::Error.stack" «v8::Error.stack»
-                    (.node n%"v8::BigInt::New" «v8::BigInt::New»
-                      (.node n%"host::endThread" «host::endThread» .leaf .leaf) .leaf)
-                    (.node n%"v8::Number::New" «v8::Number::New»
-                      (.node n%"v8::Map::Delete" «v8::Map::Delete» .leaf .leaf) .leaf)))))
+                    (.node n%"host::source" «host::source»
+                      (.node n%"host::atExit" «host::atExit» .leaf .leaf) .leaf))
+                  (.node n%"v8::Map::Set" «v8::Map::Set»
+                    (.node n%"v8::Map::New" «v8::Map::New»
+                      (.node n%"v8::Map::Get" «v8::Map::Get» .leaf .leaf) .leaf)
+                    (.node n%"v8::Set::New" «v8::Set::New»
+                      (.node n%"v8::Set::Add" «v8::Set::Add» .leaf .leaf) .leaf))))
+              (.node n%"v8::writeKey" «v8::writeKey»
+                (.node n%"v8::readPart" «v8::readPart»
+                  (.node n%"v8::nextByte" «v8::nextByte»
+                    (.node n%"v8::newError" «v8::newError»
+                      (.node n%"v8::isUnitOf" «v8::isUnitOf» .leaf .leaf) .leaf)
+                    (.node n%"v8::ownValue" «v8::ownValue»
+                      (.node n%"v8::originOf" «v8::originOf» .leaf .leaf) .leaf))
+                  (.node n%"v8::sourceOf" «v8::sourceOf»
+                    (.node n%"v8::readView" «v8::readView»
+                      (.node n%"v8::readUtf8" «v8::readUtf8» .leaf .leaf) .leaf)
+                    (.node n%"v8::viewTags" «v8::viewTags»
+                      (.node n%"v8::takesTag" «v8::takesTag» .leaf .leaf) .leaf)))
+                (.node n%"cxx::wideText" «cxx::wideText»
+                  (.node n%"cpp::rejected" «cpp::rejected»
+                    (.node n%"cpp::function" «cpp::function»
+                      (.node n%"v8::writeTag" «v8::writeTag» .leaf .leaf) .leaf)
+                    (.node n%"cxx::toSigned" «cxx::toSigned»
+                      (.node n%"cxx::distance" «cxx::distance» .leaf .leaf) .leaf))
+                  (.node n%"v8::className" «v8::className»
+                    (.node n%"v8::Undefined" «v8::Undefined»
+                      (.node n%"v8::Date::New" «v8::Date::New» .leaf .leaf) .leaf)
+                    (.node n%"v8::elementAt" «v8::elementAt»
+                      (.node n%"v8::configure" «v8::configure» .leaf .leaf) .leaf))))))
+          (.node n%"v8::Symbol::New" «v8::Symbol::New»
+            (.node n%"v8::newBuiltin" «v8::newBuiltin»
+              (.node n%"cxx::dataBlock" «cxx::dataBlock»
+                (.node n%"v8::shortened" «v8::shortened»
+                  (.node n%"v8::readBytes" «v8::readBytes»
+                    (.node n%"v8::intercept" «v8::intercept»
+                      (.node n%"v8::failClone" «v8::failClone» .leaf .leaf)
+                      (.node n%"v8::isWritten" «v8::isWritten» .leaf .leaf))
+                    (.node n%"v8::readValue" «v8::readValue»
+                      (.node n%"v8::readError" «v8::readError» .leaf .leaf) .leaf))
+                  (.node n%"ada::can_parse" «ada::can_parse»
+                    (.node n%"v8::writeView" «v8::writeView»
+                      (.node n%"v8::writeByte" «v8::writeByte» .leaf .leaf) .leaf)
+                    (.node n%"cpp::microtask" «cpp::microtask»
+                      (.node n%"cpp::iteration" «cpp::iteration» .leaf .leaf) .leaf)))
+                (.node n%"v8::encodeUtf8" «v8::encodeUtf8»
+                  (.node n%"v8::builtinsOf" «v8::builtinsOf»
+                    (.node n%"v8::attributes" «v8::attributes»
+                      (.node n%"host::measured" «host::measured» .leaf .leaf) .leaf)
+                    (.node n%"v8::decodeUtf8" «v8::decodeUtf8»
+                      (.node n%"v8::declaredAs" «v8::declaredAs» .leaf .leaf) .leaf))
+                  (.node n%"v8::keepObject" «v8::keepObject»
+                    (.node n%"v8::isMadeFrom" «v8::isMadeFrom»
+                      (.node n%"v8::heapSpaces" «v8::heapSpaces» .leaf .leaf) .leaf)
+                    (.node n%"v8::nativeData" «v8::nativeData»
+                      (.node n%"v8::magicValue" «v8::magicValue» .leaf .leaf) .leaf))))
+              (.node n%"v8::writeValue" «v8::writeValue»
+                (.node n%"v8::readString" «v8::readString»
+                  (.node n%"v8::readDouble" «v8::readDouble»
+                    (.node n%"v8::readBigInt" «v8::readBigInt»
+                      (.node n%"v8::newPromise" «v8::newPromise» .leaf .leaf) .leaf)
+                    (.node n%"v8::readRegExp" «v8::readRegExp»
+                      (.node n%"v8::readObject" «v8::readObject» .leaf .leaf) .leaf))
+                  (.node n%"v8::realHolder" «v8::realHolder»
+                    (.node n%"v8::readZigZag" «v8::readZigZag»
+                      (.node n%"v8::readVarint" «v8::readVarint» .leaf .leaf) .leaf)
+                    (.node n%"v8::writeError" «v8::writeError»
+                      (.node n%"v8::writeArray" «v8::writeArray» .leaf .leaf) .leaf)))
+                (.node n%"host::endThread" «host::endThread»
+                  (.node n%"cpp::importMeta" «cpp::importMeta»
+                    (.node n%"cpp::evaluation" «cpp::evaluation»
+                      (.node n%"cpp::enumerator" «cpp::enumerator» .leaf .leaf) .leaf)
+                    (.node n%"cpp::stackTrace" «cpp::stackTrace»
+                      (.node n%"cpp::modifyCode" «cpp::modifyCode» .leaf .leaf) .leaf))
+                  (.node n%"v8::Map::Delete" «v8::Map::Delete»
+                    (.node n%"v8::Error.stack" «v8::Error.stack»
+                      (.node n%"v8::BigInt::New" «v8::BigInt::New» .leaf .leaf) .leaf)
+                    (.node n%"v8::Symbol::For" «v8::Symbol::For»
+                      (.node n%"v8::Number::New" «v8::Number::New» .leaf .leaf) .leaf)))))
             (.node n%"v8::Boolean::New" «v8::Boolean::New»
               (.node n%"v8::setHandlers" «v8::setHandlers»
-                (.node n%"v8::hasProperty" «v8::hasProperty»
-                  (.node n%"v8::behindSpace" «v8::behindSpace»
-                    (.node n%"v8::V8::Dispose" «v8::V8::Dispose»
-                      (.node n%"v8::Symbol::New" «v8::Symbol::New» .leaf .leaf)
-                      (.node n%"v8::behaviourOf" «v8::behaviourOf» .leaf .leaf))
-                    (.node n%"v8::getProperty" «v8::getProperty»
-                      (.node n%"v8::console.run" «v8::console.run» .leaf .leaf) .leaf))
-                  (.node n%"v8::native::Set" «v8::native::Set»
-                    (.node n%"v8::keysToWrite" «v8::keysToWrite»
-                      (.node n%"v8::instantiate" «v8::instantiate» .leaf .leaf) .leaf)
+                (.node n%"v8::instantiate" «v8::instantiate»
+                  (.node n%"v8::console.run" «v8::console.run»
+                    (.node n%"v8::behaviourOf" «v8::behaviourOf»
+                      (.node n%"v8::V8::Dispose" «v8::V8::Dispose» .leaf .leaf)
+                      (.node n%"v8::behindSpace" «v8::behindSpace» .leaf .leaf))
+                    (.node n%"v8::hasProperty" «v8::hasProperty»
+                      (.node n%"v8::getProperty" «v8::getProperty» .leaf .leaf) .leaf))
+                  (.node n%"v8::phaseNumber" «v8::phaseNumber»
+                    (.node n%"v8::native::Set" «v8::native::Set»
+                      (.node n%"v8::keysToWrite" «v8::keysToWrite» .leaf .leaf) .leaf)
                     (.node n%"v8::refuseCache" «v8::refuseCache»
                       (.node n%"v8::readWrapper" «v8::readWrapper» .leaf .leaf) .leaf)))
                 (.node n%"v8::writeObject" «v8::writeObject»
@@ -208,44 +208,43 @@ def v8 : Program :=
                       (.node n%"v8::giveHandlers" «v8::giveHandlers» .leaf .leaf) .leaf)
                     (.node n%"v8::magicComment" «v8::magicComment»
                       (.node n%"v8::isWhiteSpace" «v8::isWhiteSpace» .leaf .leaf) .leaf))
-                  (.node n%"v8::sizesOfSpace" «v8::sizesOfSpace»
+                  (.node n%"v8::writeEntries" «v8::writeEntries»
                     (.node n%"v8::realProperty" «v8::realProperty»
                       (.node n%"v8::nextErrorTag" «v8::nextErrorTag» .leaf .leaf) .leaf)
-                    (.node n%"cpp::nativeGetter" «cpp::nativeGetter»
-                      (.node n%"v8::writeEntries" «v8::writeEntries» .leaf .leaf) .leaf)))))))
+                    (.node n%"cpp::nativeSetter" «cpp::nativeSetter»
+                      (.node n%"cpp::nativeGetter" «cpp::nativeGetter» .leaf .leaf) .leaf)))))))
         (.node n%"v8::isLineTerminator" «v8::isLineTerminator»
           (.node n%"v8::Context::Global" «v8::Context::Global»
-            (.node n%"v8::Array::Iterate" «v8::Array::Iterate»
-              (.node n%"v8::askNativeData" «v8::askNativeData»
-                (.node n%"v8::Uint32::Value" «v8::Uint32::Value»
-                  (.node n%"v8::Isolate::Free" «v8::Isolate::Free»
-                    (.node n%"v8::Data::IsValue" «v8::Data::IsValue»
-                      (.node n%"v8::Array::Length" «v8::Array::Length» .leaf .leaf)
-                      (.node n%"v8::Function::New" «v8::Function::New» .leaf .leaf))
-                    (.node n%"v8::String::Empty" «v8::String::Empty»
-                      (.node n%"v8::Number::Value" «v8::Number::Value» .leaf .leaf) .leaf))
-                  (.node n%"v8::Value::IsNull" «v8::Value::IsNull»
-                    (.node n%"v8::Value::IsDate" «v8::Value::IsDate»
-                      (.node n%"v8::Value::Equals" «v8::Value::Equals» .leaf .leaf) .leaf)
-                    (.node n%"v8::addNativeData" «v8::addNativeData»
-                      (.node n%"v8::Value::TypeOf" «v8::Value::TypeOf» .leaf .leaf) .leaf)))
-                (.node n%"v8::isOutOfBounds" «v8::isOutOfBounds»
-                  (.node n%"v8::describeError" «v8::describeError»
-                    (.node n%"v8::compileScript" «v8::compileScript»
-                      (.node n%"v8::caughtFailure" «v8::caughtFailure» .leaf .leaf) .leaf)
-                    (.node n%"v8::hasAwaitBelow" «v8::hasAwaitBelow»
-                      (.node n%"v8::flagsOfRegExp" «v8::flagsOfRegExp» .leaf .leaf) .leaf))
-                  (.node n%"v8::newTypedArray" «v8::newTypedArray»
-                    (.node n%"v8::listOfEntries" «v8::listOfEntries»
-                      (.node n%"v8::isPlainObject" «v8::isPlainObject» .leaf .leaf) .leaf)
-                    (.node n%"GetFunctionRealmOf" «GetFunctionRealmOf»
-                      (.node n%"v8::sizeOfElement" «v8::sizeOfElement» .leaf .leaf) .leaf))))
+            (.node n%"v8::Boolean::Value" «v8::Boolean::Value»
+              (.node n%"v8::caughtFailure" «v8::caughtFailure»
+                (.node n%"v8::Value::Equals" «v8::Value::Equals»
+                  (.node n%"v8::Number::Value" «v8::Number::Value»
+                    (.node n%"v8::Function::New" «v8::Function::New»
+                      (.node n%"v8::Data::IsValue" «v8::Data::IsValue» .leaf .leaf)
+                      (.node n%"v8::Isolate::Free" «v8::Isolate::Free» .leaf .leaf))
+                    (.node n%"v8::Uint32::Value" «v8::Uint32::Value»
+                      (.node n%"v8::String::Empty" «v8::String::Empty» .leaf .leaf) .leaf))
+                  (.node n%"v8::Value::TypeOf" «v8::Value::TypeOf»
+                    (.node n%"v8::Value::IsNull" «v8::Value::IsNull»
+                      (.node n%"v8::Value::IsDate" «v8::Value::IsDate» .leaf .leaf) .leaf)
+                    (.node n%"v8::askNativeData" «v8::askNativeData»
+                      (.node n%"v8::addNativeData" «v8::addNativeData» .leaf .leaf) .leaf)))
+                (.node n%"v8::isPlainObject" «v8::isPlainObject»
+                  (.node n%"v8::flagsOfRegExp" «v8::flagsOfRegExp»
+                    (.node n%"v8::describeError" «v8::describeError»
+                      (.node n%"v8::compileScript" «v8::compileScript» .leaf .leaf) .leaf)
+                    (.node n%"v8::isOutOfBounds" «v8::isOutOfBounds»
+                      (.node n%"v8::hasAwaitBelow" «v8::hasAwaitBelow» .leaf .leaf) .leaf))
+                  (.node n%"v8::sizeOfElement" «v8::sizeOfElement»
+                    (.node n%"v8::newTypedArray" «v8::newTypedArray»
+                      (.node n%"v8::listOfEntries" «v8::listOfEntries» .leaf .leaf) .leaf)
+                    (.node n%"v8::Array::Iterate" «v8::Array::Iterate»
+                      (.node n%"GetFunctionRealmOf" «GetFunctionRealmOf» .leaf .leaf) .leaf))))
               (.node n%"v8::deleteProperty" «v8::deleteProperty»
                 (.node n%"v8::String::Concat" «v8::String::Concat»
                   (.node n%"v8::Object::Unwrap" «v8::Object::Unwrap»
-                    (.node n%"v8::Data::IsModule" «v8::Data::IsModule»
-                      (.node n%"v8::Boolean::Value" «v8::Boolean::Value» .leaf .leaf)
-                      (.node n%"v8::Integer::Value" «v8::Integer::Value» .leaf .leaf))
+                    (.node n%"v8::Integer::Value" «v8::Integer::Value»
+                      (.node n%"v8::Data::IsModule" «v8::Data::IsModule» .leaf .leaf) .leaf)
                     (.node n%"v8::Signature::New" «v8::Signature::New»
                       (.node n%"v8::Promise::State" «v8::Promise::State» .leaf .leaf) .leaf))
                   (.node n%"v8::Value::IsArray" «v8::Value::IsArray»
@@ -312,544 +311,540 @@ def v8 : Program :=
                       (.node n%"v8::Value::IsWeakSet" «v8::Value::IsWeakSet» .leaf .leaf) .leaf)
                     (.node n%"v8::intercepted::Set" «v8::intercepted::Set»
                       (.node n%"v8::intercepted::Get" «v8::intercepted::Get» .leaf .leaf) .leaf))))))
-          (.node n%"v8::PrimitiveArray::Set" «v8::PrimitiveArray::Set»
-            (.node n%"cppgc::ShutdownProcess" «cppgc::ShutdownProcess»
-              (.node n%"v8::Value::IsDataView" «v8::Value::IsDataView»
-                (.node n%"v8::Proxy::GetHandler" «v8::Proxy::GetHandler»
-                  (.node n%"v8::Function::SetName" «v8::Function::SetName»
-                    (.node n%"ada::idna::to_unicode" «ada::idna::to_unicode»
-                      (.node n%"v8::writeArrayBuffer" «v8::writeArrayBuffer» .leaf .leaf)
-                      (.node n%"v8::ArrayBuffer::Data" «v8::ArrayBuffer::Data» .leaf .leaf))
-                    (.node n%"v8::Module::GetStatus" «v8::Module::GetStatus»
-                      (.node n%"v8::MemorySpan::begin" «v8::MemorySpan::begin» .leaf .leaf) .leaf))
-                  (.node n%"v8::TryCatch::ReThrow" «v8::TryCatch::ReThrow»
-                    (.node n%"v8::TryCatch::Message" «v8::TryCatch::Message»
-                      (.node n%"v8::String::IsOneByte" «v8::String::IsOneByte» .leaf .leaf) .leaf)
-                    (.node n%"v8::Value::Int32Value" «v8::Value::Int32Value»
-                      (.node n%"v8::Value::FullIsTrue" «v8::Value::FullIsTrue» .leaf .leaf) .leaf)))
-                (.node n%"v8::instantiateObject" «v8::instantiateObject»
-                  (.node n%"v8::configureProperty" «v8::configureProperty»
-                    (.node n%"v8::Value::IsFunction" «v8::Value::IsFunction»
-                      (.node n%"v8::Value::IsExternal" «v8::Value::IsExternal» .leaf .leaf) .leaf)
-                    (.node n%"v8::instantiateModule" «v8::instantiateModule»
-                      (.node n%"v8::ensureConstructor" «v8::ensureConstructor» .leaf .leaf) .leaf))
-                  (.node n%"v8::newMicrotaskQueue" «v8::newMicrotaskQueue»
-                    (.node n%"v8::newDataCloneError" «v8::newDataCloneError»
-                      (.node n%"v8::nameOfConstructor" «v8::nameOfConstructor» .leaf .leaf) .leaf)
-                    (.node n%"v8::readTwoByteString" «v8::readTwoByteString»
-                      (.node n%"v8::newObjectTemplate" «v8::newObjectTemplate» .leaf .leaf) .leaf))))
-              (.node n%"v8::Value::IsUndefined" «v8::Value::IsUndefined»
-                (.node n%"v8::Object::HasPrivate" «v8::Object::HasPrivate»
-                  (.node n%"v8::FixedArray::Length" «v8::FixedArray::Length»
-                    (.node n%"v8::BigInt::Int64Value" «v8::BigInt::Int64Value»
-                      (.node n%"v8::BackingStore::Data" «v8::BackingStore::Data» .leaf .leaf) .leaf)
-                    (.node n%"v8::Object::GetPrivate" «v8::Object::GetPrivate»
-                      (.node n%"v8::Isolate::InContext" «v8::Isolate::InContext» .leaf .leaf) .leaf))
-                  (.node n%"v8::TypedArray::Length" «v8::TypedArray::Length»
-                    (.node n%"v8::Symbol::GetDispose" «v8::Symbol::GetDispose»
-                      (.node n%"v8::Object::SetPrivate" «v8::Object::SetPrivate» .leaf .leaf) .leaf)
-                    (.node n%"v8::Value::IsInt8Array" «v8::Value::IsInt8Array»
-                      (.node n%"v8::Value::FullIsFalse" «v8::Value::FullIsFalse» .leaf .leaf) .leaf)))
-                (.node n%"v8::Isolate::Allocate()" «v8::Isolate::Allocate()»
-                  (.node n%"v8::console.createTask" «v8::console.createTask»
-                    (.node n%"v8::Value::Uint32Value" «v8::Value::Uint32Value»
-                      (.node n%"v8::Value::NumberValue" «v8::Value::NumberValue» .leaf .leaf) .leaf)
-                    (.node n%"v8::BigInt::Uint64Value" «v8::BigInt::Uint64Value»
-                      (.node n%"v8::internalFieldCount" «v8::internalFieldCount» .leaf .leaf) .leaf))
-                  (.node n%"v8::MicrotaskQueue::New" «v8::MicrotaskQueue::New»
-                    (.node n%"v8::Message::ErrorLevel" «v8::Message::ErrorLevel»
-                      (.node n%"v8::Isolate::Initialize" «v8::Isolate::Initialize» .leaf .leaf)
+          (.node n%"v8::PrimitiveArray::New" «v8::PrimitiveArray::New»
+            (.node n%"v8::readTwoByteString" «v8::readTwoByteString»
+              (.node n%"v8::Value::Int32Value" «v8::Value::Int32Value»
+                (.node n%"v8::Module::GetStatus" «v8::Module::GetStatus»
+                  (.node n%"v8::ArrayBuffer::Data" «v8::ArrayBuffer::Data»
+                    (.node n%"v8::writeArrayBuffer" «v8::writeArrayBuffer»
+                      (.node n%"v8::keepEnvironments" «v8::keepEnvironments» .leaf .leaf)
+                      (.node n%"ada::idna::to_unicode" «ada::idna::to_unicode» .leaf .leaf))
+                    (.node n%"v8::MemorySpan::begin" «v8::MemorySpan::begin»
+                      (.node n%"v8::Function::SetName" «v8::Function::SetName» .leaf .leaf) .leaf))
+                  (.node n%"v8::TryCatch::Message" «v8::TryCatch::Message»
+                    (.node n%"v8::String::IsOneByte" «v8::String::IsOneByte»
+                      (.node n%"v8::Proxy::GetHandler" «v8::Proxy::GetHandler» .leaf .leaf) .leaf)
+                    (.node n%"v8::Value::FullIsTrue" «v8::Value::FullIsTrue»
+                      (.node n%"v8::TryCatch::ReThrow" «v8::TryCatch::ReThrow» .leaf .leaf) .leaf)))
+                (.node n%"v8::instantiateModule" «v8::instantiateModule»
+                  (.node n%"v8::Value::IsFunction" «v8::Value::IsFunction»
+                    (.node n%"v8::Value::IsExternal" «v8::Value::IsExternal»
+                      (.node n%"v8::Value::IsDataView" «v8::Value::IsDataView» .leaf .leaf) .leaf)
+                    (.node n%"v8::ensureConstructor" «v8::ensureConstructor»
+                      (.node n%"v8::configureProperty" «v8::configureProperty» .leaf .leaf) .leaf))
+                  (.node n%"v8::newDataCloneError" «v8::newDataCloneError»
+                    (.node n%"v8::nameOfConstructor" «v8::nameOfConstructor»
+                      (.node n%"v8::instantiateObject" «v8::instantiateObject» .leaf .leaf) .leaf)
+                    (.node n%"v8::newObjectTemplate" «v8::newObjectTemplate»
+                      (.node n%"v8::newMicrotaskQueue" «v8::newMicrotaskQueue» .leaf .leaf) .leaf))))
+              (.node n%"v8::Value::IsInt8Array" «v8::Value::IsInt8Array»
+                (.node n%"v8::Object::GetPrivate" «v8::Object::GetPrivate»
+                  (.node n%"v8::BigInt::Int64Value" «v8::BigInt::Int64Value»
+                    (.node n%"v8::BackingStore::Data" «v8::BackingStore::Data»
+                      (.node n%"cppgc::ShutdownProcess" «cppgc::ShutdownProcess» .leaf .leaf) .leaf)
+                    (.node n%"v8::Isolate::InContext" «v8::Isolate::InContext»
+                      (.node n%"v8::FixedArray::Length" «v8::FixedArray::Length» .leaf .leaf) .leaf))
+                  (.node n%"v8::Symbol::GetDispose" «v8::Symbol::GetDispose»
+                    (.node n%"v8::Object::SetPrivate" «v8::Object::SetPrivate»
+                      (.node n%"v8::Object::HasPrivate" «v8::Object::HasPrivate» .leaf .leaf) .leaf)
+                    (.node n%"v8::Value::FullIsFalse" «v8::Value::FullIsFalse»
+                      (.node n%"v8::TypedArray::Length" «v8::TypedArray::Length» .leaf .leaf) .leaf)))
+                (.node n%"v8::BigInt::Uint64Value" «v8::BigInt::Uint64Value»
+                  (.node n%"v8::Value::Uint32Value" «v8::Value::Uint32Value»
+                    (.node n%"v8::Value::NumberValue" «v8::Value::NumberValue»
+                      (.node n%"v8::Value::IsUndefined" «v8::Value::IsUndefined» .leaf .leaf) .leaf)
+                    (.node n%"v8::internalFieldCount" «v8::internalFieldCount»
+                      (.node n%"v8::console.createTask" «v8::console.createTask» .leaf .leaf) .leaf))
+                  (.node n%"v8::Message::ErrorLevel" «v8::Message::ErrorLevel»
+                    (.node n%"v8::Isolate::Initialize" «v8::Isolate::Initialize»
+                      (.node n%"v8::Isolate::Allocate()" «v8::Isolate::Allocate()» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::PrimitiveArray::New" «v8::PrimitiveArray::New»
-                      (.node n%"v8::ObjectTemplate::New" «v8::ObjectTemplate::New» .leaf .leaf)
+                    (.node n%"v8::ObjectTemplate::New" «v8::ObjectTemplate::New»
+                      (.node n%"v8::MicrotaskQueue::New" «v8::MicrotaskQueue::New» .leaf .leaf)
                       .leaf)))))
-            (.node n%"v8::IsolateGroup::Create" «v8::IsolateGroup::Create»
-              (.node n%"v8::Value::IsInt32Array" «v8::Value::IsInt32Array»
-                (.node n%"v8::TryCatch::IsVerbose" «v8::TryCatch::IsVerbose»
-                  (.node n%"v8::Symbol::GetIterator" «v8::Symbol::GetIterator»
-                    (.node n%"v8::String::WriteUtf8V2" «v8::String::WriteUtf8V2»
-                      (.node n%"v8::String::NewFromUtf8" «v8::String::NewFromUtf8» .leaf .leaf)
-                      (.node n%"v8::Symbol::Description" «v8::Symbol::Description» .leaf .leaf))
-                    (.node n%"v8::TryCatch::HasCaught" «v8::TryCatch::HasCaught»
-                      (.node n%"v8::TryCatch::Exception" «v8::TryCatch::Exception» .leaf .leaf)
+            (.node n%"v8::Isolate::GetHashSeed" «v8::Isolate::GetHashSeed»
+              (.node n%"v8::Value::IsInt16Array" «v8::Value::IsInt16Array»
+                (.node n%"v8::TryCatch::HasCaught" «v8::TryCatch::HasCaught»
+                  (.node n%"v8::Symbol::Description" «v8::Symbol::Description»
+                    (.node n%"v8::String::NewFromUtf8" «v8::String::NewFromUtf8»
+                      (.node n%"v8::PrimitiveArray::Set" «v8::PrimitiveArray::Set» .leaf .leaf)
+                      (.node n%"v8::String::WriteUtf8V2" «v8::String::WriteUtf8V2» .leaf .leaf))
+                    (.node n%"v8::TryCatch::Exception" «v8::TryCatch::Exception»
+                      (.node n%"v8::Symbol::GetIterator" «v8::Symbol::GetIterator» .leaf .leaf)
                       .leaf))
-                  (.node n%"v8::Value::BooleanValue" «v8::Value::BooleanValue»
-                    (.node n%"v8::V8::DisposePlatform" «v8::V8::DisposePlatform»
-                      (.node n%"v8::TryCatch::~TryCatch" «v8::TryCatch::~TryCatch» .leaf .leaf)
+                  (.node n%"v8::V8::DisposePlatform" «v8::V8::DisposePlatform»
+                    (.node n%"v8::TryCatch::~TryCatch" «v8::TryCatch::~TryCatch»
+                      (.node n%"v8::TryCatch::IsVerbose" «v8::TryCatch::IsVerbose» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::Value::IsInt16Array" «v8::Value::IsInt16Array»
-                      (.node n%"v8::Value::IntegerValue" «v8::Value::IntegerValue» .leaf .leaf)
+                    (.node n%"v8::Value::IntegerValue" «v8::Value::IntegerValue»
+                      (.node n%"v8::Value::BooleanValue" «v8::Value::BooleanValue» .leaf .leaf)
                       .leaf)))
-                (.node n%"v8::intercepted::Delete" «v8::intercepted::Delete»
-                  (.node n%"v8::Value::StrictEquals" «v8::Value::StrictEquals»
-                    (.node n%"v8::Value::IsUint8Array" «v8::Value::IsUint8Array»
-                      (.node n%"v8::Value::IsTypedArray" «v8::Value::IsTypedArray» .leaf .leaf)
+                (.node n%"v8::instantiateFunction" «v8::instantiateFunction»
+                  (.node n%"v8::Value::IsUint8Array" «v8::Value::IsUint8Array»
+                    (.node n%"v8::Value::IsTypedArray" «v8::Value::IsTypedArray»
+                      (.node n%"v8::Value::IsInt32Array" «v8::Value::IsInt32Array» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::instantiateFunction" «v8::instantiateFunction»
-                      (.node n%"v8::Value::ToArrayIndex" «v8::Value::ToArrayIndex» .leaf .leaf)
+                    (.node n%"v8::Value::ToArrayIndex" «v8::Value::ToArrayIndex»
+                      (.node n%"v8::Value::StrictEquals" «v8::Value::StrictEquals» .leaf .leaf)
                       .leaf))
-                  (.node n%"std::basic_string::rfind" «std::basic_string::rfind»
-                    (.node n%"cppgc::InitializeProcess" «cppgc::InitializeProcess»
-                      (.node n%"v8::newFunctionTemplate" «v8::newFunctionTemplate» .leaf .leaf)
+                  (.node n%"cppgc::InitializeProcess" «cppgc::InitializeProcess»
+                    (.node n%"v8::newFunctionTemplate" «v8::newFunctionTemplate»
+                      (.node n%"v8::intercepted::Delete" «v8::intercepted::Delete» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::Isolate::GetHashSeed" «v8::Isolate::GetHashSeed»
-                      (.node n%"v8::Exception::TypeError" «v8::Exception::TypeError» .leaf .leaf)
+                    (.node n%"v8::Exception::TypeError" «v8::Exception::TypeError»
+                      (.node n%"std::basic_string::rfind" «std::basic_string::rfind» .leaf .leaf)
                       .leaf))))
-              (.node n%"v8::Value::IsSetIterator" «v8::Value::IsSetIterator»
-                (.node n%"v8::TryCatch::SetVerbose" «v8::TryCatch::SetVerbose»
-                  (.node n%"v8::Number::NewFromInt32" «v8::Number::NewFromInt32»
-                    (.node n%"v8::Module::IsGraphAsync" «v8::Module::IsGraphAsync»
-                      (.node n%"v8::Module::GetException" «v8::Module::GetException» .leaf .leaf)
+              (.node n%"v8::Value::IsPrivateName" «v8::Value::IsPrivateName»
+                (.node n%"v8::String::Utf8LengthV2" «v8::String::Utf8LengthV2»
+                  (.node n%"v8::Module::IsGraphAsync" «v8::Module::IsGraphAsync»
+                    (.node n%"v8::Module::GetException" «v8::Module::GetException»
+                      (.node n%"v8::IsolateGroup::Create" «v8::IsolateGroup::Create» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::String::Utf8LengthV2" «v8::String::Utf8LengthV2»
-                      (.node n%"v8::StackTrace::GetFrame" «v8::StackTrace::GetFrame» .leaf .leaf)
+                    (.node n%"v8::StackTrace::GetFrame" «v8::StackTrace::GetFrame»
+                      (.node n%"v8::Number::NewFromInt32" «v8::Number::NewFromInt32» .leaf .leaf)
                       .leaf))
-                  (.node n%"v8::Value::IsMapIterator" «v8::Value::IsMapIterator»
-                    (.node n%"v8::Value::IsArrayBuffer" «v8::Value::IsArrayBuffer»
-                      (.node n%"v8::V8::SetEntropySource" «v8::V8::SetEntropySource» .leaf .leaf)
+                  (.node n%"v8::Value::IsArrayBuffer" «v8::Value::IsArrayBuffer»
+                    (.node n%"v8::V8::SetEntropySource" «v8::V8::SetEntropySource»
+                      (.node n%"v8::TryCatch::SetVerbose" «v8::TryCatch::SetVerbose» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::Value::IsPrivateName" «v8::Value::IsPrivateName»
-                      (.node n%"v8::Value::IsNativeError" «v8::Value::IsNativeError» .leaf .leaf)
+                    (.node n%"v8::Value::IsNativeError" «v8::Value::IsNativeError»
+                      (.node n%"v8::Value::IsMapIterator" «v8::Value::IsMapIterator» .leaf .leaf)
                       .leaf)))
-                (.node n%"v8::FunctionTemplate::New" «v8::FunctionTemplate::New»
-                  (.node n%"v8::intercepted::addKeys" «v8::intercepted::addKeys»
-                    (.node n%"v8::Value::IsUint32Array" «v8::Value::IsUint32Array»
-                      (.node n%"v8::Value::IsUint16Array" «v8::Value::IsUint16Array» .leaf .leaf)
+                (.node n%"v8::Exception::RangeError" «v8::Exception::RangeError»
+                  (.node n%"v8::Value::IsUint32Array" «v8::Value::IsUint32Array»
+                    (.node n%"v8::Value::IsUint16Array" «v8::Value::IsUint16Array»
+                      (.node n%"v8::Value::IsSetIterator" «v8::Value::IsSetIterator» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::Exception::RangeError" «v8::Exception::RangeError»
-                      (.node n%"v8::Context::Scope::Scope" «v8::Context::Scope::Scope» .leaf .leaf)
+                    (.node n%"v8::Context::Scope::Scope" «v8::Context::Scope::Scope»
+                      (.node n%"v8::intercepted::addKeys" «v8::intercepted::addKeys» .leaf .leaf)
                       .leaf))
-                  (.node n%"v8::Number::NewFromUint32" «v8::Number::NewFromUint32»
-                    (.node n%"v8::Name::GetIdentityHash" «v8::Name::GetIdentityHash»
-                      (.node n%"v8::Isolate::Deinitialize" «v8::Isolate::Deinitialize» .leaf .leaf)
+                  (.node n%"v8::Name::GetIdentityHash" «v8::Name::GetIdentityHash»
+                    (.node n%"v8::Isolate::Deinitialize" «v8::Isolate::Deinitialize»
+                      (.node n%"v8::FunctionTemplate::New" «v8::FunctionTemplate::New» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::Object::IsConstructor" «v8::Object::IsConstructor»
-                      (.node n%"v8::Object::DeletePrivate" «v8::Object::DeletePrivate» .leaf .leaf)
+                    (.node n%"v8::Object::DeletePrivate" «v8::Object::DeletePrivate»
+                      (.node n%"v8::Number::NewFromUint32" «v8::Number::NewFromUint32» .leaf .leaf)
                       .leaf))))))))
-      (.node n%"v8::FunctionCallbackInfo::operator[]" «v8::FunctionCallbackInfo::operator[]»
-        (.node n%"v8::String::ValueView::data16" «v8::String::ValueView::data16»
-          (.node n%"v8::Value::IsBigUint64Array" «v8::Value::IsBigUint64Array»
-            (.node n%"v8::String::NewFromOneByte" «v8::String::NewFromOneByte»
-              (.node n%"v8::MemorySpan::MemorySpan" «v8::MemorySpan::MemorySpan»
-                (.node n%"v8::Value::IsStringObject" «v8::Value::IsStringObject»
-                  (.node n%"v8::Value::IsFloat32Array" «v8::Value::IsFloat32Array»
-                    (.node n%"v8::Value::IsBigIntObject" «v8::Value::IsBigIntObject»
-                      (.node n%"v8::TryCatch::CanContinue" «v8::TryCatch::CanContinue» .leaf .leaf)
-                      (.node n%"v8::Value::IsFloat16Array" «v8::Value::IsFloat16Array» .leaf .leaf))
-                    (.node n%"v8::Value::IsNumberObject" «v8::Value::IsNumberObject»
-                      (.node n%"v8::Value::IsFloat64Array" «v8::Value::IsFloat64Array» .leaf .leaf)
+      (.node n%"v8::ValueDeserializer::ReadRawBytes" «v8::ValueDeserializer::ReadRawBytes»
+        (.node n%"v8::String::IsExternalOneByte" «v8::String::IsExternalOneByte»
+          (.node n%"v8::SourceLocation::Current" «v8::SourceLocation::Current»
+            (.node n%"v8::ScriptOrigin::ScriptId" «v8::ScriptOrigin::ScriptId»
+              (.node n%"v8::Isolate::SetStackLimit" «v8::Isolate::SetStackLimit»
+                (.node n%"v8::Value::IsNumberObject" «v8::Value::IsNumberObject»
+                  (.node n%"v8::Value::IsFloat16Array" «v8::Value::IsFloat16Array»
+                    (.node n%"v8::TryCatch::CanContinue" «v8::TryCatch::CanContinue»
+                      (.node n%"v8::Promise::MarkAsSilent" «v8::Promise::MarkAsSilent» .leaf .leaf)
+                      (.node n%"v8::Value::IsBigIntObject" «v8::Value::IsBigIntObject» .leaf .leaf))
+                    (.node n%"v8::Value::IsFloat64Array" «v8::Value::IsFloat64Array»
+                      (.node n%"v8::Value::IsFloat32Array" «v8::Value::IsFloat32Array» .leaf .leaf)
                       .leaf))
-                  (.node n%"v8::Context::Scope::~Scope" «v8::Context::Scope::~Scope»
-                    (.node n%"v8::Value::ToDetailString" «v8::Value::ToDetailString»
-                      (.node n%"v8::Value::IsSymbolObject" «v8::Value::IsSymbolObject» .leaf .leaf)
+                  (.node n%"v8::Value::ToDetailString" «v8::Value::ToDetailString»
+                    (.node n%"v8::Value::IsSymbolObject" «v8::Value::IsSymbolObject»
+                      (.node n%"v8::Value::IsStringObject" «v8::Value::IsStringObject» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::Isolate::SetStackLimit" «v8::Isolate::SetStackLimit»
-                      (.node n%"v8::Exception::SyntaxError" «v8::Exception::SyntaxError» .leaf .leaf)
+                    (.node n%"v8::Exception::SyntaxError" «v8::Exception::SyntaxError»
+                      (.node n%"v8::Context::Scope::~Scope" «v8::Context::Scope::~Scope» .leaf .leaf)
                       .leaf)))
-                (.node n%"v8::Object::PreviewEntries" «v8::Object::PreviewEntries»
-                  (.node n%"v8::Message::GetStackTrace" «v8::Message::GetStackTrace»
-                    (.node n%"v8::Message::GetSourceLine" «v8::Message::GetSourceLine»
-                      (.node n%"v8::Message::GetLineNumber" «v8::Message::GetLineNumber» .leaf .leaf)
+                (.node n%"v8::Object::GetPrototypeV2" «v8::Object::GetPrototypeV2»
+                  (.node n%"v8::Message::GetSourceLine" «v8::Message::GetSourceLine»
+                    (.node n%"v8::Message::GetLineNumber" «v8::Message::GetLineNumber»
+                      (.node n%"v8::MemorySpan::MemorySpan" «v8::MemorySpan::MemorySpan» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::Object::GetPrototypeV2" «v8::Object::GetPrototypeV2»
-                      (.node n%"v8::Object::DefineProperty" «v8::Object::DefineProperty» .leaf .leaf)
+                    (.node n%"v8::Object::DefineProperty" «v8::Object::DefineProperty»
+                      (.node n%"v8::Message::GetStackTrace" «v8::Message::GetStackTrace» .leaf .leaf)
                       .leaf))
-                  (.node n%"v8::Promise::MarkAsHandled" «v8::Promise::MarkAsHandled»
-                    (.node n%"v8::PersistentBase::IsWeak" «v8::PersistentBase::IsWeak»
-                      (.node n%"v8::Object::SetPrototypeV2" «v8::Object::SetPrototypeV2» .leaf .leaf)
+                  (.node n%"v8::PersistentBase::IsWeak" «v8::PersistentBase::IsWeak»
+                    (.node n%"v8::Object::SetPrototypeV2" «v8::Object::SetPrototypeV2»
+                      (.node n%"v8::Object::PreviewEntries" «v8::Object::PreviewEntries» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::ScriptOrigin::ScriptId" «v8::ScriptOrigin::ScriptId»
-                      (.node n%"v8::Promise::Resolver::New" «v8::Promise::Resolver::New» .leaf .leaf)
+                    (.node n%"v8::Promise::Resolver::New" «v8::Promise::Resolver::New»
+                      (.node n%"v8::Promise::MarkAsHandled" «v8::Promise::MarkAsHandled» .leaf .leaf)
                       .leaf))))
-              (.node n%"v8::DictionaryTemplate::New" «v8::DictionaryTemplate::New»
-                (.node n%"v8::Value::IsBooleanObject" «v8::Value::IsBooleanObject»
-                  (.node n%"v8::V8::InitializePlatform" «v8::V8::InitializePlatform»
-                    (.node n%"v8::String::WriteOneByteV2" «v8::String::WriteOneByteV2»
-                      (.node n%"v8::String::NewFromTwoByte" «v8::String::NewFromTwoByte» .leaf .leaf)
-                      (.node n%"v8::Symbol::GetToStringTag" «v8::Symbol::GetToStringTag» .leaf .leaf))
-                    (.node n%"v8::Value::IsBigInt64Array" «v8::Value::IsBigInt64Array»
-                      (.node n%"v8::Value::IsAsyncFunction" «v8::Value::IsAsyncFunction» .leaf .leaf)
-                      .leaf))
-                  (.node n%"v8::ArrayBuffer::ByteLength" «v8::ArrayBuffer::ByteLength»
-                    (.node n%"v8::native::GetOwnProperty" «v8::native::GetOwnProperty»
-                      (.node n%"v8::isTraceCategoryEnabled" «v8::isTraceCategoryEnabled» .leaf .leaf)
+              (.node n%"v8::ArrayBufferView::Buffer" «v8::ArrayBufferView::Buffer»
+                (.node n%"v8::Value::IsAsyncFunction" «v8::Value::IsAsyncFunction»
+                  (.node n%"v8::String::WriteOneByteV2" «v8::String::WriteOneByteV2»
+                    (.node n%"v8::String::NewFromTwoByte" «v8::String::NewFromTwoByte»
+                      (.node n%"v8::String::NewFromOneByte" «v8::String::NewFromOneByte» .leaf .leaf)
                       .leaf)
-                    (.node n%"v8::BigInt::NewFromUnsigned" «v8::BigInt::NewFromUnsigned»
-                      (.node n%"v8::ArrayBufferView::Buffer" «v8::ArrayBufferView::Buffer» .leaf
-                        .leaf) .leaf)))
-                (.node n%"v8::ModuleRequest::GetPhase" «v8::ModuleRequest::GetPhase»
-                  (.node n%"v8::Isolate::ThrowException" «v8::Isolate::ThrowException»
-                    (.node n%"v8::Isolate::SetPromiseHook" «v8::Isolate::SetPromiseHook»
-                      (.node n%"v8::Error.captureStackTrace" «v8::Error.captureStackTrace» .leaf
+                    (.node n%"v8::V8::InitializePlatform" «v8::V8::InitializePlatform»
+                      (.node n%"v8::Symbol::GetToStringTag" «v8::Symbol::GetToStringTag» .leaf .leaf)
+                      .leaf))
+                  (.node n%"v8::isTraceCategoryEnabled" «v8::isTraceCategoryEnabled»
+                    (.node n%"v8::Value::IsBooleanObject" «v8::Value::IsBooleanObject»
+                      (.node n%"v8::Value::IsBigInt64Array" «v8::Value::IsBigInt64Array» .leaf .leaf)
+                      .leaf)
+                    (.node n%"v8::ArrayBuffer::ByteLength" «v8::ArrayBuffer::ByteLength»
+                      (.node n%"v8::native::GetOwnProperty" «v8::native::GetOwnProperty» .leaf .leaf)
+                      .leaf)))
+                (.node n%"v8::Message::GetEndColumn()" «v8::Message::GetEndColumn()»
+                  (.node n%"v8::Error.captureStackTrace" «v8::Error.captureStackTrace»
+                    (.node n%"v8::DictionaryTemplate::New" «v8::DictionaryTemplate::New»
+                      (.node n%"v8::BigInt::NewFromUnsigned" «v8::BigInt::NewFromUnsigned» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::Module::GetIdentityHash" «v8::Module::GetIdentityHash»
-                      (.node n%"v8::Message::GetEndColumn()" «v8::Message::GetEndColumn()» .leaf
+                    (.node n%"v8::Isolate::ThrowException" «v8::Isolate::ThrowException»
+                      (.node n%"v8::Isolate::SetPromiseHook" «v8::Isolate::SetPromiseHook» .leaf
                         .leaf) .leaf))
-                  (.node n%"v8::SharedArrayBuffer::Data" «v8::SharedArrayBuffer::Data»
-                    (.node n%"v8::PropertyDescriptor::set" «v8::PropertyDescriptor::set»
-                      (.node n%"v8::PropertyDescriptor::get" «v8::PropertyDescriptor::get» .leaf
+                  (.node n%"v8::PropertyDescriptor::get" «v8::PropertyDescriptor::get»
+                    (.node n%"v8::ModuleRequest::GetPhase" «v8::ModuleRequest::GetPhase»
+                      (.node n%"v8::Module::GetIdentityHash" «v8::Module::GetIdentityHash» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::TryCatch::HasTerminated" «v8::TryCatch::HasTerminated»
-                      (.node n%"v8::SourceLocation::Current" «v8::SourceLocation::Current» .leaf
+                    (.node n%"v8::SharedArrayBuffer::Data" «v8::SharedArrayBuffer::Data»
+                      (.node n%"v8::PropertyDescriptor::set" «v8::PropertyDescriptor::set» .leaf
                         .leaf) .leaf)))))
-            (.node n%"v8::ValueSerializer::Release" «v8::ValueSerializer::Release»
-              (.node n%"v8::Isolate::GetHeapProfiler" «v8::Isolate::GetHeapProfiler»
-                (.node n%"v8::BackingStore::ByteLength" «v8::BackingStore::ByteLength»
-                  (.node n%"std::basic_string::ends_with" «std::basic_string::ends_with»
-                    (.node n%"v8::newDeserializationError" «v8::newDeserializationError»
+            (.node n%"v8::Value::IsGeneratorObject" «v8::Value::IsGeneratorObject»
+              (.node n%"v8::Exception::CreateMessage" «v8::Exception::CreateMessage»
+                (.node n%"v8::ArrayBuffer::IsImmutable" «v8::ArrayBuffer::IsImmutable»
+                  (.node n%"v8::newDeserializationError" «v8::newDeserializationError»
+                    (.node n%"v8::Value::IsBigUint64Array" «v8::Value::IsBigUint64Array»
+                      (.node n%"v8::TryCatch::HasTerminated" «v8::TryCatch::HasTerminated» .leaf
+                        .leaf)
                       (.node n%"v8::intercepted::attributes" «v8::intercepted::attributes» .leaf
-                        .leaf)
+                        .leaf))
+                    (.node n%"std::basic_string::ends_with" «std::basic_string::ends_with»
                       (.node n%"ada::unicode::percent_decode" «ada::unicode::percent_decode» .leaf
-                        .leaf))
-                    (.node n%"v8::ArrayBuffer::WasDetached" «v8::ArrayBuffer::WasDetached»
-                      (.node n%"v8::ArrayBuffer::IsImmutable" «v8::ArrayBuffer::IsImmutable» .leaf
                         .leaf) .leaf))
-                  (.node n%"v8::Context::SetPromiseHooks" «v8::Context::SetPromiseHooks»
-                    (.node n%"v8::Context::SetEmbedderData" «v8::Context::SetEmbedderData»
-                      (.node n%"v8::Context::GetEmbedderData" «v8::Context::GetEmbedderData» .leaf
+                  (.node n%"v8::Context::GetEmbedderData" «v8::Context::GetEmbedderData»
+                    (.node n%"v8::BackingStore::ByteLength" «v8::BackingStore::ByteLength»
+                      (.node n%"v8::ArrayBuffer::WasDetached" «v8::ArrayBuffer::WasDetached» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::Integer::NewFromUnsigned" «v8::Integer::NewFromUnsigned»
-                      (.node n%"v8::Exception::CreateMessage" «v8::Exception::CreateMessage» .leaf
+                    (.node n%"v8::Context::SetPromiseHooks" «v8::Context::SetPromiseHooks»
+                      (.node n%"v8::Context::SetEmbedderData" «v8::Context::SetEmbedderData» .leaf
                         .leaf) .leaf)))
-                (.node n%"v8::ScriptOrigin::LineOffset" «v8::ScriptOrigin::LineOffset»
-                  (.node n%"v8::Module::HasTopLevelAwait" «v8::Module::HasTopLevelAwait»
-                    (.node n%"v8::Message::GetScriptOrigin" «v8::Message::GetScriptOrigin»
-                      (.node n%"v8::IsolateGroup::GetDefault" «v8::IsolateGroup::GetDefault» .leaf
+                (.node n%"v8::Object::GetInternalField" «v8::Object::GetInternalField»
+                  (.node n%"v8::IsolateGroup::GetDefault" «v8::IsolateGroup::GetDefault»
+                    (.node n%"v8::Isolate::GetHeapProfiler" «v8::Isolate::GetHeapProfiler»
+                      (.node n%"v8::Integer::NewFromUnsigned" «v8::Integer::NewFromUnsigned» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::Object::SetInternalField" «v8::Object::SetInternalField»
-                      (.node n%"v8::Object::GetInternalField" «v8::Object::GetInternalField» .leaf
+                    (.node n%"v8::Module::HasTopLevelAwait" «v8::Module::HasTopLevelAwait»
+                      (.node n%"v8::Message::GetScriptOrigin" «v8::Message::GetScriptOrigin» .leaf
                         .leaf) .leaf))
-                  (.node n%"v8::Value::IsArrayBufferView" «v8::Value::IsArrayBufferView»
-                    (.node n%"v8::Value::IsArgumentsObject" «v8::Value::IsArgumentsObject»
-                      (.node n%"v8::String::ValueView::data8" «v8::String::ValueView::data8» .leaf
+                  (.node n%"v8::String::ValueView::data8" «v8::String::ValueView::data8»
+                    (.node n%"v8::ScriptOrigin::LineOffset" «v8::ScriptOrigin::LineOffset»
+                      (.node n%"v8::Object::SetInternalField" «v8::Object::SetInternalField» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::Value::IsNullOrUndefined" «v8::Value::IsNullOrUndefined»
-                      (.node n%"v8::Value::IsGeneratorObject" «v8::Value::IsGeneratorObject» .leaf
+                    (.node n%"v8::Value::IsArrayBufferView" «v8::Value::IsArrayBufferView»
+                      (.node n%"v8::Value::IsArgumentsObject" «v8::Value::IsArgumentsObject» .leaf
                         .leaf) .leaf))))
-              (.node n%"v8::Isolate::RequestInterrupt" «v8::Isolate::RequestInterrupt»
-                (.node n%"v8::Context::SetSecurityToken" «v8::Context::SetSecurityToken»
-                  (.node n%"v8::ArrayBuffer::SetDetachKey" «v8::ArrayBuffer::SetDetachKey»
-                    (.node n%"v8::ArrayBuffer::IsDetachable" «v8::ArrayBuffer::IsDetachable»
-                      (.node n%"v8::intercepted::HasProperty" «v8::intercepted::HasProperty» .leaf
+              (.node n%"v8::Isolate::ClearKeptObjects" «v8::Isolate::ClearKeptObjects»
+                (.node n%"v8::BackingStore::IsImmutable" «v8::BackingStore::IsImmutable»
+                  (.node n%"v8::intercepted::HasProperty" «v8::intercepted::HasProperty»
+                    (.node n%"v8::ValueSerializer::Release" «v8::ValueSerializer::Release»
+                      (.node n%"v8::Value::IsNullOrUndefined" «v8::Value::IsNullOrUndefined» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::Context::GetSecurityToken" «v8::Context::GetSecurityToken»
-                      (.node n%"v8::BackingStore::IsImmutable" «v8::BackingStore::IsImmutable» .leaf
+                    (.node n%"v8::ArrayBuffer::SetDetachKey" «v8::ArrayBuffer::SetDetachKey»
+                      (.node n%"v8::ArrayBuffer::IsDetachable" «v8::ArrayBuffer::IsDetachable» .leaf
                         .leaf) .leaf))
-                  (.node n%"v8::FunctionTemplate::Inherit" «v8::FunctionTemplate::Inherit»
-                    (.node n%"v8::Function::GetScriptOrigin" «v8::Function::GetScriptOrigin»
-                      (.node n%"v8::External::Value(uint16_t)" «v8::External::Value(uint16_t)» .leaf
+                  (.node n%"v8::External::Value(uint16_t)" «v8::External::Value(uint16_t)»
+                    (.node n%"v8::Context::SetSecurityToken" «v8::Context::SetSecurityToken»
+                      (.node n%"v8::Context::GetSecurityToken" «v8::Context::GetSecurityToken» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::Isolate::GetDefaultLocale" «v8::Isolate::GetDefaultLocale»
-                      (.node n%"v8::Isolate::ClearKeptObjects" «v8::Isolate::ClearKeptObjects» .leaf
+                    (.node n%"v8::FunctionTemplate::Inherit" «v8::FunctionTemplate::Inherit»
+                      (.node n%"v8::Function::GetScriptOrigin" «v8::Function::GetScriptOrigin» .leaf
                         .leaf) .leaf)))
-                (.node n%"v8::PersistentBase::SetWeak()" «v8::PersistentBase::SetWeak()»
-                  (.node n%"v8::Object::DefineOwnProperty" «v8::Object::DefineOwnProperty»
-                    (.node n%"v8::Module::GetModuleRequests" «v8::Module::GetModuleRequests»
-                      (.node n%"v8::Message::GetStartColumn()" «v8::Message::GetStartColumn()» .leaf
+                (.node n%"v8::Object::New(v8::Isolate*)" «v8::Object::New(v8::Isolate*)»
+                  (.node n%"v8::Message::GetStartColumn()" «v8::Message::GetStartColumn()»
+                    (.node n%"v8::Isolate::RequestInterrupt" «v8::Isolate::RequestInterrupt»
+                      (.node n%"v8::Isolate::GetDefaultLocale" «v8::Isolate::GetDefaultLocale» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::Object::SetIntegrityLevel" «v8::Object::SetIntegrityLevel»
-                      (.node n%"v8::Object::New(v8::Isolate*)" «v8::Object::New(v8::Isolate*)» .leaf
+                    (.node n%"v8::Object::DefineOwnProperty" «v8::Object::DefineOwnProperty»
+                      (.node n%"v8::Module::GetModuleRequests" «v8::Module::GetModuleRequests» .leaf
                         .leaf) .leaf))
-                  (.node n%"v8::StackTrace::GetFrameCount" «v8::StackTrace::GetFrameCount»
-                    (.node n%"v8::PropertyDescriptor::value" «v8::PropertyDescriptor::value»
-                      (.node n%"v8::Promise::Resolver::Reject" «v8::Promise::Resolver::Reject» .leaf
+                  (.node n%"v8::Promise::Resolver::Reject" «v8::Promise::Resolver::Reject»
+                    (.node n%"v8::PersistentBase::SetWeak()" «v8::PersistentBase::SetWeak()»
+                      (.node n%"v8::Object::SetIntegrityLevel" «v8::Object::SetIntegrityLevel» .leaf
                         .leaf) .leaf)
-                    (.node n%"v8::String::IsExternalTwoByte" «v8::String::IsExternalTwoByte»
-                      (.node n%"v8::String::IsExternalOneByte" «v8::String::IsExternalOneByte» .leaf
+                    (.node n%"v8::StackTrace::GetFrameCount" «v8::StackTrace::GetFrameCount»
+                      (.node n%"v8::PropertyDescriptor::value" «v8::PropertyDescriptor::value» .leaf
                         .leaf) .leaf))))))
-          (.node n%"v8::Object::InternalFieldCount()" «v8::Object::InternalFieldCount()»
-            (.node n%"v8::ArrayBufferView::ByteOffset" «v8::ArrayBufferView::ByteOffset»
-              (.node n%"v8::Promise::Resolver::Resolve" «v8::Promise::Resolver::Resolve»
-                (.node n%"v8::Isolate::GetCurrentContext" «v8::Isolate::GetCurrentContext»
-                  (.node n%"v8::ArrayBufferView::HasBuffer" «v8::ArrayBufferView::HasBuffer»
-                    (.node n%"v8::Value::IsWasmMemoryObject" «v8::Value::IsWasmMemoryObject»
-                      (.node n%"v8::String::ValueView::length" «v8::String::ValueView::length» .leaf
+          (.node n%"v8::Object::GetRealNamedProperty" «v8::Object::GetRealNamedProperty»
+            (.node n%"v8::Value::IsUint8ClampedArray" «v8::Value::IsUint8ClampedArray»
+              (.node n%"v8::Object::GetConstructorName" «v8::Object::GetConstructorName»
+                (.node n%"v8::Context::GetMicrotaskQueue" «v8::Context::GetMicrotaskQueue»
+                  (.node n%"v8::Value::IsWasmMemoryObject" «v8::Value::IsWasmMemoryObject»
+                    (.node n%"v8::String::ValueView::data16" «v8::String::ValueView::data16»
+                      (.node n%"v8::String::IsExternalTwoByte" «v8::String::IsExternalTwoByte» .leaf
                         .leaf)
-                      (.node n%"v8::native::DefineOwnProperty" «v8::native::DefineOwnProperty» .leaf
+                      (.node n%"v8::String::ValueView::length" «v8::String::ValueView::length» .leaf
                         .leaf))
-                    (.node n%"v8::Isolate::DumpAndResetStats" «v8::Isolate::DumpAndResetStats»
-                      (.node n%"v8::Context::GetMicrotaskQueue" «v8::Context::GetMicrotaskQueue»
-                        .leaf .leaf) .leaf))
-                  (.node n%"v8::Module::IsSourceTextModule" «v8::Module::IsSourceTextModule»
-                    (.node n%"v8::Module::GetModuleNamespace" «v8::Module::GetModuleNamespace»
-                      (.node n%"v8::Isolate::GetHeapStatistics" «v8::Isolate::GetHeapStatistics»
+                    (.node n%"v8::ArrayBufferView::HasBuffer" «v8::ArrayBufferView::HasBuffer»
+                      (.node n%"v8::native::DefineOwnProperty" «v8::native::DefineOwnProperty» .leaf
+                        .leaf) .leaf))
+                  (.node n%"v8::Isolate::GetHeapStatistics" «v8::Isolate::GetHeapStatistics»
+                    (.node n%"v8::Isolate::GetCurrentContext" «v8::Isolate::GetCurrentContext»
+                      (.node n%"v8::Isolate::DumpAndResetStats" «v8::Isolate::DumpAndResetStats»
                         .leaf .leaf) .leaf)
-                    (.node n%"v8::Platform::GetPageAllocator" «v8::Platform::GetPageAllocator»
-                      (.node n%"v8::Object::GetConstructorName" «v8::Object::GetConstructorName»
+                    (.node n%"v8::Module::IsSourceTextModule" «v8::Module::IsSourceTextModule»
+                      (.node n%"v8::Module::GetModuleNamespace" «v8::Module::GetModuleNamespace»
                         .leaf .leaf) .leaf)))
-                (.node n%"v8::String::NewExternalTwoByte" «v8::String::NewExternalTwoByte»
-                  (.node n%"v8::ScriptOrigin::ScriptOrigin" «v8::ScriptOrigin::ScriptOrigin»
-                    (.node n%"v8::ScriptOrigin::ResourceName" «v8::ScriptOrigin::ResourceName»
-                      (.node n%"v8::ScriptOrigin::ColumnOffset" «v8::ScriptOrigin::ColumnOffset»
+                (.node n%"v8::ScriptOrigin::SourceMapUrl" «v8::ScriptOrigin::SourceMapUrl»
+                  (.node n%"v8::ScriptOrigin::ColumnOffset" «v8::ScriptOrigin::ColumnOffset»
+                    (.node n%"v8::Promise::Resolver::Resolve" «v8::Promise::Resolver::Resolve»
+                      (.node n%"v8::Platform::GetPageAllocator" «v8::Platform::GetPageAllocator»
                         .leaf .leaf) .leaf)
-                    (.node n%"v8::String::NewExternalOneByte" «v8::String::NewExternalOneByte»
-                      (.node n%"v8::ScriptOrigin::SourceMapUrl" «v8::ScriptOrigin::SourceMapUrl»
+                    (.node n%"v8::ScriptOrigin::ScriptOrigin" «v8::ScriptOrigin::ScriptOrigin»
+                      (.node n%"v8::ScriptOrigin::ResourceName" «v8::ScriptOrigin::ResourceName»
                         .leaf .leaf) .leaf))
-                  (.node n%"v8::Value::IsSharedArrayBuffer" «v8::Value::IsSharedArrayBuffer»
-                    (.node n%"v8::Value::IsGeneratorFunction" «v8::Value::IsGeneratorFunction»
-                      (.node n%"v8::String::NewFromUtf8Literal" «v8::String::NewFromUtf8Literal»
+                  (.node n%"v8::String::NewFromUtf8Literal" «v8::String::NewFromUtf8Literal»
+                    (.node n%"v8::String::NewExternalTwoByte" «v8::String::NewExternalTwoByte»
+                      (.node n%"v8::String::NewExternalOneByte" «v8::String::NewExternalOneByte»
                         .leaf .leaf) .leaf)
-                    (.node n%"v8::ArrayBufferView::ByteLength" «v8::ArrayBufferView::ByteLength»
-                      (.node n%"v8::Value::IsUint8ClampedArray" «v8::Value::IsUint8ClampedArray»
+                    (.node n%"v8::Value::IsSharedArrayBuffer" «v8::Value::IsSharedArrayBuffer»
+                      (.node n%"v8::Value::IsGeneratorFunction" «v8::Value::IsGeneratorFunction»
                         .leaf .leaf) .leaf))))
-              (.node n%"v8::UnboundScript::GetSourceURL" «v8::UnboundScript::GetSourceURL»
-                (.node n%"v8::Object::SetLazyDataProperty" «v8::Object::SetLazyDataProperty»
-                  (.node n%"v8::FunctionTemplate::SetLength" «v8::FunctionTemplate::SetLength»
-                    (.node n%"v8::Exception::ReferenceErrorOf" «v8::Exception::ReferenceErrorOf»
-                      (.node n%"v8::BackingStore::MaxByteLength" «v8::BackingStore::MaxByteLength»
+              (.node n%"v8::SharedArrayBuffer::MaybeNew" «v8::SharedArrayBuffer::MaybeNew»
+                (.node n%"v8::Isolate::NumberOfHeapSpaces" «v8::Isolate::NumberOfHeapSpaces»
+                  (.node n%"v8::BackingStore::MaxByteLength" «v8::BackingStore::MaxByteLength»
+                    (.node n%"v8::ArrayBufferView::ByteOffset" «v8::ArrayBufferView::ByteOffset»
+                      (.node n%"v8::ArrayBufferView::ByteLength" «v8::ArrayBufferView::ByteLength»
                         .leaf .leaf) .leaf)
-                    (.node n%"v8::ModuleRequest::GetSpecifier" «v8::ModuleRequest::GetSpecifier»
-                      (.node n%"v8::Isolate::NumberOfHeapSpaces" «v8::Isolate::NumberOfHeapSpaces»
+                    (.node n%"v8::FunctionTemplate::SetLength" «v8::FunctionTemplate::SetLength»
+                      (.node n%"v8::Exception::ReferenceErrorOf" «v8::Exception::ReferenceErrorOf»
                         .leaf .leaf) .leaf))
-                  (.node n%"v8::PropertyDescriptor::has_set" «v8::PropertyDescriptor::has_set»
-                    (.node n%"v8::PropertyDescriptor::has_get" «v8::PropertyDescriptor::has_get»
-                      (.node n%"v8::ObjectTemplate::NewInstance" «v8::ObjectTemplate::NewInstance»
+                  (.node n%"v8::ObjectTemplate::NewInstance" «v8::ObjectTemplate::NewInstance»
+                    (.node n%"v8::Object::SetLazyDataProperty" «v8::Object::SetLazyDataProperty»
+                      (.node n%"v8::ModuleRequest::GetSpecifier" «v8::ModuleRequest::GetSpecifier»
                         .leaf .leaf) .leaf)
-                    (.node n%"v8::String::ContainsOnlyOneByte" «v8::String::ContainsOnlyOneByte»
-                      (.node n%"v8::SharedArrayBuffer::MaybeNew" «v8::SharedArrayBuffer::MaybeNew»
+                    (.node n%"v8::PropertyDescriptor::has_set" «v8::PropertyDescriptor::has_set»
+                      (.node n%"v8::PropertyDescriptor::has_get" «v8::PropertyDescriptor::has_get»
                         .leaf .leaf) .leaf)))
-                (.node n%"v8::CFunctionInfo::CFunctionInfo" «v8::CFunctionInfo::CFunctionInfo»
-                  (.node n%"v8::intercepted::GetOwnProperty" «v8::intercepted::GetOwnProperty»
-                    (.node n%"v8::ValueSerializer::WriteValue" «v8::ValueSerializer::WriteValue»
-                      (.node n%"v8::V8::SetFlagsFromCommandLine" «v8::V8::SetFlagsFromCommandLine»
+                (.node n%"v8::ArrayBuffer::GetBackingStore" «v8::ArrayBuffer::GetBackingStore»
+                  (.node n%"v8::V8::SetFlagsFromCommandLine" «v8::V8::SetFlagsFromCommandLine»
+                    (.node n%"v8::UnboundScript::GetSourceURL" «v8::UnboundScript::GetSourceURL»
+                      (.node n%"v8::String::ContainsOnlyOneByte" «v8::String::ContainsOnlyOneByte»
                         .leaf .leaf) .leaf)
-                    (.node n%"v8::ArrayBufferView::GetContents" «v8::ArrayBufferView::GetContents»
-                      (.node n%"v8::ArrayBuffer::GetBackingStore" «v8::ArrayBuffer::GetBackingStore»
+                    (.node n%"v8::intercepted::GetOwnProperty" «v8::intercepted::GetOwnProperty»
+                      (.node n%"v8::ValueSerializer::WriteValue" «v8::ValueSerializer::WriteValue»
                         .leaf .leaf) .leaf))
-                  (.node n%"v8::Object::GetCreationContext()" «v8::Object::GetCreationContext()»
-                    (.node n%"v8::Isolate::SetMicrotasksPolicy" «v8::Isolate::SetMicrotasksPolicy»
-                      (.node n%"v8::Isolate::HasPendingException" «v8::Isolate::HasPendingException»
+                  (.node n%"v8::Isolate::HasPendingException" «v8::Isolate::HasPendingException»
+                    (.node n%"v8::CFunctionInfo::CFunctionInfo" «v8::CFunctionInfo::CFunctionInfo»
+                      (.node n%"v8::ArrayBufferView::GetContents" «v8::ArrayBufferView::GetContents»
                         .leaf .leaf) .leaf)
-                    (.node n%"v8::Object::HasRealNamedProperty" «v8::Object::HasRealNamedProperty»
-                      (.node n%"v8::Object::GetRealNamedProperty" «v8::Object::GetRealNamedProperty»
+                    (.node n%"v8::Object::GetCreationContext()" «v8::Object::GetCreationContext()»
+                      (.node n%"v8::Isolate::SetMicrotasksPolicy" «v8::Isolate::SetMicrotasksPolicy»
                         .leaf .leaf) .leaf)))))
-            (.node n%"v8_inspector::V8Inspector::create" «v8_inspector::V8Inspector::create»
-              (.node n%"v8::Object::SetNativeDataProperty" «v8::Object::SetNativeDataProperty»
-                (.node n%"v8::intercepted::OwnPropertyKeys" «v8::intercepted::OwnPropertyKeys»
-                  (.node n%"v8::ValueSerializer::WriteHeader" «v8::ValueSerializer::WriteHeader»
-                    (.node n%"v8::ValueDeserializer::ReadValue" «v8::ValueDeserializer::ReadValue»
-                      (.node n%"v8::PropertyDescriptor::writable" «v8::PropertyDescriptor::writable»
+            (.node n%"v8::ValueDeserializer::ReadUint32" «v8::ValueDeserializer::ReadUint32»
+              (.node n%"v8::Isolate::SetFatalErrorHandler" «v8::Isolate::SetFatalErrorHandler»
+                (.node n%"v8::ValueSerializer::WriteUint32" «v8::ValueSerializer::WriteUint32»
+                  (.node n%"v8::ValueDeserializer::ReadValue" «v8::ValueDeserializer::ReadValue»
+                    (.node n%"v8::Object::InternalFieldCount()" «v8::Object::InternalFieldCount()»
+                      (.node n%"v8::Object::HasRealNamedProperty" «v8::Object::HasRealNamedProperty»
                         .leaf .leaf)
-                      (.node n%"v8::ValueSerializer::WriteDouble" «v8::ValueSerializer::WriteDouble»
+                      (.node n%"v8::PropertyDescriptor::writable" «v8::PropertyDescriptor::writable»
                         .leaf .leaf))
-                    (.node n%"v8::ValueSerializer::WriteUint64" «v8::ValueSerializer::WriteUint64»
-                      (.node n%"v8::ValueSerializer::WriteUint32" «v8::ValueSerializer::WriteUint32»
+                    (.node n%"v8::ValueSerializer::WriteHeader" «v8::ValueSerializer::WriteHeader»
+                      (.node n%"v8::ValueSerializer::WriteDouble" «v8::ValueSerializer::WriteDouble»
                         .leaf .leaf) .leaf))
-                  (.node n%"v8::FunctionTemplate::HasInstance" «v8::FunctionTemplate::HasInstance»
-                    (.node n%"v8::FunctionTemplate::GetFunction" «v8::FunctionTemplate::GetFunction»
-                      (.node n%"v8::ArrayBufferView::CopyContents"
-                        «v8::ArrayBufferView::CopyContents» .leaf .leaf) .leaf)
-                    (.node n%"v8::Module::CreateSyntheticModule" «v8::Module::CreateSyntheticModule»
-                      (.node n%"v8::Isolate::SetFatalErrorHandler"
-                        «v8::Isolate::SetFatalErrorHandler» .leaf .leaf) .leaf)))
-                (.node n%"v8::Template::SetLazyDataProperty" «v8::Template::SetLazyDataProperty»
-                  (.node n%"v8::SharedArrayBuffer::ByteLength" «v8::SharedArrayBuffer::ByteLength»
-                    (.node n%"v8::PropertyDescriptor::has_value" «v8::PropertyDescriptor::has_value»
-                      (.node n%"v8::Promise::Resolver::GetPromise"
-                        «v8::Promise::Resolver::GetPromise» .leaf .leaf) .leaf)
-                    (.node n%"v8::Template::SetAccessorProperty" «v8::Template::SetAccessorProperty»
-                      (.node n%"v8::StackTrace::CurrentStackTrace"
-                        «v8::StackTrace::CurrentStackTrace» .leaf .leaf) .leaf))
-                  (.node n%"v8::ValueDeserializer::ReadHeader" «v8::ValueDeserializer::ReadHeader»
-                    (.node n%"v8::ValueDeserializer::ReadDouble" «v8::ValueDeserializer::ReadDouble»
-                      (.node n%"v8::V8::SetFlagsFromString(char*)"
-                        «v8::V8::SetFlagsFromString(char*)» .leaf .leaf) .leaf)
-                    (.node n%"v8::ValueDeserializer::ReadUint64" «v8::ValueDeserializer::ReadUint64»
-                      (.node n%"v8::ValueDeserializer::ReadUint32"
-                        «v8::ValueDeserializer::ReadUint32» .leaf .leaf) .leaf))))
-              (.node n%"v8::intercepted::DefineOwnProperty" «v8::intercepted::DefineOwnProperty»
-                (.node n%"v8::PromiseRejectMessage::GetEvent" «v8::PromiseRejectMessage::GetEvent»
-                  (.node n%"v8::Isolate::LowMemoryNotification" «v8::Isolate::LowMemoryNotification»
-                    (.node n%"v8::HeapStatistics::HeapStatistics"
-                      «v8::HeapStatistics::HeapStatistics»
-                      (.node n%"v8::FunctionTemplate::SetClassName"
-                        «v8::FunctionTemplate::SetClassName» .leaf .leaf) .leaf)
-                    (.node n%"v8::Module::GetUnboundModuleScript"
-                      «v8::Module::GetUnboundModuleScript»
-                      (.node n%"v8::Message::GetScriptResourceName"
-                        «v8::Message::GetScriptResourceName» .leaf .leaf) .leaf))
-                  (.node n%"v8::String::ValueView::is_one_byte" «v8::String::ValueView::is_one_byte»
-                    (.node n%"v8::PropertyDescriptor::enumerable"
-                      «v8::PropertyDescriptor::enumerable»
-                      (.node n%"v8::PromiseRejectMessage::GetValue"
-                        «v8::PromiseRejectMessage::GetValue» .leaf .leaf) .leaf)
-                    (.node n%"v8::ValueSerializer::WriteRawBytes"
-                      «v8::ValueSerializer::WriteRawBytes»
-                      (.node n%"v8::Value::IsModuleNamespaceObject"
-                        «v8::Value::IsModuleNamespaceObject» .leaf .leaf) .leaf)))
-                (.node n%"v8::Isolate::GetHeapSpaceStatistics" «v8::Isolate::GetHeapSpaceStatistics»
-                  (.node n%"v8::Context::GetExtrasBindingObject"
-                    «v8::Context::GetExtrasBindingObject»
-                    (.node n%"v8_inspector::StringBuffer::string"
-                      «v8_inspector::StringBuffer::string»
-                      (.node n%"v8_inspector::StringBuffer::create"
-                        «v8_inspector::StringBuffer::create» .leaf .leaf) .leaf)
-                    (.node n%"v8::ExternalMemoryAccounter::Update"
-                      «v8::ExternalMemoryAccounter::Update»
-                      (.node n%"v8::DictionaryTemplate::NewInstance"
-                        «v8::DictionaryTemplate::NewInstance» .leaf .leaf) .leaf))
-                  (.node n%"v8::ScriptCompiler::CompileFunction"
-                    «v8::ScriptCompiler::CompileFunction»
-                    (.node n%"v8::MemorySpan::Iterator::operator*"
-                      «v8::MemorySpan::Iterator::operator*»
-                      (.node n%"v8::Isolate::IsExecutionTerminating"
-                        «v8::Isolate::IsExecutionTerminating» .leaf .leaf) .leaf)
-                    (.node n%"v8::ValueDeserializer::ReadRawBytes"
-                      «v8::ValueDeserializer::ReadRawBytes»
-                      (.node n%"v8::Template::SetNativeDataProperty"
-                        «v8::Template::SetNativeDataProperty» .leaf .leaf) .leaf)))))))
+                  (.node n%"v8::ArrayBufferView::CopyContents" «v8::ArrayBufferView::CopyContents»
+                    (.node n%"v8::intercepted::OwnPropertyKeys" «v8::intercepted::OwnPropertyKeys»
+                      (.node n%"v8::ValueSerializer::WriteUint64" «v8::ValueSerializer::WriteUint64»
+                        .leaf .leaf) .leaf)
+                    (.node n%"v8::FunctionTemplate::HasInstance" «v8::FunctionTemplate::HasInstance»
+                      (.node n%"v8::FunctionTemplate::GetFunction"
+                        «v8::FunctionTemplate::GetFunction» .leaf .leaf) .leaf)))
+                (.node n%"v8::StackTrace::CurrentStackTrace" «v8::StackTrace::CurrentStackTrace»
+                  (.node n%"v8::Promise::Resolver::GetPromise" «v8::Promise::Resolver::GetPromise»
+                    (.node n%"v8::Object::SetNativeDataProperty" «v8::Object::SetNativeDataProperty»
+                      (.node n%"v8::Module::CreateSyntheticModule"
+                        «v8::Module::CreateSyntheticModule» .leaf .leaf) .leaf)
+                    (.node n%"v8::SharedArrayBuffer::ByteLength" «v8::SharedArrayBuffer::ByteLength»
+                      (.node n%"v8::PropertyDescriptor::has_value"
+                        «v8::PropertyDescriptor::has_value» .leaf .leaf) .leaf))
+                  (.node n%"v8::V8::SetFlagsFromString(char*)" «v8::V8::SetFlagsFromString(char*)»
+                    (.node n%"v8::Template::SetLazyDataProperty" «v8::Template::SetLazyDataProperty»
+                      (.node n%"v8::Template::SetAccessorProperty"
+                        «v8::Template::SetAccessorProperty» .leaf .leaf) .leaf)
+                    (.node n%"v8::ValueDeserializer::ReadHeader" «v8::ValueDeserializer::ReadHeader»
+                      (.node n%"v8::ValueDeserializer::ReadDouble"
+                        «v8::ValueDeserializer::ReadDouble» .leaf .leaf) .leaf))))
+              (.node n%"v8::ValueSerializer::WriteRawBytes" «v8::ValueSerializer::WriteRawBytes»
+                (.node n%"v8::Module::GetUnboundModuleScript" «v8::Module::GetUnboundModuleScript»
+                  (.node n%"v8::FunctionTemplate::SetClassName" «v8::FunctionTemplate::SetClassName»
+                    (.node n%"v8_inspector::V8Inspector::create" «v8_inspector::V8Inspector::create»
+                      (.node n%"v8::ValueDeserializer::ReadUint64"
+                        «v8::ValueDeserializer::ReadUint64» .leaf .leaf) .leaf)
+                    (.node n%"v8::Message::GetScriptResourceName"
+                      «v8::Message::GetScriptResourceName»
+                      (.node n%"v8::Isolate::LowMemoryNotification"
+                        «v8::Isolate::LowMemoryNotification» .leaf .leaf) .leaf))
+                  (.node n%"v8::PropertyDescriptor::enumerable" «v8::PropertyDescriptor::enumerable»
+                    (.node n%"v8::PromiseRejectMessage::GetValue"
+                      «v8::PromiseRejectMessage::GetValue»
+                      (.node n%"v8::PromiseRejectMessage::GetEvent"
+                        «v8::PromiseRejectMessage::GetEvent» .leaf .leaf) .leaf)
+                    (.node n%"v8::Value::IsModuleNamespaceObject"
+                      «v8::Value::IsModuleNamespaceObject»
+                      (.node n%"v8::String::ValueView::is_one_byte"
+                        «v8::String::ValueView::is_one_byte» .leaf .leaf) .leaf)))
+                (.node n%"v8::ExternalMemoryAccounter::Update" «v8::ExternalMemoryAccounter::Update»
+                  (.node n%"v8_inspector::StringBuffer::string" «v8_inspector::StringBuffer::string»
+                    (.node n%"v8_inspector::StringBuffer::create"
+                      «v8_inspector::StringBuffer::create»
+                      (.node n%"v8::intercepted::DefineOwnProperty"
+                        «v8::intercepted::DefineOwnProperty» .leaf .leaf) .leaf)
+                    (.node n%"v8::DictionaryTemplate::NewInstance"
+                      «v8::DictionaryTemplate::NewInstance»
+                      (.node n%"v8::Context::GetExtrasBindingObject"
+                        «v8::Context::GetExtrasBindingObject» .leaf .leaf) .leaf))
+                  (.node n%"v8::MemorySpan::Iterator::operator*"
+                    «v8::MemorySpan::Iterator::operator*»
+                    (.node n%"v8::Isolate::IsExecutionTerminating"
+                      «v8::Isolate::IsExecutionTerminating»
+                      (.node n%"v8::Isolate::GetHeapSpaceStatistics"
+                        «v8::Isolate::GetHeapSpaceStatistics» .leaf .leaf) .leaf)
+                    (.node n%"v8::Template::SetNativeDataProperty"
+                      «v8::Template::SetNativeDataProperty»
+                      (.node n%"v8::ScriptCompiler::CompileFunction"
+                        «v8::ScriptCompiler::CompileFunction» .leaf .leaf) .leaf)))))))
         (.node n%"v8::Isolate::AutomaticallyRestoreInitialHeapLimit"
           «v8::Isolate::AutomaticallyRestoreInitialHeapLimit»
-          (.node n%"v8::Isolate::SetPrepareStackTraceCallback"
-            «v8::Isolate::SetPrepareStackTraceCallback»
-            (.node n%"v8::ModuleRequest::GetImportAttributes"
-              «v8::ModuleRequest::GetImportAttributes»
-              (.node n%"v8::ExternalMemoryAccounter::Increase"
-                «v8::ExternalMemoryAccounter::Increase»
-                (.node n%"v8::TryCatch::TryCatch(v8::Isolate*)"
-                  «v8::TryCatch::TryCatch(v8::Isolate*)»
-                  (.node n%"v8::PromiseRejectMessage::GetPromise"
-                    «v8::PromiseRejectMessage::GetPromise»
-                    (.node n%"v8::Module::SetSyntheticModuleExport"
-                      «v8::Module::SetSyntheticModuleExport»
-                      (.node n%"v8::IsolateGroup::CanCreateNewGroups"
-                        «v8::IsolateGroup::CanCreateNewGroups» .leaf .leaf)
-                      (.node n%"v8::Object::GetOwnPropertyDescriptor"
-                        «v8::Object::GetOwnPropertyDescriptor» .leaf .leaf))
-                    (.node n%"v8::PropertyDescriptor::has_writable"
-                      «v8::PropertyDescriptor::has_writable»
-                      (.node n%"v8::PropertyDescriptor::configurable"
-                        «v8::PropertyDescriptor::configurable» .leaf .leaf) .leaf))
-                  (.node n%"v8::Array::New(v8::Isolate*, int32_t)"
-                    «v8::Array::New(v8::Isolate*, int32_t)»
-                    (.node n%"cppgc::internal::BasicPersistent::Get"
-                      «cppgc::internal::BasicPersistent::Get»
-                      (.node n%"v8::V8::EnableWebAssemblyTrapHandler"
-                        «v8::V8::EnableWebAssemblyTrapHandler» .leaf .leaf) .leaf)
-                    (.node n%"v8::ExternalMemoryAccounter::Decrease"
-                      «v8::ExternalMemoryAccounter::Decrease»
-                      (.node n%"v8::ArrayBuffer::CopyArrayBufferBytes"
-                        «v8::ArrayBuffer::CopyArrayBufferBytes» .leaf .leaf) .leaf)))
-                (.node n%"v8::MicrotaskQueue::PerformCheckpoint"
-                  «v8::MicrotaskQueue::PerformCheckpoint»
-                  (.node n%"v8::Isolate::SetPromiseRejectCallback"
-                    «v8::Isolate::SetPromiseRejectCallback»
-                    (.node n%"v8::Isolate::CancelTerminateExecution"
-                      «v8::Isolate::CancelTerminateExecution»
-                      (.node n%"v8::Isolate::AddNearHeapLimitCallback"
-                        «v8::Isolate::AddNearHeapLimitCallback» .leaf .leaf) .leaf)
-                    (.node n%"v8::MemorySpan::Iterator::operator<=>"
-                      «v8::MemorySpan::Iterator::operator<=>»
-                      (.node n%"v8::Isolate::SetWasmStreamingCallback"
-                        «v8::Isolate::SetWasmStreamingCallback» .leaf .leaf) .leaf))
-                  (.node n%"v8::ValueSerializer::~ValueSerializer"
-                    «v8::ValueSerializer::~ValueSerializer»
-                    (.node n%"v8::UnboundModuleScript::GetSourceURL"
-                      «v8::UnboundModuleScript::GetSourceURL»
-                      (.node n%"v8::String::GetExternalStringResource"
-                        «v8::String::GetExternalStringResource» .leaf .leaf) .leaf)
-                    (.node n%"v8::MemorySpan::Iterator::operator++()"
-                      «v8::MemorySpan::Iterator::operator++()»
-                      (.node n%"v8::FunctionTemplate::InstanceTemplate"
-                        «v8::FunctionTemplate::InstanceTemplate» .leaf .leaf) .leaf))))
-              (.node n%"v8_inspector::V8Inspector::idleFinished"
-                «v8_inspector::V8Inspector::idleFinished»
-                (.node n%"v8::FunctionTemplate::ReadOnlyPrototype"
-                  «v8::FunctionTemplate::ReadOnlyPrototype»
-                  (.node n%"v8::UnboundScript::GetSourceMappingURL"
-                    «v8::UnboundScript::GetSourceMappingURL»
-                    (.node n%"v8::PropertyDescriptor::set_enumerable"
-                      «v8::PropertyDescriptor::set_enumerable»
-                      (.node n%"v8::PropertyDescriptor::has_enumerable"
-                        «v8::PropertyDescriptor::has_enumerable» .leaf .leaf)
+          (.node n%"v8::Isolate::CreateParams::CreateParams()"
+            «v8::Isolate::CreateParams::CreateParams()»
+            (.node n%"v8::MemorySpan::Iterator::operator++()"
+              «v8::MemorySpan::Iterator::operator++()»
+              (.node n%"v8::ExternalMemoryAccounter::Decrease"
+                «v8::ExternalMemoryAccounter::Decrease»
+                (.node n%"v8::PropertyDescriptor::has_writable"
+                  «v8::PropertyDescriptor::has_writable»
+                  (.node n%"v8::Object::GetOwnPropertyDescriptor"
+                    «v8::Object::GetOwnPropertyDescriptor»
+                    (.node n%"v8::IsolateGroup::CanCreateNewGroups"
+                      «v8::IsolateGroup::CanCreateNewGroups»
+                      (.node n%"v8::FunctionCallbackInfo::operator[]"
+                        «v8::FunctionCallbackInfo::operator[]» .leaf .leaf)
+                      (.node n%"v8::Module::SetSyntheticModuleExport"
+                        «v8::Module::SetSyntheticModuleExport» .leaf .leaf))
+                    (.node n%"v8::PropertyDescriptor::configurable"
+                      «v8::PropertyDescriptor::configurable»
+                      (.node n%"v8::PromiseRejectMessage::GetPromise"
+                        «v8::PromiseRejectMessage::GetPromise» .leaf .leaf) .leaf))
+                  (.node n%"cppgc::internal::BasicPersistent::Get"
+                    «cppgc::internal::BasicPersistent::Get»
+                    (.node n%"v8::V8::EnableWebAssemblyTrapHandler"
+                      «v8::V8::EnableWebAssemblyTrapHandler»
+                      (.node n%"v8::TryCatch::TryCatch(v8::Isolate*)"
+                        «v8::TryCatch::TryCatch(v8::Isolate*)» .leaf .leaf) .leaf)
+                    (.node n%"v8::ArrayBuffer::CopyArrayBufferBytes"
+                      «v8::ArrayBuffer::CopyArrayBufferBytes»
+                      (.node n%"v8::Array::New(v8::Isolate*, int32_t)"
+                        «v8::Array::New(v8::Isolate*, int32_t)» .leaf .leaf) .leaf)))
+                (.node n%"v8::MemorySpan::Iterator::operator<=>"
+                  «v8::MemorySpan::Iterator::operator<=>»
+                  (.node n%"v8::Isolate::CancelTerminateExecution"
+                    «v8::Isolate::CancelTerminateExecution»
+                    (.node n%"v8::Isolate::AddNearHeapLimitCallback"
+                      «v8::Isolate::AddNearHeapLimitCallback»
+                      (.node n%"v8::ExternalMemoryAccounter::Increase"
+                        «v8::ExternalMemoryAccounter::Increase» .leaf .leaf) .leaf)
+                    (.node n%"v8::Isolate::SetWasmStreamingCallback"
+                      «v8::Isolate::SetWasmStreamingCallback»
+                      (.node n%"v8::Isolate::SetPromiseRejectCallback"
+                        «v8::Isolate::SetPromiseRejectCallback» .leaf .leaf) .leaf))
+                  (.node n%"v8::UnboundModuleScript::GetSourceURL"
+                    «v8::UnboundModuleScript::GetSourceURL»
+                    (.node n%"v8::String::GetExternalStringResource"
+                      «v8::String::GetExternalStringResource»
+                      (.node n%"v8::MicrotaskQueue::PerformCheckpoint"
+                        «v8::MicrotaskQueue::PerformCheckpoint» .leaf .leaf) .leaf)
+                    (.node n%"v8::FunctionTemplate::InstanceTemplate"
+                      «v8::FunctionTemplate::InstanceTemplate»
+                      (.node n%"v8::ValueSerializer::~ValueSerializer"
+                        «v8::ValueSerializer::~ValueSerializer» .leaf .leaf) .leaf))))
+              (.node n%"v8::Script::Run(v8::Local<v8::Context>)"
+                «v8::Script::Run(v8::Local<v8::Context>)»
+                (.node n%"v8_inspector::V8Inspector::idleStarted"
+                  «v8_inspector::V8Inspector::idleStarted»
+                  (.node n%"v8::PropertyDescriptor::set_enumerable"
+                    «v8::PropertyDescriptor::set_enumerable»
+                    (.node n%"v8::PropertyDescriptor::has_enumerable"
+                      «v8::PropertyDescriptor::has_enumerable»
+                      (.node n%"v8::ModuleRequest::GetImportAttributes"
+                        «v8::ModuleRequest::GetImportAttributes» .leaf .leaf) .leaf)
+                    (.node n%"v8::UnboundScript::GetSourceMappingURL"
+                      «v8::UnboundScript::GetSourceMappingURL»
                       (.node n%"v8::SharedArrayBuffer::GetBackingStore"
-                        «v8::SharedArrayBuffer::GetBackingStore» .leaf .leaf))
-                    (.node n%"v8::FunctionTemplate::PrototypeTemplate"
-                      «v8::FunctionTemplate::PrototypeTemplate»
-                      (.node n%"v8_inspector::V8Inspector::idleStarted"
-                        «v8_inspector::V8Inspector::idleStarted» .leaf .leaf) .leaf))
-                  (.node n%"v8::Object::GetCreationContextChecked()"
-                    «v8::Object::GetCreationContextChecked()»
-                    (.node n%"v8::Isolate::Scope::Scope(v8::Isolate*)"
-                      «v8::Isolate::Scope::Scope(v8::Isolate*)»
-                      (.node n%"v8::Isolate::Allocate(v8::IsolateGroup)"
-                        «v8::Isolate::Allocate(v8::IsolateGroup)» .leaf .leaf) .leaf)
-                    (.node n%"v8::UnboundScript::BindToCurrentContext"
-                      «v8::UnboundScript::BindToCurrentContext»
-                      (.node n%"v8::Script::Run(v8::Local<v8::Context>)"
-                        «v8::Script::Run(v8::Local<v8::Context>)» .leaf .leaf) .leaf)))
-                (.node n%"v8::ValueSerializer::TransferArrayBuffer"
-                  «v8::ValueSerializer::TransferArrayBuffer»
-                  (.node n%"v8::PropertyDescriptor::set_configurable"
-                    «v8::PropertyDescriptor::set_configurable»
-                    (.node n%"v8::PropertyDescriptor::has_configurable"
-                      «v8::PropertyDescriptor::has_configurable»
-                      (.node n%"v8::Isolate::RemoveNearHeapLimitCallback"
-                        «v8::Isolate::RemoveNearHeapLimitCallback» .leaf .leaf) .leaf)
-                    (.node n%"v8::ScriptCompiler::CompileUnboundScript"
-                      «v8::ScriptCompiler::CompileUnboundScript»
-                      (.node n%"v8::ScriptCompiler::CachedDataVersionTag"
-                        «v8::ScriptCompiler::CachedDataVersionTag» .leaf .leaf) .leaf))
-                  (.node n%"v8::HeapProfiler::StopTrackingHeapObjects"
-                    «v8::HeapProfiler::StopTrackingHeapObjects»
-                    (.node n%"v8::setContinuationPreservedEmbedderData"
-                      «v8::setContinuationPreservedEmbedderData»
-                      (.node n%"v8::getContinuationPreservedEmbedderData"
-                        «v8::getContinuationPreservedEmbedderData» .leaf .leaf) .leaf)
-                    (.node n%"v8::Isolate::GetEnteredOrMicrotaskContext"
-                      «v8::Isolate::GetEnteredOrMicrotaskContext»
-                      (.node n%"v8::Isolate::CreateParams::CreateParams()"
-                        «v8::Isolate::CreateParams::CreateParams()» .leaf .leaf) .leaf)))))
+                        «v8::SharedArrayBuffer::GetBackingStore» .leaf .leaf) .leaf))
+                  (.node n%"v8::Isolate::Allocate(v8::IsolateGroup)"
+                    «v8::Isolate::Allocate(v8::IsolateGroup)»
+                    (.node n%"v8::FunctionTemplate::ReadOnlyPrototype"
+                      «v8::FunctionTemplate::ReadOnlyPrototype»
+                      (.node n%"v8::FunctionTemplate::PrototypeTemplate"
+                        «v8::FunctionTemplate::PrototypeTemplate» .leaf .leaf) .leaf)
+                    (.node n%"v8::Object::GetCreationContextChecked()"
+                      «v8::Object::GetCreationContextChecked()»
+                      (.node n%"v8::Isolate::Scope::Scope(v8::Isolate*)"
+                        «v8::Isolate::Scope::Scope(v8::Isolate*)» .leaf .leaf) .leaf)))
+                (.node n%"v8::ScriptCompiler::CachedDataVersionTag"
+                  «v8::ScriptCompiler::CachedDataVersionTag»
+                  (.node n%"v8::Isolate::RemoveNearHeapLimitCallback"
+                    «v8::Isolate::RemoveNearHeapLimitCallback»
+                    (.node n%"v8_inspector::V8Inspector::idleFinished"
+                      «v8_inspector::V8Inspector::idleFinished»
+                      (.node n%"v8::UnboundScript::BindToCurrentContext"
+                        «v8::UnboundScript::BindToCurrentContext» .leaf .leaf) .leaf)
+                    (.node n%"v8::PropertyDescriptor::set_configurable"
+                      «v8::PropertyDescriptor::set_configurable»
+                      (.node n%"v8::PropertyDescriptor::has_configurable"
+                        «v8::PropertyDescriptor::has_configurable» .leaf .leaf) .leaf))
+                  (.node n%"v8::getContinuationPreservedEmbedderData"
+                    «v8::getContinuationPreservedEmbedderData»
+                    (.node n%"v8::ValueSerializer::TransferArrayBuffer"
+                      «v8::ValueSerializer::TransferArrayBuffer»
+                      (.node n%"v8::ScriptCompiler::CompileUnboundScript"
+                        «v8::ScriptCompiler::CompileUnboundScript» .leaf .leaf) .leaf)
+                    (.node n%"v8::HeapProfiler::StopTrackingHeapObjects"
+                      «v8::HeapProfiler::StopTrackingHeapObjects»
+                      (.node n%"v8::setContinuationPreservedEmbedderData"
+                        «v8::setContinuationPreservedEmbedderData» .leaf .leaf) .leaf)))))
             (.node n%"v8::Object::SetAlignedPointerInInternalField"
               «v8::Object::SetAlignedPointerInInternalField»
-              (.node n%"v8_inspector::V8ContextInfo::V8ContextInfo"
-                «v8_inspector::V8ContextInfo::V8ContextInfo»
-                (.node n%"v8::HandleScope::HandleScope(v8::Isolate*)"
-                  «v8::HandleScope::HandleScope(v8::Isolate*)»
-                  (.node n%"v8::api_internal::GetFunctionTemplateData"
-                    «v8::api_internal::GetFunctionTemplateData»
-                    (.node n%"v8::ScriptCompiler::Source::GetCachedData"
-                      «v8::ScriptCompiler::Source::GetCachedData»
+              (.node n%"v8::ValueDeserializer::TransferArrayBuffer"
+                «v8::ValueDeserializer::TransferArrayBuffer»
+                (.node n%"v8_inspector::V8Inspector::contextCreated"
+                  «v8_inspector::V8Inspector::contextCreated»
+                  (.node n%"v8::ScriptCompiler::Source::GetCachedData"
+                    «v8::ScriptCompiler::Source::GetCachedData»
+                    (.node n%"v8::Isolate::SetPrepareStackTraceCallback"
+                      «v8::Isolate::SetPrepareStackTraceCallback»
+                      (.node n%"v8::Isolate::GetEnteredOrMicrotaskContext"
+                        «v8::Isolate::GetEnteredOrMicrotaskContext» .leaf .leaf)
                       (.node n%"v8::ObjectTemplate::SetInternalFieldCount"
-                        «v8::ObjectTemplate::SetInternalFieldCount» .leaf .leaf)
+                        «v8::ObjectTemplate::SetInternalFieldCount» .leaf .leaf))
+                    (.node n%"v8::api_internal::GetFunctionTemplateData"
+                      «v8::api_internal::GetFunctionTemplateData»
                       (.node n%"v8::ValueDeserializer::~ValueDeserializer"
-                        «v8::ValueDeserializer::~ValueDeserializer» .leaf .leaf))
-                    (.node n%"v8::Context::GetNumberOfEmbedderDataFields"
-                      «v8::Context::GetNumberOfEmbedderDataFields»
-                      (.node n%"v8_inspector::V8Inspector::contextCreated"
-                        «v8_inspector::V8Inspector::contextCreated» .leaf .leaf) .leaf))
-                  (.node n%"v8::Object::GetRealNamedPropertyAttributes"
-                    «v8::Object::GetRealNamedPropertyAttributes»
-                    (.node n%"v8::HeapProfiler::StartTrackingHeapObjects"
-                      «v8::HeapProfiler::StartTrackingHeapObjects»
-                      (.node n%"v8::HeapCodeStatistics::HeapCodeStatistics"
-                        «v8::HeapCodeStatistics::HeapCodeStatistics» .leaf .leaf) .leaf)
-                    (.node n%"v8::ValueDeserializer::TransferArrayBuffer"
-                      «v8::ValueDeserializer::TransferArrayBuffer»
-                      (.node n%"v8::ResourceConstraints::ConfigureDefaults"
-                        «v8::ResourceConstraints::ConfigureDefaults» .leaf .leaf) .leaf)))
-                (.node n%"v8::V8::SetFlagsFromString(char*, uint64_t)"
-                  «v8::V8::SetFlagsFromString(char*, uint64_t)»
-                  (.node n%"v8::Module::GetStalledTopLevelAwaitMessages"
-                    «v8::Module::GetStalledTopLevelAwaitMessages»
-                    (.node n%"v8::Context::AllowCodeGenerationFromStrings"
-                      «v8::Context::AllowCodeGenerationFromStrings»
-                      (.node n%"v8::CFunction::ArgUnwrap<R(Args...)*>::Make"
-                        «v8::CFunction::ArgUnwrap<R(Args...)*>::Make» .leaf .leaf) .leaf)
-                    (.node n%"v8::V8::GetWasmMemoryReservationSizeInBytes"
-                      «v8::V8::GetWasmMemoryReservationSizeInBytes»
-                      (.node n%"v8::SharedArrayBuffer::CopyArrayBufferBytes"
-                        «v8::SharedArrayBuffer::CopyArrayBufferBytes» .leaf .leaf) .leaf))
-                  (.node n%"v8_inspector::V8Inspector::asyncTaskStarted"
-                    «v8_inspector::V8Inspector::asyncTaskStarted»
-                    (.node n%"v8::ValueSerializer::Delegate::IsHostObject"
-                      «v8::ValueSerializer::Delegate::IsHostObject»
-                      (.node n%"v8::ValueDeserializer::GetWireFormatVersion"
-                        «v8::ValueDeserializer::GetWireFormatVersion» .leaf .leaf) .leaf)
-                    (.node n%"v8::HeapSpaceStatistics::HeapSpaceStatistics"
-                      «v8::HeapSpaceStatistics::HeapSpaceStatistics»
-                      (.node n%"v8_inspector::V8Inspector::contextDestroyed"
-                        «v8_inspector::V8Inspector::contextDestroyed» .leaf .leaf) .leaf))))
+                        «v8::ValueDeserializer::~ValueDeserializer» .leaf .leaf) .leaf))
+                  (.node n%"v8::HeapProfiler::StartTrackingHeapObjects"
+                    «v8::HeapProfiler::StartTrackingHeapObjects»
+                    (.node n%"v8::HandleScope::HandleScope(v8::Isolate*)"
+                      «v8::HandleScope::HandleScope(v8::Isolate*)»
+                      (.node n%"v8::Context::GetNumberOfEmbedderDataFields"
+                        «v8::Context::GetNumberOfEmbedderDataFields» .leaf .leaf) .leaf)
+                    (.node n%"v8::ResourceConstraints::ConfigureDefaults"
+                      «v8::ResourceConstraints::ConfigureDefaults»
+                      (.node n%"v8::Object::GetRealNamedPropertyAttributes"
+                        «v8::Object::GetRealNamedPropertyAttributes» .leaf .leaf) .leaf)))
+                (.node n%"v8::V8::GetWasmMemoryReservationSizeInBytes"
+                  «v8::V8::GetWasmMemoryReservationSizeInBytes»
+                  (.node n%"v8::Context::AllowCodeGenerationFromStrings"
+                    «v8::Context::AllowCodeGenerationFromStrings»
+                    (.node n%"v8::CFunction::ArgUnwrap<R(Args...)*>::Make"
+                      «v8::CFunction::ArgUnwrap<R(Args...)*>::Make»
+                      (.node n%"v8_inspector::V8ContextInfo::V8ContextInfo"
+                        «v8_inspector::V8ContextInfo::V8ContextInfo» .leaf .leaf) .leaf)
+                    (.node n%"v8::SharedArrayBuffer::CopyArrayBufferBytes"
+                      «v8::SharedArrayBuffer::CopyArrayBufferBytes»
+                      (.node n%"v8::Module::GetStalledTopLevelAwaitMessages"
+                        «v8::Module::GetStalledTopLevelAwaitMessages» .leaf .leaf) .leaf))
+                  (.node n%"v8::ValueSerializer::Delegate::IsHostObject"
+                    «v8::ValueSerializer::Delegate::IsHostObject»
+                    (.node n%"v8::ValueDeserializer::GetWireFormatVersion"
+                      «v8::ValueDeserializer::GetWireFormatVersion»
+                      (.node n%"v8::V8::SetFlagsFromString(char*, uint64_t)"
+                        «v8::V8::SetFlagsFromString(char*, uint64_t)» .leaf .leaf) .leaf)
+                    (.node n%"v8_inspector::V8Inspector::contextDestroyed"
+                      «v8_inspector::V8Inspector::contextDestroyed»
+                      (.node n%"v8_inspector::V8Inspector::asyncTaskStarted"
+                        «v8_inspector::V8Inspector::asyncTaskStarted» .leaf .leaf) .leaf))))
               (.node n%"v8::TracingController::GetCategoryGroupEnabled"
                 «v8::TracingController::GetCategoryGroupEnabled»
                 (.node n%"v8::ArrayBuffer::Detach(v8::Local<v8::Value>)"
@@ -1172,6 +1167,7 @@ def v8 : Program :=
       «HostRequiresGlobalObject»,
       «HostCreateGlobalObject»,
       «HostRequiresGlobalThis»,
+      «HostCreateGlobalThis»,
       «HostEnqueueFinalizationRegistryCleanupJob»,
       «HostResizeArrayBuffer»,
       «HostGrowSharedArrayBuffer»,

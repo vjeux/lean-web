@@ -76,7 +76,7 @@ fn run(args: &[String]) -> Result<bool> {
             let program = kept::reached(package, source, &refused, || {
                 functions::reached(&Clang::new(package, source, &scratch)?, source, &refused)
             })?;
-            units::lines(&list, source, &program, &units::places_there()?)
+            units::lines(&list, source, &program, &units::There::read()?)
         };
         let lines = lines();
         std::fs::remove_dir_all(&scratch).ok();
@@ -218,13 +218,13 @@ mod tests {
     fn members_lead_to_their_functions() {
         let Some((source, _)) = inputs() else { return };
         let list = List::read(&source).unwrap();
-        let there = units::places_there().unwrap();
+        let there = units::There::read().unwrap();
         // V8's headers have a function at each place that is said to be by hand.
         for ((place, _), own) in units::OF_HEADERS.iter().zip([" TryIntegralToSmi(", " Get("]) {
             let (file, line) = place.rsplit_once(':').unwrap();
             let text = std::fs::read_to_string(source.join(file)).unwrap();
             let line = text.lines().nth(line.parse::<usize>().unwrap() - 1).unwrap();
-            assert!(there.contains(*place) && line.contains(own), "{place}: {line}");
+            assert!(there.lacks(place).is_some() && line.contains(own), "{place}: {line}");
         }
         let items = units::items(&list);
         let text = std::fs::read_to_string(source.join("src/node_sockaddr.cc")).unwrap();
@@ -237,11 +237,11 @@ mod tests {
         assert_eq!(place, format!("src/node_sockaddr.cc:{}", line.unwrap() + 1));
         // A value that C++ makes goes by the function that puts it into its binding.
         let made = of("fs.statValues");
-        assert!(there.contains(&list.show(made.by.unwrap())), "{made:?}");
+        assert!(there.lacks(&list.show(made.by.unwrap())).is_some(), "{made:?}");
         // What nobody has made is refused, and nothing else.
         let is_there = |item: &units::Item| {
             let place = item.by.or(item.function.as_ref().and_then(|f| f.place));
-            place.is_some_and(|place| there.contains(&list.show(place)))
+            place.is_some_and(|place| there.lacks(&list.show(place)).is_some())
         };
         let others = items.iter().filter(|item| !matches!(item.sort, units::Sort::Constants(_)));
         let open: Vec<&str> =

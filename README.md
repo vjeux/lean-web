@@ -56,7 +56,7 @@ To try a file without a project, clone this repository, run `lake build Compress
 | [Fonts](subprojects/fonts/README.md) | `Fonts` | reads font files and gives the outlines of glyphs |
 | [Drawing](subprojects/raster/README.md) | `Raster` | exact coverage of a path, and a canvas as Chromium draws it |
 | [Images](subprojects/images/README.md) | `Images` | reads and writes PNG, APNG and JPEG with all of its processes; no other format yet |
-| [Node](lean/Node/README.md) | `Node` | what Node's own JavaScript gets from C++, as a list, and Node's own C++ and the C of libuv and HdrHistogram as Lean functions; no program runs yet |
+| [Node](lean/Node/README.md) | `Node` | Node's own C++ and the C of libuv and HdrHistogram as Lean functions, and Node's own JavaScript on them: small scripts and ES modules run, a minute each, and the language's errors have no message or stack yet. None of Node's own tests passes yet. No cryptography, network, child processes or compression |
 | [Network protocols](subprojects/net/README.md) | `Net` | the messages of TLS and DTLS, and the packets and frames of QUIC, HTTP/2, HTTP/3, WebTransport and SCTP, as bytes; the grammars of HTTP's fields, of addresses and of sessions; HTTP/1.1 and HTTP/2 with their fields and the cache, as steps of a client; no keys and no other connection yet |
 | [WebAssembly](subprojects/wasm/README.md) | `Wasm` | modules are read from text or bytes, checked and run, with the standard's definitions and arithmetic; what runs is not proved yet but for reading bytes and the arithmetic |
 | [Media codecs](subprojects/codecs/README.md) | `Codecs` | decodes AV1, VP9 and VP8, each by a program made of its own specification; no other format yet |

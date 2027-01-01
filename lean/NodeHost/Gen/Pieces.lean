@@ -246,7 +246,7 @@ def v8_Context_IsCodeGenerationFromStringsAllowed (this : Ptr) : M Bool := do
 
 /-- `v8::Context::New` -/
 def v8_Context_New (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : Ptr) (a5 : Ptr) (a6 : Ptr) (a7 : Ptr) : M Unit := do
-  let v ← call n%"v8::Context::New" [isolate, (ofPtr a1), (← atLocal a2), (← atLocal a3), (callback n%"cpp::unknown" a4), (← atObject a5), (callback n%"cpp::unknown" a6), (callback n%"cpp::unknown" a7)]
+  let v ← call n%"v8::Context::New" [isolate, (ofPtr a1), (← atLocal a2), (← atLocal a3), (ofPtr a4), (← atObject a5), (ofPtr a6), (ofPtr a7)]
   putLocal result v
 
 /-- `v8::Context::SetAlignedPointerInEmbedderData` -/
@@ -449,11 +449,6 @@ def v8_Function_SetName (this : Ptr) (a0 : Ptr) : M Unit := do
   let v ← call n%"v8::Function::SetName" [(← atObject this), (← atLocal a0)]
   return ()
 
-/-- `v8::HeapCodeStatistics::HeapCodeStatistics` -/
-def v8_HeapCodeStatistics_HeapCodeStatistics (this : Ptr) : M Unit := do
-  let v ← call n%"v8::HeapCodeStatistics::HeapCodeStatistics" [(← begins n%"v8::HeapCodeStatistics Record" this)]
-  return ()
-
 /-- `v8::HeapProfiler::AddBuildEmbedderGraphCallback` -/
 def v8_HeapProfiler_AddBuildEmbedderGraphCallback (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let v ← call n%"v8::HeapProfiler::AddBuildEmbedderGraphCallback" [(← atObject this), (callback n%"cpp::graph" a0), (ofPtr a1)]
@@ -467,16 +462,6 @@ def v8_HeapProfiler_RemoveBuildEmbedderGraphCallback (this : Ptr) (a0 : Ptr) (a1
 /-- `v8::HeapProfiler::StartTrackingHeapObjects` -/
 def v8_HeapProfiler_StartTrackingHeapObjects (this : Ptr) (a0 : Bool) : M Unit := do
   let v ← call n%"v8::HeapProfiler::StartTrackingHeapObjects" [(← atObject this), (.bool a0)]
-  return ()
-
-/-- `v8::HeapSpaceStatistics::HeapSpaceStatistics` -/
-def v8_HeapSpaceStatistics_HeapSpaceStatistics (this : Ptr) : M Unit := do
-  let v ← call n%"v8::HeapSpaceStatistics::HeapSpaceStatistics" [(← begins n%"v8::HeapSpaceStatistics Record" this)]
-  return ()
-
-/-- `v8::HeapStatistics::HeapStatistics` -/
-def v8_HeapStatistics_HeapStatistics (this : Ptr) : M Unit := do
-  let v ← call n%"v8::HeapStatistics::HeapStatistics" [(← begins n%"v8::HeapStatistics Record" this)]
   return ()
 
 /-- `v8::Int16Array::New` -/
@@ -594,25 +579,10 @@ def v8_Isolate_GetHashSeed (this : Ptr) : M UInt64 := do
   let v ← call n%"v8::Isolate::GetHashSeed" [isolate]
   whole v
 
-/-- `v8::Isolate::GetHeapCodeAndMetadataStatistics` -/
-def v8_Isolate_GetHeapCodeAndMetadataStatistics (this : Ptr) (a0 : Ptr) : M Bool := do
-  let v ← call n%"v8::Isolate::GetHeapCodeAndMetadataStatistics" [isolate, (ofPtr a0)]
-  truth v
-
 /-- `v8::Isolate::GetHeapProfiler` -/
 def v8_Isolate_GetHeapProfiler (this : Ptr) : M Ptr := do
   let v ← call n%"v8::Isolate::GetHeapProfiler" [isolate]
   toObject v
-
-/-- `v8::Isolate::GetHeapSpaceStatistics` -/
-def v8_Isolate_GetHeapSpaceStatistics (this : Ptr) (a0 : Ptr) (a1 : UInt64) : M Bool := do
-  let v ← call n%"v8::Isolate::GetHeapSpaceStatistics" [isolate, (ofPtr a0), (.math (.int (toInt a1)))]
-  truth v
-
-/-- `v8::Isolate::GetHeapStatistics` -/
-def v8_Isolate_GetHeapStatistics (this : Ptr) (a0 : Ptr) : M Unit := do
-  let v ← call n%"v8::Isolate::GetHeapStatistics" [isolate, (ofPtr a0)]
-  return ()
 
 /-- `v8::Isolate::HasPendingException` -/
 def v8_Isolate_HasPendingException (this : Ptr) : M Bool := do
@@ -923,6 +893,11 @@ def v8_Module_IsSourceTextModule (this : Ptr) : M Bool := do
 def v8_Module_SetSyntheticModuleExport (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   let v ← call n%"v8::Module::SetSyntheticModuleExport" [(← atObject this), isolate, (← atLocal a1), (← atLocal a2)]
   putMaybe result truth v
+
+/-- `v8::Name::GetIdentityHash` -/
+def v8_Name_GetIdentityHash (this : Ptr) : M Int32 := do
+  let v ← call n%"v8::Name::GetIdentityHash" [(← atObject this)]
+  whole v
 
 /-- `v8::Null` -/
 def v8_Null (result : Ptr) (a0 : Ptr) : M Unit := do
@@ -2229,22 +2204,29 @@ end Piece
 /-- V8, as Node's C++ calls it. -/
 def v8Api : NodeProgram.Gen.OutsideV8 where
   cppgc_InitializeProcess := Piece.cppgc_InitializeProcess
+  -- (const void *): nobody has written it
   cppgc_LivenessBroker_IsHeapObjectAliveImpl := fun _ _ => missing "cppgc::LivenessBroker::IsHeapObjectAliveImpl"
   cppgc_ShutdownProcess := Piece.cppgc_ShutdownProcess
   cppgc_internal_EnsureGCInfoIndexTrait_EnsureGCInfoIndex := Hand.classNumber
+  -- (const char *, SourceLocation): nobody has written it
   cppgc_internal_FatalImpl := fun _ _ => missing "cppgc::internal::FatalImpl"
   cppgc_internal_MakeGarbageCollectedTraitInternal_Allocate := Hand.allocateObject
   cppgc_internal_PersistentRegionBase_RefillFreeListAndAllocateNode := Hand.newNode
   cppgc_internal_PersistentRegion_IsCreationThread := Hand.isCreationThread
+  -- (const void *): nobody has written it
   cppgc_internal_TraceTraitFromInnerAddressImpl_GetTraceDescriptor := fun _ _ => missing "cppgc::internal::TraceTraitFromInnerAddressImpl::GetTraceDescriptor"
   cppgc_internal_WeakPersistentPolicy_GetPersistentRegion := Hand.regionOf
+  -- (): nobody has written it
   v8_AllocationProfile_GetRootNode := fun _ => missing "v8::AllocationProfile::GetRootNode"
+  -- (): nobody has written it
   v8_AllocationProfile_GetSamples := fun _ => missing "v8::AllocationProfile::GetSamples"
+  -- (): nobody has written it
   v8_AllocationProfile_end_AllocationProfile := fun _ => missing "v8::AllocationProfile::~AllocationProfile"
   v8_ArrayBufferView_Buffer := Piece.v8_ArrayBufferView_Buffer
   v8_ArrayBufferView_ByteLength := Piece.v8_ArrayBufferView_ByteLength
   v8_ArrayBufferView_ByteOffset := Piece.v8_ArrayBufferView_ByteOffset
   v8_ArrayBufferView_CopyContents := Piece.v8_ArrayBufferView_CopyContents
+  -- (v8::MemorySpan<uint8_t>): its steps are not written
   v8_ArrayBufferView_GetContents := fun _ _ _ => missing "v8::ArrayBufferView::GetContents"
   v8_ArrayBufferView_HasBuffer := Piece.v8_ArrayBufferView_HasBuffer
   v8_ArrayBuffer_Allocator_Allocate := Hand.allocateZeros
@@ -2289,12 +2271,15 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Boolean_Value := Piece.v8_Boolean_Value
   v8_CFunctionInfo_CFunctionInfo := Hand.functionInfo
   v8_CFunction_CFunction := Hand.fastFunction
+  -- (const CompiledWasmModule &): nobody has written it
   v8_CompiledWasmModule_CompiledWasmModule := fun _ _ => missing "v8::CompiledWasmModule::CompiledWasmModule"
   v8_Context_AllowCodeGenerationFromStrings := Piece.v8_Context_AllowCodeGenerationFromStrings
   v8_Context_Enter := Hand.enterContext
   v8_Context_Exit := Hand.exitContext
+  -- (Isolate *, size_t, DeserializeInternalFieldsCallback, ExtensionConfiguration *, MaybeLocal<Value>, MicrotaskQueue *, DeserializeContextDataCallback, DeserializeAPIWrapperCallback): nobody has written it
   v8_Context_FromSnapshot := fun _ _ _ _ _ _ _ _ _ => missing "v8::Context::FromSnapshot"
   v8_Context_GetAlignedPointerFromEmbedderData := Piece.v8_Context_GetAlignedPointerFromEmbedderData
+  -- (size_t): nobody has written it
   v8_Context_GetDataFromSnapshotOnce := fun _ _ => missing "v8::Context::GetDataFromSnapshotOnce"
   v8_Context_GetEmbedderData := Piece.v8_Context_GetEmbedderData
   v8_Context_GetExtrasBindingObject := Piece.v8_Context_GetExtrasBindingObject
@@ -2308,18 +2293,28 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Context_SetEmbedderData := Piece.v8_Context_SetEmbedderData
   v8_Context_SetPromiseHooks := Piece.v8_Context_SetPromiseHooks
   v8_Context_SetSecurityToken := Piece.v8_Context_SetSecurityToken
+  -- (): nobody has written it
   v8_ConvertableToTraceFormat_end_ConvertableToTraceFormat := fun _ => missing "v8::ConvertableToTraceFormat::~ConvertableToTraceFormat"
+  -- (cppgc::HeapStatistics::DetailLevel): nobody has written it
   v8_CppHeap_CollectStatistics := fun _ _ _ => missing "v8::CppHeap::CollectStatistics"
   v8_CppHeap_Create := Hand.createHeap
   v8_CppHeap_GetAllocationHandle := Hand.allocationHandle
+  -- (): nobody has written it
   v8_CppHeap_end_CppHeap := fun _ => missing "v8::CppHeap::~CppHeap"
+  -- (): nobody has written it
   v8_CpuProfile_Delete := fun _ => missing "v8::CpuProfile::Delete"
+  -- (OutputStream *, SerializationFormat): nobody has written it
   v8_CpuProfile_Serialize := fun _ _ _ => missing "v8::CpuProfile::Serialize"
+  -- (): nobody has written it
   v8_CpuProfiler_Dispose := fun _ => missing "v8::CpuProfiler::Dispose"
+  -- (Isolate *, CpuProfilingNamingMode, CpuProfilingLoggingMode): nobody has written it
   v8_CpuProfiler_New := fun _ _ _ => missing "v8::CpuProfiler::New"
+  -- (CpuProfilingOptions, std::unique_ptr<DiscardedSamplesDelegate>): nobody has written it
   v8_CpuProfiler_Start := fun _ _ _ _ => missing "v8::CpuProfiler::Start"
+  -- (ProfilerId): nobody has written it
   v8_CpuProfiler_Stop := fun _ _ => missing "v8::CpuProfiler::Stop"
   v8_CpuProfiler_UseDetailedSourcePositionsForProfiling := Piece.v8_CpuProfiler_UseDetailedSourcePositionsForProfiling
+  -- (CpuProfilingMode, unsigned int, int, MaybeLocal<Context>, CpuProfileSource): nobody has written it
   v8_CpuProfilingOptions_CpuProfilingOptions := fun _ _ _ _ _ _ => missing "v8::CpuProfilingOptions::CpuProfilingOptions"
   v8_DataView_New := Piece.v8_DataView_New
   v8_Data_IsModule := Piece.v8_Data_IsModule
@@ -2328,17 +2323,29 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Date_New := Piece.v8_Date_New
   v8_DictionaryTemplate_New := Hand.dictionary
   v8_DictionaryTemplate_NewInstance := Hand.dictionaryInstance
+  -- (): nobody has written it
   v8_DiscardedSamplesDelegate_end_DiscardedSamplesDelegate := fun _ => missing "v8::DiscardedSamplesDelegate::~DiscardedSamplesDelegate"
+  -- (Node *, Node *, const char *): nobody has written it
   v8_EmbedderGraph_AddEdge := fun _ _ _ _ => missing "v8::EmbedderGraph::AddEdge"
+  -- (std::unique_ptr<Node>): nobody has written it
   v8_EmbedderGraph_AddNode := fun _ _ => missing "v8::EmbedderGraph::AddNode"
+  -- (): nobody has written it
   v8_EmbedderGraph_Node_IsEmbedderNode := fun _ => missing "v8::EmbedderGraph::Node::IsEmbedderNode"
+  -- (): nobody has written it
   v8_EmbedderGraph_Node_IsRootNode := fun _ => missing "v8::EmbedderGraph::Node::IsRootNode"
+  -- (): nobody has written it
   v8_EmbedderGraph_Node_Name := fun _ => missing "v8::EmbedderGraph::Node::Name"
+  -- (): nobody has written it
   v8_EmbedderGraph_Node_NamePrefix := fun _ => missing "v8::EmbedderGraph::Node::NamePrefix"
+  -- (): nobody has written it
   v8_EmbedderGraph_Node_SizeInBytes := fun _ => missing "v8::EmbedderGraph::Node::SizeInBytes"
+  -- (): nobody has written it
   v8_EmbedderGraph_Node_WrapperNode := fun _ => missing "v8::EmbedderGraph::Node::WrapperNode"
+  -- (): nobody has written it
   v8_EmbedderGraph_Node_end_Node := fun _ => missing "v8::EmbedderGraph::Node::~Node"
+  -- (const v8::Local<v8::Data> &): nobody has written it
   v8_EmbedderGraph_V8Node := fun _ _ => missing "v8::EmbedderGraph::V8Node"
+  -- (const v8::Local<v8::Value> &): nobody has written it
   v8_EmbedderGraph_V8Node_2 := fun _ _ => missing "v8::EmbedderGraph::V8Node"
   v8_EscapableHandleScopeBase_EscapableHandleScopeBase := Hand.escapable
   v8_EscapableHandleScopeBase_EscapeSlot := Hand.escape
@@ -2381,19 +2388,26 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Global_Global_3 := Hand.emptyGlobal
   v8_HandleScope_HandleScope := Hand.scope
   v8_HandleScope_end_HandleScope := Hand.ends
-  v8_HeapCodeStatistics_HeapCodeStatistics := Piece.v8_HeapCodeStatistics_HeapCodeStatistics
+  v8_HeapCodeStatistics_HeapCodeStatistics := Hand.noCodeStatistics
   v8_HeapProfiler_AddBuildEmbedderGraphCallback := Piece.v8_HeapProfiler_AddBuildEmbedderGraphCallback
+  -- (): nobody has written it
   v8_HeapProfiler_GetAllocationProfile := fun _ => missing "v8::HeapProfiler::GetAllocationProfile"
+  -- (v8::Local<v8::Context>, QueryObjectPredicate *, std::vector<v8::Global<v8::Object>> *): nobody has written it
   v8_HeapProfiler_QueryObjects := fun _ _ _ _ => missing "v8::HeapProfiler::QueryObjects"
   v8_HeapProfiler_RemoveBuildEmbedderGraphCallback := Piece.v8_HeapProfiler_RemoveBuildEmbedderGraphCallback
+  -- (uint64_t, int, SamplingFlags): nobody has written it
   v8_HeapProfiler_StartSamplingHeapProfiler := fun _ _ _ _ => missing "v8::HeapProfiler::StartSamplingHeapProfiler"
   v8_HeapProfiler_StartTrackingHeapObjects := Piece.v8_HeapProfiler_StartTrackingHeapObjects
+  -- (): nobody has written it
   v8_HeapProfiler_StopSamplingHeapProfiler := fun _ => missing "v8::HeapProfiler::StopSamplingHeapProfiler"
+  -- (const HeapSnapshotOptions &): nobody has written it
   v8_HeapProfiler_TakeHeapSnapshot := fun _ _ => missing "v8::HeapProfiler::TakeHeapSnapshot"
+  -- (): nobody has written it
   v8_HeapSnapshot_Delete := fun _ => missing "v8::HeapSnapshot::Delete"
+  -- (OutputStream *, SerializationFormat): nobody has written it
   v8_HeapSnapshot_Serialize := fun _ _ _ => missing "v8::HeapSnapshot::Serialize"
-  v8_HeapSpaceStatistics_HeapSpaceStatistics := Piece.v8_HeapSpaceStatistics_HeapSpaceStatistics
-  v8_HeapStatistics_HeapStatistics := Piece.v8_HeapStatistics_HeapStatistics
+  v8_HeapSpaceStatistics_HeapSpaceStatistics := Hand.noSpaceStatistics
+  v8_HeapStatistics_HeapStatistics := Hand.noHeapStatistics
   v8_Int16Array_New := Piece.v8_Int16Array_New
   v8_Int32Array_New := Piece.v8_Int32Array_New
   v8_Int32_Value := Piece.v8_Int32_Value
@@ -2429,19 +2443,21 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Isolate_GetCppHeap := Hand.heapOf
   v8_Isolate_GetCurrent := Hand.current
   v8_Isolate_GetCurrentContext := Piece.v8_Isolate_GetCurrentContext
+  -- (size_t): nobody has written it
   v8_Isolate_GetDataFromSnapshotOnce := fun _ _ => missing "v8::Isolate::GetDataFromSnapshotOnce"
   v8_Isolate_GetDefaultLocale := Hand.defaultLocale
   v8_Isolate_GetEnteredOrMicrotaskContext := Piece.v8_Isolate_GetEnteredOrMicrotaskContext
   v8_Isolate_GetHashSeed := Piece.v8_Isolate_GetHashSeed
-  v8_Isolate_GetHeapCodeAndMetadataStatistics := Piece.v8_Isolate_GetHeapCodeAndMetadataStatistics
+  v8_Isolate_GetHeapCodeAndMetadataStatistics := Hand.codeStatistics
   v8_Isolate_GetHeapProfiler := Piece.v8_Isolate_GetHeapProfiler
-  v8_Isolate_GetHeapSpaceStatistics := Piece.v8_Isolate_GetHeapSpaceStatistics
-  v8_Isolate_GetHeapStatistics := Piece.v8_Isolate_GetHeapStatistics
+  v8_Isolate_GetHeapSpaceStatistics := Hand.spaceStatistics
+  v8_Isolate_GetHeapStatistics := Hand.heapStatistics
   v8_Isolate_HasPendingException := Piece.v8_Isolate_HasPendingException
   v8_Isolate_InContext := Piece.v8_Isolate_InContext
   v8_Isolate_Initialize := Piece.v8_Isolate_Initialize
   v8_Isolate_IsExecutionTerminating := Piece.v8_Isolate_IsExecutionTerminating
   v8_Isolate_LowMemoryNotification := Piece.v8_Isolate_LowMemoryNotification
+  -- (std::unique_ptr<MeasureMemoryDelegate>, MeasureMemoryExecution): nobody has written it
   v8_Isolate_MeasureMemory := fun _ _ _ => missing "v8::Isolate::MeasureMemory"
   v8_Isolate_NumberOfHeapSpaces := Piece.v8_Isolate_NumberOfHeapSpaces
   v8_Isolate_RemoveGCEpilogueCallback := Piece.v8_Isolate_RemoveGCEpilogueCallback
@@ -2466,23 +2482,33 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Isolate_SetPromiseRejectCallback := Piece.v8_Isolate_SetPromiseRejectCallback
   v8_Isolate_SetStackLimit := Piece.v8_Isolate_SetStackLimit
   v8_Isolate_SetWasmStreamingCallback := Piece.v8_Isolate_SetWasmStreamingCallback
+  -- (): nobody has written it
   v8_Isolate_TerminateExecution := fun _ => missing "v8::Isolate::TerminateExecution"
   v8_Isolate_ThrowException := Piece.v8_Isolate_ThrowException
   v8_Isolate_TryGetCurrent := Hand.currentOrNone
+  -- (Local<Context>, Local<String>, std::optional<ScriptOrigin>): nobody has written it
   v8_JSON_Parse := fun _ _ _ _ => missing "v8::JSON::Parse"
   v8_JSON_Stringify := Piece.v8_JSON_Stringify
+  -- (const TracedReferenceBase &): nobody has written it
   v8_JSVisitor_Visit := fun _ _ => missing "v8::JSVisitor::Visit"
+  -- (): nobody has written it
   v8_JobTask_end_JobTask := fun _ => missing "v8::JobTask::~JobTask"
   v8_LocalVector_LocalVector := Hand.copiedVector
   v8_LocalVector_LocalVector_2 := Hand.copiedVector
   v8_LocalVector_LocalVector_2_2 := Hand.copiedVector
   v8_LocalVector_LocalVector_3 := Hand.copiedVector
   v8_LocalVector_LocalVector_3_2 := Hand.copiedVector
+  -- (false): nobody has written it
   v8_LocalVector_operatorIs := fun _ _ => missing "v8::LocalVector::operator="
+  -- (LocalVector<Value> &&): nobody has written it
   v8_LocalVector_operatorIs_2 := fun _ _ => missing "v8::LocalVector::operator="
+  -- (LocalVector<Module> &&): nobody has written it
   v8_LocalVector_operatorIs_2_2 := fun _ _ => missing "v8::LocalVector::operator="
+  -- (false): nobody has written it
   v8_LocalVector_operatorIs_3 := fun _ _ => missing "v8::LocalVector::operator="
+  -- (false): nobody has written it
   v8_LocalVector_operatorIs_3_2 := fun _ _ => missing "v8::LocalVector::operator="
+  -- (LocalVector<Message> &&): nobody has written it
   v8_LocalVector_operatorIs_4 := fun _ _ => missing "v8::LocalVector::operator="
   v8_Local_New := Hand.localOf
   v8_Local_New_2 := Hand.localOf
@@ -2510,7 +2536,9 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Map_Get := Piece.v8_Map_Get
   v8_Map_New := Piece.v8_Map_New
   v8_Map_Set := Piece.v8_Map_Set
+  -- (Isolate *, Local<Context>, Local<Promise::Resolver>, MeasureMemoryMode): nobody has written it
   v8_MeasureMemoryDelegate_Default := fun _ _ _ _ _ => missing "v8::MeasureMemoryDelegate::Default"
+  -- (): nobody has written it
   v8_MeasureMemoryDelegate_end_MeasureMemoryDelegate := fun _ => missing "v8::MeasureMemoryDelegate::~MeasureMemoryDelegate"
   v8_Message_ErrorLevel := Piece.v8_Message_ErrorLevel
   v8_Message_Get := Piece.v8_Message_Get
@@ -2535,6 +2563,7 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Module_GetIdentityHash := Piece.v8_Module_GetIdentityHash
   v8_Module_GetModuleNamespace := Piece.v8_Module_GetModuleNamespace
   v8_Module_GetModuleRequests := Piece.v8_Module_GetModuleRequests
+  -- (Isolate *): its steps are not written
   v8_Module_GetStalledTopLevelAwaitMessages := fun _ _ _ => missing "v8::Module::GetStalledTopLevelAwaitMessages"
   v8_Module_GetStatus := Piece.v8_Module_GetStatus
   v8_Module_GetUnboundModuleScript := Piece.v8_Module_GetUnboundModuleScript
@@ -2544,7 +2573,7 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Module_IsGraphAsync := Piece.v8_Module_IsGraphAsync
   v8_Module_IsSourceTextModule := Piece.v8_Module_IsSourceTextModule
   v8_Module_SetSyntheticModuleExport := Piece.v8_Module_SetSyntheticModuleExport
-  v8_Name_GetIdentityHash := fun _ => missing "v8::Name::GetIdentityHash"
+  v8_Name_GetIdentityHash := Piece.v8_Name_GetIdentityHash
   v8_Null := Piece.v8_Null
   v8_Number_New := Piece.v8_Number_New
   v8_Number_NewFromInt32 := Piece.v8_Number_NewFromInt32
@@ -2596,7 +2625,9 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Object_SetPrototypeV2 := Piece.v8_Object_SetPrototypeV2
   v8_Object_Set_2 := Piece.v8_Object_Set_2
   v8_Object_Wrap := Hand.wrap
+  -- (cppgc::Visitor *): nobody has written it
   v8_Object_Wrappable_Trace := fun _ _ => missing "v8::Object::Wrappable::Trace"
+  -- (): nobody has written it
   v8_Object_Wrappable_end_Wrappable := fun _ => missing "v8::Object::Wrappable::~Wrappable"
   v8_PersistentBase_Get := Hand.localOfThis
   v8_PersistentBase_Get_10 := Hand.localOfThis
@@ -2634,9 +2665,12 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_PersistentBase_IsWeak_7 := Hand.isWeak
   v8_PersistentBase_IsWeak_8 := Hand.isWeak
   v8_PersistentBase_operatorIsIs := Hand.isSame
+  -- (): nobody has written it
   v8_Platform_CurrentClockTimeMillis := fun _ => missing "v8::Platform::CurrentClockTimeMillis"
+  -- (Isolate *, TaskPriority): nobody has written it
   v8_Platform_GetForegroundTaskRunner := fun _ _ _ _ => missing "v8::Platform::GetForegroundTaskRunner"
   v8_Platform_GetPageAllocator := Hand.pageAllocator
+  -- (): nobody has written it
   v8_Platform_SystemClockTimeMillis := missing "v8::Platform::SystemClockTimeMillis"
   v8_PrimitiveArray_New := Piece.v8_PrimitiveArray_New
   v8_PrimitiveArray_Set := Piece.v8_PrimitiveArray_Set
@@ -2674,7 +2708,9 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_PropertyDescriptor_writable := Piece.v8_PropertyDescriptor_writable
   v8_Proxy_GetHandler := Piece.v8_Proxy_GetHandler
   v8_Proxy_GetTarget := Piece.v8_Proxy_GetTarget
+  -- (Local<Context>, Local<String>): nobody has written it
   v8_RegExp_Exec := fun _ _ _ _ => missing "v8::RegExp::Exec"
+  -- (Local<Context>, Local<String>, Flags): nobody has written it
   v8_RegExp_New := fun _ _ _ _ => missing "v8::RegExp::New"
   v8_ResourceConstraints_ConfigureDefaults := Hand.constraints
   v8_ReturnValue_Set := Hand.giveInt32
@@ -2714,6 +2750,7 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_ScriptCompiler_CompileFunction := Piece.v8_ScriptCompiler_CompileFunction
   v8_ScriptCompiler_CompileModule := Piece.v8_ScriptCompiler_CompileModule
   v8_ScriptCompiler_CompileUnboundScript := Piece.v8_ScriptCompiler_CompileUnboundScript
+  -- (): nobody has written it
   v8_ScriptCompiler_ConsumeCodeCacheTask_end_ConsumeCodeCacheTask := fun _ => missing "v8::ScriptCompiler::ConsumeCodeCacheTask::~ConsumeCodeCacheTask"
   v8_ScriptCompiler_CreateCodeCache := Hand.codeCache
   v8_ScriptCompiler_CreateCodeCacheForFunction := Hand.codeCache
@@ -2732,17 +2769,28 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_SharedArrayBuffer_MaybeNew := Piece.v8_SharedArrayBuffer_MaybeNew
   v8_SharedArrayBuffer_New := Piece.v8_SharedArrayBuffer_New
   v8_SharedArrayBuffer_New_2 := Piece.v8_SharedArrayBuffer_New_2
+  -- (SharedValueConveyor &&): nobody has written it
   v8_SharedValueConveyor_SharedValueConveyor := fun _ _ => missing "v8::SharedValueConveyor::SharedValueConveyor"
+  -- (): nobody has written it
   v8_SharedValueConveyor_end_SharedValueConveyor := fun _ => missing "v8::SharedValueConveyor::~SharedValueConveyor"
+  -- (SharedValueConveyor &&): nobody has written it
   v8_SharedValueConveyor_operatorIs := fun _ _ => missing "v8::SharedValueConveyor::operator="
   v8_Signature_New := Piece.v8_Signature_New
+  -- (Local<Context>, internal::Address): nobody has written it
   v8_SnapshotCreator_AddData := fun _ _ _ => missing "v8::SnapshotCreator::AddData"
+  -- (): nobody has written it
   v8_SourceLocation_ToString := fun _ _ => missing "v8::SourceLocation::ToString"
+  -- (): nobody has written it
   v8_StackFrame_GetFunctionName := fun _ _ => missing "v8::StackFrame::GetFunctionName"
+  -- (): nobody has written it
   v8_StackFrame_GetLocation := fun _ _ => missing "v8::StackFrame::GetLocation"
+  -- (): nobody has written it
   v8_StackFrame_GetScriptId := fun _ => missing "v8::StackFrame::GetScriptId"
+  -- (): nobody has written it
   v8_StackFrame_GetScriptName := fun _ _ => missing "v8::StackFrame::GetScriptName"
+  -- (): nobody has written it
   v8_StackFrame_GetScriptNameOrSourceURL := fun _ _ => missing "v8::StackFrame::GetScriptNameOrSourceURL"
+  -- (): nobody has written it
   v8_StackFrame_IsEval := fun _ => missing "v8::StackFrame::IsEval"
   v8_StackTrace_CurrentStackTrace := Piece.v8_StackTrace_CurrentStackTrace
   v8_StackTrace_GetFrame := Piece.v8_StackTrace_GetFrame
@@ -2750,10 +2798,15 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_String_Concat := Piece.v8_String_Concat
   v8_String_ContainsOnlyOneByte := Piece.v8_String_ContainsOnlyOneByte
   v8_String_Empty := Piece.v8_String_Empty
+  -- (): nobody has written it
   v8_String_ExternalOneByteStringResource_data := fun _ => missing "v8::String::ExternalOneByteStringResource::data"
+  -- (): nobody has written it
   v8_String_ExternalOneByteStringResource_length := fun _ => missing "v8::String::ExternalOneByteStringResource::length"
+  -- (): nobody has written it
   v8_String_ExternalStringResourceBase_end_ExternalStringResourceBase := fun _ => missing "v8::String::ExternalStringResourceBase::~ExternalStringResourceBase"
+  -- (): nobody has written it
   v8_String_ExternalStringResource_data := fun _ => missing "v8::String::ExternalStringResource::data"
+  -- (): nobody has written it
   v8_String_ExternalStringResource_length := fun _ => missing "v8::String::ExternalStringResource::length"
   v8_String_GetExternalOneByteStringResource := Hand.noResource
   v8_String_GetExternalStringResource := Hand.noResource
@@ -2761,7 +2814,9 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_String_IsExternalTwoByte := Piece.v8_String_IsExternalTwoByte
   v8_String_IsOneByte := Piece.v8_String_IsOneByte
   v8_String_Length := Piece.v8_String_Length
+  -- (Isolate *, ExternalOneByteStringResource *): its steps are not written
   v8_String_NewExternalOneByte := fun _ _ _ => missing "v8::String::NewExternalOneByte"
+  -- (Isolate *, ExternalStringResource *): its steps are not written
   v8_String_NewExternalTwoByte := fun _ _ _ => missing "v8::String::NewExternalTwoByte"
   v8_String_NewFromOneByte := Piece.v8_String_NewFromOneByte
   v8_String_NewFromTwoByte := Piece.v8_String_NewFromTwoByte
@@ -2779,16 +2834,20 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Symbol_GetIterator := Piece.v8_Symbol_GetIterator
   v8_Symbol_GetToStringTag := Piece.v8_Symbol_GetToStringTag
   v8_Symbol_New := Piece.v8_Symbol_New
+  -- (): nobody has written it
   v8_Task_Run := fun _ => missing "v8::Task::Run"
+  -- (): nobody has written it
   v8_Task_end_Task := fun _ => missing "v8::Task::~Task"
   v8_Template_Set := Piece.v8_Template_Set
   v8_Template_SetAccessorProperty := Piece.v8_Template_SetAccessorProperty
   v8_Template_SetLazyDataProperty := Piece.v8_Template_SetLazyDataProperty
   v8_Template_SetNativeDataProperty := Piece.v8_Template_SetNativeDataProperty
+  -- (char, const uint8_t *, const char *, const char *, uint64_t, uint64_t, int32_t, const char **, const uint8_t *, const uint64_t *, std::unique_ptr<ConvertableToTraceFormat> *, unsigned int): nobody has written it
   v8_TracingController_AddTraceEvent := fun _ _ _ _ _ _ _ _ _ _ _ _ _ => missing "v8::TracingController::AddTraceEvent"
   v8_TracingController_AddTraceEventWithTimestamp := Piece.v8_TracingController_AddTraceEventWithTimestamp
   v8_TracingController_GetCategoryGroupEnabled := Hand.category
   v8_TracingController_RemoveTraceStateObserver := Hand.tracingWith
+  -- (const uint8_t *, const char *, uint64_t): nobody has written it
   v8_TracingController_UpdateTraceEventDuration := fun _ _ _ _ => missing "v8::TracingController::UpdateTraceEventDuration"
   v8_True := Piece.v8_True
   v8_TryCatch_CanContinue := Piece.v8_TryCatch_CanContinue
@@ -2802,6 +2861,7 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_TryCatch_SetVerbose := Piece.v8_TryCatch_SetVerbose
   v8_TryCatch_TryCatch := Piece.v8_TryCatch_TryCatch
   v8_TryCatch_end_TryCatch := Piece.v8_TryCatch_end_TryCatch
+  -- (int, siginfo_t *, void *): nobody has written it
   v8_TryHandleWebAssemblyTrapPosix := fun _ _ _ => missing "v8::TryHandleWebAssemblyTrapPosix"
   v8_TypedArray_Length := Piece.v8_TypedArray_Length
   v8_Uint16Array_New := Piece.v8_Uint16Array_New
@@ -2827,6 +2887,7 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_V8_SetFlagsFromString := Piece.v8_V8_SetFlagsFromString
   v8_V8_SetFlagsFromString_2 := Piece.v8_V8_SetFlagsFromString_2
   v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId := Piece.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId
+  -- (Isolate *): it gives `const SharedValueConveyor *`
   v8_ValueDeserializer_Delegate_GetSharedValueConveyor := fun _ _ => missing "v8::ValueDeserializer::Delegate::GetSharedValueConveyor"
   v8_ValueDeserializer_Delegate_GetWasmModuleFromId := Piece.v8_ValueDeserializer_Delegate_GetWasmModuleFromId
   v8_ValueDeserializer_Delegate_ReadHostObject := Piece.v8_ValueDeserializer_Delegate_ReadHostObject
@@ -2842,13 +2903,16 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_ValueDeserializer_ValueDeserializer := Piece.v8_ValueDeserializer_ValueDeserializer
   v8_ValueDeserializer_end_ValueDeserializer := Piece.v8_ValueDeserializer_end_ValueDeserializer
   v8_ValueSerializer_Delegate_AdoptSharedValueConveyor := Piece.v8_ValueSerializer_Delegate_AdoptSharedValueConveyor
+  -- (void *): nobody has written it
   v8_ValueSerializer_Delegate_FreeBufferMemory := fun _ _ => missing "v8::ValueSerializer::Delegate::FreeBufferMemory"
   v8_ValueSerializer_Delegate_GetSharedArrayBufferId := Piece.v8_ValueSerializer_Delegate_GetSharedArrayBufferId
   v8_ValueSerializer_Delegate_GetWasmModuleTransferId := Piece.v8_ValueSerializer_Delegate_GetWasmModuleTransferId
   v8_ValueSerializer_Delegate_HasCustomHostObject := Piece.v8_ValueSerializer_Delegate_HasCustomHostObject
   v8_ValueSerializer_Delegate_IsHostObject := Piece.v8_ValueSerializer_Delegate_IsHostObject
+  -- (void *, size_t, size_t *): nobody has written it
   v8_ValueSerializer_Delegate_ReallocateBufferMemory := fun _ _ _ _ => missing "v8::ValueSerializer::Delegate::ReallocateBufferMemory"
   v8_ValueSerializer_Delegate_WriteHostObject := Piece.v8_ValueSerializer_Delegate_WriteHostObject
+  -- (): it gives `std::pair<uint8_t *, size_t>`
   v8_ValueSerializer_Release := fun _ _ => missing "v8::ValueSerializer::Release"
   v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects := Piece.v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects
   v8_ValueSerializer_TransferArrayBuffer := Piece.v8_ValueSerializer_TransferArrayBuffer
@@ -2928,13 +2992,21 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Value_ToString := Piece.v8_Value_ToString
   v8_Value_TypeOf := Piece.v8_Value_TypeOf
   v8_Value_Uint32Value := Piece.v8_Value_Uint32Value
+  -- (): nobody has written it
   v8_WasmMemoryObject_Buffer := fun _ _ => missing "v8::WasmMemoryObject::Buffer"
+  -- (Isolate *, const CompiledWasmModule &): nobody has written it
   v8_WasmModuleObject_FromCompiledModule := fun _ _ _ => missing "v8::WasmModuleObject::FromCompiledModule"
+  -- (): nobody has written it
   v8_WasmModuleObject_GetCompiledModule := fun _ _ => missing "v8::WasmModuleObject::GetCompiledModule"
+  -- (MaybeLocal<Value>): nobody has written it
   v8_WasmStreaming_Abort := fun _ _ => missing "v8::WasmStreaming::Abort"
+  -- (const ModuleCachingCallback &): nobody has written it
   v8_WasmStreaming_Finish := fun _ _ => missing "v8::WasmStreaming::Finish"
+  -- (const uint8_t *, size_t): nobody has written it
   v8_WasmStreaming_OnBytesReceived := fun _ _ _ => missing "v8::WasmStreaming::OnBytesReceived"
+  -- (const char *, size_t): nobody has written it
   v8_WasmStreaming_SetUrl := fun _ _ _ => missing "v8::WasmStreaming::SetUrl"
+  -- (Isolate *, Local<Value>): nobody has written it
   v8_WasmStreaming_Unpack := fun _ _ _ => missing "v8::WasmStreaming::Unpack"
   v8_api_internal_ClearWeak := Hand.clearWeak
   v8_api_internal_DisposeGlobal := Hand.disposeGlobal
@@ -2955,23 +3027,33 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_internal_LocalUnchecked_LocalUnchecked_2_4 := Hand.emptyUnchecked
   v8_internal_LocalUnchecked_LocalUnchecked_3 := Hand.emptyUnchecked
   v8_internal_MoveTracedReference := Hand.moveGlobal
+  -- (v8::Platform *, v8::TaskPriority, std::unique_ptr<v8::JobTask>, size_t): nobody has written it
   v8_platform_NewDefaultJobHandle := fun _ _ _ _ _ => missing "v8::platform::NewDefaultJobHandle"
+  -- (const char *): nobody has written it
   v8_platform_tracing_TraceConfig_AddIncludedCategory := fun _ _ => missing "v8::platform::tracing::TraceConfig::AddIncludedCategory"
+  -- (char, const uint8_t *, const char *, const char *, uint64_t, uint64_t, int, const char **, const uint8_t *, const uint64_t *, std::unique_ptr<v8::ConvertableToTraceFormat> *, unsigned int, int64_t, int64_t): nobody has written it
   v8_platform_tracing_TraceObject_Initialize := fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => missing "v8::platform::tracing::TraceObject::Initialize"
+  -- (): nobody has written it
   v8_platform_tracing_TraceObject_end_TraceObject := fun _ => missing "v8::platform::tracing::TraceObject::~TraceObject"
+  -- (char, const uint8_t *, const char *, const char *, uint64_t, uint64_t, int32_t, const char **, const uint8_t *, const uint64_t *, std::unique_ptr<v8::ConvertableToTraceFormat> *, unsigned int): nobody has written it
   v8_platform_tracing_TracingController_AddTraceEvent := fun _ _ _ _ _ _ _ _ _ _ _ _ _ => missing "v8::platform::tracing::TracingController::AddTraceEvent"
+  -- (char, const uint8_t *, const char *, const char *, uint64_t, uint64_t, int32_t, const char **, const uint8_t *, const uint64_t *, std::unique_ptr<v8::ConvertableToTraceFormat> *, unsigned int, int64_t): nobody has written it
   v8_platform_tracing_TracingController_AddTraceEventWithTimestamp := fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ => missing "v8::platform::tracing::TracingController::AddTraceEventWithTimestamp"
   v8_platform_tracing_TracingController_AddTraceStateObserver := Hand.tracingWith
   v8_platform_tracing_TracingController_AddTraceStateObserver_2 := Hand.tracingWith
+  -- (): nobody has written it
   v8_platform_tracing_TracingController_CurrentCpuTimestampMicroseconds := fun _ => missing "v8::platform::tracing::TracingController::CurrentCpuTimestampMicroseconds"
+  -- (): nobody has written it
   v8_platform_tracing_TracingController_CurrentCpuTimestampMicroseconds_2 := fun _ => missing "v8::platform::tracing::TracingController::CurrentCpuTimestampMicroseconds"
   v8_platform_tracing_TracingController_GetCategoryGroupEnabled := Hand.category
   v8_platform_tracing_TracingController_Initialize := Hand.tracingWith
   v8_platform_tracing_TracingController_RemoveTraceStateObserver := Hand.tracingWith
   v8_platform_tracing_TracingController_RemoveTraceStateObserver_2 := Hand.tracingWith
+  -- (TraceConfig *): nobody has written it
   v8_platform_tracing_TracingController_StartTracing := fun _ _ => missing "v8::platform::tracing::TracingController::StartTracing"
   v8_platform_tracing_TracingController_StopTracing := Hand.tracing
   v8_platform_tracing_TracingController_TracingController := Hand.tracing
+  -- (const uint8_t *, const char *, uint64_t): nobody has written it
   v8_platform_tracing_TracingController_UpdateTraceEventDuration := fun _ _ _ _ => missing "v8::platform::tracing::TracingController::UpdateTraceEventDuration"
   v8_platform_tracing_TracingController_end_TracingController := Hand.tracing
 
