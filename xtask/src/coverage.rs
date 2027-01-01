@@ -589,6 +589,20 @@ pub fn coverage(repo: &Repo, args: &Args) -> Result<Verdict> {
     let (counted, mut wrong) = known.count(repo, &readers_in(&known.tree)?, &of_this(repo))?;
     let counted = Counted { unused: Unused::at(repo, "HEAD")?, ..counted };
     let verdict = tree::report("coverage", &mut wrong);
+    if args.flag("gates") {
+        // Only how far each subsystem's texts are through the five gates, a line for each subsystem.
+        let explains = Explains::of(&known.tree);
+        let gate = Gate::of(repo, &known.tree, &explains)?;
+        let mut units: Vec<Listed> = counted.listed().collect();
+        counted.unused.iter().for_each(|unused| unused.say_of(&mut units));
+        let shown = gate.show(&units, &args.positional);
+        let table: Vec<&str> = shown
+            .lines()
+            .take_while(|line| !line.starts_with("What ") && !line.starts_with("Suites "))
+            .collect();
+        println!("{}", table.join("\n").trim_end());
+        return Ok(verdict);
+    }
     print!("{}", counted.show(&args.positional, &known.there));
     let set = known.versions.set(DEFAULT_SET)?;
     let explains = Explains::of(&known.tree);

@@ -146,6 +146,10 @@ pub const COMMANDS: &[Command] = &[
                 name: "check",
                 help: "refuse a unit that was transcribed or closed at the base and is not here, unless a commit says which and why",
             },
+            Arg::Flag {
+                name: "gates",
+                help: "only a line for each subsystem: how many of its texts are written, read, measured but for their mutations, and through",
+            },
             BASE,
             Arg::Value {
                 name: "counts",
