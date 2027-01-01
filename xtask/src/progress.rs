@@ -1171,6 +1171,13 @@ fn tips(repo: &Repo, refs: &str) -> Result<Vec<(String, String, u64)>> {
     list.lines().map(one).collect()
 }
 
+/// The newest commit of a branch that is not older than where it left main, and older than a time in seconds. Git takes a number of one or two digits for a day of this month, and only
+/// one behind `@` and with a zone for what it is.
+fn last_before(repo: &Repo, time: u64, commit: &str, from: &str) -> Result<Option<String>> {
+    let last = ["rev-list", "-1", &format!("--before=@{time} +0000"), commit, &format!("^{from}")];
+    Ok(Some(git(repo, &last)?).filter(|last| !last.is_empty()))
+}
+
 /// What was done since an earlier count on every branch, whatever it is called, and what has landed: what is neither as it was then nor as main has it. Whoever is not to go on at
 /// `state/<lane>` could go on beside it, and nobody would see it.
 fn worked_on(
@@ -1227,10 +1234,7 @@ fn worked_on(
             None if *time < since => continue,
             None if then.is_none() => from.clone(),
             // One that nobody had seen counts by its commits since then.
-            None => {
-                let last = ["rev-list", "-1", &format!("--before={since}"), commit, &format!("^{from}")];
-                Some(git(repo, &last)?).filter(|last| !last.is_empty()).unwrap_or_else(|| from.clone())
-            }
+            None => last_before(repo, since, commit, &from)?.unwrap_or_else(|| from.clone()),
         };
         let worked = between(&old, &from, commit)?;
         let said = git(
@@ -1872,6 +1876,24 @@ mod tests {
         // One that is through with its part goes on to the next.
         let through = ["av1:1 done", "av1:2 done", "html:1 once", "html:2 -", "rfc1:1 -"];
         assert_eq!(of(&count(&through, &[("html", "1", "media")]), &[("media", "html")]), [""; 0]);
+    }
+
+    /// spec 006 FR1: a time is in seconds on every day. Git reads `--before=1` as the first day of this month, so the next test, which has such small times, failed on that day; a real
+    /// one has ten digits, and git took those right.
+    #[test]
+    fn times_are_no_days_of_a_month() {
+        let scratch = Scratch::new("times");
+        let repo = &scratch.0;
+        scratch.commit(&[("a", Some("1"))], "One");
+        let main = git(repo, &["rev-parse", "HEAD"]).unwrap();
+        scratch.commit(&[("a", Some("2"))], "Two");
+        let head = git(repo, &["rev-parse", "HEAD"]).unwrap();
+        // One of these is the day on which this runs.
+        for day in 1..=31 {
+            assert_eq!(last_before(repo, day, &head, &main).unwrap(), None, "{day}");
+        }
+        let later = clock().unwrap() + 60;
+        assert_eq!(last_before(repo, later, &head, &main).unwrap(), Some(head));
     }
 
     /// spec 006 FR1: the texts that a branch has worked on since the last count are those of files that are not as they were then and not as main has them.
