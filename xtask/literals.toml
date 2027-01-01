@@ -64,6 +64,8 @@
 "Illegal seek" = "what glibc's `strerror` says of ESPIPE"
 "Interrupted system call" = "what glibc's `strerror` says of EINTR"
 "No locks available" = "what glibc's `strerror` says of ENOLCK"
+"' failed.\n" = "how the message of glibc's `assert` ends"
+": Assertion `" = "how glibc's `assert` begins to say what was false"
 "refused: " = "our own word for a program that breaks a rule of C"
 "No space left on device" = "what glibc's `strerror` says of ENOSPC"
 "No such device" = "what glibc's `strerror` says of ENODEV"

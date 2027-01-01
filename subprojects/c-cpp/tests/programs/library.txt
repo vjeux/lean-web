@@ -1,0 +1,44 @@
+# <name> | <options> | <how it ends> | <the program>
+# Functions of C23 clause 7, a few programs for each header. The larger programs stand in `library/`.
+ctype | - | exits 1 | #include <ctype.h>⏎int main(void) { return isalpha('a') && !isalpha('1') && toupper('a') == 'A' && isspace('\t') && ispunct('!') && isxdigit('f') && !isgraph(' '); }
+errno | - | exits 1 | #include <errno.h>⏎#include <stdlib.h>⏎#include <limits.h>⏎int main(void) { errno = 0; return strtol("99999999999999999999", 0, 10) == LONG_MAX && errno == ERANGE; }
+fenv | - | exits 1 | #pragma STDC FENV_ACCESS ON⏎#include <fenv.h>⏎int main(void) { double a = 1, b = 3; feclearexcept(FE_ALL_EXCEPT); double c = a / b; if (!fetestexcept(FE_INEXACT)) return 0; fesetround(FE_UPWARD); double d = a / b; fesetround(FE_TONEAREST); return c < d; }
+float | - | exits 1 | #include <float.h>⏎int main(void) { return DBL_MANT_DIG == 53 && FLT_DECIMAL_DIG == 9 && DBL_EPSILON == 0x1p-52 && FLT_RADIX == 2 && DEC64_MANT_DIG == 16; }
+inttypes | - | exits 0: 5 ff | #include <stdio.h>⏎int main(void);⏎#include <inttypes.h>⏎int main(void) { printf("%" PRId8 " %" PRIx64, INT8_C(5), UINT64_C(255)); }
+limits | - | exits 1 | #include <limits.h>⏎int main(void) { return INT_MAX == 2147483647 && CHAR_BIT == 8 && SCHAR_MIN == -128 && LONG_WIDTH == 64 && CHAR_MIN < 0; }
+locale | - | exits 0: C . C | #include <stdio.h>⏎#include <locale.h>⏎int main(void) { printf("%s %s ", setlocale(LC_ALL, 0), localeconv()->decimal_point); printf("%s", setlocale(LC_ALL, "nowhere") ? "?" : setlocale(LC_ALL, 0)); }
+math | - | exits 0: 1.4142135623730951 1024 3 -2 2 | #include <stdio.h>⏎#include <math.h>⏎int main(void) { printf("%.17g %g %g %g %g", sqrt(2), pow(2, 10), floor(3.7), ceil(-2.5), rint(2.5)); }
+math-of-nothing | - | exits 1 | #include <math.h>⏎int main(void) { return isnan(NAN) && isinf(HUGE_VAL) && !isless(1, NAN) && fmax(1, NAN) == 1 && signbit(-0.0) && copysign(1, -0.0) == -1; }
+math-errno | - | exits 1 | #include <math.h>⏎#include <errno.h>⏎int main(void) { errno = 0; double x = log(-1); return errno == EDOM && isnan(x); }
+setjmp | - | exits 7 | #include <setjmp.h>⏎jmp_buf b; void f(int n) { if (n == 0) longjmp(b, 7); f(n - 1); } int main(void) { volatile int n = 5; switch (setjmp(b)) { case 0: f(n); default: return n + 2; } }
+signal | - | exits 15 | #include <signal.h>⏎volatile sig_atomic_t s; void h(int n) { s = n; } int main(void) { signal(SIGTERM, h); raise(SIGTERM); return s; }
+stdarg | - | exits 6 | #include <stdarg.h>⏎int sum(int n, ...) { va_list a, b; va_start(a, n); va_copy(b, a); int s = 0; while (n--) s += va_arg(b, int); va_end(a); va_end(b); return s; } int main(void) { return sum(3, 1, 2, 3); }
+stdarg-of-nothing | - | exits 2 | #include <stdarg.h>⏎int f(...) { va_list a; va_start(a); int n = va_arg(a, int); va_end(a); return n; } int main(void) { return f(2); }
+atomic | - | exits 1 | #include <stdatomic.h>⏎int main(void) { atomic_int a = 1; int e = 2; bool b = atomic_compare_exchange_strong(&a, &e, 5); return !b && e == 1 && atomic_fetch_add(&a, 2) == 1 && a == 3 && atomic_is_lock_free(&a); }
+stdbit | - | exits 1 | #include <stdbit.h>⏎int main(void) { return stdc_leading_zeros(1u) == 31 && stdc_bit_ceil(5u) == 8 && stdc_count_ones(0xffull) == 8 && __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_LITTLE__; }
+stdckdint | - | exits 1 | #include <stdckdint.h>⏎#include <limits.h>⏎int main(void) { int r; return ckd_add(&r, INT_MAX, 1) && r == INT_MIN && !ckd_mul(&r, 6, 7) && r == 42; }
+stddef | - | exits 1 | #include <stddef.h>⏎struct S { char a; double b; }; int main(void) { return offsetof(struct S, b) == 8 && alignof(max_align_t) == 16 && sizeof(nullptr_t) == 8; }
+printf | - | exits 0: [   42|42   |00042|+42|0x2a|052|0b101010] | #include <stdio.h>⏎int main(void) { printf("[%5d|%-5d|%05d|%+d|%#x|%#o|%#b]", 42, 42, 42, 42, 42, 42, 42); }
+printf-floating | - | exits 0: 3.14 1.500000e+00 100000 1e+06 0x1.8p+0 inf | #include <stdio.h>⏎int main(void) { printf("%.2f %e %g %g %a %f", 3.14159, 1.5, 1e5, 1e6, 1.5, 1e999); }
+printf-string | - | exits 0: [ab][   ab][a]% | #include <stdio.h>⏎int main(void) { printf("[%s][%5s][%.1s]%%", "ab", "ab", "ab"); }
+scanf | input=12·abc·3.5 | exits 0: 3 12 abc 3.5 | #include <stdio.h>⏎int main(void) { int n; char s[10]; double d; int c = scanf("%d %9s %lf", &n, s, &d); printf("%d %d %s %g", c, n, s, d); }
+getchar | input=ab | exits 0: ba | #include <stdio.h>⏎int main(void) { int a = getchar(), b = getchar(); putchar(b); putchar(a); return getchar() != EOF; }
+files | - | exits 0: 3 two | #include <stdio.h>⏎int main(void) { FILE *f = tmpfile(); if (!f) return 1; fputs("one\ntwo\n", f); rewind(f); char s[10]; fgets(s, 10, f); int n = ftell(f) - 1; fscanf(f, "%9s", s); printf("%d %s", n, s); fclose(f); }
+stdlib | - | exits 0: 42 255 1.5 4 | #include <stdio.h>⏎#include <stdlib.h>⏎int main(void) { char *e; printf("%d %lu %g ", atoi(" 42x"), strtoul("0xff", 0, 0), strtod("1.5e0z", &e)); printf("%d", *e == 'z' ? abs(-4) : 0); }
+qsort | - | exits 0: 1 2 3 5 8 | #include <stdio.h>⏎#include <stdlib.h>⏎int c(const void *a, const void *b) { return *(const int *)a - *(const int *)b; } int main(void) { int a[] = {5, 3, 8, 1, 2}; qsort(a, 5, sizeof *a, c); for (int i = 0; i < 5; i++) printf(i ? " %d" : "%d", a[i]); }
+bsearch-of-equals | runs=12 | exits 0 or exits 1 | #include <stdlib.h>⏎int c(const void *a, const void *b) { return *(const int *)a - *(const int *)b; } int main(void) { int a[] = {2, 2}, k = 2; return (int *)bsearch(&k, a, 2, sizeof *a, c) - a; }
+atexit | - | exits 3: 21 | #include <stdio.h>⏎#include <stdlib.h>⏎void f(void) { putchar('1'); } void g(void) { putchar('2'); } int main(void) { atexit(f); atexit(g); exit(3); }
+abort | - | exits 134 | #include <stdlib.h>⏎int main(void) { abort(); }
+string | - | exits 0: abcd 4 cd 2 0 | #include <stdio.h>⏎#include <string.h>⏎int main(void) { char s[9] = "ab"; strcat(s, "cd"); printf("%s %zu %s %td %d", s, strlen(s), strstr(s, "cd"), strchr(s, 'c') - s, memcmp("a", "a", 1)); }
+strtok | - | exits 0: <a><b><c> | #include <stdio.h>⏎#include <string.h>⏎int main(void) { char s[] = ",a,,b;c"; for (char *p = strtok(s, ",;"); p; p = strtok(0, ",;")) printf("<%s>", p); }
+compare-strings | runs=12 | exits 1 | #include <string.h>⏎int main(void) { return strcmp("a", "b") < 0 && strcmp("b", "a") > 0 && strncmp("ab", "ac", 1) == 0; }
+tgmath | - | exits 1 | #include <tgmath.h>⏎int main(void) { float f = 4; double complex z = -4; return sizeof sqrt(f) == 4 && sqrt(f) == 2 && cimag(sqrt(z)) == 2 && sizeof fabs(z) == 8; }
+threads | runs=12 | exits 1 | #include <threads.h>⏎once_flag o = ONCE_FLAG_INIT; int n; void f(void) { n++; } int g(void *p) { call_once(&o, f); return 0; } int main(void) { thrd_t s, t; thrd_create(&s, g, 0); thrd_create(&t, g, 0); thrd_join(s, 0); thrd_join(t, 0); return n; }
+time | - | exits 0: 1970-01-02 Fri 002 | #include <stdio.h>⏎#include <time.h>⏎int main(void) { time_t t = 86400; char s[40]; strftime(s, sizeof s, "%Y-%m-%d %a %j", gmtime(&t)); fputs(s, stdout); }
+mktime | - | exits 1 | #include <time.h>⏎int main(void) { struct tm t = {.tm_year = 70, .tm_mon = 0, .tm_mday = 32}; timegm(&t); return t.tm_mon == 1 && t.tm_mday == 1 && t.tm_wday == 0; }
+uchar | - | exits 1 | #include <uchar.h>⏎#include <wchar.h>⏎#include <locale.h>⏎int main(void) { if (!setlocale(LC_ALL, "C.UTF-8")) return 1; char16_t c[2]; mbstate_t s = {}; size_t a = mbrtoc16(c, "\xf0\x9f\x98\x80", 4, &s), b = mbrtoc16(c + 1, "", 1, &s); return a == 4 && b == (size_t)-3 && c[0] == 0xd83d && c[1] == 0xde00; }
+wchar | - | exits 0: 3 bc 12 | #include <wchar.h>⏎#include <stdio.h>⏎static wchar_t s[9] = L"abc"; int main(void) { printf("%zu %ls %ld", wcslen(s), wcschr(s, L'b'), wcstol(L"12", 0, 10)); }
+wctype | - | exits 1 | #include <wctype.h>⏎int main(void) { return iswalpha(L'a') && !iswalpha(L'1') && towupper(L'a') == L'A' && iswctype(L'1', wctype("digit")); }
+assert | - | exits 134: main.c: main.c:2: main: Assertion `1 > 2' failed.⏎ | #include <assert.h>⏎int main(void) { assert(1 > 2); }
+assert-off | - | exits 0 | #define NDEBUG⏎#include <assert.h>⏎int main(void) { assert(1 > 2); }
+complex-math | - | exits 1 | #include <complex.h>⏎int main(void) { double complex z = CMPLX(3, 4); return cabs(z) == 5 && creal(z * conj(z)) == 25 && cimag(z) == 4 && creal(csqrt(-1)) == 0 && cimag(csqrt(-1)) == 1; }
