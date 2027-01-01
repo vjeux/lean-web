@@ -29,6 +29,57 @@ fail (docs/disagreements.md, webidl/cross-origin-of-an-fe-image): `.prototype.cr
 fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPathSegAtLength` is "getPathSegAtLength"/1 wec, and "getPathSegAtLength"/0 wec in webkit
   window/SVGPathElement
 
+fail: it gives "false,false,false,false,true,true", and "true,true,true,true,true,true" in every browser
+  expressions/windows/35
+
+fail: it gives "undefined", and "function" in every browser
+  expressions/windows/37
+  expressions/windows/38
+
+fail: it gives "undefined,undefined,function", and "function,function,function" in every browser
+  expressions/windows/36
+
+fail: it gives throws ReferenceError, and "Enter" in every browser
+  expressions/events/19
+
+fail: it gives throws ReferenceError, and "a" in every browser
+  expressions/events/18
+  expressions/events/23
+  expressions/events/24
+
+fail: it gives throws ReferenceError, and "insertText" in every browser
+  expressions/events/22
+
+fail: it gives throws ReferenceError, and "number" in every browser
+  expressions/windows/28
+
+fail: it gives throws ReferenceError, and 2 in every browser
+  expressions/events/20
+  expressions/events/25
+
+fail: it gives throws ReferenceError, and null in every browser
+  expressions/events/21
+
+fail: it gives throws ReferenceError, and true in every browser
+  expressions/windows/29
+  expressions/windows/30
+  expressions/windows/31
+
+fail: it gives throws TypeError, and "" in every browser
+  expressions/reflections/11
+
+fail: it gives throws TypeError, and "1" in every browser
+  expressions/controls/21
+
+fail: it gives throws TypeError, and "height: 1px;" in every browser
+  expressions/reflections/10
+
+fail: it gives throws TypeError, and "opacity: 0.5;" in every browser
+  expressions/reflections/8
+
+fail: it gives throws TypeError, and "redb2" in every browser
+  expressions/reflections/9
+
 fail (docs/disagreements.md, webidl/iterators-that-are-inherited): it lacks `.prototype[@@iterator]`, which every browser has
   window/HTMLOptionsCollection
 
@@ -954,12 +1005,25 @@ skip: no text here declares it yet
   worker/XMLHttpRequestUpload
   worker/console
 
+skip: unsupported: AnimationFrameProvider.requestAnimationFrame
+  expressions/windows/21
+  expressions/windows/22
+
 skip: unsupported: CSSGroupingRule, which it inherits from
   window/CSSLayerBlockRule
   window/CSSScopeRule
 
 skip: unsupported: CSSRule, which it inherits from
   window/CSSLayerStatementRule
+
+skip: unsupported: HTMLElement.click
+  expressions/controls/10
+  expressions/controls/19
+  expressions/controls/9
+  expressions/events/4
+  expressions/events/5
+  expressions/events/6
+  expressions/events/7
 
 skip: unsupported: InParallel
   expressions/streams/81
@@ -972,8 +1036,88 @@ skip: unsupported: InParallel
 skip: unsupported: MouseEvent, which it inherits from
   window/DragEvent
 
+skip: unsupported: ParseASelector
+  expressions/nodes/32
+
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry
 
 skip: unsupported: SerializationOfAnOrigin
   expressions/attributes/10
+
+skip: unsupported: WindowOrWorkerGlobalScope.clearTimeout
+  expressions/windows/15
+  expressions/windows/16
+
+skip: unsupported: WindowOrWorkerGlobalScope.queueMicrotask
+  expressions/windows/18
+
+skip: unsupported: WindowOrWorkerGlobalScope.setInterval
+  expressions/windows/17
+
+skip: unsupported: WindowOrWorkerGlobalScope.setTimeout
+  expressions/windows/11
+  expressions/windows/12
+  expressions/windows/13
+  expressions/windows/14
+
+skip: unsupported: get HTMLFormElement.elements
+  expressions/controls/20
+
+skip: unsupported: get HTMLInputElement.checked
+  expressions/controls/7
+
+skip: unsupported: get HTMLInputElement.selectionStart
+  expressions/controls/14
+
+skip: unsupported: get HTMLInputElement.value
+  expressions/controls/1
+  expressions/controls/2
+  expressions/controls/5
+
+skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  expressions/reflections/2
+
+skip: unsupported: get HTMLSelectElement.options
+  expressions/controls/17
+  expressions/controls/18
+
+skip: unsupported: get HTMLSelectElement.value
+  expressions/controls/16
+
+skip: unsupported: get Window.history
+  expressions/windows/39
+
+skip: unsupported: get Window.location
+  expressions/windows/40
+
+skip: unsupported: get Window.navigator
+  expressions/windows/41
+
+skip: unsupported: get WindowLocalStorage.localStorage
+  expressions/windows/42
+
+skip: unsupported: get WindowSessionStorage.sessionStorage
+  expressions/windows/43
+
+skip: unsupported: new MessageChannel
+  expressions/windows/24
+  expressions/windows/25
+  expressions/windows/26
+  expressions/windows/27
+
+skip: unsupported: set HTMLElement.hidden
+  expressions/reflections/5
+
+skip: unsupported: set HTMLInputElement.checked
+  expressions/controls/8
+
+skip: unsupported: set HTMLInputElement.value
+  expressions/controls/11
+  expressions/controls/12
+  expressions/controls/13
+  expressions/controls/4
+  expressions/controls/6
+
+skip: unsupported: set HTMLTextAreaElement.defaultValue
+  expressions/controls/15

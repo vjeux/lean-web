@@ -936,3 +936,296 @@ new Response().body
   "true true"
 new Request('http://a.example/', { method: 'POST', body: 'a' }).bodyUsed
   false
+
+# What a page's scripts ask of its window before anything happens (HTML §7.2, §8.1 to §8.11, §9.4; High Resolution Time §7). React DOM 19.3.1 and its scheduler ask most of this, and what libraries on top of them ask is
+# here as well.
+
+# windows
+window === globalThis
+  true
+self === window
+  true
+frames === window
+  true
+window.document === document
+  true
+document.defaultView === window
+  true
+document.implementation.createHTMLDocument('').defaultView
+  null
+'event' in window
+  true
+window.addEventListener('error', () => {})
+  undefined
+window.removeEventListener('error', () => {})
+  undefined
+typeof setImmediate
+  "undefined"
+typeof setTimeout(() => {}, 0)
+  "number"
+setTimeout(() => {}) > 0
+  true
+(() => { const a = setTimeout(() => {}), b = setTimeout(() => {}); return a !== b; })()
+  true
+clearTimeout(setTimeout(() => {}))
+  undefined
+clearTimeout(0)
+  undefined
+clearTimeout(undefined)
+  undefined
+clearInterval(setInterval(() => {}, 1000))
+  undefined
+queueMicrotask(() => {})
+  undefined
+queueMicrotask()
+  throws TypeError
+queueMicrotask({})
+  throws TypeError
+requestAnimationFrame(() => {}) > 0
+  true
+cancelAnimationFrame(requestAnimationFrame(() => {}))
+  undefined
+typeof reportError
+  "function"
+new MessageChannel().port1
+  [object MessagePort]
+new MessageChannel().port1 === new MessageChannel().port1
+  false
+(() => { const c = new MessageChannel(); c.port1.onmessage = () => {}; c.port2.postMessage(null); return typeof c.port1.onmessage; })()
+  "function"
+new MessageChannel().port1.onmessage
+  null
+typeof performance.now()
+  "number"
+performance.now() > 0
+  true
+performance.timeOrigin > 1e12
+  true
+(() => { const a = performance.now(); return performance.now() >= a; })()
+  true
+new AbortController().signal.aborted
+  false
+(() => { const c = new AbortController(); let n = 0; c.signal.addEventListener('abort', () => n++); c.abort(); c.abort(); return n + ' ' + c.signal.aborted + ' ' + c.signal.reason.name; })()
+  "1 true AbortError"
+(() => { const c = new AbortController(); let n = 0; const t = new EventTarget(); t.addEventListener('a', () => n++, { signal: c.signal }); t.dispatchEvent(new Event('a')); c.abort(); t.dispatchEvent(new Event('a')); return n; })()
+  1
+['AnimationEvent', 'TransitionEvent', 'CompositionEvent', 'InputEvent', 'SubmitEvent', 'PopStateEvent'].map((name) => name in window).join()
+  "true,true,true,true,true,true"
+['ResizeObserver', 'IntersectionObserver', 'MutationObserver'].map((name) => typeof window[name]).join()
+  "function,function,function"
+typeof matchMedia
+  "function"
+typeof getComputedStyle
+  "function"
+typeof history.pushState
+  "function"
+typeof location.assign
+  "function"
+typeof navigator.userAgent
+  "string"
+typeof localStorage
+  "object"
+typeof sessionStorage
+  "object"
+
+# What they do with a tree that is in no document (DOM §4, HTML §8.5).
+
+# nodes
+document.nodeType
+  9
+document.nodeName
+  "#document"
+document.createElement('div').nodeType
+  1
+document.createElement('div').nodeName
+  "DIV"
+document.createElement('div').tagName
+  "DIV"
+document.createElement('DIV').localName
+  "div"
+document.createElement('div').namespaceURI
+  "http://www.w3.org/1999/xhtml"
+document.createElement('div').ownerDocument === document
+  true
+document.createElement('div').isConnected
+  false
+document.createElement('div')
+  [object HTMLDivElement]
+document.createElement('custom-element')
+  [object HTMLElement]
+(() => { try { document.createElement('1'); } catch (error) { return error.name + ' ' + error.code; } })()
+  "InvalidCharacterError 5"
+document.createElementNS('http://www.w3.org/2000/svg', 'svg').tagName
+  "svg"
+document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject').localName
+  "foreignObject"
+document.createElementNS('http://www.w3.org/1998/Math/MathML', 'math').namespaceURI
+  "http://www.w3.org/1998/Math/MathML"
+document.createTextNode('a').nodeValue
+  "a"
+document.createTextNode('a').nodeType
+  3
+(() => { const t = document.createTextNode('a'); t.nodeValue = 'b'; return t.data; })()
+  "b"
+document.createComment('a').nodeType
+  8
+document.createDocumentFragment().nodeType
+  11
+document.getElementById('nobody')
+  null
+(() => { const d = document.createElement('div'); d.appendChild(document.createTextNode('a')); return d.firstChild === d.lastChild; })()
+  true
+(() => { const d = document.createElement('div'); d.textContent = 'b'; return d.textContent + d.childNodes.length; })()
+  "b1"
+(() => { const d = document.createElement('div'); d.textContent = ''; return d.firstChild; })()
+  null
+(() => { const d = document.createElement('div'); return d.getRootNode() === d; })()
+  true
+(() => { const d = document.createElement('div'), e = document.createElement('b'); d.appendChild(e); return e.parentNode === d && e.parentElement === d && d.contains(e) && !e.contains(d); })()
+  true
+(() => { const d = document.createElement('div'), e = document.createElement('b'); d.appendChild(e); d.insertBefore(document.createElement('i'), e); d.removeChild(e); return d.innerHTML; })()
+  "<i></i>"
+(() => { const d = document.createElement('div'), e = document.createElement('b'); d.append(e, 'c'); d.insertBefore(e, null); return d.innerHTML; })()
+  "c<b></b>"
+(() => { try { document.createElement('div').removeChild(document.createElement('b')); } catch (error) { return error.name + ' ' + error.code; } })()
+  "NotFoundError 8"
+(() => { const d = document.createElement('div'), e = document.createElement('b'); e.appendChild(d); try { d.appendChild(e); } catch (error) { return error.name + ' ' + error.code; } })()
+  "HierarchyRequestError 3"
+(() => { const d = document.createElement('div'); d.innerHTML = '<p>a<b>c</b></p>'; return d.firstChild.lastChild.tagName; })()
+  "B"
+(() => { const d = document.createElement('div'); d.innerHTML = '<p>a</p><p>b</p>'; return d.querySelectorAll('p').length + d.querySelector('p + p').textContent; })()
+  "2b"
+(() => { const d = document.createElement('div'); d.innerHTML = '<ul><li>1<li>2</ul>'; return d.cloneNode(true).innerHTML + d.cloneNode().innerHTML; })()
+  "<ul><li>1</li><li>2</li></ul>"
+(() => { const d = document.createElement('div'); d.textContent = '<&>"'; d.title = '<&>"'; return d.outerHTML; })()
+  "<div title=\"&lt;&amp;&gt;&quot;\">&lt;&amp;&gt;\"</div>"
+(() => { const t = document.createElement('template'); t.innerHTML = '<b>a</b>'; return t.childNodes.length + t.content.firstChild.textContent; })()
+  "0a"
+(() => { const d = document.createElement('div'), e = document.createElement('b'); d.append(e); return d.compareDocumentPosition(e) + ' ' + e.compareDocumentPosition(d); })()
+  "20 10"
+
+# Attributes, those that reflect, and the style of an element (DOM §4.9, HTML §2.6, CSSOM §6.6).
+
+# reflections
+(() => { const d = document.createElement('div'); d.setAttribute('title', 'x'); d.removeAttribute('title'); return d.getAttribute('title'); })()
+  null
+(() => { const d = document.createElement('div'); d.setAttribute('Data-A', 1); return d.getAttribute('data-a') + d.dataset.a + d.hasAttribute('DATA-A'); })()
+  "11true"
+(() => { const d = document.createElement('div'); d.className = 'a b'; d.classList.add('c'); d.classList.remove('a'); return d.getAttribute('class'); })()
+  "b c"
+(() => { const d = document.createElement('label'); d.htmlFor = 'a'; return d.getAttribute('for'); })()
+  "a"
+(() => { const d = document.createElement('div'); d.hidden = true; d.tabIndex = 1; d.id = 'a'; return d.outerHTML; })()
+  "<div hidden=\"\" tabindex=\"1\" id=\"a\"></div>"
+(() => { const d = document.createElementNS('http://www.w3.org/2000/svg', 'use'); d.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#a'); return d.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); })()
+  "#a"
+(() => { try { document.createElement('div').setAttribute('a b', ''); } catch (error) { return error.name + ' ' + error.code; } })()
+  "InvalidCharacterError 5"
+(() => { const d = document.createElement('div'); d.style.opacity = '0.5'; return d.getAttribute('style'); })()
+  "opacity: 0.5;"
+(() => { const d = document.createElement('div'); d.style.setProperty('color', 'red'); d.style.setProperty('--a', ' b'); return d.style.color + d.style.getPropertyValue('--a') + d.style.length; })()
+  "redb2"
+(() => { const d = document.createElement('div'); d.style.width = '1'; d.style.height = '1px'; return d.style.cssText; })()
+  "height: 1px;"
+(() => { const d = document.createElement('div'); d.setAttribute('style', 'color: red'); d.style.color = ''; return d.getAttribute('style'); })()
+  ""
+
+# Listeners, `click()` and the events of UI Events, Pointer Events, CSS Animations and CSS Transitions (DOM §2, HTML §6.3, §8.1.8).
+
+# events
+(() => { const d = document.createElement('div'); d.onclick = () => {}; return typeof d.onclick; })()
+  "function"
+(() => { const d = document.createElement('div'); d.onclick = 1; return d.onclick; })()
+  null
+(() => { const d = document.createElement('div'); d.setAttribute('onclick', 'return this.id + event.type'); d.id = 'a'; return d.onclick.call(d, new Event('b')); })()
+  "ab"
+(() => { const d = document.createElement('div'), seen = []; d.addEventListener('click', (e) => seen.push(e.type, e.target === d, e.currentTarget === d, e.eventPhase, e.isTrusted, e.bubbles, e.cancelable, e.composed)); d.click(); return seen.join(); })()
+  "click,true,true,2,false,true,true,true"
+(() => { const d = document.createElement('div'); let e; d.addEventListener('click', (event) => (e = event)); d.click(); return [e.constructor.name, e.detail, e.button, e.screenX, e.currentTarget, e.eventPhase].join(); })()
+  "PointerEvent,0,0,0,,0"
+(() => { const d = document.createElement('div'), b = document.createElement('b'), seen = []; d.append(b); for (const on of [d, b]) { on.addEventListener('click', () => seen.push(on.localName + ' down'), true); on.addEventListener('click', () => seen.push(on.localName + ' up')); } b.click(); return seen.join(); })()
+  "div down,b down,b up,div up"
+(() => { const d = document.createElement('div'), b = document.createElement('b'), seen = []; d.append(b); d.addEventListener('click', () => seen.push('d')); b.addEventListener('click', (e) => { e.stopPropagation(); seen.push('b'); }); b.addEventListener('click', () => seen.push('b2')); b.click(); return seen.join(); })()
+  "b,b2"
+(() => { const d = document.createElement('div'), seen = []; d.addEventListener('a', (e) => { e.stopImmediatePropagation(); seen.push(1); }); d.addEventListener('a', () => seen.push(2)); d.dispatchEvent(new Event('a')); return seen.join(); })()
+  "1"
+(() => { const d = document.createElement('div'); d.addEventListener('a', (e) => e.preventDefault()); return d.dispatchEvent(new Event('a', { cancelable: true })) + ' ' + d.dispatchEvent(new Event('a')); })()
+  "false true"
+(() => { const d = document.createElement('div'); d.addEventListener('a', (e) => e.preventDefault(), { passive: true }); return d.dispatchEvent(new Event('a', { cancelable: true })); })()
+  true
+(() => { const d = document.createElement('div'); let n = 0; const f = () => n++; d.addEventListener('a', f); d.addEventListener('a', f); d.addEventListener('a', f, true); d.dispatchEvent(new Event('a')); d.removeEventListener('a', f, { capture: true }); d.dispatchEvent(new Event('a')); return n; })()
+  3
+(() => { const d = document.createElement('div'); let n = 0; d.addEventListener('a', () => n++, { once: true }); d.dispatchEvent(new Event('a')); d.dispatchEvent(new Event('a')); return n; })()
+  1
+(() => { const d = document.createElement('div'), b = document.createElement('b'); d.append(b); let path; b.addEventListener('a', (e) => (path = e.composedPath().map((t) => t.localName))); b.dispatchEvent(new Event('a')); return path.join(); })()
+  "b,div"
+(() => { const d = document.createElement('div'); let inside; d.addEventListener('a', () => (inside = window.event.type)); d.dispatchEvent(new Event('a')); return inside; })()
+  "a"
+typeof new Event('a').timeStamp
+  "number"
+new Event('a').timeStamp >= 0
+  true
+new CustomEvent('a', { detail: 1 }).detail
+  1
+new CompositionEvent('compositionstart', { data: 'a' }).data
+  "a"
+new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }).key
+  "Enter"
+new MouseEvent('click', { clientX: 1, button: 2 }).button
+  2
+new FocusEvent('focusin', { relatedTarget: null }).relatedTarget
+  null
+new InputEvent('input', { data: 'a', inputType: 'insertText' }).inputType
+  "insertText"
+new AnimationEvent('animationend', { animationName: 'a' }).animationName
+  "a"
+new TransitionEvent('transitionend', { propertyName: 'a' }).propertyName
+  "a"
+new PointerEvent('pointerdown', { pointerId: 2 }).pointerId
+  2
+
+# The controls of a form, as a script sets them (HTML §4.10).
+
+# controls
+(() => { const i = document.createElement('input'); return [i.type, i.value, i.defaultValue, i.checked, i.defaultChecked, i.name, i.disabled].join('|'); })()
+  "text|||false|false||false"
+(() => { const i = document.createElement('input'); i.type = 'checkbox'; return i.type + i.value + i.outerHTML; })()
+  "checkboxon<input type=\"checkbox\">"
+(() => { const i = document.createElement('input'); i.type = 'nobody'; return i.type + i.getAttribute('type'); })()
+  "textnobody"
+(() => { const i = document.createElement('input'); i.value = 'a'; return i.value + '|' + i.defaultValue + '|' + i.getAttribute('value'); })()
+  "a||null"
+(() => { const i = document.createElement('input'); i.defaultValue = 'a'; return i.value + '|' + i.outerHTML; })()
+  "a|<input value=\"a\">"
+(() => { const i = document.createElement('input'); i.value = 'b'; i.defaultValue = 'a'; return i.value; })()
+  "b"
+(() => { const i = document.createElement('input'); i.defaultChecked = true; return i.checked + i.outerHTML; })()
+  "true<input checked=\"\">"
+(() => { const i = document.createElement('input'); i.type = 'checkbox'; i.checked = true; i.defaultChecked = false; return i.checked; })()
+  true
+(() => { const i = document.createElement('input'); i.type = 'checkbox'; const seen = []; for (const t of ['click', 'input', 'change']) i.addEventListener(t, () => seen.push(t + i.checked)); i.click(); return seen.join() + i.checked; })()
+  "clicktruetrue"
+(() => { const i = document.createElement('input'); i.type = 'checkbox'; i.addEventListener('click', (e) => e.preventDefault()); i.click(); return i.checked; })()
+  false
+(() => { const i = document.createElement('input'); i.type = 'number'; i.value = 'a'; return i.value; })()
+  ""
+(() => { const i = document.createElement('input'); i.value = 'a\nb'; return i.value; })()
+  "ab"
+(() => { const i = document.createElement('input'); i.value = 'abc'; i.setSelectionRange(1, 2); return i.selectionStart + ' ' + i.selectionEnd; })()
+  "1 2"
+(() => { const i = document.createElement('input'); i.type = 'checkbox'; return i.selectionStart; })()
+  null
+(() => { const t = document.createElement('textarea'); t.defaultValue = 'a'; const v = t.value; t.value = 'b'; return v + t.value + t.textContent; })()
+  "aba"
+(() => { const s = document.createElement('select'); s.innerHTML = '<option>a<option value=c selected>b'; return s.value + s.selectedIndex + s.options.length; })()
+  "c12"
+(() => { const s = document.createElement('select'); s.innerHTML = '<option>a<option>b'; s.options[1].selected = true; s.value = 'a'; return s.selectedIndex; })()
+  0
+(() => { const s = document.createElement('select'); s.multiple = true; s.innerHTML = '<option>a<option>b'; s.options[1].selected = true; return s.selectedIndex + ' ' + s.selectedOptions.length; })()
+  "1 1"
+(() => { const b = document.createElement('button'); let n = 0; b.onclick = () => n++; b.disabled = true; b.click(); b.disabled = false; b.click(); return n + b.type; })()
+  "1submit"
+(() => { const f = document.createElement('form'); f.innerHTML = '<input name=a value=1><input name=b type=checkbox><button name=c value=2>'; return f.elements.length + f.elements.a.value + [...new FormData(f)].join(); })()
+  "31a,1"
+(() => { const f = document.createElement('form'); f.innerHTML = '<input name=a value=1>'; f.a.value = 2; f.reset(); return f.a.value; })()
+  "1"
