@@ -190,19 +190,21 @@ theorem runFirst_keeps (hr : reads.Keeps) (hc : ∀ n counts input, (call n coun
 end
 
 /-- spec 073 FR20: what a production matches and what it leaves are the input, for every grammar. -/
-theorem parse_keeps {reads : Reads α} (hr : reads.Keeps) (bound : Nat) (rule : N → Expr N) :
-    ∀ (depth : Nat) (n : N) (counts : List (String × Nat)) (input : List α), (parse reads bound rule depth n counts input).Keeps input
+theorem parse_keeps {reads : Reads α} (hr : reads.Keeps) (bound : Nat) (rule : N → Expr N) (may : N → List α → Bool) :
+    ∀ (depth : Nat) (n : N) (counts : List (String × Nat)) (input : List α), (parse reads bound rule may depth n counts input).Keeps input
   | 0, _, _, _ => by simp [parse, Match.Keeps]
   | depth + 1, n, counts, input => by
-    have h := run_keeps (bound := bound) hr (parse_keeps hr bound rule depth) (rule n) counts input
+    have h := run_keeps (bound := bound) hr (parse_keeps hr bound rule may depth) (rule n) counts input
     unfold parse
+    split
+    · simp [Match.Keeps]
     split
     · rename_i he
       rw [he] at h
       simpa [Match.Keeps, leaves, Tree.leaves] using h
     · simp [Match.Keeps]
     · rename_i hn _
-      cases hw : run reads bound (parse reads bound rule depth) (rule n) counts input <;> simp_all [Match.Keeps]
+      cases hw : run reads bound (parse reads bound rule may depth) (rule n) counts input <;> simp_all [Match.Keeps]
 
 end
 end Rust.Grammar

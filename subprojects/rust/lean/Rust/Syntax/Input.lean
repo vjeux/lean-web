@@ -55,11 +55,11 @@ def wordsOf (classes : Classes) (all : List Token) : Checked (Array Word) := do
 /-- A file as a crate, or as what a module has in it: its tree. What no production reads is refused at the token where the reading ends. -/
 def readFile (grammar : Ready.Grammar) (file : ByteArray) : Checked Node := do
   let characters ← charactersOf grammar.edition identifiers file
-  let all ← tokens grammar.edition identifiers characters
+  let all ← tokens grammar.edition identifiers characters grammar.isLibrary grammar.begins
   let words ← wordsOf grammar.classes all
   match read grammar .Crate words with
   | .ok tree =>
-    checkLiterals tree
+    checkLiterals grammar.isLibrary tree
     return tree
   | .error i =>
     let place := match words[i]? with

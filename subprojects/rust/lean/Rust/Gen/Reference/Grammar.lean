@@ -385,6 +385,14 @@ inductive Name where
   | LF
   | CR
   | SP
+  -- What only the library's own source has, by features that are not stable.
+  | BoundConstness
+  | BuiltinSyntax
+  | Defaultness
+  | ImplRestriction
+  | MacroDefinition
+  | TraitAlias
+  | TryBlockExpression
   deriving DecidableEq, Repr
 
 /-- What each production says. -/
@@ -2449,6 +2457,27 @@ def rule : Name → Expr Name
   -- SP -> U+0020  // Space, `' '`
   | .SP =>
     range ' ' ' '
+  -- const_trait_impl
+  | .BoundConstness =>
+    choice []
+  -- forced_keywords
+  | .BuiltinSyntax =>
+    choice []
+  -- min_specialization, final_associated_functions
+  | .Defaultness =>
+    choice []
+  -- impl_restriction
+  | .ImplRestriction =>
+    choice []
+  -- decl_macro
+  | .MacroDefinition =>
+    choice []
+  -- trait_alias
+  | .TraitAlias =>
+    choice []
+  -- try_blocks
+  | .TryBlockExpression =>
+    choice []
 
 /-- All productions, in the order of the text. -/
 def names : Array Name := #[
@@ -2487,7 +2516,7 @@ def names : Array Name := #[
   .UseBound, .UseBoundGenericArgs, .UseBoundGenericArg, .ForLifetimes, .«Type», .TypeNoBounds, .ParenthesizedType, .ArrayType, .BareFunctionType, .FunctionTypeQualifiers,
   .BareFunctionReturnType, .FunctionParametersMaybeNamedVariadic, .MaybeNamedFunctionParameters, .MaybeNamedParam, .MaybeNamedFunctionParametersVariadic, .ImplTraitType, .ImplTraitTypeOneBound, .InferredType, .NeverType, .ReferenceType,
   .RawPointerType, .SliceType, .TraitObjectType, .TraitObjectTypeOneBound, .TupleType, .Visibility, .WHITESPACE, .TAB, .LF, .CR,
-  .SP]
+  .SP, .BoundConstness, .BuiltinSyntax, .Defaultness, .ImplRestriction, .MacroDefinition, .TraitAlias, .TryBlockExpression]
 
 /-- The part of the language that a production is of. -/
 def part : Name → String
@@ -2503,6 +2532,13 @@ def part : Name → String
   | .Statement | .LetStatement | .ExpressionStatement => "statements"
   | .Bounds | .Bound | .TraitBound | .LifetimeBounds | .Lifetime | .UseBound | .UseBoundGenericArgs | .UseBoundGenericArg | .ForLifetimes => "miscellaneous"
   | .«Type» | .TypeNoBounds | .ParenthesizedType | .ArrayType | .BareFunctionType | .FunctionTypeQualifiers | .BareFunctionReturnType | .FunctionParametersMaybeNamedVariadic | .MaybeNamedFunctionParameters | .MaybeNamedParam | .MaybeNamedFunctionParametersVariadic | .ImplTraitType | .ImplTraitTypeOneBound | .InferredType | .NeverType | .ReferenceType | .RawPointerType | .SliceType | .TraitObjectType | .TraitObjectTypeOneBound | .TupleType => "types"
+  | .BoundConstness => "library"
+  | .BuiltinSyntax => "library"
+  | .Defaultness => "library"
+  | .ImplRestriction => "library"
+  | .MacroDefinition => "library"
+  | .TraitAlias => "library"
+  | .TryBlockExpression => "library"
 
 /-- The rule or the section that a production stands in. -/
 def unit : Name → String
@@ -2857,5 +2893,12 @@ def unit : Name → String
   | .LF => "whitespace.syntax"
   | .CR => "whitespace.syntax"
   | .SP => "whitespace.syntax"
+  | .BoundConstness => ""
+  | .BuiltinSyntax => ""
+  | .Defaultness => ""
+  | .ImplRestriction => ""
+  | .MacroDefinition => ""
+  | .TraitAlias => ""
+  | .TryBlockExpression => ""
 
 end Rust.Grammar.Reference

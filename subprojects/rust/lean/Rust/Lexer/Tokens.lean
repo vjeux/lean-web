@@ -1,3 +1,4 @@
+import Rust.Lexer.Begins
 import Rust.Lexer.Source
 import Unicode.Text
 
@@ -22,12 +23,12 @@ structure Pieces where
   broken : Option (Option Name × List Char) := none
 
 /-- The pieces of an input, as many as `most`, behind those of `done`, which are in the other direction. -/
-def pieces (reads : Reads Char) (rule : Name → Expr Name) (bound : Nat) :
+def pieces (reads : Reads Char) (rule : Name → Expr Name) (may : Name → List Char → Bool) (bound : Nat) :
     (most : Nat) → (done : List (List (Tree Name Char))) → List Char → Pieces
   | _, done, [] => { all := done.reverse }
   | 0, done, input => { all := done.reverse, left := input }
-  | most + 1, done, input => match run reads bound (parse reads bound rule bound) piece [] input with
-    | .ok trees rest => pieces reads rule bound most (trees :: done) rest
+  | most + 1, done, input => match run reads bound (parse reads bound rule may bound) piece [] input with
+    | .ok trees rest => pieces reads rule may bound most (trees :: done) rest
     | .never of rest => { all := done.reverse, left := input, broken := some (of, rest) }
     | .no | .deep => { all := done.reverse, left := input }
 
@@ -94,10 +95,16 @@ def ruleOfBroken : Option Name → String
   | some .RAW_LIFETIME => "lex.token.life.syntax"
   | _ => "lex.token.syntax"
 
+/-- What the productions of an edition can begin with. -/
+def beginsOfFiles (edition : Edition) (isLibrary : Bool) (reads : Reads Char) : Array Begins :=
+  beginsRounds reads (fun n => ruleOf edition n isLibrary) names.size (names.map fun _ => {})
+
 /-- The tokens of these characters. What stands in front of the place where no token begins is looked at first, for a reserved token is refused before. -/
-def tokens (edition : Edition) (unicode : Unicode.Database) (input : List Char) : Checked (List Token) :=
+def tokens (edition : Edition) (unicode : Unicode.Database) (input : List Char) (isLibrary : Bool := false)
+    (begins : Array Begins := beginsOfFiles edition isLibrary (characters edition unicode)) : Checked (List Token) :=
   let bound := boundOf input
-  let found := pieces (characters edition unicode) (ruleOf edition) bound bound [] input
+  let reads := characters edition unicode
+  let found := pieces reads (fun n => ruleOf edition n isLibrary) (mayMatch reads begins) bound bound [] input
   tokensOf 0 [] found.all >>= fun all =>
     match found.broken, found.left with
     | some (of, rest), _ => .refuse (ruleOfBroken of) ⟨0, input.length - rest.length⟩
@@ -114,12 +121,12 @@ def isWhole (reads : Reads Char) (rule : Name → Expr Name) (bound : Nat) (text
     | _ => matchesAll (.name n)
   | _, other => matchesAll other
 where
-  matchesAll (e : Expr Name) : Bool := match run reads bound (parse reads bound rule bound) e [] text with
+  matchesAll (e : Expr Name) : Bool := match run reads bound (parse reads bound rule (fun _ _ => true) bound) e [] text with
     | .ok _ [] => true
     | _ => false
 
 def Token.isOne (edition : Edition) (unicode : Unicode.Database) (n : Name) (token : Token) : Bool :=
-  isWhole (characters edition unicode) (ruleOf edition) (boundOf token.text.toList) token.text.toList 16 (.name n)
+  isWhole (characters edition unicode) (fun n => ruleOf edition n) (boundOf token.text.toList) token.text.toList 16 (.name n)
 
 /-- The name that an identifier or a lifetime has. "Note that the `r#` prefix is not included as part of the actual identifier" (ident.raw.intro), and "Identifiers are normalized using
 Normalization Form C (NFC)" (ident.normalization). -/

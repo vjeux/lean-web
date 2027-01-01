@@ -25,6 +25,9 @@ def integerKinds : List (String × IntKind) :=
 /-- "`f32` or `f64`" (expr.literal.float.suffix), by their width. -/
 def floatKinds : List (String × Nat) := [("f32", 32), ("f64", 64)]
 
+/-- The library's own source has two more, by the features `f16` and `f128` (spec 073 FR18). -/
+def libraryFloatKinds : List (String × Nat) := [("f16", 16), ("f128", 128)]
+
 /-- The type that a literal expression has by itself. -/
 inductive LiteralType where
   | bool
@@ -57,9 +60,10 @@ inductive LiteralValue where
 
 /-- The literal expression that a token is, or the rule that it breaks: "Any suffixes are rejected on non-numeric literal tokens, and numeric literal tokens are accepted only with suffixes
 from the list" (lex.token.literal.suffix.parse). -/
-def literalOf (token : Token) : Checked (Option (LiteralType × LiteralValue)) := do
+def literalOf (token : Token) (isLibrary : Bool := false) : Checked (Option (LiteralType × LiteralValue)) := do
   let plain (rule : String) (own : LiteralType × LiteralValue) : Checked (Option (LiteralType × LiteralValue)) :=
     if token.suffix.isEmpty then .ok (some own) else .refuse rule ⟨0, token.offset⟩
+  let floats := if isLibrary then floatKinds ++ libraryFloatKinds else floatKinds
   match ← token.literal? with
   | some (.char value) => plain "expr.literal.char.no-suffix" (.char, .char value)
   | some (.string value) => plain "expr.literal.string.no-suffix" (.str, .str value)
@@ -69,14 +73,14 @@ def literalOf (token : Token) : Checked (Option (LiteralType × LiteralValue)) :
   | some (.cString value) => plain "expr.literal.c-string.no-suffix" (.cStr, .bytes (value ++ [0]))
   | some (.integer value suffix hasRadix) =>
     if suffix.isEmpty then return some (.someInt, .int value)
-    match integerKinds.lookup suffix, floatKinds.lookup suffix with
+    match integerKinds.lookup suffix, floats.lookup suffix with
     | some kind, _ => return some (.int kind, .int value)
     /- "a single INTEGER_LITERAL token which has a suffix and no radix indicator" (expr.literal.float.intro) -/
     | none, some width => if hasRadix then .refuse "expr.literal.float.intro" ⟨0, token.offset⟩ else return some (.float width, .float value 0)
     | none, none => .refuse "expr.literal.int.suffix" ⟨0, token.offset⟩
   | some (.float digits exponent suffix) =>
     if suffix.isEmpty then return some (.someFloat, .float digits exponent)
-    match floatKinds.lookup suffix with
+    match floats.lookup suffix with
     | some width => return some (.float width, .float digits exponent)
     | none => .refuse "expr.literal.float.suffix" ⟨0, token.offset⟩
   | none =>
@@ -86,12 +90,15 @@ def literalOf (token : Token) : Checked (Option (LiteralType × LiteralValue)) :
     | .IDENTIFIER_OR_KEYWORD, "false" => return some (.bool, .bool false)
     | _, _ => return none
 
+section
+variable (isLibrary : Bool)
+
 mutual
 /-- That every literal expression of a tree has a value and a type: what a macro gets is no expression yet, so "a literal token with any suffix can be passed to a macro without producing an
 error" (lex.token.literal.suffix.validity). -/
 def checkLiterals : Node → Checked Unit
   | .leaf _ => .ok ()
-  | .node .LiteralExpression [.leaf (.token own _ _)] => do discard (literalOf own)
+  | .node .LiteralExpression [.leaf (.token own _ _)] => do discard (literalOf own isLibrary)
   | .node _ parts => checkLiteralsOf parts
 
 def checkLiteralsOf : List Node → Checked Unit
@@ -99,6 +106,7 @@ def checkLiteralsOf : List Node → Checked Unit
   | part :: parts => do
     checkLiterals part
     checkLiteralsOf parts
+end
 end
 
 end Rust.Syntax

@@ -184,6 +184,16 @@
 # Of shaders (spec 067).
 "x + (y - x) * z" = "how Chromium and Firefox compute `mix`, as their results say (`docs/spec-issues/wgsl-other-formulas.md`)"
 
+# Of Rust (spec 073). The name of a statement of the FLS, which its file and its `:dp:` give together.
+"types-and-traits.fls_r885av95eivp" = "the FLS, src/types-and-traits.rst"
+# What its library calls things, in `rust-src`, where it lies there, and the options that `rustc --print cfg` shows.
+"fn default() -> Self {" = "Rust's library, core/src/default.rs"
+"rustc_builtin_macro" = "Rust's library, core/src/macros/mod.rs"
+"overflow_checks" = "rustc --print cfg"
+"/core/src/lib.rs" = "the archive of Rust's library"
+"/alloc/src/lib.rs" = "the archive of Rust's library"
+"/std/src/lib.rs" = "the archive of Rust's library"
+
 # Of WebAssembly (spec 016).
 "black/white" = "OpenType's page about `EBLC`, the table of bit depths: what 1 stands for"
 "not correctly formed" = "our word for an SVGViewSpec that isn't as the grammar of SVG 1.1 §17.3.2 has it, whose text asks for \"a correctly formed\" fragment"

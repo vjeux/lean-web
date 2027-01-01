@@ -16,7 +16,8 @@ Much of what a browser and Node are made of is written in Rust, so the parts of 
 
 - The Rust Reference (`rust-reference`), as the release 1.101.0 has it: every chapter, its grammar, and the page of its guide for authors that says what the notation of the grammar means. Its rules have names, `items.fn.params.varargs`, and this spec and the Lean cite them so.
 - The FLS (`fls`), the specification that the Rust project has from Ferrous Systems, at its commit of Dec 18 2026: every chapter and its glossary. Its statements have names too, `fls_h5o6tgul4yor`, and each stands under a rubric: syntax, legality rules, dynamic semantics, undefined behavior, implementation requirements.
-- The source of Rust's library (`rust-library`), as the release 1.101.0 has it: a text only for what the two others leave to it (DEC-3).
+- The source of Rust's library (`rust-src`), as the release 1.101.0 has it, with the crates of others that it is made of: a text only for what the two others leave to it (DEC-3).
+- The Unstable Book and the RFCs of Rust, for the features that the library turns on and that are not stable, and for nothing else (DEC-8).
 
 The suites are of the same release: `tests/ui` of the compiler, the tests of Miri, and those of the library.
 
@@ -73,7 +74,7 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
 ### The library
 
 - **FR17 — The profile.** One profile, `rustc` 1.101.0 for `x86_64-unknown-linux-gnu`, MUST fix what a target and a compiler do: the width of `usize`, the byte order, the alignments of primitives, C's types, the configuration options that are set, whether overflow panics, and how a panic ends. Each of its values MUST be one that was seen in the pinned `rustc`. Nothing else in the library MAY name a target.
-- **FR18 — The library runs from its source.** `core`, `alloc` and `std` of the pinned release MUST run unchanged, and nobody writes them in Lean. By hand come only what their Rust can't say, each with its documentation quoted: the intrinsics, the items that the compiler knows by name (`lang`), the macros that it has inside, and what reaches the system. What their documentation promises MUST be tested or proved of their code. A feature that the library uses and that the Reference doesn't describe, since it "only serves as a reference to what is available in stable Rust", MUST have a row of its own in `docs/open-points.md` with what of it the library needs (OQ1).
+- **FR18 — The library runs from its source.** `core`, `alloc` and `std` of the pinned release MUST run unchanged, and nobody writes them in Lean. By hand come only what their Rust can't say, each with its documentation quoted: the intrinsics, the items that the compiler knows by name (`lang`), the macros that it has inside, and what reaches the system. What their documentation promises MUST be tested or proved of their code. A feature that the library uses and that the Reference doesn't describe, since it "only serves as a reference to what is available in stable Rust", MUST have a row of its own in `docs/open-points.md` with what of it the library needs and where that is said (DEC-8). Only the source of the library is read with them: a program that turns one on by itself stops as unsupported.
 - **FR19 — The system is asked.** What a program does outside of its memory MUST be a question to whoever runs it, with the call, its arguments and the bytes that it reaches, and the answer is data: files, time, memory from the system, threads, and every foreign function. A block of `asm!` is checked by the chapter's rules, and its instructions are such a question too, for the text calls them "opaque to the compiler".
 
 ### What is proved and how it is measured
@@ -99,8 +100,8 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
 | FR5 | `undefined_behavior_is_the_texts`; `xtask callers` | unit, integration |
 | FR6 | `theorem Rust.Lexer.tokens_are_the_file`; `TODO suite rust/examples` | proof, conformance |
 | FR7 | `theorem Rust.Syntax.read_sound`; `productions_have_their_meaning`, `signs_of_the_fls_have_their_meaning`; `TODO both_grammars_take_the_same`; `TODO suite rust/examples` | proof, unit, conformance |
-| FR8 | `TODO suite rust/ui/macros`; `TODO suite rust/examples` | conformance |
-| FR9 | `TODO suite rust/ui/resolve`; `TODO suite rust/examples` | conformance |
+| FR8 | `suite rust/programs/macros`, `suite rust/programs/cfg`; `suite rust/source`; `TODO suite rust/ui/macros`; `TODO suite rust/examples` | conformance |
+| FR9 | `suite rust/programs/names`; `suite rust/source`; `TODO suite rust/ui/resolve`; `TODO suite rust/examples` | conformance |
 | FR10 | `TODO suite rust/ui/traits`; `TODO suite rust/examples` | conformance |
 | FR11 | `TODO suite rust/examples` (each `compile_fail` with its code); `TODO refusals_name_rules` | conformance, unit |
 | FR12 | `TODO suite rust/examples`; `TODO xtask differential rust/rustc` | conformance, differential |
@@ -147,7 +148,10 @@ The Reference says what its productions mean when more than one fits: "the parse
 
 "If an alternative fails partway through a sequence, the parser normally backtracks and tries the next alternative." Over tokens that matters: `MatchArms` has its last arm behind any number of others, and a field of a struct expression can be a name alone. So there a part of a production gives all places that it can end at, in the order of the parser, and what it gives at a place is kept, which makes the time grow with the file. The parser doesn't have to be trusted: before anybody gets a tree, `isValid` goes over it, whose meaning is stated without a parser (`Matches`, `Valid`), and `read_sound` is about what that takes. Where the text leaves it open how something is read, the pinned `rustc` was asked, and the answers are in `docs/spec-issues/rust-*.md`.
 
+### DEC-8 — The Unstable Book and the RFCs, for what the library alone uses
+
+`core`, `alloc` and `std` turn on 250 features that are not stable, specialization, constant traits and `macro` among them, and the Reference "only serves as a reference to what is available in stable Rust". What such a feature is stands in the Unstable Book, which is a part of the compiler's repository at the same commit, and in the RFC by which it was accepted. Both are texts for what the library needs of it, and for nothing else: a unit is counted only for a feature that a file of the library turns on, and a program that turns one on by itself stays unsupported. An RFC says what was proposed, and a feature often works otherwise today. So where an RFC and the pinned `rustc` differ, `rustc` holds, and where both texts are silent its answer does, each with a row in `docs/open-points.md` that has the RFC's number, its sentence and a program that shows it. It is the same order as for browsers: what is live, and the difference written down. The forms that the grammar has for these features are in one file, `Rust/Syntax/Library.lean`, and can be taken out there. Coordinator's decision, Jan 1 2027.
+
 ## Open questions
 
-- **OQ1 — What describes the features that only the library uses?** `core`, `alloc` and `std` turn on 250 features that are not stable, specialization and constant traits among them, and the Reference leaves these out. Their documentation is the Unstable Book, a part of the same repository at the same commit. Until it is decided whether that may be a text here, such a feature stops as unsupported with its name.
 - **OQ2 — Which lints count?** The attributes that set the level of a lint are in the Reference, and which lints there are is in the documentation of `rustc`. A test of the compiler that is refused by `#![deny(…)]` says nothing about the language.

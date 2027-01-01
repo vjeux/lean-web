@@ -8,6 +8,262 @@ attributes.syntax/3 Rust.Grammar.Reference.Name.Attr, Rust.Syntax.read
   Attr -> SimplePath AttrInput? | `unsafe` `(` SimplePath AttrInput? `)`
 attributes.syntax/4 Rust.Grammar.Reference.Name.AttrInput, Rust.Syntax.read
   AttrInput -> DelimTokenTree | `=` Expression
+attributes.intro/1 Rust.Names.Attribute
+  An attribute is a general, free-form metadatum that is interpreted
+attributes.intro/2 reader
+  Attributes are modeled on Attributes in ECMA-335, with the syntax coming
+attributes.inner/1 Rust.Names.Attribute
+  Inner attributes apply to the form that the attribute is declared within.
+attributes.inner/2 reader
+  // General metadata applied to the enclosing module or crate.
+attributes.outer/1 Rust.Names.Attribute
+  Outer attributes apply to the form that follows the attribute.
+attributes.outer/2 reader
+  // A function marked as a unit test #[test] fn test_foo() { /* ... */ }
+attributes.input/1 Rust.Names.Input, Rust.Names.attrOf
+  The attribute consists of a path to the attribute, followed by an
+attributes.input/2 Rust.Names.Input, Rust.Names.attrOf
+  Attributes other than macro attributes also allow the input to be an
+attributes.input/3 reader
+  See the meta item syntax below for more details.
+attributes.meta.intro/1 reader
+  A "meta item" is the syntax used for the Attr rule by most built-in
+attributes.meta.intro/2 reader
+  It has the following grammar:
+attributes.meta.builtin/1 head
+  Various built-in attributes use different subsets of the meta item syntax
+attributes.meta.builtin/2 head
+  The following grammar rules show some commonly used forms:
+attributes.meta.builtin-syntax/3 Rust.Grammar.Reference.Name.MetaListPaths, Rust.Names.derivesOf
+  @root MetaListPaths -> IDENTIFIER `(` ( SimplePath (`,` SimplePath)* `,`?
+attributes.meta.builtin-syntax/6 reader
+  Some examples of meta items are:
+attributes.meta.builtin-syntax/7 reader
+  Style | Example MetaWord | `no_std` MetaNameValueStr | `doc = "example"`
+attributes.activity.intro/1 reader
+  An attribute is either active or inert.
+attributes.activity.intro/2 reader
+  During attribute processing, active attributes remove themselves from the
+attributes.activity.intro/3 Rust.Names.active
+  The `cfg` and `cfg_attr` attributes are active.
+attributes.activity.intro/5 Rust.Names.active
+  All other attributes are inert.
+attributes.tool.prelude/3 Rust.Names.tools
+  Note: `rustc` currently recognizes the tools "clippy", "rustfmt",
+attributes.builtin/1 head
+  The following is an index of all built-in attributes.
+attributes.builtin/2 head
+  - Conditional compilation
+attributes.builtin/3 Rust.Names.attributeNames
+  - `cfg` — Controls conditional compilation.
+attributes.builtin/4 Rust.Names.attributeNames
+  - `cfg_attr` — Conditionally includes attributes.
+attributes.builtin/5 head
+  - Testing
+attributes.builtin/6 Rust.Names.attributeNames
+  - `test` — Marks a function as a test.
+attributes.builtin/7 Rust.Names.attributeNames
+  - `ignore` — Disables a test function.
+attributes.builtin/8 Rust.Names.attributeNames
+  - `should_panic` — Indicates a test should generate a panic.
+attributes.builtin/9 head
+  - Derive
+attributes.builtin/10 Rust.Names.attributeNames
+  - `derive` — Automatic trait implementations.
+attributes.builtin/11 Rust.Names.attributeNames
+  - `automatically_derived` — Marker for implementations created by
+attributes.builtin/12 head
+  - Macros
+attributes.builtin/13 Rust.Names.attributeNames
+  - `macro_export` — Exports a `macro_rules` macro for cross-crate use.
+attributes.builtin/14 Rust.Names.attributeNames
+  - `macro_use` — Expands macro visibility, or imports macros from other
+attributes.builtin/15 Rust.Names.attributeNames
+  - `proc_macro` — Defines a function-like macro.
+attributes.builtin/16 Rust.Names.attributeNames
+  - `proc_macro_derive` — Defines a derive macro.
+attributes.builtin/17 Rust.Names.attributeNames
+  - `proc_macro_attribute` — Defines an attribute macro.
+attributes.builtin/18 head
+  - Diagnostics
+attributes.builtin/19 Rust.Names.attributeNames
+  - `allow`, `expect`, `warn`, `deny`, `forbid` — Alters the default lint
+attributes.builtin/20 Rust.Names.attributeNames
+  - `deprecated` — Generates deprecation notices.
+attributes.builtin/21 Rust.Names.attributeNames
+  - `must_use` — Generates a lint for unused values.
+attributes.builtin/22 Rust.Names.tools
+  - `diagnostic::on_unimplemented` — Hints the compiler to emit a certain
+attributes.builtin/23 Rust.Names.tools
+  - `diagnostic::do_not_recommend` — Hints the compiler to not show a
+attributes.builtin/24 head
+  - ABI, linking, symbols, and FFI
+attributes.builtin/25 Rust.Names.attributeNames
+  - `link` — Specifies a native library to link with an `extern` block.
+attributes.builtin/26 Rust.Names.attributeNames
+  - `link_name` — Specifies the name of the symbol for functions or
+attributes.builtin/27 Rust.Names.attributeNames
+  - `link_ordinal` — Specifies the ordinal of the symbol for functions or
+attributes.builtin/28 Rust.Names.attributeNames
+  - `no_link` — Prevents linking an extern crate.
+attributes.builtin/29 Rust.Names.attributeNames
+  - `repr` — Controls type layout.
+attributes.builtin/30 Rust.Names.attributeNames
+  - `crate_type` — Specifies the type of crate (library, executable,
+attributes.builtin/31 Rust.Names.attributeNames
+  - `no_main` — Disables emitting the `main` symbol.
+attributes.builtin/32 Rust.Names.attributeNames
+  - `export_name` — Specifies the exported symbol name for a function or
+attributes.builtin/33 Rust.Names.attributeNames
+  - `link_section` — Specifies the section of an object file to use for a
+attributes.builtin/34 Rust.Names.attributeNames
+  - `no_mangle` — Disables symbol name encoding.
+attributes.builtin/35 Rust.Names.attributeNames
+  - `used` — Forces the compiler to keep a static item in the output
+attributes.builtin/36 Rust.Names.attributeNames
+  - `crate_name` — Specifies the crate name.
+attributes.builtin/37 head
+  - Code generation
+attributes.builtin/38 Rust.Names.attributeNames
+  - `inline` — Hint to inline code.
+attributes.builtin/39 Rust.Names.attributeNames
+  - `cold` — Hint that a function is unlikely to be called.
+attributes.builtin/40 Rust.Names.attributeNames
+  - `naked` — Prevent the compiler from emitting a function prologue and
+attributes.builtin/41 Rust.Names.attributeNames
+  - `no_builtins` — Disables use of certain built-in functions.
+attributes.builtin/42 Rust.Names.attributeNames
+  - `target_feature` — Configure platform-specific code generation.
+attributes.builtin/43 Rust.Names.attributeNames
+  - `track_caller` — Pass the parent call location to
+attributes.builtin/44 Rust.Names.attributeNames
+  - `instruction_set` — Specify the instruction set used to generate a
+attributes.builtin/45 head
+  - Documentation
+attributes.builtin/46 Rust.Names.attributeNames
+  - `doc` — Specifies documentation.
+attributes.builtin/47 reader
+  See The Rustdoc Book for more information.
+attributes.builtin/48 Rust.Syntax.undocumented
+  Doc comments are transformed into `doc` attributes.
+attributes.builtin/49 head
+  - Preludes
+attributes.builtin/50 Rust.Names.attributeNames
+  - `no_std` — Removes std from the prelude.
+attributes.builtin/51 Rust.Names.attributeNames
+  - `no_implicit_prelude` — Disables prelude lookups within a module.
+attributes.builtin/52 head
+  - Modules
+attributes.builtin/53 Rust.Names.attributeNames
+  - `path` — Specifies the filename for a module.
+attributes.builtin/54 head
+  - Limits
+attributes.builtin/55 Rust.Names.attributeNames
+  - `recursion_limit` — Sets the maximum recursion limit for certain
+attributes.builtin/56 Rust.Names.attributeNames
+  - `type_length_limit` — Sets the maximum size of a polymorphic type.
+attributes.builtin/57 head
+  - Runtime
+attributes.builtin/58 Rust.Names.attributeNames
+  - `panic_handler` — Sets the function to handle panics.
+attributes.builtin/59 Rust.Names.attributeNames
+  - `global_allocator` — Sets the global memory allocator.
+attributes.builtin/60 Rust.Names.attributeNames
+  - `windows_subsystem` — Specifies the windows subsystem to link with.
+attributes.builtin/61 head
+  - Features
+attributes.builtin/62 Rust.Names.attributeNames
+  - `feature` — Used to enable unstable or experimental compiler
+attributes.builtin/63 reader
+  See The Unstable Book for features implemented in `rustc`.
+attributes.builtin/64 head
+  - Type System
+attributes.builtin/65 Rust.Names.attributeNames
+  - `non_exhaustive` — Indicate that a type will have more
+attributes.builtin/66 head
+  - Debugger
+attributes.builtin/67 Rust.Names.attributeNames
+  - `debugger_visualizer` — Embeds a file that specifies debugger output
+attributes.builtin/68 Rust.Names.attributeNames
+  - `collapse_debuginfo` — Controls how macro invocations are encoded in
+attributes.derive.intro/1 Rust.Names.Found'.derive
+  The `derive` attribute invokes one or more derive macros, allowing new
+attributes.derive.intro/2 reader
+  You can create `derive` macros with procedural macros.
+attributes.derive.intro/3 Rust.Names.derived, Rust.Names.boundOfDerive
+  Example: The `PartialEq` derive macro emits an implementation of
+attributes.derive.intro/4 Rust.Names.derived, Rust.Names.boundOfDerive
+  The `Clone` derive macro does likewise for `Clone`.
+attributes.derive.intro/5 reader
+  #[derive(PartialEq, Clone)] struct Foo<T> { a: i32, b: T, }
+attributes.derive.intro/6 reader
+  The generated `impl` items are equivalent to:
+attributes.derive.intro/7 reader
+  # struct Foo<T> { a: i32, b: T } impl<T: PartialEq> PartialEq for Foo<T>
+attributes.derive.syntax/1 Rust.Names.derivesOf
+  The `derive` attribute uses the MetaListPaths syntax to specify a list of
+attributes.derive.allowed-positions/1 Rust.Names.collectItem
+  The `derive` attribute may only be applied to structs, enums, and unions.
+attributes.derive.duplicates/1 Rust.Names.derivesOf
+  The `derive` attribute may be used any number of times on an item.
+attributes.derive.duplicates/2 Rust.Names.derivesOf
+  All derive macros listed in all attributes are invoked.
+attributes.derive.stdlib/1 reader
+  The `derive` attribute is exported in the standard library as:
+attributes.derive.stdlib/2 reader
+  - `core::derive`
+attributes.derive.stdlib/3 reader
+  - `std::derive`
+attributes.derive.stdlib/4 reader
+  - `core::prelude::v1::derive`
+attributes.derive.stdlib/5 reader
+  - `std::prelude::v1::derive`
+attributes.derive.built-in/1 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  Built-in derives are defined in the language prelude.
+attributes.derive.built-in/2 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  The list of built-in derives are:
+attributes.derive.built-in/3 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `Clone`
+attributes.derive.built-in/4 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `Copy`
+attributes.derive.built-in/5 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `Debug`
+attributes.derive.built-in/6 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `Default`
+attributes.derive.built-in/7 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `Eq`
+attributes.derive.built-in/8 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `Hash`
+attributes.derive.built-in/9 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `Ord`
+attributes.derive.built-in/10 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `PartialEq`
+attributes.derive.built-in/11 Rust.Names.derivesOfPrelude, Rust.Names.templates
+  - `PartialOrd`
+attributes.derive.built-in-automatically_derived/1 Rust.Names.header
+  The built-in derives include the `automatically_derived` attribute on the
+attributes.derive.behavior/1 Rust.Names.Found'.derive, Rust.Names.expandOne
+  During macro expansion, for each element in the list of derives, the
+attributes.derive.automatically_derived.intro/1 reader
+  The `automatically_derived` attribute is used to annotate an
+attributes.derive.automatically_derived.intro/2 reader
+  It has no direct effect, but it may be used by tools and diagnostic lints
+attributes.derive.automatically_derived.intro/3 reader
+  Example: Given `#[derive(Clone)]` on `struct Example`, the derive macro
+attributes.derive.automatically_derived.intro/4 reader
+  # struct Example; #[automatically_derived] impl ::core::clone::Clone for
+attributes.derive.automatically_derived.behavior/1 reader
+  The `automatically_derived` attribute has no behavior.
+attributes.limits.intro/1 reader
+  The following attributes affect compile-time limits.
+attributes.limits.recursion_limit.intro/1 Rust.Names.recursionLimit, Rust.Names.expandAll
+  The `recursion_limit` attribute may be applied at the crate level to set
+attributes.limits.recursion_limit.syntax/1 Rust.Names.isLimit
+  It uses the MetaNameValueStr syntax to specify the recursion depth.
+attributes.limits.recursion_limit.syntax/2 Rust.Names.recursionLimit
+  Note: The default in `rustc` is 128.
+attributes.limits.recursion_limit.syntax/3 reader
+  #![recursion_limit = "4"] macro_rules! a { () => { a!(1); }; (1) => {
 comments.syntax/1 Rust.Grammar.Reference.Name.COMMENT, Rust.Lexer.pieces
   @root COMMENT -> LINE_COMMENT | INNER_LINE_DOC | OUTER_LINE_DOC |
 comments.syntax/2 Rust.Grammar.Reference.Name.LINE_COMMENT, Rust.Lexer.pieces
@@ -68,8 +324,396 @@ comments.doc.bare-crs/5 reader
   This slightly limits the content of block doc comments compared to line
 comments.doc.bare-crs/6 Rust.Lexer.normalized
   Note: The sequence `U+000D` (CR) immediately followed by `U+000A` (LF)
+cfg.syntax/1 Rust.Grammar.Reference.Name.ConfigurationPredicate, Rust.Names.predicateOf
+  ConfigurationPredicate -> ConfigurationOption | ConfigurationAll |
+cfg.syntax/2 Rust.Grammar.Reference.Name.ConfigurationOption, Rust.Names.predicateOf
+  ConfigurationOption -> IDENTIFIER ( `=` ( STRING_LITERAL |
+cfg.syntax/3 Rust.Grammar.Reference.Name.ConfigurationAll, Rust.Names.predicateOf
+  ConfigurationAll -> `all` `(` ConfigurationPredicateList? `)`
+cfg.syntax/4 Rust.Grammar.Reference.Name.ConfigurationAny, Rust.Names.predicateOf
+  ConfigurationAny -> `any` `(` ConfigurationPredicateList? `)`
+cfg.syntax/5 Rust.Grammar.Reference.Name.ConfigurationNot, Rust.Names.predicateOf
+  ConfigurationNot -> `not` `(` ConfigurationPredicate `)`
+cfg.syntax/6 Rust.Grammar.Reference.Name.ConfigurationPredicateList, Rust.Names.predicateOf
+  ConfigurationPredicateList -> ConfigurationPredicate (`,`
+cfg.intro/1 reader
+  Conditionally compiled source code is source code that is compiled only
+cfg.attributes-macro/1 reader
+  Source code can be made conditionally compiled using the `cfg` and
+cfg.conditional/1 reader
+  Whether to compile can depend on the target architecture of the compiled
+cfg.predicate/1 Rust.Names.Predicate, Rust.Names.Predicate.holds
+  Each form of conditional compilation takes a configuration predicate that
+cfg.predicate/2 head
+  The predicate is one of the following:
+cfg.predicate-option/1 Rust.Names.Predicate.holds
+  * A configuration option.
+cfg.predicate-option/2 Rust.Names.Predicate.holds
+  The predicate is true if the option is set, and false if it is unset.
+cfg.predicate-all/1 Rust.Names.Predicate.holds, Rust.Names.allHold
+  * `all()` with a comma-separated list of configuration predicates.
+cfg.predicate-all/2 Rust.Names.Predicate.holds, Rust.Names.allHold
+  It is true if all of the given predicates are true, or if the list is
+cfg.predicate-any/1 Rust.Names.Predicate.holds, Rust.Names.anyHolds
+  * `any()` with a comma-separated list of configuration predicates.
+cfg.predicate-any/2 Rust.Names.Predicate.holds, Rust.Names.anyHolds
+  It is true if at least one of the given predicates is true.
+cfg.predicate-any/3 Rust.Names.Predicate.holds, Rust.Names.anyHolds
+  If there are no predicates, it is false.
+cfg.predicate-not/1 Rust.Names.Predicate.holds
+  * `not()` with a configuration predicate.
+cfg.predicate-not/2 Rust.Names.Predicate.holds
+  It is true if its predicate is false and false if its predicate is true.
+cfg.predicate-literal/1 Rust.Names.Predicate.holds
+  * `true` or `false` literals, which are always true or false
+cfg.option-spec/1 Rust.Option'
+  Configuration options are either names or key-value pairs, and are either
+cfg.option-name/1 Rust.Names.predicateOf
+  Names are written as a single identifier, such as `unix`.
+cfg.option-key-value/1 Rust.Names.predicateOf
+  Key-value pairs are written as an identifier, `=`, and then a string,
+cfg.option-key-value/2 reader
+  Note: Whitespace around the `=` is ignored, so `foo="bar"` and `foo =
+cfg.option-key-uniqueness/1 Rust.Profile
+  Keys do not need to be unique.
+cfg.option-key-uniqueness/2 Rust.Profile
+  For example, both `feature = "std"` and `feature = "serde"` can be set at
+cfg.options.intro/1 Rust.Names.loadCrate
+  Which configuration options are set is determined statically during the
+cfg.options.target/1 Rust.linux
+  Some options are compiler-set based on data about the compilation.
+cfg.options.other/1 Rust.Names.Source
+  Other options are arbitrarily-set based on input passed to the compiler
+cfg.options.crate/1 Rust.Names.loadCrate
+  It is not possible to set a configuration option from within the source
+cfg.options.crate/2 reader
+  Note: For `rustc`, arbitrary-set configuration options are set using the
+cfg.options.crate/3 reader
+  Configuration values for a specified target can be displayed with `rustc
+cfg.options.crate/4 reader
+  Note: Configuration options with the key `feature` are a convention used
+cfg.target_arch.def/1 Rust.linux
+  Key-value option set once with the target's CPU architecture.
+cfg.target_arch.def/2 reader
+  The value is similar to the first element of the platform's target
+cfg.target_arch.values/1 reader
+  Example values:
+cfg.target_arch.values/2 reader
+  * `"x86"`
+cfg.target_arch.values/3 reader
+  * `"x86_64"`
+cfg.target_arch.values/4 reader
+  * `"mips"`
+cfg.target_arch.values/5 reader
+  * `"powerpc"`
+cfg.target_arch.values/6 reader
+  * `"powerpc64"`
+cfg.target_arch.values/7 reader
+  * `"arm"`
+cfg.target_arch.values/8 reader
+  * `"aarch64"`
+cfg.target_feature.def/1 Rust.linux
+  Key-value option set for each platform feature available for the current
+cfg.target_feature.values/1 reader
+  Example values:
+cfg.target_feature.values/2 reader
+  * `"avx"`
+cfg.target_feature.values/3 reader
+  * `"avx2"`
+cfg.target_feature.values/4 reader
+  * `"crt-static"`
+cfg.target_feature.values/5 reader
+  * `"rdrand"`
+cfg.target_feature.values/6 reader
+  * `"sse"`
+cfg.target_feature.values/7 reader
+  * `"sse2"`
+cfg.target_feature.values/8 reader
+  * `"sse4.1"`
+cfg.target_feature.values/9 reader
+  See the `target_feature` attribute for more details on the available
+cfg.target_feature.crt_static/1 Rust.linux
+  An additional feature of `crt-static` is available to the
+cfg.target_os.def/1 Rust.linux
+  Key-value option set once with the target's operating system.
+cfg.target_os.def/2 reader
+  This value is similar to the second and third element of the platform's
+cfg.target_os.values/1 reader
+  Example values:
+cfg.target_os.values/2 reader
+  * `"windows"`
+cfg.target_os.values/3 reader
+  * `"macos"`
+cfg.target_os.values/4 reader
+  * `"ios"`
+cfg.target_os.values/5 reader
+  * `"linux"`
+cfg.target_os.values/6 reader
+  * `"android"`
+cfg.target_os.values/7 reader
+  * `"freebsd"`
+cfg.target_os.values/8 reader
+  * `"dragonfly"`
+cfg.target_os.values/9 reader
+  * `"openbsd"`
+cfg.target_os.values/10 reader
+  * `"netbsd"`
+cfg.target_os.values/11 reader
+  * `"none"` (typical for embedded targets)
+cfg.target_family.def/1 Rust.linux
+  Key-value option providing a more generic description of a target, such
+cfg.target_family.def/2 Rust.linux
+  Any number of `target_family` key-value pairs can be set.
+cfg.target_family.values/1 reader
+  Example values:
+cfg.target_family.values/2 reader
+  * `"unix"`
+cfg.target_family.values/3 reader
+  * `"windows"`
+cfg.target_family.values/4 reader
+  * `"wasm"`
+cfg.target_family.values/5 reader
+  * Both `"unix"` and `"wasm"`
+cfg.target_family.unix/1 Rust.linux
+  `unix` is set if `target_family = "unix"` is set.
+cfg.target_family.windows/1 Rust.linux
+  `windows` is set if `target_family = "windows"` is set.
+cfg.target_env.def/1 Rust.linux
+  Key-value option set with further disambiguating information about the
+cfg.target_env.def/2 reader
+  For historical reasons, this value is only defined as not the
+cfg.target_env.def/3 reader
+  Thus, for example, on many GNU platforms, this value will be empty.
+cfg.target_env.def/4 reader
+  This value is similar to the fourth element of the platform's target
+cfg.target_env.def/5 reader
+  One difference is that embedded ABIs such as `gnueabihf` will simply
+cfg.target_env.values/1 reader
+  Example values:
+cfg.target_env.values/2 reader
+  * `""`
+cfg.target_env.values/3 reader
+  * `"gnu"`
+cfg.target_env.values/4 reader
+  * `"msvc"`
+cfg.target_env.values/5 reader
+  * `"musl"`
+cfg.target_env.values/6 reader
+  * `"sgx"`
+cfg.target_env.values/7 reader
+  * `"sim"`
+cfg.target_env.values/8 reader
+  * `"macabi"`
+cfg.target_abi.def/1 Rust.linux
+  Key-value option set to further disambiguate the target with information
+cfg.target_abi.disambiguation/1 reader
+  For historical reasons, this value is only defined as not the
+cfg.target_abi.disambiguation/2 reader
+  Thus, for example, on many GNU platforms, this value will be empty.
+cfg.target_abi.values/1 reader
+  Example values:
+cfg.target_abi.values/2 reader
+  * `""`
+cfg.target_abi.values/3 reader
+  * `"llvm"`
+cfg.target_abi.values/4 reader
+  * `"eabihf"`
+cfg.target_abi.values/5 reader
+  * `"abi64"`
+cfg.target_endian/1 Rust.linux
+  Key-value option set once with either a value of "little" or "big"
+cfg.target_pointer_width.def/1 Rust.linux
+  Key-value option set once with the target's pointer width in bits.
+cfg.target_pointer_width.values/1 reader
+  Example values:
+cfg.target_pointer_width.values/2 reader
+  * `"16"`
+cfg.target_pointer_width.values/3 reader
+  * `"32"`
+cfg.target_pointer_width.values/4 reader
+  * `"64"`
+cfg.target_vendor.def/1 Rust.linux
+  Key-value option set once with the vendor of the target.
+cfg.target_vendor.values/1 reader
+  Example values:
+cfg.target_vendor.values/2 reader
+  * `"apple"`
+cfg.target_vendor.values/3 reader
+  * `"fortanix"`
+cfg.target_vendor.values/4 reader
+  * `"pc"`
+cfg.target_vendor.values/5 reader
+  * `"unknown"`
+cfg.target_has_atomic.def/1 Rust.linux
+  Key-value option set for each bit width that the target supports atomic
+cfg.target_has_atomic.stdlib/1 reader
+  When this cfg is present, all of the stable `core::sync::atomic` APIs are
+cfg.target_has_atomic.values/1 reader
+  Possible values:
+cfg.target_has_atomic.values/2 reader
+  * `"8"`
+cfg.target_has_atomic.values/3 reader
+  * `"16"`
+cfg.target_has_atomic.values/4 reader
+  * `"32"`
+cfg.target_has_atomic.values/5 reader
+  * `"64"`
+cfg.target_has_atomic.values/6 reader
+  * `"128"`
+cfg.target_has_atomic.values/7 reader
+  * `"ptr"`
+cfg.target_has_atomic_primitive_alignment.def/1 Rust.linux
+  Key-value option set for each bit width where the atomic type has the
+cfg.target_has_atomic_primitive_alignment.def/2 reader
+  Note: The alignment is usually the same for a given bit width.
+cfg.target_has_atomic_primitive_alignment.def/3 reader
+  However, on some targets such as 32-bit x86, 64-bit atomic types such as
+cfg.target_has_atomic_primitive_alignment.def/4 reader
+  In this situation, `target_has_atomic_primitive_alignment = "64"` is not
+cfg.target_has_atomic_primitive_alignment.values/1 reader
+  Possible values:
+cfg.target_has_atomic_primitive_alignment.values/2 reader
+  * `"8"`
+cfg.target_has_atomic_primitive_alignment.values/3 reader
+  * `"16"`
+cfg.target_has_atomic_primitive_alignment.values/4 reader
+  * `"32"`
+cfg.target_has_atomic_primitive_alignment.values/5 reader
+  * `"64"`
+cfg.target_has_atomic_primitive_alignment.values/6 reader
+  * `"128"`
+cfg.target_has_atomic_primitive_alignment.values/7 reader
+  * `"ptr"`
+cfg.test/1 Rust.Names.collectOne
+  Enabled when compiling the test harness.
+cfg.test/2 reader
+  Done with `rustc` by using the `--test` flag.
+cfg.test/3 reader
+  See Testing for more on testing support.
+cfg.debug_assertions/1 Rust.linux
+  Enabled by default when compiling without optimizations.
+cfg.debug_assertions/2 reader
+  This can be used to enable extra debugging code in development but not in
+cfg.debug_assertions/3 reader
+  For example, it controls the behavior of the standard library's
+cfg.panic.def/1 Rust.linux
+  Key-value option set depending on the panic strategy.
+cfg.panic.def/2 reader
+  Note that more values may be added in the future.
+cfg.panic.values/1 reader
+  Example values:
+cfg.panic.values/2 reader
+  * `"abort"`
+cfg.panic.values/3 reader
+  * `"unwind"`
+cfg.attr.intro/1 Rust.Names.active
+  The `cfg` attribute conditionally includes the form to which it is
+cfg.attr.intro/2 reader
+  // The function is only included in the build when compiling for macOS
+cfg.attr.syntax/1 head
+  The syntax for the `cfg` attribute is:
+cfg.attr.syntax/2 Rust.Grammar.Reference.Name.CfgAttribute, Rust.Names.Attribute.cfg?
+  @root CfgAttribute -> `cfg` `(` ConfigurationPredicate `)`
+cfg.attr.duplicates/1 Rust.Names.active
+  The `cfg` attribute may be used any number of times on a form.
+cfg.attr.duplicates/2 Rust.Names.active
+  The form to which the attributes are attached will not be included if any
+cfg.attr.effect/1 Rust.Names.active
+  If the predicates are true, the form is rewritten to not have the `cfg`
+cfg.attr.effect/2 Rust.Names.active
+  If any predicate is false, the form is removed from the source code.
+cfg.attr.crate-level-attrs/1 Rust.Names.activeInCrate
+  When a crate-level `cfg` has a false predicate, the crate itself still
+cfg.attr.crate-level-attrs/2 Rust.Names.activeInCrate
+  Any crate attributes preceding the `cfg` are kept, and any crate
+cfg.attr.crate-level-attrs/3 reader
+  Example: The behavior of not removing the preceding attributes allows you
+cfg.attr.crate-level-attrs/4 reader
+  For example:
+cfg.attr.crate-level-attrs/5 reader
+  // This `no_std` attribute is kept even though the crate-level `cfg` //
+cfg.cfg_attr.intro/1 Rust.Names.Attribute.expanded
+  The `cfg_attr` attribute conditionally includes attributes based on a
+cfg.cfg_attr.intro/2 reader
+  Example: The following module will either be found at `linux.rs` or
+cfg.cfg_attr.intro/3 reader
+  #[cfg_attr(target_os = "linux", path = "linux.rs")] #[cfg_attr(windows,
+cfg.cfg_attr.syntax/1 head
+  The syntax for the `cfg_attr` attribute is:
+cfg.cfg_attr.syntax/2 Rust.Grammar.Reference.Name.CfgAttrAttribute, Rust.Names.Attribute.expanded
+  @root CfgAttrAttribute -> `cfg_attr` `(` ConfigurationPredicate `,`
+cfg.cfg_attr.syntax/3 Rust.Grammar.Reference.Name.CfgAttrs, Rust.Names.Attribute.expanded
+  CfgAttrs -> Attr (`,` Attr)* `,`?
+cfg.cfg_attr.duplicates/1 Rust.Names.active
+  The `cfg_attr` attribute may be used any number of times on a form.
+cfg.cfg_attr.attr-restriction/1 Rust.Names.Attribute.expanded
+  The `crate_type` and `crate_name` attributes cannot be used with
+cfg.cfg_attr.behavior/1 Rust.Names.Attribute.expanded
+  When the configuration predicate is true, `cfg_attr` expands out to the
+cfg.cfg_attr.attribute-list/1 Rust.Names.Attribute.expanded
+  Zero, one, or more attributes may be listed.
+cfg.cfg_attr.attribute-list/2 Rust.Names.Attribute.expanded
+  Multiple attributes will each be expanded into separate attributes.
+cfg.cfg_attr.attribute-list/3 reader
+  #[cfg_attr(feature = "magic", sparkles, crackles)] fn bewitched() {} //
+cfg.cfg_attr.attribute-list/4 Rust.Names.Attribute.expanded
+  Note: The `cfg_attr` can expand to another `cfg_attr`.
+cfg.cfg_attr.attribute-list/5 reader
+  For example, `#[cfg_attr(target_os = "linux", cfg_attr(feature =
+cfg.cfg_attr.attribute-list/6 reader
+  This example would be equivalent to `#[cfg_attr(all(target_os = "linux",
+cfg.cfg_select.intro/1 Rust.Names.select
+  The built-in `cfg_select!` macro can be used to select code at
+cfg.cfg_select.intro/2 reader
+  cfg_select! { unix => { fn foo() { /* unix specific functionality */ } }
+cfg.cfg_select.first-arm/1 Rust.Names.select
+  `cfg_select` expands to the payload of the first arm whose configuration
+cfg.cfg_select.braces/1 Rust.Names.select
+  If the entire payload is wrapped in curly braces, the braces are removed
+cfg.cfg_select.wildcard/1 Rust.Names.select
+  The configuration predicate `_` always evaluates to true.
+cfg.cfg_select.fallthrough/1 Rust.Names.select
+  It is a compile error if none of the predicates evaluate to true.
+cfg.cfg_select.well-formed/1 Rust.Names.readAt
+  Each right-hand side must be a syntactically valid expansion for the
 crate.syntax/1 Rust.Grammar.Reference.Name.Crate, Rust.Syntax.read
   @root Crate -> InnerAttribute* Item*
+crate.syntax/2 reader
+  Note: Although Rust, like any other language, can be implemented by an
+crate.syntax/3 reader
+  For these reasons, this section assumes a compiler.
+crate.compile-time/1 reader
+  Rust's semantics obey a phase distinction between compile-time and
+crate.compile-time/2 reader
+  Semantic rules that have a static interpretation govern the success or
+crate.unit/1 reader
+  The compilation model centers on artifacts called crates.
+crate.unit/2 reader
+  Each compilation processes a single crate in source form, and if
+crate.module/1 reader
+  A crate is a unit of compilation and linking, as well as versioning,
+crate.module/2 Rust.Names.Module, Rust.Names.loadCrate
+  A crate contains a tree of nested module scopes.
+crate.module/3 Rust.Names.Module, Rust.Names.loadCrate
+  The top level of this tree is a module that is anonymous (from the point
+crate.input-source/1 Rust.Names.Source
+  The Rust compiler is always invoked with a single source file as input,
+crate.input-source/2 Rust.Names.readSource
+  The processing of that source file may result in other source files being
+crate.input-source/3 Rust.Names.fileOfModule
+  Source files have the extension `.rs`.
+crate.module-def/1 Rust.Names.collectModule, Rust.Names.Source
+  A Rust source file describes a module, the name and location of which —
+crate.inline-module/1 Rust.Names.collectModule
+  Every source file is a module, but not every module needs its own source
+crate.items/1 Rust.Names.readSource
+  Each source file contains a sequence of zero or more Item definitions,
+crate.attributes/1 Rust.Names.loadCrate
+  The anonymous crate module can have additional attributes that apply to
+crate.attributes/2 reader
+  Note: The file's contents may be preceded by a shebang.
+crate.attributes/3 reader
+  // Specify the crate name. #![crate_name = "projx"] // Specify the type
 expr.syntax/1 Rust.Grammar.Reference.Name.Expression, Rust.Syntax.read
   Expression -> ExpressionWithoutBlock | ExpressionWithBlock
 expr.syntax/2 Rust.Grammar.Reference.Name.ExpressionWithoutBlock, Rust.Syntax.read
@@ -622,6 +1266,38 @@ items.extern-crate.syntax/2 Rust.Grammar.Reference.Name.CrateRef, Rust.Syntax.re
   CrateRef -> IDENTIFIER | `self`
 items.extern-crate.syntax/3 Rust.Grammar.Reference.Name.AsClause, Rust.Syntax.read
   AsClause -> `as` ( IDENTIFIER | `_` )
+items.extern-crate.intro/1 reader
+  An `extern crate` declaration specifies a dependency on an external
+items.extern-crate.namespace/1 Rust.Names.collectExternCrate
+  The external crate is then bound into the declaring scope as the given
+items.extern-crate.extern-prelude/1 Rust.Names.collectExternCrate
+  Additionally, if the `extern crate` appears in the crate root, then the
+items.extern-crate.as/1 Rust.Names.collectExternCrate
+  The `as` clause can be used to bind the imported crate to a different
+items.extern-crate.self/1 Rust.Names.collectExternCrate
+  The `self` crate may be imported which creates a binding to the current
+items.extern-crate.self/2 Rust.Syntax.wrongAt
+  In this case the `as` clause must be used to specify the name to bind it
+items.extern-crate.self/3 reader
+  Three examples of `extern crate` declarations:
+items.extern-crate.self/4 reader
+  extern crate pcre; extern crate std; // equivalent to: extern crate std
+items.extern-crate.name-restrictions/1 reader
+  When naming Rust crates, hyphens are disallowed.
+items.extern-crate.name-restrictions/2 reader
+  However, Cargo packages may make use of them.
+items.extern-crate.name-restrictions/3 reader
+  In such case, when `Cargo.toml` doesn't specify a crate name, Cargo will
+items.extern-crate.name-restrictions/4 reader
+  Here is an example:
+items.extern-crate.name-restrictions/5 reader
+  // Importing the Cargo package hello-world extern crate hello_world; //
+items.extern-crate.underscore.intro/1 Rust.Names.collectExternCrate
+  An external crate dependency can be declared without binding its name in
+items.extern-crate.underscore.intro/2 reader
+  This may be useful for crates that only need to be linked, but are never
+items.extern-crate.underscore.macro_use/1 Rust.Names.collectExternCrate
+  The `macro_use` attribute works as usual and imports the macro names into
 items.extern.syntax/1 Rust.Grammar.Reference.Name.ExternBlock, Rust.Syntax.read
   ExternBlock -> `unsafe`?[^unsafe-2024] `extern` Abi? `{` InnerAttribute*
 items.extern.syntax/2 Rust.Grammar.Reference.Name.ExternalItem, Rust.Syntax.read
@@ -658,6 +1334,16 @@ items.generics.syntax/4 Rust.Grammar.Reference.Name.TypeParam, Rust.Syntax.read
   TypeParam -> IDENTIFIER ( `:` Bounds? )? ( `=` Type )?
 items.generics.syntax/5 Rust.Grammar.Reference.Name.ConstParam, Rust.Syntax.read
   ConstParam -> `const` IDENTIFIER `:` Type ( `=` ( BlockExpression |
+items.generics.decl-order/1 Rust.Syntax.wrongInParams
+  The order of generic parameters is restricted to lifetime parameters and
+items.generics.duplicate-params/1 Rust.Syntax.wrongInParams
+  The same parameter name may not be declared more than once in a
+items.generics.duplicate-params/2 reader
+  Some examples of items with type, const, and lifetime parameters:
+items.generics.duplicate-params/3 reader
+  fn foo<'a, T>() {} trait A<U> {} struct Ref<'a, T> where T: 'a { r: &'a T
+items.generics.invalid-lifetimes/1 Rust.Syntax.wrongInParams
+  `'_` and `'static` are not valid lifetime parameter names.
 items.generics.where.syntax/1 Rust.Grammar.Reference.Name.WhereClause, Rust.Syntax.read
   WhereClause -> `where` ( WhereClauseItem `,` )* WhereClauseItem?
 items.generics.where.syntax/2 Rust.Grammar.Reference.Name.WhereClauseItem, Rust.Syntax.read
@@ -674,6 +1360,82 @@ items.impl.syntax/3 Rust.Grammar.Reference.Name.TraitImpl, Rust.Syntax.read
   TraitImpl -> `unsafe`? `impl` GenericParams? `!`? TypePath `for` Type
 items.mod.syntax/1 Rust.Grammar.Reference.Name.Module, Rust.Syntax.read
   Module -> `unsafe`? `mod` IDENTIFIER `;` | `unsafe`? `mod` IDENTIFIER `{`
+items.mod.intro/1 reader
+  A module is a container for zero or more items.
+items.mod.def/1 Rust.Names.collectModule
+  A module item is a module, surrounded in braces, named, and prefixed with
+items.mod.def/2 Rust.Names.collectModule
+  A module item introduces a new, named module into the tree of modules
+items.mod.nesting/1 Rust.Names.collectModule
+  Modules can nest arbitrarily.
+items.mod.nesting/2 reader
+  An example of a module:
+items.mod.nesting/3 reader
+  mod math { type Complex = (f64, f64); fn sin(f: f64) -> f64 { /* ... */ #
+items.mod.namespace/1 Rust.Names.collectModule
+  Modules are defined in the type namespace of the module or block where
+items.mod.multiple-items/1 Rust.Names.World.merged, Rust.Names.World.define
+  It is an error to define multiple items with the same name in the same
+items.mod.multiple-items/2 reader
+  See the scopes chapter for more details on restrictions and shadowing
+items.mod.unsafe/1 Rust.Syntax.wrongAt
+  The `unsafe` keyword is syntactically allowed to appear before the `mod`
+items.mod.unsafe/2 Rust.Grammar.Reference.Name.Module
+  This allows macros to consume the syntax and make use of the `unsafe`
+items.mod.outlined.intro/1 Rust.Names.collectModule, Rust.Names.fileOfModule
+  A module without a body is loaded from an external file.
+items.mod.outlined.intro/2 Rust.Names.collectModule, Rust.Names.fileOfModule
+  When the module does not have a `path` attribute, the path to the file
+items.mod.outlined.search/1 Rust.Names.fileOfModule
+  Ancestor module path components are directories, and the module's
+items.mod.outlined.search/2 reader
+  For example, the following module structure can have this corresponding
+items.mod.outlined.search/3 reader
+  Module Path | Filesystem Path | File Contents `crate` | `lib.rs` | `mod
+items.mod.outlined.search-mod/1 Rust.Names.fileOfModule
+  Module filenames may also be the name of the module as a directory with
+items.mod.outlined.search-mod/2 reader
+  The above example can alternately be expressed with `crate::util`'s
+items.mod.outlined.search-mod/3 Rust.Names.fileOfModule
+  It is not allowed to have both `util.rs` and `util/mod.rs`.
+items.mod.outlined.search-mod/4 reader
+  Note: Prior to `rustc` 1.30, using `mod.rs` files was the way to load a
+items.mod.outlined.search-mod/5 reader
+  It is encouraged to use the new naming convention as it is more
+items.mod.outlined.path.intro/1 Rust.Names.fileOfModule
+  The directories and files used for loading external file modules can be
+items.mod.outlined.path.search/1 Rust.Names.fileOfModule
+  For `path` attributes on modules not inside inline module blocks, the
+items.mod.outlined.path.search/2 reader
+  For example, the following code snippet would use the paths shown based
+items.mod.outlined.path.search/3 reader
+  #[path = "foo.rs"] mod c;
+items.mod.outlined.path.search/4 reader
+  Source File | `c`'s File Location | `c`'s Module Path `src/a/b.rs` |
+items.mod.outlined.path.search-nested/1 Rust.Names.fileOfModule, Rust.Names.collectModule
+  For `path` attributes inside inline module blocks, the relative location
+items.mod.outlined.path.search-nested/2 Rust.Names.fileOfModule, Rust.Names.collectModule
+  "mod-rs" source files are root modules (such as `lib.rs` or `main.rs`)
+items.mod.outlined.path.search-nested/3 Rust.Names.fileOfModule, Rust.Names.collectModule
+  "non-mod-rs" source files are all other module files.
+items.mod.outlined.path.search-nested/4 Rust.Names.fileOfModule, Rust.Names.collectModule
+  Paths for `path` attributes inside inline module blocks in a mod-rs file
+items.mod.outlined.path.search-nested/5 Rust.Names.fileOfModule, Rust.Names.collectModule
+  For non-mod-rs files, it is the same except the path starts with a
+items.mod.outlined.path.search-nested/6 reader
+  For example, the following code snippet would use the paths shown based
+items.mod.outlined.path.search-nested/7 reader
+  mod inline { #[path = "other.rs"] mod inner; }
+items.mod.outlined.path.search-nested/8 reader
+  Source File | `inner`'s File Location | `inner`'s Module Path
+items.mod.outlined.path.search-nested/9 reader
+  An example of combining the above rules of `path` attributes on inline
+items.mod.outlined.path.search-nested/10 reader
+  #[path = "thread_files"] mod thread { // Load the `local_data` module
+items.mod.attributes.intro/1 Rust.Names.collectModule
+  Modules, like all items, accept outer attributes.
+items.mod.attributes.intro/2 Rust.Names.collectModule
+  They also accept inner attributes: either after `{` for a module with a
 items.static.syntax/1 Rust.Grammar.Reference.Name.StaticItem, Rust.Syntax.read
   StaticItem -> ItemSafety?[^extern-safety] `static` `mut`? IDENTIFIER `:`
 items.struct.syntax/1 Rust.Grammar.Reference.Name.Struct, Rust.Syntax.read
@@ -700,6 +1462,206 @@ items.use.syntax/1 Rust.Grammar.Reference.Name.UseDeclaration, Rust.Syntax.read
   UseDeclaration -> `use` UseTree `;`
 items.use.syntax/2 Rust.Grammar.Reference.Name.UseTree, Rust.Syntax.read
   UseTree -> (SimplePath? `::`)? `*` | (SimplePath? `::`)? `{` (UseTree (
+items.use.intro/1 Rust.Names.Import
+  A use declaration creates one or more local name bindings synonymous with
+items.use.intro/2 reader
+  Usually a `use` declaration is used to shorten the path required to refer
+items.use.intro/3 reader
+  These declarations may appear in modules and blocks, usually at the top.
+items.use.intro/4 reader
+  A `use` declaration is also sometimes called an import, or, if it is
+items.use.forms/1 head
+  Use declarations support a number of convenient shortcuts:
+items.use.forms-multiple/1 Rust.Names.useLeaves
+  * Simultaneously binding a list of paths with a common prefix, using the
+items.use.forms-self/1 Rust.Names.useLeaves
+  * Simultaneously binding a list of paths with a common prefix and their
+items.use.forms-as/1 Rust.Names.useLeaves
+  * Rebinding the target name as a new local name, using the syntax `use
+items.use.forms-as/2 Rust.Names.useLeaves
+  This can also be used with the last two features: `use a::b::{self as ab,
+items.use.forms-glob/1 Rust.Names.useLeaves
+  * Binding all paths matching a given prefix, using the asterisk wildcard
+items.use.forms-nesting/1 Rust.Names.useLeaves
+  * Nesting groups of the previous features multiple times, such as `use
+items.use.forms-nesting/2 reader
+  An example of `use` declarations:
+items.use.forms-nesting/3 reader
+  use std::collections::hash_map::{self, HashMap}; fn foo<T>(_: T){} fn
+items.use.visibility.intro/1 Rust.Names.visOf
+  Like items, `use` declarations are private to the containing module, by
+items.use.visibility.intro/2 Rust.Names.visOf
+  Also like items, a `use` declaration can be public, if qualified by the
+items.use.visibility.intro/3 Rust.Names.World.taken?
+  Such a `use` declaration serves to re-export a name.
+items.use.visibility.intro/4 Rust.Names.World.taken?
+  A public `use` declaration can therefore redirect some public name to a
+items.use.visibility.unambiguous/1 Rust.Names.World.validated
+  If a sequence of such redirections form a cycle or cannot be resolved
+items.use.visibility.unambiguous/2 reader
+  An example of re-exporting:
+items.use.visibility.unambiguous/3 reader
+  mod quux { pub use self::foo::{bar, baz}; pub mod foo { pub fn bar() {}
+items.use.visibility.unambiguous/4 reader
+  In this example, the module `quux` re-exports two public names defined in
+items.use.path.intro/1 reader
+  The paths that are allowed in a `use` item follow the SimplePath grammar
+items.use.path.intro/2 head
+  They may create bindings for:
+items.use.path.intro/3 Rust.Names.World.tryImport
+  * Nameable items
+items.use.path.intro/4 Rust.Names.World.tryImport
+  * Enum variants
+items.use.path.intro/5 Rust.Names.World.tryImport
+  * Built-in types
+items.use.path.intro/6 Rust.Names.World.tryImport
+  * Attributes
+items.use.path.intro/7 Rust.Names.World.tryImport
+  * Derive macros
+items.use.path.intro/8 Rust.Names.World.tryImport
+  * `macro_rules`
+items.use.path.disallowed/1 Rust.Names.World.whyOpen, Rust.Names.World.tryGlob
+  They cannot import associated items, generic parameters, local variables,
+items.use.path.disallowed/2 reader
+  More restrictions are described below.
+items.use.path.namespace/1 Rust.Names.World.offered, Rust.Names.World.taken?
+  `use` will create bindings for all namespaces from the imported entities,
+items.use.path.namespace/2 reader
+  For example, the following illustrates creating bindings for the same
+items.use.path.namespace/3 reader
+  mod stuff { pub struct Foo(pub i32); } // Imports the `Foo` type and the
+items.use.path.edition2018/1 Rust.Names.World.followPath
+  Edition 2018: In the 2015 edition, `use` paths are relative to the crate
+items.use.path.edition2018/2 reader
+  For example:
+items.use.path.edition2018/3 reader
+  mod foo { pub mod example { pub mod iter {} } pub mod baz { pub fn
+items.use.path.edition2018/4 Rust.Names.World.followPath
+  The 2015 edition does not allow use declarations to reference the extern
+items.use.path.edition2018/5 Rust.Names.World.followPath
+  Thus, `extern crate` declarations are still required in 2015 to reference
+items.use.path.edition2018/6 Rust.Names.World.followPath
+  Beginning with the 2018 edition, `use` declarations can specify an
+items.use.as/1 Rust.Names.useLeaves
+  The `as` keyword can be used to change the name of an imported entity.
+items.use.as/2 reader
+  For example:
+items.use.as/3 reader
+  // Creates a non-public alias `bar` for the function `foo`. use
+items.use.multiple-syntax.intro/1 Rust.Names.useLeaves
+  Braces can be used in the last segment of the path to import multiple
+items.use.multiple-syntax.intro/2 Rust.Names.useLeaves
+  Braces can be nested, creating a tree of paths, where each grouping of
+items.use.multiple-syntax.intro/3 reader
+  // Creates bindings to: // - `std::collections::BTreeSet` // -
+items.use.multiple-syntax.empty/1 Rust.Names.World.tryGlob
+  An empty brace does not import anything, though the leading path is
+items.use.multiple-syntax.edition2018/1 Rust.Names.World.followPath
+  Edition 2018: In the 2015 edition, paths are relative to the crate root,
+items.use.self.intro/1 Rust.Names.useLeaves
+  The keyword `self` may be used within brace syntax to create a binding of
+items.use.self.intro/2 reader
+  mod stuff { pub fn foo() {} pub fn bar() {} } mod example { // Creates a
+items.use.self.intro/3 reader
+  Note: `self` may also be used as the first segment of a path.
+items.use.self.intro/4 reader
+  The use of `self` as the first segment and inside a `use` brace is
+items.use.self.intro/5 reader
+  See `self` in the paths chapter for more information on the meaning of a
+items.use.self.trailing/1 Rust.Names.useLeaves
+  `self` may appear as the last segment of a `use` path, preceded by `::`.
+items.use.self.trailing/2 Rust.Names.useLeaves
+  A path of the form `P::self` is equivalent to `P::{self}`, and `P::self
+items.use.self.trailing/3 reader
+  mod m { pub enum E { V1, V2 } } use m::self as _; // Equivalent to `use
+items.use.self.trailing/4 reader
+  Note: See paths.qualifiers.mod-self.trailing for restrictions on the
+items.use.self.module/1 Rust.Names.World.wrongInImport
+  When `self` is used within brace syntax, the path preceding the brace
+items.use.self.module/2 reader
+  mod m { pub enum E { V1, V2 } pub trait Tr { fn f(&self); } } use
+items.use.self.module/3 reader
+  struct S {} use S::{self as _}; // ERROR: Structs cannot be parents of
+items.use.self.namespace/1 Rust.Names.World.taken?
+  `self` only creates a binding from the type namespace of the parent
+items.use.self.namespace/2 reader
+  For example, in the following, only the `foo` mod is imported:
+items.use.self.namespace/3 reader
+  mod bar { pub mod foo {} pub fn foo() {} } // This only imports the
+items.use.glob.intro/1 Rust.Names.World.tryGlob
+  The `*` character may be used as the last segment of a `use` path to
+items.use.glob.intro/2 reader
+  For example:
+items.use.glob.intro/3 reader
+  // Creates a non-public alias to `bar`. use foo::*; mod foo { fn
+items.use.glob.shadowing/1 Rust.Names.World.merged
+  Items and named imports are allowed to shadow names from glob imports in
+items.use.glob.shadowing/2 Rust.Names.World.merged
+  That is, if there is a name already defined by another item in the same
+items.use.glob.shadowing/3 reader
+  For example:
+items.use.glob.shadowing/4 reader
+  // This creates a binding to the `clashing::Foo` tuple struct //
+items.use.glob.shadowing/5 reader
+  Note: For areas where shadowing is not allowed, see name resolution
+items.use.glob.last-segment-only/1 Rust.Grammar.Reference.Name.UseTree
+  `*` cannot be used as the first or intermediate segments.
+items.use.glob.self-import/1 Rust.Names.World.tryGlob
+  `*` cannot be used to import a module's contents into itself (such as
+items.use.glob.edition2018/1 Rust.Names.collectUse, Rust.Names.World.tryGlob
+  Edition 2018: In the 2015 edition, paths are relative to the crate root,
+items.use.glob.edition2018/2 Rust.Names.collectUse, Rust.Names.World.tryGlob
+  This cannot be used in the crate root itself.
+items.use.as-underscore.intro/1 Rust.Names.collectUse
+  Items can be imported without binding to a name by using an underscore
+items.use.as-underscore.intro/2 reader
+  This is particularly useful to import a trait so that its methods may be
+items.use.as-underscore.intro/3 reader
+  Another example is to link an external crate without importing its name.
+items.use.as-underscore.intro/4 reader
+  mod foo { pub trait Zoo { fn zoo(&self) {} } impl<T> Zoo for T {} } use
+items.use.as-underscore.glob/1 Rust.Names.World.takenByGlob?
+  Asterisk glob imports will import items imported with `_` in their
+items.use.as-underscore.macro/1 Rust.Names.collectUse
+  The unique, unnameable symbols are created after macro expansion so that
+items.use.as-underscore.macro/2 reader
+  For example, the following should not produce an error:
+items.use.as-underscore.macro/3 reader
+  macro_rules! m { ($item: item) => { $item $item } } m!(use std as _;); //
+items.use.restrictions.intro/1 head
+  The following rules are restrictions for valid `use` declarations.
+items.use.restrictions.crate-alias/1 Rust.Names.needsName?
+  When using `crate` to import the current crate, you must use `as` to
+items.use.restrictions.crate-alias/2 reader
+  use crate as root; use crate::{self as root2}; // Not allowed: // use
+items.use.restrictions.macro-crate-alias/1 Rust.Names.needsName?
+  When using `$crate` in a macro transcriber to import the current crate,
+items.use.restrictions.macro-crate-alias/2 reader
+  macro_rules! import_crate_root { () => { use $crate as my_crate; use
+items.use.restrictions.self-alias/1 Rust.Names.needsName?
+  When using `self` to import the current module, you must use `as` to
+items.use.restrictions.self-alias/2 reader
+  use {self as this_module}; use self as this_module2; use self::{self as
+items.use.restrictions.super-alias/1 Rust.Names.needsName?
+  When using `super` to import a parent module, you must use `as` to define
+items.use.restrictions.super-alias/2 reader
+  mod a { mod b { use super as parent; use super::{self as parent2}; use
+items.use.restrictions.extern-prelude/1 Rust.Names.collectUse
+  `::` as the extern prelude cannot be imported.
+items.use.restrictions.extern-prelude/2 reader
+  use ::{self as root}; //~ Error
+items.use.restrictions.extern-prelude/3 Rust.Names.collectUse
+  Edition 2018: In the 2015 edition, the prefix `::` refers to the crate
+items.use.restrictions.extern-prelude/4 Rust.Names.collectUse
+  Starting with the 2018 edition the `::` prefix refers to the extern
+items.use.restrictions.extern-prelude/5 reader
+  use ::{self as root}; //~ Ok
+items.use.restrictions.duplicate-name/1 Rust.Names.World.merged, Rust.Names.World.define
+  As with any item definition, `use` imports cannot create duplicate
+items.use.restrictions.variant/1 Rust.Names.World.inside?
+  `use` paths cannot refer to enum variants through a type alias.
+items.use.restrictions.variant/2 reader
+  enum MyEnum { MyVariant } type TypeAlias = MyEnum; use MyEnum::MyVariant;
 lex.keywords.intro/1 head
   Rust divides keywords into three categories:
 lex.keywords.intro/2 Rust.Grammar.Reference.Name.STRICT_KEYWORDS
@@ -758,7 +1720,7 @@ lex.keywords.weak.macro_rules/1 Rust.Grammar.Reference.Name.MacroRulesDefinition
   * `macro_rules` is used to create custom macros.
 lex.keywords.weak.union/1 Rust.Grammar.Reference.Name.Union
   * `union` is used to declare a union and is only a keyword when used in a
-lex.keywords.weak.lifetime-static/1 Rust.Grammar.Reference.Name.Lifetime, Rust.Syntax.kindOf
+lex.keywords.weak.lifetime-static/1 Rust.Syntax.wrongInParams, Rust.Grammar.Reference.Name.LIFETIME_OR_LABEL
   * `'static` is used for the static lifetime and cannot be used as a
 lex.keywords.weak.safe/1 Rust.Grammar.Reference.Name.ItemSafety
   * `safe` is used for functions and statics, which has meaning in external
@@ -766,6 +1728,328 @@ lex.keywords.weak.raw/1 Rust.Grammar.Reference.Name.BorrowExpression
   * `raw` is used for raw borrow operators, and is only a keyword when
 lex.keywords.weak.dyn.edition2018/2 Rust.Lexer.keywords
   Beginning in the 2018 edition, `dyn` has been promoted to a strict
+macro.ambiguity.intro/1 reader
+  This page documents the formal specification of the follow rules for
+macro.ambiguity.intro/2 reader
+  They were originally specified in RFC 550, from which the bulk of this
+macro.ambiguity.convention.defs/1 reader
+  - `macro`: anything invocable as `foo!(...)` in source code.
+macro.ambiguity.convention.defs/2 reader
+  - `MBE`: macro-by-example, a macro defined by `macro_rules`.
+macro.ambiguity.convention.defs/3 reader
+  - `matcher`: the left-hand-side of a rule in a `macro_rules` invocation,
+macro.ambiguity.convention.defs/4 reader
+  - `macro parser`: the bit of code in the Rust parser that will parse the
+macro.ambiguity.convention.defs/5 reader
+  - `fragment`: The class of Rust syntax that a given matcher will accept
+macro.ambiguity.convention.defs/6 reader
+  - `repetition` : a fragment that follows a regular repeating pattern
+macro.ambiguity.convention.defs/7 reader
+  - `NT`: non-terminal, the various "meta-variables" or repetition matchers
+macro.ambiguity.convention.defs/8 reader
+  - `simple NT`: a "meta-variable" non-terminal (further discussion below).
+macro.ambiguity.convention.defs/9 reader
+  - `complex NT`: a repetition matching non-terminal, specified via
+macro.ambiguity.convention.defs/10 reader
+  - `token`: an atomic element of a matcher; i.e. identifiers, operators,
+macro.ambiguity.convention.defs/11 reader
+  - `token tree`: a tree structure formed from tokens (the leaves), complex
+macro.ambiguity.convention.defs/12 reader
+  - `delimiter token`: a token that is meant to divide the end of one
+macro.ambiguity.convention.defs/13 reader
+  - `separator token`: an optional delimiter token in an complex NT that
+macro.ambiguity.convention.defs/14 reader
+  - `separated complex NT`: a complex NT that has its own separator token.
+macro.ambiguity.convention.defs/15 reader
+  - `delimited sequence`: a sequence of token trees with appropriate open-
+macro.ambiguity.convention.defs/16 reader
+  - `empty fragment`: The class of invisible Rust syntax that separates
+macro.ambiguity.convention.defs/17 reader
+  - `fragment specifier`: The identifier in a simple NT that specifies
+macro.ambiguity.convention.defs/18 reader
+  - `language`: a context-free language.
+macro.ambiguity.convention.defs/19 reader
+  Example:
+macro.ambiguity.convention.defs/20 reader
+  macro_rules! i_am_an_mbe { (start $foo:expr $($i:ident),* end) => ($foo)
+macro.ambiguity.convention.matcher/1 reader
+  `(start $foo:expr $($i:ident),* end)` is a matcher.
+macro.ambiguity.convention.matcher/2 reader
+  The whole matcher is a delimited sequence (with open- and
+macro.ambiguity.convention.complex-nt/1 reader
+  `$(i:ident),*` is also an NT; it is a complex NT that matches a
+macro.ambiguity.convention.complex-nt/2 reader
+  The `,` is the separator token for the complex NT; it occurs in between
+macro.ambiguity.convention.complex-nt/3 reader
+  Another example of a complex NT is `$(hi $e:expr ;)+`, which matches any
+macro.ambiguity.convention.complex-nt/4 reader
+  Note that this complex NT does not have a dedicated separator token.
+macro.ambiguity.convention.complex-nt/5 reader
+  (Note that Rust's parser ensures that delimited sequences always occur
+macro.ambiguity.convention.vars/1 reader
+  We will tend to use the variable "M" to stand for a matcher, variables
+macro.ambiguity.convention.vars/2 reader
+  (The use of "tt" does present potential ambiguity with its additional
+macro.ambiguity.convention.set/1 reader
+  "SEP" will range over separator tokens, "OP" over the repetition
+macro.ambiguity.convention.sequence-vars/1 reader
+  Greek letters "α" "β" "γ" "δ" stand for potentially empty token-tree
+macro.ambiguity.convention.sequence-vars/2 reader
+  (However, the Greek letter "ε" (epsilon) has a special role in the
+macro.ambiguity.convention.sequence-vars/3 reader
+  * This Greek letter convention is usually just employed when the presence
+macro.ambiguity.convention.sequence-vars/4 reader
+  Note that a matcher is merely a token tree.
+macro.ambiguity.convention.sequence-vars/5 reader
+  A "simple NT", as mentioned above, is an meta-variable NT; thus it is a
+macro.ambiguity.convention.sequence-vars/6 reader
+  For example, `$foo:ty` is a simple NT but `$($foo:ty)+` is a complex NT.
+macro.ambiguity.convention.sequence-vars/7 reader
+  Note also that in the context of this formalism, the term "token"
+macro.ambiguity.convention.sequence-vars/8 reader
+  Finally, it is useful for the reader to keep in mind that according to
+macro.ambiguity.convention.sequence-vars/9 reader
+  (Thus, the only NT that can match the empty fragment is a complex NT.)
+macro.ambiguity.convention.sequence-vars/10 reader
+  This is not actually true, because the `vis` matcher can match an empty
+macro.ambiguity.convention.sequence-vars/11 Rust.Macro.first, Rust.Macro.lastOf
+  Thus, for the purposes of the formalism, we will treat `$v:vis` as
+macro.ambiguity.invariant.list/1 head
+  To be valid, a matcher must meet the following three invariants.
+macro.ambiguity.invariant.list/2 head
+  The definitions of FIRST and FOLLOW are described later.
+macro.ambiguity.invariant.list/3 Rust.Macro.wrongInAll
+  1) For any two successive token tree sequences in a matcher `M` (i.e. `M
+macro.ambiguity.invariant.list/4 Rust.Macro.wrongIn
+  1) For any separated complex NT in a matcher, `M = ...
+macro.ambiguity.invariant.list/5 Rust.Macro.wrongIn
+  $(tt ...)
+macro.ambiguity.invariant.list/6 Rust.Macro.wrongIn
+  SEP OP ...`, we must have `SEP` ∈ FOLLOW(`tt ...`).
+macro.ambiguity.invariant.list/7 issue rust-repetitions-in-macros
+  1) For an unseparated complex NT in a matcher, `M = ...
+macro.ambiguity.invariant.list/8 issue rust-repetitions-in-macros
+  $(tt ...)
+macro.ambiguity.invariant.list/9 issue rust-repetitions-in-macros
+  OP ...`, if OP = `*` or `+`, we must have FOLLOW(`tt ...`) ⊇ FIRST(`tt
+macro.ambiguity.invariant.follow-matcher/1 reader
+  The first invariant says that whatever actual token that comes after a
+macro.ambiguity.invariant.follow-matcher/2 reader
+  This ensures that a legal macro definition will continue to assign the
+macro.ambiguity.invariant.separated-complex-nt/1 reader
+  The second invariant says that a separated complex NT must use a
+macro.ambiguity.invariant.separated-complex-nt/2 reader
+  This ensures that a legal macro definition will continue to parse an
+macro.ambiguity.invariant.unseparated-complex-nt/1 reader
+  The third invariant says that when we have a complex NT that can match
+macro.ambiguity.invariant.unseparated-complex-nt/2 Rust.Macro.wrongIn
+  This invariant also requires they be nonempty, which eliminates a
+macro.ambiguity.invariant.unseparated-complex-nt/3 reader
+  NOTE: The third invariant is currently unenforced due to historical
+macro.ambiguity.invariant.unseparated-complex-nt/4 reader
+  It is currently undecided what to do about this going forward.
+macro.ambiguity.invariant.unseparated-complex-nt/5 reader
+  Macros that do not respect the behaviour may become invalid in a future
+macro.ambiguity.invariant.unseparated-complex-nt/6 reader
+  See the tracking issue.
+macro.ambiguity.sets.intro/1 reader
+  A given matcher M maps to three sets: FIRST(M), LAST(M) and FOLLOW(M).
+macro.ambiguity.sets.intro/2 reader
+  Each of the three sets is made up of tokens.
+macro.ambiguity.sets.intro/3 Rust.Macro.Tokens
+  FIRST(M) and LAST(M) may also contain a distinguished non-token element
+macro.ambiguity.sets.intro/4 reader
+  (But FOLLOW(M) is always just a set of tokens.)
+macro.ambiguity.sets.intro/5 reader
+  Informally:
+macro.ambiguity.sets.first/1 reader
+  * FIRST(M): collects the tokens potentially used first when matching a
+macro.ambiguity.sets.last/1 reader
+  * LAST(M): collects the tokens potentially used last when matching a
+macro.ambiguity.sets.follow/1 reader
+  * FOLLOW(M): the set of tokens allowed to follow immediately after some
+macro.ambiguity.sets.follow/2 reader
+  In other words: t ∈ FOLLOW(M) if and only if there exists (potentially
+macro.ambiguity.sets.follow/3 reader
+  * M matches β,
+macro.ambiguity.sets.follow/4 reader
+  * t matches γ, and
+macro.ambiguity.sets.follow/5 reader
+  * The concatenation α β γ δ is a parseable Rust program.
+macro.ambiguity.sets.universe/1 reader
+  We use the shorthand ANYTOKEN to denote the set of all tokens (including
+macro.ambiguity.sets.universe/2 reader
+  For example, if any token is legal after a matcher M, then FOLLOW(M) =
+macro.ambiguity.sets.universe/3 reader
+  (To review one's understanding of the above informal descriptions, the
+macro.ambiguity.sets.def.intro/1 head
+  Below are formal inductive definitions for FIRST and LAST.
+macro.ambiguity.sets.def.notation/1 reader
+  "A ∪ B" denotes set union, "A ∩ B" denotes set intersection, and "A \
+macro.ambiguity.sets.def.first.intro/1 head
+  FIRST(M) is defined by case analysis on the sequence M and the structure
+macro.ambiguity.sets.def.first.epsilon/1 Rust.Macro.first
+  * if M is the empty sequence, then FIRST(M) = { ε },
+macro.ambiguity.sets.def.first.token/1 Rust.Macro.first
+  * if M starts with a token t, then FIRST(M) = { t },
+macro.ambiguity.sets.def.first.token/2 Rust.Macro.first
+  (Note: this covers the case where M starts with a delimited token-tree
+macro.ambiguity.sets.def.first.token/3 Rust.Macro.first
+  CLOSE ...`, in which case `t = OPEN` and thus FIRST(M) = { `OPEN` }.)
+macro.ambiguity.sets.def.first.token/4 reader
+  (Note: this critically relies on the property that no simple NT matches
+macro.ambiguity.sets.def.first.complex/1 Rust.Macro.first
+  * Otherwise, M is a token-tree sequence starting with a complex NT: `M =
+macro.ambiguity.sets.def.first.complex/2 Rust.Macro.first
+  ) OP α`, or `M = $( tt ...
+macro.ambiguity.sets.def.first.complex/3 Rust.Macro.first
+  ) SEP OP α`, (where `α` is the (potentially empty) sequence of token
+macro.ambiguity.sets.def.first.complex/4 Rust.Macro.first
+  * Let SEP_SET(M) = { SEP } if SEP is present and ε ∈ FIRST(`tt ...`);
+macro.ambiguity.sets.def.first.complex/5 Rust.Macro.first
+  * Let ALPHA_SET(M) = FIRST(`α`) if OP = `*` or `?` and ALPHA_SET(M) = {}
+macro.ambiguity.sets.def.first.complex/6 Rust.Macro.first
+  * FIRST(M) = (FIRST(`tt ...`) \ {ε}) ∪ SEP_SET(M) ∪ ALPHA_SET(M).
+macro.ambiguity.sets.def.first.complex/7 reader
+  The definition for complex NTs deserves some justification.
+macro.ambiguity.sets.def.first.complex/8 reader
+  SEP_SET(M) defines the possibility that the separator could be a valid
+macro.ambiguity.sets.def.first.complex/9 reader
+  ALPHA_SET(M) defines the possibility that the complex NT could be empty,
+macro.ambiguity.sets.def.first.complex/10 reader
+  This occurs when either `*` or `?` is used, in which case there could be
+macro.ambiguity.sets.def.first.complex/11 reader
+  In theory, this could also occur if `+` was used with a potentially-empty
+macro.ambiguity.sets.def.first.complex/12 reader
+  From there, clearly FIRST(M) can include any token from SEP_SET(M) or
+macro.ambiguity.sets.def.first.complex/13 reader
+  The last piece to consider is ε. SEP_SET(M) and FIRST(`tt ...`) \ {ε}
+macro.ambiguity.sets.def.first.complex/14 reader
+  Hence, this definition allows M to accept ε if and only if ε ∈
+macro.ambiguity.sets.def.first.complex/15 reader
+  This is correct because for M to accept ε in the complex NT case, both
+macro.ambiguity.sets.def.first.complex/16 reader
+  If OP = `+`, meaning that the complex NT cannot be empty, then by
+macro.ambiguity.sets.def.first.complex/17 reader
+  Otherwise, the complex NT can accept zero repetitions, and then
+macro.ambiguity.sets.def.first.complex/18 reader
+  So this definition is correct with respect to \varepsilon as well.
+macro.ambiguity.sets.def.last.intro/1 head
+  LAST(M), defined by case analysis on M itself (a sequence of
+macro.ambiguity.sets.def.last.empty/1 Rust.Macro.last
+  * if M is the empty sequence, then LAST(M) = { ε }
+macro.ambiguity.sets.def.last.token/1 Rust.Macro.lastOf
+  * if M is a singleton token t, then LAST(M) = { t }
+macro.ambiguity.sets.def.last.rep-star/1 Rust.Macro.lastOf
+  * if M is the singleton complex NT repeating zero or more times, `M = $(
+macro.ambiguity.sets.def.last.rep-star/2 Rust.Macro.lastOf
+  ) *`, or `M = $( tt ...
+macro.ambiguity.sets.def.last.rep-star/3 Rust.Macro.lastOf
+  ) SEP *`
+macro.ambiguity.sets.def.last.rep-star/4 Rust.Macro.lastOf
+  * Let sep_set = { SEP } if SEP present; otherwise sep_set = {}.
+macro.ambiguity.sets.def.last.rep-star/5 Rust.Macro.lastOf
+  * if ε ∈ LAST(`tt ...`) then LAST(M) = LAST(`tt ...`) ∪ sep_set
+macro.ambiguity.sets.def.last.rep-star/6 Rust.Macro.lastOf
+  * otherwise, the sequence `tt ...` must be non-empty; LAST(M) = LAST(`tt
+macro.ambiguity.sets.def.last.rep-plus/1 Rust.Macro.lastOf
+  * if M is the singleton complex NT repeating one or more times, `M = $(
+macro.ambiguity.sets.def.last.rep-plus/2 Rust.Macro.lastOf
+  ) +`, or `M = $( tt ...
+macro.ambiguity.sets.def.last.rep-plus/3 Rust.Macro.lastOf
+  ) SEP +`
+macro.ambiguity.sets.def.last.rep-plus/4 Rust.Macro.lastOf
+  * Let sep_set = { SEP } if SEP present; otherwise sep_set = {}.
+macro.ambiguity.sets.def.last.rep-plus/5 Rust.Macro.lastOf
+  * if ε ∈ LAST(`tt ...`) then LAST(M) = LAST(`tt ...`) ∪ sep_set
+macro.ambiguity.sets.def.last.rep-plus/6 Rust.Macro.lastOf
+  * otherwise, the sequence `tt ...` must be non-empty; LAST(M) = LAST(`tt
+macro.ambiguity.sets.def.last.rep-question/1 Rust.Macro.lastOf
+  * if M is the singleton complex NT repeating zero or one time, `M = $( tt
+macro.ambiguity.sets.def.last.rep-question/2 Rust.Macro.lastOf
+  ?`, then LAST(M) = LAST(`tt ...`) ∪ {ε}.
+macro.ambiguity.sets.def.last.delim/1 Rust.Macro.last
+  * if M is a delimited token-tree sequence `OPEN tt ...
+macro.ambiguity.sets.def.last.delim/2 Rust.Macro.last
+  CLOSE`, then LAST(M) = { `CLOSE` }.
+macro.ambiguity.sets.def.last.sequence/1 Rust.Macro.last
+  * if M is a non-empty sequence of token-trees `tt uu ...`,
+macro.ambiguity.sets.def.last.sequence/2 Rust.Macro.last
+  * If ε ∈ LAST(`uu ...`), then LAST(M) = LAST(`tt`) ∪ (LAST(`uu ...`)
+macro.ambiguity.sets.def.last.sequence/3 Rust.Macro.last
+  * Otherwise, the sequence `uu ...` must be non-empty; then LAST(M) =
+macro-ambiguity.examples-of-first-and-last/1 reader
+  Below are some examples of FIRST and LAST.
+macro-ambiguity.examples-of-first-and-last/2 reader
+  (Note in particular how the special ε element is introduced and
+macro-ambiguity.examples-of-first-and-last/3 reader
+  Our first example is presented in a tree structure to elaborate on how
+macro-ambiguity.examples-of-first-and-last/4 reader
+  (Some of the simpler subtrees have been elided.)
+macro-ambiguity.examples-of-first-and-last/5 reader
+  INPUT: $( $d:ident $e:expr );* $( $( h )* );* $( f ; )+ g ~~~~~~~~
+macro-ambiguity.examples-of-first-and-last/6 reader
+  Thus:
+macro-ambiguity.examples-of-first-and-last/7 reader
+  * FIRST(`$($d:ident $e:expr );* $( $(h)* );* $( f ;)+ g`) = { `$d:ident`,
+macro-ambiguity.examples-of-first-and-last/8 reader
+  Note however that:
+macro-ambiguity.examples-of-first-and-last/9 reader
+  * FIRST(`$($d:ident $e:expr );* $( $(h)* );* $($( f ;)+ g)*`) = {
+macro-ambiguity.examples-of-first-and-last/10 reader
+  Here are similar examples but now for LAST.
+macro-ambiguity.examples-of-first-and-last/11 reader
+  * LAST(`$d:ident $e:expr`) = { `$e:expr` }
+macro-ambiguity.examples-of-first-and-last/12 reader
+  * LAST(`$( $d:ident $e:expr );*`) = { `$e:expr`, ε }
+macro-ambiguity.examples-of-first-and-last/13 reader
+  * LAST(`$( $d:ident $e:expr );* $(h)*`) = { `$e:expr`, ε, `h` }
+macro-ambiguity.examples-of-first-and-last/14 reader
+  * LAST(`$( $d:ident $e:expr );* $(h)* $( f ;)+`) = { `;` }
+macro-ambiguity.examples-of-first-and-last/15 reader
+  * LAST(`$( $d:ident $e:expr );* $(h)* $( f ;)+ g`) = { `g` }
+macro.ambiguity.sets.def.follow.intro/1 head
+  Finally, the definition for FOLLOW(M) is built up as follows. pat, expr,
+macro.ambiguity.sets.def.follow.pat/1 issue rust-slips
+  * FOLLOW(pat) = {`=>`, `,`, `=`, `|`, `if`, `in`}`.
+macro.ambiguity.sets.def.follow.expr-stmt/1 Rust.Macro.mayFollow
+  * FOLLOW(expr) = FOLLOW(expr_2021) = FOLLOW(stmt) = {`=>`, `,`, `;`}`.
+macro.ambiguity.sets.def.follow.ty-path/1 Rust.Macro.mayFollow
+  * FOLLOW(ty) = FOLLOW(path) = {`{`, `[`, `,`, `=>`, `:`, `=`, `>`, `>>`,
+macro.ambiguity.sets.def.follow.vis/1 Rust.Macro.mayFollow
+  * FOLLOW(vis) = {`,`l any keyword or identifier except a non-raw `priv`;
+macro.ambiguity.sets.def.follow.simple/1 Rust.Macro.mayFollow
+  * FOLLOW(t) = ANYTOKEN for any other simple token, including block,
+macro.ambiguity.sets.def.follow.other-matcher/1 Rust.Macro.wrongPair?
+  * FOLLOW(M), for any other M, is defined as the intersection, as t ranges
+macro.ambiguity.sets.def.follow.type-first/1 issue rust-slips
+  The tokens that can begin a type are, as of this writing, {`(`, `[`, `!`,
+macro.ambiguity.sets.def.follow.type-first/2 reader
+  Examples of FOLLOW for complex M:
+macro.ambiguity.sets.def.follow.type-first/3 reader
+  * FOLLOW(`$( $d:ident $e:expr )*`) = FOLLOW(`$e:expr`)
+macro.ambiguity.sets.def.follow.type-first/4 reader
+  * FOLLOW(`$( $d:ident $e:expr )* $(;)*`) = FOLLOW(`$e:expr`) ∩ ANYTOKEN
+macro.ambiguity.sets.def.follow.type-first/5 reader
+  * FOLLOW(`$( $d:ident $e:expr )* $(;)* $( f |)+`) = ANYTOKEN
+macro-ambiguity.examples-of-valid-and-invalid-matchers/1 reader
+  With the above specification in hand, we can present arguments for why
+macro-ambiguity.examples-of-valid-and-invalid-matchers/2 reader
+  * `($ty:ty < foo ,)` : illegal, because FIRST(`< foo ,`) = { `<` } ⊈
+macro-ambiguity.examples-of-valid-and-invalid-matchers/3 reader
+  * `($ty:ty , foo <)` : legal, because FIRST(`, foo <`) = { `,` } is ⊆
+macro-ambiguity.examples-of-valid-and-invalid-matchers/4 reader
+  * `($pa:pat $pb:pat $ty:ty ,)` : illegal, because FIRST(`$pb:pat $ty:ty
+macro-ambiguity.examples-of-valid-and-invalid-matchers/5 reader
+  * `( $($a:tt $b:tt)* ; )` : legal, because FIRST(`$b:tt`) = { `$b:tt` }
+macro-ambiguity.examples-of-valid-and-invalid-matchers/6 reader
+  * `( $($t:tt),* , $(t:tt),* )` : legal, (though any attempt to actually
+macro-ambiguity.examples-of-valid-and-invalid-matchers/7 reader
+  * `($ty:ty $(; not sep)* -)` : illegal, because FIRST(`$(; not sep)* -`)
+macro-ambiguity.examples-of-valid-and-invalid-matchers/8 reader
+  * `($($ty:ty)-+)` : illegal, because separator `-` is not in
+macro-ambiguity.examples-of-valid-and-invalid-matchers/9 reader
+  * `($($e:expr)*)` : illegal, because expr NTs are not in FOLLOW(expr NT).
 macro.decl.syntax/1 Rust.Grammar.Reference.Name.MacroRulesDefinition, Rust.Syntax.read
   MacroRulesDefinition -> `macro_rules` `!` IDENTIFIER MacroRulesDef
 macro.decl.syntax/2 Rust.Grammar.Reference.Name.MacroRulesDef, Rust.Syntax.read
@@ -786,6 +2070,376 @@ macro.decl.syntax/9 Rust.Grammar.Reference.Name.MacroRepOp, Rust.Syntax.read
   MacroRepOp -> `*` | `+` | `?`
 macro.decl.syntax/10 Rust.Grammar.Reference.Name.MacroTranscriber, Rust.Syntax.read
   MacroTranscriber -> DelimTokenTree
+macro.decl.intro/1 reader
+  `macro_rules` allows users to define syntax extension in a declarative
+macro.decl.intro/2 reader
+  We call such extensions "macros by example" or simply "macros".
+macro.decl.intro/3 Rust.Macro.Definition
+  Each macro by example has a name, and one or more rules.
+macro.decl.intro/4 Rust.Macro.Rule
+  Each rule has two parts: a matcher, describing the syntax that it
+macro.decl.intro/5 Rust.Grammar.Reference.Name.MacroMatcher, Rust.Grammar.Reference.Name.MacroTranscriber
+  Both the matcher and the transcriber must be surrounded by delimiters.
+macro.decl.transcription.intro/1 Rust.Macro.Definition.expand
+  When a macro is invoked, the macro expander looks up macro invocations by
+macro.decl.transcription.intro/2 Rust.Macro.Definition.expand
+  It transcribes the first successful match; if this results in an error,
+macro.decl.transcription.lookahead/1 Rust.Macro.step
+  When matching, no lookahead is performed; if the compiler cannot
+macro.decl.transcription.lookahead/2 reader
+  In the following example, the compiler does not look ahead past the
+macro.decl.transcription.lookahead/3 reader
+  macro_rules! ambiguity { ($($i:ident)* $j:ident) => { }; }
+macro.decl.transcription.syntax/1 Rust.Macro.matchersOf, Rust.Macro.transcribersOf
+  In both the matcher and the transcriber, the `$` token is used to invoke
+macro.decl.transcription.syntax/2 Rust.Macro.sameWord, Rust.Macro.transcribe
+  Tokens that aren't part of such an invocation are matched and transcribed
+macro.decl.transcription.syntax/3 Rust.Macro.ruleOf
+  The exception is that the outer delimiters for the matcher will match any
+macro.decl.transcription.syntax/4 reader
+  Thus, for instance, the matcher `(())` will match `{()}` but not `{{}}`.
+macro.decl.transcription.syntax/5 Rust.Macro.transcribersOf
+  The character `$` cannot be matched or transcribed literally.
+macro.decl.transcription.fragment/1 Rust.Syntax.Word
+  When forwarding a matched fragment to another macro-by-example, matchers
+macro.decl.transcription.fragment/2 Rust.Macro.sameWord, Rust.Macro.Fragment.keeps
+  The second macro can't use literal tokens to match the fragments in the
+macro.decl.transcription.fragment/3 Rust.Macro.Fragment.take
+  The `ident`, `lifetime`, and `tt` fragment types are an exception, and
+macro.decl.transcription.fragment/4 reader
+  The following illustrates this restriction:
+macro.decl.transcription.fragment/5 reader
+  macro_rules! foo { ($l:expr) => { bar!($l); } // ERROR: ^^ no rules
+macro.decl.transcription.fragment/6 reader
+  The following illustrates how tokens can be directly matched after
+macro.decl.transcription.fragment/7 reader
+  // compiles OK macro_rules! foo { ($l:tt) => { bar!($l); } } macro_rules!
+macro.decl.meta.intro/1 Rust.Macro.Matcher, Rust.Macro.bindOf?, Rust.Macro.step
+  In the matcher, `$` name `:` fragment-specifier matches a Rust syntax
+macro.decl.meta.specifier/1 head
+  Valid fragment specifiers are:
+macro.decl.meta.specifier/2 Rust.Macro.Fragment.production
+  * `block`: a BlockExpressionNoInnerAttributes
+macro.decl.meta.specifier/3 Rust.Macro.Fragment.production
+  * `expr`: an Expression
+macro.decl.meta.specifier/4 Rust.Macro.Fragment.take
+  * `expr_2021`: an Expression except UnderscoreExpression and
+macro.decl.meta.specifier/5 Rust.Macro.Fragment.canBegin
+  * `ident`: an IDENTIFIER_OR_KEYWORD except `_`, RAW_IDENTIFIER, or
+macro.decl.meta.specifier/6 Rust.Macro.Fragment.production
+  * `item`: an Item
+macro.decl.meta.specifier/7 Rust.Macro.Fragment.canBegin
+  * `lifetime`: a LIFETIME_TOKEN
+macro.decl.meta.specifier/8 Rust.Macro.Fragment.production
+  * `literal`: matches `-`^?LiteralExpression
+macro.decl.meta.specifier/9 Rust.Macro.Fragment.production
+  * `meta`: an Attr, the contents of an attribute
+macro.decl.meta.specifier/10 Rust.Macro.Fragment.production
+  * `pat`: a Pattern (see macro.decl.meta.edition2021)
+macro.decl.meta.specifier/11 Rust.Macro.Fragment.production
+  * `pat_param`: a PatternNoTopAlt
+macro.decl.meta.specifier/12 Rust.Macro.Fragment.production
+  * `path`: a TypePath
+macro.decl.meta.specifier/13 Rust.Macro.Fragment.take
+  * `stmt`: a Statement without the trailing semicolon (except for item
+macro.decl.meta.specifier/14 Rust.Macro.Fragment.take
+  * `tt`: a TokenTree (a single token or tokens in matching delimiters
+macro.decl.meta.specifier/15 Rust.Macro.Fragment.production
+  * `ty`: a Type
+macro.decl.meta.specifier/16 Rust.Macro.Fragment.take
+  * `vis`: a possibly empty Visibility qualifier
+macro.decl.meta.transcription/1 Rust.Macro.transcribe
+  In the transcriber, metavariables are referred to simply by `$`name,
+macro.decl.meta.transcription/2 Rust.Macro.transcribe
+  Metavariables are replaced with the syntax element that matched them.
+macro.decl.meta.transcription/3 Rust.Macro.transcribe
+  Metavariables can be transcribed more than once or not at all.
+macro.decl.meta.dollar-crate/1 Rust.Macro.transcribersOf, Rust.Names.World.crateOfMark
+  The keyword metavariable `$crate` can be used to refer to the current
+macro.decl.meta.edition2021/1 Rust.Macro.Fragment.inEdition
+  Edition 2021: Starting with the 2021 edition, `pat` fragment-specifiers
+macro.decl.meta.edition2021/2 Rust.Macro.Fragment.inEdition
+  Before the 2021 edition, they match exactly the same fragments as
+macro.decl.meta.edition2021/3 Rust.Macro.Fragment.inEdition
+  The relevant edition is the one in effect for the `macro_rules!`
+macro.decl.meta.edition2024/1 Rust.Macro.Fragment.inEdition, Rust.Macro.Fragment.take
+  Edition 2024: Before the 2024 edition, `expr` fragment specifiers do not
+macro.decl.meta.edition2024/2 Rust.Macro.Fragment.take
+  They are allowed within subexpressions.
+macro.decl.meta.edition2024/3 reader
+  The `expr_2021` fragment specifier exists to maintain backwards
+macro.decl.repetition.intro/1 Rust.Macro.oftenOf?, Rust.Macro.transcribersOf
+  In both the matcher and transcriber, repetitions are indicated by placing
+macro.decl.repetition.separator/1 Rust.Macro.separatorOf?
+  The separator token can be any token other than a delimiter or one of the
+macro.decl.repetition.separator/2 reader
+  For instance, `$( $i:ident ),*` represents any number of identifiers
+macro.decl.repetition.separator/3 Rust.Macro.matchersOf, Rust.Macro.transcribersOf
+  Nested repetitions are permitted.
+macro.decl.repetition.operators/1 head
+  The repetition operators are:
+macro.decl.repetition.operators/2 Rust.Macro.Often, Rust.Macro.turned
+  - `*` — indicates any number of repetitions.
+macro.decl.repetition.operators/3 Rust.Macro.Often, Rust.Macro.turned
+  - `+` — indicates any number but at least one.
+macro.decl.repetition.operators/4 Rust.Macro.Often, Rust.Macro.turned
+  - `?` — indicates an optional fragment with zero or one occurrence.
+macro.decl.repetition.optional-restriction/1 Rust.Macro.wrongIn
+  Since `?` represents at most one occurrence, it cannot be used with a
+macro.decl.repetition.fragment/1 Rust.Macro.settle, Rust.Macro.joined
+  The repeated fragment both matches and transcribes to the specified
+macro.decl.repetition.fragment/2 Rust.Macro.gathered
+  Metavariables are matched to every repetition of their corresponding
+macro.decl.repetition.fragment/3 reader
+  For instance, the `$( $i:ident ),*` example above matches `$i` to all of
+macro.decl.repetition.fragment/4 head
+  During transcription, additional restrictions apply to repetitions so
+macro.decl.repetition.fragment/5 issue rust-repetitions-in-macros
+  1) A metavariable must appear in exactly the same number, kind, and
+macro.decl.repetition.fragment/6 reader
+  So for the matcher `$( $i:ident ),*`, the transcribers `=> { $i }`, `=> {
+macro.decl.repetition.fragment/7 head
+  2.
+macro.decl.repetition.fragment/8 Rust.Macro.transcribe
+  Each repetition in the transcriber must contain at least one metavariable
+macro.decl.repetition.fragment/9 Rust.Macro.rounds
+  If multiple metavariables appear in the same repetition, they must be
+macro.decl.repetition.fragment/10 reader
+  For instance, `( $( $i:ident ),* ; $( $j:ident ),* ) => (( $( ($i,$j) ),*
+macro.decl.repetition.fragment/11 reader
+  This means that invoking the macro with `(a, b, c; d, e, f)` is legal and
+macro.decl.repetition.fragment/12 Rust.Macro.transcribe
+  This requirement applies to every layer of nested repetitions.
+macro.decl.scope.intro/1 reader
+  For historical reasons, the scoping of macros by example does not work
+macro.decl.scope.intro/2 reader
+  Macros have two forms of scope: textual scope, and path-based scope.
+macro.decl.scope.intro/3 reader
+  Textual scope is based on the order that things appear in source files,
+macro.decl.scope.intro/4 reader
+  It is explained further below.
+macro.decl.scope.intro/5 reader
+  Path-based scope works exactly the same way that item scoping does.
+macro.decl.scope.intro/6 reader
+  The scoping, exporting, and importing of macros is controlled largely by
+macro.decl.scope.unqualified/1 Rust.Names.seek
+  When a macro is invoked by an unqualified identifier (not part of a
+macro.decl.scope.unqualified/2 Rust.Names.seek
+  If this does not yield any results, then it is looked up in path-based
+macro.decl.scope.unqualified/3 Rust.Names.seek
+  If the macro's name is qualified with a path, then it is only looked up
+macro.decl.scope.unqualified/4 reader
+  use lazy_static::lazy_static; // Path-based import. macro_rules!
+macro.decl.scope.textual.intro/1 reader
+  Textual scope is based largely on the order that things appear in source
+macro.decl.scope.textual.intro/2 Rust.Names.defineMacro, Rust.Names.collectAll
+  When `macro_rules!` is used to define a macro, the macro enters the scope
+macro.decl.scope.textual.intro/3 Rust.Names.collectModule
+  This can enter child modules and even span across multiple files:
+macro.decl.scope.textual.intro/4 reader
+  //// src/lib.rs mod has_macro { // m!{} // Error: m is not in scope.
+macro.decl.scope.textual.shadow/1 Rust.Names.World.textual
+  It is not an error to define a macro multiple times; the most recent
+macro.decl.scope.textual.shadow/2 reader
+  macro_rules! m { (1) => {}; } m!(1); mod inner { m!(1); macro_rules! m {
+macro.decl.scope.textual.shadow-path-based/1 Rust.Names.seek
+  Textual scope name bindings for macros shadow path-based scope bindings
+macro.decl.scope.textual.shadow-path-based/2 reader
+  macro_rules! m2 { () => { println!("m2"); }; } // Resolves to path-based
+macro.decl.scope.textual.shadow-path-based/3 reader
+  Note: For areas where shadowing is not allowed, see name resolution
+macro.decl.scope.path-based.intro/1 Rust.Names.defineMacro
+  By default, a macro has no path-based scope.
+macro.decl.scope.path-based.intro/2 head
+  Macros can gain path-based scope in two ways:
+macro.decl.scope.path-based.intro/3 Rust.Names.World.tryImport
+  - Use declaration re-export
+macro.decl.scope.path-based.intro/4 Rust.Names.defineMacro
+  - `macro_export`
+macro.decl.scope.path.reexport/1 Rust.Names.World.tryImport
+  Macros can be re-exported to give them path-based scope from a module
+macro.decl.scope.path.reexport/2 reader
+  mac::m!(); // OK: Path-based lookup finds `m` in the mac module. mod mac
+macro.decl.scope.path-based.visibility/1 Rust.Names.World.followPath
+  Macros have an implicit visibility of `pub(crate)`.
+macro.decl.scope.path-based.visibility/2 Rust.Names.World.followPath
+  `#[macro_export]` changes the implicit visibility to `pub`.
+macro.decl.scope.path-based.visibility/3 reader
+  // Implicit visibility is `pub(crate)`. macro_rules! private_m { () =>
+macro.decl.scope.path-based.visibility/4 reader
+  # // Implicit visibility is `pub(crate)`. # macro_rules! private_m { # ()
+macro.decl.scope.macro_use.intro/1 reader
+  The `macro_use` attribute has two purposes: it may be used on modules to
+macro.decl.scope.macro_use.intro/2 reader
+  #[macro_use] mod inner { macro_rules! m { () => {}; } } m!();
+macro.decl.scope.macro_use.intro/3 reader
+  #[macro_use] extern crate log;
+macro.decl.scope.macro_use.extern-crate-self/1 Rust.Names.collectExternCrate
+  The `macro_use` attribute may not be used on `extern crate self`.
+macro.decl.scope.macro_use.duplicates/1 Rust.Names.collectExternCrate
+  The `macro_use` attribute may be used any number of times on a form.
+macro.decl.scope.macro_use.duplicates/2 Rust.Names.collectExternCrate
+  Multiple instances of `macro_use` in the MetaListIdents syntax may be
+macro.decl.scope.macro_use.duplicates/3 Rust.Names.collectExternCrate
+  The union of all specified macros will be imported.
+macro.decl.scope.macro_use.duplicates/4 reader
+  Note: On modules, `rustc` lints against any MetaWord `macro_use`
+macro.decl.scope.macro_use.duplicates/5 reader
+  On `extern crate`, `rustc` lints against any `macro_use` attributes that
+macro.decl.scope.macro_use.duplicates/6 reader
+  If two or more MetaListIdents `macro_use` attributes import the same
+macro.decl.scope.macro_use.duplicates/7 reader
+  If any MetaWord `macro_use` attributes are present, all MetaListIdents
+macro.decl.scope.macro_use.duplicates/8 reader
+  If two or more MetaWord `macro_use` attributes are present, the ones
+macro.decl.scope.macro_use.mod-decl/1 Rust.Names.collectModule
+  When `macro_use` is used on a module, the module's macro scope extends
+macro.decl.scope.macro_use.mod-decl/2 reader
+  #[macro_use] mod inner { macro_rules! m { () => {}; } } m!(); // OK
+macro.decl.scope.macro_use.prelude/1 Rust.Names.collectExternCrate, Rust.Names.Crate.used?
+  Specifying `macro_use` on an `extern crate` declaration in the crate root
+macro.decl.scope.macro_use.prelude/2 Rust.Names.collectExternCrate, Rust.Names.Crate.used?
+  Macros imported this way are imported into the `macro_use` prelude, not
+macro.decl.scope.macro_use.prelude/3 Rust.Names.collectExternCrate, Rust.Names.Crate.used?
+  Macros imported by `macro_use` can be used before the import statement.
+macro.decl.scope.macro_use.prelude/4 Rust.Names.collectExternCrate
+  Note: `rustc` currently prefers the last macro imported in case of
+macro.decl.scope.macro_use.prelude/5 reader
+  Don't rely on this.
+macro.decl.scope.macro_use.prelude/6 reader
+  This behavior is unusual, as imports in Rust are generally
+macro.decl.scope.macro_use.prelude/7 reader
+  This behavior of `macro_use` may change in the future.
+macro.decl.scope.macro_use.prelude/8 reader
+  For details, see Rust issue #148025.
+macro.decl.scope.macro_use.prelude/9 Rust.Names.collectExternCrate
+  When using the MetaWord syntax, all exported macros are imported.
+macro.decl.scope.macro_use.prelude/10 Rust.Names.collectExternCrate
+  When using the MetaListIdents syntax, only the specified macros are
+macro.decl.scope.macro_use.prelude/11 reader
+  #[macro_use(lazy_static)] // Or `#[macro_use]` to import all macros.
+macro.decl.scope.macro_use.export/1 Rust.Names.exportedMacros
+  Macros to be imported with `macro_use` must be exported with
+macro.decl.scope.macro_export.intro/1 Rust.Names.defineMacro
+  The `macro_export` attribute exports the macro from the crate and makes
+macro.decl.scope.macro_export.intro/2 reader
+  self::m!(); // ^^^^ OK: Path-based lookup finds `m` in the current
+macro.decl.scope.macro_export.path-based/1 Rust.Names.defineMacro
+  By default, macros only have textual scope and cannot be resolved by
+macro.decl.scope.macro_export.path-based/2 Rust.Names.defineMacro
+  When the `macro_export` attribute is used, the macro is made available in
+macro.decl.scope.macro_export.path-based/3 reader
+  Example: Without `macro_export`, macros only have textual scope, so
+macro.decl.scope.macro_export.path-based/4 reader
+  macro_rules! m { () => {}; } self::m!(); // ERROR crate::m!(); // ERROR #
+macro.decl.scope.macro_export.path-based/5 reader
+  With `macro_export`, path-based resolution works.
+macro.decl.scope.macro_export.path-based/6 reader
+  #[macro_export] macro_rules! m { () => {}; } self::m!(); // OK
+macro.decl.scope.macro_export.export/1 Rust.Names.defineMacro
+  The `macro_export` attribute causes a macro to be exported from the crate
+macro.decl.scope.macro_export.export/2 reader
+  Example: Given the following in a `log` crate:
+macro.decl.scope.macro_export.export/3 reader
+  #[macro_export] macro_rules! warn { ($message:expr) => { eprintln!("WARN:
+macro.decl.scope.macro_export.export/4 reader
+  From another crate, you can refer to the macro by path:
+macro.decl.scope.macro_export.export/5 reader
+  fn main() { log::warn!("example warning"); }
+macro.decl.scope.macro_export.macro_use/1 Rust.Names.exportedMacros
+  `macro_export` allows the use of `macro_use` on an `extern crate` to
+macro.decl.scope.macro_export.macro_use/2 reader
+  Example: Given the following in a `log` crate:
+macro.decl.scope.macro_export.macro_use/3 reader
+  #[macro_export] macro_rules! warn { ($message:expr) => { eprintln!("WARN:
+macro.decl.scope.macro_export.macro_use/4 reader
+  Using `macro_use` in a dependent crate allows you to use the macro from
+macro.decl.scope.macro_export.macro_use/5 reader
+  #[macro_use] extern crate log; pub mod util { pub fn do_thing() { //
+macro.decl.scope.macro_export.local_inner_macros/1 Rust.Names.seek
+  Adding `local_inner_macros` to the `macro_export` attribute causes all
+macro.decl.scope.macro_export.local_inner_macros/2 reader
+  Note: This is intended primarily as a tool to migrate code written before
+macro.decl.scope.macro_export.local_inner_macros/3 reader
+  Its use is discouraged in new code.
+macro.decl.scope.macro_export.local_inner_macros/4 reader
+  #[macro_export(local_inner_macros)] macro_rules! helped { () => {
+macro.decl.hygiene.crate/1 reader
+  A special case is the `$crate` metavariable.
+macro.decl.hygiene.crate/2 Rust.Names.World.crateOfMark
+  It refers to the crate defining the macro, and can be used at the start
+macro.decl.hygiene.crate/3 reader
+  //// Definitions in the `helper_macro` crate. #[macro_export]
+macro.decl.hygiene.crate/4 reader
+  Note that, because `$crate` refers to the current crate, it must be used
+macro.decl.hygiene.crate/5 reader
+  pub mod inner { #[macro_export] macro_rules! call_foo { () => {
+macro.decl.hygiene.vis/1 Rust.Names.World.goOn
+  Additionally, even though `$crate` allows a macro to refer to items
+macro.decl.hygiene.vis/2 Rust.Names.World.goOn
+  An item or macro referred to must still be visible from the invocation
+macro.decl.hygiene.vis/3 reader
+  In the following example, any attempt to invoke `call_foo!()` from
+macro.decl.hygiene.vis/4 reader
+  #[macro_export] macro_rules! call_foo { () => { $crate::foo() }; } fn
+macro.decl.hygiene.vis/5 reader
+  Note: Prior to Rust 1.30, `$crate` and `local_inner_macros` were
+macro.decl.hygiene.vis/6 reader
+  They were added alongside path-based imports of macros, to ensure that
+macro.decl.hygiene.vis/7 reader
+  Crates written for earlier versions of Rust that use helper macros need
+macro.decl.follow-set.intro/1 reader
+  The parser used by the macro system is reasonably powerful, but it is
+macro.decl.follow-set.token-restriction/1 Rust.Macro.mayFollow, Rust.Macro.wrongInAll
+  In particular, in addition to the rule about ambiguous expansions, a
+macro.decl.follow-set.token-restriction/2 reader
+  As an example, a macro matcher like `$i:expr [ , ]` could in theory be
+macro.decl.follow-set.token-restriction/3 reader
+  However, because `[` can start trailing expressions, `[` is not a
+macro.decl.follow-set.token-restriction/4 reader
+  If `[,]` were accepted in a later version of Rust, this matcher would
+macro.decl.follow-set.token-restriction/5 reader
+  Matchers like `$i:expr,` or `$i:expr;` would be legal, however, because
+macro.decl.follow-set.token-restriction/6 head
+  The specific rules are:
+macro.decl.follow-set.token-expr-stmt/1 Rust.Macro.mayFollow
+  * `expr` and `stmt` may only be followed by one of: `=>`, `,`, or `;`.
+macro.decl.follow-set.token-pat_param/1 Rust.Macro.mayFollow
+  * `pat_param` may only be followed by one of: `=>`, `,`, `=`, `|`, `if`,
+macro.decl.follow-set.token-pat/1 Rust.Macro.mayFollow
+  * `pat` may only be followed by one of: `=>`, `,`, `=`, `if`, or `in`.
+macro.decl.follow-set.token-path-ty/1 Rust.Macro.mayFollow
+  * `path` and `ty` may only be followed by one of: `=>`, `,`, `=`, `|`,
+macro.decl.follow-set.token-vis/1 Rust.Macro.mayFollow
+  * `vis` may only be followed by one of: `,`, an identifier other than a
+macro.decl.follow-set.token-other/1 Rust.Macro.mayFollow
+  * All other fragment specifiers have no restrictions.
+macro.decl.follow-set.edition2021/1 Rust.Macro.Fragment.inEdition
+  Edition 2021: Before the 2021 edition, `pat` may also be followed by `|`.
+macro.decl.follow-set.repetition/1 head
+  When repetitions are involved, then the rules apply to every possible
+macro.decl.follow-set.repetition/2 head
+  This means:
+macro.decl.follow-set.repetition/3 Rust.Macro.wrongIn
+  * If the repetition includes a separator, that separator must be able to
+macro.decl.follow-set.repetition/4 issue rust-repetitions-in-macros
+  * If the repetition can repeat multiple times (`*` or `+`), then the
+macro.decl.follow-set.repetition/5 Rust.Macro.wrongInAll, Rust.Macro.first, Rust.Macro.last
+  * The contents of the repetition must be able to follow whatever comes
+macro.decl.follow-set.repetition/6 Rust.Macro.wrongInAll, Rust.Macro.first, Rust.Macro.last
+  * If the repetition can match zero times (`*` or `?`), then whatever
+macro.decl.follow-set.repetition/7 reader
+  For more detail, see the formal specification.
+macro.intro/1 reader
+  The functionality and syntax of Rust can be extended with custom
+macro.intro/2 reader
+  They are given names, and invoked through a consistent syntax:
+macro.intro/3 reader
+  There are two ways to define new macros:
+macro.intro/4 reader
+  * Macros by example define new syntax in a higher-level, declarative way.
+macro.intro/5 reader
+  * Procedural macros define function-like macros, custom derives, and
 macro.invocation.syntax/1 Rust.Grammar.Reference.Name.MacroInvocation, Rust.Syntax.read
   MacroInvocation -> SimplePath `!` DelimTokenTree
 macro.invocation.syntax/2 Rust.Grammar.Reference.Name.DelimTokenTree, Rust.Syntax.read
@@ -794,10 +2448,578 @@ macro.invocation.syntax/3 Rust.Grammar.Reference.Name.TokenTree, Rust.Syntax.rea
   TokenTree -> Token _except [delimiters][lex.token.delim]_ |
 macro.invocation.syntax/4 Rust.Grammar.Reference.Name.MacroInvocationSemi, Rust.Syntax.read
   MacroInvocationSemi -> SimplePath `!` `(` TokenTree* `)` `;` | SimplePath
+macro.invocation.intro/1 Rust.Names.expandOne
+  A macro invocation expands a macro at compile time and replaces the
+macro.invocation.intro/2 head
+  Macros may be invoked in the following situations:
+macro.invocation.item/1 Rust.Names.Place', Rust.Names.readAt
+  * Items including associated items
+macro.invocation.nested/1 Rust.Names.expandAll
+  * `macro_rules` transcribers
+macro.invocation.extern/1 Rust.Names.Place', Rust.Names.readAt
+  * External blocks
 macro.invocation.item-statement/1 Rust.Grammar.Reference.Name.MacroInvocationSemi
   When used as an item or a statement, the MacroInvocationSemi form is used
 macro.invocation.item-statement/2 Rust.Grammar.Reference.Name.Item
   Visibility qualifiers are never allowed before a macro invocation or
+macro.invocation.name-resolution/1 Rust.Names.seek
+  Macros invocations can be resolved via two kinds of scopes:
+macro.invocation.name-resolution/2 head
+  - Textual Scope
+macro.invocation.name-resolution/3 head
+  - Textual scope `macro_rules`
+macro.invocation.name-resolution/4 head
+  - Path-based scope
+macro.invocation.name-resolution/5 head
+  - Path-based scope `macro_rules`
+macro.invocation.name-resolution/6 head
+  - Procedural macros
+names.intro/1 reader
+  An entity is a language construct that can be referred to in some way
+names.intro/2 reader
+  Entities include types, items, generic parameters, variable bindings,
+names.intro/3 reader
+  A declaration is a syntactical construct that can introduce a name to
+names.intro/4 reader
+  Entity names are valid within a scope — a region of source text where
+names.intro/5 reader
+  Some entities are explicitly declared in the source code, and some are
+names.intro/6 reader
+  Paths are used to refer to an entity, possibly in another module or type.
+names.intro/7 reader
+  Lifetimes and loop labels use a dedicated syntax using a leading quote.
+names.intro/8 reader
+  Names are segregated into different namespaces, allowing entities in
+names.intro/9 reader
+  Name resolution is the compile-time process of tying paths, identifiers,
+names.intro/10 reader
+  Access to certain names may be restricted based on their visibility.
+names.explicit.list/1 head
+  Entities that explicitly introduce a name in the source code are:
+names.explicit.item-decl/1 Rust.Names.collectItem
+  * Items:
+names.explicit.item-decl/2 Rust.Names.collectItem
+  * Module declarations
+names.explicit.item-decl/3 Rust.Names.collectItem
+  * External crate declarations
+names.explicit.item-decl/4 Rust.Names.collectUse
+  * Use declarations
+names.explicit.item-decl/6 Rust.Names.collectItem, Rust.Names.collectEnum
+  * Type aliases
+names.explicit.item-decl/7 Rust.Names.collectItem, Rust.Names.collectEnum
+  * struct, union, enum, enum variant declarations, and their named fields
+names.explicit.item-decl/8 Rust.Names.collectItem
+  * Constant item declarations
+names.explicit.item-decl/9 Rust.Names.collectItem
+  * Static item declarations
+names.explicit.item-decl/10 Rust.Names.collectTrait, Rust.Names.associate
+  * Trait item declarations and their associated items
+names.explicit.item-decl/11 Rust.Names.collectForeign
+  * External block items
+names.explicit.item-decl/12 Rust.Names.defineMacro
+  * `macro_rules` declarations and matcher metavariables
+names.explicit.item-decl/13 Rust.Names.collectImplementation, Rust.Names.associate
+  * Implementation associated items
+names.explicit.macro_use/1 Rust.Names.collectExternCrate
+  * The `macro_use` attribute can introduce macro names from another crate
+names.explicit.macro_export/1 Rust.Names.defineMacro
+  * The `macro_export` attribute can introduce an alias for the macro into
+names.explicit.macro-invocation/1 Rust.Names.expandOne
+  Additionally, macro invocations and attributes can introduce names by
+names.implicit.list/1 head
+  The following entities are implicitly defined by the language, or are
+names.implicit.primitive-types/1 Rust.Names.primitives
+  * Language prelude:
+names.implicit.primitive-types/2 Rust.Names.primitives
+  * Boolean type — `bool`
+names.implicit.primitive-types/3 Rust.Names.primitives
+  * Textual types — `char` and `str`
+names.implicit.primitive-types/4 Rust.Names.primitives
+  * Integer types — `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`,
+names.implicit.primitive-types/5 Rust.Names.primitives
+  * Machine-dependent integer types — `usize` and `isize`
+names.implicit.primitive-types/6 Rust.Names.primitives
+  * floating-point types — `f32` and `f64`
+names.implicit.builtin-attributes/1 Rust.Names.attributeNames
+  * Built-in attributes
+names.implicit.prelude/1 Rust.Names.loadCrate
+  * Standard library prelude items, attributes, and macros
+names.implicit.stdlib/1 Rust.Names.loadCrate
+  * Standard library crates in the root module
+names.implicit.extern-prelude/1 Rust.Names.loadCrate
+  * External crates linked by the compiler
+names.implicit.tool-attributes/1 Rust.Names.tools
+  * Tool attributes
+names.implicit.root/1 Rust.Names.World.followPath
+  Additionally, the crate root module does not have a name, but can be
+names.resolution.intro/1 reader
+  Name resolution is the process of tying paths and other identifiers to
+names.resolution.intro/2 reader
+  Names are segregated into different namespaces, allowing entities in
+names.resolution.intro/3 reader
+  Each name is valid within a scope, or a region of source text where that
+names.resolution.intro/4 reader
+  Access to a name may be restricted based on its visibility.
+names.resolution.intro/5 reader
+  Name resolution is split into three stages throughout the compilation
+names.resolution.intro/6 reader
+  The first stage, expansion-time resolution, resolves all `use`
+names.resolution.intro/7 reader
+  The second stage, primary resolution, resolves all names that have not
+names.resolution.intro/8 reader
+  The last stage, type-relative resolution, resolves the remaining names
+names.resolution.intro/9 reader
+  Note: Expansion-time resolution is also known as early resolution.
+names.resolution.intro/10 reader
+  Primary resolution is also known as late resolution.
+names.resolution.general.intro/1 reader
+  The rules within this section apply to all stages of name resolution.
+names.resolution.general.scopes.intro/1 reader
+  Note: This is a placeholder for future expansion about resolution of
+names.resolution.expansion.intro/1 reader
+  Expansion-time name resolution is the stage of name resolution necessary
+names.resolution.expansion.intro/2 Rust.Names.expandAll
+  This stage requires the resolution of macro invocations and `use`
+names.resolution.expansion.intro/3 Rust.Names.seek
+  Resolving `use` declarations is required for macro invocations that
+names.resolution.expansion.intro/4 Rust.Names.expandAll
+  Resolving macro invocations is required in order to expand them.
+names.resolution.expansion.unresolved-invocations/1 Rust.Names.expandAll
+  After expansion-time name resolution, the AST must not contain any
+names.resolution.expansion.unresolved-invocations/2 Rust.Names.expandAll
+  Every macro invocation resolves to a valid definition that exists in the
+names.resolution.expansion.unresolved-invocations/3 reader
+  m!(); // ERROR: Cannot find macro `m` in this scope.
+names.resolution.expansion.expansion-order-stability/1 Rust.Names.World.wrongInInvocation
+  The resolution of names must be stable.
+names.resolution.expansion.expansion-order-stability/2 Rust.Names.World.wrongInInvocation
+  After expansion, names in the fully expanded AST must resolve to the same
+names.resolution.expansion.speculation/1 Rust.Names.World.validated
+  All name resolution candidates selected during macro expansion are
+names.resolution.expansion.speculation/2 Rust.Names.World.validated
+  Once the crate has been fully expanded, all speculative import
+names.resolution.expansion.speculation/3 reader
+  Note: Due to the iterative nature of macro expansion, this causes
+names.resolution.expansion.speculation/4 reader
+  # fn main() {} macro_rules! f { () => { mod m { pub(crate) use f; } } }
+names.resolution.expansion.imports.intro/1 Rust.Names.World.settleImports
+  All `use` declarations are fully resolved during this stage of
+names.resolution.expansion.imports.intro/2 Rust.Names.World.validated, Rust.Names.World.whyOpen
+  Type-relative paths cannot be resolved at this stage and will produce an
+names.resolution.expansion.imports.intro/3 reader
+  mod m { pub const C: () = (); pub enum E { V } pub type A = E; impl E {
+names.resolution.expansion.imports.intro/4 reader
+  # mod m { # pub const C: () = (); # pub enum E { V } # pub type A = E; #
+names.resolution.expansion.imports.shadowing/1 Rust.Names.World.followHead
+  Names introduced via `use` declarations in an outer scope are shadowed by
+names.resolution.expansion.imports.shadowing/2 reader
+  pub mod m1 { pub mod ambig { pub const C: u8 = 1; } } pub mod m2 { pub
+names.resolution.expansion.imports.shadowing-shared-scope/1 head
+  Shadowing of names introduced via `use` declarations within a single
+names.resolution.expansion.imports.shadowing-shared-scope/2 Rust.Names.World.merged
+  - `use` glob shadowing
+names.resolution.expansion.imports.shadowing-shared-scope/3 Rust.Names.World.textual
+  - Macro textual scope shadowing
+names.resolution.expansion.imports.ambiguity.intro/1 reader
+  There are certain situations during expansion-time resolution where there
+names.resolution.expansion.imports.ambiguity.intro/2 Rust.Names.World.ambiguity?
+  Shadowing cannot be permitted in these situations and the compiler
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/1 Rust.Names.World.goOn, Rust.Names.World.ambiguity?
+  Names may not be resolved through ambiguous glob imports.
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/2 Rust.Names.World.merged
+  Glob imports are allowed to import conflicting names in the same
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/3 Rust.Names.World.merged
+  Names with conflicting candidates from ambiguous glob imports may still
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/4 Rust.Names.World.merged
+  The errors occur at time of use, not time of import.
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/5 reader
+  mod m1 { pub struct Ambig; } mod m2 { pub struct Ambig; } // OK: This
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/6 reader
+  # mod m1 { # pub struct Ambig; # } # # mod m2 { # pub struct Ambig; # } #
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/7 Rust.Names.World.merged
+  Multiple glob imports are allowed to import the same name, and that name
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/8 Rust.Names.World.merged
+  The visibility of the name is the maximum visibility of the imports.
+names.resolution.expansion.imports.ambiguity.glob-vs-glob/9 reader
+  mod m1 { pub struct Ambig; } mod m2 { // This reexports the same `Ambig`
+names.resolution.expansion.imports.ambiguity.glob-vs-outer/1 Rust.Names.World.ambiguity?
+  Names in imports and macro invocations may not be resolved through glob
+names.resolution.expansion.imports.ambiguity.panic-hack/3 reader
+  In Rust 2021 and later, `core::panic!` and `std::panic!` operate
+names.resolution.expansion.imports.ambiguity.panic-hack/4 reader
+  But in earlier editions, they differ; only `std::panic!` accepts a
+names.resolution.expansion.imports.ambiguity.panic-hack/5 reader
+  E.g., this is an error:
+names.resolution.expansion.imports.ambiguity.panic-hack/7 reader
+  And this is accepted:
+names.resolution.expansion.imports.ambiguity.panic-hack/9 reader
+  Don't rely on this behavior; the plan is to remove it.
+names.resolution.expansion.imports.ambiguity.panic-hack/10 reader
+  For details, see Rust issue #147319.
+names.resolution.expansion.imports.ambiguity.panic-hack/11 reader
+  mod glob { pub mod ambig { pub struct Name; } } // Outer `ambig`
+names.resolution.expansion.imports.ambiguity.panic-hack/12 reader
+  // As above, but with macros. pub mod m { macro_rules! f { () => {}; }
+names.resolution.expansion.imports.ambiguity.panic-hack/13 Rust.Names.World.followHead
+  Note: These ambiguity errors are specific to expansion-time resolution.
+names.resolution.expansion.imports.ambiguity.panic-hack/14 Rust.Names.World.followHead
+  Having multiple candidates available for a given name during later stages
+names.resolution.expansion.imports.ambiguity.panic-hack/15 Rust.Names.World.followHead
+  So long as none of the imports themselves are ambiguous, there will
+names.resolution.expansion.imports.ambiguity.panic-hack/16 reader
+  mod glob { pub const AMBIG: u8 = 1; } mod outer { pub const AMBIG: u8 =
+names.resolution.expansion.imports.ambiguity.path-vs-textual-macro/1 Rust.Names.World.ambiguity?
+  Names may not be resolved through ambiguous macro reexports.
+names.resolution.expansion.imports.ambiguity.path-vs-textual-macro/2 Rust.Names.World.ambiguity?
+  Macro reexports are ambiguous when they would shadow a textual macro
+names.resolution.expansion.imports.ambiguity.path-vs-textual-macro/3 reader
+  // Textual macro candidate. macro_rules! ambig { () => {} } // Path-based
+names.resolution.expansion.imports.ambiguity.path-vs-textual-macro/4 reader
+  Note: This restriction is needed due to implementation details in the
+names.resolution.expansion.imports.ambiguity.path-vs-textual-macro/5 reader
+  This ambiguity error may be removed in the future.
+names.resolution.expansion.macros.intro/1 Rust.Names.seek
+  Macros are resolved by iterating through the available scopes to find the
+names.resolution.expansion.macros.intro/2 Rust.Names.World.isBang, Rust.Names.World.isDerive
+  Macros are split into two sub-namespaces, one for function-like macros,
+names.resolution.expansion.macros.intro/3 Rust.Names.World.isBang, Rust.Names.World.isDerive
+  Resolution candidates from the incorrect sub-namespace are ignored.
+names.resolution.expansion.macros.visitation-order/1 head
+  The available scope kinds are visited in the following order.
+names.resolution.expansion.macros.visitation-order/2 head
+  Each of these scope kinds represent one or more scopes.
+names.resolution.expansion.macros.visitation-order/4 Rust.Names.seek
+  * Textual scope macros
+names.resolution.expansion.macros.visitation-order/5 Rust.Names.seek
+  * Path-based scope macros
+names.resolution.expansion.macros.visitation-order/6 Rust.Names.World.followHead
+  * `macro_use` prelude
+names.resolution.expansion.macros.visitation-order/7 Rust.Names.World.followHead
+  * Standard library prelude
+names.resolution.expansion.macros.visitation-order/14 Rust.Names.Crate.used?
+  Edition 2018: Starting in edition 2018 the `#[macro_use]` prelude is not
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/1 Rust.Names.World.ambiguity?
+  Names may not be resolved through ambiguous candidates inside of macro
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/2 Rust.Names.World.ambiguity?
+  Candidates inside of macro expansions are ambiguous when they would
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/3 reader
+  macro_rules! define_ambig { () => { macro_rules! ambig { () => {} } } }
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/4 reader
+  The reverse is not considered ambiguous.
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/5 reader
+  # macro_rules! define_ambig { # () => { # macro_rules! ambig { # () => {}
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/6 Rust.Names.World.ambiguity?
+  Nor is it ambiguous if the invocation being resolved is within the
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/7 reader
+  macro_rules! ambig { () => {} } macro_rules! define_and_invoke_ambig { ()
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/8 Rust.Names.World.isInside
+  It doesn't matter if both definitions come from invocations of the same
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/9 reader
+  # macro_rules! define_ambig { # () => { # macro_rules! ambig { # () => {}
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/10 reader
+  This also applies to imports so long as the innermost candidate for the
+names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/11 reader
+  macro_rules! define_ambig { () => { mod ambig { pub struct Name; } } }
+names.resolution.primary/1 reader
+  Note: This is a placeholder for future expansion about primary name
+names.resolution.type-relative/1 reader
+  Note: This is a placeholder for future expansion about type-dependent
+names.namespaces.intro/1 reader
+  A namespace is a logical grouping of declared names.
+names.namespaces.intro/2 reader
+  Names are segregated into separate namespaces based on the kind of entity
+names.namespaces.intro/3 reader
+  Namespaces allow the occurrence of a name in one namespace to not
+names.namespaces.intro/4 reader
+  There are several different namespaces that each contain different kinds
+names.namespaces.intro/5 reader
+  The use of a name will look for the declaration of that name in different
+names.namespaces.kinds/1 head
+  The following is a list of namespaces, with their corresponding entities:
+names.namespaces.kinds/2 head
+  * Type Namespace
+names.namespaces.kinds/3 Rust.Names.collectModule
+  * Module declarations
+names.namespaces.kinds/4 Rust.Names.collectExternCrate
+  * External crate declarations
+names.namespaces.kinds/5 Rust.Names.World.followHead
+  * External crate prelude items
+names.namespaces.kinds/6 Rust.Names.collectItem, Rust.Names.collectEnum
+  * Struct, union, enum, enum variant declarations
+names.namespaces.kinds/7 Rust.Names.collectTrait
+  * Trait item declarations
+names.namespaces.kinds/8 Rust.Names.collectItem
+  * Type aliases
+names.namespaces.kinds/9 Rust.Names.associate
+  * Associated type declarations
+names.namespaces.kinds/10 Rust.Names.World.ofLanguage?
+  * Built-in types: boolean, numeric, `char`, and `str`
+names.namespaces.kinds/13 Rust.Names.World.followHead
+  * Tool attribute modules
+names.namespaces.kinds/14 head
+  * Value Namespace
+names.namespaces.kinds/15 Rust.Names.collectItem
+  * Function declarations
+names.namespaces.kinds/16 Rust.Names.collectItem
+  * Constant item declarations
+names.namespaces.kinds/17 Rust.Names.collectItem
+  * Static item declarations
+names.namespaces.kinds/18 Rust.Names.collectStruct
+  * Struct constructors
+names.namespaces.kinds/19 Rust.Names.collectEnum
+  * Enum variant constructors
+names.namespaces.kinds/22 Rust.Names.associate
+  * Associated const declarations
+names.namespaces.kinds/23 Rust.Names.associate
+  * Associated function declarations
+names.namespaces.kinds/26 head
+  * Macro Namespace
+names.namespaces.kinds/27 Rust.Names.defineMacro
+  * `macro_rules` declarations
+names.namespaces.kinds/28 Rust.Names.World.ofLanguage?
+  * Built-in attributes
+names.namespaces.kinds/31 Rust.Names.World.isDerive
+  * Derive macros
+names.namespaces.kinds/39 reader
+  An example of how overlapping names in different namespaces can be used
+names.namespaces.kinds/40 reader
+  // Foo introduces a type in the type namespace and a constructor in the
+names.namespaces.without.intro/1 head
+  The following entities have explicit names, but the names are not a part
+names.namespaces.without.use/1 Rust.Names.World.taken?
+  A use declaration has named aliases that it imports into scope, but the
+names.namespaces.without.use/2 Rust.Names.World.taken?
+  Instead, it can introduce aliases into multiple namespaces, depending on
+names.namespaces.sub-namespaces.intro/1 Rust.Names.World.isBang, Rust.Names.World.isDerive
+  The macro namespace is split into two sub-namespaces: one for bang-style
+names.namespaces.sub-namespaces.intro/2 Rust.Names.World.isBang, Rust.Names.World.isDerive
+  When an attribute is resolved, any bang-style macros in scope will be
+names.namespaces.sub-namespaces.intro/3 Rust.Names.World.isBang, Rust.Names.World.isDerive
+  And conversely resolving a bang-style macro will ignore attribute macros
+names.namespaces.sub-namespaces.intro/4 Rust.Names.World.isBang, Rust.Names.World.isDerive
+  This prevents one style from shadowing another.
+names.namespaces.sub-namespaces.intro/5 reader
+  For example, the `cfg` attribute and the `cfg` macro are two different
+names.namespaces.sub-namespaces.intro/6 Rust.Names.World.merged
+  Note: `use` imports still cannot create duplicate bindings of the same
+names.namespaces.sub-namespaces.intro/7 reader
+  #[macro_export] macro_rules! mymac { () => {}; } use myattr::mymac; //
+names.preludes.intro/1 Rust.Names.World.followHead
+  A prelude is a collection of names that are automatically brought into
+names.preludes.intro/2 Rust.Names.World.followHead
+  These prelude names are not part of the module itself: they are
+names.preludes.intro/3 reader
+  For example, even though something like `Box` is in scope in every
+names.preludes.kinds/1 head
+  There are several different preludes:
+names.preludes.kinds/2 head
+  - Standard library prelude
+names.preludes.kinds/3 head
+  - Extern prelude
+names.preludes.kinds/4 head
+  - Language prelude
+names.preludes.kinds/5 head
+  - `macro_use` prelude
+names.preludes.kinds/6 head
+  - Tool prelude
+names.preludes.std.intro/1 Rust.Names.Crate, Rust.Names.loadCrate
+  Each crate has a standard library prelude, which consists of the names
+names.preludes.std.module/1 Rust.Names.loadCrate
+  The module used depends on the crate's edition, and on whether the
+names.preludes.std.module/2 Rust.Names.loadCrate
+  Edition | `no_std` not applied | `no_std` applied 2015 |
+names.preludes.std.module/3 reader
+  Note: `std::prelude::rust_2015` and `std::prelude::rust_2018` have the
+names.preludes.std.module/4 reader
+  `core::prelude::rust_2015` and `core::prelude::rust_2018` have the same
+names.preludes.std.module/7 reader
+  For details, see names.resolution.expansion.imports.ambiguity.panic-hack.
+names.preludes.extern.intro/1 Rust.Names.collectExternCrate, Rust.Names.loadCrate
+  External crates imported with `extern crate` in the root module or
+names.preludes.extern.intro/2 Rust.Names.collectExternCrate
+  If imported with an alias such as `extern crate orig_name as new_name`,
+names.preludes.extern.core/1 Rust.Names.loadCrate
+  The `core` crate is always added to the extern prelude.
+names.preludes.extern.std/1 Rust.Names.loadCrate
+  The `std` crate is added as long as the `no_std` attribute is not
+names.preludes.extern.edition2018/1 Rust.Names.World.followPath
+  Edition 2018: In the 2015 edition, crates in the extern prelude cannot be
+names.preludes.extern.edition2018/2 Rust.Names.World.followPath
+  Beginning in the 2018 edition, use declarations can reference crates in
+names.preludes.extern.edition2018/3 reader
+  Note: Additional crates that ship with `rustc`, such as `alloc`, and
+names.preludes.extern.edition2018/4 Rust.Names.loadCrate
+  They must be brought into scope with an `extern crate` declaration, even
+names.preludes.extern.edition2018/5 reader
+  extern crate alloc; use alloc::rc::Rc;
+names.preludes.extern.edition2018/6 reader
+  Cargo does bring in `proc_macro` to the extern prelude for proc-macro
+names.preludes.extern.no_std.intro/1 Rust.Names.loadCrate
+  The `no_std` attribute causes the `std` crate to not be linked
+names.preludes.extern.no_std.intro/2 reader
+  #![no_std]
+names.preludes.extern.no_std.intro/3 reader
+  Note: Using `no_std` is useful when either the crate is targeting a
+names.preludes.extern.no_std.intro/4 reader
+  Those capabilities are mainly dynamic memory allocation (e.g. `Box` and
+names.preludes.extern.no_std.intro/5 reader
+  Warning: Using `no_std` does not prevent the standard library from being
+names.preludes.extern.no_std.intro/6 Rust.Names.collectExternCrate
+  It is still valid to write `extern crate std` in the crate or in one of
+names.preludes.extern.no_std.module/1 Rust.Names.loadCrate
+  The `no_std` attribute changes the standard library prelude to use the
+names.preludes.extern.no_std.edition2018/1 Rust.Names.loadCrate
+  Edition 2018: Before the 2018 edition, `std` is injected into the crate
+names.preludes.extern.no_std.edition2018/2 Rust.Names.loadCrate
+  If `no_std` is specified, `core` is injected instead.
+names.preludes.extern.no_std.edition2018/3 Rust.Names.loadCrate
+  Starting with the 2018 edition, regardless of `no_std` being specified,
+names.preludes.lang.intro/1 Rust.Names.World.ofLanguage?
+  The language prelude includes names of types and attributes that are
+names.preludes.lang.intro/2 Rust.Names.World.ofLanguage?
+  The language prelude is always in scope.
+names.preludes.lang.entities/1 head
+  It includes the following:
+names.preludes.lang.entities/2 head
+  * Type namespace
+names.preludes.lang.entities/3 Rust.Names.primitives
+  * Boolean type — `bool`
+names.preludes.lang.entities/4 Rust.Names.primitives
+  * `char`
+names.preludes.lang.entities/5 Rust.Names.primitives
+  * `str`
+names.preludes.lang.entities/6 Rust.Names.primitives
+  * Integer types — `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`,
+names.preludes.lang.entities/7 Rust.Names.primitives
+  * Machine-dependent integer types — `usize` and `isize`
+names.preludes.lang.entities/8 Rust.Names.primitives
+  * floating-point types — `f32` and `f64`
+names.preludes.lang.entities/9 head
+  * Macro namespace
+names.preludes.lang.entities/10 Rust.Names.attributeNames
+  * Built-in attributes
+names.preludes.lang.entities/11 Rust.Names.derivesOfPrelude
+  * Built-in derive macros
+names.preludes.macro_use.intro/1 Rust.Names.Crate.used?
+  The `macro_use` prelude includes macros from external crates that were
+names.preludes.tool.intro/1 Rust.Names.tools, Rust.Names.World.followHead
+  The tool prelude includes tool names for external tools in the type
+names.preludes.tool.intro/2 reader
+  See the tool attributes section for more details.
+names.preludes.no_implicit_prelude.intro/1 Rust.Names.collectModule, Rust.Names.loadCrate
+  The `no_implicit_prelude` attribute is used to prevent implicit preludes
+names.preludes.no_implicit_prelude.intro/2 reader
+  // The attribute can be applied to the crate root to affect // all
+names.preludes.no_implicit_prelude.excluded-preludes/1 Rust.Names.World.followHead
+  The `no_implicit_prelude` attribute prevents the standard library
+names.preludes.no_implicit_prelude.implicitly-imported-macros/1 Rust.Names.macrosWithoutPrelude
+  Note: Despite `#![no_implicit_prelude]`, `rustc` currently brings certain
+names.preludes.no_implicit_prelude.implicitly-imported-macros/2 Rust.Names.macrosWithoutPrelude
+  Those macros are:
+names.preludes.no_implicit_prelude.implicitly-imported-macros/3 Rust.Names.macrosWithoutPrelude
+  - `assert!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/4 Rust.Names.macrosWithoutPrelude
+  - `cfg!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/5 Rust.Names.macrosWithoutPrelude
+  - `cfg_select!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/6 Rust.Names.macrosWithoutPrelude
+  - `column!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/7 Rust.Names.macrosWithoutPrelude
+  - `compile_error!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/8 Rust.Names.macrosWithoutPrelude
+  - `concat!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/9 Rust.Names.macrosWithoutPrelude
+  - `concat_bytes!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/10 Rust.Names.macrosWithoutPrelude
+  - `env!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/11 Rust.Names.macrosWithoutPrelude
+  - `file!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/12 Rust.Names.macrosWithoutPrelude
+  - `format_args!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/13 Rust.Names.macrosWithoutPrelude
+  - `include!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/14 Rust.Names.macrosWithoutPrelude
+  - `include_bytes!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/15 Rust.Names.macrosWithoutPrelude
+  - `include_str!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/16 Rust.Names.macrosWithoutPrelude
+  - `line!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/17 Rust.Names.macrosWithoutPrelude
+  - `module_path!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/18 Rust.Names.macrosWithoutPrelude
+  - `option_env!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/19 Rust.Names.macrosWithoutPrelude
+  - `panic!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/20 Rust.Names.macrosWithoutPrelude
+  - `stringify!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/21 Rust.Names.macrosWithoutPrelude
+  - `unreachable!`
+names.preludes.no_implicit_prelude.implicitly-imported-macros/22 reader
+  E.g., this works:
+names.preludes.no_implicit_prelude.implicitly-imported-macros/23 reader
+  #![no_implicit_prelude] fn main() { assert!(true); }
+names.preludes.no_implicit_prelude.implicitly-imported-macros/24 reader
+  Don't rely on this behavior; it may be removed in the future.
+names.preludes.no_implicit_prelude.implicitly-imported-macros/25 reader
+  Always bring the items you need into scope explicitly when using
+names.preludes.no_implicit_prelude.implicitly-imported-macros/26 reader
+  For details, see Rust PR #62086 and Rust PR #139493.
+names.preludes.no_implicit_prelude.lang/1 Rust.Names.World.ofLanguage?
+  The `no_implicit_prelude` attribute does not affect the language prelude.
+names.preludes.no_implicit_prelude.edition2018/1 Rust.Names.Crate.used?
+  Edition 2018: In the 2015 edition, the `no_implicit_prelude` attribute
+names.preludes.no_implicit_prelude.edition2018/2 Rust.Names.Crate.used?
+  Starting in the 2018 edition, the attribute does remove the `macro_use`
+names.scopes.intro/1 reader
+  A scope is the region of source text where a named entity may be
+names.scopes.intro/2 reader
+  The following sections provide details on the scoping rules and behavior,
+names.scopes.intro/3 reader
+  The process of how names are resolved to entities is described in the
+names.scopes.intro/4 reader
+  More information on "drop scopes" used for the purpose of running
+names.scopes.items.module/1 Rust.Names.World.followHead
+  The name of an item declared directly in a module has a scope that
+names.scopes.items.module/2 Rust.Names.World.goOn
+  These items are also members of the module and can be referred to with a
+names.scopes.items.duplicate/1 Rust.Names.World.merged, Rust.Names.World.define
+  It is an error to introduce an item with a duplicate name of another item
+names.scopes.items.duplicate/2 reader
+  Asterisk glob imports have special behavior for dealing with duplicate
+names.scopes.items.shadow-prelude/1 Rust.Names.World.followHead
+  Items in a module may shadow items in a prelude.
+names.scopes.items.nested-modules/1 Rust.Names.World.followHead
+  Item names from outer modules are not in scope within a nested module.
+names.scopes.items.nested-modules/2 Rust.Names.World.followPath
+  A path may be used to refer to an item in another module.
+names.scopes.associated-items.duplicate/1 Rust.Names.World.validated, Rust.Names.World.define
+  Similar to items within a module or block, it is an error to introduce an
+names.scopes.lifetimes.special/1 Rust.Syntax.wrongInParams
+  The `'static` lifetime and placeholder lifetime `'_` have a special
+names.scopes.prelude.intro/1 Rust.Names.World.followHead
+  Preludes bring entities into scope of every module.
+names.scopes.prelude.intro/2 Rust.Names.World.followHead
+  The entities are not members of the module, but are implicitly queried
+names.scopes.prelude.shadow/1 Rust.Names.World.followHead
+  The prelude names may be shadowed by declarations in a module.
+names.scopes.prelude.layers/1 Rust.Names.World.followHead
+  The preludes are layered such that one shadows another if they contain
+names.scopes.prelude.layers/2 Rust.Names.World.followHead
+  The order that preludes may shadow other preludes is the following where
+names.scopes.prelude.layers/3 Rust.Names.World.followHead
+  1) Extern prelude 2.
+names.scopes.prelude.layers/4 Rust.Names.World.followHead
+  Tool prelude 3.
+names.scopes.prelude.layers/5 Rust.Names.World.followHead
+  `macro_use` prelude 4.
+names.scopes.prelude.layers/6 Rust.Names.World.followHead
+  Standard library prelude 5.
+names.scopes.prelude.layers/7 Rust.Names.World.followHead
+  Language prelude
+names.scopes.macro_rules/1 reader
+  The scope of `macro_rules` macros is described in the Macros By Example
+names.scopes.macro_rules/2 reader
+  The behavior depends on the use of the `macro_use` and `macro_export`
 notation.grammar.syntax/1 head
   The following notations are used by the Lexer and Syntax grammar
 notation.grammar.syntax/2 Rust.Grammar.Expr, Rust.Syntax.Matches
@@ -842,10 +3064,24 @@ notation.grammar.visualizations/1 reader
   Below each grammar block is a button to toggle the display of a syntax
 notation.grammar.visualizations/2 reader
   A square element is a non-terminal rule, and a rounded rectangle is a
+paths.intro/1 reader
+  A path is a sequence of one or more path segments separated by `::`
+paths.intro/2 reader
+  Paths are used to refer to items, values, types, macros, and attributes.
+paths.intro/3 reader
+  Two examples of simple paths consisting of only identifier segments:
+paths.intro/4 reader
+  x; x::y::z;
 paths.simple.syntax/1 Rust.Grammar.Reference.Name.SimplePath, Rust.Syntax.read
   SimplePath -> `::`? SimplePathSegment (`::` SimplePathSegment)*
 paths.simple.syntax/2 Rust.Grammar.Reference.Name.SimplePathSegment, Rust.Syntax.read
   SimplePathSegment -> IDENTIFIER | `super` | `self` | `crate` | `$crate`
+paths.simple.intro/1 reader
+  Simple paths are used in visibility markers, attributes, macros, and
+paths.simple.intro/2 reader
+  For example:
+paths.simple.intro/3 reader
+  use std::io::{self, Write}; mod m { #[clippy::cyclomatic_complexity =
 paths.expr.syntax/1 Rust.Grammar.Reference.Name.PathInExpression, Rust.Syntax.read
   PathInExpression -> `::`? PathExprSegment (`::` PathExprSegment)*
 paths.expr.syntax/2 Rust.Grammar.Reference.Name.PathExprSegment, Rust.Syntax.read
@@ -870,6 +3106,8 @@ paths.expr.turbofish/1 Rust.Grammar.Reference.Name.PathExprSegment
   The `::` token is required before the opening `<` for generic arguments
 paths.expr.turbofish/2 reader
   This is colloquially known as "turbofish" syntax.
+paths.expr.turbofish/3 reader
+  (0..10).collect::<Vec<_>>(); Vec::<u8>::with_capacity(1024);
 paths.qualified.syntax/1 Rust.Grammar.Reference.Name.QualifiedPathInExpression, Rust.Syntax.read
   QualifiedPathInExpression -> QualifiedPathType (`::` PathExprSegment)+
 paths.qualified.syntax/2 Rust.Grammar.Reference.Name.QualifiedPathType, Rust.Syntax.read
@@ -880,6 +3118,60 @@ paths.type.syntax/1 Rust.Grammar.Reference.Name.TypePath, Rust.Syntax.read
   TypePath -> `::`? TypePathSegment (`::` TypePathSegment)*
 paths.type.syntax/2 Rust.Grammar.Reference.Name.TypePathSegment, Rust.Syntax.read
   TypePathSegment -> PathIdentSegment (`::`? GenericArgs)?
+paths.qualifiers.intro/1 reader
+  Paths can be denoted with various leading qualifiers to change the
+paths.qualifiers.intro/2 reader
+  Note: `use` declarations have additional behaviors and restrictions for
+paths.qualifiers.global-root.intro/1 Rust.Names.World.followPath
+  Paths starting with `::` are considered to be global paths where the
+paths.qualifiers.global-root.intro/2 Rust.Names.World.followPath
+  Each identifier in the path must resolve to an item.
+paths.qualifiers.global-root.edition2018/1 Rust.Names.World.followPath
+  Edition 2018: In the 2015 Edition, identifiers resolve from the "crate
+paths.qualifiers.global-root.edition2018/2 Rust.Names.World.followPath
+  Beginning with the 2018 Edition, paths starting with `::` resolve from
+paths.qualifiers.global-root.edition2018/3 Rust.Names.World.followPath
+  That is, they must be followed by the name of a crate.
+paths.qualifiers.global-root.edition2018/4 reader
+  pub fn foo() { // In the 2018 edition, this accesses `std` via the extern
+paths.qualifiers.global-root.edition2018/5 reader
+  // 2015 Edition mod a { pub fn foo() {} } mod b { pub fn foo() {
+paths.qualifiers.mod-self.intro/1 Rust.Names.World.followPath
+  `self` resolves the path relative to the current module.
+paths.qualifiers.mod-self.restriction/1 Rust.Names.misplaced?
+  `self` may only be used as the first segment of a path (without a
+paths.qualifiers.mod-self.trailing/1 Rust.Names.useLeaves, Rust.Names.World.goOn
+  When `self` appears as the last segment of a path, it refers to the
+paths.qualifiers.mod-self.trailing/2 Rust.Names.World.wrongInImport
+  The preceding path must resolve to a module, enumeration, or trait.
+paths.qualifiers.mod-self.trailing/3 reader
+  mod m { pub enum E { V1 } pub trait Tr {} pub(in crate::m::self) fn g()
+paths.qualifiers.mod-self.trailing/4 reader
+  struct S; type Ty = S::self; // ERROR: Structs cannot be parents of
+paths.qualifiers.mod-self.trailing/5 reader
+  Note: See items.use.self for additional rules about `self` in `use`
+paths.qualifiers.super.intro/1 Rust.Names.World.followPath
+  `super` in a path resolves to the parent module.
+paths.qualifiers.super.allowed-positions/1 Rust.Names.misplaced?
+  It may only be used in leading segments of the path, possibly after an
+paths.qualifiers.super.allowed-positions/2 reader
+  mod a { pub fn foo() {} } mod b { pub fn foo() { super::a::foo(); // call
+paths.qualifiers.super.repetition/1 Rust.Names.World.goOn, Rust.Names.misplaced?
+  `super` may be repeated several times after the first `super` or `self`
+paths.qualifiers.super.repetition/2 reader
+  mod a { fn foo() {} mod b { mod c { fn foo() { super::super::foo(); //
+paths.qualifiers.crate.intro/1 Rust.Names.World.followPath
+  `crate` resolves the path relative to the current crate.
+paths.qualifiers.crate.allowed-positions/1 Rust.Names.misplaced?
+  `crate` can only be used as the first segment, without a preceding `::`.
+paths.qualifiers.crate.allowed-positions/2 reader
+  fn foo() {} mod a { fn bar() { crate::foo(); } } # fn main() {}
+paths.qualifiers.macro-crate.allowed-positions/1 Rust.Names.misplaced?
+  `$crate` is only used within macro transcribers, and can only be used as
+paths.qualifiers.macro-crate.hygiene/1 Rust.Names.World.crateOfMark
+  `$crate` will expand to a path to access items from the top level of the
+paths.qualifiers.macro-crate.hygiene/2 reader
+  pub fn increment(x: u32) -> u32 { x + 1 } #[macro_export] macro_rules!
 patterns.syntax/1 Rust.Grammar.Reference.Name.Pattern, Rust.Syntax.read
   Pattern -> `|`? PatternNoTopAlt ( `|` PatternNoTopAlt )*
 patterns.syntax/2 Rust.Grammar.Reference.Name.PatternNoTopAlt, Rust.Syntax.read
@@ -1470,6 +3762,114 @@ type.tuple.syntax/1 Rust.Grammar.Reference.Name.TupleType, Rust.Syntax.read
   TupleType -> `(` `)` | `(` ( Type `,` )+ Type? `)`
 vis.syntax/1 Rust.Grammar.Reference.Name.Visibility, Rust.Syntax.read
   Visibility -> `pub` | `pub` `(` `crate` `)` | `pub` `(` `self` `)` |
+vis.intro/1 reader
+  These two terms are often used interchangeably, and what they are
+vis.name-hierarchy/1 reader
+  Rust's name resolution operates on a global hierarchy of namespaces.
+vis.name-hierarchy/2 reader
+  Each level in the hierarchy can be thought of as some item.
+vis.name-hierarchy/3 reader
+  The items are one of those mentioned above, but also include external
+vis.name-hierarchy/4 reader
+  Declaring or defining a new module can be thought of as inserting a new
+vis.default/1 Rust.Names.visOf, Rust.Names.associate, Rust.Names.collectEnum
+  By default, everything is private, with two exceptions: Associated items
+vis.default/2 Rust.Names.visOf
+  When an item is declared as `pub`, it can be thought of as being
+vis.default/3 reader
+  For example:
+vis.default/4 reader
+  # fn main() {} // Declare a private struct struct Foo; // Declare a
+vis.access/1 head
+  With the notion of an item being either public or private, Rust allows
+vis.access/2 Rust.Names.World.goOn
+  1) If an item is public, then it can be accessed externally from some
+vis.access/3 reader
+  You can also potentially be able to name the item through re-exports.
+vis.access/4 reader
+  See below.
+vis.access/5 reader
+  2.
+vis.access/6 Rust.Names.World.isVisible
+  If an item is private, it may be accessed by the current module and its
+vis.access/7 reader
+  These two cases are surprisingly powerful for creating module hierarchies
+vis.access/8 reader
+  To help explain, here's a few use cases and what they would entail:
+vis.access/9 reader
+  * A library developer needs to expose functionality to crates which link
+vis.access/10 reader
+  As a consequence of the first case, this means that anything which is
+vis.access/11 reader
+  Any private item in the chain will disallow external accesses.
+vis.access/12 reader
+  * A crate needs a global available "helper module" to itself, but it
+vis.access/13 reader
+  To accomplish this, the root of the crate's hierarchy would have a
+vis.access/14 reader
+  Because the entire crate is a descendant of the root, then the entire
+vis.access/15 reader
+  * When writing unit tests for a module, it's often a common idiom to have
+vis.access/16 reader
+  This module could access any items of the parent module through the
+vis.access/17 reader
+  In the second case, it mentions that a private item "can be accessed" by
+vis.use/1 reader
+  Accessing a module, for example, would mean looking inside of it (to
+vis.use/2 reader
+  On the other hand, accessing a function would mean that it is invoked.
+vis.use/3 reader
+  Additionally, path expressions and import statements are considered to
+vis.use/4 reader
+  Here's an example of a program which exemplifies the three cases outlined
+vis.use/5 reader
+  // This module is private, meaning that no external crate can access this
+vis.scoped.intro/1 Rust.Names.Vis
+  In addition to public and private, Rust allows users to declare an item
+vis.scoped.intro/2 head
+  The rules for `pub` restrictions are as follows:
+vis.scoped.in/1 Rust.Names.visOf
+  - `pub(in path)` makes an item visible within the provided `path`.
+vis.scoped.in/2 Rust.Names.visOf
+  `path` must be a simple path which resolves to an ancestor module of the
+vis.scoped.crate/1 Rust.Names.visOf
+  - `pub(crate)` makes an item visible within the current crate.
+vis.scoped.super/1 Rust.Names.visOf
+  - `pub(super)` makes an item visible to the parent module.
+vis.scoped.super/2 Rust.Names.visOf
+  This is equivalent to `pub(in super)`.
+vis.scoped.self/1 Rust.Names.visOf
+  - `pub(self)` makes an item visible to the current module.
+vis.scoped.self/2 Rust.Names.visOf
+  This is equivalent to `pub(in self)` or not using `pub` at all.
+vis.scoped.edition2018/1 Rust.Names.visOf
+  Edition 2018: Starting with the 2018 edition, paths for `pub(in path)`
+vis.scoped.edition2018/2 Rust.Names.visOf
+  The 2015 edition may also use paths starting with `::` or modules from
+vis.scoped.edition2018/3 reader
+  Here's an example:
+vis.scoped.edition2018/4 reader
+  pub mod outer_mod { pub mod inner_mod { // This function is visible
+vis.scoped.edition2018/5 reader
+  Note: This syntax only adds another restriction to the visibility of an
+vis.scoped.edition2018/6 Rust.Names.World.goOn
+  It does not guarantee that the item is visible within all parts of the
+vis.scoped.edition2018/7 Rust.Names.World.goOn
+  To access an item, all of its parent items up to the current scope must
+vis.reexports.intro/1 Rust.Names.World.taken?
+  Rust allows publicly re-exporting items through a `pub use` directive.
+vis.reexports.intro/2 Rust.Names.World.taken?
+  Because this is a public directive, this allows the item to be used in
+vis.reexports.intro/3 Rust.Names.World.taken?
+  It essentially allows public access into the re-exported item.
+vis.reexports.intro/4 reader
+  For example, this program is valid:
+vis.reexports.intro/5 reader
+  pub use self::implementation::api; mod implementation { pub mod api { pub
+vis.reexports.intro/6 reader
+  This means that any external crate referencing `implementation::api::f`
+vis.reexports.private-item/1 issue rust-reexports-of-private-items
+  When re-exporting a private item, it can be thought of as allowing the
 whitespace.syntax/1 Rust.Grammar.Reference.Name.WHITESPACE, Rust.Lexer.pieces
   WHITESPACE -> U+0009 // Horizontal tab, `'\t'` | U+000A // Line feed,
 whitespace.syntax/2 Rust.Grammar.Reference.Name.TAB, Rust.Lexer.pieces

@@ -1,0 +1,96 @@
+import Rust.Names.Resolve
+import Rust.Syntax.Check
+
+/-!
+# What is looked at when everything is expanded (names.resolution.expansion.speculation)
+
+"All name resolution candidates selected during macro expansion are considered speculative. Once the crate has been fully expanded, all speculative import resolutions are validated to ensure that
+macro expansion did not introduce any new ambiguities."
+-/
+
+namespace Rust.Names
+
+open Grammar Grammar.Reference Lexer Syntax
+
+/-- Why an import of a name leads nowhere. -/
+def World.whyOpen (world : World) (id : Nat) : String :=
+  let use := world.imports[id]!
+  let plain := "names.resolution.expansion.imports.intro"
+  let ofBinding (found : Binding) : String :=
+    if !world.isVisible found.vis use.module then "vis.access"
+    /- Everybody who could use it by this import can't use it now, and no text says that this is wrong (`docs/spec-issues/rust-reexports-of-private-items.md`). -/
+    else "vis.reexports.private-item"
+  match use.path.names.reverse with
+  | name :: before@(_ :: _) => match world.moduleOf use.module use.scope { use.path with names := before.reverse } true with
+    | .yes (_, (rule, _) :: _) => rule
+    | .yes (target, []) => if (world.modules[target]!).isTrait then "items.use.path.disallowed" else match (world.modules[target]!).entries[name.name]? with
+      | some own => match own.ofType.or (if use.isSelf then none else own.ofValue.or own.ofMacro) with
+        | some found => ofBinding found
+        | none => plain
+      | none => plain
+    | _ => plain
+  | _ => match world.followPath use.module use.scope use.path .type true, world.followPath use.module use.scope use.path .value true, world.followPath use.module use.scope use.path .macro true with
+    | .yes (own, [], _), _, _ | _, .yes (own, [], _), _ | _, _, .yes (own, [], _) => ofBinding own
+    | _, _, _ => plain
+
+/-- What is wrong with an import that has found what it names. -/
+def World.wrongInImport (world : World) (id : Nat) : List Wrong :=
+  let use := world.imports[id]!
+  let isSingle := use.path.names.length == 1
+  match use.path.names with
+  | [] => []
+  | first :: _ =>
+    let isLed := use.path.isGlobal || ["crate", "self", "super", "$crate"].contains first.name
+    let spaces : List Space := if isSingle then (if use.isSelf then [.type] else [.type, .value, .macro]) else [.type]
+    /- The first name of the path, among all that it could refer to. -/
+    let ambiguous := if isLed then [] else spaces.filterMap fun space =>
+      (world.ambiguity? use.expansion (world.candidates space (fun _ => true) (some id) world.modules.size use.module use.scope first)).map fun rule => (rule, first.offset)
+    /- "When `self` is used within brace syntax, the path preceding the brace group must resolve to a module, enumeration, or trait." (items.use.self.module) -/
+    let parent := if use.isSelf then match world.followPath use.module use.scope use.path .type true with
+        | .yes (found, [], _) => if (world.inside? found.res).isSome then [] else [("items.use.self.module", use.offset)]
+        | _ => [] else []
+    /- Names on the way, and the last one, which other modules can have by several glob imports. -/
+    let onTheWay := if isSingle then [] else
+      let results := [Space.type, .value, .macro].filterMap fun space => match world.followPath use.module use.scope use.path space true with
+        | .yes (_, [], wrong) => some (wrong.filter fun (rule, _) => rule != "vis.access")
+        | _ => none
+      if results.any List.isEmpty then [] else (results.head?).getD []
+    ambiguous ++ parent ++ onTheWay
+
+/-- The macro that an invocation stands for now that all is there, and what is wrong with it. -/
+def World.wrongInInvocation (world : World) (own : Invocation) : List Wrong :=
+  match own.path.names, own.path.isGlobal with
+  | [name], false =>
+    let (module, scope) := world.siteOf name.mark own.module own.scope
+    let wanted : Res → Bool := if world.isDerive (.macro own.found) then world.isDerive else world.isBang
+    let all := world.allTextual name.name world.scopes.size scope ++ world.candidates .macro wanted none world.modules.size module scope { name with mark := 0 }
+    match world.ambiguity? own.expansion all with
+    | some rule => [(rule, own.offset)]
+    | none => match all with
+      /- "After expansion, names in the fully expanded AST must resolve to the same definition regardless of the order in which macros are expanded and imports are resolved."
+      (names.resolution.expansion.expansion-order-stability) -/
+      | first :: _ => if first.binding.res == .macro own.found then [] else [("names.resolution.expansion.expansion-order-stability", own.offset)]
+      | [] => []
+  | _, _ => []
+
+/-- All that is wrong with the imports and the invocations of a crate once everything is expanded. -/
+def World.validated (world : World) (crate : Nat) : List Wrong :=
+  let isOwn (module : ModId) : Bool := (world.modules[module]!).crate == crate
+  let openOnes := world.openImports.toList.filterMap fun id =>
+    let own := world.imports[id]!
+    if isOwn own.module then some (world.whyOpen id, own.offset) else none
+  let openGlobs := world.openGlobs.toList.filterMap fun id =>
+    let own := world.globs[id]!
+    if isOwn own.module then some ("names.resolution.expansion.imports.intro", own.offset) else none
+  let imports := (List.range world.imports.size).flatMap fun id =>
+    if isOwn (world.imports[id]!).module && !world.openImports.contains id then world.wrongInImport id else []
+  let invocations := world.invocations.toList.flatMap fun own => if isOwn own.module then world.wrongInInvocation own else []
+  /- "It is an error to introduce an item within a trait or implementation that is a duplicate of another item in the trait or impl in the same namespace." (names.scopes.associated-items.duplicate) -/
+  let implementations := world.implementations.toList.flatMap fun id =>
+    let own := world.items[id]!
+    if !isOwn own.parent then [] else
+      let (types, values) := (own.children.toList.map fun child => world.items[child]!).partition (·.kind == .typeAlias)
+      (repeatedNames (types.map (·.name)) ++ repeatedNames (values.map (·.name))).map fun offset => ("names.scopes.associated-items.duplicate", offset)
+  openOnes ++ openGlobs ++ imports ++ invocations ++ implementations
+
+end Rust.Names

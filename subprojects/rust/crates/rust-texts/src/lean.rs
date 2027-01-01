@@ -44,6 +44,17 @@ fn in_a_comment(words: &str) -> Result<&str> {
     Ok(words)
 }
 
+/// Names of ours for what the library's own source has beside the Reference's grammar, each with the feature that it is of. `Rust/Syntax/Library.lean` says what they are.
+const LIBRARY: [(&str, &str); 7] = [
+    ("BoundConstness", "const_trait_impl"),
+    ("BuiltinSyntax", "forced_keywords"),
+    ("Defaultness", "min_specialization, final_associated_functions"),
+    ("ImplRestriction", "impl_restriction"),
+    ("MacroDefinition", "decl_macro"),
+    ("TraitAlias", "trait_alias"),
+    ("TryBlockExpression", "try_blocks"),
+];
+
 fn of_grammar(text: &Text, of: Of) -> Result<String> {
     let (space, title, of_text) = match of {
         Of::Reference => ("Reference", "The grammar of the Reference", "The Rust Reference"),
@@ -71,6 +82,10 @@ fn of_grammar(text: &Text, of: Of) -> Result<String> {
     for (own, ..) in &text.in_words {
         let _ = writeln!(out, "  | {}", name(own));
     }
+    if matches!(of, Of::Reference) {
+        out += "  -- What only the library's own source has, by features that are not stable.\n";
+        LIBRARY.iter().for_each(|(own, _)| out += &format!("  | {own}\n"));
+    }
     out += "  deriving DecidableEq, Repr\n\n";
     out += "/-- What each production says. -/\ndef rule : Name → Expr Name\n";
     for (_, production, unit) in &text.productions {
@@ -92,16 +107,23 @@ fn of_grammar(text: &Text, of: Of) -> Result<String> {
         let term = if term == phrases::FEATURES { features(text)? } else { term.to_string() };
         let _ = writeln!(out, "  -- {unit}:\n  -- {words}\n  | .{} =>\n    {term}", name(own));
     }
-    out += &about_names(text);
+    if matches!(of, Of::Reference) {
+        for (own, feature) in LIBRARY {
+            let _ = writeln!(out, "  -- {feature}\n  | .{own} =>\n    choice []");
+        }
+    }
+    out += &about_names(text, of);
     let _ = write!(out, "\nend Rust.Grammar.{space}\n");
     Ok(out)
 }
 
 /// Of which part of the language each production is, and where it stands.
-fn about_names(text: &Text) -> String {
+fn about_names(text: &Text, of: Of) -> String {
+    let library: &[(&str, &str)] = if matches!(of, Of::Reference) { &LIBRARY } else { &[] };
     let in_words = text.in_words.iter().map(|(own, unit, _)| (own.as_str(), unit.as_str()));
     let of_text = text.productions.iter().map(|(_, own, unit)| (own.name.as_str(), unit.as_str()));
-    let all: Vec<(&str, &str)> = of_text.chain(in_words).collect();
+    let all: Vec<(&str, &str)> =
+        of_text.chain(in_words).chain(library.iter().map(|(own, _)| (*own, ""))).collect();
     let mut out =
         "\n/-- All productions, in the order of the text. -/\ndef names : Array Name := #[\n".to_string();
     let shown: Vec<String> = all.iter().map(|(own, _)| format!(".{}", name(own))).collect();
@@ -120,6 +142,9 @@ fn about_names(text: &Text) -> String {
     }
     for (own, unit, _) in &text.in_words {
         let _ = writeln!(out, "  | .{} => {}", name(own), string(unit.split('.').next().unwrap_or_default()));
+    }
+    for (own, _) in library {
+        let _ = writeln!(out, "  | .{own} => \"library\"");
     }
     out += "\n/-- The rule or the section that a production stands in. -/\ndef unit : Name → String\n";
     for (own, unit) in &all {
@@ -437,9 +462,13 @@ mod tests {
         of_grammar(&fls::of(&[("src/a.rst".to_string(), page)])?, Of::Fls)
     }
 
-    /// The terms of the productions, without what stands around them.
+    /// The terms of the productions, without what stands around them, and without those of the library, which have none here.
     fn terms(module: &str) -> Vec<&str> {
-        module.lines().filter_map(|line| line.strip_prefix("    ")).collect()
+        module
+            .lines()
+            .filter_map(|line| line.strip_prefix("    "))
+            .filter(|term| *term != "choice []")
+            .collect()
     }
 
     /// spec 073 FR7: what a production says has its term, and words behind a part have theirs in the phrasebook; without one the generator stops.

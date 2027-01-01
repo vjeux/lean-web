@@ -11,7 +11,7 @@ inductive Edition where
   | e2018
   | e2021
   | e2024
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Inhabited
 
 /-- The year of an edition. -/
 def Edition.year : Edition → Nat

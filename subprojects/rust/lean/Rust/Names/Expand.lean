@@ -1,0 +1,504 @@
+import Rust.Names.Resolve
+import Rust.Syntax.Check
+
+/-!
+# From files to modules (items, items.mod, names.resolution.expansion)
+
+"Expansion-time name resolution is the stage of name resolution necessary to complete macro expansion and fully generate a crate's AST." (names.resolution.expansion.intro) Items are collected
+in the order of the text, and an invocation is put aside until its macro can be found. What it expands to is collected where it stood.
+-/
+
+namespace Rust.Names
+
+open Grammar Grammar.Reference Lexer Syntax
+
+/-- How deep paths, modules and expansions may go into each other. -/
+def deep : Nat := 400
+
+/-- Read a file as the contents of a module. All files are numbered one behind the other, so that a place says which one it's in. -/
+def readSource (crate : Crate) (path : String) : M Node := do
+  let world ← get
+  match world.files[path]? with
+  | none => refuse "items.mod.outlined.search" 0
+  | some bytes =>
+    let grammar ← grammarOf crate.edition crate.isLibrary
+    let world ← get
+    let start := (world.sources.back?.map fun file => file.start + file.size + 1).getD 1
+    set { world with sources := world.sources.push ⟨path, start, bytes.size⟩ }
+    let characters ← ofChecked (charactersOf crate.edition identifiers bytes)
+    let all ← ofChecked (tokens crate.edition identifiers characters crate.isLibrary grammar.begins)
+    let all := all.map fun token => { token with offset := token.offset + start }
+    /- The documentation of the library is long, and nothing that runs asks for it. -/
+    let all := if crate.isLibrary then all.filter fun token => token.doc?.isNone else all
+    let words ← ofChecked (wordsOf grammar.classes all)
+    match read grammar .Crate words with
+    | .ok tree => return tree
+    | .error i => refuse (unit .Crate) (match words[i]? with
+      | some (.token own _ _) => own.offset
+      | _ => start)
+
+/-- Read words as any number of one production. -/
+def readMany (grammar : Ready.Grammar) (n : Name) (words : Array Word) : Except Nat (List Node) :=
+  let depth := (words.size + 1) * 400
+  let (all, memo) := run grammar words (parse grammar words depth) .free 1000 (.many (.name n true)) { trees := [], to := 0 } { known := Array.replicate (words.size + 1) [] }
+  match all.find? (·.to == words.size * 64) with
+  | some found =>
+    let trees := found.trees.reverse
+    if areValid grammar.isOne (ruleOf grammar.edition grammar.isLibrary) trees then .ok trees else .error 0
+  | none => .error (memo.furthest / 64)
+
+/-- One import of a `use` declaration. -/
+inductive UseLeaf where
+  | one (path : Path) (name : Option String) (isSelf : Bool) (offset : Nat)
+  | glob (path : Path) (offset : Nat)
+  /-- "An empty brace does not import anything, though the leading path is validated that it is accessible." (items.use.multiple-syntax.empty) -/
+  | nothing (path : Path) (offset : Nat)
+  /-- A form that a rule forbids. -/
+  | wrong (rule : String) (offset : Nat)
+
+/-- The rule by which an import has to say with `as` what it binds (items.use.restrictions). -/
+def needsName? (path : Path) : Option String :=
+  match path.names.getLast? with
+  | none => none
+  | some last =>
+    if last.isWord "crate" then some "items.use.restrictions.crate-alias"
+    else if last.name == "$crate" then some "items.use.restrictions.macro-crate-alias"
+    else if last.isWord "self" then some "items.use.restrictions.self-alias"
+    else if last.isWord "super" then some "items.use.restrictions.super-alias"
+    else none
+
+/-- The rule that a path breaks by where its keywords stand (paths.qualifiers). "`super` may be repeated several times after the first `super` or `self`" (paths.qualifiers.super.repetition). -/
+def misplaced? (path : Path) : Option String :=
+  let isUp (own : Ident) := own.isWord "super"
+  let behind := match path.names with
+    | first :: rest => if !path.isGlobal && (first.isWord "self" || isUp first) then rest.dropWhile isUp else if path.isGlobal then first :: rest else rest
+    | [] => []
+  behind.findSome? fun own =>
+    if own.isWord "super" then some "paths.qualifiers.super.allowed-positions"
+    else if own.isWord "crate" then some "paths.qualifiers.crate.allowed-positions"
+    else if own.name == "$crate" then some "paths.qualifiers.macro-crate.allowed-positions"
+    /- "`self` may only be used as the first segment of a path (without a preceding `::`) or as the last segment (preceded by `::`)." (paths.qualifiers.mod-self.restriction) -/
+    else if own.isWord "self" then some "paths.qualifiers.mod-self.restriction"
+    else none
+
+mutual
+/-- "Braces can be nested, creating a tree of paths, where each grouping of segments is logically combined with its parent to create a full path." (items.use.multiple-syntax.intro) -/
+def useLeaves (before : Path) : Node → List UseLeaf
+  | .node .UseTree parts =>
+    let own := match parts.find? (isA .SimplePath) with
+      | some path => pathOf path
+      | none => { names := [] }
+    let isGlobal := before.isGlobal || own.isGlobal || (before.names.isEmpty && own.names.isEmpty && hasSign "::" (.node .UseTree parts))
+    let path : Path := { isGlobal, names := before.names ++ own.names }
+    let place := offsetOf (.node .UseTree parts)
+    if hasSign "*" (.node .UseTree parts) then [.glob path place]
+    else if hasSign "{" (.node .UseTree parts) then (if parts.any (isA .UseTree) then useLeavesOf path parts else [.nothing path place])
+    else
+      let rename := if hasSign "as" (.node .UseTree parts) then parts.getLast?.bind fun last => (wordOf? last).map fun word => if word.hasText "_" then none else word.ident?.map (·.name) else none
+      /- "A path of the form `P::self` is equivalent to `P::{self}`" (items.use.self.trailing) -/
+      let isSelf := path.names.length > 1 && (path.names.getLast?).any (·.isWord "self")
+      let path := if isSelf then { path with names := path.names.dropLast } else path
+      match if before.names.isEmpty && path.isGlobal && (path.names.map (·.name)) == ["self"] then none else misplaced? path with
+      | some rule => [.wrong rule place]
+      | none => match rename with
+        | some name => [.one path name isSelf place]
+        | none => match needsName? path with
+          | some rule => [.wrong rule place]
+          | none => [.one path (path.names.getLast?.map (·.name)) isSelf place]
+  | .node _ parts => useLeavesOf before parts
+  | .leaf _ => []
+
+def useLeavesOf (before : Path) : List Node → List UseLeaf
+  | [] => []
+  | part :: parts => (if isA .UseTree part then useLeaves before part else []) ++ useLeavesOf before parts
+end
+
+/-- Who may use an item, by its `Visibility` (vis.scoped). -/
+def visOf (module : ModId) (scope : ScopeId) (tree : Option Node) : M Vis := do
+  let here := (← get).realModule module
+  match tree with
+  | none => return .within here
+  | some tree =>
+    let tree := match tree with
+      | .node _ [.leaf (.fragment _ inside)] => inside
+      | own => own
+    if !hasSign "pub" tree then return .within here
+    if let some path := part? .SimplePath tree then
+      let names := pathOf path
+      let world ← get
+      /- "Starting with the 2018 edition, paths for `pub(in path)` must start with `crate`, `self`, or `super`." (vis.scoped.edition2018) -/
+      let leads := !names.isGlobal && (names.names.head?).any fun own => own.isWord "crate" || own.isWord "self" || own.isWord "super" || own.name == "$crate"
+      if !leads && (world.crateAt module).edition.isFrom .e2018 then refuse "vis.scoped.edition2018" (offsetOf tree)
+      match world.followPath module scope names .type !leads with
+      | .yes ({ res := .module id, .. }, [], _) =>
+        /- "`path` must be a simple path which resolves to an ancestor module of the item whose visibility is being declared." (vis.scoped.in) -/
+        if world.isVisible (.within id) here then return .within id
+        refuse "vis.scoped.in" (offsetOf tree)
+      | _ => refuse "vis.scoped.in" (offsetOf tree)
+    if hasSign "crate" tree then return .within (← rootOf module)
+    if hasSign "self" tree then return .within here
+    if hasSign "super" tree then
+      match ((← get).modules[here]!).parent with
+      | some around => return .within ((← get).realModule around)
+      | none => refuse "paths.qualifiers.super.intro" (offsetOf tree)
+    return .everyone
+
+def hasAttribute (name : String) (all : List Attribute) : Bool := all.any (·.is name)
+
+/-- The paths of a `derive`, which "uses the MetaListPaths syntax" (attributes.derive.syntax), each with whether the implementations are to be constant ones, as `derive_const` of the library
+has it. -/
+def derivesOf (grammar : Ready.Grammar) (all : List Attribute) : Checked (List (Path × Nat)) := do
+  let lists ← all.mapM fun own =>
+    if own.is "derive" || own.is "derive_const" then
+      match read grammar .MetaListPaths (own.words grammar).toArray with
+      | .ok tree => .ok ((partsNamed .SimplePath tree).map fun path => (pathOf path, own.offset))
+      | .error _ => .refuse "attributes.derive.syntax" ⟨0, own.offset⟩
+    else .ok []
+  return lists.flatten
+
+/-- Whether a tuple struct, a unit struct or such a variant: one that has a constructor of the same name. -/
+def hasConstructor (tree : Node) : Bool :=
+  match tree with
+  | .node .StructStruct _ => hasSign ";" tree
+  | .node .TupleStruct _ => true
+  | .node .EnumVariant _ => (part? .EnumVariantStruct tree).isNone
+  | _ => false
+
+/-- The place of the file of a module without a body: "Ancestor module path components are directories, and the module's contents are in a file with the name of the module plus the `.rs` extension"
+(items.mod.outlined.search), or "the name of the module as a directory with the contents in a file named `mod.rs` within that directory" (items.mod.outlined.search-mod). Gives the file, and the
+directory for its own modules. -/
+def fileOfModule (world : World) (around : Module) (name : String) (attributes : List Attribute) : Except String (String × String) :=
+  let join (directory file : String) := if directory.isEmpty then file else directory ++ "/" ++ file
+  match attributes.findSome? fun own => if own.is "path" then own.text? else none with
+  | some path =>
+    /- "For `path` attributes on modules not inside inline module blocks, the file path is relative to the directory the source file is located." Inside of them it's relative to "the directory of
+    the mod-rs file including the inline module components as directories" (items.mod.outlined.path). -/
+    let file := clean (join (if around.isInline then around.directory else around.fileDirectory) path)
+    .ok (file, directoryOf file)
+  | none =>
+    let one := join around.directory (name ++ ".rs")
+    let other := join around.directory (name ++ "/mod.rs")
+    match world.files.contains one, world.files.contains other with
+    | true, false => .ok (one, join around.directory name)
+    | false, true => .ok (other, join around.directory name)
+    | true, true => .error "items.mod.outlined.search-mod"
+    | false, false => .error "items.mod.outlined.search"
+where
+  directoryOf (path : String) : String := "/".intercalate (path.splitOn "/").dropLast
+  clean (path : String) : String :=
+    "/".intercalate ((path.splitOn "/").foldl (fun done part => if part == ".." && !done.isEmpty then done.dropLast else if part == "." then done else done ++ [part]) [])
+
+/-- How a macro is expanded: by what the compiler has inside, if its attribute says so. -/
+def builtinOr (attributes : List Attribute) (name : String) (body : MacroBody) : MacroBody :=
+  match attributes.find? (·.is "rustc_builtin_macro") with
+  | some { input := .list (word :: _), .. } => .builtin ((word.ident?.map (·.name)).getD name)
+  | some _ => .builtin name
+  | none => body
+
+/-- Put an invocation aside until its macro can be found. What it expands to may define macros for what comes behind it, so the scope goes on through its slot. -/
+def invoke (module : ModId) (place : Place') (scope : ScopeId) (own : Node) : M ScopeId := do
+  let path := ((part? .SimplePath own).map pathOf).getD { names := [] }
+  let words := match part? .DelimTokenTree own with
+    | some tokens => insideBrackets tokens
+    | none =>
+      /- `MacroInvocationSemi` has its brackets itself. -/
+      let inside := ((partsOf own).dropWhile fun part => !(wordOf? part).any fun word => ["(", "[", "{"].any word.hasText)
+      let inside := if (own.leaves.getLast?).any (·.hasText ";") then inside.dropLast else inside
+      leaves ((inside.drop 1).dropLast)
+  let slot ← newSlot
+  modify fun world => { world with pending := world.pending.push { module, scope, slot, path, words, place, offset := offsetOf own, expansion := world.inside } }
+  newScope (.expansion slot scope)
+
+/-- "When `macro_rules!` is used to define a macro, the macro enters the scope after the definition" (macro.decl.scope.textual.intro). -/
+def defineMacro (module : ModId) (scope : ScopeId) (attributes : List Attribute) (own : Node) : M ScopeId := do
+  let number ← crateOf module
+  let crate := (← get).crates[number]!
+  let definition ← ofChecked (Macro.define crate.edition number own)
+  let export' := attributes.find? (·.is "macro_export")
+  let hasLocalInner := match export' with
+    | some { input := .list words, .. } => words.any (·.hasText "local_inner_macros")
+    | _ => false
+  let body := builtinOr attributes definition.name (.rules definition)
+  let id ← newMacro { name := definition.name, body, crate := number, module, scope, hasLocalInner, isExported := export'.isSome, offset := offsetOf own }
+  /- "When the `macro_export` attribute is used, the macro is made available in the crate root and can be referred to by its path." (macro.decl.scope.macro_export.path-based) -/
+  if export'.isSome then addEntry crate.root definition.name .macro (.macro id) .everyone (offsetOf own)
+  newScope (.macro id scope)
+
+/-- "The implicitly defined same-named constant of a unit-like struct, or the same-named constructor function of a tuple struct, has a visibility no greater than `pub(crate)`" with
+`non_exhaustive` (attributes.type-system.non_exhaustive.construction), and none that is greater than one of its fields has. -/
+def constructorVis (module : ModId) (scope : ScopeId) (attributes : List Attribute) (vis : Vis) (tree : Node) : M Vis := do
+  let mut all := vis
+  if hasAttribute "non_exhaustive" attributes then all := (← get).narrower all (.within (← rootOf module))
+  for field in ((part? .TupleFields tree).map (partsNamed .TupleField)).getD [] do
+    all := (← get).narrower all (← visOf module scope (part? .Visibility field))
+  return all
+
+/-- What is associated with a trait or an implementation. -/
+def associate (module : ModId) (scope : ScopeId) (owner : ItemId) (attributes : List Attribute) (vis : Vis) (tree : Node) : M Unit := do
+  let name := (ident? tree).getD { name := "_", offset := offsetOf tree }
+  let (kind, space) := match tree with
+    | .node .Function _ => (Kind.function, Space.value)
+    | .node .ConstantItem _ => (Kind.const, Space.value)
+    | _ => (Kind.typeAlias, Space.type)
+  let own := (← get).items[owner]!
+  /- "Associated items in a `pub` Trait are public by default" (vis.default). -/
+  let vis := match own.kind with
+    | .trait _ => own.vis
+    | _ => vis
+  let id ← newItem { kind, name, parent := module, owner := some owner, tree, attributes, vis, scope }
+  modify fun world => { world with items := world.items.modify owner fun item => { item with children := item.children.push id } }
+  if let .trait inside := own.kind then addEntry inside name.name space (.item id) vis (offsetOf tree)
+
+/-- What stands in an external block. -/
+def collectForeign (module : ModId) (scope : ScopeId) (attributes : List Attribute) (vis : Vis) (tree : Node) : M Unit := do
+  let name := (ident? tree).getD { name := "_", offset := offsetOf tree }
+  let (kind, space) := match tree with
+    | .node .Function _ => (Kind.function, Space.value)
+    | .node .StaticItem _ => (Kind.static, Space.value)
+    | _ => (Kind.typeAlias, Space.type)
+  let id ← newItem { kind, name, parent := module, tree, attributes, vis, scope, isForeign := true }
+  addEntry module name.name space (.item id) vis (offsetOf tree)
+
+/-- The macros that a crate exports: those that its root has under `macro_export`. -/
+def exportedMacros (world : World) (root : ModId) : List (String × MacroId) :=
+  (world.modules[root]!).entries.fold (fun all name own => match own.ofMacro with
+    | some { res := .macro id, vis := .everyone, .. } => (name, id) :: all
+    | _ => all) []
+
+/-- Collect what stands in a module, a trait or a block, one after the other, and give the textual scope behind it. -/
+abbrev Collect := ModId → Place' → ScopeId → List Node → M ScopeId
+
+/-- What every item has: the module, the scope, its attributes, who may use it, and its tree. -/
+structure Found' where
+  module : ModId
+  scope : ScopeId
+  attributes : List Attribute
+  vis : Vis
+  name : Ident
+  tree : Node
+
+def Found'.offset (own : Found') : Nat := offsetOf own.tree
+
+/-- Make an item, and put it under its name in these namespaces. "Unlike an associated constant, a free constant may be unnamed by using an underscore instead of the name."
+(items.const.unnamed.intro) -/
+def Found'.define (own : Found') (kind : Kind) (spaces : List Space) : M ItemId := do
+  let id ← newItem { kind, name := own.name, parent := own.module, tree := own.tree, attributes := own.attributes, vis := own.vis, scope := own.scope }
+  if own.name.name != "_" then
+    for space in spaces do addEntry own.module own.name.name space (.item id) own.vis own.offset
+  return id
+
+/-- Put the derive macros of an item aside: "for each element in the list of derives, the corresponding derive macro expands to zero or more items" (attributes.derive.behavior). -/
+def Found'.derive (own : Found') (id : ItemId) : M Unit := do
+  let grammar ← grammarOfModule own.module
+  for (path, offset) in ← ofChecked (derivesOf grammar own.attributes) do
+    let slot ← newSlot
+    modify fun world => { world with pending := world.pending.push { module := own.module, scope := own.scope, slot, path, place := .derived id, offset, expansion := world.inside } }
+
+/-- The attributes inside of an item, if it's compiled. -/
+def Found'.inner? (own : Found') (tree : Node) : M (Option (List Attribute)) := do
+  let grammar ← grammarOfModule own.module
+  ofChecked (active grammar (← get).crates[← crateOf own.module]!.options (attributesOf tree))
+
+/-- "A module item is a module, surrounded in braces, named, and prefixed with the keyword `mod`." "A module without a body is loaded from an external file." (items.mod.def,
+items.mod.outlined.intro) -/
+def collectModule (go : Collect) (own : Found') : M ScopeId := do
+  let world ← get
+  let around := world.modules[own.module]!
+  let isInline := hasSign "{" own.tree
+  let crate := world.crates[around.crate]!
+  let name := own.name.name
+  let (body, directory, fileDirectory) ← if isInline then
+      /- The directory of an inline module is that of its name, or of its `path` (items.mod.outlined.path.search-nested). -/
+      let directory := match own.attributes.findSome? fun one => if one.is "path" then one.text? else none with
+        | some path => fileOfModule.clean (if around.isInline || around.fileDirectory.isEmpty then around.directory ++ "/" ++ path else around.fileDirectory ++ "/" ++ path)
+        | none => if around.directory.isEmpty then name else around.directory ++ "/" ++ name
+      pure (partsOf own.tree, directory, around.fileDirectory)
+    else match fileOfModule world around name own.attributes with
+      | .ok (file, directory) => pure (partsOf (← readSource crate file), directory, fileOfModule.directoryOf file)
+      | .error rule => refuse rule own.offset
+  let some inner ← own.inner? (.node .Crate (body.filter (isA .InnerAttribute))) | return own.scope
+  let all := own.attributes ++ inner
+  let hasNoPrelude := around.hasNoPrelude || hasAttribute "no_implicit_prelude" all
+  let id ← newModule { crate := around.crate, parent := some own.module, name, directory, fileDirectory, isInline, hasNoPrelude }
+  let item ← newItem { kind := .module id, name := own.name, parent := own.module, tree := .node .Module [], attributes := all, vis := own.vis, scope := own.scope }
+  modify fun world => { world with modules := world.modules.modify id fun one => { one with item := some item } }
+  addEntry own.module name .type (.module id) own.vis own.offset
+  let behind ← go id .items own.scope (body.filter (isA .Item))
+  /- "When `macro_use` is used on a module, the module's macro scope extends beyond the module's lexical scope." (macro.decl.scope.macro_use.mod-decl) -/
+  return if hasAttribute "macro_use" all then behind else own.scope
+
+/-- "An `extern crate` declaration specifies a dependency on an external crate." (items.extern-crate.intro) -/
+def collectExternCrate (own : Found') : M Unit := do
+  let reference := ((part? .CrateRef own.tree).map namesOfPath).getD []
+  let source := (reference.head?.map (·.name)).getD "_"
+  let binding := match part? .AsClause own.tree with
+    | some clause => ((ident? clause).map (·.name)).getD "_"
+    | none => source
+  let world ← get
+  let number := world.modules[own.module]!.crate
+  let crate := world.crates[number]!
+  /- "The `self` crate may be imported which creates a binding to the current crate." (items.extern-crate.self) -/
+  let root := if source == "self" then some crate.root else (world.crates.find? (·.name == source)).map (·.root)
+  match root with
+  | none => refuse "items.extern-crate.lookup" own.offset
+  | some root =>
+    if binding != "_" then
+      addEntry own.module binding .type (.module root) own.vis own.offset
+      /- "If the `extern crate` appears in the crate root, then the crate name is also added to the extern prelude" (items.extern-crate.extern-prelude). -/
+      if own.module == crate.root then
+        modify fun world => { world with crates := world.crates.modify number fun one => { one with externs := (binding, root, own.vis) :: one.externs } }
+    /- "When using the MetaWord syntax, all exported macros are imported. When using the MetaListIdents syntax, only the specified macros are imported." (macro.decl.scope.macro_use.prelude) -/
+    for use' in own.attributes.filter (·.is "macro_use") do
+      /- "The `macro_use` attribute may not be used on `extern crate self`." (macro.decl.scope.macro_use.extern-crate-self) -/
+      if source == "self" then problem "macro.decl.scope.macro_use.extern-crate-self" own.offset
+      /- "Specifying `macro_use` on an `extern crate` declaration in the crate root" (macro.decl.scope.macro_use.prelude): anywhere else it's an error. -/
+      if own.module != crate.root then problem "macro.decl.scope.macro_use.prelude" own.offset
+      let all := exportedMacros (← get) root
+      let wanted : Option (List Ident) := match use'.input with
+        | .list words => some (words.filterMap Word.ident?)
+        | _ => none
+      /- "Macros to be imported with `macro_use` must be exported with `macro_export`." (macro.decl.scope.macro_use.export) -/
+      for name in wanted.getD [] do
+        if (all.lookup name.name).isNone then problem "macro.decl.scope.macro_use.export" name.offset
+      let exported := all.filter fun (name, _) => wanted.all fun these => these.any (·.name == name)
+      modify fun world => { world with crates := world.crates.modify number fun one => { one with macroUse := exported ++ one.macroUse } }
+
+/-- "A use declaration creates one or more local name bindings synonymous with some other path." (items.use.intro) -/
+def collectUse (own : Found') : M Unit := do
+  let isOld := !((← get).crateAt own.module).edition.isFrom .e2018
+  for leaf in useLeavesOf { names := [] } (partsOf own.tree) do
+    match leaf with
+    | .wrong rule offset => problem rule offset
+    | .one path name isSelf offset =>
+      /- "Starting with the 2018 edition the `::` prefix refers to the extern prelude, which cannot be directly imported." (items.use.restrictions.extern-prelude) -/
+      let isRoot := path.isGlobal && (path.names.map (·.name)) == ["self"]
+      if isRoot && !isOld then problem "items.use.restrictions.extern-prelude" offset
+      else
+        let path := if isRoot then { names := [{ name := "crate" }] } else path
+        /- "Items can be imported without binding to a name by using an underscore". Each gets a name that nobody can write, so that many may stand in one module, and glob imports take them, too
+        (items.use.as-underscore). -/
+        let name := name.getD s!"_ {(← get).imports.size}"
+        newImport { module := own.module, path, name, vis := own.vis, isSelf, scope := own.scope, offset }
+    | .glob path offset =>
+      /- "In the 2015 edition, paths are relative to the crate root, so an import such as `use *;` is valid, and it means to import everything from the crate root." (items.use.glob.edition2018) -/
+      if path.names.isEmpty && !isOld then problem "items.use.glob.edition2018" offset
+      else newGlob { module := own.module, path, vis := own.vis, scope := own.scope, offset, isPrelude := hasAttribute "prelude_import" own.attributes }
+    | .nothing path offset => if !path.names.isEmpty then newGlob { module := own.module, path, vis := own.vis, scope := own.scope, offset, isEmpty := true }
+
+/-- A `macro` of the library, which has path-based scope like any item. -/
+def collectMacro (own : Found') : M Unit := do
+  let number ← crateOf own.module
+  let crate := (← get).crates[number]!
+  let rules := Macro.rulesOfMacro crate.edition own.tree
+  if let some (rule, place) := Macro.wrongRule? rules then refuse rule place
+  let name := own.name.name
+  let body := builtinOr own.attributes name (.rules { name, rules, edition := crate.edition, crate := number })
+  let id ← newMacro { name, body, crate := number, module := own.module, scope := own.scope, isOpaque := !hasAttribute "rustc_macro_transparency" own.attributes, offset := own.offset }
+  addEntry own.module name .macro (.macro id) own.vis own.offset
+
+/-- A struct "defines … in the type namespace of the module or block where it is located", and one like a tuple or without fields has a constructor in the value namespace (items.struct). -/
+def collectStruct (own : Found') : M Unit := do
+  let name := (ident? own.tree).getD own.name
+  let own := { own with name }
+  let id ← own.define .struct [.type]
+  if hasConstructor own.tree then
+    addEntry own.module name.name .value (.ctor id) (← constructorVis own.module own.scope own.attributes own.vis own.tree) own.offset
+  own.derive id
+
+/-- "Enum variants … are also public by default" in a public enum (vis.default). -/
+def collectEnum (own : Found') : M Unit := do
+  let around := (← get).modules[own.module]!
+  let inside ← newModule { crate := around.crate, parent := some own.module, name := own.name.name }
+  let id ← own.define (.enum inside) [.type]
+  for variant in ((part? .EnumVariants own.tree).map (partsNamed .EnumVariant)).getD [] do
+    if let some attributes ← own.inner? variant then
+      let name := (ident? variant).getD { name := "_" }
+      let one ← newItem { kind := .variant, name, parent := inside, owner := some id, tree := variant, attributes, vis := own.vis, scope := own.scope }
+      modify fun world => { world with items := world.items.modify id fun item => { item with children := item.children.push one } }
+      addEntry inside name.name .type (.item one) own.vis (offsetOf variant)
+      addEntry inside name.name .value (.ctor one) (← constructorVis own.module own.scope attributes own.vis variant) (offsetOf variant)
+  own.derive id
+
+def collectTrait (go : Collect) (own : Found') : M Unit := do
+  let around := (← get).modules[own.module]!
+  let inside ← newModule { crate := around.crate, parent := some own.module, name := own.name.name, isTrait := true }
+  let id ← own.define (.trait inside) [.type]
+  discard (go own.module (.associated id) own.scope (partsNamed .AssociatedItem own.tree))
+
+def collectImplementation (go : Collect) (own : Found') : M Unit := do
+  let some inner ← own.inner? own.tree | return
+  let own := { own with name := { name := "_", offset := own.offset }, attributes := own.attributes ++ inner }
+  let id ← own.define .impl []
+  modify fun world => { world with implementations := world.implementations.push id }
+  discard (go own.module (.associated id) own.scope (partsNamed .AssociatedItem own.tree))
+
+def collectExternBlock (go : Collect) (own : Found') : M Unit := do
+  let some inner ← own.inner? own.tree | return
+  let abi := (part? .Abi own.tree).map fun abi => ({ path := [{ name := "abi" }], input := .list abi.leaves } : Attribute)
+  discard (go own.module (.foreign (abi.toList ++ own.attributes ++ inner)) own.scope (partsNamed .ExternalItem own.tree))
+
+/-- An item that a module can have. -/
+def collectItem (go : Collect) (own : Found') : M ScopeId := do
+  /- "The `derive` attribute may only be applied to structs, enums, and unions." (attributes.derive.allowed-positions) -/
+  if let some derive := own.attributes.find? (·.is "derive") then
+    if ![.Struct, .Enumeration, .Union].any (isA · own.tree) then problem "attributes.derive.allowed-positions" derive.offset
+  match own.tree with
+  | .node .Module _ => return ← collectModule go own
+  | .node .ExternCrate _ => collectExternCrate own
+  | .node .UseDeclaration _ => collectUse own
+  | .node .MacroDefinition _ => collectMacro own
+  | .node .Function _ => discard (own.define .function [.value])
+  | .node .ConstantItem _ => discard (own.define .const [.value])
+  | .node .StaticItem _ => discard (own.define .static [.value])
+  | .node .TypeAlias _ => discard (own.define .typeAlias [.type])
+  | .node .TraitAlias _ => discard (own.define .traitAlias [.type])
+  | .node .Union _ => own.derive (← own.define .union [.type])
+  | .node .Struct [tree] => collectStruct { own with tree }
+  | .node .Enumeration _ => collectEnum own
+  | .node .Trait _ => collectTrait go own
+  | .node .Implementation [tree] => collectImplementation go { own with tree }
+  | .node .ExternBlock _ => collectExternBlock go own
+  | _ => problem "items.syntax" own.offset
+  return own.scope
+
+/-- Collect an item, or what is associated with one, and give the textual scope behind it. -/
+def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId) (tree : Node) : M ScopeId := do
+  let grammar ← grammarOfModule module
+  let crate := (← get).crates[← crateOf module]!
+  let some attributes ← ofChecked (active grammar crate.options (attributesOf tree)) | return scope
+  /- What a test harness has is not compiled without it (cfg.test, attributes.testing.test). -/
+  if ["test", "bench", "test_case"].any (hasAttribute · attributes) then return scope
+  if !crate.isLibrary then
+    let isThere (part : Node) : Bool := match active grammar crate.options (attributesOf part) with
+      | .ok none => false
+      | _ => true
+    modify fun world => world.complain (wrongIn isThere tree)
+  let plain := (partsOf tree).filter fun part => !isA .OuterAttribute part
+  match plain with
+  | [.node .VisItem parts] =>
+    let item := parts.getLastD tree
+    let vis ← visOf module scope (part? .Visibility (.node .VisItem parts))
+    collectItem go { module, scope, attributes, vis, name := (ident? item).getD { name := "_", offset := offsetOf item }, tree := item }
+  | [.node .MacroItem [own]] => if isA .MacroRulesDefinition own then defineMacro module scope attributes own else invoke module place scope own
+  | [.node .MacroInvocationSemi parts] => invoke module place scope (.node .MacroInvocationSemi parts)
+  | _ =>
+    /- An `AssociatedItem` or an `ExternalItem`. -/
+    let own := plain.getLastD tree
+    let vis ← visOf module scope (part? .Visibility tree)
+    let isDefault := ((part? .Defaultness tree).map (hasSign "default")).getD false
+    let attributes := if isDefault then { path := [{ name := "default" }] } :: attributes else attributes
+    match place with
+    | .associated owner => associate module scope owner attributes vis own
+    | .foreign more => collectForeign module scope (attributes ++ more) vis own
+    | _ => pure ()
+    return scope
+
+/-- Collect one after the other. What a macro has matched as an item stands there as a whole. -/
+def collectAll : (most : Nat) → Collect
+  | 0, _, _, _, trees => refuse "attributes.limits.recursion_limit.intro" ((trees.head?.map offsetOf).getD 0)
+  | most + 1, module, place, scope, trees => trees.foldlM (fun scope tree =>
+    match tree with
+    | .node _ [.leaf (.fragment _ inside)] => collectAll most module place scope [inside]
+    | _ => collectOne (collectAll most) module place scope tree) scope
+
+end Rust.Names

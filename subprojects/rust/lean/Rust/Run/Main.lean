@@ -1,12 +1,18 @@
-import Rust.Syntax.Input
+import Protocol.Batch
+import Rust.Names.Load
 
 /-!
 # Reading Rust (spec 073 FR22)
 
-`lean-web-rust read [--edition <2015|2018|2021|2024>] <file> …` reads each file by the Reference's lexer and grammar and says of each that it can't read where and by which rule that is.
+* `lean-web-rust read [--edition <2015|2018|2021|2024>] <file> …` reads each file by the Reference's lexer and grammar and says of each that it can't read where and by which rule that is. With
+  `--library` it takes what only the source of `core`, `alloc` and `std` has, too.
+* `lean-web-rust names <library> [<crate> …]` loads `core`, `alloc`, `std` and the crates that these need from the directory of the library's source, and says what each has and which imports lead
+  nowhere.
+* Without arguments it answers the suites of `subprojects/rust/crates/rust-tests`, a line of JSON for a line of JSON: `{"library": "<directory>", "edition": "2024", "check": "<program>"}` gives
+  `{"verdict": "ok"}` or the rule that the program breaks first, and without a program it says what the library is made of.
 -/
 
-open Rust Rust.Lexer Rust.Grammar Rust.Grammar.Reference Rust.Syntax
+open Rust Rust.Lexer Rust.Grammar Rust.Grammar.Reference Rust.Syntax Rust.Names
 
 def editionOf : String → Option Edition
   | "2015" => some .e2015
@@ -17,12 +23,12 @@ def editionOf : String → Option Edition
 
 /-- The words around a place of a text, on one line. -/
 def around (text : String) (offset : Nat) : String :=
-  let signs := ((text.toList.drop (offset - 50)).take 80).map fun c => if c == '\n' then ' ' else c
+  let signs := ((text.toList.drop (offset - 50)).take 130).map fun c => if c == '\n' then ' ' else c
   String.ofList signs
 
-def readFiles (edition : Edition) (paths : List String) : IO UInt32 := do
+def readFiles (edition : Edition) (isLibrary : Bool) (paths : List String) : IO UInt32 := do
   let start ← IO.monoMsNow
-  let grammar := ready edition
+  let grammar := ready edition isLibrary
   let mut size := 0
   let mut count := 0
   for path in paths do
@@ -36,9 +42,114 @@ def readFiles (edition : Edition) (paths : List String) : IO UInt32 := do
   IO.println s!"{count} of {paths.length} files read, {size} bytes in {(← IO.monoMsNow) - start} ms"
   return if count == paths.length then 0 else 1
 
+/-- All files with Rust in them below a directory, by their paths from there. -/
+partial def filesBelow (directory : System.FilePath) (before : String) (all : Std.HashMap String ByteArray) : IO (Std.HashMap String ByteArray) := do
+  let mut all := all
+  for entry in ← directory.readDir do
+    let path := if before.isEmpty then entry.fileName else before ++ "/" ++ entry.fileName
+    if ← entry.path.isDir then all ← filesBelow entry.path path all
+    else if entry.fileName.endsWith ".rs" then all := all.insert path (← IO.FS.readBinFile entry.path)
+  return all
+
+def show' (world : World) (rule : String) (offset : Nat) : String :=
+  let (path, offset) := world.placeOf offset
+  s!"{rule} at {path}:{offset}: {around (((world.files[path]?).bind String.fromUTF8?).getD "") offset}"
+
+def shownWord : Word → String
+  | .token own _ _ => own.text
+  | .fragment _ tree => "⟨" ++ " ".intercalate (tree.leaves.map fun word => match word with | .token own _ _ => own.text | _ => "…") ++ "⟩"
+
+/-- The crates that `std` is made of, in the order in which they need each other: each with its first file, its edition, the options that its manifest and its build script turn on, and the crates that it
+names. `arch` of `compiler_builtins` is off, by which it would take assembly in place of its Rust. -/
+def libraryCrates (library : String) : List Source :=
+  let with' (features : List String) (options : List String := []) : List Option' :=
+    linux.options ++ (features.map fun name => ("feature", some name)) ++ options.map fun name => (name, none)
+  let vendor (folder : String) := library ++ "/vendor/" ++ folder ++ "/src/lib.rs"
+  [{ name := "core", file := library ++ "/core/src/lib.rs", isLibrary := true },
+   { name := "compiler_builtins", file := library ++ "/compiler-builtins/compiler-builtins/src/lib.rs", isLibrary := true,
+     options := with' ["compiler-builtins", "unmangled-names"] ["mem_unaligned", "intrinsics_enabled", "optimizations_enabled", "f16_enabled", "f128_enabled"] },
+   { name := "rustc_std_workspace_core", file := library ++ "/rustc-std-workspace-core/lib.rs", isLibrary := true, externs := ["core", "compiler_builtins"] },
+   { name := "alloc", file := library ++ "/alloc/src/lib.rs", isLibrary := true, externs := ["compiler_builtins"] },
+   { name := "rustc_std_workspace_alloc", file := library ++ "/rustc-std-workspace-alloc/lib.rs", isLibrary := true, externs := ["alloc"] },
+   { name := "cfg_if", file := vendor "cfg-if-1.0.4", edition := .e2018, isLibrary := true, options := with' ["rustc-dep-of-std"] },
+   { name := "libc", file := vendor "libc-0.2.191", edition := .e2021, isLibrary := true, options := with' ["align", "rustc-dep-of-std"] ["linux_time_bits64"] },
+   { name := "std_detect", file := library ++ "/std_detect/src/lib.rs", isLibrary := true, externs := ["alloc", "cfg_if", "libc"] },
+   { name := "hashbrown", file := vendor "hashbrown-0.17.1", isLibrary := true, options := with' ["nightly", "core", "alloc", "rustc-internal-api", "rustc-dep-of-std"], externs := ["alloc"] },
+   { name := "rustc_demangle", file := vendor "rustc-demangle-0.1.28", edition := .e2018, isLibrary := true, options := with' ["core", "rustc-dep-of-std"] },
+   { name := "unwind", file := library ++ "/unwind/src/lib.rs", isLibrary := true, externs := ["libc", "cfg_if"] },
+   { name := "panic_unwind", file := library ++ "/panic_unwind/src/lib.rs", isLibrary := true, externs := ["alloc", "libc", "unwind", "cfg_if"] },
+   { name := "panic_abort", file := library ++ "/panic_abort/src/lib.rs", isLibrary := true, externs := ["alloc", "cfg_if", "libc"] },
+   { name := "std", file := library ++ "/std/src/lib.rs", isLibrary := true, options := with' ["panic-unwind"] ["backtrace_in_libstd"],
+     externs := ["alloc", "cfg_if", "libc", "std_detect", "hashbrown", "rustc_demangle", "unwind", "panic_unwind", "panic_abort"] }]
+
+/-- Load the library from its directory, or the crates of it that are wanted, and say of each what it has. -/
+def loadLibrary (library : String) (wanted : List String) (say : String → IO Unit) : IO (Except String World) := do
+  let start ← IO.monoMsNow
+  let mut files : Std.HashMap String ByteArray := {}
+  for folder in ["core", "alloc", "std", "stdarch/crates/core_arch/src", "portable-simd/crates", "std_detect", "unwind", "panic_unwind", "panic_abort", "compiler-builtins", "backtrace",
+      "rustc-std-workspace-core", "rustc-std-workspace-alloc", "vendor"] do
+    let folder := library ++ "/" ++ folder
+    if ← System.FilePath.pathExists folder then files ← filesBelow folder folder files
+  let mut world : World := { files }
+  say s!"{files.size} files, {(← IO.monoMsNow) - start} ms"
+  for source in libraryCrates library do
+    if (!wanted.isEmpty && !wanted.contains source.name) || !files.contains source.file then continue
+    let (result, next) := loadCrate source world
+    world := next
+    match result with
+    | .ok _ =>
+      say s!"{source.name}: {world.sources.size} files, {world.modules.size} modules, {world.items.size} items, {world.macros.size} macros, {world.implementations.size} implementations, {world.imports.size} imports, {world.expansions.size} expansions, {(← IO.monoMsNow) - start} ms"
+      if let some (rule, offset) := world.problems[0]? then return .error (source.name ++ " breaks " ++ show' world rule offset)
+    | .refused why =>
+      let (words, i) := world.broken
+      let written := if words.isEmpty then "" else s!": {" ".intercalate (((words.drop (i - 40)).take 40).map shownWord)} ⟨here⟩ {" ".intercalate (((words.drop i).take 40).map shownWord)}"
+      return .error (source.name ++ " breaks " ++ show' world why.rule why.place.offset ++ written)
+    | .undecided _ place => return .error s!"{source.name}: undecided at {place.offset}"
+    | .unsupported rule place => return .error (source.name ++ ", not written yet: " ++ show' world rule place.offset)
+  /- The grammars are made once for all programs. -/
+  return .ok ([Edition.e2015, .e2018, .e2021, .e2024].foldl (fun world edition => (grammarOf edition false world).2) world)
+
+/-- What becomes of a program: `ok`, or the first rule that it breaks. -/
+def verdictOf (world : World) (edition : Edition) (program : String) : String :=
+  let world := { world with files := world.files.insert "x.rs" program.toUTF8 }
+  let (result, after) := loadCrate { name := "x", file := "x.rs", edition } world
+  match result with
+  | .ok _ => match after.problems[0]? with
+    | some (rule, _) => rule
+    | none => "ok"
+  | .refused why => why.rule
+  | .undecided .. => "undecided"
+  | .unsupported rule _ => "unsupported " ++ rule
+
+open Protocol in
+/-- The answer to a request of the suites: whether a program is taken, beside the library in a directory, or what that library is made of. It is kept for the next request. -/
+def answer (kept : Option (String × World)) (request : Json) : Except String (IO (Json × Option (String × World))) := do
+  let library ← request.get "library" Json.str?
+  let checked ← match request.field? "check" with
+    | some (.str program) => do
+      let year ← request.get "edition" Json.str?
+      let some edition := editionOf year | throw s!"`{year}` names none of the four editions"
+      pure (some (program, edition))
+    | _ => pure none
+  return do
+    let found ← match kept with
+      | some (own, world) => if own == library then pure (.ok world) else loadLibrary library [] fun _ => pure ()
+      | none => loadLibrary library [] fun _ => pure ()
+    match found, checked with
+    | .error why, _ => return (.obj [("wrong", .str why)], none)
+    | .ok world, some (program, edition) => return (.obj [("verdict", .str (verdictOf world edition program))], some (library, world))
+    | .ok world, none =>
+      let crates := world.crates.toList.map fun crate => Json.str crate.name
+      return (.obj [("crates", .arr crates), ("files", .num world.sources.size), ("items", .num world.items.size), ("imports", .num world.imports.size)], some (library, world))
+
 def main : List String → IO UInt32
   | "read" :: "--edition" :: year :: paths => match editionOf year with
-    | some edition => readFiles edition paths
+    | some edition => readFiles edition false paths
     | none => do IO.eprintln s!"`{year}` names none of the four editions"; return 2
-  | "read" :: paths => readFiles .e2024 paths
-  | _ => do IO.eprintln "lean-web-rust read [--edition <2015|2018|2021|2024>] <file> …"; return 2
+  | "read" :: "--library" :: paths => readFiles .e2024 true paths
+  | "read" :: paths => readFiles .e2024 false paths
+  | "names" :: library :: wanted => do match ← loadLibrary library wanted IO.println with
+    | .ok _ => return 0
+    | .error why => IO.println why; return 1
+  | [] => Protocol.serveFrom none answer
+  | _ => do IO.eprintln "lean-web-rust read [--edition <2015|2018|2021|2024>] <file> …, or names <library>"; return 2

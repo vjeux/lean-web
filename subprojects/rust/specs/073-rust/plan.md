@@ -8,9 +8,9 @@ Lane: rust. Each piece names the requirements that it serves, and is handed over
 |---|---|---|---|
 | 1 | **The two readers**, with the count of everything by its form; both grammars, the lists of undefined behavior and the tables as Lean | FR1, FR2, FR5 | done, but for the tables that nothing reads yet |
 | 2 | **Lexical structure**: the grammar of the lexer as it stands, with identifiers, literals and their escapes | FR6, FR7 | done for the Reference; the grammar of the FLS is to run on the same files |
-| 3 | **Syntax**: the grammar over tokens, precedence, and trees with types | FR7 | the grammar of the Reference runs over tokens; it reads 846 of the 1,045 files of `core`, `alloc` and `std`, and stops in the others at syntax that is not stable |
-| 4 | **Macros, `cfg` and attributes** | FR8 | |
-| 5 | **Names**: namespaces, scopes, preludes, paths, `use`, visibility | FR9 | |
+| 3 | **Syntax**: the grammar over tokens, precedence, and trees with types | FR7 | the grammar of the Reference runs over tokens, with the forms of the features that only the library has; it reads 1,044 of the 1,045 files of `core`, `alloc` and `std` |
+| 4 | **Macros, `cfg` and attributes** | FR8 | macros by example, `cfg` and the built-in derives are written, and every macro of the library that stands for items is expanded; to come are macros in bodies and types, what each built-in attribute may have and where it may stand, and procedural macros |
+| 5 | **Names**: namespaces, scopes, preludes, paths, `use`, visibility | FR9 | modules, imports, preludes, macros and visibility are written: all 6,830 imports of the library lead somewhere; to come are the names in bodies and types |
 | 6 | **Types and traits**: items, generics, implementations, bounds, coercions, methods, closures, layout | FR10, FR15 | |
 | 7 | **Patterns, statements and expressions** on the machine: memory, places, values, temporaries | FR3, FR12 | |
 | 8 | **Borrows, moves and what must be initialized** | FR4, FR11 | |

@@ -191,13 +191,15 @@ def isOneOf : List (Expr N) → List (String × Nat) → List α → Bool
     | _ => isOneOf others counts items
 end
 
-/-- What the production `n` matches at the start of the input. `depth` is how many names can be inside of each other. -/
-def parse (reads : Reads α) (bound : Nat) (rule : N → Expr N) : (depth : Nat) → N → List (String × Nat) → List α → Match N α
+/-- What the production `n` matches at the start of the input. `depth` is how many names can be inside of each other, and `may` says of a production without a try that it can't match there. -/
+def parse (reads : Reads α) (bound : Nat) (rule : N → Expr N) (may : N → List α → Bool) : (depth : Nat) → N → List (String × Nat) → List α → Match N α
   | 0, _, _, _ => .deep
-  | depth + 1, n, counts, input => match run reads bound (parse reads bound rule depth) (rule n) counts input with
-    | .ok trees rest => .ok [.node n trees] rest
-    | .never none rest => .never (some n) rest
-    | other => other
+  | depth + 1, n, counts, input =>
+    if !may n input then .no
+    else match run reads bound (parse reads bound rule may depth) (rule n) counts input with
+      | .ok trees rest => .ok [.node n trees] rest
+      | .never none rest => .never (some n) rest
+      | other => other
 
 end
 end Rust.Grammar

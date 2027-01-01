@@ -149,6 +149,8 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
         ],
         &[],
     ),
+    // Rust's library runs from this source (spec 073 DEC-3), and a suite loads it: nothing is made from it, and its tests are no suite of ours yet.
+    ("rust-src", &[], &[]),
     ("test262", &["harness/", "src/", "test/"], &["INTERPRETING.md"]),
     ("unicode", &["NormalizationTest.txt"], &[""]),
     ("wasm", &["test/"], &["document/", "specification/", "spectec/"]),

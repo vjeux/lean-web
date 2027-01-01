@@ -60,15 +60,15 @@ end
 /-- What a production can begin with because it takes a whole fragment. -/
 def startsOfFragments (n : Name) : Starts :=
   .of fun i => match fragmentKinds[i - texts.size - kinds.size]? with
-    | some kind => texts.size + kinds.size ≤ i && takes n kind
+    | some kind => texts.size + kinds.size ≤ i && mayTake n kind
     | none => false
 
 /-- What all productions can begin with, by their numbers: from what the round before has found, until nothing changes. -/
-def startsRounds (edition : Edition) (ofClass : Array (List Name)) : (rounds : Nat) → Array Starts → Array Starts
+def startsRounds (edition : Edition) (isLibrary : Bool) (ofClass : Array (List Name)) : (rounds : Nat) → Array Starts → Array Starts
   | 0, all => all
   | rounds + 1, all =>
-    let next := names.map fun n => if isLexical n then .none else (startsOf ofClass (fun m => all[m.ctorIdx]!) (ruleOf edition n)).or (startsOfFragments n)
-    if next == all then all else startsRounds edition ofClass rounds next
+    let next := names.map fun n => if isLexical n then .none else (startsOf ofClass (fun m => all[m.ctorIdx]!) (ruleOf edition isLibrary n)).or (startsOfFragments n)
+    if next == all then all else startsRounds edition isLibrary ofClass rounds next
 
 /-- A part of a production, ready to run. -/
 inductive Ready where
@@ -268,16 +268,16 @@ def isFamily : Name → Bool
 def isOperator (n : Name) : Bool := (lineOfForm n (rule n)).isSome
 
 /-- All ways to write an expression below a name, in the order of the text: those with an operand in front, and the others. -/
-def formsOf (edition : Edition) (starts : Expr Name → Starts) (isBlock : Bool) : (depth : Nat) → (path : List Name) → Name → List (Bool × Form)
+def formsOf (edition : Edition) (isLibrary : Bool) (starts : Expr Name → Starts) (isBlock : Bool) : (depth : Nat) → (path : List Name) → Name → List (Bool × Form)
   | 0, _, _ => []
   | depth + 1, path, n =>
     let path := path ++ [n]
-    let ways := match ruleOf edition n with
+    let ways := match ruleOf edition isLibrary n with
       | .choice ways => ways
       | other => [other]
     if isFamily n then
       ways.flatMap fun way => match way with
-        | .name m => formsOf edition starts isBlock depth path m
+        | .name m => formsOf edition isLibrary starts isBlock depth path m
         | _ => []
     else if isOperator n then
       ways.map fun way =>
@@ -291,24 +291,31 @@ def formsOf (edition : Edition) (starts : Expr Name → Starts) (isBlock : Bool)
 /-- A grammar that is ready to run. -/
 structure Ready.Grammar where
   edition : Edition
+  /-- Whether it's for the library's own source, which has features that are not stable. -/
+  isLibrary : Bool
+  /-- What the productions of the lexer can begin with. -/
+  begins : Array Lexer.Begins
   classes : Classes
   /-- Which tokens are one of a name of the lexer, by their classes. -/
   lexical : Array (List Name)
+  /-- What each production can begin with, by its number. -/
+  starts : Array Starts
   /-- Each production of syntax, by its number. -/
   rules : Array Ready
   /-- What an expression can begin with, by the class of its first token, and what can go on behind one, by the class of the next. -/
   seeds : Array (List Form)
   operators : Array (List Form)
 
-def ready (edition : Edition) : Ready.Grammar :=
+def ready (edition : Edition) (isLibrary : Bool := false) : Ready.Grammar :=
   let classes := Syntax.classes edition
   let lexical := namesOfClass edition classes
-  let all := startsRounds edition lexical names.size (names.map fun _ => .none)
+  let all := startsRounds edition isLibrary lexical names.size (names.map fun _ => .none)
   let starts := startsOf lexical fun m => all[m.ctorIdx]!
-  let forms := formsOf edition starts false 8 [] .ExpressionWithoutBlockNoAttrs ++ formsOf edition starts true 8 [] .ExpressionWithBlockNoAttrs
+  let forms := formsOf edition isLibrary starts false 8 [] .ExpressionWithoutBlockNoAttrs ++ formsOf edition isLibrary starts true 8 [] .ExpressionWithBlockNoAttrs
   let byClass (isBehind : Bool) := (Array.range classCount).map fun cls => forms.filterMap fun (is, form) => if is == isBehind && form.starts.has cls then some form else none
-  { edition, classes, lexical
-    rules := names.map fun n => if isLexical n then .never else readyOf starts n false 0 (ruleOf edition n)
+  { edition, isLibrary, classes, lexical, starts := all
+    begins := beginsOfFiles edition isLibrary (characters edition identifiers)
+    rules := names.map fun n => if isLexical n then .never else readyOf starts n false 0 (ruleOf edition isLibrary n)
     seeds := byClass false
     operators := byClass true }
 

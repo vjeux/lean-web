@@ -52,14 +52,19 @@ def keywords (edition : Edition) : List String :=
   (words (rule .STRICT_KEYWORDS) ++ words (rule .RESERVED_KEYWORDS)).filter fun word =>
     (keywordsFrom.lookup word).all edition.isFrom
 
+/-- Whether an input can begin with these signs, by their first one. Nearly all that are asked for aren't there. -/
+def mayBegin (signs : String) : List Char → Bool
+  | c :: _ => signs.front == c
+  | [] => false
+
 /-- "Identifiers follow the specification in Unicode Standard Annex #31 for Unicode version 17.0" (ident.unicode). -/
 def characters (edition : Edition) (unicode : Unicode.Database) : Reads Char where
-  signs signs input := (behind signs.toList input).map (signs.toList, ·)
+  signs signs input := if mayBegin signs input then (behind signs.toList input).map (signs.toList, ·) else none
   isBetween first last c := first ≤ c && c ≤ last
   has
-    | .xidStart, c => unicode.isXidStart c.toNat
+    | .xidStart, c => if c.toNat < 128 then c.isAlpha else unicode.isXidStart c.toNat
     /- "Zero width non-joiner (ZWNJ U+200C) and zero width joiner (ZWJ U+200D) characters are not allowed in identifiers." (ident.zero-width-chars) Unicode has had them in XID_Continue since 15.1. -/
-    | .xidContinue, c => unicode.isXidContinue c.toNat && c != '\u200C' && c != '\u200D'
+    | .xidContinue, c => if c.toNat < 128 then c.isAlphanum || c == '_' else unicode.isXidContinue c.toNat && c != '\u200C' && c != '\u200D'
   number _ _ _ := none
   endsInBrace items := items.getLast? == some '}'
   isKeyword items := (keywords edition).any (·.toList == items)
@@ -78,7 +83,8 @@ def isThere (edition : Edition) : Name → Bool
   | .RESERVED_GUARDED_STRING_LITERAL | .RESERVED_POUNDS => edition.isFrom .e2024
   | _ => true
 
-/-- What a production says in an edition. -/
-def ruleOf (edition : Edition) (n : Name) : Expr Name := if isThere edition n then rule n else .choice []
+/-- What a production says in an edition. The library's own source has `k#offset_of` in it, by the feature `forced_keywords`, and so no such reserved prefix (spec 073 FR18). -/
+def ruleOf (edition : Edition) (n : Name) (isLibrary : Bool := false) : Expr Name :=
+  if isThere edition n && !(isLibrary && n == .RESERVED_TOKEN_POUND) then rule n else .choice []
 
 end Rust.Lexer

@@ -38,6 +38,7 @@
 "Unicode-3.0 (https://www.unicode.org/license.txt)" = "yes: an open license"
 "MIT or Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)" = "yes: open licenses, the Rust Reference's among them"
 "MIT or Apache-2.0 (LICENSES/MIT.txt, LICENSES/Apache-2.0.txt)" = "yes: open licenses, those of the FLS"
+"MIT or Apache-2.0 (LICENSE-MIT, LICENSE-APACHE, COPYRIGHT), and the licenses of its parts, each beside it: most the same; compiler-builtins MIT and Apache-2.0 with the LLVM exception, memchr Unlicense or MIT, foldhash Zlib, vex-sdk MIT, fortanix-sgx-abi MPL-2.0" = "yes: open licenses, those of the source of Rust's library"
 "MPL-2.0 (LICENSE)" = "yes: an open license"
 "MPL-2.0 (LICENSE); CC0-1.0 for tests/test_psl.txt, as it says" = "yes: open licenses"
 "ISC (COPYING)" = "yes: an open license"

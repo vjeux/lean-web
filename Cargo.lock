@@ -736,6 +736,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rust-tests"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "conformance",
+ "processors",
+ "serde_json",
+]
+
+[[package]]
 name = "rust-texts"
 version = "0.0.0"
 dependencies = [

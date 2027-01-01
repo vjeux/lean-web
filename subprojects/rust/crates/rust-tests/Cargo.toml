@@ -1,0 +1,28 @@
+[package]
+name = "rust-tests"
+description = "The suites of Rust: programs, each with what the pinned compiler says of it (spec 073 FR22)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[package.metadata.suites.programs]
+runner = "lean-web-rust"
+
+# The library whole: half a minute, and so for the cycle alone.
+[package.metadata.suites.source]
+runner = "lean-web-rust"
+inputs = ["rust-src"]
+landing = []
+seconds = 180
+megabytes = 8_192
+
+[dependencies]
+anyhow.workspace = true
+conformance.workspace = true
+processors.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1254,3 +1254,26 @@ What is *unspecified* is not here. Each of these has a name of `Rust.Unspecified
 | panic.unwind.ffi.dispose-panic | What happens when foreign code throws a panic of Rust away or throws it again | That it must be caught by the runtime that began it | `Undecided.panicInForeignHands` |
 | type.pointer.validity.pointer-fragment | What the bytes of a pointer are as another type: "the semantics of transmuting a reference or pointer type to a non-pointer type is currently undecided" | In a const context it's undefined behavior (undefined.validity.const-provenance), and the way back is always valid, for a pointer that nobody may follow | `Undecided.pointerAsBytes` |
 | ownership-and-deconstruction.fls_568o7nyihndd, fls_ovkkxeybumvt | How a borrow "is checked against other borrows and by move passing": which borrows conflict, and from where to where each goes | That it ends with the last use of its reference, and the rules for places that are borrowed (expr.move.movable-place, expr.mut.valid-places) | `Undecided.borrowConflict` |
+
+### What only the library of Rust uses
+
+`core`, `alloc` and `std` are written with features that are not stable, which the Reference leaves out (spec 073 FR18, DEC-8). What such a feature is stands in the Unstable Book of the release 1.101.0 and, where there is one, in the RFC of rust-lang/rfcs by which it was accepted; where both are silent or say something else, it is as the pinned `rustc` does it. Only the library's own source is read with them: a program that turns one on by itself stops as unsupported. So far these are forms of the syntax and of macros (`Rust/Syntax/Library.lean`, `Rust/Macro/Rules.lean`); what each does is added here with the Lean for it.
+
+| Feature | Where it stands | What of it the library needs | What is otherwise in `rustc`, or stands nowhere |
+|---|---|---|---|
+| `arbitrary_self_types_pointers`, `unboxed_closures`, `intrinsics`, `lang_items`, `rustc_attrs` | the Unstable Book | Attributes and types that have the syntax of stable Rust | |
+| `auto_traits` | the Unstable Book; rust-lang/rfcs 19 | `auto trait Send {}`, also `unsafe` | The RFC writes `impl Send for .. {}` for it |
+| `const_closures` | the Unstable Book, by its name alone | `const \|a, b\| …` | Nothing says more than that they are allowed "in const contexts" |
+| `const_trait_impl` | the Unstable Book | `const trait`, `const impl T for U`, `[const] T` and `const T` as bounds, and once `~const T` | The Book has the syntax `impl const Trait for T`, and the library writes `const impl Trait for T` |
+| `decl_macro` | the Unstable Book, by its name alone; rust-lang/rfcs 1584 | `macro name($a:expr) { … }` and `macro name { (…) => { … }, … }`, with the scope of an item, and with all its names looked up where it is defined, unless `#[rustc_macro_transparency = "semiopaque"]` says that it is as `macro_rules` | The RFC leaves the syntax of several rules open. The separator between them may be `,`, `;` or nothing |
+| `extern_types` | the Unstable Book; rust-lang/rfcs 1861 | `type Opaque;` in an external block | |
+| `f16`, `f128` | the Unstable Book; rust-lang/rfcs 3453 | The two types in the language prelude, and the suffixes `f16` and `f128` of literals | |
+| `final_associated_functions` | the Unstable Book, by its name alone; rust-lang/rfcs 3678 | `final fn` in a trait | |
+| `forced_keywords` | the Unstable Book, by its name alone | `k#offset_of(…)` and five others, by which a macro of the library reaches what the compiler has inside. So `k#` is no reserved prefix there | Which there are stands nowhere: `offset_of`, `field_of`, `type_ascribe`, `deref`, `wrap_binder` and `unwrap_binder` |
+| `impl_restriction` | the Unstable Book; rust-lang/rfcs 3323 | `impl(crate) trait T`, `impl(self)`, `impl(in path)` | |
+| `macro_metavar_expr`, `macro_metavar_expr_concat` | the Unstable Book; rust-lang/rfcs 3086 | `${ignore($x)}`, `${index()}`, `${count($x)}` and `${concat($x, _small)}` in a transcriber | The RFC writes `${ignore(x)}` without the dollar |
+| `min_specialization` | the Unstable Book; rust-lang/rfcs 1210 | `default fn` in an implementation | The RFC has more than this "minimal, sound subset" |
+| `prelude_import`, `rustc_builtin_macro` | the Unstable Book, the first by its name alone | `#[prelude_import] use …::*;` says which module the prelude of a crate is, and a macro with the other attribute is one that the compiler has inside | |
+| `super_let` | the Unstable Book, by its name alone | `super let x = …;`, once, in `pin!` | |
+| `trait_alias` | the Unstable Book; rust-lang/rfcs 1733 | `trait Thin = Pointee<Metadata = ()> + PointeeSized;` | |
+| `try_blocks` | the Unstable Book; rust-lang/rfcs 3721 | `try { … }` | |

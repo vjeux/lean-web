@@ -1,0 +1,32 @@
+# rust/programs with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance rust/programs --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run cfg
+run macros
+run names
+
+fail: "ok" in place of "names.resolution.expansion.imports.ambiguity.glob-vs-outer"
+  names/glob-outer-extern-block
+  names/glob-outer-in-block
+  names/glob-outer-module-macro
+  names/glob-outer-prelude-macro-block
+
+fail: "ok" in place of "names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer"
+  macros/expansion-mod-outer
+
+fail: "ok" in place of "names.scopes.associated-items.duplicate"
+  names/impl-dup-two
+
+fail: "unsupported macro.invocation.intro: cfg" in place of "cfg.macro"
+  names/use-attr-cfg

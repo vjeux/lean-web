@@ -49,7 +49,7 @@ inductive Matches : Expr Name → List Node → Prop where
 inductive Valid (rule : Name → Expr Name) : Node → Prop where
   | leaf (word : Word) : Valid rule (.leaf word)
   | node {n parts} : Matches isOne (rule n) parts → (∀ part ∈ parts, Valid rule part) → Valid rule (.node n parts)
-  | fragment {n is tree} : takes n is = true → Valid rule (.node n [.leaf (.fragment is tree)])
+  | fragment {n is tree} : takes n is tree = true → Valid rule (.node n [.leaf (.fragment is tree)])
 
 /-- As often as a step goes on, the longest first, and then what comes behind. -/
 def repeats (step : List Node → (List Node → Bool) → Bool) (next : List Node → Bool) : (most : Nat) → List Node → Bool
@@ -88,7 +88,7 @@ def isValid (rule : Name → Expr Name) : Node → Bool
   | .leaf _ => true
   | .node n parts =>
     (match parts with
-      | [.leaf (.fragment is _)] => takes n is || matchesSome isOne (rule n) parts List.isEmpty
+      | [.leaf (.fragment is tree)] => takes n is tree || matchesSome isOne (rule n) parts List.isEmpty
       | parts => matchesSome isOne (rule n) parts List.isEmpty) && areValid rule parts
 
 def areValid (rule : Name → Expr Name) : List Node → Bool
@@ -259,13 +259,13 @@ def Ready.Grammar.isOne (grammar : Ready.Grammar) (n : Name) (word : Word) : Boo
 /-- Read all of these words as one production: the first way in which it matches them all, or the number of the word where it goes wrong. -/
 def read (grammar : Ready.Grammar) (n : Name) (words : Array Word) : Except Nat Node :=
   match parseAll grammar n words with
-  | .ok tree => if isValid grammar.isOne (ruleOf grammar.edition) tree && spells (words.size * 64 + 1) tree.leaves [] words.toList then .ok tree else .error 0
+  | .ok tree => if isValid grammar.isOne (ruleOf grammar.edition grammar.isLibrary) tree && spells (words.size * 64 + 1) tree.leaves [] words.toList then .ok tree else .error 0
   | .error place => .error place
 
 /-- spec 073 FR7, FR20: **what is read is a tree of the Reference's grammar, and has the tokens that were given**: each node is what its production says, and the signs of its leaves are
 those of the words, in their order. -/
 theorem read_sound {grammar : Ready.Grammar} {n : Name} {words : Array Word} {tree : Node} (h : read grammar n words = .ok tree) :
-    Valid grammar.isOne (ruleOf grammar.edition) tree ∧ tree.leaves.flatMap Word.signs = words.toList.flatMap Word.signs := by
+    Valid grammar.isOne (ruleOf grammar.edition grammar.isLibrary) tree ∧ tree.leaves.flatMap Word.signs = words.toList.flatMap Word.signs := by
   unfold read at h
   split at h
   · split at h

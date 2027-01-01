@@ -4,7 +4,7 @@ The language Rust, whole: what a program means, what a compiler has to refuse, a
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)). The plan is in [spec 073](specs/073-rust/spec.md).
 
-**What is there:** the lexer and the parser of the language, which are the grammar of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) itself, run as it stands; the grammar of the [FLS](https://rust-lang.github.io/fls/) as data; and a list of everything that these two texts leave open. **What is not there yet:** macros, names, types, and everything that runs. A program is read, and none is checked or run.
+**What is there:** the lexer and the parser of the language, which are the grammar of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) itself, run as it stands; macros by example, conditional compilation and the built-in derives; the modules of a crate with their imports, preludes and visibility; the grammar of the [FLS](https://rust-lang.github.io/fls/) as data; and a list of everything that these two texts leave open. Rust's own library goes through all of it: every macro of `core`, `alloc` and `std` that stands for items is expanded, and each of their 6,830 imports leads somewhere. **What is not there yet:** the names, macros and types in signatures and bodies, and everything that runs.
 
 ## Use it from Lean
 
@@ -46,6 +46,28 @@ def text := "let r#fn = 0xff_u8 >>= 1.; // nothing"
 
 `lake exe lean-web-rust read <file> …` reads files and says of each that it refuses where and why.
 
+**A crate is loaded** with `loadCrate`, from its first file and a map that has all files by their paths. It gives a `World`: the modules with their names, the items, the macros, and where each came from. What breaks a rule is refused by its name, or is among the `problems`, of which there can be several.
+
+```lean
+import Rust.Names.Load
+
+open Rust Rust.Names
+
+def load (program : String) : World :=
+  (loadCrate { name := "x", file := "x.rs" } { files := .ofList [("x.rs", program.toUTF8)] }).2
+
+def colors := load "macro_rules! colors { ($($c:ident),*) => { pub enum Color { $($c),* } } } colors!{Red, Green} use Color::Red as Stop;"
+
+#eval colors.problems.size
+-- 0
+#eval (colors.modules[0]!).entries.contains "Stop"
+-- true
+#eval (load "mod a { fn f() {} } use a::f;").problems.map (·.1)
+-- #["vis.access"]
+```
+
+`lake exe lean-web-rust names <library>` does that with Rust's own library.
+
 **A grammar is a function** from the names of its productions to what they say. The terms are those of `Rust.Grammar.Expr`, which has every form of both notations: a choice takes the first way that matches, and behind a cut no other way is tried.
 
 ```lean
@@ -61,3 +83,5 @@ example : Fls.rule .SliceTypeSpecification = .seq [.text "[", .name .ElementType
 ## Where it comes from
 
 `crates/rust-texts` reads both texts whole, prints each page back to compare it with the pinned one, and writes `lean/Rust/Gen/` from what it has read. `cargo run -p rust-texts -- counts` says how much there is of each form, and `cargo run -p rust-texts -- gen` writes the Lean again. What the texts leave open is found by the words that they use for that: `spec-data/<text>/<version>/open.txt` has a line for each sentence with one of these words, and the generator stops at one that has none.
+
+`crates/rust-tests` has the suites. `tests/programs` has 488 small programs, each with what the pinned `rustc` says of it and the rule that it breaks; `cargo run -p rust-tests -- rustc` asks the compiler again.

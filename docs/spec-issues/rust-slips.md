@@ -1,6 +1,6 @@
 # Names and signs that lead nowhere in Rust's texts
 
-**Clause**: the FLS at its commit of Dec 18 2026, its sections on expressions, types, attributes, functions, generics, patterns and inline assembly; the Rust Reference as the release 1.101.0 has it, names.scopes.self.def-scope.
+**Clause**: the FLS at its commit of Dec 18 2026, its sections on expressions, types, attributes, functions, generics, patterns and inline assembly; the Rust Reference as the release 1.101.0 has it, names.scopes.self.def-scope and its appendix on the ambiguity of macros.
 
 **What the texts say.** Eight names of the FLS are written in a way in which nothing has them, and its notation is used for what it has no form for. Each is found by the reader, which looks up every name.
 
@@ -18,6 +18,8 @@
 | FLS, eight blocks of syntax in `expressions.rst`, `generics.rst` and `patterns.rst` | programs in Rust, which the directive for examples is for | examples |
 | FLS, blocks of syntax | `\n` is a line feed in a set of characters (`LineComment`) and two signs in an escape (`ByteEscape`) | so, by where it stands |
 | Reference, names.scopes.self.def-scope | the link of "enum" leads to `../items/enumerations.mdr` | `../items/enumerations.md` |
+| Reference, macro.ambiguity.sets.def.follow.type-first | `>` and `>>` among the tokens that can begin a type | `<` and `<<`, by which a qualified path begins |
+| Reference, macro.ambiguity.sets.def.follow.pat | `\|` may follow `pat` | only before the 2021 edition, as macro.decl.follow-set.edition2021 says |
 
 **What the transcription does.** `subprojects/rust/crates/rust-texts` has each of these with its place (`SLIPS` of `fls.rs` and `reference.rs`), and stops at any other name that leads nowhere.
 

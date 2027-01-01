@@ -334,7 +334,7 @@ def parse (grammar : Ready.Grammar) (words : Array Word) : (depth : Nat) → Ask
         | _ =>
           match words[spot / 64]?, spot % 64 with
           | some (.fragment is tree), 0 =>
-            if takes n is then (#[{ tree := .node n [.leaf (.fragment is tree)], to := spot + 64 }], memo) else others memo
+            if takes n is tree then (#[{ tree := .node n [.leaf (.fragment is tree)], to := spot + 64 }], memo) else others memo
           | _, _ => others memo
       (all, memo.keep key spot all)
 

@@ -27,7 +27,7 @@ def boundOf (input : List Char) : Nat := input.length + 1000
 
 /-- "If a shebang is present, it is removed from the input sequence (and is therefore ignored)." (input.shebang.removal) -/
 def withoutShebang (edition : Edition) (unicode : Unicode.Database) (input : List Char) : List Char :=
-  match parse (characters edition unicode) (boundOf input) (ruleOf edition) (boundOf input) .SHEBANG [] input with
+  match parse (characters edition unicode) (boundOf input) (fun n => ruleOf edition n) (fun _ _ => true) (boundOf input) .SHEBANG [] input with
   | .ok _ rest => rest
   | _ => input
 
