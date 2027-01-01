@@ -571,9 +571,9 @@ sec-environment-records/prose-1 35ab4845ef86f369 parser
 sec-environment-records/requirement-1 8c124066d14f6bdd machine
 sec-error-constructor/prose-1 0661930405e94806 intl
 sec-error-constructor/requirement-3 02482a31a1ad1345 machine
-sec-error-handling-and-language-extensions/definition-1 bc7cf159adc25803 machine
-sec-error-handling-and-language-extensions/requirement-1 edd4144403e97024 notation
-sec-error-handling-and-language-extensions/requirement-2 e16f2af3fe6f3f3f machine
+sec-error-handling-and-language-extensions/definition-1 5fe69f0ea3a27619 coordinator
+sec-error-handling-and-language-extensions/requirement-1 8a4e181a714e9296 coordinator
+sec-error-handling-and-language-extensions/requirement-2 08f8ed8ce2753d25 coordinator
 sec-error-handling-and-language-extensions/requirement-3 bf366c2ba051e5e9 parser
 sec-error-handling-and-language-extensions/requirement-4 ed336c3be4c22656 parser
 sec-error-handling-and-language-extensions/requirement-5 24716c733bd39eb7 parser
@@ -1385,7 +1385,7 @@ sec-pattern-notation/prose-2 0e247833857681b1 machine
 sec-pattern-notation/prose-3 db079aea1e51f8c1 machine
 sec-pattern-semantics/prose-1 3e25a326cd8d0cf8 intl
 sec-pattern-semantics/prose-2 15615bd6cab34c85 machine
-sec-pattern-semantics/prose-3 4c3d98c48de92bea machine
+sec-pattern-semantics/prose-3 7d359f3654b23e0b coordinator
 sec-patterns-static-semantics-capturing-group-number/prose-1 7b423a8127e18ae5 intl
 sec-patterns-static-semantics-character-value/table-1/cell-1-5 67a7d3b93f351da5 machine
 sec-patterns-static-semantics-character-value/table-1/cell-2-5 3ad5188f268a5b93 machine
@@ -1747,7 +1747,7 @@ sec-source-text/prose-1 184be6d85910023a parser
 sec-speciesconstructor/requirement-1 af0ef0a7df4543eb machine
 sec-standard-object/prose-1 4b2e50ae3bd2e3fb machine
 sec-static-semantic-rules/definition-1 f16906a260859da4 machine
-sec-static-semantic-rules/definition-2 d1f5ad67b9e101e7 machine
+sec-static-semantic-rules/definition-2 66aa969c9f365fd1 coordinator
 sec-static-semantic-rules/prose-1 f6f0cfa7a23a5a4e machine
 sec-static-semantics-allprivateidentifiersvalid/prose-1 4bf013dcd89a2bae parser
 sec-static-semantics-contains/prose-1 b2de2f6d10579a6b machine
