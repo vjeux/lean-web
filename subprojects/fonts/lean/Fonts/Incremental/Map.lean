@@ -112,6 +112,8 @@ structure Client where
   comparesLate : Bool := false
   /-- An entry whose patch was applied before stays in the list (§4.3, step 5), and when it is the one to be selected of those that invalidate others, none of these is applied any more. -/
   keepsApplied : Bool := false
+  /-- When patches have come, the entry is selected anew among those whose patch is there, which can be another one than the one that was selected when they were asked for (§4.3, steps 8 to 10). -/
+  selectsAgain : Bool := false
   /-- A patch that can't be loaded ends the extension, whether it is the next one or was only asked for besides, though the client "may continue trying" ("Handle errors"). -/
   givesUp : Bool := false
   /-- All patches of glyphs that are left are applied in one pass, and of several with the same glyph the first one counts. By the order of the text (§4.3, step 8) it is the last one. A pass after which no
@@ -121,8 +123,8 @@ deriving Repr, DecidableEq, Inhabited
 
 /-- Chromium 159, whose client for incremental fonts is fontations' `incremental-font-transfer` 0.10.0 with a loop around it (`ift_patcher.rs`). -/
 def chromium : Client :=
-  { asksFor := .together, halvesTowardsZero := true, removesAll := true, takesLargest := true, writesAnew := true, takesSecondAlone := true, comparesLate := true, keepsApplied := true, givesUp := true,
-    appliesAtOnce := true }
+  { asksFor := .together, halvesTowardsZero := true, removesAll := true, takesLargest := true, writesAnew := true, takesSecondAlone := true, comparesLate := true, keepsApplied := true, selectsAgain := true,
+    givesUp := true, appliesAtOnce := true }
 
 /-- How much the last identifier grows by (§5.3, `entryIdDelta`). -/
 def Client.half (client : Client) (delta : Int) : Int := if client.halvesTowardsZero then Int.tdiv delta 2 else delta / 2

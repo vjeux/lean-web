@@ -221,6 +221,31 @@ def twoTables : ByteArray × (ByteArray → Loaded) :=
     else if url = urlOf 2 then some (writeGlyphKeyed Woff.Test.brotliOf 1 { glyphIds := [1], tables := [.of "gvar"], data := [[varying.2]] }) else none)
 where start_ : ByteArray := start
 
+/-- A font without glyphs with a patch of tables for A and, by its second map, one of glyphs. The first one, 3, brings a map whose second entry has its own address again, and behind it that of the first entry, 2. That
+one brings a map with one entry that would take the use of all others, and whose address is that of a patch that was applied. -/
+def selecting : ByteArray × (ByteArray → Loaded) :=
+  let map (id format : Nat) (entries : List (List Nat)) := writeMap id format (templateOf "p" 128) (entries.map fun ids => { definition := { codePoints := .of [0x41] }, ids := ids.map .number })
+  let whole (data : ByteArray) := (Tag.of "IFT ", 1, data.size, Woff.Test.brotliOf data)
+  let font := Except.toOption (do
+    let f ← Font.ofFile start
+    let tables := (← tablesOf f).filter (·.1 ≠ .of "IFT ")
+    return fontWith f.sfntVersion (tables ++ [(.of "IFT ", map 1 1 [[3]]), (.of "IFTX", map 9 3 [[8]])])) |>.getD .empty
+  (font, fun url =>
+    if url = urlOf 3 then some (writeTableKeyed 1 [whole (map 2 2 [[2], [3, 2]])])
+    else if url = urlOf 2 then some (writeTableKeyed 2 [whole (map 3 1 [[2]])])
+    else if url = urlOf 8 then some (writeGlyphKeyed Woff.Test.brotliOf 9 { glyphIds := [1], tables := [.of "glyf"], data := [[dataOf 1]] }) else none)
+
+/-- spec 064 FR25: Chromium's client selects an entry again when patches have come. It was about to apply the patch of glyphs, and finds another patch of tables first, behind which that one is of no use. A client that
+applies what it has selected has the glyph, and so has that of the text, which never comes to an entry whose patch was applied. -/
+def selected_when_patches_have_come : Bool :=
+  let (font, load) := selecting
+  let ends (client : Client) := let (p, end_) := extend load (.some { codePoints := .of [0x41] }) 20 { font, client }; (p.asked, end_, (outlines p.font)[1]!)
+  let whole := (outlines triangles)[1]!
+  ends chromium = ([3, 8, 2].map urlOf, .complete, some {}) && ends { chromium with selectsAgain := false } = ([3, 8, 2].map urlOf, .complete, whole) &&
+    ends {} = ([3, 2, 8].map urlOf, .complete, whole)
+
+#guard selected_when_patches_have_come
+
 /-- spec 064 FR25: an encoding is consistent when every order ends with the same tables (§7, 2), wherever they are in the file: two patches for different tables, and two for A and for B whose intersections are within
 no other one, so that either can be selected (§4.4, step 4). When the second way ends with another table it is not. -/
 def orders_of_patches : Bool :=

@@ -276,6 +276,7 @@ def extend (load : ByteArray → Loaded) (target : Target) : (fuel : Nat) → Pr
         else extend load target fuel p
     | .ok (some choice) =>
       if p.client.givesUp && choice.ask.any fun u => (load u).isNone then ({ p with asked := p.asked ++ choice.ask }, .failed (.broken "a patch that could not be loaded"))
+      else if p.client.selectsAgain && !choice.ask.isEmpty then extend load target fuel { p with asked := p.asked ++ choice.ask }
       else match p.add choice load with
         | .error e => ({ p with asked := p.asked ++ choice.ask }, .failed e)
         | .ok p => extend load target fuel p
