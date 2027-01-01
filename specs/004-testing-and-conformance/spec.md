@@ -138,6 +138,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `a_step_in_its_place_opens_only_what_it_names` | integration, unit |
 | FR10 | `a_step_runs_beside_another` | integration, unit |
 | FR10 | `a_step_that_fails_late_says_how_long_it_takes` | integration, unit |
+| FR10 | `a_step_that_runs_again_says_why` | integration, unit |
 | FR10 | `a_step_that_waits_lets_others_pass` | integration, unit |
 | FR10 | `absent_slices_are_left_out_when_asked` | integration, unit |
 | FR10 | `an_input_runs_what_reads_it` | integration, unit |

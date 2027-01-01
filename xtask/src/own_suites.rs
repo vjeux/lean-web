@@ -265,14 +265,20 @@ impl OwnSuite {
         let (Some(given), Some((inside, _made))) = (given, inside) else {
             return Ok(Verdict::pass_if(is_good(&self.summary(repo, call, set.name)?)));
         };
-        let number = given.number(repo, &tree, &format!("{} {} {:?}", self.name, set.name, self.entry))?;
+        let parts = given.parts(repo, &tree, &format!("{} {} {:?}", self.name, set.name, self.entry))?;
+        let number = parts.as_ref().map(passed::Parts::number);
         if let Some(before) = number.as_ref().and_then(|number| passed::of(repo, &self.name, number)) {
             println!("{}", before.show(&self.name));
             return Ok(Verdict::Pass);
         }
+        let each = parts.as_ref().map(passed::Parts::each).unwrap_or_default();
+        // What runs again says why, so that whoever reads a landing knows whether that is right.
+        if let Some(why) = passed::why_again(repo, &self.name, &each) {
+            println!("{why}");
+        }
         let summary = self.summary(repo, inside, set.name)?;
         if let Some(number) = number.filter(|_| is_good(&summary)) {
-            passed::keep(repo, &self.name, &number, &suites::origin(repo), &summary.says())?;
+            passed::keep(repo, &self.name, &number, &suites::origin(repo), &summary.says(), each)?;
         }
         Ok(Verdict::pass_if(is_good(&summary)))
     }

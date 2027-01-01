@@ -36,6 +36,9 @@ pub struct Passed {
     pub time: u64,
     /// How it went, for whoever reads the landing that takes this.
     pub said: String,
+    /// A number for each part of what it could open, by the part's name, so that a landing that runs it again can say which are other ones.
+    #[serde(default)]
+    pub parts: BTreeMap<String, String>,
 }
 
 /// All that decides how a step ends, each part with its name.
@@ -50,6 +53,56 @@ impl Parts {
     pub fn number(&self) -> String {
         answers::number_of_parts(&self.0)
     }
+
+    /// A number for each part by itself.
+    pub fn each(&self) -> BTreeMap<String, String> {
+        self.0
+            .iter()
+            .map(|(name, text)| (name.clone(), answers::number_of_parts(&[(name.clone(), text.clone())])))
+            .collect()
+    }
+}
+
+/// Why a step runs again, by what differs from the last time that it passed here: the parts that are other ones, new or gone, at most a few of each; none where it never passed.
+pub fn why_again(repo: &Repo, step: &str, parts: &BTreeMap<String, String>) -> Option<String> {
+    let last = last_of(repo, step)?;
+    let other: Vec<&str> = parts
+        .iter()
+        .filter(|(name, number)| last.parts.get(*name).is_some_and(|old| old != *number))
+        .map(|(name, _)| name.as_str())
+        .collect();
+    let new: Vec<&str> =
+        parts.keys().filter(|name| !last.parts.contains_key(*name)).map(String::as_str).collect();
+    let gone: Vec<&str> =
+        last.parts.keys().filter(|name| !parts.contains_key(*name)).map(String::as_str).collect();
+    let shown = |what: &str, all: &[&str]| -> Option<String> {
+        let more = if all.len() > SHOWN { format!(" and {} more", all.len() - SHOWN) } else { String::new() };
+        (!all.is_empty()).then(|| {
+            format!("{what} {}{more}", all.iter().take(SHOWN).copied().collect::<Vec<_>>().join(", "))
+        })
+    };
+    let all: Vec<String> =
+        [shown("other:", &other), shown("new:", &new), shown("gone:", &gone)].into_iter().flatten().collect();
+    let all = if all.is_empty() { "nothing that its record names".to_string() } else { all.join("; ") };
+    Some(format!(
+        "{step} runs again: since it passed at {} ({}), {all}",
+        last.commit,
+        clock::minute_of(last.time)
+    ))
+}
+
+/// So many parts are named of each kind.
+const SHOWN: usize = 6;
+
+/// How the step passed the last time here, whatever its number was.
+fn last_of(repo: &Repo, step: &str) -> Option<Passed> {
+    let place = place_of(repo, step);
+    let newest = std::fs::read_dir(&place)
+        .ok()?
+        .flatten()
+        .filter(|entry| !entry.file_name().to_string_lossy().starts_with('.'))
+        .max_by_key(|entry| entry.metadata().and_then(|own| own.modified()).ok())?;
+    serde_json::from_str(&std::fs::read_to_string(newest.path()).ok()?).ok()
 }
 
 fn place_of(repo: &Repo, step: &str) -> PathBuf {
@@ -63,8 +116,16 @@ pub fn of(repo: &Repo, step: &str, number: &str) -> Option<Passed> {
 }
 
 /// Keep that it has passed now.
-pub fn keep(repo: &Repo, step: &str, number: &str, commit: &str, said: &str) -> Result<()> {
-    let passed = Passed { commit: commit.to_string(), time: clock::seconds()?, said: said.to_string() };
+pub fn keep(
+    repo: &Repo,
+    step: &str,
+    number: &str,
+    commit: &str,
+    said: &str,
+    parts: BTreeMap<String, String>,
+) -> Result<()> {
+    let passed =
+        Passed { commit: commit.to_string(), time: clock::seconds()?, said: said.to_string(), parts };
     answers::keep(&place_of(repo, step), number, &serde_json::to_string(&passed)?)
 }
 
@@ -90,8 +151,9 @@ pub struct Opens {
 }
 
 impl Opens {
-    /// A number for all of it, for the step that is called so, the programs that it finds on the machine, and this program, which starts it. None where nobody knows one: an input has no hash beside it.
-    pub fn number(&self, repo: &Repo, tree: &Tree, step: &str) -> Result<Option<String>> {
+    /// All that decides how a step ends, for the step that is called so, the programs that it finds on the machine, and this program, which starts it, each with its name. None where nobody knows
+    /// one: an input has no hash beside it.
+    pub fn parts(&self, repo: &Repo, tree: &Tree, step: &str) -> Result<Option<Parts>> {
         let mut parts = Parts::default();
         parts.add("the step", step);
         for directory in &self.inputs {
@@ -126,7 +188,7 @@ impl Opens {
         parts.add("cargo xtask", reach::number_of_modules(tree, &["own_suites", "passed"]));
         parts.add("its packages", reach::number_of_packages(tree, reach::TOOLS)?);
         parts.add("the machine", of_the_machine());
-        Ok(Some(parts.number()))
+        Ok(Some(parts))
     }
 
     /// Where a step runs that opens this. An input is there by the name by which the step is told of it, also where all of them are behind a link that leads out of the checkout.
@@ -358,6 +420,33 @@ mod tests {
         }
     }
 
+    /// spec 004 FR10: a step that runs again in a landing says which of the parts of what it can open are other ones than when it passed here the last time, or new, or gone; one that never passed says nothing.
+    #[test]
+    fn a_step_that_runs_again_says_why() {
+        let scratch = Scratch::new("why-again");
+        let repo = &scratch.0;
+        let parts = |all: &[(&str, &str)]| {
+            let mut own = Parts::default();
+            all.iter().for_each(|(name, text)| own.add(*name, *text));
+            own
+        };
+        let before = parts(&[("cargo xtask", "1"), ("tests/profiles/png/a.case", "a"), ("the machine", "m")]);
+        assert_eq!(why_again(repo, "images/png", &before.each()), None);
+        keep(repo, "images/png", &before.number(), "abc", "3 runs", before.each()).unwrap();
+        let now = parts(&[("cargo xtask", "2"), ("tests/profiles/png/b.case", "b"), ("the machine", "m")]);
+        let said = why_again(repo, "images/png", &now.each()).unwrap();
+        assert!(said.starts_with("images/png runs again: since it passed at abc ("), "{said}");
+        assert!(
+            said.ends_with(
+                "other: cargo xtask; new: tests/profiles/png/b.case; gone: tests/profiles/png/a.case"
+            ),
+            "{said}"
+        );
+        assert!(
+            why_again(repo, "images/png", &before.each()).unwrap().ends_with("nothing that its record names")
+        );
+    }
+
     /// spec 004 FR10: a step that passed is known by its number, and by that of no other step.
     #[test]
     fn what_has_passed_is_known_by_its_number() {
@@ -370,7 +459,7 @@ mod tests {
         };
         let (one, two) = (parts("1"), parts("2"));
         assert!(of(repo, "pdf/pages", &one).is_none());
-        keep(repo, "pdf/pages", &one, "abc", "3 runs").unwrap();
+        keep(repo, "pdf/pages", &one, "abc", "3 runs", BTreeMap::new()).unwrap();
         let passed = of(repo, "pdf/pages", &one).unwrap();
         assert_eq!((passed.commit.as_str(), passed.said.as_str()), ("abc", "3 runs"));
         assert!(of(repo, "pdf/pages", &two).is_none() && of(repo, "pdf/files", &one).is_none());
