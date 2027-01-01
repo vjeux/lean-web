@@ -1,0 +1,8 @@
+# A media type is that of the representation with its codings undone (RFC 9110 §8.3), so this is a file within a file. WebKit takes it that the server means the file itself.
+
+body gzip 1f8b08000000000000fff348cdc9c907008289d1f705000000 as application/gzip
+
+standard, chromium, firefox:
+done 48656c6c6f
+webkit:
+done 1f8b08000000000000fff348cdc9c907008289d1f705000000

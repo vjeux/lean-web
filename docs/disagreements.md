@@ -491,6 +491,7 @@ What the browsers make of the body of a response that is not what its codings sa
 | `rfc9110/gzip-of-nothing` | the same of a body without a byte | the same | |
 | `rfc9110/gzip-that-is-a-text` | the same of a body that is no gzip member | Chromium and Firefox fail, and WebKit gives it as it came | |
 | `rfc9110/gzip-in-capitals` | “All content codings are case-insensitive” (§8.4.1) | WebKit knows `gzip`, `x-gzip`, `deflate` and `br` only in small letters, and gives a body with another name as it came | |
+| `rfc9110/gzip-that-is-a-gzip-file` | the media type is that of a body without its codings (§8.3, §8.4) | WebKit gives a body as it came whose only coding is `gzip` or `x-gzip` and whose media type is `application/gzip` or `application/x-gzip`, with any parameters and in any letters. Chromium and Firefox undo it | |
 | `rfc9110/deflate-without-its-wrapper` | `deflate` is a zlib stream, and a note says that some send a stream of DEFLATE without that wrapper (§8.4.1.2) | all three take a stream of DEFLATE without it | |
 | `rfc9110/deflate-without-its-wrapper-and-more` | the same, with bytes behind it | all three take it, and don't look at them | |
 | `rfc9110/deflate-with-another-adler32` | a zlib stream whose ADLER32 is not that of the data is wrong (RFC 1950 §2.2) | Chromium and Firefox fail, and WebKit gives the body as it came | |

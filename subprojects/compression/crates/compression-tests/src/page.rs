@@ -35,6 +35,9 @@ pub struct Case {
     /// The codings of a response's body, in the order in which they were applied.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub codings: Vec<String>,
+    /// The media type of that body, `application/octet-stream` when a case has none.
+    #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
+    pub media_type: Option<String>,
     /// What the browser has for `dcb` and `dcz`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dictionary: Option<Hex>,
@@ -171,7 +174,8 @@ impl Page {
             (None, Some(format)) => json!({ "format": format, "chunks": case.cut() }),
             (None, None) => {
                 self.number += 1;
-                let body = Response::new("application/octet-stream", case.data.0.clone())
+                let media_type = case.media_type.as_deref().unwrap_or("application/octet-stream");
+                let body = Response::new(media_type, case.data.0.clone())
                     .with("Content-Encoding", case.codings.join(", "));
                 self.head = body.head().len();
                 let mut there = self.there.lock().unwrap_or_else(PoisonError::into_inner);

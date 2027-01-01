@@ -47,7 +47,7 @@ What is no stream by itself has a format and an answer of its own:
 * `"negotiation"` has an `"offer"`, and the `"response"` to it if there is one: parameters, each `[<name>, <value or null>]`. The answer is
   what a server says to the offer, and what the client makes of the response (§7.1).
 * `"dcb"` and `"dcz"` are bodies (RFC 9842) with their `"dictionary"` and its `"hash"`.
-* `"body"` is the body of a response with its `"codings"`, and a `"dictionary"` with its `"hash"` if there is one. It takes the rules `"chromium"`,
+* `"body"` is the body of a response with its `"codings"`, and its media type (`"type"`), and a `"dictionary"` with its `"hash"`, if there is one. It takes the rules `"chromium"`,
   `"firefox"` and `"webkit"`, with `"inPieces": true` when not all of it is there at the beginning, and `"first"` with how many bytes of it come with the head
   of the response.
 * Zstandard by the rules `"reference"` is what the reference decoder makes of a frame that comes in pieces, or, with `"atOnce": true`, that it decodes at once; and by
@@ -322,6 +322,7 @@ def respond (request : Json) : Except String (IO Json) := do
   | "body" =>
     let codings ← items "codings" Json.str? request
     let hash ← optional "hash" Json.hex? request
+    let mediaType ← optional "type" Json.str? request
     let rules : Coding.Rules := match named with
       | "chromium" => .chromium
       | "firefox" => .firefox
@@ -335,7 +336,7 @@ def respond (request : Json) : Except String (IO Json) := do
       comesFirst := comesFirst.getD rules.comesFirst
       isFast := !isSet "slow" request
       reference }
-    answer (Coding.decode codings · limits rules (dictionary.map fun content => { content, hash := hash.getD .empty }))
+    answer (Coding.decode codings · limits rules (dictionary.map fun content => { content, hash := hash.getD .empty }) mediaType)
   | "xxhash" => let digits ← digest request data; return pure (.obj [("digest", .str digits)])
   | "lzw" =>
     let size ← request.get "size" Json.nat?

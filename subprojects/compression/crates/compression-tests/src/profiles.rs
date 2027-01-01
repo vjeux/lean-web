@@ -3,7 +3,7 @@
 //!
 //! An input is a line with a format, a stream, and a dictionary if there is one: `zstd 28b5… with 3132…`; one of Brotli with shared dictionaries, each
 //! bytes or a stream of RFC 9841 §5: `brotli-shared 82… with raw 6162, stream 9100…`; the body of a response with its content codings, as its header has them
-//! but without spaces: `body gzip,br 0b02…`, and `body dcb ff44… with 6162` with a dictionary; a file in the framing format of RFC 9841 §8: `brotli-file 910a…`; or the
+//! but without spaces: `body gzip,br 0b02…`, `body gzip 1f8b… as application/gzip` with its media type, and `body dcb ff44… with 6162` with a dictionary; a file in the framing format of RFC 9841 §8: `brotli-file 910a…`; or the
 //! images of a GIF, each with its minimum code size, how many values it has, and its codes: `gif 2 3 4c2a05, 2 2 8c05`. A profile gives a line, or one for each image or
 //! resource of a file. A stream is `done` with its output, or an `error`, whose name only the text's own profile has, because implementations have other ones. An image has its
 //! values, up to an error, and nobody sees the rest.
@@ -73,6 +73,10 @@ impl Input {
         }
         if format == "body" {
             let (codings, rest) = rest.split_once(' ').unwrap_or((rest, ""));
+            let (rest, media_type) = match rest.split_once(" as ") {
+                Some((rest, media_type)) => (rest, Some(media_type.to_string())),
+                None => (rest, None),
+            };
             let (data, dictionary) = match rest.split_once(" with ") {
                 Some((data, dictionary)) => (data, Some(Hex(read_hex(dictionary)?))),
                 None => (rest, None),
@@ -80,6 +84,7 @@ impl Input {
             let codings = codings.split(',').map(str::to_string).collect();
             return Ok(Input::Body(page::Case {
                 codings,
+                media_type,
                 dictionary,
                 data: Hex(read_hex(data)?),
                 ..page::Case::default()

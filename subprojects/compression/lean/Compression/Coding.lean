@@ -67,6 +67,9 @@ structure Rules where
   /-- Whether a name counts only in small letters, though "All content codings are case-insensitive" (RFC 9110 §8.4.1). -/
   hasCases : Bool := false
   unknown : Unknown := .leaves
+  /-- Whether a body is given as it came whose only coding is `gzip` and whose media type says that it is a gzip file: some servers name the coding of a file that they send
+  as it is. The texts have no such rule. -/
+  keepsFiles : Bool := false
   /-- How many codings a body may have, and what becomes of one with more. -/
   most : Option (Nat × TooMany) := none
   /-- The rules of the decoder for `gzip` and `deflate`. -/
@@ -170,6 +173,7 @@ def Rules.webkit : Rules where
   deflate := .zlib
   isKnown := fun coding => coding matches .gzip | .deflate | .br
   hasCases := true
+  keepsFiles := true
   hasMembers := false
   takesCut := true
   ignoresRest := true
@@ -496,12 +500,18 @@ def undoIn (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : 
 def Rules.named (rules : Rules) (name : String) : Option Coding :=
   if rules.hasCases ∧ name.toLower ≠ name then none else (Coding.named name).filter rules.isKnown
 
-/-- The codings that a recipient undoes of those with these names, or why it does not begin. -/
-def Rules.known (rules : Rules) (names : List String) : Except Error (List Coding) :=
+/-- Whether the media type of a body, as its header has it, is that of a gzip file. Its parameters don't count, nor do the cases of its letters. -/
+def isGzipFile (mediaType : String) : Bool :=
+  let essence := ((mediaType.takeWhile (· != ';')).trimAscii.toString).toLower
+  essence = "application/gzip" || essence = "application/x-gzip"
+
+/-- The codings that a recipient undoes of those with these names, or why it does not begin, by the media type of the body if it has one. -/
+def Rules.known (rules : Rules) (names : List String) (mediaType : Option String := none) : Except Error (List Coding) :=
   let named (names : List String) := match rules.unknown with
     | .leaves => (names.mapM rules.named).getD []
     | .passes => names.filterMap rules.named
-  match rules.most with
+  if rules.keepsFiles ∧ named names = [.gzip] ∧ mediaType.any isGzipFile then .ok []
+  else match rules.most with
   | none => .ok (named names)
   | some (most, .cuts) => .ok (named (names.take most))
   | some (most, .fails) => if most < (named names).length then .error .tooMany else .ok (named names)
@@ -509,8 +519,8 @@ def Rules.known (rules : Rules) (names : List String) : Except Error (List Codin
 /-- What a body is without its codings, which come "in the order in which they were applied" (RFC 9110 §8.4), so the last one is undone first. The output
 before an error is there, because whoever reads the body while it comes sees it; the error is then the one of the coding that was applied last. -/
 def decode (names : List String) (body : ByteArray) (limits : Limits := {}) (rules : Rules := .standard)
-    (dictionary : Option DictionaryCoding.Raw := none) : Decoded Error :=
-  match (rules.known names).map List.reverse with
+    (dictionary : Option DictionaryCoding.Raw := none) (mediaType : Option String := none) : Decoded Error :=
+  match (rules.known names mediaType).map List.reverse with
   | .error e => ⟨.empty, 0, .error e⟩
   | .ok [] => ⟨body, body.size, .done⟩
   | .ok (last :: codings) =>

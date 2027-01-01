@@ -48,6 +48,22 @@ const CODINGS: [(&str, Format); 13] = [
     ("identity", Format::Gzip),
 ];
 
+/// The media types of bodies: two that say of a body in `gzip` that it is a file, which WebKit then gives as it came, as they are written and not quite so, and others.
+const MEDIA_TYPES: [&str; 12] = [
+    "application/gzip",
+    "application/x-gzip",
+    "application/gzip; charset=utf-8",
+    "application/gzip ;x",
+    "Application/GZIP",
+    "application/x-gzip;",
+    "application/gzip2",
+    "application/x-gunzip",
+    "application/x-compress",
+    "text/html",
+    "text/plain; application/gzip",
+    "application/gzip, text/plain",
+];
+
 /// The first bytes of the codings with a dictionary (RFC 9842 §4, §5).
 const DCB: [u8; 4] = [0xff, 0x44, 0x43, 0x42];
 const DCZ: [u8; 8] = [0x5e, 0x2a, 0x4d, 0x18, 0x20, 0, 0, 0];
@@ -280,6 +296,9 @@ pub enum Comes {
 /// What the library is asked about a body, by the rules of a browser or of the text.
 pub fn request(case: &Case, rules: &str, comes: Comes) -> serde_json::Value {
     let mut request = json!({ "format": "body", "codings": case.codings, "data": case.data, "rules": rules });
+    if let Some(media_type) = &case.media_type {
+        request["type"] = json!(media_type);
+    }
     if comes != Comes::Whole {
         request["inPieces"] = json!(true);
     }
@@ -355,7 +374,8 @@ impl compare::Sides for Sides {
                     body = damage(random, &body);
                 }
             }
-            Case { codings, data: Hex(body), ..Case::default() }
+            let media_type = random.percent(25).then(|| random.pick(&MEDIA_TYPES).to_string());
+            Case { codings, media_type, data: Hex(body), ..Case::default() }
         };
         let compared = self.compare(&case)?;
         Ok((case, compared))

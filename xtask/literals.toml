@@ -133,6 +133,8 @@
 "black/white" = "OpenType's page about `EBLC`, the table of bit depths: what 1 stands for"
 "not correctly formed" = "our word for an SVGViewSpec that isn't as the grammar of SVG 1.1 §17.3.2 has it, whose text asks for \"a correctly formed\" fragment"
 "preserves alpha" = "our name for what Filter Effects 1 §9.9 calls `preserveAlpha`, whether a convolution leaves the alpha as it is"
+"application/gzip" = "RFC 6713 §3, which registers the media type; WebKit's library has it beside `application/x-gzip`, of the types whose body it gives as it came"
+"gzip-file" = "of our own questions to `lean-web-compression`: members one after the other, as RFC 1952 §2.2 has them in a file"
 
 [numbers]
 "3141592653589793" = "π to 15 places behind the point, as many as a number of 64 bits keeps: for the cosine of ISO 32000-2, 13.6.3.2"

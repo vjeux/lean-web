@@ -27,8 +27,8 @@ def sized (log size : Nat) : ByteArray :=
   ⟨([0x28, 0xB5, 0x2F, 0xFD, 0x80, ((log - 10) * 8).toUInt8] ++ bytes size 4 ++ bytes (size * 8 + 3) 3 ++ [0x61]).toArray⟩
 
 /-- What a recipient gets, or nothing when it fails. -/
-def get (rules : Rules) (names : List String) (body : ByteArray) (dictionary : Option DictionaryCoding.Raw := none) : Option ByteArray :=
-  let d := decode names body {} rules dictionary
+def get (rules : Rules) (names : List String) (body : ByteArray) (dictionary : Option DictionaryCoding.Raw := none) (mediaType : Option String := none) : Option ByteArray :=
+  let d := decode names body {} rules dictionary mediaType
   if d.ended = .done then some d.output else none
 
 /-- spec 062 FR16: what the texts and each browser make of each body: the rules by name, each with the case of `tests/profiles/` that shows it. -/
@@ -101,6 +101,19 @@ def headers_that_end_early : Bool :=
 
 #guard headers_that_end_early
 
+
+/-- spec 062 FR16: WebKit gives a body as it came whose only coding is `gzip` and whose media type is that of a gzip file (`gzip-that-is-a-gzip-file`). Parameters, spaces and cases don't count there; another type, a second coding or
+another one does. The others undo it. -/
+def gzip_files_that_say_what_they_are : Bool :=
+  let of (rules : Rules) (names : List String) (body : ByteArray) (mediaType : String) := get rules names body none (some mediaType)
+  let same := ["application/gzip", "application/x-gzip", "Application/GZIP", " application/gzip ;q=\"a\"", "application/x-gzip;"]
+  let others := ["application/gzip2", "application/x-gunzip", "text/plain; application/gzip", "application/gzip, text/plain", ""]
+  ["gzip", "x-gzip"].all (fun name =>
+    same.all (fun type => of .webkit [name] member type == some member && [Rules.standard, .chromium, .firefox].all fun rules => of rules [name] member type == some hello) &&
+    others.all fun type => of .webkit [name] member type == some hello) &&
+  of .webkit ["deflate"] zlib "application/gzip" == some hello && of .webkit ["br"] brotli "application/x-gzip" == some hello && of .webkit ["gzip", "gzip"] member "application/gzip" == some hello
+
+#guard gzip_files_that_say_what_they_are
 
 /-- spec 062 FR16: `dcb` and `dcz` in the browsers (`tests/profiles/rfc9842/`): Firefox looks neither at the hash nor at the header of `dcz`, and WebKit
 knows no dictionaries. -/
