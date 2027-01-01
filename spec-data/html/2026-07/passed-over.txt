@@ -135,3 +135,11 @@ IsInADocumentTreeInDom: what goes through the descendants of a `Document` finds 
   let $b = NamedElementsOfTheDocument(document, $a)
 Root: the same
   let $b = NamedElementsOfTheDocument(document, $a)
+PopFrom: the stack of execution contexts is ECMA-262's, whose own steps take from it
+  #removeContext($a)
+PushOnto: the stack of execution contexts is ECMA-262's, whose own steps put something there
+  #pushContext($a)
+SubDeserialization: the sentence says what the steps mean by a sub-deserialization, and `PerformTheDeserializationSteps` gives it to them
+  perform ? PerformTheDeserializationSteps(TheInterface($a.[[$f]]), $a, $b, $c, steps(given $g: return ? StructuredDeserialize($d, $c, $e)))
+SubSerialization: the sentence says what the steps mean by a sub-serialization, and `PerformTheSerializationSteps` gives it to them
+  else if IsASerializableObject($a) is true then perform ? PerformTheSerializationSteps($a.[[PrimaryInterface]], $a, $b, $c, steps(given $f: return ? StructuredSerializeInternal($d, $c, $e)))

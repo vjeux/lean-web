@@ -187,9 +187,35 @@ theorem arguments_by_name_and_place :
     is (called (.s u%"it") [.s u%"there", .n 3]) [.s u%"it", .s u%"there", .n 3] = true ∧ is (called (.s u%"it") [.s u%"there", .e n%"missing"]) [.s u%"it", .s u%"there"] = true ∧
     is (called (.s u%"it") [.s u%"there"]) [.s u%"it", .s u%"there"] = true := by decide +kernel
 
+/-! ## Passing objects to another realm (HTML §2.7) -/
+
+/-- What `PerformTheStepsGiven` goes on with, for the algorithm `Pass(thisObject, to, count)` and a Record with these fields: the arguments, or the parameter that gets none. -/
+def passed (fields : List (Name × V)) : Except Name (List V) := match M.alloc M.empty n%"Record" (fields.map fun (name, v) => (name, match v with | .n i => .math (.int i) | _ => .null)) with
+  | (arguments, σ) => match bindings (source [n%"Pass"]) 0 n%"PerformTheStepsGiven" [.alg n%"Pass", .record arguments] with
+    | some f => match f σ with
+      | .call _ args σ _ => .ok (args.map (show_ σ 2))
+      | .stop (.stuck _ _ name) => .error name
+      | _ => .error n%"something else"
+    | none => .error n%"no operation"
+
+/-- spec 020 FR2 (HTML §2.7.1 to §2.7.3): the steps that a text describes for an interface get what the sentence gives them by the names of their parameters, in the order that the text has them, and what it does not ask for is left
+out. A parameter that the sentence doesn't give stops the run with its name. An interface has these steps in its Record when the program has them. -/
+theorem steps_for_passing :
+    (match passed [(n%"count", .n 3), (n%"more", .n 4), (n%"to", .n 2), (n%"thisObject", .n 1)] with | .ok vs => sameAll vs [.n 1, .n 2, .n 3] | _ => false) = true ∧
+    (match passed [(n%"count", .n 3), (n%"thisObject", .n 1)] with | .error name => Nat.beq name n%"to" | _ => false) = true ∧
+    algorithmAt u%"Heir" [.field n%"transfer steps"] [n%"transfer steps of Heir"] = n%"transfer steps of Heir" ∧ algorithmAt u%"Heir" [.field n%"transfer steps"] = 0 ∧
+    algorithmAt u%"Base" [.field n%"deserialization steps"] [n%"deserialization steps of Base"] = n%"deserialization steps of Base" := by decide +kernel
+
+/-- spec 020 FR1 (HTML §2.7.3, step 22): the names of all that an object has, so that a clone can refuse one with “any internal slot other than” some. -/
+theorem names_of_what_an_object_has :
+    (match M.alloc M.empty n%"Object" [(n%"Prototype", .null), (n%"MapData", .null)] with
+      | (o, σ) => match ask (source []) n%"NamesOfWhatAnObjectHas" [.obj o] σ 0 with
+        | some (v, σ) => Web.InfraTest.same (show_ σ 2 v) (.xs [.e n%"Prototype", .e n%"MapData"])
+        | none => false) = true := by decide +kernel
+
 /-! ## IDL of its time -/
 
-idl_fragment withAliases := "[Exposed=Window, LegacyWindowAlias=(Matrix, Other)] interface New { }; [Exposed=Window] interface Matrix { };"
+idl_fragment withAliases :="[Exposed=Window, LegacyWindowAlias=(Matrix, Other)] interface New { }; [Exposed=Window] interface Matrix { };"
 
 /-- spec 020 FR2 (Web IDL §3.4.11): a window has an interface under its other names too, but for one that is the name of an interface. -/
 theorem other_names_of_an_interface :

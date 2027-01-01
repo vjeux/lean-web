@@ -77,16 +77,16 @@ $a.[[z coordinate]]
   $a's ⟦z coordinate⟧(#point-z-coordinate)
 ? CreateADOMMatrixFromADictionary($a)
   the result of invoking ⟦create a `DOMMatrix` from the dictionary⟧(#create-a-dommatrix-from-the-dictionary) $a
+? SubDeserialization($a)
+  the ⟦sub-deserialization⟧(html#sub-deserialization) of $a
+? SubSerialization($a)
+  the ⟦sub-serialization⟧(html#sub-serialization) of $a
 NewObject(TheInterface("DOMPoint"))
   a new ⟦`DOMPoint`⟧(#dompoint) object
 NewObject(TheInterface("DOMPointReadOnly"))
   a new ⟦`DOMPointReadOnly`⟧(#dompointreadonly)
 NewObject(TheInterface("DOMRectReadOnly"))
   a new ⟦`DOMRectReadOnly`⟧(#domrectreadonly)
-SubDeserialization($a)
-  the ⟦sub-deserialization⟧(html#sub-deserialization) of $a
-SubSerialization($a)
-  the ⟦sub-serialization⟧(html#sub-serialization) of $a
 false
   `false`
 true

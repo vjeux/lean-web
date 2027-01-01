@@ -199,6 +199,22 @@ def «InAscendingNumericalOrder» : Alg :=
                     [.return_ 0x010000 (.lit (.bool true))] [.return_ 0x010000 (.lit (.bool false))],
                   .return_ 0x0100 (.lit (.enum n%"unused"))]])] }
 
+def «TheExceptionBehaviorWhenNoneIsSaid» : Alg :=
+  { id := n%"TheExceptionBehaviorWhenNoneIsSaid",
+    clause := n%"invoke-a-callback-function",
+    params := [{ name := n%"callable" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is
+            (.field
+              (.call n%"WithoutAnnotations"
+                [.field (.field (.var n%"callable") n%"type") n%"return type"]) n%"kind")
+            (.lit (.enum n%"promise type"))) [.return_ 0x0100 (.lit (.enum n%"not supplied"))]
+          [.return_ 0x0100 (.lit (.string u%"rethrow"))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
 def «APromiseOfTheType» : Alg :=
   { id := n%"APromiseOfTheType",
     clause := n%"es-to-promise",

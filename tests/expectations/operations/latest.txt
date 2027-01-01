@@ -166,6 +166,3 @@ fail: “without alpha” shows {"alpha":false,"colorSpace":"srgb","colorType":"
 
 skip: unsupported: InnerConsiderSpeculativeLoadsSteps
   document/80
-
-skip: unsupported: SubSerialization
-  geometry/75

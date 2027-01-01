@@ -759,14 +759,6 @@ return TheHeightOfTheBitmap(thisObject.[[bitmap]])
 # rasterizer that has to, which renders a shape or an image with its style.
 
 [callers]
-TheImageDataInterfaceSerializationSteps: html#structuredserializeinternal
-TheImageBitmapInterfaceSerializationSteps: html#structuredserializeinternal
-TheImageDataInterfaceDeserializationSteps: html#structureddeserialize
-TheImageBitmapInterfaceDeserializationSteps: html#structureddeserialize
-TheImageBitmapInterfaceTransferSteps: html#structuredserializewithtransfer
-TheTransferStepsOfOffscreenCanvas: html#structuredserializewithtransfer
-TheImageBitmapInterfaceTransferReceivingSteps: html#structureddeserializewithtransfer
-TheTransferReceivingStepsOfOffscreenCanvas: html#structureddeserializewithtransfer
 WhenTheSizeOfACanvasIsSet: dom#concept-element-attributes-change-ext
 WhatACanvasRepresents: html#embedded-content-rendering-rules
 AsShownOnTheOutputDevice: html#embedded-content-rendering-rules
@@ -817,8 +809,6 @@ fill-and-stroke-styles/9: operation WhatIsRenderedOfAPattern(context, pattern, a
 text-styles:font-style-source-object: operation TheFontSourceOf(object)
 font-style-source-object: operation TheFontStyleSourceObjectOf(object)
 drawing-images:dom-context-2d-drawimage-3: operation DrawAnImage(thisObject, image, optional sx, optional sy, optional sw, optional sh, dx, dy, optional dw, optional dh): normal | throw
-sub-deserialization: operation SubDeserialization(subSerialized)
-sub-serialization: operation SubSerialization(subValue)
 dom-path2d-addpath: operation Path2D.addPath(a, path, transform)
 set-an-imagebitmaprenderingcontext's-output-bitmap: operation SetAnImageBitmapRenderingContextsOutputBitmap(context, optional bitmap)
 the-offscreencanvas-interface:offscreencanvas-16: operation TheTransferStepsOfOffscreenCanvas(value, dataHolder)

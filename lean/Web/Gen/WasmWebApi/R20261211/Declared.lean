@@ -15,7 +15,11 @@ idl_fragment declarations :=
 
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=
-  []
+  [
+    (n%"deserialization steps of Memory", n%"TheDeserializationStepsOfMemory"),
+    (n%"deserialization steps of Module", n%"TheDeserializationStepsOfModule"),
+    (n%"serialization steps of Memory", n%"TheSerializationStepsOfMemory"),
+    (n%"serialization steps of Module", n%"TheSerializationStepsOfModule")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

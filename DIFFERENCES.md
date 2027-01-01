@@ -145,6 +145,15 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule for the web above: the standards profile does what WPT asserts.
 - **Tests**: `window/CustomStateSet` in the suite `idl`; `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### A promise is taken out of the record that stands for it (Web IDL §3.2.24.1, react, step 5, and wait for all, step 9.4)
+
+- **The reference**: a promise is a PromiseCapability Record. To react to one asks the promise in it for its [[Realm]], and to wait for several gives PerformPromiseThen the record.
+- **Here** ([promise-of-a-capability](docs/spec-issues/promise-of-a-capability.md)): the realm is that of the function that resolves the promise, which was made with it, and PerformPromiseThen gets the promise. The corrections are in `spec-data/webidl/2026-09/corrections.txt`, and hold in every profile.
+- **Why**: no promise has a [[Realm]], so that read as written no reaction to a promise runs, and with it no stream.
+- **Browsers**: what `cancel()` of a stream gives, which is the promise of such a reaction, is fulfilled with *undefined* in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, and a pipe that a signal aborts, which waits for two promises, is rejected with the signal's reason (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_stream_is_read_to_its_end` and `a_pipe_is_aborted` in `lean/Run/StreamsTest.lean`.
+
 ## Encoding Standard
 
 ### The hooks for other standards take strings and byte sequences (Encoding §6 and §6.1), and three bytes are a queue with an end (§7.6)
@@ -392,6 +401,53 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, return the same object.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/document`, each time the same object, and a name of several.
+
+### The steps of a task and of a microtask have a realm (HTML §8.1.7.2, queue a global task, step 3, and queue a microtask, step 5; §8.1.4.4, clean up after running script, step 3)
+
+- **The reference**: such steps make exceptions "in the current realm" (Web IDL §3.14.3), and no execution context is on the stack while the event loop performs them, so there is none.
+- **Here** ([steps-without-a-realm](docs/spec-issues/steps-without-a-realm.md)): those of a global task run in the realm of its global object, and those of a microtask in the realm that was the current one when it was queued. The execution context for that does not keep a checkpoint away. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, a fetch that fails has no exception to reject its promise with.
+- **Browsers**: the exceptions of `fetch()` and of `AbortSignal.timeout()` of a frame are of the frame's realm in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, and so are the chunks that `tee()` copies in a microtask (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, `a_task_runs_on_behind_a_microtask`; `steps_of_microtasks_have_a_realm` in `lean/Run/StreamsTest.lean`.
+
+### A promise that is resolved in a job takes the current settings object for the incumbent one (HTML §8.1.6.6.6, HostMakeJobCallback, step 1)
+
+- **The reference**: the hook asks for the incumbent settings object, whose algorithm asserts that there is one. When the handler of a promise gives another promise, no script and no callback runs any more, and there is none.
+- **Here** ([no-incumbent-in-a-promise-job](docs/spec-issues/no-incumbent-in-a-promise-job.md)): the current settings object there. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: read as written, `p.then(() => q)` ends the run.
+- **Browsers**: none stops. Which settings object they take can be seen where the `then` of what a handler gives is a bound `postMessage`: Chromium 159.0.8154.112 gives that of the page around the two frames, Playwright's build 2413 of WebKit that of the window which gets the message, and in Firefox 162.0.2 no message comes (Jan 1 2027). No two agree, so this is the text's own nearest answer, and no profile has its browser's yet.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_handler_gives_a_promise` in `lean/Run/StreamsTest.lean`.
+
+### Eight slips in the steps of a structured clone (HTML §2.7.3, steps 12, 14.4, 17.4, 18.1 and 18.3; §2.7.6, steps 11, 14 and 15)
+
+- **The reference**: a clone of a RegExp has no [[RegExpRecord]]; the buffer of a view must have a [[Type]], which it has not yet when it is transferred; IsDataDescriptor is asked of *undefined*; an array's length is taken with a `?` from what returns no completion, and given to ArrayCreate as a Number; and two clones of one serialization share their bytes.
+- **Here** ([structured-clone-slips](docs/spec-issues/structured-clone-slips.md)): each as ECMA-262's own steps need it, and each buffer has its own copy of the bytes. The page has what shows it for each. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, a run ends at `structuredClone([])`, at a clone of `new Error()`, at one of a view whose buffer is transferred, and at the first `exec` of a cloned RegExp.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do all of these, and give two channels two buffers.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `values_are_cloned` and `buffers_are_cloned_and_transferred` in `lean/Run/StructuredTest.lean`. None deserializes one serialization twice yet: `BroadcastChannel` isn't there.
+
+## Streams Standard
+
+### Seven places that ask for something that isn't there (Streams §4.2.5, §4.5.3, §4.7.3, §4.8.3, §4.9.5, §9.1.1)
+
+- **The reference**: an iterator's steps read from *this*, where nothing is; four steps ask an `ArrayBuffer` for the [[ByteLength]] of its views, and one a view for its [[ArrayBuffer]]; and what cancels a byte stream of another text isn't given the reason.
+- **Here** ([streams-slips](docs/spec-issues/streams-slips.md)): each as the steps around it have it. The page has what shows it for each. The corrections are in `spec-data/streams/2026-08/corrections.txt`, and hold in every profile.
+- **Why**: read as written, `for await` over a stream stops at its first chunk, and every byte stream stops.
+- **All three browsers** go through a stream with `for await`, fill a request with `respond()`, and refuse empty views, a buffer that was transferred and one of another length, in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit (Jan 1 2027); the page has the runs.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `a_stream_is_iterated` and `byte_streams_are_filled_and_read` in `lean/Run/StreamsTest.lean`. No test cancels a byte stream of another text with a reason yet.
+
+### An argument `any` that nobody gives is *undefined* (Streams §4.2.4, §4.3.3, §4.6.3, §4.7.3, §5.2.4, §5.3.3, §5.4.3, §6.3.3)
+
+- **The reference**: eleven methods, among them `cancel()`, `abort()`, `write()`, `enqueue()` and `error()`, have an argument `optional any`, and their steps pass it on without asking whether it is there. Web IDL has “the special value “missing”” for it, which is no value of the language.
+- **Here** ([optional-any-without-a-value](docs/spec-issues/optional-any-without-a-value.md)): *undefined*. The corrections are in `spec-data/streams/2026-08/corrections.txt`, and hold in every profile.
+- **Why**: read as written, `stream.cancel()` ends the run.
+- **All three browsers** take *undefined* in each of the eleven places, in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit (Jan 1 2027); the page has the program.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `what_nobody_gives_is_undefined` in `lean/Run/StreamsTest.lean`.
 
 ## ECMA-262
 
@@ -2014,6 +2070,15 @@ The reference is the W3C's Candidate Recommendation Draft of Dec 11 2026, and fo
 - **Who does so**: all three engines, run on Dec 31 2026, and the suite asserts it (`wasm/jsapi/module/customSections.any.js`).
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### A clone of a module has its bytes (WebAssembly Web API §3, the serialization steps, step 2, and the deserialization steps, step 1)
+
+- **The reference**: the steps give the bytes to a sub-serialization, which takes a JavaScript value (HTML §2.7.3), and a byte sequence is none.
+- **Here** ([bytes-of-a-cloned-module](docs/spec-issues/bytes-of-a-cloned-module.md)): the bytes are kept as they are. The corrections are in `spec-data/wasm-web-api/20261211/corrections.txt`, and hold in every profile.
+- **Why**: read as written, `structuredClone(module)` ends the run.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, clone a module.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `objects_of_the_platform_are_cloned` in `lean/Run/StructuredTest.lean`.
 
 ### A source that is no `Response` rejects the promise (WebAssembly Web API, §2, “compile a potential WebAssembly response”, step 2)
 

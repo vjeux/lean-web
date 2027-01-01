@@ -1,0 +1,23 @@
+clause ws-default-controller-signal: The `signal` getter steps are:
+
+  operation get WritableStreamDefaultController.signal(thisObject)
+    return thisObject.[[abortController]].[[signal]]
+
+clause ws-default-controller-error: The `error`(_e_) method steps are:
+
+  operation WritableStreamDefaultController.error(thisObject, optional e)
+    let state = thisObject.[[stream]].[[state]]
+    if state is not "writable" then return ~unused~
+    perform ! WritableStreamDefaultControllerError(thisObject, e)
+
+clause ws-default-controller-private-abort: [[AbortSteps]](_reason_) implements the [[AbortSteps]] contract. It performs the following steps:
+
+  operation AbortStepsOfADefaultController(thisObject, reason): normal | throw
+    let result = ? thisObject.[[abortAlgorithm]].(reason)
+    perform ! WritableStreamDefaultControllerClearAlgorithms(thisObject)
+    return result
+
+clause ws-default-controller-private-error: [[ErrorSteps]]() implements the [[ErrorSteps]] contract. It performs the following steps:
+
+  operation ErrorStepsOfADefaultController(thisObject): normal | throw
+    perform ! ResetQueue(thisObject)

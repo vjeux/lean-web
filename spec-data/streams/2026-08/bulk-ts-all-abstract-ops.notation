@@ -1,0 +1,201 @@
+clause initialize-transform-stream: InitializeTransformStream(_stream_, _startPromise_, _writableHighWaterMark_, _writableSizeAlgorithm_, _readableHighWaterMark_, _readableSizeAlgorithm_) performs the following steps:
+
+  operation InitializeTransformStream(stream, startPromise, writableHighWaterMark, writableSizeAlgorithm, readableHighWaterMark, readableSizeAlgorithm): normal | throw
+    let startAlgorithm = steps(return startPromise)
+    let writeAlgorithm = closure(chunk)
+      return ! TransformStreamDefaultSinkWriteAlgorithm(stream, chunk)
+    let abortAlgorithm = closure(reason)
+      return ! TransformStreamDefaultSinkAbortAlgorithm(stream, reason)
+    let closeAlgorithm = closure()
+      return ! TransformStreamDefaultSinkCloseAlgorithm(stream)
+    set stream.[[writable]] = ! CreateWritableStream(startAlgorithm, writeAlgorithm, closeAlgorithm, abortAlgorithm, writableHighWaterMark, writableSizeAlgorithm)
+    let pullAlgorithm = closure()
+      return ! TransformStreamDefaultSourcePullAlgorithm(stream)
+    let cancelAlgorithm = closure(reason)
+      return ! TransformStreamDefaultSourceCancelAlgorithm(stream, reason)
+    set stream.[[readable]] = ! CreateReadableStream(startAlgorithm, pullAlgorithm, cancelAlgorithm, readableHighWaterMark, readableSizeAlgorithm)
+    set stream.[[backpressure]] = undefined; set stream.[[backpressureChangePromise]] = undefined
+    perform ! TransformStreamSetBackpressure(stream, true)
+    set stream.[[controller]] = undefined
+
+clause transform-stream-error: TransformStreamError(_stream_, _e_) performs the following steps:
+
+  operation TransformStreamError(stream, e): normal | throw
+    perform ! ReadableStreamDefaultControllerError(stream.[[readable]].[[controller]], e)
+    perform ! TransformStreamErrorWritableAndUnblockWrite(stream, e)
+
+clause transform-stream-error-writable-and-unblock-write: TransformStreamErrorWritableAndUnblockWrite(_stream_, _e_) performs the following steps:
+
+  operation TransformStreamErrorWritableAndUnblockWrite(stream, e): normal | throw
+    perform ! TransformStreamDefaultControllerClearAlgorithms(stream.[[controller]])
+    perform ! WritableStreamDefaultControllerErrorIfNeeded(stream.[[writable]].[[controller]], e)
+    perform ! TransformStreamUnblockWrite(stream)
+
+clause transform-stream-set-backpressure: TransformStreamSetBackpressure(_stream_, _backpressure_) performs the following steps:
+
+  operation TransformStreamSetBackpressure(stream, backpressure): normal | throw
+    assert stream.[[backpressure]] is not backpressure
+    if stream.[[backpressureChangePromise]] is not undefined then perform Resolve(stream.[[backpressureChangePromise]], undefined)
+    set stream.[[backpressureChangePromise]] = ? ANewPromise(stream.[[Realm]])
+    set stream.[[backpressure]] = backpressure
+
+clause transform-stream-unblock-write: TransformStreamUnblockWrite(_stream_) performs the following steps:
+
+  operation TransformStreamUnblockWrite(stream): normal | throw
+    if stream.[[backpressure]] is true then perform ! TransformStreamSetBackpressure(stream, false)
+
+clause set-up-transform-stream-default-controller: SetUpTransformStreamDefaultController(_stream_, _controller_, _transformAlgorithm_, _flushAlgorithm_, _cancelAlgorithm_) performs the following steps:
+
+  operation SetUpTransformStreamDefaultController(stream, controller, transformAlgorithm, flushAlgorithm, cancelAlgorithm): normal | throw
+    assert stream is an Object with slot [[TransformStream]]
+    assert stream.[[controller]] is undefined
+    set controller.[[stream]] = stream
+    set stream.[[controller]] = controller
+    set controller.[[transformAlgorithm]] = transformAlgorithm
+    set controller.[[flushAlgorithm]] = flushAlgorithm
+    set controller.[[cancelAlgorithm]] = cancelAlgorithm
+
+clause set-up-transform-stream-default-controller-from-transformer: SetUpTransformStreamDefaultControllerFromTransformer(_stream_, _transformer_, _transformerDict_) performs the following steps:
+
+  operation SetUpTransformStreamDefaultControllerFromTransformer(stream, transformer, transformerDict): normal | throw
+    let controller = NewObject(TheInterface("TransformStreamDefaultController"))
+    let transformAlgorithm = closure(chunk)
+      let result = Completion(TransformStreamDefaultControllerEnqueue(controller, chunk))
+      if result is a throw then return ? APromiseRejectedWith(result.[[Value]], stream.[[Realm]])
+      else return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+    let flushAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    let cancelAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    if Exists(transformerDict, "transform") is true then set transformAlgorithm = steps(given chunk: return ? InvokeACallbackFunction(transformerDict["transform"], « chunk, controller », TheExceptionBehaviorWhenNoneIsSaid(transformerDict["transform"]), transformer))
+    if Exists(transformerDict, "flush") is true then set flushAlgorithm = steps(return ? InvokeACallbackFunction(transformerDict["flush"], « controller », TheExceptionBehaviorWhenNoneIsSaid(transformerDict["flush"]), transformer))
+    if Exists(transformerDict, "cancel") is true then set cancelAlgorithm = steps(given reason: return ? InvokeACallbackFunction(transformerDict["cancel"], « reason », TheExceptionBehaviorWhenNoneIsSaid(transformerDict["cancel"]), transformer))
+    perform ! SetUpTransformStreamDefaultController(stream, controller, transformAlgorithm, flushAlgorithm, cancelAlgorithm)
+
+clause transform-stream-default-controller-clear-algorithms: TransformStreamDefaultControllerClearAlgorithms(_controller_) is called once the stream is closed or errored and the algorithms will not be executed any more. By removing the algorithm references it permits the transformer object to be garbage collected even if the `TransformStream` itself is still referenced. It performs the following steps:
+
+  operation TransformStreamDefaultControllerClearAlgorithms(controller): normal | throw
+    set controller.[[transformAlgorithm]] = undefined
+    set controller.[[flushAlgorithm]] = undefined
+    set controller.[[cancelAlgorithm]] = undefined
+
+clause transform-stream-default-controller-enqueue: TransformStreamDefaultControllerEnqueue(_controller_, _chunk_) performs the following steps:
+
+  operation TransformStreamDefaultControllerEnqueue(controller, chunk): normal | throw
+    let stream = controller.[[stream]]
+    let readableController = stream.[[readable]].[[controller]]
+    if ! ReadableStreamDefaultControllerCanCloseOrEnqueue(readableController) is false then throw TypeError
+    let enqueueResult = Completion(ReadableStreamDefaultControllerEnqueue(readableController, chunk))
+    if enqueueResult is a throw then
+      perform ! TransformStreamErrorWritableAndUnblockWrite(stream, enqueueResult.[[Value]])
+      return ThrowCompletion(stream.[[readable]].[[storedError]])
+    let backpressure = ! ReadableStreamDefaultControllerHasBackpressure(readableController)
+    if backpressure is not stream.[[backpressure]] then
+      assert backpressure is true
+      perform ! TransformStreamSetBackpressure(stream, true)
+
+clause transform-stream-default-controller-error: TransformStreamDefaultControllerError(_controller_, _e_) performs the following steps:
+
+  operation TransformStreamDefaultControllerError(controller, e): normal | throw
+    perform ! TransformStreamError(controller.[[stream]], e)
+
+clause transform-stream-default-controller-perform-transform: TransformStreamDefaultControllerPerformTransform(_controller_, _chunk_) performs the following steps:
+
+  operation TransformStreamDefaultControllerPerformTransform(controller, chunk): normal | throw
+    let transformPromise = ? controller.[[transformAlgorithm]].(chunk)
+    return ? React(transformPromise, ~not given~, closure(r))
+      perform ! TransformStreamError(controller.[[stream]], r)
+      return ThrowCompletion(r)
+
+clause transform-stream-default-controller-terminate: TransformStreamDefaultControllerTerminate(_controller_) performs the following steps:
+
+  operation TransformStreamDefaultControllerTerminate(controller): normal | throw
+    let stream = controller.[[stream]]
+    let readableController = stream.[[readable]].[[controller]]
+    perform ! ReadableStreamDefaultControllerClose(readableController)
+    let error = #newError(~TypeError~)
+    perform ! TransformStreamErrorWritableAndUnblockWrite(stream, error)
+
+clause transform-stream-default-sink-write-algorithm: TransformStreamDefaultSinkWriteAlgorithm(_stream_, _chunk_) performs the following steps:
+
+  operation TransformStreamDefaultSinkWriteAlgorithm(stream, chunk): normal | throw
+    assert stream.[[writable]].[[state]] is "writable"
+    let controller = stream.[[controller]]
+    if stream.[[backpressure]] is true then
+      let backpressureChangePromise = stream.[[backpressureChangePromise]]
+      assert backpressureChangePromise is not undefined
+      return ? React(backpressureChangePromise, closure(rest whatItIsGiven))
+        let writable = stream.[[writable]]
+        let state = writable.[[state]]
+        if state is "erroring" then return ThrowCompletion(writable.[[storedError]])
+        assert state is "writable"
+        return ! TransformStreamDefaultControllerPerformTransform(controller, chunk)
+    return ! TransformStreamDefaultControllerPerformTransform(controller, chunk)
+
+clause transform-stream-default-sink-abort-algorithm: TransformStreamDefaultSinkAbortAlgorithm(_stream_, _reason_) performs the following steps:
+
+  operation TransformStreamDefaultSinkAbortAlgorithm(stream, reason): normal | throw
+    let controller = stream.[[controller]]
+    if controller.[[finishPromise]] is not undefined then return controller.[[finishPromise]]
+    let readable = stream.[[readable]]
+    set controller.[[finishPromise]] = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let cancelPromise = ? controller.[[cancelAlgorithm]].(reason)
+    perform ! TransformStreamDefaultControllerClearAlgorithms(controller)
+    perform ? ReactInEitherCase(cancelPromise, closure())
+      if WasFulfilled(cancelPromise) is true then
+        if readable.[[state]] is "errored" then perform Reject(controller.[[finishPromise]], readable.[[storedError]])
+        else
+          perform ! ReadableStreamDefaultControllerError(readable.[[controller]], reason)
+          perform Resolve(controller.[[finishPromise]], undefined)
+      if WasRejected(cancelPromise) is true then let r = ReasonOfTheRejectedPromise(cancelPromise) and then
+        perform ! ReadableStreamDefaultControllerError(readable.[[controller]], r)
+        perform Reject(controller.[[finishPromise]], r)
+    return controller.[[finishPromise]]
+
+clause transform-stream-default-sink-close-algorithm: TransformStreamDefaultSinkCloseAlgorithm(_stream_) performs the following steps:
+
+  operation TransformStreamDefaultSinkCloseAlgorithm(stream): normal | throw
+    let controller = stream.[[controller]]
+    if controller.[[finishPromise]] is not undefined then return controller.[[finishPromise]]
+    let readable = stream.[[readable]]
+    set controller.[[finishPromise]] = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let flushPromise = ? controller.[[flushAlgorithm]].()
+    perform ! TransformStreamDefaultControllerClearAlgorithms(controller)
+    perform ? ReactInEitherCase(flushPromise, closure())
+      if WasFulfilled(flushPromise) is true then
+        if readable.[[state]] is "errored" then perform Reject(controller.[[finishPromise]], readable.[[storedError]])
+        else
+          perform ! ReadableStreamDefaultControllerClose(readable.[[controller]])
+          perform Resolve(controller.[[finishPromise]], undefined)
+      if WasRejected(flushPromise) is true then let r = ReasonOfTheRejectedPromise(flushPromise) and then
+        perform ! ReadableStreamDefaultControllerError(readable.[[controller]], r)
+        perform Reject(controller.[[finishPromise]], r)
+    return controller.[[finishPromise]]
+
+clause transform-stream-default-source-cancel: TransformStreamDefaultSourceCancelAlgorithm(_stream_, _reason_) performs the following steps:
+
+  operation TransformStreamDefaultSourceCancelAlgorithm(stream, reason): normal | throw
+    let controller = stream.[[controller]]
+    if controller.[[finishPromise]] is not undefined then return controller.[[finishPromise]]
+    let writable = stream.[[writable]]
+    set controller.[[finishPromise]] = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let cancelPromise = ? controller.[[cancelAlgorithm]].(reason)
+    perform ! TransformStreamDefaultControllerClearAlgorithms(controller)
+    perform ? ReactInEitherCase(cancelPromise, closure())
+      if WasFulfilled(cancelPromise) is true then
+        if writable.[[state]] is "errored" then perform Reject(controller.[[finishPromise]], writable.[[storedError]])
+        else
+          perform ! WritableStreamDefaultControllerErrorIfNeeded(writable.[[controller]], reason)
+          perform ! TransformStreamUnblockWrite(stream)
+          perform Resolve(controller.[[finishPromise]], undefined)
+      if WasRejected(cancelPromise) is true then let r = ReasonOfTheRejectedPromise(cancelPromise) and then
+        perform ! WritableStreamDefaultControllerErrorIfNeeded(writable.[[controller]], r)
+        perform ! TransformStreamUnblockWrite(stream)
+        perform Reject(controller.[[finishPromise]], r)
+    return controller.[[finishPromise]]
+
+clause transform-stream-default-source-pull: TransformStreamDefaultSourcePullAlgorithm(_stream_) performs the following steps:
+
+  operation TransformStreamDefaultSourcePullAlgorithm(stream): normal | throw
+    assert stream.[[backpressure]] is true
+    assert stream.[[backpressureChangePromise]] is not undefined
+    perform ! TransformStreamSetBackpressure(stream, false)
+    return stream.[[backpressureChangePromise]]

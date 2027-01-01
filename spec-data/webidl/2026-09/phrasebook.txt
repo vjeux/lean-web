@@ -333,6 +333,11 @@ set $o.[[OwnPropertyKeys]] = algorithm "OwnPropertyKeysOfALegacyPlatformObject"
   set $o:atom.[[OwnPropertyKeys]] as defined in § 3.9.6 [[OwnPropertyKeys]]
 
 [line]
+# These steps make a promise and give it, and what they do can throw.
+set object.[[ongoing promise]] = ? nextSteps.()
+  Set _object_'s ongoing promise to the result of running _nextSteps_. {by name}
+set object.[[ongoing promise]] = ? returnSteps.()
+  Set _object_'s ongoing promise to the result of running _returnSteps_. {by name}
 let x = ? ConvertToInt(V, 64, "unsigned", type)
   Let _x_ be ? ConvertToInt(_V_, 64, *"unsigned"*).
 let x = ? ConvertToInt(V, 64, "signed", type)

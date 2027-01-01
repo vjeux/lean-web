@@ -1,0 +1,10 @@
+# not yet: firefox
+# A clone has the `cause` of an error and nothing else that the constructors of errors give: which data are “interesting” is left to the user agent (HTML §2.7.3, step 17.7). Firefox keeps the `errors` of an `AggregateError` too.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+Object.hasOwn(structuredClone(new AggregateError([1], 'm')), 'errors')
+
+standard, chromium, webkit:
+false
+firefox:
+true

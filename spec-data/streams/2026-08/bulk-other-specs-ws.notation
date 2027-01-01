@@ -1,0 +1,20 @@
+clause writablestream-set-up: To set up a newly-created-via-Web IDL `WritableStream` object _stream_, given an algorithm _writeAlgorithm_, an optional algorithm _closeAlgorithm_, an optional algorithm _abortAlgorithm_, an optional number _highWaterMark_ (default 1), an optional algorithm _sizeAlgorithm_, perform the following steps. _writeAlgorithm_ must be an algorithm that accepts a chunk object and returns a promise. If given, _closeAlgorithm_ and _abortAlgorithm_ may return a promise. If given, _sizeAlgorithm_ must be an algorithm accepting chunk objects and returning a number; and if given, _highWaterMark_ must be a non-negative, non-NaN number.
+
+  operation SetUpAWritableStream(stream, writeAlgorithm, optional closeAlgorithm, optional abortAlgorithm, optional highWaterMark = 1, optional sizeAlgorithm): normal | throw
+    let startAlgorithm = steps(return undefined)
+    let closeAlgorithmWrapper = closure()
+      in one step
+        if closeAlgorithm is present then let result = closeAlgorithm.() else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let abortAlgorithmWrapper = closure(reason)
+      in one step
+        if abortAlgorithm is present then let result = abortAlgorithm.(reason) else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    if sizeAlgorithm is not present then set sizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+    perform ! InitializeWritableStream(stream)
+    let controller = NewObject(TheInterface("WritableStreamDefaultController"))
+    perform ! SetUpWritableStreamDefaultController(stream, controller, startAlgorithm, writeAlgorithm, closeAlgorithmWrapper, abortAlgorithmWrapper, highWaterMark, sizeAlgorithm)

@@ -1,0 +1,34 @@
+clause dequeue-value: DequeueValue(_container_) performs the following steps:
+
+  operation DequeueValue(container): normal | throw
+    assert container has slot [[queue]] and container has slot [[queueTotalSize]]
+    assert not #isEmpty(container.[[queue]])
+    let valueWithSize = container.[[queue]][0]
+    #remove(valueWithSize, container.[[queue]])
+    set container.[[queueTotalSize]] = container.[[queueTotalSize]] - valueWithSize.[[size]]
+    if container.[[queueTotalSize]] < 0 then set container.[[queueTotalSize]] = 0𝔽
+    return valueWithSize.[[value]]
+
+clause enqueue-value-with-size: EnqueueValueWithSize(_container_, _value_, _size_) performs the following steps:
+
+  operation EnqueueValueWithSize(container, value, size): normal | throw
+    assert container has slot [[queue]] and container has slot [[queueTotalSize]]
+    if ! IsNonNegativeNumber(size) is false then throw RangeError
+    if size is +∞𝔽 then throw RangeError
+    #append(new value with size { [[value]]: value, [[size]]: size }, container.[[queue]])
+    set container.[[queueTotalSize]] = container.[[queueTotalSize]] + size
+
+clause peek-queue-value: PeekQueueValue(_container_) performs the following steps:
+
+  operation PeekQueueValue(container): normal | throw
+    assert container has slot [[queue]] and container has slot [[queueTotalSize]]
+    assert not #isEmpty(container.[[queue]])
+    let valueWithSize = container.[[queue]][0]
+    return valueWithSize.[[value]]
+
+clause reset-queue: ResetQueue(_container_) performs the following steps:
+
+  operation ResetQueue(container): normal | throw
+    assert container has slot [[queue]] and container has slot [[queueTotalSize]]
+    set container.[[queue]] = « »
+    set container.[[queueTotalSize]] = 0𝔽

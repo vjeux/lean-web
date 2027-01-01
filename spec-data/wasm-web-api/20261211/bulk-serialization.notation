@@ -1,8 +1,9 @@
 clause serialization: The serialization steps, given _value_, _serialized_, and _forStorage_, are:
 
   operation TheSerializationStepsOfModule(value, serialized, forStorage): normal | throw
+    where called("serialization steps of Module")
     if forStorage is true then return ThrowCompletion(NewDOMException("DataCloneError"))
-    set serialized.[[Bytes]] = SubSerialization(value.[[Bytes]])
+    set serialized.[[Bytes]] = ? SubSerialization(value.[[Bytes]])
     set serialized.[[BuiltinSets]] = value.[[BuiltinSets]]
     set serialized.[[ImportedStringModule]] = value.[[ImportedStringModule]]
     set serialized.[[AgentCluster]] = TheAgentClusterOf(#currentRealm())
@@ -10,7 +11,8 @@ clause serialization: The serialization steps, given _value_, _serialized_, and 
 clause serialization/2: The deserialization steps, given _serialized_, _value_, and _targetRealm_ are:
 
   operation TheDeserializationStepsOfModule(serialized, value, targetRealm): normal | throw
-    let bytes = SubDeserialization(serialized.[[Bytes]])
+    where called("deserialization steps of Module")
+    let bytes = ? SubDeserialization(serialized.[[Bytes]])
     set value.[[Bytes]] = bytes
     set value.[[BuiltinSets]] = serialized.[[BuiltinSets]]
     set value.[[ImportedStringModule]] = serialized.[[ImportedStringModule]]

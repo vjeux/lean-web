@@ -1,0 +1,48 @@
+clause default-writer-constructor: The `new` `WritableStreamDefaultWriter`(_stream_) constructor steps are:
+
+  operation new WritableStreamDefaultWriter(thisObject, stream)
+    perform ? SetUpWritableStreamDefaultWriter(thisObject, stream)
+
+clause default-writer-closed: The `closed` getter steps are:
+
+  operation get WritableStreamDefaultWriter.closed(thisObject)
+    return thisObject.[[closedPromise]]
+
+clause default-writer-desired-size: The `desiredSize` getter steps are:
+
+  operation get WritableStreamDefaultWriter.desiredSize(thisObject)
+    if thisObject.[[stream]] is undefined then throw TypeError
+    return ! WritableStreamDefaultWriterGetDesiredSize(thisObject)
+
+clause default-writer-ready: The `ready` getter steps are:
+
+  operation get WritableStreamDefaultWriter.ready(thisObject)
+    return thisObject.[[readyPromise]]
+
+clause default-writer-abort: The `abort`(_reason_) method steps are:
+
+  operation WritableStreamDefaultWriter.abort(thisObject, optional reason)
+    if thisObject.[[stream]] is undefined then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    return ! WritableStreamDefaultWriterAbort(thisObject, reason)
+
+clause default-writer-close: The `close()` method steps are:
+
+  operation WritableStreamDefaultWriter.close(thisObject)
+    let stream = thisObject.[[stream]]
+    if stream is undefined then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if ! WritableStreamCloseQueuedOrInFlight(stream) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    return ! WritableStreamDefaultWriterClose(thisObject)
+
+clause default-writer-release-lock: The `releaseLock()` method steps are:
+
+  operation WritableStreamDefaultWriter.releaseLock(thisObject)
+    let stream = thisObject.[[stream]]
+    if stream is undefined then return ~unused~
+    assert stream.[[writer]] is not undefined
+    perform ! WritableStreamDefaultWriterRelease(thisObject)
+
+clause default-writer-write: The `write`(_chunk_) method steps are:
+
+  operation WritableStreamDefaultWriter.write(thisObject, optional chunk)
+    if thisObject.[[stream]] is undefined then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    return ! WritableStreamDefaultWriterWrite(thisObject, chunk)

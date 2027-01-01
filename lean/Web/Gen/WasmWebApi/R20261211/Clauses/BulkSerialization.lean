@@ -16,13 +16,13 @@ def «TheSerializationStepsOfModule» : Alg :=
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of Module" (.prim .activeFunction []),
         .if_ 0x01 (.is (.var n%"forStorage") (.lit (.bool true)))
           [
             .return_ 0x0100
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"DataCloneError")]])] [],
-        .set 0x02 (.field (.var n%"serialized") n%"Bytes")
-          (.call n%"SubSerialization" [.field (.var n%"value") n%"Bytes"]),
+        .set 0x02 (.field (.var n%"serialized") n%"Bytes") (.field (.var n%"value") n%"Bytes"),
         .set 0x03 (.field (.var n%"serialized") n%"BuiltinSets")
           (.field (.var n%"value") n%"BuiltinSets"),
         .set 0x04 (.field (.var n%"serialized") n%"ImportedStringModule")
@@ -40,7 +40,8 @@ def «TheDeserializationStepsOfModule» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"bytes" (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"Bytes"]),
+        .let_ 0x01 n%"deserialization steps of Module" (.prim .activeFunction []),
+        .let_ 0x01 n%"bytes" (.field (.var n%"serialized") n%"Bytes"),
         .set 0x02 (.field (.var n%"value") n%"Bytes") (.var n%"bytes"),
         .set 0x03 (.field (.var n%"value") n%"BuiltinSets")
           (.field (.var n%"serialized") n%"BuiltinSets"),

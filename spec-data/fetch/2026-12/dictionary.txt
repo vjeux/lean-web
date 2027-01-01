@@ -326,6 +326,8 @@ $a[1]
   the result of ⟦extracting⟧(#concept-bodyinit-extract) $a, with ⟦keepalive⟧(#keepalive) set to $b
 ? GetACopyOfTheBytesHeldByTheBufferSource($a)
   a ⟦copy of⟧(webidl#dfn-get-buffer-source-copy) $a
+? GetAReader($a)
+  the result of ⟦getting a reader⟧(streams#readablestream-get-a-reader) for $a
 ? HTTPFetch($a)
   the result of running ⟦HTTP fetch⟧(#concept-http-fetch) given $a
 ? HTTPNetworkFetch($a, $b, $c)
@@ -344,6 +346,8 @@ $a[1]
   the result of running ⟦main fetch⟧(#concept-main-fetch) given $a and $b
 ? SafelyExtract($a)
   the result of ⟦safely extracting⟧(#bodyinit-safely-extract) $a
+? StructuredSerialize($a)
+  ⟦StructuredSerialize⟧(html#structuredserialize)($a)
 ANetworkError()
   a new ⟦network error⟧(#concept-network-error)
   a ⟦network error⟧(#concept-network-error)
@@ -430,8 +434,6 @@ GenerateARandomUUID()
   the result of ⟦generating a random UUID⟧(webcrypto-2#dfn-generate-a-random-uuid)
 GetAHeader($a, $b)
   the result of ⟦getting⟧(#concept-header-list-get) $a from $b
-GetAReader($a)
-  the result of ⟦getting a reader⟧(streams#readablestream-get-a-reader) for $a
 GetAnEncoding($a)
   the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) from $a
 GetDecodeAndSplit($a, $b)
@@ -521,8 +523,6 @@ StartANewParallelQueue()
   the result of ⟦starting a new parallel queue⟧(html#starting-a-new-parallel-queue)
 StringLength($a)
   the ⟦length⟧(infra#string-length) of $a
-StructuredSerialize($a)
-  ⟦StructuredSerialize⟧(html#structuredserialize)($a)
 TheBodyOf($a)
   $a's ⟦body⟧(#concept-body-body)
 TheFetchGroupOf($a)
@@ -1087,10 +1087,10 @@ else if lowercased is `range` then
   ↪ ``range``
 else if lowercased is one of (`accept-language`, `content-language`) then
   ↪ ``accept-language`` ↪ ``content-language``
-else perform ? EnqueueTheJavaScriptValueInStreams($a, $b)
-  Otherwise, ⟦enqueue⟧(streams#readablestream-enqueue) $a in $b. The user agent may split the chunk into ⟦implementation-defined⟧(infra#implementation-defined) practical sizes and ⟦enqueue⟧(streams#readablestream-enqueue) each of them. The user agent also may concatenate the chunks into an ⟦implementation-defined⟧(infra#implementation-defined) practical size and ⟦enqueue⟧(streams#readablestream-enqueue) it.
 else perform CloseAConnectionUnlessItIsBadForPerformance($a)
   Otherwise, the user agent should close $a unless it would be bad for performance to do so.
+else perform EnqueueTheJavaScriptValueInStreams($a, $b)
+  Otherwise, ⟦enqueue⟧(streams#readablestream-enqueue) $a in $b. The user agent may split the chunk into ⟦implementation-defined⟧(infra#implementation-defined) practical sizes and ⟦enqueue⟧(streams#readablestream-enqueue) each of them. The user agent also may concatenate the chunks into an ⟦implementation-defined⟧(infra#implementation-defined) practical size and ⟦enqueue⟧(streams#readablestream-enqueue) it.
 else perform FullyReadABody(TheBodyOf($a), $b, $c, $a.[[Realm]].[[GlobalObject]])
   Otherwise, ⟦fully read⟧(#body-fully-read) $a's ⟦body⟧(#concept-body-body) given $b, $c, and $a's ⟦relevant global object⟧(html#concept-relevant-global).
 else perform QueueAGlobalTask(~networking task source~, $a, $b)
@@ -1500,7 +1500,7 @@ in parts
   Switch on _request_'s ⟦mode⟧(#concept-request-mode):
   Switch on _request_'s ⟦redirect mode⟧(#concept-request-redirect-mode):
   Switch on _type_ and run the associated step:
-let $a = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
+let $a = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
   Let _$a_ be ⟦a new promise⟧(webidl#a-new-promise).
 let $a = ? RunSteps(closure())
   Let _$a_ be the result of these steps:

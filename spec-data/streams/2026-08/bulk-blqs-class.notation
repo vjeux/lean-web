@@ -1,0 +1,22 @@
+clause byte-length-queuing-strategy-size-function: Additionally, every global object _globalObject_ has an associated byte length queuing strategy size function, which is a `Function` whose value must be initialized as follows:
+
+  operation InitializeTheByteLengthQueuingStrategySizeFunction(globalObject): normal | throw
+    let steps = closure(chunk)
+      return ? GetV(chunk, "byteLength")
+    let F = CreateBuiltinFunction(steps, 1, "size", « », globalObject.[[Realm]])
+    set globalObject.[[byte length queuing strategy size function]] = Record { [[object]]: F, [[callback context]]: globalObject.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+
+clause blqs-constructor: The `new` `ByteLengthQueuingStrategy`(_init_) constructor steps are:
+
+  operation new ByteLengthQueuingStrategy(thisObject, init)
+    set thisObject.[[highWaterMark]] = init["highWaterMark"]
+
+clause blqs-high-water-mark: The `highWaterMark` getter steps are:
+
+  operation get ByteLengthQueuingStrategy.highWaterMark(thisObject)
+    return thisObject.[[highWaterMark]]
+
+clause blqs-size: The `size` getter steps are:
+
+  operation get ByteLengthQueuingStrategy.size(thisObject)
+    return ? TheByteLengthQueuingStrategySizeFunctionOf(thisObject.[[Realm]].[[GlobalObject]])

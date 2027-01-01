@@ -198,13 +198,13 @@ def takeTheFirstRunnableTask (source : Name) : Op M (State M) := fun _ σ s =>
     .value t.item σ { s with tasks, turn := .nothing, ledger := s.ledger.begin .task [t.cause] }
   | _, _ => .stop (.stuck n%"TakeTheFirstRunnableTask" 0 n%"no task of this queue goes next")
 
-/-- Whether a task is of no document or of the page's, which stays the active one: “A task is runnable if its document is either
+/-- Whether a task is of no document or of one of the page's, which stay active: “A task is runnable if its document is either
 null or fully active.” (HTML §8.1.7.1) -/
 def isOfThePage (σ : M.Store) (s : State M) : Value M → Bool
-  | .record task => match M.field σ task n%"document", s.document with
-    | .null, _ => true
-    | .obj d, some document => Nat.beq d document
-    | _, _ => false
+  | .record task => match M.field σ task n%"document" with
+    | .null => true
+    | .obj d => s.documents.any (Nat.beq d)
+    | _ => false
   | _ => false
 
 /-- `AppendToTaskQueue ( source, task )`: “Let queue be the task queue to which source is associated on eventLoop. Append task to
@@ -425,9 +425,9 @@ def logAnError (kind : Name) (thrown : Value M) (string : M.Str) : Op M (State M
 “At any time, if a set of objects and/or symbols S is not live, an ECMAScript implementation may perform the following steps
 atomically” (ECMA-262 §9.9.3), so a page may lose what only WeakRefs refer to whenever it is asked for. -/
 
-/-- Every value that the host of the page refers to: the work that waits, the document, and what WebAssembly calls. -/
+/-- Every value that the host of the page refers to: the work that waits, the documents, and what WebAssembly calls. -/
 def State.values (s : State M) : List (Value M) :=
-  s.tasks.map (·.item) ++ s.microtasks.map (·.item) ++ s.parallel.map (·.item) ++ (s.document.map Val.obj).toList ++ s.assembly.values
+  s.tasks.map (·.item) ++ s.microtasks.map (·.item) ++ s.parallel.map (·.item) ++ s.documents.map Val.obj ++ s.assembly.values
 
 /-- `#registersForCleanup ( )`: the page registers an object with a FinalizationRegistry, so from now on a collection may run a
 callback of the page. -/
@@ -510,8 +510,8 @@ def thePageToOpen : Op M (State M) := fun _ σ s => match nodeRecords s.page.nod
     | (children, σ) => match M.alloc σ n%"Record" [(n%"URL", .str (M.strLit s.page.url)), (n%"children", children)] with
       | (r, σ) => .value (.record r) σ s
 
-/-- `KeepTheDocument ( document )`: this is the document of the page. -/
-def keepTheDocument (document : Ref) : Op M (State M) := act Host.unused fun s => { s with document := some document }
+/-- `KeepTheDocument ( document )`: this is a document of the page, and fully active. -/
+def keepTheDocument (document : Ref) : Op M (State M) := act Host.unused fun s => { s with documents := s.documents ++ [document] }
 
 /-! ## WebAssembly -/
 

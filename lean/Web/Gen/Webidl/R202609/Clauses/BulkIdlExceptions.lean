@@ -49,9 +49,12 @@ def «QuotaExceededErrorSerializationSteps» : Alg :=
   { id := n%"QuotaExceededErrorSerializationSteps",
     clause := n%"idl-DOMException-derived-predefineds/2",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of QuotaExceededError" (.prim .activeFunction []),
         .perform 0x01
           (.call n%"DOMExceptionSerializationSteps" [.var n%"value", .var n%"serialized"]),
         .set 0x02 (.field (.var n%"serialized") n%"Quota") (.field (.var n%"value") n%"quota"),
@@ -63,9 +66,12 @@ def «QuotaExceededErrorDeserializationSteps» : Alg :=
   { id := n%"QuotaExceededErrorDeserializationSteps",
     clause := n%"idl-DOMException-derived-predefineds/3",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of QuotaExceededError" (.prim .activeFunction []),
         .perform 0x01
           (.call n%"DOMExceptionDeserializationSteps" [.var n%"value", .var n%"serialized"]),
         .set 0x02 (.field (.var n%"value") n%"quota") (.field (.var n%"serialized") n%"Quota"),

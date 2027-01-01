@@ -24,9 +24,12 @@ def «DOMExceptionSerializationSteps» : Alg :=
   { id := n%"DOMExceptionSerializationSteps",
     clause := n%"dom-domexception-code+2",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of DOMException" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"serialized") n%"Name") (.field (.var n%"value") n%"name"),
         .set 0x02 (.field (.var n%"serialized") n%"Message") (.field (.var n%"value") n%"message"),
         .set 0x03 (.field (.var n%"serialized") n%"Stack")
@@ -40,9 +43,12 @@ def «DOMExceptionDeserializationSteps» : Alg :=
   { id := n%"DOMExceptionDeserializationSteps",
     clause := n%"idl-DOMException/3",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of DOMException" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"name") (.field (.var n%"serialized") n%"Name"),
         .set 0x02 (.field (.var n%"value") n%"message") (.field (.var n%"serialized") n%"Message"),
         .set 0x03 (.field (.var n%"value") n%"Stack") (.field (.var n%"serialized") n%"Stack"),

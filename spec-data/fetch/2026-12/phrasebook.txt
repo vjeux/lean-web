@@ -38,7 +38,7 @@ let $x = NewObjectImplementing(TheInterface("Response"), $r)
   Let _$x_ be a new `Response` object with $r.
 if IsUnusable($x) is true then return ! APromiseRejectedWith(#newError(~TypeError~), $x.[[Realm]])
   If $x is unusable, then return a promise rejected with a `TypeError`.
-let promise = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
+let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
   Let _promise_ be a new promise.
 return new body with type { [[body]]: body, [[type]]: type }
   Return (_body_, _type_). {by name}

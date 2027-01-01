@@ -173,11 +173,14 @@ def «TheImageDataInterfaceSerializationSteps» : Alg :=
   { id := n%"TheImageDataInterfaceSerializationSteps",
     clause := n%"the-imagedata-interface:imagedata-6",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of ImageData" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"serialized") n%"Data")
-          (.call n%"SubSerialization" [.field (.var n%"value") n%"data"]),
+          (.returnIfAbrupt (.call n%"SubSerialization" [.field (.var n%"value") n%"data"])),
         .set 0x02 (.field (.var n%"serialized") n%"Width") (.field (.var n%"value") n%"width"),
         .set 0x03 (.field (.var n%"serialized") n%"Height") (.field (.var n%"value") n%"height"),
         .set 0x04 (.field (.var n%"serialized") n%"ColorSpace")
@@ -190,11 +193,14 @@ def «TheImageDataInterfaceDeserializationSteps» : Alg :=
   { id := n%"TheImageDataInterfaceDeserializationSteps",
     clause := n%"the-imagedata-interface:deserialization-steps",
     params := [{ name := n%"serialized" }, { name := n%"value" }, { name := n%"targetRealm" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of ImageData" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"data")
-          (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"Data"]),
+          (.returnIfAbrupt (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"Data"])),
         .set 0x02 (.field (.var n%"value") n%"width") (.field (.var n%"serialized") n%"Width"),
         .set 0x03 (.field (.var n%"value") n%"height") (.field (.var n%"serialized") n%"Height"),
         .set 0x04 (.field (.var n%"value") n%"colorSpace")
@@ -207,9 +213,12 @@ def «TheImageBitmapInterfaceSerializationSteps» : Alg :=
   { id := n%"TheImageBitmapInterfaceSerializationSteps",
     clause := n%"the-imagebitmap-interface:serialization-steps",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of ImageBitmap" (.prim .activeFunction []),
         .if_ 0x01
           (.is (.field (.field (.var n%"value") n%"bitmap") n%"origin-clean") (.lit (.bool false)))
           [
@@ -224,9 +233,12 @@ def «TheImageBitmapInterfaceDeserializationSteps» : Alg :=
   { id := n%"TheImageBitmapInterfaceDeserializationSteps",
     clause := n%"the-imagebitmap-interface:deserialization-steps",
     params := [{ name := n%"serialized" }, { name := n%"value" }, { name := n%"targetRealm" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of ImageBitmap" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"bitmap") (.field (.var n%"serialized") n%"BitmapData"),
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
@@ -234,9 +246,12 @@ def «TheImageBitmapInterfaceTransferSteps» : Alg :=
   { id := n%"TheImageBitmapInterfaceTransferSteps",
     clause := n%"the-imagebitmap-interface:transfer-steps",
     params := [{ name := n%"value" }, { name := n%"dataHolder" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"transfer steps of ImageBitmap" (.prim .activeFunction []),
         .if_ 0x01
           (.is (.field (.field (.var n%"value") n%"bitmap") n%"origin-clean") (.lit (.bool false)))
           [
@@ -251,9 +266,12 @@ def «TheImageBitmapInterfaceTransferReceivingSteps» : Alg :=
   { id := n%"TheImageBitmapInterfaceTransferReceivingSteps",
     clause := n%"the-imagebitmap-interface:transfer-receiving-steps",
     params := [{ name := n%"dataHolder" }, { name := n%"value" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"transfer-receiving steps of ImageBitmap" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"bitmap") (.field (.var n%"dataHolder") n%"BitmapData"),
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 

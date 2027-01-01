@@ -70,6 +70,7 @@ skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `
   window/HTMLElement
 
 skip: no text here declares `attributeStyleMap`, `onanimationcancel`, `onanimationend`, `onanimationiteration`, `onanimationstart`, `oncontentvisibilityautostatechange`, `ongotpointercapture`, `onlostpointe…
+  window/MathMLElement
   window/SVGElement
 
 skip: no text here declares `caches`, `crypto`, `fonts`, `indexedDB`, `performance`, `trustedTypes`
@@ -118,12 +119,6 @@ skip: no text here declares `mediaKeys`, `onencrypted`, `onwaitingforkey`, `setM
 skip: no text here declares `ongamepadconnected`, `ongamepaddisconnected`
   window/HTMLBodyElement
   window/HTMLFrameSetElement
-
-skip: no text here declares `readable`, `writable`
-  window/TextDecoderStream
-  window/TextEncoderStream
-  worker/TextDecoderStream
-  worker/TextEncoderStream
 
 skip: no text here declares `setJavascriptURLs`
   window/Sanitizer
@@ -188,7 +183,6 @@ skip: no text here declares it yet
   window/BlobEvent
   window/BrowserCaptureMediaStreamTrack
   window/BufferedChangeEvent
-  window/ByteLengthQueuingStrategy
   window/CSPViolationReportBody
   window/CSS
   window/CSSAnimation
@@ -285,7 +279,6 @@ skip: no text here declares it yet
   window/CookieChangeEvent
   window/CookieStore
   window/CookieStoreManager
-  window/CountQueuingStrategy
   window/Counter
   window/CrashReportContext
   window/CreateMonitor
@@ -421,7 +414,6 @@ skip: no text here declares it yet
   window/MIDIPort
   window/ManagedMediaSource
   window/ManagedSourceBuffer
-  window/MathMLElement
   window/MathMLMathElement
   window/MediaCapabilities
   window/MediaController
@@ -551,12 +543,6 @@ skip: no text here declares it yet
   window/RTCSessionDescription
   window/RTCStatsReport
   window/RTCTrackEvent
-  window/ReadableByteStreamController
-  window/ReadableStream
-  window/ReadableStreamBYOBReader
-  window/ReadableStreamBYOBRequest
-  window/ReadableStreamDefaultController
-  window/ReadableStreamDefaultReader
   window/Rect
   window/RelativeOrientationSensor
   window/RemotePlayback
@@ -628,8 +614,6 @@ skip: no text here declares it yet
   window/Touch
   window/TouchEvent
   window/TouchList
-  window/TransformStream
-  window/TransformStreamDefaultController
   window/TransitionEvent
   window/Translator
   window/TrustedHTML
@@ -709,9 +693,6 @@ skip: no text here declares it yet
   window/WheelEvent
   window/WindowControlsOverlay
   window/WindowControlsOverlayGeometryChangeEvent
-  window/WritableStream
-  window/WritableStreamDefaultController
-  window/WritableStreamDefaultWriter
   window/XMLHttpRequest
   window/XMLHttpRequestEventTarget
   window/XMLHttpRequestProgressEvent
@@ -783,7 +764,6 @@ skip: no text here declares it yet
   worker/BackgroundFetchRecord
   worker/BackgroundFetchRegistration
   worker/Blob
-  worker/ByteLengthQueuingStrategy
   worker/CSSImageValue
   worker/CSSKeywordValue
   worker/CSSMathClamp
@@ -814,7 +794,6 @@ skip: no text here declares it yet
   worker/CacheStorage
   worker/CloseEvent
   worker/CompressionStream
-  worker/CountQueuingStrategy
   worker/CreateMonitor
   worker/CropTarget
   worker/Crypto
@@ -894,12 +873,6 @@ skip: no text here declares it yet
   worker/RTCErrorEvent
   worker/RTCRtpScriptTransformer
   worker/RTCTransformEvent
-  worker/ReadableByteStreamController
-  worker/ReadableStream
-  worker/ReadableStreamBYOBReader
-  worker/ReadableStreamBYOBRequest
-  worker/ReadableStreamDefaultController
-  worker/ReadableStreamDefaultReader
   worker/ReportBody
   worker/ReportingObserver
   worker/RestrictionTarget
@@ -922,8 +895,6 @@ skip: no text here declares it yet
   worker/TaskController
   worker/TaskPriorityChangeEvent
   worker/TaskSignal
-  worker/TransformStream
-  worker/TransformStreamDefaultController
   worker/TrustedHTML
   worker/TrustedScript
   worker/TrustedScriptURL
@@ -977,13 +948,18 @@ skip: no text here declares it yet
   worker/WebTransportReceiveStream
   worker/WebTransportSendGroup
   worker/WebTransportSendStream
-  worker/WritableStream
-  worker/WritableStreamDefaultController
-  worker/WritableStreamDefaultWriter
   worker/XMLHttpRequest
   worker/XMLHttpRequestEventTarget
   worker/XMLHttpRequestUpload
   worker/console
+
+skip: unsupported: InParallel
+  expressions/streams/81
+  expressions/streams/82
+  expressions/streams/86
+  expressions/streams/87
+  expressions/streams/88
+  expressions/streams/89
 
 skip: unsupported: MouseEvent, which it inherits from
   window/DragEvent

@@ -28,8 +28,10 @@ fn undefined() -> Term {
 
 /// Steps with a `return` at their end, whose value is _value_ where they say none.
 fn end(lines: &mut Vec<Line>, value: &Term, functions: &BTreeSet<String>) {
-    if let Some(before) = lines.pop_if(|line| line.step.is(BEFORE)) {
+    if let Some(mut before) = lines.pop_if(|line| line.step.is(BEFORE)) {
         end(lines, value, functions);
+        // The closures that other steps go to are made there (`before::settle`), and have an end like any other.
+        end_in(&mut before.body, value, functions);
         lines.push(before);
         return;
     }
@@ -169,5 +171,20 @@ mod tests {
         assert!(inline[0].contains("return undefined") && !inline[1].contains("return"), "{inline:?}");
         // An alias with that name in the steps of another algorithm, or one that is no closure, is none of them.
         assert_eq!(ended("let f = closure()\n  perform B(x)\nperform D(f)")[2], " return ~unused~");
+    }
+
+    /// spec 020 FR1: the closures in front of the first step, which are made of steps that others go to (`before::settle`), have an end like any other closure, and the steps in front have none.
+    #[test]
+    fn closures_before_the_first_step_return_at_their_end() {
+        let steps = "clause a\n\n  operation A(x)\n    perform steps.()\n    let steps = closure()\n      perform B(x)\n";
+        let mut clauses = crate::file::parse(steps).expect("it reads");
+        let Item::Algorithm(_, lines) = &mut clauses[0].items[0] else { panic!("an algorithm") };
+        let closure = lines.pop().expect("the closure");
+        lines.push(Line { label: None, step: Term::node(BEFORE, vec![]), body: vec![closure] });
+        return_at_the_end(lines);
+        let shown = |lines: &[Line]| lines.iter().map(|line| print::step(&line.step)).collect::<Vec<_>>();
+        assert_eq!(shown(lines), ["perform steps.()", "return ~unused~", "before the first step"]);
+        assert_eq!(shown(&lines[2].body), ["let steps = closure()"]);
+        assert_eq!(shown(&lines[2].body[0].body), ["perform B(x)", "return ~unused~"]);
     }
 }

@@ -292,6 +292,16 @@ pub fn own_names(member: &idl::Member, n: usize) -> Vec<String> {
     }
 }
 
+/// The fact in a header that gives the names by which the Record of an interface has the algorithm: `where called("serialization steps of DOMPoint", "serialization steps of DOMPointReadOnly")`.
+/// The text says whose steps they are, and its entry has a name of its own.
+const CALLED: &str = "called";
+
+/// The names that a header has for Web IDL.
+pub fn called_by_web_idl(header: &Header) -> impl Iterator<Item = &str> {
+    let facts = header.facts.iter().filter(|fact| fact.parts()[0].text() == CALLED);
+    facts.flat_map(|fact| fact.parts()[1].parts()).map(|name| name.parts()[0].text())
+}
+
 /// How the name of a member's steps goes on for another interface: `get HTMLInputElement.form` is also `get HTMLSelectElement.form`.
 fn for_another(name: &str, own: &str, other: &str) -> Option<String> {
     let at = name.find(own)?;
@@ -309,12 +319,16 @@ fn is_a_member(name: &str) -> bool {
     name.contains('.') || name.starts_with("new ")
 }
 
-/// The algorithms of a text that have the steps of a member and not its name: each name with that of the algorithm.
+/// The algorithms of a text that have the steps of a member and not its name: each name with that of the algorithm. And those that a text describes for an interface and its header names so:
+/// `where called("serialization steps of DOMPoint")`.
 pub fn members_of(library: &Library, web: &Web) -> Result<BTreeMap<String, String>> {
     let mut out = BTreeMap::new();
     let mut by_id: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for entry in web.sections()?.into_iter().flat_map(|section| section.entries) {
         let [Item::Algorithm(header, _)] = entry.clause.items.as_slice() else { continue };
+        for name in called_by_web_idl(header) {
+            out.insert(name.to_string(), header.name.clone());
+        }
         let Some(own) = bulk::own(&header.name, std::iter::empty()) else { continue };
         for other in bulk::also_of(header) {
             if let Some(name) = for_another(&header.name, &own.interface, other) {

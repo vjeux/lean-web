@@ -1479,6 +1479,10 @@ impl Writer<'_> {
                 }
                 return Ok(apply(".call", vec![name(parts[0].text()), args]));
             }
+            // And one given to an algorithm that is a value: “shutdown with an action of …” (Streams, ReadableStreamPipeTo).
+            Term::Node("apply", parts) => {
+                return Ok(apply(".apply", vec![within(&parts[0])?, each(&parts[1], within)?]));
+            }
             Term::Node("try", parts) => return Ok(apply(".returnIfAbrupt", vec![within(&parts[0])?])),
             Term::Node("bang", parts) => return Ok(apply(".mustBeNormal", vec![within(&parts[0])?])),
             Term::Node("inline", parts) => {

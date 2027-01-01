@@ -7,6 +7,13 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
+def «LogAnError» : Alg :=
+  { id := n%"LogAnError",
+    clause := n%"notify-about-rejected-promises",
+    params := [{ name := n%"kind" }, { name := n%"thrown" }, { name := n%"string" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «TheBidirectionalCharacterType» : Alg :=
   { id := n%"TheBidirectionalCharacterType",
     clause := n%"text-node-directionality",
@@ -37,6 +44,20 @@ def «HasAMicrotask» : Alg :=
 def «DequeueAMicrotask» : Alg :=
   { id := n%"DequeueAMicrotask",
     clause := n%"perform-a-microtask-checkpoint",
+    quantities := true,
+    body := .hostDefined }
+
+def «NamesOfWhatAnObjectHas» : Alg :=
+  { id := n%"NamesOfWhatAnObjectHas",
+    clause := n%"structuredserializeinternal",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «PerformTheStepsGiven» : Alg :=
+  { id := n%"PerformTheStepsGiven",
+    clause := n%"serialization-steps",
+    params := [{ name := n%"steps" }, { name := n%"arguments" }],
     quantities := true,
     body := .hostDefined }
 

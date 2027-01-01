@@ -1,0 +1,108 @@
+clause abstract-opdef-crossrealmtransformsenderror: CrossRealmTransformSendError(_port_, _error_) performs the following steps:
+
+  operation CrossRealmTransformSendError(port, error): normal | throw
+    perform ? PackAndPostMessage(port, "error", error); if #threw() then note "nothing"
+
+clause abstract-opdef-packandpostmessage: PackAndPostMessage(_port_, _type_, _value_) performs the following steps:
+
+  operation PackAndPostMessage(port, type, value): normal | throw
+    let message = OrdinaryObjectCreate(null)
+    perform ! CreateDataProperty(message, "type", type)
+    perform ! CreateDataProperty(message, "value", value)
+    let targetPort = ThePortEntangledWith(port)
+    let options = MapOf(« "transfer", « » »)
+    perform ? MessagePortPostMessageSteps(port, targetPort, message, options)
+
+clause abstract-opdef-packandpostmessagehandlingerror: PackAndPostMessageHandlingError(_port_, _type_, _value_) performs the following steps:
+
+  operation PackAndPostMessageHandlingError(port, type, value): normal | throw
+    let result = Completion(PackAndPostMessage(port, type, value))
+    if result is a throw then
+      perform ! CrossRealmTransformSendError(port, result.[[Value]])
+    return result
+
+clause abstract-opdef-setupcrossrealmtransformreadable: SetUpCrossRealmTransformReadable(_stream_, _port_) performs the following steps:
+
+  operation SetUpCrossRealmTransformReadable(stream, port): normal | throw
+    perform ! InitializeReadableStream(stream)
+    let controller = NewObject(TheInterface("ReadableStreamDefaultController"))
+    perform AddAHandler(port, "message", closure(event))
+      let data = event.[[data]]
+      assert data is an Object
+      let type = ! Get(data, "type")
+      let value = ! Get(data, "value")
+      assert type is a String
+      if type is "chunk" then
+        perform ! ReadableStreamDefaultControllerEnqueue(controller, value)
+      else if type is "close" then
+        perform ! ReadableStreamDefaultControllerClose(controller)
+        perform ? DisentangleSteps(port)
+      else if type is "error" then
+        perform ! ReadableStreamDefaultControllerError(controller, value)
+        perform ? DisentangleSteps(port)
+    perform AddAHandler(port, "messageerror", closure(event))
+      let error = NewDOMException("DataCloneError")
+      perform ! CrossRealmTransformSendError(port, error)
+      perform ! ReadableStreamDefaultControllerError(controller, error)
+      perform ? DisentangleSteps(port)
+    perform EnableThePortMessageQueue(port)
+    let startAlgorithm = steps(return undefined)
+    let pullAlgorithm = closure()
+      perform ! PackAndPostMessage(port, "pull", undefined)
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let cancelAlgorithm = closure(reason)
+      let result = Completion(PackAndPostMessageHandlingError(port, "error", reason))
+      perform ? DisentangleSteps(port)
+      if result is a throw then return ? APromiseRejectedWith(result.[[Value]], stream.[[Realm]])
+      else return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+    let sizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+    perform ! SetUpReadableStreamDefaultController(stream, controller, startAlgorithm, pullAlgorithm, cancelAlgorithm, 0, sizeAlgorithm)
+
+clause abstract-opdef-setupcrossrealmtransformwritable: SetUpCrossRealmTransformWritable(_stream_, _port_) performs the following steps:
+
+  operation SetUpCrossRealmTransformWritable(stream, port): normal | throw
+    perform ! InitializeWritableStream(stream)
+    let controller = NewObject(TheInterface("WritableStreamDefaultController"))
+    let backpressurePromise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    perform AddAHandler(port, "message", closure(event))
+      let data = event.[[data]]
+      assert data is an Object
+      let type = ! Get(data, "type")
+      let value = ! Get(data, "value")
+      assert type is a String
+      if type is "pull" then
+        if backpressurePromise is not undefined then
+          perform Resolve(backpressurePromise, undefined)
+          set backpressurePromise = undefined
+      else if type is "error" then
+        perform ! WritableStreamDefaultControllerErrorIfNeeded(controller, value)
+        if backpressurePromise is not undefined then
+          perform Resolve(backpressurePromise, undefined)
+          set backpressurePromise = undefined
+    perform AddAHandler(port, "messageerror", closure(event))
+      let error = NewDOMException("DataCloneError")
+      perform ! CrossRealmTransformSendError(port, error)
+      perform ! WritableStreamDefaultControllerErrorIfNeeded(controller, error)
+      perform ? DisentangleSteps(port)
+    perform EnableThePortMessageQueue(port)
+    let startAlgorithm = steps(return undefined)
+    let writeAlgorithm = closure(chunk)
+      if backpressurePromise is undefined then set backpressurePromise = ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+      return ? React(backpressurePromise, closure(rest whatItIsGiven))
+        set backpressurePromise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+        let result = Completion(PackAndPostMessageHandlingError(port, "chunk", chunk))
+        if result is a throw then
+          perform ? DisentangleSteps(port)
+          return ? APromiseRejectedWith(result.[[Value]], TheRealmOfTheObjectOperatedOn())
+        else return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+    let closeAlgorithm = closure()
+      perform ! PackAndPostMessage(port, "close", undefined)
+      perform ? DisentangleSteps(port)
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let abortAlgorithm = closure(reason)
+      let result = Completion(PackAndPostMessageHandlingError(port, "error", reason))
+      perform ? DisentangleSteps(port)
+      if result is a throw then return ? APromiseRejectedWith(result.[[Value]], stream.[[Realm]])
+      else return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+    let sizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+    perform ! SetUpWritableStreamDefaultController(stream, controller, startAlgorithm, writeAlgorithm, closeAlgorithm, abortAlgorithm, 1, sizeAlgorithm)

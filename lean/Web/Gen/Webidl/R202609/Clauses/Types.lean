@@ -415,152 +415,154 @@ def «ConvertToIDLFor» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"own" (.call n%"WithoutAnnotations" [.var n%"type"]),
-        .let_ 0x02 n%"kind" (.field (.var n%"own") n%"kind"),
-        .if_ 0x03 (.is (.var n%"kind") (.lit (.enum n%"any")))
-          [.return_ 0x0300 (.returnIfAbrupt (.call n%"ConvertToAny" [.var n%"V"]))] [],
-        .if_ 0x04 (.is (.var n%"kind") (.lit (.enum n%"undefined")))
-          [.return_ 0x0400 (.lit .undefined)] [],
-        .if_ 0x05 (.is (.var n%"kind") (.lit (.enum n%"boolean")))
-          [.return_ 0x0500 (.returnIfAbrupt (.call n%"ConvertToBoolean" [.var n%"V"]))] [],
-        .if_ 0x06 (.is (.var n%"kind") (.lit (.enum n%"byte")))
-          [.return_ 0x0600 (.returnIfAbrupt (.call n%"ConvertToByte" [.var n%"V", .var n%"type"]))]
+        .if_ 0x01 (.is (.var n%"V") (.lit (.enum n%"end of iteration")))
+          [.return_ 0x0100 (.var n%"V")] [],
+        .let_ 0x02 n%"own" (.call n%"WithoutAnnotations" [.var n%"type"]),
+        .let_ 0x03 n%"kind" (.field (.var n%"own") n%"kind"),
+        .if_ 0x04 (.is (.var n%"kind") (.lit (.enum n%"any")))
+          [.return_ 0x0400 (.returnIfAbrupt (.call n%"ConvertToAny" [.var n%"V"]))] [],
+        .if_ 0x05 (.is (.var n%"kind") (.lit (.enum n%"undefined")))
+          [.return_ 0x0500 (.lit .undefined)] [],
+        .if_ 0x06 (.is (.var n%"kind") (.lit (.enum n%"boolean")))
+          [.return_ 0x0600 (.returnIfAbrupt (.call n%"ConvertToBoolean" [.var n%"V"]))] [],
+        .if_ 0x07 (.is (.var n%"kind") (.lit (.enum n%"byte")))
+          [.return_ 0x0700 (.returnIfAbrupt (.call n%"ConvertToByte" [.var n%"V", .var n%"type"]))]
           [],
-        .if_ 0x07 (.is (.var n%"kind") (.lit (.enum n%"octet")))
-          [.return_ 0x0700 (.returnIfAbrupt (.call n%"ConvertToOctet" [.var n%"V", .var n%"type"]))]
+        .if_ 0x08 (.is (.var n%"kind") (.lit (.enum n%"octet")))
+          [.return_ 0x0800 (.returnIfAbrupt (.call n%"ConvertToOctet" [.var n%"V", .var n%"type"]))]
           [],
-        .if_ 0x08 (.is (.var n%"kind") (.lit (.enum n%"short")))
-          [.return_ 0x0800 (.returnIfAbrupt (.call n%"ConvertToShort" [.var n%"V", .var n%"type"]))]
+        .if_ 0x09 (.is (.var n%"kind") (.lit (.enum n%"short")))
+          [.return_ 0x0900 (.returnIfAbrupt (.call n%"ConvertToShort" [.var n%"V", .var n%"type"]))]
           [],
-        .if_ 0x09 (.is (.var n%"kind") (.lit (.enum n%"unsigned short")))
+        .if_ 0x0A (.is (.var n%"kind") (.lit (.enum n%"unsigned short")))
           [
-            .return_ 0x0900
+            .return_ 0x0A00
               (.returnIfAbrupt (.call n%"ConvertToUnsignedShort" [.var n%"V", .var n%"type"]))] [],
-        .if_ 0x0A (.is (.var n%"kind") (.lit (.enum n%"long")))
-          [.return_ 0x0A00 (.returnIfAbrupt (.call n%"ConvertToLong" [.var n%"V", .var n%"type"]))]
+        .if_ 0x0B (.is (.var n%"kind") (.lit (.enum n%"long")))
+          [.return_ 0x0B00 (.returnIfAbrupt (.call n%"ConvertToLong" [.var n%"V", .var n%"type"]))]
           [],
-        .if_ 0x0B (.is (.var n%"kind") (.lit (.enum n%"unsigned long")))
-          [
-            .return_ 0x0B00
-              (.returnIfAbrupt (.call n%"ConvertToUnsignedLong" [.var n%"V", .var n%"type"]))] [],
-        .if_ 0x0C (.is (.var n%"kind") (.lit (.enum n%"long long")))
+        .if_ 0x0C (.is (.var n%"kind") (.lit (.enum n%"unsigned long")))
           [
             .return_ 0x0C00
-              (.returnIfAbrupt (.call n%"ConvertToLongLong" [.var n%"V", .var n%"type"]))] [],
-        .if_ 0x0D (.is (.var n%"kind") (.lit (.enum n%"unsigned long long")))
+              (.returnIfAbrupt (.call n%"ConvertToUnsignedLong" [.var n%"V", .var n%"type"]))] [],
+        .if_ 0x0D (.is (.var n%"kind") (.lit (.enum n%"long long")))
           [
             .return_ 0x0D00
+              (.returnIfAbrupt (.call n%"ConvertToLongLong" [.var n%"V", .var n%"type"]))] [],
+        .if_ 0x0E (.is (.var n%"kind") (.lit (.enum n%"unsigned long long")))
+          [
+            .return_ 0x0E00
               (.returnIfAbrupt (.call n%"ConvertToUnsignedLongLong" [.var n%"V", .var n%"type"]))]
           [],
-        .if_ 0x0E (.is (.var n%"kind") (.lit (.enum n%"float")))
-          [.return_ 0x0E00 (.returnIfAbrupt (.call n%"ConvertToFloat" [.var n%"V"]))] [],
-        .if_ 0x0F (.is (.var n%"kind") (.lit (.enum n%"unrestricted float")))
-          [.return_ 0x0F00 (.returnIfAbrupt (.call n%"ConvertToUnrestrictedFloat" [.var n%"V"]))] [],
-        .if_ 0x10 (.is (.var n%"kind") (.lit (.enum n%"double")))
-          [.return_ 0x1000 (.returnIfAbrupt (.call n%"ConvertToDouble" [.var n%"V"]))] [],
-        .if_ 0x11 (.is (.var n%"kind") (.lit (.enum n%"unrestricted double")))
-          [.return_ 0x1100 (.returnIfAbrupt (.call n%"ConvertToUnrestrictedDouble" [.var n%"V"]))]
+        .if_ 0x0F (.is (.var n%"kind") (.lit (.enum n%"float")))
+          [.return_ 0x0F00 (.returnIfAbrupt (.call n%"ConvertToFloat" [.var n%"V"]))] [],
+        .if_ 0x10 (.is (.var n%"kind") (.lit (.enum n%"unrestricted float")))
+          [.return_ 0x1000 (.returnIfAbrupt (.call n%"ConvertToUnrestrictedFloat" [.var n%"V"]))] [],
+        .if_ 0x11 (.is (.var n%"kind") (.lit (.enum n%"double")))
+          [.return_ 0x1100 (.returnIfAbrupt (.call n%"ConvertToDouble" [.var n%"V"]))] [],
+        .if_ 0x12 (.is (.var n%"kind") (.lit (.enum n%"unrestricted double")))
+          [.return_ 0x1200 (.returnIfAbrupt (.call n%"ConvertToUnrestrictedDouble" [.var n%"V"]))]
           [],
-        .if_ 0x12 (.is (.var n%"kind") (.lit (.enum n%"bigint")))
-          [.return_ 0x1200 (.returnIfAbrupt (.call n%"ConvertToBigInt" [.var n%"V"]))] [],
-        .if_ 0x13 (.is (.var n%"kind") (.lit (.enum n%"DOMString")))
+        .if_ 0x13 (.is (.var n%"kind") (.lit (.enum n%"bigint")))
+          [.return_ 0x1300 (.returnIfAbrupt (.call n%"ConvertToBigInt" [.var n%"V"]))] [],
+        .if_ 0x14 (.is (.var n%"kind") (.lit (.enum n%"DOMString")))
           [
-            .return_ 0x1300
+            .return_ 0x1400
               (.returnIfAbrupt (.call n%"ConvertToDOMString" [.var n%"V", .var n%"type"]))] [],
-        .if_ 0x14 (.is (.var n%"kind") (.lit (.enum n%"ByteString")))
-          [.return_ 0x1400 (.returnIfAbrupt (.call n%"ConvertToByteString" [.var n%"V"]))] [],
-        .if_ 0x15 (.is (.var n%"kind") (.lit (.enum n%"USVString")))
+        .if_ 0x15 (.is (.var n%"kind") (.lit (.enum n%"ByteString")))
+          [.return_ 0x1500 (.returnIfAbrupt (.call n%"ConvertToByteString" [.var n%"V"]))] [],
+        .if_ 0x16 (.is (.var n%"kind") (.lit (.enum n%"USVString")))
           [
-            .return_ 0x1500
+            .return_ 0x1600
               (.returnIfAbrupt (.call n%"ConvertToUSVString" [.var n%"V", .var n%"type"]))] [],
-        .if_ 0x16 (.is (.var n%"kind") (.lit (.enum n%"object")))
-          [.return_ 0x1600 (.returnIfAbrupt (.call n%"ConvertToObject" [.var n%"V"]))] [],
-        .if_ 0x17 (.is (.var n%"kind") (.lit (.enum n%"symbol")))
-          [.return_ 0x1700 (.returnIfAbrupt (.call n%"ConvertToSymbol" [.var n%"V"]))] [],
-        .if_ 0x18 (.is (.var n%"kind") (.lit (.enum n%"interface type")))
+        .if_ 0x17 (.is (.var n%"kind") (.lit (.enum n%"object")))
+          [.return_ 0x1700 (.returnIfAbrupt (.call n%"ConvertToObject" [.var n%"V"]))] [],
+        .if_ 0x18 (.is (.var n%"kind") (.lit (.enum n%"symbol")))
+          [.return_ 0x1800 (.returnIfAbrupt (.call n%"ConvertToSymbol" [.var n%"V"]))] [],
+        .if_ 0x19 (.is (.var n%"kind") (.lit (.enum n%"interface type")))
           [
-            .return_ 0x1800
+            .return_ 0x1900
               (.returnIfAbrupt
                 (.call n%"ConvertToInterface" [.var n%"V", .field (.var n%"own") n%"interface"]))]
           [],
-        .if_ 0x19 (.is (.var n%"kind") (.lit (.enum n%"callback interface type")))
-          [
-            .return_ 0x1900
-              (.returnIfAbrupt (.call n%"ConvertToCallbackInterface" [.var n%"V", .var n%"own"]))]
-          [],
-        .if_ 0x1A (.is (.var n%"kind") (.lit (.enum n%"dictionary type")))
+        .if_ 0x1A (.is (.var n%"kind") (.lit (.enum n%"callback interface type")))
           [
             .return_ 0x1A00
+              (.returnIfAbrupt (.call n%"ConvertToCallbackInterface" [.var n%"V", .var n%"own"]))]
+          [],
+        .if_ 0x1B (.is (.var n%"kind") (.lit (.enum n%"dictionary type")))
+          [
+            .return_ 0x1B00
               (.returnIfAbrupt
                 (.call n%"ConvertToDictionaryType"
                   [.var n%"V", .field (.var n%"own") n%"dictionary"]))] [],
-        .if_ 0x1B (.is (.var n%"kind") (.lit (.enum n%"enumeration type")))
-          [
-            .return_ 0x1B00
-              (.returnIfAbrupt (.call n%"ConvertToEnumeration" [.var n%"V", .var n%"own"]))] [],
-        .if_ 0x1C (.is (.var n%"kind") (.lit (.enum n%"callback function type")))
+        .if_ 0x1C (.is (.var n%"kind") (.lit (.enum n%"enumeration type")))
           [
             .return_ 0x1C00
+              (.returnIfAbrupt (.call n%"ConvertToEnumeration" [.var n%"V", .var n%"own"]))] [],
+        .if_ 0x1D (.is (.var n%"kind") (.lit (.enum n%"callback function type")))
+          [
+            .return_ 0x1D00
               (.returnIfAbrupt
                 (.call n%"ConvertToCallbackFunction"
                   [.var n%"V", .var n%"own", .var n%"treatsNonObjectAsNull"]))] [],
-        .if_ 0x1D (.is (.var n%"kind") (.lit (.enum n%"nullable type")))
+        .if_ 0x1E (.is (.var n%"kind") (.lit (.enum n%"nullable type")))
           [
-            .return_ 0x1D00
+            .return_ 0x1E00
               (.returnIfAbrupt
                 (.call n%"ConvertToNullable"
                   [.var n%"V", .field (.var n%"own") n%"inner type", .var n%"treatsNonObjectAsNull"]))]
           [],
-        .if_ 0x1E (.is (.var n%"kind") (.lit (.enum n%"sequence type")))
-          [
-            .return_ 0x1E00
-              (.returnIfAbrupt
-                (.call n%"ConvertToSequence" [.var n%"V", .field (.var n%"own") n%"type parameter"]))]
-          [],
-        .if_ 0x1F (.is (.var n%"kind") (.lit (.enum n%"async sequence type")))
+        .if_ 0x1F (.is (.var n%"kind") (.lit (.enum n%"sequence type")))
           [
             .return_ 0x1F00
               (.returnIfAbrupt
-                (.call n%"ConvertToAsyncSequence"
-                  [.var n%"V", .field (.var n%"own") n%"type parameter"]))] [],
-        .if_ 0x20 (.is (.var n%"kind") (.lit (.enum n%"record type")))
+                (.call n%"ConvertToSequence" [.var n%"V", .field (.var n%"own") n%"type parameter"]))]
+          [],
+        .if_ 0x20 (.is (.var n%"kind") (.lit (.enum n%"async sequence type")))
           [
             .return_ 0x2000
+              (.returnIfAbrupt
+                (.call n%"ConvertToAsyncSequence"
+                  [.var n%"V", .field (.var n%"own") n%"type parameter"]))] [],
+        .if_ 0x21 (.is (.var n%"kind") (.lit (.enum n%"record type")))
+          [
+            .return_ 0x2100
               (.returnIfAbrupt
                 (.call n%"ConvertToRecord"
                   [
                     .var n%"V",
                     .field (.var n%"own") n%"key type",
                     .field (.var n%"own") n%"value type"]))] [],
-        .if_ 0x21 (.is (.var n%"kind") (.lit (.enum n%"promise type")))
+        .if_ 0x22 (.is (.var n%"kind") (.lit (.enum n%"promise type")))
           [
-            .return_ 0x2100
+            .return_ 0x2200
               (.call n%"APromiseOfTheType"
                 [
                   .returnIfAbrupt (.call n%"ConvertToPromise" [.var n%"V"]),
                   .field (.var n%"own") n%"type parameter"])] [],
-        .if_ 0x22 (.is (.var n%"kind") (.lit (.enum n%"union type")))
-          [.return_ 0x2200 (.returnIfAbrupt (.call n%"ConvertToUnion" [.var n%"V", .var n%"type"]))]
+        .if_ 0x23 (.is (.var n%"kind") (.lit (.enum n%"union type")))
+          [.return_ 0x2300 (.returnIfAbrupt (.call n%"ConvertToUnion" [.var n%"V", .var n%"type"]))]
           [],
-        .if_ 0x23 (.is (.var n%"kind") (.lit (.enum n%"ArrayBuffer")))
-          [
-            .return_ 0x2300
-              (.returnIfAbrupt (.call n%"ConvertToArrayBuffer" [.var n%"V", .var n%"type"]))] [],
-        .if_ 0x24 (.is (.var n%"kind") (.lit (.enum n%"SharedArrayBuffer")))
+        .if_ 0x24 (.is (.var n%"kind") (.lit (.enum n%"ArrayBuffer")))
           [
             .return_ 0x2400
-              (.returnIfAbrupt (.call n%"ConvertToSharedArrayBuffer" [.var n%"V", .var n%"type"]))]
-          [],
-        .if_ 0x25 (.is (.var n%"kind") (.lit (.enum n%"DataView")))
+              (.returnIfAbrupt (.call n%"ConvertToArrayBuffer" [.var n%"V", .var n%"type"]))] [],
+        .if_ 0x25 (.is (.var n%"kind") (.lit (.enum n%"SharedArrayBuffer")))
           [
             .return_ 0x2500
-              (.returnIfAbrupt (.call n%"ConvertToDataView" [.var n%"V", .var n%"type"]))] [],
-        .if_ 0x26 (.is (.var n%"kind") (.lit (.enum n%"typed array type")))
+              (.returnIfAbrupt (.call n%"ConvertToSharedArrayBuffer" [.var n%"V", .var n%"type"]))]
+          [],
+        .if_ 0x26 (.is (.var n%"kind") (.lit (.enum n%"DataView")))
           [
             .return_ 0x2600
+              (.returnIfAbrupt (.call n%"ConvertToDataView" [.var n%"V", .var n%"type"]))] [],
+        .if_ 0x27 (.is (.var n%"kind") (.lit (.enum n%"typed array type")))
+          [
+            .return_ 0x2700
               (.returnIfAbrupt (.call n%"ConvertToTypedArray" [.var n%"V", .var n%"type"]))] [],
-        .assert 0x27 (.is (.var n%"kind") (.lit (.enum n%"frozen array type"))),
-        .return_ 0x28
+        .assert 0x28 (.is (.var n%"kind") (.lit (.enum n%"frozen array type"))),
+        .return_ 0x29
           (.returnIfAbrupt
             (.call n%"ConvertToFrozenArray" [.var n%"V", .field (.var n%"own") n%"type parameter"]))] }
 

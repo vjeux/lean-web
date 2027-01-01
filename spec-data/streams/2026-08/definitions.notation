@@ -1,0 +1,121 @@
+# What the steps of the Streams Standard call and its lists don't define: the methods that a controller has by its kind, the size functions of a global object, and how a pipe reads and writes.
+
+helper rs-abstract-ops-used-by-controllers: the contract of a readable stream's controller, for a default one: its [[CancelSteps]], [[PullSteps]] and [[ReleaseSteps]] are the algorithms with these names (§4.6.4)
+
+  operation initial ReadableStreamDefaultController(object)
+    set object.[[CancelSteps]] = algorithm "CancelStepsOfADefaultController"
+    set object.[[PullSteps]] = algorithm "PullStepsOfADefaultController"
+    set object.[[ReleaseSteps]] = algorithm "ReleaseStepsOfADefaultController"
+
+helper rs-abstract-ops-used-by-controllers: the same for a byte stream's controller (§4.7.4)
+
+  operation initial ReadableByteStreamController(object)
+    set object.[[CancelSteps]] = algorithm "CancelStepsOfAByteStreamController"
+    set object.[[PullSteps]] = algorithm "PullStepsOfAByteStreamController"
+    set object.[[ReleaseSteps]] = algorithm "ReleaseStepsOfAByteStreamController"
+
+helper ws-abstract-ops-used-by-controllers: the contract of a writable stream's controller, [[AbortSteps]] and [[ErrorSteps]] (§5.4.4)
+
+  operation initial WritableStreamDefaultController(object)
+    set object.[[AbortSteps]] = algorithm "AbortStepsOfADefaultController"
+    set object.[[ErrorSteps]] = algorithm "ErrorStepsOfADefaultController"
+
+helper set-up-writable-stream-default-controller#6: “a new `AbortController`”, which has its signal from its constructor steps (DOM §3.1)
+
+  operation ANewAbortController()
+    let controller = NewObject(TheInterface("AbortController"))
+    perform ! algorithm "new AbortController".(controller)
+    return controller
+
+helper byte-length-queuing-strategy-size-function: “_globalObject_'s byte length queuing strategy size function”, which is initialized when it is asked for the first time. Nothing can tell that from a start with it
+
+  operation TheByteLengthQueuingStrategySizeFunctionOf(globalObject): normal | throw
+    if globalObject.[[byte length queuing strategy size function]] is null then perform ? InitializeTheByteLengthQueuingStrategySizeFunction(globalObject)
+    return globalObject.[[byte length queuing strategy size function]]
+
+helper count-queuing-strategy-size-function: “_globalObject_'s count queuing strategy size function”, in the same way
+
+  operation TheCountQueuingStrategySizeFunctionOf(globalObject): normal | throw
+    if globalObject.[[count queuing strategy size function]] is null then perform ? InitializeTheCountQueuingStrategySizeFunction(globalObject)
+    return globalObject.[[count queuing strategy size function]]
+
+helper transfer-array-buffer: “a new `ArrayBuffer` object, created in the current Realm, whose [[ArrayBufferData]] internal slot value is _data_ and whose [[ArrayBufferByteLength]] internal slot value is _length_”
+
+  operation AnArrayBufferWithTheData(data, length): normal | throw
+    let buffer = ? AllocateArrayBuffer(%ArrayBuffer%, 0)
+    set buffer.[[ArrayBufferData]] = data
+    set buffer.[[ArrayBufferByteLength]] = length
+    return buffer
+
+helper readable-stream-pipe-to: “all of the actions in _actions_”: the promises that they give, in their order
+
+  operation ThePromisesOfAll(actions): normal | throw
+    let promises = « »
+    for each action in actions do #append(? action.(), promises)
+    return promises
+
+open readable-stream-pipe-to#8: let _reader_ be either ! AcquireReadableStreamBYOBReader(_source_) or ! AcquireReadableStreamDefaultReader(_source_), at the user agent's discretion.
+  chosen: a default reader, as Chromium, Firefox and WebKit have. A byte source sees it: its `byobRequest` is null while it is piped
+
+  operation TheReaderForAPipe(source): normal | throw
+    return ? AcquireReadableStreamDefaultReader(source)
+
+open readable-stream-pipe-to#15: the exact manner in which this happens is not observable to author code, and so there is flexibility in how this is done.
+  chosen: a chunk is read as soon as _dest_ wants one, and written in a microtask behind its reading, as Chromium, Firefox and WebKit do it
+
+  operation StartToPipe(pipe): normal | throw
+    perform ? pipe.[[may go on]].()
+    perform ? UponSettlingEither(pipe.[[reader]].[[closedPromise]], steps(perform ? pipe.[[may go on]].()))
+    perform ? UponSettlingEither(pipe.[[writer]].[[closedPromise]], steps(perform ? pipe.[[may go on]].()))
+    perform ? ReadTheNextChunk(pipe)
+
+helper readable-stream-pipe-to: “Upon fulfillment or rejection of _promise_”, for steps that need not know which it was. The promise `closed` of a reader or a writer is settled when its stream is closed or gets an error
+
+  operation UponSettlingEither(promise, steps): normal | throw
+    return ? ReactInEitherCase(promise, steps)
+
+helper readable-stream-pipe-to: “the user agent must check the below conditions before performing any reads or writes, since they might lead to immediate shutdown”: whether it may go on behind that
+
+  operation MayGoOn(isShuttingDown, propagateErrorsAndCloses): normal | throw
+    if ? isShuttingDown.() is false then perform ? propagateErrorsAndCloses.()
+    if ? isShuttingDown.() is true then return false else return true
+
+helper readable-stream-pipe-to: “While WritableStreamDefaultWriterGetDesiredSize(_writer_) is ≤ 0 or is null, the user agent must not read from _reader_.”
+
+  operation WantsAChunk(writer): normal | throw
+    let desiredSize = ! WritableStreamDefaultWriterGetDesiredSize(writer)
+    if desiredSize is null then return false
+    if desiredSize <= 0 then return false else return true
+
+helper readable-stream-pipe-to: what a pipe does for one chunk, and then for the next. The writer's promise `ready` is settled when _dest_ wants one, and never when it gets an error. A pipe is a Record with its reader and its writer, the chunks that are read and not yet written, the promise of the last write, whether a chunk was read at all, and the two algorithms above
+
+  operation ReadTheNextChunk(pipe): normal | throw
+    if ? pipe.[[may go on]].() is false then return ~unused~
+    if ? pipe.[[wants a chunk]].() is false then return ? UponFulfillment(pipe.[[writer]].[[readyPromise]], steps(given rest whatItIsGiven: perform ? ReadTheNextChunk(pipe)))
+    let readRequest = new read request { } and then
+      set readRequest.[[chunk steps]] = closure(chunk)
+        set pipe.[[has read]] = true
+        #append(chunk, pipe.[[unwritten]])
+        perform QueueAMicrotask(closure())
+          if ? pipe.[[may go on]].() is false then return ~unused~
+          perform ? WriteWhatWasRead(pipe)
+          perform ? ReadTheNextChunk(pipe)
+      set readRequest.[[close steps]] = steps(return ~unused~)
+      set readRequest.[[error steps]] = steps(given e: return ~unused~)
+    perform ! ReadableStreamDefaultReaderRead(pipe.[[reader]], readRequest)
+
+helper readable-stream-pipe-to: “If any chunks have been read but not yet written, write them to _dest_.”
+
+  operation WriteWhatWasRead(pipe): normal | throw
+    while not #isEmpty(pipe.[[unwritten]])
+      let chunk = pipe.[[unwritten]][0]
+      #removeFirst(pipe.[[unwritten]])
+      let written = ! WritableStreamDefaultWriterWrite(pipe.[[writer]], chunk)
+      perform MarkAsHandled(written)
+      set pipe.[[last write]] = written
+
+helper readable-stream-pipe-to: “Wait until every chunk that has been read has been written (i.e. the corresponding promises have settled).” Writes end in their order, so the last one's promise says it. With none that is pending there is nothing to wait for
+
+  operation WhenEveryChunkIsWritten(pipe, steps): normal | throw
+    if pipe.[[last write]] is null or pipe.[[last write]].[[Promise]].[[PromiseState]] is not ~pending~ then perform ? steps.()
+    else perform ? UponSettlingEither(pipe.[[last write]], steps(perform ? WhenEveryChunkIsWritten(pipe, steps)))

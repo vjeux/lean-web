@@ -174,3 +174,19 @@ correction return-method-that-is-not-there
     if returnMethod is undefined then return ? APromiseResolvedWith(undefined, #currentRealm())
   becomes
     if returnMethod.[[Value]] is undefined then return ? APromiseResolvedWith(undefined, #currentRealm())
+
+# A promise is a PromiseCapability Record in this text. The first step asks the promise in it for a [[Realm]], which no promise has (ECMA-262 §27.2.6): the function that resolves it has the one in which it was made. The
+# second gives the Record to an operation of ECMA-262 that takes the promise.
+correction promise-of-a-capability
+  in dfn-perform-steps-once-promise-is-settled React
+  step 5
+    let constructor = promise.[[Promise]].[[Realm]].[[Intrinsics]].[[%Promise%]]
+  becomes
+    let constructor = promise.[[Resolve]].[[Realm]].[[Intrinsics]].[[%Promise%]]
+
+correction promise-of-a-capability
+  in wait-for-all WaitForAll
+  step 9.4
+    perform PerformPromiseThen(promise, fulfillmentHandler, rejectionHandler)
+  becomes
+    perform PerformPromiseThen(promise.[[Promise]], fulfillmentHandler, rejectionHandler)

@@ -47,6 +47,8 @@ pub struct Names<'a> {
     pub helpers: BTreeMap<String, Helper>,
     /// The unit that defines each operation of the web's texts.
     defined: BTreeMap<String, String>,
+    /// The algorithms that the texts give objects as an internal method of their own, `set object.[[PullSteps]] = algorithm "…"` (Streams §4.5.4), by its name.
+    methods: BTreeMap<String, BTreeSet<String>>,
     /// The unit that each table of the web's texts is, or none for one that is put together from many places of a page.
     tables: BTreeMap<String, Option<String>>,
     /// The text that declares each operation of the host, whether a module has it or not.
@@ -94,6 +96,20 @@ fn algorithm(entry: &Entry) -> Option<(&Header, &[Line])> {
     match entry.clause.items.as_slice() {
         [Item::Algorithm(header, lines)] => Some((header, lines)),
         _ => None,
+    }
+}
+
+/// The algorithms that some steps give objects as their internal methods: “Each controller class defines three internal methods” (Streams §4.5.4). A step can do it on the line of a condition.
+fn methods_in(lines: &[Line], out: &mut BTreeMap<String, BTreeSet<String>>) {
+    let mut open = Vec::new();
+    all_steps(lines, &mut open);
+    while let Some(term) = open.pop() {
+        if let Term::Node("set", parts) = &term
+            && let (Term::Node("field", of), Term::Node("algorithm", name)) = (&parts[0], &parts[1])
+        {
+            out.entry(of[1].text().to_string()).or_default().insert(name[0].text().to_string());
+        }
+        open.extend(term.parts().iter().cloned());
     }
 }
 
@@ -152,6 +168,7 @@ impl<'a> Names<'a> {
         let mut units = units.into_iter();
         let (mut helpers, mut defined, mut declared) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
         let mut tables = BTreeMap::new();
+        let mut methods = BTreeMap::new();
         // What stands as steps in a text comes before what a sentence of another one says.
         let mut by_steps: BTreeSet<String> = BTreeSet::new();
         for (web, entries) in library.webs.iter().zip(&entries) {
@@ -166,6 +183,7 @@ impl<'a> Names<'a> {
                 }
                 let Some((header, lines)) = algorithm(entry) else { continue };
                 let name = header.name.clone();
+                methods_in(lines, &mut methods);
                 if let Source::Helper | Source::Own = entry.source {
                     let mut helper = Helper {
                         text: web.name.clone(),
@@ -202,7 +220,7 @@ impl<'a> Names<'a> {
                 }
             }
         }
-        Ok(Names { calls, helpers, defined, tables, declared, language: library.defined()? })
+        Ok(Names { calls, helpers, defined, methods, tables, declared, language: library.defined()? })
     }
 
     /// What an entry of a text calls.
@@ -222,6 +240,11 @@ impl<'a> Names<'a> {
             && let Some(unit) = self.tables.get(&name.1)
         {
             return Some(unit.iter().cloned().collect());
+        }
+        if name.0 == Sort::Internal
+            && let Some(algorithms) = self.methods.get(&name.1)
+        {
+            return algorithms.iter().map(|one| self.defined.get(one).cloned()).collect();
         }
         let (units, unknown) = calls::units_of(&[self.language], &BTreeSet::from([name.clone()]));
         unknown.is_empty().then(|| units.into_iter().collect())
@@ -336,6 +359,10 @@ impl<'a> Names<'a> {
             let entries: Vec<Entry> =
                 web.sections()?.into_iter().flat_map(|section| section.entries).collect();
             let mut called = BTreeSet::new();
+            // Web IDL calls these by the names that their headers give them.
+            let by_web_idl = entries.iter().filter_map(algorithm).map(|(header, _)| header);
+            let by_web_idl = by_web_idl.filter(|header| declared::called_by_web_idl(header).next().is_some());
+            called.extend(by_web_idl.map(|header| header.name.clone()));
             for (header, lines) in entries.iter().filter_map(algorithm) {
                 let (mut terms, mut names) = (Vec::new(), BTreeSet::new());
                 all_steps(lines, &mut terms);

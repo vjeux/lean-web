@@ -449,7 +449,15 @@ def otherNames : List (Name × Name) :=
     (n%"CanvasUserInterface.drawFocusIfNeeded#2", n%"CanvasUserInterface.drawFocusIfNeededOfDomContext2dDrawfocusifneededPathElement"),
     (n%"WindowOrWorkerGlobalScope.createImageBitmap", n%"CreateAnImageBitmap"),
     (n%"WindowOrWorkerGlobalScope.createImageBitmap#2", n%"CreateAnImageBitmap"),
-    (n%"new ImageData#2", n%"new ImageDataOfDomImagedataWithData")]
+    (n%"deserialization steps of ImageBitmap", n%"TheImageBitmapInterfaceDeserializationSteps"),
+    (n%"deserialization steps of ImageData", n%"TheImageDataInterfaceDeserializationSteps"),
+    (n%"new ImageData#2", n%"new ImageDataOfDomImagedataWithData"),
+    (n%"serialization steps of ImageBitmap", n%"TheImageBitmapInterfaceSerializationSteps"),
+    (n%"serialization steps of ImageData", n%"TheImageDataInterfaceSerializationSteps"),
+    (n%"transfer steps of ImageBitmap", n%"TheImageBitmapInterfaceTransferSteps"),
+    (n%"transfer steps of OffscreenCanvas", n%"TheTransferStepsOfOffscreenCanvas"),
+    (n%"transfer-receiving steps of ImageBitmap", n%"TheImageBitmapInterfaceTransferReceivingSteps"),
+    (n%"transfer-receiving steps of OffscreenCanvas", n%"TheTransferReceivingStepsOfOffscreenCanvas")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

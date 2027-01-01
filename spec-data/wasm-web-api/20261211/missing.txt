@@ -4,5 +4,3 @@
 
 [operations]
 IsCORSSameOrigin: CompileAPotentialWebAssemblyResponse
-SubDeserialization: TheDeserializationStepsOfModule
-SubSerialization: TheSerializationStepsOfModule

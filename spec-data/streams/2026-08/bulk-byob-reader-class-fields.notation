@@ -1,0 +1,14 @@
+clause read-into-request-chunk-steps: A read-into request is a struct containing three algorithms to perform in reaction to filling the readable byte stream's internal queue or changing its state. It has the following items:
+
+  fields read into request
+    [[chunk steps]]: closure(Object): anything
+
+clause read-into-request-close-steps: A read-into request is a struct containing three algorithms to perform in reaction to filling the readable byte stream's internal queue or changing its state. It has the following items:
+
+  fields read into request
+    [[close steps]]: closure(anything): anything
+
+clause read-into-request-error-steps: A read-into request is a struct containing three algorithms to perform in reaction to filling the readable byte stream's internal queue or changing its state. It has the following items:
+
+  fields read into request
+    [[error steps]]: closure(anything): anything

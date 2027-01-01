@@ -1,0 +1,55 @@
+clause can-transfer-array-buffer: CanTransferArrayBuffer(_O_) performs the following steps:
+
+  operation CanTransferArrayBuffer(O): normal | throw
+    assert O is an Object
+    assert O has slot [[ArrayBufferData]]
+    if IsDetachedBuffer(O) is true then return false
+    if SameValue(O.[[ArrayBufferDetachKey]], undefined) is false then return false
+    return true
+
+clause is-non-negative-number: IsNonNegativeNumber(_v_) performs the following steps:
+
+  operation IsNonNegativeNumber(v): normal | throw
+    if v is not a Number then return false
+    if v is NaN𝔽 then return false
+    if v < 0 then return false
+    return true
+
+clause transfer-array-buffer: TransferArrayBuffer(_O_) performs the following steps:
+
+  operation TransferArrayBuffer(O): normal | throw
+    assert IsDetachedBuffer(O) is false
+    let arrayBufferData = O.[[ArrayBufferData]]
+    let arrayBufferByteLength = O.[[ArrayBufferByteLength]]
+    perform ? DetachArrayBuffer(O)
+    return ? AnArrayBufferWithTheData(arrayBufferData, arrayBufferByteLength)
+
+clause abstract-opdef-cloneasuint8array: CloneAsUint8Array(_O_) performs the following steps:
+
+  operation CloneAsUint8Array(O): normal | throw
+    assert O is an Object
+    assert O has slot [[ViewedArrayBuffer]]
+    assert IsDetachedBuffer(O.[[ViewedArrayBuffer]]) is false
+    let buffer = ? CloneArrayBuffer(O.[[ViewedArrayBuffer]], O.[[ByteOffset]], O.[[ByteLength]])
+    let array = ! Construct(%Uint8Array%, « buffer »)
+    return array
+
+clause abstract-opdef-structuredclone: StructuredClone(_v_) performs the following steps:
+
+  operation StructuredClone(v): normal | throw
+    let serialized = ? StructuredSerialize(v)
+    return ? StructuredDeserialize(serialized, #currentRealm())
+
+clause abstract-opdef-cancopydatablockbytes: CanCopyDataBlockBytes(_toBuffer_, _toIndex_, _fromBuffer_, _fromIndex_, _count_) performs the following steps:
+
+  operation CanCopyDataBlockBytes(toBuffer, toIndex, fromBuffer, fromIndex, count): normal | throw
+    assert toBuffer is an Object
+    assert toBuffer has slot [[ArrayBufferData]]
+    assert fromBuffer is an Object
+    assert fromBuffer has slot [[ArrayBufferData]]
+    if toBuffer is fromBuffer then return false
+    if IsDetachedBuffer(toBuffer) is true then return false
+    if IsDetachedBuffer(fromBuffer) is true then return false
+    if toIndex + count > toBuffer.[[ArrayBufferByteLength]] then return false
+    if fromIndex + count > fromBuffer.[[ArrayBufferByteLength]] then return false
+    return true

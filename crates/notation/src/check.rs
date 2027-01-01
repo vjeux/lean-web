@@ -1610,6 +1610,11 @@ clause sec-c
                 "    if x is null then perform Later(closure() captures (x))\n      return x\n    return x\n",
                 ".if_ 0x01 (.is (.var n%\"x\") (.lit .null)) [ .perform 0x0100 (.call n%\"Later\" [.closure false [] [n%\"x\"] [.return_ 0x010001 (.var n%\"x\")]])] []",
             ),
+            // And one that is given to an algorithm that is a value (Streams §4.9.1, “shutdown with an action”).
+            (
+                "    if x is null then perform x.(closure() captures (x))\n      return x\n    return x\n",
+                ".if_ 0x01 (.is (.var n%\"x\") (.lit .null)) [ .perform 0x0100 (.apply (.var n%\"x\") [.closure false [] [n%\"x\"] [.return_ 0x010001 (.var n%\"x\")]])] []",
+            ),
             // A “break” in a list with labels ends the loop of the text and not the one that goes over the pieces.
             (left, ".set 0x010100 (.var n%\"how step 1 ends\") (.lit (.enum n%\"break\")), .break_ 0x010100"),
             (

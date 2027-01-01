@@ -1,0 +1,23 @@
+clause readablestream-pipe: The result of a `ReadableStream` _readable_ piped to a `WritableStream` _writable_, given an optional boolean _preventClose_ (default false), an optional boolean _preventAbort_ (default false), an optional boolean _preventCancel_ (default false), and an optional `AbortSignal` _signal_, is given by performing the following steps. They will return a `Promise` that fulfills when the pipe completes, or rejects with an exception if it fails.
+
+  operation PipedTo(readable, writable, optional preventClose = false, optional preventAbort = false, optional preventCancel = false, optional signal): normal | throw
+    assert ! IsReadableStreamLocked(readable) is false
+    assert ! IsWritableStreamLocked(writable) is false
+    if signal is present then let signalArg = signal else let signalArg = undefined
+    return ! ReadableStreamPipeTo(readable, writable, preventClose, preventAbort, preventCancel, signalArg)
+
+clause readablestream-pipe-through: The result of a `ReadableStream` _readable_ piped through a `TransformStream` _transform_, given an optional boolean _preventClose_ (default false), an optional boolean _preventAbort_ (default false), an optional boolean _preventCancel_ (default false), and an optional `AbortSignal` _signal_, is given by performing the following steps. The result will be the readable side of _transform_.
+
+  operation PipedThrough(readable, transform, optional preventClose = false, optional preventAbort = false, optional preventCancel = false, optional signal): normal | throw
+    assert ! IsReadableStreamLocked(readable) is false
+    assert ! IsWritableStreamLocked(transform.[[writable]]) is false
+    if signal is present then let signalArg = signal else let signalArg = undefined
+    let promise = ! ReadableStreamPipeTo(readable, transform.[[writable]], preventClose, preventAbort, preventCancel, signalArg)
+    set promise.[[Promise]].[[PromiseIsHandled]] = true
+    return transform.[[readable]]
+
+clause readablestream-create-a-proxy: To create a proxy for a `ReadableStream` _stream_, perform the following steps. The result will be a new `ReadableStream` object which pulls its data from _stream_, while _stream_ itself becomes immediately locked and disturbed.
+
+  operation CreateAProxy(stream): normal | throw
+    let identityTransform = ? CreateAnIdentityTransformStream()
+    return ? PipedThrough(stream, identityTransform)

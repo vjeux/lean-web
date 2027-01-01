@@ -1,0 +1,49 @@
+clause readable-byte-stream-queue-entry-byte-offset: A readable byte stream queue entry is a struct encapsulating the important aspects of a chunk for the specific case of readable byte streams. It has the following items:
+
+  fields readable byte stream queue entry
+    [[byte offset]]: nonnegative integer
+
+clause readable-byte-stream-queue-entry-byte-length: A readable byte stream queue entry is a struct encapsulating the important aspects of a chunk for the specific case of readable byte streams. It has the following items:
+
+  fields readable byte stream queue entry
+    [[byte length]]: nonnegative integer
+
+clause pull-into-descriptor-buffer-byte-length: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[buffer byte length]]: positive integer
+
+clause pull-into-descriptor-byte-offset: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[byte offset]]: nonnegative integer
+
+clause pull-into-descriptor-byte-length: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[byte length]]: positive integer
+
+clause pull-into-descriptor-bytes-filled: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[bytes filled]]: nonnegative integer
+
+clause pull-into-descriptor-minimum-fill: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[minimum fill]]: positive integer
+
+clause pull-into-descriptor-element-size: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[element size]]: positive integer
+
+clause pull-into-descriptor-view-constructor: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[view constructor]]: constructor
+
+clause pull-into-descriptor-reader-type: A pull-into descriptor is a struct used to represent pending BYOB pull requests. It has the following items:
+
+  fields pull into descriptor
+    [[reader type]]: "default" | "byob" | "none"

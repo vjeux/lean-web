@@ -211,7 +211,7 @@ return new response { [[status message]]: `OK`, [[header list]]: « « `Content-
   Return a new response whose status message is ``OK``, header list is « (``Content-Type``, _mimeType_) », and body is _dataURLStruct_'s body as a body.
 return TheResponseForAFileURL(request)
   For now, unfortunate as it is, `file:` URLs are left as an exercise for the reader. When in doubt, return a network error.
-else perform ? EnqueueTheJavaScriptValueInStreams(chunk, transformStream)
+else perform EnqueueTheJavaScriptValueInStreams(chunk, transformStream)
   Otherwise, enqueue _chunk_ in _transformStream_. The user agent may split the chunk into implementation-defined practical sizes and enqueue each of them. The user agent also may concatenate the chunks into an implementation-defined practical size and enqueue it.
 set requestForServiceWorker.[[body]].[[stream]] = ? PipedThrough(requestForServiceWorker.[[body]].[[stream]], transformStream)
   Set _requestForServiceWorker_'s body's stream to the result of _requestForServiceWorker_'s body's stream piped through _transformStream_.

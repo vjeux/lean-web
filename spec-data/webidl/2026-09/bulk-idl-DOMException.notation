@@ -7,6 +7,7 @@ clause dom-domexception-domexception: The `new` `DOMException`(_message_, _name_
 clause dom-domexception-code+2: Their serialization steps, given _value_ and _serialized_, are:
 
   operation DOMExceptionSerializationSteps(value, serialized)
+    where called("serialization steps of DOMException")
     set serialized.[[Name]] = value.[[name]]
     set serialized.[[Message]] = value.[[message]]
     set serialized.[[Stack]] = AnImplementationDefinedStringDerivedFrom(value.[[Stack]])
@@ -15,6 +16,7 @@ clause dom-domexception-code+2: Their serialization steps, given _value_ and _se
 clause idl-DOMException/3: Their deserialization steps, given _value_ and _serialized_, are:
 
   operation DOMExceptionDeserializationSteps(value, serialized)
+    where called("deserialization steps of DOMException")
     set value.[[name]] = serialized.[[Name]]
     set value.[[message]] = serialized.[[Message]]
     set value.[[Stack]] = serialized.[[Stack]]

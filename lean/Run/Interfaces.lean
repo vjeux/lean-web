@@ -62,12 +62,19 @@ def newSettings : Expr :=
 
 def isNotIsolated : Alg := operation n%"Idl.IsNotIsolated" [] [.return_ 1 (.lit (.bool false))]
 
+/-- The settings objects of the shell's realms, all of one agent, whose event loop is the “responsible event loop” of each. -/
+def settingsField : Name := n%"settings objects of the shell"
+
+def settingsObjects : Expr := .field Host.Test.agentRecord settingsField
+
 /-- “`Window`'s global object is a new `Window` object” (HTML §7.5.1): the global object of a realm is a platform object of the interface that the shell was asked for, made when the realm has nothing but
 its intrinsics. The steps for that ask which interfaces are exposed in the realm, and that asks for its global object, so an object of the interface that has no property yet is it until then. -/
 def createGlobalObject : Alg := operation n%"HostCreateGlobalObject" [n%"realm"] [
   .let_ 1 n%"context" running,
   .let_ 2 n%"policies" (.call n%"a new policy container" [.record n%"Record" [] []]),
   .set 3 (.field (var n%"realm") n%"HostDefined") newSettings,
+  .if_ 0x0301 (.hasField Host.Test.agentRecord settingsField) [] [.set 0x030101 settingsObjects (.list [])],
+  .act 0x0302 .append [.field (var n%"realm") n%"HostDefined", settingsObjects],
   .let_ 4 n%"interface" (.call n%"TheInterface" [.call n%"Idl.TheGlobal" []]),
   .let_ 5 n%"before" (.call n%"MakeBasicObject" [.list [.lit (.field n%"Prototype"), .lit (.field n%"Extensible"), .lit (.field n%"PrimaryInterface"), .lit (.field n%"Realm")]]),
   .set 6 (.field (var n%"before") n%"PrimaryInterface") (var n%"interface"),
@@ -83,8 +90,9 @@ def giveADocument : Alg := operation n%"Idl.GiveADocument" [n%"global"] [
   .set 2 (.field (var n%"document") n%"type") (text u%"html"),
   .set 3 (.field (var n%"document") n%"content type") (text u%"text/html"),
   .set 4 (.field (var n%"global") n%"associated Document") (var n%"document"),
-  .perform 5 (.call n%"Idl.GiveANavigable" [var n%"document"]),
-  .return_ 6 unused]
+  .perform 5 (.call n%"KeepTheDocument" [var n%"document"]),
+  .perform 6 (.call n%"Idl.GiveANavigable" [var n%"document"]),
+  .return_ 7 unused]
 
 /-- What HTML says of that document: it is the active one of a top-level traversable (§7.3.1), so scripts run in it. Without HTML's fields of a document nobody asks. -/
 def giveANavigable : Alg := operation n%"Idl.GiveANavigable" [n%"document"] [
@@ -125,20 +133,28 @@ def runningTask : Expr := .field (.field Host.Test.agentRecord n%"event loop") n
 /-- A new task, in which a script runs. HTML's “prepare to run script” adds the settings object of whatever runs to its set. -/
 def newTask : Expr := .record n%"task" [n%"script evaluation environment settings object set"] [.list []]
 
-/-- Runs a script in the realm of an execution context, in a task of its own, and then the microtasks. The value is its completion, or the List of the errors in its text. -/
+/-- A new classic script (HTML §8.1.4.1) of the realm that runs, with the fields that ECMA-262's hooks ask of the script that runs. Its source text comes from a file of the shell, so its errors are told. -/
+def newScript : Expr :=
+  .record n%"classic script"
+    [n%"settings object", n%"record", n%"parse error", n%"error to rethrow", n%"fetch options", n%"base URL", n%"muted errors"]
+    [.field realm n%"HostDefined", .lit .null, .lit .null, .lit .null, .lit .null, address, .lit (.bool false)]
+
+/-- Runs a script in the realm of an execution context, in a task of its own. HTML's “clean up after running script” does the microtasks behind it, since nothing else is on the stack. The value is its completion, or the
+List of the errors in its text. -/
 def runScript : Alg := operation n%"Idl.RunScript" [n%"context", n%"sourceText"] [
   .set 1 runningTask newTask,
   .act 2 .pushContext [var n%"context"],
-  .let_ 3 n%"script" (.call n%"ParseScript" [var n%"sourceText", realm, undef]),
-  .if_ 4 (.isA (var n%"script") (.kind .list)) [
-    .act 0x0401 .removeContext [var n%"context"],
-    .set 0x0402 runningTask (.lit .null),
-    .return_ 0x0403 (var n%"script")] [],
-  .let_ 5 n%"result" (.call n%"Completion" [.call n%"ScriptEvaluation" [var n%"script"]]),
-  .perform 6 (.call n%"PerformAMicrotaskCheckpoint" []),
-  .act 7 .removeContext [var n%"context"],
-  .set 8 runningTask (.lit .null),
-  .return_ 9 (var n%"result")]
+  .let_ 3 n%"settings" (.field realm n%"HostDefined"),
+  .let_ 4 n%"script" newScript,
+  .let_ 5 n%"result" (.call n%"ParseScript" [var n%"sourceText", realm, var n%"script"]),
+  .act 6 .removeContext [var n%"context"],
+  .if_ 7 (.isA (var n%"result") (.kind .list)) [.set 0x0701 runningTask (.lit .null), .return_ 0x0702 (var n%"result")] [],
+  .set 8 (.field (var n%"script") n%"record") (var n%"result"),
+  .perform 9 (.call n%"PrepareToRunScript" [var n%"settings"]),
+  .let_ 10 n%"status" (.call n%"Completion" [.call n%"ScriptEvaluation" [var n%"result"]]),
+  .perform 11 (.call n%"CleanUpAfterRunningScript" [var n%"settings"]),
+  .set 12 runningTask (.lit .null),
+  .return_ 13 (var n%"status")]
 
 /-- Calls a function of a script with one value, in the realm of an execution context and in a task of its own. The value is the completion. -/
 def callFunction : Alg := operation n%"Idl.CallFunction" [n%"context", n%"function", n%"value"] [
@@ -164,9 +180,10 @@ def javaScriptTypes : List Utf16 := [u%"application/ecmascript", u%"application/
 def isAnHTMLElement (e : Expr) (name : Utf16) : Cond :=
   .and [.isA e (.withSlot n%"Element"), .is (.field e n%"namespace") (text u%"http://www.w3.org/1999/xhtml"), .is (.field e n%"local name") (text name)]
 
-/-- What the end of a microtask checkpoint asks for (HTML §8.1.7.3, steps 4 to 7), here where no text declares it: nobody is told about rejected promises, there are no databases, and nobody asks for its times. -/
+/-- What the end of a microtask checkpoint asks for (HTML §8.1.7.3, steps 4 to 7): the settings objects whose responsible event loop is the agent's, which are those of all realms of the shell. There are no databases, and
+nobody asks for its times. -/
 def ofACheckpoint : List Alg := [
-  operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [.return_ 1 (.list [])], nothing n%"NotifyAboutRejectedPromises" [n%"global"],
+  operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [.return_ 1 settingsObjects], nothing n%"NotifyAboutRejectedPromises" [n%"global"],
   nothing n%"CleanupIndexedDatabaseTransactions" [], nothing n%"RecordTimingInfoForMicrotaskCheckpoint" []]
 
 def ofHTMLForDOM : List Alg := [
@@ -233,8 +250,13 @@ def ofHTMLForDOM : List Alg := [
 
 “An event handler IDL attribute is an IDL attribute for a specific event handler.” A handler here is a function that a program has set, and never the text of a content attribute. -/
 
-/-- The slots that the shell's steps read of an object, and no text gives yet: “An `EventTarget` object that has one or more event handlers specified” has an event handler map. -/
-def slotsOfTheShell : NameMap (List Member) := .ofEntries [(n%"EventTarget", [{ name := n%"event handler map", steps := some n%"MapOf" }])]
+/-- The slots that the shell's steps read of an object, and no text gives yet: “An `EventTarget` object that has one or more event handlers specified” has an event handler map. And the shell's own global object, which
+no text declares, has what “a global object has” for the promises that are rejected and that nobody handles (HTML §8.1.4.7), as a worklet's has it there. -/
+def slotsOfTheShell : NameMap (List Member) := .ofEntries [
+  (n%"EventTarget", [{ name := n%"event handler map", steps := some n%"MapOf" }]),
+  (n%"ShellGlobalScope", [
+    { name := n%"about-to-be-notified rejected promises list", steps := some n%"the first about-to-be-notified rejected promises list of WorkletGlobalScope" },
+    { name := n%"outstanding rejected promises weak set", steps := some n%"the first outstanding rejected promises weak set of WorkletGlobalScope" }])]
 
 /-- The entry of an event handler in the map, which “starts out” with the value null and the listener null. -/
 def eventHandlerOf : Alg := operation n%"Idl.EventHandlerOf" [n%"eventTarget", n%"name"] [
@@ -283,7 +305,7 @@ def ofLater : List Alg := [
   operation n%"GenerateARandomUUID" [] [.return_ 1 (.call n%"SerializedInteger" [.call n%"NewUniqueInternalValue" []])],
   -- “Report an exception” (HTML §8.1.4.6) for a global object without an `error` event, whose class nobody has written yet: of what is behind that, “the user agent may report _exception_ to a developer console”, and here there is none.
   nothing n%"ReportAnException" [n%"exception", n%"global"],
-  Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [],
+  Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"],
   Host.Test.atomic n%"EnqueueAMicrotask" [n%"microtask"], Host.Test.atomic n%"HasAMicrotask" [], Host.Test.atomic n%"DequeueAMicrotask" [],
   operation n%"RelativeHighResolutionCoarseTime" [n%"time", n%"global"] [.return_ 1 (.prim .toNumber [var n%"time"])],
   operation n%"CurrentHighResolutionTime" [n%"global"] [.return_ 1 (.lit (.number (.rational 0 1)))],
@@ -395,8 +417,11 @@ structure Ready where
   program : Machine.Program
   source : Web.Bindings.Source
 
+/-- The texts as they are linked. What objects of an interface have is left out there: several texts say something of the same one, as Streams and HTML do of a global object, and `sourceOf` puts that together. -/
+def linked : List Program := webs.map fun p => { p with members := .leaf }
+
 def ready : Except String Ready := do
-  match Program.link (Ecma.Gen.Es2026.AnnexB.program :: shell :: webs) with
+  match Program.link (Ecma.Gen.Es2026.AnnexB.program :: shell :: linked) with
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
   | .ok p => .ok { program := lower p EcmaParse.Es2026.AnnexB.edition.ops, source := ← sourceOf p.algs }
@@ -424,7 +449,7 @@ def call (R : Ready) (agent : Ref) (alg : AlgId) (args : List (Value M)) (σ : M
   | .ok (frame, σ) => match Machine.run budget R.program (host R.source agent) ⟨[frame], [], agent, σ, s, 0⟩ [] with
     | .done v c _ => .ok (v, c.store, c.host)
     | .stop why c _ => .error { why := shown why ++ whereItWas c.frames, stop := some why, printed := c.host.printed.reverse }
-    | .outOfSteps c _ => .error { why := "out of steps", stop := some (.limit n%"steps"), printed := c.host.printed.reverse }
+    | .outOfSteps c _ => .error { why := "out of steps" ++ whereItWas c.frames, stop := some (.limit n%"steps"), printed := c.host.printed.reverse }
     | .needsChoice c => .error { why := "a choice", printed := c.host.printed.reverse }
 
 /-- A realm in which some scripts have run. -/

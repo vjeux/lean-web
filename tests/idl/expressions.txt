@@ -754,3 +754,185 @@ new URL(Response.redirect('/a').headers.get('location')).pathname
   "/a"
 new URL(new Request('/a', { referrer: '/b' }).referrer).pathname
   "/b"
+
+# Streams, as far as they show something before a promise is settled (Streams §4 to §7).
+
+# streams
+new ReadableStream().locked
+  false
+new ReadableStream({ type: 'bytes' }, { size() { return 1; } })
+  throws RangeError
+new ReadableStream({}, { highWaterMark: -1 })
+  throws RangeError
+new ReadableStream({}, { highWaterMark: NaN })
+  throws RangeError
+new ReadableStream({ start: 1 })
+  throws TypeError
+new ReadableStream({ start() { throw new RangeError(); } })
+  throws RangeError
+new ReadableStream({ type: 'bytes', autoAllocateChunkSize: 0 })
+  throws TypeError
+new ReadableStream(null)
+  throws TypeError
+(() => { let size; new ReadableStream({ start(c) { size = c.desiredSize; } }); return size; })()
+  1
+(() => { let size; new ReadableStream({ start(c) { size = c.desiredSize; } }, { highWaterMark: Infinity }); return size; })()
+  Infinity
+(() => { let size; new ReadableStream({ type: 'bytes', start(c) { size = c.desiredSize; } }); return size; })()
+  0
+(() => { let size; new ReadableStream({ start(c) { c.enqueue('abc'); size = c.desiredSize; } }, { size: (x) => x.length, highWaterMark: 5 }); return size; })()
+  2
+(() => { let size; new ReadableStream({ start(c) { c.enqueue(1); c.close(); size = c.desiredSize; } }); return size; })()
+  0
+(() => { let size; new ReadableStream({ start(c) { c.close(); size = c.desiredSize; } }); return size; })()
+  0
+(() => { let size; new ReadableStream({ start(c) { c.error(1); size = c.desiredSize; } }); return size; })()
+  null
+(() => { let c; new ReadableStream({ start(one) { c = one; } }); c.close(); c.enqueue(1); })()
+  throws TypeError
+(() => { let c; new ReadableStream({ start(one) { c = one; } }); c.close(); c.close(); })()
+  throws TypeError
+(() => { let c; new ReadableStream({ start(one) { c = one; } }, { size: () => -1 }); c.enqueue(1); })()
+  throws RangeError
+(() => { let c; new ReadableStream({ start(one) { c = one; } }, { size() { throw new SyntaxError(); } }); c.enqueue(1); })()
+  throws SyntaxError
+(() => { let c; new ReadableStream({ type: 'bytes', start(one) { c = one; } }); return c.byobRequest; })()
+  null
+(() => { let c; new ReadableStream({ type: 'bytes', start(one) { c = one; } }); c.enqueue('a'); })()
+  throws TypeError
+(() => { let c; new ReadableStream({ type: 'bytes', start(one) { c = one; } }); const buffer = new ArrayBuffer(3); c.enqueue(new Uint8Array(buffer, 1)); return buffer.byteLength + ' ' + c.desiredSize; })()
+  "0 -2"
+(() => { const rs = new ReadableStream(); rs.getReader(); return rs.locked; })()
+  true
+(() => { const rs = new ReadableStream(); rs.getReader(); rs.getReader(); })()
+  throws TypeError
+(() => { const rs = new ReadableStream(); const reader = rs.getReader(); reader.releaseLock(); reader.releaseLock(); return rs.locked; })()
+  false
+new ReadableStream().getReader({ mode: 'byob' })
+  throws TypeError
+new ReadableStream().getReader({ mode: 'a' })
+  throws TypeError
+new ReadableStream({ type: 'bytes' }).getReader({ mode: 'byob' }) instanceof ReadableStreamBYOBReader
+  true
+new ReadableStreamDefaultReader(new ReadableStream()) instanceof ReadableStreamDefaultReader
+  true
+new ReadableStreamDefaultReader({})
+  throws TypeError
+new ReadableStreamDefaultController()
+  throws TypeError
+new ReadableStreamBYOBRequest()
+  throws TypeError
+new ReadableStream().tee().length
+  2
+(() => { const rs = new ReadableStream(); rs.tee(); return rs.locked; })()
+  true
+new ReadableStream()[Symbol.asyncIterator] === new ReadableStream().values
+  true
+typeof new ReadableStream().values().return
+  "function"
+new ReadableStream().values().next() instanceof Promise
+  true
+ReadableStream.prototype.locked
+  throws TypeError
+ReadableStream.prototype.cancel.call({}) instanceof Promise
+  true
+ReadableStream.prototype.getReader.call({})
+  throws TypeError
+new ReadableStream().pipeTo() instanceof Promise
+  true
+new ReadableStream().pipeThrough({})
+  throws TypeError
+new ReadableStream().pipeThrough({ readable: new ReadableStream(), writable: new WritableStream() }) instanceof ReadableStream
+  true
+(() => { const readable = new ReadableStream(); return new ReadableStream().pipeThrough({ readable, writable: new WritableStream() }) === readable; })()
+  true
+(() => { const writable = new WritableStream(); writable.getWriter(); new ReadableStream().pipeThrough({ readable: new ReadableStream(), writable }); })()
+  throws TypeError
+new WritableStream().locked
+  false
+new WritableStream({ type: 'bytes' })
+  throws RangeError
+new WritableStream({ write: 1 })
+  throws TypeError
+new WritableStream({}, { highWaterMark: -1 })
+  throws RangeError
+new WritableStream().getWriter().desiredSize
+  1
+new WritableStream({}, { highWaterMark: 0 }).getWriter().desiredSize
+  0
+(() => { const writer = new WritableStream({}, { highWaterMark: 3 }).getWriter(); writer.write(1); return writer.desiredSize; })()
+  2
+(() => { const writer = new WritableStream({}, { size: () => 2, highWaterMark: 3 }).getWriter(); writer.write(1); writer.write(1); return writer.desiredSize; })()
+  -1
+(() => { const writer = new WritableStream().getWriter(); writer.releaseLock(); return writer.desiredSize; })()
+  throws TypeError
+(() => { const ws = new WritableStream(); ws.getWriter(); ws.getWriter(); })()
+  throws TypeError
+(() => { let c; new WritableStream({ start(one) { c = one; } }); return c.signal instanceof AbortSignal && !c.signal.aborted; })()
+  true
+(() => { let c; const ws = new WritableStream({ start(one) { c = one; } }); ws.abort('r'); return c.signal.aborted + ' ' + c.signal.reason; })()
+  "true r"
+new WritableStreamDefaultWriter(new WritableStream()).ready instanceof Promise
+  true
+new WritableStreamDefaultController()
+  throws TypeError
+new TransformStream().readable instanceof ReadableStream && new TransformStream().writable instanceof WritableStream
+  true
+new TransformStream({ readableType: 'bytes' })
+  throws RangeError
+new TransformStream({ writableType: 'bytes' })
+  throws RangeError
+new TransformStream({ start() { throw new EvalError(); } })
+  throws EvalError
+new TransformStream({}, {}, { highWaterMark: -1 })
+  throws RangeError
+(() => { let c; new TransformStream({ start(one) { c = one; } }); return c.desiredSize; })()
+  0
+(() => { let c; new TransformStream({ start(one) { c = one; } }, {}, { highWaterMark: 4 }); c.enqueue(1); return c.desiredSize; })()
+  3
+(() => { let c; new TransformStream({ start(one) { c = one; } }); c.terminate(); return c.desiredSize; })()
+  0
+(() => { let c; new TransformStream({ start(one) { c = one; } }); c.terminate(); c.enqueue(1); })()
+  throws TypeError
+new CountQueuingStrategy({ highWaterMark: 5 }).highWaterMark
+  5
+new CountQueuingStrategy({ highWaterMark: 5 }).size()
+  1
+new CountQueuingStrategy({ highWaterMark: -1 }).highWaterMark
+  -1
+new CountQueuingStrategy({})
+  throws TypeError
+new CountQueuingStrategy()
+  throws TypeError
+new ByteLengthQueuingStrategy({ highWaterMark: 5 }).size({ byteLength: 7 })
+  7
+new ByteLengthQueuingStrategy({ highWaterMark: 5 }).size()
+  throws TypeError
+new ByteLengthQueuingStrategy({ highWaterMark: 5 }).size === new ByteLengthQueuingStrategy({ highWaterMark: 6 }).size
+  true
+new ByteLengthQueuingStrategy({ highWaterMark: 5 }).size.name + new CountQueuingStrategy({ highWaterMark: 5 }).size.length
+  "size0"
+new TextDecoderStream().readable instanceof ReadableStream
+  true
+new TextDecoderStream('utf-16').encoding
+  "utf-16le"
+new TextEncoderStream().encoding
+  "utf-8"
+new Response('a').body.locked
+  false
+new Response('a').body instanceof ReadableStream
+  true
+new Response(new ReadableStream()).body instanceof ReadableStream
+  true
+(() => { const rs = new ReadableStream(); rs.getReader(); new Response(rs); })()
+  throws TypeError
+new Response().body
+  null
+(() => { const response = new Response('a'); response.body.getReader(); response.clone(); })()
+  throws TypeError
+(() => { const response = new Response('a'); const clone = response.clone(); return clone.body !== response.body && !clone.bodyUsed; })()
+  true
+(() => { const response = new Response('a'); response.text(); return response.bodyUsed + ' ' + response.body.locked; })()
+  "true true"
+new Request('http://a.example/', { method: 'POST', body: 'a' }).bodyUsed
+  false

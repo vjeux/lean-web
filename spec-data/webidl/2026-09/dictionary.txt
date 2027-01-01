@@ -42,8 +42,6 @@ $a ^ $b
   $a<sup>$b</sup>
 $a modulo $b
   $a ⟦modulo⟧(ecma262#eqn-modulo) $b
-$a.()
-  the result of running $a
 $a.[[$b]]
   $a.[[$b]]
 $a.[[$b]]()
@@ -1526,7 +1524,7 @@ perform ? CollectAttributeValues($a, $b, $c)
   Invoke ⟦collect attribute values⟧(#collect-attribute-values) given $a, $b, and $c.
 perform ? CollectAttributeValuesOfAnInheritanceStack($a, $b, $c)
   Invoke ⟦collect attribute values of an inheritance stack⟧(#collect-attribute-values-of-an-inheritance-stack) given $a, $b, and $c.
-perform ? InvokeACallbackFunction($a, $b, "rethrow", $c)
+perform ? InvokeACallbackFunction($a, $b, TheExceptionBehaviorWhenNoneIsSaid($a), $c)
   ⟦Invoke⟧(#invoke-a-callback-function) $a with $b and with $c as the ⟦callback this value⟧(#dfn-callback-this-value).
 perform ? InvokeANamedPropertySetter($a, $b, $c)
   ⟦Invoke the named property setter⟧(#invoke-named-setter) on $a with $b and $c.
@@ -1822,6 +1820,10 @@ set $c = Completion(ConvertToIDL($a, $b.[[type]].[[return type]]))
   Set $c to the result of ⟦converting⟧(#dfn-convert-ecmascript-to-idl-value) $a to an IDL value of the same type as $b's return type. If this throws an exception, set $c to the completion value representing the thrown exception.
 set $c = TheBytesOfTheBuffer($d, $a, $a + $b)
   For _i_ in ⟦the range⟧(infra#the-exclusive-range) $a to $a + $b, exclusive, set $c[_i_ − $a] to ⟦GetValueFromBuffer⟧(ecma262#sec-getvaluefrombuffer)($d, _i_, Uint8, true, Unordered).
+set object.[[ongoing promise]] = ? nextSteps.()
+  Set _object_'s ⟦ongoing promise⟧(#default-asynchronous-iterator-object-ongoing-promise) to the result of running _nextSteps_.
+set object.[[ongoing promise]] = ? returnSteps.()
+  Set _object_'s ⟦ongoing promise⟧(#default-asynchronous-iterator-object-ongoing-promise) to the result of running _returnSteps_.
 set thisObject.[[message]] = $a
   Set ⟦this⟧(#this)'s ⟦message⟧(#domexception-message) to $a.
 set thisObject.[[name]] = $a

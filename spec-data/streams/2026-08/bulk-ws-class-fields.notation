@@ -1,0 +1,14 @@
+clause pending-abort-request-promise: A pending abort request is a struct used to track a request to abort the stream before that request is finally processed. It has the following items:
+
+  fields pending abort request
+    [[promise]]: PromiseCapability Record
+
+clause pending-abort-request-reason: A pending abort request is a struct used to track a request to abort the stream before that request is finally processed. It has the following items:
+
+  fields pending abort request
+    [[reason]]
+
+clause pending-abort-request-was-already-erroring: A pending abort request is a struct used to track a request to abort the stream before that request is finally processed. It has the following items:
+
+  fields pending abort request
+    [[was already erroring]]: Boolean

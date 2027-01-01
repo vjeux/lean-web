@@ -1,0 +1,140 @@
+# What is generated differently from how the Streams Standard writes it, because its steps ask for something that is not there (spec 010 FR7). The page is docs/spec-issues/streams-slips.md, and DIFFERENCES.md has an entry.
+# The transcription itself says what the text says.
+
+# The steps are given a stream and an iterator, and are nobody's method: what reads is the iterator's reader.
+correction streams-slips
+  in rs-asynciterator-prototype-next get the next iteration result steps of ReadableStream
+  step 5
+    perform ! ReadableStreamDefaultReaderRead(thisObject, readRequest)
+  becomes
+    perform ! ReadableStreamDefaultReaderRead(reader, readRequest)
+
+# An ArrayBuffer has its length in [[ArrayBufferByteLength]] (ECMA-262 §25.1.6), and a view its buffer in [[ViewedArrayBuffer]] (§10.4.5, §25.3.5).
+correction streams-slips
+  in byob-reader-read ReadableStreamBYOBReader.read
+  step 2
+    if view.[[ViewedArrayBuffer]].[[ByteLength]] is 0 then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+  becomes
+    if view.[[ViewedArrayBuffer]].[[ArrayBufferByteLength]] is 0 then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+
+correction streams-slips
+  in rbs-controller-enqueue ReadableByteStreamController.enqueue
+  step 2
+    if chunk.[[ViewedArrayBuffer]].[[ByteLength]] is 0 then throw TypeError
+  becomes
+    if chunk.[[ViewedArrayBuffer]].[[ArrayBufferByteLength]] is 0 then throw TypeError
+
+correction streams-slips
+  in rs-byob-request-respond ReadableStreamBYOBRequest.respond
+  step 2
+    if IsDetachedBuffer(thisObject.[[view]].[[ArrayBuffer]]) is true then throw TypeError
+  becomes
+    if IsDetachedBuffer(thisObject.[[view]].[[ViewedArrayBuffer]]) is true then throw TypeError
+
+correction streams-slips
+  in rs-byob-request-respond ReadableStreamBYOBRequest.respond
+  step 4
+    assert thisObject.[[view]].[[ViewedArrayBuffer]].[[ByteLength]] > 0
+  becomes
+    assert thisObject.[[view]].[[ViewedArrayBuffer]].[[ArrayBufferByteLength]] > 0
+
+correction streams-slips
+  in readable-byte-stream-controller-respond-with-new-view ReadableByteStreamControllerRespondWithNewView
+  step 8
+    if firstDescriptor.[[buffer byte length]] is not view.[[ViewedArrayBuffer]].[[ByteLength]] then throw RangeError
+  becomes
+    if firstDescriptor.[[buffer byte length]] is not view.[[ViewedArrayBuffer]].[[ArrayBufferByteLength]] then throw RangeError
+
+# What cancels is given the reason, as the two other texts beside this one have it (“set up” of a ReadableStream and of a TransformStream): Fetch gives an algorithm that takes it (§4.6, HTTP-network fetch).
+correction streams-slips
+  in readablestream-set-up-with-byte-reading-support SetUpWithByteReadingSupport
+  step 3
+    let cancelAlgorithmWrapper = closure() …
+  becomes
+    let cancelAlgorithmWrapper = closure(reason) …
+
+correction streams-slips
+  in readablestream-set-up-with-byte-reading-support SetUpWithByteReadingSupport
+  step 3.1.1
+    if cancelAlgorithm is present then let result = cancelAlgorithm.() else let result = null
+  becomes
+    if cancelAlgorithm is present then let result = cancelAlgorithm.(reason) else let result = null
+
+# An optional argument of the type `any` that nobody gives has no value (Web IDL §3.7.7), and the steps of eleven methods pass it on all the same. It is undefined there, as in every browser. The page is
+# docs/spec-issues/optional-any-without-a-value.md.
+correction optional-any-without-a-value
+  in rs-cancel ReadableStream.cancel
+  header
+    operation ReadableStream.cancel(thisObject, optional reason)
+  becomes
+    operation ReadableStream.cancel(thisObject, optional reason = undefined)
+
+correction optional-any-without-a-value
+  in generic-reader-cancel ReadableStreamGenericReader.cancel
+  header
+    operation ReadableStreamGenericReader.cancel(thisObject, optional reason)
+  becomes
+    operation ReadableStreamGenericReader.cancel(thisObject, optional reason = undefined)
+
+correction optional-any-without-a-value
+  in rs-default-controller-enqueue ReadableStreamDefaultController.enqueue
+  header
+    operation ReadableStreamDefaultController.enqueue(thisObject, optional chunk)
+  becomes
+    operation ReadableStreamDefaultController.enqueue(thisObject, optional chunk = undefined)
+
+correction optional-any-without-a-value
+  in rs-default-controller-error ReadableStreamDefaultController.error
+  header
+    operation ReadableStreamDefaultController.error(thisObject, optional e)
+  becomes
+    operation ReadableStreamDefaultController.error(thisObject, optional e = undefined)
+
+correction optional-any-without-a-value
+  in rbs-controller-error ReadableByteStreamController.error
+  header
+    operation ReadableByteStreamController.error(thisObject, optional e)
+  becomes
+    operation ReadableByteStreamController.error(thisObject, optional e = undefined)
+
+correction optional-any-without-a-value
+  in ws-abort WritableStream.abort
+  header
+    operation WritableStream.abort(thisObject, optional reason)
+  becomes
+    operation WritableStream.abort(thisObject, optional reason = undefined)
+
+correction optional-any-without-a-value
+  in default-writer-abort WritableStreamDefaultWriter.abort
+  header
+    operation WritableStreamDefaultWriter.abort(thisObject, optional reason)
+  becomes
+    operation WritableStreamDefaultWriter.abort(thisObject, optional reason = undefined)
+
+correction optional-any-without-a-value
+  in default-writer-write WritableStreamDefaultWriter.write
+  header
+    operation WritableStreamDefaultWriter.write(thisObject, optional chunk)
+  becomes
+    operation WritableStreamDefaultWriter.write(thisObject, optional chunk = undefined)
+
+correction optional-any-without-a-value
+  in ws-default-controller-error WritableStreamDefaultController.error
+  header
+    operation WritableStreamDefaultController.error(thisObject, optional e)
+  becomes
+    operation WritableStreamDefaultController.error(thisObject, optional e = undefined)
+
+correction optional-any-without-a-value
+  in ts-default-controller-enqueue TransformStreamDefaultController.enqueue
+  header
+    operation TransformStreamDefaultController.enqueue(thisObject, optional chunk)
+  becomes
+    operation TransformStreamDefaultController.enqueue(thisObject, optional chunk = undefined)
+
+correction optional-any-without-a-value
+  in ts-default-controller-error TransformStreamDefaultController.error
+  header
+    operation TransformStreamDefaultController.error(thisObject, optional e)
+  becomes
+    operation TransformStreamDefaultController.error(thisObject, optional e = undefined)

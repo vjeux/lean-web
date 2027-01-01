@@ -1,0 +1,41 @@
+# What other texts may do with a stream (§9.1.2, §9.1.3, §9.2.2, §9.2.3), where a sentence says more than what is to be done, or calls what it defines by a name that no step has.
+
+prose readablestream-need-more-data: A `ReadableStream` needs more data if its desired size to fill up to the high water mark is greater than zero.
+
+  operation NeedsMoreData(stream)
+    if DesiredSizeToFillUpToTheHighWaterMark(stream) > 0 then return true else return false
+
+prose readablestream-get-a-reader: To get a reader for a `ReadableStream` _stream_, return ? AcquireReadableStreamDefaultReader(_stream_). The result will be a `ReadableStreamDefaultReader`.
+
+  operation GetAReader(stream): normal | throw
+    return ? AcquireReadableStreamDefaultReader(stream)
+
+prose readablestreamdefaultreader-cancel: To cancel a `ReadableStreamDefaultReader` _reader_ with _reason_, perform ! ReadableStreamReaderGenericCancel(_reader_, _reason_). The return value will be a promise that either fulfills with undefined, or rejects with a failure reason.
+
+  operation CancelAReadableStreamDefaultReader(reader, reason)
+    return ! ReadableStreamReaderGenericCancel(reader, reason)
+
+prose readablestream-cancel: To cancel a `ReadableStream` _stream_ with _reason_, return ! ReadableStreamCancel(_stream_, _reason_). The return value will be a promise that either fulfills with undefined, or rejects with a failure reason.
+
+  operation CancelAReadableStream(stream, reason)
+    return ! ReadableStreamCancel(stream, reason)
+
+prose writablestream-signal: The signal of a `WritableStream` _stream_ is _stream_.[[controller]].[[abortController]]'s signal.
+
+  operation SignalOfAWritableStream(stream)
+    return stream.[[controller]].[[abortController]].[[signal]]
+
+prose writablestream-get-a-writer: To get a writer for a `WritableStream` _stream_, return ? AcquireWritableStreamDefaultWriter(_stream_). The result will be a `WritableStreamDefaultWriter`.
+
+  operation GetAWriter(stream): normal | throw
+    return ? AcquireWritableStreamDefaultWriter(stream)
+
+prose writablestream-close: To close a `WritableStream` _stream_, return ! WritableStreamClose(_stream_). The return value will be a promise that either fulfills with undefined, or rejects with a failure reason.
+
+  operation CloseAWritableStream(stream)
+    return ! WritableStreamClose(stream)
+
+prose writablestream-abort: To abort a `WritableStream` _stream_ with _reason_, return ! WritableStreamAbort(_stream_, _reason_). The return value will be a promise that either fulfills with undefined, or rejects with a failure reason.
+
+  operation AbortAWritableStream(stream, reason)
+    return ! WritableStreamAbort(stream, reason)

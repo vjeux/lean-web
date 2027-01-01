@@ -10,7 +10,7 @@ clause concept-http-fetch: To HTTP fetch, given _fetchParams_ (a fetch params) a
         let transformAlgorithm = closure(chunk)
           if IsCanceled(fetchParams) is true then return ~unused~
           if IsAValueOfTheIDLType(chunk, TheIDLType("Uint8Array")) is false then perform Terminate(fetchParams.[[controller]])
-          else perform ? EnqueueTheJavaScriptValueInStreams(chunk, transformStream)
+          else perform EnqueueTheJavaScriptValueInStreams(chunk, transformStream)
         perform ? SetUpInStreams3(transformStream, transformAlgorithm)
         set requestForServiceWorker.[[body]].[[stream]] = ? PipedThrough(requestForServiceWorker.[[body]].[[stream]], transformStream)
       let serviceWorkerStartTime = CoarsenedSharedCurrentTime(fetchParams.[[cross-origin isolated capability]])

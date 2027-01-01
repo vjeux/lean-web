@@ -39,7 +39,7 @@ def programWith (own : List Alg) : Machine.Program :=
     n%"PrepareToRunScript", n%"CleanUpAfterRunningScript", n%"TopmostScriptHavingExecutionContext", n%"SkipWhenDeterminingIncumbentCounterOf", n%"PrepareToRunACallback",
     n%"CleanUpAfterRunningACallback", n%"TheIncumbentSettingsObject", n%"QueueATask", n%"QueueAMicrotask", n%"PerformAMicrotaskCheckpoint", n%"IsAnOpaqueOrigin", n%"SameOrigin", n%"SameOriginDomain",
     n%"PerformASecurityCheck", n%"CrossOriginProperties", n%"IsPlatformObjectSameOrigin", n%"IsASecureContext", n%"IsANonSecureContext",
-    n%"HasAMicrotask", n%"DequeueAMicrotask", n%"EnqueueAMicrotask"]
+    n%"HasAMicrotask", n%"DequeueAMicrotask", n%"EnqueueAMicrotask", n%"RunStepsInARealm", n%"AnExecutionContextOfAScript", n%"OnlyStepsOfATaskRun", n%"QueueAGlobalTask"]
   let ofLanguage := [n%"MakeBasicObject", n%"SameValue", n%"SameType", n%"SameValueNonNumber", n%"Completion", n%"ThrowCompletion", n%"NormalCompletion"]
   let given := newContext :: own ++ ofHtml.filterMap Gen.Html.R202607.program.algs.find? ++ ofLanguage.filterMap es.algs.find? ++ [n%"HostEquals"].filterMap Gen.Url.R202608.program.algs.find?
   let infra := Gen.Infra.R202607.program
@@ -92,10 +92,11 @@ theorem incumbents_of_scripts_and_callbacks :
 
 /-! ## Scripts, tasks and microtasks (§8.1.4.4, §8.1.7.3) -/
 
-/-- What the microtask of a case does: it notes itself on the event loop, with whether the microtask is the running task then, which has a source as no task of a case has. -/
+/-- What the microtask of a case does: it notes itself on the event loop, with whether the microtask is the running task then, which has a source as no task of a case has, and the realm in which it runs. -/
 def noted : Alg := case n%"Noted" [] [
   .if_ 1 (.hasField runningTask n%"source") [.act 0x0101 .append [text u%"as the running task", .field eventLoop n%"microtasks"]] [.act 0x0102 .append [text u%"beside the running task", .field eventLoop n%"microtasks"]],
-  .return_ 2 (.lit (.enum n%"unused"))]
+  .act 2 .append [.field (.prim .currentRealm []) n%"GlobalObject", .field eventLoop n%"microtasks"],
+  .return_ 3 (.lit (.enum n%"unused"))]
 
 /-- What a checkpoint asks of other texts, and of the host: the settings objects of its event loop, of which there are two here. Which global objects are told about their rejected promises is noted in `told`. -/
 def asked : List Alg := [
@@ -134,7 +135,42 @@ def mainOfTasks : Alg :=
 `running-task-after-a-checkpoint`), so the second script finds the set to which its settings object belongs, and that is there once. Each of the two checkpoints tells both settings objects' global objects. -/
 theorem a_task_runs_on_behind_a_microtask :
     same (gives (mainOfTasks :: noted :: asked) [])
-      (.xs [.b true, .b true, 1, .xs [.s u%"a", .s u%"b", .s u%"a", .s u%"b"], .xs [.s u%"as the running task"]]) = true := by decide +kernel
+      (.xs [.b true, .b true, 1, .xs [.s u%"a", .s u%"b", .s u%"a", .s u%"b"], .xs [.s u%"as the running task", .s u%"a"]]) = true := by decide +kernel
+
+/-- What the steps of a task do here: they note their realm, run a script of `b` that leaves a microtask, and note how much the microtask has noted then. -/
+def taskOfAnotherRealm : Alg := case n%"TaskOfAnotherRealm" [] [
+  .let_ 1 n%"b" (.field eventLoop n%"context b"),
+  .act 2 .append [.field (.prim .currentRealm []) n%"GlobalObject", .field eventLoop n%"microtasks"],
+  .perform 3 (.call n%"PrepareToRunScript" [settingsOf n%"b"]),
+  .perform 4 (.call n%"QueueAMicrotask" [.lit (.algorithm n%"Noted"), .lit .null]),
+  .perform 5 (.call n%"CleanUpAfterRunningScript" [settingsOf n%"b"]),
+  .act 6 .append [.prim .listLength [.field eventLoop n%"microtasks"], .field eventLoop n%"microtasks"],
+  .return_ 7 (.lit (.enum n%"unused"))]
+
+/-- The task is queued for the global object of `a`, and the event loop takes it when no context is on the stack. The value: what was noted, and whether a context is left. -/
+def mainOfRealms : Alg := case n%"Main" [] [
+  .perform 1 (.call n%"a new agent of html" [.prim .agentRecord []]),
+  .let_ 2 n%"a" (.call n%"ANewContext" [text u%"a", .lit .null]),
+  .set 3 (.field eventLoop n%"context b") (.call n%"ANewContext" [text u%"b", .lit .null]),
+  .set 4 (.field eventLoop n%"settings objects") (.list []),
+  .set 5 (.field eventLoop n%"microtasks") (.list []),
+  .let_ 6 n%"global" (.record n%"Record" [n%"Realm"] [.field (x n%"a") n%"Realm"]),
+  .perform 7 (.call n%"QueueAGlobalTask" [.lit (.enum n%"timer task source"), x n%"global", .lit (.algorithm n%"TaskOfAnotherRealm")]),
+  .set 8 runningTask (.field eventLoop n%"the task"),
+  .perform 9 (.apply (.field runningTask n%"steps") []),
+  .if_ 10 (.pred .contextStackEmpty []) [.return_ 0x0A01 (.list [.field eventLoop n%"microtasks", .lit (.bool false)])] [],
+  .return_ 11 (.list [.field eventLoop n%"microtasks", .lit (.bool true)])]
+
+/-- What the queue of the host does here with a task: it keeps it for the loop of `mainOfRealms`. Every object is of this agent. -/
+def queueOfOneTask : List Alg := [
+  case n%"AppendToTaskQueue" [n%"queue", n%"task"] [.set 1 (.field eventLoop n%"the task") (x n%"task"), .return_ 2 (.lit (.enum n%"unused"))],
+  case n%"RelevantAgent" [n%"platformObject"] [.return_ 1 (.prim .agentRecord [])]]
+
+/-- spec 020 FR24, spec 002 FR7 (HTML §8.1.7.2, §8.1.4.4, step 3): the steps of a global task run in the realm of its global object, and those of a microtask in the one of the script that queued it, where the text has none
+(correction `steps-without-a-realm`). The microtask runs behind that script, as if nothing were on the stack, and nothing is left there. -/
+theorem steps_of_tasks_have_a_realm :
+    same (gives (mainOfRealms :: taskOfAnotherRealm :: noted :: asked ++ queueOfOneTask) [])
+      (.xs [.xs [.s u%"a", .s u%"as the running task", .s u%"b", 3], .b false]) = true := by decide +kernel
 
 /-- `Main ( isOwn )`: a task is queued on this agent's event loop, or on another one. -/
 def mainOfQueues : Alg :=

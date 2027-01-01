@@ -158,6 +158,8 @@ const OPEN: &[&str] = &[
     "is not defined in this specification",
     " is undefined",
     "an approximation can be used",
+    // Streams §4.9.1, ReadableStreamPipeTo.
+    "there is flexibility in how this is done",
     "with the constraint that this is to be consistent",
 ];
 
@@ -1442,6 +1444,19 @@ fn meanings(library: &Library) -> Result<Vocabulary> {
     Ok(out)
 }
 
+/// What some step calls with `!` or `?` in front gives a Completion Record (ECMA-262 §5.2.4.3), also where no step of it throws: “If ! IsReadableStreamLocked(_stream_) is true” (Streams §4.9.1).
+fn called_with_a_mark(standard: &str, steps: &[Step], out: &mut BTreeSet<String>) {
+    for step in steps {
+        for link in step.text.links() {
+            let before = &step.text[..link.start];
+            if before.ends_with("! ") || before.ends_with("? ") {
+                out.insert(vocabulary::target(standard, &link.target));
+            }
+        }
+        called_with_a_mark(standard, &step.body, out);
+    }
+}
+
 /// The definitions whose steps can throw. An exception goes through every algorithm up to the one that catches it (Infra §3.6), so what
 /// refers to one that throws does so too, unless it says what happens then. The second set is what some step makes a new one of.
 /// `settled` has the definitions with an entry, whose header says whether it throws.
@@ -1453,6 +1468,7 @@ fn throwing(
     let mut out: BTreeSet<String> =
         settled.iter().filter(|(_, throws)| **throws).map(|(key, _)| key.clone()).collect();
     let mut made = BTreeSet::new();
+    let mut called = BTreeSet::new();
     fn new_ones(standard: &str, steps: &[Step], out: &mut BTreeSet<String>) {
         for step in steps {
             for link in step.text.links() {
@@ -1482,7 +1498,9 @@ fn throwing(
                     || t.contains("catching any exceptions")
             };
             if !catches(text) && !catches(next) {
-                used.extend(vocabulary::targets(standard, &step.text));
+                // “! _F_()” says that nothing is thrown there.
+                let links = step.text.links().iter().filter(|link| !text[..link.start].ends_with("! "));
+                used.extend(links.map(|link| vocabulary::target(standard, &link.target)));
             }
             // What steps throw that run later goes to where they run.
             let later = [
@@ -1508,6 +1526,7 @@ fn throwing(
             let key = format!("{name}#{id}");
             let mut used = BTreeSet::new();
             new_ones(name, &algorithm.steps, &mut made);
+            called_with_a_mark(name, &algorithm.steps, &mut called);
             if settled.contains_key(&key) {
                 continue;
             }
@@ -1517,6 +1536,8 @@ fn throwing(
             uses.insert(key, used);
         }
     }
+    // An entry says itself what its operation returns, and a text of another kind what its own do.
+    out.extend(called.into_iter().filter(|key| uses.contains_key(key)));
     loop {
         let more: Vec<String> = uses
             .iter()
@@ -4313,6 +4334,19 @@ mod tests {
             [0, 1, 12].map(last),
             ["", "1 thing to repair, in the lines above", "12 things to repair, in the lines above"]
         );
+    }
+
+    /// spec 020 FR1, spec 010 FR3: what a step calls with `!` or `?` gives a Completion Record, wherever the step stands, and what it calls without one of these need not.
+    #[test]
+    fn what_is_called_with_a_mark_gives_a_completion_record() {
+        let page = Standard::parse(
+            "<p>To <dfn id=a>do it</dfn> with <var>x</var>:<ol><li>If ! <a href=#locked>IsLocked</a>(<var>x</var>) is true, then:<ol><li>Perform ? <a href=#close>Close</a>(<var>x</var>).</ol>\
+             <li>Return <a href=#size>Size</a>(<var>x</var>).</ol>",
+        );
+        let page = page.expect("the page reads");
+        let mut called = BTreeSet::new();
+        called_with_a_mark("a", &page.lists()[0].algorithm.steps, &mut called);
+        assert_eq!(called.into_iter().collect::<Vec<_>>(), ["a#close", "a#locked"]);
     }
 
     const PAGE: &str = "<p>To <dfn id=append>append</dfn> a <var>node</var> to a <var>parent</var>:\

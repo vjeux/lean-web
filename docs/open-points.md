@@ -358,6 +358,13 @@ What the DOM Standard leaves open, and what holds here, the same everywhere. Wha
 
 ## HTML Standard
 
+What HTML leaves open about structured clones (§2.7.3), and what holds here, the same everywhere. The entries of `spec-data/html/` that begin with `open` have the same words.
+
+| Section | What it leaves open | What browsers do | Here |
+|---|---|---|---|
+| §2.7.3, step 17.5, the [[Stack]] of an error | “an implementation-defined string that represents _value_.[[Stack]]” | A clone has the stack of its original in all three, by the `stack` that each engine has | The empty String: ECMA-262's errors have no [[Stack]], and no program can read it |
+| §2.7.3, step 17.7, what else is kept of an error | “User agents should attach a serialized representation of any interesting accompanying data which are not yet specified” | Chromium and Firefox keep `cause`, and WebKit a String for it; Firefox also `errors` of an `AggregateError`. Nobody keeps another property ([disagreements.md](disagreements.md)) | An own data property `cause`, cloned like any other value, as web-platform-tests asserts |
+
 What HTML leaves open about the canvas (§4.12.5), and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112 and Firefox 162.0.2 do was seen with programs on Dec 30 2026, both without a graphics card, on a display with one device pixel for each CSS pixel and on one with two.
 
 | Section | What it leaves open | What browsers do | Here |
@@ -497,6 +504,16 @@ What the Fetch Standard leaves to the user agent or calls implementation-defined
 | §4.7 HTTP-network fetch | The limits at which the stream of a response asks for more bytes, and at which the fetch is suspended; the realm of an abort reason that is read back; whether a connection is closed; which content codings are supported besides those of the registry | 64 kibibytes and one mebibyte. The realm of the request's client, where alone the reason can be seen. It is closed. `gzip`, `deflate`, `br`, `zstd` and `identity` |
 | §4.8 CORS-preflight fetch | A limit on ``Access-Control-Max-Age``, and whether there is a cache at all | There is one, and it keeps nothing longer than two hours. What the browsers' limits are has not been measured yet |
 | §4.12 Deferred fetching | When "the user agent has a reason to believe that it is about to lose the opportunity to execute scripts" | Never before the time has passed. A document that goes away has its deferred fetches processed by its fetch group |
+
+## Streams Standard
+
+What the Streams Standard leaves open, and what holds here, the same everywhere. The entries of `spec-data/streams/` that begin with `open` have the same words.
+
+| Section | What it says | Here |
+|---|---|---|
+| §4.9.1 ReadableStreamPipeTo, step 8, the reader of a byte stream | “let _reader_ be either ! AcquireReadableStreamBYOBReader(_source_) or ! AcquireReadableStreamDefaultReader(_source_), at the user agent's discretion” | A default reader, as in Chromium, Firefox and WebKit: the source's `byobRequest` is *null* for each `pull` of a pipe (Jan 1 2027) |
+| §4.9.1 ReadableStreamPipeTo, step 15, how the chunks go from the source to the sink | “the exact manner in which this happens is not observable to author code, and so there is flexibility in how this is done” | A chunk is read as soon as the sink wants one, and written in a microtask behind its reading. The order of `pull`, `write`, `close`, `abort` and `cancel` is the same in the three browsers, and here. How many turns of the microtask queue lie between them isn't the same in any two of them: behind the close of a source that waits, the pipe's promise is fulfilled 4, 3 and 3 turns later, and three chunks are written in turns 0, 3 and 6 (Jan 1 2027) |
+| §4.9.5 ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue, the assertion on bytes that are copied | “The user agent should always check this assertion, and stop in an implementation-defined manner if it fails” | A run stops at every assertion that does not hold |
 
 ## WebAssembly
 

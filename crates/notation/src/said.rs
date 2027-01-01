@@ -139,8 +139,8 @@ impl Reader<'_> {
     /// What stands behind a link to “invoke” a callback function: “_f_ with argument list « _x_ », exception behavior *"rethrow"*, and callback
     /// this value _y_”, “_f_ with « _x_, _y_ » and *"report"*, and with callback this value set to _z_”, “_f_ with _x_ and _y_”.
     ///
-    /// Until its call sites say it, a specification that names no exception behavior “should be understood as supplying *"rethrow"*” (Web IDL
-    /// §3.12).
+    /// A specification that names no exception behavior says none (`TheExceptionBehaviorWhenNoneIsSaid`): a callback that gives a promise needs none, and for any other one it “should be understood as supplying
+    /// *"rethrow"*” (Web IDL §3.12).
     pub fn callback(&self, at: usize) -> Vec<Said> {
         let mut out = Vec::new();
         for f in self.readings("single", at, true) {
@@ -155,11 +155,8 @@ impl Reader<'_> {
                     break;
                 }
                 if let Some(args) = &args {
-                    let mut all = vec![
-                        f.term.clone(),
-                        args.clone(),
-                        behavior.clone().unwrap_or_else(|| string("rethrow")),
-                    ];
+                    let none = || call("TheExceptionBehaviorWhenNoneIsSaid", vec![f.term.clone()]);
+                    let mut all = vec![f.term.clone(), args.clone(), behavior.clone().unwrap_or_else(none)];
                     all.extend(this.clone());
                     let reports = behavior.as_ref().is_some_and(|way| *way == string("report"));
                     let invoke = call("InvokeACallbackFunction", all);

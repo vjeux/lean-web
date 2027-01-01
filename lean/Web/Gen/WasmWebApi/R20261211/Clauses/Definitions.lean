@@ -94,6 +94,7 @@ def «TheSerializationStepsOfMemory» : Alg :=
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of Memory" (.prim .activeFunction []),
         .if_ 0x01
           (.or
             [
@@ -118,6 +119,7 @@ def «TheDeserializationStepsOfMemory» : Alg :=
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of Memory" (.prim .activeFunction []),
         .if_ 0x01
           (.not
             (.is (.call n%"TheAgentClusterOf" [.var n%"targetRealm"])

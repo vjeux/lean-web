@@ -1,0 +1,15 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed streams` lists those without one, and
+# `gen --check` refuses them, and a reason that is about nothing any more.
+
+AcquireReadableStreamBYOBReader: the user agent may take either reader, and `TheReaderForAPipe` says which one (`definitions.notation`)
+  if $a.[[controller]] is an Object with slot [[ReadableByteStreamController]] then let $b = ! TheReaderForAPipe($a)
+InitializeTheByteLengthQueuingStrategySizeFunction: the step is the last one of that algorithm itself, and the words name what it initializes
+  set $a.[[byte length queuing strategy size function]] = Record { [[object]]: $b, [[callback context]]: $a.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+InitializeTheCountQueuingStrategySizeFunction: the step is the last one of that algorithm itself, and the words name what it initializes
+  set $a.[[count queuing strategy size function]] = Record { [[object]]: $b, [[callback context]]: $a.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+NewObjectImplementing: whoever calls the algorithm has made the reader or the writer, and it is given as an argument
+  perform $a
+WritableStreamAbort: the words tell where the value of a field comes from: that operation puts it there
+  Boolean
+  PromiseCapability Record
+  anything

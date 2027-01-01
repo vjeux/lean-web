@@ -1,0 +1,481 @@
+clause acquire-writable-stream-default-writer: AcquireWritableStreamDefaultWriter(_stream_) performs the following steps:
+
+  operation AcquireWritableStreamDefaultWriter(stream): normal | throw
+    let writer = NewObject(TheInterface("WritableStreamDefaultWriter"))
+    perform ? SetUpWritableStreamDefaultWriter(writer, stream)
+    return writer
+
+clause create-writable-stream: CreateWritableStream(_startAlgorithm_, _writeAlgorithm_, _closeAlgorithm_, _abortAlgorithm_, _highWaterMark_, _sizeAlgorithm_) performs the following steps:
+
+  operation CreateWritableStream(startAlgorithm, writeAlgorithm, closeAlgorithm, abortAlgorithm, highWaterMark, sizeAlgorithm): normal | throw
+    assert ! IsNonNegativeNumber(highWaterMark) is true
+    let stream = NewObject(TheInterface("WritableStream"))
+    perform ! InitializeWritableStream(stream)
+    let controller = NewObject(TheInterface("WritableStreamDefaultController"))
+    perform ? SetUpWritableStreamDefaultController(stream, controller, startAlgorithm, writeAlgorithm, closeAlgorithm, abortAlgorithm, highWaterMark, sizeAlgorithm)
+    return stream
+
+clause initialize-writable-stream: InitializeWritableStream(_stream_) performs the following steps:
+
+  operation InitializeWritableStream(stream): normal | throw
+    set stream.[[state]] = "writable"
+    set stream.[[storedError]] = undefined; set stream.[[writer]] = undefined; set stream.[[controller]] = undefined; set stream.[[inFlightWriteRequest]] = undefined; set stream.[[closeRequest]] = undefined; set stream.[[inFlightCloseRequest]] = undefined; set stream.[[pendingAbortRequest]] = undefined
+    set stream.[[writeRequests]] = « »
+    set stream.[[backpressure]] = false
+
+clause is-writable-stream-locked: IsWritableStreamLocked(_stream_) performs the following steps:
+
+  operation IsWritableStreamLocked(stream): normal | throw
+    if stream.[[writer]] is undefined then return false
+    return true
+
+clause set-up-writable-stream-default-writer: SetUpWritableStreamDefaultWriter(_writer_, _stream_) performs the following steps:
+
+  operation SetUpWritableStreamDefaultWriter(writer, stream): normal | throw
+    if ! IsWritableStreamLocked(stream) is true then throw TypeError
+    set writer.[[stream]] = stream
+    set stream.[[writer]] = writer
+    let state = stream.[[state]]
+    if state is "writable" then
+      if ! WritableStreamCloseQueuedOrInFlight(stream) is false and stream.[[backpressure]] is true then set writer.[[readyPromise]] = ? ANewPromise(writer.[[Realm]])
+      else set writer.[[readyPromise]] = ? APromiseResolvedWith(undefined, writer.[[Realm]])
+      set writer.[[closedPromise]] = ? ANewPromise(writer.[[Realm]])
+    else if state is "erroring" then
+      set writer.[[readyPromise]] = ? APromiseRejectedWith(stream.[[storedError]], writer.[[Realm]])
+      set writer.[[readyPromise]].[[Promise]].[[PromiseIsHandled]] = true
+      set writer.[[closedPromise]] = ? ANewPromise(writer.[[Realm]])
+    else if state is "closed" then
+      set writer.[[readyPromise]] = ? APromiseResolvedWith(undefined, writer.[[Realm]])
+      set writer.[[closedPromise]] = ? APromiseResolvedWith(undefined, writer.[[Realm]])
+    else
+      assert state is "errored"
+      let storedError = stream.[[storedError]]
+      set writer.[[readyPromise]] = ? APromiseRejectedWith(storedError, writer.[[Realm]])
+      set writer.[[readyPromise]].[[Promise]].[[PromiseIsHandled]] = true
+      set writer.[[closedPromise]] = ? APromiseRejectedWith(storedError, writer.[[Realm]])
+      set writer.[[closedPromise]].[[Promise]].[[PromiseIsHandled]] = true
+
+clause writable-stream-abort: WritableStreamAbort(_stream_, _reason_) performs the following steps:
+
+  operation WritableStreamAbort(stream, reason): normal | throw
+    if stream.[[state]] is one of ("closed", "errored") then return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    perform SignalAbort(stream.[[controller]].[[abortController]], reason)
+    let state = stream.[[state]]
+    if state is one of ("closed", "errored") then return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+    if stream.[[pendingAbortRequest]] is not undefined then return stream.[[pendingAbortRequest]].[[promise]]
+    assert state is one of ("writable", "erroring")
+    let wasAlreadyErroring = false
+    if state is "erroring" then
+      set wasAlreadyErroring = true
+      set reason = undefined
+    let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    set stream.[[pendingAbortRequest]] = new pending abort request { [[promise]]: promise, [[reason]]: reason, [[was already erroring]]: wasAlreadyErroring }
+    if wasAlreadyErroring is false then perform ! WritableStreamStartErroring(stream, reason)
+    return promise
+
+clause writable-stream-close: WritableStreamClose(_stream_) performs the following steps:
+
+  operation WritableStreamClose(stream): normal | throw
+    let state = stream.[[state]]
+    if state is one of ("closed", "errored") then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    assert state is one of ("writable", "erroring")
+    assert ! WritableStreamCloseQueuedOrInFlight(stream) is false
+    let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    set stream.[[closeRequest]] = promise
+    let writer = stream.[[writer]]
+    if writer is not undefined and stream.[[backpressure]] is true and state is "writable" then perform Resolve(writer.[[readyPromise]], undefined)
+    perform ! WritableStreamDefaultControllerClose(stream.[[controller]])
+    return promise
+
+clause writable-stream-add-write-request: WritableStreamAddWriteRequest(_stream_) performs the following steps:
+
+  operation WritableStreamAddWriteRequest(stream): normal | throw
+    assert ! IsWritableStreamLocked(stream) is true
+    assert stream.[[state]] is "writable"
+    let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    #append(promise, stream.[[writeRequests]])
+    return promise
+
+clause writable-stream-close-queued-or-in-flight: WritableStreamCloseQueuedOrInFlight(_stream_) performs the following steps:
+
+  operation WritableStreamCloseQueuedOrInFlight(stream): normal | throw
+    if stream.[[closeRequest]] is undefined and stream.[[inFlightCloseRequest]] is undefined then return false
+    return true
+
+clause writable-stream-deal-with-rejection: WritableStreamDealWithRejection(_stream_, _error_) performs the following steps:
+
+  operation WritableStreamDealWithRejection(stream, error): normal | throw
+    let state = stream.[[state]]
+    if state is "writable" then
+      perform ! WritableStreamStartErroring(stream, error)
+      return ~unused~
+    assert state is "erroring"
+    perform ! WritableStreamFinishErroring(stream)
+
+clause writable-stream-finish-erroring: WritableStreamFinishErroring(_stream_) performs the following steps:
+
+  operation WritableStreamFinishErroring(stream): normal | throw
+    assert stream.[[state]] is "erroring"
+    assert ! WritableStreamHasOperationMarkedInFlight(stream) is false
+    set stream.[[state]] = "errored"
+    perform ! stream.[[controller]].[[ErrorSteps]]()
+    let storedError = stream.[[storedError]]
+    for each writeRequest in stream.[[writeRequests]]
+      perform Reject(writeRequest, storedError)
+    set stream.[[writeRequests]] = « »
+    if stream.[[pendingAbortRequest]] is undefined then
+      perform ! WritableStreamRejectCloseAndClosedPromiseIfNeeded(stream)
+      return ~unused~
+    let abortRequest = stream.[[pendingAbortRequest]]
+    set stream.[[pendingAbortRequest]] = undefined
+    if abortRequest.[[was already erroring]] is true then
+      perform Reject(abortRequest.[[promise]], storedError)
+      perform ! WritableStreamRejectCloseAndClosedPromiseIfNeeded(stream)
+      return ~unused~
+    let promise = ! stream.[[controller]].[[AbortSteps]](abortRequest.[[reason]])
+    perform ? UponFulfillment(promise, closure(rest whatItIsGiven))
+      perform Resolve(abortRequest.[[promise]], undefined)
+      perform ! WritableStreamRejectCloseAndClosedPromiseIfNeeded(stream)
+    perform ? UponRejection(promise, closure(reason))
+      perform Reject(abortRequest.[[promise]], reason)
+      perform ! WritableStreamRejectCloseAndClosedPromiseIfNeeded(stream)
+
+clause writable-stream-finish-in-flight-close: WritableStreamFinishInFlightClose(_stream_) performs the following steps:
+
+  operation WritableStreamFinishInFlightClose(stream): normal | throw
+    assert stream.[[inFlightCloseRequest]] is not undefined
+    perform Resolve(stream.[[inFlightCloseRequest]], undefined)
+    set stream.[[inFlightCloseRequest]] = undefined
+    let state = stream.[[state]]
+    assert stream.[[state]] is one of ("writable", "erroring")
+    if state is "erroring" then
+      set stream.[[storedError]] = undefined
+      if stream.[[pendingAbortRequest]] is not undefined then
+        perform Resolve(stream.[[pendingAbortRequest]].[[promise]], undefined)
+        set stream.[[pendingAbortRequest]] = undefined
+    set stream.[[state]] = "closed"
+    let writer = stream.[[writer]]
+    if writer is not undefined then perform Resolve(writer.[[closedPromise]], undefined)
+    assert stream.[[pendingAbortRequest]] is undefined
+    assert stream.[[storedError]] is undefined
+
+clause writable-stream-finish-in-flight-close-with-error: WritableStreamFinishInFlightCloseWithError(_stream_, _error_) performs the following steps:
+
+  operation WritableStreamFinishInFlightCloseWithError(stream, error): normal | throw
+    assert stream.[[inFlightCloseRequest]] is not undefined
+    perform Reject(stream.[[inFlightCloseRequest]], error)
+    set stream.[[inFlightCloseRequest]] = undefined
+    assert stream.[[state]] is one of ("writable", "erroring")
+    if stream.[[pendingAbortRequest]] is not undefined then
+      perform Reject(stream.[[pendingAbortRequest]].[[promise]], error)
+      set stream.[[pendingAbortRequest]] = undefined
+    perform ! WritableStreamDealWithRejection(stream, error)
+
+clause writable-stream-finish-in-flight-write: WritableStreamFinishInFlightWrite(_stream_) performs the following steps:
+
+  operation WritableStreamFinishInFlightWrite(stream): normal | throw
+    assert stream.[[inFlightWriteRequest]] is not undefined
+    perform Resolve(stream.[[inFlightWriteRequest]], undefined)
+    set stream.[[inFlightWriteRequest]] = undefined
+
+clause writable-stream-finish-in-flight-write-with-error: WritableStreamFinishInFlightWriteWithError(_stream_, _error_) performs the following steps:
+
+  operation WritableStreamFinishInFlightWriteWithError(stream, error): normal | throw
+    assert stream.[[inFlightWriteRequest]] is not undefined
+    perform Reject(stream.[[inFlightWriteRequest]], error)
+    set stream.[[inFlightWriteRequest]] = undefined
+    assert stream.[[state]] is one of ("writable", "erroring")
+    perform ! WritableStreamDealWithRejection(stream, error)
+
+clause writable-stream-has-operation-marked-in-flight: WritableStreamHasOperationMarkedInFlight(_stream_) performs the following steps:
+
+  operation WritableStreamHasOperationMarkedInFlight(stream): normal | throw
+    if stream.[[inFlightWriteRequest]] is undefined and stream.[[inFlightCloseRequest]] is undefined then return false
+    return true
+
+clause writable-stream-mark-close-request-in-flight: WritableStreamMarkCloseRequestInFlight(_stream_) performs the following steps:
+
+  operation WritableStreamMarkCloseRequestInFlight(stream): normal | throw
+    assert stream.[[inFlightCloseRequest]] is undefined
+    assert stream.[[closeRequest]] is not undefined
+    set stream.[[inFlightCloseRequest]] = stream.[[closeRequest]]
+    set stream.[[closeRequest]] = undefined
+
+clause writable-stream-mark-first-write-request-in-flight: WritableStreamMarkFirstWriteRequestInFlight(_stream_) performs the following steps:
+
+  operation WritableStreamMarkFirstWriteRequestInFlight(stream): normal | throw
+    assert stream.[[inFlightWriteRequest]] is undefined
+    assert not #isEmpty(stream.[[writeRequests]])
+    let writeRequest = stream.[[writeRequests]][0]
+    #remove(writeRequest, stream.[[writeRequests]])
+    set stream.[[inFlightWriteRequest]] = writeRequest
+
+clause writable-stream-reject-close-and-closed-promise-if-needed: WritableStreamRejectCloseAndClosedPromiseIfNeeded(_stream_) performs the following steps:
+
+  operation WritableStreamRejectCloseAndClosedPromiseIfNeeded(stream): normal | throw
+    assert stream.[[state]] is "errored"
+    if stream.[[closeRequest]] is not undefined then
+      assert stream.[[inFlightCloseRequest]] is undefined
+      perform Reject(stream.[[closeRequest]], stream.[[storedError]])
+      set stream.[[closeRequest]] = undefined
+    let writer = stream.[[writer]]
+    if writer is not undefined then
+      perform Reject(writer.[[closedPromise]], stream.[[storedError]])
+      set writer.[[closedPromise]].[[Promise]].[[PromiseIsHandled]] = true
+
+clause writable-stream-start-erroring: WritableStreamStartErroring(_stream_, _reason_) performs the following steps:
+
+  operation WritableStreamStartErroring(stream, reason): normal | throw
+    assert stream.[[storedError]] is undefined
+    assert stream.[[state]] is "writable"
+    let controller = stream.[[controller]]
+    assert controller is not undefined
+    set stream.[[state]] = "erroring"
+    set stream.[[storedError]] = reason
+    let writer = stream.[[writer]]
+    if writer is not undefined then perform ! WritableStreamDefaultWriterEnsureReadyPromiseRejected(writer, reason)
+    if ! WritableStreamHasOperationMarkedInFlight(stream) is false and controller.[[started]] is true then perform ! WritableStreamFinishErroring(stream)
+
+clause writable-stream-update-backpressure: WritableStreamUpdateBackpressure(_stream_, _backpressure_) performs the following steps:
+
+  operation WritableStreamUpdateBackpressure(stream, backpressure): normal | throw
+    assert stream.[[state]] is "writable"
+    assert ! WritableStreamCloseQueuedOrInFlight(stream) is false
+    let writer = stream.[[writer]]
+    if writer is not undefined and backpressure is not stream.[[backpressure]] then
+      if backpressure is true then set writer.[[readyPromise]] = ? ANewPromise(writer.[[Realm]])
+      else
+        assert backpressure is false
+        perform Resolve(writer.[[readyPromise]], undefined)
+    set stream.[[backpressure]] = backpressure
+
+clause writable-stream-default-writer-abort: WritableStreamDefaultWriterAbort(_writer_, _reason_) performs the following steps:
+
+  operation WritableStreamDefaultWriterAbort(writer, reason): normal | throw
+    let stream = writer.[[stream]]
+    assert stream is not undefined
+    return ! WritableStreamAbort(stream, reason)
+
+clause writable-stream-default-writer-close: WritableStreamDefaultWriterClose(_writer_) performs the following steps:
+
+  operation WritableStreamDefaultWriterClose(writer): normal | throw
+    let stream = writer.[[stream]]
+    assert stream is not undefined
+    return ! WritableStreamClose(stream)
+
+clause writable-stream-default-writer-close-with-error-propagation: WritableStreamDefaultWriterCloseWithErrorPropagation(_writer_) performs the following steps:
+
+  operation WritableStreamDefaultWriterCloseWithErrorPropagation(writer): normal | throw
+    let stream = writer.[[stream]]
+    assert stream is not undefined
+    let state = stream.[[state]]
+    if ! WritableStreamCloseQueuedOrInFlight(stream) is true or state is "closed" then return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+    if state is "errored" then return ? APromiseRejectedWith(stream.[[storedError]], TheRealmOfTheObjectOperatedOn())
+    assert state is one of ("writable", "erroring")
+    return ! WritableStreamDefaultWriterClose(writer)
+
+clause writable-stream-default-writer-ensure-closed-promise-rejected: WritableStreamDefaultWriterEnsureClosedPromiseRejected(_writer_, _error_) performs the following steps:
+
+  operation WritableStreamDefaultWriterEnsureClosedPromiseRejected(writer, error): normal | throw
+    if writer.[[closedPromise]].[[Promise]].[[PromiseState]] is ~pending~ then perform Reject(writer.[[closedPromise]], error)
+    else set writer.[[closedPromise]] = ? APromiseRejectedWith(error, writer.[[Realm]])
+    set writer.[[closedPromise]].[[Promise]].[[PromiseIsHandled]] = true
+
+clause writable-stream-default-writer-ensure-ready-promise-rejected: WritableStreamDefaultWriterEnsureReadyPromiseRejected(_writer_, _error_) performs the following steps:
+
+  operation WritableStreamDefaultWriterEnsureReadyPromiseRejected(writer, error): normal | throw
+    if writer.[[readyPromise]].[[Promise]].[[PromiseState]] is ~pending~ then perform Reject(writer.[[readyPromise]], error)
+    else set writer.[[readyPromise]] = ? APromiseRejectedWith(error, writer.[[Realm]])
+    set writer.[[readyPromise]].[[Promise]].[[PromiseIsHandled]] = true
+
+clause writable-stream-default-writer-get-desired-size: WritableStreamDefaultWriterGetDesiredSize(_writer_) performs the following steps:
+
+  operation WritableStreamDefaultWriterGetDesiredSize(writer): normal | throw
+    let stream = writer.[[stream]]
+    let state = stream.[[state]]
+    if state is one of ("errored", "erroring") then return null
+    if state is "closed" then return 0
+    return ! WritableStreamDefaultControllerGetDesiredSize(stream.[[controller]])
+
+clause writable-stream-default-writer-release: WritableStreamDefaultWriterRelease(_writer_) performs the following steps:
+
+  operation WritableStreamDefaultWriterRelease(writer): normal | throw
+    let stream = writer.[[stream]]
+    assert stream is not undefined
+    assert stream.[[writer]] is writer
+    let releasedError = #newError(~TypeError~)
+    perform ! WritableStreamDefaultWriterEnsureReadyPromiseRejected(writer, releasedError)
+    perform ! WritableStreamDefaultWriterEnsureClosedPromiseRejected(writer, releasedError)
+    set stream.[[writer]] = undefined
+    set writer.[[stream]] = undefined
+
+clause writable-stream-default-writer-write: WritableStreamDefaultWriterWrite(_writer_, _chunk_) performs the following steps:
+
+  operation WritableStreamDefaultWriterWrite(writer, chunk): normal | throw
+    let stream = writer.[[stream]]
+    assert stream is not undefined
+    let controller = stream.[[controller]]
+    let chunkSize = ! WritableStreamDefaultControllerGetChunkSize(controller, chunk)
+    if stream is not writer.[[stream]] then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    let state = stream.[[state]]
+    if state is "errored" then return ? APromiseRejectedWith(stream.[[storedError]], TheRealmOfTheObjectOperatedOn())
+    if ! WritableStreamCloseQueuedOrInFlight(stream) is true or state is "closed" then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if state is "erroring" then return ? APromiseRejectedWith(stream.[[storedError]], TheRealmOfTheObjectOperatedOn())
+    assert state is "writable"
+    let promise = ! WritableStreamAddWriteRequest(stream)
+    perform ! WritableStreamDefaultControllerWrite(controller, chunk, chunkSize)
+    return promise
+
+clause set-up-writable-stream-default-controller: SetUpWritableStreamDefaultController(_stream_, _controller_, _startAlgorithm_, _writeAlgorithm_, _closeAlgorithm_, _abortAlgorithm_, _highWaterMark_, _sizeAlgorithm_) performs the following steps:
+
+  operation SetUpWritableStreamDefaultController(stream, controller, startAlgorithm, writeAlgorithm, closeAlgorithm, abortAlgorithm, highWaterMark, sizeAlgorithm): normal | throw
+    assert stream is an Object with slot [[WritableStream]]
+    assert stream.[[controller]] is undefined
+    set controller.[[stream]] = stream
+    set stream.[[controller]] = controller
+    perform ! ResetQueue(controller)
+    set controller.[[abortController]] = ANewAbortController()
+    set controller.[[started]] = false
+    set controller.[[strategySizeAlgorithm]] = sizeAlgorithm
+    set controller.[[strategyHWM]] = highWaterMark
+    set controller.[[writeAlgorithm]] = writeAlgorithm
+    set controller.[[closeAlgorithm]] = closeAlgorithm
+    set controller.[[abortAlgorithm]] = abortAlgorithm
+    let backpressure = ! WritableStreamDefaultControllerGetBackpressure(controller)
+    perform ! WritableStreamUpdateBackpressure(stream, backpressure)
+    let startResult = ? startAlgorithm.()
+    let startPromise = ? APromiseResolvedWith(startResult, TheRealmOfTheObjectOperatedOn())
+    perform ? UponFulfillment(startPromise, closure(rest whatItIsGiven))
+      assert stream.[[state]] is one of ("writable", "erroring")
+      set controller.[[started]] = true
+      perform ! WritableStreamDefaultControllerAdvanceQueueIfNeeded(controller)
+    perform ? UponRejection(startPromise, closure(r))
+      assert stream.[[state]] is one of ("writable", "erroring")
+      set controller.[[started]] = true
+      perform ! WritableStreamDealWithRejection(stream, r)
+
+clause set-up-writable-stream-default-controller-from-underlying-sink: SetUpWritableStreamDefaultControllerFromUnderlyingSink(_stream_, _underlyingSink_, _underlyingSinkDict_, _highWaterMark_, _sizeAlgorithm_) performs the following steps:
+
+  operation SetUpWritableStreamDefaultControllerFromUnderlyingSink(stream, underlyingSink, underlyingSinkDict, highWaterMark, sizeAlgorithm): normal | throw
+    let controller = NewObject(TheInterface("WritableStreamDefaultController"))
+    let startAlgorithm = steps(return undefined)
+    let writeAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    let closeAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    let abortAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    if Exists(underlyingSinkDict, "start") is true then set startAlgorithm = steps(return ? InvokeACallbackFunction(underlyingSinkDict["start"], « controller », "rethrow", underlyingSink))
+    if Exists(underlyingSinkDict, "write") is true then set writeAlgorithm = steps(given chunk: return ? InvokeACallbackFunction(underlyingSinkDict["write"], « chunk, controller », TheExceptionBehaviorWhenNoneIsSaid(underlyingSinkDict["write"]), underlyingSink))
+    if Exists(underlyingSinkDict, "close") is true then set closeAlgorithm = steps(return ? InvokeACallbackFunction(underlyingSinkDict["close"], « », TheExceptionBehaviorWhenNoneIsSaid(underlyingSinkDict["close"]), underlyingSink))
+    if Exists(underlyingSinkDict, "abort") is true then set abortAlgorithm = steps(given reason: return ? InvokeACallbackFunction(underlyingSinkDict["abort"], « reason », TheExceptionBehaviorWhenNoneIsSaid(underlyingSinkDict["abort"]), underlyingSink))
+    perform ? SetUpWritableStreamDefaultController(stream, controller, startAlgorithm, writeAlgorithm, closeAlgorithm, abortAlgorithm, highWaterMark, sizeAlgorithm)
+
+clause writable-stream-default-controller-advance-queue-if-needed: WritableStreamDefaultControllerAdvanceQueueIfNeeded(_controller_) performs the following steps:
+
+  operation WritableStreamDefaultControllerAdvanceQueueIfNeeded(controller): normal | throw
+    let stream = controller.[[stream]]
+    if controller.[[started]] is false then return ~unused~
+    if stream.[[inFlightWriteRequest]] is not undefined then return ~unused~
+    let state = stream.[[state]]
+    assert state is not one of ("closed", "errored")
+    if state is "erroring" then
+      perform ! WritableStreamFinishErroring(stream)
+      return ~unused~
+    if #isEmpty(controller.[[queue]]) then return ~unused~
+    let value = ! PeekQueueValue(controller)
+    if value is ~close sentinel~ then perform ! WritableStreamDefaultControllerProcessClose(controller)
+    else perform ! WritableStreamDefaultControllerProcessWrite(controller, value)
+
+clause writable-stream-default-controller-clear-algorithms: WritableStreamDefaultControllerClearAlgorithms(_controller_) is called once the stream is closed or errored and the algorithms will not be executed any more. By removing the algorithm references it permits the underlying sink object to be garbage collected even if the `WritableStream` itself is still referenced. It performs the following steps:
+
+  operation WritableStreamDefaultControllerClearAlgorithms(controller): normal | throw
+    set controller.[[writeAlgorithm]] = undefined
+    set controller.[[closeAlgorithm]] = undefined
+    set controller.[[abortAlgorithm]] = undefined
+    set controller.[[strategySizeAlgorithm]] = undefined
+
+clause writable-stream-default-controller-close: WritableStreamDefaultControllerClose(_controller_) performs the following steps:
+
+  operation WritableStreamDefaultControllerClose(controller): normal | throw
+    perform ! EnqueueValueWithSize(controller, ~close sentinel~, 0𝔽)
+    perform ! WritableStreamDefaultControllerAdvanceQueueIfNeeded(controller)
+
+clause writable-stream-default-controller-error: WritableStreamDefaultControllerError(_controller_, _error_) performs the following steps:
+
+  operation WritableStreamDefaultControllerError(controller, error): normal | throw
+    let stream = controller.[[stream]]
+    assert stream.[[state]] is "writable"
+    perform ! WritableStreamDefaultControllerClearAlgorithms(controller)
+    perform ! WritableStreamStartErroring(stream, error)
+
+clause writable-stream-default-controller-error-if-needed: WritableStreamDefaultControllerErrorIfNeeded(_controller_, _error_) performs the following steps:
+
+  operation WritableStreamDefaultControllerErrorIfNeeded(controller, error): normal | throw
+    if controller.[[stream]].[[state]] is "writable" then perform ! WritableStreamDefaultControllerError(controller, error)
+
+clause writable-stream-default-controller-get-backpressure: WritableStreamDefaultControllerGetBackpressure(_controller_) performs the following steps:
+
+  operation WritableStreamDefaultControllerGetBackpressure(controller): normal | throw
+    let desiredSize = ! WritableStreamDefaultControllerGetDesiredSize(controller)
+    if desiredSize <= 0 then return true else return false
+
+clause writable-stream-default-controller-get-chunk-size: WritableStreamDefaultControllerGetChunkSize(_controller_, _chunk_) performs the following steps:
+
+  operation WritableStreamDefaultControllerGetChunkSize(controller, chunk): normal | throw
+    if controller.[[strategySizeAlgorithm]] is undefined then
+      assert controller.[[stream]].[[state]] is not "writable"
+      return 1𝔽
+    let returnValue = Completion(controller.[[strategySizeAlgorithm]].(chunk))
+    if returnValue is a throw then
+      perform ! WritableStreamDefaultControllerErrorIfNeeded(controller, returnValue.[[Value]])
+      return 1𝔽
+    return returnValue.[[Value]]
+
+clause writable-stream-default-controller-get-desired-size: WritableStreamDefaultControllerGetDesiredSize(_controller_) performs the following steps:
+
+  operation WritableStreamDefaultControllerGetDesiredSize(controller): normal | throw
+    return controller.[[strategyHWM]] - controller.[[queueTotalSize]]
+
+clause writable-stream-default-controller-process-close: WritableStreamDefaultControllerProcessClose(_controller_) performs the following steps:
+
+  operation WritableStreamDefaultControllerProcessClose(controller): normal | throw
+    let stream = controller.[[stream]]
+    perform ! WritableStreamMarkCloseRequestInFlight(stream)
+    perform ! DequeueValue(controller)
+    assert #isEmpty(controller.[[queue]])
+    let sinkClosePromise = ? controller.[[closeAlgorithm]].()
+    perform ! WritableStreamDefaultControllerClearAlgorithms(controller)
+    perform ? UponFulfillment(sinkClosePromise, closure(rest whatItIsGiven))
+      perform ! WritableStreamFinishInFlightClose(stream)
+    perform ? UponRejection(sinkClosePromise, closure(reason))
+      perform ! WritableStreamFinishInFlightCloseWithError(stream, reason)
+
+clause writable-stream-default-controller-process-write: WritableStreamDefaultControllerProcessWrite(_controller_, _chunk_) performs the following steps:
+
+  operation WritableStreamDefaultControllerProcessWrite(controller, chunk): normal | throw
+    let stream = controller.[[stream]]
+    perform ! WritableStreamMarkFirstWriteRequestInFlight(stream)
+    let sinkWritePromise = ? controller.[[writeAlgorithm]].(chunk)
+    perform ? UponFulfillment(sinkWritePromise, closure(rest whatItIsGiven))
+      perform ! WritableStreamFinishInFlightWrite(stream)
+      let state = stream.[[state]]
+      assert state is one of ("writable", "erroring")
+      perform ! DequeueValue(controller)
+      if ! WritableStreamCloseQueuedOrInFlight(stream) is false and state is "writable" then
+        let backpressure = ! WritableStreamDefaultControllerGetBackpressure(controller)
+        perform ! WritableStreamUpdateBackpressure(stream, backpressure)
+      perform ! WritableStreamDefaultControllerAdvanceQueueIfNeeded(controller)
+    perform ? UponRejection(sinkWritePromise, closure(reason))
+      if stream.[[state]] is "writable" then perform ! WritableStreamDefaultControllerClearAlgorithms(controller)
+      perform ! WritableStreamFinishInFlightWriteWithError(stream, reason)
+
+clause writable-stream-default-controller-write: WritableStreamDefaultControllerWrite(_controller_, _chunk_, _chunkSize_) performs the following steps:
+
+  operation WritableStreamDefaultControllerWrite(controller, chunk, chunkSize): normal | throw
+    let enqueueResult = Completion(EnqueueValueWithSize(controller, chunk, chunkSize))
+    if enqueueResult is a throw then
+      perform ! WritableStreamDefaultControllerErrorIfNeeded(controller, enqueueResult.[[Value]])
+      return ~unused~
+    let stream = controller.[[stream]]
+    if ! WritableStreamCloseQueuedOrInFlight(stream) is false and stream.[[state]] is "writable" then
+      let backpressure = ! WritableStreamDefaultControllerGetBackpressure(controller)
+      perform ! WritableStreamUpdateBackpressure(stream, backpressure)
+    perform ! WritableStreamDefaultControllerAdvanceQueueIfNeeded(controller)

@@ -44,9 +44,7 @@ test("transformPoint", () => point(start().transformPoint({ x: 1, y: 2 })) + poi
 test("setMatrixValue", () => { const m = start(); m.setMatrixValue("scale(3)"); return matrix(m) + throwing(() => m.setMatrixValue("scale(")) + matrix(m); });
 test("elements that are set", () => { const m = start(); m.a = 9; m.m22 = 8; m.e = -1; const two = m.is2D; m.m13 = 0; const still = m.is2D; m.m43 = 1; return [two, still, m.is2D, matrix(m)].join(" "); });
 test("elements that are set, all of them", () => { const m = new DOMMatrix(); let n = 0; for (const name of ["a", "b", "c", "d", "e", "f"]) m[name] = ++n; for (const i of [1, 2, 3, 4]) for (const j of [1, 2, 3, 4]) m[`m${i}${j}`] = ++n; return matrix(m); });
-internal("over a postMessage", () => [new DOMPoint(1, 2, 3, 4), new DOMRect(1, 2, 3, 4), new DOMMatrix([1, 2, 3, 4, 5, 6]), new DOMMatrix("translateZ(1px)"), DOMQuad.fromRect({ width: 1 })].map((one) => {
-  const kind = ["DOMPoint", "DOMRect", "DOMMatrix", "DOMQuad"].find((name) => one instanceof globalThis[name]);
-  return ask(`TheSerializationStepsOf${kind}`, one, { X: 0, Y: 0, Z: 0, W: 0, Width: 0, Height: 0, M11: 0 });
-}).join(" "));
+test("structured clones", () => structuredClone([new DOMPoint(1, 2, 3, 4), new DOMPointReadOnly(5), new DOMRect(1, 2, 3, 4), new DOMRectReadOnly(0, 0, -1), new DOMMatrix([1, 2, 3, 4, 5, 6]), new DOMMatrix("translateZ(1px)"), new DOMMatrixReadOnly(), DOMQuad.fromRect({ width: 1 })])
+  .map((one) => one.constructor.name + " " + (one instanceof DOMPointReadOnly ? point : one instanceof DOMRectReadOnly ? rect : one instanceof DOMQuad ? quad : matrix)(one)).join(" | "));
 // Chromium's page ends at this one, so only our side is asked: 1 0 0 1 0 0 false true in Firefox and WebKit.
 internal("a matrix of \"perspective(none)\"", () => matrix(new DOMMatrix("perspective(none)")));

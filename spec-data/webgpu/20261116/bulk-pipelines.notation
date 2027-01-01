@@ -8,9 +8,11 @@ clause dom-gpupipelineerror-constructor: Content timeline steps:
 clause pipelines/2: Pipelines
 
   operation SerializeAGPUPipelineError(value, serialized)
+    where called("serialization steps of GPUPipelineError")
     perform DOMExceptionSerializationSteps(value, serialized)
 
 clause pipelines/3: Pipelines
 
   operation DeserializeAGPUPipelineError(value, serialized)
+    where called("deserialization steps of GPUPipelineError")
     perform DOMExceptionDeserializationSteps(value, serialized)

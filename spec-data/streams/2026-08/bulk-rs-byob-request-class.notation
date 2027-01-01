@@ -1,0 +1,20 @@
+clause rs-byob-request-view: The `view` getter steps are:
+
+  operation get ReadableStreamBYOBRequest.view(thisObject)
+    return thisObject.[[view]]
+
+clause rs-byob-request-respond: The `respond`(_bytesWritten_) method steps are:
+
+  operation ReadableStreamBYOBRequest.respond(thisObject, bytesWritten)
+    if thisObject.[[controller]] is undefined then throw TypeError
+    if IsDetachedBuffer(thisObject.[[view]].[[ArrayBuffer]]) is true then throw TypeError
+    assert thisObject.[[view]].[[ByteLength]] > 0
+    assert thisObject.[[view]].[[ViewedArrayBuffer]].[[ByteLength]] > 0
+    perform ? ReadableByteStreamControllerRespond(thisObject.[[controller]], bytesWritten)
+
+clause rs-byob-request-respond-with-new-view: The `respondWithNewView`(_view_) method steps are:
+
+  operation ReadableStreamBYOBRequest.respondWithNewView(thisObject, view)
+    if thisObject.[[controller]] is undefined then throw TypeError
+    if IsDetachedBuffer(view.[[ViewedArrayBuffer]]) is true then throw TypeError
+    return ? ReadableByteStreamControllerRespondWithNewView(thisObject.[[controller]], view)

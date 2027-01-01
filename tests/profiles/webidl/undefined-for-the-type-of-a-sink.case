@@ -1,0 +1,10 @@
+# not yet: webkit
+# The type of an underlying sink is reserved, and one that is there is a RangeError (Streams §5.2.4, step 3). A member whose value is *undefined* is not there (Web IDL §3.2.17, step 4.1.4). WebKit
+# looks whether there is a property. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+new WritableStream({ type: undefined }).locked
+
+standard, chromium, firefox:
+false
+webkit:
+throws RangeError

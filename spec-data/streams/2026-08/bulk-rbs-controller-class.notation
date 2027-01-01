@@ -1,0 +1,67 @@
+clause rbs-controller-byob-request: The `byobRequest` getter steps are:
+
+  operation get ReadableByteStreamController.byobRequest(thisObject)
+    return ! ReadableByteStreamControllerGetBYOBRequest(thisObject)
+
+clause rbs-controller-desired-size: The `desiredSize` getter steps are:
+
+  operation get ReadableByteStreamController.desiredSize(thisObject)
+    return ! ReadableByteStreamControllerGetDesiredSize(thisObject)
+
+clause rbs-controller-close: The `close()` method steps are:
+
+  operation ReadableByteStreamController.close(thisObject)
+    if thisObject.[[closeRequested]] is true then throw TypeError
+    if thisObject.[[stream]].[[state]] is not "readable" then throw TypeError
+    perform ? ReadableByteStreamControllerClose(thisObject)
+
+clause rbs-controller-enqueue: The `enqueue`(_chunk_) method steps are:
+
+  operation ReadableByteStreamController.enqueue(thisObject, chunk)
+    if chunk.[[ByteLength]] is 0 then throw TypeError
+    if chunk.[[ViewedArrayBuffer]].[[ByteLength]] is 0 then throw TypeError
+    if thisObject.[[closeRequested]] is true then throw TypeError
+    if thisObject.[[stream]].[[state]] is not "readable" then throw TypeError
+    return ? ReadableByteStreamControllerEnqueue(thisObject, chunk)
+
+clause rbs-controller-error: The `error`(_e_) method steps are:
+
+  operation ReadableByteStreamController.error(thisObject, optional e)
+    perform ! ReadableByteStreamControllerError(thisObject, e)
+
+clause rbs-controller-private-cancel: [[CancelSteps]](_reason_) implements the [[CancelSteps]] contract. It performs the following steps:
+
+  operation CancelStepsOfAByteStreamController(thisObject, reason): normal | throw
+    perform ! ReadableByteStreamControllerClearPendingPullIntos(thisObject)
+    perform ! ResetQueue(thisObject)
+    let result = ? thisObject.[[cancelAlgorithm]].(reason)
+    perform ! ReadableByteStreamControllerClearAlgorithms(thisObject)
+    return result
+
+clause rbs-controller-private-pull: [[PullSteps]](_readRequest_) implements the [[PullSteps]] contract. It performs the following steps:
+
+  operation PullStepsOfAByteStreamController(thisObject, readRequest): normal | throw
+    let stream = thisObject.[[stream]]
+    assert ! ReadableStreamHasDefaultReader(stream) is true
+    if thisObject.[[queueTotalSize]] > 0 then
+      assert ! ReadableStreamGetNumReadRequests(stream) is 0
+      perform ! ReadableByteStreamControllerFillReadRequestFromQueue(thisObject, readRequest)
+      return ~unused~
+    let autoAllocateChunkSize = thisObject.[[autoAllocateChunkSize]]
+    if autoAllocateChunkSize is not undefined then
+      let buffer = Completion(Construct(%ArrayBuffer%, « #toNumber(autoAllocateChunkSize) »))
+      if buffer is a throw then
+        perform readRequest.[[error steps]].(buffer.[[Value]])
+        return ~unused~
+      let pullIntoDescriptor = new pull into descriptor { [[buffer]]: buffer.[[Value]], [[buffer byte length]]: autoAllocateChunkSize, [[byte offset]]: 0, [[byte length]]: autoAllocateChunkSize, [[bytes filled]]: 0, [[minimum fill]]: 1, [[element size]]: 1, [[view constructor]]: %Uint8Array%, [[reader type]]: "default" }
+      #append(pullIntoDescriptor, thisObject.[[pendingPullIntos]])
+    perform ! ReadableStreamAddReadRequest(stream, readRequest)
+    perform ! ReadableByteStreamControllerCallPullIfNeeded(thisObject)
+
+clause abstract-opdef-readablebytestreamcontroller-releasesteps: [[ReleaseSteps]]() implements the [[ReleaseSteps]] contract. It performs the following steps:
+
+  operation ReleaseStepsOfAByteStreamController(thisObject): normal | throw
+    if not #isEmpty(thisObject.[[pendingPullIntos]]) then
+      let firstPendingPullInto = thisObject.[[pendingPullIntos]][0]
+      set firstPendingPullInto.[[reader type]] = "none"
+      set thisObject.[[pendingPullIntos]] = « firstPendingPullInto »

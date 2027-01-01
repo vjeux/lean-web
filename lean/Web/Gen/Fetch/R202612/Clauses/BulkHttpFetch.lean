@@ -47,9 +47,8 @@ def «HTTPFetch» : Alg :=
                             (.call n%"Terminate" [.field (.var n%"fetchParams") n%"controller"])]
                         [
                           .perform 0x0302020300
-                            (.returnIfAbrupt
-                              (.call n%"EnqueueTheJavaScriptValueInStreams"
-                                [.var n%"chunk", .var n%"transformStream"]))],
+                            (.call n%"EnqueueTheJavaScriptValueInStreams"
+                              [.var n%"chunk", .var n%"transformStream"])],
                       .return_ 0x03020204 (.lit (.enum n%"unused"))]),
                 .perform 0x030203
                   (.returnIfAbrupt

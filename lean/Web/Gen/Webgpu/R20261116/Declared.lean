@@ -223,7 +223,9 @@ idl_fragment declarations :=
 def otherNames : List (Name × Name) :=
   [
     (n%"GPUBindingCommandsMixin.setBindGroup#2", n%"GPUBindingCommandsMixin.setBindGroupOfDomGpubindingcommandsmixinSetbindgroupIndexBindgroupDynamicoffsetsdataDynamicoffsetsdatastartDynamicoffsetsdatalength"),
-    (n%"GPUCommandEncoder.copyBufferToBuffer#2", n%"GPUCommandEncoder.copyBufferToBufferAtOffsets")]
+    (n%"GPUCommandEncoder.copyBufferToBuffer#2", n%"GPUCommandEncoder.copyBufferToBufferAtOffsets"),
+    (n%"deserialization steps of GPUPipelineError", n%"DeserializeAGPUPipelineError"),
+    (n%"serialization steps of GPUPipelineError", n%"SerializeAGPUPipelineError")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

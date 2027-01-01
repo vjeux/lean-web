@@ -1,0 +1,55 @@
+clause ws-constructor: The `new` `WritableStream`(_underlyingSink_, _strategy_) constructor steps are:
+
+  operation new WritableStream(thisObject, optional underlyingSink, strategy)
+    if underlyingSink is not present then set underlyingSink = null
+    let underlyingSinkDict = ? ConvertToIDL(underlyingSink, TheIDLType("UnderlyingSink"))
+    if Exists(underlyingSinkDict, "type") is true then throw RangeError
+    perform ! InitializeWritableStream(thisObject)
+    let sizeAlgorithm = ! ExtractSizeAlgorithm(strategy)
+    let highWaterMark = ? ExtractHighWaterMark(strategy, 1𝔽)
+    perform ? SetUpWritableStreamDefaultControllerFromUnderlyingSink(thisObject, underlyingSink, underlyingSinkDict, highWaterMark, sizeAlgorithm)
+
+clause ws-locked: The `locked` getter steps are:
+
+  operation get WritableStream.locked(thisObject)
+    return ! IsWritableStreamLocked(thisObject)
+
+clause ws-abort: The `abort`(_reason_) method steps are:
+
+  operation WritableStream.abort(thisObject, optional reason)
+    if ! IsWritableStreamLocked(thisObject) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    return ! WritableStreamAbort(thisObject, reason)
+
+clause ws-close: The `close()` method steps are:
+
+  operation WritableStream.close(thisObject)
+    if ! IsWritableStreamLocked(thisObject) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if ! WritableStreamCloseQueuedOrInFlight(thisObject) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    return ! WritableStreamClose(thisObject)
+
+clause ws-get-writer: The `getWriter()` method steps are:
+
+  operation WritableStream.getWriter(thisObject)
+    return ? AcquireWritableStreamDefaultWriter(thisObject)
+
+clause ws-transfer: `WritableStream` objects are transferable objects. Their transfer steps, given _value_ and _dataHolder_, are:
+
+  operation TransferStepsOfWritableStream(value, dataHolder): normal | throw
+    where called("transfer steps of WritableStream")
+    if ! IsWritableStreamLocked(value) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+    let port1 = NewObject(TheInterface("MessagePort"), #currentRealm())
+    let port2 = NewObject(TheInterface("MessagePort"), #currentRealm())
+    perform Entangle(port1, port2)
+    let readable = NewObject(TheInterface("ReadableStream"), #currentRealm())
+    perform ! SetUpCrossRealmTransformReadable(readable, port1)
+    let promise = ! ReadableStreamPipeTo(readable, value, false, false, false)
+    set promise.[[Promise]].[[PromiseIsHandled]] = true
+    set dataHolder.[[port]] = ! StructuredSerializeWithTransfer(port2, « port2 »)
+
+clause ws-transfer/2: Transfer via `postMessage()`
+
+  operation TransferReceivingStepsOfWritableStream(dataHolder, value): normal | throw
+    where called("transfer-receiving steps of WritableStream")
+    let deserializedRecord = ! StructuredDeserializeWithTransfer(dataHolder.[[port]], #currentRealm())
+    let port = deserializedRecord.[[Deserialized]]
+    perform ! SetUpCrossRealmTransformWritable(value, port)

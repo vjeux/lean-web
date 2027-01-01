@@ -1,0 +1,10 @@
+# not yet: webkit
+# The `cause` of an error is cloned like any other value: “User agents should attach a serialized representation of any interesting accompanying data” (HTML §2.7.3, step 17.7), and web-platform-tests asserts that it is
+# there. WebKit makes a String of it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+typeof structuredClone(new Error('m', { cause: { a: 1 } })).cause
+
+standard, chromium, firefox:
+"object"
+webkit:
+"string"

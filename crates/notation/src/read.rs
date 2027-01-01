@@ -4400,6 +4400,36 @@ $a + $b
         );
     }
 
+    /// spec 020 FR1 (Web IDL §3.12): steps that invoke a callback function pass on what it throws and name the exception behavior, and where a text names none, the callback's own return type says
+    /// what that means: “a callback whose return type is a promise type” must not get one.
+    #[test]
+    fn a_callback_is_invoked_with_the_behavior_that_is_said() {
+        let book = "[atom]\n@var($x)\n  _$x_\n@string($s)\n  *\"$s\"*\n« $xs... »\n  « $xs{,} »\n[single]\n[expr]\n[line]\nreturn $x\n  Return $x.\n";
+        let book = Phrasebook::parse(book).expect("it reads");
+        let vocabulary = Vocabulary::default();
+        let language = Language { book: &book, vocabulary: &vocabulary, standard: "s", own: None };
+        let read = |words: &str| {
+            let words =
+                format!("Return the result of ⟦invoking⟧(webidl#invoke-a-callback-function) {words}.");
+            let found = every(language, "line", &Text::marked(&words)).expect("it is short");
+            found.first().map(|(term, _)| print::step(term).replace("return ", ""))
+        };
+        for (words, expected) in [
+            (
+                "_f_ with « _x_ »",
+                "? InvokeACallbackFunction(f, « x », TheExceptionBehaviorWhenNoneIsSaid(f))",
+            ),
+            (
+                "_f_ with « _x_ » and callback this value _y_",
+                "? InvokeACallbackFunction(f, « x », TheExceptionBehaviorWhenNoneIsSaid(f), y)",
+            ),
+            ("_f_ with « _x_ » and *\"rethrow\"*", "? InvokeACallbackFunction(f, « x », \"rethrow\")"),
+            ("_f_ with « _x_ » and *\"report\"*", "! InvokeACallbackFunction(f, « x », \"report\")"),
+        ] {
+            assert_eq!(read(words).as_deref(), Some(expected), "{words}");
+        }
+    }
+
     /// spec 020 FR1: “_x_ is an origin” asks the operation for that kind, whose name has the article of the words.
     #[test]
     fn a_kind_is_asked_for_by_its_name() {

@@ -1,0 +1,10 @@
+clause generic-reader-closed: The `closed` getter steps are:
+
+  operation get ReadableStreamGenericReader.closed(thisObject)
+    return thisObject.[[closedPromise]]
+
+clause generic-reader-cancel: The `````cancel`(_reason_) method steps are:
+
+  operation ReadableStreamGenericReader.cancel(thisObject, optional reason)
+    if thisObject.[[stream]] is undefined then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    return ! ReadableStreamReaderGenericCancel(thisObject, reason)

@@ -1,0 +1,1343 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+! $a
+  ! $a
+! AcquireReadableStreamBYOBReader($a)
+  ! ⟦AcquireReadableStreamBYOBReader⟧(#acquire-readable-stream-byob-reader)($a)
+! AcquireReadableStreamDefaultReader($a)
+  ! ⟦AcquireReadableStreamDefaultReader⟧(#acquire-readable-stream-reader)($a)
+! AcquireWritableStreamDefaultWriter($a)
+  ! ⟦AcquireWritableStreamDefaultWriter⟧(#acquire-writable-stream-default-writer)($a)
+! CanCopyDataBlockBytes($a, $b, $c, $d, $e)
+  ! ⟦CanCopyDataBlockBytes⟧(#abstract-opdef-cancopydatablockbytes)($a, $b, $c, $d, $e)
+! CanTransferArrayBuffer($a)
+  ! ⟦CanTransferArrayBuffer⟧(#can-transfer-array-buffer)($a)
+! CreateReadableByteStream($a, $b, $c)
+  ! ⟦CreateReadableByteStream⟧(#abstract-opdef-createreadablebytestream)($a, $b, $c)
+! CreateReadableStream($a, $b, $c)
+  ! ⟦CreateReadableStream⟧(#create-readable-stream)($a, $b, $c)
+! CreateReadableStream($a, $b, $c, $d, $e)
+  ! ⟦CreateReadableStream⟧(#create-readable-stream)($a, $b, $c, $d, $e)
+! CreateWritableStream($a, $b, $c, $d, $e, $f)
+  ! ⟦CreateWritableStream⟧(#create-writable-stream)($a, $b, $c, $d, $e, $f)
+! CrossRealmTransformSendError($a, $b)
+  ! ⟦CrossRealmTransformSendError⟧(#abstract-opdef-crossrealmtransformsenderror)($a, $b)
+! DequeueValue($a)
+  ! ⟦DequeueValue⟧(#dequeue-value)($a)
+! ExtractSizeAlgorithm($a)
+  ! ⟦ExtractSizeAlgorithm⟧(#make-size-algorithm-from-size-function)($a)
+! InitializeReadableStream($a)
+  ! ⟦InitializeReadableStream⟧(#initialize-readable-stream)($a)
+! InitializeTransformStream($a, $b, $c, $d, $e, $f)
+  ! ⟦InitializeTransformStream⟧(#initialize-transform-stream)($a, $b, $c, $d, $e, $f)
+! InitializeWritableStream($a)
+  ! ⟦InitializeWritableStream⟧(#initialize-writable-stream)($a)
+! IsNonNegativeNumber($a)
+  ! ⟦IsNonNegativeNumber⟧(#is-non-negative-number)($a)
+! IsReadableStreamLocked($a)
+  ! ⟦IsReadableStreamLocked⟧(#is-readable-stream-locked)($a)
+! IsWritableStreamLocked($a)
+  ! ⟦IsWritableStreamLocked⟧(#is-writable-stream-locked)($a)
+! PackAndPostMessage($a, $b, $c)
+  ! ⟦PackAndPostMessage⟧(#abstract-opdef-packandpostmessage)($a, $b, $c)
+! PeekQueueValue($a)
+  ! ⟦PeekQueueValue⟧(#peek-queue-value)($a)
+! ReadableByteStreamControllerCallPullIfNeeded($a)
+  ! ⟦ReadableByteStreamControllerCallPullIfNeeded⟧(#readable-byte-stream-controller-call-pull-if-needed)($a)
+! ReadableByteStreamControllerClearAlgorithms($a)
+  ! ⟦ReadableByteStreamControllerClearAlgorithms⟧(#readable-byte-stream-controller-clear-algorithms)($a)
+! ReadableByteStreamControllerClearPendingPullIntos($a)
+  ! ⟦ReadableByteStreamControllerClearPendingPullIntos⟧(#readable-byte-stream-controller-clear-pending-pull-intos)($a)
+! ReadableByteStreamControllerClose($a)
+  ! ⟦ReadableByteStreamControllerClose⟧(#readable-byte-stream-controller-close)($a)
+! ReadableByteStreamControllerCommitPullIntoDescriptor($a, $b)
+  ! ⟦ReadableByteStreamControllerCommitPullIntoDescriptor⟧(#readable-byte-stream-controller-commit-pull-into-descriptor)($a, $b)
+! ReadableByteStreamControllerConvertPullIntoDescriptor($a)
+  ! ⟦ReadableByteStreamControllerConvertPullIntoDescriptor⟧(#readable-byte-stream-controller-convert-pull-into-descriptor)($a)
+! ReadableByteStreamControllerEnqueue($a, $b)
+  ! ⟦ReadableByteStreamControllerEnqueue⟧(#readable-byte-stream-controller-enqueue)($a, $b)
+! ReadableByteStreamControllerEnqueueChunkToQueue($a, $b, $c, $d)
+  ! ⟦ReadableByteStreamControllerEnqueueChunkToQueue⟧(#readable-byte-stream-controller-enqueue-chunk-to-queue)($a, $b, $c, $d)
+! ReadableByteStreamControllerError($a, $b)
+  ! ⟦ReadableByteStreamControllerError⟧(#readable-byte-stream-controller-error)($a, $b)
+! ReadableByteStreamControllerFillHeadPullIntoDescriptor($a, $b, $c)
+  ! ⟦ReadableByteStreamControllerFillHeadPullIntoDescriptor⟧(#readable-byte-stream-controller-fill-head-pull-into-descriptor)($a, $b, $c)
+! ReadableByteStreamControllerFillPullIntoDescriptorFromQueue($a, $b)
+  ! ⟦ReadableByteStreamControllerFillPullIntoDescriptorFromQueue⟧(#readable-byte-stream-controller-fill-pull-into-descriptor-from-queue)($a, $b)
+! ReadableByteStreamControllerFillReadRequestFromQueue($a, $b)
+  ! ⟦ReadableByteStreamControllerFillReadRequestFromQueue⟧(#abstract-opdef-readablebytestreamcontrollerfillreadrequestfromqueue)($a, $b)
+! ReadableByteStreamControllerGetBYOBRequest($a)
+  ! ⟦ReadableByteStreamControllerGetBYOBRequest⟧(#abstract-opdef-readablebytestreamcontrollergetbyobrequest)($a)
+! ReadableByteStreamControllerGetDesiredSize($a)
+  ! ⟦ReadableByteStreamControllerGetDesiredSize⟧(#readable-byte-stream-controller-get-desired-size)($a)
+! ReadableByteStreamControllerHandleQueueDrain($a)
+  ! ⟦ReadableByteStreamControllerHandleQueueDrain⟧(#readable-byte-stream-controller-handle-queue-drain)($a)
+! ReadableByteStreamControllerInvalidateBYOBRequest($a)
+  ! ⟦ReadableByteStreamControllerInvalidateBYOBRequest⟧(#readable-byte-stream-controller-invalidate-byob-request)($a)
+! ReadableByteStreamControllerProcessReadRequestsUsingQueue($a)
+  ! ⟦ReadableByteStreamControllerProcessReadRequestsUsingQueue⟧(#abstract-opdef-readablebytestreamcontrollerprocessreadrequestsusingqueue)($a)
+! ReadableByteStreamControllerPullInto($a, $b, $c, $d)
+  ! ⟦ReadableByteStreamControllerPullInto⟧(#readable-byte-stream-controller-pull-into)($a, $b, $c, $d)
+! ReadableByteStreamControllerRespond($a, $b)
+  ! ⟦ReadableByteStreamControllerRespond⟧(#readable-byte-stream-controller-respond)($a, $b)
+! ReadableByteStreamControllerRespondInClosedState($a, $b)
+  ! ⟦ReadableByteStreamControllerRespondInClosedState⟧(#readable-byte-stream-controller-respond-in-closed-state)($a, $b)
+! ReadableByteStreamControllerRespondWithNewView($a, $b)
+  ! ⟦ReadableByteStreamControllerRespondWithNewView⟧(#readable-byte-stream-controller-respond-with-new-view)($a, $b)
+! ReadableByteStreamControllerShiftPendingPullInto($a)
+  ! ⟦ReadableByteStreamControllerShiftPendingPullInto⟧(#readable-byte-stream-controller-shift-pending-pull-into)($a)
+! ReadableByteStreamControllerShouldCallPull($a)
+  ! ⟦ReadableByteStreamControllerShouldCallPull⟧(#readable-byte-stream-controller-should-call-pull)($a)
+! ReadableStreamAddReadIntoRequest($a, $b)
+  ! ⟦ReadableStreamAddReadIntoRequest⟧(#readable-stream-add-read-into-request)($a, $b)
+! ReadableStreamAddReadRequest($a, $b)
+  ! ⟦ReadableStreamAddReadRequest⟧(#readable-stream-add-read-request)($a, $b)
+! ReadableStreamBYOBReaderErrorReadIntoRequests($a, $b)
+  ! ⟦ReadableStreamBYOBReaderErrorReadIntoRequests⟧(#abstract-opdef-readablestreambyobreadererrorreadintorequests)($a, $b)
+! ReadableStreamBYOBReaderRead($a, $b, $c, $d)
+  ! ⟦ReadableStreamBYOBReaderRead⟧(#readable-stream-byob-reader-read)($a, $b, $c, $d)
+! ReadableStreamBYOBReaderRelease($a)
+  ! ⟦ReadableStreamBYOBReaderRelease⟧(#abstract-opdef-readablestreambyobreaderrelease)($a)
+! ReadableStreamCancel($a, $b)
+  ! ⟦ReadableStreamCancel⟧(#readable-stream-cancel)($a, $b)
+! ReadableStreamClose($a)
+  ! ⟦ReadableStreamClose⟧(#readable-stream-close)($a)
+! ReadableStreamDefaultControllerCallPullIfNeeded($a)
+  ! ⟦ReadableStreamDefaultControllerCallPullIfNeeded⟧(#readable-stream-default-controller-call-pull-if-needed)($a)
+! ReadableStreamDefaultControllerCanCloseOrEnqueue($a)
+  ! ⟦ReadableStreamDefaultControllerCanCloseOrEnqueue⟧(#readable-stream-default-controller-can-close-or-enqueue)($a)
+! ReadableStreamDefaultControllerClearAlgorithms($a)
+  ! ⟦ReadableStreamDefaultControllerClearAlgorithms⟧(#readable-stream-default-controller-clear-algorithms)($a)
+! ReadableStreamDefaultControllerClose($a)
+  ! ⟦ReadableStreamDefaultControllerClose⟧(#readable-stream-default-controller-close)($a)
+! ReadableStreamDefaultControllerEnqueue($a, $b)
+  ! ⟦ReadableStreamDefaultControllerEnqueue⟧(#readable-stream-default-controller-enqueue)($a, $b)
+! ReadableStreamDefaultControllerError($a, $b)
+  ! ⟦ReadableStreamDefaultControllerError⟧(#readable-stream-default-controller-error)($a, $b)
+! ReadableStreamDefaultControllerGetDesiredSize($a)
+  ! ⟦ReadableStreamDefaultControllerGetDesiredSize⟧(#readable-stream-default-controller-get-desired-size)($a)
+! ReadableStreamDefaultControllerHasBackpressure($a)
+  ! ⟦ReadableStreamDefaultControllerHasBackpressure⟧(#rs-default-controller-has-backpressure)($a)
+! ReadableStreamDefaultControllerShouldCallPull($a)
+  ! ⟦ReadableStreamDefaultControllerShouldCallPull⟧(#readable-stream-default-controller-should-call-pull)($a)
+! ReadableStreamDefaultReaderErrorReadRequests($a, $b)
+  ! ⟦ReadableStreamDefaultReaderErrorReadRequests⟧(#abstract-opdef-readablestreamdefaultreadererrorreadrequests)($a, $b)
+! ReadableStreamDefaultReaderRead($a, $b)
+  ! ⟦ReadableStreamDefaultReaderRead⟧(#readable-stream-default-reader-read)($a, $b)
+! ReadableStreamDefaultReaderRelease($a)
+  ! ⟦ReadableStreamDefaultReaderRelease⟧(#abstract-opdef-readablestreamdefaultreaderrelease)($a)
+! ReadableStreamError($a, $b)
+  ! ⟦ReadableStreamError⟧(#readable-stream-error)($a, $b)
+! ReadableStreamFulfillReadIntoRequest($a, $b, $c)
+  ! ⟦ReadableStreamFulfillReadIntoRequest⟧(#readable-stream-fulfill-read-into-request)($a, $b, $c)
+! ReadableStreamFulfillReadRequest($a, $b, $c)
+  ! ⟦ReadableStreamFulfillReadRequest⟧(#readable-stream-fulfill-read-request)($a, $b, $c)
+! ReadableStreamGetNumReadIntoRequests($a)
+  ! ⟦ReadableStreamGetNumReadIntoRequests⟧(#readable-stream-get-num-read-into-requests)($a)
+! ReadableStreamGetNumReadRequests($a)
+  ! ⟦ReadableStreamGetNumReadRequests⟧(#readable-stream-get-num-read-requests)($a)
+! ReadableStreamHasBYOBReader($a)
+  ! ⟦ReadableStreamHasBYOBReader⟧(#readable-stream-has-byob-reader)($a)
+! ReadableStreamHasDefaultReader($a)
+  ! ⟦ReadableStreamHasDefaultReader⟧(#readable-stream-has-default-reader)($a)
+! ReadableStreamPipeTo($a, $b, $c, $c, $c)
+  ! ⟦ReadableStreamPipeTo⟧(#readable-stream-pipe-to)($a, $b, $c, $c, $c)
+! ReadableStreamPipeTo($a, $b, $c, $d, $e, $f)
+  ! ⟦ReadableStreamPipeTo⟧(#readable-stream-pipe-to)($a, $b, $c, $d, $e, $f)
+! ReadableStreamReaderGenericCancel($a, $b)
+  ! ⟦ReadableStreamReaderGenericCancel⟧(#readable-stream-reader-generic-cancel)($a, $b)
+! ReadableStreamReaderGenericInitialize($a, $b)
+  ! ⟦ReadableStreamReaderGenericInitialize⟧(#readable-stream-reader-generic-initialize)($a, $b)
+! ReadableStreamReaderGenericRelease($a)
+  ! ⟦ReadableStreamReaderGenericRelease⟧(#readable-stream-reader-generic-release)($a)
+! ResetQueue($a)
+  ! ⟦ResetQueue⟧(#reset-queue)($a)
+! SetUpCrossRealmTransformReadable($a, $b)
+  ! ⟦SetUpCrossRealmTransformReadable⟧(#abstract-opdef-setupcrossrealmtransformreadable)($a, $b)
+! SetUpCrossRealmTransformWritable($a, $b)
+  ! ⟦SetUpCrossRealmTransformWritable⟧(#abstract-opdef-setupcrossrealmtransformwritable)($a, $b)
+! SetUpReadableByteStreamController($a, $b, $c, $d, $e, $f, $g)
+  ! ⟦SetUpReadableByteStreamController⟧(#set-up-readable-byte-stream-controller)($a, $b, $c, $d, $e, $f, $g)
+! SetUpReadableStreamDefaultController($a, $b, $c, $d, $e, $f, $g)
+  ! ⟦SetUpReadableStreamDefaultController⟧(#set-up-readable-stream-default-controller)($a, $b, $c, $d, $e, $f, $g)
+! SetUpTransformStreamDefaultController($a, $b, $c, $d, $e)
+  ! ⟦SetUpTransformStreamDefaultController⟧(#set-up-transform-stream-default-controller)($a, $b, $c, $d, $e)
+! SetUpWritableStreamDefaultController($a, $b, $c, $d, $e, $f, $g, $h)
+  ! ⟦SetUpWritableStreamDefaultController⟧(#set-up-writable-stream-default-controller)($a, $b, $c, $d, $e, $f, $g, $h)
+! StructuredDeserializeWithTransfer($a, $b)
+  ! ⟦StructuredDeserializeWithTransfer⟧(html#structureddeserializewithtransfer)($a, $b)
+! StructuredSerializeWithTransfer($a, $b)
+  ! ⟦StructuredSerializeWithTransfer⟧(html#structuredserializewithtransfer)($a, $b)
+! TransferArrayBuffer($a)
+  ! ⟦TransferArrayBuffer⟧(#transfer-array-buffer)($a)
+! TransformStreamDefaultControllerClearAlgorithms($a)
+  ! ⟦TransformStreamDefaultControllerClearAlgorithms⟧(#transform-stream-default-controller-clear-algorithms)($a)
+! TransformStreamDefaultControllerEnqueue($a, $b)
+  ! ⟦TransformStreamDefaultControllerEnqueue⟧(#transform-stream-default-controller-enqueue)($a, $b)
+! TransformStreamDefaultControllerError($a, $b)
+  ! ⟦TransformStreamDefaultControllerError⟧(#transform-stream-default-controller-error)($a, $b)
+! TransformStreamDefaultControllerPerformTransform($a, $b)
+  ! ⟦TransformStreamDefaultControllerPerformTransform⟧(#transform-stream-default-controller-perform-transform)($a, $b)
+! TransformStreamDefaultControllerTerminate($a)
+  ! ⟦TransformStreamDefaultControllerTerminate⟧(#transform-stream-default-controller-terminate)($a)
+! TransformStreamDefaultSinkAbortAlgorithm($a, $b)
+  ! ⟦TransformStreamDefaultSinkAbortAlgorithm⟧(#transform-stream-default-sink-abort-algorithm)($a, $b)
+! TransformStreamDefaultSinkCloseAlgorithm($a)
+  ! ⟦TransformStreamDefaultSinkCloseAlgorithm⟧(#transform-stream-default-sink-close-algorithm)($a)
+! TransformStreamDefaultSinkWriteAlgorithm($a, $b)
+  ! ⟦TransformStreamDefaultSinkWriteAlgorithm⟧(#transform-stream-default-sink-write-algorithm)($a, $b)
+! TransformStreamDefaultSourceCancelAlgorithm($a, $b)
+  ! ⟦TransformStreamDefaultSourceCancelAlgorithm⟧(#transform-stream-default-source-cancel)($a, $b)
+! TransformStreamDefaultSourcePullAlgorithm($a)
+  ! ⟦TransformStreamDefaultSourcePullAlgorithm⟧(#transform-stream-default-source-pull)($a)
+! TransformStreamError($a, $b)
+  ! ⟦TransformStreamError⟧(#transform-stream-error)($a, $b)
+! TransformStreamErrorWritableAndUnblockWrite($a, $b)
+  ! ⟦TransformStreamErrorWritableAndUnblockWrite⟧(#transform-stream-error-writable-and-unblock-write)($a, $b)
+! TransformStreamSetBackpressure($a, $b)
+  ! ⟦TransformStreamSetBackpressure⟧(#transform-stream-set-backpressure)($a, $b)
+! TransformStreamUnblockWrite($a)
+  ! ⟦TransformStreamUnblockWrite⟧(#transform-stream-unblock-write)($a)
+! WritableStreamAbort($a, $b)
+  ! ⟦WritableStreamAbort⟧(#writable-stream-abort)($a, $b)
+! WritableStreamAddWriteRequest($a)
+  ! ⟦WritableStreamAddWriteRequest⟧(#writable-stream-add-write-request)($a)
+! WritableStreamClose($a)
+  ! ⟦WritableStreamClose⟧(#writable-stream-close)($a)
+! WritableStreamCloseQueuedOrInFlight($a)
+  ! ⟦WritableStreamCloseQueuedOrInFlight⟧(#writable-stream-close-queued-or-in-flight)($a)
+! WritableStreamDealWithRejection($a, $b)
+  ! ⟦WritableStreamDealWithRejection⟧(#writable-stream-deal-with-rejection)($a, $b)
+! WritableStreamDefaultControllerAdvanceQueueIfNeeded($a)
+  ! ⟦WritableStreamDefaultControllerAdvanceQueueIfNeeded⟧(#writable-stream-default-controller-advance-queue-if-needed)($a)
+! WritableStreamDefaultControllerClearAlgorithms($a)
+  ! ⟦WritableStreamDefaultControllerClearAlgorithms⟧(#writable-stream-default-controller-clear-algorithms)($a)
+! WritableStreamDefaultControllerClose($a)
+  ! ⟦WritableStreamDefaultControllerClose⟧(#writable-stream-default-controller-close)($a)
+! WritableStreamDefaultControllerError($a, $b)
+  ! ⟦WritableStreamDefaultControllerError⟧(#writable-stream-default-controller-error)($a, $b)
+! WritableStreamDefaultControllerErrorIfNeeded($a, $b)
+  ! ⟦WritableStreamDefaultControllerErrorIfNeeded⟧(#writable-stream-default-controller-error-if-needed)($a, $b)
+! WritableStreamDefaultControllerGetBackpressure($a)
+  ! ⟦WritableStreamDefaultControllerGetBackpressure⟧(#writable-stream-default-controller-get-backpressure)($a)
+! WritableStreamDefaultControllerGetChunkSize($a, $b)
+  ! ⟦WritableStreamDefaultControllerGetChunkSize⟧(#writable-stream-default-controller-get-chunk-size)($a, $b)
+! WritableStreamDefaultControllerGetDesiredSize($a)
+  ! ⟦WritableStreamDefaultControllerGetDesiredSize⟧(#writable-stream-default-controller-get-desired-size)($a)
+! WritableStreamDefaultControllerProcessWrite($a, $b)
+  ! ⟦WritableStreamDefaultControllerProcessWrite⟧(#writable-stream-default-controller-process-write)($a, $b)
+! WritableStreamDefaultControllerWrite($a, $b, $c)
+  ! ⟦WritableStreamDefaultControllerWrite⟧(#writable-stream-default-controller-write)($a, $b, $c)
+! WritableStreamDefaultWriterAbort($a, $b)
+  ! ⟦WritableStreamDefaultWriterAbort⟧(#writable-stream-default-writer-abort)($a, $b)
+! WritableStreamDefaultWriterClose($a)
+  ! ⟦WritableStreamDefaultWriterClose⟧(#writable-stream-default-writer-close)($a)
+! WritableStreamDefaultWriterEnsureClosedPromiseRejected($a, $b)
+  ! ⟦WritableStreamDefaultWriterEnsureClosedPromiseRejected⟧(#writable-stream-default-writer-ensure-closed-promise-rejected)($a, $b)
+! WritableStreamDefaultWriterEnsureReadyPromiseRejected($a, $b)
+  ! ⟦WritableStreamDefaultWriterEnsureReadyPromiseRejected⟧(#writable-stream-default-writer-ensure-ready-promise-rejected)($a, $b)
+! WritableStreamDefaultWriterGetDesiredSize($a)
+  ! ⟦WritableStreamDefaultWriterGetDesiredSize⟧(#writable-stream-default-writer-get-desired-size)($a)
+! WritableStreamDefaultWriterRelease($a)
+  ! ⟦WritableStreamDefaultWriterRelease⟧(#writable-stream-default-writer-release)($a)
+! WritableStreamDefaultWriterWrite($a, $b)
+  ! ⟦WritableStreamDefaultWriterWrite⟧(#writable-stream-default-writer-write)($a, $b)
+! WritableStreamFinishErroring($a)
+  ! ⟦WritableStreamFinishErroring⟧(#writable-stream-finish-erroring)($a)
+! WritableStreamFinishInFlightClose($a)
+  ! ⟦WritableStreamFinishInFlightClose⟧(#writable-stream-finish-in-flight-close)($a)
+! WritableStreamFinishInFlightCloseWithError($a, $b)
+  ! ⟦WritableStreamFinishInFlightCloseWithError⟧(#writable-stream-finish-in-flight-close-with-error)($a, $b)
+! WritableStreamFinishInFlightWrite($a)
+  ! ⟦WritableStreamFinishInFlightWrite⟧(#writable-stream-finish-in-flight-write)($a)
+! WritableStreamFinishInFlightWriteWithError($a, $b)
+  ! ⟦WritableStreamFinishInFlightWriteWithError⟧(#writable-stream-finish-in-flight-write-with-error)($a, $b)
+! WritableStreamHasOperationMarkedInFlight($a)
+  ! ⟦WritableStreamHasOperationMarkedInFlight⟧(#writable-stream-has-operation-marked-in-flight)($a)
+! WritableStreamMarkCloseRequestInFlight($a)
+  ! ⟦WritableStreamMarkCloseRequestInFlight⟧(#writable-stream-mark-close-request-in-flight)($a)
+! WritableStreamMarkFirstWriteRequestInFlight($a)
+  ! ⟦WritableStreamMarkFirstWriteRequestInFlight⟧(#writable-stream-mark-first-write-request-in-flight)($a)
+! WritableStreamRejectCloseAndClosedPromiseIfNeeded($a)
+  ! ⟦WritableStreamRejectCloseAndClosedPromiseIfNeeded⟧(#writable-stream-reject-close-and-closed-promise-if-needed)($a)
+! WritableStreamStartErroring($a, $b)
+  ! ⟦WritableStreamStartErroring⟧(#writable-stream-start-erroring)($a, $b)
+! WritableStreamUpdateBackpressure($a, $b)
+  ! ⟦WritableStreamUpdateBackpressure⟧(#writable-stream-update-backpressure)($a, $b)
+"abort"
+  ⟦*"abort"*⟧(#dom-underlyingsink-abort)
+"autoAllocateChunkSize"
+  ⟦*"autoAllocateChunkSize"*⟧(#dom-underlyingsource-autoallocatechunksize)
+"byob"
+  ⟦*"byob"*⟧(#dom-readablestreamreadermode-byob)
+"cancel"
+  ⟦*"cancel"*⟧(#dom-transformer-cancel)
+  ⟦*"cancel"*⟧(#dom-underlyingsource-cancel)
+"done"
+  ⟦*"done"*⟧(#dom-readablestreamreadresult-done)
+"flush"
+  ⟦*"flush"*⟧(#dom-transformer-flush)
+"highWaterMark"
+  ⟦*"highWaterMark"*⟧(#dom-queuingstrategy-highwatermark)
+  ⟦*"highWaterMark"*⟧(#dom-queuingstrategyinit-highwatermark)
+"min"
+  ⟦*"min"*⟧(#dom-readablestreambyobreaderreadoptions-min)
+"mode"
+  ⟦*"mode"*⟧(#dom-readablestreamgetreaderoptions-mode)
+"preventAbort"
+  ⟦*"preventAbort"*⟧(#dom-streampipeoptions-preventabort)
+"preventCancel"
+  ⟦*"preventCancel"*⟧(#dom-readablestreamiteratoroptions-preventcancel)
+  ⟦*"preventCancel"*⟧(#dom-streampipeoptions-preventcancel)
+"preventClose"
+  ⟦*"preventClose"*⟧(#dom-streampipeoptions-preventclose)
+"pull"
+  ⟦*"pull"*⟧(#dom-underlyingsource-pull)
+"readable"
+  ⟦*"readable"*⟧(#dom-readablewritablepair-readable)
+"readableType"
+  ⟦*"readableType"*⟧(#dom-transformer-readabletype)
+"signal"
+  ⟦*"signal"*⟧(#dom-streampipeoptions-signal)
+"size"
+  ⟦*"size"*⟧(#dom-queuingstrategy-size)
+"start"
+  ⟦*"start"*⟧(#dom-transformer-start)
+  ⟦*"start"*⟧(#dom-underlyingsink-start)
+  ⟦*"start"*⟧(#dom-underlyingsource-start)
+"transform"
+  ⟦*"transform"*⟧(#dom-transformer-transform)
+"type"
+  ⟦*"type"*⟧(#dom-underlyingsink-type)
+  ⟦*"type"*⟧(#dom-underlyingsource-type)
+"value"
+  ⟦*"value"*⟧(#dom-readablestreamreadresult-value)
+"writable"
+  ⟦*"writable"*⟧(#dom-readablewritablepair-writable)
+"writableType"
+  ⟦*"writableType"*⟧(#dom-transformer-writabletype)
+"write"
+  ⟦*"write"*⟧(#dom-underlyingsink-write)
+#currentRealm()
+  ⟦the current Realm⟧(ecma262#current-realm)
+#listLength($a)
+  $a's ⟦size⟧(infra#list-size)
+#min($a, $b)
+  min($a, $b)
+  the smaller value of $a and $b
+#newError(~RangeError~)
+  a ⟦`RangeError`⟧(webidl#exceptiondef-rangeerror) exception
+#newError(~TypeError~)
+  a new ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror)
+  a new ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) exception
+  a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror)
+  a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) exception
+$a * $b
+  $a × $b
+$a + $b
+  $a + $b
+$a - $b
+  $a − $b
+$a modulo $b
+  the remainder after dividing $a by $b
+$a.($b)
+  the result of running $a given $b
+$a.[[$b]]
+  $a.[[$b]]
+$a.[[AbortSteps]]($b)
+  $a.⟦[[AbortSteps]]⟧(#abstract-opdef-writablestreamcontroller-abortsteps)($b)
+$a.[[CancelSteps]]($b)
+  $a.⟦[[CancelSteps]]⟧(#abstract-opdef-readablestreamcontroller-cancelsteps)($b)
+$a.[[ErrorSteps]]()
+  $a.⟦[[ErrorSteps]]⟧(#abstract-opdef-writablestreamcontroller-errorsteps)()
+$a.[[PullSteps]]($b)
+  $a.⟦[[PullSteps]]⟧(#abstract-opdef-readablestreamcontroller-pullsteps)($b)
+$a.[[ReleaseSteps]]()
+  $a.⟦[[ReleaseSteps]]⟧(#abstract-opdef-readablestreamcontroller-releasesteps)()
+$a.[[abort reason]]
+  $a's ⟦abort reason⟧(dom#abortsignal-abort-reason)
+$a.[[abortAlgorithm]]
+  $a.⟦[[abortAlgorithm]]⟧(#writablestreamdefaultcontroller-abortalgorithm)
+$a.[[abortController]]
+  $a.⟦[[abortController]]⟧(#writablestreamdefaultcontroller-abortcontroller)
+$a.[[autoAllocateChunkSize]]
+  $a.⟦[[autoAllocateChunkSize]]⟧(#readablebytestreamcontroller-autoallocatechunksize)
+$a.[[backpressureChangePromise]]
+  $a.⟦[[backpressureChangePromise]]⟧(#transformstream-backpressurechangepromise)
+$a.[[backpressure]]
+  $a.⟦[[backpressure]]⟧(#transformstream-backpressure)
+  $a.⟦[[backpressure]]⟧(#writablestream-backpressure)
+$a.[[buffer byte length]]
+  $a's ⟦buffer byte length⟧(#pull-into-descriptor-buffer-byte-length)
+$a.[[buffer]]
+  $a's ⟦buffer⟧(#pull-into-descriptor-buffer)
+  $a's ⟦buffer⟧(#readable-byte-stream-queue-entry-buffer)
+$a.[[byobRequest]]
+  $a.⟦[[byobRequest]]⟧(#readablebytestreamcontroller-byobrequest)
+$a.[[byte length]]
+  $a's ⟦byte length⟧(#pull-into-descriptor-byte-length)
+  $a's ⟦byte length⟧(#readable-byte-stream-queue-entry-byte-length)
+$a.[[byte offset]]
+  $a's ⟦byte offset⟧(#pull-into-descriptor-byte-offset)
+  $a's ⟦byte offset⟧(#readable-byte-stream-queue-entry-byte-offset)
+$a.[[bytes filled]]
+  $a's ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled)
+$a.[[cancelAlgorithm]]
+  $a.⟦[[cancelAlgorithm]]⟧(#readablebytestreamcontroller-cancelalgorithm)
+  $a.⟦[[cancelAlgorithm]]⟧(#readablestreamdefaultcontroller-cancelalgorithm)
+  $a.⟦[[cancelAlgorithm]]⟧(#transformstreamdefaultcontroller-cancelalgorithm)
+$a.[[chunk steps]]
+  $a's ⟦chunk steps⟧(#read-into-request-chunk-steps)
+  $a's ⟦chunk steps⟧(#read-request-chunk-steps)
+$a.[[close steps]]
+  $a's ⟦close steps⟧(#read-into-request-close-steps)
+$a.[[closeAlgorithm]]
+  $a.⟦[[closeAlgorithm]]⟧(#writablestreamdefaultcontroller-closealgorithm)
+$a.[[closeRequest]]
+  $a.⟦[[closeRequest]]⟧(#writablestream-closerequest)
+$a.[[closeRequested]]
+  $a.⟦[[closeRequested]]⟧(#readablebytestreamcontroller-closerequested)
+  $a.⟦[[closeRequested]]⟧(#readablestreamdefaultcontroller-closerequested)
+$a.[[closedPromise]]
+  $a.⟦[[closedPromise]]⟧(#readablestreamgenericreader-closedpromise)
+  $a.⟦[[closedPromise]]⟧(#writablestreamdefaultwriter-closedpromise)
+$a.[[controller]]
+  $a.⟦[[controller]]⟧(#readablestream-controller)
+  $a.⟦[[controller]]⟧(#readablestreambyobrequest-controller)
+  $a.⟦[[controller]]⟧(#transformstream-controller)
+  $a.⟦[[controller]]⟧(#writablestream-controller)
+$a.[[disturbed]]
+  $a.⟦[[disturbed]]⟧(#readablestream-disturbed)
+$a.[[element size]]
+  $a's ⟦element size⟧(#pull-into-descriptor-element-size)
+$a.[[error steps]]
+  $a's ⟦error steps⟧(#read-into-request-error-steps)
+  $a's ⟦error steps⟧(#read-request-error-steps)
+$a.[[finishPromise]]
+  $a.⟦[[finishPromise]]⟧(#transformstreamdefaultcontroller-finishpromise)
+$a.[[flushAlgorithm]]
+  $a.⟦[[flushAlgorithm]]⟧(#transformstreamdefaultcontroller-flushalgorithm)
+$a.[[highWaterMark]]
+  $a.⟦[[highWaterMark]]⟧(#bytelengthqueuingstrategy-highwatermark)
+  $a.⟦[[highWaterMark]]⟧(#countqueuingstrategy-highwatermark)
+$a.[[inFlightCloseRequest]]
+  $a.⟦[[inFlightCloseRequest]]⟧(#writablestream-inflightcloserequest)
+$a.[[inFlightWriteRequest]]
+  $a.⟦[[inFlightWriteRequest]]⟧(#writablestream-inflightwriterequest)
+$a.[[minimum fill]]
+  $a's ⟦minimum fill⟧(#pull-into-descriptor-minimum-fill)
+$a.[[pendingAbortRequest]]
+  $a.⟦[[pendingAbortRequest]]⟧(#writablestream-pendingabortrequest)
+$a.[[pendingPullIntos]]
+  $a.⟦[[pendingPullIntos]]⟧(#readablebytestreamcontroller-pendingpullintos)
+$a.[[prevent cancel]]
+  $a's ⟦prevent cancel⟧(#readablestream-async-iterator-prevent-cancel)
+  $a's ⟦prevent cancel⟧(=readablestream-async-iterator-prevent-cancel)
+$a.[[promise]]
+  $a's ⟦promise⟧(#pending-abort-request-promise)
+$a.[[pullAgain]]
+  $a.⟦[[pullAgain]]⟧(#readablebytestreamcontroller-pullagain)
+  $a.⟦[[pullAgain]]⟧(#readablestreamdefaultcontroller-pullagain)
+$a.[[pullAlgorithm]]
+  $a.⟦[[pullAlgorithm]]⟧(#readablebytestreamcontroller-pullalgorithm)
+  $a.⟦[[pullAlgorithm]]⟧(#readablestreamdefaultcontroller-pullalgorithm)
+$a.[[pulling]]
+  $a.⟦[[pulling]]⟧(#readablebytestreamcontroller-pulling)
+  $a.⟦[[pulling]]⟧(#readablestreamdefaultcontroller-pulling)
+$a.[[queueTotalSize]]
+  $a.⟦[[queueTotalSize]]⟧(#readablebytestreamcontroller-queuetotalsize)
+  $a.⟦[[queueTotalSize]]⟧(#readablestreamdefaultcontroller-queuetotalsize)
+  $a.⟦[[queueTotalSize]]⟧(#writablestreamdefaultcontroller-queuetotalsize)
+$a.[[queue]]
+  $a.⟦[[queue]]⟧(#readablebytestreamcontroller-queue)
+  $a.⟦[[queue]]⟧(#readablestreamdefaultcontroller-queue)
+  $a.⟦[[queue]]⟧(#writablestreamdefaultcontroller-queue)
+$a.[[readIntoRequests]]
+  $a.⟦[[readIntoRequests]]⟧(#readablestreambyobreader-readintorequests)
+$a.[[readRequests]]
+  $a.⟦[[readRequests]]⟧(#readablestreamdefaultreader-readrequests)
+$a.[[readable]]
+  $a.⟦[[readable]]⟧(#transformstream-readable)
+$a.[[reader type]]
+  $a's ⟦reader type⟧(#pull-into-descriptor-reader-type)
+  $a.⟦reader type⟧(#pull-into-descriptor-reader-type)
+$a.[[reader]]
+  $a's ⟦reader⟧(#readablestream-async-iterator-reader)
+  $a's ⟦reader⟧(=readablestream-async-iterator-reader)
+  $a.⟦[[reader]]⟧(#readablestream-reader)
+$a.[[readyPromise]]
+  $a.⟦[[readyPromise]]⟧(#writablestreamdefaultwriter-readypromise)
+$a.[[reason]]
+  $a's ⟦reason⟧(#pending-abort-request-reason)
+$a.[[signal]]
+  $a's ⟦signal⟧(dom#abortcontroller-signal)
+$a.[[started]]
+  $a.⟦[[started]]⟧(#readablebytestreamcontroller-started)
+  $a.⟦[[started]]⟧(#readablestreamdefaultcontroller-started)
+  $a.⟦[[started]]⟧(#writablestreamdefaultcontroller-started)
+$a.[[state]]
+  $a.⟦[[state]]⟧(#readablestream-state)
+  $a.⟦[[state]]⟧(#writablestream-state)
+$a.[[storedError]]
+  $a.⟦[[storedError]]⟧(#readablestream-storederror)
+  $a.⟦[[storedError]]⟧(#writablestream-storederror)
+$a.[[strategyHWM]]
+  $a.⟦[[strategyHWM]]⟧(#readablebytestreamcontroller-strategyhwm)
+  $a.⟦[[strategyHWM]]⟧(#readablestreamdefaultcontroller-strategyhwm)
+  $a.⟦[[strategyHWM]]⟧(#writablestreamdefaultcontroller-strategyhwm)
+$a.[[strategySizeAlgorithm]]
+  $a.⟦[[strategySizeAlgorithm]]⟧(#readablestreamdefaultcontroller-strategysizealgorithm)
+  $a.⟦[[strategySizeAlgorithm]]⟧(#writablestreamdefaultcontroller-strategysizealgorithm)
+$a.[[stream]]
+  $a.⟦[[stream]]⟧(#readablebytestreamcontroller-stream)
+  $a.⟦[[stream]]⟧(#readablestreamdefaultcontroller-stream)
+  $a.⟦[[stream]]⟧(#readablestreamgenericreader-stream)
+  $a.⟦[[stream]]⟧(#transformstreamdefaultcontroller-stream)
+  $a.⟦[[stream]]⟧(#writablestreamdefaultcontroller-stream)
+  $a.⟦[[stream]]⟧(#writablestreamdefaultwriter-stream)
+$a.[[transformAlgorithm]]
+  $a.⟦[[transformAlgorithm]]⟧(#transformstreamdefaultcontroller-transformalgorithm)
+$a.[[transform]]
+  $a's ⟦transform⟧(#generictransformstream-transform)
+$a.[[value]]
+  $a's ⟦value⟧(#value-with-size-value)
+$a.[[view]]
+  $a.⟦[[view]]⟧(#readablestreambyobrequest-view)
+$a.[[was already erroring]]
+  $a's ⟦was already erroring⟧(#pending-abort-request-was-already-erroring)
+$a.[[writable]]
+  $a.⟦[[writable]]⟧(#transformstream-writable)
+$a.[[writeAlgorithm]]
+  $a.⟦[[writeAlgorithm]]⟧(#writablestreamdefaultcontroller-writealgorithm)
+$a.[[writeRequests]]
+  $a.⟦[[writeRequests]]⟧(#writablestream-writerequests)
+$a.[[writer]]
+  $a.⟦[[writer]]⟧(#writablestream-writer)
+$a[$b]
+  $a[$b]
+$a[0]
+  $a[0]
+%DataView%
+  ⟦%DataView%⟧(ecma262#sec-dataview-constructor)
+%Uint8Array%
+  ⟦%Uint8Array%⟧(ecma262#sec-typedarray-objects)
+? $a
+  ? $a
+? AcquireReadableStreamBYOBReader($a)
+  ? ⟦AcquireReadableStreamBYOBReader⟧(#acquire-readable-stream-byob-reader)($a)
+? AcquireReadableStreamDefaultReader($a)
+  ? ⟦AcquireReadableStreamDefaultReader⟧(#acquire-readable-stream-reader)($a)
+? AcquireWritableStreamDefaultWriter($a)
+  ? ⟦AcquireWritableStreamDefaultWriter⟧(#acquire-writable-stream-default-writer)($a)
+? ByteLength($a)
+  $a's ⟦byte length⟧(webidl#buffersource-byte-length)
+? CloseAnAsyncIterator($a, $b)
+  the result of ⟦closing⟧(webidl#async-iterator-close) $a with $b
+? ConvertToIDL($a, TheIDLType("Transformer"))
+  $a, ⟦converted to an IDL value⟧(webidl#dfn-convert-ecmascript-to-idl-value) of type ⟦`Transformer`⟧(#dictdef-transformer)
+? ConvertToIDL($a, TheIDLType("UnderlyingSink"))
+  $a, ⟦converted to an IDL value⟧(webidl#dfn-convert-ecmascript-to-idl-value) of type ⟦`UnderlyingSink`⟧(#dictdef-underlyingsink)
+? ConvertToIDL($a, TheIDLType("UnderlyingSource"))
+  $a, ⟦converted to an IDL value⟧(webidl#dfn-convert-ecmascript-to-idl-value) of type ⟦`UnderlyingSource`⟧(#dictdef-underlyingsource)
+? CreateAnIdentityTransformStream()
+  the result of ⟦creating an identity `TransformStream`⟧(#create-an-identity-transformstream)
+? GetTheNextValue($a)
+  the result of ⟦getting the next value⟧(webidl#async-iterator-get-next-value) of $a
+? InvokeACallbackFunction($a, $b, $d, $c)
+  the result of ⟦invoking⟧(webidl#invoke-a-callback-function) $a with argument list $b, exception behavior $d, and ⟦callback this value⟧(webidl#dfn-callback-this-value) $c
+? InvokeACallbackFunction($a, $b, TheExceptionBehaviorWhenNoneIsSaid($a))
+  the result of ⟦invoking⟧(webidl#invoke-a-callback-function) $a with argument list $b
+? InvokeACallbackFunction($a, $b, TheExceptionBehaviorWhenNoneIsSaid($a), $c)
+  the result of ⟦invoking⟧(webidl#invoke-a-callback-function) $a with argument list $b and ⟦callback this value⟧(webidl#dfn-callback-this-value) $c
+? ReadableByteStreamControllerClose($a)
+  ? ⟦ReadableByteStreamControllerClose⟧(#readable-byte-stream-controller-close)($a)
+? ReadableByteStreamControllerEnqueue($a, $b)
+  ? ⟦ReadableByteStreamControllerEnqueue⟧(#readable-byte-stream-controller-enqueue)($a, $b)
+? ReadableByteStreamControllerEnqueueClonedChunkToQueue($a, $b, $c, $d)
+  ? ⟦ReadableByteStreamControllerEnqueueClonedChunkToQueue⟧(#abstract-opdef-readablebytestreamcontrollerenqueueclonedchunktoqueue)($a, $b, $c, $d)
+? ReadableByteStreamControllerEnqueueDetachedPullIntoToQueue($a, $b)
+  ? ⟦ReadableByteStreamControllerEnqueueDetachedPullIntoToQueue⟧(#abstract-opdef-readablebytestreamcontrollerenqueuedetachedpullintotoqueue)($a, $b)
+? ReadableByteStreamControllerRespond($a, $b)
+  ? ⟦ReadableByteStreamControllerRespond⟧(#readable-byte-stream-controller-respond)($a, $b)
+? ReadableByteStreamControllerRespondInReadableState($a, $b, $c)
+  ? ⟦ReadableByteStreamControllerRespondInReadableState⟧(#readable-byte-stream-controller-respond-in-readable-state)($a, $b, $c)
+? ReadableByteStreamControllerRespondInternal($a, $b)
+  ? ⟦ReadableByteStreamControllerRespondInternal⟧(#readable-byte-stream-controller-respond-internal)($a, $b)
+? ReadableByteStreamControllerRespondWithNewView($a, $b)
+  ? ⟦ReadableByteStreamControllerRespondWithNewView⟧(#readable-byte-stream-controller-respond-with-new-view)($a, $b)
+? ReadableByteStreamTee($a)
+  ? ⟦ReadableByteStreamTee⟧(#abstract-opdef-readablebytestreamtee)($a)
+? ReadableStreamDefaultControllerEnqueue($a, $b)
+  ? ⟦ReadableStreamDefaultControllerEnqueue⟧(#readable-stream-default-controller-enqueue)($a, $b)
+? ReadableStreamDefaultTee($a, $b)
+  ? ⟦ReadableStreamDefaultTee⟧(#abstract-opdef-readablestreamdefaulttee)($a, $b)
+? ReadableStreamFromIterable($a)
+  ? ⟦ReadableStreamFromIterable⟧(#readable-stream-from-iterable)($a)
+? ReadableStreamTee($a, $b)
+  ? ⟦ReadableStreamTee⟧(#readable-stream-tee)($a, $b)
+? SetUpReadableByteStreamController($a, $b, $c, $d, $e, $f, $g)
+  ? ⟦SetUpReadableByteStreamController⟧(#set-up-readable-byte-stream-controller)($a, $b, $c, $d, $e, $f, $g)
+? SetUpReadableByteStreamControllerFromUnderlyingSource($a, $b, $c, $d)
+  ? ⟦SetUpReadableByteStreamControllerFromUnderlyingSource⟧(#set-up-readable-byte-stream-controller-from-underlying-source)($a, $b, $c, $d)
+? SetUpReadableStreamBYOBReader($a, $b)
+  ? ⟦SetUpReadableStreamBYOBReader⟧(#set-up-readable-stream-byob-reader)($a, $b)
+? SetUpReadableStreamDefaultController($a, $b, $c, $d, $e, $f, $g)
+  ? ⟦SetUpReadableStreamDefaultController⟧(#set-up-readable-stream-default-controller)($a, $b, $c, $d, $e, $f, $g)
+? SetUpReadableStreamDefaultControllerFromUnderlyingSource($a, $b, $c, $d, $e)
+  ? ⟦SetUpReadableStreamDefaultControllerFromUnderlyingSource⟧(#set-up-readable-stream-default-controller-from-underlying-source)($a, $b, $c, $d, $e)
+? SetUpReadableStreamDefaultReader($a, $b)
+  ? ⟦SetUpReadableStreamDefaultReader⟧(#set-up-readable-stream-default-reader)($a, $b)
+? SetUpTransformStreamDefaultControllerFromTransformer($a, $b, $c)
+  ? ⟦SetUpTransformStreamDefaultControllerFromTransformer⟧(#set-up-transform-stream-default-controller-from-transformer)($a, $b, $c)
+? SetUpWritableStreamDefaultController($a, $b, $c, $d, $e, $f, $g, $h)
+  ? ⟦SetUpWritableStreamDefaultController⟧(#set-up-writable-stream-default-controller)($a, $b, $c, $d, $e, $f, $g, $h)
+? SetUpWritableStreamDefaultControllerFromUnderlyingSink($a, $b, $c, $d, $e)
+  ? ⟦SetUpWritableStreamDefaultControllerFromUnderlyingSink⟧(#set-up-writable-stream-default-controller-from-underlying-sink)($a, $b, $c, $d, $e)
+? SetUpWritableStreamDefaultWriter($a, $b)
+  ? ⟦SetUpWritableStreamDefaultWriter⟧(#set-up-writable-stream-default-writer)($a, $b)
+? StructuredDeserialize($a, $b)
+  ? ⟦StructuredDeserialize⟧(html#structureddeserialize)($a, $b)
+? StructuredSerialize($a)
+  ? ⟦StructuredSerialize⟧(html#structuredserialize)($a)
+? TransferArrayBuffer($a)
+  ? ⟦TransferArrayBuffer⟧(#transfer-array-buffer)($a)
+? TransformStreamDefaultControllerEnqueue($a, $b)
+  ? ⟦TransformStreamDefaultControllerEnqueue⟧(#transform-stream-default-controller-enqueue)($a, $b)
+? TransformStreamDefaultControllerError($a, $b)
+  ? ⟦TransformStreamDefaultControllerError⟧(#transform-stream-default-controller-error)($a, $b)
+? TransformStreamDefaultControllerTerminate($a)
+  ? ⟦TransformStreamDefaultControllerTerminate⟧(#transform-stream-default-controller-terminate)($a)
+ByteSequenceLength($a)
+  $a's ⟦length⟧(infra#byte-sequence-length)
+Construct($a, $b)
+  ⟦Construct⟧(ecma262#sec-construct)($a, $b)
+CreateArrayFromList($a)
+  ! ⟦CreateArrayFromList⟧(ecma262#sec-createarrayfromlist)($a)
+CreateDataProperty($a, $b, $c)
+  ⟦CreateDataProperty⟧(ecma262#sec-createdataproperty)($a, $b, $c)
+CurrentBYOBRequestView($a)
+  $a's ⟦current BYOB request view⟧(#readablestream-current-byob-request-view)
+  the ⟦current BYOB request view⟧(#readablestream-current-byob-request-view) for $a
+DetachArrayBuffer($a)
+  ⟦DetachArrayBuffer⟧(ecma262#sec-detacharraybuffer)($a)
+Get($a, $b)
+  ⟦Get⟧(ecma262#sec-get-o-p)($a, $b)
+GetV($a, $b)
+  ⟦GetV⟧(ecma262#sec-getv)($a, $b)
+IsDetachedBuffer($a)
+  ! ⟦IsDetachedBuffer⟧(ecma262#sec-isdetachedbuffer)($a)
+MapOf(« $a, $b »)
+  «[ $a → $b ]»
+NewDOMException("DataCloneError")
+  a new ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+NewDictionary("ReadableStreamReadResult", MapOf(« $a, $b », « $c, $d »))
+  «[ $a → $b, $c → $d ]»
+NewObject(TheInterface("MessagePort"), $a)
+  a ⟦new⟧(webidl#new) ⟦`MessagePort`⟧(html#messageport) in $a
+NewObject(TheInterface("ReadableByteStreamController"))
+  a ⟦new⟧(webidl#new) ⟦`ReadableByteStreamController`⟧(#readablebytestreamcontroller)
+NewObject(TheInterface("ReadableStream"))
+  a ⟦new⟧(webidl#new) ⟦`ReadableStream`⟧(#readablestream)
+NewObject(TheInterface("ReadableStream"), $a)
+  a ⟦new⟧(webidl#new) ⟦`ReadableStream`⟧(#readablestream) in $a
+NewObject(TheInterface("ReadableStreamBYOBReader"))
+  a ⟦new⟧(webidl#new) ⟦`ReadableStreamBYOBReader`⟧(#readablestreambyobreader)
+NewObject(TheInterface("ReadableStreamBYOBRequest"))
+  a ⟦new⟧(webidl#new) ⟦`ReadableStreamBYOBRequest`⟧(#readablestreambyobrequest)
+NewObject(TheInterface("ReadableStreamDefaultController"))
+  a ⟦new⟧(webidl#new) ⟦`ReadableStreamDefaultController`⟧(#readablestreamdefaultcontroller)
+NewObject(TheInterface("ReadableStreamDefaultReader"))
+  a ⟦new⟧(webidl#new) ⟦`ReadableStreamDefaultReader`⟧(#readablestreamdefaultreader)
+NewObject(TheInterface("TransformStream"))
+  a ⟦new⟧(webidl#new) ⟦`TransformStream`⟧(#transformstream)
+NewObject(TheInterface("TransformStreamDefaultController"))
+  a ⟦new⟧(webidl#new) ⟦`TransformStreamDefaultController`⟧(#transformstreamdefaultcontroller)
+NewObject(TheInterface("WritableStream"))
+  a ⟦new⟧(webidl#new) ⟦`WritableStream`⟧(#writablestream)
+NewObject(TheInterface("WritableStream"), $a)
+  a ⟦new⟧(webidl#new) ⟦`WritableStream`⟧(#writablestream) in $a
+NewObject(TheInterface("WritableStreamDefaultController"))
+  a ⟦new⟧(webidl#new) ⟦`WritableStreamDefaultController`⟧(#writablestreamdefaultcontroller)
+NewObject(TheInterface("WritableStreamDefaultWriter"))
+  a ⟦new⟧(webidl#new) ⟦`WritableStreamDefaultWriter`⟧(#writablestreamdefaultwriter)
+OrdinaryObjectCreate($a)
+  ⟦OrdinaryObjectCreate⟧(ecma262#sec-ordinaryobjectcreate)($a)
+SameValue($a, $b)
+  ⟦SameValue⟧(ecma262#sec-samevalue)($a, $b)
+closure($a)
+  an algorithm that performs the following steps, taking a _$a_ argument
+  an algorithm that runs these steps given _$a_
+  an algorithm that runs these steps given a value _$a_
+closure($a, $b)
+  the following steps, given _$a_ and _$b_
+closure()
+  an algorithm that runs these steps
+false
+  false
+new pending abort request { [[promise]]: $a, [[reason]]: $b, [[was already erroring]]: $c }
+  a new ⟦pending abort request⟧(#pending-abort-request) whose ⟦promise⟧(#pending-abort-request-promise) is $a, ⟦reason⟧(#pending-abort-request-reason) is $b, and ⟦was already erroring⟧(#pending-abort-request-was-already-erroring) is $c
+new pull into descriptor { [[buffer]]: $a, [[buffer byte length]]: $b, [[byte offset]]: $c, [[byte length]]: $b, [[bytes filled]]: $c, [[minimum fill]]: $d, [[element size]]: $d, [[view constructor]]: $e, [[reader type]]: $f }
+  a new ⟦pull-into descriptor⟧(#pull-into-descriptor) with { ⟦buffer⟧(#pull-into-descriptor-buffer) → $a ⁏ ⟦buffer byte length⟧(#pull-into-descriptor-buffer-byte-length) → $b ⁏ ⟦byte offset⟧(#pull-into-descriptor-byte-offset) → $c ⁏ ⟦byte length⟧(#pull-into-descriptor-byte-length) → $b ⁏ ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled) → $c ⁏ ⟦minimum fill⟧(#pull-into-descriptor-minimum-fill) → $d ⁏ ⟦element size⟧(#pull-into-descriptor-element-size) → $d ⁏ ⟦view constructor⟧(#pull-into-descriptor-view-constructor) → $e ⁏ ⟦reader type⟧(#pull-into-descriptor-reader-type) → $f }
+new pull into descriptor { [[buffer]]: $a, [[buffer byte length]]: $b, [[byte offset]]: $c, [[byte length]]: $d, [[bytes filled]]: $e, [[minimum fill]]: $f, [[element size]]: $g, [[view constructor]]: $h, [[reader type]]: $i }
+  a new ⟦pull-into descriptor⟧(#pull-into-descriptor) with { ⟦buffer⟧(#pull-into-descriptor-buffer) → $a ⁏ ⟦buffer byte length⟧(#pull-into-descriptor-buffer-byte-length) → $b ⁏ ⟦byte offset⟧(#pull-into-descriptor-byte-offset) → $c ⁏ ⟦byte length⟧(#pull-into-descriptor-byte-length) → $d ⁏ ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled) → $e ⁏ ⟦minimum fill⟧(#pull-into-descriptor-minimum-fill) → $f ⁏ ⟦element size⟧(#pull-into-descriptor-element-size) → $g ⁏ ⟦view constructor⟧(#pull-into-descriptor-view-constructor) → $h ⁏ ⟦reader type⟧(#pull-into-descriptor-reader-type) → $i }
+new read into request { }
+  a new ⟦read-into request⟧(#read-into-request)
+new read request { }
+  a new ⟦read request⟧(#read-request)
+new readable byte stream queue entry { [[buffer]]: $a, [[byte offset]]: $b, [[byte length]]: $c }
+  a new ⟦readable byte stream queue entry⟧(#readable-byte-stream-queue-entry) with ⟦buffer⟧(#readable-byte-stream-queue-entry-buffer) $a, ⟦byte offset⟧(#readable-byte-stream-queue-entry-byte-offset) $b, and ⟦byte length⟧(#readable-byte-stream-queue-entry-byte-length) $c
+new value with size { [[value]]: $a, [[size]]: $b }
+  a new ⟦value-with-size⟧(#value-with-size) with ⟦value⟧(#value-with-size-value) $a and ⟦size⟧(#value-with-size-size) $b
+null
+  null
+steps($a)
+  an algorithm that $a
+  an algorithm which $a
+steps(given $b: $a)
+  an algorithm which takes an argument _$b_ and $a
+  an algorithm which, given _$b_, $a
+steps(given rest whatItIsGiven: return 1𝔽)
+  an algorithm that returns 1
+thisObject
+  ⟦this⟧(webidl#this)
+true
+  true
+undefined
+  undefined
+~end of iteration~
+  ⟦end of iteration⟧(webidl#end-of-iteration)
+« $a »
+  the ⟦list⟧(infra#list) « $a »
+  « $a »
+« $a, $b »
+  « $a, $b »
+« »
+  a new empty ⟦list⟧(infra#list)
+  an empty ⟦list⟧(infra#list)
+  an empty ⟦ordered set⟧(infra#ordered-set)
+  « »
+
+[cond]
+#isEmpty($a)
+  $a is empty
+  $a is ⟦empty⟧(infra#list-is-empty)
+  $a ⟦is empty⟧(infra#list-is-empty)
+#threw($a)
+  this throws an exception $a
+$a < $b
+  $a < $b
+$a <= $b
+  $a ≤ $b
+$a > $b
+  $a > $b
+$a > 0
+  $a is positive
+$a >= $b
+  $a ≥ $b
+$a and $b
+  $a and $b
+  $a, and $b
+$a has slot [[$b]]
+  $a has a [[$b]] internal slot
+  $a has an [[$b]] internal slot
+$a has slot [[$b]] and $a has slot [[$c]]
+  $a has [[$b]] and [[$c]] internal slots
+$a is $b
+  $a is $b
+$a is +∞𝔽
+  $a is +∞
+$a is NaN𝔽
+  $a is NaN
+$a is a $b
+  $a is $b
+  $a ⟦is $b⟧(ecma262#sec-object-type)
+$a is a Boolean and $b is a Boolean and $c is a Boolean
+  $a, $b, and $c are all booleans
+$a is a String
+  $a ⟦is a String⟧(ecma262#sec-ecmascript-language-types-string-type)
+$a is an Object with slot [[AbortSignal]]
+  $a ⟦implements⟧(webidl#implements) ⟦`AbortSignal`⟧(dom#abortsignal)
+$a is an Object with slot [[ReadableByteStreamController]]
+  $a ⟦implements⟧(webidl#implements) ⟦`ReadableByteStreamController`⟧(#readablebytestreamcontroller)
+$a is an Object with slot [[ReadableStreamBYOBReader]]
+  $a ⟦implements⟧(webidl#implements) ⟦`ReadableStreamBYOBReader`⟧(#readablestreambyobreader)
+$a is an Object with slot [[ReadableStreamDefaultController]]
+  $a ⟦implements⟧(webidl#implements) ⟦`ReadableStreamDefaultController`⟧(#readablestreamdefaultcontroller)
+$a is an Object with slot [[ReadableStreamDefaultReader]]
+  $a ⟦implements⟧(webidl#implements) ⟦`ReadableStreamDefaultReader`⟧(#readablestreamdefaultreader)
+$a is an Object with slot [[ReadableStream]]
+  $a ⟦implements⟧(webidl#implements) ⟦`ReadableStream`⟧(#readablestream)
+$a is an Object with slot [[TransformStream]]
+  $a ⟦implements⟧(webidl#implements) ⟦`TransformStream`⟧(#transformstream)
+$a is an Object with slot [[WritableStream]]
+  $a ⟦implements⟧(webidl#implements) ⟦`WritableStream`⟧(#writablestream)
+$a is not $b
+  $a is not $b
+  $a is not equal to $b
+$a is not a $b
+  $a ⟦is not $b⟧(ecma262#sec-ecmascript-language-types-number-type)
+$a is not an Object with slot [[ReadableByteStreamController]]
+  $a does not ⟦implement⟧(webidl#implements) ⟦`ReadableByteStreamController`⟧(#readablebytestreamcontroller)
+$a is not null
+  $a is non-null
+  $a is not null
+$a is not one of ($b, $c)
+  $a is not $b or $c
+$a is not present
+  $a is missing
+$a is one of ($b, $c)
+  $a is $b or $c
+$a is present
+  $a was given
+$a or $b
+  $a or $b
+  either $a, or $b
+Exists($a, $b) is false
+  $a[$b] does not ⟦exist⟧(infra#map-exists)
+Exists($a, $b) is true
+  $a[$b] ⟦exists⟧(infra#map-exists)
+IsAValueOfTheIDLType($a, TheIDLType("ArrayBufferView")) is true
+  $a is an ⟦`ArrayBufferView`⟧(webidl#ArrayBufferView)
+IsAValueOfTheIDLType($a, TheIDLType("Uint8Array")) is false
+  $a is not a ⟦`Uint8Array`⟧(ecma262#sec-typedarray-objects) object
+IsAborted($a) is true
+  $a is ⟦aborted⟧(dom#abortsignal-aborted)
+IsReadable($a) is false
+  $a is not ⟦readable⟧(#readablestream-readable)
+not #isEmpty($a)
+  $a is not empty
+  $a is not ⟦empty⟧(infra#list-is-empty)
+
+[type]
+Boolean
+  a boolean
+Number
+  a Number
+Object
+  an Object
+
+[step]
+$a; $b
+  $a and $b
+break
+  ⟦break⟧(infra#iteration-break)
+let $b = $a
+  Let _$b_ be $a
+  let _$b_ be $a
+perform $a
+  perform $a
+perform $a.($b)
+  call $a with $b
+  perform $a given $b
+  perform $a, given $b
+perform $a.($b, $c)
+  perform $a, given $b and $c
+perform $a.()
+  perform $a
+perform $a.[[close steps]].()
+  perform $a's ⟦close steps⟧(#read-request-close-steps)
+perform EnqueueTheJavaScriptValueInStreams($a, $b)
+  ⟦enqueues⟧(#transformstream-enqueue) $a in $b
+perform Reject($a, $b)
+  ⟦reject⟧(webidl#reject) $a with $b
+perform RemoveAnAbortAlgorithm($a, $b)
+  ⟦remove⟧(dom#abortsignal-remove) $a from $b
+perform Resolve($a, $b)
+  ⟦resolve⟧(webidl#resolve) $a with $b
+return $a
+  return $a
+  returns $a
+return ? APromiseRejectedWith($a, TheRealmOfTheObjectOperatedOn())
+  return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $a
+return ? APromiseResolvedWith($a, TheRealmOfTheObjectOperatedOn())
+  return ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) $a
+return ThrowCompletion($a)
+  throw $a
+return ThrowCompletion(NewDOMException("DataCloneError"))
+  throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ~unused~
+  abort these steps
+  abort these substeps
+  return
+set $a = $b
+  set $a to $b
+set $a = ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+  set $a to ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) undefined
+throw RangeError
+  throw a ⟦`RangeError`⟧(webidl#exceptiondef-rangeerror) exception
+throw TypeError
+  throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) exception
+
+[line]
+#append($a, $b)
+  ⟦Append⟧(infra#list-append) $a to $b.
+#remove($a, $b)
+  ⟦Remove⟧(infra#list-remove) $a from $b.
+#removeFirst($a)
+  ⟦Remove⟧(infra#list-remove) $a[0].
+$a and then
+  $a with the following ⟦items⟧(infra#struct-item):
+assert "no step of the pipe calls a method of a prototype, which is what a program can change"
+  Public API must not be used: while reading or writing, or performing any of the operations below, the JavaScript-modifiable reader, writer, and stream APIs (i.e. methods on the appropriate prototypes) must not be used. Instead, the streams must be manipulated directly.
+assert #isEmpty($a)
+  Assert: $a is ⟦empty⟧(infra#list-is-empty), as the async iterator machinery guarantees that any previous calls to `next()` have settled before this is called.
+assert $a
+  Assert: $a.
+assert $a is an integer
+  Assert: ! ⟦IsInteger⟧(ecma262#sec-isinteger)($a) is true.
+assert pipe.[[has read]] is false
+  Assert: no ⟦chunks⟧(#chunk) have been read or written.
+else
+  Otherwise (i.e., it is a ⟦`DataView`⟧(ecma262#sec-dataview-objects)),
+  Otherwise,
+  Otherwise:
+else $a
+  Otherwise, $a.
+else if $a then
+  Otherwise, if $a,
+else if $a then $b
+  Otherwise, if $a, $b.
+else let $b = ! AcquireReadableStreamDefaultReader($a)
+  Otherwise, let _$b_ be ! ⟦AcquireReadableStreamDefaultReader⟧(#acquire-readable-stream-reader)($a).
+else return ? stepsOf(15, 6).($a)
+  Otherwise, ⟦shutdown⟧(#rs-pipeTo-shutdown) with $a.
+else return ? stepsOf(15, 6).()
+  Otherwise, ⟦shutdown⟧(#rs-pipeTo-shutdown).
+else set $a.[[closedPromise]] = ? APromiseRejectedWith($b, $a.[[Realm]])
+  Otherwise, set $a.⟦[[closedPromise]]⟧(#readablestreamgenericreader-closedpromise) to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $b.
+  Otherwise, set $a.⟦[[closedPromise]]⟧(#writablestreamdefaultwriter-closedpromise) to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $b.
+else set $a.[[readyPromise]] = ? APromiseRejectedWith($b, $a.[[Realm]])
+  Otherwise, set $a.⟦[[readyPromise]]⟧(#writablestreamdefaultwriter-readypromise) to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $b.
+else set $a.[[readyPromise]] = ? APromiseResolvedWith($b, $a.[[Realm]])
+  Otherwise, set $a.⟦[[readyPromise]]⟧(#writablestreamdefaultwriter-readypromise) to ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) $b.
+for each $b in $a
+  ⟦For each⟧(infra#list-iterate) _$b_ of $a,
+  ⟦For each⟧(infra#list-iterate) _$b_ of $a:
+if ! IsReadableStreamLocked($a) is true then return true else return false
+  A ⟦`ReadableStream`⟧(#readablestream) $a is ⟦locked⟧(=readablestream-locked) if ! ⟦IsReadableStreamLocked⟧(#is-readable-stream-locked)($a) returns true.
+if ! WritableStreamCloseQueuedOrInFlight($a) is true or $a.[[state]] is $b then
+  Closing must be propagated backward: if ! ⟦WritableStreamCloseQueuedOrInFlight⟧(#writable-stream-close-queued-or-in-flight)($a) is true or $a.⟦[[state]]⟧(#writablestream-state) is $b, then
+if $a has slot [[$b]] then
+  If $a has a [[$b]] internal slot (i.e., it is not a ⟦`DataView`⟧(ecma262#sec-dataview-objects)),
+if $a is a PromiseCapability Record then return $a
+  If $a is a ⟦`Promise`⟧(webidl#idl-promise), then return $a.
+if $a is a throw then
+  If $a is an abrupt completion,
+if $a is a throw then return ? APromiseRejectedWith($a.[[$b]], stream.[[Realm]])
+  If $a is an abrupt completion, return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $a.[[$b]].
+if $a is false then #append(closure(), $b)
+  If $a is false, ⟦append⟧(infra#set-append) the following action action to $b:
+  If $a is false, ⟦append⟧(infra#set-append) the following action to $b:
+if $a is not present then set $a = 1𝔽
+  If $a was not passed, set it to 1.
+if $a is not present then set $a = steps(given rest whatItIsGiven: return 1𝔽)
+  If $a was not given, then set it to an algorithm that returns 1.
+  If $a was not passed, set it to an algorithm that returns 1.
+if $a is not present then set $a = undefined
+  If $a was not given, let $a be undefined.
+if $a is not undefined and $b is true and $c is $d then perform Resolve($a.[[readyPromise]], undefined)
+  If $a is not undefined, and $b is true, and $c is $d, ⟦resolve⟧(webidl#resolve) $a.⟦[[readyPromise]]⟧(#writablestreamdefaultwriter-readypromise) with undefined.
+if $a is present then let $b = $a.() else let $b = null
+  Let _$b_ be the result of running $a, if $a was given, or null otherwise.
+if $a is present then let $c = $a.($b) else let $c = null
+  Let _$c_ be the result of running $a given $b, if $a was given, or null otherwise.
+if $a is present then perform ? stepsOf(15, 7).($a) else perform ? stepsOf(15, 7).()
+  ⟦Finalize⟧(#rs-pipeTo-finalize), passing along $a if it was given.
+if $a is ~close sentinel~ then perform ! WritableStreamDefaultControllerProcessClose($b)
+  If $a is the ⟦close sentinel⟧(#close-sentinel), perform ! ⟦WritableStreamDefaultControllerProcessClose⟧(#writable-stream-default-controller-process-close)($b).
+if $a then
+  If $a,
+  If $a, then:
+  If $a:
+if $a then $b
+  If $a, $b.
+  If $a, then $b.
+if $a then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+  If $a, return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) exception indicating that the stream is closing or closed.
+if $a then return ? stepsOf(15, 5).(steps(return ! ReadableStreamCancel($b, $c)), $c)
+  If $a, ⟦shutdown with an action⟧(#rs-pipeTo-shutdown-with-action) of ! ⟦ReadableStreamCancel⟧(#readable-stream-cancel)($b, $c) and with $c.
+if $a then return ? stepsOf(15, 5).(steps(return ! WritableStreamAbort($b, $c)), $c)
+  If $a, ⟦shutdown with an action⟧(#rs-pipeTo-shutdown-with-action) of ! ⟦WritableStreamAbort⟧(#writable-stream-abort)($b, $c) and with $c.
+if $a then return ? stepsOf(15, 5).(steps(return ! WritableStreamDefaultWriterCloseWithErrorPropagation($b)))
+  If $a, ⟦shutdown with an action⟧(#rs-pipeTo-shutdown-with-action) of ! ⟦WritableStreamDefaultWriterCloseWithErrorPropagation⟧(#writable-stream-default-writer-close-with-error-propagation)($b).
+if $a then return true else return false
+  A ⟦`ReadableStream`⟧(#readablestream) _stream_ is ⟦closed⟧(=readablestream-closed) if $a.
+  A ⟦`ReadableStream`⟧(#readablestream) _stream_ is ⟦disturbed⟧(=is-readable-stream-disturbed) if $a.
+  A ⟦`ReadableStream`⟧(#readablestream) _stream_ is ⟦errored⟧(=readablestream-errored) if $a.
+  A ⟦`ReadableStream`⟧(#readablestream) _stream_ is ⟦readable⟧(=readablestream-readable) if $a.
+  Return true if $a, or false otherwise.
+if $a then set $b.[[readyPromise]] = ? ANewPromise($b.[[Realm]])
+  If $a, set $b.⟦[[readyPromise]]⟧(#writablestreamdefaultwriter-readypromise) to ⟦a new promise⟧(webidl#a-new-promise).
+if $a then set $c = $b
+  If $a, set it to $b. {$c is not named}
+if $a.[[$b]] < 0 then set $a.[[$b]] = 0𝔽
+  If $a.[[$b]] < 0, set $a.[[$b]] to 0. (This can occur due to rounding errors.)
+if $a.[[Promise]].[[$c]] is ~$d~ then perform Reject($a, $b)
+  If $a.[[$c]] is *"$d"*, ⟦reject⟧(webidl#reject) $a with $b.
+if $a.[[backpressureChangePromise]] is not undefined then perform Resolve($a.[[backpressureChangePromise]], undefined)
+  If $a.⟦[[backpressureChangePromise]]⟧(#transformstream-backpressurechangepromise) is not undefined, ⟦resolve⟧(webidl#resolve) stream.⟦[[backpressureChangePromise]]⟧(#transformstream-backpressurechangepromise) with undefined.
+if $a.[[byte offset]] + $a.[[bytes filled]] is not $b then throw RangeError
+  If $a's ⟦byte offset⟧(#pull-into-descriptor-byte-offset) + $a' ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled) is not $b, throw a ⟦`RangeError`⟧(webidl#exceptiondef-rangeerror) exception.
+if $a.[[controller]] is an Object with slot [[ReadableByteStreamController]] then let $b = ! TheReaderForAPipe($a)
+  If $a.⟦[[controller]]⟧(#readablestream-controller) ⟦implements⟧(webidl#implements) ⟦`ReadableByteStreamController`⟧(#readablebytestreamcontroller), let _$b_ be either ! ⟦AcquireReadableStreamBYOBReader⟧(#acquire-readable-stream-byob-reader)($a) or ! ⟦AcquireReadableStreamDefaultReader⟧(#acquire-readable-stream-reader)($a), at the user agent's discretion.
+if $a.[[state]] is $b then
+  Closing must be propagated forward: if $a.⟦[[state]]⟧(#readablestream-state) is or becomes $b, then
+  Errors must be propagated backward: if $a.⟦[[state]]⟧(#writablestream-state) is or becomes $b, then
+  Errors must be propagated forward: if $a.⟦[[state]]⟧(#readablestream-state) is or becomes $b, then
+if $a.[[state]] is $b then return ? APromiseRejectedWith($a.[[storedError]], $a.[[Realm]])
+  If $a.⟦[[state]]⟧(#readablestream-state) is $b, return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $a.⟦[[storedError]]⟧(#readablestream-storederror).
+if $a.[[state]] is $b then return ? APromiseResolvedWith(undefined, $a.[[Realm]])
+  If $a.⟦[[state]]⟧(#readablestream-state) is $b, return ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) undefined.
+if $a.[[state]] is one of ($b, $c) then return ? APromiseResolvedWith(undefined, $a.[[Realm]])
+  If $a.⟦[[state]]⟧(#writablestream-state) is $b or $c, return ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) undefined.
+if $b then let $d = $a else let $d = $c
+  Let _$d_ be $a if $b, and $c otherwise.
+  Let _$d_ be $a if $b, or $c otherwise.
+if Exists($a, "close") is true then set $b = steps(return ? InvokeACallbackFunction($a["close"], « », TheExceptionBehaviorWhenNoneIsSaid($a["close"]), $c))
+  If $a[⟦*"close"*⟧(#dom-underlyingsink-close)] ⟦exists⟧(infra#map-exists), then set $b to an algorithm which returns the result of ⟦invoking⟧(webidl#invoke-a-callback-function) $a[⟦*"close"*⟧(#dom-underlyingsink-close)] with argument list «» and ⟦callback this value⟧(webidl#dfn-callback-this-value) $c.
+if Exists($a, "type") is true and $a["type"] is "bytes" then
+  If $a[⟦*"type"*⟧(#dom-underlyingsource-type)] is ⟦*"bytes"*⟧(#dom-readablestreamtype-bytes):
+if Exists($a, $b) is true then let $d = $a[$b] else let $d = $c
+  Let _$d_ be $a[$b] if it ⟦exists⟧(infra#map-exists), or $c otherwise.
+  Let _$d_ be $a[$b], if it ⟦exists⟧(infra#map-exists), or $c otherwise.
+if WasFulfilled($a) is true then
+  If $a was fulfilled, then:
+if WasFulfilled($a) is true then let $b = ? ValueOfTheFulfilledPromise($a) and then
+  If $a was fulfilled with value _$b_:
+if WasRejected($a) is true then let $b = ReasonOfTheRejectedPromise($a) and then
+  If $a was rejected with reason _$b_, then:
+if WasRejected($a) is true then let $c = ReasonOfTheRejectedPromise($a); $b
+  If $a was rejected with reason _$c_, $b.
+let $a = #newError(~TypeError~)
+  Let _$a_ be a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) exception indicating that the stream has been terminated.
+let $a = 0𝔽
+  Let _$a_ be 0.
+let $a = 1𝔽
+  Let _$a_ be 1.
+let $a = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+  Let _$a_ be ⟦a new promise⟧(webidl#a-new-promise).
+let $a = closure($b)
+  Let _$a_ be the following steps, given _$b_:
+  Let _$a_ be the following steps, taking a _$b_ argument:
+let $a = closure()
+  Let _$a_ be the following steps:
+let $a = event.[[data]]
+  Let _$a_ be the data of the message.
+let $a = new read into request { } and then
+  Let _$a_ be a ⟦read-into request⟧(#read-into-request) with the following ⟦items⟧(infra#struct-item):
+let $a = new read request { } and then
+  Let _$a_ be a ⟦read request⟧(#read-request) with the following ⟦items⟧(infra#struct-item):
+let $a = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+  Let _$a_ be an algorithm that returns ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) undefined.
+  Let _$a_ be an algorithm which returns ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) undefined.
+let $b = ! Construct(%Uint8Array%, « $a.[[buffer]], #toNumber($a.[[byte offset]] + $a.[[bytes filled]]), #toNumber($a.[[byte length]] - $a.[[bytes filled]]) »)
+  Let _$b_ be ! ⟦Construct⟧(ecma262#sec-construct)(⟦%Uint8Array%⟧(ecma262#sec-typedarray-objects), « $a's ⟦buffer⟧(#pull-into-descriptor-buffer), $a's ⟦byte offset⟧(#pull-into-descriptor-byte-offset) + $a's ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled), $a's ⟦byte length⟧(#pull-into-descriptor-byte-length) − $a's ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled) »).
+let $b = ! Construct(%Uint8Array%, « $a.[[buffer]], #toNumber($a.[[byte offset]]), #toNumber($a.[[byte length]]) »)
+  Let _$b_ be ! ⟦Construct⟧(ecma262#sec-construct)(⟦%Uint8Array%⟧(ecma262#sec-typedarray-objects), « $a's ⟦buffer⟧(#readable-byte-stream-queue-entry-buffer), $a's ⟦byte offset⟧(#readable-byte-stream-queue-entry-byte-offset), $a's ⟦byte length⟧(#readable-byte-stream-queue-entry-byte-length) »).
+let $b = ! ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue($a)
+  Let _$b_ be the result of performing ! ⟦ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue⟧(#readable-byte-stream-controller-process-pull-into-descriptors-using-queue)($a).
+let $b = $a
+  Let _$b_ be $a
+  Let _$b_ be $a.
+  Let _$b_ be $a:
+let $b = $a.[[$c]]
+  Let _$b_ be a $a.[[$c]].
+let $b = $a; let $c = $a
+  Let _$b_ and _$c_ be $a.
+let $b = ? $a.()
+  Let _$b_ be the result of performing $a.
+  Let _$b_ be the result of performing $a. (This may throw an exception.)
+  Let _$b_ be the result of performing $a. (This might throw an exception.)
+let $b = ? $a.[[closeAlgorithm]].()
+  Let _$b_ be the result of performing $a.⟦[[closeAlgorithm]]⟧(#writablestreamdefaultcontroller-closealgorithm).
+let $b = ? $a.[[flushAlgorithm]].()
+  Let _$b_ be the result of performing $a.⟦[[flushAlgorithm]]⟧(#transformstreamdefaultcontroller-flushalgorithm).
+let $b = ? $a.[[pullAlgorithm]].()
+  Let _$b_ be the result of performing $a.⟦[[pullAlgorithm]]⟧(#readablebytestreamcontroller-pullalgorithm).
+  Let _$b_ be the result of performing $a.⟦[[pullAlgorithm]]⟧(#readablestreamdefaultcontroller-pullalgorithm).
+let $b = ? APromiseResolvedWith($a, TheRealmOfTheObjectOperatedOn())
+  Let _$b_ be ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) $a.
+let $b = ? CloneArrayBuffer($a.[[$c]], $a.[[$d]], $a.[[$e]])
+  Let _$b_ be ? ⟦CloneArrayBuffer⟧(ecma262#sec-clonearraybuffer)($a.[[$c]], $a.[[$d]], $a.[[$e]], ⟦%ArrayBuffer%⟧(ecma262#sec-arraybuffer-constructor)).
+let $b = ? ExtractHighWaterMark($a, 0𝔽)
+  Let _$b_ be ? ⟦ExtractHighWaterMark⟧(#validate-and-normalize-high-water-mark)($a, 0).
+let $b = ? ExtractHighWaterMark($a, 1𝔽)
+  Let _$b_ be ? ⟦ExtractHighWaterMark⟧(#validate-and-normalize-high-water-mark)($a, 1).
+let $b = ? OpenAnAsyncSequence($a, TheIDLType("any"))
+  Let _$b_ be the result of ⟦opening an async sequence⟧(webidl#async-sequence-open) $a.
+let $b = Completion(CloneAsUint8Array($a))
+  Let _$b_ be ⟦CloneAsUint8Array⟧(#abstract-opdef-cloneasuint8array)($a).
+let $b = Completion(Construct(%ArrayBuffer%, « #toNumber($a) »))
+  Let _$b_ be ⟦Construct⟧(ecma262#sec-construct)(⟦%ArrayBuffer%⟧(ecma262#sec-arraybuffer-constructor), « $a »).
+let $b = Completion(StructuredClone($a))
+  Let _$b_ be ⟦StructuredClone⟧(#abstract-opdef-structuredclone)($a).
+let $b = Completion(TransferArrayBuffer($a.[[$c]]))
+  Let _$b_ be ⟦TransferArrayBuffer⟧(#transfer-array-buffer)($a.[[$c]]).
+let $b = ThePortEntangledWith($a)
+  Let _$b_ be the port with which $a is entangled, if any; otherwise let it be null.
+let $c = ! Construct($a, « $b.[[buffer]], #toNumber($b.[[byte offset]]), 0𝔽 »)
+  Let _$c_ be ! ⟦Construct⟧(ecma262#sec-construct)($a, « $b's ⟦buffer⟧(#pull-into-descriptor-buffer), $b's ⟦byte offset⟧(#pull-into-descriptor-byte-offset), 0 »).
+let $c = ? $a.[[abortAlgorithm]].($b)
+  Let _$c_ be the result of performing $a.⟦[[abortAlgorithm]]⟧(#writablestreamdefaultcontroller-abortalgorithm), passing $b.
+let $c = ? $a.[[cancelAlgorithm]].($b)
+  Let _$c_ be the result of performing $a.⟦[[cancelAlgorithm]]⟧(#readablebytestreamcontroller-cancelalgorithm), passing in $b.
+  Let _$c_ be the result of performing $a.⟦[[cancelAlgorithm]]⟧(#readablestreamdefaultcontroller-cancelalgorithm), passing $b.
+  Let _$c_ be the result of performing $a.⟦[[cancelAlgorithm]]⟧(#transformstreamdefaultcontroller-cancelalgorithm), passing $b.
+let $c = ? $a.[[transformAlgorithm]].($b)
+  Let _$c_ be the result of performing $a.⟦[[transformAlgorithm]]⟧(#transformstreamdefaultcontroller-transformalgorithm), passing $b.
+let $c = ? $a.[[writeAlgorithm]].($b)
+  Let _$c_ be the result of performing $a.⟦[[writeAlgorithm]]⟧(#writablestreamdefaultcontroller-writealgorithm), passing in $b.
+let $c = ? CreateAnArrayBufferView(TheIDLType("Uint8Array"), $a, $b.[[Realm]])
+  Set _$c_ to the result of ⟦creating⟧(webidl#arraybufferview-create) a ⟦`Uint8Array`⟧(ecma262#sec-typedarray-objects) from $a in $b's ⟦relevant Realm⟧(html#concept-relevant-realm).
+let $c = ByteSequenceOf(#take(BytesOf($b), $a))
+  Let _$c_ be the first $a bytes of $b.
+let $c = Completion($a.($b))
+  Let _$c_ be the result of performing $a, passing in $b, and interpreting the result as a ⟦completion record⟧(ecma262#sec-completion-record-specification-type).
+let $c = Completion(ReadableStreamDefaultControllerEnqueue($a, $b))
+  Let _$c_ be ⟦ReadableStreamDefaultControllerEnqueue⟧(#readable-stream-default-controller-enqueue)($a, $b).
+let $c = Completion(TransformStreamDefaultControllerEnqueue($a, $b))
+  Let _$c_ be ⟦TransformStreamDefaultControllerEnqueue⟧(#transform-stream-default-controller-enqueue)($a, $b).
+let $d = ! Construct(%Uint8Array%, « $a, #toNumber($b), #toNumber($c) »)
+  Let _$d_ be ! ⟦Construct⟧(ecma262#sec-construct)(⟦%Uint8Array%⟧(ecma262#sec-typedarray-objects), « $a, $b, $c »).
+let $d = Completion(CloneArrayBuffer($a, $b, $c))
+  Let _$d_ be ⟦CloneArrayBuffer⟧(ecma262#sec-clonearraybuffer)($a, $b, $c, ⟦%ArrayBuffer%⟧(ecma262#sec-arraybuffer-constructor)).
+let $d = Completion(EnqueueValueWithSize($a, $b, $c))
+  Let _$d_ be ⟦EnqueueValueWithSize⟧(#enqueue-value-with-size)($a, $b, $c).
+let $d = Completion(PackAndPostMessage($a, $b, $c))
+  Let _$d_ be ⟦PackAndPostMessage⟧(#abstract-opdef-packandpostmessage)($a, $b, $c).
+let $d = Completion(PackAndPostMessageHandlingError($c, $a, $b))
+  Let _$d_ be ⟦PackAndPostMessageHandlingError⟧(#abstract-opdef-packandpostmessagehandlingerror)($c, $a, $b).
+let $d = CreateBuiltinFunction($a, 0, $b, « », $c.[[Realm]])
+  Let _$d_ be ! ⟦CreateBuiltinFunction⟧(ecma262#sec-createbuiltinfunction)($a, 0, $b, « », $c's ⟦relevant Realm⟧(html#concept-relevant-realm)).
+let $d = CreateBuiltinFunction($a, 1, $b, « », $c.[[Realm]])
+  Let _$d_ be ! ⟦CreateBuiltinFunction⟧(ecma262#sec-createbuiltinfunction)($a, 1, $b, « », $c's ⟦relevant Realm⟧(html#concept-relevant-realm)).
+let finalize = closure(optional $a)
+  ⟦Finalize⟧(=rs-pipeTo-finalize): both forms of shutdown will eventually ask to finalize, optionally with an error _$a_, which means to perform the following steps:
+let pipe = Record { [[reader]]: $a, [[writer]]: $b, [[unwritten]]: « », [[last write]]: null, [[has read]]: false } and then
+  ⟦In parallel⟧(html#in-parallel) but not really; see ⟦#905⟧(https://github.com/whatwg/streams/issues/905), using $a and $b, read all ⟦chunks⟧(#chunk) from _source_ and write them to _dest_. Due to the locking provided by the reader and writer, the exact manner in which this happens is not observable to author code, and so there is flexibility in how this is done. The following constraints apply regardless of the exact algorithm used:
+let propagateErrorsAndCloses = closure()
+  Error and close states must be propagated: the following conditions must be applied in order.
+let shutdown = closure(optional $a)
+  ⟦Shutdown⟧(=rs-pipeTo-shutdown): if any of the above requirements or steps ask to shutdown, optionally with an error _$a_, then:
+let shutdownWithAnAction = closure($a, optional $b)
+  ⟦Shutdown with an action⟧(=rs-pipeTo-shutdown-with-action): if any of the above requirements ask to shutdown with an action _$a_, optionally with an error _$b_, then:
+perform ! EnqueueValueWithSize($a, ~close sentinel~, 0𝔽)
+  Perform ! ⟦EnqueueValueWithSize⟧(#enqueue-value-with-size)($a, ⟦close sentinel⟧(#close-sentinel), 0).
+perform $a
+  Perform $a.
+  To ⟦enqueue⟧(=transformstream-enqueue) the JavaScript value _chunk_ into a ⟦`TransformStream`⟧(#transformstream) _stream_, perform $a.
+  To ⟦error⟧(=transformstream-error) a ⟦`TransformStream`⟧(#transformstream) _stream_ given a JavaScript value _e_, perform $a.
+  To ⟦error⟧(=writablestream-error) a ⟦`WritableStream`⟧(#writablestream) _stream_ given a JavaScript value _e_, perform $a.
+  To ⟦read a chunk⟧(=readablestreamdefaultreader-read-a-chunk) from a ⟦`ReadableStreamDefaultReader`⟧(#readablestreamdefaultreader) _reader_, given a ⟦read request⟧(#read-request) _readRequest_, perform $a.
+  To ⟦release⟧(=readablestreamdefaultreader-release) a ⟦`ReadableStreamDefaultReader`⟧(#readablestreamdefaultreader) _reader_, perform $a.
+  To ⟦release⟧(=writablestreamdefaultwriter-release) a ⟦`WritableStreamDefaultWriter`⟧(#writablestreamdefaultwriter) _writer_, perform $a.
+  To ⟦set up⟧(=readablestreamdefaultreader-set-up) a ⟦newly-created-via-Web IDL⟧(webidl#new) ⟦`ReadableStreamDefaultReader`⟧(#readablestreamdefaultreader) _reader_ for a ⟦`ReadableStream`⟧(#readablestream) _stream_, perform $a.
+  To ⟦set up⟧(=writablestreamdefaultwriter-set-up) a ⟦newly-created-via-Web IDL⟧(webidl#new) ⟦`WritableStreamDefaultWriter`⟧(#writablestreamdefaultwriter) _writer_ for a ⟦`WritableStream`⟧(#writablestream) _stream_, perform $a.
+  To ⟦terminate⟧(=transformstream-terminate) a ⟦`TransformStream`⟧(#transformstream) _stream_, perform $a.
+perform $a.($b)
+  Call $a with $b.
+  Perform $a, given $b.
+perform $a.[[close steps]].()
+  Perform $a's ⟦close steps⟧(#read-request-close-steps).
+perform ? DisentangleSteps($a)
+  Disentangle $a.
+perform ? MessagePortPostMessageSteps(port, $a, $b, $c)
+  Run the ⟦message port post message steps⟧(html#message-port-post-message-steps) providing $a, $b, and $c.
+perform ? PackAndPostMessage($a, $b, $c); if #threw() then note "nothing"
+  Perform ⟦PackAndPostMessage⟧(#abstract-opdef-packandpostmessage)($a, $b, $c), discarding the result.
+perform ? ReactInEitherCase($a, closure())
+  ⟦React⟧(webidl#dfn-perform-steps-once-promise-is-settled) to $a:
+perform ? ReadableByteStreamControllerEnqueue($a.[[controller]], $b); return bytes
+  Perform ? ⟦ReadableByteStreamControllerEnqueue⟧(#readable-byte-stream-controller-enqueue)($a.⟦[[controller]]⟧(#readablestream-controller), $b).
+perform ? ReadableByteStreamControllerRespond($a.[[controller]], $b); return bytes
+  Perform ? ⟦ReadableByteStreamControllerRespond⟧(#readable-byte-stream-controller-respond)($a.⟦[[controller]]⟧(#readablestream-controller), $b).
+perform ? SetUpInStreams3($a, $b)
+  ⟦Set up⟧(#transformstream-set-up) $a with _transformAlgorithm_ set to $b.
+perform ? UponFulfillment($a, closure(rest whatItIsGiven))
+  ⟦Upon fulfillment⟧(webidl#upon-fulfillment) of $a,
+perform ? UponFulfillment($a, steps(given rest whatItIsGiven: if $b is present then perform ? stepsOf(15, 7).($b) else perform ? stepsOf(15, 7).()))
+  ⟦Upon fulfillment⟧(webidl#upon-fulfillment) of $a, ⟦finalize⟧(#rs-pipeTo-finalize), passing along $b if it was given.
+perform ? UponRejection($a, closure($b))
+  ⟦Upon rejection⟧(webidl#upon-rejection) of $a with _$b_,
+  ⟦Upon rejection⟧(webidl#upon-rejection) of $a with reason _$b_,
+perform ? UponRejection($a, steps(given $c: perform ? stepsOf(15, 7).($b)))
+  ⟦Upon rejection⟧(webidl#upon-rejection) of $a with reason $b, ⟦finalize⟧(#rs-pipeTo-finalize) with _$c_.
+perform ? WhenEveryChunkIsWritten(pipe, rest()); return ~unused~
+  Wait until every ⟦chunk⟧(#chunk) that has been read has been written (i.e. the corresponding promises have settled).
+perform ? WriteAByteSequenceInWebidl($a, $b)
+  ⟦Write⟧(webidl#arraybufferview-write) $a into $b.
+perform ? WriteWhatWasRead(pipe)
+  If any ⟦chunks⟧(#chunk) have been read but not yet written, write them to _dest_.
+perform ? stepsOf(15, 5).(steps(return ? GetAPromiseForWaitingForAll(? ThePromisesOfAll($a), source.[[Realm]])), $b)
+  ⟦Shutdown with an action⟧(#rs-pipeTo-shutdown-with-action) consisting of ⟦getting a promise to wait for all⟧(webidl#waiting-for-all-promise) of the actions in $a, and with $b.
+perform AddAHandler($a, "message", closure(event))
+  Add a handler for $a's ⟦`message`⟧(html#event-message) event with the following steps:
+perform AddAHandler($a, "messageerror", closure(event))
+  Add a handler for $a's ⟦`messageerror`⟧(html#event-messageerror) event with the following steps:
+perform AddAnAbortAlgorithm($a, $b)
+  ⟦Add⟧(dom#abortsignal-add) $a to $b.
+perform CopyDataBlockBytes($a, $b, $c, $d, $e)
+  Perform ! ⟦CopyDataBlockBytes⟧(ecma262#sec-copydatablockbytes)($a, $b, $c, $d, $e).
+perform EnableThePortMessageQueue($a)
+  Enable $a's ⟦port message queue⟧(html#port-message-queue).
+perform Entangle($a, $b)
+  ⟦Entangle⟧(html#entangle) $a and $b.
+perform QueueAMicrotask(closure())
+  ⟦Queue a microtask⟧(html#queue-a-microtask) to perform the following steps:
+perform ReadLoop($a, $b, $c, $d)
+  ⟦Read-loop⟧(#read-loop) given $a, $b, $c, and $d.
+perform ReadLoop($a, ByteSequenceOf(« »), $b, $c)
+  To ⟦read all bytes⟧(=readablestreamdefaultreader-read-all-bytes) from a ⟦`ReadableStreamDefaultReader`⟧(#readablestreamdefaultreader) $a, given $b, which is an algorithm accepting a ⟦byte sequence⟧(infra#byte-sequence), and $c, which is an algorithm accepting a JavaScript value: ⟦read-loop⟧(#read-loop) given $a, a new ⟦byte sequence⟧(infra#byte-sequence), $b, and $c.
+perform Reject($a, $b)
+  ⟦Reject⟧(webidl#reject) $a with $b.
+perform Resolve($a, $b)
+  ⟦Resolve⟧(webidl#resolve) $a with $b.
+perform SignalAbort($a, $b)
+  ⟦Signal abort⟧(dom#abortcontroller-signal-abort) on $a with $b.
+return ! Construct($a.[[view constructor]], « $b, #toNumber($a.[[byte offset]]), #toNumber($c / $d) »)
+  Return ! ⟦Construct⟧(ecma262#sec-construct)($a's ⟦view constructor⟧(#pull-into-descriptor-view-constructor), « $b, $a's ⟦byte offset⟧(#pull-into-descriptor-byte-offset), $c ÷ $d »).
+return $a
+  Return $a as a completion record.
+  Return $a.
+  Return $a:
+  The ⟦`readable`⟧(=dom-generictransformstream-readable) getter steps are to return $a.
+  The ⟦`writable`⟧(=dom-generictransformstream-writable) getter steps are to return $a.
+  To ⟦tee⟧(=readablestream-tee) a ⟦`ReadableStream`⟧(#readablestream) _stream_, return $a.
+  To ⟦write a chunk⟧(=writablestreamdefaultwriter-write-a-chunk) to a ⟦`WritableStreamDefaultWriter`⟧(#writablestreamdefaultwriter) _writer_, given a value _chunk_, return $a.
+return 1𝔽
+  Return 1.
+return ? APromiseRejectedWith($a, TheRealmOfTheObjectOperatedOn())
+  Return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $a.
+return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+  Return ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) undefined.
+return ? AnArrayBufferWithTheData($a, $b)
+  Return a new ⟦`ArrayBuffer`⟧(ecma262#sec-arraybuffer-objects) object, created in ⟦the current Realm⟧(ecma262#current-realm), whose [[ArrayBufferData]] internal slot value is $a and whose [[ArrayBufferByteLength]] internal slot value is $b.
+return ? PipedThrough($a, $b)
+  Return the result of $a ⟦piped through⟧(#readablestream-pipe-through) $b.
+return ? React($a, closure(rest whatItIsGiven))
+  Return the result of ⟦reacting⟧(webidl#dfn-perform-steps-once-promise-is-settled) to $a with the following fulfillment steps:
+return ? React($a, steps(given optional value: return undefined))
+  Return the result of ⟦reacting⟧(webidl#dfn-perform-steps-once-promise-is-settled) to $a with a fulfillment step that returns undefined.
+return ? React($a, ~not given~, closure($b))
+  Return the result of ⟦reacting⟧(webidl#dfn-perform-steps-once-promise-is-settled) to $a with the following rejection steps given the argument _$b_:
+return ? ReactInEitherCase($a, closure())
+  Return the result of ⟦reacting⟧(webidl#dfn-perform-steps-once-promise-is-settled) to $a:
+return ? TheByteLengthQueuingStrategySizeFunctionOf(thisObject.[[Realm]].[[GlobalObject]])
+  Return ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(html#concept-relevant-global)'s ⟦byte length queuing strategy size function⟧(#byte-length-queuing-strategy-size-function).
+return ? TheCountQueuingStrategySizeFunctionOf(thisObject.[[Realm]].[[GlobalObject]])
+  Return ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(html#concept-relevant-global)'s ⟦count queuing strategy size function⟧(#count-queuing-strategy-size-function).
+return ThrowCompletion($a)
+  Throw $a.
+return ~unused~
+  Return.
+set $a = ! CreateReadableStream($b, $c, $d, 0𝔽)
+  Set $a to ! ⟦CreateReadableStream⟧(#create-readable-stream)($b, $c, $d, 0).
+set $a = #intrinsicNamed(#currentRealm(), #stringConcat("%", $b.[[$c]], "%"))
+  Set $a to the constructor specified in ⟦the typed array constructors table⟧(ecma262#table-49) for $b.[[$c]].
+set $a = $b
+  Set $a to $b.
+set $a = $b; set $c = $d
+  Set $a to $b and $c to $d.
+set $a = $c; set $b = $c
+  Set $a and $b to $c.
+set $a = $d; set $b = $d; set $c = $d
+  Set $a, $b, and $c to $d.
+set $a = $e; set $b = $e; set $c = $e; set $d = $e
+  Set $a, $b, $c, and $d to $e.
+set $a = $h; set $b = $h; set $c = $h; set $d = $h; set $e = $h; set $f = $h; set $g = $h
+  Set $a, $b, $c, $d, $e, $f, and $g to $h.
+set $a = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+  Set $a to ⟦a new promise⟧(webidl#a-new-promise).
+set $a = TypedArrayElementSize($b)
+  Set $a to the element size specified in ⟦the typed array constructors table⟧(ecma262#table-49) for $b.[[TypedArrayName]].
+set $a.[[$b]] = 0𝔽
+  Set $a.[[$b]] to 0.
+set $a.[[Promise]].[[$b]] = true
+  Set $a.[[$b]] to true.
+set $a.[[abortController]] = ANewAbortController()
+  Set $a.⟦[[abortController]]⟧(#writablestreamdefaultcontroller-abortcontroller) to a new ⟦`AbortController`⟧(dom#abortcontroller).
+set $a.[[backpressureChangePromise]] = ? ANewPromise($a.[[Realm]])
+  Set $a.⟦[[backpressureChangePromise]]⟧(#transformstream-backpressurechangepromise) to ⟦a new promise⟧(webidl#a-new-promise).
+set $a.[[byte length queuing strategy size function]] = Record { [[object]]: $b, [[callback context]]: $a.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+  Set $a's ⟦byte length queuing strategy size function⟧(#byte-length-queuing-strategy-size-function) to a ⟦`Function`⟧(webidl#Function) that represents a reference to $b, with ⟦callback context⟧(webidl#dfn-callback-context) equal to $a's ⟦relevant settings object⟧(html#relevant-settings-object).
+set $a.[[bytes filled]] = $a.[[bytes filled]] + $b
+  Set $a's ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled) to ⟦bytes filled⟧(#pull-into-descriptor-bytes-filled) + $b.
+set $a.[[chunk steps]] = closure($b)
+  ↪ ⟦chunk steps⟧(#read-into-request-chunk-steps), given _$b_ {$a is not named}
+  ↪ ⟦chunk steps⟧(#read-request-chunk-steps), given _$b_ {$a is not named}
+set $a.[[close steps]] = closure($b)
+  ↪ ⟦close steps⟧(#read-into-request-close-steps), given _$b_ {$a is not named}
+set $a.[[close steps]] = closure()
+  ↪ ⟦close steps⟧(#read-request-close-steps) {$a is not named}
+set $a.[[closedPromise]] = ? ANewPromise($a.[[Realm]])
+  Set $a.⟦[[closedPromise]]⟧(#readablestreamgenericreader-closedpromise) to ⟦a new promise⟧(webidl#a-new-promise).
+  Set $a.⟦[[closedPromise]]⟧(#writablestreamdefaultwriter-closedpromise) to ⟦a new promise⟧(webidl#a-new-promise).
+set $a.[[closedPromise]] = ? APromiseRejectedWith($b, $a.[[Realm]])
+  Set $a.⟦[[closedPromise]]⟧(#readablestreamgenericreader-closedpromise) to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $b.
+  Set $a.⟦[[closedPromise]]⟧(#writablestreamdefaultwriter-closedpromise) to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $b.
+set $a.[[closedPromise]] = ? APromiseResolvedWith($b, $a.[[Realm]])
+  Set $a.⟦[[closedPromise]]⟧(#readablestreamgenericreader-closedpromise) to ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) $b.
+  Set $a.⟦[[closedPromise]]⟧(#writablestreamdefaultwriter-closedpromise) to ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) $b.
+set $a.[[count queuing strategy size function]] = Record { [[object]]: $b, [[callback context]]: $a.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+  Set $a's ⟦count queuing strategy size function⟧(#count-queuing-strategy-size-function) to a ⟦`Function`⟧(webidl#Function) that represents a reference to $b, with ⟦callback context⟧(webidl#dfn-callback-context) equal to $a's ⟦relevant settings object⟧(html#relevant-settings-object).
+set $a.[[error steps]] = closure($b)
+  ↪ ⟦error steps⟧(#read-into-request-error-steps), given _$b_ {$a is not named}
+  ↪ ⟦error steps⟧(#read-request-error-steps), given _$b_ {$a is not named}
+set $a.[[error steps]] = closure(rest whatItIsGiven)
+  ↪ ⟦error steps⟧(#read-into-request-error-steps) {$a is not named}
+  ↪ ⟦error steps⟧(#read-request-error-steps) {$a is not named}
+set $a.[[finishPromise]] = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+  Let $a.⟦[[finishPromise]]⟧(#transformstreamdefaultcontroller-finishpromise) be a new promise.
+set $a.[[readyPromise]] = ? APromiseRejectedWith($b, $a.[[Realm]])
+  Set $a.⟦[[readyPromise]]⟧(#writablestreamdefaultwriter-readypromise) to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) $b.
+set $a.[[readyPromise]] = ? APromiseResolvedWith($b, $a.[[Realm]])
+  Set $a.⟦[[readyPromise]]⟧(#writablestreamdefaultwriter-readypromise) to ⟦a promise resolved with⟧(webidl#a-promise-resolved-with) $b.
+set $b = ByteSequenceOf(#drop(BytesOf($b), $a))
+  Remove the first $a bytes from $b.
+set $b = ByteSequenceOf(« $b, ! GetACopyOfTheBytesHeldByTheBufferSource($a) »)
+  Append the bytes represented by $a to $b.
+set container.[[queueTotalSize]] = container.[[queueTotalSize]] - valueWithSize.[[size]]
+  Set _container_.[[queueTotalSize]] to _container_.[[queueTotalSize]] − _valueWithSize_'s ⟦size⟧(#value-with-size-size).
+set pipe.[[may go on]] = steps(return ? MayGoOn(steps(return $a), stepsOf(15, 4))); perform ? StartToPipe(pipe)
+  Shutdown must stop activity: if $a becomes true, the user agent must not initiate further reads from _reader_, and must only perform writes of already-read ⟦chunks⟧(#chunk), as described below. In particular, the user agent must check the below conditions before performing any reads or writes, since they might lead to immediate shutdown.
+set pipe.[[wants a chunk]] = steps(return WantsAChunk($a))
+  Backpressure must be enforced: • While ⟦WritableStreamDefaultWriterGetDesiredSize⟧(#writable-stream-default-writer-get-desired-size)($a) is ≤ 0 or is null, the user agent must not read from _reader_. • If _reader_ is a ⟦BYOB reader⟧(#byob-reader), ⟦WritableStreamDefaultWriterGetDesiredSize⟧(#writable-stream-default-writer-get-desired-size)($a) should be used as a basis to determine the size of the chunks read from _reader_. • Reads or writes should not be delayed for reasons other than these backpressure signals.
+while $a
+  While $a,
+  ⟦While⟧(infra#iteration-while) $a,
+
+[holds]
+@teither([@tvalue($a), @tvalue($b), @tvalue($c)])
+  Either $a or $b, indicating what type of ⟦readable stream reader⟧(#reader) initiated this request, or $c if the initiating ⟦reader⟧(#reader) was ⟦released⟧(#release-a-lock)
+Boolean
+  A boolean indicating whether or not the stream was in the *"erroring"* state when ⟦WritableStreamAbort⟧(#writable-stream-abort) was called, which impacts the outcome of the abort request
+PromiseCapability Record
+  A promise returned from ⟦WritableStreamAbort⟧(#writable-stream-abort)
+anything
+  A JavaScript value that was passed as the abort reason to ⟦WritableStreamAbort⟧(#writable-stream-abort)
+closure(): anything
+  An algorithm taking no arguments, called when no ⟦chunks⟧(#chunk) are available because the stream is closed
+closure(Object): anything
+  An algorithm taking a ⟦chunk⟧(#chunk), called when a chunk is available for reading
+closure(anything): anything
+  An algorithm taking a JavaScript value, called when no ⟦chunks⟧(#chunk) are available because the stream is errored
+  An algorithm taking a ⟦chunk⟧(#chunk) or undefined, called when no chunks are available because the stream is closed
+constructor
+  A ⟦typed array constructor⟧(ecma262#table-49) or ⟦%DataView%⟧(ecma262#sec-dataview-constructor), which will be used for constructing a view with which to write into the ⟦buffer⟧(#pull-into-descriptor-buffer)
+nonnegative integer
+  A nonnegative integer byte offset into the ⟦buffer⟧(#pull-into-descriptor-buffer) where the ⟦underlying byte source⟧(#underlying-byte-source) will start writing
+  A nonnegative integer number giving the byte length derived from the view originally supplied by the ⟦underlying byte source⟧(#underlying-byte-source)
+  A nonnegative integer number giving the byte offset derived from the view originally supplied by the ⟦underlying byte source⟧(#underlying-byte-source)
+  A nonnegative integer number of bytes that have been written into the ⟦buffer⟧(#pull-into-descriptor-buffer) so far
+positive integer
+  A positive integer number of bytes which can be written into the ⟦buffer⟧(#pull-into-descriptor-buffer)
+  A positive integer representing the initial byte length of ⟦buffer⟧(#pull-into-descriptor-buffer)
+  A positive integer representing the minimum number of bytes that must be written into the ⟦buffer⟧(#pull-into-descriptor-buffer) before the associated ⟦`read()`⟧(#byob-reader-read) request may be fulfilled. By default, this equals the ⟦element size⟧(#pull-into-descriptor-element-size).
+  A positive integer representing the number of bytes that can be written into the ⟦buffer⟧(#pull-into-descriptor-buffer) at a time, using views of the type described by the ⟦view constructor⟧(#pull-into-descriptor-view-constructor)

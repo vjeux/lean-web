@@ -19,6 +19,22 @@ correction wasm-js-asks-to-compile
     perform ? HostEnsureCanCompileWasmBytes()
     let promiseOfModule = ? CompileAPotentialWebAssemblyResponse(source, options)
 
+# A sub-serialization takes a value of the language (HTML §2.7.3), and the bytes of a module are a byte sequence: its steps would make an empty object of them. The bytes don't depend on a realm as they are.
+
+correction bytes-of-a-cloned-module
+  in serialization TheSerializationStepsOfModule
+  step 2
+    set serialized.[[Bytes]] = ? SubSerialization(value.[[Bytes]])
+  becomes
+    set serialized.[[Bytes]] = value.[[Bytes]]
+
+correction bytes-of-a-cloned-module
+  in serialization/2 TheDeserializationStepsOfModule
+  step 1
+    let bytes = ? SubDeserialization(serialized.[[Bytes]])
+  becomes
+    let bytes = serialized.[[Bytes]]
+
 # A source that is no `Response` rejects the promise that the caller has.
 
 correction wasm-web-source-without-a-response

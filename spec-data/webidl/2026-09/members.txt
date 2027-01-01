@@ -1,0 +1,4 @@
+deserialization steps of DOMException: DOMExceptionDeserializationSteps
+deserialization steps of QuotaExceededError: QuotaExceededErrorDeserializationSteps
+serialization steps of DOMException: DOMExceptionSerializationSteps
+serialization steps of QuotaExceededError: QuotaExceededErrorSerializationSteps

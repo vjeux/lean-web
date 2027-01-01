@@ -386,6 +386,9 @@ def collections (D : Declared) (all : Ref) (c : Construct) (members : List (Plac
     described "asynchronous iterator initialization steps" n%"asynchronous iterator initialization steps" ++
     described "get the next iteration result steps" n%"get the next iteration result" ++ described "asynchronous iterator return steps" n%"asynchronous iterator return" ++
     described "overridden constructor steps" n%"overridden constructor steps" ++
+    -- “Such interfaces must also define the following algorithms” (HTML §2.7.1, §2.7.2).
+    described "serialization steps" n%"serialization steps" ++ described "deserialization steps" n%"deserialization steps" ++
+    described "transfer steps" n%"transfer steps" ++ described "transfer-receiving steps" n%"transfer-receiving steps" ++
     -- “When the namespace object for the `WebAssembly` namespace is created, the following steps must be run” (WebAssembly JavaScript Interface, §4.12): `after creating WebAssembly`.
     (let id := D.names.of (nameOf (t%"after creating " ++ name)); when (c.kind == .namespace && D.names.isDefined id) n%"steps after creating it" (.alg id))
 
@@ -410,6 +413,8 @@ subpaths” (HTML §4.12.5.1.6). -/
 structure FirstState (M : Model) where
   slots : List (Slot M) := []
   algorithms : List AlgId := []
+  /-- the slots that an asynchronous iterator of the interface has beside those of Web IDL (§3.7.10.1) -/
+  ofIterators : List Name := []
 
 def slotRecord (one : Slot M) : Make M (Value M) :=
   record ((n%"name", .enum one.name) :: field n%"first value" one.first ++ field n%"steps of its first value" (one.steps.map .alg))
@@ -418,7 +423,9 @@ def slotRecord (one : Slot M) : Make M (Value M) :=
 def firstState (state : FirstState M) : Make M (List (Name × Value M)) := do
   let slots ← if state.slots.isEmpty then pure [] else do pure [(n%"slots of its objects", ← list (← state.slots.mapM slotRecord))]
   let steps ← if state.algorithms.isEmpty then pure [] else do pure [(n%"first states of its objects", ← list (state.algorithms.map .alg))]
-  return slots ++ steps
+  -- “Set _iterator_'s reader to _reader_” (Streams, the asynchronous iterator initialization steps for a `ReadableStream`): what a text says that the iterators have which Web IDL makes of its interface.
+  let ofIterators ← if state.ofIterators.isEmpty then pure [] else do pure [(n%"slots of its asynchronous iterators", ← list (state.ofIterators.map .enum))]
+  return slots ++ steps ++ ofIterators
 
 /-- The Records of the definitions that aren't the whole of something: a partial one with its [[original]], and a mixin (§3.3.6). -/
 def partRecords (all : Fragments) (host : Value M) (c : Construct) : Make M (List (Nat × Value M)) := do

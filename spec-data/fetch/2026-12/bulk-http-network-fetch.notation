@@ -53,7 +53,7 @@ clause concept-http-network-fetch: To HTTP-network fetch, given _fetchParams_ (a
     let buffer = ByteSequenceOf(« »)
     let stream = NewObject(TheInterface("ReadableStream"))
     let pullAlgorithm = closure()
-      let promise = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
+      let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
       perform InParallel(closure())
         if ByteSequenceLength(buffer) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
         perform WaitUntil(steps(if not #isEmpty(buffer) then return true else return false))

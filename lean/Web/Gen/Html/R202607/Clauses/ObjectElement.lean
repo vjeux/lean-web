@@ -287,7 +287,8 @@ def «DetermineWhatTheObjectElementRepresents» : Alg :=
                                               .return_ 0x030B000000 (.lit (.enum n%"unused"))]]),
                                     .return_ 0x030B0000 (.lit (.enum n%"unused"))]])] [],
                       .return_ 0x030C (.lit (.enum n%"unused"))] [],
-                  .break_ 0x030C]]),
+                  .break_ 0x030C],
+              .return_ 0x0002 (.lit (.enum n%"unused"))]),
         .set 0x00 (.field (.var n%"the steps from fallback") n%"value")
           (.closure false [] [n%"element"]
             [
@@ -296,7 +297,8 @@ def «DetermineWhatTheObjectElementRepresents» : Alg :=
               .set 0x04 (.field (.var n%"element") n%"is showing its fallback content")
                 (.lit (.bool true)),
               .note 0x04,
-              .perform 0x04 (.call n%"DestroyAChildNavigable" [.var n%"element"])]),
+              .perform 0x04 (.call n%"DestroyAChildNavigable" [.var n%"element"]),
+              .return_ 0x0002 (.lit (.enum n%"unused"))]),
         .let_ 0x01 n%"the next piece of " (.lit (.math 0 1)),
         .repeat_ 0x01
           [

@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# Each object of the transfer list is looked at when its turn comes, and one that is detached already is a *DataCloneError* (HTML §2.7.7, step 5.1): those before it are detached then. Chromium and WebKit look at all of them
+# before they detach one. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+const gone = new ArrayBuffer(1), first = new ArrayBuffer(1); structuredClone(1, { transfer: [gone] }); try { structuredClone(1, { transfer: [first, gone] }); } catch { first.detached; }
+
+standard, firefox:
+true
+chromium, webkit:
+false

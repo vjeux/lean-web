@@ -137,7 +137,7 @@ helper concept-bodyinit-extract: “Run _action_. Whenever one or more bytes are
 
   operation EnqueueWhatComesAndClose(action, stream): normal | throw
     for each bytes in ThePiecesThatAreAvailable(action.())
-      if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValueInStreams(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream)
+      if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValue(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream)
     perform ? CloseAReadableStream(stream)
 
 prose dom-body-formdata#2.1.1: Parse _bytes_, using the value of the ``boundary`` parameter from _mimeType_, per the rules set forth in Returning Values from Forms: multipart/form-data.

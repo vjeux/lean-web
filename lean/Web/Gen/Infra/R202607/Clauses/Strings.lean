@@ -58,9 +58,13 @@ def «IsAnASCIIString» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.forall_ n%"c" (.call n%"StringToCodePoints" [.var n%"string"])
-            (.is (.call n%"IsOneOf" [.var n%"c", .list [.lit (.algorithm n%"IsAnASCIICodePoint")]])
-              (.lit (.bool true)))) [.return_ 0x0100 (.lit (.bool true))]
+          (.and
+            [
+              .isA (.var n%"string") .string,
+              .forall_ n%"c" (.call n%"StringToCodePoints" [.var n%"string"])
+                (.is
+                  (.call n%"IsOneOf" [.var n%"c", .list [.lit (.algorithm n%"IsAnASCIICodePoint")]])
+                  (.lit (.bool true)))]) [.return_ 0x0100 (.lit (.bool true))]
           [.return_ 0x0100 (.lit (.bool false))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
@@ -72,11 +76,14 @@ def «IsAnIsomorphicString» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.forall_ n%"c" (.call n%"StringToCodePoints" [.var n%"string"])
-            (.and
-              [
-                .compare .ge (.var n%"c") (.lit (.codePoint 0x0000)),
-                .compare .le (.var n%"c") (.lit (.codePoint 0x00FF))]))
+          (.and
+            [
+              .isA (.var n%"string") .string,
+              .forall_ n%"c" (.call n%"StringToCodePoints" [.var n%"string"])
+                (.and
+                  [
+                    .compare .ge (.var n%"c") (.lit (.codePoint 0x0000)),
+                    .compare .le (.var n%"c") (.lit (.codePoint 0x00FF))])])
           [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
@@ -88,9 +95,12 @@ def «IsAScalarValueString» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.forall_ n%"c" (.call n%"StringToCodePoints" [.var n%"string"])
-            (.is (.call n%"IsOneOf" [.var n%"c", .list [.lit (.algorithm n%"IsAScalarValue")]])
-              (.lit (.bool true)))) [.return_ 0x0100 (.lit (.bool true))]
+          (.and
+            [
+              .isA (.var n%"string") .string,
+              .forall_ n%"c" (.call n%"StringToCodePoints" [.var n%"string"])
+                (.is (.call n%"IsOneOf" [.var n%"c", .list [.lit (.algorithm n%"IsAScalarValue")]])
+                  (.lit (.bool true)))]) [.return_ 0x0100 (.lit (.bool true))]
           [.return_ 0x0100 (.lit (.bool false))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 

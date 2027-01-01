@@ -1,0 +1,120 @@
+clause readablestream-set-up: To set up a newly-created-via-Web IDL `ReadableStream` object _stream_, given an optional algorithm _pullAlgorithm_, an optional algorithm _cancelAlgorithm_, an optional number _highWaterMark_ (default 1), and an optional algorithm _sizeAlgorithm_, perform the following steps. If given, _pullAlgorithm_ and _cancelAlgorithm_ may return a promise. If given, _sizeAlgorithm_ must be an algorithm accepting chunk objects and returning a number; and if given, _highWaterMark_ must be a non-negative, non-NaN number.
+
+  operation SetUp(stream, optional pullAlgorithm, optional cancelAlgorithm, optional highWaterMark = 1, optional sizeAlgorithm): normal | throw
+    let startAlgorithm = steps(return undefined)
+    let pullAlgorithmWrapper = closure()
+      in one step
+        if pullAlgorithm is present then let result = pullAlgorithm.() else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let cancelAlgorithmWrapper = closure(reason)
+      in one step
+        if cancelAlgorithm is present then let result = cancelAlgorithm.(reason) else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    if sizeAlgorithm is not present then set sizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+    perform ! InitializeReadableStream(stream)
+    let controller = NewObject(TheInterface("ReadableStreamDefaultController"))
+    perform ! SetUpReadableStreamDefaultController(stream, controller, startAlgorithm, pullAlgorithmWrapper, cancelAlgorithmWrapper, highWaterMark, sizeAlgorithm)
+
+clause readablestream-set-up-with-byte-reading-support: To set up with byte reading support a newly-created-via-Web IDL `ReadableStream` object _stream_, given an optional algorithm _pullAlgorithm_, an optional algorithm _cancelAlgorithm_, and an optional number _highWaterMark_ (default 0), perform the following steps. If given, _pullAlgorithm_ and _cancelAlgorithm_ may return a promise. If given, _highWaterMark_ must be a non-negative, non-NaN number.
+
+  operation SetUpWithByteReadingSupport(stream, optional pullAlgorithm, optional cancelAlgorithm, optional highWaterMark = 0): normal | throw
+    let startAlgorithm = steps(return undefined)
+    let pullAlgorithmWrapper = closure()
+      in one step
+        if pullAlgorithm is present then let result = pullAlgorithm.() else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let cancelAlgorithmWrapper = closure()
+      in one step
+        if cancelAlgorithm is present then let result = cancelAlgorithm.() else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    perform ! InitializeReadableStream(stream)
+    let controller = NewObject(TheInterface("ReadableByteStreamController"))
+    perform ! SetUpReadableByteStreamController(stream, controller, startAlgorithm, pullAlgorithmWrapper, cancelAlgorithmWrapper, highWaterMark, undefined)
+
+clause readablestream-create-from-async-sequence: To create a `ReadableStream` from an async sequence _sequence_:
+
+  operation CreateAReadableStreamFromAnAsyncSequence(sequence): normal | throw
+    return ? ReadableStreamFromIterable(sequence)
+
+clause readablestream-desired-size-to-fill-up-to-the-high-water-mark: A `ReadableStream` _stream_'s desired size to fill up to the high water mark is the result of running the following steps:
+
+  operation DesiredSizeToFillUpToTheHighWaterMark(stream)
+    if IsReadable(stream) is false then return 0
+    if stream.[[controller]] is an Object with slot [[ReadableByteStreamController]] then return ! ReadableByteStreamControllerGetDesiredSize(stream.[[controller]])
+    return ! ReadableStreamDefaultControllerGetDesiredSize(stream.[[controller]])
+
+clause readablestream-close: To close a `ReadableStream` _stream_:
+
+  operation CloseAReadableStream(stream): normal | throw
+    if stream.[[controller]] is an Object with slot [[ReadableByteStreamController]] then
+      perform ! ReadableByteStreamControllerClose(stream.[[controller]])
+      if not #isEmpty(stream.[[controller]].[[pendingPullIntos]]) then perform ! ReadableByteStreamControllerRespond(stream.[[controller]], 0)
+    else perform ! ReadableStreamDefaultControllerClose(stream.[[controller]])
+
+clause readablestream-error: To error a `ReadableStream` _stream_ given a JavaScript value _e_:
+
+  operation ErrorAReadableStream(stream, e)
+    if stream.[[controller]] is an Object with slot [[ReadableByteStreamController]] then perform ! ReadableByteStreamControllerError(stream.[[controller]], e)
+    else perform ! ReadableStreamDefaultControllerError(stream.[[controller]], e)
+
+clause readablestream-enqueue: To enqueue the JavaScript value _chunk_ into a `ReadableStream` _stream_:
+
+  operation EnqueueTheJavaScriptValue(chunk, stream): normal | throw
+    if stream.[[controller]] is an Object with slot [[ReadableStreamDefaultController]] then
+      perform ! ReadableStreamDefaultControllerEnqueue(stream.[[controller]], chunk)
+    else
+      assert stream.[[controller]] is an Object with slot [[ReadableByteStreamController]]
+      assert IsAValueOfTheIDLType(chunk, TheIDLType("ArrayBufferView")) is true
+      let byobView = CurrentBYOBRequestView(stream)
+      if byobView is not null and chunk.[[ViewedArrayBuffer]] is byobView.[[ViewedArrayBuffer]] then
+        assert chunk.[[ByteOffset]] is byobView.[[ByteOffset]]
+        assert chunk.[[ByteLength]] <= byobView.[[ByteLength]]
+        perform ? ReadableByteStreamControllerRespond(stream.[[controller]], chunk.[[ByteLength]])
+      else perform ? ReadableByteStreamControllerEnqueue(stream.[[controller]], chunk)
+
+clause readablestream-current-byob-request-view: The current BYOB request view for a `ReadableStream` _stream_ is either an `ArrayBufferView` or null, determined by the following steps:
+
+  operation CurrentBYOBRequestView(stream)
+    assert stream.[[controller]] is an Object with slot [[ReadableByteStreamController]]
+    let byobRequest = ! ReadableByteStreamControllerGetBYOBRequest(stream.[[controller]])
+    if byobRequest is null then return null
+    return byobRequest.[[view]]
+
+clause readablestream-pull-from-bytes: To pull from bytes with a byte sequence _bytes_ into a `ReadableStream` _stream_:
+
+  operation PullFromBytes(bytes, stream): normal | throw
+    assert stream.[[controller]] is an Object with slot [[ReadableByteStreamController]]
+    let available = ByteSequenceLength(bytes)
+    let desiredSize = available
+    if CurrentBYOBRequestView(stream) is not null then set desiredSize = ? ByteLength(CurrentBYOBRequestView(stream))
+    let pullSize = #min(available, desiredSize)
+    let pulled = ByteSequenceOf(#take(BytesOf(bytes), pullSize))
+    set bytes = ByteSequenceOf(#drop(BytesOf(bytes), pullSize))
+    if CurrentBYOBRequestView(stream) is not null then
+      perform ? WriteAByteSequenceInWebidl(pulled, CurrentBYOBRequestView(stream))
+      perform ? ReadableByteStreamControllerRespond(stream.[[controller]], pullSize); return bytes
+    else
+      let view = ? CreateAnArrayBufferView(TheIDLType("Uint8Array"), pulled, stream.[[Realm]])
+      perform ? ReadableByteStreamControllerEnqueue(stream.[[controller]], view); return bytes
+
+clause read-loop: For the purposes of the above algorithm, to read-loop given _reader_, _bytes_, _successSteps_, and _failureSteps_:
+
+  operation ReadLoop(reader, bytes, successSteps, failureSteps)
+    let readRequest = new read request { } and then
+      set readRequest.[[chunk steps]] = closure(chunk)
+        if IsAValueOfTheIDLType(chunk, TheIDLType("Uint8Array")) is false then perform failureSteps.(#newError(~TypeError~)); return ~unused~
+        set bytes = ByteSequenceOf(« bytes, ! GetACopyOfTheBytesHeldByTheBufferSource(chunk) »)
+        perform ReadLoop(reader, bytes, successSteps, failureSteps)
+      set readRequest.[[close steps]] = closure()
+        perform successSteps.(bytes)
+      set readRequest.[[error steps]] = closure(e)
+        perform failureSteps.(e)
+    perform ! ReadableStreamDefaultReaderRead(reader, readRequest)

@@ -3265,9 +3265,12 @@ def «TheTransferStepsOfOffscreenCanvas» : Alg :=
   { id := n%"TheTransferStepsOfOffscreenCanvas",
     clause := n%"the-offscreencanvas-interface:offscreencanvas-16",
     params := [{ name := n%"value" }, { name := n%"dataHolder" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"transfer steps of OffscreenCanvas" (.prim .activeFunction []),
         .if_ 0x01 (.not (.is (.field (.var n%"value") n%"context mode") (.lit (.enum n%"none"))))
           [
             .return_ 0x0100
@@ -3293,9 +3296,12 @@ def «TheTransferReceivingStepsOfOffscreenCanvas» : Alg :=
   { id := n%"TheTransferReceivingStepsOfOffscreenCanvas",
     clause := n%"the-offscreencanvas-interface:transfer-receiving-steps",
     params := [{ name := n%"dataHolder" }, { name := n%"value" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"transfer-receiving steps of OffscreenCanvas" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"bitmap")
           (.call n%"TheBitmapOfANewObject"
             [.field (.var n%"dataHolder") n%"Width", .field (.var n%"dataHolder") n%"Height"]),

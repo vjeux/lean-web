@@ -1,0 +1,14 @@
+clause validate-and-normalize-high-water-mark: ExtractHighWaterMark(_strategy_, _defaultHWM_) performs the following steps:
+
+  operation ExtractHighWaterMark(strategy, defaultHWM): normal | throw
+    if Exists(strategy, "highWaterMark") is false then return defaultHWM
+    let highWaterMark = strategy["highWaterMark"]
+    if highWaterMark is NaN𝔽 or highWaterMark < 0 then throw RangeError
+    return highWaterMark
+
+clause make-size-algorithm-from-size-function: ExtractSizeAlgorithm(_strategy_) performs the following steps:
+
+  operation ExtractSizeAlgorithm(strategy): normal | throw
+    if Exists(strategy, "size") is false then return steps(given rest whatItIsGiven: return 1𝔽)
+    return closure(chunk)
+      return ? InvokeACallbackFunction(strategy["size"], « chunk », TheExceptionBehaviorWhenNoneIsSaid(strategy["size"]))

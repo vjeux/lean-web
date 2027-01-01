@@ -151,9 +151,10 @@ prose dfn-convert-ecmascript-to-idl-value: For each IDL type, it is described ho
   operation ConvertToIDL(V, type): normal(anything) | throw
     return ? ConvertToIDLFor(V, type, false)
 
-helper es-to-callback-function: `ConvertToIDL`, with whether “the conversion to an IDL value is being performed due to _V_ being assigned to an attribute whose type is a nullable callback function that is annotated with [`LegacyTreatNonObjectAsNull`]”
+helper es-to-callback-function: `ConvertToIDL`, with whether “the conversion to an IDL value is being performed due to _V_ being assigned to an attribute whose type is a nullable callback function that is annotated with [`LegacyTreatNonObjectAsNull`]”. “A special end of iteration value” (§2.5.10), with which an algorithm resolves a promise, is no JavaScript value, and stays what it is
 
   operation ConvertToIDLFor(V, type, treatsNonObjectAsNull): normal(anything) | throw
+    if V is ~end of iteration~ then return V
     let own = WithoutAnnotations(type)
     let kind = own.[[kind]]
     if kind is ~any~ then return ? ConvertToAny(V)

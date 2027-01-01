@@ -1,0 +1,122 @@
+clause rs-constructor: The `new` `ReadableStream`(_underlyingSource_, _strategy_) constructor steps are:
+
+  operation new ReadableStream(thisObject, optional underlyingSource, strategy)
+    if underlyingSource is not present then set underlyingSource = null
+    let underlyingSourceDict = ? ConvertToIDL(underlyingSource, TheIDLType("UnderlyingSource"))
+    perform ! InitializeReadableStream(thisObject)
+    if Exists(underlyingSourceDict, "type") is true and underlyingSourceDict["type"] is "bytes" then
+      if Exists(strategy, "size") is true then throw RangeError
+      let highWaterMark = ? ExtractHighWaterMark(strategy, 0𝔽)
+      perform ? SetUpReadableByteStreamControllerFromUnderlyingSource(thisObject, underlyingSource, underlyingSourceDict, highWaterMark)
+    else
+      assert Exists(underlyingSourceDict, "type") is false
+      let sizeAlgorithm = ! ExtractSizeAlgorithm(strategy)
+      let highWaterMark = ? ExtractHighWaterMark(strategy, 1𝔽)
+      perform ? SetUpReadableStreamDefaultControllerFromUnderlyingSource(thisObject, underlyingSource, underlyingSourceDict, highWaterMark, sizeAlgorithm)
+
+clause rs-from: The static `from`(_asyncIterable_) method steps are:
+
+  operation static ReadableStream.from(asyncIterable)
+    return ? ReadableStreamFromIterable(asyncIterable)
+
+clause rs-locked: The `locked` getter steps are:
+
+  operation get ReadableStream.locked(thisObject)
+    return ! IsReadableStreamLocked(thisObject)
+
+clause rs-cancel: The `cancel`(_reason_) method steps are:
+
+  operation ReadableStream.cancel(thisObject, optional reason)
+    if ! IsReadableStreamLocked(thisObject) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    return ! ReadableStreamCancel(thisObject, reason)
+
+clause rs-get-reader: The `getReader`(_options_) method steps are:
+
+  operation ReadableStream.getReader(thisObject, options)
+    if Exists(options, "mode") is false then return ? AcquireReadableStreamDefaultReader(thisObject)
+    assert options["mode"] is "byob"
+    return ? AcquireReadableStreamBYOBReader(thisObject)
+
+clause rs-pipe-through: The `pipeThrough`(_transform_, _options_) method steps are:
+
+  operation ReadableStream.pipeThrough(thisObject, transform, options)
+    if ! IsReadableStreamLocked(thisObject) is true then throw TypeError
+    if ! IsWritableStreamLocked(transform["writable"]) is true then throw TypeError
+    if Exists(options, "signal") is true then let signal = options["signal"] else let signal = undefined
+    let promise = ! ReadableStreamPipeTo(thisObject, transform["writable"], options["preventClose"], options["preventAbort"], options["preventCancel"], signal)
+    set promise.[[Promise]].[[PromiseIsHandled]] = true
+    return transform["readable"]
+
+clause rs-pipe-to: The `pipeTo`(_destination_, _options_) method steps are:
+
+  operation ReadableStream.pipeTo(thisObject, destination, options)
+    if ! IsReadableStreamLocked(thisObject) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if ! IsWritableStreamLocked(destination) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if Exists(options, "signal") is true then let signal = options["signal"] else let signal = undefined
+    return ! ReadableStreamPipeTo(thisObject, destination, options["preventClose"], options["preventAbort"], options["preventCancel"], signal)
+
+clause rs-tee: The `tee()` method steps are:
+
+  operation ReadableStream.tee(thisObject)
+    return ? ReadableStreamTee(thisObject, false)
+
+clause rs-get-iterator: The asynchronous iterator initialization steps for a `ReadableStream`, given _stream_, _iterator_, and _args_, are:
+
+  operation asynchronous iterator initialization steps of ReadableStream(stream, iterator, args): normal | throw
+    let reader = ? AcquireReadableStreamDefaultReader(stream)
+    set iterator.[[reader]] = reader
+    let preventCancel = args[0]["preventCancel"]
+    set iterator.[[prevent cancel]] = preventCancel
+
+clause rs-asynciterator-prototype-next: The get the next iteration result steps for a `ReadableStream`, given _stream_ and _iterator_, are:
+
+  operation get the next iteration result steps of ReadableStream(stream, iterator): normal | throw
+    let reader = iterator.[[reader]]
+    assert reader.[[stream]] is not undefined
+    let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let readRequest = new read request { } and then
+      set readRequest.[[chunk steps]] = closure(chunk)
+        perform Resolve(promise, chunk)
+      set readRequest.[[close steps]] = closure()
+        perform ! ReadableStreamDefaultReaderRelease(reader)
+        perform Resolve(promise, ~end of iteration~)
+      set readRequest.[[error steps]] = closure(e)
+        perform ! ReadableStreamDefaultReaderRelease(reader)
+        perform Reject(promise, e)
+    perform ! ReadableStreamDefaultReaderRead(thisObject, readRequest)
+    return promise
+
+clause rs-asynciterator-prototype-return: The asynchronous iterator return steps for a `ReadableStream`, given _stream_, _iterator_, and _arg_, are:
+
+  operation asynchronous iterator return steps of ReadableStream(stream, iterator, arg): normal | throw
+    let reader = iterator.[[reader]]
+    assert reader.[[stream]] is not undefined
+    assert #isEmpty(reader.[[readRequests]])
+    if iterator.[[prevent cancel]] is false then
+      let result = ! ReadableStreamReaderGenericCancel(reader, arg)
+      perform ! ReadableStreamDefaultReaderRelease(reader)
+      return result
+    perform ! ReadableStreamDefaultReaderRelease(reader)
+    return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+
+clause rs-transfer: `ReadableStream` objects are transferable objects. Their transfer steps, given _value_ and _dataHolder_, are:
+
+  operation TransferStepsOfReadableStream(value, dataHolder): normal | throw
+    where called("transfer steps of ReadableStream")
+    if ! IsReadableStreamLocked(value) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+    let port1 = NewObject(TheInterface("MessagePort"), #currentRealm())
+    let port2 = NewObject(TheInterface("MessagePort"), #currentRealm())
+    perform Entangle(port1, port2)
+    let writable = NewObject(TheInterface("WritableStream"), #currentRealm())
+    perform ! SetUpCrossRealmTransformWritable(writable, port1)
+    let promise = ! ReadableStreamPipeTo(value, writable, false, false, false)
+    set promise.[[Promise]].[[PromiseIsHandled]] = true
+    set dataHolder.[[port]] = ! StructuredSerializeWithTransfer(port2, « port2 »)
+
+clause rs-transfer/2: Transfer via `postMessage()`
+
+  operation TransferReceivingStepsOfReadableStream(dataHolder, value): normal | throw
+    where called("transfer-receiving steps of ReadableStream")
+    let deserializedRecord = ! StructuredDeserializeWithTransfer(dataHolder.[[port]], #currentRealm())
+    let port = deserializedRecord.[[Deserialized]]
+    perform ! SetUpCrossRealmTransformReadable(value, port)

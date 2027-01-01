@@ -782,6 +782,7 @@ clause dom-offscreencanvas: The `new` `OffscreenCanvas`(_width_, _height_) const
 clause the-offscreencanvas-interface:offscreencanvas-16: `OffscreenCanvas` objects are transferable. Their transfer steps, given _value_ and _dataHolder_, are as follows:
 
   operation TheTransferStepsOfOffscreenCanvas(value, dataHolder)
+    where called("transfer steps of OffscreenCanvas")
     if value.[[context mode]] is not ~none~ then return ThrowCompletion(NewDOMException("InvalidStateError"))
     set value.[[context mode]] = ~detached~
     let (width, height) = TheDimensionsOf(value.[[bitmap]])
@@ -794,6 +795,7 @@ clause the-offscreencanvas-interface:offscreencanvas-16: `OffscreenCanvas` objec
 clause the-offscreencanvas-interface:transfer-receiving-steps: Their transfer-receiving steps, given _dataHolder_ and _value_, are:
 
   operation TheTransferReceivingStepsOfOffscreenCanvas(dataHolder, value)
+    where called("transfer-receiving steps of OffscreenCanvas")
     set value.[[bitmap]] = TheBitmapOfANewObject(dataHolder.[[Width]], dataHolder.[[Height]]); set value.[[width]] = dataHolder.[[Width]]; set value.[[height]] = dataHolder.[[Height]]
     set value.[[inherited language]] = dataHolder.[[Language]]; set value.[[inherited direction]] = dataHolder.[[Direction]]
     if dataHolder.[[PlaceholderCanvas]] is not null then set value.[[placeholder canvas element]] = dataHolder.[[PlaceholderCanvas]]

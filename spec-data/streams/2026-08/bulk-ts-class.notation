@@ -1,0 +1,47 @@
+clause ts-constructor: The `new` `TransformStream`(_transformer_, _writableStrategy_, _readableStrategy_) constructor steps are:
+
+  operation new TransformStream(thisObject, optional transformer, writableStrategy, readableStrategy)
+    if transformer is not present then set transformer = null
+    let transformerDict = ? ConvertToIDL(transformer, TheIDLType("Transformer"))
+    if Exists(transformerDict, "readableType") is true then throw RangeError
+    if Exists(transformerDict, "writableType") is true then throw RangeError
+    let readableHighWaterMark = ? ExtractHighWaterMark(readableStrategy, 0𝔽)
+    let readableSizeAlgorithm = ! ExtractSizeAlgorithm(readableStrategy)
+    let writableHighWaterMark = ? ExtractHighWaterMark(writableStrategy, 1𝔽)
+    let writableSizeAlgorithm = ! ExtractSizeAlgorithm(writableStrategy)
+    let startPromise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    perform ! InitializeTransformStream(thisObject, startPromise, writableHighWaterMark, writableSizeAlgorithm, readableHighWaterMark, readableSizeAlgorithm)
+    perform ? SetUpTransformStreamDefaultControllerFromTransformer(thisObject, transformer, transformerDict)
+    if Exists(transformerDict, "start") is true then perform Resolve(startPromise, ? InvokeACallbackFunction(transformerDict["start"], « thisObject.[[controller]] », TheExceptionBehaviorWhenNoneIsSaid(transformerDict["start"]), transformer))
+    else perform Resolve(startPromise, undefined)
+
+clause ts-readable: The `readable` getter steps are:
+
+  operation get TransformStream.readable(thisObject)
+    return thisObject.[[readable]]
+
+clause ts-writable: The `writable` getter steps are:
+
+  operation get TransformStream.writable(thisObject)
+    return thisObject.[[writable]]
+
+clause ts-transfer: `TransformStream` objects are transferable objects. Their transfer steps, given _value_ and _dataHolder_, are:
+
+  operation TransferStepsOfTransformStream(value, dataHolder): normal | throw
+    where called("transfer steps of TransformStream")
+    let readable = value.[[readable]]
+    let writable = value.[[writable]]
+    if ! IsReadableStreamLocked(readable) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+    if ! IsWritableStreamLocked(writable) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+    set dataHolder.[[readable]] = ! StructuredSerializeWithTransfer(readable, « readable »)
+    set dataHolder.[[writable]] = ! StructuredSerializeWithTransfer(writable, « writable »)
+
+clause ts-transfer/2: Transfer via `postMessage()`
+
+  operation TransferReceivingStepsOfTransformStream(dataHolder, value): normal | throw
+    where called("transfer-receiving steps of TransformStream")
+    let readableRecord = ! StructuredDeserializeWithTransfer(dataHolder.[[readable]], #currentRealm())
+    let writableRecord = ! StructuredDeserializeWithTransfer(dataHolder.[[writable]], #currentRealm())
+    set value.[[readable]] = readableRecord.[[Deserialized]]
+    set value.[[writable]] = writableRecord.[[Deserialized]]
+    set value.[[backpressure]] = undefined; set value.[[backpressureChangePromise]] = undefined; set value.[[controller]] = undefined

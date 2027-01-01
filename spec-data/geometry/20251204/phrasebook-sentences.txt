@@ -3,18 +3,6 @@
 # A 4x4 abstract matrix has the elements of a `DOMMatrix`, `m11 element` to `m44 element`, and is no object. Two matrices are multiplied by
 # operations whose names are the words of §6: "post-multiply", "pre-multiply".
 
-# Who has to call what nothing calls here yet (docs/notation.md): the steps of HTML that clone objects are not written yet.
-
-[callers]
-TheSerializationStepsOfDOMPoint: html#structuredserializeinternal
-TheSerializationStepsOfDOMRect: html#structuredserializeinternal
-TheSerializationStepsOfDOMQuad: html#structuredserializeinternal
-TheSerializationStepsOfDOMMatrix: html#structuredserializeinternal
-TheDeserializationStepsOfDOMPoint: html#structureddeserialize
-TheDeserializationStepsOfDOMRect: html#structureddeserialize
-TheDeserializationStepsOfDOMQuad: html#structureddeserialize
-TheDeserializationStepsOfDOMMatrix: html#structureddeserialize
-
 [definitions]
 matrix-is-2d: field is 2D
 nan-safe-minimum: operation NaNSafeMinimum(values)

@@ -1,0 +1,1152 @@
+clause acquire-readable-stream-byob-reader: AcquireReadableStreamBYOBReader(_stream_) performs the following steps:
+
+  operation AcquireReadableStreamBYOBReader(stream): normal | throw
+    let reader = NewObject(TheInterface("ReadableStreamBYOBReader"))
+    perform ? SetUpReadableStreamBYOBReader(reader, stream)
+    return reader
+
+clause acquire-readable-stream-reader: AcquireReadableStreamDefaultReader(_stream_) performs the following steps:
+
+  operation AcquireReadableStreamDefaultReader(stream): normal | throw
+    let reader = NewObject(TheInterface("ReadableStreamDefaultReader"))
+    perform ? SetUpReadableStreamDefaultReader(reader, stream)
+    return reader
+
+clause create-readable-stream: CreateReadableStream(_startAlgorithm_, _pullAlgorithm_, _cancelAlgorithm_[, _highWaterMark_, [, _sizeAlgorithm_]]) performs the following steps:
+
+  operation CreateReadableStream(startAlgorithm, pullAlgorithm, cancelAlgorithm, optional highWaterMark, optional sizeAlgorithm): normal | throw
+    if highWaterMark is not present then set highWaterMark = 1𝔽
+    if sizeAlgorithm is not present then set sizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+    assert ! IsNonNegativeNumber(highWaterMark) is true
+    let stream = NewObject(TheInterface("ReadableStream"))
+    perform ! InitializeReadableStream(stream)
+    let controller = NewObject(TheInterface("ReadableStreamDefaultController"))
+    perform ? SetUpReadableStreamDefaultController(stream, controller, startAlgorithm, pullAlgorithm, cancelAlgorithm, highWaterMark, sizeAlgorithm)
+    return stream
+
+clause abstract-opdef-createreadablebytestream: CreateReadableByteStream(_startAlgorithm_, _pullAlgorithm_, _cancelAlgorithm_) performs the following steps:
+
+  operation CreateReadableByteStream(startAlgorithm, pullAlgorithm, cancelAlgorithm): normal | throw
+    let stream = NewObject(TheInterface("ReadableStream"))
+    perform ! InitializeReadableStream(stream)
+    let controller = NewObject(TheInterface("ReadableByteStreamController"))
+    perform ? SetUpReadableByteStreamController(stream, controller, startAlgorithm, pullAlgorithm, cancelAlgorithm, 0, undefined)
+    return stream
+
+clause initialize-readable-stream: InitializeReadableStream(_stream_) performs the following steps:
+
+  operation InitializeReadableStream(stream): normal | throw
+    set stream.[[state]] = "readable"
+    set stream.[[reader]] = undefined; set stream.[[storedError]] = undefined
+    set stream.[[disturbed]] = false
+
+clause is-readable-stream-locked: IsReadableStreamLocked(_stream_) performs the following steps:
+
+  operation IsReadableStreamLocked(stream): normal | throw
+    if stream.[[reader]] is undefined then return false
+    return true
+
+clause readable-stream-from-iterable: ReadableStreamFromIterable(_asyncIterable_) performs the following steps:
+
+  operation ReadableStreamFromIterable(asyncIterable): normal | throw
+    let stream = undefined
+    let iterator = ? OpenAnAsyncSequence(asyncIterable, TheIDLType("any"))
+    let startAlgorithm = steps(return undefined)
+    let pullAlgorithm = closure()
+      let nextPromise = ? GetTheNextValue(iterator)
+      return ? ReactInEitherCase(nextPromise, closure())
+        if WasFulfilled(nextPromise) is true then let v = ? ValueOfTheFulfilledPromise(nextPromise) and then
+          if v is ~end of iteration~ then perform ! ReadableStreamDefaultControllerClose(stream.[[controller]])
+          else perform ! ReadableStreamDefaultControllerEnqueue(stream.[[controller]], v)
+        if WasRejected(nextPromise) is true then let r = ReasonOfTheRejectedPromise(nextPromise); perform ! ReadableStreamDefaultControllerError(stream.[[controller]], r)
+    let cancelAlgorithm = closure(reason)
+      return ? CloseAnAsyncIterator(iterator, reason)
+    set stream = ! CreateReadableStream(startAlgorithm, pullAlgorithm, cancelAlgorithm, 0𝔽)
+    return stream
+
+clause readable-stream-pipe-to: ReadableStreamPipeTo(_source_, _dest_, _preventClose_, _preventAbort_, _preventCancel_[, _signal_]) performs the following steps:
+
+  operation ReadableStreamPipeTo(source, dest, preventClose, preventAbort, preventCancel, optional signal): normal | throw
+    assert source is an Object with slot [[ReadableStream]]
+    assert dest is an Object with slot [[WritableStream]]
+    assert preventClose is a Boolean and preventAbort is a Boolean and preventCancel is a Boolean
+    if signal is not present then set signal = undefined
+    assert signal is undefined or signal is an Object with slot [[AbortSignal]]
+    assert ! IsReadableStreamLocked(source) is false
+    assert ! IsWritableStreamLocked(dest) is false
+    if source.[[controller]] is an Object with slot [[ReadableByteStreamController]] then let reader = ! TheReaderForAPipe(source)
+    else let reader = ! AcquireReadableStreamDefaultReader(source)
+    let writer = ! AcquireWritableStreamDefaultWriter(dest)
+    set source.[[disturbed]] = true
+    let shuttingDown = false
+    let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    if signal is not undefined then
+      let abortAlgorithm = closure()
+        let error = signal.[[abort reason]]
+        let actions = « »
+        if preventAbort is false then #append(closure(), actions)
+          if dest.[[state]] is "writable" then return ! WritableStreamAbort(dest, error)
+          else return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+        if preventCancel is false then #append(closure(), actions)
+          if source.[[state]] is "readable" then return ! ReadableStreamCancel(source, error)
+          else return ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+        perform ? stepsOf(15, 5).(steps(return ? GetAPromiseForWaitingForAll(? ThePromisesOfAll(actions), source.[[Realm]])), error)
+      if IsAborted(signal) is true then perform abortAlgorithm.(); return promise
+      perform AddAnAbortAlgorithm(abortAlgorithm, signal)
+    let pipe = Record { [[reader]]: reader, [[writer]]: writer, [[unwritten]]: « », [[last write]]: null, [[has read]]: false } and then
+      assert "no step of the pipe calls a method of a prototype, which is what a program can change"
+      set pipe.[[wants a chunk]] = steps(return WantsAChunk(writer))
+      set pipe.[[may go on]] = steps(return ? MayGoOn(steps(return shuttingDown), stepsOf(15, 4))); perform ? StartToPipe(pipe)
+      let propagateErrorsAndCloses = closure()
+        if source.[[state]] is "errored" then
+          if preventAbort is false then return ? stepsOf(15, 5).(steps(return ! WritableStreamAbort(dest, source.[[storedError]])), source.[[storedError]])
+          else return ? stepsOf(15, 6).(source.[[storedError]])
+        if dest.[[state]] is "errored" then
+          if preventCancel is false then return ? stepsOf(15, 5).(steps(return ! ReadableStreamCancel(source, dest.[[storedError]])), dest.[[storedError]])
+          else return ? stepsOf(15, 6).(dest.[[storedError]])
+        if source.[[state]] is "closed" then
+          if preventClose is false then return ? stepsOf(15, 5).(steps(return ! WritableStreamDefaultWriterCloseWithErrorPropagation(writer)))
+          else return ? stepsOf(15, 6).()
+        if ! WritableStreamCloseQueuedOrInFlight(dest) is true or dest.[[state]] is "closed" then
+          assert pipe.[[has read]] is false
+          let destClosed = #newError(~TypeError~)
+          if preventCancel is false then return ? stepsOf(15, 5).(steps(return ! ReadableStreamCancel(source, destClosed)), destClosed)
+          else return ? stepsOf(15, 6).(destClosed)
+      let shutdownWithAnAction = closure(action, optional originalError)
+        if shuttingDown is true then return ~unused~
+        set shuttingDown = true
+        if dest.[[state]] is "writable" and ! WritableStreamCloseQueuedOrInFlight(dest) is false then
+          perform ? WriteWhatWasRead(pipe)
+          perform ? WhenEveryChunkIsWritten(pipe, rest()); return ~unused~
+        let p = ? action.()
+        perform ? UponFulfillment(p, steps(given rest whatItIsGiven: if originalError is present then perform ? stepsOf(15, 7).(originalError) else perform ? stepsOf(15, 7).()))
+        perform ? UponRejection(p, steps(given newError: perform ? stepsOf(15, 7).(newError)))
+      let shutdown = closure(optional error)
+        if shuttingDown is true then return ~unused~
+        set shuttingDown = true
+        if dest.[[state]] is "writable" and ! WritableStreamCloseQueuedOrInFlight(dest) is false then
+          perform ? WriteWhatWasRead(pipe)
+          perform ? WhenEveryChunkIsWritten(pipe, rest()); return ~unused~
+        if error is present then perform ? stepsOf(15, 7).(error) else perform ? stepsOf(15, 7).()
+      let finalize = closure(optional error)
+        perform ! WritableStreamDefaultWriterRelease(writer)
+        if reader is an Object with slot [[ReadableStreamBYOBReader]] then perform ! ReadableStreamBYOBReaderRelease(reader)
+        else perform ! ReadableStreamDefaultReaderRelease(reader)
+        if signal is not undefined then perform RemoveAnAbortAlgorithm(abortAlgorithm, signal)
+        if error is present then perform Reject(promise, error)
+        else perform Resolve(promise, undefined)
+    return promise
+
+clause readable-stream-tee: ReadableStreamTee(_stream_, _cloneForBranch2_) will tee a given readable stream. The second argument, _cloneForBranch2_, governs whether or not the data from the original stream will be cloned (using HTML's serializable objects framework) before appearing in the second of the returned branches. This is useful for scenarios where both branches are to be consumed in such a way that they might otherwise interfere with each other, such as by transferring their chunks. However, it does introduce a noticeable asymmetry between the two branches, and limits the possible chunks to serializable ones. If _stream_ is a readable byte stream, then _cloneForBranch2_ is ignored and chunks are cloned unconditionally. It performs the following steps:
+
+  operation ReadableStreamTee(stream, cloneForBranch2): normal | throw
+    assert stream is an Object with slot [[ReadableStream]]
+    assert cloneForBranch2 is a Boolean
+    if stream.[[controller]] is an Object with slot [[ReadableByteStreamController]] then return ? ReadableByteStreamTee(stream)
+    return ? ReadableStreamDefaultTee(stream, cloneForBranch2)
+
+clause abstract-opdef-readablestreamdefaulttee: ReadableStreamDefaultTee(_stream_, _cloneForBranch2_) performs the following steps:
+
+  operation ReadableStreamDefaultTee(stream, cloneForBranch2): normal | throw
+    assert stream is an Object with slot [[ReadableStream]]
+    assert cloneForBranch2 is a Boolean
+    let reader = ? AcquireReadableStreamDefaultReader(stream)
+    let reading = false
+    let readAgain = false
+    let canceled1 = false
+    let canceled2 = false
+    let reason1 = undefined
+    let reason2 = undefined
+    let branch1 = undefined
+    let branch2 = undefined
+    let cancelPromise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let pullAlgorithm = closure()
+      if reading is true then
+        set readAgain = true
+        return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+      set reading = true
+      let readRequest = new read request { } and then
+        set readRequest.[[chunk steps]] = closure(chunk)
+          perform QueueAMicrotask(closure())
+            set readAgain = false
+            let chunk1 = chunk; let chunk2 = chunk
+            if canceled2 is false and cloneForBranch2 is true then
+              let cloneResult = Completion(StructuredClone(chunk2))
+              if cloneResult is a throw then
+                perform ! ReadableStreamDefaultControllerError(branch1.[[controller]], cloneResult.[[Value]])
+                perform ! ReadableStreamDefaultControllerError(branch2.[[controller]], cloneResult.[[Value]])
+                perform Resolve(cancelPromise, ! ReadableStreamCancel(stream, cloneResult.[[Value]]))
+                return ~unused~
+              else set chunk2 = cloneResult.[[Value]]
+            if canceled1 is false then perform ! ReadableStreamDefaultControllerEnqueue(branch1.[[controller]], chunk1)
+            if canceled2 is false then perform ! ReadableStreamDefaultControllerEnqueue(branch2.[[controller]], chunk2)
+            set reading = false
+            if readAgain is true then perform pullAlgorithm.()
+        set readRequest.[[close steps]] = closure()
+          set reading = false
+          if canceled1 is false then perform ! ReadableStreamDefaultControllerClose(branch1.[[controller]])
+          if canceled2 is false then perform ! ReadableStreamDefaultControllerClose(branch2.[[controller]])
+          if canceled1 is false or canceled2 is false then perform Resolve(cancelPromise, undefined)
+        set readRequest.[[error steps]] = closure(rest whatItIsGiven)
+          set reading = false
+      perform ! ReadableStreamDefaultReaderRead(reader, readRequest)
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let cancel1Algorithm = closure(reason)
+      set canceled1 = true
+      set reason1 = reason
+      if canceled2 is true then
+        let compositeReason = CreateArrayFromList(« reason1, reason2 »)
+        let cancelResult = ! ReadableStreamCancel(stream, compositeReason)
+        perform Resolve(cancelPromise, cancelResult)
+      return cancelPromise
+    let cancel2Algorithm = closure(reason)
+      set canceled2 = true
+      set reason2 = reason
+      if canceled1 is true then
+        let compositeReason = CreateArrayFromList(« reason1, reason2 »)
+        let cancelResult = ! ReadableStreamCancel(stream, compositeReason)
+        perform Resolve(cancelPromise, cancelResult)
+      return cancelPromise
+    let startAlgorithm = steps(return undefined)
+    set branch1 = ! CreateReadableStream(startAlgorithm, pullAlgorithm, cancel1Algorithm)
+    set branch2 = ! CreateReadableStream(startAlgorithm, pullAlgorithm, cancel2Algorithm)
+    perform ? UponRejection(reader.[[closedPromise]], closure(r))
+      perform ! ReadableStreamDefaultControllerError(branch1.[[controller]], r)
+      perform ! ReadableStreamDefaultControllerError(branch2.[[controller]], r)
+      if canceled1 is false or canceled2 is false then perform Resolve(cancelPromise, undefined)
+    return « branch1, branch2 »
+
+clause abstract-opdef-readablebytestreamtee: ReadableByteStreamTee(_stream_) performs the following steps:
+
+  operation ReadableByteStreamTee(stream): normal | throw
+    assert stream is an Object with slot [[ReadableStream]]
+    assert stream.[[controller]] is an Object with slot [[ReadableByteStreamController]]
+    let reader = ? AcquireReadableStreamDefaultReader(stream)
+    let reading = false
+    let readAgainForBranch1 = false
+    let readAgainForBranch2 = false
+    let canceled1 = false
+    let canceled2 = false
+    let reason1 = undefined
+    let reason2 = undefined
+    let branch1 = undefined
+    let branch2 = undefined
+    let cancelPromise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let forwardReaderError = closure(thisReader)
+      perform ? UponRejection(thisReader.[[closedPromise]], closure(r))
+        if thisReader is not reader then return ~unused~
+        perform ! ReadableByteStreamControllerError(branch1.[[controller]], r)
+        perform ! ReadableByteStreamControllerError(branch2.[[controller]], r)
+        if canceled1 is false or canceled2 is false then perform Resolve(cancelPromise, undefined)
+    let pullWithDefaultReader = closure()
+      if reader is an Object with slot [[ReadableStreamBYOBReader]] then
+        assert #isEmpty(reader.[[readIntoRequests]])
+        perform ! ReadableStreamBYOBReaderRelease(reader)
+        set reader = ! AcquireReadableStreamDefaultReader(stream)
+        perform forwardReaderError.(reader)
+      let readRequest = new read request { } and then
+        set readRequest.[[chunk steps]] = closure(chunk)
+          perform QueueAMicrotask(closure())
+            set readAgainForBranch1 = false
+            set readAgainForBranch2 = false
+            let chunk1 = chunk; let chunk2 = chunk
+            if canceled1 is false and canceled2 is false then
+              let cloneResult = Completion(CloneAsUint8Array(chunk))
+              if cloneResult is a throw then
+                perform ! ReadableByteStreamControllerError(branch1.[[controller]], cloneResult.[[Value]])
+                perform ! ReadableByteStreamControllerError(branch2.[[controller]], cloneResult.[[Value]])
+                perform Resolve(cancelPromise, ! ReadableStreamCancel(stream, cloneResult.[[Value]]))
+                return ~unused~
+              else set chunk2 = cloneResult.[[Value]]
+            if canceled1 is false then perform ! ReadableByteStreamControllerEnqueue(branch1.[[controller]], chunk1)
+            if canceled2 is false then perform ! ReadableByteStreamControllerEnqueue(branch2.[[controller]], chunk2)
+            set reading = false
+            if readAgainForBranch1 is true then perform pull1Algorithm.()
+            else if readAgainForBranch2 is true then perform pull2Algorithm.()
+        set readRequest.[[close steps]] = closure()
+          set reading = false
+          if canceled1 is false then perform ! ReadableByteStreamControllerClose(branch1.[[controller]])
+          if canceled2 is false then perform ! ReadableByteStreamControllerClose(branch2.[[controller]])
+          if not #isEmpty(branch1.[[controller]].[[pendingPullIntos]]) then perform ! ReadableByteStreamControllerRespond(branch1.[[controller]], 0)
+          if not #isEmpty(branch2.[[controller]].[[pendingPullIntos]]) then perform ! ReadableByteStreamControllerRespond(branch2.[[controller]], 0)
+          if canceled1 is false or canceled2 is false then perform Resolve(cancelPromise, undefined)
+        set readRequest.[[error steps]] = closure(rest whatItIsGiven)
+          set reading = false
+      perform ! ReadableStreamDefaultReaderRead(reader, readRequest)
+    let pullWithBYOBReader = closure(view, forBranch2)
+      if reader is an Object with slot [[ReadableStreamDefaultReader]] then
+        assert #isEmpty(reader.[[readRequests]])
+        perform ! ReadableStreamDefaultReaderRelease(reader)
+        set reader = ! AcquireReadableStreamBYOBReader(stream)
+        perform forwardReaderError.(reader)
+      if forBranch2 is true then let byobBranch = branch2 else let byobBranch = branch1
+      if forBranch2 is false then let otherBranch = branch2 else let otherBranch = branch1
+      let readIntoRequest = new read into request { } and then
+        set readIntoRequest.[[chunk steps]] = closure(chunk)
+          perform QueueAMicrotask(closure())
+            set readAgainForBranch1 = false
+            set readAgainForBranch2 = false
+            if forBranch2 is true then let byobCanceled = canceled2 else let byobCanceled = canceled1
+            if forBranch2 is false then let otherCanceled = canceled2 else let otherCanceled = canceled1
+            if otherCanceled is false then
+              let cloneResult = Completion(CloneAsUint8Array(chunk))
+              if cloneResult is a throw then
+                perform ! ReadableByteStreamControllerError(byobBranch.[[controller]], cloneResult.[[Value]])
+                perform ! ReadableByteStreamControllerError(otherBranch.[[controller]], cloneResult.[[Value]])
+                perform Resolve(cancelPromise, ! ReadableStreamCancel(stream, cloneResult.[[Value]]))
+                return ~unused~
+              else let clonedChunk = cloneResult.[[Value]]
+              if byobCanceled is false then perform ! ReadableByteStreamControllerRespondWithNewView(byobBranch.[[controller]], chunk)
+              perform ! ReadableByteStreamControllerEnqueue(otherBranch.[[controller]], clonedChunk)
+            else if byobCanceled is false then perform ! ReadableByteStreamControllerRespondWithNewView(byobBranch.[[controller]], chunk)
+            set reading = false
+            if readAgainForBranch1 is true then perform pull1Algorithm.()
+            else if readAgainForBranch2 is true then perform pull2Algorithm.()
+        set readIntoRequest.[[close steps]] = closure(chunk)
+          set reading = false
+          if forBranch2 is true then let byobCanceled = canceled2 else let byobCanceled = canceled1
+          if forBranch2 is false then let otherCanceled = canceled2 else let otherCanceled = canceled1
+          if byobCanceled is false then perform ! ReadableByteStreamControllerClose(byobBranch.[[controller]])
+          if otherCanceled is false then perform ! ReadableByteStreamControllerClose(otherBranch.[[controller]])
+          if chunk is not undefined then
+            assert chunk.[[ByteLength]] is 0
+            if byobCanceled is false then perform ! ReadableByteStreamControllerRespondWithNewView(byobBranch.[[controller]], chunk)
+            if otherCanceled is false and not #isEmpty(otherBranch.[[controller]].[[pendingPullIntos]]) then perform ! ReadableByteStreamControllerRespond(otherBranch.[[controller]], 0)
+          if byobCanceled is false or otherCanceled is false then perform Resolve(cancelPromise, undefined)
+        set readIntoRequest.[[error steps]] = closure(rest whatItIsGiven)
+          set reading = false
+      perform ! ReadableStreamBYOBReaderRead(reader, view, 1, readIntoRequest)
+    let pull1Algorithm = closure()
+      if reading is true then
+        set readAgainForBranch1 = true
+        return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+      set reading = true
+      let byobRequest = ! ReadableByteStreamControllerGetBYOBRequest(branch1.[[controller]])
+      if byobRequest is null then perform pullWithDefaultReader.()
+      else perform pullWithBYOBReader.(byobRequest.[[view]], false)
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let pull2Algorithm = closure()
+      if reading is true then
+        set readAgainForBranch2 = true
+        return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+      set reading = true
+      let byobRequest = ! ReadableByteStreamControllerGetBYOBRequest(branch2.[[controller]])
+      if byobRequest is null then perform pullWithDefaultReader.()
+      else perform pullWithBYOBReader.(byobRequest.[[view]], true)
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let cancel1Algorithm = closure(reason)
+      set canceled1 = true
+      set reason1 = reason
+      if canceled2 is true then
+        let compositeReason = CreateArrayFromList(« reason1, reason2 »)
+        let cancelResult = ! ReadableStreamCancel(stream, compositeReason)
+        perform Resolve(cancelPromise, cancelResult)
+      return cancelPromise
+    let cancel2Algorithm = closure(reason)
+      set canceled2 = true
+      set reason2 = reason
+      if canceled1 is true then
+        let compositeReason = CreateArrayFromList(« reason1, reason2 »)
+        let cancelResult = ! ReadableStreamCancel(stream, compositeReason)
+        perform Resolve(cancelPromise, cancelResult)
+      return cancelPromise
+    let startAlgorithm = steps(return undefined)
+    set branch1 = ! CreateReadableByteStream(startAlgorithm, pull1Algorithm, cancel1Algorithm)
+    set branch2 = ! CreateReadableByteStream(startAlgorithm, pull2Algorithm, cancel2Algorithm)
+    perform forwardReaderError.(reader)
+    return « branch1, branch2 »
+
+clause readable-stream-add-read-into-request: ReadableStreamAddReadIntoRequest(_stream_, _readRequest_) performs the following steps:
+
+  operation ReadableStreamAddReadIntoRequest(stream, readRequest): normal | throw
+    assert stream.[[reader]] is an Object with slot [[ReadableStreamBYOBReader]]
+    assert stream.[[state]] is one of ("readable", "closed")
+    #append(readRequest, stream.[[reader]].[[readIntoRequests]])
+
+clause readable-stream-add-read-request: ReadableStreamAddReadRequest(_stream_, _readRequest_) performs the following steps:
+
+  operation ReadableStreamAddReadRequest(stream, readRequest): normal | throw
+    assert stream.[[reader]] is an Object with slot [[ReadableStreamDefaultReader]]
+    assert stream.[[state]] is "readable"
+    #append(readRequest, stream.[[reader]].[[readRequests]])
+
+clause readable-stream-cancel: ReadableStreamCancel(_stream_, _reason_) performs the following steps:
+
+  operation ReadableStreamCancel(stream, reason): normal | throw
+    set stream.[[disturbed]] = true
+    if stream.[[state]] is "closed" then return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    if stream.[[state]] is "errored" then return ? APromiseRejectedWith(stream.[[storedError]], stream.[[Realm]])
+    perform ! ReadableStreamClose(stream)
+    let reader = stream.[[reader]]
+    if reader is not undefined and reader is an Object with slot [[ReadableStreamBYOBReader]] then
+      let readIntoRequests = reader.[[readIntoRequests]]
+      set reader.[[readIntoRequests]] = « »
+      for each readIntoRequest in readIntoRequests
+        perform readIntoRequest.[[close steps]].(undefined)
+    let sourceCancelPromise = ! stream.[[controller]].[[CancelSteps]](reason)
+    return ? React(sourceCancelPromise, steps(given optional value: return undefined))
+
+clause readable-stream-close: ReadableStreamClose(_stream_) performs the following steps:
+
+  operation ReadableStreamClose(stream): normal | throw
+    assert stream.[[state]] is "readable"
+    set stream.[[state]] = "closed"
+    let reader = stream.[[reader]]
+    if reader is undefined then return ~unused~
+    perform Resolve(reader.[[closedPromise]], undefined)
+    if reader is an Object with slot [[ReadableStreamDefaultReader]] then
+      let readRequests = reader.[[readRequests]]
+      set reader.[[readRequests]] = « »
+      for each readRequest in readRequests
+        perform readRequest.[[close steps]].()
+
+clause readable-stream-error: ReadableStreamError(_stream_, _e_) performs the following steps:
+
+  operation ReadableStreamError(stream, e): normal | throw
+    assert stream.[[state]] is "readable"
+    set stream.[[state]] = "errored"
+    set stream.[[storedError]] = e
+    let reader = stream.[[reader]]
+    if reader is undefined then return ~unused~
+    perform Reject(reader.[[closedPromise]], e)
+    set reader.[[closedPromise]].[[Promise]].[[PromiseIsHandled]] = true
+    if reader is an Object with slot [[ReadableStreamDefaultReader]] then
+      perform ! ReadableStreamDefaultReaderErrorReadRequests(reader, e)
+    else
+      assert reader is an Object with slot [[ReadableStreamBYOBReader]]
+      perform ! ReadableStreamBYOBReaderErrorReadIntoRequests(reader, e)
+
+clause readable-stream-fulfill-read-into-request: ReadableStreamFulfillReadIntoRequest(_stream_, _chunk_, _done_) performs the following steps:
+
+  operation ReadableStreamFulfillReadIntoRequest(stream, chunk, done): normal | throw
+    assert ! ReadableStreamHasBYOBReader(stream) is true
+    let reader = stream.[[reader]]
+    assert not #isEmpty(reader.[[readIntoRequests]])
+    let readIntoRequest = reader.[[readIntoRequests]][0]
+    #remove(readIntoRequest, reader.[[readIntoRequests]])
+    if done is true then perform readIntoRequest.[[close steps]].(chunk)
+    else perform readIntoRequest.[[chunk steps]].(chunk)
+
+clause readable-stream-fulfill-read-request: ReadableStreamFulfillReadRequest(_stream_, _chunk_, _done_) performs the following steps:
+
+  operation ReadableStreamFulfillReadRequest(stream, chunk, done): normal | throw
+    assert ! ReadableStreamHasDefaultReader(stream) is true
+    let reader = stream.[[reader]]
+    assert not #isEmpty(reader.[[readRequests]])
+    let readRequest = reader.[[readRequests]][0]
+    #remove(readRequest, reader.[[readRequests]])
+    if done is true then perform readRequest.[[close steps]].()
+    else perform readRequest.[[chunk steps]].(chunk)
+
+clause readable-stream-get-num-read-into-requests: ReadableStreamGetNumReadIntoRequests(_stream_) performs the following steps:
+
+  operation ReadableStreamGetNumReadIntoRequests(stream): normal | throw
+    assert ! ReadableStreamHasBYOBReader(stream) is true
+    return #listLength(stream.[[reader]].[[readIntoRequests]])
+
+clause readable-stream-get-num-read-requests: ReadableStreamGetNumReadRequests(_stream_) performs the following steps:
+
+  operation ReadableStreamGetNumReadRequests(stream): normal | throw
+    assert ! ReadableStreamHasDefaultReader(stream) is true
+    return #listLength(stream.[[reader]].[[readRequests]])
+
+clause readable-stream-has-byob-reader: ReadableStreamHasBYOBReader(_stream_) performs the following steps:
+
+  operation ReadableStreamHasBYOBReader(stream): normal | throw
+    let reader = stream.[[reader]]
+    if reader is undefined then return false
+    if reader is an Object with slot [[ReadableStreamBYOBReader]] then return true
+    return false
+
+clause readable-stream-has-default-reader: ReadableStreamHasDefaultReader(_stream_) performs the following steps:
+
+  operation ReadableStreamHasDefaultReader(stream): normal | throw
+    let reader = stream.[[reader]]
+    if reader is undefined then return false
+    if reader is an Object with slot [[ReadableStreamDefaultReader]] then return true
+    return false
+
+clause readable-stream-reader-generic-cancel: ReadableStreamReaderGenericCancel(_reader_, _reason_) performs the following steps:
+
+  operation ReadableStreamReaderGenericCancel(reader, reason): normal | throw
+    let stream = reader.[[stream]]
+    assert stream is not undefined
+    return ! ReadableStreamCancel(stream, reason)
+
+clause readable-stream-reader-generic-initialize: ReadableStreamReaderGenericInitialize(_reader_, _stream_) performs the following steps:
+
+  operation ReadableStreamReaderGenericInitialize(reader, stream): normal | throw
+    set reader.[[stream]] = stream
+    set stream.[[reader]] = reader
+    if stream.[[state]] is "readable" then
+      set reader.[[closedPromise]] = ? ANewPromise(reader.[[Realm]])
+    else if stream.[[state]] is "closed" then
+      set reader.[[closedPromise]] = ? APromiseResolvedWith(undefined, reader.[[Realm]])
+    else
+      assert stream.[[state]] is "errored"
+      set reader.[[closedPromise]] = ? APromiseRejectedWith(stream.[[storedError]], reader.[[Realm]])
+      set reader.[[closedPromise]].[[Promise]].[[PromiseIsHandled]] = true
+
+clause readable-stream-reader-generic-release: ReadableStreamReaderGenericRelease(_reader_) performs the following steps:
+
+  operation ReadableStreamReaderGenericRelease(reader): normal | throw
+    let stream = reader.[[stream]]
+    assert stream is not undefined
+    assert stream.[[reader]] is reader
+    if stream.[[state]] is "readable" then perform Reject(reader.[[closedPromise]], #newError(~TypeError~))
+    else set reader.[[closedPromise]] = ? APromiseRejectedWith(#newError(~TypeError~), reader.[[Realm]])
+    set reader.[[closedPromise]].[[Promise]].[[PromiseIsHandled]] = true
+    perform ! stream.[[controller]].[[ReleaseSteps]]()
+    set stream.[[reader]] = undefined
+    set reader.[[stream]] = undefined
+
+clause abstract-opdef-readablestreambyobreadererrorreadintorequests: ReadableStreamBYOBReaderErrorReadIntoRequests(_reader_, _e_) performs the following steps:
+
+  operation ReadableStreamBYOBReaderErrorReadIntoRequests(reader, e): normal | throw
+    let readIntoRequests = reader.[[readIntoRequests]]
+    set reader.[[readIntoRequests]] = « »
+    for each readIntoRequest in readIntoRequests
+      perform readIntoRequest.[[error steps]].(e)
+
+clause readable-stream-byob-reader-read: ReadableStreamBYOBReaderRead(_reader_, _view_, _min_, _readIntoRequest_) performs the following steps:
+
+  operation ReadableStreamBYOBReaderRead(reader, view, min, readIntoRequest): normal | throw
+    let stream = reader.[[stream]]
+    assert stream is not undefined
+    set stream.[[disturbed]] = true
+    if stream.[[state]] is "errored" then perform readIntoRequest.[[error steps]].(stream.[[storedError]])
+    else perform ! ReadableByteStreamControllerPullInto(stream.[[controller]], view, min, readIntoRequest)
+
+clause abstract-opdef-readablestreambyobreaderrelease: ReadableStreamBYOBReaderRelease(_reader_) performs the following steps:
+
+  operation ReadableStreamBYOBReaderRelease(reader): normal | throw
+    perform ! ReadableStreamReaderGenericRelease(reader)
+    let e = #newError(~TypeError~)
+    perform ! ReadableStreamBYOBReaderErrorReadIntoRequests(reader, e)
+
+clause abstract-opdef-readablestreamdefaultreadererrorreadrequests: ReadableStreamDefaultReaderErrorReadRequests(_reader_, _e_) performs the following steps:
+
+  operation ReadableStreamDefaultReaderErrorReadRequests(reader, e): normal | throw
+    let readRequests = reader.[[readRequests]]
+    set reader.[[readRequests]] = « »
+    for each readRequest in readRequests
+      perform readRequest.[[error steps]].(e)
+
+clause readable-stream-default-reader-read: ReadableStreamDefaultReaderRead(_reader_, _readRequest_) performs the following steps:
+
+  operation ReadableStreamDefaultReaderRead(reader, readRequest): normal | throw
+    let stream = reader.[[stream]]
+    assert stream is not undefined
+    set stream.[[disturbed]] = true
+    if stream.[[state]] is "closed" then perform readRequest.[[close steps]].()
+    else if stream.[[state]] is "errored" then perform readRequest.[[error steps]].(stream.[[storedError]])
+    else
+      assert stream.[[state]] is "readable"
+      perform ! stream.[[controller]].[[PullSteps]](readRequest)
+
+clause abstract-opdef-readablestreamdefaultreaderrelease: ReadableStreamDefaultReaderRelease(_reader_) performs the following steps:
+
+  operation ReadableStreamDefaultReaderRelease(reader): normal | throw
+    perform ! ReadableStreamReaderGenericRelease(reader)
+    let e = #newError(~TypeError~)
+    perform ! ReadableStreamDefaultReaderErrorReadRequests(reader, e)
+
+clause set-up-readable-stream-byob-reader: SetUpReadableStreamBYOBReader(_reader_, _stream_) performs the following steps:
+
+  operation SetUpReadableStreamBYOBReader(reader, stream): normal | throw
+    if ! IsReadableStreamLocked(stream) is true then throw TypeError
+    if stream.[[controller]] is not an Object with slot [[ReadableByteStreamController]] then throw TypeError
+    perform ! ReadableStreamReaderGenericInitialize(reader, stream)
+    set reader.[[readIntoRequests]] = « »
+
+clause set-up-readable-stream-default-reader: SetUpReadableStreamDefaultReader(_reader_, _stream_) performs the following steps:
+
+  operation SetUpReadableStreamDefaultReader(reader, stream): normal | throw
+    if ! IsReadableStreamLocked(stream) is true then throw TypeError
+    perform ! ReadableStreamReaderGenericInitialize(reader, stream)
+    set reader.[[readRequests]] = « »
+
+clause readable-stream-default-controller-call-pull-if-needed: ReadableStreamDefaultControllerCallPullIfNeeded(_controller_) performs the following steps:
+
+  operation ReadableStreamDefaultControllerCallPullIfNeeded(controller): normal | throw
+    let shouldPull = ! ReadableStreamDefaultControllerShouldCallPull(controller)
+    if shouldPull is false then return ~unused~
+    if controller.[[pulling]] is true then
+      set controller.[[pullAgain]] = true
+      return ~unused~
+    assert controller.[[pullAgain]] is false
+    set controller.[[pulling]] = true
+    let pullPromise = ? controller.[[pullAlgorithm]].()
+    perform ? UponFulfillment(pullPromise, closure(rest whatItIsGiven))
+      set controller.[[pulling]] = false
+      if controller.[[pullAgain]] is true then
+        set controller.[[pullAgain]] = false
+        perform ! ReadableStreamDefaultControllerCallPullIfNeeded(controller)
+    perform ? UponRejection(pullPromise, closure(e))
+      perform ! ReadableStreamDefaultControllerError(controller, e)
+
+clause readable-stream-default-controller-should-call-pull: ReadableStreamDefaultControllerShouldCallPull(_controller_) performs the following steps:
+
+  operation ReadableStreamDefaultControllerShouldCallPull(controller): normal | throw
+    let stream = controller.[[stream]]
+    if ! ReadableStreamDefaultControllerCanCloseOrEnqueue(controller) is false then return false
+    if controller.[[started]] is false then return false
+    if ! IsReadableStreamLocked(stream) is true and ! ReadableStreamGetNumReadRequests(stream) > 0 then return true
+    let desiredSize = ! ReadableStreamDefaultControllerGetDesiredSize(controller)
+    assert desiredSize is not null
+    if desiredSize > 0 then return true
+    return false
+
+clause readable-stream-default-controller-clear-algorithms: ReadableStreamDefaultControllerClearAlgorithms(_controller_) is called once the stream is closed or errored and the algorithms will not be executed any more. By removing the algorithm references it permits the underlying source object to be garbage collected even if the `ReadableStream` itself is still referenced. It performs the following steps:
+
+  operation ReadableStreamDefaultControllerClearAlgorithms(controller): normal | throw
+    set controller.[[pullAlgorithm]] = undefined
+    set controller.[[cancelAlgorithm]] = undefined
+    set controller.[[strategySizeAlgorithm]] = undefined
+
+clause readable-stream-default-controller-close: ReadableStreamDefaultControllerClose(_controller_) performs the following steps:
+
+  operation ReadableStreamDefaultControllerClose(controller): normal | throw
+    if ! ReadableStreamDefaultControllerCanCloseOrEnqueue(controller) is false then return ~unused~
+    let stream = controller.[[stream]]
+    set controller.[[closeRequested]] = true
+    if #isEmpty(controller.[[queue]]) then
+      perform ! ReadableStreamDefaultControllerClearAlgorithms(controller)
+      perform ! ReadableStreamClose(stream)
+
+clause readable-stream-default-controller-enqueue: ReadableStreamDefaultControllerEnqueue(_controller_, _chunk_) performs the following steps:
+
+  operation ReadableStreamDefaultControllerEnqueue(controller, chunk): normal | throw
+    if ! ReadableStreamDefaultControllerCanCloseOrEnqueue(controller) is false then return ~unused~
+    let stream = controller.[[stream]]
+    if ! IsReadableStreamLocked(stream) is true and ! ReadableStreamGetNumReadRequests(stream) > 0 then perform ! ReadableStreamFulfillReadRequest(stream, chunk, false)
+    else
+      let result = Completion(controller.[[strategySizeAlgorithm]].(chunk))
+      if result is a throw then
+        perform ! ReadableStreamDefaultControllerError(controller, result.[[Value]])
+        return result
+      let chunkSize = result.[[Value]]
+      let enqueueResult = Completion(EnqueueValueWithSize(controller, chunk, chunkSize))
+      if enqueueResult is a throw then
+        perform ! ReadableStreamDefaultControllerError(controller, enqueueResult.[[Value]])
+        return enqueueResult
+    perform ! ReadableStreamDefaultControllerCallPullIfNeeded(controller)
+
+clause readable-stream-default-controller-error: ReadableStreamDefaultControllerError(_controller_, _e_) performs the following steps:
+
+  operation ReadableStreamDefaultControllerError(controller, e): normal | throw
+    let stream = controller.[[stream]]
+    if stream.[[state]] is not "readable" then return ~unused~
+    perform ! ResetQueue(controller)
+    perform ! ReadableStreamDefaultControllerClearAlgorithms(controller)
+    perform ! ReadableStreamError(stream, e)
+
+clause readable-stream-default-controller-get-desired-size: ReadableStreamDefaultControllerGetDesiredSize(_controller_) performs the following steps:
+
+  operation ReadableStreamDefaultControllerGetDesiredSize(controller): normal | throw
+    let state = controller.[[stream]].[[state]]
+    if state is "errored" then return null
+    if state is "closed" then return 0
+    return controller.[[strategyHWM]] - controller.[[queueTotalSize]]
+
+clause rs-default-controller-has-backpressure: ReadableStreamDefaultControllerHasBackpressure(_controller_) is used in the implementation of `TransformStream`. It performs the following steps:
+
+  operation ReadableStreamDefaultControllerHasBackpressure(controller): normal | throw
+    if ! ReadableStreamDefaultControllerShouldCallPull(controller) is true then return false
+    else return true
+
+clause readable-stream-default-controller-can-close-or-enqueue: ReadableStreamDefaultControllerCanCloseOrEnqueue(_controller_) performs the following steps:
+
+  operation ReadableStreamDefaultControllerCanCloseOrEnqueue(controller): normal | throw
+    let state = controller.[[stream]].[[state]]
+    if controller.[[closeRequested]] is false and state is "readable" then return true
+    else return false
+
+clause set-up-readable-stream-default-controller: SetUpReadableStreamDefaultController(_stream_, _controller_, _startAlgorithm_, _pullAlgorithm_, _cancelAlgorithm_, _highWaterMark_, _sizeAlgorithm_) performs the following steps:
+
+  operation SetUpReadableStreamDefaultController(stream, controller, startAlgorithm, pullAlgorithm, cancelAlgorithm, highWaterMark, sizeAlgorithm): normal | throw
+    assert stream.[[controller]] is undefined
+    set controller.[[stream]] = stream
+    perform ! ResetQueue(controller)
+    set controller.[[started]] = false; set controller.[[closeRequested]] = false; set controller.[[pullAgain]] = false; set controller.[[pulling]] = false
+    set controller.[[strategySizeAlgorithm]] = sizeAlgorithm; set controller.[[strategyHWM]] = highWaterMark
+    set controller.[[pullAlgorithm]] = pullAlgorithm
+    set controller.[[cancelAlgorithm]] = cancelAlgorithm
+    set stream.[[controller]] = controller
+    let startResult = ? startAlgorithm.()
+    let startPromise = ? APromiseResolvedWith(startResult, TheRealmOfTheObjectOperatedOn())
+    perform ? UponFulfillment(startPromise, closure(rest whatItIsGiven))
+      set controller.[[started]] = true
+      assert controller.[[pulling]] is false
+      assert controller.[[pullAgain]] is false
+      perform ! ReadableStreamDefaultControllerCallPullIfNeeded(controller)
+    perform ? UponRejection(startPromise, closure(r))
+      perform ! ReadableStreamDefaultControllerError(controller, r)
+
+clause set-up-readable-stream-default-controller-from-underlying-source: SetUpReadableStreamDefaultControllerFromUnderlyingSource(_stream_, _underlyingSource_, _underlyingSourceDict_, _highWaterMark_, _sizeAlgorithm_) performs the following steps:
+
+  operation SetUpReadableStreamDefaultControllerFromUnderlyingSource(stream, underlyingSource, underlyingSourceDict, highWaterMark, sizeAlgorithm): normal | throw
+    let controller = NewObject(TheInterface("ReadableStreamDefaultController"))
+    let startAlgorithm = steps(return undefined)
+    let pullAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    let cancelAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    if Exists(underlyingSourceDict, "start") is true then set startAlgorithm = steps(return ? InvokeACallbackFunction(underlyingSourceDict["start"], « controller », TheExceptionBehaviorWhenNoneIsSaid(underlyingSourceDict["start"]), underlyingSource))
+    if Exists(underlyingSourceDict, "pull") is true then set pullAlgorithm = steps(return ? InvokeACallbackFunction(underlyingSourceDict["pull"], « controller », TheExceptionBehaviorWhenNoneIsSaid(underlyingSourceDict["pull"]), underlyingSource))
+    if Exists(underlyingSourceDict, "cancel") is true then set cancelAlgorithm = steps(given reason: return ? InvokeACallbackFunction(underlyingSourceDict["cancel"], « reason », TheExceptionBehaviorWhenNoneIsSaid(underlyingSourceDict["cancel"]), underlyingSource))
+    perform ? SetUpReadableStreamDefaultController(stream, controller, startAlgorithm, pullAlgorithm, cancelAlgorithm, highWaterMark, sizeAlgorithm)
+
+clause readable-byte-stream-controller-call-pull-if-needed: ReadableByteStreamControllerCallPullIfNeeded(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerCallPullIfNeeded(controller): normal | throw
+    let shouldPull = ! ReadableByteStreamControllerShouldCallPull(controller)
+    if shouldPull is false then return ~unused~
+    if controller.[[pulling]] is true then
+      set controller.[[pullAgain]] = true
+      return ~unused~
+    assert controller.[[pullAgain]] is false
+    set controller.[[pulling]] = true
+    let pullPromise = ? controller.[[pullAlgorithm]].()
+    perform ? UponFulfillment(pullPromise, closure(rest whatItIsGiven))
+      set controller.[[pulling]] = false
+      if controller.[[pullAgain]] is true then
+        set controller.[[pullAgain]] = false
+        perform ! ReadableByteStreamControllerCallPullIfNeeded(controller)
+    perform ? UponRejection(pullPromise, closure(e))
+      perform ! ReadableByteStreamControllerError(controller, e)
+
+clause readable-byte-stream-controller-clear-algorithms: ReadableByteStreamControllerClearAlgorithms(_controller_) is called once the stream is closed or errored and the algorithms will not be executed any more. By removing the algorithm references it permits the underlying byte source object to be garbage collected even if the `ReadableStream` itself is still referenced. It performs the following steps:
+
+  operation ReadableByteStreamControllerClearAlgorithms(controller): normal | throw
+    set controller.[[pullAlgorithm]] = undefined
+    set controller.[[cancelAlgorithm]] = undefined
+
+clause readable-byte-stream-controller-clear-pending-pull-intos: ReadableByteStreamControllerClearPendingPullIntos(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerClearPendingPullIntos(controller): normal | throw
+    perform ! ReadableByteStreamControllerInvalidateBYOBRequest(controller)
+    set controller.[[pendingPullIntos]] = « »
+
+clause readable-byte-stream-controller-close: ReadableByteStreamControllerClose(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerClose(controller): normal | throw
+    let stream = controller.[[stream]]
+    if controller.[[closeRequested]] is true or stream.[[state]] is not "readable" then return ~unused~
+    if controller.[[queueTotalSize]] > 0 then
+      set controller.[[closeRequested]] = true
+      return ~unused~
+    if not #isEmpty(controller.[[pendingPullIntos]]) then
+      let firstPendingPullInto = controller.[[pendingPullIntos]][0]
+      if firstPendingPullInto.[[bytes filled]] modulo firstPendingPullInto.[[element size]] is not 0 then
+        let e = #newError(~TypeError~)
+        perform ! ReadableByteStreamControllerError(controller, e)
+        return ThrowCompletion(e)
+    perform ! ReadableByteStreamControllerClearAlgorithms(controller)
+    perform ! ReadableStreamClose(stream)
+
+clause readable-byte-stream-controller-commit-pull-into-descriptor: ReadableByteStreamControllerCommitPullIntoDescriptor(_stream_, _pullIntoDescriptor_) performs the following steps:
+
+  operation ReadableByteStreamControllerCommitPullIntoDescriptor(stream, pullIntoDescriptor): normal | throw
+    assert stream.[[state]] is not "errored"
+    assert pullIntoDescriptor.[[reader type]] is not "none"
+    let done = false
+    if stream.[[state]] is "closed" then
+      assert pullIntoDescriptor.[[bytes filled]] modulo pullIntoDescriptor.[[element size]] is 0
+      set done = true
+    let filledView = ! ReadableByteStreamControllerConvertPullIntoDescriptor(pullIntoDescriptor)
+    if pullIntoDescriptor.[[reader type]] is "default" then
+      perform ! ReadableStreamFulfillReadRequest(stream, filledView, done)
+    else
+      assert pullIntoDescriptor.[[reader type]] is "byob"
+      perform ! ReadableStreamFulfillReadIntoRequest(stream, filledView, done)
+
+clause readable-byte-stream-controller-convert-pull-into-descriptor: ReadableByteStreamControllerConvertPullIntoDescriptor(_pullIntoDescriptor_) performs the following steps:
+
+  operation ReadableByteStreamControllerConvertPullIntoDescriptor(pullIntoDescriptor): normal | throw
+    let bytesFilled = pullIntoDescriptor.[[bytes filled]]
+    let elementSize = pullIntoDescriptor.[[element size]]
+    assert bytesFilled <= pullIntoDescriptor.[[byte length]]
+    assert bytesFilled modulo elementSize is 0
+    let buffer = ! TransferArrayBuffer(pullIntoDescriptor.[[buffer]])
+    return ! Construct(pullIntoDescriptor.[[view constructor]], « buffer, #toNumber(pullIntoDescriptor.[[byte offset]]), #toNumber(bytesFilled / elementSize) »)
+
+clause readable-byte-stream-controller-enqueue: ReadableByteStreamControllerEnqueue(_controller_, _chunk_) performs the following steps:
+
+  operation ReadableByteStreamControllerEnqueue(controller, chunk): normal | throw
+    let stream = controller.[[stream]]
+    if controller.[[closeRequested]] is true or stream.[[state]] is not "readable" then return ~unused~
+    let buffer = chunk.[[ViewedArrayBuffer]]
+    let byteOffset = chunk.[[ByteOffset]]
+    let byteLength = chunk.[[ByteLength]]
+    if IsDetachedBuffer(buffer) is true then throw TypeError
+    let transferredBuffer = ? TransferArrayBuffer(buffer)
+    if not #isEmpty(controller.[[pendingPullIntos]]) then
+      let firstPendingPullInto = controller.[[pendingPullIntos]][0]
+      if IsDetachedBuffer(firstPendingPullInto.[[buffer]]) is true then throw TypeError
+      perform ! ReadableByteStreamControllerInvalidateBYOBRequest(controller)
+      set firstPendingPullInto.[[buffer]] = ! TransferArrayBuffer(firstPendingPullInto.[[buffer]])
+      if firstPendingPullInto.[[reader type]] is "none" then perform ? ReadableByteStreamControllerEnqueueDetachedPullIntoToQueue(controller, firstPendingPullInto)
+    if ! ReadableStreamHasDefaultReader(stream) is true then
+      perform ! ReadableByteStreamControllerProcessReadRequestsUsingQueue(controller)
+      if ! ReadableStreamGetNumReadRequests(stream) is 0 then
+        assert #isEmpty(controller.[[pendingPullIntos]])
+        perform ! ReadableByteStreamControllerEnqueueChunkToQueue(controller, transferredBuffer, byteOffset, byteLength)
+      else
+        assert #isEmpty(controller.[[queue]])
+        if not #isEmpty(controller.[[pendingPullIntos]]) then
+          assert controller.[[pendingPullIntos]][0].[[reader type]] is "default"
+          perform ! ReadableByteStreamControllerShiftPendingPullInto(controller)
+        let transferredView = ! Construct(%Uint8Array%, « transferredBuffer, #toNumber(byteOffset), #toNumber(byteLength) »)
+        perform ! ReadableStreamFulfillReadRequest(stream, transferredView, false)
+    else if ! ReadableStreamHasBYOBReader(stream) is true then
+      perform ! ReadableByteStreamControllerEnqueueChunkToQueue(controller, transferredBuffer, byteOffset, byteLength)
+      let filledPullIntos = ! ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue(controller)
+      for each filledPullInto in filledPullIntos
+        perform ! ReadableByteStreamControllerCommitPullIntoDescriptor(stream, filledPullInto)
+    else
+      assert ! IsReadableStreamLocked(stream) is false
+      perform ! ReadableByteStreamControllerEnqueueChunkToQueue(controller, transferredBuffer, byteOffset, byteLength)
+    perform ! ReadableByteStreamControllerCallPullIfNeeded(controller)
+
+clause readable-byte-stream-controller-enqueue-chunk-to-queue: ReadableByteStreamControllerEnqueueChunkToQueue(_controller_, _buffer_, _byteOffset_, _byteLength_) performs the following steps:
+
+  operation ReadableByteStreamControllerEnqueueChunkToQueue(controller, buffer, byteOffset, byteLength): normal | throw
+    #append(new readable byte stream queue entry { [[buffer]]: buffer, [[byte offset]]: byteOffset, [[byte length]]: byteLength }, controller.[[queue]])
+    set controller.[[queueTotalSize]] = controller.[[queueTotalSize]] + byteLength
+
+clause abstract-opdef-readablebytestreamcontrollerenqueueclonedchunktoqueue: ReadableByteStreamControllerEnqueueClonedChunkToQueue(_controller_, _buffer_, _byteOffset_, _byteLength_) performs the following steps:
+
+  operation ReadableByteStreamControllerEnqueueClonedChunkToQueue(controller, buffer, byteOffset, byteLength): normal | throw
+    let cloneResult = Completion(CloneArrayBuffer(buffer, byteOffset, byteLength))
+    if cloneResult is a throw then
+      perform ! ReadableByteStreamControllerError(controller, cloneResult.[[Value]])
+      return cloneResult
+    perform ! ReadableByteStreamControllerEnqueueChunkToQueue(controller, cloneResult.[[Value]], 0, byteLength)
+
+clause abstract-opdef-readablebytestreamcontrollerenqueuedetachedpullintotoqueue: ReadableByteStreamControllerEnqueueDetachedPullIntoToQueue(_controller_, _pullIntoDescriptor_) performs the following steps:
+
+  operation ReadableByteStreamControllerEnqueueDetachedPullIntoToQueue(controller, pullIntoDescriptor): normal | throw
+    assert pullIntoDescriptor.[[reader type]] is "none"
+    if pullIntoDescriptor.[[bytes filled]] > 0 then perform ? ReadableByteStreamControllerEnqueueClonedChunkToQueue(controller, pullIntoDescriptor.[[buffer]], pullIntoDescriptor.[[byte offset]], pullIntoDescriptor.[[bytes filled]])
+    perform ! ReadableByteStreamControllerShiftPendingPullInto(controller)
+
+clause readable-byte-stream-controller-error: ReadableByteStreamControllerError(_controller_, _e_) performs the following steps:
+
+  operation ReadableByteStreamControllerError(controller, e): normal | throw
+    let stream = controller.[[stream]]
+    if stream.[[state]] is not "readable" then return ~unused~
+    perform ! ReadableByteStreamControllerClearPendingPullIntos(controller)
+    perform ! ResetQueue(controller)
+    perform ! ReadableByteStreamControllerClearAlgorithms(controller)
+    perform ! ReadableStreamError(stream, e)
+
+clause readable-byte-stream-controller-fill-head-pull-into-descriptor: ReadableByteStreamControllerFillHeadPullIntoDescriptor(_controller_, _size_, _pullIntoDescriptor_) performs the following steps:
+
+  operation ReadableByteStreamControllerFillHeadPullIntoDescriptor(controller, size, pullIntoDescriptor): normal | throw
+    assert #isEmpty(controller.[[pendingPullIntos]]) or controller.[[pendingPullIntos]][0] is pullIntoDescriptor
+    assert controller.[[byobRequest]] is null
+    set pullIntoDescriptor.[[bytes filled]] = pullIntoDescriptor.[[bytes filled]] + size
+
+clause readable-byte-stream-controller-fill-pull-into-descriptor-from-queue: ReadableByteStreamControllerFillPullIntoDescriptorFromQueue(_controller_, _pullIntoDescriptor_) performs the following steps:
+
+  operation ReadableByteStreamControllerFillPullIntoDescriptorFromQueue(controller, pullIntoDescriptor): normal | throw
+    let maxBytesToCopy = #min(controller.[[queueTotalSize]], pullIntoDescriptor.[[byte length]] - pullIntoDescriptor.[[bytes filled]])
+    let maxBytesFilled = pullIntoDescriptor.[[bytes filled]] + maxBytesToCopy
+    let totalBytesToCopyRemaining = maxBytesToCopy
+    let ready = false
+    assert IsDetachedBuffer(pullIntoDescriptor.[[buffer]]) is false
+    assert pullIntoDescriptor.[[bytes filled]] < pullIntoDescriptor.[[minimum fill]]
+    let remainderBytes = maxBytesFilled modulo pullIntoDescriptor.[[element size]]
+    let maxAlignedBytes = maxBytesFilled - remainderBytes
+    if maxAlignedBytes >= pullIntoDescriptor.[[minimum fill]] then
+      set totalBytesToCopyRemaining = maxAlignedBytes - pullIntoDescriptor.[[bytes filled]]
+      set ready = true
+    let queue = controller.[[queue]]
+    while totalBytesToCopyRemaining > 0
+      let headOfQueue = queue[0]
+      let bytesToCopy = #min(totalBytesToCopyRemaining, headOfQueue.[[byte length]])
+      let destStart = pullIntoDescriptor.[[byte offset]] + pullIntoDescriptor.[[bytes filled]]
+      let descriptorBuffer = pullIntoDescriptor.[[buffer]]
+      let queueBuffer = headOfQueue.[[buffer]]
+      let queueByteOffset = headOfQueue.[[byte offset]]
+      assert ! CanCopyDataBlockBytes(descriptorBuffer, destStart, queueBuffer, queueByteOffset, bytesToCopy) is true
+      perform CopyDataBlockBytes(descriptorBuffer.[[ArrayBufferData]], destStart, queueBuffer.[[ArrayBufferData]], queueByteOffset, bytesToCopy)
+      if headOfQueue.[[byte length]] is bytesToCopy then
+        #removeFirst(queue)
+      else
+        set headOfQueue.[[byte offset]] = headOfQueue.[[byte offset]] + bytesToCopy
+        set headOfQueue.[[byte length]] = headOfQueue.[[byte length]] - bytesToCopy
+      set controller.[[queueTotalSize]] = controller.[[queueTotalSize]] - bytesToCopy
+      perform ! ReadableByteStreamControllerFillHeadPullIntoDescriptor(controller, bytesToCopy, pullIntoDescriptor)
+      set totalBytesToCopyRemaining = totalBytesToCopyRemaining - bytesToCopy
+    if ready is false then
+      assert controller.[[queueTotalSize]] is 0
+      assert pullIntoDescriptor.[[bytes filled]] > 0
+      assert pullIntoDescriptor.[[bytes filled]] < pullIntoDescriptor.[[minimum fill]]
+    return ready
+
+clause abstract-opdef-readablebytestreamcontrollerfillreadrequestfromqueue: ReadableByteStreamControllerFillReadRequestFromQueue(_controller_, _readRequest_) performs the following steps:
+
+  operation ReadableByteStreamControllerFillReadRequestFromQueue(controller, readRequest): normal | throw
+    assert controller.[[queueTotalSize]] > 0
+    let entry = controller.[[queue]][0]
+    #remove(entry, controller.[[queue]])
+    set controller.[[queueTotalSize]] = controller.[[queueTotalSize]] - entry.[[byte length]]
+    perform ! ReadableByteStreamControllerHandleQueueDrain(controller)
+    let view = ! Construct(%Uint8Array%, « entry.[[buffer]], #toNumber(entry.[[byte offset]]), #toNumber(entry.[[byte length]]) »)
+    perform readRequest.[[chunk steps]].(view)
+
+clause abstract-opdef-readablebytestreamcontrollergetbyobrequest: ReadableByteStreamControllerGetBYOBRequest(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerGetBYOBRequest(controller): normal | throw
+    if controller.[[byobRequest]] is null and not #isEmpty(controller.[[pendingPullIntos]]) then
+      let firstDescriptor = controller.[[pendingPullIntos]][0]
+      let view = ! Construct(%Uint8Array%, « firstDescriptor.[[buffer]], #toNumber(firstDescriptor.[[byte offset]] + firstDescriptor.[[bytes filled]]), #toNumber(firstDescriptor.[[byte length]] - firstDescriptor.[[bytes filled]]) »)
+      let byobRequest = NewObject(TheInterface("ReadableStreamBYOBRequest"))
+      set byobRequest.[[controller]] = controller
+      set byobRequest.[[view]] = view
+      set controller.[[byobRequest]] = byobRequest
+    return controller.[[byobRequest]]
+
+clause readable-byte-stream-controller-get-desired-size: ReadableByteStreamControllerGetDesiredSize(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerGetDesiredSize(controller): normal | throw
+    let state = controller.[[stream]].[[state]]
+    if state is "errored" then return null
+    if state is "closed" then return 0
+    return controller.[[strategyHWM]] - controller.[[queueTotalSize]]
+
+clause readable-byte-stream-controller-handle-queue-drain: ReadableByteStreamControllerHandleQueueDrain(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerHandleQueueDrain(controller): normal | throw
+    assert controller.[[stream]].[[state]] is "readable"
+    if controller.[[queueTotalSize]] is 0 and controller.[[closeRequested]] is true then
+      perform ! ReadableByteStreamControllerClearAlgorithms(controller)
+      perform ! ReadableStreamClose(controller.[[stream]])
+    else
+      perform ! ReadableByteStreamControllerCallPullIfNeeded(controller)
+
+clause readable-byte-stream-controller-invalidate-byob-request: ReadableByteStreamControllerInvalidateBYOBRequest(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerInvalidateBYOBRequest(controller): normal | throw
+    if controller.[[byobRequest]] is null then return ~unused~
+    set controller.[[byobRequest]].[[controller]] = undefined
+    set controller.[[byobRequest]].[[view]] = null
+    set controller.[[byobRequest]] = null
+
+clause readable-byte-stream-controller-process-pull-into-descriptors-using-queue: ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue(controller): normal | throw
+    assert controller.[[closeRequested]] is false
+    let filledPullIntos = « »
+    while not #isEmpty(controller.[[pendingPullIntos]])
+      if controller.[[queueTotalSize]] is 0 then break
+      let pullIntoDescriptor = controller.[[pendingPullIntos]][0]
+      if ! ReadableByteStreamControllerFillPullIntoDescriptorFromQueue(controller, pullIntoDescriptor) is true then
+        perform ! ReadableByteStreamControllerShiftPendingPullInto(controller)
+        #append(pullIntoDescriptor, filledPullIntos)
+    return filledPullIntos
+
+clause abstract-opdef-readablebytestreamcontrollerprocessreadrequestsusingqueue: ReadableByteStreamControllerProcessReadRequestsUsingQueue(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerProcessReadRequestsUsingQueue(controller): normal | throw
+    let reader = controller.[[stream]].[[reader]]
+    assert reader is an Object with slot [[ReadableStreamDefaultReader]]
+    while not #isEmpty(reader.[[readRequests]])
+      if controller.[[queueTotalSize]] is 0 then return ~unused~
+      let readRequest = reader.[[readRequests]][0]
+      #remove(readRequest, reader.[[readRequests]])
+      perform ! ReadableByteStreamControllerFillReadRequestFromQueue(controller, readRequest)
+
+clause readable-byte-stream-controller-pull-into: ReadableByteStreamControllerPullInto(_controller_, _view_, _min_, _readIntoRequest_) performs the following steps:
+
+  operation ReadableByteStreamControllerPullInto(controller, view, min, readIntoRequest): normal | throw
+    let stream = controller.[[stream]]
+    let elementSize = 1
+    let ctor = %DataView%
+    if view has slot [[TypedArrayName]] then
+      set elementSize = TypedArrayElementSize(view)
+      set ctor = #intrinsicNamed(#currentRealm(), #stringConcat("%", view.[[TypedArrayName]], "%"))
+    let minimumFill = min * elementSize
+    assert minimumFill >= 0 and minimumFill <= view.[[ByteLength]]
+    assert minimumFill modulo elementSize is 0
+    let byteOffset = view.[[ByteOffset]]
+    let byteLength = view.[[ByteLength]]
+    let bufferResult = Completion(TransferArrayBuffer(view.[[ViewedArrayBuffer]]))
+    if bufferResult is a throw then
+      perform readIntoRequest.[[error steps]].(bufferResult.[[Value]])
+      return ~unused~
+    let buffer = bufferResult.[[Value]]
+    let pullIntoDescriptor = new pull into descriptor { [[buffer]]: buffer, [[buffer byte length]]: buffer.[[ArrayBufferByteLength]], [[byte offset]]: byteOffset, [[byte length]]: byteLength, [[bytes filled]]: 0, [[minimum fill]]: minimumFill, [[element size]]: elementSize, [[view constructor]]: ctor, [[reader type]]: "byob" }
+    if not #isEmpty(controller.[[pendingPullIntos]]) then
+      #append(pullIntoDescriptor, controller.[[pendingPullIntos]])
+      perform ! ReadableStreamAddReadIntoRequest(stream, readIntoRequest)
+      return ~unused~
+    if stream.[[state]] is "closed" then
+      let emptyView = ! Construct(ctor, « pullIntoDescriptor.[[buffer]], #toNumber(pullIntoDescriptor.[[byte offset]]), 0𝔽 »)
+      perform readIntoRequest.[[close steps]].(emptyView)
+      return ~unused~
+    if controller.[[queueTotalSize]] > 0 then
+      if ! ReadableByteStreamControllerFillPullIntoDescriptorFromQueue(controller, pullIntoDescriptor) is true then
+        let filledView = ! ReadableByteStreamControllerConvertPullIntoDescriptor(pullIntoDescriptor)
+        perform ! ReadableByteStreamControllerHandleQueueDrain(controller)
+        perform readIntoRequest.[[chunk steps]].(filledView)
+        return ~unused~
+      if controller.[[closeRequested]] is true then
+        let e = #newError(~TypeError~)
+        perform ! ReadableByteStreamControllerError(controller, e)
+        perform readIntoRequest.[[error steps]].(e)
+        return ~unused~
+    #append(pullIntoDescriptor, controller.[[pendingPullIntos]])
+    perform ! ReadableStreamAddReadIntoRequest(stream, readIntoRequest)
+    perform ! ReadableByteStreamControllerCallPullIfNeeded(controller)
+
+clause readable-byte-stream-controller-respond: ReadableByteStreamControllerRespond(_controller_, _bytesWritten_) performs the following steps:
+
+  operation ReadableByteStreamControllerRespond(controller, bytesWritten): normal | throw
+    assert not #isEmpty(controller.[[pendingPullIntos]])
+    let firstDescriptor = controller.[[pendingPullIntos]][0]
+    let state = controller.[[stream]].[[state]]
+    if state is "closed" then
+      if bytesWritten is not 0 then throw TypeError
+    else
+      assert state is "readable"
+      if bytesWritten is 0 then throw TypeError
+      if firstDescriptor.[[bytes filled]] + bytesWritten > firstDescriptor.[[byte length]] then throw RangeError
+    set firstDescriptor.[[buffer]] = ! TransferArrayBuffer(firstDescriptor.[[buffer]])
+    perform ? ReadableByteStreamControllerRespondInternal(controller, bytesWritten)
+
+clause readable-byte-stream-controller-respond-in-closed-state: ReadableByteStreamControllerRespondInClosedState(_controller_, _firstDescriptor_) performs the following steps:
+
+  operation ReadableByteStreamControllerRespondInClosedState(controller, firstDescriptor): normal | throw
+    assert firstDescriptor.[[bytes filled]] modulo firstDescriptor.[[element size]] is 0
+    if firstDescriptor.[[reader type]] is "none" then perform ! ReadableByteStreamControllerShiftPendingPullInto(controller)
+    let stream = controller.[[stream]]
+    if ! ReadableStreamHasBYOBReader(stream) is true then
+      let filledPullIntos = « »
+      while #listLength(filledPullIntos) < ! ReadableStreamGetNumReadIntoRequests(stream)
+        let pullIntoDescriptor = ! ReadableByteStreamControllerShiftPendingPullInto(controller)
+        #append(pullIntoDescriptor, filledPullIntos)
+      for each filledPullInto in filledPullIntos
+        perform ! ReadableByteStreamControllerCommitPullIntoDescriptor(stream, filledPullInto)
+
+clause readable-byte-stream-controller-respond-in-readable-state: ReadableByteStreamControllerRespondInReadableState(_controller_, _bytesWritten_, _pullIntoDescriptor_) performs the following steps:
+
+  operation ReadableByteStreamControllerRespondInReadableState(controller, bytesWritten, pullIntoDescriptor): normal | throw
+    assert pullIntoDescriptor.[[bytes filled]] + bytesWritten <= pullIntoDescriptor.[[byte length]]
+    perform ! ReadableByteStreamControllerFillHeadPullIntoDescriptor(controller, bytesWritten, pullIntoDescriptor)
+    if pullIntoDescriptor.[[reader type]] is "none" then
+      perform ? ReadableByteStreamControllerEnqueueDetachedPullIntoToQueue(controller, pullIntoDescriptor)
+      let filledPullIntos = ! ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue(controller)
+      for each filledPullInto in filledPullIntos
+        perform ! ReadableByteStreamControllerCommitPullIntoDescriptor(controller.[[stream]], filledPullInto)
+      return ~unused~
+    if pullIntoDescriptor.[[bytes filled]] < pullIntoDescriptor.[[minimum fill]] then return ~unused~
+    perform ! ReadableByteStreamControllerShiftPendingPullInto(controller)
+    let remainderSize = pullIntoDescriptor.[[bytes filled]] modulo pullIntoDescriptor.[[element size]]
+    if remainderSize > 0 then
+      let end = pullIntoDescriptor.[[byte offset]] + pullIntoDescriptor.[[bytes filled]]
+      perform ? ReadableByteStreamControllerEnqueueClonedChunkToQueue(controller, pullIntoDescriptor.[[buffer]], end - remainderSize, remainderSize)
+    set pullIntoDescriptor.[[bytes filled]] = pullIntoDescriptor.[[bytes filled]] - remainderSize
+    let filledPullIntos = ! ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue(controller)
+    perform ! ReadableByteStreamControllerCommitPullIntoDescriptor(controller.[[stream]], pullIntoDescriptor)
+    for each filledPullInto in filledPullIntos
+      perform ! ReadableByteStreamControllerCommitPullIntoDescriptor(controller.[[stream]], filledPullInto)
+
+clause readable-byte-stream-controller-respond-internal: ReadableByteStreamControllerRespondInternal(_controller_, _bytesWritten_) performs the following steps:
+
+  operation ReadableByteStreamControllerRespondInternal(controller, bytesWritten): normal | throw
+    let firstDescriptor = controller.[[pendingPullIntos]][0]
+    assert ! CanTransferArrayBuffer(firstDescriptor.[[buffer]]) is true
+    perform ! ReadableByteStreamControllerInvalidateBYOBRequest(controller)
+    let state = controller.[[stream]].[[state]]
+    if state is "closed" then
+      assert bytesWritten is 0
+      perform ! ReadableByteStreamControllerRespondInClosedState(controller, firstDescriptor)
+    else
+      assert state is "readable"
+      assert bytesWritten > 0
+      perform ? ReadableByteStreamControllerRespondInReadableState(controller, bytesWritten, firstDescriptor)
+    perform ! ReadableByteStreamControllerCallPullIfNeeded(controller)
+
+clause readable-byte-stream-controller-respond-with-new-view: ReadableByteStreamControllerRespondWithNewView(_controller_, _view_) performs the following steps:
+
+  operation ReadableByteStreamControllerRespondWithNewView(controller, view): normal | throw
+    assert not #isEmpty(controller.[[pendingPullIntos]])
+    assert IsDetachedBuffer(view.[[ViewedArrayBuffer]]) is false
+    let firstDescriptor = controller.[[pendingPullIntos]][0]
+    let state = controller.[[stream]].[[state]]
+    if state is "closed" then
+      if view.[[ByteLength]] is not 0 then throw TypeError
+    else
+      assert state is "readable"
+      if view.[[ByteLength]] is 0 then throw TypeError
+    if firstDescriptor.[[byte offset]] + firstDescriptor.[[bytes filled]] is not view.[[ByteOffset]] then throw RangeError
+    if firstDescriptor.[[buffer byte length]] is not view.[[ViewedArrayBuffer]].[[ByteLength]] then throw RangeError
+    if firstDescriptor.[[bytes filled]] + view.[[ByteLength]] > firstDescriptor.[[byte length]] then throw RangeError
+    let viewByteLength = view.[[ByteLength]]
+    set firstDescriptor.[[buffer]] = ? TransferArrayBuffer(view.[[ViewedArrayBuffer]])
+    perform ? ReadableByteStreamControllerRespondInternal(controller, viewByteLength)
+
+clause readable-byte-stream-controller-shift-pending-pull-into: ReadableByteStreamControllerShiftPendingPullInto(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerShiftPendingPullInto(controller): normal | throw
+    assert controller.[[byobRequest]] is null
+    let descriptor = controller.[[pendingPullIntos]][0]
+    #remove(descriptor, controller.[[pendingPullIntos]])
+    return descriptor
+
+clause readable-byte-stream-controller-should-call-pull: ReadableByteStreamControllerShouldCallPull(_controller_) performs the following steps:
+
+  operation ReadableByteStreamControllerShouldCallPull(controller): normal | throw
+    let stream = controller.[[stream]]
+    if stream.[[state]] is not "readable" then return false
+    if controller.[[closeRequested]] is true then return false
+    if controller.[[started]] is false then return false
+    if ! ReadableStreamHasDefaultReader(stream) is true and ! ReadableStreamGetNumReadRequests(stream) > 0 then return true
+    if ! ReadableStreamHasBYOBReader(stream) is true and ! ReadableStreamGetNumReadIntoRequests(stream) > 0 then return true
+    let desiredSize = ! ReadableByteStreamControllerGetDesiredSize(controller)
+    assert desiredSize is not null
+    if desiredSize > 0 then return true
+    return false
+
+clause set-up-readable-byte-stream-controller: SetUpReadableByteStreamController(_stream_, _controller_, _startAlgorithm_, _pullAlgorithm_, _cancelAlgorithm_, _highWaterMark_, _autoAllocateChunkSize_) performs the following steps:
+
+  operation SetUpReadableByteStreamController(stream, controller, startAlgorithm, pullAlgorithm, cancelAlgorithm, highWaterMark, autoAllocateChunkSize): normal | throw
+    assert stream.[[controller]] is undefined
+    if autoAllocateChunkSize is not undefined then
+      assert autoAllocateChunkSize is an integer
+      assert autoAllocateChunkSize > 0
+    set controller.[[stream]] = stream
+    set controller.[[pullAgain]] = false; set controller.[[pulling]] = false
+    set controller.[[byobRequest]] = null
+    perform ! ResetQueue(controller)
+    set controller.[[closeRequested]] = false; set controller.[[started]] = false
+    set controller.[[strategyHWM]] = highWaterMark
+    set controller.[[pullAlgorithm]] = pullAlgorithm
+    set controller.[[cancelAlgorithm]] = cancelAlgorithm
+    set controller.[[autoAllocateChunkSize]] = autoAllocateChunkSize
+    set controller.[[pendingPullIntos]] = « »
+    set stream.[[controller]] = controller
+    let startResult = ? startAlgorithm.()
+    let startPromise = ? APromiseResolvedWith(startResult, TheRealmOfTheObjectOperatedOn())
+    perform ? UponFulfillment(startPromise, closure(rest whatItIsGiven))
+      set controller.[[started]] = true
+      assert controller.[[pulling]] is false
+      assert controller.[[pullAgain]] is false
+      perform ! ReadableByteStreamControllerCallPullIfNeeded(controller)
+    perform ? UponRejection(startPromise, closure(r))
+      perform ! ReadableByteStreamControllerError(controller, r)
+
+clause set-up-readable-byte-stream-controller-from-underlying-source: SetUpReadableByteStreamControllerFromUnderlyingSource(_stream_, _underlyingSource_, _underlyingSourceDict_, _highWaterMark_) performs the following steps:
+
+  operation SetUpReadableByteStreamControllerFromUnderlyingSource(stream, underlyingSource, underlyingSourceDict, highWaterMark): normal | throw
+    let controller = NewObject(TheInterface("ReadableByteStreamController"))
+    let startAlgorithm = steps(return undefined)
+    let pullAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    let cancelAlgorithm = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+    if Exists(underlyingSourceDict, "start") is true then set startAlgorithm = steps(return ? InvokeACallbackFunction(underlyingSourceDict["start"], « controller », TheExceptionBehaviorWhenNoneIsSaid(underlyingSourceDict["start"]), underlyingSource))
+    if Exists(underlyingSourceDict, "pull") is true then set pullAlgorithm = steps(return ? InvokeACallbackFunction(underlyingSourceDict["pull"], « controller », TheExceptionBehaviorWhenNoneIsSaid(underlyingSourceDict["pull"]), underlyingSource))
+    if Exists(underlyingSourceDict, "cancel") is true then set cancelAlgorithm = steps(given reason: return ? InvokeACallbackFunction(underlyingSourceDict["cancel"], « reason », TheExceptionBehaviorWhenNoneIsSaid(underlyingSourceDict["cancel"]), underlyingSource))
+    if Exists(underlyingSourceDict, "autoAllocateChunkSize") is true then let autoAllocateChunkSize = underlyingSourceDict["autoAllocateChunkSize"] else let autoAllocateChunkSize = undefined
+    if autoAllocateChunkSize is 0 then throw TypeError
+    perform ? SetUpReadableByteStreamController(stream, controller, startAlgorithm, pullAlgorithm, cancelAlgorithm, highWaterMark, autoAllocateChunkSize)

@@ -22,7 +22,11 @@ idl_fragment declarations :=
 
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=
-  []
+  [
+    (n%"deserialization steps of DOMException", n%"DOMExceptionDeserializationSteps"),
+    (n%"deserialization steps of QuotaExceededError", n%"QuotaExceededErrorDeserializationSteps"),
+    (n%"serialization steps of DOMException", n%"DOMExceptionSerializationSteps"),
+    (n%"serialization steps of QuotaExceededError", n%"QuotaExceededErrorSerializationSteps")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

@@ -1,0 +1,15 @@
+clause ts-default-controller-desired-size: The `desiredSize` getter steps are:
+
+  operation get TransformStreamDefaultController.desiredSize(thisObject)
+    let readableController = thisObject.[[stream]].[[readable]].[[controller]]
+    return ! ReadableStreamDefaultControllerGetDesiredSize(readableController)
+
+clause ts-default-controller-enqueue: The `enqueue`(_chunk_) method steps are:
+
+  operation TransformStreamDefaultController.enqueue(thisObject, optional chunk)
+    perform ? TransformStreamDefaultControllerEnqueue(thisObject, chunk)
+
+clause ts-default-controller-terminate: The `terminate()` method steps are:
+
+  operation TransformStreamDefaultController.terminate(thisObject)
+    perform ? TransformStreamDefaultControllerTerminate(thisObject)

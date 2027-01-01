@@ -1,0 +1,6 @@
+transfer steps of ReadableStream: TransferStepsOfReadableStream
+transfer steps of TransformStream: TransferStepsOfTransformStream
+transfer steps of WritableStream: TransferStepsOfWritableStream
+transfer-receiving steps of ReadableStream: TransferReceivingStepsOfReadableStream
+transfer-receiving steps of TransformStream: TransferReceivingStepsOfTransformStream
+transfer-receiving steps of WritableStream: TransferReceivingStepsOfWritableStream

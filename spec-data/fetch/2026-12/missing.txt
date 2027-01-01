@@ -9,16 +9,13 @@ AToken: HTTPNetworkOrCacheFetch
 AppendTheFetchMetadataHeadersForARequest: HTTPNetworkOrCacheFetch
 AskForACertificate: MakeTheDialogAvailable
 AskForAUsernameAndPassword: PromptTheEndUserForAUsernameAndPassword, PromptTheEndUserForTheProxy
-CancelAReadableStream: AbortAFetchCall, HTTPFetch
 CloneAPolicyContainer: PopulateRequestFromClient
 CloseAConnection: CloseAConnectionUnlessItIsBadForPerformance
-CloseAReadableStream: Body.textStream, EnqueueWhatComesAndClose, HTTPNetworkFetch
 CoarsenedSharedCurrentTime: Fetch, HTTPFetch, HTTPNetworkFetch, HTTPRedirectFetch
 ConnectToAServer: EstablishAnHTTPConnection
 ConsumeAPreloadedResource: Fetch
 ConvertToJavaScriptValue: ANewObjectWith
 CookieDefaultPath: SerializedCookieDefaultPath
-CreateAProxy: new Request
 CurrentAge: IsAFreshResponse, IsAStaleWhileRevalidateResponse
 DNSResolutionFindsAMatchingHTTPSRecord: MainFetch
 DecodingWithContentCodings: HandleContentCodings
@@ -26,16 +23,13 @@ DefineAnInheritedPolicyForFeatureInContainerAtOrigin: TheInheritedPolicyFor
 DescendantNavigables: ReserveDeferredFetchQuota
 DetermineRequestSReferrer: MainFetch
 DoBytesMatchMetadataList: MainFetch
-EnqueueTheJavaScriptValueInStreams: EnqueueWhatComesAndClose, FetchResponseHandover, HTTPFetch
 EnqueueToAParallelQueue: QueueAFetchTask
-ErrorAReadableStream: AbortAFetchCall, HTTPNetworkFetch
 Essence: ExtractAMIMEType, IsCORSSafelistedRequestHeader, ShouldResponseToRequestBeBlockedDueToItsMIMEType, ShouldResponseToRequestBeBlockedDueToNosniff, TheFormDataOf
 FreshenAStoredResponse: HTTPNetworkOrCacheFetch
 FreshnessLifetime: IsAFreshResponse, IsAStaleWhileRevalidateResponse
 GarbageCollectCookies: ParseAndStoreResponseSetCookieHeaders
 GenerateARandomUUID: CloneARequest, WithTheFirstValuesOfARequest
 GenerateAndQueueAReport: QueueACrossOriginEmbedderPolicyCORPViolationReport
-GetAReader: FullyReadABody, IncrementallyRead
 GetTheStreamOfABlob: ExtractABodyWithTypeFrom
 HandleFetch: HTTPFetch
 InParallel: ExtractABodyWithTypeFrom, HTTPNetworkFetch, HTTPNetworkOrCacheFetch, MainFetch, QueueADeferredFetch
@@ -45,10 +39,6 @@ IsAJavaScriptMIMEType: ShouldResponseToRequestBeBlockedDueToNosniff
 IsAPotentiallyTrustworthyURL: Window.fetchLater
 IsAllowedToUse: AvailableDeferredFetchQuota
 IsAnOrigin: DetermineTheNetworkPartitionKey
-IsDisturbed: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract, get Body.bodyUsed
-IsErrored: EnqueueWhatComesAndClose, HTTPNetworkFetch
-IsLocked: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract
-IsReadable: AbortAFetchCall, HTTPNetworkFetch
 IsSameSiteInHtml: DetermineTheSameSiteMode, RedirectTaint
 IsSchemelesslySameSite: CrossOriginResourcePolicyInternalCheck
 KnownHSTSHostDomainNameMatching: MainFetch
@@ -64,10 +54,6 @@ ObtainAWebTransportConnection: HTTPNetworkFetch
 ParseAMIMEType: DataURLProcessor, ExtractAMIMEType, IsCORSSafelistedRequestHeader
 ParseAndStoreACookie: ParseAndStoreResponseSetCookieHeaders
 ParsingStructuredFields: GetAStructuredFieldValue
-PipedThrough: Body.textStream, FetchResponseHandover, HTTPFetch
-PullFromBytes: HTTPNetworkFetch
-ReadAChunk: IncrementallyReadLoop
-ReadAllBytes: FullyReadABody
 ReceiveBytes: HasMoreOfTheMessageBody
 ReceiveTheHeadOfAResponse: WaitForTheFirstByteOfTheResponse
 RelativeHighResolutionTime: FetchResponseHandover
@@ -84,9 +70,6 @@ SerializeAMIMETypeToBytes: SchemeFetch
 SerializeCookies: AppendARequestCookieHeader
 SerializingStructuredFields: SetAStructuredFieldValue
 SetRequestSReferrerPolicyOnRedirect: HTTPRedirectFetch
-SetUp: Body.textStream
-SetUpInStreams3: FetchResponseHandover, HTTPFetch
-SetUpWithByteReadingSupport: ExtractABodyWithTypeFrom, HTTPNetworkFetch
 ShouldFetchingRequestBeBlockedAsMixedContent: MainFetch
 ShouldRequestBeBlockedByContentSecurityPolicy: MainFetch
 ShouldRequestBeBlockedByIntegrityPolicy: MainFetch
@@ -96,9 +79,6 @@ SliceBlob: SchemeFetch
 StaleWhileRevalidateLifetime: IsAStaleWhileRevalidateResponse
 StartANewParallelQueue: Fetch, FullyReadABody, IncrementallyRead
 StoreAResponseInACache: HTTPNetworkOrCacheFetch
-StructuredDeserialize: TheDeserializedReasonOr
-StructuredSerialize: Abort
-TeeAReadableStream: CloneABody
 TheLanguagesOfTheUser: AnAppropriateAcceptLanguageValue
 TheSizeOfABlob: ExtractABodyWithTypeFrom
 TheTypeOfABlob: ExtractABodyWithTypeFrom
@@ -117,4 +97,3 @@ WebDriverBiDiNetworkIsOffline: IsOffline
 WebDriverBiDiResponseCompleted: FetchResponseHandover, HTTPFetch
 WebDriverBiDiResponseStarted: HTTPFetch, HTTPNetworkFetch, HTTPNetworkOrCacheFetch
 a new policy container: PopulateRequestFromClient
-a new read request: IncrementallyReadLoop

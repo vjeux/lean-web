@@ -43,6 +43,7 @@ helper serialization: “the current Realm's corresponding agent cluster”: no 
 helper serialization: the serialization steps of a shared `Memory`; one that is not shared cannot be cloned
 
   operation TheSerializationStepsOfMemory(value, serialized, forStorage): normal | throw
+    where called("serialization steps of Memory")
     if forStorage is true or IsSharedArrayBuffer(value.[[BufferObject]]) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
     set serialized.[[Memory]] = value.[[Memory]]
     set serialized.[[AgentCluster]] = TheAgentClusterOf(#currentRealm())
@@ -50,6 +51,7 @@ helper serialization: the serialization steps of a shared `Memory`; one that is 
 helper serialization: the deserialization steps of a shared `Memory`
 
   operation TheDeserializationStepsOfMemory(serialized, value, targetRealm): normal | throw
+    where called("deserialization steps of Memory")
     if TheAgentClusterOf(targetRealm) is not serialized.[[AgentCluster]] then return ThrowCompletion(NewDOMException("DataCloneError"))
     set value.[[Memory]] = serialized.[[Memory]]
     set value.[[BufferObject]] = CreateAFixedLengthMemoryBuffer(serialized.[[Memory]])

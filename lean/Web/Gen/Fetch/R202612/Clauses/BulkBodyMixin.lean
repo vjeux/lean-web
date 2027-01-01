@@ -47,7 +47,7 @@ def «ConsumeBody» : Alg :=
                   [.prim .newError [.lit (.enum n%"TypeError")], .field (.var n%"object") n%"Realm"]))]
           [],
         .let_ 0x02 n%"promise"
-          (.mustBeNormal (.call n%"ANewPromise" [.call n%"TheRealmOfTheObjectOperatedOn" []])),
+          (.returnIfAbrupt (.call n%"ANewPromise" [.call n%"TheRealmOfTheObjectOperatedOn" []])),
         .let_ 0x03 n%"errorSteps" (.call n%"RejectWithAnError" [.var n%"promise"]),
         .let_ 0x04 n%"successSteps"
           (.call n%"ResolveWithTheResultOf" [.var n%"promise", .var n%"convertBytesToJSValue"]),

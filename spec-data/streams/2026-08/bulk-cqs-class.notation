@@ -1,0 +1,22 @@
+clause count-queuing-strategy-size-function: Additionally, every global object _globalObject_ has an associated count queuing strategy size function, which is a `Function` whose value must be initialized as follows:
+
+  operation InitializeTheCountQueuingStrategySizeFunction(globalObject): normal | throw
+    let steps = closure()
+      return 1𝔽
+    let F = CreateBuiltinFunction(steps, 0, "size", « », globalObject.[[Realm]])
+    set globalObject.[[count queuing strategy size function]] = Record { [[object]]: F, [[callback context]]: globalObject.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+
+clause cqs-constructor: The `new` `CountQueuingStrategy`(_init_) constructor steps are:
+
+  operation new CountQueuingStrategy(thisObject, init)
+    set thisObject.[[highWaterMark]] = init["highWaterMark"]
+
+clause cqs-high-water-mark: The `highWaterMark` getter steps are:
+
+  operation get CountQueuingStrategy.highWaterMark(thisObject)
+    return thisObject.[[highWaterMark]]
+
+clause cqs-size: The `size` getter steps are:
+
+  operation get CountQueuingStrategy.size(thisObject)
+    return ? TheCountQueuingStrategySizeFunctionOf(thisObject.[[Realm]].[[GlobalObject]])

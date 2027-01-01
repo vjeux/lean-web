@@ -1286,7 +1286,8 @@ def «DefineTheIterationMethods» : Alg :=
                                       .field (.var n%"pair") n%"value",
                                       .field (.var n%"pair") n%"key",
                                       .var n%"idlObject"],
-                                  .lit (.string u%"rethrow"),
+                                  .call n%"TheExceptionBehaviorWhenNoneIsSaid"
+                                    [.var n%"idlCallback"],
                                   .var n%"thisArg"])),
                           .set 0x0204010803 (.var n%"pairs")
                             (.call n%"ValuePairsToIterateOver" [.var n%"idlObject"]),
@@ -1813,7 +1814,7 @@ def «TheNextStepsOfAnAsynchronousIterator» : Alg :=
               (.field (.var n%"afterOngoingPromiseCapability") n%"Promise")]
           [
             .set 0x0B01 (.field (.field (.var n%"object") n%"value") n%"ongoing promise")
-              (.apply (.var n%"nextSteps") [])],
+              (.returnIfAbrupt (.apply (.var n%"nextSteps") []))],
         .return_ 0x0C (.field (.field (.var n%"object") n%"value") n%"ongoing promise")] }
 
 def «TheReturnStepsOfAnAsynchronousIterator» : Alg :=
@@ -1932,7 +1933,7 @@ def «TheReturnStepsOfAnAsynchronousIterator» : Alg :=
               (.field (.var n%"afterOngoingPromiseCapability") n%"Promise")]
           [
             .set 0x0B01 (.field (.field (.var n%"object") n%"value") n%"ongoing promise")
-              (.apply (.var n%"returnSteps") [])],
+              (.returnIfAbrupt (.apply (.var n%"returnSteps") []))],
         .let_ 0x0C n%"fulfillSteps"
           (.closure false [] [n%"value"]
             [

@@ -1,3 +1,10 @@
+deserialization steps of DOMMatrix: TheDeserializationStepsOfDOMMatrix
+deserialization steps of DOMMatrixReadOnly: TheDeserializationStepsOfDOMMatrix
+deserialization steps of DOMPoint: TheDeserializationStepsOfDOMPoint
+deserialization steps of DOMPointReadOnly: TheDeserializationStepsOfDOMPoint
+deserialization steps of DOMQuad: TheDeserializationStepsOfDOMQuad
+deserialization steps of DOMRect: TheDeserializationStepsOfDOMRect
+deserialization steps of DOMRectReadOnly: TheDeserializationStepsOfDOMRect
 get DOMMatrix.a: get DOMMatrixReadOnly.a
 get DOMMatrix.b: get DOMMatrixReadOnly.b
 get DOMMatrix.c: get DOMMatrixReadOnly.c
@@ -24,3 +31,10 @@ get DOMPoint.w: get DOMPointReadOnly.w
 get DOMPoint.x: get DOMPointReadOnly.x
 get DOMPoint.y: get DOMPointReadOnly.y
 get DOMPoint.z: get DOMPointReadOnly.z
+serialization steps of DOMMatrix: TheSerializationStepsOfDOMMatrix
+serialization steps of DOMMatrixReadOnly: TheSerializationStepsOfDOMMatrix
+serialization steps of DOMPoint: TheSerializationStepsOfDOMPoint
+serialization steps of DOMPointReadOnly: TheSerializationStepsOfDOMPoint
+serialization steps of DOMQuad: TheSerializationStepsOfDOMQuad
+serialization steps of DOMRect: TheSerializationStepsOfDOMRect
+serialization steps of DOMRectReadOnly: TheSerializationStepsOfDOMRect

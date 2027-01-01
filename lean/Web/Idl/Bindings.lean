@@ -24,6 +24,11 @@ And three that DOM's steps ask for (`spec-data/dom/`):
 * `WasCreatedBefore ( a, b )`: which of two objects is older, for `compareDocumentPosition` of nodes that are in no tree together.
 * `StartRecordingTaskTime ( settingsObject )`: the steps that record how long a task took, or null when nobody wants to know (DOM §2.10, step 1). Nobody does: only the editor's draft of Long Animation Frames has these steps.
 
+And two for the structured clones of HTML §2.7 (`spec-data/html/`):
+
+* `PerformTheStepsGiven ( steps, arguments )`: the serialization, deserialization, transfer or transfer-receiving steps of an interface go on, each parameter with the value that has its name.
+* `NamesOfWhatAnObjectHas ( object )`: the names of its internal slots and of its own internal methods, for “any internal slot other than”.
+
 `bindings` has them by their names, and is one place that every text's program gets them from (`Web.environment`).
 -/
 
@@ -66,13 +71,15 @@ def valueOf : Notation.Lit → Option (Value M)
 
 /-- What the objects of an interface have from the start: what a text says of the interface itself, and of each mixin that it includes, as if “a copy of each member” of that one had been declared on it
 (§2.3): “An object that includes `TextDecoderCommon` has an associated: encoding …” (Encoding §7.1). There is a slot with the name of the interface or the mixin besides, by which the transcriptions ask what an
-object is: “_x_ is an `A`” is `x is an Object with slot [[A]]` there (`docs/notation.md`), and an object has those of all interfaces that its own inherits from. -/
+object is: “_x_ is an `A`” is `x is an Object with slot [[A]]` there (`docs/notation.md`), and an object has those of all interfaces that its own inherits from. What a text says of the asynchronous iterators of an
+interface stands under `<interface> async iterator` there, as Streams calls them. -/
 def Source.firstStateOf (S : Source) (interface : Text) : FirstState M :=
   let names := (interface :: mixinsOf S.declared.all interface).map nameOf
   let states := names.flatMap fun name => (S.firstStates.find? name).getD []
   { slots := names.flatMap (fun name => { name } :: ((S.slots.find? name).getD []).map fun one => { name := one.name, first := one.default.bind valueOf, steps := one.steps }) ++
       states.flatMap fun (_, slots) => slots.map fun name => { name }
-    algorithms := states.map (·.1) }
+    algorithms := states.map (·.1)
+    ofIterators := ((S.slots.find? (nameOf (interface ++ t%" async iterator"))).getD []).map (·.name) }
 
 /-! ## The declarations in the store -/
 
@@ -199,6 +206,18 @@ def theAlgorithmsOfAllTexts (S : Source) (purpose : Text) : StoreOp M := made (l
 /-- Whether an object was created before another one: “with the constraint that this is to be consistent” (DOM §4.4). An object has a higher address than those that were there before it, for as long as it lives. -/
 def wasCreatedBefore (a b : Ref) : StoreOp M := pure (.bool (Nat.blt a b))
 
+/-- “perform the serialization steps for _value_'s primary interface, given _value_, _serialized_, and _forStorage_” (HTML §2.7.3): an algorithm that another text describes goes on, with the values that the sentence
+gives it. A text names its parameters in an order of its own, and leaves out what its steps don't need: “The introduction of these steps should omit mention of the _forStorage_ argument if it is not relevant”. So each
+parameter gets the value with its name, and one that the sentence gives no value for stops the run. -/
+def performTheStepsGiven (S : Source) (steps : AlgId) (arguments : Ref) : StoreOp M := fun σ => match S.params steps with
+  | none => .stop (.unsupported steps)
+  | some params => match params.find? fun one => (M.field σ arguments one.name).isAbsent with
+    | some one => .stop (.stuck steps 0 one.name)
+    | none => .call steps (params.map fun one => M.field σ arguments one.name) σ ()
+
+/-- The names of the internal slots of an object, as far as one has a value, and of the internal methods that it has for itself: “If _value_ has any internal slot other than” some (HTML §2.7.3). -/
+def namesOfWhatAnObjectHas (object : Ref) : StoreOp M := fun σ => made (list ((M.fields σ object).map fun one => .enum one.1)) σ
+
 /-- The operations by their names and arguments (`spec-data/webidl/2026-09/phrasebook.txt` and `spec-data/dom/2026-12/phrasebook.txt`, `[host]`). `agent` is the Record of the only agent that a page has. -/
 def bindings (S : Source) (agent : Ref) (alg : AlgId) (args : List (Value M)) : Option (StoreOp M) :=
   match args with
@@ -214,7 +233,10 @@ def bindings (S : Source) (agent : Ref) (alg : AlgId) (args : List (Value M)) : 
   | [.record operation, this, .list values] => called alg [
       (n%"PerformTheMethodSteps", fun σ => runTheMethodSteps S operation this (M.elems σ values) σ)]
   | [.obj O] => called alg [
-      (n%"OwnStringKeysInOrder", ownStringKeysInOrder O)]
+      (n%"OwnStringKeysInOrder", ownStringKeysInOrder O),
+      (n%"NamesOfWhatAnObjectHas", namesOfWhatAnObjectHas O)]
+  | [.alg steps, .record arguments] => called alg [
+      (n%"PerformTheStepsGiven", performTheStepsGiven S steps arguments)]
   | [.record _] => called alg [
       (n%"StartRecordingTaskTime", pure .null)]
   | _ => none

@@ -370,15 +370,15 @@ if CodePointLength($a) modulo 4 is 1 then return ~failure~
   If $a's ⟦code point length⟧(#string-code-point-length) divides by 4 leaving a remainder of 1, then return failure.
 if EndsWith($a, "==") is true then set $a = #substring($a, 0, #stringLength($a) - 2) else if EndsWith($a, "=") is true then set $a = #substring($a, 0, #stringLength($a) - 1)
   If $a ends with one or two U+003D (=) ⟦code points⟧(#code-point), then remove them from $a.
-if every c in StringToCodePoints(string) satisfies (IsOneOf(c, « $a ») is true) then return true else return false
-  A ⟦scalar value string⟧(=scalar-value-string) is a ⟦string⟧(#string) whose ⟦code points⟧(#code-point) are all $a.
-  An ⟦ASCII string⟧(=ascii-string) is a ⟦string⟧(#string) whose ⟦code points⟧(#code-point) are all $a.
-if every c in StringToCodePoints(string) satisfies (c >= $a and c <= $b) then return true else return false
-  An ⟦isomorphic string⟧(=isomorphic-string) is a ⟦string⟧(#string) whose ⟦code points⟧(#code-point) are all in the range $a to $b, inclusive.
 if not #isEmpty($a) then set $b = Appended($b, ByteSequenceOf(AsBigEndianNumbers($a, #floor(#listLength($a) / 8))))
   If $a is not empty, it contains either 12 or 18 bits. If it contains 12 bits, then discard the last four and interpret the remaining eight as an 8-bit big-endian number. If it contains 18 bits, then discard the last two and interpret the remaining 16 as two 8-bit big-endian numbers. Append the one or two bytes with values equal to those one or two numbers to $b, in the same order.
 if some c in StringToCodePoints($a) satisfies (not ($b or $c or $d)) then return ~failure~
   If $a contains a ⟦code point⟧(#code-point) that is not one of • $b • $c • $d. then return failure.
+if string is a String and every c in StringToCodePoints(string) satisfies (IsOneOf(c, « $a ») is true) then return true else return false
+  A ⟦scalar value string⟧(=scalar-value-string) is a ⟦string⟧(#string) whose ⟦code points⟧(#code-point) are all $a.
+  An ⟦ASCII string⟧(=ascii-string) is a ⟦string⟧(#string) whose ⟦code points⟧(#code-point) are all $a.
+if string is a String and every c in StringToCodePoints(string) satisfies (c >= $a and c <= $b) then return true else return false
+  An ⟦isomorphic string⟧(=isomorphic-string) is a ⟦string⟧(#string) whose ⟦code points⟧(#code-point) are all in the range $a to $b, inclusive.
 let $a = « »
   Let _$a_ be an empty buffer that can have bits appended to it.
 let $b = $a

@@ -12,6 +12,8 @@ CurrentURL: each case asks for the URL's scheme
 Fetch: the word “suspend” stands in the paragraph that defines “fetch” too, and an operation of ours does what it asks for
   if ByteSequenceLength($a) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
   if ByteSequenceLength($a) > UpperLimitOfTheBuffer() then perform SuspendTheFetch(fetchParams)
+EnqueueTheJavaScriptValue: the words link to the enqueue of a `ReadableStream`, and _transformStream_ is a `TransformStream`, which Streams §9.3.1 has one of its own for
+  else perform EnqueueTheJavaScriptValueInStreams($a, $b)
 HeaderListContains: the words ask for the headers with that name, and not whether there is one
   for each $c in HeadersNamed($b, $a)
   if TheABNFAllowsASingleHeader($a) is true and #listLength(HeadersNamed($a, $b)) > 1 then return ~failure~
@@ -26,5 +28,7 @@ RemoveItemsThat: an operation of ours for the whole sentence keeps the first hea
   if HeaderListContains($a, $b) is true then perform SetTheValueOfTheFirstAndRemoveTheOthers($b, $c, $a)
 RemoveItemsThat: the list is one that the words make, and what is not removed from it is counted
   if IsATopLevelTraversable(NodeNavigable($a)) is true and TheInheritedPolicyFor("deferred-fetch-minimal", $b, $c) is $d and #listLength(all one in DescendantNavigables($a) satisfying (ContainerOf(one).[[reserved deferred-fetch quota]] is 0x2000)) < 0x20000 / 0x2000 then set $b.[[reserved deferred-fetch quota]] = 0x2000
+StructuredSerialize: a type says that the slot holds what `StructuredSerialize` gives, and nothing is serialized there
+  (null | Record) default null
 TheCORSPreflightCache: the words ask whether the user agent has one, and the steps after them use it
   if TheUserAgentProvidesForACORSPreflightCache() is false then return $a

@@ -1,0 +1,73 @@
+# The words of the sections on the hooks of ECMA-262 and on promises that nobody handles (§8.1.4.7, §8.1.6).
+
+[host]
+notify-about-rejected-promises: host operation LogAnError(kind, thrown, string)
+
+[slots]
+about-to-be-notified rejected promises list
+outstanding rejected promises weak set
+muted errors
+settings object
+
+[atom]
+~JavaScript engine task source~
+  the JavaScript engine task source
+TheRunningScript()
+  the running script
+TheActiveScript()
+  the active script
+
+[single]
+$r.[[GlobalObject]]
+  $r:atom.[[Realm]]'s global object {of-a-realm}
+
+[test]
+$x is a throw
+  $x is an abrupt completion
+
+[step]
+#pushContext($c)
+  push $c onto the JavaScript execution context stack {push}
+#removeContext($c)
+  pop $c from the JavaScript execution context stack {pop}
+perform ReportAnException($v, $g)
+  report an exception given by $v for $g {given-by}
+
+[line]
+let global = finalizationRegistry.[[Realm]].[[GlobalObject]]
+  Let _global_ be _finalizationRegistry_.[[Realm]]'s global object.
+let result = Completion(Call(callback.[[Callback]], V, argumentsList))
+  Let _result_ be Call(_callback_.[[Callback]], _V_, _argumentsList_).
+let entry = finalizationRegistry.[[CleanupCallback]].[[Callback]].[[Realm]].[[HostDefined]]
+  Let _entry_ be _finalizationRegistry_.[[CleanupCallback]].[[Callback]].[[Realm]]'s environment settings object.
+let result = Completion(CleanupFinalizationRegistry(finalizationRegistry))
+  Let _result_ be the result of performing CleanupFinalizationRegistry(_finalizationRegistry_).
+let result = Completion(job.())
+  Let _result_ be _job_().
+if result is a throw then perform ReportAnException(result.[[Value]], realm.[[GlobalObject]])
+  If _result_ is an abrupt completion, then report an exception given by _result_.[[Value]] for _realm_'s global object.
+perform QueueAGlobalTask(~JavaScript engine task source~, $g, closure())
+  Queue a global task on the JavaScript engine task source given $g to perform the following steps:
+perform QueueAGlobalTask(~JavaScript engine task source~, $g, steps(perform $j.()))
+  Queue a global task on the JavaScript engine task source given $g to perform $j:atom().
+let timeoutStep = steps(perform QueueAGlobalTask(~JavaScript engine task source~, $g, steps(perform $j.())))
+  Let _timeoutStep_ be an algorithm step which queues a global task on the JavaScript engine task source given $g to perform $j:atom().
+perform RunStepsAfterATimeout($g, $o, $m, $s)
+  Run steps after a timeout given $g, $o, $m, and $s.
+if activeScript is not null then set scriptExecutionContext = AnExecutionContextOfAScript(RealmOf(activeScript.[[settings object]]), activeScript.[[record]])
+  If _activeScript_ is not null, set _scriptExecutionContext_ to a new JavaScript execution context, with its Function field set to null, its Realm field set to _activeScript_'s settings object's realm, and its ScriptOrModule set to _activeScript_'s record.
+if $l contains $p then #remove($p, $l); return ~unused~
+  If $l contains $p, then remove $p from that list and return.
+set global.[[about-to-be-notified rejected promises list]] = « »
+  Empty _global_'s about-to-be-notified rejected promises list.
+for each $p in $xs
+  For each promise _$p_ of $xs: {promise}
+let notCanceled = FireAnEvent("unhandledrejection", global, TheInterface("PromiseRejectionEvent"), Record { [[cancelable]]: true, [[promise]]: p, [[reason]]: p.[[PromiseResult]] })
+  Let _notCanceled_ be the result of firing an event named `unhandledrejection` at _global_, using `PromiseRejectionEvent`, with the `cancelable` attribute initialized to true, the `promise` attribute initialized to _p_, and the `reason` attribute initialized to _p_.[[PromiseResult]].
+if notCanceled is true then perform ReportToADeveloperConsole(~rejection~, p.[[PromiseResult]])
+  If _notCanceled_ is true, then the user agent may report _p_.[[PromiseResult]] to a developer console.
+
+[definitions]
+js-hostpromiserejectiontracker: operation HostPromiseRejectionTracker(promise, operation)
+running-script: operation TheRunningScript()
+active-script: operation TheActiveScript()

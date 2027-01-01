@@ -231,7 +231,7 @@ clause body-incrementally-read: To incrementally read _body_ (a body), given _pr
 
   operation IncrementallyRead(body, processBodyChunk, processEndOfBody, processBodyError, optional taskDestination = null): normal | throw
     if taskDestination is null then set taskDestination = StartANewParallelQueue()
-    let reader = GetAReader(body.[[stream]])
+    let reader = ? GetAReader(body.[[stream]])
     perform ? IncrementallyReadLoop(reader, taskDestination, processBodyChunk, processEndOfBody, processBodyError)
 
 clause incrementally-read-loop: To perform the incrementally-read loop, given _reader_ (a `ReadableStreamDefaultReader` object), _taskDestination_ (a parallel queue or a global object), _processBodyChunk_ (an algorithm), _processEndOfBody_ (an algorithm), and _processBodyError_ (an algorithm):
@@ -260,7 +260,7 @@ clause body-fully-read: To fully read _body_ (a body), given _processBody_ (an a
     let successSteps = steps(given bytes: perform QueueAFetchTask(taskDestination, steps(perform processBody.(bytes))))
     let errorSteps = steps(given optional exception: perform QueueAFetchTask(taskDestination, steps(perform processBodyError.(exception))))
     in one step
-      let reader = GetAReader(body.[[stream]])
+      let reader = ? GetAReader(body.[[stream]])
       if #threw() then perform errorSteps.(#exception()); return ~unused~
     perform ReadAllBytes(reader, successSteps, errorSteps)
 

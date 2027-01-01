@@ -373,7 +373,8 @@ def «HTTPNetworkFetch» : Alg :=
           (.closure false [] [n%"buffer", n%"fetchParams", n%"stream"]
             [
               .let_ 0x0C01 n%"promise"
-                (.mustBeNormal (.call n%"ANewPromise" [.call n%"TheRealmOfTheObjectOperatedOn" []])),
+                (.returnIfAbrupt
+                  (.call n%"ANewPromise" [.call n%"TheRealmOfTheObjectOperatedOn" []])),
               .perform 0x0C02
                 (.call n%"InParallel"
                   [

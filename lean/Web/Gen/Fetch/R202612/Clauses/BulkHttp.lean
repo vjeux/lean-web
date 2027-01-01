@@ -931,7 +931,8 @@ def «IncrementallyRead» : Alg :=
           [.set 0x0000 (.var n%"taskDestination") (.lit .null)] [],
         .if_ 0x01 (.is (.var n%"taskDestination") (.lit .null))
           [.set 0x0100 (.var n%"taskDestination") (.call n%"StartANewParallelQueue" [])] [],
-        .let_ 0x02 n%"reader" (.call n%"GetAReader" [.field (.var n%"body") n%"stream"]),
+        .let_ 0x02 n%"reader"
+          (.returnIfAbrupt (.call n%"GetAReader" [.field (.var n%"body") n%"stream"])),
         .perform 0x03
           (.returnIfAbrupt
             (.call n%"IncrementallyReadLoop"

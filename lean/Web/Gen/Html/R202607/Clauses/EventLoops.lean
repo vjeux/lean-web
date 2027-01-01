@@ -45,7 +45,15 @@ def «QueueAGlobalTask» : Alg :=
           [.let_ 0x0200 n%"document" (.lit .null)],
         .perform 0x03
           (.call n%"QueueATask"
-            [.var n%"source", .var n%"steps", .var n%"eventLoop", .var n%"document"]),
+            [
+              .var n%"source",
+              .closure false [] [n%"global", n%"steps"]
+                [
+                  .perform 0x0300
+                    (.call n%"RunStepsInARealm" [.field (.var n%"global") n%"Realm", .var n%"steps"]),
+                  .return_ 0x0300 (.lit (.enum n%"unused"))],
+              .var n%"eventLoop",
+              .var n%"document"]),
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «QueueAnElementTask» : Alg :=
@@ -72,7 +80,15 @@ def «QueueAMicrotask» : Alg :=
         .if_ 0x03 (.not (.isPresent (.var n%"document")))
           [.set 0x0300 (.var n%"document") (.call n%"ImpliedDocument" [])] [],
         .let_ 0x04 n%"microtask" (.prim .newRecord [.lit (.enum n%"task")]),
-        .set 0x05 (.field (.var n%"microtask") n%"steps") (.var n%"steps"),
+        .let_ 0x05 n%"realm" (.record n%"Record" [n%"value"] [.lit .null]),
+        .if_ 0x05 (.not (.pred .contextStackEmpty []))
+          [.set 0x0500 (.field (.var n%"realm") n%"value") (.prim .currentRealm [])] [],
+        .set 0x05 (.field (.var n%"microtask") n%"steps")
+          (.closure false [] [n%"realm", n%"steps"]
+            [
+              .perform 0x0500
+                (.call n%"RunStepsInARealm" [.field (.var n%"realm") n%"value", .var n%"steps"]),
+              .return_ 0x0500 (.lit (.enum n%"unused"))]),
         .set 0x06 (.field (.var n%"microtask") n%"source") (.lit (.enum n%"microtask task source")),
         .set 0x07 (.field (.var n%"microtask") n%"document") (.var n%"document"),
         .set 0x08

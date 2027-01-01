@@ -28,17 +28,17 @@ helper string+1: for “_s_ contains any …”, by the numbers of the code unit
 clause ascii-string: An ASCII string
 
   operation IsAnASCIIString(string)
-    if every c in StringToCodePoints(string) satisfies (IsOneOf(c, « algorithm "IsAnASCIICodePoint" ») is true) then return true else return false
+    if string is a String and every c in StringToCodePoints(string) satisfies (IsOneOf(c, « algorithm "IsAnASCIICodePoint" ») is true) then return true else return false
 
 clause isomorphic-string: An isomorphic string
 
   operation IsAnIsomorphicString(string)
-    if every c in StringToCodePoints(string) satisfies (c >= <U+0000 NULL> and c <= <U+00FF (ÿ)>) then return true else return false
+    if string is a String and every c in StringToCodePoints(string) satisfies (c >= <U+0000 NULL> and c <= <U+00FF (ÿ)>) then return true else return false
 
 clause scalar-value-string: A scalar value string
 
   operation IsAScalarValueString(string)
-    if every c in StringToCodePoints(string) satisfies (IsOneOf(c, « algorithm "IsAScalarValue" ») is true) then return true else return false
+    if string is a String and every c in StringToCodePoints(string) satisfies (IsOneOf(c, « algorithm "IsAScalarValue" ») is true) then return true else return false
 
 prose javascript-string-convert: To convert a string into a scalar value string, replace any surrogates with U+FFFD (�).
 

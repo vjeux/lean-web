@@ -23,8 +23,8 @@ clause fetch-controller-abort: To abort _controller_ (a fetch controller) given 
     let fallbackError = NewDOMException("AbortError")
     if error is not present then set error = fallbackError
     in one step
-      let serializedError = StructuredSerialize(error)
-      if #threw() then note "catch"; let serializedError = StructuredSerialize(fallbackError)
+      let serializedError = ? StructuredSerialize(error)
+      if #threw() then note "catch"; let serializedError = ? StructuredSerialize(fallbackError)
     set controller.[[serialized abort reason]] = serializedError
 
 clause deserialize-a-serialized-abort-reason: To deserialize a serialized abort reason, given _abortReason_ (null or a Record) and _realm_ (a realm):

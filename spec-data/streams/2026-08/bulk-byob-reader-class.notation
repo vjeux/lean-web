@@ -1,0 +1,33 @@
+clause byob-reader-constructor: The `new` `ReadableStreamBYOBReader`(_stream_) constructor steps are:
+
+  operation new ReadableStreamBYOBReader(thisObject, stream)
+    perform ? SetUpReadableStreamBYOBReader(thisObject, stream)
+
+clause byob-reader-read: The `read`(_view_, _options_) method steps are:
+
+  operation ReadableStreamBYOBReader.read(thisObject, view, options)
+    if view.[[ByteLength]] is 0 then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if view.[[ViewedArrayBuffer]].[[ByteLength]] is 0 then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if IsDetachedBuffer(view.[[ViewedArrayBuffer]]) is true then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if options["min"] is 0 then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    if view has slot [[TypedArrayName]] then
+      if options["min"] > view.[[ArrayLength]] then return ? APromiseRejectedWith(#newError(~RangeError~), TheRealmOfTheObjectOperatedOn())
+    else
+      if options["min"] > view.[[ByteLength]] then return ? APromiseRejectedWith(#newError(~RangeError~), TheRealmOfTheObjectOperatedOn())
+    if thisObject.[[stream]] is undefined then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let readIntoRequest = new read into request { } and then
+      set readIntoRequest.[[chunk steps]] = closure(chunk)
+        perform Resolve(promise, NewDictionary("ReadableStreamReadResult", MapOf(« "value", chunk », « "done", false »)))
+      set readIntoRequest.[[close steps]] = closure(chunk)
+        perform Resolve(promise, NewDictionary("ReadableStreamReadResult", MapOf(« "value", chunk », « "done", true »)))
+      set readIntoRequest.[[error steps]] = closure(e)
+        perform Reject(promise, e)
+    perform ! ReadableStreamBYOBReaderRead(thisObject, view, options["min"], readIntoRequest)
+    return promise
+
+clause byob-reader-release-lock: The `releaseLock()` method steps are:
+
+  operation ReadableStreamBYOBReader.releaseLock(thisObject)
+    if thisObject.[[stream]] is undefined then return ~unused~
+    perform ! ReadableStreamBYOBReaderRelease(thisObject)

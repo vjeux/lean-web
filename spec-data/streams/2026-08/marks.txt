@@ -1,0 +1,564 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+chunk reader
+  #f297b91f589648c6
+readable-stream reader
+  #4d32e08c5b2fe4d6
+underlying-source reader
+  #284fa5c49568fe30
+push-source reader
+  #03f88a71cf171793
+pull-source reader
+  #535ba70b19febc1b
+rs-model/prose-1 reader
+  #814087ada9e1a2b0
+rs-model/prose-2 reader
+  #7d5fe8d2a33a6f4d
+consumer reader
+  #06e1d85854203379
+cancel-a-readable-stream steps rs-cancel, readable-stream-cancel
+  #ea6200f82c26e411
+tee-a-readable-stream steps rs-tee
+  #6aa88ffae3a59f7f
+branches-of-a-readable-stream-tee steps rs-tee
+  #6aa88ffae3a59f7f
+underlying-byte-source reader
+  #221d6b547fb12553
+readable-byte-stream reader
+  #221d6b547fb12553
+writable-stream reader
+  #1bb7b47a57d3caa4
+underlying-sink reader
+  #94bd50da0bd9ee48
+ws-model/prose-1 reader
+  #85b52b1fd4bae87f
+producer reader
+  #a6938d76aff9f91a
+abort-a-writable-stream steps ws-abort, writable-stream-abort
+  #c5e57734c52379d9
+writable-side reader
+  #513898fce7426dc6
+readable-side reader
+  #513898fce7426dc6
+transformer reader
+  #0d8068e3107efb71
+identity-transform-stream steps set-up-transform-stream-default-controller-from-transformer
+  #8352d0e16ab39005
+ts-model/prose-1 reader
+  #bbddb569a3c1bbe8
+ts-model/prose-2 reader
+  #ff9eea231c9412f0
+ts-model/prose-3 reader
+  #c89861bb9fd7fd59
+ts-model/prose-4 reader
+  #e1f67bdb3b32c950
+ts-model/prose-5 reader
+  #5c5d08cab2357db9
+piping steps rs-pipe-to, rs-pipe-through
+  #057d9b5a4aeb9e6d
+pipe-chain reader
+  #2931acc823037de2
+original-source reader
+  #2931acc823037de2
+ultimate-sink reader
+  #2931acc823037de2
+backpressure steps readable-stream-pipe-to
+  #3d58ddd8258f2938
+pipe-chains/prose-1 reader
+  #11ec828395ab8760
+pipe-chains/prose-2 steps abstract-opdef-readablestreamdefaulttee, abstract-opdef-readablebytestreamtee
+  #ab62ba3a15110ca6
+pipe-chains/prose-3 steps readable-stream-pipe-to
+  #8ed0f6a0b0ff3ba1
+internal-queues reader
+  #11135e035db75e85
+queuing-strategy reader
+  #03207640a15b6ce4
+high-water-mark steps readable-stream-default-controller-get-desired-size, writable-stream-default-controller-get-desired-size
+  #03207640a15b6ce4
+desired-size-to-fill-a-streams-internal-queue steps readable-stream-default-controller-get-desired-size, writable-stream-default-controller-get-desired-size
+  #03207640a15b6ce4
+queuing-strategies/prose-1 reader
+  #2f01c9110f47ab34
+queuing-strategies/prose-2 steps validate-and-normalize-high-water-mark, make-size-algorithm-from-size-function
+  #ae2c5c733ad01744
+reader steps acquire-readable-stream-reader, acquire-readable-stream-byob-reader
+  #5739b0faa7ba8a16
+default-reader steps rs-get-reader
+  #737fec10ba825b65
+byob-reader steps rs-get-reader
+  #737fec10ba825b65
+writer steps acquire-writable-stream-default-writer
+  #e14c16dc776bf05a
+lock steps is-readable-stream-locked, is-writable-stream-locked
+  #0bd9771b349bd861
+active steps is-readable-stream-locked, is-writable-stream-locked
+  #0bd9771b349bd861
+release-a-lock steps default-reader-release-lock, byob-reader-release-lock, default-writer-release-lock
+  #e8fbacb814c6f03a
+conventions/prose-1 reader
+  #2c8e6d0f75ffabf0
+conventions/prose-2 reader
+  #ad7397ac61a422e8
+conventions/prose-3 reader
+  #240d269127b5cf17
+conventions/requirement-1 steps enqueue-value-with-size, dequeue-value, validate-and-normalize-high-water-mark, reset-queue
+  #26f47aadb98a64bc
+rs-class/prose-1 reader
+  #4328ca177cb25efb
+rs-class-definition/prose-1 head
+  #6fb64fa5c8a9b413
+rs-internal-slots/prose-1 head
+  #aa84d1a56cdb250b
+rs-internal-slots/table-1 data rs-internal-slots
+  #f8d259c4b2ba2c88
+underlying-source-api/prose-1 head
+  #136c62cc4ea90e00
+underlying-source-api/prose-2 reader
+  #af925497fe1391dc
+underlying-source-api/prose-3 reader
+  #13224a9d69554e37
+underlying-source-api/prose-4 reader
+  #9d00c0447533e88e
+underlying-source-api/prose-5 reader
+  #be61ce2373f5a25c
+underlying-source-api/prose-6 reader
+  #45384b619106568b
+underlying-source-api/prose-7 reader
+  #905fdf048ad8e410
+underlying-source-api/prose-8 reader
+  #0463a27be1a3a013
+underlying-source-api/prose-9 reader
+  #7f41b919caf5ca20
+underlying-source-api/prose-10 reader
+  #c480f5f009618b99
+underlying-source-api/prose-11 reader
+  #c9a1f78c69649a64
+underlying-source-api/prose-12 reader
+  #909f8fd9e7db9ac6
+underlying-source-api/prose-13 reader
+  #1c1bc1c0ab2e6706
+underlying-source-api/prose-14 reader
+  #b914784651e99213
+underlying-source-api/prose-15 reader
+  #9d3336f3ee6a7104
+underlying-source-api/prose-16 reader
+  #95c6392211dc1b7e
+underlying-source-api/prose-17 reader
+  #5a88e4c9e0b3e5e0
+rs-transfer/prose-1 head
+  #560c6c8ff1200397
+generic-reader-mixin/prose-1 reader
+  #bb7cbeb7b6841151
+generic-reader-mixin-definition/prose-1 head
+  #c056252dabbb25aa
+generic-reader-internal-slots/prose-1 head
+  #bd154e6e2be645a4
+generic-reader-internal-slots/table-1 data generic-reader-internal-slots
+  #cd52c87f8eab22a1
+default-reader-class/prose-1 reader
+  #ce9df6ec7545b3cc
+default-reader-class-definition/prose-1 head
+  #7aff33c84fb63309
+default-reader-internal-slots/prose-1 head
+  #08e996a87893b481
+default-reader-internal-slots/table-1 data default-reader-internal-slots
+  #fc414c03b0d8b8e2
+default-reader-internal-slots/prose-2 data read-request-chunk-steps
+  #5517ea8d27334c20
+default-reader-internal-slots/prose-3 data read-request-close-steps
+  #cfa1043e5fde21ae
+default-reader-internal-slots/prose-4 data read-request-error-steps
+  #8f83b3c84143bed1
+byob-reader-class/prose-1 reader
+  #df15f3fa00d7577a
+byob-reader-class-definition/prose-1 head
+  #63bf3f9ad40d0384
+byob-reader-internal-slots/prose-1 head
+  #7037fd54c887e036
+byob-reader-internal-slots/table-1 data byob-reader-internal-slots
+  #98874953a415c081
+byob-reader-internal-slots/prose-2 data read-into-request-chunk-steps
+  #5517ea8d27334c20
+byob-reader-internal-slots/prose-3 data read-into-request-close-steps
+  #057edefd405b5a32
+byob-reader-internal-slots/prose-4 data read-into-request-error-steps
+  #8f83b3c84143bed1
+rs-default-controller-class/prose-1 reader
+  #404a3bf02c4c3a12
+rs-default-controller-class-definition/prose-1 head
+  #c66207e00688a72a
+rs-default-controller-internal-slots/prose-1 head
+  #d6d3a17348c22fe8
+rs-default-controller-internal-slots/table-1 data rs-default-controller-internal-slots
+  #973a6d3ce7f911d7
+rs-default-controller-internal-methods/prose-1 reader
+  #c67bb5f4065d8f13
+rbs-controller-class/prose-1 reader
+  #81741ff8c52e6119
+rbs-controller-class-definition/prose-1 head
+  #5b7212163016d259
+rbs-controller-internal-slots/prose-1 head
+  #df6493ce7b19c095
+rbs-controller-internal-slots/table-1 data rbs-controller-internal-slots
+  #1eef4b0b7d18eaa7
+rbs-controller-internal-slots/prose-2 data readable-byte-stream-queue-entry-buffer
+  #85732441f73b2062
+rbs-controller-internal-slots/prose-3 data readable-byte-stream-queue-entry-byte-offset
+  #116fbe8f15c0404c
+rbs-controller-internal-slots/prose-4 data readable-byte-stream-queue-entry-byte-length
+  #a9c32d07d41e4e27
+rbs-controller-internal-slots/prose-5 data pull-into-descriptor-buffer
+  #27466399a9e04a6f
+rbs-controller-internal-slots/prose-6 data pull-into-descriptor-buffer-byte-length
+  #9fdcbc6c4565aa7b
+rbs-controller-internal-slots/prose-7 data pull-into-descriptor-byte-offset
+  #465f51690c57f456
+rbs-controller-internal-slots/prose-8 data pull-into-descriptor-byte-length
+  #a3e39db8019434fa
+rbs-controller-internal-slots/prose-9 data pull-into-descriptor-bytes-filled
+  #d40d26a54a075ccd
+rbs-controller-internal-slots/requirement-1 data pull-into-descriptor-minimum-fill; steps readable-byte-stream-controller-pull-into
+  #3d9c27c6d004327a
+rbs-controller-internal-slots/prose-10 data pull-into-descriptor-element-size
+  #813aa6b0c2948400
+rbs-controller-internal-slots/prose-11 data pull-into-descriptor-view-constructor
+  #f82cf6e5f9a87e2c
+rbs-controller-internal-slots/prose-12 data pull-into-descriptor-reader-type
+  #b53f112677c2f0e2
+rbs-controller-internal-methods/prose-1 reader
+  #5b47438a80b1462b
+rs-byob-request-class/prose-1 reader
+  #c56382dc3fbbe546
+rs-byob-request-class-definition/prose-1 head
+  #8439b0ed54ebadf6
+rs-byob-request-internal-slots/prose-1 head
+  #8c95bdb78971f224
+rs-byob-request-internal-slots/table-1 data rs-byob-request-internal-slots
+  #e99c97b104e3cd7e
+rs-abstract-ops/prose-1 reader
+  #52b244eee5aaccaf
+rs-abstract-ops/prose-2 reader
+  #e93c1756839f0686
+rs-abstract-ops/prose-3 reader
+  #273eea2c67c1c351
+rs-abstract-ops/prose-4 reader
+  #636b61c007b690b2
+rs-abstract-ops/prose-5 head
+  #e7605e66772d9fb1
+rs-abstract-ops-used-by-controllers/prose-1 reader
+  #e73fdb854f8df134
+rs-abstract-ops-used-by-controllers/prose-2 head
+  #ce094d93f5527f69
+abstract-opdef-readablestreamcontroller-cancelsteps steps rs-default-controller-private-cancel, rbs-controller-private-cancel
+  #8874a1b03fa08ab3
+rs-abstract-ops-used-by-controllers/prose-3 reader
+  #41363eadc229397d
+abstract-opdef-readablestreamcontroller-pullsteps steps rs-default-controller-private-pull, rbs-controller-private-pull
+  #d61f1a1329aff651
+rs-abstract-ops-used-by-controllers/prose-4 reader
+  #134a99be082c6380
+abstract-opdef-readablestreamcontroller-releasesteps steps abstract-opdef-readablestreamdefaultcontroller-releasesteps, abstract-opdef-readablebytestreamcontroller-releasesteps
+  #2f59ccfb74c006fa
+rs-abstract-ops-used-by-controllers/prose-5 reader
+  #0fcc775def07b4ce
+rs-abstract-ops-used-by-controllers/prose-6 reader
+  #029568257970edcb
+rs-abstract-ops-used-by-controllers/prose-7 reader
+  #96cf7bb2efffa602
+rs-reader-abstract-ops/prose-1 reader
+  #fb6e7f597b753c5e
+rs-default-controller-abstract-ops/prose-1 reader
+  #ead79a925248b2d6
+rs-default-controller-abstract-ops/prose-2 reader
+  #f7991d1f8a707236
+rs-default-controller-abstract-ops/prose-3 head
+  #e7605e66772d9fb1
+rbs-controller-abstract-ops/prose-1 reader
+  #0c262511a8d82247
+rbs-controller-abstract-ops/prose-2 head
+  #e7605e66772d9fb1
+rbs-controller-abstract-ops/requirement-1 steps abstract-opdef-cancopydatablockbytes
+  #a6a81b26f8574fe4
+ws-class/prose-1 reader
+  #06408d443b2e9d20
+ws-class-definition/prose-1 head
+  #f63b430057c1a483
+ws-internal-slots/prose-1 head
+  #0f0c7a7708494fef
+ws-internal-slots/table-1 data ws-internal-slots
+  #db07593222253b0f
+ws-internal-slots/prose-2 data pending-abort-request-promise
+  #8be36f202b4c6d5e
+ws-internal-slots/prose-3 data pending-abort-request-reason
+  #9c51c2c34ea676a8
+ws-internal-slots/prose-4 data pending-abort-request-was-already-erroring
+  #be61c3ab613807b8
+underlying-sink-api/prose-1 head
+  #9ece07a98cd4fe6e
+underlying-sink-api/prose-2 reader
+  #b71ba8a017959ccc
+underlying-sink-api/prose-3 reader
+  #fb3bd504c558c464
+underlying-sink-api/prose-4 reader
+  #f7557c99481902ae
+underlying-sink-api/prose-5 reader
+  #4de8a1bcb2f5a81b
+underlying-sink-api/prose-6 reader
+  #fd142ec77f17462c
+underlying-sink-api/prose-7 reader
+  #e68e55c209e94c55
+underlying-sink-api/prose-8 reader
+  #9c326601ddf5615d
+underlying-sink-api/prose-9 reader
+  #aa6b45be31c4359a
+underlying-sink-api/prose-10 reader
+  #5b2cb9729dea7b2a
+underlying-sink-api/prose-11 reader
+  #2f7b11538d0b77de
+underlying-sink-api/prose-12 reader
+  #beac3875aa7c427b
+underlying-sink-api/prose-13 reader
+  #738dae341c130e0e
+underlying-sink-api/prose-14 reader
+  #623900e1040ad391
+underlying-sink-api/prose-15 reader
+  #3e740381338bf5b3
+underlying-sink-api/prose-16 reader
+  #43bd45ba2314819c
+underlying-sink-api/prose-17 reader
+  #b39c93be8c473083
+underlying-sink-api/prose-18 steps ws-constructor
+  #c57736c5786b05ff
+underlying-sink-api/prose-19 reader
+  #a358e1f4a1b16ef5
+ws-transfer/prose-1 head
+  #560c6c8ff1200397
+default-writer-class/prose-1 reader
+  #cef828cf59a5de5b
+default-writer-class-definition/prose-1 head
+  #180b87ea6047e779
+default-writer-internal-slots/prose-1 head
+  #f63738484f6d4881
+default-writer-internal-slots/table-1 data default-writer-internal-slots
+  #7ef9ba2a007c4ae7
+ws-default-controller-class/prose-1 reader
+  #8f9c8a5836753bd6
+ws-default-controller-class-definition/prose-1 head
+  #c44273e1b0914c1a
+ws-default-controller-internal-slots/prose-1 head
+  #8dae7effaccc703c
+ws-default-controller-internal-slots/table-1 data ws-default-controller-internal-slots
+  #523d78d7741c50d8
+ws-default-controller-internal-methods/prose-1 reader
+  #0206a9cecaedb6e0
+ws-abstract-ops/prose-1 reader
+  #fb8760c4cce284bb
+ws-abstract-ops-used-by-controllers/prose-1 reader
+  #8d6ce76159604dee
+ws-abstract-ops-used-by-controllers/prose-2 head
+  #bc13acdfe2fcb4c7
+abstract-opdef-writablestreamcontroller-abortsteps steps ws-default-controller-private-abort
+  #474f3d1b1704f939
+ws-abstract-ops-used-by-controllers/prose-3 reader
+  #06ded8519288104b
+abstract-opdef-writablestreamcontroller-errorsteps steps ws-default-controller-private-error
+  #13970802bc79ccff
+ws-abstract-ops-used-by-controllers/prose-4 reader
+  #de809699d104f602
+ws-abstract-ops-used-by-controllers/prose-5 reader
+  #e945fa1db91d4c42
+ws-abstract-ops-used-by-controllers/prose-6 reader
+  #287870c4b54559a3
+ws-writer-abstract-ops/prose-1 reader
+  #65faf780f3722a4c
+ws-default-controller-abstract-ops/prose-1 reader
+  #1fb1c3c9e3d789c6
+ws-default-controller-abstract-ops/prose-2 reader
+  #a508ccab07040d44
+ws-default-controller-abstract-ops/prose-3 head
+  #e7605e66772d9fb1
+ts-class/prose-1 reader
+  #5fed24f6e0507ea7
+ts-class-definition/prose-1 head
+  #1b434804989039cf
+ts-internal-slots/prose-1 head
+  #38849593a7a8cd5b
+ts-internal-slots/table-1 data ts-internal-slots
+  #82e01736a83a4718
+transformer-api/prose-1 head
+  #4a473f8886ab6618
+transformer-api/prose-2 reader
+  #95d4e58d30d90158
+transformer-api/prose-3 reader
+  #f5bc31b642c2e522
+transformer-api/prose-4 reader
+  #fd8a87f7a1f27ae9
+transformer-api/prose-5 reader
+  #036f2dd790594aee
+transformer-api/prose-6 reader
+  #7fa789942d36777c
+transformer-api/prose-7 reader
+  #15a0a12bae899116
+transformer-api/prose-8 reader
+  #f2c6765739077815
+transformer-api/prose-9 reader
+  #834d09bd83b83385
+transformer-api/prose-10 reader
+  #7ae5f1ab22f8f58c
+transformer-api/prose-11 reader
+  #e27db24889c7e2d1
+transformer-api/prose-12 reader
+  #b408e2d41ff25132
+transformer-api/prose-13 reader
+  #712ffb73d4960f41
+transformer-api/prose-14 reader
+  #22c596fcce60a042
+transformer-api/prose-15 reader
+  #280ea958cb892dff
+transformer-api/prose-16 reader
+  #abb004c76e21d335
+transformer-api/prose-17 reader
+  #b1ba04436ac1911c
+transformer-api/prose-18 steps ts-constructor
+  #c57736c5786b05ff
+transformer-api/prose-19 steps ts-constructor
+  #c57736c5786b05ff
+transformer-api/prose-20 reader
+  #54def40ddb914079
+ts-transfer/prose-1 head
+  #560c6c8ff1200397
+ts-default-controller-class/prose-1 reader
+  #52c6f8bd33184caa
+ts-default-controller-class-definition/prose-1 head
+  #e97d069d4df60976
+ts-default-controller-internal-slots/prose-1 head
+  #d8b7a170346882f8
+ts-default-controller-internal-slots/table-1 data ts-default-controller-internal-slots
+  #27d96c09cbf4fabf
+ts-abstract-ops/prose-1 reader
+  #fa2595c8d792237f
+ts-default-controller-abstract-ops/prose-1 reader
+  #23e504e6d909e94a
+ts-default-controller-abstract-ops/prose-2 reader
+  #d14f561f07efdfe9
+ts-default-controller-abstract-ops/prose-3 head
+  #e7605e66772d9fb1
+ts-default-sink-abstract-ops/prose-1 reader
+  #94497acb06007e5a
+ts-default-source-abstract-ops/prose-1 reader
+  #1db2ee8a7acb00db
+qs-api/prose-1 head
+  #d5ea88387d56b3ed
+qs-api/prose-2 reader
+  #04c6caa4b9b74dec
+qs-api/prose-3 reader
+  #8a07da5abc06e1a6
+qs-api/prose-4 reader
+  #fac58029bb27f341
+qs-api/prose-5 reader
+  #a1e2ca1c8d6c289d
+qs-api/prose-6 reader
+  #86b16d5bed0d4c18
+qs-api/prose-7 reader
+  #bf5a14ae09c004b1
+blqs-class/prose-1 reader
+  #dd8e649a439c5029
+blqs-class-definition/prose-1 head
+  #904dab0a98faa294
+cqs-class/prose-1 reader
+  #200d92bcaeca2d08
+cqs-class-definition/prose-1 head
+  #ebea543c5606ff77
+qs-abstract-ops/prose-1 reader
+  #eb7f8871b90e0bbe
+other-stuff/prose-1 reader
+  #9aa9913cceefc12c
+queue-with-sizes/prose-1 data value-with-size; steps enqueue-value-with-size
+  #9415947aba54b809
+queue-with-sizes/prose-2 reader
+  #12293e86a6f9f4f6
+queue-with-sizes/prose-3 reader
+  #18a75a9db3169c64
+transferrable-streams/prose-1 reader
+  #8474532a6bd43ca0
+misc-abstract-ops/prose-1 reader
+  #6eb1b0e8046f1bee
+other-specs/requirement-1 reader
+  #1bbc022a97719cdc
+other-specs/requirement-2 reader
+  #315766909501358f
+other-specs-rs-create/requirement-1 reader
+  #9dbc679e2365b98c
+other-specs-rs-create/requirement-2 reader
+  #bb3ad8758dd9db4e
+other-specs-rs-create/requirement-3 reader
+  #0243998767f32b45
+other-specs-rs-create/requirement-4 reader
+  #5c4301c97145fc49
+other-specs-rs-create/prose-1 reader
+  #374da7e360047cdc
+other-specs-rs-create/requirement-5 reader
+  #6f9c68c97ea543d8
+other-specs-rs-reading/requirement-1 reader
+  #5f533472339cdc5c
+other-specs-rs-introspect/requirement-1 reader
+  #f8245472ad35ea8f
+other-specs-ws-creation/requirement-1 reader
+  #9aaec27134618270
+other-specs-ws-creation/requirement-2 reader
+  #fc47dd6464cb2e93
+other-specs-ws-writing/requirement-1 reader
+  #14d87127254a91bc
+other-specs-ts-creation/requirement-1 reader
+  #4d8e9f938efada5b
+other-specs-ts-creation/requirement-2 reader
+  #e2222cc0e0cd935a
+other-specs-ts-wrapping/prose-1 reader
+  #e32e9e62a4a105ae
+other-specs-ts-wrapping/requirement-1 steps other-specs-ts-wrapping
+  #3c231f3b164d85aa
+other-specs-pairs/prose-1 reader
+  #3ed146eec5295cb6
+other-specs-pairs/requirement-1 reader
+  #88b4f5fa605701dd
+duplex-stream reader
+  #42769f58cff8efc3
+other-specs-duplex/prose-1 reader
+  #c9b615eecbed6663
+other-specs-duplex/prose-2 reader
+  #5a8320a6c293673d
+other-specs-duplex/prose-3 reader
+  #947487497a974efb
+endpoint-pair reader
+  #094d4cf36772662c
+other-specs-endpoints/prose-1 reader
+  #e3c7a8f28b01403d
+example-ts-lipfuzz/prose-1 reader
+  #f6ca3787aa6c8486
+example-ts-lipfuzz/prose-2 reader
+  #0435d6e144b09b78
+example-ts-lipfuzz/prose-3 reader
+  #419d008a71c29c0f
+example-ts-lipfuzz/prose-4 reader
+  #e172f60bb2ad5978
+example-ts-lipfuzz/prose-5 reader
+  #615e17574b547c22
+example-ts-sync-mapper/prose-1 reader
+  #14ccbdc1a3a04a3f
+example-ts-sync-mapper/prose-2 reader
+  #c94499f38a218208
+example-ts-sync-mapper/prose-3 reader
+  #326d434029537ed1
+example-ts-sync-mapper/prose-4 reader
+  #6b43958acaa7a8c2
+example-identity-transform-usages/prose-1 reader
+  #20d12b88f46ef780
+example-identity-transform-usages/prose-2 reader
+  #555c5bb7245e3f83
+example-identity-transform-usages/prose-3 reader
+  #9e1f145e7ee2b158
+example-identity-transform-usages/prose-4 reader
+  #40c0cbf6d7395426
+example-identity-transform-usages/prose-5 reader
+  #cab7d1ae968ed2d6

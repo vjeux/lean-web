@@ -1,0 +1,49 @@
+clause readablestreamdefaultreader-set-up: To set up a newly-created-via-Web IDL `ReadableStreamDefaultReader` _reader_ for a `ReadableStream` _stream_,
+
+  operation SetUpAReader(reader, stream): normal | throw
+    perform ? SetUpReadableStreamDefaultReader(reader, stream)
+
+clause readablestreamdefaultreader-read-a-chunk: To read a chunk from a `ReadableStreamDefaultReader` _reader_, given a read request _readRequest_,
+
+  operation ReadAChunk(reader, readRequest)
+    perform ! ReadableStreamDefaultReaderRead(reader, readRequest)
+
+clause readablestreamdefaultreader-read-all-bytes: To read all bytes from a `ReadableStreamDefaultReader` _reader_, given _successSteps_, which is an algorithm accepting a byte sequence, and _failureSteps_, which is an algorithm accepting a JavaScript value:
+
+  operation ReadAllBytes(reader, successSteps, failureSteps)
+    perform ReadLoop(reader, ByteSequenceOf(« »), successSteps, failureSteps)
+
+clause readablestreamdefaultreader-release: To release a `ReadableStreamDefaultReader` _reader_,
+
+  operation ReleaseAReadableStreamDefaultReader(reader)
+    perform ! ReadableStreamDefaultReaderRelease(reader)
+
+clause readablestream-tee: To tee a `ReadableStream` _stream_,
+
+  operation TeeAReadableStream(stream)
+    return ? ReadableStreamTee(stream, true)
+
+clause readablestream-readable: A `ReadableStream` _stream_ is readable if
+
+  operation IsReadable(stream)
+    if stream.[[state]] is "readable" then return true else return false
+
+clause readablestream-closed: A `ReadableStream` _stream_ is closed if
+
+  operation IsClosedInStreams(stream)
+    if stream.[[state]] is "closed" then return true else return false
+
+clause readablestream-errored: A `ReadableStream` _stream_ is errored if
+
+  operation IsErrored(stream)
+    if stream.[[state]] is "errored" then return true else return false
+
+clause readablestream-locked: A `ReadableStream` _stream_ is locked if
+
+  operation IsLocked(stream)
+    if ! IsReadableStreamLocked(stream) is true then return true else return false
+
+clause is-readable-stream-disturbed: A `ReadableStream` _stream_ is disturbed if
+
+  operation IsDisturbed(stream)
+    if stream.[[disturbed]] is true then return true else return false

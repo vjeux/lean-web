@@ -86,13 +86,14 @@ struct About {
 }
 
 /// Where a step is in a list: its line, the one inside it (`in one step`), whether it is behind a condition, and which it is of several on the line.
-/// The condition of a line has the place of the line.
+/// The condition of a line has the place of the line. `branch` is the part of an “if” with its “else” on one line that the words after it are about.
 #[derive(Clone, Copy, PartialEq)]
 struct At {
     line: usize,
     inner: Option<usize>,
     behind: bool,
     nth: Option<usize>,
+    branch: Option<usize>,
 }
 
 /// What a step asks for.
@@ -171,7 +172,7 @@ fn places(lines: &[Line]) -> Vec<At> {
     }
     let mut out = Vec::new();
     for (i, line) in lines.iter().enumerate() {
-        let at = At { line: i, inner: None, behind: false, nth: None };
+        let at = At { line: i, inner: None, behind: false, nth: None, branch: None };
         match line.step.is(SEVERAL) {
             true => line
                 .body
@@ -198,10 +199,28 @@ fn step_at(lines: &mut [Line], at: At) -> &mut Term {
         let i = behind(term).expect("a step behind a condition");
         term = part_of(term, i);
     }
-    match at.nth {
+    let term = match at.nth {
         Some(n) => part_of(part_of(term, 0), n),
         None => term,
+    };
+    match at.branch {
+        Some(n) => part_of(term, n),
+        None => term,
     }
+}
+
+/// The place of what a step computes, for the words after it. “Let _x_ be the result of running _steps_, if _steps_ was given, or null otherwise. If this throws an exception, …” is about the one branch that
+/// computes something; when both do, nobody can say which is meant.
+fn computing(lines: &mut [Line], at: At) -> Option<At> {
+    let at = match step_at(lines, at) {
+        Term::Node("ifthenelse", parts) => {
+            let mut branches = (1..=2).filter(|&n| computed(&parts[n]).is_some());
+            let branch = branches.next().filter(|_| branches.next().is_none())?;
+            At { branch: Some(branch), ..at }
+        }
+        _ => at,
+    };
+    computed(step_at(lines, at)).is_some().then_some(at)
 }
 
 fn var(name: &str) -> Term {
@@ -327,7 +346,7 @@ impl Settling {
         known: &About,
         (path, first): (&[usize], usize),
     ) -> Result<About> {
-        let one = before.filter(|at| computed(step_at(lines, *at)).is_some());
+        let one = before.and_then(|at| computing(lines, at));
         ensure!(!asked.target || known.target.is_some(), "nothing before it sets something");
         ensure!(!asked.aborted || known.aborted.is_some(), "no steps in front of it can be aborted");
         if let Some(at) = one
@@ -340,7 +359,7 @@ impl Settling {
                 .map(|n| n.to_string())
                 .collect::<Vec<_>>()
                 .join(".");
-            let is_sure = !at.behind && !is_else(&line_at(lines, at).step);
+            let is_sure = !at.behind && at.branch.is_none() && !is_else(&line_at(lines, at).step);
             let step = step_at(lines, at);
             let (about, made) = match (&*step, asked.threw) {
                 (Term::Node(head, parts), true) => {
@@ -721,8 +740,8 @@ fn take_the_rest(lines: &mut Vec<Line>, after: Option<&[Line]>, path: &[usize], 
             "`rest()` in one of several sentences"
         );
         if has_the_rest(&lines[i].body) {
-            let is_block =
-                matches!(lines[i].step, Term::Node("if" | "elseif" | "else", _)) && after.is_some();
+            let is_block = matches!(lines[i].step, Term::Node("if" | "elseif" | "else" | "goeson", _))
+                && after.is_some();
             let inner = match has(&lines[i].step, &["closure"]) {
                 true => Some(vec![]),
                 false => is_block.then(|| rest_from(lines, next)),
@@ -761,7 +780,8 @@ fn rest_elsewhere(lines: &[Line], is_whole: bool, path: &[usize], out: &mut Vec<
         if is_in_several || has(&line.step, &["rest"]) && (!is_whole || !line.body.is_empty()) {
             out.push(path);
         } else {
-            let goes_on = is_whole && matches!(line.step, Term::Node("if" | "elseif" | "else", _));
+            // What stands under “and then” goes on with the line, and the steps behind the line with both.
+            let goes_on = is_whole && matches!(line.step, Term::Node("if" | "elseif" | "else" | "goeson", _));
             rest_elsewhere(&line.body, goes_on || has(&line.step, &["closure"]), &path, out);
         }
     }
@@ -1361,6 +1381,11 @@ pub fn settle(params: &[Term], lines: &mut Vec<Line>) -> Result<()> {
 pub fn unanswered(lines: &[Line]) -> Vec<Vec<usize>> {
     let mut settling = Settling { made: BTreeSet::new(), wrong: Some(vec![]) };
     let mut lines = lines.to_vec();
+    // `stepsOf(7)` and `#goTo(2)` name a step by its place. Where there is none the words stay, and are found below.
+    let mut numbered = lines.clone();
+    if say_numbers(&mut numbered).is_ok() {
+        lines = numbered;
+    }
     let wrong = settling.wrong.as_mut().expect("just made");
     wrong.extend(say_procedures(&mut lines));
     say_earlier(&mut lines, &[], wrong);
@@ -1440,6 +1465,11 @@ mod tests {
                 "perform Op(? Get(x))\nif #threw() then return null",
                 "let what step 1 gives = Completion(RunSteps(steps(return Op(? Get(x)))))\nif what step 1 gives is a throw then return null\n",
             ),
+            (
+                "if x is present then let z = x.() else let z = null\nif #threw(e) then return e\nreturn z",
+                "if x is present then let what step 1 gives = Completion(x.()); if what step 1 gives is not a throw then let z = what step 1 gives.[[Value]] else let z = null\n\
+                 if what step 1 gives is a throw then let e = what step 1 gives.[[Value]]; return e\nreturn z\nbefore the first step\n  let what step 1 gives = ~unused~\n",
+            ),
         ] {
             let mut lines = steps_of(steps);
             settle(&[], &mut lines).unwrap_or_else(|e| panic!("{e:#}\n{steps}"));
@@ -1512,6 +1542,20 @@ mod tests {
         for words in [
             "  let the steps of step 3 = closure()\n",
             "  let the steps of step 2 = closure(w)\n    from step 2.1\n      perform Op(w)\n",
+        ] {
+            assert!(named.contains(words), "`{words}` is not in\n{named}");
+        }
+        // Algorithms that stand one after the other under a line, each of which the others call (Streams, ReadableStreamPipeTo, step 15), with the steps that wait for something.
+        let steps = "let y = Op(x) and then\n  let one = closure()\n    perform stepsOf(1, 2).(x)\n  let two = closure(w)\n    if x is 1 then\n      perform Later(rest()); return ~unused~\n    \
+                     perform stepsOf(1, 1).()\nreturn y";
+        assert_eq!(unanswered(&steps_of(steps)), Vec::<Vec<usize>>::new());
+        let mut lines = steps_of(steps);
+        settle(&[], &mut lines).expect("each has its steps");
+        let mut named = String::new();
+        shown(&lines, 0, &mut named);
+        for words in [
+            "  let the steps of step 1.2 = closure(w)\n    from step 1.2.1\n      if x is 1 then\n        perform Later(closure()); return ~unused~\n",
+            "  let the steps of step 1.1 = closure()\n    from step 1.1.1\n      perform the steps of step 1.2.(x)\n",
         ] {
             assert!(named.contains(words), "`{words}` is not in\n{named}");
         }
@@ -1649,6 +1693,7 @@ mod tests {
             ("for each z in x do perform Op(z)\nif #threw() then return null", vec![2]),
             ("for each z in x do perform Op(z); #append(#result(), y)\nreturn #result()", vec![2]),
             ("for each z in x do set z.[[n]] = 1\nset #target() = 0", vec![2]),
+            ("if x is null then let z = Op(y) else let z = Op(x)\nif #threw() then return null", vec![2]),
         ] {
             assert!(settle(&[], &mut steps_of(steps)).is_err(), "{steps}");
             assert_eq!(unanswered(&steps_of(steps)), [place], "{steps}");

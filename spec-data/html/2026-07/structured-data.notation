@@ -1,0 +1,376 @@
+# Safe passing of structured data (§2.7), and `structuredClone()` (§8.9).
+
+# Which objects can be passed (§2.7.1, §2.7.2). An interface's Record has its algorithms for it as fields, by their names `serialization steps of DOMPoint`
+# (`lean/Web/Idl/Records.lean`). Each has other parameters, in
+# the order in which its text names them, so they are called by these names: Geometry's are given _serialized_ and _value_, those of `Module` _forStorage_ as well.
+# An interface that has steps for it is one of these also where its own IDL doesn't say so: “Web user agents must augment the `Module` interface with the `[Serializable]` extended attribute” (WebAssembly Web API §3).
+
+prose serializable: Platform objects can be serializable objects if their primary interface is decorated with the `[Serializable]` IDL extended attribute.
+
+  operation IsASerializableObject(value)
+    if IsAPlatformObject(value) is false then return false
+    if value.[[PrimaryInterface]] has field [[serialization steps]] then return true
+    return HasTheExtendedAttribute(value.[[PrimaryInterface]], "Serializable")
+
+prose transferable: Platform objects can be transferable objects if their primary interface is decorated with the `[Transferable]` IDL extended attribute.
+
+  operation IsATransferableObject(value)
+    if IsAPlatformObject(value) is false then return false
+    return HasTheExtendedAttribute(value.[[PrimaryInterface]], "Transferable")
+
+helper serialization-steps: “perform the serialization steps for _value_'s primary interface, given _value_, _serialized_, and _forStorage_”. _subSerialization_ is what the steps mean by “the sub-serialization of”
+
+  operation PerformTheSerializationSteps(interface, value, serialized, forStorage, subSerialization): normal | throw
+    return ? PerformStepsForPassing(interface.[[serialization steps]], Record { [[value]]: value, [[serialized]]: serialized, [[forStorage]]: forStorage }, subSerialization)
+
+helper deserialization-steps: “Perform the appropriate deserialization steps for the interface …, given _serialized_, _value_, and _targetRealm_”, and _subDeserialization_ for “the sub-deserialization of”
+
+  operation PerformTheDeserializationSteps(interface, serialized, value, targetRealm, subDeserialization): normal | throw
+    return ? PerformStepsForPassing(interface.[[deserialization steps]], Record { [[serialized]]: serialized, [[value]]: value, [[targetRealm]]: targetRealm }, subDeserialization)
+
+helper transfer-steps: “Perform the appropriate transfer steps for the interface …, given _transferable_ and _dataHolder_.”
+
+  operation PerformTheTransferSteps(interface, value, dataHolder): normal | throw
+    return ? PerformTheStepsGiven(interface.[[transfer steps]], Record { [[value]]: value, [[dataHolder]]: dataHolder })
+
+helper transfer-receiving-steps: “Perform the appropriate transfer-receiving steps for the interface … given _transferDataHolder_ and _value_.”
+
+  operation PerformTheTransferReceivingSteps(interface, dataHolder, value): normal | throw
+    return ? PerformTheStepsGiven(interface.[[transfer-receiving steps]], Record { [[dataHolder]]: dataHolder, [[value]]: value })
+
+# A sub-serialization is “a specialization of StructuredSerializeInternal to be consistent within this invocation”: the steps of an interface say only of what, and not for which call. So the running execution context's
+# Agent Record keeps the one that goes on, and steps within steps have their own.
+
+helper sub-serialization: performs the steps of an interface while “the sub-serialization of” and “the sub-deserialization of” mean _operation_, and afterwards what they meant before
+
+  operation PerformStepsForPassing(steps, arguments, operation): normal | throw
+    let before = null
+    if #agentRecord() has field [[operation for nested data]] then set before = #agentRecord().[[operation for nested data]]
+    set #agentRecord().[[operation for nested data]] = operation
+    let result = Completion(PerformTheStepsGiven(steps, arguments))
+    set #agentRecord().[[operation for nested data]] = before
+    return ? result
+
+prose sub-serialization: This is an operation which takes as input a value _subValue_, and returns StructuredSerializeInternal(_subValue_, _forStorage_, _memory_).
+
+  operation SubSerialization(subValue): normal | throw
+    return ? #agentRecord().[[operation for nested data]].(subValue)
+
+prose sub-deserialization: This is an operation which takes as input a previously-serialized Record _subSerialized_, and returns StructuredDeserialize(_subSerialized_, _targetRealm_, _memory_).
+
+  operation SubDeserialization(subSerialized): normal | throw
+    return ? #agentRecord().[[operation for nested data]].(subSerialized)
+
+# StructuredSerializeInternal (§2.7.3).
+
+clause structuredserializeinternal: This process can throw an exception, for example when trying to serialize un-serializable objects.
+
+  operation StructuredSerializeInternal(value, forStorage, optional memory): normal | throw
+    if memory is not present then set memory = MapOf()
+    if Exists(memory, value) is true then return memory[value]
+    let deep = false
+    if value is one of (undefined, null) or value is a Boolean or value is a Number or value is a BigInt or value is a String then return Record { [[Type]]: "primitive", [[Value]]: value }
+    if value is a Symbol then return ThrowCompletion(NewDOMException("DataCloneError"))
+    let serialized = ~uninitialized~
+    if value has slot [[BooleanData]] then set serialized = Record { [[Type]]: "Boolean", [[BooleanData]]: value.[[BooleanData]] }
+    else if value has slot [[NumberData]] then set serialized = Record { [[Type]]: "Number", [[NumberData]]: value.[[NumberData]] }
+    else if value has slot [[BigIntData]] then set serialized = Record { [[Type]]: "BigInt", [[BigIntData]]: value.[[BigIntData]] }
+    else if value has slot [[StringData]] then set serialized = Record { [[Type]]: "String", [[StringData]]: value.[[StringData]] }
+    else if value has slot [[DateValue]] then set serialized = Record { [[Type]]: "Date", [[DateValue]]: value.[[DateValue]] }
+    else if value has slot [[RegExpMatcher]] then set serialized = Record { [[Type]]: "RegExp", [[RegExpMatcher]]: value.[[RegExpMatcher]], [[OriginalSource]]: value.[[OriginalSource]], [[OriginalFlags]]: value.[[OriginalFlags]] }
+    else if value has slot [[ArrayBufferData]] then
+      if IsSharedArrayBuffer(value) is true then
+        if TheCurrentSettingsObject().[[cross-origin isolated capability]].() is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+        if forStorage is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+        if value has slot [[ArrayBufferMaxByteLength]] then set serialized = Record { [[Type]]: "GrowableSharedArrayBuffer", [[ArrayBufferData]]: value.[[ArrayBufferData]], [[ArrayBufferByteLengthData]]: value.[[ArrayBufferByteLengthData]], [[ArrayBufferMaxByteLength]]: value.[[ArrayBufferMaxByteLength]], [[AgentCluster]]: TheAgentClusterOf(#currentRealm()) }
+        else set serialized = Record { [[Type]]: "SharedArrayBuffer", [[ArrayBufferData]]: value.[[ArrayBufferData]], [[ArrayBufferByteLength]]: value.[[ArrayBufferByteLength]], [[AgentCluster]]: TheAgentClusterOf(#currentRealm()) }
+      else
+        if IsDetachedBuffer(value) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+        let size = value.[[ArrayBufferByteLength]]
+        let dataCopy = ? CreateByteDataBlock(size)
+        perform CopyDataBlockBytes(dataCopy, 0, value.[[ArrayBufferData]], 0, size)
+        if value has slot [[ArrayBufferMaxByteLength]] then set serialized = Record { [[Type]]: "ResizableArrayBuffer", [[ArrayBufferData]]: dataCopy, [[ArrayBufferByteLength]]: size, [[ArrayBufferMaxByteLength]]: value.[[ArrayBufferMaxByteLength]] }
+        else set serialized = Record { [[Type]]: "ArrayBuffer", [[ArrayBufferData]]: dataCopy, [[ArrayBufferByteLength]]: size }
+    else if value has slot [[ViewedArrayBuffer]] then
+      if IsArrayBufferViewOutOfBounds(value) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+      let buffer = value.[[ViewedArrayBuffer]]
+      let bufferSerialized = ? StructuredSerializeInternal(buffer, forStorage, memory)
+      assert bufferSerialized.[[Type]] is one of ("ArrayBuffer", "ResizableArrayBuffer", "SharedArrayBuffer", "GrowableSharedArrayBuffer")
+      if value has slot [[DataView]] then set serialized = Record { [[Type]]: "ArrayBufferView", [[Constructor]]: "DataView", [[ArrayBufferSerialized]]: bufferSerialized, [[ByteLength]]: value.[[ByteLength]], [[ByteOffset]]: value.[[ByteOffset]] }
+      else
+        assert value has slot [[TypedArrayName]]
+        set serialized = Record { [[Type]]: "ArrayBufferView", [[Constructor]]: value.[[TypedArrayName]], [[ArrayBufferSerialized]]: bufferSerialized, [[ByteLength]]: value.[[ByteLength]], [[ByteOffset]]: value.[[ByteOffset]], [[ArrayLength]]: value.[[ArrayLength]] }
+    else if value has slot [[MapData]] then
+      set serialized = Record { [[Type]]: "Map", [[MapData]]: « » }
+      set deep = true
+    else if value has slot [[SetData]] then
+      set serialized = Record { [[Type]]: "Set", [[SetData]]: « » }
+      set deep = true
+    else if value has slot [[ErrorData]] and IsAPlatformObject(value) is false then
+      let name = ? Get(value, "name")
+      if name is not one of ("Error", "EvalError", "RangeError", "ReferenceError", "SyntaxError", "TypeError", "URIError") then set name = "Error"
+      let valueMessageDesc = ? value.[[GetOwnProperty]]("message")
+      if IsDataDescriptor(valueMessageDesc) is false then let message = undefined else let message = ? ToString(valueMessageDesc.[[Value]])
+      let stack = AStringThatRepresentsTheStackOf(value)
+      set serialized = Record { [[Type]]: "Error", [[Name]]: name, [[Message]]: message, [[Stack]]: stack }
+      perform ? AttachTheInterestingAccompanyingData(value, serialized, forStorage, memory)
+    else if value is an Array exotic object then
+      let valueLenDescriptor = ? OrdinaryGetOwnProperty(value, "length")
+      let valueLen = valueLenDescriptor.[[Value]]
+      set serialized = Record { [[Type]]: "Array", [[Length]]: valueLen, [[Properties]]: « » }
+      set deep = true
+    else if IsASerializableObject(value) is true then
+      if value has slot [[Detached]] and value.[[Detached]] is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+      let typeString = value.[[PrimaryInterface]].[[identifier]]
+      set serialized = Record { [[Type]]: typeString }
+      set deep = true
+    else if IsAPlatformObject(value) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+    else if IsCallable(value) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+    else if HasAnInternalSlotOtherThan(value, « [[Prototype]], [[Extensible]], [[PrivateElements]] ») is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+    else if value is not an ordinary object and IsTheObjectPrototypeOfARealm(value) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+    else
+      set serialized = Record { [[Type]]: "Object", [[Properties]]: « » }
+      set deep = true
+    set memory[value] = serialized
+    if deep is true then
+      if value has slot [[MapData]] then
+        let copiedList = « »
+        for each entry in value.[[MapData]]
+          let copiedEntry = Record { [[Key]]: entry.[[Key]], [[Value]]: entry.[[Value]] }
+          if copiedEntry.[[Key]] is not ~empty~ then #append(copiedEntry, copiedList)
+        for each entry in copiedList
+          let serializedKey = ? StructuredSerializeInternal(entry.[[Key]], forStorage, memory)
+          let serializedValue = ? StructuredSerializeInternal(entry.[[Value]], forStorage, memory)
+          #append(Record { [[Key]]: serializedKey, [[Value]]: serializedValue }, serialized.[[MapData]])
+      else if value has slot [[SetData]] then
+        let copiedList = « »
+        for each entry in value.[[SetData]]
+          if entry is not ~empty~ then #append(entry, copiedList)
+        for each entry in copiedList
+          let serializedEntry = ? StructuredSerializeInternal(entry, forStorage, memory)
+          #append(serializedEntry, serialized.[[SetData]])
+      else if IsASerializableObject(value) is true then perform ? PerformTheSerializationSteps(value.[[PrimaryInterface]], value, serialized, forStorage, steps(given subValue: return ? StructuredSerializeInternal(subValue, forStorage, memory)))
+      else for each key in ! EnumerableOwnProperties(value, ~key~)
+        if ! HasOwnProperty(value, key) is true then
+          let inputValue = ? value.[[Get]](key, value)
+          let outputValue = ? StructuredSerializeInternal(inputValue, forStorage, memory)
+          #append(Record { [[Key]]: key, [[Value]]: outputValue }, serialized.[[Properties]])
+    return serialized
+
+helper structuredserializeinternal: “_value_ has any internal slot other than” these: [[Prototype]], [[Extensible]] and [[PrivateElements]]. An object has here its internal methods beside its slots, where they aren't those of an ordinary object, and the steps before ask for what an exotic object has; those are no internal slots
+
+  operation HasAnInternalSlotOtherThan(value, slots)
+    for each name in NamesOfWhatAnObjectHas(value)
+      if slots does not contain name and name is not one of (~GetPrototypeOf~, ~SetPrototypeOf~, ~IsExtensible~, ~PreventExtensions~, ~GetOwnProperty~, ~DefineOwnProperty~, ~HasProperty~, ~Get~, ~Set~, ~Delete~, ~OwnPropertyKeys~) then return true
+    return false
+
+helper structuredserializeinternal: “_value_ is not the %Object.prototype% intrinsic object associated with any realm”. It is the only immutable prototype exotic object of ECMA-262 (§10.4.7), and another one has slots that it doesn't: an interface prototype object is one where its interface is global (Web IDL §3.7.3)
+
+  operation IsTheObjectPrototypeOfARealm(value)
+    if value is an immutable prototype exotic object and value.[[Prototype]] is null then return true else return false
+
+open structuredserializeinternal#17.5: Let _stack_ be an implementation-defined string that represents _value_.[[Stack]].
+  chosen: the empty String. ECMA-262's errors have no [[Stack]], and a program can't read it
+  ignores value: it is so for all
+
+  operation AStringThatRepresentsTheStackOf(value)
+    return ""
+
+open structuredserializeinternal#17.7: User agents should attach a serialized representation of any interesting accompanying data which are not yet specified to _serialized_.
+  chosen: an own data property `cause`, as web-platform-tests asserts, serialized like any other value, which Chromium and Firefox do. WebKit keeps a String for it
+
+  operation AttachTheInterestingAccompanyingData(value, serialized, forStorage, memory): normal | throw
+    let descriptor = ? value.[[GetOwnProperty]]("cause")
+    if descriptor is undefined or IsDataDescriptor(descriptor) is false then return ~unused~
+    set memory[value] = serialized
+    set serialized.[[Cause]] = ? StructuredSerializeInternal(descriptor.[[Value]], forStorage, memory)
+
+# StructuredSerialize (§2.7.4) and StructuredSerializeForStorage (§2.7.5).
+
+clause structuredserialize: StructuredSerialize ( _value_ )
+
+  operation StructuredSerialize(value): normal | throw
+    return ? StructuredSerializeInternal(value, false)
+
+clause structuredserializeforstorage: StructuredSerializeForStorage ( _value_ )
+
+  operation StructuredSerializeForStorage(value): normal | throw
+    return ? StructuredSerializeInternal(value, true)
+
+# StructuredDeserialize (§2.7.6).
+
+clause structureddeserialize: This process can throw an exception, for example when trying to allocate memory for the new objects (especially `ArrayBuffer` objects).
+
+  operation StructuredDeserialize(serialized, targetRealm, optional memory): normal | throw
+    if memory is not present then set memory = MapOf()
+    if Exists(memory, serialized) is true then return memory[serialized]
+    let deep = false
+    let value = ~uninitialized~
+    if serialized.[[Type]] is "primitive" then set value = serialized.[[Value]]
+    else if serialized.[[Type]] is "Boolean" then set value = ANewObjectWithSlots("Boolean", targetRealm, Record { [[BooleanData]]: serialized.[[BooleanData]] })
+    else if serialized.[[Type]] is "Number" then set value = ANewObjectWithSlots("Number", targetRealm, Record { [[NumberData]]: serialized.[[NumberData]] })
+    else if serialized.[[Type]] is "BigInt" then set value = ANewObjectWithSlots("BigInt", targetRealm, Record { [[BigIntData]]: serialized.[[BigIntData]] })
+    else if serialized.[[Type]] is "String" then set value = ANewObjectWithSlots("String", targetRealm, Record { [[StringData]]: serialized.[[StringData]] })
+    else if serialized.[[Type]] is "Date" then set value = ANewObjectWithSlots("Date", targetRealm, Record { [[DateValue]]: serialized.[[DateValue]] })
+    else if serialized.[[Type]] is "RegExp" then set value = ANewObjectWithSlots("RegExp", targetRealm, Record { [[RegExpMatcher]]: serialized.[[RegExpMatcher]], [[OriginalSource]]: serialized.[[OriginalSource]], [[OriginalFlags]]: serialized.[[OriginalFlags]] })
+    else if serialized.[[Type]] is "SharedArrayBuffer" then
+      if TheAgentClusterOf(targetRealm) is not serialized.[[AgentCluster]] then return ThrowCompletion(NewDOMException("DataCloneError"))
+      else set value = ANewObjectWithSlots("SharedArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]] })
+    else if serialized.[[Type]] is "GrowableSharedArrayBuffer" then
+      if TheAgentClusterOf(targetRealm) is not serialized.[[AgentCluster]] then return ThrowCompletion(NewDOMException("DataCloneError"))
+      else set value = ANewObjectWithSlots("SharedArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLengthData]]: serialized.[[ArrayBufferByteLengthData]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })
+    else if serialized.[[Type]] is "ArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]] })
+    else if serialized.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })
+    else if serialized.[[Type]] is "ArrayBufferView" then
+      let deserializedArrayBuffer = ? StructuredDeserialize(serialized.[[ArrayBufferSerialized]], targetRealm, memory)
+      if serialized.[[Constructor]] is "DataView" then set value = ANewObjectWithSlots("DataView", targetRealm, Record { [[ViewedArrayBuffer]]: deserializedArrayBuffer, [[ByteLength]]: serialized.[[ByteLength]], [[ByteOffset]]: serialized.[[ByteOffset]] })
+      else set value = ANewObjectWithSlots(serialized.[[Constructor]], targetRealm, Record { [[ViewedArrayBuffer]]: deserializedArrayBuffer, [[TypedArrayName]]: serialized.[[Constructor]], [[ByteLength]]: serialized.[[ByteLength]], [[ByteOffset]]: serialized.[[ByteOffset]], [[ArrayLength]]: serialized.[[ArrayLength]] })
+    else if serialized.[[Type]] is "Map" then
+      set value = ANewObjectWithSlots("Map", targetRealm, Record { [[MapData]]: « » })
+      set deep = true
+    else if serialized.[[Type]] is "Set" then
+      set value = ANewObjectWithSlots("Set", targetRealm, Record { [[SetData]]: « » })
+      set deep = true
+    else if serialized.[[Type]] is "Array" then
+      let outputProto = targetRealm.[[Intrinsics]].[[%Array.prototype%]]
+      set value = ! ArrayCreate(serialized.[[Length]], outputProto)
+      set deep = true
+    else if serialized.[[Type]] is "Object" then
+      set value = ANewObjectWithSlots("Object", targetRealm, Record {  })
+      set deep = true
+    else if serialized.[[Type]] is "Error" then
+      let prototype = %Error.prototype%
+      if serialized.[[Name]] is "EvalError" then set prototype = %EvalError.prototype%
+      if serialized.[[Name]] is "RangeError" then set prototype = %RangeError.prototype%
+      if serialized.[[Name]] is "ReferenceError" then set prototype = %ReferenceError.prototype%
+      if serialized.[[Name]] is "SyntaxError" then set prototype = %SyntaxError.prototype%
+      if serialized.[[Name]] is "TypeError" then set prototype = %TypeError.prototype%
+      if serialized.[[Name]] is "URIError" then set prototype = %URIError.prototype%
+      let message = serialized.[[Message]]
+      set value = OrdinaryObjectCreate(prototype, « [[ErrorData]], [[Stack]] »)
+      let messageDesc = Property Descriptor { [[Value]]: message, [[Writable]]: true, [[Enumerable]]: false, [[Configurable]]: true }
+      if message is not undefined then perform ! OrdinaryDefineOwnProperty(value, "message", messageDesc)
+      set value.[[Stack]] = serialized.[[Stack]]
+      perform ? DeserializeAndAttachTheAccompanyingData(serialized, value, targetRealm, memory)
+    else
+      let interfaceName = serialized.[[Type]]
+      if IsExposed(TheInterface(interfaceName), targetRealm) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+      set value = NewObject(TheInterface(interfaceName), targetRealm)
+      set deep = true
+    set memory[serialized] = value
+    if deep is true then
+      if serialized.[[Type]] is "Map" then
+        for each entry in serialized.[[MapData]]
+          let deserializedKey = ? StructuredDeserialize(entry.[[Key]], targetRealm, memory)
+          let deserializedValue = ? StructuredDeserialize(entry.[[Value]], targetRealm, memory)
+          #append(Record { [[Key]]: deserializedKey, [[Value]]: deserializedValue }, value.[[MapData]])
+      else if serialized.[[Type]] is "Set" then
+        for each entry in serialized.[[SetData]]
+          let deserializedEntry = ? StructuredDeserialize(entry, targetRealm, memory)
+          #append(deserializedEntry, value.[[SetData]])
+      else if serialized.[[Type]] is one of ("Array", "Object") then
+        for each entry in serialized.[[Properties]]
+          let deserializedValue = ? StructuredDeserialize(entry.[[Value]], targetRealm, memory)
+          let result = ! CreateDataProperty(value, entry.[[Key]], deserializedValue)
+          assert result is true
+      else
+        perform ? PerformTheDeserializationSteps(TheInterface(serialized.[[Type]]), serialized, value, targetRealm, steps(given subSerialized: return ? StructuredDeserialize(subSerialized, targetRealm, memory)))
+    return value
+
+helper structureddeserialize: “a new ArrayBuffer object in _targetRealm_ whose [[ArrayBufferData]] internal slot value is” the block of the serialization: one with its bytes, since others can get a clone of the same serialization (`structured-clone-slips`)
+
+  operation ACopyOfADataBlock(block)
+    let copy = ! CreateByteDataBlock(#byteCount(block))
+    perform CopyDataBlockBytes(copy, 0, block, 0, #byteCount(block))
+    return copy
+
+helper structureddeserialize: “a new Boolean object in _targetRealm_ whose [[BooleanData]] internal slot value is …”: an object as the constructor _name_ makes it, and its slots get the values that the sentence says. ECMA-262 has an algorithm for each that gives the slots and the internal methods
+
+  operation ANewObjectWithSlots(name, realm, slots)
+    let prototype = #intrinsicNamed(realm, #stringConcat("%", name, ".prototype%"))
+    if name is "String" then return StringCreate(slots.[[StringData]], prototype)
+    if slots has field [[TypedArrayName]] then
+      let object = TypedArrayCreate(prototype)
+      if name is one of ("BigInt64Array", "BigUint64Array") then set object.[[ContentType]] = ~bigint~ else set object.[[ContentType]] = ~number~
+    else
+      let names = « »
+      for each slot in #entries(slots) do #append(slot[0], names)
+      if name is "ArrayBuffer" then #append([[ArrayBufferDetachKey]], names)
+      if name is "DataView" then #append([[DataView]], names)
+      let object = OrdinaryObjectCreate(prototype, names)
+    for each slot in #entries(slots) do set #fieldNamed(object, slot[0]) = slot[1]
+    if name is "RegExp" then perform ! DefinePropertyOrThrow(object, "lastIndex", Property Descriptor { [[Value]]: 0𝔽, [[Writable]]: true, [[Enumerable]]: false, [[Configurable]]: false })
+    return object
+
+helper structureddeserialize: “Any interesting accompanying data attached to _serialized_ should be deserialized and attached to _value_”: `cause`, as a property that the constructor of an error makes (ECMA-262 §20.5.8.1)
+
+  operation DeserializeAndAttachTheAccompanyingData(serialized, value, targetRealm, memory): normal | throw
+    if serialized has no field [[Cause]] then return ~unused~
+    set memory[serialized] = value
+    let cause = ? StructuredDeserialize(serialized.[[Cause]], targetRealm, memory)
+    perform CreateNonEnumerableDataPropertyOrThrow(value, "cause", cause)
+
+# With transfer (§2.7.7, §2.7.8).
+
+clause structuredserializewithtransfer: StructuredSerializeWithTransfer ( _value_, _transferList_ )
+
+  operation StructuredSerializeWithTransfer(value, transferList): normal | throw
+    let memory = MapOf()
+    for each transferable in transferList
+      if transferable has no slot [[ArrayBufferData]] and transferable has no slot [[Detached]] then return ThrowCompletion(NewDOMException("DataCloneError"))
+      if transferable has slot [[ArrayBufferData]] and IsSharedArrayBuffer(transferable) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+      if Exists(memory, transferable) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+      set memory[transferable] = Record { [[Type]]: ~uninitialized~ }
+    let serialized = ? StructuredSerializeInternal(value, false, memory)
+    let transferDataHolders = « »
+    for each transferable in transferList
+      if transferable has slot [[ArrayBufferData]] and IsDetachedBuffer(transferable) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+      if transferable has slot [[Detached]] and transferable.[[Detached]] is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+      let dataHolder = memory[transferable]
+      if transferable has slot [[ArrayBufferData]] then
+        if transferable has slot [[ArrayBufferMaxByteLength]] then
+          set dataHolder.[[Type]] = "ResizableArrayBuffer"
+          set dataHolder.[[ArrayBufferData]] = transferable.[[ArrayBufferData]]
+          set dataHolder.[[ArrayBufferByteLength]] = transferable.[[ArrayBufferByteLength]]
+          set dataHolder.[[ArrayBufferMaxByteLength]] = transferable.[[ArrayBufferMaxByteLength]]
+        else
+          set dataHolder.[[Type]] = "ArrayBuffer"
+          set dataHolder.[[ArrayBufferData]] = transferable.[[ArrayBufferData]]
+          set dataHolder.[[ArrayBufferByteLength]] = transferable.[[ArrayBufferByteLength]]
+        perform ? DetachArrayBuffer(transferable)
+      else
+        assert IsATransferableObject(transferable) is true
+        let interfaceName = transferable.[[PrimaryInterface]].[[identifier]]
+        set dataHolder.[[Type]] = interfaceName
+        perform ? PerformTheTransferSteps(TheInterface(interfaceName), transferable, dataHolder)
+        set transferable.[[Detached]] = true
+      #append(dataHolder, transferDataHolders)
+    return Record { [[Serialized]]: serialized, [[TransferDataHolders]]: transferDataHolders }
+
+clause structureddeserializewithtransfer: StructuredDeserializeWithTransfer ( _serializeWithTransferResult_, _targetRealm_ )
+
+  operation StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm): normal | throw
+    let memory = MapOf()
+    let transferredValues = « »
+    for each transferDataHolder in serializeWithTransferResult.[[TransferDataHolders]]
+      let value = ~uninitialized~
+      if transferDataHolder.[[Type]] is "ArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: transferDataHolder.[[ArrayBufferData]], [[ArrayBufferByteLength]]: transferDataHolder.[[ArrayBufferByteLength]] })
+      else if transferDataHolder.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: transferDataHolder.[[ArrayBufferData]], [[ArrayBufferByteLength]]: transferDataHolder.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: transferDataHolder.[[ArrayBufferMaxByteLength]] })
+      else
+        let interfaceName = transferDataHolder.[[Type]]
+        if IsExposed(TheInterface(interfaceName), targetRealm) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+        set value = NewObject(TheInterface(interfaceName), targetRealm)
+        perform ? PerformTheTransferReceivingSteps(TheInterface(interfaceName), transferDataHolder, value)
+      set memory[transferDataHolder] = value
+      #append(value, transferredValues)
+    let deserialized = ? StructuredDeserialize(serializeWithTransferResult.[[Serialized]], targetRealm, memory)
+    return Record { [[Deserialized]]: deserialized, [[TransferredValues]]: transferredValues }
+
+# `structuredClone()` (§8.9).
+
+clause dom-structuredclone: The `structuredClone`(_value_, _options_) method steps are:
+
+  operation WindowOrWorkerGlobalScope.structuredClone(thisObject, value, options)
+    let serialized = ? StructuredSerializeWithTransfer(value, options["transfer"])
+    let deserializeRecord = ? StructuredDeserializeWithTransfer(serialized, thisObject.[[Realm]])
+    return deserializeRecord.[[Deserialized]]

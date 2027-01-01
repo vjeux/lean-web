@@ -20,6 +20,8 @@ def strings : List (Name × List V × V) := [
   (n%"IsAnASCIIString", [.s u%"a~"], T), (n%"IsAnASCIIString", [.s u%"é"], F), (n%"IsAnASCIIString", [.s u%""], T),
   (n%"IsAnIsomorphicString", [.s u%"ÿ"], T), (n%"IsAnIsomorphicString", [.s u%"Ā"], F),
   (n%"IsAScalarValueString", [alien], T), (n%"IsAScalarValueString", [units [0xD83D]], F),
+  -- What is no string is none of the three: Fetch asks it of a stream and of a Blob (§5.2, extract a body).
+  (n%"IsAnASCIIString", [.null], F), (n%"IsAnIsomorphicString", [.bs [0x61]], F), (n%"IsAScalarValueString", [.r n%"Record" []], F),
   (n%"ConvertToScalarValueString", [units [0x61, 0xD83D, 0x62, 0xDC7D]], units [0x61, 0xFFFD, 0x62, 0xFFFD]), (n%"ConvertToScalarValueString", [alien], alien),
   (n%"IsCodeUnitPrefix", [.s u%"", .s u%""], T), (n%"IsCodeUnitPrefix", [.s u%"ab", .s u%"abc"], T), (n%"IsCodeUnitPrefix", [.s u%"abc", .s u%"ab"], F),
   (n%"IsCodeUnitPrefix", [.s u%"ac", .s u%"abc"], F), (n%"StartsWith", [.s u%"!important", .s u%"!"], T),

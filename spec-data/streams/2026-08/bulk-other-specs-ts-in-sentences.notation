@@ -1,0 +1,24 @@
+clause transformstream-enqueue: To enqueue the JavaScript value _chunk_ into a `TransformStream` _stream_,
+
+  operation EnqueueTheJavaScriptValueInStreams(chunk, stream)
+    perform ! TransformStreamDefaultControllerEnqueue(stream.[[controller]], chunk)
+
+clause transformstream-terminate: To terminate a `TransformStream` _stream_,
+
+  operation TerminateATransformStream(stream)
+    perform ! TransformStreamDefaultControllerTerminate(stream.[[controller]])
+
+clause transformstream-error: To error a `TransformStream` _stream_ given a JavaScript value _e_,
+
+  operation ErrorATransformStream(stream, e)
+    perform ! TransformStreamDefaultControllerError(stream.[[controller]], e)
+
+clause dom-generictransformstream-readable: The `readable` getter steps are to
+
+  operation get GenericTransformStream.readable(thisObject)
+    return thisObject.[[transform]].[[readable]]
+
+clause dom-generictransformstream-writable: The `writable` getter steps are to
+
+  operation get GenericTransformStream.writable(thisObject)
+    return thisObject.[[transform]].[[writable]]

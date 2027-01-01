@@ -1112,7 +1112,7 @@ def «React» : Alg :=
           (.call n%"CreateBuiltinFunction"
             [.var n%"onRejectedSteps", .lit (.math 1 1), .lit (.string u%""), .list []]),
         .let_ 0x05 n%"constructor"
-          (.field (.field (.field (.field (.var n%"promise") n%"Promise") n%"Realm") n%"Intrinsics")
+          (.field (.field (.field (.field (.var n%"promise") n%"Resolve") n%"Realm") n%"Intrinsics")
             n%"Promise"),
         .let_ 0x06 n%"newCapability"
           (.returnIfAbrupt (.call n%"NewPromiseCapability" [.var n%"constructor"])),
@@ -1226,7 +1226,10 @@ def «WaitForAll» : Alg :=
                 [.var n%"fulfillmentHandler", .lit (.math 1 1), .lit (.string u%""), .list []]),
             .perform 0x0904
               (.call n%"PerformPromiseThen"
-                [.var n%"promise", .var n%"fulfillmentHandler", .var n%"rejectionHandler"]),
+                [
+                  .field (.var n%"promise") n%"Promise",
+                  .var n%"fulfillmentHandler",
+                  .var n%"rejectionHandler"]),
             .set 0x0905 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
         .return_ 0x0A (.lit (.enum n%"unused"))] }
 

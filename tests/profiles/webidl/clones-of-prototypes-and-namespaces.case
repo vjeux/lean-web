@@ -1,0 +1,10 @@
+# not yet: firefox, webkit
+# A prototype such as `Map.prototype` and a namespace object such as `Math` have no internal slot but [[Prototype]], [[Extensible]] and [[PrivateElements]], and are ordinary objects, so their clones are empty objects
+# (HTML §2.7.3, steps 22 to 24). In Firefox and WebKit each has a class of its own, and can't be cloned. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+[Map.prototype, Date.prototype, Error.prototype, Math, JSON, Atomics].map((x) => Object.keys(structuredClone(x)).length).join()
+
+standard, chromium:
+"0,0,0,0,0,0"
+firefox, webkit:
+throws DataCloneError

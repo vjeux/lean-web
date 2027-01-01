@@ -1,6 +1,7 @@
 clause structured-serialization: The serialization steps for `DOMPointReadOnly` and `DOMPoint`, given _value_ and _serialized_, are:
 
   operation TheSerializationStepsOfDOMPoint(value, serialized)
+    where called("serialization steps of DOMPointReadOnly", "serialization steps of DOMPoint")
     set serialized.[[X]] = value.[[x coordinate]]
     set serialized.[[Y]] = value.[[y coordinate]]
     set serialized.[[Z]] = value.[[z coordinate]]
@@ -9,6 +10,7 @@ clause structured-serialization: The serialization steps for `DOMPointReadOnly` 
 clause structured-serialization/2: Their deserialization steps, given _serialized_ and _value_, are:
 
   operation TheDeserializationStepsOfDOMPoint(serialized, value)
+    where called("deserialization steps of DOMPointReadOnly", "deserialization steps of DOMPoint")
     set value.[[x coordinate]] = serialized.[[X]]
     set value.[[y coordinate]] = serialized.[[Y]]
     set value.[[z coordinate]] = serialized.[[Z]]
@@ -17,6 +19,7 @@ clause structured-serialization/2: Their deserialization steps, given _serialize
 clause structured-serialization/3: The serialization steps for `DOMRectReadOnly` and `DOMRect`, given _value_ and _serialized_, are:
 
   operation TheSerializationStepsOfDOMRect(value, serialized)
+    where called("serialization steps of DOMRectReadOnly", "serialization steps of DOMRect")
     set serialized.[[X]] = value.[[x coordinate]]
     set serialized.[[Y]] = value.[[y coordinate]]
     set serialized.[[Width]] = value.[[width dimension]]
@@ -25,6 +28,7 @@ clause structured-serialization/3: The serialization steps for `DOMRectReadOnly`
 clause structured-serialization/4: Their deserialization steps, given _serialized_ and _value_, are:
 
   operation TheDeserializationStepsOfDOMRect(serialized, value)
+    where called("deserialization steps of DOMRectReadOnly", "deserialization steps of DOMRect")
     set value.[[x coordinate]] = serialized.[[X]]
     set value.[[y coordinate]] = serialized.[[Y]]
     set value.[[width dimension]] = serialized.[[Width]]
@@ -33,22 +37,25 @@ clause structured-serialization/4: Their deserialization steps, given _serialize
 clause structured-serialization/5: The serialization steps for `DOMQuad`, given _value_ and _serialized_, are:
 
   operation TheSerializationStepsOfDOMQuad(value, serialized)
-    set serialized.[[P1]] = SubSerialization(value.[[point 1]])
-    set serialized.[[P2]] = SubSerialization(value.[[point 2]])
-    set serialized.[[P3]] = SubSerialization(value.[[point 3]])
-    set serialized.[[P4]] = SubSerialization(value.[[point 4]])
+    where called("serialization steps of DOMQuad")
+    set serialized.[[P1]] = ? SubSerialization(value.[[point 1]])
+    set serialized.[[P2]] = ? SubSerialization(value.[[point 2]])
+    set serialized.[[P3]] = ? SubSerialization(value.[[point 3]])
+    set serialized.[[P4]] = ? SubSerialization(value.[[point 4]])
 
 clause structured-serialization/6: Their deserialization steps, given _serialized_ and _value_, are:
 
   operation TheDeserializationStepsOfDOMQuad(serialized, value)
-    set value.[[point 1]] = SubDeserialization(serialized.[[P1]])
-    set value.[[point 2]] = SubDeserialization(serialized.[[P2]])
-    set value.[[point 3]] = SubDeserialization(serialized.[[P3]])
-    set value.[[point 4]] = SubDeserialization(serialized.[[P4]])
+    where called("deserialization steps of DOMQuad")
+    set value.[[point 1]] = ? SubDeserialization(serialized.[[P1]])
+    set value.[[point 2]] = ? SubDeserialization(serialized.[[P2]])
+    set value.[[point 3]] = ? SubDeserialization(serialized.[[P3]])
+    set value.[[point 4]] = ? SubDeserialization(serialized.[[P4]])
 
 clause structured-serialization/8: Their deserialization steps, given _serialized_ and _value_, are:
 
   operation TheDeserializationStepsOfDOMMatrix(serialized, value)
+    where called("deserialization steps of DOMMatrixReadOnly", "deserialization steps of DOMMatrix")
     if serialized.[[Is2D]] is true then
       set value.[[m11 element]] = serialized.[[M11]]
       set value.[[m12 element]] = serialized.[[M12]]
@@ -89,6 +96,7 @@ clause structured-serialization/8: Their deserialization steps, given _serialize
 clause structured-serialization/7: The serialization steps for `DOMMatrixReadOnly` and `DOMMatrix`, given _value_ and _serialized_, are:
 
   operation TheSerializationStepsOfDOMMatrix(value, serialized)
+    where called("serialization steps of DOMMatrixReadOnly", "serialization steps of DOMMatrix")
     if value.[[is 2D]] is true then
       set serialized.[[M11]] = value.[[m11 element]]
       set serialized.[[M12]] = value.[[m12 element]]

@@ -662,38 +662,62 @@ serializable-objects/prose-1 reader
   Serializable objects support being serialized, and later deserialized, in
 serializable-objects/prose-2 reader
   Not all objects are serializable objects, and not all aspects of objects
-serializable-objects/requirement-1 out it says how standards are to be written
-  A set of steps that serializes the data in _value_ into fields of
-serializable-objects/requirement-2 out it says how standards are to be written
-  These steps may throw an exception if serialization is not possible.
-serializable-objects/requirement-3 out it says how standards are to be written
-  These steps may perform a sub-serialization to serialize nested data
+serializable steps structuredserializeinternal, structureddeserialize
+  #12be1381a08a987d
+serialization-steps steps structuredserializeinternal
+  #23046459b8f825ee
+serializable-objects/requirement-1 steps structuredserializeinternal
+  #079cc5a5d95763e7
+serializable-objects/requirement-2 steps structuredserializeinternal
+  #525d88a5a68aabf3
+serializable-objects/requirement-3 steps structuredserializeinternal
+  #32b7b0d959ab1181
 serializable-objects/requirement-4 out it says how standards are to be written
   The introduction of these steps should omit mention of the _forStorage_
-serializable-objects/requirement-5 out it says how standards are to be written
-  These steps may throw an exception if deserialization is not possible.
-serializable-objects/requirement-6 out it says how standards are to be written
-  These steps may perform a sub-deserialization to deserialize nested data
+deserialization-steps steps structureddeserialize
+  #94e4f82977164f66
+serializable-objects/prose-3 steps structureddeserialize
+  #dedc505cd534ec8c
+serializable-objects/requirement-5 steps structureddeserialize
+  #f484b5fd76226d24
+serializable-objects/requirement-6 steps structureddeserialize
+  #727288b937d2059a
 serializable-objects/prose-4 out it says how standards are to be written
   It is up to the definition of individual platform objects to determine
 serializable-objects/requirement-7 out it says how standards are to be written
   The `[Serializable]` extended attribute must take no arguments, and must
-serializable-objects/prose-5 out it says how standards are to be written
-  For a given platform object, only the object's primary interface is
+serializable-objects/prose-5 steps structuredserializeinternal, structureddeserialize
+  #b6ef6e9a8bc44d8e
+serializable-objects/prose-6 steps structuredserializeinternal, structureddeserialize
+  #fb233de9695d704c
+transferable-objects steps structuredserializewithtransfer, structureddeserializewithtransfer
+  #4e4cc7d518e684e5
 transferable-objects/prose-1 reader
   Transferable objects support being transferred across agents.
-transferable-objects/requirement-1 out it says how standards are to be written
-  A set of steps that transfers the data in _value_ into fields of
-transferable-objects/requirement-2 out it says how standards are to be written
-  These steps may throw an exception if transferral is not possible.
-transferable-objects/requirement-3 out it says how standards are to be written
-  These steps may throw an exception if it is not possible to receive the
+transferable steps structuredserializewithtransfer, structureddeserializewithtransfer
+  #3341c42dc4316bfd
+transfer-steps steps structuredserializewithtransfer
+  #d4cb16aeaf80edce
+transferable-objects/requirement-1 steps structuredserializewithtransfer
+  #dc3ebfcbf15db782
+transferable-objects/requirement-2 steps structuredserializewithtransfer
+  #1d067e942bc1f391
+transfer-receiving-steps steps structureddeserializewithtransfer
+  #dd7a74026d78c0ad
+transferable-objects/prose-2 steps structureddeserializewithtransfer
+  #4f0a21858d2365ee
+transferable-objects/requirement-3 steps structureddeserializewithtransfer
+  #8ba9f6c5674b504c
 transferable-objects/prose-3 out it says how standards are to be written
   It is up to the definition of individual platform objects to determine
 transferable-objects/requirement-4 out it says how standards are to be written
   The `[Transferable]` extended attribute must take no arguments, and must
-transferable-objects/prose-4 out it says how standards are to be written
-  For a given platform object, only the object's primary interface is
+transferable-objects/prose-4 steps structuredserializewithtransfer, structureddeserializewithtransfer
+  #78196ea1e89dbedb
+detached steps structuredserializewithtransfer, structureddeserializewithtransfer
+  #34690a57ccecb088
+transferable-objects/prose-5 steps structuredserializewithtransfer, structureddeserializewithtransfer
+  #6243bcda75ca8a6d
 structuredserializeinternal/prose-1 head
   2.7.3 StructuredSerializeInternal ( _value_, _forStorage_ [, _memory_ ] )
 structuredserializeinternal/prose-2 reader
@@ -726,10 +750,10 @@ performing-structured-clones-from-other-specifications/prose-6 out it says how s
   StructuredDeserialize
 performing-structured-clones-from-other-specifications/prose-7 out it says how standards are to be written
   Creating a realm-independent snapshot of a given value which can be saved
-performing-structured-clones-from-other-specifications/prose-8 out it says how standards are to be written
-  StructuredSerializeForStorage can be used for situations where the
-performing-structured-clones-from-other-specifications/requirement-2 out it says how standards are to be written
-  In general, call sites may pass in Web IDL values instead of JavaScript
+performing-structured-clones-from-other-specifications/prose-8 steps structuredserializeforstorage, structuredserializeinternal
+  #273427a02b36babc
+performing-structured-clones-from-other-specifications/requirement-2 steps dom-structuredclone
+  #06c916421ab803bf
 performing-structured-clones-from-other-specifications/requirement-3 out it says how standards are to be written
   Call sites that are not invoked as a result of author code synchronously
 documents/prose-1 reader

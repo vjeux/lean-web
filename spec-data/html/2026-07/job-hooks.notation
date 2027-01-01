@@ -1,0 +1,197 @@
+# What ECMA-262 leaves to its host (§8.1.6), as far as it is about jobs and promises, and promises that are rejected and that nobody handles (§8.1.4.7).
+
+# Which script runs (§8.1.3.3.2, §8.1.4.1), and what a script is: “All scripts have” the first six of these, and a classic script the seventh.
+
+helper concept-script: “All scripts have: a settings object, a record, a parse error, an error to rethrow, fetch options, a base URL”, and a classic script has muted errors beside them
+
+  fields classic script
+    [[settings object]]: environment settings object
+    [[record]]: (null | Script Record) default null
+    [[parse error]]: anything default null
+    [[error to rethrow]]: anything default null
+    [[fetch options]]: (null | Record) default null
+    [[base URL]]: (null | URL) default null
+    [[muted errors]]: Boolean default false
+
+helper module-script: “A module script is another type of script. It has no additional items.”
+
+  fields module script
+    [[settings object]]: environment settings object
+    [[record]]: (null | Module Record) default null
+    [[parse error]]: anything default null
+    [[error to rethrow]]: anything default null
+    [[fetch options]]: (null | Record) default null
+    [[base URL]]: (null | URL) default null
+
+clause active-script: The active script is determined by the following algorithm:
+
+  operation TheActiveScript()
+    let record = GetActiveScriptOrModule()
+    if record is null then return null
+    return record.[[HostDefined]]
+
+prose running-script: The running script is the script in the [[HostDefined]] field in the ScriptOrModule component of the running JavaScript execution context.
+
+  operation TheRunningScript()
+    if #contextStackEmpty() then return null
+    let record = #component(#runningContext(), ~ScriptOrModule~)
+    if record is null then return null
+    return record.[[HostDefined]]
+
+prose concept-script: A script is one of two possible structs (namely, a classic script or a module script).
+
+  operation IsAClassicScript(script)
+    if script is a Record and script has field [[muted errors]] then return true
+    return false
+
+# The hooks (§8.1.6.4, §8.1.6.6, §8.1.6.7.2).
+
+clause the-hostpromiserejectiontracker-implementation:implementation-defined: JavaScript contains an implementation-defined HostPromiseRejectionTracker(_promise_, _operation_) abstract operation. User agents must use the following implementation:
+
+  definition HostPromiseRejectionTracker(promise, operation)
+    let script = TheRunningScript()
+    if IsAClassicScript(script) is true and script.[[muted errors]] is true then return ~unused~
+    let settingsObject = TheCurrentSettingsObject()
+    if script is not null then set settingsObject = script.[[settings object]]
+    let global = GlobalObjectOf(settingsObject)
+    if operation is "reject" then
+      #append(promise, global.[[about-to-be-notified rejected promises list]])
+    if operation is "handle" then
+      if global.[[about-to-be-notified rejected promises list]] contains promise then #remove(promise, global.[[about-to-be-notified rejected promises list]]); return ~unused~
+      if global.[[outstanding rejected promises weak set]] does not contain promise then return ~unused~
+      #remove(promise, global.[[outstanding rejected promises weak set]])
+      perform QueueAGlobalTask(~DOM manipulation task source~, global, steps(perform FireAnEvent("rejectionhandled", global, TheInterface("PromiseRejectionEvent"), Record { [[promise]]: promise, [[reason]]: promise.[[PromiseResult]] })))
+
+clause hostcalljobcallback:implementation-defined: JavaScript contains an implementation-defined HostCallJobCallback(_callback_, _V_, _argumentsList_) abstract operation to let hosts restore state when invoking JavaScript callbacks from inside tasks. User agents must use the following implementation:
+
+  definition HostCallJobCallback(callback, V, argumentsList): Completion Record
+    let incumbentSettings = callback.[[HostDefined]].[[IncumbentSettings]]
+    let scriptExecutionContext = callback.[[HostDefined]].[[ActiveScriptContext]]
+    perform PrepareToRunACallback(incumbentSettings)
+    if scriptExecutionContext is not null then #pushContext(scriptExecutionContext)
+    let result = Completion(Call(callback.[[Callback]], V, argumentsList))
+    if scriptExecutionContext is not null then #removeContext(scriptExecutionContext)
+    perform CleanUpAfterRunningACallback(incumbentSettings)
+    return result
+
+clause hostenqueuefinalizationregistrycleanupjob:concept-task: Cleanup actions do not take place interspersed with synchronous JavaScript execution, but rather happen in queued tasks. User agents must use the following implementation:
+
+  definition HostEnqueueFinalizationRegistryCleanupJob(finalizationRegistry)
+    let global = finalizationRegistry.[[Realm]].[[GlobalObject]]
+    perform QueueAGlobalTask(~JavaScript engine task source~, global, closure())
+      let entry = finalizationRegistry.[[CleanupCallback]].[[Callback]].[[Realm]].[[HostDefined]]
+      perform PrepareToRunScript(entry)
+      let result = Completion(CleanupFinalizationRegistry(finalizationRegistry))
+      perform CleanUpAfterRunningScript(entry)
+      if result is a throw then perform ReportAnException(result.[[Value]], global)
+
+clause hostenqueuegenericjob:implementation-defined: JavaScript contains an implementation-defined HostEnqueueGenericJob(_job_, _realm_) abstract operation to perform generic jobs in a particular realm (e.g., resolve promises resulting from `Atomics.waitAsync`). User agents must use the following implementation:
+
+  definition HostEnqueueGenericJob(job, realm)
+    let global = realm.[[GlobalObject]]
+    perform QueueAGlobalTask(~JavaScript engine task source~, global, steps(perform job.()))
+
+clause hostenqueuepromisejob:implementation-defined: JavaScript contains an implementation-defined HostEnqueuePromiseJob(_job_, _realm_) abstract operation to schedule Promise-related operations. HTML schedules these operations in the microtask queue. User agents must use the following implementation:
+
+  definition HostEnqueuePromiseJob(job, realm)
+    if realm is not null then let jobSettings = realm.[[HostDefined]] else let jobSettings = null
+    perform QueueAMicrotask(closure())
+      if jobSettings is not null then perform PrepareToRunScript(jobSettings)
+      let result = Completion(job.())
+      if jobSettings is not null then perform CleanUpAfterRunningScript(jobSettings)
+      if result is a throw then perform ReportAnException(result.[[Value]], realm.[[GlobalObject]])
+
+clause hostenqueuetimeoutjob:implementation-defined: JavaScript contains an implementation-defined HostEnqueueTimeoutJob(_job_, _milliseconds_) abstract operation to schedule an operation to be performed after a timeout. HTML schedules these operations using run steps after a timeout. User agents must use the following implementation:
+
+  definition HostEnqueueTimeoutJob(job, realm, milliseconds)
+    let global = realm.[[GlobalObject]]
+    let timeoutStep = steps(perform QueueAGlobalTask(~JavaScript engine task source~, global, steps(perform job.())))
+    perform RunStepsAfterATimeout(global, "JavaScript", milliseconds, timeoutStep)
+
+clause hostmakejobcallback:implementation-defined: JavaScript contains an implementation-defined HostMakeJobCallback(_callable_) abstract operation to let hosts attach state to JavaScript callbacks that are called from inside tasks. User agents must use the following implementation:
+
+  definition HostMakeJobCallback(callable)
+    let incumbentSettings = TheIncumbentSettingsObject()
+    let activeScript = TheActiveScript()
+    let scriptExecutionContext = null
+    if activeScript is not null then set scriptExecutionContext = AnExecutionContextOfAScript(RealmOf(activeScript.[[settings object]]), activeScript.[[record]])
+    return JobCallback Record { [[Callback]]: callable, [[HostDefined]]: Record { [[IncumbentSettings]]: incumbentSettings, [[ActiveScriptContext]]: scriptExecutionContext } }
+
+helper hostmakejobcallback:implementation-defined#4: “a new JavaScript execution context, with its Function field set to null, its Realm field set to _activeScript_'s settings object's realm, and its ScriptOrModule set to _activeScript_'s record”
+
+  operation AnExecutionContextOfAScript(realm, record)
+    let context = #newContext()
+    set #component(context, ~Function~) = null
+    set #component(context, ~Realm~) = realm
+    set #component(context, ~ScriptOrModule~) = record
+    return context
+
+helper incumbent-settings-object: “This assert would fail if you try to obtain the incumbent settings object from inside an algorithm that was triggered neither by calling scripts nor by Web IDL invoking a callback.” (§8.1.3.3.2, the note behind its step 2.1)
+
+  operation HasAnIncumbentSettingsObject()
+    let context = TopmostScriptHavingExecutionContext()
+    if context is not null and SkipWhenDeterminingIncumbentCounterOf(context) is 0 then return true
+    if #isEmpty(#agentRecord().[[event loop]].[[backup incumbent settings object stack]]) then return false else return true
+
+helper concept-task-steps: “A series of steps specifying the work to be done by the task” (§8.1.7.1), and the realm in which they make their objects, or null for none
+
+  operation RunStepsInARealm(realm, steps)
+    if realm is null then
+      perform steps.()
+      return ~unused~
+    let context = AnExecutionContextOfAScript(realm, null)
+    set context.[[runs the steps of a task]] = true
+    #pushContext(context)
+    perform steps.()
+    #removeContext(context)
+
+helper clean-up-after-running-script: “If the JavaScript execution context stack is now empty”, or has only the context that the steps of a task run in
+
+  operation OnlyStepsOfATaskRun()
+    if #contextStackEmpty() then return true
+    if #runningContext() has field [[runs the steps of a task]] then return true else return false
+
+clause hostgetsupportedimportattributes:implementation-defined: JavaScript contains an implementation-defined HostGetSupportedImportAttributes abstract operation. User agents must use the following implementation:
+
+  definition HostGetSupportedImportAttributes()
+    return « "type" »
+
+# Promises that are rejected and that nobody handles (§8.1.4.7).
+
+prose about-to-be-notified-rejected-promises-list: A global object has an about-to-be-notified rejected promises list, a list of `Promise` objects, initially empty.
+
+  fields WindowOrWorkerGlobalScope
+    [[about-to-be-notified rejected promises list]]: List of Promise default « »
+
+prose outstanding-rejected-promises-weak-set: A global object has an outstanding rejected promises weak set, a set of `Promise` objects, initially empty. This set must not create strong references to any of its members, and implementations are free to limit its size in an implementation-defined manner, e.g., by removing old entries from it when new ones are added.
+
+  fields WindowOrWorkerGlobalScope
+    [[outstanding rejected promises weak set]]: List of Promise default « »
+
+helper about-to-be-notified-rejected-promises-list: a worklet's global object does not include that mixin, and has both, too
+
+  fields WorkletGlobalScope
+    [[about-to-be-notified rejected promises list]]: List of Promise default « »
+    [[outstanding rejected promises weak set]]: List of Promise default « »
+
+clause notify-about-rejected-promises: To notify about rejected promises given a global object _global_:
+
+  operation NotifyAboutRejectedPromises(global)
+    let list = #copy(global.[[about-to-be-notified rejected promises list]])
+    if #isEmpty(list) then return ~unused~
+    set global.[[about-to-be-notified rejected promises list]] = « »
+    perform QueueAGlobalTask(~DOM manipulation task source~, global, closure())
+      for each p in list
+        if p.[[PromiseIsHandled]] is true then continue
+        let notCanceled = FireAnEvent("unhandledrejection", global, TheInterface("PromiseRejectionEvent"), Record { [[cancelable]]: true, [[promise]]: p, [[reason]]: p.[[PromiseResult]] })
+        if notCanceled is true then perform ReportToADeveloperConsole(~rejection~, p.[[PromiseResult]])
+        if p.[[PromiseIsHandled]] is false then perform AddToSet(p, global.[[outstanding rejected promises weak set]])
+
+open notify-about-rejected-promises#4.1.3: then the user agent may report _p_.[[PromiseResult]] to a developer console
+  chosen: it does, and the host logs it, with the String of a value that is no object
+
+  operation ReportToADeveloperConsole(kind, thrown)
+    let string = ""
+    if thrown is a Symbol then set string = SymbolDescriptiveString(thrown)
+    else if thrown is not an Object then set string = ! ToString(thrown)
+    perform LogAnError(kind, thrown, string)

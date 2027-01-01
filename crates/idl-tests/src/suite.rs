@@ -28,10 +28,10 @@ const PROFILES: &str = "profiles/webidl";
 /// The profile that does as the texts say: the one that there is.
 const STANDARD: &str = "standard";
 
-/// What no browser is asked, and has to be so of a realm: the names in `Run.InterfacesTest` and `Run.FetchTest`. The program refuses one that they don't have.
+/// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.StreamsTest` and `Run.StructuredTest`. The program refuses one that they don't have.
 /// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to, and the task source that `WebAssembly.compile` does not provide; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
-/// responses that a script makes; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
-const HELD: [&str; 22] = [
+/// responses that a script makes, and programs with streams and with clones of values; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
+const HELD: [&str; 41] = [
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
     "equal_nodes",
@@ -54,6 +54,25 @@ const HELD: [&str; 22] = [
     "overridden_fetches",
     "what_requests_have",
     "aborted_with_a_filtered_response",
+    "a_stream_is_read_to_its_end",
+    "pipes_and_transforms",
+    "a_pipe_is_aborted",
+    "a_stream_is_iterated",
+    "byte_streams_are_filled_and_read",
+    "a_stream_is_teed",
+    "a_writer_writes",
+    "steps_of_microtasks_have_a_realm",
+    "a_handler_gives_a_promise",
+    "what_nobody_gives_is_undefined",
+    "what_a_stream_makes_is_of_its_realm",
+    "rejections_wait_to_be_told",
+    "a_body_that_is_a_stream",
+    "values_are_cloned",
+    "what_cannot_be_cloned",
+    "errors_are_cloned",
+    "buffers_are_cloned_and_transferred",
+    "objects_of_the_platform_are_cloned",
+    "clones_are_of_the_realm_of_this",
 ];
 
 pub struct Idl;

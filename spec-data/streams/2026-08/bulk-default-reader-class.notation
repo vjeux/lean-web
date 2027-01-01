@@ -1,0 +1,25 @@
+clause default-reader-constructor: The `new` `ReadableStreamDefaultReader`(_stream_) constructor steps are:
+
+  operation new ReadableStreamDefaultReader(thisObject, stream)
+    perform ? SetUpReadableStreamDefaultReader(thisObject, stream)
+
+clause default-reader-read: The `read()` method steps are:
+
+  operation ReadableStreamDefaultReader.read(thisObject)
+    if thisObject.[[stream]] is undefined then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+    let promise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let readRequest = new read request { } and then
+      set readRequest.[[chunk steps]] = closure(chunk)
+        perform Resolve(promise, NewDictionary("ReadableStreamReadResult", MapOf(« "value", chunk », « "done", false »)))
+      set readRequest.[[close steps]] = closure()
+        perform Resolve(promise, NewDictionary("ReadableStreamReadResult", MapOf(« "value", undefined », « "done", true »)))
+      set readRequest.[[error steps]] = closure(e)
+        perform Reject(promise, e)
+    perform ! ReadableStreamDefaultReaderRead(thisObject, readRequest)
+    return promise
+
+clause default-reader-release-lock: The `releaseLock()` method steps are:
+
+  operation ReadableStreamDefaultReader.releaseLock(thisObject)
+    if thisObject.[[stream]] is undefined then return ~unused~
+    perform ! ReadableStreamDefaultReaderRelease(thisObject)

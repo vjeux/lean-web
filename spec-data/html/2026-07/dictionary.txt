@@ -7,6 +7,8 @@
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
 
 [expr]
+! $a
+  ! $a
 ""
   the empty string
 "2d"
@@ -40,6 +42,8 @@
   ⟦*"srgb"*⟧(#dom-predefinedcolorspace-srgb)
 "text/html"
   ⟦*"text/html"*⟧(=dom-domparsersupportedtype-texthtml)
+"transfer"
+  ⟦*"transfer"*⟧(#dom-structuredserializeoptions-transfer)
 "webgl"
   ⟦*"webgl"*⟧(=offscreen-context-type-webgl)
 "webgl2"
@@ -60,6 +64,8 @@
 #agentRecord().[[event loop]]
   the ⟦event loop⟧(#event-loop)
   the ⟦implied event loop⟧(#implied-event-loop)
+#copy($a)
+  a ⟦clone⟧(infra#list-clone) of $a
 #first($a)
   the first element of $a
 #first(TheParser().[[stack of open elements]])
@@ -85,6 +91,13 @@ $a / $b
 $a.[[$b]]
   $a's [[$b]] internal slot
   $a.[[$b]]
+  the value of $a's [[$b]] internal slot
+$a.[[$c]]($b)
+  $a.[[$c]]($b)
+$a.[[$c]]($b, $a)
+  $a.[[$c]]($b, $a)
+$a.[[%Array.prototype%]]
+  $a.⟦[[%Array.prototype%]]⟧(ecma262#sec-properties-of-the-array-prototype-object)
 $a.[[API base URL]].()
   $a's ⟦API base URL⟧(#api-base-url)
 $a.[[CryptographicNonce]]
@@ -94,7 +107,14 @@ $a.[[DOM complete time]]
 $a.[[DOM interactive time]]
   $a's ⟦DOM interactive time⟧(#dom-interactive-time)
 $a.[[Detached]]
+  $a.⟦[[Detached]]⟧(#detached)
   the value of $a's ⟦[[Detached]]⟧(#detached) internal slot
+$a.[[GlobalObject]]
+  $a's ⟦global object⟧(#concept-realm-global)
+$a.[[HostDefined]]
+  the ⟦settings object⟧(#concept-realm-settings-object) for $a
+$a.[[Realm]]
+  $a's ⟦relevant realm⟧(#concept-relevant-realm)
 $a.[[Realm]].[[GlobalObject]]
   $a's ⟦relevant global object⟧(#concept-relevant-global)
   the ⟦relevant global object⟧(#concept-relevant-global) of $a
@@ -104,6 +124,8 @@ $a.[[URL]]
   $a's ⟦URL⟧(dom#concept-document-url)
 $a.[[about base URL]]
   $a's ⟦about base URL⟧(#concept-document-about-base-url)
+$a.[[about-to-be-notified rejected promises list]]
+  $a's ⟦about-to-be-notified rejected promises list⟧(#about-to-be-notified-rejected-promises-list)
 $a.[[active speculative HTML parser]]
   $a's ⟦active speculative HTML parser⟧(#active-speculative-html-parser)
 $a.[[already started]]
@@ -152,6 +174,8 @@ $a.[[content navigable]]
   $a's ⟦content navigable⟧(#content-navigable)
 $a.[[context mode]]
   $a's ⟦context mode⟧(#offscreencanvas-context-mode)
+$a.[[cross-origin isolated capability]].()
+  $a's ⟦cross-origin isolated capability⟧(#concept-settings-object-cross-origin-isolated-capability)
 $a.[[current compositing and blending operator]]
   $a's ⟦current compositing and blending operator⟧(#current-compositing-and-blending-operator)
 $a.[[current document readiness]]
@@ -241,6 +265,8 @@ $a.[[local name]]
   $a's ⟦local name⟧(dom#concept-element-local-name)
 $a.[[m11 element]]
   $a's ⟦m11 element⟧(geometry#matrix-m11-element)
+$a.[[muted errors]]
+  $a's ⟦muted errors⟧(#muted-errors)
 $a.[[namespace]]
   $a's namespace
   $a's ⟦namespace⟧(#concept-mock-namespace)
@@ -251,6 +277,8 @@ $a.[[node document]]
   $a's ⟦node document⟧(dom#concept-node-document)
 $a.[[observed attributes]]
   $a's ⟦observed attributes⟧(#concept-custom-element-definition-observed-attributes)
+$a.[[outstanding rejected promises weak set]]
+  $a's ⟦outstanding rejected promises weak set⟧(#outstanding-rejected-promises-weak-set)
 $a.[[owner set]]
   $a's ⟦owner set⟧(#concept-WorkerGlobalScope-owner-set)
 $a.[[parent]]
@@ -295,6 +323,8 @@ $a.[[serializable]]
   $a's ⟦serializable⟧(dom#shadowroot-serializable)
 $a.[[set of scripts that will execute as soon as possible]]
   $a's ⟦set of scripts that will execute as soon as possible⟧(#set-of-scripts-that-will-execute-as-soon-as-possible)
+$a.[[settings object]]
+  $a's ⟦settings object⟧(#settings-object)
 $a.[[shadow color]]
   $a's ⟦shadow color⟧(#concept-canvasshadowstyles-shadow-color)
 $a.[[shadow root]]
@@ -337,6 +367,20 @@ $a[2]
   $a[2]
 $a[3]
   $a[3]
+%Error.prototype%
+  ⟦%Error.prototype%⟧(ecma262#sec-properties-of-the-error-prototype-object)
+%EvalError.prototype%
+  ⟦%EvalError.prototype%⟧(#evalerror.prototype)
+%RangeError.prototype%
+  ⟦%RangeError.prototype%⟧(#rangeerror.prototype)
+%ReferenceError.prototype%
+  ⟦%ReferenceError.prototype%⟧(#referenceerror.prototype)
+%SyntaxError.prototype%
+  ⟦%SyntaxError.prototype%⟧(#syntaxerror.prototype)
+%TypeError.prototype%
+  ⟦%TypeError.prototype%⟧(#typeerror.prototype)
+%URIError.prototype%
+  ⟦%URIError.prototype%⟧(#urierror.prototype)
 0
   ⟦`HAVE_NOTHING`⟧(#dom-media-have_nothing)
   ⟦`NETWORK_EMPTY`⟧(#dom-media-network_empty)
@@ -394,6 +438,8 @@ $a[3]
   U+0060 GRAVE ACCENT (`)
 <U+FFFD REPLACEMENT CHARACTER>
   U+FFFD REPLACEMENT CHARACTER
+? $a
+  ? $a
 ? ANewPromise(#currentRealm())
   a new promise
   a new promise object
@@ -410,6 +456,20 @@ $a[3]
   the result of invoking the ⟦fragment parsing algorithm steps⟧(#fragment-parsing-algorithm-steps) with $a, $b, and $c
 ? HTMLFragmentParsingAlgorithm($a, $b, $c, $d)
   the result of the ⟦HTML fragment parsing algorithm⟧(#html-fragment-parsing-algorithm) given $a, $b, $c, and $d
+? StructuredDeserialize($a, $b, $c)
+  ? ⟦StructuredDeserialize⟧(#structureddeserialize)($a, $b, $c)
+? StructuredDeserializeWithTransfer($a, $b)
+  ? ⟦StructuredDeserializeWithTransfer⟧(#structureddeserializewithtransfer)($a, $b)
+? StructuredSerializeInternal($a, $b)
+  ? ⟦StructuredSerializeInternal⟧(#structuredserializeinternal)($a, $b)
+? StructuredSerializeInternal($a, $b, $c)
+  ? ⟦StructuredSerializeInternal⟧(#structuredserializeinternal)($a, $b, $c)
+? StructuredSerializeWithTransfer($a, $b)
+  ? ⟦StructuredSerializeWithTransfer⟧(#structuredserializewithtransfer)($a, $b)
+? SubDeserialization($a)
+  the ⟦sub-deserialization⟧(#sub-deserialization) of $a
+? SubSerialization($a)
+  the ⟦sub-serialization⟧(#sub-serialization) of $a
 ? The2DContextCreationAlgorithm($a, $b)
   the result of running the ⟦2D context creation algorithm⟧(#2d-context-creation-algorithm) given $a and $b
 ? TheImageBitmapRenderingContextCreationAlgorithm($a, $b)
@@ -423,6 +483,8 @@ AdjustedInsertionLocation($a)
   the ⟦adjusted insertion location⟧(#adjusted-insertion-location) given $a
 AdjustedInsertionLocation()
   the ⟦adjusted insertion location⟧(#adjusted-insertion-location)
+ArrayCreate($a, $b)
+  ⟦ArrayCreate⟧(ecma262#sec-arraycreate)($a, $b)
 AttributeWith($a, null, "event")
   $a's ⟦`event`⟧(#attr-script-event) attribute
 AttributeWith($a, null, "for")
@@ -447,6 +509,8 @@ ContainerDocumentOfANavigable($a)
   $a's ⟦container document⟧(#nav-container-document)
 ContainerOf($a)
   $a's ⟦container⟧(#nav-container)
+CopyDataBlockBytes($a, $b, $c, $b, $d)
+  ⟦CopyDataBlockBytes⟧(ecma262#sec-copydatablockbytes)($a, $b, $c, $b, $d)
 CreateADocumentFragment($a)
   the result of ⟦creating a document fragment⟧(dom#create-a-document-fragment) given $a
 CreateASpeculationRulesParseResult($a, $b)
@@ -461,6 +525,10 @@ CreateAnElement($a, $b, $c, $d, $e, $f, $g)
   the result of ⟦creating an element⟧(dom#concept-create-element) given $a, $b, $c, $d, $e, $f, and $g
 CreateAnImportMapParseResult($a, $b)
   the result of ⟦creating an import map parse result⟧(#create-an-import-map-parse-result) given $a and $b
+CreateByteDataBlock($a)
+  ⟦CreateByteDataBlock⟧(ecma262#sec-createbytedatablock)($a)
+CreateDataProperty($a, $b, $c)
+  ⟦CreateDataProperty⟧(ecma262#sec-createdataproperty)($a, $b, $c)
 CrossOriginProperties($a)
   ⟦CrossOriginProperties⟧(#crossoriginproperties-(-o-))($a)
 CurrentHighResolutionTime($a)
@@ -473,6 +541,8 @@ DequeueAMicrotask()
   the result of ⟦dequeuing⟧(infra#queue-dequeue) from the ⟦event loop⟧(#event-loop)'s ⟦microtask queue⟧(#microtask-queue)
 DequeueFrom($a)
   the result of ⟦dequeuing⟧(infra#queue-dequeue) from $a
+DetachArrayBuffer($a)
+  ⟦DetachArrayBuffer⟧(ecma262#sec-detacharraybuffer)($a)
 Directionality($a)
   $a's ⟦directionality⟧(#the-directionality)
   the ⟦directionality⟧(#the-directionality) of $a
@@ -483,12 +553,18 @@ ElementAbove($a)
   the element immediately above $a in the ⟦stack of open elements⟧(#stack-of-open-elements)
 EncodingParseAURL($a, $b)
   the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given $a, relative to $b
+Get($a, $b)
+  ⟦Get⟧(ecma262#sec-get-o-p)($a, $b)
 GetASelectsEnabledSelectedcontent($a)
   the result of ⟦get a `select`'s enabled `selectedcontent`⟧(#select-enabled-selectedcontent) given $a
+GetActiveScriptOrModule()
+  ⟦GetActiveScriptOrModule⟧(ecma262#sec-getactivescriptormodule)()
 GetAnEncoding($a)
   the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) given $a
 GlobalObjectOf($a)
   $a's ⟦global object⟧(#concept-settings-object-global)
+HasOwnProperty($a, $b)
+  ⟦HasOwnProperty⟧(ecma262#sec-hasownproperty)($a, $b)
 ImpliedDocument()
   the ⟦implied document⟧(#implied-document)
 InsertAForeignElement($a, $b, $c)
@@ -496,18 +572,30 @@ InsertAForeignElement($a, $b, $c)
 InsideAfterTheLastChild($a)
   $a, after its last child, if any
   inside $a, after its last child (if any)
+IsArrayBufferViewOutOfBounds($a)
+  ⟦IsArrayBufferViewOutOfBounds⟧(ecma262#sec-isarraybufferviewoutofbounds)($a)
+IsCallable($a)
+  ⟦IsCallable⟧(ecma262#sec-iscallable)($a)
+IsDataDescriptor($a)
+  ⟦IsDataDescriptor⟧(ecma262#sec-isdatadescriptor)($a)
 IsDetachedBuffer($a)
   ⟦IsDetachedBuffer⟧(ecma262#sec-isdetachedbuffer)($a)
 IsPlatformObjectSameOrigin($a)
   ⟦IsPlatformObjectSameOrigin⟧(#isplatformobjectsameorigin-(-o-))($a)
+IsSharedArrayBuffer($a)
+  ⟦IsSharedArrayBuffer⟧(ecma262#sec-issharedarraybuffer)($a)
 IsomorphicDecode($a)
   $a ⟦isomorphic decoded⟧(infra#isomorphic-decode)
+JobCallback Record { $a, $b }
+  the ⟦JobCallback Record⟧(ecma262#sec-jobcallback-records) { $a, $b }
 Language($a)
   $a's ⟦language⟧(#language)
 LookUpACustomElementDefinition($a, $b, $c, $d)
   the result of ⟦looking up a custom element definition⟧(#look-up-a-custom-element-definition) given $a, $b, $c, and $d
 LookUpACustomElementRegistry($a)
   the result of ⟦looking up a custom element registry⟧(#look-up-a-custom-element-registry) given $a
+MapOf()
+  an empty ⟦map⟧(infra#ordered-map)
 NewDOMException("EncodingError")
   an ⟦*"EncodingError"*⟧(webidl#encodingerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 NewDOMException("InvalidStateError")
@@ -536,14 +624,30 @@ NodeNavigable($a)
   $a's ⟦node navigable⟧(#node-navigable)
 OneOf(« $a »)
   that are $a
+OrdinaryDefineOwnProperty($a, $b, $c)
+  ⟦OrdinaryDefineOwnProperty⟧(ecma262#sec-ordinarydefineownproperty)($a, $b, $c)
+OrdinaryGetOwnProperty($a, $b)
+  ⟦OrdinaryGetOwnProperty⟧(ecma262#sec-ordinarygetownproperty)($a, $b)
+OrdinaryObjectCreate($a, $b)
+  ⟦OrdinaryObjectCreate⟧(ecma262#sec-objectcreate)($a, $b)
 ParentDirectionality($a)
   the ⟦parent directionality⟧(#parent-directionality) of $a
 ParseACSSColorValue($a)
   the result of ⟦parsing⟧(css-color#parse-a-css-color-value) $a
+Property Descriptor { $a, $b, $c, $d }
+  ⟦PropertyDescriptor⟧(ecma262#sec-property-descriptor-specification-type) { $a, $b, $c, $d }
 Record { $a }
   { $a }
+Record { $a, $b }
+  { $a, $b }
 Record { $a, $b, $c }
   { $a, $b, $c }
+Record { $a, $b, $c, $d }
+  { $a, $b, $c, $d }
+Record { $a, $b, $c, $d, $e }
+  { $a, $b, $c, $d, $e }
+Record { $a, $b, $c, $d, $e, $f }
+  { $a, $b, $c, $d, $e, $f }
 RelevantAgent($a)
   $a's ⟦relevant agent⟧(#relevant-agent)
 ResolveAModuleIntegrityMetadata($a, $b)
@@ -554,16 +658,20 @@ StartNode($a)
   $a's ⟦start node⟧(dom#concept-range-start-node)
 StartTagToken($a)
   a $a start tag token with no attributes
-SubDeserialization($a)
-  the ⟦sub-deserialization⟧(#sub-deserialization) of $a
-SubSerialization($a)
-  the ⟦sub-serialization⟧(#sub-serialization) of $a
 TaskQueueOf($a, $b)
   the ⟦task queue⟧(#task-queue) to which $a is associated on $b
 TextNodeDirectionality($a)
   the ⟦text node directionality⟧(#text-node-directionality) of $a
+TheActiveScript()
+  the ⟦active script⟧(#active-script)
+TheAgentClusterOf(#currentRealm())
+  the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦agent cluster⟧(ecma262#sec-agent-clusters)
+TheCurrentSettingsObject()
+  the ⟦current settings object⟧(#current-settings-object)
 TheFontStyleSourceObjectOf($a)
   $a's ⟦font style source object⟧(#font-style-source-object)
+TheIncumbentSettingsObject()
+  the ⟦incumbent settings object⟧(#incumbent-settings-object)
 TheInterface("HTMLUnknownElement")
   ⟦`HTMLUnknownElement`⟧(#htmlunknownelement)
 TheListOfOptions($a)
@@ -610,10 +718,16 @@ TheParser().[[temporary buffer]]
   the _temporaryBuffer_
 TheParser().[[token]]
   the token
+TheRunningScript()
+  the ⟦running script⟧(#running-script)
+ToString($a)
+  ⟦ToString⟧(ecma262#sec-tostring)($a)
 TopmostScriptHavingExecutionContext()
   the ⟦topmost script-having execution context⟧(#topmost-script-having-execution-context)
 URLParser($a, $b, $c)
   the result of applying the ⟦URL parser⟧(url#concept-url-parser) to $a, with $b and $c
+[[$a]]
+  [[$a]]
 closure()
   the following steps
 element
@@ -632,6 +746,8 @@ thisObject
   ⟦this⟧(webidl#this)
 true
   true
+undefined
+  undefined
 ~2d~
   ⟦2d⟧(#concept-canvas-2d)
   ⟦2d⟧(#offscreencanvas-context-2d)
@@ -899,6 +1015,8 @@ true
   ⟦unexpected-null-character⟧(#parse-error-unexpected-null-character)
 ~unexpected-solidus-in-tag~
   ⟦unexpected-solidus-in-tag⟧(#parse-error-unexpected-solidus-in-tag)
+~uninitialized~
+  an uninitialized value
 ~unknown-named-character-reference~
   ⟦unknown-named-character-reference⟧(#parse-error-unknown-named-character-reference)
 ~valid~
@@ -923,6 +1041,7 @@ true
 « $a, $b, $c, $d, $e, $f, $g, $h, $i, $j, $k, $l, $m »
   « $a, $b, $c, $d, $e, $f, $g, $h, $i, $j, $k, $l, $m »
 « »
+  a new empty ⟦List⟧(ecma262#sec-list-and-record-specification-type)
   a new empty ⟦list⟧(infra#list)
   an empty list
   an empty ⟦set⟧(infra#ordered-set)
@@ -937,6 +1056,7 @@ true
   the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack) is empty
 #isEmpty($a)
   $a is empty
+  $a ⟦is empty⟧(infra#list-is-empty)
 $a < 0
   $a are negative
   $a is negative
@@ -956,6 +1076,14 @@ $a contains $b
   $a contains $b
 $a does not contain $b
   $a does not contain $b
+  $a does not ⟦contain⟧(infra#list-contain) $b
+$a has slot [[$b]]
+  $a has a [[$b]] internal slot
+  $a has an [[$b]] internal slot
+$a has slot [[Detached]]
+  $a has a ⟦[[Detached]]⟧(#detached) internal slot
+$a has slot [[Detached]] and $a.[[Detached]] is true
+  $a has a ⟦[[Detached]]⟧(#detached) internal slot whose value is true
 $a is ""
   $a is the empty string
 $a is $b
@@ -975,8 +1103,11 @@ $a is 0 or $b is 0
   one of the $a or $b arguments is zero
 $a is a $b
   $a is $b
+  $a ⟦is $b⟧(ecma262#sec-ecmascript-language-types-symbol-type)
 $a is a String
   $a is a string
+$a is a throw
+  $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type)
 $a is an Object with slot [[Comment]]
   $a is a ⟦`Comment`⟧(dom#interface-comment)
 $a is an Object with slot [[DocumentFragment]]
@@ -1021,12 +1152,16 @@ $a is not null
   $a is not null
 $a is not one of ($b, $c)
   $a is not $b or $c
+$a is not one of ($b, $c, $d, $e, $f, $g, $h)
+  $a is not one of $b, $c, $d, $e, $f, $g, or $h
 $a is not present
   $a is not given
   $a was not given
 $a is one of ($b, $c)
   $a is $b or $c
   $a is either $b or $c
+$a is one of ($b, $c, $d, $e)
+  $a is $b, $c, $d, or $e
 $a is one of (NaN𝔽, +∞𝔽, -∞𝔽)
   $a are infinite or NaN
   $a is infinite or NaN
@@ -1115,6 +1250,8 @@ HasAnElementOnTheStack(« "template" ») is false
   there is no ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements)
 HasAnElementOnTheStack(« "template" ») is true
   there is a ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements)
+IsAClassicScript($a) is true
+  $a is a ⟦classic script⟧(#classic-script)
 IsAGlobalCustomElementRegistry($a) is true
   $a ⟦is a global custom element registry⟧(dom#is-a-global-custom-element-registry)
 IsASecureContext($a) is true
@@ -1250,6 +1387,8 @@ Object with slot [[Document]]
   a ⟦`Document`⟧(#document)
 Object with slot [[ShadowRoot]]
   a ⟦shadow root⟧(dom#concept-shadow-root)
+Symbol
+  a Symbol
 speculation rules parse result
   a ⟦speculation rules parse result⟧(#speculation-rules-parse-result)
 
@@ -1258,6 +1397,10 @@ speculation rules parse result
   treat it as per the *"anything else"* entry below
 #append($a, $b)
   ⟦append⟧(infra#list-append) $a to $b
+#pushContext($a)
+  ⟦push⟧(infra#stack-push) $a onto the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack)
+#removeContext($a)
+  ⟦pop⟧(infra#stack-pop) $a from the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack)
 $a; $b
   $a and $b
   $a, and $b
@@ -1283,6 +1426,8 @@ let it = TheParser(); set it.[[current attribute]].[[value]] = AppendTo(it.[[cur
   append the ⟦current input character⟧(#current-input-character) to the current attribute's value
 note "nothing"
   ignore the token
+perform $a
+  perform $a
 perform $a.()
   call $a with no arguments
 perform ? CloneAnOptionIntoASelectedcontent($a, $b)
@@ -1295,6 +1440,8 @@ perform AdjustMathMLAttributes($a)
   ⟦adjust MathML attributes⟧(#adjust-mathml-attributes) for $a
 perform BlockRendering($a)
   ⟦block rendering⟧(#block-rendering) on $a
+perform CleanUpAfterRunningScript($a)
+  ⟦clean up after running script⟧(#clean-up-after-running-script) with $a
 perform ClearASelectedcontent($a)
   run ⟦clear a `selectedcontent`⟧(#clear-a-selectedcontent) given $a
 perform CloseAPElement()
@@ -1322,6 +1469,8 @@ perform FireAnEvent("error", $a, TheInterface("Event"), Record {  })
   ⟦fire an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at $a
 perform FireAnEvent("load", $a, TheInterface("Event"), Record {  })
   ⟦fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at $a
+perform FireAnEvent("rejectionhandled", $a, TheInterface("PromiseRejectionEvent"), Record { [[promise]]: $b, [[reason]]: $c })
+  ⟦fire an event⟧(dom#concept-event-fire) named ⟦`rejectionhandled`⟧(#event-rejectionhandled) at $a, using ⟦`PromiseRejectionEvent`⟧(#promiserejectionevent), with the ⟦`promise`⟧(#dom-promiserejectionevent-promise) attribute initialized to $b, and the ⟦`reason`⟧(#dom-promiserejectionevent-reason) attribute initialized to $c
 perform GenerateImpliedEndTags(« "rtc" »)
   ⟦generate implied end tags⟧(#generate-implied-end-tags), except for ⟦`rtc`⟧(#rtc) elements
 perform GenerateImpliedEndTags(« »)
@@ -1348,6 +1497,8 @@ perform PopTheCurrentNode()
   pop the ⟦current node⟧(#current-node) off the ⟦stack of open elements⟧(#stack-of-open-elements)
 perform PrepareTheScriptElement($a)
   ⟦prepare the script element⟧(#prepare-the-script-element) $a
+perform PrepareToRunScript($a)
+  ⟦prepare to run script⟧(#prepare-to-run-script) with $a
 perform ProcessTheTokenByTheInsertionMode()
   process the token according to the rules given in the section corresponding to the current ⟦insertion mode⟧(#insertion-mode) in HTML content
 perform ProcessTheTokenUsingTheRulesFor("in body")
@@ -1358,6 +1509,8 @@ perform QueueAnElementTask($a, $b, steps($c))
   ⟦queue an element task⟧(#queue-an-element-task) on $a given $b to $c
 perform Reject($a, $b)
   reject $a with $b
+perform ReportAnException($a, $b)
+  ⟦report an exception⟧(#report-an-exception) given by $a for $b
 perform ReprocessTheToken()
   reprocess it
   reprocess the token
@@ -1402,6 +1555,8 @@ perform UpdateASelectsSelectedcontent($a)
   run ⟦update a `select`'s `selectedcontent`⟧(#update-a-select's-selectedcontent) given $a
 return $a
   return $a
+return ThrowCompletion(NewDOMException("DataCloneError"))
+  throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("IndexSizeError"))
   throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("InvalidStateError"))
@@ -1520,6 +1675,8 @@ assert $a.[[realm execution context]].() is #runningContext()
   ⟦Assert⟧(infra#assert): $a's ⟦realm execution context⟧(#realm-execution-context) is the ⟦running JavaScript execution context⟧(ecma262#running-execution-context).
 assert HasAnElementInTableScope(« "td", "th" ») is true
   ⟦Assert⟧(infra#assert): the ⟦stack of open elements⟧(#stack-of-open-elements) ⟦has a `td` or `th` element in table scope⟧(#has-an-element-in-table-scope).
+assert IsATransferableObject($a) is true
+  ⟦Assert⟧(infra#assert): $a is a ⟦platform object⟧(webidl#dfn-platform-object) that is a ⟦transferable object⟧(#transferable-objects).
 assert IsAnHTMLElementNamed(CurrentNode(), "form") is true; perform PopTheCurrentNode()
   Pop that ⟦`form`⟧(#the-form-element) element off the ⟦stack of open elements⟧(#stack-of-open-elements).
 assert IsAnHTMLElementNamed(CurrentNode(), "head") is true; perform PopTheCurrentNode()
@@ -1558,8 +1715,14 @@ else
   ↪ ⟦Otherwise⟧(=dom-domparsersupportedtype-otherwise)
 else $a
   Otherwise, $a.
+else for each $b in ! EnumerableOwnProperties($a, ~key~)
+  Otherwise, for each _$b_ in ! ⟦EnumerableOwnProperties⟧(ecma262#sec-enumerableownproperties)($a, key):
 else if #listLength($a) is 1 then return $a[0]
   Otherwise, if $a has only one element, return that element.
+else if $a has slot [[$b]] and IsAPlatformObject($a) is false then
+  Otherwise, if $a has an [[$b]] internal slot and $a is not a ⟦platform object⟧(webidl#dfn-platform-object):
+else if $a is an Array exotic object then
+  Otherwise, if $a is an Array exotic object:
 else if $a is an Object with slot [[Blob]] then
   ↪ ⟦`Blob`⟧(file-api#dfn-Blob) {$a is not named}
 else if $a is an Object with slot [[HTMLVideoElement]] then
@@ -1572,6 +1735,8 @@ else if $a is an Object with slot [[Text]] or $a is an Object with slot [[Commen
   Otherwise, if $a ⟦implements⟧(webidl#implements) ⟦`Text`⟧(dom#interface-text) or ⟦`Comment`⟧(dom#interface-comment), set $b to $a's ⟦parent element⟧(dom#parent-element).
 else if $a is an Object with slot [[VideoFrame]] then
   ↪ ⟦`VideoFrame`⟧(webcodecs#videoframe-interface) {$a is not named}
+else if $a is not an ordinary object and IsTheObjectPrototypeOfARealm($a) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+  Otherwise, if $a is an exotic object and $a is not the ⟦%Object.prototype%⟧(ecma262#sec-properties-of-the-object-prototype-object) intrinsic object associated with any ⟦realm⟧(ecma262#sec-code-realms), then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if $a is ~off~ then
   ↪ If $a is off
 else if $a then
@@ -1581,6 +1746,19 @@ else if $a then $b
   Otherwise, if $a, then $b.
 else if $a then perform HTMLParseError(); return ~unused~
   Otherwise, if $a, then this is a ⟦parse error⟧(#parse-errors); ignore the token, and return.
+else if $a.[[$e]] is $b then set $c = ANewObjectWithSlots("ArrayBuffer", $d, Record { [[$f]]: $a.[[$f]], [[$g]]: $a.[[$g]], [[$h]]: $a.[[$h]] })
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new ArrayBuffer object in $d whose [[$f]] internal slot value is $a.[[$f]], whose [[$g]] internal slot value is $a.[[$g]], and whose [[$h]] internal slot value is $a.[[$h]].
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new ArrayBuffer object in $d whose [[$f]] internal slot value is $a.[[$f]], whose [[$g]] internal slot value is $a.[[$g]], and whose [[$h]] internal slot value is $a.[[$h]]. If this throws an exception, catch it, and then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+else if $a.[[$e]] is $b then set $c = ANewObjectWithSlots($b, $d, Record { [[$f]]: $a.[[$f]] })
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new BigInt object in $d whose [[$f]] internal slot value is $a.[[$f]].
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new Boolean object in $d whose [[$f]] internal slot value is $a.[[$f]].
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new Date object in $d whose [[$f]] internal slot value is $a.[[$f]].
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new Number object in $d whose [[$f]] internal slot value is $a.[[$f]].
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new String object in $d whose [[$f]] internal slot value is $a.[[$f]].
+else if $a.[[$e]] is $b then set $c = ANewObjectWithSlots($b, $d, Record { [[$f]]: $a.[[$f]], [[$g]]: $a.[[$g]] })
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new ArrayBuffer object in $d whose [[$f]] internal slot value is $a.[[$f]], and whose [[$g]] internal slot value is $a.[[$g]]. If this throws an exception, catch it, and then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+else if $a.[[$e]] is $b then set $c = ANewObjectWithSlots($b, $d, Record { [[$f]]: $a.[[$f]], [[$g]]: $a.[[$g]], [[$h]]: $a.[[$h]] })
+  Otherwise, if $a.[[$e]] is $b, then set $c to a new RegExp object in $d whose [[$f]] internal slot value is $a.[[$f]], whose [[$g]] internal slot value is $a.[[$g]], and whose [[$h]] internal slot value is $a.[[$h]].
 else if $a.[[direction]] is "inherit" then
   ↪ If the $a object's ⟦`direction`⟧(#dom-context-2d-direction) attribute has the value ⟦*"inherit"*⟧(#dom-context-2d-direction-inherit)
 else if $a.[[direction]] is "rtl" then
@@ -1640,6 +1818,8 @@ else if Exists(options, "resizeWidth") is false and Exists(options, "resizeHeigh
   ↪ If neither ⟦`resizeWidth`⟧(#dom-imagebitmapoptions-resizewidth) nor ⟦`resizeHeight`⟧(#dom-imagebitmapoptions-resizeheight) are specified
 else if GlobalObjectOf($a) is an Object with slot [[Window]] then set $b = GlobalObjectOf($a).[[associated Document]].[[encoding]]
   Otherwise, if $a's ⟦relevant global object⟧(#concept-relevant-global) is a ⟦`Window`⟧(#window) object, set $b to $a's ⟦relevant global object⟧(#concept-relevant-global)'s ⟦associated `Document`⟧(#concept-document-window)'s ⟦character encoding⟧(dom#concept-document-encoding).
+else if HasAnInternalSlotOtherThan($a, « [[$b]], [[$c]], [[$d]] ») is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+  Otherwise, if $a has any internal slot other than [[$b]], [[$c]], or [[$d]], then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if IsACharacterToken($a) is true then
   ↪ Any other character token {$a is not named}
 else if IsACharacterToken($f) is true and $f is one of ($a, $b, $c, $d, $e) then
@@ -1652,8 +1832,14 @@ else if IsADoctypeToken(TheParser().[[token]]) is true or IsOneOfTheWhitespaceTo
   ↪ A DOCTYPE token ↪ A character token that is one of U+0009 CHARACTER TABULATION, U+000A LINE FEED (LF), U+000C FORM FEED (FF), U+000D CARRIAGE RETURN (CR), or U+0020 SPACE ↪ A start tag whose tag name is $a
 else if IsAMetaContentType(CurrentNode()) is true and FirstAttributeNamed(CurrentNode(), "content") is not null and AlgorithmForExtractingACharacterEncodingFromAMetaElement(FirstAttributeNamed(CurrentNode(), "content").[[value]]) is not one of (null, ~failure~) and TheParser().[[confidence]] is ~tentative~ then perform ChangeTheEncoding(AlgorithmForExtractingACharacterEncodingFromAMetaElement(FirstAttributeNamed(CurrentNode(), "content").[[value]]))
   Otherwise, if the element has an ⟦`http-equiv`⟧(#attr-meta-http-equiv) attribute whose value is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for *"Content-Type"*, and the element has a ⟦`content`⟧(#attr-meta-content) attribute, and applying the ⟦algorithm for extracting a character encoding from a `meta` element⟧(#algorithm-for-extracting-a-character-encoding-from-a-meta-element) to that attribute's value returns an ⟦encoding⟧(encoding#encoding), and the ⟦confidence⟧(#concept-encoding-confidence) is currently tentative, then ⟦change the encoding⟧(#change-the-encoding) to the extracted encoding.
+else if IsAPlatformObject($a) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+  Otherwise, if $a is a ⟦platform object⟧(webidl#dfn-platform-object), then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if IsAProcessingInstructionToken($a) is true then
   ↪ A processing instruction token {$a is not named}
+else if IsASerializableObject($a) is true then
+  Otherwise, if $a is a ⟦platform object⟧(webidl#dfn-platform-object) that is a ⟦serializable object⟧(#serializable-objects):
+else if IsASerializableObject($a) is true then perform ? PerformTheSerializationSteps($a.[[PrimaryInterface]], $a, $b, $c, steps(given $f: return ? StructuredSerializeInternal($d, $c, $e)))
+  Otherwise, if $a is a ⟦platform object⟧(webidl#dfn-platform-object) that is a ⟦serializable object⟧(#serializable-objects), then perform the ⟦serialization steps⟧(#serialization-steps) for $a's ⟦primary interface⟧(webidl#dfn-primary-interface), given $a, $b, and $c. The ⟦serialization steps⟧(#serialization-steps) may need to perform a ⟦sub-serialization⟧(=sub-serialization). This is an operation which takes as input a value $d, and returns ⟦StructuredSerializeInternal⟧(#structuredserializeinternal)(_$f_, $c, $e). (In other words, a ⟦sub-serialization⟧(#sub-serialization) is a specialization of ⟦StructuredSerializeInternal⟧(#structuredserializeinternal) to be consistent within this invocation.)
 else if IsAStartTag($a) is true then
   ↪ Any other start tag {$a is not named}
 else if IsAStartTagNamed($b, « $a ») is true then
@@ -1857,13 +2043,23 @@ else return TheNamedElementsAsACollection(document, $a)
   Otherwise, return an ⟦`HTMLCollection`⟧(dom#interface-htmlcollection) rooted at the ⟦`Document`⟧(#document) node, whose filter matches only ⟦named elements⟧(#dom-document-nameditem-filter) with the name $a.
 else set #target() = $a
   Otherwise, set it to $a.
+else set $a = ANewObjectWithSlots("SharedArrayBuffer", $b, Record { [[$d]]: $c.[[$d]], [[$e]]: $c.[[$e]] })
+  Otherwise, set $a to a new SharedArrayBuffer object in $b whose [[$d]] internal slot value is $c.[[$d]] and whose [[$e]] internal slot value is $c.[[$e]].
+else set $a = ANewObjectWithSlots("SharedArrayBuffer", $b, Record { [[$d]]: $c.[[$d]], [[$e]]: $c.[[$e]], [[$f]]: $c.[[$f]] })
+  Otherwise, set $a to a new SharedArrayBuffer object in $b whose [[$d]] internal slot value is $c.[[$d]], whose [[$e]] internal slot value is $c.[[$e]], and whose [[$f]] internal slot value is $c.[[$f]].
+else set $a = ANewObjectWithSlots($c.[[$e]], $b, Record { [[$f]]: $d, [[$g]]: $c.[[$e]], [[$h]]: $c.[[$h]], [[$i]]: $c.[[$i]], [[$j]]: $c.[[$j]] })
+  Otherwise, set $a to a new typed array object in $b, using the constructor given by $c.[[$e]], whose [[$f]] internal slot value is $d, whose [[$g]] internal slot value is $c.[[$e]], whose [[$h]] internal slot value is $c.[[$h]], whose [[$i]] internal slot value is $c.[[$i]], and whose [[$j]] internal slot value is $c.[[$j]].
 else set $a = AppendTo($a, ? ByteAt($b))
   Otherwise, append a code point to $a whose value is the same as the value of the byte at $b.
 for each $b in $a
   For each _$b_ of $a:
   ⟦For each⟧(infra#list-iterate) _$b_ of $a:
   ⟦For each⟧(infra#list-iterate) element _$b_ of $a:
+  ⟦For each⟧(infra#list-iterate) promise _$b_ of $a:
+  ⟦For each⟧(infra#list-iterate) ⟦Record⟧(ecma262#sec-list-and-record-specification-type) { [[Key]], [[Value]] } _$b_ of $a:
   ⟦for each⟧(infra#list-iterate) _$b_ of $a:
+for each $b in $a.[[$c]]
+  ⟦For each⟧(infra#list-iterate) ⟦Record⟧(ecma262#sec-list-and-record-specification-type) { [[Key]], [[Value]] } _$b_ of $a.[[$c]]:
 for each $b in $a.[[assigned nodes]]
   ⟦For each⟧(infra#list-iterate) node _$b_ of $a's ⟦assigned nodes⟧(dom#slot-assigned-nodes):
 for each $b in Descendants($a)
@@ -1945,8 +2141,12 @@ if $a > $b then let $c = $b
   If $a is greater than $b, then let _$c_ be the offset $b on _L_.
 if $a > 3 and TheParser().[[list of active formatting elements]] contains $b then set bookmark = TheBookmarkWithout($b, bookmark); #remove($b, TheParser().[[list of active formatting elements]])
   If $a is greater than 3 and $b is in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then remove $b from the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
+if $a contains $b then #remove($b, $a); return ~unused~
+  If $a ⟦contains⟧(infra#list-contain) $b, then ⟦remove⟧(infra#list-remove) $b from that list and return.
 if $a contains attribute.[[name]] then jump to "attributes"
   If the attribute's name is already in $a, then return to the step labeled attributes.
+if $a has no slot [[$b]] and $a has no slot [[Detached]] then return ThrowCompletion(NewDOMException("DataCloneError"))
+  If $a has neither an [[$b]] internal slot nor a ⟦[[Detached]]⟧(#detached) internal slot, then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a is "href" then perform SetTheUrlOfAHyperlink($b)
   If $a is ⟦`href`⟧(#attr-hyperlink-href), then ⟦set the url⟧(#concept-hyperlink-url-set) given $b.
 if $a is "id" or $a is "name" and IsAnHTMLElementNamed($b, "a") is true then perform ProcessInternalResourceLinks($b.[[node document]])
@@ -1979,6 +2179,8 @@ if $a is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException(
   If $a is not a nonzero integral multiple of $b, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a is 0 then jump to "create"
   Rewind: If there are no entries before $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then jump to the step labeled create.
+if $a is a throw then perform ReportAnException($a.[[$c]], $b.[[GlobalObject]])
+  If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type), then ⟦report an exception⟧(#report-an-exception) given by $a.[[$c]] for $b's ⟦global object⟧(#concept-realm-global).
 if $a is an Object with slot [[Document]] then set $b = $a.[[encoding]]
   If $a is a ⟦`Document`⟧(#document) object, then set $b to $a's ⟦character encoding⟧(dom#concept-document-encoding).
 if $a is an Object with slot [[Element]] and IsOnAStackOfOpenElements($a) is false then perform ProcessInternalResourceLinks($a.[[node document]])
@@ -2033,6 +2235,8 @@ if $a is not null then set $a = NewBlobRepresenting($a, thisObject.[[Realm]])
   If $a is non-null, then set $a to a new ⟦`Blob`⟧(file-api#dfn-Blob) object, created in the ⟦relevant realm⟧(#concept-relevant-realm) of this ⟦`canvas`⟧(#canvas) element, representing $a.
 if $a is not null then set $a = SerializeTheBitmapAsAFile($a, $b, $c)
   If $a is non-null, then set $a to ⟦a serialization of $a as a file⟧(#a-serialisation-of-the-bitmap-as-a-file) with $b and $c if given.
+if $a is not null then set $b = AnExecutionContextOfAScript(RealmOf($a.[[settings object]]), $a.[[record]])
+  If $a is not null, set $b to a new ⟦JavaScript execution context⟧(ecma262#sec-execution-contexts), with its Function field set to null, its Realm field set to $a's ⟦settings object⟧(#settings-object)'s ⟦realm⟧(#environment-settings-object's-realm), and its ScriptOrModule set to $a's ⟦record⟧(#concept-script-record).
 if $a is not null then set $b.[[parser document]] = $a; set $b.[[force async]] = false
   If $a is non-null, then set $b's ⟦parser document⟧(#parser-document) back to $a and set $b's ⟦force async⟧(#script-force-async) to false.
 if $a is not one of ($b, $c, $d, $e) then return ThrowCompletion(NewDOMException("SyntaxError"))
@@ -2043,6 +2247,8 @@ if $a is not present then
   If a $a argument was not provided:
 if $a is not present then set $a = undefined
   If the algorithm was passed some arguments, let $a be the first such argument. Otherwise, let $a be undefined.
+if $a is not ~empty~ then #append($a, $b)
+  If $a is not the special value empty, ⟦append⟧(infra#list-append) $a to $b.
 if $a is not ~failure~ then set element.[[url]] = $a
   If $a is not failure, then set this element's ⟦url⟧(#concept-hyperlink-url) to $a.
 if $a is null and $b is not null or $a is not null and $b is null then
@@ -2083,6 +2289,8 @@ if $a is one of ("href", "referrerpolicy", "rel") then perform ConsiderSpeculati
   If $a is ⟦`href`⟧(#attr-hyperlink-href), ⟦`referrerpolicy`⟧(#attr-hyperlink-referrerpolicy), or ⟦`rel`⟧(#attr-hyperlink-rel), then ⟦consider speculative loads⟧(#consider-speculative-loads) given $b's ⟦node document⟧(dom#concept-node-document).
 if $a is one of ("listing", "xmp") then return TheInterface("HTMLPreElement")
   If $a is ⟦`listing`⟧(#listing) or ⟦`xmp`⟧(#xmp), then return ⟦`HTMLPreElement`⟧(#htmlpreelement).
+if $a is one of (undefined, null) or $a is a Boolean or $a is a Number or $a is a BigInt or $a is a String then return Record { [[$c]]: $b, [[$d]]: $a }
+  If $a is undefined, null, ⟦a Boolean⟧(ecma262#sec-ecmascript-language-types-boolean-type), ⟦a Number⟧(ecma262#sec-ecmascript-language-types-number-type), ⟦a BigInt⟧(ecma262#sec-ecmascript-language-types-bigint-type), or ⟦a String⟧(ecma262#sec-ecmascript-language-types-string-type), then return { [[$c]]: $b, [[$d]]: $a }.
 if $a is present and $a is 0 or $b is present and $b is 0 then return ? APromiseRejectedWith(#newError(~RangeError~), #currentRealm())
   If either $a or $b is given and is 0, then return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) a ⟦`RangeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-rangeerror).
 if $a is present and $a is not $b then return ThrowCompletion(NewDOMException("IndexSizeError"))
@@ -2099,6 +2307,8 @@ if $a is true and $b is false then jump to "next byte"
   If $a is true but $b is false, then jump to the step below labeled next byte.
 if $a is true and IsAnHTMLElementNamed($b, "picture") is true then perform CountAsARelevantMutation($c)
   If $a is true and $b is a ⟦`picture`⟧(#the-picture-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for $c.
+if $a is true then perform ReportToADeveloperConsole(~rejection~, $b.[[$c]])
+  If $a is true, then the user agent may report $b.[[$c]] to a developer console.
 if $a is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> »)
   If $a is true, then append $b*""*.
 if $a is ~bad~ then return ~unused~
@@ -2135,6 +2345,12 @@ if $a then perform HTMLParseError(); return ~unused~
   If $a, then this is a ⟦parse error⟧(#parse-errors); return and ignore the token.
 if $a.[[$c]] is not null then set $b.[[placeholder canvas element]] = $a.[[$c]]
   If $a.[[$c]] is not null, set $b's ⟦placeholder `canvas` element⟧(#offscreencanvas-placeholder) to $a.[[$c]] (while maintaining the weak reference semantics).
+if $a.[[$c]] is not ~empty~ then #append($a, $b)
+  If $a.[[$c]] is not the special value empty, ⟦append⟧(infra#list-append) $a to $b.
+if $a.[[$e]] is $b then set $c = ANewObjectWithSlots($b, $d, Record { [[$f]]: $a.[[$f]], [[$g]]: $a.[[$g]] })
+  If $a.[[$e]] is $b, then set $c to a new ArrayBuffer object in $d whose [[$f]] internal slot value is $a.[[$f]], and whose [[$g]] internal slot value is $a.[[$g]].
+if $a.[[$f]] is $b then set $c = ANewObjectWithSlots($b, $d, Record { [[$g]]: $e, [[$h]]: $a.[[$h]], [[$i]]: $a.[[$i]] })
+  If $a.[[$f]] is $b, then set $c to a new DataView object in $d whose [[$g]] internal slot value is $e, whose [[$h]] internal slot value is $a.[[$h]], and whose [[$i]] internal slot value is $a.[[$i]].
 if $a.[[Detached]] is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
   If $a's ⟦[[Detached]]⟧(#detached) internal slot value is set to true, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a.[[alpha]] is true then perform FillTheBitmap($a.[[output bitmap]], « 0, 0, 0, 0 »)
@@ -2202,9 +2418,12 @@ if $b is $a then
   ↪ $a {$b is not named}
 if $b is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException("IndexSizeError"))
   If $a is not an integral multiple of $b, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if $b is not present then set $b = $a
+  If $b was not supplied, let $b be $a.
 if $b is ~failure~ then set $b = $a.[[node document]].[[encoding]]
   If $a does not have a ⟦`charset`⟧(#attr-script-charset) attribute, or if ⟦getting an encoding⟧(encoding#concept-encoding-get) failed, then let $b be $a's ⟦node document⟧(dom#concept-node-document)'s ⟦the encoding⟧(dom#concept-document-encoding).
 if $b then let $d = $a else let $d = $c
+  Let _$d_ be $a if $b, and $c otherwise.
   Let _$d_ be $a if $b; otherwise $c.
   Let _$d_ be $a, if $b; otherwise $c.
 if $b then let context = $a else let context = $c
@@ -2541,6 +2760,9 @@ if IsConnected($a) is true then perform EnqueueACustomElementCallbackReaction($a
   If $a is ⟦connected⟧(dom#connected), then ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $a, callback name $b, and « ».
 if IsDisabled($a) is true then perform EnqueueACustomElementCallbackReaction($a, $b, « true »)
   If $a is ⟦disabled⟧(#concept-fe-disabled), then ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $a, callback name $b, and « true ».
+if IsExposed(TheInterface($a), $b) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+  If the interface identified by $a is not exposed in $b, then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+  If the interface identified by $a is not ⟦exposed⟧(webidl#dfn-exposed) in $b, then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if IsFocused($a) is false or IsDescendant($a, $b.[[canvas]]) is false then return ~unused~
   If $a is not ⟦focused⟧(#focused) or is not a descendant of $b's ⟦`canvas`⟧(#canvas) element, then return.
 if IsFullyDecodable($a) is false then return ~bad~
@@ -2614,6 +2836,8 @@ if StateOfAValue("shadowrootslotassignment", AttributeOfToken($a, "shadowrootslo
   If $a's ⟦`shadowrootslotassignment`⟧(#attr-template-shadowrootslotassignment) attribute is in the ⟦Manual⟧(#attr-shadowrootslotassignment-manual-state) state, then set $b to $c.
 if TextNodeBefore($a) is not null then perform AppendToTheDataOf(TextNodeBefore($a), $b)
   If there is a ⟦`Text`⟧(dom#interface-text) node immediately before $a, then append $b to that ⟦`Text`⟧(dom#interface-text) node's ⟦data⟧(dom#concept-cd-data).
+if TheAgentClusterOf($a) is not $b.[[$c]] then return ThrowCompletion(NewDOMException("DataCloneError"))
+  If $a's corresponding ⟦agent cluster⟧(ecma262#sec-agent-clusters) is not $b.[[$c]], then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if TheBidirectionalCharacterType($a) is one of (~AL~, ~R~) then return "rtl"
   If $a is of bidirectional character type AL or R, then return '⟦rtl⟧(#concept-rtl)'.
 if TheBidirectionalCharacterType($a) is ~L~ then return "ltr"
@@ -2971,8 +3195,14 @@ let $b = $a
   Let _$b_ be $a.
   Let _$b_ be the offset $a on _L_.
   Let _$b_ have the value $a.
+let $b = $a.[[$c]].[[$d]].[[$e]].[[HostDefined]]
+  Let _$b_ be $a.[[$c]].[[$d]].[[$e]]'s ⟦environment settings object⟧(#concept-realm-settings-object).
+let $b = $a.[[$c]].[[GlobalObject]]
+  Let _$b_ be $a.[[$c]]'s ⟦global object⟧(#global-object).
 let $b = $a.[[CryptographicNonce]]
   Let _$b_ be $a's ⟦[[CryptographicNonce]]⟧(#cryptographicnonce) internal slot's value.
+let $b = $a.[[PrimaryInterface]].[[identifier]]
+  Let _$b_ be the identifier of the ⟦primary interface⟧(webidl#dfn-primary-interface) of $a.
 let $b = $a.[[canvas]]
   Let _$b_ be the ⟦`canvas`⟧(#canvas) element to which $a is bound.
 let $b = $a.[[currentScript]]
@@ -3003,6 +3233,8 @@ let $b = ? ConvertToIDL($a, TheIDLType("CanvasRenderingContext2DSettings"))
   Let _$b_ be the result of ⟦converting⟧(webidl#es-type-mapping) $a to the dictionary type ⟦`CanvasRenderingContext2DSettings`⟧(#canvasrenderingcontext2dsettings).
 let $b = ? ConvertToIDL($a, TheIDLType("ImageBitmapRenderingContextSettings"))
   Let _$b_ be the result of ⟦converting⟧(webidl#es-type-mapping) $a to the dictionary type ⟦`ImageBitmapRenderingContextSettings`⟧(#imagebitmaprenderingcontextsettings).
+let $b = AStringThatRepresentsTheStackOf($a)
+  Let _$b_ be an ⟦implementation-defined⟧(infra#implementation-defined) string that represents $a.[[Stack]].
 let $b = AnIsomorphicMockDocument($a.[[document]])
   Let _$b_ be a new isomorphic representation of $a's ⟦`Document`⟧(#document), where all elements are instead ⟦speculative mock elements⟧(#speculative-mock-element).
 let $b = AppropriatePlaceForInsertingANode($a)
@@ -3015,6 +3247,10 @@ let $b = ByteOrTheEnd($a)
   Let _$b_ be the byte at $a.
 let $b = CORSSettingsAttributeCredentialsMode(StateOfTheAttribute($a, "crossorigin"))
   Let _$b_ be the ⟦CORS settings attribute credentials mode⟧(#cors-settings-attribute-credentials-mode) for $a's ⟦`crossorigin`⟧(#attr-script-crossorigin) content attribute.
+let $b = Completion($a.())
+  Let _$b_ be $a().
+let $b = Completion(CleanupFinalizationRegistry($a))
+  Let _$b_ be the result of performing ⟦CleanupFinalizationRegistry⟧(ecma262#sec-cleanup-finalization-registry)($a).
 let $b = ContainerDocumentOfANavigable(NodeNavigable($a))
   Let _$b_ be $a's ⟦node navigable⟧(#node-navigable)'s ⟦container document⟧(#nav-container).
 let $b = CopyOfTheSubpaths($a)
@@ -3047,6 +3283,8 @@ let $b = NewXMLParser($a)
   Create an ⟦XML parser⟧(#xml-parser) _$b_, associated with $a, and with ⟦XML scripting support disabled⟧(#xml-scripting-support-disabled).
 let $b = PopTheElementQueue(RelevantAgent($a))
   Let _$b_ be the result of popping from $a's ⟦relevant agent⟧(#relevant-agent)'s ⟦custom element reactions stack⟧(#custom-element-reactions-stack).
+let $b = Record { [[$c]]: $a.[[$c]], [[$d]]: $a.[[$d]] }
+  Let _$b_ be a new ⟦Record⟧(ecma262#sec-list-and-record-specification-type) { [[$c]]: $a.[[$c]], [[$d]]: $a.[[$d]] }.
 let $b = RulesForParsingIntegers($a)
   Let _$b_ be the result of parsing $a using the ⟦rules for parsing integers⟧(#rules-for-parsing-integers).
 let $b = StateOfAValue("shadowrootmode", AttributeOfToken($a, "shadowrootmode"))
@@ -3095,6 +3333,8 @@ let $c = CreateACommentNode($a.[[parent]].[[node document]], $b)
   Let _$c_ be the result of ⟦creating a comment node⟧(dom#create-a-comment-node) given the ⟦node document⟧(dom#concept-node-document) of the node in which the $a finds itself and $b.
 let $c = DetermineTheTargetOfAnEventHandler($a, $b)
   Let _$c_ be the result of ⟦determining the target of an event handler⟧(#determining-the-target-of-an-event-handler) given $a and $b.
+let $c = FireAnEvent("unhandledrejection", $a, TheInterface("PromiseRejectionEvent"), Record { [[cancelable]]: true, [[promise]]: $b, [[reason]]: $b.[[$d]] })
+  Let _$c_ be the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`unhandledrejection`⟧(#event-unhandledrejection) at $a, using ⟦`PromiseRejectionEvent`⟧(#promiserejectionevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, the ⟦`promise`⟧(#dom-promiserejectionevent-promise) attribute initialized to $b, and the ⟦`reason`⟧(#dom-promiserejectionevent-reason) attribute initialized to $b.[[$d]].
 let $c = NewCanvasPattern($a, $b)
   Let _$c_ be a new ⟦`CanvasPattern`⟧(#canvaspattern) object with the image $a and the repetition behavior given by $b.
 let $c = SerializeTheBitmapAsAFile($a, $b["type"], MapGet($b, "quality"))
@@ -3105,10 +3345,14 @@ let $c = ThePerpendicularFromTheMajorAxisTo($a, $b)
   Let _$c_ be the line perpendicular to $a's major axis between this axis and $b.
 let $c = URLParser(AttributeValue($a, "href"), FallbackBaseURL($b), $b.[[encoding]])
   Let _$c_ be the result of ⟦parsing⟧(url#concept-url-parser) the value of $a's ⟦`href`⟧(#attr-base-href) content attribute with $b's ⟦fallback base URL⟧(#fallback-base-url), and $b's ⟦character encoding⟧(dom#concept-document-encoding). (Thus, the ⟦`base`⟧(#the-base-element) element isn't affected by itself.)
+let $c = steps(perform QueueAGlobalTask(~JavaScript engine task source~, $a, steps(perform $b.())))
+  Let _$c_ be an algorithm step which ⟦queues a global task⟧(#queue-a-global-task) on the ⟦JavaScript engine task source⟧(#javascript-engine-task-source) given $a to perform $b().
 let $d = ! CreateAProcessingInstructionNode($a.[[parent]].[[node document]], $b, $c)
   Let _$d_ be the result of ⟦creating a processing instruction node⟧(dom#create-a-processing-instruction-node) given the ⟦node document⟧(dom#concept-node-document) of the node in which the $a finds itself, $b, and $c.
 let $d = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], $a, $b, $c)
   Let _$d_ be the result of invoking the ⟦get trusted type compliant string⟧(trusted-types#get-trusted-type-compliant-string) algorithm with ⟦`TrustedHTML`⟧(trusted-types#trustedhtml), ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(#concept-relevant-global), $a, $b, and $c.
+let $d = Completion(Call($a.[[$e]], $b, $c))
+  Let _$d_ be ⟦Call⟧(ecma262#sec-call)($a.[[$e]], $b, $c).
 let $d = CreateAnElementForAToken($a, $b, $c.[[parent]])
   Let _$d_ be the result of ⟦creating an element for the token⟧(#create-an-element-for-the-token) given $a, $b, and the element in which the $c finds itself.
 let $d = ThePointAtAnAngleFromTheSemiMajorAxis($a, $b, $c)
@@ -3318,10 +3562,14 @@ perform ? AppendNode($a, $b)
   ⟦Append⟧(dom#concept-node-append) $a to $b.
 perform ? AttachAShadowRoot($a, $b, $c, $d, $e, $f, $g)
   ⟦Attach a shadow root⟧(dom#concept-attach-a-shadow-root) with $a, $b, $c, $d, $e, $f, and $g.
+perform ? AttachTheInterestingAccompanyingData(value, $a, forStorage, memory)
+  User agents should attach a serialized representation of any interesting accompanying data which are not yet specified to $a.
 perform ? CheckTheUsabilityOfTheImageArgument($a)
   ⟦Check the usability of the $a argument⟧(#check-the-usability-of-the-image-argument).
 perform ? CloneANode($a, TemplateContentsOf($b).[[node document]], true, TemplateContentsOf($b))
   ⟦clone a node⟧(dom#concept-node-clone) given $a with ⟦document⟧(dom#clone-a-node-document) set to $b's ⟦template contents⟧(#template-contents)'s ⟦node document⟧(dom#concept-node-document), ⟦subtree⟧(dom#clone-a-node-subtree) set to true, and ⟦parent⟧(dom#clone-a-node-parent) set to $b's ⟦template contents⟧(#template-contents).
+perform ? DeserializeAndAttachTheAccompanyingData($a, $b, targetRealm, memory)
+  Any interesting accompanying data attached to $a should be deserialized and attached to $b.
 perform ? GetAttributesUntilThereAreNoMore(position); jump to "next byte"
   Repeatedly ⟦get an attribute⟧(#concept-get-attributes-when-sniffing) until no further attributes can be found, then jump to the step below labeled next byte.
 perform ? InitializeAnImageDataObject($a, $b, $c, $d)
@@ -3330,6 +3578,12 @@ perform ? InitializeAnImageDataObject($a, $b, $c, $d, $e)
   ⟦Initialize⟧(#initialize-an-imagedata-object) $a given $b, $c, $d, and ⟦source⟧(#initialize-imagedata-source) set to $e.
 perform ? InitializeAnImageDataObject($a, $b, $c, $d, ~not given~, $e)
   ⟦Initialize⟧(#initialize-an-imagedata-object) $a given $b, $c, $d, and ⟦defaultColorSpace⟧(#initialize-imagedata-defaultcolorspace) set to $e.
+perform ? PerformTheDeserializationSteps(TheInterface($a.[[$f]]), $a, $b, $c, steps(given $g: return ? StructuredDeserialize($d, $c, $e)))
+  Perform the appropriate ⟦deserialization steps⟧(#deserialization-steps) for the interface identified by $a.[[$f]], given $a, $b, and $c. The ⟦deserialization steps⟧(#deserialization-steps) may need to perform a ⟦sub-deserialization⟧(=sub-deserialization). This is an operation which takes as input a previously-serialized ⟦Record⟧(ecma262#sec-list-and-record-specification-type) $d, and returns ⟦StructuredDeserialize⟧(#structureddeserialize)(_$g_, $c, $e). (In other words, a ⟦sub-deserialization⟧(#sub-deserialization) is a specialization of ⟦StructuredDeserialize⟧(#structureddeserialize) to be consistent within this invocation.)
+perform ? PerformTheTransferReceivingSteps(TheInterface($a), $b, $c)
+  Perform the appropriate ⟦transfer-receiving steps⟧(#transfer-receiving-steps) for the interface identified by $a given $b and $c.
+perform ? PerformTheTransferSteps(TheInterface($a), $b, $c)
+  Perform the appropriate ⟦transfer steps⟧(#transfer-steps) for the interface identified by $a, given $b and $c.
 perform ? ReplaceInDom($a, $b, $c)
   ⟦Replace⟧(dom#concept-node-replace) $a with $b within $c.
 perform ? UpgradeAnElement($b.[[definition]], $a)
@@ -3374,6 +3628,10 @@ perform AppendToTaskQueue($b, $a)
   ⟦Append⟧(infra#list-append) $a to $b.
 perform BlockRendering($a)
   ⟦Block rendering⟧(#block-rendering) on $a.
+perform CleanUpAfterRunningACallback($a)
+  ⟦Clean up after running a callback⟧(#clean-up-after-running-a-callback) with $a.
+perform CleanUpAfterRunningScript($a)
+  ⟦Clean up after running script⟧(#clean-up-after-running-script) with $a.
 perform CleanupIndexedDatabaseTransactions()
   ⟦Cleanup Indexed Database transactions⟧(indexeddb#cleanup-indexed-database-transactions).
 perform ClearASelectsNonPrimarySelectedcontentElements($a)
@@ -3679,6 +3937,10 @@ perform PopTheCurrentNode(); assert IsAnHTMLElementNamed(CurrentNode(), "head") 
   Pop the ⟦current node⟧(#current-node) (which will be a ⟦`noscript`⟧(#the-noscript-element) element) from the ⟦stack of open elements⟧(#stack-of-open-elements); the new ⟦current node⟧(#current-node) will be a ⟦`head`⟧(#the-head-element) element.
 perform PrepareTheScriptElement($a)
   ⟦Prepare the script element⟧(#prepare-the-script-element) given $a.
+perform PrepareToRunACallback($a)
+  ⟦Prepare to run a callback⟧(#prepare-to-run-a-callback) with $a.
+perform PrepareToRunScript($a)
+  ⟦Prepare to run script⟧(#prepare-to-run-script) with $a.
 perform ProcessTheFrameAttributes($a, true)
   ⟦Process the `frame` attributes⟧(#process-the-frame-attributes) for $a, with ⟦initialInsertion⟧(#process-frame-initial-insertion) set to true.
 perform ProcessTheIframeAttributes($a, true)
@@ -3699,10 +3961,17 @@ perform PushOntoTheListOfActiveFormattingElements(CurrentNode())
 perform QueueAGlobalTask($a, $b, $c)
   ⟦Queue a global task⟧(#queue-a-global-task) given $a, $b, and $c.
 perform QueueAGlobalTask($a, $b, closure())
+  ⟦Queue a global task⟧(#queue-a-global-task) on $a given $b to run the following step:
   ⟦Queue a global task⟧(#queue-a-global-task) on $a given $b to run these steps:
+perform QueueAGlobalTask($a, $b, steps($c))
+  ⟦Queue a global task⟧(#queue-a-global-task) on $a given $b to $c.
 perform QueueAGlobalTask(~DOM manipulation task source~, document.[[Realm]].[[GlobalObject]], closure())
   ⟦Queue a global task⟧(#queue-a-global-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) given the ⟦`Document`⟧(#document)'s ⟦relevant global object⟧(#concept-relevant-global) to run the following steps:
   ⟦Queue a global task⟧(#queue-a-global-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) given the ⟦`Document`⟧(#document)'s ⟦relevant global object⟧(#concept-relevant-global) to run the following substeps:
+perform QueueAGlobalTask(~JavaScript engine task source~, $a, closure())
+  ⟦Queue a global task⟧(#queue-a-global-task) on the ⟦JavaScript engine task source⟧(=javascript-engine-task-source) given $a to perform the following steps:
+perform QueueAGlobalTask(~JavaScript engine task source~, $a, steps(perform $b.()))
+  ⟦Queue a global task⟧(#queue-a-global-task) on the ⟦JavaScript engine task source⟧(#javascript-engine-task-source) given $a to perform $b().
 perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve($a, $b)))
   ⟦Queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to resolve $a with $b.
 perform QueueAMicrotask(closure())
@@ -3769,6 +4038,8 @@ perform RunAClassicScript($a.[[result]])
   ⟦Run the classic script⟧(#run-a-classic-script) given by $a's ⟦result⟧(#concept-script-result).
 perform RunAModuleScript($a.[[result]])
   ⟦Run the module script⟧(#run-a-module-script) given by $a's ⟦result⟧(#concept-script-result).
+perform RunStepsAfterATimeout($a, $b, $c, $d)
+  ⟦Run steps after a timeout⟧(#run-steps-after-a-timeout) given $a, $b, $c, and $d.
 perform SelectednessSettingAlgorithm($a)
   Run the ⟦selectedness setting algorithm⟧(#selectedness-setting-algorithm) given $a.
 perform SetAnImageBitmapRenderingContextsOutputBitmap($a)
@@ -3970,6 +4241,7 @@ set $a = $b
   Let $a be $b.
   Set $a to $b.
   Set $a to $b:
+  ⟦Set⟧(infra#map-set) $a to $b.
 set $a = $b.[[dash list]][$c]
   Dash off: Let $a be the value of $b's ⟦dash list⟧(#dash-list)'s ${c}th entry.
 set $a = $b.[[inherited language]]
@@ -3978,6 +4250,12 @@ set $a = $b; set $c = $d
   Set $a to $b and $c to $d.
 set $a = ? ConvertAnyToJavaScript($a)
   Set $a to the result of ⟦converting⟧(webidl#es-type-mapping) $a to a JavaScript value.
+set $a = ANewObjectWithSlots("Map", $b, Record { [[$c]]: « » })
+  Set $a to a new Map object in $b whose [[$c]] internal slot value is a new empty ⟦List⟧(ecma262#sec-list-and-record-specification-type).
+set $a = ANewObjectWithSlots("Object", $b, Record {  })
+  Set $a to a new Object in $b.
+set $a = ANewObjectWithSlots("Set", $b, Record { [[$c]]: « » })
+  Set $a to a new Set object in $b whose [[$c]] internal slot value is a new empty ⟦List⟧(ecma262#sec-list-and-record-specification-type).
 set $a = AppendTo($a, ? ByteAt($b) + 0x20)
   Append a code point _b_+0x20 to $a (where _b_ is the value of the byte at $b).
   Append the code point _b_+0x20 to $a (where _b_ is the value of the byte at $b). (This converts the input to lowercase.)
@@ -3998,6 +4276,8 @@ set $a = GetAnEncoding(attribute.[[value]]); set $b = false
   Let $a be the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) from the attribute's value, and set $b to false.
 set $a = MovedShapes($a, $b, $c)
   Move all the shapes in $a to the right by $b ⟦CSS pixels⟧(css-values-4#px) and down by $c ⟦CSS pixels⟧(css-values-4#px).
+set $a = NewObject(TheInterface($b), $c)
+  Set $a to a new instance of the interface identified by $b, created in $c.
 set $a = ScaledToTheSize($a, $b, $c, options["resizeQuality"])
   Scale $a to the size specified by $b and $c. The user agent should use the value of the ⟦`resizeQuality`⟧(=dom-imagebitmapoptions-resizequality) option to guide the choice of scaling algorithm.
 set $a = StripAndCollapseASCIIWhitespace($a)
@@ -4014,6 +4294,8 @@ set $a.[[$c]] = $b.[[placeholder canvas element]]
   Set $a.[[$c]] to be a weak reference to $b's ⟦placeholder `canvas` element⟧(#offscreencanvas-placeholder), if $b has one, or null if it does not.
 set $a.[[$c]] = CopyOfABitmap($b.[[bitmap]])
   Set $a.[[$c]] to a copy of $b's ⟦bitmap data⟧(#concept-imagebitmap-bitmap-data).
+set $a.[[about-to-be-notified rejected promises list]] = « »
+  ⟦Empty⟧(infra#list-empty) $a's ⟦about-to-be-notified rejected promises list⟧(#about-to-be-notified-rejected-promises-list).
 set $a.[[alpha]] = $b["alpha"]; if $a.[[output bitmap]] is not null then perform FixTheAlphaOf($a.[[output bitmap]], $b["alpha"])
   Set $a's ⟦alpha⟧(#concept-canvas-alpha) to $b[⟦*"alpha"*⟧(=dom-canvasrenderingcontext2dsettings-alpha)].
 set $a.[[alpha]] = true

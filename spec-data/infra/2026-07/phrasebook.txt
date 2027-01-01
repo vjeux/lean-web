@@ -913,9 +913,9 @@ if $c then return true else return false
   If $c. {if}
 return $e
   Is $e. {is}
-if every c in StringToCodePoints(string) satisfies (IsOneOf(c, « $ms... ») is true) then return true else return false
+if string is a String and every c in StringToCodePoints(string) satisfies (IsOneOf(c, « $ms... ») is true) then return true else return false
   Is a string whose code points are all $ms:plural{,or}. {string}
-if every c in StringToCodePoints(string) satisfies (c >= $a and c <= $b) then return true else return false
+if string is a String and every c in StringToCodePoints(string) satisfies (c >= $a and c <= $b) then return true else return false
   Is a string whose code points are all in the range $a:atom to $b:atom, inclusive. {string-in-range}
 repeat
   While true:

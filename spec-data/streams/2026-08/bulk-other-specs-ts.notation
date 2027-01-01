@@ -1,0 +1,36 @@
+clause transformstream-set-up: To set up a newly-created-via-Web IDL `TransformStream` _stream_ given an algorithm _transformAlgorithm_, an optional algorithm _flushAlgorithm_, and an optional algorithm _cancelAlgorithm_, perform the following steps. _transformAlgorithm_ and, if given, _flushAlgorithm_ and _cancelAlgorithm_, may return a promise.
+
+  operation SetUpInStreams3(stream, transformAlgorithm, optional flushAlgorithm, optional cancelAlgorithm): normal | throw
+    let writableHighWaterMark = 1𝔽
+    let writableSizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+    let readableHighWaterMark = 0𝔽
+    let readableSizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+    let transformAlgorithmWrapper = closure(chunk)
+      in one step
+        let result = transformAlgorithm.(chunk)
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let flushAlgorithmWrapper = closure()
+      in one step
+        if flushAlgorithm is present then let result = flushAlgorithm.() else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let cancelAlgorithmWrapper = closure(reason)
+      in one step
+        if cancelAlgorithm is present then let result = cancelAlgorithm.(reason) else let result = null
+        if #threw(e) then return ? APromiseRejectedWith(e, TheRealmOfTheObjectOperatedOn())
+      if result is a PromiseCapability Record then return result
+      return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+    let startPromise = ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+    perform ! InitializeTransformStream(stream, startPromise, writableHighWaterMark, writableSizeAlgorithm, readableHighWaterMark, readableSizeAlgorithm)
+    let controller = NewObject(TheInterface("TransformStreamDefaultController"))
+    perform ! SetUpTransformStreamDefaultController(stream, controller, transformAlgorithmWrapper, flushAlgorithmWrapper, cancelAlgorithmWrapper)
+
+clause create-an-identity-transformstream: To create an identity `TransformStream`:
+
+  operation CreateAnIdentityTransformStream(): normal | throw
+    let transformStream = NewObject(TheInterface("TransformStream"))
+    perform ? SetUpInStreams3(transformStream, steps(given chunk: perform EnqueueTheJavaScriptValueInStreams(chunk, transformStream)))
+    return transformStream

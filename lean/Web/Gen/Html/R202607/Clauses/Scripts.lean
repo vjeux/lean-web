@@ -36,7 +36,7 @@ def «CleanUpAfterRunningScript» : Alg :=
             (.prim .runningContext [])),
         .act 0x02 .removeContext
           [.apply (.field (.var n%"settings") n%"realm execution context") []],
-        .if_ 0x03 (.pred .contextStackEmpty [])
+        .if_ 0x03 (.is (.call n%"OnlyStepsOfATaskRun" []) (.lit (.bool true)))
           [.perform 0x0300 (.call n%"PerformAMicrotaskCheckpoint" [])] [],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 

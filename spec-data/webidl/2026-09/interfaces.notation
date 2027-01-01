@@ -581,6 +581,7 @@ prose dfn-default-asynchronous-iterator-object: A default asynchronous iterator 
 
   operation NewDefaultAsynchronousIteratorObject(interface, target, kind, isFinished, realm)
     let slots = « [[target]], [[kind]], [[ongoing promise]], [[is finished]], [[iterated interface]] »
+    if interface has field [[slots of its asynchronous iterators]] then set slots = #listConcat(slots, interface.[[slots of its asynchronous iterators]])
     let object = OrdinaryObjectCreate(TheAsynchronousIteratorPrototypeObjectOf(interface, realm), slots)
     set object.[[target]] = target; set object.[[kind]] = kind; set object.[[ongoing promise]] = null; set object.[[is finished]] = isFinished
     set object.[[iterated interface]] = interface

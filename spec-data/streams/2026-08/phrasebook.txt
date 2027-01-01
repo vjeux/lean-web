@@ -1,0 +1,403 @@
+# The words of the Streams Standard.
+#
+# A promise is a PromiseCapability Record here (Web IDL §3.2.24), since the steps keep promises and settle them later. What the steps ask of one that ECMA-262 has of the promise itself, [[PromiseState]] and
+# [[PromiseIsHandled]], they ask of its [[Promise]]. A promise that a program gave comes as what Web IDL made of it, which is such a Record too.
+#
+# An algorithm is an Abstract Closure, and gives a Completion Record where the one that makes it does (§2: “treating their return values as completion records”). So the operations that make closures which can
+# throw are said to return one below, and who performs such a closure says with `Completion` or `?` what becomes of it.
+#
+# “All numbers are represented as double-precision 64-bit IEEE 754 floating point values” (§2): the sizes of chunks, their sum and a high water mark are Numbers, so a sum is rounded as a browser rounds it. What counts
+# bytes is a mathematical value, as it is in ECMA-262, and becomes a Number where a constructor gets it.
+
+[definitions]
+rs-get-iterator: operation asynchronous iterator initialization steps of ReadableStream(stream, iterator, args): normal | throw
+rs-asynciterator-prototype-next: operation get the next iteration result steps of ReadableStream(stream, iterator): normal | throw
+rs-asynciterator-prototype-return: operation asynchronous iterator return steps of ReadableStream(stream, iterator, arg): normal | throw
+rs-default-controller-private-cancel: operation CancelStepsOfADefaultController(thisObject, reason): normal | throw
+rs-default-controller-private-pull: operation PullStepsOfADefaultController(thisObject, readRequest): normal | throw
+abstract-opdef-readablestreamdefaultcontroller-releasesteps: operation ReleaseStepsOfADefaultController(thisObject): normal | throw
+rbs-controller-private-cancel: operation CancelStepsOfAByteStreamController(thisObject, reason): normal | throw
+rbs-controller-private-pull: operation PullStepsOfAByteStreamController(thisObject, readRequest): normal | throw
+abstract-opdef-readablebytestreamcontroller-releasesteps: operation ReleaseStepsOfAByteStreamController(thisObject): normal | throw
+ws-default-controller-private-abort: operation AbortStepsOfADefaultController(thisObject, reason): normal | throw
+ws-default-controller-private-error: operation ErrorStepsOfADefaultController(thisObject): normal | throw
+rs-transfer: operation TransferStepsOfReadableStream(value, dataHolder): normal | throw
+rs-transfer/2: operation TransferReceivingStepsOfReadableStream(dataHolder, value): normal | throw
+ws-transfer: operation TransferStepsOfWritableStream(value, dataHolder): normal | throw
+ws-transfer/2: operation TransferReceivingStepsOfWritableStream(dataHolder, value): normal | throw
+ts-transfer: operation TransferStepsOfTransformStream(value, dataHolder): normal | throw
+ts-transfer/2: operation TransferReceivingStepsOfTransformStream(dataHolder, value): normal | throw
+make-size-algorithm-from-size-function: operation ExtractSizeAlgorithm(strategy): normal | throw
+readablestream-set-up: operation SetUp(stream, optional pullAlgorithm, optional cancelAlgorithm, optional highWaterMark = 1, optional sizeAlgorithm): normal | throw
+readablestream-set-up-with-byte-reading-support: operation SetUpWithByteReadingSupport(stream, optional pullAlgorithm, optional cancelAlgorithm, optional highWaterMark = 0): normal | throw
+writablestream-set-up: operation SetUpAWritableStream(stream, writeAlgorithm, optional closeAlgorithm, optional abortAlgorithm, optional highWaterMark = 1, optional sizeAlgorithm): normal | throw
+transformstream-set-up: operation SetUpInStreams3(stream, transformAlgorithm, optional flushAlgorithm, optional cancelAlgorithm): normal | throw
+readablestreamdefaultreader-set-up: operation SetUpAReader(reader, stream): normal | throw
+writablestreamdefaultwriter-set-up: operation SetUpAWriter(writer, stream): normal | throw
+readablestream-close: operation CloseAReadableStream(stream): normal | throw
+readablestream-pipe: operation PipedTo(readable, writable, optional preventClose = false, optional preventAbort = false, optional preventCancel = false, optional signal): normal | throw
+readablestream-pipe-through: operation PipedThrough(readable, transform, optional preventClose = false, optional preventAbort = false, optional preventCancel = false, optional signal): normal | throw
+close-sentinel: value ~close sentinel~
+value-with-size-value: field value
+value-with-size-size: field size
+byte-length-queuing-strategy-size-function: operation InitializeTheByteLengthQueuingStrategySizeFunction(globalObject): normal | throw
+count-queuing-strategy-size-function: operation InitializeTheCountQueuingStrategySizeFunction(globalObject): normal | throw
+readablestream-need-more-data: operation NeedsMoreData(stream)
+
+# What the fields of its structs hold, each with what the field is for.
+[holds]
+closure(Object): anything
+  An algorithm taking a chunk, called when a chunk is available for reading
+closure(): anything
+  An algorithm taking no arguments, called when no chunks are available because the stream is closed
+closure(anything): anything
+  An algorithm taking a JavaScript value, called when no chunks are available because the stream is errored
+  An algorithm taking a chunk or undefined, called when no chunks are available because the stream is closed
+Object with slot [[ArrayBufferData]]
+  a(n) `ArrayBuffer`
+  An `ArrayBuffer`
+  An `ArrayBuffer`, which will be a transferred version of the one originally supplied by the underlying byte source
+nonnegative integer
+  A nonnegative integer number giving the byte offset derived from the view originally supplied by the underlying byte source
+  A nonnegative integer number giving the byte length derived from the view originally supplied by the underlying byte source
+  A nonnegative integer byte offset into the buffer where the underlying byte source will start writing
+  A nonnegative integer number of bytes that have been written into the buffer so far
+positive integer
+  A positive integer representing the initial byte length of buffer
+  A positive integer number of bytes which can be written into the buffer
+  A positive integer representing the minimum number of bytes that must be written into the buffer before the associated `read()` request may be fulfilled. By default, this equals the element size.
+  A positive integer representing the number of bytes that can be written into the buffer at a time, using views of the type described by the view constructor
+constructor
+  A typed array constructor or %DataView%, which will be used for constructing a view with which to write into the buffer
+"default" | "byob" | "none"
+  Either *"default"* or *"byob"*, indicating what type of readable stream reader initiated this request, or *"none"* if the initiating reader was released
+PromiseCapability Record
+  A promise returned from WritableStreamAbort
+anything
+  A JavaScript value that was passed as the abort reason to WritableStreamAbort
+Boolean
+  A boolean indicating whether or not the stream was in the *"erroring"* state when WritableStreamAbort was called, which impacts the outcome of the abort request
+Object with slot [[TransformStream]]
+  , which is an actual `TransformStream`.
+
+[single]
+#min($a, $b)
+  min($a, $b)
+# An algorithm gets what its caller has for it, also one that does not look at it: “controller.[[strategySizeAlgorithm]], passing in _chunk_”.
+steps(given rest whatItIsGiven: return 1𝔽)
+  an algorithm that returns 1
+# These of ECMA-262 give a value and no Completion Record, so nothing is there for `!`.
+IsDetachedBuffer($b)
+  ! ⟦IsDetachedBuffer⟧(ecma262#sec-isdetachedbuffer)($b)
+CreateArrayFromList($l)
+  ! ⟦CreateArrayFromList⟧(ecma262#sec-createarrayfromlist)($l)
+TheReaderForAPipe($s)
+  either ! ⟦AcquireReadableStreamBYOBReader⟧(streams#acquire-readable-stream-byob-reader)($s) or ! ⟦AcquireReadableStreamDefaultReader⟧(streams#acquire-readable-stream-reader)($s), at the user agent's discretion
+
+[step]
+# A promise that the steps make for an object is one of that object's realm, as an object is that they make for it (HTML §8.1.3: “web platform specifications should use the relevant concept, applied to the object being
+# operated on”). Web-platform-tests asserts it in `streams/readable-streams/global.html`, also for a reader of another realm than its stream: what `cancel()` gives there is of the stream's. Other texts say “a new promise”
+# of the current realm, so these are whole steps.
+let $p = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+  let _$p_ be a new promise
+set backpressurePromise = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+  set _backpressurePromise_ to a new promise {by name}
+let $p = ? APromiseResolvedWith($x, TheRealmOfTheObjectOperatedOn())
+  let _$p_ be a promise resolved with $x
+set backpressurePromise = ? APromiseResolvedWith(undefined, TheRealmOfTheObjectOperatedOn())
+  set _backpressurePromise_ to a promise resolved with undefined {by name}
+return ? APromiseResolvedWith($x, TheRealmOfTheObjectOperatedOn())
+  return a promise resolved with $x
+return ? APromiseRejectedWith($x, TheRealmOfTheObjectOperatedOn())
+  return a promise rejected with $x
+# “Perform” is for algorithms that have a name as well.
+perform abortAlgorithm.()
+  perform _abortAlgorithm_ {by name}
+perform pullAlgorithm.()
+  perform _pullAlgorithm_ {by name}
+perform pull1Algorithm.()
+  perform _pull1Algorithm_ {by name}
+perform pull2Algorithm.()
+  perform _pull2Algorithm_ {by name}
+perform pullWithDefaultReader.()
+  perform _pullWithDefaultReader_ {by name}
+perform readRequest.[[close steps]].()
+  perform _readRequest_'s close steps {by name}
+
+[line]
+# A controller has its signal from its constructor steps (DOM §3.1).
+set $c.[[abortController]] = ANewAbortController()
+  Set $c:single.[[abortController]] to a new `AbortController`.
+# Whose realm a promise is of, where the words name what has it or _stream_ is what the steps are about.
+set $o.[[$f]] = ? ANewPromise($o.[[Realm]])
+  Set $o:single.[[$f]] to a new promise.
+set $o.[[$f]] = ? APromiseResolvedWith($x, $o.[[Realm]])
+  Set $o:single.[[$f]] to a promise resolved with $x.
+set $o.[[$f]] = ? APromiseRejectedWith($x, $o.[[Realm]])
+  Set $o:single.[[$f]] to a promise rejected with $x.
+if $c then set $o.[[$f]] = ? ANewPromise($o.[[Realm]])
+  If $c, set $o:single.[[$f]] to a new promise.
+set $o.[[$f]] = ? ANewPromise(TheRealmOfTheObjectOperatedOn())
+  Let $o:single.[[$f]] be a new promise.
+else set $o.[[$f]] = ? APromiseResolvedWith($x, $o.[[Realm]])
+  Otherwise, set $o:single.[[$f]] to a promise resolved with $x.
+else set $o.[[$f]] = ? APromiseRejectedWith($x, $o.[[Realm]])
+  Otherwise, set $o:single.[[$f]] to a promise rejected with $x.
+if $s.[[state]] is "closed" then return ? APromiseResolvedWith(undefined, $s.[[Realm]])
+  If $s:single.[[state]] is *"closed"*, return a promise resolved with undefined.
+if $s.[[state]] is "errored" then return ? APromiseRejectedWith($s.[[storedError]], $s.[[Realm]])
+  If $s:single.[[state]] is *"errored"*, return a promise rejected with $s:single.[[storedError]].
+if $s.[[state]] is one of ("closed", "errored") then return ? APromiseResolvedWith(undefined, $s.[[Realm]])
+  If $s:single.[[state]] is *"closed"* or *"errored"*, return a promise resolved with undefined.
+let $x = steps(given rest whatItIsGiven: return ? APromiseResolvedWith(undefined, stream.[[Realm]]))
+  Let _$x_ be an algorithm that returns a promise resolved with undefined.
+  Let _$x_ be an algorithm which returns a promise resolved with undefined. {which}
+set $r.[[error steps]] = closure(rest whatItIsGiven)
+  $r:single's error steps are these steps:
+return ? APromiseResolvedWith(undefined, stream.[[Realm]])
+  Return a promise resolved with undefined.
+let F = CreateBuiltinFunction(steps, 1, "size", « », globalObject.[[Realm]])
+  Let _F_ be ! CreateBuiltinFunction(_steps_, 1, *"size"*, « », _globalObject_'s relevant Realm).
+let F = CreateBuiltinFunction(steps, 0, "size", « », globalObject.[[Realm]])
+  Let _F_ be ! CreateBuiltinFunction(_steps_, 0, *"size"*, « », _globalObject_'s relevant Realm).
+perform CopyDataBlockBytes($a, $b, $c, $d, $e)
+  Perform ! CopyDataBlockBytes($a, $b, $c, $d, $e).
+# How a completion is looked at (§2).
+if $r is a throw then
+  If $r is an abrupt completion,
+if $r is a throw then return ? APromiseRejectedWith($r.[[Value]], stream.[[Realm]])
+  If $r is an abrupt completion, return a promise rejected with $r.[[Value]].
+return $r
+  Return $r as a completion record.
+let $x = Completion($f.($a))
+  Let _$x_ be the result of performing $f:single, passing in $a, and interpreting the result as a completion record.
+let buffer = Completion(Construct(%ArrayBuffer%, « #toNumber(autoAllocateChunkSize) »))
+  Let _buffer_ be Construct(%ArrayBuffer%, « _autoAllocateChunkSize_ »).
+let bufferResult = Completion(TransferArrayBuffer(view.[[ViewedArrayBuffer]]))
+  Let _bufferResult_ be TransferArrayBuffer(_view_.[[ViewedArrayBuffer]]).
+let cloneResult = Completion(CloneArrayBuffer(buffer, byteOffset, byteLength))
+  Let _cloneResult_ be CloneArrayBuffer(_buffer_, _byteOffset_, _byteLength_, %ArrayBuffer%).
+let cloneResult = Completion(CloneAsUint8Array(chunk))
+  Let _cloneResult_ be CloneAsUint8Array(_chunk_).
+let cloneResult = Completion(StructuredClone(chunk2))
+  Let _cloneResult_ be StructuredClone(_chunk2_).
+let enqueueResult = Completion(EnqueueValueWithSize(controller, chunk, chunkSize))
+  Let _enqueueResult_ be EnqueueValueWithSize(_controller_, _chunk_, _chunkSize_).
+let enqueueResult = Completion(ReadableStreamDefaultControllerEnqueue(readableController, chunk))
+  Let _enqueueResult_ be ReadableStreamDefaultControllerEnqueue(_readableController_, _chunk_).
+let result = Completion(TransformStreamDefaultControllerEnqueue(controller, chunk))
+  Let _result_ be TransformStreamDefaultControllerEnqueue(_controller_, _chunk_).
+let result = Completion(PackAndPostMessage(port, type, value))
+  Let _result_ be PackAndPostMessage(_port_, _type_, _value_).
+let result = Completion(PackAndPostMessageHandlingError(port, $t, $v))
+  Let _result_ be PackAndPostMessageHandlingError(_port_, $t, $v).
+# Algorithms that give a promise or a value, and throw where the one that performs them passes it on.
+let $x = ? $c.[[$f]].()
+  Let _$x_ be the result of performing $c:single.[[$f]].
+let $x = ? $c.[[$f]].($a)
+  Let _$x_ be the result of performing $c:single.[[$f]], passing $a.
+  Let _$x_ be the result of performing $c:single.[[$f]], passing in $a. {in}
+let startResult = ? startAlgorithm.()
+  Let _startResult_ be the result of performing _startAlgorithm_.
+  Let _startResult_ be the result of performing _startAlgorithm_. (This might throw an exception.)
+  Let _startResult_ be the result of performing _startAlgorithm_. (This may throw an exception.)
+# What a promise has is in its [[Promise]].
+set $p.[[Promise]].[[PromiseIsHandled]] = true
+  Set $p:single.[[PromiseIsHandled]] to true.
+if $p.[[Promise]].[[PromiseState]] is ~pending~ then perform Reject($p, $e)
+  If $p:single.[[PromiseState]] is *"pending"*, reject $p:single with $e.
+# Numbers.
+return 1𝔽
+  Return 1.
+set container.[[queueTotalSize]] = 0𝔽
+  Set _container_.[[queueTotalSize]] to 0.
+if highWaterMark is not present then set highWaterMark = 1𝔽
+  If _highWaterMark_ was not passed, set it to 1.
+if sizeAlgorithm is not present then set sizeAlgorithm = steps(given rest whatItIsGiven: return 1𝔽)
+  If _sizeAlgorithm_ was not passed, set it to an algorithm that returns 1.
+  If _sizeAlgorithm_ was not given, then set it to an algorithm that returns 1.
+let $x = ? ExtractHighWaterMark($s, 0𝔽)
+  Let _$x_ be ? ExtractHighWaterMark($s, 0).
+let $x = ? ExtractHighWaterMark($s, 1𝔽)
+  Let _$x_ be ? ExtractHighWaterMark($s, 1).
+let writableHighWaterMark = 1𝔽
+  Let _writableHighWaterMark_ be 1.
+let readableHighWaterMark = 0𝔽
+  Let _readableHighWaterMark_ be 0.
+set stream = ! CreateReadableStream(startAlgorithm, pullAlgorithm, cancelAlgorithm, 0𝔽)
+  Set _stream_ to ! CreateReadableStream(_startAlgorithm_, _pullAlgorithm_, _cancelAlgorithm_, 0).
+if $c.[[queueTotalSize]] < 0 then set $c.[[queueTotalSize]] = 0𝔽
+  If $c:single.[[queueTotalSize]] < 0, set $c:single.[[queueTotalSize]] to 0. (This can occur due to rounding errors.)
+perform ! EnqueueValueWithSize(controller, ~close sentinel~, 0𝔽)
+  Perform ! EnqueueValueWithSize(_controller_, close sentinel, 0).
+assert autoAllocateChunkSize is an integer
+  Assert: ! IsInteger(_autoAllocateChunkSize_) is true.
+# What a constructor gets is a value of the language.
+let emptyView = ! Construct(ctor, « pullIntoDescriptor.[[buffer]], #toNumber(pullIntoDescriptor.[[byte offset]]), 0𝔽 »)
+  Let _emptyView_ be ! Construct(_ctor_, « _pullIntoDescriptor_'s buffer, _pullIntoDescriptor_'s byte offset, 0 »).
+let transferredView = ! Construct(%Uint8Array%, « transferredBuffer, #toNumber(byteOffset), #toNumber(byteLength) »)
+  Let _transferredView_ be ! Construct(%Uint8Array%, « _transferredBuffer_, _byteOffset_, _byteLength_ »).
+let view = ! Construct(%Uint8Array%, « entry.[[buffer]], #toNumber(entry.[[byte offset]]), #toNumber(entry.[[byte length]]) »)
+  Let _view_ be ! Construct(%Uint8Array%, « _entry_'s buffer, _entry_'s byte offset, _entry_'s byte length »).
+let view = ! Construct(%Uint8Array%, « firstDescriptor.[[buffer]], #toNumber(firstDescriptor.[[byte offset]] + firstDescriptor.[[bytes filled]]), #toNumber(firstDescriptor.[[byte length]] - firstDescriptor.[[bytes filled]]) »)
+  Let _view_ be ! Construct(%Uint8Array%, « _firstDescriptor_'s buffer, _firstDescriptor_'s byte offset + _firstDescriptor_'s bytes filled, _firstDescriptor_'s byte length − _firstDescriptor_'s bytes filled »).
+return ! Construct(pullIntoDescriptor.[[view constructor]], « buffer, #toNumber(pullIntoDescriptor.[[byte offset]]), #toNumber(bytesFilled / elementSize) »)
+  Return ! Construct(_pullIntoDescriptor_'s view constructor, « _buffer_, _pullIntoDescriptor_'s byte offset, _bytesFilled_ ÷ _elementSize_ »).
+let buffer = ? CloneArrayBuffer(O.[[ViewedArrayBuffer]], O.[[ByteOffset]], O.[[ByteLength]])
+  Let _buffer_ be ? CloneArrayBuffer(_O_.[[ViewedArrayBuffer]], _O_.[[ByteOffset]], _O_.[[ByteLength]], %ArrayBuffer%).
+while $c
+  While $c,
+else
+  Otherwise (i.e., it is a `DataView`),
+if $v has slot [[TypedArrayName]] then
+  If $v has a [[TypedArrayName]] internal slot (i.e., it is not a `DataView`),
+set elementSize = TypedArrayElementSize(view)
+  Set _elementSize_ to the element size specified in the typed array constructors table for _view_.[[TypedArrayName]].
+set ctor = #intrinsicNamed(#currentRealm(), #stringConcat("%", view.[[TypedArrayName]], "%"))
+  Set _ctor_ to the constructor specified in the typed array constructors table for _view_.[[TypedArrayName]].
+# Several at once.
+set $a = $e; set $b = $e; set $c = $e; set $d = $e
+  Set $a, $b, $c, and $d to $e.
+set $a = $e; set $b = $e; set $c = $e; set $d = $e; set $f = $e; set $g = $e; set $h = $e
+  Set $a, $b, $c, $d, $f, $g, and $h to $e.
+# One word of its own each.
+if Exists(underlyingSourceDict, "type") is true and underlyingSourceDict["type"] is "bytes" then
+  If _underlyingSourceDict_[*"type"*] is *"bytes"*:
+assert #isEmpty($l)
+  Assert: $l is empty, as the async iterator machinery guarantees that any previous calls to `next()` have settled before this is called.
+let iterator = ? OpenAnAsyncSequence(asyncIterable, TheIDLType("any"))
+  Let _iterator_ be the result of opening an async sequence _asyncIterable_.
+return ? React($p, steps(given optional value: return undefined))
+  Return the result of reacting to $p with a fulfillment step that returns undefined.
+let $x = ! ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue($c)
+  Let _$x_ be the result of performing ! ReadableByteStreamControllerProcessPullIntoDescriptorsUsingQueue($c).
+set $d.[[bytes filled]] = $d.[[bytes filled]] + $n
+  Set $d:single's bytes filled to bytes filled + $n.
+if $d.[[byte offset]] + $d.[[bytes filled]] is not $e then throw RangeError
+  If $d:single's byte offset + $d:single' bytes filled is not $e, throw a `RangeError` exception.
+let $x = $r.[[Deserialized]]
+  Let _$x_ be a $r:single.[[Deserialized]].
+if $w is not undefined and $b is true and $s is "writable" then perform Resolve($w.[[readyPromise]], undefined)
+  If $w is not undefined, and $b is true, and $s is *"writable"*, resolve $w:single.[[readyPromise]] with undefined.
+if $c then return ? APromiseRejectedWith(#newError(~TypeError~), TheRealmOfTheObjectOperatedOn())
+  If $c, return a promise rejected with a `TypeError` exception indicating that the stream is closing or closed.
+if Exists(underlyingSinkDict, "close") is true then set closeAlgorithm = steps(return ? InvokeACallbackFunction(underlyingSinkDict["close"], « », TheExceptionBehaviorWhenNoneIsSaid(underlyingSinkDict["close"]), underlyingSink))
+  If _underlyingSinkDict_[*"close"*] exists, then set _closeAlgorithm_ to an algorithm which returns the result of invoking _underlyingSinkDict_[*"close"*] with argument list «» and callback this value _underlyingSink_.
+if value is ~close sentinel~ then perform ! WritableStreamDefaultControllerProcessClose(controller)
+  If _value_ is the close sentinel, perform ! WritableStreamDefaultControllerProcessClose(_controller_).
+if stream.[[backpressureChangePromise]] is not undefined then perform Resolve(stream.[[backpressureChangePromise]], undefined)
+  If _stream_.[[backpressureChangePromise]] is not undefined, resolve stream.[[backpressureChangePromise]] with undefined.
+let error = #newError(~TypeError~)
+  Let _error_ be a `TypeError` exception indicating that the stream has been terminated.
+set container.[[queueTotalSize]] = container.[[queueTotalSize]] - valueWithSize.[[size]]
+  Set _container_.[[queueTotalSize]] to _container_.[[queueTotalSize]] − _valueWithSize_'s size. {by name}
+set globalObject.[[byte length queuing strategy size function]] = Record { [[object]]: F, [[callback context]]: globalObject.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+  Set _globalObject_'s byte length queuing strategy size function to a `Function` that represents a reference to _F_, with callback context equal to _globalObject_'s relevant settings object.
+set globalObject.[[count queuing strategy size function]] = Record { [[object]]: F, [[callback context]]: globalObject.[[Realm]].[[HostDefined]], [[type]]: TheIDLType("Function") }
+  Set _globalObject_'s count queuing strategy size function to a `Function` that represents a reference to _F_, with callback context equal to _globalObject_'s relevant settings object.
+return ? TheByteLengthQueuingStrategySizeFunctionOf(thisObject.[[Realm]].[[GlobalObject]])
+  Return this's relevant global object's byte length queuing strategy size function.
+return ? TheCountQueuingStrategySizeFunctionOf(thisObject.[[Realm]].[[GlobalObject]])
+  Return this's relevant global object's count queuing strategy size function.
+return ? AnArrayBufferWithTheData(arrayBufferData, arrayBufferByteLength)
+  Return a new `ArrayBuffer` object, created in the current Realm, whose [[ArrayBufferData]] internal slot value is _arrayBufferData_ and whose [[ArrayBufferByteLength]] internal slot value is _arrayBufferByteLength_.
+# What other specifications call (§9). Bytes are a value here, so what pulls from some gives those that are left.
+if result is a PromiseCapability Record then return result
+  If _result_ is a `Promise`, then return _result_.
+let pulled = ByteSequenceOf(#take(BytesOf(bytes), pullSize))
+  Let _pulled_ be the first _pullSize_ bytes of _bytes_.
+set bytes = ByteSequenceOf(#drop(BytesOf(bytes), pullSize))
+  Remove the first _pullSize_ bytes from _bytes_.
+perform ? ReadableByteStreamControllerRespond(stream.[[controller]], pullSize); return bytes
+  Perform ? ReadableByteStreamControllerRespond(_stream_.[[controller]], _pullSize_).
+let view = ? CreateAnArrayBufferView(TheIDLType("Uint8Array"), pulled, stream.[[Realm]])
+  Set _view_ to the result of creating a `Uint8Array` from _pulled_ in _stream_'s relevant Realm.
+perform ? ReadableByteStreamControllerEnqueue(stream.[[controller]], view); return bytes
+  Perform ? ReadableByteStreamControllerEnqueue(_stream_.[[controller]], _view_).
+set bytes = ByteSequenceOf(« bytes, ! GetACopyOfTheBytesHeldByTheBufferSource(chunk) »)
+  Append the bytes represented by _chunk_ to _bytes_.
+perform ReadLoop(reader, ByteSequenceOf(« »), successSteps, failureSteps)
+  Read-loop given _reader_, a new byte sequence, _successSteps_, and _failureSteps_.
+return ? PipedThrough(stream, identityTransform)
+  Return the result of _stream_ piped through _identityTransform_.
+if ! IsReadableStreamLocked($s) is true then return true else return false
+  Return true if ! IsReadableStreamLocked($s) returns true; otherwise false.
+if DesiredSizeToFillUpToTheHighWaterMark(stream) > 0 then return true else return false
+  Return true if its desired size to fill up to the high water mark is greater than zero; otherwise false.
+# The pipe (§4.9.1, ReadableStreamPipeTo). Its steps 15.4 to 15.7 are algorithms, which steps in front of them perform too.
+if signal is not present then set signal = undefined
+  If _signal_ was not given, let _signal_ be undefined.
+if source.[[controller]] is an Object with slot [[ReadableByteStreamController]] then let reader = ! TheReaderForAPipe(source)
+  If _source_.[[controller]] implements `ReadableByteStreamController`, let _reader_ be either ! AcquireReadableStreamBYOBReader(_source_) or ! AcquireReadableStreamDefaultReader(_source_), at the user agent's discretion.
+else let reader = ! AcquireReadableStreamDefaultReader(source)
+  Otherwise, let _reader_ be ! AcquireReadableStreamDefaultReader(_source_).
+if preventAbort is false then #append(closure(), actions)
+  If _preventAbort_ is false, append the following action to _actions_:
+if preventCancel is false then #append(closure(), actions)
+  If _preventCancel_ is false, append the following action action to _actions_:
+perform ? stepsOf(15, 5).(steps(return ? GetAPromiseForWaitingForAll(? ThePromisesOfAll(actions), source.[[Realm]])), error)
+  Shutdown with an action consisting of getting a promise to wait for all of the actions in _actions_, and with _error_.
+let pipe = Record { [[reader]]: reader, [[writer]]: writer, [[unwritten]]: « », [[last write]]: null, [[has read]]: false } and then
+  In parallel but not really; see #905, using _reader_ and _writer_, read all chunks from _source_ and write them to _dest_. Due to the locking provided by the reader and writer, the exact manner in which this happens is not observable to author code, and so there is flexibility in how this is done. The following constraints apply regardless of the exact algorithm used:
+assert "no step of the pipe calls a method of a prototype, which is what a program can change"
+  Public API must not be used: while reading or writing, or performing any of the operations below, the JavaScript-modifiable reader, writer, and stream APIs (i.e. methods on the appropriate prototypes) must not be used. Instead, the streams must be manipulated directly.
+set pipe.[[wants a chunk]] = steps(return WantsAChunk(writer))
+  Backpressure must be enforced: • While WritableStreamDefaultWriterGetDesiredSize(_writer_) is ≤ 0 or is null, the user agent must not read from _reader_. • If _reader_ is a BYOB reader, WritableStreamDefaultWriterGetDesiredSize(_writer_) should be used as a basis to determine the size of the chunks read from _reader_. • Reads or writes should not be delayed for reasons other than these backpressure signals.
+set pipe.[[may go on]] = steps(return ? MayGoOn(steps(return shuttingDown), stepsOf(15, 4))); perform ? StartToPipe(pipe)
+  Shutdown must stop activity: if _shuttingDown_ becomes true, the user agent must not initiate further reads from _reader_, and must only perform writes of already-read chunks, as described below. In particular, the user agent must check the below conditions before performing any reads or writes, since they might lead to immediate shutdown.
+let propagateErrorsAndCloses = closure()
+  Error and close states must be propagated: the following conditions must be applied in order.
+if $s.[[state]] is "errored" then
+  Errors must be propagated forward: if $s:single.[[state]] is or becomes *"errored"*, then
+  Errors must be propagated backward: if $s:single.[[state]] is or becomes *"errored"*, then {backward}
+if $s.[[state]] is "closed" then
+  Closing must be propagated forward: if $s:single.[[state]] is or becomes *"closed"*, then
+if ! WritableStreamCloseQueuedOrInFlight($d) is true or $d.[[state]] is "closed" then
+  Closing must be propagated backward: if ! WritableStreamCloseQueuedOrInFlight($d) is true or $d:single.[[state]] is *"closed"*, then
+if $c then return ? stepsOf(15, 5).(steps(return ! $a), $e)
+  If $c, shutdown with an action of ! $a and with $e.
+if $c then return ? stepsOf(15, 5).(steps(return ! $a))
+  If $c, shutdown with an action of ! $a.
+else return ? stepsOf(15, 6).($e)
+  Otherwise, shutdown with $e.
+else return ? stepsOf(15, 6).()
+  Otherwise, shutdown.
+assert pipe.[[has read]] is false
+  Assert: no chunks have been read or written.
+let shutdownWithAnAction = closure(action, optional originalError)
+  Shutdown with an action: if any of the above requirements ask to shutdown with an action _action_, optionally with an error _originalError_, then:
+let shutdown = closure(optional error)
+  Shutdown: if any of the above requirements or steps ask to shutdown, optionally with an error _error_, then:
+let finalize = closure(optional error)
+  Finalize: both forms of shutdown will eventually ask to finalize, optionally with an error _error_, which means to perform the following steps:
+perform ? WriteWhatWasRead(pipe)
+  If any chunks have been read but not yet written, write them to _dest_.
+perform ? WhenEveryChunkIsWritten(pipe, rest()); return ~unused~
+  Wait until every chunk that has been read has been written (i.e. the corresponding promises have settled).
+let p = ? action.()
+  Let _p_ be the result of performing _action_.
+perform ? UponFulfillment(p, steps(given rest whatItIsGiven: if originalError is present then perform ? stepsOf(15, 7).(originalError) else perform ? stepsOf(15, 7).()))
+  Upon fulfillment of _p_, finalize, passing along _originalError_ if it was given.
+perform ? UponRejection(p, steps(given newError: perform ? stepsOf(15, 7).(newError)))
+  Upon rejection of _p_ with reason _newError_, finalize with _newError_.
+if error is present then perform ? stepsOf(15, 7).(error) else perform ? stepsOf(15, 7).()
+  Finalize, passing along _error_ if it was given.
+# Ports (§8.2).
+perform Entangle($a, $b)
+  Entangle $a and $b.
+perform ? PackAndPostMessage(port, "error", error); if #threw() then note "nothing"
+  Perform PackAndPostMessage(_port_, *"error"*, _error_), discarding the result.
+let targetPort = ThePortEntangledWith(port)
+  Let _targetPort_ be the port with which _port_ is entangled, if any; otherwise let it be null.
+perform ? MessagePortPostMessageSteps(port, targetPort, message, options)
+  Run the message port post message steps providing _targetPort_, _message_, and _options_.
+perform AddAHandler(port, "message", closure(event))
+  Add a handler for _port_'s `message` event with the following steps:
+let data = event.[[data]]
+  Let _data_ be the data of the message.
+perform ? DisentangleSteps(port)
+  Disentangle _port_.
+perform AddAHandler(port, "messageerror", closure(event))
+  Add a handler for _port_'s `messageerror` event with the following steps:
+perform EnableThePortMessageQueue(port)
+  Enable _port_'s port message queue.

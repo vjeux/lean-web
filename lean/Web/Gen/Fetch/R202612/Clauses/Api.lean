@@ -451,7 +451,7 @@ def «EnqueueWhatComesAndClose» : Alg :=
               [
                 .perform 0x010100
                   (.returnIfAbrupt
-                    (.call n%"EnqueueTheJavaScriptValueInStreams"
+                    (.call n%"EnqueueTheJavaScriptValue"
                       [
                         .returnIfAbrupt
                           (.call n%"CreateAnArrayBufferView"

@@ -1,0 +1,14 @@
+clause read-request-chunk-steps: A read request is a struct containing three algorithms to perform in reaction to filling the readable stream's internal queue or changing its state. It has the following items:
+
+  fields read request
+    [[chunk steps]]: closure(Object): anything
+
+clause read-request-close-steps: A read request is a struct containing three algorithms to perform in reaction to filling the readable stream's internal queue or changing its state. It has the following items:
+
+  fields read request
+    [[close steps]]: closure(): anything
+
+clause read-request-error-steps: A read request is a struct containing three algorithms to perform in reaction to filling the readable stream's internal queue or changing its state. It has the following items:
+
+  fields read request
+    [[error steps]]: closure(anything): anything

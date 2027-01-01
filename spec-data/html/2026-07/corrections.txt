@@ -337,3 +337,100 @@ correction collections-of-a-document
     else return TheNamedElementsAsACollection(document, name)
   becomes
     else return AnEarlierOrANewList(document, "named elements", « name », steps(return TheNamedElementsAsACollection(document, name)))
+
+# A handler that gives a promise makes a job callback where no script runs and no callback (ECMA-262, CreateResolvingFunctions, the steps of resolving, HostMakeJobCallback). There is no incumbent settings object then, and
+# the assertion of its algorithm fails.
+correction no-incumbent-in-a-promise-job
+  in hostmakejobcallback:implementation-defined HostMakeJobCallback
+  step 1
+    let incumbentSettings = TheIncumbentSettingsObject()
+  becomes
+    if HasAnIncumbentSettingsObject() is true then let incumbentSettings = TheIncumbentSettingsObject() else let incumbentSettings = TheCurrentSettingsObject()
+
+# The steps of a task and of a microtask make objects “in the current realm”, and no execution context is on the stack then. Those of a task that has a global object run in its realm, and those of a microtask in the one
+# that was the current one when somebody queued it. The checkpoint behind a script comes as if that context were not there.
+correction steps-without-a-realm
+  in queue-a-global-task QueueAGlobalTask
+  step 3
+    perform QueueATask(source, steps, eventLoop, document)
+  becomes
+    perform QueueATask(source, steps(perform RunStepsInARealm(global.[[Realm]], steps)), eventLoop, document)
+
+correction steps-without-a-realm
+  in queue-a-microtask QueueAMicrotask
+  step 5
+    set microtask.[[steps]] = steps
+  becomes
+    let realm = null
+    if not #contextStackEmpty() then set realm = #currentRealm()
+    set microtask.[[steps]] = steps(perform RunStepsInARealm(realm, steps))
+
+correction steps-without-a-realm
+  in clean-up-after-running-script CleanUpAfterRunningScript
+  step 3
+    if #contextStackEmpty() then perform PerformAMicrotaskCheckpoint()
+  becomes
+    if OnlyStepsOfATaskRun() is true then perform PerformAMicrotaskCheckpoint()
+
+# OrdinaryGetOwnProperty returns a Property Descriptor or undefined, and no Completion Record (ECMA-262 §10.1.5.1).
+correction structured-clone-slips
+  in structuredserializeinternal StructuredSerializeInternal
+  step 18.1
+    let valueLenDescriptor = ? OrdinaryGetOwnProperty(value, "length")
+  becomes
+    let valueLenDescriptor = OrdinaryGetOwnProperty(value, "length")
+
+# The buffer of a view can be in the transfer list. Its Record in _memory_ then has an uninitialized [[Type]] until all is serialized (§2.7.7, steps 2.4 and 5.4), and the assertion fails.
+correction structured-clone-slips
+  in structuredserializeinternal StructuredSerializeInternal
+  step 14.4
+    assert bufferSerialized.[[Type]] is one of ("ArrayBuffer", "ResizableArrayBuffer", "SharedArrayBuffer", "GrowableSharedArrayBuffer")
+  becomes
+    assert bufferSerialized.[[Type]] is one of (~uninitialized~, "ArrayBuffer", "ResizableArrayBuffer", "SharedArrayBuffer", "GrowableSharedArrayBuffer")
+
+# An error without a message has no such property, and IsDataDescriptor is asked of a Property Descriptor alone (ECMA-262 §6.2.6.2).
+correction structured-clone-slips
+  in structuredserializeinternal StructuredSerializeInternal
+  step 17.4
+    if IsDataDescriptor(valueMessageDesc) is false then let message = undefined else let message = ? ToString(valueMessageDesc.[[Value]])
+  becomes
+    if valueMessageDesc is undefined or IsDataDescriptor(valueMessageDesc) is false then let message = undefined else let message = ? ToString(valueMessageDesc.[[Value]])
+
+# Its value is a Number, and ArrayCreate takes a mathematical value (§10.4.2.2).
+correction structured-clone-slips
+  in structuredserializeinternal StructuredSerializeInternal
+  step 18.3
+    set serialized = Record { [[Type]]: "Array", [[Length]]: valueLen, [[Properties]]: « » }
+  becomes
+    set serialized = Record { [[Type]]: "Array", [[Length]]: #toMath(valueLen), [[Properties]]: « » }
+
+# `exec` asks a RegExp for its [[RegExpRecord]] (ECMA-262 §22.2.7.2, step 26), so a clone needs it as well.
+correction structured-clone-slips
+  in structuredserializeinternal StructuredSerializeInternal
+  step 12
+    else if value has slot [[RegExpMatcher]] then set serialized = Record { [[Type]]: "RegExp", [[RegExpMatcher]]: value.[[RegExpMatcher]], [[OriginalSource]]: value.[[OriginalSource]], [[OriginalFlags]]: value.[[OriginalFlags]] }
+  becomes
+    else if value has slot [[RegExpMatcher]] then set serialized = Record { [[Type]]: "RegExp", [[RegExpMatcher]]: value.[[RegExpMatcher]], [[RegExpRecord]]: value.[[RegExpRecord]], [[OriginalSource]]: value.[[OriginalSource]], [[OriginalFlags]]: value.[[OriginalFlags]] }
+
+correction structured-clone-slips
+  in structureddeserialize StructuredDeserialize
+  step 11
+    else if serialized.[[Type]] is "RegExp" then set value = ANewObjectWithSlots("RegExp", targetRealm, Record { [[RegExpMatcher]]: serialized.[[RegExpMatcher]], [[OriginalSource]]: serialized.[[OriginalSource]], [[OriginalFlags]]: serialized.[[OriginalFlags]] })
+  becomes
+    else if serialized.[[Type]] is "RegExp" then set value = ANewObjectWithSlots("RegExp", targetRealm, Record { [[RegExpMatcher]]: serialized.[[RegExpMatcher]], [[RegExpRecord]]: serialized.[[RegExpRecord]], [[OriginalSource]]: serialized.[[OriginalSource]], [[OriginalFlags]]: serialized.[[OriginalFlags]] })
+
+# “a new ArrayBuffer object … whose [[ArrayBufferData]] internal slot value is” that of the serialization, and one serialization can be deserialized for several, as `BroadcastChannel` does, and again and again, as
+# `history.state` is: each gets bytes of its own in every browser, and would share them here.
+correction structured-clone-slips
+  in structureddeserialize StructuredDeserialize
+  step 14
+    else if serialized.[[Type]] is "ArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]] })
+  becomes
+    else if serialized.[[Type]] is "ArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: ACopyOfADataBlock(serialized.[[ArrayBufferData]]), [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]] })
+
+correction structured-clone-slips
+  in structureddeserialize StructuredDeserialize
+  step 15
+    else if serialized.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })
+  becomes
+    else if serialized.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: ACopyOfADataBlock(serialized.[[ArrayBufferData]]), [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })

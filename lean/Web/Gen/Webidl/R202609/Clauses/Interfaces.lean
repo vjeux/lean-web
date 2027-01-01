@@ -1536,18 +1536,25 @@ def «NewDefaultAsynchronousIteratorObject» : Alg :=
               .lit (.field n%"ongoing promise"),
               .lit (.field n%"is finished"),
               .lit (.field n%"iterated interface")]),
-        .let_ 0x02 n%"object"
+        .if_ 0x02 (.hasField (.var n%"interface") n%"slots of its asynchronous iterators")
+          [
+            .set 0x0200 (.var n%"slots")
+              (.prim .listConcat
+                [
+                  .var n%"slots",
+                  .field (.var n%"interface") n%"slots of its asynchronous iterators"])] [],
+        .let_ 0x03 n%"object"
           (.call n%"OrdinaryObjectCreate"
             [
               .call n%"TheAsynchronousIteratorPrototypeObjectOf"
                 [.var n%"interface", .var n%"realm"],
               .var n%"slots"]),
-        .set 0x03 (.field (.var n%"object") n%"target") (.var n%"target"),
-        .set 0x03 (.field (.var n%"object") n%"kind") (.var n%"kind"),
-        .set 0x03 (.field (.var n%"object") n%"ongoing promise") (.lit .null),
-        .set 0x03 (.field (.var n%"object") n%"is finished") (.var n%"isFinished"),
-        .set 0x04 (.field (.var n%"object") n%"iterated interface") (.var n%"interface"),
-        .return_ 0x05 (.var n%"object")] }
+        .set 0x04 (.field (.var n%"object") n%"target") (.var n%"target"),
+        .set 0x04 (.field (.var n%"object") n%"kind") (.var n%"kind"),
+        .set 0x04 (.field (.var n%"object") n%"ongoing promise") (.lit .null),
+        .set 0x04 (.field (.var n%"object") n%"is finished") (.var n%"isFinished"),
+        .set 0x05 (.field (.var n%"object") n%"iterated interface") (.var n%"interface"),
+        .return_ 0x06 (.var n%"object")] }
 
 def «IsADefaultAsynchronousIteratorObject» : Alg :=
   { id := n%"IsADefaultAsynchronousIteratorObject",

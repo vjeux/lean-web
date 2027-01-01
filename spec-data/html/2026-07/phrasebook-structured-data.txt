@@ -1,0 +1,125 @@
+# The words of HTML §2.7, safe passing of structured data, and of §8.9's `structuredClone()`.
+
+[definitions]
+serializable: operation IsASerializableObject(value)
+transferable: operation IsATransferableObject(value)
+serialization-steps: field serialization steps
+deserialization-steps: field deserialization steps
+transfer-steps: field transfer steps
+transfer-receiving-steps: field transfer-receiving steps
+sub-serialization: operation SubSerialization(subValue): normal | throw
+sub-deserialization: operation SubDeserialization(subSerialized): normal | throw
+structuredserializeinternal: operation StructuredSerializeInternal(value, forStorage, optional memory): normal | throw
+structuredserialize: operation StructuredSerialize(value): normal | throw
+structuredserializeforstorage: operation StructuredSerializeForStorage(value): normal | throw
+structureddeserialize: operation StructuredDeserialize(serialized, targetRealm, optional memory): normal | throw
+structuredserializewithtransfer: operation StructuredSerializeWithTransfer(value, transferList): normal | throw
+structureddeserializewithtransfer: operation StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm): normal | throw
+
+[host]
+structuredserializeinternal: host operation NamesOfWhatAnObjectHas(object)
+serialization-steps: host operation PerformTheStepsGiven(steps, arguments)
+
+[atom]
+TheAgentClusterOf(#currentRealm())
+  the surrounding agent's agent cluster
+
+[line]
+if memory is not present then set memory = $e
+  If _memory_ was not supplied, let _memory_ be $e.
+if value is one of (undefined, null) or value is a Boolean or value is a Number or value is a BigInt or value is a String then return Record { [[Type]]: "primitive", [[Value]]: value }
+  If _value_ is undefined, null, a Boolean, a Number, a BigInt, or a String, then return { [[Type]]: *"primitive"*, [[Value]]: _value_ }.
+else if value has slot [[ErrorData]] and IsAPlatformObject(value) is false then
+  Otherwise, if _value_ has an [[ErrorData]] internal slot and _value_ is not a platform object:
+let stack = AStringThatRepresentsTheStackOf(value)
+  Let _stack_ be an implementation-defined string that represents _value_.[[Stack]].
+perform ? AttachTheInterestingAccompanyingData(value, serialized, forStorage, memory)
+  User agents should attach a serialized representation of any interesting accompanying data which are not yet specified to _serialized_.
+else if value is an Array exotic object then
+  Otherwise, if _value_ is an Array exotic object:
+else if IsASerializableObject(value) is true then
+  Otherwise, if _value_ is a platform object that is a serializable object:
+let typeString = value.[[PrimaryInterface]].[[identifier]]
+  Let _typeString_ be the identifier of the primary interface of _value_.
+else if IsAPlatformObject(value) is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+  Otherwise, if _value_ is a platform object, then throw a *"DataCloneError"* `DOMException`.
+else if HasAnInternalSlotOtherThan(value, « [[Prototype]], [[Extensible]], [[PrivateElements]] ») is true then return ThrowCompletion(NewDOMException("DataCloneError"))
+  Otherwise, if _value_ has any internal slot other than [[Prototype]], [[Extensible]], or [[PrivateElements]], then throw a *"DataCloneError"* `DOMException`.
+else if value is not an ordinary object and IsTheObjectPrototypeOfARealm(value) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+  Otherwise, if _value_ is an exotic object and _value_ is not the %Object.prototype% intrinsic object associated with any realm, then throw a *"DataCloneError"* `DOMException`.
+for each entry in value.[[MapData]]
+  For each Record { [[Key]], [[Value]] } _entry_ of _value_.[[MapData]]:
+let copiedEntry = Record { [[Key]]: entry.[[Key]], [[Value]]: entry.[[Value]] }
+  Let _copiedEntry_ be a new Record { [[Key]]: _entry_.[[Key]], [[Value]]: _entry_.[[Value]] }.
+if copiedEntry.[[Key]] is not ~empty~ then #append(copiedEntry, copiedList)
+  If _copiedEntry_.[[Key]] is not the special value empty, append _copiedEntry_ to _copiedList_.
+for each entry in copiedList
+  For each Record { [[Key]], [[Value]] } _entry_ of _copiedList_:
+if entry is not ~empty~ then #append(entry, copiedList)
+  If _entry_ is not the special value empty, append _entry_ to _copiedList_.
+else if IsASerializableObject(value) is true then perform ? PerformTheSerializationSteps(value.[[PrimaryInterface]], value, serialized, forStorage, steps(given subValue: return ? StructuredSerializeInternal(subValue, forStorage, memory)))
+  Otherwise, if _value_ is a platform object that is a serializable object, then perform the serialization steps for _value_'s primary interface, given _value_, _serialized_, and _forStorage_. The serialization steps may need to perform a sub-serialization. This is an operation which takes as input a value _subValue_, and returns StructuredSerializeInternal(_subValue_, _forStorage_, _memory_). (In other words, a sub-serialization is a specialization of StructuredSerializeInternal to be consistent within this invocation.)
+else for each key in ! EnumerableOwnProperties(value, ~key~)
+  Otherwise, for each _key_ in ! EnumerableOwnProperties(_value_, key):
+
+[line]
+else if serialized.[[Type]] is "Boolean" then set value = ANewObjectWithSlots("Boolean", targetRealm, Record { [[BooleanData]]: serialized.[[BooleanData]] })
+  Otherwise, if _serialized_.[[Type]] is *"Boolean"*, then set _value_ to a new Boolean object in _targetRealm_ whose [[BooleanData]] internal slot value is _serialized_.[[BooleanData]].
+else if serialized.[[Type]] is "Number" then set value = ANewObjectWithSlots("Number", targetRealm, Record { [[NumberData]]: serialized.[[NumberData]] })
+  Otherwise, if _serialized_.[[Type]] is *"Number"*, then set _value_ to a new Number object in _targetRealm_ whose [[NumberData]] internal slot value is _serialized_.[[NumberData]].
+else if serialized.[[Type]] is "BigInt" then set value = ANewObjectWithSlots("BigInt", targetRealm, Record { [[BigIntData]]: serialized.[[BigIntData]] })
+  Otherwise, if _serialized_.[[Type]] is *"BigInt"*, then set _value_ to a new BigInt object in _targetRealm_ whose [[BigIntData]] internal slot value is _serialized_.[[BigIntData]].
+else if serialized.[[Type]] is "String" then set value = ANewObjectWithSlots("String", targetRealm, Record { [[StringData]]: serialized.[[StringData]] })
+  Otherwise, if _serialized_.[[Type]] is *"String"*, then set _value_ to a new String object in _targetRealm_ whose [[StringData]] internal slot value is _serialized_.[[StringData]].
+else if serialized.[[Type]] is "Date" then set value = ANewObjectWithSlots("Date", targetRealm, Record { [[DateValue]]: serialized.[[DateValue]] })
+  Otherwise, if _serialized_.[[Type]] is *"Date"*, then set _value_ to a new Date object in _targetRealm_ whose [[DateValue]] internal slot value is _serialized_.[[DateValue]].
+else if serialized.[[Type]] is "RegExp" then set value = ANewObjectWithSlots("RegExp", targetRealm, Record { [[RegExpMatcher]]: serialized.[[RegExpMatcher]], [[OriginalSource]]: serialized.[[OriginalSource]], [[OriginalFlags]]: serialized.[[OriginalFlags]] })
+  Otherwise, if _serialized_.[[Type]] is *"RegExp"*, then set _value_ to a new RegExp object in _targetRealm_ whose [[RegExpMatcher]] internal slot value is _serialized_.[[RegExpMatcher]], whose [[OriginalSource]] internal slot value is _serialized_.[[OriginalSource]], and whose [[OriginalFlags]] internal slot value is _serialized_.[[OriginalFlags]].
+if TheAgentClusterOf(targetRealm) is not serialized.[[AgentCluster]] then return ThrowCompletion(NewDOMException("DataCloneError"))
+  If _targetRealm_'s corresponding agent cluster is not _serialized_.[[AgentCluster]], then throw a *"DataCloneError"* `DOMException`.
+else set value = ANewObjectWithSlots("SharedArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]] })
+  Otherwise, set _value_ to a new SharedArrayBuffer object in _targetRealm_ whose [[ArrayBufferData]] internal slot value is _serialized_.[[ArrayBufferData]] and whose [[ArrayBufferByteLength]] internal slot value is _serialized_.[[ArrayBufferByteLength]].
+else set value = ANewObjectWithSlots("SharedArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLengthData]]: serialized.[[ArrayBufferByteLengthData]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })
+  Otherwise, set _value_ to a new SharedArrayBuffer object in _targetRealm_ whose [[ArrayBufferData]] internal slot value is _serialized_.[[ArrayBufferData]], whose [[ArrayBufferByteLengthData]] internal slot value is _serialized_.[[ArrayBufferByteLengthData]], and whose [[ArrayBufferMaxByteLength]] internal slot value is _serialized_.[[ArrayBufferMaxByteLength]].
+else if serialized.[[Type]] is "ArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]] })
+  Otherwise, if _serialized_.[[Type]] is *"ArrayBuffer"*, then set _value_ to a new ArrayBuffer object in _targetRealm_ whose [[ArrayBufferData]] internal slot value is _serialized_.[[ArrayBufferData]], and whose [[ArrayBufferByteLength]] internal slot value is _serialized_.[[ArrayBufferByteLength]]. If this throws an exception, catch it, and then throw a *"DataCloneError"* `DOMException`.
+else if serialized.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })
+  Otherwise, if _serialized_.[[Type]] is *"ResizableArrayBuffer"*, then set _value_ to a new ArrayBuffer object in _targetRealm_ whose [[ArrayBufferData]] internal slot value is _serialized_.[[ArrayBufferData]], whose [[ArrayBufferByteLength]] internal slot value is _serialized_.[[ArrayBufferByteLength]], and whose [[ArrayBufferMaxByteLength]] internal slot value is _serialized_.[[ArrayBufferMaxByteLength]]. If this throws an exception, catch it, and then throw a *"DataCloneError"* `DOMException`.
+if serialized.[[Constructor]] is "DataView" then set value = ANewObjectWithSlots("DataView", targetRealm, Record { [[ViewedArrayBuffer]]: deserializedArrayBuffer, [[ByteLength]]: serialized.[[ByteLength]], [[ByteOffset]]: serialized.[[ByteOffset]] })
+  If _serialized_.[[Constructor]] is *"DataView"*, then set _value_ to a new DataView object in _targetRealm_ whose [[ViewedArrayBuffer]] internal slot value is _deserializedArrayBuffer_, whose [[ByteLength]] internal slot value is _serialized_.[[ByteLength]], and whose [[ByteOffset]] internal slot value is _serialized_.[[ByteOffset]].
+else set value = ANewObjectWithSlots(serialized.[[Constructor]], targetRealm, Record { [[ViewedArrayBuffer]]: deserializedArrayBuffer, [[TypedArrayName]]: serialized.[[Constructor]], [[ByteLength]]: serialized.[[ByteLength]], [[ByteOffset]]: serialized.[[ByteOffset]], [[ArrayLength]]: serialized.[[ArrayLength]] })
+  Otherwise, set _value_ to a new typed array object in _targetRealm_, using the constructor given by _serialized_.[[Constructor]], whose [[ViewedArrayBuffer]] internal slot value is _deserializedArrayBuffer_, whose [[TypedArrayName]] internal slot value is _serialized_.[[Constructor]], whose [[ByteLength]] internal slot value is _serialized_.[[ByteLength]], whose [[ByteOffset]] internal slot value is _serialized_.[[ByteOffset]], and whose [[ArrayLength]] internal slot value is _serialized_.[[ArrayLength]].
+set value = ANewObjectWithSlots("Map", targetRealm, Record { [[MapData]]: « » })
+  Set _value_ to a new Map object in _targetRealm_ whose [[MapData]] internal slot value is a new empty List.
+set value = ANewObjectWithSlots("Set", targetRealm, Record { [[SetData]]: « » })
+  Set _value_ to a new Set object in _targetRealm_ whose [[SetData]] internal slot value is a new empty List.
+set value = ANewObjectWithSlots("Object", targetRealm, Record { })
+  Set _value_ to a new Object in _targetRealm_.
+perform ? DeserializeAndAttachTheAccompanyingData(serialized, value, targetRealm, memory)
+  Any interesting accompanying data attached to _serialized_ should be deserialized and attached to _value_.
+if IsExposed(TheInterface(interfaceName), targetRealm) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
+  If the interface identified by _interfaceName_ is not exposed in _targetRealm_, then throw a *"DataCloneError"* `DOMException`.
+set value = NewObject(TheInterface(interfaceName), targetRealm)
+  Set _value_ to a new instance of the interface identified by _interfaceName_, created in _targetRealm_.
+for each entry in serialized.[[MapData]]
+  For each Record { [[Key]], [[Value]] } _entry_ of _serialized_.[[MapData]]:
+for each entry in serialized.[[Properties]]
+  For each Record { [[Key]], [[Value]] } _entry_ of _serialized_.[[Properties]]:
+perform ? PerformTheDeserializationSteps(TheInterface(serialized.[[Type]]), serialized, value, targetRealm, steps(given subSerialized: return ? StructuredDeserialize(subSerialized, targetRealm, memory)))
+  Perform the appropriate deserialization steps for the interface identified by _serialized_.[[Type]], given _serialized_, _value_, and _targetRealm_. The deserialization steps may need to perform a sub-deserialization. This is an operation which takes as input a previously-serialized Record _subSerialized_, and returns StructuredDeserialize(_subSerialized_, _targetRealm_, _memory_). (In other words, a sub-deserialization is a specialization of StructuredDeserialize to be consistent within this invocation.)
+
+[line]
+if transferable has no slot [[ArrayBufferData]] and transferable has no slot [[Detached]] then return ThrowCompletion(NewDOMException("DataCloneError"))
+  If _transferable_ has neither an [[ArrayBufferData]] internal slot nor a [[Detached]] internal slot, then throw a *"DataCloneError"* `DOMException`.
+assert IsATransferableObject(transferable) is true
+  Assert: _transferable_ is a platform object that is a transferable object.
+let interfaceName = transferable.[[PrimaryInterface]].[[identifier]]
+  Let _interfaceName_ be the identifier of the primary interface of _transferable_.
+perform ? PerformTheTransferSteps(TheInterface(interfaceName), transferable, dataHolder)
+  Perform the appropriate transfer steps for the interface identified by _interfaceName_, given _transferable_ and _dataHolder_.
+if transferDataHolder.[[Type]] is "ArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: transferDataHolder.[[ArrayBufferData]], [[ArrayBufferByteLength]]: transferDataHolder.[[ArrayBufferByteLength]] })
+  If _transferDataHolder_.[[Type]] is *"ArrayBuffer"*, then set _value_ to a new ArrayBuffer object in _targetRealm_ whose [[ArrayBufferData]] internal slot value is _transferDataHolder_.[[ArrayBufferData]], and whose [[ArrayBufferByteLength]] internal slot value is _transferDataHolder_.[[ArrayBufferByteLength]].
+else if transferDataHolder.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: transferDataHolder.[[ArrayBufferData]], [[ArrayBufferByteLength]]: transferDataHolder.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: transferDataHolder.[[ArrayBufferMaxByteLength]] })
+  Otherwise, if _transferDataHolder_.[[Type]] is *"ResizableArrayBuffer"*, then set _value_ to a new ArrayBuffer object in _targetRealm_ whose [[ArrayBufferData]] internal slot value is _transferDataHolder_.[[ArrayBufferData]], whose [[ArrayBufferByteLength]] internal slot value is _transferDataHolder_.[[ArrayBufferByteLength]], and whose [[ArrayBufferMaxByteLength]] internal slot value is _transferDataHolder_.[[ArrayBufferMaxByteLength]].
+perform ? PerformTheTransferReceivingSteps(TheInterface(interfaceName), transferDataHolder, value)
+  Perform the appropriate transfer-receiving steps for the interface identified by _interfaceName_ given _transferDataHolder_ and _value_.

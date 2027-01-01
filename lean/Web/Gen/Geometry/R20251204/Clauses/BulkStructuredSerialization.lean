@@ -11,9 +11,12 @@ def «TheSerializationStepsOfDOMPoint» : Alg :=
   { id := n%"TheSerializationStepsOfDOMPoint",
     clause := n%"structured-serialization",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of DOMPointReadOnly" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"serialized") n%"X") (.field (.var n%"value") n%"x coordinate"),
         .set 0x02 (.field (.var n%"serialized") n%"Y") (.field (.var n%"value") n%"y coordinate"),
         .set 0x03 (.field (.var n%"serialized") n%"Z") (.field (.var n%"value") n%"z coordinate"),
@@ -24,9 +27,12 @@ def «TheDeserializationStepsOfDOMPoint» : Alg :=
   { id := n%"TheDeserializationStepsOfDOMPoint",
     clause := n%"structured-serialization/2",
     params := [{ name := n%"serialized" }, { name := n%"value" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of DOMPointReadOnly" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"x coordinate") (.field (.var n%"serialized") n%"X"),
         .set 0x02 (.field (.var n%"value") n%"y coordinate") (.field (.var n%"serialized") n%"Y"),
         .set 0x03 (.field (.var n%"value") n%"z coordinate") (.field (.var n%"serialized") n%"Z"),
@@ -37,9 +43,12 @@ def «TheSerializationStepsOfDOMRect» : Alg :=
   { id := n%"TheSerializationStepsOfDOMRect",
     clause := n%"structured-serialization/3",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of DOMRectReadOnly" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"serialized") n%"X") (.field (.var n%"value") n%"x coordinate"),
         .set 0x02 (.field (.var n%"serialized") n%"Y") (.field (.var n%"value") n%"y coordinate"),
         .set 0x03 (.field (.var n%"serialized") n%"Width")
@@ -52,9 +61,12 @@ def «TheDeserializationStepsOfDOMRect» : Alg :=
   { id := n%"TheDeserializationStepsOfDOMRect",
     clause := n%"structured-serialization/4",
     params := [{ name := n%"serialized" }, { name := n%"value" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of DOMRectReadOnly" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"x coordinate") (.field (.var n%"serialized") n%"X"),
         .set 0x02 (.field (.var n%"value") n%"y coordinate") (.field (.var n%"serialized") n%"Y"),
         .set 0x03 (.field (.var n%"value") n%"width dimension")
@@ -67,43 +79,52 @@ def «TheSerializationStepsOfDOMQuad» : Alg :=
   { id := n%"TheSerializationStepsOfDOMQuad",
     clause := n%"structured-serialization/5",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of DOMQuad" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"serialized") n%"P1")
-          (.call n%"SubSerialization" [.field (.var n%"value") n%"point 1"]),
+          (.returnIfAbrupt (.call n%"SubSerialization" [.field (.var n%"value") n%"point 1"])),
         .set 0x02 (.field (.var n%"serialized") n%"P2")
-          (.call n%"SubSerialization" [.field (.var n%"value") n%"point 2"]),
+          (.returnIfAbrupt (.call n%"SubSerialization" [.field (.var n%"value") n%"point 2"])),
         .set 0x03 (.field (.var n%"serialized") n%"P3")
-          (.call n%"SubSerialization" [.field (.var n%"value") n%"point 3"]),
+          (.returnIfAbrupt (.call n%"SubSerialization" [.field (.var n%"value") n%"point 3"])),
         .set 0x04 (.field (.var n%"serialized") n%"P4")
-          (.call n%"SubSerialization" [.field (.var n%"value") n%"point 4"]),
+          (.returnIfAbrupt (.call n%"SubSerialization" [.field (.var n%"value") n%"point 4"])),
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «TheDeserializationStepsOfDOMQuad» : Alg :=
   { id := n%"TheDeserializationStepsOfDOMQuad",
     clause := n%"structured-serialization/6",
     params := [{ name := n%"serialized" }, { name := n%"value" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of DOMQuad" (.prim .activeFunction []),
         .set 0x01 (.field (.var n%"value") n%"point 1")
-          (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P1"]),
+          (.returnIfAbrupt (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P1"])),
         .set 0x02 (.field (.var n%"value") n%"point 2")
-          (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P2"]),
+          (.returnIfAbrupt (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P2"])),
         .set 0x03 (.field (.var n%"value") n%"point 3")
-          (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P3"]),
+          (.returnIfAbrupt (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P3"])),
         .set 0x04 (.field (.var n%"value") n%"point 4")
-          (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P4"]),
+          (.returnIfAbrupt (.call n%"SubDeserialization" [.field (.var n%"serialized") n%"P4"])),
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «TheDeserializationStepsOfDOMMatrix» : Alg :=
   { id := n%"TheDeserializationStepsOfDOMMatrix",
     clause := n%"structured-serialization/8",
     params := [{ name := n%"serialized" }, { name := n%"value" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of DOMMatrixReadOnly" (.prim .activeFunction []),
         .if_ 0x01 (.is (.field (.var n%"serialized") n%"Is2D") (.lit (.bool true)))
           [
             .set 0x0101 (.field (.var n%"value") n%"m11 element")
@@ -169,9 +190,12 @@ def «TheSerializationStepsOfDOMMatrix» : Alg :=
   { id := n%"TheSerializationStepsOfDOMMatrix",
     clause := n%"structured-serialization/7",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of DOMMatrixReadOnly" (.prim .activeFunction []),
         .if_ 0x01 (.is (.field (.var n%"value") n%"is 2D") (.lit (.bool true)))
           [
             .set 0x0101 (.field (.var n%"serialized") n%"M11")

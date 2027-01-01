@@ -83,6 +83,13 @@ helper legacy-platform-object-ownpropertykeys: “in ascending numerical order�
   operation InAscendingNumericalOrder(numbers)
     return SortInAscendingOrder(numbers, steps(given a, b: if a < b then return true else return false))
 
+# Callback functions (§3.12).
+
+helper invoke-a-callback-function: “The _exceptionBehavior_ argument must be supplied if, and only if, _callable_'s return type is not a promise type. … Until call sites are updated to respect this, specifications which fail to provide a value here when it would be mandatory should be understood as supplying *"rethrow"*.”
+
+  operation TheExceptionBehaviorWhenNoneIsSaid(callable)
+    if WithoutAnnotations(callable.[[type]].[[return type]]).[[kind]] is ~promise type~ then return ~not supplied~ else return "rethrow"
+
 # Promises (§3.2.24.1). An IDL value of a promise type is a PromiseCapability Record, and its _T_ is in the field [[type parameter]], where the
 # declaration or the text that made it says one.
 

@@ -14,6 +14,7 @@ clause dom-quotaexceedederror-quotaexceedederror: The `new` `QuotaExceededError`
 clause idl-DOMException-derived-predefineds/2: Predefined `DOMException` derived interfaces
 
   operation QuotaExceededErrorSerializationSteps(value, serialized)
+    where called("serialization steps of QuotaExceededError")
     perform DOMExceptionSerializationSteps(value, serialized)
     set serialized.[[Quota]] = value.[[quota]]
     set serialized.[[Requested]] = value.[[requested]]
@@ -21,6 +22,7 @@ clause idl-DOMException-derived-predefineds/2: Predefined `DOMException` derived
 clause idl-DOMException-derived-predefineds/3: Predefined `DOMException` derived interfaces
 
   operation QuotaExceededErrorDeserializationSteps(value, serialized)
+    where called("deserialization steps of QuotaExceededError")
     perform DOMExceptionDeserializationSteps(value, serialized)
     set value.[[quota]] = serialized.[[Quota]]
     set value.[[requested]] = serialized.[[Requested]]

@@ -1,0 +1,10 @@
+# not yet: webkit
+# An asynchronous iterator of an interface has the class string `<interface> AsyncIterator` (Web IDL §3.7.10.2). WebKit has `<interface> Iterator`. Chromium 159.0.8154.112, Firefox 162.0.2 and
+# WebKit 27.2, Jan 1 2027.
+
+Object.prototype.toString.call(new ReadableStream().values())
+
+standard, chromium, firefox:
+"[object ReadableStream AsyncIterator]"
+webkit:
+"[object ReadableStream Iterator]"

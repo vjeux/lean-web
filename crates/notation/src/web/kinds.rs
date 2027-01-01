@@ -314,7 +314,24 @@ fn add_interfaces(world: &mut World, idl: &Idl, others: &BTreeMap<String, String
             algorithm.given[0] = Some(Ty::Object(of));
         }
     }
+    // “Their deserialization steps, given _serialized_ and _value_, are”: a text describes them for an interface and has a name of its own for them (`where called("… of X")`). The object is
+    // the parameter that every one of the four calls _value_ (HTML §2.7.1, §2.7.2).
+    for (name, algorithm) in others {
+        if let Some((what, of)) = name.rsplit_once(" of ")
+            && OF_PASSING.contains(&what)
+            && let Some((of, _)) = world.above.get_key_value(of)
+            && let Some(algorithm) = world.algorithms.get_mut(algorithm.as_str())
+        {
+            for at in (0..algorithm.params.len()).filter(|at| algorithm.params[*at].0 == "value") {
+                algorithm.given[at] = Some(flow::either(algorithm.given[at].take(), Ty::Object(of)));
+            }
+        }
+    }
 }
+
+/// The steps that a text describes for an interface whose objects can be passed to another realm (HTML §2.7.1, §2.7.2).
+const OF_PASSING: &[&str] =
+    &["serialization steps", "deserialization steps", "transfer steps", "transfer-receiving steps"];
 
 /// What stops in a text, by the doubt, the rule and what is wrong.
 #[derive(Default)]

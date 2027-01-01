@@ -26,9 +26,12 @@ def «SerializeAGPUPipelineError» : Alg :=
   { id := n%"SerializeAGPUPipelineError",
     clause := n%"pipelines/2",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"serialization steps of GPUPipelineError" (.prim .activeFunction []),
         .perform 0x01
           (.call n%"DOMExceptionSerializationSteps" [.var n%"value", .var n%"serialized"]),
         .return_ 0x02 (.lit (.enum n%"unused"))] }
@@ -37,9 +40,12 @@ def «DeserializeAGPUPipelineError» : Alg :=
   { id := n%"DeserializeAGPUPipelineError",
     clause := n%"pipelines/3",
     params := [{ name := n%"value" }, { name := n%"serialized" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"deserialization steps of GPUPipelineError" (.prim .activeFunction []),
         .perform 0x01
           (.call n%"DOMExceptionDeserializationSteps" [.var n%"value", .var n%"serialized"]),
         .return_ 0x02 (.lit (.enum n%"unused"))] }

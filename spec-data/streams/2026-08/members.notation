@@ -1,0 +1,6 @@
+# The steps of a member whose header `web whole` can't make.
+
+clause ts-default-controller-error: The `error`(_e_) method steps are:
+
+  operation TransformStreamDefaultController.error(thisObject, optional e)
+    perform ? TransformStreamDefaultControllerError(thisObject, e)

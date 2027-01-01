@@ -1743,6 +1743,14 @@ mod tests {
         let again = keep.replace("return node", "return Keep(node)");
         project.write("a/entries.notation", &format!("{ENTRIES}\n{again}"));
         assert_eq!(ask(BOOK).1, ["Keep"]);
+        // Web IDL calls one that its header gives a name for the Record of an interface (spec 020 FR2).
+        let by_web_idl =
+            keep.replace("Keep(node)\n", "Keep(node)\n    where called(\"keeping steps of Node\")\n");
+        project.write("a/entries.notation", &format!("{ENTRIES}\n{by_web_idl}"));
+        assert_eq!(ask(BOOK).1, none);
+        let names = project.with_book(BOOK, PAGE, |outside, web| declared::members_of(outside.library, web));
+        let names: Vec<(String, String)> = names.expect("they read").into_iter().collect();
+        assert_eq!(names, [("keeping steps of Node".to_string(), "Keep".to_string())]);
         // Something calls it now, so the line is wrong, and one without a definition or an operation is wrong as well.
         let called = ENTRIES.replace("    return RootOf(node)\n", "    return RootOf(Keep(node))\n");
         project.write("a/entries.notation", &format!("{called}\n{keep}"));
@@ -1755,6 +1763,30 @@ mod tests {
         assert!(wrong[0].contains("which no text has") && wrong[1].contains("no entry defines"), "{wrong:?}");
         assert!(Phrasebook::parse("[callers]\nKeep: top\n").is_err(), "the definition has no text");
         assert!(Phrasebook::parse("[callers]\nKeep: a#top\nKeep: a#root\n").is_err(), "it is there twice");
+    }
+
+    /// spec 004 FR25, spec 020 FR1: an internal method that a text gives its objects, `set object.[[CancelSteps]] = algorithm "…"`, is defined by the algorithms that it can be: what calls it
+    /// rests on all of them, and one that no text gives is missing.
+    #[test]
+    fn an_internal_method_of_a_text_is_its_algorithms() {
+        let project = Project::new("methods");
+        let of = |outside: &Outside, _: &Web| {
+            let method = |name: &str| (crate::calls::Sort::Internal, name.to_string());
+            let under = outside.names.under(&BTreeSet::from([method("CancelSteps")])).uses;
+            anyhow::Ok((
+                under,
+                outside.names.is_defined(&method("CancelSteps")),
+                outside.names.is_defined(&method("PullSteps")),
+            ))
+        };
+        let own = "helper nodes: the steps of a node, by its kind\n\n  operation GiveItsSteps(node)\n    set node.[[CancelSteps]] = algorithm \"RootOf\"\n\n\
+            helper nodes: and of another one\n\n  operation GiveItsOtherSteps(node)\n    if node is null then set node.[[CancelSteps]] = algorithm \"FindTheTop\"\n";
+        let without = project.with(PAGE, of).expect("they read");
+        assert!(!without.1 && !without.2);
+        project.write("a/entries.notation", &format!("{ENTRIES}\n{own}"));
+        let (under, is_there, is_another) = project.with(PAGE, of).expect("they read");
+        assert!(is_there && !is_another);
+        assert_eq!(under, BTreeSet::from(["a:root".to_string(), "a:top".to_string()]));
     }
 
     /// spec 004 FR25, spec 006 FR14: a block of IDL that the reader takes is written when its text has a transcription, and waits for that before; what has a

@@ -21,9 +21,9 @@ $a.[[response]]
   the result of ⟦compiling a potential WebAssembly response⟧(#compile-a-potential-webassembly-response) with $a using $b
 ? GetACopyOfTheBytesHeldByTheBufferSource($a)
   a ⟦copy of the bytes held by the buffer⟧(webidl#dfn-get-buffer-source-copy) $a
-SubDeserialization($a)
+? SubDeserialization($a)
   the ⟦sub-deserialization⟧(html#sub-deserialization) of $a
-SubSerialization($a)
+? SubSerialization($a)
   the ⟦sub-serialization⟧(html#sub-serialization) of $a
 null
   null

@@ -6,6 +6,7 @@ import Web.Gen.Html.R202607.Program
 import Web.Gen.Fetch.R202612.Program
 import Web.Gen.Url.R202608.Program
 import Web.Gen.Encoding.R202612.Program
+import Web.Gen.Streams.R202608.Program
 import Web.Gen.CssSyntax3.R20261001.Program
 import Web.Gen.CssValues4.R20240312.Program
 import Web.Gen.Selectors4.R20260122.Program
@@ -160,6 +161,7 @@ import Web.Gen.Html.R202607.Declared
 import Web.Gen.Fetch.R202612.Declared
 import Web.Gen.Url.R202608.Declared
 import Web.Gen.Encoding.R202612.Declared
+import Web.Gen.Streams.R202608.Declared
 import Web.Gen.Geometry.R20251204.Declared
 import Web.Gen.CssMasking.R20210805.Declared
 import Web.Gen.FilterEffects.R20181218.Declared
@@ -188,6 +190,7 @@ def programs : List Program :=
     Web.Gen.Fetch.R202612.program,
     Web.Gen.Url.R202608.program,
     Web.Gen.Encoding.R202612.program,
+    Web.Gen.Streams.R202608.program,
     Web.Gen.CssSyntax3.R20261001.program,
     Web.Gen.CssValues4.R20240312.program,
     Web.Gen.Selectors4.R20260122.program,
@@ -346,6 +349,7 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.Fetch.R202612.Declared.declarations,
     Web.Gen.Url.R202608.Declared.declarations,
     Web.Gen.Encoding.R202612.Declared.declarations,
+    Web.Gen.Streams.R202608.Declared.declarations,
     Web.Gen.Geometry.R20251204.Declared.declarations,
     Web.Gen.CssMasking.R20210805.Declared.declarations,
     Web.Gen.FilterEffects.R20181218.Declared.declarations,
@@ -367,6 +371,7 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.Fetch.R202612.Declared.otherNames,
     Web.Gen.Url.R202608.Declared.otherNames,
     Web.Gen.Encoding.R202612.Declared.otherNames,
+    Web.Gen.Streams.R202608.Declared.otherNames,
     Web.Gen.Geometry.R20251204.Declared.otherNames,
     Web.Gen.CssMasking.R20210805.Declared.otherNames,
     Web.Gen.FilterEffects.R20181218.Declared.otherNames,
@@ -388,6 +393,7 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.Fetch.R202612.Declared.firstStates,
     Web.Gen.Url.R202608.Declared.firstStates,
     Web.Gen.Encoding.R202612.Declared.firstStates,
+    Web.Gen.Streams.R202608.Declared.firstStates,
     Web.Gen.Geometry.R20251204.Declared.firstStates,
     Web.Gen.CssMasking.R20210805.Declared.firstStates,
     Web.Gen.FilterEffects.R20181218.Declared.firstStates,

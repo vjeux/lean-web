@@ -1,0 +1,164 @@
+# The internal slots of the objects of this text, each from its table, in the table's order. Web IDL makes an object with all of them (`MakeAnObjectThatImplements`), since no slot can be added later (ECMA-262 §6.1.7.2).
+# A slot is undefined until a step sets it, as an internal slot of ECMA-262 is (§6.1.7.2), and the steps ask for that: “Assert: _stream_.[[controller]] is undefined.”
+
+helper rs-internal-slots: the table of a `ReadableStream`'s internal slots
+
+  fields ReadableStream
+    [[controller]]: (undefined | Object) default undefined
+    [[Detached]]: Boolean default false
+    [[disturbed]]: Boolean default false
+    [[reader]]: (undefined | Object) default undefined
+    [[state]]: ("readable" | "closed" | "errored") default "readable"
+    [[storedError]]: anything default undefined
+
+helper generic-reader-internal-slots: the table of the mixin `ReadableStreamGenericReader`
+
+  fields ReadableStreamGenericReader
+    [[closedPromise]]: (undefined | PromiseCapability Record) default undefined
+    [[stream]]: (undefined | Object with slot [[ReadableStream]]) default undefined
+
+helper default-reader-internal-slots: the table of a `ReadableStreamDefaultReader`
+
+  fields ReadableStreamDefaultReader
+    [[readRequests]]: List of read request default « »
+
+helper byob-reader-internal-slots: the table of a `ReadableStreamBYOBReader`
+
+  fields ReadableStreamBYOBReader
+    [[readIntoRequests]]: List of read into request default « »
+
+helper rs-default-controller-internal-slots: the table of a `ReadableStreamDefaultController`
+
+  fields ReadableStreamDefaultController
+    [[cancelAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[closeRequested]]: Boolean default false
+    [[pullAgain]]: Boolean default false
+    [[pullAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[pulling]]: Boolean default false
+    [[queue]]: List default « »
+    [[queueTotalSize]]: Number default 0𝔽
+    [[started]]: Boolean default false
+    [[strategyHWM]]: Number default 0𝔽
+    [[strategySizeAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[stream]]: (undefined | Object with slot [[ReadableStream]]) default undefined
+
+helper rbs-controller-internal-slots: the table of a `ReadableByteStreamController`
+
+  fields ReadableByteStreamController
+    [[autoAllocateChunkSize]]: (undefined | positive integer) default undefined
+    [[byobRequest]]: (null | Object with slot [[ReadableStreamBYOBRequest]]) default null
+    [[cancelAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[closeRequested]]: Boolean default false
+    [[pullAgain]]: Boolean default false
+    [[pullAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[pulling]]: Boolean default false
+    [[pendingPullIntos]]: List of pull into descriptor default « »
+    [[queue]]: List of readable byte stream queue entry default « »
+    [[queueTotalSize]]: Number default 0𝔽
+    [[started]]: Boolean default false
+    [[strategyHWM]]: Number default 0𝔽
+    [[stream]]: (undefined | Object with slot [[ReadableStream]]) default undefined
+
+helper rs-byob-request-internal-slots: the table of a `ReadableStreamBYOBRequest`
+
+  fields ReadableStreamBYOBRequest
+    [[controller]]: (undefined | Object with slot [[ReadableByteStreamController]]) default undefined
+    [[view]]: (null | Object) default null
+
+helper ws-internal-slots: the table of a `WritableStream`'s internal slots
+
+  fields WritableStream
+    [[backpressure]]: Boolean default false
+    [[closeRequest]]: (undefined | PromiseCapability Record) default undefined
+    [[controller]]: (undefined | Object with slot [[WritableStreamDefaultController]]) default undefined
+    [[Detached]]: Boolean default false
+    [[inFlightWriteRequest]]: (undefined | PromiseCapability Record) default undefined
+    [[inFlightCloseRequest]]: (undefined | PromiseCapability Record) default undefined
+    [[pendingAbortRequest]]: (undefined | pending abort request) default undefined
+    [[state]]: ("writable" | "closed" | "erroring" | "errored") default "writable"
+    [[storedError]]: anything default undefined
+    [[writer]]: (undefined | Object with slot [[WritableStreamDefaultWriter]]) default undefined
+    [[writeRequests]]: List of PromiseCapability Record default « »
+
+helper default-writer-internal-slots: the table of a `WritableStreamDefaultWriter`
+
+  fields WritableStreamDefaultWriter
+    [[closedPromise]]: (undefined | PromiseCapability Record) default undefined
+    [[readyPromise]]: (undefined | PromiseCapability Record) default undefined
+    [[stream]]: (undefined | Object with slot [[WritableStream]]) default undefined
+
+helper ws-default-controller-internal-slots: the table of a `WritableStreamDefaultController`
+
+  fields WritableStreamDefaultController
+    [[abortAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[abortController]]: (undefined | Object with slot [[AbortController]]) default undefined
+    [[closeAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[queue]]: List default « »
+    [[queueTotalSize]]: Number default 0𝔽
+    [[started]]: Boolean default false
+    [[strategyHWM]]: Number default 0𝔽
+    [[strategySizeAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[stream]]: (undefined | Object with slot [[WritableStream]]) default undefined
+    [[writeAlgorithm]]: (undefined | Abstract Closure) default undefined
+
+helper ts-internal-slots: the table of a `TransformStream`'s internal slots
+
+  fields TransformStream
+    [[backpressure]]: (undefined | Boolean) default undefined
+    [[backpressureChangePromise]]: (undefined | PromiseCapability Record) default undefined
+    [[controller]]: (undefined | Object with slot [[TransformStreamDefaultController]]) default undefined
+    [[Detached]]: Boolean default false
+    [[readable]]: (undefined | Object with slot [[ReadableStream]]) default undefined
+    [[writable]]: (undefined | Object with slot [[WritableStream]]) default undefined
+
+helper ts-default-controller-internal-slots: the table of a `TransformStreamDefaultController`
+
+  fields TransformStreamDefaultController
+    [[cancelAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[finishPromise]]: (undefined | PromiseCapability Record) default undefined
+    [[flushAlgorithm]]: (undefined | Abstract Closure) default undefined
+    [[stream]]: (undefined | Object with slot [[TransformStream]]) default undefined
+    [[transformAlgorithm]]: (undefined | Abstract Closure) default undefined
+
+helper readablestream-async-iterator-reader: what the iterators of a `ReadableStream` have: “Set _iterator_'s reader to _reader_” and “Set _iterator_'s prevent cancel to _preventCancel_” (§4.2.5)
+
+  fields ReadableStream async iterator
+    [[reader]]: Object with slot [[ReadableStreamDefaultReader]]
+    [[prevent cancel]]: Boolean
+
+helper value-with-size: “a value-with-size is a struct with the two items value and size”
+
+  fields value with size
+    [[value]]: anything
+
+helper value-with-size: the second of them, a Number (§2)
+
+  fields value with size
+    [[size]]: Number
+
+helper byte-length-queuing-strategy-size-function: “every global object _globalObject_ has an associated byte length queuing strategy size function”, and a count queuing strategy size function. A global object is a `Window`, a `WorkerGlobalScope` or a `WorkletGlobalScope`. The steps below give them their values when they are asked for, so they have none before
+
+  fields WindowOrWorkerGlobalScope
+    [[byte length queuing strategy size function]]: (null | Record) default null
+    [[count queuing strategy size function]]: (null | Record) default null
+
+helper count-queuing-strategy-size-function: the same of a worklet, whose global object does not include that mixin
+
+  fields WorkletGlobalScope
+    [[byte length queuing strategy size function]]: (null | Record) default null
+    [[count queuing strategy size function]]: (null | Record) default null
+
+helper blqs-internal-slots: “Instances of `ByteLengthQueuingStrategy` have a [[highWaterMark]] internal slot, storing the value given in the constructor.”
+
+  fields ByteLengthQueuingStrategy
+    [[highWaterMark]]: Number default 0𝔽
+
+helper cqs-internal-slots: “Instances of `CountQueuingStrategy` have a [[highWaterMark]] internal slot, storing the value given in the constructor.”
+
+  fields CountQueuingStrategy
+    [[highWaterMark]]: Number default 0𝔽
+
+helper generictransformstream-transform: “Any platform object that includes the `GenericTransformStream` mixin has an associated transform, which is an actual `TransformStream`.”
+
+  fields GenericTransformStream
+    [[transform]]: (undefined | Object with slot [[TransformStream]]) default undefined

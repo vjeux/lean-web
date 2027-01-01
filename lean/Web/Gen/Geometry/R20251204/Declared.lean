@@ -28,6 +28,13 @@ idl_fragment declarations :=
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=
   [
+    (n%"deserialization steps of DOMMatrix", n%"TheDeserializationStepsOfDOMMatrix"),
+    (n%"deserialization steps of DOMMatrixReadOnly", n%"TheDeserializationStepsOfDOMMatrix"),
+    (n%"deserialization steps of DOMPoint", n%"TheDeserializationStepsOfDOMPoint"),
+    (n%"deserialization steps of DOMPointReadOnly", n%"TheDeserializationStepsOfDOMPoint"),
+    (n%"deserialization steps of DOMQuad", n%"TheDeserializationStepsOfDOMQuad"),
+    (n%"deserialization steps of DOMRect", n%"TheDeserializationStepsOfDOMRect"),
+    (n%"deserialization steps of DOMRectReadOnly", n%"TheDeserializationStepsOfDOMRect"),
     (n%"get DOMMatrix.a", n%"get DOMMatrixReadOnly.a"),
     (n%"get DOMMatrix.b", n%"get DOMMatrixReadOnly.b"),
     (n%"get DOMMatrix.c", n%"get DOMMatrixReadOnly.c"),
@@ -53,7 +60,14 @@ def otherNames : List (Name × Name) :=
     (n%"get DOMPoint.w", n%"get DOMPointReadOnly.w"),
     (n%"get DOMPoint.x", n%"get DOMPointReadOnly.x"),
     (n%"get DOMPoint.y", n%"get DOMPointReadOnly.y"),
-    (n%"get DOMPoint.z", n%"get DOMPointReadOnly.z")]
+    (n%"get DOMPoint.z", n%"get DOMPointReadOnly.z"),
+    (n%"serialization steps of DOMMatrix", n%"TheSerializationStepsOfDOMMatrix"),
+    (n%"serialization steps of DOMMatrixReadOnly", n%"TheSerializationStepsOfDOMMatrix"),
+    (n%"serialization steps of DOMPoint", n%"TheSerializationStepsOfDOMPoint"),
+    (n%"serialization steps of DOMPointReadOnly", n%"TheSerializationStepsOfDOMPoint"),
+    (n%"serialization steps of DOMQuad", n%"TheSerializationStepsOfDOMQuad"),
+    (n%"serialization steps of DOMRect", n%"TheSerializationStepsOfDOMRect"),
+    (n%"serialization steps of DOMRectReadOnly", n%"TheSerializationStepsOfDOMRect")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

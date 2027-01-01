@@ -61,7 +61,7 @@ def «Abort» : Alg :=
           [
             .note 0x0400,
             .let_ 0x0400 n%"serializedError"
-              (.call n%"StructuredSerialize" [.var n%"fallbackError"])] [],
+              (.returnIfAbrupt (.call n%"StructuredSerialize" [.var n%"fallbackError"]))] [],
         .set 0x05 (.field (.var n%"controller") n%"serialized abort reason")
           (.var n%"serializedError"),
         .return_ 0x06 (.lit (.enum n%"unused"))] }

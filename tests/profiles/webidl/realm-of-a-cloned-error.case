@@ -1,0 +1,10 @@
+# not yet: chromium, firefox
+# “Let _prototype_ be %Error.prototype%” is that of the current Realm (HTML §2.7.6, step 21.1, with ECMA-262 §6.1.7.4), which is the one of the function that runs, where every other object is “in _targetRealm_”, that of *this*.
+# Chromium and Firefox take that one for errors, too. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+const there = newRealm(); structuredClone.call(there, new Error()) instanceof Error
+
+standard, webkit:
+true
+chromium, firefox:
+false

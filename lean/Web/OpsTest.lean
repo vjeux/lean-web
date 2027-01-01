@@ -100,9 +100,9 @@ def stopOf (op : Op M (State M)) (σ : M.Store) (s : State M) : Option Stop :=
   | _ => none
 
 /-- spec 004 FR17, spec 020 FR5: a task of a source or of a document that is not modeled stops the run and says so. A task without
-a document is runnable, and so is one of the page's document. -/
+a document is runnable, and so is one of each document of the page. -/
 theorem unknown_tasks_stop :
-    let page : State M := { document := some 7 }
+    let page : State M := { documents := [6, 7] }
     let queue (source : Name) (document : Value M) :=
       let (t, σ) := taskRecord document
       stopOf (appendToTaskQueue source t) σ page
@@ -388,7 +388,7 @@ theorem a_dom_exception_is_reported_by_its_slots :
 /-- spec 013 FR5: the page refers to the work that waits and to its document, so nothing that it still uses is garbage. -/
 theorem page_refers_to_its_work :
     let object (r : Ref) : Work M := ⟨.obj r, 0⟩
-    (({ tasks := [⟨object 1, n%"timer task source", 0⟩], microtasks := [object 2], document := some 4
+    (({ tasks := [⟨object 1, n%"timer task source", 0⟩], microtasks := [object 2], documents := [4]
         parallel := [{ object 3 with id := 0, since := 0, source := n%"timer task source", waiting := .time }] } :
       State M).values.flatMap (·.refs)) = [1, 2, 3, 4] := by decide +kernel
 

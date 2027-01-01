@@ -1,0 +1,49 @@
+clause rs-default-controller-desired-size: The `desiredSize` getter steps are:
+
+  operation get ReadableStreamDefaultController.desiredSize(thisObject)
+    return ! ReadableStreamDefaultControllerGetDesiredSize(thisObject)
+
+clause rs-default-controller-close: The `close()` method steps are:
+
+  operation ReadableStreamDefaultController.close(thisObject)
+    if ! ReadableStreamDefaultControllerCanCloseOrEnqueue(thisObject) is false then throw TypeError
+    perform ! ReadableStreamDefaultControllerClose(thisObject)
+
+clause rs-default-controller-enqueue: The `enqueue`(_chunk_) method steps are:
+
+  operation ReadableStreamDefaultController.enqueue(thisObject, optional chunk)
+    if ! ReadableStreamDefaultControllerCanCloseOrEnqueue(thisObject) is false then throw TypeError
+    perform ? ReadableStreamDefaultControllerEnqueue(thisObject, chunk)
+
+clause rs-default-controller-error: The `error`(_e_) method steps are:
+
+  operation ReadableStreamDefaultController.error(thisObject, optional e)
+    perform ! ReadableStreamDefaultControllerError(thisObject, e)
+
+clause rs-default-controller-private-cancel: [[CancelSteps]](_reason_) implements the [[CancelSteps]] contract. It performs the following steps:
+
+  operation CancelStepsOfADefaultController(thisObject, reason): normal | throw
+    perform ! ResetQueue(thisObject)
+    let result = ? thisObject.[[cancelAlgorithm]].(reason)
+    perform ! ReadableStreamDefaultControllerClearAlgorithms(thisObject)
+    return result
+
+clause rs-default-controller-private-pull: [[PullSteps]](_readRequest_) implements the [[PullSteps]] contract. It performs the following steps:
+
+  operation PullStepsOfADefaultController(thisObject, readRequest): normal | throw
+    let stream = thisObject.[[stream]]
+    if not #isEmpty(thisObject.[[queue]]) then
+      let chunk = ! DequeueValue(thisObject)
+      if thisObject.[[closeRequested]] is true and #isEmpty(thisObject.[[queue]]) then
+        perform ! ReadableStreamDefaultControllerClearAlgorithms(thisObject)
+        perform ! ReadableStreamClose(stream)
+      else perform ! ReadableStreamDefaultControllerCallPullIfNeeded(thisObject)
+      perform readRequest.[[chunk steps]].(chunk)
+    else
+      perform ! ReadableStreamAddReadRequest(stream, readRequest)
+      perform ! ReadableStreamDefaultControllerCallPullIfNeeded(thisObject)
+
+clause abstract-opdef-readablestreamdefaultcontroller-releasesteps: [[ReleaseSteps]]() implements the [[ReleaseSteps]] contract. It performs the following steps:
+
+  operation ReleaseStepsOfADefaultController(thisObject): normal | throw
+    return ~unused~

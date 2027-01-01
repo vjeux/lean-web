@@ -110,8 +110,8 @@ structure State (M : Model) where
   /-- the cause to go back to after the microtask checkpoint that is running -/
   resume     : Option CauseId := none
   page       : PageSource := {}
-  /-- the document of the page, once it is open -/
-  document   : Option Ref := none
+  /-- the documents of the page that are fully active, once they are open -/
+  documents  : List Ref := []
   /-- the user events the scenario still allows, each with how many times -/
   events     : List (UserEvent × Nat) := []
   server     : List Route := []

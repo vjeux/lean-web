@@ -38,7 +38,8 @@ clause initialize-an-imagedata-object: To initialize an `ImageData` object _imag
 clause the-imagedata-interface:imagedata-6: `ImageData` objects are serializable objects. Their serialization steps, given _value_ and _serialized_, are:
 
   operation TheImageDataInterfaceSerializationSteps(value, serialized)
-    set serialized.[[Data]] = SubSerialization(value.[[data]])
+    where called("serialization steps of ImageData")
+    set serialized.[[Data]] = ? SubSerialization(value.[[data]])
     set serialized.[[Width]] = value.[[width]]
     set serialized.[[Height]] = value.[[height]]
     set serialized.[[ColorSpace]] = value.[[colorSpace]]
@@ -47,7 +48,8 @@ clause the-imagedata-interface:imagedata-6: `ImageData` objects are serializable
 clause the-imagedata-interface:deserialization-steps: Their deserialization steps, given _serialized_, _value_, and _targetRealm_, are:
 
   operation TheImageDataInterfaceDeserializationSteps(serialized, value, targetRealm)
-    set value.[[data]] = SubDeserialization(serialized.[[Data]])
+    where called("deserialization steps of ImageData")
+    set value.[[data]] = ? SubDeserialization(serialized.[[Data]])
     set value.[[width]] = serialized.[[Width]]
     set value.[[height]] = serialized.[[Height]]
     set value.[[colorSpace]] = serialized.[[ColorSpace]]
@@ -56,17 +58,20 @@ clause the-imagedata-interface:deserialization-steps: Their deserialization step
 clause the-imagebitmap-interface:serialization-steps: Their serialization steps, given _value_ and _serialized_, are:
 
   operation TheImageBitmapInterfaceSerializationSteps(value, serialized)
+    where called("serialization steps of ImageBitmap")
     if value.[[bitmap]].[[origin-clean]] is false then return ThrowCompletion(NewDOMException("DataCloneError"))
     set serialized.[[BitmapData]] = CopyOfABitmap(value.[[bitmap]])
 
 clause the-imagebitmap-interface:deserialization-steps: Their deserialization steps, given _serialized_, _value_, and _targetRealm_, are:
 
   operation TheImageBitmapInterfaceDeserializationSteps(serialized, value, targetRealm)
+    where called("deserialization steps of ImageBitmap")
     set value.[[bitmap]] = serialized.[[BitmapData]]
 
 clause the-imagebitmap-interface:transfer-steps: Their transfer steps, given _value_ and _dataHolder_, are:
 
   operation TheImageBitmapInterfaceTransferSteps(value, dataHolder)
+    where called("transfer steps of ImageBitmap")
     if value.[[bitmap]].[[origin-clean]] is false then return ThrowCompletion(NewDOMException("DataCloneError"))
     set dataHolder.[[BitmapData]] = value.[[bitmap]]
     set value.[[bitmap]] = null
@@ -74,6 +79,7 @@ clause the-imagebitmap-interface:transfer-steps: Their transfer steps, given _va
 clause the-imagebitmap-interface:transfer-receiving-steps: Their transfer-receiving steps, given _dataHolder_ and _value_, are:
 
   operation TheImageBitmapInterfaceTransferReceivingSteps(dataHolder, value)
+    where called("transfer-receiving steps of ImageBitmap")
     set value.[[bitmap]] = dataHolder.[[BitmapData]]
 
 clause dom-createimagebitmap: The `createImageBitmap`(_image_, _options_) and `createImageBitmap`(_image_, _sx_, _sy_, _sw_, _sh_, _options_) methods, when invoked, must run these steps:

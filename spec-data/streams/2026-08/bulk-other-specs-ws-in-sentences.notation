@@ -1,0 +1,19 @@
+clause writablestream-error: To error a `WritableStream` _stream_ given a JavaScript value _e_,
+
+  operation ErrorAWritableStream(stream, e)
+    perform ! WritableStreamDefaultControllerErrorIfNeeded(stream.[[controller]], e)
+
+clause writablestreamdefaultwriter-set-up: To set up a newly-created-via-Web IDL `WritableStreamDefaultWriter` _writer_ for a `WritableStream` _stream_,
+
+  operation SetUpAWriter(writer, stream): normal | throw
+    perform ? SetUpWritableStreamDefaultWriter(writer, stream)
+
+clause writablestreamdefaultwriter-write-a-chunk: To write a chunk to a `WritableStreamDefaultWriter` _writer_, given a value _chunk_,
+
+  operation WriteAChunk(writer, chunk)
+    return ! WritableStreamDefaultWriterWrite(writer, chunk)
+
+clause writablestreamdefaultwriter-release: To release a `WritableStreamDefaultWriter` _writer_,
+
+  operation ReleaseAWritableStreamDefaultWriter(writer)
+    perform ! WritableStreamDefaultWriterRelease(writer)

@@ -1,0 +1,10 @@
+# not yet: chromium
+# The type of an underlying source is *"bytes"*, and any other string but *undefined* is a TypeError (Streams §4.2.3, Web IDL §3.2.18), as web-platform-tests asserts. Chromium throws a RangeError.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+new ReadableStream({ type: 'a' })
+
+standard, firefox, webkit:
+throws TypeError
+chromium:
+throws RangeError
