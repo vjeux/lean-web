@@ -300,9 +300,12 @@ def respond (request : Json) : Except String (IO Json) := do
       | "firefox" => pure (Encoders.StreamFormat.named, Encoders.Firefox.compress)
       | "webkit" => pure (Encoders.WebKit.named, Encoders.WebKit.compress)
       | other => .error s!"no encoder of `{other}`"
-    let some to := read (← request.get "to" Json.str?) | .error "no such format"
+    let name ← request.get "to" Json.str?
     let chunks ← items "chunks" Json.hex? request
-    return pure (.obj [("pieces", .arr ((compress to chunks).map fun all => .arr (all.map .ofHex)))])
+    let pieces ← if named = "firefox" ∧ name = "brotli" then pure (Encoders.Firefox.compressBrotli chunks) else match read name with
+      | some to => pure (compress to chunks)
+      | none => .error "no such format"
+    return pure (.obj [("pieces", .arr (pieces.map fun all => .arr (all.map .ofHex)))])
   | "decompress" =>
     let (read, decompress) ← match named with
       | "chromium" => pure (Encoders.StreamFormat.named, Decoders.Chromium.decompress)

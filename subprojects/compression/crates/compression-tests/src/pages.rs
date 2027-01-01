@@ -22,12 +22,15 @@ const STREAMS: [(&str, Format, &[Kind]); 4] = [
     ("brotli", Format::Brotli, &[Kind::Firefox]),
 ];
 
-/// The names of `CompressionStream` for its formats in the browsers whose encoders are here. Their decoders are here too, with their pieces.
+/// The names of `CompressionStream` for its formats in the browsers.
 const ENCODERS: [(Kind, &[&str]); 3] = [
     (Kind::Chromium, &["deflate", "deflate-raw", "gzip"]),
-    (Kind::Firefox, &["deflate", "deflate-raw", "gzip"]),
+    (Kind::Firefox, &["deflate", "deflate-raw", "gzip", "brotli"]),
     (Kind::Webkit, &["deflate", "deflate-raw", "gzip"]),
 ];
+
+/// Those for which the decoder of `DecompressionStream` is here with its pieces. For the others the library is asked what a stream decodes to.
+const WITH_PIECES: [&str; 3] = ["deflate", "deflate-raw", "gzip"];
 
 /// The names of codings, with a format whose streams are bodies in them.
 const CODINGS: [(&str, Format); 13] = [
@@ -384,9 +387,7 @@ impl compare::Sides for Sides {
     fn compare(&mut self, case: &Case) -> Result<Compared> {
         let theirs = self.page.ask(case)?;
         let format = case.format.as_deref().unwrap_or_default();
-        let has_pieces =
-            ENCODERS.iter().any(|(own, formats)| *own == self.page.kind && formats.contains(&format));
-        if case.to.is_some() || has_pieces {
+        if case.to.is_some() || WITH_PIECES.contains(&format) {
             let last = theirs.pieces.last().map_or(0, Vec::len);
             let ours = self.through(case)?.seen(self.page.kind, case.cut().len(), last);
             return Ok(written(&ours, &theirs));

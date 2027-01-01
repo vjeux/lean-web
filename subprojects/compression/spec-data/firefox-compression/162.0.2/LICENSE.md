@@ -1,17 +1,18 @@
-# Copyright and license of what is taken from Firefox and its copy of zlib-rs
+# Copyright and license of what is taken from Firefox and its copies of zlib-rs and Brotli
 
 These modules are ported from [Firefox](https://github.com/mozilla-firefox/firefox) 162.0.2, whose files `external.toml` pins as `firefox-compression`:
 
 - `Compression.Encoders.Zlib.Medium`, from `third_party/rust/zlib-rs/src/deflate/algorithm/medium.rs`, and what is only for it in `Compression.Encoders.Zlib.Deflate` (`Hash.rust`, `Chains.insertNew`, `State.touch`), from `deflate.rs` and
   `deflate/hash_calc.rs` there;
 - `Compression.Decoders.Firefox.isBegun` and `Compression.Decoders.Firefox.isInFastLoop`, from `third_party/rust/zlib-rs/src/inflate.rs`;
+- `Compression.Encoders.Brotli`, all of its modules, from `modules/brotli/enc/`;
 - all else of `Compression.Encoders.Firefox` and `Compression.Decoders.Firefox`, from `dom/compression/`.
 
 They are altered: written in Lean, without what Firefox doesn't ask for, with whole numbers in the place of the hardware's and with functions that give a new state in the place of memory that changes. What else is otherwise than there stands at the
 top of each module.
 
-They are under the notices and licenses below, and not under the MIT license of the rest of the repository: what is from zlib-rs is under the first, and the two files `Compression/Encoders/Firefox.lean` and `Compression/Decoders/Firefox.lean` are
-under the second.
+They are under the notices and licenses below, and not under the MIT license of the rest of the repository: what is from zlib-rs is under the first, what is from Brotli under the second, and the two files `Compression/Encoders/Firefox.lean` and
+`Compression/Decoders/Firefox.lean` are under the third.
 
 ## zlib-rs
 
@@ -34,6 +35,28 @@ freely, subject to the following restrictions:
    misrepresented as being the original software.
 
 3. This notice may not be removed or altered from any source distribution.
+
+## Brotli
+
+Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 ## Firefox
 

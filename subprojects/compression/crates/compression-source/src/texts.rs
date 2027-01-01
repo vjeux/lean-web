@@ -411,6 +411,20 @@ pub const TEXTS: &[Text] = &[
                     "FOR_GENERIC_HASHERS",
                     "MAX_ZOPFLI_LEN_QUALITY_10",
                     "kCompressFragmentTwoPassBlockSize",
+                    "kStaticDictionaryHashWords",
+                    "kStaticDictionaryHashLengths",
+                    "BROTLI_ENC_NUM_HASH_BUCKETS",
+                    "MAX_NUM_DELAYED_SYMBOLS",
+                    "BROTLI_MAX_STATIC_CONTEXTS",
+                    // Qualities of which the one that there is is none, and those from which on it is.
+                    "FAST_ONE_PASS_COMPRESSION_QUALITY",
+                    "FAST_TWO_PASS_COMPRESSION_QUALITY",
+                    "ZOPFLIFICATION_QUALITY",
+                    "MAX_QUALITY_FOR_STATIC_ENTROPY_CODES",
+                    "MIN_QUALITY_FOR_BLOCK_SPLIT",
+                    "MIN_QUALITY_FOR_NONZERO_DISTANCE_PARAMS",
+                    // Only the quality 4 and those below 10 ask how long the input is.
+                    "UpdateSizeHint",
                 ],
             ),
             (OF_A_FLUSH, &["BitWriter::align", "InjectBytePaddingBlock", "ProcessMetadata"]),
@@ -422,6 +436,8 @@ pub const TEXTS: &[Text] = &[
                     "MergeMatches",
                     "FindAllCompoundDictionaryMatches",
                     "LookupAllCompoundDictionaryMatches",
+                    "kSharedDictionaryMagic",
+                    "BrotliTrieInit",
                 ],
             ),
             (
@@ -432,6 +448,8 @@ pub const TEXTS: &[Text] = &[
                     "MapBase64RegionsToLiteralPositions",
                     "BROTLI_DEFAULT_MAX_BASE64_REGIONS",
                     "BROTLI_DEFAULT_MIN_BASE64_REGION_LEN",
+                    "BROTLI_DEFAULT_BASE64_MODE",
+                    "kIsBase64",
                 ],
             ),
             (
@@ -460,6 +478,13 @@ pub const TEXTS: &[Text] = &[
                     "CleanupZopfliCostModel",
                     "DestroyMetaBlockSplit",
                     "HasherSize",
+                    // The input is all there in Lean. How much of it the ring has shows in `RingBufferWrite`.
+                    "RingBufferInit",
+                    "RingBufferInitBuffer",
+                    "RingBufferWriteTail",
+                    "BrotliWriteBitsPrepareStorage",
+                    "MAX_HUFFMAN_TREE_SIZE",
+                    "CLUSTERS_PER_BATCH",
                     "BrotliDestroyBlockSplit",
                     "CleanupBlockEncoder",
                     "GetBrotliStorage",
@@ -509,8 +534,22 @@ pub const TEXTS: &[Text] = &[
                 ],
             ),
             (ITS_OWN_WORDS, &["third_party/rust/zlib-rs/src/lib.rs"]),
-            (OF_AN_ERROR, &["MAX_MEM_LEVEL"]),
-            (NOBODY_ASKS, &["State::detect_data_type", "Z_UNKNOWN"]),
+            (
+                OF_AN_ERROR,
+                &[
+                    "MAX_MEM_LEVEL",
+                    // What the parameters are held to, which the default ones keep to.
+                    "BROTLI_MIN_QUALITY",
+                    "BROTLI_MAX_QUALITY",
+                    "BROTLI_MIN_WINDOW_BITS",
+                    "BROTLI_MAX_WINDOW_BITS",
+                    "BROTLI_LARGE_MAX_WINDOW_BITS",
+                    "BROTLI_MIN_INPUT_BLOCK_BITS",
+                    "BROTLI_MAX_INPUT_BLOCK_BITS",
+                ],
+            ),
+            // `total_out` is a null pointer, and the mode for anything does what no mode does.
+            (NOBODY_ASKS, &["State::detect_data_type", "Z_UNKNOWN", "SetTotalOut", "BROTLI_DEFAULT_MODE"]),
             (
                 A_NAME,
                 &[
@@ -528,6 +567,12 @@ pub const TEXTS: &[Text] = &[
                     "BROTLI_MAKE_UINT64_T",
                     "EXPAND_CAT",
                     "CODE",
+                    // Each calls a function of every kind of hasher.
+                    "FOR_ALL_HASHERS",
+                    "INITIALIZE_",
+                    "PREPARE_",
+                    "INIT_",
+                    "BrotliEncoderEnsureStaticInit",
                 ],
             ),
         ],

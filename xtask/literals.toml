@@ -157,6 +157,8 @@
 "gzip-file" = "of our own questions to `lean-web-compression`: members one after the other, as RFC 1952 §2.2 has them in a file"
 
 [numbers]
+"2.3219280948873622" = "the logarithm of 5 to the base 2, as `kBrotliLog2Table` of Brotli's `enc/fast_log.c` has it, in the copy that Firefox has"
+"2.8073549220576042" = "the logarithm of 7 in the same table"
 "3141592653589793" = "π to 15 places behind the point, as many as a number of 64 bits keeps: for the cosine of ISO 32000-2, 13.6.3.2"
 "1599,1601,1610,1646,1647,1649,1749,1774,1775,1786,1788,1791,1791,1808,1808,1810,1839,1869" = "letters of Arabic and Syriac, from U+0620 to U+074D, as HarfBuzz 15.2.0 has them in the Universal engine"
 "3760,3762,3763,3773,3780,3792,3801,3804,3807" = "letters, digits and vowels of Lao, from U+0EB0 to U+0EDF, as HarfBuzz 15.2.0 has them in the Universal engine"
