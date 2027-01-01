@@ -800,9 +800,6 @@ long: passes, with more steps than a landing waits for
   staging/sm/misc/getter-setter-outerize-this.js [non-strict, strict]
   staging/sm/regress/regress-1507322-deep-weakmap.js [non-strict, strict]
 
-fail (after 13): Test262Error: 'ar' has numbering system 'arab' (runtime)
-  intl402/Locale/prototype/getNumberingSystems/selected-outputs.js [non-strict, strict]
-
 crash-release: out of memory
   staging/sm/RegExp/unicode-braced.js [non-strict, strict]
   staging/sm/RegExp/unicode-class-braced.js [non-strict, strict]

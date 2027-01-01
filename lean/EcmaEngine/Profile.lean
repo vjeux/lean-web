@@ -167,7 +167,7 @@ def test262 : Profile where
   limits := { v8.limits with tailCalls := true }
   operatorRoom := .v8
   annexB := true
-  corrections := [n%"caller-of-a-function", n%"data-view-out-of-bounds", n%"limit-of-an-iterator", n%"loaded-modules-of-a-realm", n%"no-tests-of-captured-stacks",
+  corrections := [n%"caller-of-a-function", n%"data-view-out-of-bounds", n%"intl-native-numbering-systems", n%"limit-of-an-iterator", n%"loaded-modules-of-a-realm", n%"no-tests-of-captured-stacks",
     n%"own-caller-of-a-function", n%"promise-try-without-a-wrap"]
   callers := .spidermonkey
   nativeTexts := .standard

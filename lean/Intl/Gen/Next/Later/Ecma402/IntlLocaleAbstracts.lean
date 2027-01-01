@@ -290,9 +290,23 @@ def «NumberingSystemsOfLocale» : Alg :=
                   .field (.lit (.intrinsic n%"Intl.NumberFormat")) n%"LocaleData",
                   .var n%"foundLocale"]),
             .let_ 0x0303 n%"numberingSystems" (.field (.var n%"foundLocaleData") n%"nu"),
-            .let_ 0x0304 n%"list" (.list [.index (.var n%"numberingSystems") (.lit (.math 0 1))])]
+            .let_ 0x0304 n%"list" (.list [.index (.var n%"numberingSystems") (.lit (.math 0 1))]),
+            .if_ 0x0304 (.pred .has [.lit (.enum n%"intl-native-numbering-systems")])
+              [
+                .let_ 0x030401 n%"native" (.call n%"NativeNumberingSystem" [.var n%"foundLocale"]),
+                .if_ 0x030402
+                  (.not
+                    (.is (.var n%"native") (.index (.var n%"numberingSystems") (.lit (.math 0 1)))))
+                  [.act 0x03040200 .append [.var n%"native", .var n%"list"]] []] []]
           [.let_ 0x0401 n%"list" (.list [.lit (.string u%"latn")])],
         .return_ 0x05 (.call n%"CreateArrayFromList" [.var n%"list"])] }
+
+def «NativeNumberingSystem» : Alg :=
+  { id := n%"NativeNumberingSystem",
+    clause := n%"sec-numberingsystemsoflocale",
+    params := [{ name := n%"locale", type := .string }],
+    returns := .string,
+    body := .hostDefined }
 
 def «TimeZonesOfLocale» : Alg :=
   { id := n%"TimeZonesOfLocale",

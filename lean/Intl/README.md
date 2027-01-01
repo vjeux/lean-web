@@ -96,6 +96,7 @@ open Ecma Ecma.Notation
 - `Implementation.lean`: what one brings, the data of the locales, the time zones and what a profile chooses, as one value.
 - `Answers/`: what it answers to each operation that ECMA-402 leaves to it, by the parts of the text, as functions of the arguments and the store of a run; `Model.lean` is the model of ECMA-262 with these.
 - `RealmTest.lean`: the 23 objects of a new realm are what the text says of them.
+- `CorrectionsTest.lean`: what a profile does otherwise than the text, by the names of its corrections.
 - `TextTest.lean`: the constructors, prototypes, slots and Records of the generated program are as the sentences of the text say.
 - `Zones/`: the lines of the time zone database (`Source`), when a zone changes its clocks (`Transitions`), its names (`Database`), what an implementation answers to the operations of ECMA-262 and Temporal with them (`Answers`), and which version and names each engine has (`Profiles`). `Zones/Gen/` has the lines of each version; `cargo run -p tzdb -- gen` writes them. `Compiled` reads the files that `zic` makes of these lines (RFC 9636) and the rules of `TZ`, and says what a clock of a machine shows: Node has it for the time in a report.
 - `ZonesTest.lean`: the examples of the manual of `zic`, and that every line of the database is read. `CompiledTest.lean`: the five files of RFC 9636, files that break one of its rules each, and the examples of the manual `tzset`.

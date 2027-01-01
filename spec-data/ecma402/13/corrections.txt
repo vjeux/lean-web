@@ -1,5 +1,5 @@
 # What is generated differently from how ECMA-402 writes it (docs/notation.md, "Corrections"). Each has a page in docs/spec-issues/. Every profile that
-# has this text has them.
+# has this text has them, but for those with `#has`: these are for the profiles that have their name.
 
 correction intl-slips
   in sup-String.prototype.localeCompare String.prototype.localeCompare
@@ -408,3 +408,19 @@ correction intl-range-of-one-number
   becomes
     if xp.[[FormattedString]] is yp.[[FormattedString]] and HasCategoryOfPair(pluralRules.[[Locale]]) is false then
       return xp.[[PluralCategory]]
+
+# What test262 asks for and no engine does, for its profile alone.
+
+correction intl-native-numbering-systems
+  in sec-numberingsystemsoflocale
+  adds
+    implementation operation NativeNumberingSystem(locale: String): String
+
+correction intl-native-numbering-systems
+  in sec-numberingsystemsoflocale NumberingSystemsOfLocale
+  step 3.4 #f7c717f1a55e117c
+  becomes
+    let list = « numberingSystems[0] »
+    if #has(~intl-native-numbering-systems~) then
+      let native = NativeNumberingSystem(foundLocale)
+      if native is not numberingSystems[0] then #append(native, list)

@@ -34,12 +34,15 @@ theorem corrections_are_profile_parameters :
 /-- The corrections of which some step, function or production asks whether the profile has them: those of the edition, and of the texts that came after it, Temporal among them. -/
 def asked : List Name := Ecma.Gen.Es2026.corrections ++ Ecma.Gen.Es2026.AnnexB.Next.corrections ++ Ecma.Gen.Es2026.AnnexB.Next.Later.corrections
 
+/-- Those of which ECMA-402's steps ask, whose library stands on this one: `Intl.CorrectionsTest` holds this list to them. -/
+def askedByIntl : List Name := [n%"intl-native-numbering-systems"]
+
 /-- spec 002 FR1, spec 012 FR8: a profile lists only corrections whose steps ask for it, so a wrong name can not switch one off
 without a word, and each that asks is in some profile. What all four have needs no question, but for two: `strict-spec` keeps the text of the
 edition there, and `CallerTest` runs the steps of the text that has the other. -/
 theorem profiles_list_corrections_that_ask :
     let profiles := [Profile.v8, .spidermonkey, .javascriptcore, .test262]
-    profiles.all (fun p => p.corrections.all asked.contains) = true ∧
+    profiles.all (fun p => p.corrections.all fun c => asked.contains c || askedByIntl.contains c) = true ∧
     asked.all (fun c => profiles.any (·.corrections.contains c)) = true ∧
     asked.filter (fun c => profiles.all (·.corrections.contains c)) = [n%"loaded-modules-of-a-realm", n%"caller-of-a-function"] ∧
     Profile.strictSpec.corrections = [] := by

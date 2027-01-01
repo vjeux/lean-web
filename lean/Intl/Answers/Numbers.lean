@@ -2,6 +2,7 @@ import Intl.Answers.Values
 import Intl.Data.Gen.Currencies
 import Intl.Implementation
 import Intl.Numbers.Layout
+import Intl.Numbers.Samples
 
 /-!
 # Answers about numbers
@@ -283,8 +284,13 @@ def pluralCategoriesOf (I : Implementation) : Operation O
 /-- `HasCategoryOfPair ( _locale_ )`: whether the ends of a range that are one number have the category of the pair of their categories, as any others: so it is in every engine (`intl-range-of-one-number`). -/
 def hasCategoryOfPair (I : Implementation) : Operation O := fun _ => .pure (.bool I.asIcu)
 
+/-- `NativeNumberingSystem ( _locale_ )`: the system with the native digits of a locale, which test262 wants beside the one that the locale has by default (`intl-native-numbering-systems`). -/
+def nativeNumberingSystem (I : Implementation) : Operation O
+  | [locale] => orMissing n%"NativeNumberingSystem" (((textOf locale).bind (nameOfTag I)).map fun name => .text (systemFor I.toLocales name (some "native")))
+  | _ => .missing n%"NativeNumberingSystem"
+
 def ofNumbers (I : Implementation) : List (Name × Operation O) :=
-  [(n%"HasCategoryOfPair", hasCategoryOfPair I), (n%"FractionDigitsOf", fractionDigitsOf I), (n%"NumberSymbol", numberSymbol I), (n%"PatternPartsInLocale", patternPartsInLocale I),
+  [(n%"NativeNumberingSystem", nativeNumberingSystem I), (n%"HasCategoryOfPair", hasCategoryOfPair I), (n%"FractionDigitsOf", fractionDigitsOf I), (n%"NumberSymbol", numberSymbol I), (n%"PatternPartsInLocale", patternPartsInLocale I),
     (n%"CompactExponent", compactExponentOf I),
     (n%"GroupsOf", groupsOf I), (n%"InNumberingSystem", inNumberingSystem I), (n%"IndexOfApproximatelySign", fun _ => .pure (.math (.int 0))),
     (n%"ApproximationInLocale", approximationInLocale I), (n%"CollapseNumberRange", collapseNumberRange), (n%"RangeInLocale", rangeInLocale I), (n%"PluralRuleSelect", pluralRuleSelect I),
