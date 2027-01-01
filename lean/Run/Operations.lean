@@ -1,6 +1,7 @@
 import Protocol.Json
 import Run.Interfaces
 import Run.OperationsCss
+import Run.OperationsText
 import Std.Data.HashMap
 import Web.RealsRun
 
@@ -271,6 +272,7 @@ def ownAtoms : List Alg := ([
   (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
   (n%"TheColorOfTheBackgroundAt", [n%"element", n%"place"]), (n%"TheColorOfTheBordersAt", [n%"element", n%"place"]), (n%"TheColorOfTheContentAt", [n%"element", n%"block", n%"place"]),
   (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"ThePathOfABasicShape", [n%"shape", n%"referenceBox", n%"element"]), (n%"TheFillRuleOfABasicShape", [n%"shape"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"]),
+  (n%"LayOutAsIfAbsolutelyPositioned", [n%"parts", n%"inlineSize", n%"blockSize"]),
   (n%"TheInlineBoxInAnInfinitelyWideLineBox", [n%"text", n%"language", n%"properties", n%"faces"]), (n%"TheFontFaceSetOf", [n%"source"])] : List (Name × List Name)).map fun (id, params) => atomic id params
 
 
@@ -363,25 +365,42 @@ def rulesFor (σ : M.Store) (element : Value M) : List (String × String × Bool
 
 /-! ### Markup -/
 
-/-- The tree of some markup: elements with double or single quotes around the values of attributes, and text. An element without a prefix is SVG's, below `foreignObject` HTML's. -/
-partial def treesOf (cs : List Char) (space : String) : List CV × List Char :=
+/-- A text with what its character references stand for. -/
+def unescaped (text : String) : String := match text.splitOn "&" with
+  | first :: more => first ++ String.join (more.map fun one => match one.splitOn ";" with
+    | name :: rest@(_ :: _) =>
+      let digits (base : Nat) (s : String) : Nat := s.toList.foldl (fun n c => base * n + (if c.isDigit then c.toNat - 48 else c.toLower.toNat - 87)) 0
+      let stands := if name.startsWith "#x" then some (Char.ofNat (digits 16 (name.drop 2).toString)) else if name.startsWith "#" then some (Char.ofNat (digits 10 (name.drop 1).toString))
+        else [("amp", '&'), ("lt", '<'), ("gt", '>'), ("quot", '"'), ("apos", '\'')].lookup name
+      match stands with | some c => c.toString ++ ";".intercalate rest | none => "&" ++ one
+    | _ => "&" ++ one)
+  | [] => ""
+
+/-- The tree of some markup: elements with double or single quotes around the values of attributes, and text. An element without a prefix is SVG's, below `foreignObject` HTML's. Comments are left out, and so is text of spaces alone but for what is
+in a `text`. -/
+partial def treesOf (cs : List Char) (space : String) (inText : Bool := false) : List CV × List Char :=
   match cs with
   | [] => ([], [])
   | '<' :: '/' :: r => ([], (r.dropWhile (· != '>')).drop 1)
+  | '<' :: '!' :: '-' :: '-' :: r => treesOf (behindAComment r) space inText
   | '<' :: r =>
     let name := String.ofList (r.takeWhile fun c => !isSpace c && c != '>' && c != '/')
     let (attributes, empty, r) := attributesIn (r.drop name.length) []
     let inside := if name == "foreignObject" then "http://www.w3.org/1999/xhtml" else if name == "svg" then "http://www.w3.org/2000/svg" else space
     let own := if name == "svg" then "http://www.w3.org/2000/svg" else space
-    let (children, r) := if empty then ([], r) else treesOf r inside
+    let (children, r) := if empty then ([], r) else treesOf r inside (inText || name == "text")
     let one : CV := .r "tree" [("namespace", .s own), ("local name", .s name), ("attributes", .l attributes), ("children", .l children)]
-    let (more, r) := treesOf r space
+    let (more, r) := treesOf r space inText
     (one :: more, r)
   | _ =>
     let text := cs.takeWhile (· != '<')
-    let (more, r) := treesOf (cs.drop text.length) space
-    if text.all isSpace then (more, r) else (.r "tree" [("data", .s (String.ofList text))] :: more, r)
+    let (more, r) := treesOf (cs.drop text.length) space inText
+    if text.all isSpace && !inText then (more, r) else (.r "tree" [("data", .s (unescaped (String.ofList text)))] :: more, r)
 where
+  behindAComment : List Char → List Char
+    | '-' :: '-' :: '>' :: r => r
+    | _ :: r => behindAComment r
+    | [] => []
   attributesIn (cs : List Char) (done : List CV) : List CV × Bool × List Char := match cs with
     | [] => (done.reverse, true, [])
     | '>' :: r => (done.reverse, false, r)
@@ -391,7 +410,7 @@ where
       match (cs.drop name.length) with
       | '=' :: q :: r =>
         let value := r.takeWhile (· != q)
-        attributesIn ((r.dropWhile (· != q)).drop 1) (given name (String.ofList value) :: done)
+        attributesIn ((r.dropWhile (· != q)).drop 1) (given name (unescaped (String.ofList value)) :: done)
       | r => attributesIn r (given name "" :: done)
   given (name value : String) : CV := match name.splitOn ":" with
     | ["xlink", own] => .r "attribute" [("namespace", .s "http://www.w3.org/1999/xlink"), ("namespace prefix", .s "xlink"), ("local name", .s own), ("value", .s value), ("element", .null)]
@@ -539,15 +558,6 @@ def defaultSize (σ : M.Store) (specified natural default : Value M) : Rat × Ra
 CSS makes the inline box that HTML's canvas measures and paints. Here it is one of characters in a row, in Ahem: the units of its em are 1000, its ascent is 800 and its descent 200, and every character is a square as large as the em but
 the few below, each with what its glyph has of the square. -/
 
-/-- What a character has in Ahem: its advance, and its shape by its left, lower, right and upper edge, in the units of the em. -/
-def glyphOfAhem (c : Char) : Rat × Option (Rat × Rat × Rat × Rat) := match c with
-  | ' ' | '\u00A0' | '\u2003' | '\u3000' => (1000, none)
-  | 'p' => (1000, some (0, -200, 1000, 0))
-  | 'É' => (1000, some (0, 0, 1000, 800))
-  | '\u2002' => (500, none)
-  | '\u200B' | '\u200C' | '\u200D' | '\uFEFF' => (0, none)
-  | _ => (1000, some (0, -200, 1000, 800))
-
 /-- The size in `20px Ahem`, and the values of `letter-spacing` and `word-spacing`, in pixels: `em` is of that size. -/
 def sizeOfFont (font : String) : Rat := ((tokensOf font).findSome? fun | .dim q u => if u.toLower == "px" then some q else none | _ => none).getD 10
 def spacing (size : Rat) (v : Value M) (σ : M.Store) : Rat := match ratOf v, ratOf (field σ n%"value" v) with
@@ -578,6 +588,129 @@ def inlineBoxOf (text : String) (properties : Value M) (σ : M.Store) : Value M 
   match refOf made with
   | some box => let (box, σ) := M.alloc σ n%"inline box" ([n%"left", n%"width", n%"ascent", n%"descent", n%"glyphs"].map (fun f => (f, M.field σ box f)) ++ [(n%"baselines", baselines)]); (.record box, σ)
   | none => (made, σ)
+
+/-! ### The layout of a text in lines -/
+
+/-- How far the baselines of Ahem are above its alphabetic one, in its em. The font names none of them: `hanging` and `mathematical` are at .8 and .5 of the ascent as in all three engines (CSS Inline Layout 3, A.2, leaves it to them), and the
+middle is at half of the height of an `x`, which is the ascent. -/
+def baselinesOfAhem : List (String × Rat) :=
+  [("alphabetic", 0), ("central", 3 / 10), ("middle", 4 / 10), ("hanging", 64 / 100), ("mathematical", 4 / 10), ("ideographic", -2 / 10), ("text-top", 8 / 10), ("text-bottom", -2 / 10)]
+
+section
+variable (styleOf : Value M → Option (Value M)) (σ : M.Store)
+
+def propertyOf (style : Value M) (name : String) : Value M := ((entryOf σ style name).map fun e => M.field σ e n%"value").getD .null
+def wordOf (style : Value M) (name : String) : String := match propertyOf σ style name with | .enum word => word.toString | v => stringOf v
+def fontSizeOf (style : Value M) : Rat := let v := propertyOf σ style "font-size"; ((ratOf v).or (ratOf (field σ n%"value" v))).getD 16
+/-- A length of a style in pixels, `em` and percentages of a size. -/
+def lengthIn (size whole : Rat) (v : Value M) : Option Rat := match v with
+  | .record _ => ((ratOf (field σ n%"percentage" v)).map (· / 100 * whole)).or ((ratOf (field σ n%"value" v)).map (· * size))
+  | v => ratOf v
+def lineHeightOf (style : Value M) : Rat := let size := fontSizeOf σ style; (lengthIn σ size size (propertyOf σ style "line-height")).getD size
+
+def isVertical (mode : String) : Bool := ["vertical-rl", "vertical-lr"].contains mode
+/-- The dominant baseline of an element, as `TheDominantBaselineOf` has it. -/
+def dominantOf (mode : String) (style : Value M) : String := match wordOf σ style "dominant-baseline" with
+  | "auto" => if isVertical mode && wordOf σ style "text-orientation" != "sideways" then "central" else "alphabetic"
+  | word => word
+def baselineIn (style : Value M) (name : String) : Rat := (baselinesOfAhem.lookup name).getD 0 * fontSizeOf σ style
+
+/-- How far the alignment point of an element's glyphs is above that of its `text`. With `alignment-baseline` its box has one of its baselines where the element around it has the same one (CSS Inline Layout 3, §4.2.2), and `baseline-shift`
+raises it: `sub` and `super` by the parts of the font's size that the text gives (§4.2.3). -/
+def heightAbove (mode : String) : Nat → Value M → Rat
+  | 0, _ => 0
+  | fuel + 1, element => if stringOf (field σ n%"local name" element) == "text" then 0 else match styleOf element, field σ n%"parent" element with
+    | some own, .obj up => match styleOf (.obj up) with
+      | none => 0
+      | some around =>
+        let base := heightAbove mode fuel (.obj up)
+        let aligned := match wordOf σ own "alignment-baseline" with
+          | "baseline" | "" => base
+          | name => base - baselineIn σ around (dominantOf σ mode around) + baselineIn σ around name - baselineIn σ own name + baselineIn σ own (dominantOf σ mode own)
+        aligned + match wordOf σ own "baseline-shift" with
+          | "sub" => -(fontSizeOf σ around) / 5
+          | "super" => fontSizeOf σ around / 3
+          | _ => (lengthIn σ (fontSizeOf σ own) (lineHeightOf σ own) (propertyOf σ own "baseline-shift")).getD 0
+    | _, _ => 0
+
+/-- The embeddings that `unicode-bidi` makes of the elements from the `text` to this one. -/
+def embeddingsAround : Nat → Value M → List (Bool × Bool)
+  | 0, _ => []
+  | fuel + 1, element => match styleOf element with
+    | none => []
+    | some own =>
+      let goesLeft := wordOf σ own "direction" == "rtl"
+      let here := match wordOf σ own "unicode-bidi" with
+        | "embed" | "isolate" => [(goesLeft, false)]
+        | "bidi-override" | "isolate-override" => [(goesLeft, true)]
+        | _ => []
+      match stringOf (field σ n%"local name" element), field σ n%"parent" element with
+      | "text", _ => here
+      | _, .obj up => embeddingsAround fuel (.obj up) ++ here
+      | _, _ => here
+
+def textStyleOf (mode : String) (element style : Value M) : TextStyle :=
+  let size := fontSizeOf σ style
+  let spacingOf (name : String) : Rat := (lengthIn σ size size (propertyOf σ style name)).getD 0
+  { size, letterSpacing := spacingOf "letter-spacing", wordSpacing := spacingOf "word-spacing", lineHeight := lineHeightOf σ style, collapse := wordOf σ style "white-space-collapse",
+    wraps := wordOf σ style "text-wrap-mode" != "nowrap", height := heightAbove styleOf σ mode 64 element, embeddings := embeddingsAround styleOf σ 64 element }
+
+/-- The `text` around an element in it. -/
+def textAround : Nat → Value M → Value M
+  | 0, element => element
+  | fuel + 1, element => if stringOf (field σ n%"local name" element) == "text" then element else match field σ n%"parent" element with | .obj up => textAround fuel (.obj up) | _ => element
+end
+
+/-- “Laid out as if it were an absolutely positioned element” (SVG 2, §11.5): the typographic characters of a text, from left to right and from the top to the bottom. -/
+def layoutOf (styleOf : Value M → Option (Value M)) (parts limit : Value M) (σ : M.Store) : Value M × M.Store :=
+  let given := (elems σ parts).flatMap fun part => (elems σ (field σ n%"characters" part)).map fun one => (one, field σ n%"style" part)
+  let element (one : Value M) : Value M := field σ n%"element" one
+  let text := (given.head?.map fun (one, _) => textAround σ 64 (element one)).getD .null
+  let whole := (styleOf text).getD .null
+  let mode := wordOf σ whole "writing-mode"
+  let unitOf (one : Value M) : Nat := match field σ n%"code units" one with | .str s => s.units.headD 0 | _ => 0
+  -- The two code units of one code point are one letter.
+  let pairs := given.foldl (init := ([] : List (List (Value M) × List Nat × Value M))) fun done (one, style) => match done with
+    | (own, [lead], around) :: more => if 0xD800 ≤ lead && lead < 0xDC00 && 0xDC00 ≤ unitOf one && unitOf one < 0xE000 then (own ++ [one], [lead, unitOf one], around) :: more else ([one], [unitOf one], style) :: done
+    | _ => ([one], [unitOf one], style) :: done
+  let letters : List (Letter (Value M)) := pairs.reverse.map fun (own, units, style) =>
+    { own, char := match units with
+        | [lead, trail] => Char.ofNat (0x10000 + (lead - 0xD800) * 0x400 + (trail - 0xDC00))
+        | units => Char.ofNat (units.headD 0xFFFD)
+      style := textStyleOf styleOf σ mode (element (own.headD .null)) style }
+  let placed := laidOut (textStyleOf styleOf σ mode text whole) (wordOf σ whole "direction" == "rtl") (ratOf limit) letters
+  let (made, σ) := (if mode == "sideways-lr" then placed.reverse else placed).foldl (init := (([] : List (Value M)), σ)) fun (made, σ) one =>
+    let (letter, style) := (one.letter, one.letter.style)
+    let unit := style.size / 1000
+    let own := (letter.own.head?.map element).getD .null
+    let corners : List (Rat × Rat) := if letter.isFeed then [] else match (glyphOfAhem letter.char).2 with
+      | some (left, lower, right, upper) => [(left * unit, -upper * unit), (right * unit, -upper * unit), (right * unit, -lower * unit), (left * unit, -lower * unit)]
+      | none => []
+    -- A closed subpath of SVG has the line that closes it.
+    let segments : List CV := corners.zipIdx.map (fun ((x, y), i) => .r "segment" [("kind", .e (if i == 0 then "point" else "line")), ("end", .l [.n x, .n y])]) ++
+      (corners.take 1).map fun (x, y) => .r "segment" [("kind", .e "line"), ("end", .l [.n x, .n y]), ("closes", .b true)]
+    let outline : CV := .r "path" [("subpaths", .l (if segments.isEmpty then [] else [.r "subpath" [("segments", .l segments), ("closed", .b true)]])), ("need new subpath", .b true)]
+    -- A letter of Chinese or Japanese stands upright in lines that go down, and others lie on their side (UAX #50).
+    let isUpright := isVertical mode && match wordOf σ ((styleOf own).getD .null) "text-orientation" with
+      | "upright" => true | "sideways" => false | _ => '\u2E80' ≤ letter.char && letter.char ≤ '\u9FFF'
+    let (baselines, σ) := mapOf (baselinesOfAhem.map fun (name, height) => (.enum (Name.ofString name), .math (.ofRat (height * style.size)))) σ
+    let (font, σ) := M.alloc σ n%"font" [(n%"ascent", .math (.ofRat (style.size * 4 / 5))), (n%"descent", .math (.ofRat (style.size / 5))), (n%"baselines", baselines)]
+    let (outline, σ) := make outline σ
+    let advance : Value M := .math (.ofRat letter.advance)
+    let (glyph, σ) := M.alloc σ n%"glyph" [(n%"font", .record font), (n%"orientation", .enum (if isUpright then n%"upright" else n%"sideways")), (n%"outline", outline), (n%"horizontal advance", advance), (n%"vertical advance", advance)]
+    let (glyphs, σ) := list [.record glyph] σ
+    let (characters, σ) := list letter.own σ
+    let (x, y) := match mode with
+      | "vertical-rl" | "sideways-rl" => (style.height - one.across, one.along)
+      | "vertical-lr" => (one.across + style.height, one.along)
+      | "sideways-lr" => (one.across - style.height, -one.along)
+      | _ => (one.along, one.across - style.height)
+    let (r, σ) := M.alloc σ n%"typographic character" [(n%"characters", characters), (n%"glyphs", glyphs), (n%"element", own), (n%"x", .math (.ofRat x)), (n%"y", .math (.ofRat y)), (n%"starts a line", .bool one.startsALine),
+      (n%"is from right to left", .bool letter.goesLeft), (n%"horizontal advance", advance), (n%"vertical advance", advance), (n%"kerning", .math (.ofRat 0))]
+    (.record r :: made, σ)
+  let (all, σ) := list made.reverse σ
+  let (r, σ) := M.alloc σ n%"text layout" [(n%"typographic characters", all)]
+  (.record r, σ)
 
 /-! ### The operations -/
 
@@ -650,7 +783,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | _, _ => halt (.stuck alg 0 n%"no place")
   | n%"Operations.Keep", [.obj element, style] => give (.enum n%"unused") σ { s with styles := s.styles.insert element (style, momentOf σ (.obj element)) }
   /- The value is a computed one, or the text of an attribute, which is declared as another one is. -/
-  /- What `getComputedStyle()` shows: a number of a length has the unit that it stands for (SVG 2, §13.5.2), and a `letter-spacing` of zero is `normal` (CSS Text 3, §7.2). -/
+  /- What `getComputedStyle()` shows: a number of a length has the unit that it stands for (SVG 2, §13.5.3), and a `letter-spacing` of zero is `normal` (CSS Text 3, §7.2). -/
   | n%"Operations.TheResolvedLengthAsText", [name, v] =>
     let kind := ((properties.find? (·.1 == stringOf name)).map (·.2.2.2)).getD ""
     -- A length with another unit than pixels is shown by `SerializeACSSValue`.
@@ -755,6 +888,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | _, some q => value (.str (M.strLit (.ofString (decimal q ++ stringOf (field σ n%"unit" v)))))
     | none, none => halt (.unsupported alg)
   | n%"TheInlineBoxInAnInfinitelyWideLineBox", [text, _, properties, _] => made (inlineBoxOf (stringOf text) properties σ)
+  | n%"LayOutAsIfAbsolutelyPositioned", [parts, width, _] => made (layoutOf (fun | .obj element => s.styles[element]?.map (·.1) | _ => none) parts width σ)
   | n%"TheFontFaceSetOf", [_] => made (make (.r "Record" [("set entries", .l [])]) σ)
   | n%"ThePathOfABasicShape", [shape, box, _] => made (pathOfABasicShape shape box σ)
   | n%"TheFillRuleOfABasicShape", [shape] => value (.enum (match field σ n%"is evenodd" shape with | .bool true => n%"evenodd" | _ => n%"nonzero"))

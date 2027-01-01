@@ -243,47 +243,56 @@ def «TheShapeOfAChildOfAClipPath» : Alg :=
               .is (.call n%"IsAnSVGElementNamed" [.var n%"drawn", .lit (.string u%"text")])
                 (.lit (.bool false))]) [.return_ 0x0400 (.call n%"AnEmptyShape" [])] [],
         .if_ 0x05
-          (.not
-            (.is (.call n%"TheComputedValueOf" [.var n%"drawn", .lit (.string u%"visibility")])
-              (.lit (.enum n%"visible")))) [.return_ 0x0500 (.call n%"AnEmptyShape" [])] [],
-        .let_ 0x06 n%"rule"
-          (.call n%"TheComputedValueOf" [.var n%"drawn", .lit (.string u%"clip-rule")]),
-        .if_ 0x07 (.is (.call n%"IsAShape" [.var n%"drawn"]) (.lit (.bool true)))
+          (.and
+            [
+              .is (.call n%"IsAShape" [.var n%"drawn"]) (.lit (.bool true)),
+              .not
+                (.is (.call n%"TheComputedValueOf" [.var n%"drawn", .lit (.string u%"visibility")])
+                  (.lit (.enum n%"visible")))]) [.return_ 0x0500 (.call n%"AnEmptyShape" [])] [],
+        .if_ 0x06 (.is (.call n%"IsAShape" [.var n%"drawn"]) (.lit (.bool true)))
           [
-            .let_ 0x0700 n%"shape"
+            .let_ 0x0600 n%"shape"
               (.call n%"TheShapeOfAPath"
                 [
                   .call n%"TransformedPath"
                     [.call n%"TheEquivalentPathOf" [.var n%"drawn"], .var n%"place"],
-                  .var n%"rule"])]
+                  .call n%"TheComputedValueOf" [.var n%"drawn", .lit (.string u%"clip-rule")]])]
           [
-            .let_ 0x0700 n%"shape"
-              (.call n%"TheShapeOfATextInAClipPath" [.var n%"drawn", .var n%"place", .var n%"rule"])],
-        .return_ 0x08
+            .let_ 0x0600 n%"shape"
+              (.call n%"TheShapeOfATextInAClipPath" [.var n%"drawn", .var n%"place"])],
+        .return_ 0x07
           (.call n%"ClippedByItsOwnClipPath"
             [.var n%"shape", .var n%"child", .var n%"place", .var n%"seen"])] }
 
 def «TheShapeOfATextInAClipPath» : Alg :=
   { id := n%"TheShapeOfATextInAClipPath",
     clause := n%"ClipPathElement",
-    params := [{ name := n%"text" }, { name := n%"place" }, { name := n%"rule" }],
+    params := [{ name := n%"text" }, { name := n%"place" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"shape" (.call n%"AnEmptyShape" []),
-        .forEach 0x02 n%"chunk" (.call n%"TheChunksOf" [.var n%"text"])
+        .forEach 0x02 n%"node" (.call n%"TheTextNodesIn" [.var n%"text"])
           [
-            .set 0x0200 (.var n%"shape")
-              (.call n%"TheUnionOf"
-                [
-                  .var n%"shape",
-                  .call n%"TheShapeOfAPath"
-                    [
-                      .call n%"TransformedPath"
+            .let_ 0x0201 n%"element" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"]),
+            .if_ 0x0202
+              (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"visibility")])
+                (.lit (.enum n%"visible")))
+              [
+                .forEach 0x020201 n%"part" (.call n%"ThePaintedPartsOf" [.var n%"node"])
+                  [
+                    .set 0x02020100 (.var n%"shape")
+                      (.call n%"TheUnionOf"
                         [
-                          .call n%"TheEquivalentPathOfAChunk" [.var n%"chunk", .var n%"text"],
-                          .var n%"place"],
-                      .var n%"rule"]])],
+                          .var n%"shape",
+                          .call n%"TheShapeOfAPath"
+                            [
+                              .call n%"TransformedPath"
+                                [
+                                  .call n%"TheEquivalentPathOfAChunk" [.var n%"part"],
+                                  .var n%"place"],
+                              .call n%"TheComputedValueOf"
+                                [.var n%"element", .lit (.string u%"clip-rule")]]])]] []],
         .return_ 0x03 (.var n%"shape")] }
 
 def «ClippedByItsOwnClipPath» : Alg :=

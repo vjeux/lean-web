@@ -199,8 +199,7 @@ def «Fill» : Alg :=
             .set 0x0400 (.var n%"shape")
               (.record n%"Record" [n%"path", n%"rule"]
                 [
-                  .call n%"TheEquivalentPathOfAChunk"
-                    [.field (.var n%"layer") n%"chunk", .var n%"element"],
+                  .call n%"TheEquivalentPathOfAChunk" [.field (.var n%"layer") n%"chunk"],
                   .lit (.enum n%"nonzero")])] [],
         .return_ 0x05
           (.call n%"PaintedInside"
@@ -359,14 +358,19 @@ def «TheStrokeShapeOf» : Alg :=
             .set 0x0200 (.var n%"shape")
               (.call n%"ComputeTheShapeOfTheStroke" [.var n%"element", .lit (.enum n%"none")])]
           [
-            .forEach 0x0301 n%"chunk"
-              (.call n%"TheChunksOf" [.call n%"TheTextElementAround" [.var n%"element"]])
+            .forEach 0x0301 n%"node" (.call n%"TheTextNodesIn" [.var n%"element"])
               [
-                .set 0x030100 (.var n%"shape")
-                  (.call n%"TheUnionOf"
-                    [
-                      .var n%"shape",
-                      .call n%"ComputeTheShapeOfTheStroke" [.var n%"element", .var n%"chunk"]])]],
+                .if_ 0x030101
+                  (.is (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"]) (.var n%"element"))
+                  [
+                    .forEach 0x03010101 n%"part" (.call n%"ThePaintedPartsOf" [.var n%"node"])
+                      [
+                        .set 0x0301010100 (.var n%"shape")
+                          (.call n%"TheUnionOf"
+                            [
+                              .var n%"shape",
+                              .call n%"ComputeTheShapeOfTheStroke" [.var n%"element", .var n%"part"]])]]
+                  []]],
         .return_ 0x04 (.call n%"InUserSpaceAgain" [.var n%"shape", .var n%"element"])] }
 
 def «TheStrokeOf» : Alg :=
@@ -3136,24 +3140,32 @@ def «IsUnderThePointer» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"IsAGraphicsElement" [.var n%"element"]) (.lit (.bool false)))
-          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x01 n%"isText" (.call n%"IsATextContentElement" [.var n%"element"]),
         .if_ 0x02
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"a")])
+            (.lit (.bool true)))
+          [.set 0x0200 (.var n%"isText") (.call n%"IsWithinATextElement" [.var n%"element"])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"IsAGraphicsElement" [.var n%"element"]) (.lit (.bool false)),
+              .is (.var n%"isText") (.lit (.bool false))]) [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04
           (.or
             [
               .is (.call n%"IsARenderedElement" [.var n%"element"]) (.lit (.bool false)),
               .is (.call n%"IsClippedAway" [.var n%"element", .var n%"point"]) (.lit (.bool true))])
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .let_ 0x03 n%"place" (.call n%"ThePointInTheElement" [.var n%"element", .var n%"point"]),
-        .if_ 0x04 (.is (.call n%"IsATextContentElement" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0400 (.call n%"IsATextHit" [.var n%"element", .var n%"place"])] [],
-        .if_ 0x05
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .let_ 0x05 n%"place" (.call n%"ThePointInTheElement" [.var n%"element", .var n%"point"]),
+        .if_ 0x06 (.is (.var n%"isText") (.lit (.bool true)))
+          [.return_ 0x0600 (.call n%"IsATextHit" [.var n%"element", .var n%"place"])] [],
+        .if_ 0x07
           (.is
             (.call n%"IsAnSVGElementNamedOneOf"
               [.var n%"element", .list [.lit (.string u%"image"), .lit (.string u%"foreignObject")]])
             (.lit (.bool true)))
-          [.return_ 0x0500 (.call n%"IsAnImageHit" [.var n%"element", .var n%"place"])] [],
-        .return_ 0x06 (.call n%"IsAShapeHit" [.var n%"element", .var n%"place"])] }
+          [.return_ 0x0700 (.call n%"IsAnImageHit" [.var n%"element", .var n%"place"])] [],
+        .return_ 0x08 (.call n%"IsAShapeHit" [.var n%"element", .var n%"place"])] }
 
 def «EvokeTheWindowBehavior» : Alg :=
   { id := n%"EvokeTheWindowBehavior",
@@ -3364,9 +3376,14 @@ def «IsATextHit» : Alg :=
                 (.lit (.enum n%"none")),
               .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke")])
                 (.lit (.enum n%"none"))]) [.return_ 0x0400 (.lit (.bool false))] [],
-        .return_ 0x05
+        .if_ 0x05 (.is (.var n%"value") (.lit (.enum n%"bounding-box")))
+          [
+            .return_ 0x0500
+              (.call n%"IsInTheRectangle"
+                [.call n%"TheObjectBoundingBoxOf" [.var n%"element"], .var n%"place"])] [],
+        .return_ 0x06
           (.call n%"IsInTheShape"
-            [.call n%"TheShapeOfTheGlyphCellsOf" [.var n%"element"], .var n%"place"])] }
+            [.call n%"TheShapeOfItsOwnGlyphCells" [.var n%"element"], .var n%"place"])] }
 
 def «IsAnImageHit» : Alg :=
   { id := n%"IsAnImageHit",

@@ -755,7 +755,7 @@ let i = 0; let j = 0
   Let _i_ = 0 and _j_ = 0.
 while j < length
   While _j_ < _length_, do:
-if result[index + j].[[addressable]] is true then
+if IsAddressableByAnAttribute(result[index + j], TheDOMCharactersIn(text)) is true then
   If the *"addressable"* flag of _result_[_index_ + _j_] is true, then:
 if i < newCheckCount then set result[index + j].[[anchored chunk]] = true else set result[index + j].[[anchored chunk]] = false
   If _i_ < _newCheckCount_, then set the *"anchored chunk"* flag of _result_[_index_ + _j_] to true. Else set the flag to false.
@@ -963,9 +963,9 @@ set index = index + 1
   Set _index_ = _index_ + 1.
 let node = thisObject
   Let _node_ be the element or node upon which this method was called.
-if IsATextNode(node) is true then return #listLength(TheTextWithNormalizedWhitespaceOf(node))
+if IsATextNode(node) is true then return #stringLength(TheTextWithNormalizedWhitespaceOf(node))
   If _node_ is a DOM text node, return the length of the text content of _node_, after normalizing whitespace according to the value of the white-space property on its parent element.
-if IsAnElement(node) is true and IsANonRenderedElement(node) is true then return 0 else if IsAnElement(node) is true then return TheSumOf(MappedWith(TheChildNodesOf(node), steps(given child: return ? algorithm "SVGTextContentElement.getNumberOfChars".(child))))
+if IsAnElement(node) is true and IsANonRenderedElement(node) is true then return 0 else if IsAnElement(node) is true then return TheNumberOfCharsInTheChildrenOf(node)
   If _node_ is an Element: • If the element is not rendered (e.g., because the display property has the used value none), then return 0; • Otherwise, set _count_ to 0, and for each child of _node_: • Recursively call this algorithm and add the returned value to _count_. Return _count_.
 return 0
   For all other node types (e.g., DOM comments), return 0.

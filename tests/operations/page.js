@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,timing,markup,lists,sandwich").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,timing,markup,lists,sandwich,svgtext,textpictures").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -14,7 +14,7 @@ globalThis.svg = (markup) => {
 };
 Element.prototype.find = function (name) { return this.querySelector(name); };
 // The color at 7/18 of the width and 19/30 of the height of each pixel, of a picture that is drawn `fine` times as large: no edge of the cases goes through these points, so nothing is mixed there.
-let fine = 1;
+let fine = 1, ahem = "";
 globalThis.picture = async (element, width, height) => {
   const image = new Image();
   const copy = element.cloneNode(true);
@@ -26,11 +26,19 @@ globalThis.picture = async (element, width, height) => {
     const given = one.getAttribute(name) ?? initial;
     if (given !== null) one.setAttribute(name, given.split(/[ ,]+/).map((n) => n * fine).join(" "));
   }
+  // A picture has only the fonts that are in it.
+  const isWritten = ahem !== "" && copy.querySelector("text") !== null;
+  if (isWritten) copy.append(Object.assign(document.createElementNS("http://www.w3.org/2000/svg", "style"), { textContent: `@font-face { font-family: Ahem; src: url(${ahem}); }` }));
   image.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
   await image.decode();
   const canvas = new OffscreenCanvas(width * fine, height * fine);
   const context = canvas.getContext("2d");
   context.drawImage(image, 0, 0);
+  if (isWritten) {
+    await new Promise((done) => setTimeout(done, 40));
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0);
+  }
   const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
   const out = [];
   const [right, down] = fine === 1 ? [0, 0] : [17, 28];
@@ -102,9 +110,16 @@ globalThis.stacks = (around, tag, style) => {
 (async () => {
   const lines = [];
   // What is written in Ahem needs it beside this page: it is `resources/fonts/ahem.ttf` of Skia.
-  if (files.includes("text")) document.fonts.add(await new FontFace("Ahem", "url(ahem.ttf)").load());
+  const inAhem = ["text", "svgtext", "textpictures"];
+  let font = "";
+  if (files.some((file) => inAhem.includes(file))) {
+    document.fonts.add(await new FontFace("Ahem", "url(ahem.ttf)").load());
+    const bytes = new Uint8Array(await (await fetch("ahem.ttf")).arrayBuffer());
+    font = `data:font/ttf;base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""))}`;
+  }
   for (const file of files) {
     cases = [];
+    ahem = inAhem.includes(file) ? font : "";
     const source = await (await fetch(`${file}.js`)).text();
     try { new Function(source)(); } catch (e) { lines.push([file, "the script", `${e}`].join("\t")); }
     for (const [name, body] of cases) {

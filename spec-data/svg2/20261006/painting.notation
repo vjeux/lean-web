@@ -80,7 +80,7 @@ prose Definitions: The operation of painting the interior of a shape or the inte
     let paint = ThePaintOf(element, "fill")
     if paint.[[kind]] is ~none~ or CanBeFilled(element) is false then return canvas
     let shape = TheFilledShapeOf(element)
-    if layer has field [[chunk]] then set shape = Record { [[path]]: TheEquivalentPathOfAChunk(layer.[[chunk]], element), [[rule]]: ~nonzero~ }
+    if layer has field [[chunk]] then set shape = Record { [[path]]: TheEquivalentPathOfAChunk(layer.[[chunk]]), [[rule]]: ~nonzero~ }
     return PaintedInside(TheShapeOfAPath(shape.[[path]], shape.[[rule]]), paint, TheOpacityOfALayer(layer), canvas, element)
 
 prose SpecifyingFillPaint: The fill property paints the interior of the given graphical element. The area to be painted consists of any areas inside the outline of the shape. To determine the inside of the shape, all subpaths are considered, and the interior is determined according to the rules associated with the current value of the fill-rule property. The zero-width geometric outline of a shape is included in the area to be painted.
@@ -142,7 +142,9 @@ prose TermStrokeShape: The stroke shape of an element is the shape that is fille
     let shape = AnEmptyShape()
     if IsATextContentElement(element) is false then set shape = ComputeTheShapeOfTheStroke(element, ~none~)
     else
-      for each chunk in TheChunksOf(TheTextElementAround(element)) do set shape = TheUnionOf(shape, ComputeTheShapeOfTheStroke(element, chunk))
+      for each node in TheTextNodesIn(element)
+        if TheParentInTheRenderedTreeOf(node) is element then
+          for each part in ThePaintedPartsOf(node) do set shape = TheUnionOf(shape, ComputeTheShapeOfTheStroke(element, part))
     return InUserSpaceAgain(shape, element)
 
 prose SpecifyingStrokePaint: The stroke property paints along the outline of the given graphical element.
@@ -1111,10 +1113,12 @@ prose PointerEvents: If a target element for the pointer event exists, then the 
 prose hit-testing: Determining whether a pointer event results in a positive hit-test depends upon the position of the pointer, the size and shape of the graphics element, and the computed value of the pointer-events property on the element. The definition of the pointer-events property below describes the exact region that is sensitive to pointer events for a given type of graphics element.
 
   operation IsUnderThePointer(element, point)
-    if IsAGraphicsElement(element) is false then return false
+    let isText = IsATextContentElement(element)
+    if IsAnSVGElementNamed(element, "a") is true then set isText = IsWithinATextElement(element)
+    if IsAGraphicsElement(element) is false and isText is false then return false
     if IsARenderedElement(element) is false or IsClippedAway(element, point) is true then return false
     let place = ThePointInTheElement(element, point)
-    if IsATextContentElement(element) is true then return IsATextHit(element, place)
+    if isText is true then return IsATextHit(element, place)
     if IsAnSVGElementNamedOneOf(element, « "image", "foreignObject" ») is true then return IsAnImageHit(element, place)
     return IsAShapeHit(element, place)
 
@@ -1181,7 +1185,8 @@ prose PointerEventsProp: For text elements, hit-testing is performed on a charac
     if value is ~none~ then return false
     if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return false
     if value is one of (~visiblepainted~, ~painted~) and TheComputedValueOf(element, "fill") is ~none~ and TheComputedValueOf(element, "stroke") is ~none~ then return false
-    return IsInTheShape(TheShapeOfTheGlyphCellsOf(element), place)
+    if value is ~bounding-box~ then return IsInTheRectangle(TheObjectBoundingBoxOf(element), place)
+    return IsInTheShape(TheShapeOfItsOwnGlyphCells(element), place)
 
 prose PointerEventsProp: For raster images, hit-testing is performed on a whole-image basis (i.e., the rectangular area for the image is the determinant for whether the image receives the event):
 

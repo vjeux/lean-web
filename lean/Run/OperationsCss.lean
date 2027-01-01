@@ -320,7 +320,7 @@ def properties : List (String × String × Bool × String) := [
   ("font-size", "16px", true, "font-size"), ("font-weight", "400", true, "number"), ("font-kerning", "auto", true, "word"), ("font-family", "serif", true, "strings"), ("font-style", "normal", true, "word"),
   ("text-anchor", "start", true, "word"), ("text-align", "start", true, "word"), ("text-justify", "auto", true, "word"), ("text-decoration-line", "none", false, "words"),
   ("text-orientation", "mixed", true, "word"), ("writing-mode", "horizontal-tb", true, "word"), ("direction", "ltr", true, "word"), ("unicode-bidi", "normal", false, "word"),
-  ("white-space-collapse", "collapse", true, "word"), ("inline-size", "auto", false, "length"), ("letter-spacing", "normal", true, "length"), ("word-spacing", "normal", true, "length"),
+  ("white-space-collapse", "collapse", true, "word"), ("text-wrap-mode", "wrap", true, "word"), ("inline-size", "auto", false, "length"), ("letter-spacing", "normal", true, "length"), ("word-spacing", "normal", true, "length"),
   ("dominant-baseline", "auto", true, "word"), ("alignment-baseline", "baseline", false, "word"), ("baseline-shift", "0", false, "length"), ("glyph-orientation-vertical", "auto", true, "word"),
   ("accent-color", "auto", true, "word"), ("shape-inside", "none", false, "word"), ("shape-subtract", "none", false, "word"), ("line-height", "normal", true, "length"),
   ("z-index", "auto", false, "number or word"), ("translate", "none", false, "none or more"), ("rotate", "none", false, "none or more"), ("scale", "none", false, "none or more"), ("perspective", "none", false, "length"),
@@ -345,8 +345,9 @@ def wordsOfAProperty : List (String × String) := [
   ("pointer-events", "auto bounding-box visiblepainted visiblefill visiblestroke visible painted fill stroke all none"), ("object-fit", "fill contain cover none scale-down"), ("position", "static relative absolute sticky fixed"),
   ("font-kerning", "auto normal none"), ("font-style", "normal italic left right oblique"), ("text-anchor", "start middle end"), ("text-align", "start end left right center justify match-parent justify-all"), ("text-justify", "auto none inter-word inter-character ruby"),
   ("text-orientation", "mixed upright sideways"), ("direction", "ltr rtl"), ("unicode-bidi", "normal embed isolate bidi-override isolate-override plaintext"), ("writing-mode", "horizontal-tb vertical-rl vertical-lr sideways-rl sideways-lr lr lr-tb rl rl-tb tb tb-rl"),
-  ("white-space-collapse", "collapse discard preserve preserve-breaks preserve-spaces break-spaces"), ("dominant-baseline", "auto text-bottom alphabetic ideographic middle central mathematical hanging text-top"),
-  ("alignment-baseline", "baseline text-bottom alphabetic ideographic middle central mathematical text-top")]
+  ("white-space-collapse", "collapse discard preserve preserve-breaks preserve-spaces break-spaces"), ("text-wrap-mode", "wrap nowrap"),
+  ("dominant-baseline", "auto text-bottom alphabetic ideographic middle central mathematical hanging text-top text-before-edge text-after-edge"),
+  ("alignment-baseline", "baseline text-bottom alphabetic ideographic middle central mathematical text-top text-before-edge text-after-edge")]
 
 /-- The words that a property with a length or a number takes beside it (the same texts; CSS Sizing 3 for sizes). -/
 def wordsBesideALength : List (String × String) :=
@@ -365,7 +366,7 @@ def takesTheWord (name s : String) : Bool :=
 /-- The keywords that every property takes (CSS Cascading 5, §7.3). -/
 def wordsOfAll : List String := ["inherit", "initial", "unset", "revert", "revert-layer"]
 
-/-- Properties whose numbers and lengths can't be negative: a declaration of one is invalid (SVG 2, §13.5.2, §13.5.4, §13.5.6; of the geometry properties, §7, a negative one counts as the initial value, which SVG 2's own steps see to). -/
+/-- Properties whose numbers and lengths can't be negative: a declaration of one is invalid (SVG 2, §13.5.3, §13.5.5, §13.5.6; of the geometry properties, §7, a negative one counts as the initial value, which SVG 2's own steps see to). -/
 def isNegative : Tok → Bool
   | .num q | .pct q | .dim q _ => q < 0
   | _ => false
@@ -380,9 +381,11 @@ def sizeOfAWord (s : String) (above : Rat) : Option Rat := match s.toLower with
 def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Option CV :=
   let ts := tokensOf text
   if text.trimAscii.isEmpty then none else
-  let word (s : String) : CV := .e s.toLower
+  -- SVG 1.1's names for the edges of a text stand for those of CSS (SVG 2, §11.10.2.6).
+  let word (s : String) : CV := .e (match s.toLower with | "text-before-edge" => "text-top" | "text-after-edge" => "text-bottom" | s => s)
   let length : Tok → Option CV := fun
-    | .num q => if units || q == 0 then some (.n q) else none | .pct q => some (.pct q) | .dim q u => some (if u.toLower == "px" then .n q else .dim q u)
+    | .num q => if name == "line-height" then some (.pct (100 * q)) else if units || q == 0 then some (.n q) else none
+    | .pct q => some (.pct q) | .dim q u => some (if u.toLower == "px" then .n q else .dim q u)
     | .ident s => if takesTheWord name s then some (word s) else none | _ => none
   if ["stroke-width", "stroke-miterlimit", "stroke-dasharray", "font-size"].contains name && ts.any isNegative then none else
   match (properties.find? (·.1 == name)).map (·.2.2.2) with
@@ -412,7 +415,10 @@ def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Opti
     | "opacity", [.pct q] => some (.n (max 0 (min 1 (q / 100))))
     | "length", [t] => length t
     | "font-size", [.ident s] => (sizeOfAWord s above).map .n
-    | "font-size", [t] => length t
+    | "font-size", [t] => (length t).map fun
+      | .r "percentage" [(_, .n q)] => .n (q / 100 * above)
+      | .r "dimension" [(_, .n q), (_, .s u)] => if u.toLower == "em" then .n (q * above) else .r "dimension" [("value", .n q), ("unit", .s u)]
+      | v => v
     | "lengths", [.ident s] => length (.ident s)
     | "lengths", ts => (ts.filter fun | .comma => false | _ => true).mapM length |>.map .l
     | "pair", [a] => (length a).map fun v => .l [v, .pct 50]
@@ -459,9 +465,23 @@ def valueByGrammar (text grammar : String) : Option CV :=
   if grammar.startsWith "<'" && grammar.endsWith "'>" then propertyValue ((grammar.drop 2).dropEnd 2).toString text true else
   parsedBy text grammar
 
-/-- `mask: url(#m)` sets the longhands. -/
-def longhands (name value : String) : List (String × String) :=
-  if name == "mask" then [("mask-image", value)] else if name == "marker" then [("marker-start", value), ("marker-mid", value), ("marker-end", value)] else [(name, value)]
+/-- What a shorthand sets: `mask: url(#m)`, `marker`, the two of `white-space` that a text here is asked for (CSS Text 4, §3), and `glyph-orientation-vertical` of SVG 1.1, which sets `text-orientation` (CSS Writing Modes 4, §5.1.3). -/
+def longhands (name value : String) : List (String × String) := match name with
+  | "mask" => [("mask-image", value)]
+  | "marker" => [("marker-start", value), ("marker-mid", value), ("marker-end", value)]
+  | "white-space" => match value.trimAscii.toString.toLower with
+    | "normal" => [("white-space-collapse", "collapse"), ("text-wrap-mode", "wrap")]
+    | "pre" => [("white-space-collapse", "preserve"), ("text-wrap-mode", "nowrap")]
+    | "pre-wrap" => [("white-space-collapse", "preserve"), ("text-wrap-mode", "wrap")]
+    | "pre-line" => [("white-space-collapse", "preserve-breaks"), ("text-wrap-mode", "wrap")]
+    | "nowrap" => [("white-space-collapse", "collapse"), ("text-wrap-mode", "nowrap")]
+    | word => if wordsOfAll.contains word then [("white-space-collapse", word), ("text-wrap-mode", word)] else []
+  | "glyph-orientation-vertical" => match value.trimAscii.toString.toLower with
+    | "auto" => [("text-orientation", "mixed")]
+    | "0" | "0deg" => [("text-orientation", "upright")]
+    | "90" | "90deg" => [("text-orientation", "sideways")]
+    | _ => []
+  | _ => [(name, value)]
 
 /-- The declarations of a `style` attribute: names, values, and whether `!important` stands behind them. -/
 def allDeclarationsOf (style : String) : List (String × String × Bool) :=

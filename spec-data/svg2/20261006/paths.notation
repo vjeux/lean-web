@@ -495,10 +495,10 @@ prose DistanceAlongAPath: A *"moveto"* operation within a 'path' element is defi
 
 prose DistanceAlongAPath: Exact mathematics exist for computing distance along a path, but the formulas are highly complex and require substantial computation. It is recommended that authoring products and user agents employ algorithms that produce as precise results as possible; however, to accommodate implementation differences and to help distance calculations produce results that approximate author intent, the 'pathLength' attribute can be used to provide the author's computation of the total length of the path so that the user agent can scale distance-along-a-path computations by the ratio of 'pathLength' to the user agent's own computed value for total path length.
 
-  operation TheDistanceInTheAuthorsUnits(element, distance)
+  operation TheDistanceInTheAuthorsUnits(element, distance, length)
     let authors = TheAuthorsPathLengthOf(element)
     if authors is ~no length by the author~ then return distance
-    return ScaledByTheAuthor(distance, authors, TheComputedLengthOfThePathOf(element))
+    return ScaledByTheAuthor(distance, authors, length)
 
 prose PathLengthAttribute: The author's computation of the total length of the path, in user units. This value is used to calibrate the user agent's own distance-along-a-path calculations with that of the author. The user agent will scale all distance-along-a-path computations by the ratio of 'pathLength' to the user agent's own computed value for total path length. 'pathLength' potentially affects calculations for text on a path, motion animation and various stroke operations.
 
@@ -764,4 +764,3 @@ prose InterfaceSVGPointList: A SVGPoint object can be designated as read only, w
     return ~unused~
 
 # Conversion from the center parameterization to endpoints (the appendix on implementation).
-

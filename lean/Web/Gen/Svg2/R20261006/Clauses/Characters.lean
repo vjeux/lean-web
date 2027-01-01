@@ -7,20 +7,76 @@ namespace Web.Gen.Svg2.R20261006
 
 open Ecma Ecma.Notation
 
-def «TheCharactersIn» : Alg :=
-  { id := n%"TheCharactersIn",
-    clause := n%"TextLayoutAlgorithm",
+def «TheDOMCharactersIn» : Alg :=
+  { id := n%"TheDOMCharactersIn",
+    clause := n%"GlyphsMetrics",
     params := [{ name := n%"element" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"TheCharactersInTheElement" [.var n%"element"])] }
+    body := .steps
+      [
+        .let_ 0x01 n%"characters" (.list []),
+        .forEach 0x02 n%"node" (.call n%"TheTextNodesIn" [.var n%"element"])
+          [
+            .let_ 0x0201 n%"data" (.field (.var n%"node") n%"data"),
+            .forEach 0x0202 n%"index"
+              (.call n%"TheExclusiveRange" [.lit (.math 0 1), .prim .stringLength [.var n%"data"]])
+              [
+                .act 0x020200 .append
+                  [
+                    .record n%"Record"
+                      [n%"node", n%"element", n%"index", n%"code units", n%"global index"]
+                      [
+                        .var n%"node",
+                        .field (.var n%"node") n%"parent",
+                        .var n%"index",
+                        .call n%"CodeUnitSubstringByPositions"
+                          [
+                            .var n%"data",
+                            .var n%"index",
+                            .prim .add [.var n%"index", .lit (.math 1 1)]],
+                        .call n%"SizeOf" [.var n%"characters"]],
+                    .var n%"characters"]]],
+        .return_ 0x03 (.var n%"characters")] }
 
 def «TheNumberOfDOMCharactersIn» : Alg :=
   { id := n%"TheNumberOfDOMCharactersIn",
     clause := n%"TextLayoutAlgorithm",
     params := [{ name := n%"element" }],
     quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"SizeOf" [.call n%"TheDOMCharactersIn" [.var n%"element"]])] }
+
+def «TheCharactersWithTheirPlacesIn» : Alg :=
+  { id := n%"TheCharactersWithTheirPlacesIn",
+    clause := n%"TextLayoutAlgorithm",
+    params := [{ name := n%"text" }],
+    quantities := true,
     body := .steps
-      [.return_ 0x01 (.call n%"SizeOf" [.call n%"TheCharactersInTheElement" [.var n%"element"]])] }
+      [
+        .let_ 0x01 n%"information" (.call n%"TheSVGSpecificTextLayoutAlgorithm" [.var n%"text"]),
+        .let_ 0x02 n%"characters" (.call n%"TheDOMCharactersIn" [.var n%"text"]),
+        .forEach 0x03 n%"character" (.var n%"characters")
+          [
+            .let_ 0x0301 n%"index" (.field (.var n%"character") n%"global index"),
+            .let_ 0x0302 n%"one"
+              (.call n%"TheTypographicCharacterAt"
+                [.field (.var n%"text") n%"CSS layout", .var n%"index"]),
+            .set 0x0303 (.field (.var n%"character") n%"information")
+              (.call n%"ItemAt" [.var n%"information", .var n%"index"]),
+            .set 0x0304 (.field (.var n%"character") n%"typographic character") (.var n%"one"),
+            .set 0x0305 (.field (.var n%"character") n%"characters of the text")
+              (.var n%"characters"),
+            .if_ 0x0306
+              (.and
+                [
+                  .not (.is (.var n%"one") (.lit (.enum n%"none"))),
+                  .compare .eq
+                    (.field
+                      (.call n%"ItemAt" [.field (.var n%"one") n%"characters", .lit (.math 0 1)])
+                      n%"global index") (.var n%"index")])
+              [
+                .set 0x030600 (.field (.var n%"one") n%"information")
+                  (.call n%"ItemAt" [.var n%"information", .var n%"index"])] []],
+        .return_ 0x04 (.var n%"characters")] }
 
 def «TheNumberOfCharactersIn» : Alg :=
   { id := n%"TheNumberOfCharactersIn",
@@ -30,27 +86,6 @@ def «TheNumberOfCharactersIn» : Alg :=
     body := .steps
       [.return_ 0x01 (.call n%"SizeOf" [.call n%"TheAddressableCharactersIn" [.var n%"element"]])] }
 
-def «ThePlaceOfTheCharacter» : Alg :=
-  { id := n%"ThePlaceOfTheCharacter",
-    clause := n%"TSpanAttributes",
-    params := [{ name := n%"character" }, { name := n%"characters" }],
-    quantities := true,
-    body := .steps
-      [
-        .forEach 0x01 n%"index"
-          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"characters"]])
-          [
-            .if_ 0x0101
-              (.and
-                [
-                  .is (.field (.call n%"ItemAt" [.var n%"characters", .var n%"index"]) n%"node")
-                    (.field (.var n%"character") n%"node"),
-                  .compare .eq
-                    (.field (.call n%"ItemAt" [.var n%"characters", .var n%"index"]) n%"index")
-                    (.field (.var n%"character") n%"index")]) [.return_ 0x010100 (.var n%"index")]
-              []],
-        .return_ 0x02 (.lit (.enum n%"none"))] }
-
 def «TheCharacterBefore» : Alg :=
   { id := n%"TheCharacterBefore",
     clause := n%"TextLayoutPreMultiline",
@@ -58,18 +93,13 @@ def «TheCharacterBefore» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"characters"
-          (.call n%"TheCharactersInTheElement"
-            [.call n%"TheTextElementAround" [.field (.var n%"character") n%"element"]]),
-        .let_ 0x02 n%"place"
-          (.call n%"ThePlaceOfTheCharacter" [.var n%"character", .var n%"characters"]),
-        .if_ 0x03
-          (.or
+        .if_ 0x01 (.compare .eq (.field (.var n%"character") n%"global index") (.lit (.math 0 1)))
+          [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02
+          (.call n%"ItemAt"
             [
-              .is (.var n%"place") (.lit (.enum n%"none")),
-              .compare .eq (.var n%"place") (.lit (.math 0 1))]) [.return_ 0x0300 (.lit .null)] [],
-        .return_ 0x04
-          (.call n%"ItemAt" [.var n%"characters", .prim .sub [.var n%"place", .lit (.math 1 1)]])] }
+              .field (.var n%"character") n%"characters of the text",
+              .prim .sub [.field (.var n%"character") n%"global index", .lit (.math 1 1)]])] }
 
 def «TheCharacterWithTheIndex» : Alg :=
   { id := n%"TheCharacterWithTheIndex",
@@ -79,7 +109,7 @@ def «TheCharacterWithTheIndex» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"ItemAt" [.call n%"TheCharactersInTheElement" [.var n%"text"], .var n%"index"])] }
+          (.call n%"ItemAt" [.call n%"TheDOMCharactersIn" [.var n%"text"], .var n%"index"])] }
 
 def «TheGlobalIndexNumberOfTheFirstCharacterIn» : Alg :=
   { id := n%"TheGlobalIndexNumberOfTheFirstCharacterIn",
@@ -88,14 +118,15 @@ def «TheGlobalIndexNumberOfTheFirstCharacterIn» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"own" (.call n%"TheCharactersInTheElement" [.var n%"node"]),
-        .if_ 0x02 (.is (.call n%"HasNoItems" [.var n%"own"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.lit (.math 0 1))] [],
-        .return_ 0x03
-          (.call n%"ThePlaceOfTheCharacter"
-            [
-              .call n%"ItemAt" [.var n%"own", .lit (.math 0 1)],
-              .call n%"TheCharactersInTheElement" [.call n%"TheTextElementAround" [.var n%"node"]]])] }
+        .forEach 0x01 n%"character"
+          (.call n%"TheDOMCharactersIn" [.call n%"TheTextElementAround" [.var n%"node"]])
+          [
+            .if_ 0x0101
+              (.is
+                (.call n%"IsInclusiveDescendant"
+                  [.field (.var n%"character") n%"node", .var n%"node"]) (.lit (.bool true)))
+              [.return_ 0x010100 (.field (.var n%"character") n%"global index")] []],
+        .return_ 0x02 (.lit (.math 0 1))] }
 
 def «TheGlobalIndexNumberOfTheLastCharacterIn» : Alg :=
   { id := n%"TheGlobalIndexNumberOfTheLastCharacterIn",
@@ -120,12 +151,32 @@ def «TheIndexWithinAnElement» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"place"
-          (.call n%"ThePlaceOfTheCharacter"
-            [.var n%"character", .call n%"TheAddressableCharactersIn" [.var n%"element"]]),
-        .if_ 0x02 (.is (.var n%"place") (.lit (.enum n%"none")))
-          [.return_ 0x0200 (.lit (.math 0 1))] [],
-        .return_ 0x03 (.var n%"place")] }
+        .let_ 0x01 n%"characters" (.field (.var n%"character") n%"characters of the text"),
+        .return_ 0x02
+          (.call n%"SizeOf"
+            [
+              .mustBeNormal
+                (.apply
+                  (.closure true [] [n%"character", n%"characters", n%"element"]
+                    [
+                      .let_ 0x00 n%"the other there are" (.list []),
+                      .forEach 0x00 n%"other" (.var n%"characters")
+                        [
+                          .if_ 0x00
+                            (.and
+                              [
+                                .compare .lt (.field (.var n%"other") n%"global index")
+                                  (.field (.var n%"character") n%"global index"),
+                                .is
+                                  (.call n%"IsAddressableByAnAttribute"
+                                    [.field (.var n%"other") n%"information", .var n%"characters"])
+                                  (.lit (.bool true)),
+                                .is
+                                  (.call n%"IsInclusiveDescendant"
+                                    [.field (.var n%"other") n%"node", .var n%"element"])
+                                  (.lit (.bool true))])
+                            [.act 0x00 .append [.var n%"other", .var n%"the other there are"]] []],
+                      .return_ 0x00 (.var n%"the other there are")]) [])])] }
 
 def «TheIndexesOf» : Alg :=
   { id := n%"TheIndexesOf",
@@ -173,7 +224,7 @@ def «TheAnchoredChunksOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"slices" (.list []),
+        .let_ 0x01 n%"slices" (.call n%"MapOf" []),
         .let_ 0x02 n%"first" (.lit (.math 0 1)),
         .forEach 0x03 n%"index"
           (.call n%"TheExclusiveRange"
@@ -187,12 +238,94 @@ def «TheAnchoredChunksOf» : Alg :=
                     (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"anchored chunk")
                     (.lit (.bool true))])
               [
-                .act 0x030101 .append
-                  [
-                    .list [.var n%"first", .prim .sub [.var n%"index", .lit (.math 1 1)]],
-                    .var n%"slices"],
+                .perform 0x030101
+                  (.call n%"MapSet"
+                    [.var n%"slices", .var n%"first", .prim .sub [.var n%"index", .lit (.math 1 1)]]),
                 .set 0x030102 (.var n%"first") (.var n%"index")] []],
         .return_ 0x04 (.var n%"slices")] }
+
+def «TheAnchoredChunksWithinTheirPaths» : Alg :=
+  { id := n%"TheAnchoredChunksWithinTheirPaths",
+    clause := n%"TextLayoutAlgorithm",
+    params := [{ name := n%"text" }, { name := n%"result" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"slices" (.call n%"MapOf" []),
+        .forEach 0x03 n%"i" (.call n%"PairsOf" [.call n%"TheAnchoredChunksOf" [.var n%"result"]])
+          [
+            .lets 0x03 [n%"i", n%"j"] (.var n%"i"),
+            .let_ 0x0301 n%"first" (.var n%"i"),
+            .forEach 0x0302 n%"index"
+              (.call n%"TheRange" [.prim .add [.var n%"i", .lit (.math 1 1)], .var n%"j"])
+              [
+                .if_ 0x030201
+                  (.not
+                    (.is (.call n%"TheTextPathAround" [.var n%"text", .var n%"index"])
+                      (.call n%"TheTextPathAround" [.var n%"text", .var n%"first"])))
+                  [
+                    .perform 0x03020101
+                      (.call n%"MapSet"
+                        [
+                          .var n%"slices",
+                          .var n%"first",
+                          .prim .sub [.var n%"index", .lit (.math 1 1)]]),
+                    .set 0x03020102 (.var n%"first") (.var n%"index")] []],
+            .perform 0x0303 (.call n%"MapSet" [.var n%"slices", .var n%"first", .var n%"j"])],
+        .return_ 0x04 (.var n%"slices")] }
+
+def «BeginAtThePath» : Alg :=
+  { id := n%"BeginAtThePath",
+    clause := n%"TextLayoutAlgorithm",
+    params := [
+      { name := n%"node" },
+      { name := n%"result" },
+      { name := n%"resolveX" },
+      { name := n%"resolveY" },
+      { name := n%"horizontal" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"first" (.call n%"TheGlobalIndexNumberOfTheFirstCharacterIn" [.var n%"node"]),
+        .let_ 0x03 n%"own"
+          (.call n%"TheAddressableIndexesFrom"
+            [
+              .var n%"result",
+              .var n%"first",
+              .call n%"TheGlobalIndexNumberOfTheLastCharacterIn" [.var n%"node"]]),
+        .if_ 0x04 (.is (.call n%"HasNoItems" [.var n%"own"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.lit (.enum n%"unused"))] [],
+        .let_ 0x05 n%"along" (.var n%"resolveX"),
+        .let_ 0x06 n%"across" (.var n%"resolveY"),
+        .if_ 0x07 (.is (.var n%"horizontal") (.lit (.bool false)))
+          [
+            .set 0x0701 (.var n%"along") (.var n%"resolveY"),
+            .set 0x0702 (.var n%"across") (.var n%"resolveX")] [],
+        .forEach 0x08 n%"index" (.var n%"own")
+          [
+            .perform 0x0800
+              (.call n%"SetItemAt" [.var n%"across", .var n%"index", .lit (.enum n%"unspecified")])],
+        .perform 0x09
+          (.call n%"SetItemAt"
+            [.var n%"across", .call n%"ItemAt" [.var n%"own", .lit (.math 0 1)], .lit (.math 0 1)]),
+        .if_ 0x0A
+          (.is
+            (.call n%"ItemAt" [.var n%"along", .call n%"ItemAt" [.var n%"own", .lit (.math 0 1)]])
+            (.lit (.enum n%"unspecified")))
+          [
+            .perform 0x0A00
+              (.call n%"SetItemAt"
+                [
+                  .var n%"along",
+                  .call n%"ItemAt" [.var n%"own", .lit (.math 0 1)],
+                  .lit (.math 0 1)])] [],
+        .set 0x0B
+          (.field
+            (.call n%"ItemAt" [.var n%"result", .call n%"ItemAt" [.var n%"own", .lit (.math 0 1)]])
+            n%"anchored chunk") (.lit (.bool true)),
+        .return_ 0x0C (.lit (.enum n%"unused"))] }
 
 def «Point» : Alg :=
   { id := n%"Point",
@@ -255,7 +388,9 @@ def «TheVectorBetween» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .if_ 0x01 (.is (.var n%"point") (.lit (.enum n%"none")))
+          [.return_ 0x0100 (.call n%"Point" [.lit (.math 0 1), .lit (.math 0 1)])] [],
+        .return_ 0x02
           (.call n%"Point"
             [
               .prim .sub
@@ -323,7 +458,14 @@ def «TheTypographicCharacterPositionsOf» : Alg :=
     clause := n%"TextLayoutAlgorithm",
     params := [{ name := n%"text" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"TheCSSLayoutOf" [.var n%"text"])] }
+    body := .steps
+      [
+        .let_ 0x01 n%"layout" (.call n%"TheCSSLayoutOf" [.var n%"text"]),
+        .forEach 0x02 n%"one" (.field (.var n%"layout") n%"typographic characters")
+          [.set 0x0200 (.field (.var n%"one") n%"stretch") (.lit (.math 1 1))],
+        .set 0x03 (.field (.var n%"layout") n%"paths") (.call n%"MapOf" []),
+        .set 0x04 (.field (.var n%"text") n%"CSS layout") (.var n%"layout"),
+        .return_ 0x05 (.var n%"layout")] }
 
 def «TheTypographicCharacterAt» : Alg :=
   { id := n%"TheTypographicCharacterAt",
@@ -348,14 +490,10 @@ def «CorrespondsToATypographicCharacter» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"one" (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"index"]),
-        .if_ 0x02 (.is (.var n%"one") (.lit (.enum n%"none")))
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .if_ 0x03
-          (.compare .eq
-            (.field (.call n%"ItemAt" [.field (.var n%"one") n%"characters", .lit (.math 0 1)])
-              n%"global index") (.var n%"index")) [.return_ 0x0300 (.lit (.bool true))] [],
-        .return_ 0x04 (.lit (.bool false))] }
+        .if_ 0x01
+          (.is (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"index"])
+            (.lit (.enum n%"none"))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02 (.lit (.bool true))] }
 
 def «IsALaterCharacterOfATypographicCharacter» : Alg :=
   { id := n%"IsALaterCharacterOfATypographicCharacter",
@@ -381,12 +519,17 @@ def «IsAtTheBeginningOfALine» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"CorrespondsToATypographicCharacter" [.var n%"layout", .var n%"index"])
-            (.lit (.bool false))) [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02
-          (.field (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"index"])
-            n%"starts a line")] }
+        .let_ 0x01 n%"one" (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"index"]),
+        .if_ 0x02
+          (.or
+            [
+              .is (.var n%"one") (.lit (.enum n%"none")),
+              .not
+                (.is
+                  (.field
+                    (.call n%"ItemAt" [.field (.var n%"one") n%"characters", .lit (.math 0 1)])
+                    n%"global index") (.var n%"index"))]) [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03 (.field (.var n%"one") n%"starts a line")] }
 
 def «ThePositionOfTheTypographicCharacter» : Alg :=
   { id := n%"ThePositionOfTheTypographicCharacter",
@@ -396,9 +539,7 @@ def «ThePositionOfTheTypographicCharacter» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"one" (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"index"]),
-        .if_ 0x02 (.is (.var n%"one") (.lit (.enum n%"none")))
-          [.return_ 0x0200 (.call n%"Point" [.lit (.math 0 1), .lit (.math 0 1)])] [],
-        .return_ 0x03 (.call n%"Point" [.field (.var n%"one") n%"x", .field (.var n%"one") n%"y"])] }
+        .return_ 0x02 (.call n%"Point" [.field (.var n%"one") n%"x", .field (.var n%"one") n%"y"])] }
 
 def «TheAdvanceOfTheTypographicCharacterAt» : Alg :=
   { id := n%"TheAdvanceOfTheTypographicCharacterAt",
@@ -407,12 +548,30 @@ def «TheAdvanceOfTheTypographicCharacterAt» : Alg :=
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"one" (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"index"]),
+        .if_ 0x02 (.is (.var n%"one") (.lit (.enum n%"none"))) [.return_ 0x0200 (.lit (.math 0 1))]
+          [],
+        .if_ 0x03 (.is (.call n%"DoesTheAdvanceGoBackwards" [.var n%"one"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.prim .neg [.call n%"TheAdvanceOf" [.var n%"one"]])] [],
+        .return_ 0x04 (.call n%"TheAdvanceOf" [.var n%"one"])] }
+
+def «DoesTheAdvanceGoBackwards» : Alg :=
+  { id := n%"DoesTheAdvanceGoBackwards",
+    clause := n%"TextLayoutAlgorithm",
+    params := [{ name := n%"one" }],
+    quantities := true,
+    body := .steps
+      [
         .if_ 0x01
-          (.is (.call n%"CorrespondsToATypographicCharacter" [.var n%"layout", .var n%"index"])
-            (.lit (.bool false))) [.return_ 0x0100 (.lit (.math 0 1))] [],
-        .return_ 0x02
-          (.call n%"TheAdvanceOf"
-            [.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"index"]])] }
+          (.not
+            (.is
+              (.call n%"TheBlockFlowDirectionOf"
+                [.call n%"TheTextElementAround" [.field (.var n%"one") n%"element"]])
+              (.lit (.enum n%"sideways-lr"))))
+          [.return_ 0x0100 (.field (.var n%"one") n%"is from right to left")] [],
+        .if_ 0x02 (.is (.field (.var n%"one") n%"is from right to left") (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03 (.lit (.bool true))] }
 
 def «TheNumberOfTypographicCharactersIn» : Alg :=
   { id := n%"TheNumberOfTypographicCharactersIn",
@@ -421,20 +580,32 @@ def «TheNumberOfTypographicCharactersIn» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"count" (.call n%"SizeOf" [.var n%"resolved"]),
-        .forEach 0x02 n%"character" (.call n%"TheAddressableCharactersIn" [.var n%"node"])
-          [
-            .if_ 0x0201
-              (.and
-                [
-                  .is (.call n%"IsTheFirstCharacterOfATypographicCharacter" [.var n%"character"])
-                    (.lit (.bool true)),
-                  .is
-                    (.call n%"IsWithinOneOf"
-                      [.field (.var n%"character") n%"element", .var n%"resolved"])
-                    (.lit (.bool false))])
-              [.set 0x020100 (.var n%"count") (.prim .add [.var n%"count", .lit (.math 1 1)])] []],
-        .return_ 0x03 (.var n%"count")] }
+        .return_ 0x01
+          (.call n%"SizeOf"
+            [
+              .mustBeNormal
+                (.apply
+                  (.closure true [] [n%"node", n%"resolved"]
+                    [
+                      .let_ 0x00 n%"the one there are" (.list []),
+                      .forEach 0x00 n%"one"
+                        (.field
+                          (.field (.call n%"TheTextElementAround" [.var n%"node"]) n%"CSS layout")
+                          n%"typographic characters")
+                        [
+                          .if_ 0x00
+                            (.and
+                              [
+                                .is
+                                  (.call n%"IsInclusiveDescendant"
+                                    [.field (.var n%"one") n%"element", .var n%"node"])
+                                  (.lit (.bool true)),
+                                .is
+                                  (.call n%"IsWithinOneOf"
+                                    [.field (.var n%"one") n%"element", .var n%"resolved"])
+                                  (.lit (.bool false))])
+                            [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
+                      .return_ 0x00 (.var n%"the one there are")]) [])])] }
 
 def «IsWithinOneOf» : Alg :=
   { id := n%"IsWithinOneOf",
@@ -449,25 +620,228 @@ def «IsWithinOneOf» : Alg :=
               (.lit (.bool true)))) [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
-def «IsInAResolvedDescendantNodeButNotItsFirstCharacter» : Alg :=
-  { id := n%"IsInAResolvedDescendantNodeButNotItsFirstCharacter",
+def «TheNeighborsInVisualOrder» : Alg :=
+  { id := n%"TheNeighborsInVisualOrder",
     clause := n%"TextLayoutAlgorithm",
-    params := [{ name := n%"index" }, { name := n%"resolved" }],
+    params := [{ name := n%"layout" }, { name := n%"i" }, { name := n%"j" }],
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"node" (.var n%"resolved")
+        .note 0x01,
+        .let_ 0x02 n%"places" (.list []),
+        .forEach 0x03 n%"one" (.field (.var n%"layout") n%"typographic characters")
           [
-            .let_ 0x0101 n%"first"
-              (.call n%"TheGlobalIndexNumberOfTheFirstCharacterIn" [.var n%"node"]),
-            .if_ 0x0102
+            .forEach 0x0301 n%"character" (.field (.var n%"one") n%"characters")
+              [
+                .if_ 0x030101
+                  (.and
+                    [
+                      .compare .ge (.field (.var n%"character") n%"global index") (.var n%"i"),
+                      .compare .le (.field (.var n%"character") n%"global index") (.var n%"j")])
+                  [
+                    .act 0x03010100 .append
+                      [.field (.var n%"character") n%"global index", .var n%"places"]] []]],
+        .let_ 0x04 n%"neighbors" (.call n%"MapOf" []),
+        .forEach 0x05 n%"at" (.call n%"TheIndexesOf" [.var n%"places"])
+          [
+            .if_ 0x0501
+              (.compare .lt (.prim .add [.var n%"at", .lit (.math 1 1)])
+                (.call n%"SizeOf" [.var n%"places"]))
+              [
+                .perform 0x050100
+                  (.call n%"MapSet"
+                    [
+                      .var n%"neighbors",
+                      .call n%"ItemAt" [.var n%"places", .var n%"at"],
+                      .call n%"ItemAt" [.var n%"places", .prim .add [.var n%"at", .lit (.math 1 1)]]])]
+              [
+                .perform 0x050100
+                  (.call n%"MapSet"
+                    [
+                      .var n%"neighbors",
+                      .call n%"ItemAt" [.var n%"places", .var n%"at"],
+                      .lit (.enum n%"none")])]],
+        .return_ 0x06 (.var n%"neighbors")] }
+
+def «AreSpacedApart» : Alg :=
+  { id := n%"AreSpacedApart",
+    clause := n%"TextLayoutAlgorithm",
+    params := [
+      { name := n%"layout" },
+      { name := n%"k" },
+      { name := n%"next" },
+      { name := n%"text" },
+      { name := n%"resolved" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .if_ 0x02
+          (.is (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"k"])
+            (.call n%"TheTypographicCharacterAt" [.var n%"layout", .var n%"next"]))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .let_ 0x03 n%"element"
+          (.field (.call n%"TheCharacterWithTheIndex" [.var n%"text", .var n%"k"]) n%"element"),
+        .let_ 0x04 n%"other"
+          (.field (.call n%"TheCharacterWithTheIndex" [.var n%"text", .var n%"next"]) n%"element"),
+        .if_ 0x05
+          (.exists_ n%"node" (.var n%"resolved")
+            (.and
+              [
+                .is (.call n%"IsInclusiveDescendant" [.var n%"element", .var n%"node"])
+                  (.lit (.bool true)),
+                .is (.call n%"IsInclusiveDescendant" [.var n%"other", .var n%"node"])
+                  (.lit (.bool true))])) [.return_ 0x0500 (.lit (.bool false))] [],
+        .return_ 0x06 (.lit (.bool true))] }
+
+def «StretchTheGlyphsIn» : Alg :=
+  { id := n%"StretchTheGlyphsIn",
+    clause := n%"TSpanAttributes",
+    params := [
+      { name := n%"node" },
+      { name := n%"layout" },
+      { name := n%"result" },
+      { name := n%"a" },
+      { name := n%"b" },
+      { name := n%"resolved" },
+      { name := n%"horizontal" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"fixed" (.list []),
+        .forEach 0x03 n%"part" (.var n%"resolved")
+          [
+            .act 0x0300 .append
+              [
+                .call n%"TheExtentOf"
+                  [.var n%"part", .var n%"layout", .var n%"result", .var n%"horizontal"],
+                .var n%"fixed"]],
+        .let_ 0x04 n%"kept"
+          (.call n%"TheSumOf"
+            [
+              .call n%"MappedWith"
+                [
+                  .var n%"fixed",
+                  .closure false [{ name := n%"one" }] []
+                    [
+                      .return_ 0x0400
+                        (.prim .sub
+                          [
+                            .call n%"ItemAt" [.var n%"one", .lit (.math 1 1)],
+                            .call n%"ItemAt" [.var n%"one", .lit (.math 0 1)]])]]]),
+        .let_ 0x05 n%"length" (.prim .sub [.prim .sub [.var n%"b", .var n%"a"], .var n%"kept"]),
+        .if_ 0x06 (.compare .eq (.var n%"length") (.lit (.math 0 1)))
+          [.return_ 0x0600 (.lit (.enum n%"unused"))] [],
+        .let_ 0x07 n%"factor"
+          (.prim .div
+            [
+              .prim .sub [.call n%"TheComputedTextLengthOf" [.var n%"node"], .var n%"kept"],
+              .var n%"length"]),
+        .forEach 0x08 n%"k"
+          (.call n%"TheAddressableIndexesFrom"
+            [
+              .var n%"result",
+              .call n%"TheGlobalIndexNumberOfTheFirstCharacterIn" [.var n%"node"],
+              .call n%"TheGlobalIndexNumberOfTheLastCharacterIn" [.var n%"node"]])
+          [
+            .if_ 0x0801 (.is (.var n%"horizontal") (.lit (.bool true)))
+              [
+                .set 0x080100 (.field (.call n%"ItemAt" [.var n%"result", .var n%"k"]) n%"x")
+                  (.call n%"TheStretchedPlaceOf"
+                    [
+                      .field (.call n%"ItemAt" [.var n%"result", .var n%"k"]) n%"x",
+                      .var n%"a",
+                      .var n%"factor",
+                      .var n%"fixed"])]
+              [
+                .set 0x080100 (.field (.call n%"ItemAt" [.var n%"result", .var n%"k"]) n%"y")
+                  (.call n%"TheStretchedPlaceOf"
+                    [
+                      .field (.call n%"ItemAt" [.var n%"result", .var n%"k"]) n%"y",
+                      .var n%"a",
+                      .var n%"factor",
+                      .var n%"fixed"])]],
+        .forEach 0x09 n%"one" (.field (.var n%"layout") n%"typographic characters")
+          [
+            .if_ 0x0901
               (.and
                 [
-                  .compare .gt (.var n%"index") (.var n%"first"),
-                  .compare .le (.var n%"index")
-                    (.call n%"TheGlobalIndexNumberOfTheLastCharacterIn" [.var n%"node"])])
-              [.return_ 0x010200 (.lit (.bool true))] []],
-        .return_ 0x02 (.lit (.bool false))] }
+                  .is
+                    (.call n%"IsInclusiveDescendant"
+                      [.field (.var n%"one") n%"element", .var n%"node"]) (.lit (.bool true)),
+                  .is
+                    (.call n%"IsWithinOneOf" [.field (.var n%"one") n%"element", .var n%"resolved"])
+                    (.lit (.bool false))])
+              [
+                .set 0x090100 (.field (.var n%"one") n%"stretch")
+                  (.prim .mul [.field (.var n%"one") n%"stretch", .var n%"factor"])] []],
+        .return_ 0x0A (.lit (.enum n%"unused"))] }
+
+def «TheStretchedPlaceOf» : Alg :=
+  { id := n%"TheStretchedPlaceOf",
+    clause := n%"TSpanAttributes",
+    params := [{ name := n%"place" }, { name := n%"a" }, { name := n%"factor" }, { name := n%"fixed" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"moved"
+          (.prim .add
+            [.var n%"a", .prim .mul [.prim .sub [.var n%"place", .var n%"a"], .var n%"factor"]]),
+        .forEach 0x03 n%"part" (.var n%"fixed")
+          [
+            .set 0x0300 (.var n%"moved")
+              (.prim .sub
+                [
+                  .var n%"moved",
+                  .prim .mul
+                    [
+                      .prim .sub
+                        [
+                          .prim .clamp
+                            [
+                              .var n%"place",
+                              .call n%"ItemAt" [.var n%"part", .lit (.math 0 1)],
+                              .call n%"ItemAt" [.var n%"part", .lit (.math 1 1)]],
+                          .call n%"ItemAt" [.var n%"part", .lit (.math 0 1)]],
+                      .prim .sub [.var n%"factor", .lit (.math 1 1)]]])],
+        .return_ 0x04 (.var n%"moved")] }
+
+def «TheExtentOf» : Alg :=
+  { id := n%"TheExtentOf",
+    clause := n%"TextLayoutAlgorithm",
+    params := [
+      { name := n%"node" },
+      { name := n%"layout" },
+      { name := n%"result" },
+      { name := n%"horizontal" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"a" (.lit (.infinity false)),
+        .let_ 0x02 n%"b" (.lit (.infinity true)),
+        .forEach 0x03 n%"k"
+          (.call n%"TheAddressableIndexesFrom"
+            [
+              .var n%"result",
+              .call n%"TheGlobalIndexNumberOfTheFirstCharacterIn" [.var n%"node"],
+              .call n%"TheGlobalIndexNumberOfTheLastCharacterIn" [.var n%"node"]])
+          [
+            .let_ 0x0301 n%"pos" (.field (.call n%"ItemAt" [.var n%"result", .var n%"k"]) n%"y"),
+            .if_ 0x0302 (.is (.var n%"horizontal") (.lit (.bool true)))
+              [
+                .set 0x030200 (.var n%"pos")
+                  (.field (.call n%"ItemAt" [.var n%"result", .var n%"k"]) n%"x")] [],
+            .let_ 0x0303 n%"advance"
+              (.call n%"TheAdvanceOfTheTypographicCharacterAt" [.var n%"layout", .var n%"k"]),
+            .set 0x0304 (.var n%"a")
+              (.prim .min [.var n%"a", .var n%"pos", .prim .add [.var n%"pos", .var n%"advance"]]),
+            .set 0x0305 (.var n%"b")
+              (.prim .max [.var n%"b", .var n%"pos", .prim .add [.var n%"pos", .var n%"advance"]])],
+        .if_ 0x04 (.is (.var n%"a") (.lit (.infinity false)))
+          [.return_ 0x0400 (.list [.lit (.math 0 1), .lit (.math 0 1)])] [],
+        .return_ 0x05 (.list [.var n%"a", .var n%"b"])] }
 
 def «TheTextPathAround» : Alg :=
   { id := n%"TheTextPathAround",
@@ -506,12 +880,15 @@ def «TheEquivalentPathReferencedByTheTextPathAround» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"path"
-          (.call n%"ThePathOfATextPath"
-            [.call n%"TheTextPathAround" [.var n%"text", .var n%"index"]]),
-        .if_ 0x02 (.is (.var n%"path") (.lit (.enum n%"in error")))
-          [.return_ 0x0200 (.call n%"NewPath" [])] [],
-        .return_ 0x03 (.var n%"path")] }
+        .let_ 0x01 n%"element" (.call n%"TheTextPathAround" [.var n%"text", .var n%"index"]),
+        .let_ 0x02 n%"paths" (.field (.field (.var n%"text") n%"CSS layout") n%"paths"),
+        .if_ 0x03 (.is (.call n%"MapHas" [.var n%"paths", .var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"ItemAt" [.var n%"paths", .var n%"element"])] [],
+        .let_ 0x04 n%"path" (.call n%"ThePathOfATextPath" [.var n%"element"]),
+        .if_ 0x05 (.is (.var n%"path") (.lit (.enum n%"in error")))
+          [.set 0x0500 (.var n%"path") (.call n%"NewPath" [])] [],
+        .perform 0x06 (.call n%"MapSet" [.var n%"paths", .var n%"element", .var n%"path"]),
+        .return_ 0x07 (.var n%"path")] }
 
 def «TheSideOfTheTextPathAround» : Alg :=
   { id := n%"TheSideOfTheTextPathAround",
@@ -532,7 +909,11 @@ def «TheStartOffsetOfTheTextPathAround» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"TheStartOffsetOf" [.call n%"TheTextPathAround" [.var n%"text", .var n%"index"]])] }
+          (.call n%"TheStartOffsetOf"
+            [
+              .call n%"TheTextPathAround" [.var n%"text", .var n%"index"],
+              .call n%"TheEquivalentPathReferencedByTheTextPathAround"
+                [.var n%"text", .var n%"index"]])] }
 
 def «TheEndPointOfThePathOfTheLastTextPathBefore» : Alg :=
   { id := n%"TheEndPointOfThePathOfTheLastTextPathBefore",
@@ -541,14 +922,22 @@ def «TheEndPointOfThePathOfTheLastTextPathBefore» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"last" (.lit .null),
+        .let_ 0x01 n%"last" (.lit (.enum n%"none")),
         .forEach 0x02 n%"place" (.call n%"TheExclusiveRange" [.lit (.math 0 1), .var n%"index"])
           [
-            .let_ 0x0201 n%"one" (.call n%"TheTextPathAround" [.var n%"text", .var n%"place"]),
-            .if_ 0x0202 (.not (.is (.var n%"one") (.lit .null)))
-              [.set 0x020200 (.var n%"last") (.var n%"one")] []],
-        .let_ 0x03 n%"path" (.call n%"ThePathOfATextPath" [.var n%"last"]),
-        .return_ 0x04
+            .if_ 0x0201
+              (.is (.call n%"IsWithinATextPath" [.var n%"text", .var n%"place"]) (.lit (.bool true)))
+              [.set 0x020100 (.var n%"last") (.var n%"place")] []],
+        .let_ 0x03 n%"path"
+          (.call n%"TheEquivalentPathReferencedByTheTextPathAround" [.var n%"text", .var n%"last"]),
+        .if_ 0x04
+          (.is (.call n%"HasNoItems" [.field (.var n%"path") n%"subpaths"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.lit (.enum n%"none"))] [],
+        .if_ 0x05
+          (.is (.call n%"TheSideOfTheTextPathAround" [.var n%"text", .var n%"last"])
+            (.lit (.string u%"right")))
+          [.set 0x0500 (.var n%"path") (.call n%"ReversedPath" [.var n%"path"])] [],
+        .return_ 0x06
           (.call n%"ThePointOnAPath" [.var n%"path", .call n%"TheLengthOfAPath" [.var n%"path"]])] }
 
 def «TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint» : Alg :=
@@ -577,40 +966,170 @@ def «TheVerticalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint» : Alg :=
               .call n%"TheAdvanceOfTheTypographicCharacterAt" [.var n%"layout", .var n%"index"],
               .lit (.math 2 1)])] }
 
-def «TheLayoutAround» : Alg :=
-  { id := n%"TheLayoutAround",
-    clause := n%"TermFindTypographicCharacterForCharacter",
-    params := [{ name := n%"character" }],
+def «TheAngleIn» : Alg :=
+  { id := n%"TheAngleIn",
+    clause := n%"TextLayoutAlgorithm",
+    params := [{ name := n%"information" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"text"
-          (.call n%"TheTextElementAround" [.field (.var n%"character") n%"element"]),
-        .return_ 0x02
-          (.record n%"Record" [n%"layout", n%"index"]
-            [
-              .call n%"TheCSSLayoutOf" [.var n%"text"],
-              .call n%"ThePlaceOfTheCharacter"
-                [.var n%"character", .call n%"TheCharactersInTheElement" [.var n%"text"]]])] }
+        .note 0x01,
+        .if_ 0x02 (.is (.field (.var n%"information") n%"rotate") (.lit (.enum n%"unspecified")))
+          [.return_ 0x0200 (.lit (.math 0 1))] [],
+        .return_ 0x03 (.field (.var n%"information") n%"rotate")] }
 
-def «TheTypographicCharacterOf» : Alg :=
-  { id := n%"TheTypographicCharacterOf",
-    clause := n%"GlyphsMetrics",
-    params := [{ name := n%"character" }],
+def «TheAngleOfTheLinesOf» : Alg :=
+  { id := n%"TheAngleOfTheLinesOf",
+    clause := n%"TermFullGlyphCell",
+    params := [{ name := n%"text" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"around" (.call n%"TheLayoutAround" [.var n%"character"]),
-        .return_ 0x02
-          (.call n%"TheTypographicCharacterAt"
-            [.field (.var n%"around") n%"layout", .field (.var n%"around") n%"index"])] }
+        .let_ 0x01 n%"direction" (.call n%"TheBlockFlowDirectionOf" [.var n%"text"]),
+        .if_ 0x02 (.is (.var n%"direction") (.lit (.enum n%"horizontal-tb")))
+          [.return_ 0x0200 (.lit (.math 0 1))] [],
+        .if_ 0x03 (.is (.var n%"direction") (.lit (.enum n%"sideways-lr")))
+          [.return_ 0x0300 (.lit (.math (-90) 1))] [],
+        .return_ 0x04 (.lit (.math 90 1))] }
+
+def «DoesAGlyphStandUpright» : Alg :=
+  { id := n%"DoesAGlyphStandUpright",
+    clause := n%"TermFullGlyphCell",
+    params := [{ name := n%"one" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not
+            (.isOneOf
+              (.call n%"TheBlockFlowDirectionOf"
+                [.call n%"TheTextElementAround" [.field (.var n%"one") n%"element"]])
+              [.lit (.enum n%"vertical-rl"), .lit (.enum n%"vertical-lr")]))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.is (.field (.prim .first [.field (.var n%"one") n%"glyphs"]) n%"orientation")
+            (.lit (.enum n%"upright"))) [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «TheHeightOfABaseline» : Alg :=
+  { id := n%"TheHeightOfABaseline",
+    clause := n%"TermAlignmentPoint",
+    params := [{ name := n%"one" }, { name := n%"baseline" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"ItemAt"
+            [
+              .field (.field (.prim .first [.field (.var n%"one") n%"glyphs"]) n%"font")
+                n%"baselines",
+              .var n%"baseline"])] }
+
+def «TheGlyphCellOnItsLine» : Alg :=
+  { id := n%"TheGlyphCellOnItsLine",
+    clause := n%"TermFullGlyphCell",
+    params := [{ name := n%"one" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"font" (.field (.prim .first [.field (.var n%"one") n%"glyphs"]) n%"font"),
+        .let_ 0x02 n%"advance" (.call n%"TheAdvanceOf" [.var n%"one"]),
+        .let_ 0x03 n%"start" (.lit (.math 0 1)),
+        .if_ 0x04 (.is (.field (.var n%"one") n%"is from right to left") (.lit (.bool true)))
+          [.set 0x0400 (.var n%"start") (.prim .neg [.var n%"advance"])] [],
+        .return_ 0x05
+          (.call n%"Rectangle"
+            [
+              .var n%"start",
+              .prim .sub
+                [
+                  .call n%"TheHeightOfABaseline"
+                    [
+                      .var n%"one",
+                      .call n%"TheDominantBaselineOf" [.field (.var n%"one") n%"element"]],
+                  .field (.var n%"font") n%"ascent"],
+              .var n%"advance",
+              .call n%"TheHeightOfTheEMBoxOf" [.prim .first [.field (.var n%"one") n%"glyphs"]]])] }
+
+def «TheSystemOfTheLineAt» : Alg :=
+  { id := n%"TheSystemOfTheLineAt",
+    clause := n%"TermFullGlyphCell",
+    params := [{ name := n%"one" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"text" (.call n%"TheTextElementAround" [.field (.var n%"one") n%"element"]),
+        .let_ 0x02 n%"information" (.field (.var n%"one") n%"information"),
+        .return_ 0x03
+          (.call n%"Multiplied"
+            [
+              .call n%"Matrix2D"
+                [
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .field (.var n%"information") n%"x",
+                  .field (.var n%"information") n%"y"],
+              .call n%"Turned"
+                [
+                  .call n%"InRadians"
+                    [
+                      .prim .add
+                        [
+                          .call n%"TheAngleIn" [.var n%"information"],
+                          .call n%"TheAngleOfTheLinesOf" [.var n%"text"]]],
+                  .lit (.math 0 1),
+                  .lit (.math 0 1)]])] }
+
+def «TheSystemOfAGlyphOnItsLine» : Alg :=
+  { id := n%"TheSystemOfAGlyphOnItsLine",
+    clause := n%"TermFullGlyphCell",
+    params := [{ name := n%"one" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"cell" (.call n%"TheGlyphCellOnItsLine" [.var n%"one"]),
+        .let_ 0x02 n%"height"
+          (.call n%"TheHeightOfABaseline"
+            [.var n%"one", .call n%"TheDominantBaselineOf" [.field (.var n%"one") n%"element"]]),
+        .if_ 0x03 (.is (.call n%"DoesAGlyphStandUpright" [.var n%"one"]) (.lit (.bool false)))
+          [
+            .return_ 0x0300
+              (.call n%"Matrix2D"
+                [
+                  .field (.var n%"one") n%"stretch",
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .field (.var n%"cell") n%"x",
+                  .var n%"height"])] [],
+        .let_ 0x04 n%"font" (.field (.prim .first [.field (.var n%"one") n%"glyphs"]) n%"font"),
+        .return_ 0x05
+          (.call n%"Matrix2D"
+            [
+              .lit (.math 0 1),
+              .lit (.math (-1) 1),
+              .field (.var n%"one") n%"stretch",
+              .lit (.math 0 1),
+              .prim .add
+                [
+                  .field (.var n%"cell") n%"x",
+                  .prim .mul [.field (.var n%"font") n%"ascent", .field (.var n%"one") n%"stretch"]],
+              .prim .sub
+                [
+                  .prim .add
+                    [
+                      .prim .div [.field (.var n%"one") n%"horizontal advance", .lit (.math 2 1)],
+                      .var n%"height"],
+                  .call n%"TheHeightOfABaseline" [.var n%"one", .lit (.enum n%"central")]]])] }
 
 def «TheTypographicCharacterThatCorrespondsTo» : Alg :=
   { id := n%"TheTypographicCharacterThatCorrespondsTo",
     clause := n%"TermFindTypographicCharacterForCharacter",
     params := [{ name := n%"character" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"TheTypographicCharacterOf" [.var n%"character"])] }
+    body := .steps [.return_ 0x01 (.field (.var n%"character") n%"typographic character")] }
 
 def «CorrespondsToATypographicCharacterInTheLayout» : Alg :=
   { id := n%"CorrespondsToATypographicCharacterInTheLayout",
@@ -619,10 +1138,10 @@ def «CorrespondsToATypographicCharacterInTheLayout» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"around" (.call n%"TheLayoutAround" [.var n%"character"]),
-        .return_ 0x02
-          (.call n%"CorrespondsToATypographicCharacter"
-            [.field (.var n%"around") n%"layout", .field (.var n%"around") n%"index"])] }
+        .if_ 0x01
+          (.is (.field (.var n%"character") n%"typographic character") (.lit (.enum n%"none")))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02 (.lit (.bool true))] }
 
 def «IsTheFirstCharacterOfATypographicCharacter» : Alg :=
   { id := n%"IsTheFirstCharacterOfATypographicCharacter",
@@ -630,7 +1149,16 @@ def «IsTheFirstCharacterOfATypographicCharacter» : Alg :=
     params := [{ name := n%"character" }],
     quantities := true,
     body := .steps
-      [.return_ 0x01 (.call n%"CorrespondsToATypographicCharacterInTheLayout" [.var n%"character"])] }
+      [
+        .let_ 0x01 n%"one" (.field (.var n%"character") n%"typographic character"),
+        .if_ 0x02 (.is (.var n%"one") (.lit (.enum n%"none")))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.compare .eq
+            (.field (.call n%"ItemAt" [.field (.var n%"one") n%"characters", .lit (.math 0 1)])
+              n%"global index") (.field (.var n%"character") n%"global index"))
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
 
 def «TheItemsWithAnIndexBetween» : Alg :=
   { id := n%"TheItemsWithAnIndexBetween",
@@ -664,21 +1192,22 @@ def «TheSpacingAfter» : Alg :=
             .set 0x0400 (.var n%"spacing")
               (.call n%"InUserUnits"
                 [.var n%"letters", .var n%"element", .lit (.enum n%"unspecified")])] [],
-        .if_ 0x05
-          (.isOneOf (.field (.var n%"character") n%"code units")
-            [.lit (.string u%" "), .lit (.codePoint 0x00A0)])
+        .let_ 0x05 n%"words"
+          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"word-spacing")]),
+        .if_ 0x06
+          (.and
+            [
+              .not (.is (.var n%"words") (.lit (.enum n%"normal"))),
+              .isOneOf (.field (.var n%"character") n%"code units")
+                [.lit (.string u%" "), .lit (.codePoint 0x00A0)]])
           [
-            .set 0x0500 (.var n%"spacing")
+            .set 0x0600 (.var n%"spacing")
               (.prim .add
                 [
                   .var n%"spacing",
                   .call n%"InUserUnits"
-                    [
-                      .call n%"TheComputedValueOf"
-                        [.var n%"element", .lit (.string u%"word-spacing")],
-                      .var n%"element",
-                      .lit (.enum n%"unspecified")]])] [],
-        .return_ 0x06 (.var n%"spacing")] }
+                    [.var n%"words", .var n%"element", .lit (.enum n%"unspecified")]])] [],
+        .return_ 0x07 (.var n%"spacing")] }
 
 def «TheSpaceAddedAfter» : Alg :=
   { id := n%"TheSpaceAddedAfter",
@@ -701,33 +1230,6 @@ def «TheKerningAfter» : Alg :=
             (.lit (.enum n%"none"))) [.return_ 0x0100 (.lit (.math 0 1))] [],
         .return_ 0x02 (.field (.var n%"typographicCharacter") n%"kerning")] }
 
-def «TheInformationOf» : Alg :=
-  { id := n%"TheInformationOf",
-    clause := n%"__svg__SVGTextContentElement__getStartPositionOfChar",
-    params := [{ name := n%"charnum" }, { name := n%"element" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"character"
-          (.call n%"ItemAt"
-            [.call n%"TheAddressableCharactersIn" [.var n%"element"], .var n%"charnum"]),
-        .let_ 0x02 n%"around" (.call n%"TheLayoutAround" [.var n%"character"]),
-        .let_ 0x03 n%"index" (.field (.var n%"around") n%"index"),
-        .while_ 0x04
-          (.and
-            [
-              .is
-                (.call n%"CorrespondsToATypographicCharacter"
-                  [.field (.var n%"around") n%"layout", .var n%"index"]) (.lit (.bool false)),
-              .compare .gt (.var n%"index") (.lit (.math 0 1))])
-          [.set 0x0400 (.var n%"index") (.prim .sub [.var n%"index", .lit (.math 1 1)])],
-        .return_ 0x05
-          (.call n%"ItemAt"
-            [
-              .call n%"TheSVGSpecificTextLayoutAlgorithm"
-                [.call n%"TheTextElementAround" [.var n%"element"]],
-              .var n%"index"])] }
-
 def «TheStartingAlignmentPointOf» : Alg :=
   { id := n%"TheStartingAlignmentPointOf",
     clause := n%"__svg__SVGTextContentElement__getStartPositionOfChar",
@@ -735,10 +1237,11 @@ def «TheStartingAlignmentPointOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"information" (.call n%"TheInformationOf" [.var n%"charnum", .var n%"element"]),
-        .return_ 0x02
+        .return_ 0x01
           (.call n%"Point"
-            [.field (.var n%"information") n%"x", .field (.var n%"information") n%"y"])] }
+            [
+              .field (.field (.var n%"cluster") n%"information") n%"x",
+              .field (.field (.var n%"cluster") n%"information") n%"y"])] }
 
 def «TheEndingAlignmentPointOf» : Alg :=
   { id := n%"TheEndingAlignmentPointOf",
@@ -758,17 +1261,16 @@ def «TheAngleInDegreesOfTheAdvanceOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"character"
-          (.call n%"ItemAt" [.field (.var n%"cluster") n%"characters", .lit (.math 0 1)]),
-        .let_ 0x02 n%"result"
-          (.call n%"TheSVGSpecificTextLayoutAlgorithm"
-            [.call n%"TheTextElementAround" [.field (.var n%"character") n%"element"]]),
-        .let_ 0x03 n%"angle"
-          (.field (.call n%"ItemAt" [.var n%"result", .field (.var n%"character") n%"global index"])
-            n%"rotate"),
-        .if_ 0x04 (.is (.var n%"angle") (.lit (.enum n%"unspecified")))
-          [.return_ 0x0400 (.lit (.math 0 1))] [],
-        .return_ 0x05 (.var n%"angle")] }
+        .note 0x01,
+        .let_ 0x02 n%"angle" (.call n%"TheAngleIn" [.field (.var n%"cluster") n%"information"]),
+        .if_ 0x03 (.is (.call n%"DoesAGlyphStandUpright" [.var n%"cluster"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.var n%"angle")] [],
+        .return_ 0x04
+          (.prim .add
+            [
+              .var n%"angle",
+              .call n%"TheAngleOfTheLinesOf"
+                [.call n%"TheTextElementAround" [.field (.var n%"cluster") n%"element"]]])] }
 
 def «TheUnitVectorOfTheAdvanceOf» : Alg :=
   { id := n%"TheUnitVectorOfTheAdvanceOf",
@@ -777,20 +1279,15 @@ def «TheUnitVectorOfTheAdvanceOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"angle"
-          (.call n%"InRadians" [.call n%"TheAngleInDegreesOfTheAdvanceOf" [.var n%"cluster"]]),
-        .if_ 0x02
-          (.is (.call n%"IsTheWritingModeHorizontal" [.field (.var n%"cluster") n%"element"])
-            (.lit (.bool true)))
+        .let_ 0x01 n%"system" (.call n%"TheSystemOfTheLineAt" [.var n%"cluster"]),
+        .if_ 0x02 (.is (.field (.var n%"cluster") n%"is from right to left") (.lit (.bool true)))
           [
             .return_ 0x0200
-              (.list [.call n%"TheCosineOf" [.var n%"angle"], .call n%"TheSineOf" [.var n%"angle"]])]
-          [],
-        .return_ 0x03
-          (.list
-            [
-              .prim .sub [.lit (.math 0 1), .call n%"TheSineOf" [.var n%"angle"]],
-              .call n%"TheCosineOf" [.var n%"angle"]])] }
+              (.list
+                [
+                  .prim .neg [.field (.var n%"system") n%"a"],
+                  .prim .neg [.field (.var n%"system") n%"b"]])] [],
+        .return_ 0x03 (.list [.field (.var n%"system") n%"a", .field (.var n%"system") n%"b"])] }
 
 def «TheGlyphCellOf» : Alg :=
   { id := n%"TheGlyphCellOf",
@@ -799,55 +1296,11 @@ def «TheGlyphCellOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"character"
-          (.call n%"ItemAt" [.field (.var n%"cluster") n%"characters", .lit (.math 0 1)]),
-        .let_ 0x02 n%"position"
-          (.call n%"ItemAt"
-            [
-              .call n%"TheSVGSpecificTextLayoutAlgorithm"
-                [.call n%"TheTextElementAround" [.field (.var n%"character") n%"element"]],
-              .field (.var n%"character") n%"global index"]),
-        .let_ 0x03 n%"isHorizontal"
-          (.call n%"IsTheWritingModeHorizontal" [.field (.var n%"cluster") n%"element"]),
-        .let_ 0x04 n%"glyph" (.prim .first [.field (.var n%"cluster") n%"glyphs"]),
-        .let_ 0x05 n%"cell" (.call n%"TheFullGlyphCellOf" [.var n%"glyph", .var n%"isHorizontal"]),
-        .let_ 0x06 n%"system"
-          (.call n%"Turned"
-            [
-              .call n%"InRadians" [.call n%"TheAngleInDegreesOfTheAdvanceOf" [.var n%"cluster"]],
-              .lit (.math 0 1),
-              .lit (.math 0 1)]),
-        .let_ 0x07 n%"box"
-          (.call n%"Rectangle"
-            [
-              .lit (.math 0 1),
-              .prim .sub [.lit (.math 0 1), .field (.field (.var n%"glyph") n%"font") n%"ascent"],
-              .call n%"TheAdvanceOf" [.var n%"cluster"],
-              .field (.var n%"cell") n%"height"]),
-        .if_ 0x08 (.is (.var n%"isHorizontal") (.lit (.bool false)))
-          [
-            .set 0x0800 (.var n%"box")
-              (.call n%"Rectangle"
-                [
-                  .prim .sub
-                    [
-                      .lit (.math 0 1),
-                      .prim .div [.field (.var n%"cell") n%"width", .lit (.math 2 1)]],
-                  .lit (.math 0 1),
-                  .field (.var n%"cell") n%"width",
-                  .call n%"TheAdvanceOf" [.var n%"cluster"]])] [],
-        .return_ 0x09
+        .return_ 0x01
           (.call n%"TransformedPoints"
             [
-              .call n%"TheCornersOf" [.var n%"box"],
-              .call n%"Matrix2D"
-                [
-                  .field (.var n%"system") n%"a",
-                  .field (.var n%"system") n%"b",
-                  .field (.var n%"system") n%"c",
-                  .field (.var n%"system") n%"d",
-                  .field (.var n%"position") n%"x",
-                  .field (.var n%"position") n%"y"]])] }
+              .call n%"TheCornersOf" [.call n%"TheGlyphCellOnItsLine" [.var n%"cluster"]],
+              .call n%"TheSystemOfTheLineAt" [.var n%"cluster"]])] }
 
 def «TheTightestBoundingBoxAround» : Alg :=
   { id := n%"TheTightestBoundingBoxAround",
@@ -863,13 +1316,16 @@ def «IsWithinTheGlyphCellOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .if_ 0x01
+          (.is (.field (.field (.var n%"character") n%"information") n%"hidden") (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02
           (.call n%"IsInTheShape"
             [
               .call n%"TheShapeWithTheCorners"
                 [
                   .call n%"TheGlyphCellOf"
-                    [.call n%"TheTypographicCharacterOf" [.var n%"character"], .var n%"element"]],
+                    [.field (.var n%"character") n%"typographic character", .var n%"element"]],
               .list
                 [
                   .call n%"ItemAt" [.var n%"point", .lit (.string u%"x")],
@@ -882,134 +1338,39 @@ def «TheShapeOfTheGlyphCellsOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"shape" (.call n%"AnEmptyShape" []),
-        .forEach 0x02 n%"character" (.call n%"TheAddressableCharactersIn" [.var n%"element"])
-          [
-            .if_ 0x0201
-              (.is (.call n%"IsTheFirstCharacterOfATypographicCharacter" [.var n%"character"])
-                (.lit (.bool true)))
-              [
-                .set 0x020100 (.var n%"shape")
-                  (.call n%"TheUnionOf"
-                    [
-                      .var n%"shape",
-                      .call n%"TheShapeWithTheCorners"
-                        [
-                          .call n%"TheGlyphCellOf"
-                            [
-                              .call n%"TheTypographicCharacterOf" [.var n%"character"],
-                              .var n%"element"]]])] []],
-        .return_ 0x03 (.var n%"shape")] }
+        .return_ 0x01
+          (.call n%"TheShapeOfTheCellsOf" [.call n%"TheAddressableCharactersIn" [.var n%"element"]])] }
 
 def «TheGlyphsOfAChunk» : Alg :=
   { id := n%"TheGlyphsOfAChunk",
     clause := n%"TextRenderingOrder",
-    params := [{ name := n%"chunk" }, { name := n%"element" }],
+    params := [{ name := n%"chunk" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"glyphs" (.list []),
-        .let_ 0x02 n%"characters"
-          (.call n%"TheAddressableCharactersIn" [.field (.var n%"chunk") n%"text"]),
-        .let_ 0x03 n%"result"
-          (.call n%"TheSVGSpecificTextLayoutAlgorithm" [.field (.var n%"chunk") n%"text"]),
-        .forEach 0x04 n%"place"
-          (.call n%"TheRange" [.field (.var n%"chunk") n%"first", .field (.var n%"chunk") n%"last"])
+        .forEach 0x02 n%"character" (.field (.var n%"chunk") n%"characters")
           [
-            .let_ 0x0401 n%"character" (.call n%"ItemAt" [.var n%"characters", .var n%"place"]),
-            .if_ 0x0402
+            .if_ 0x0201
               (.and
                 [
-                  .is (.field (.var n%"character") n%"element") (.var n%"element"),
-                  .is (.call n%"IsInATextPathInError" [.var n%"element"]) (.lit (.bool false)),
                   .is (.call n%"IsTheFirstCharacterOfATypographicCharacter" [.var n%"character"])
-                    (.lit (.bool true))])
+                    (.lit (.bool true)),
+                  .is (.field (.field (.var n%"character") n%"information") n%"hidden")
+                    (.lit (.bool false)),
+                  .is (.call n%"IsInATextPathInError" [.field (.var n%"character") n%"element"])
+                    (.lit (.bool false))])
               [
-                .let_ 0x040201 n%"one" (.call n%"TheTypographicCharacterOf" [.var n%"character"]),
-                .let_ 0x040202 n%"information"
-                  (.call n%"ItemAt"
-                    [
-                      .var n%"result",
-                      .field
-                        (.call n%"ItemAt" [.field (.var n%"one") n%"characters", .lit (.math 0 1)])
-                        n%"global index"]),
-                .if_ 0x040203 (.is (.field (.var n%"information") n%"hidden") (.lit (.bool false)))
+                .let_ 0x020101 n%"one" (.field (.var n%"character") n%"typographic character"),
+                .let_ 0x020102 n%"system" (.call n%"TheSystemForTheGlyphsOf" [.var n%"one"]),
+                .forEach 0x020103 n%"glyph" (.field (.var n%"one") n%"glyphs")
                   [
-                    .let_ 0x04020301 n%"system"
-                      (.call n%"Multiplied"
-                        [
-                          .call n%"TheSystemForTheGlyphsOf"
-                            [
-                              .var n%"character",
-                              .list
-                                [
-                                  .field (.var n%"information") n%"x",
-                                  .field (.var n%"information") n%"y"]],
-                          .call n%"TheStretchOf" [.var n%"character"]]),
-                    .forEach 0x04020302 n%"glyph" (.field (.var n%"one") n%"glyphs")
+                    .act 0x02010300 .append
                       [
-                        .act 0x0402030200 .append
-                          [
-                            .record n%"Record" [n%"outline", n%"matrix"]
-                              [.field (.var n%"glyph") n%"outline", .var n%"system"],
-                            .var n%"glyphs"]]] []] []],
-        .return_ 0x05 (.var n%"glyphs")] }
-
-def «TheRotationByThePathOrTheOrientation» : Alg :=
-  { id := n%"TheRotationByThePathOrTheOrientation",
-    clause := n%"TSpanAttributes",
-    params := [{ name := n%"character" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"around" (.call n%"TheLayoutAround" [.var n%"character"]),
-        .let_ 0x02 n%"text"
-          (.call n%"TheTextElementAround" [.field (.var n%"character") n%"element"]),
-        .let_ 0x03 n%"turned" (.lit (.math 0 1)),
-        .if_ 0x04
-          (.and
-            [
-              .is
-                (.field
-                  (.prim .first
-                    [.field (.call n%"TheTypographicCharacterOf" [.var n%"character"]) n%"glyphs"])
-                  n%"orientation") (.lit (.enum n%"sideways")),
-              .is (.call n%"IsTheWritingModeHorizontal" [.field (.var n%"character") n%"element"])
-                (.lit (.bool false))])
-          [
-            .set 0x0400 (.var n%"turned")
-              (.call n%"TheAngleOfAGlyph"
-                [.var n%"character", .field (.var n%"character") n%"element"])] [],
-        .if_ 0x05
-          (.is (.call n%"IsWithinATextPath" [.var n%"text", .field (.var n%"around") n%"index"])
-            (.lit (.bool false))) [.return_ 0x0500 (.var n%"turned")] [],
-        .return_ 0x06
-          (.prim .sub
-            [
-              .prim .add
-                [
-                  .var n%"turned",
-                  .field
-                    (.call n%"ItemAt"
-                      [
-                        .call n%"TheSVGSpecificTextLayoutAlgorithm" [.var n%"text"],
-                        .field (.var n%"around") n%"index"]) n%"rotate"],
-              .call n%"TheSupplementalRotationOf" [.var n%"character"]])] }
-
-def «IsCollapsedAway» : Alg :=
-  { id := n%"IsCollapsedAway",
-    clause := n%"Definitions",
-    params := [{ name := n%"character" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"around" (.call n%"TheLayoutAround" [.var n%"character"]),
-        .if_ 0x02
-          (.is
-            (.call n%"TheTypographicCharacterAt"
-              [.field (.var n%"around") n%"layout", .field (.var n%"around") n%"index"])
-            (.lit (.enum n%"none"))) [.return_ 0x0200 (.lit (.bool true))] [],
-        .return_ 0x03 (.lit (.bool false))] }
+                        .record n%"Record" [n%"outline", n%"matrix"]
+                          [.field (.var n%"glyph") n%"outline", .var n%"system"],
+                        .var n%"glyphs"]]] []],
+        .return_ 0x03 (.var n%"glyphs")] }
 
 def «TheElementAroundLinks» : Alg :=
   { id := n%"TheElementAroundLinks",
@@ -1032,35 +1393,13 @@ def «HasAForcedLineBreak» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"character" (.call n%"TheAddressableCharactersIn" [.var n%"element"])
+        .forEach 0x01 n%"character" (.call n%"TheDOMCharactersIn" [.var n%"element"])
           [
             .if_ 0x0101
               (.isOneOf (.field (.var n%"character") n%"code units")
                 [.lit (.codePoint 0x000A), .lit (.codePoint 0x000D)])
               [.return_ 0x010100 (.lit (.bool true))] []],
         .return_ 0x02 (.lit (.bool false))] }
-
-def «TheTextWithSpacesFor» : Alg :=
-  { id := n%"TheTextWithSpacesFor",
-    clause := n%"LegacyXMLSpace",
-    params := [{ name := n%"string" }, { name := n%"characters" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"result" (.lit (.string u%"")),
-        .forEach 0x02 n%"index"
-          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .prim .stringLength [.var n%"string"]])
-          [
-            .let_ 0x0201 n%"c"
-              (.call n%"CodeUnitSubstringByPositions"
-                [.var n%"string", .var n%"index", .prim .add [.var n%"index", .lit (.math 1 1)]]),
-            .if_ 0x0202
-              (.is (.call n%"IsAnItemOf" [.var n%"c", .var n%"characters"]) (.lit (.bool true)))
-              [
-                .set 0x020200 (.var n%"result")
-                  (.prim .stringConcat [.var n%"result", .lit (.string u%" ")])]
-              [.set 0x020200 (.var n%"result") (.prim .stringConcat [.var n%"result", .var n%"c"])]],
-        .return_ 0x03 (.var n%"result")] }
 
 def «TheDominantBaselineForVerticalText» : Alg :=
   { id := n%"TheDominantBaselineForVerticalText",
@@ -1070,10 +1409,15 @@ def «TheDominantBaselineForVerticalText» : Alg :=
     body := .steps
       [
         .if_ 0x01
+          (.isOneOf
+            (.call n%"TheBlockFlowDirectionOf" [.call n%"TheTextElementAround" [.var n%"element"]])
+            [.lit (.enum n%"sideways-rl"), .lit (.enum n%"sideways-lr")])
+          [.return_ 0x0100 (.lit (.enum n%"alphabetic"))] [],
+        .if_ 0x02
           (.is
             (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"text-orientation")])
-            (.lit (.enum n%"sideways"))) [.return_ 0x0100 (.lit (.enum n%"alphabetic"))] [],
-        .return_ 0x02 (.lit (.enum n%"central"))] }
+            (.lit (.enum n%"sideways"))) [.return_ 0x0200 (.lit (.enum n%"alphabetic"))] [],
+        .return_ 0x03 (.lit (.enum n%"central"))] }
 
 def «TheTextNodesIn» : Alg :=
   { id := n%"TheTextNodesIn",
@@ -1120,8 +1464,8 @@ def «TheBoundariesBetweenCharacters» : Alg :=
                   [.call n%"ItemAt" [.var n%"characters", .var n%"index"]]) (.lit (.bool true)))
               [
                 .let_ 0x030101 n%"one"
-                  (.call n%"TheTypographicCharacterOf"
-                    [.call n%"ItemAt" [.var n%"characters", .var n%"index"]]),
+                  (.field (.call n%"ItemAt" [.var n%"characters", .var n%"index"])
+                    n%"typographic character"),
                 .let_ 0x030102 n%"quad" (.call n%"TheGlyphCellOf" [.var n%"one", .var n%"text"]),
                 .act 0x030103 .append
                   [
@@ -1147,5 +1491,284 @@ def «TheBoundariesBetweenCharacters» : Alg :=
                             .prim .div [.lit (.math 1 1), .lit (.math 2 1)]]],
                     .var n%"boundaries"]] []],
         .return_ 0x04 (.var n%"boundaries")] }
+
+def «IsWithoutALayout» : Alg :=
+  { id := n%"IsWithoutALayout",
+    clause := n%"GlyphsMetrics",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .if_ 0x02
+          (.is
+            (.call n%"IsAnSVGElementNamedOneOf"
+              [
+                .var n%"element",
+                .list
+                  [
+                    .lit (.string u%"clipPath"),
+                    .lit (.string u%"defs"),
+                    .lit (.string u%"marker"),
+                    .lit (.string u%"mask"),
+                    .lit (.string u%"pattern"),
+                    .lit (.string u%"symbol")]]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .let_ 0x03 n%"display" (.lit (.enum n%"none")),
+        .if_ 0x04 (.is (.call n%"IsWithinATextElement" [.var n%"element"]) (.lit (.bool true)))
+          [.set 0x0400 (.var n%"display") (.call n%"TheUsedDisplayOfText" [.var n%"element"])]
+          [.set 0x0400 (.var n%"display") (.call n%"TheUsedDisplayOf" [.var n%"element"])],
+        .if_ 0x05 (.is (.var n%"display") (.lit (.enum n%"none")))
+          [.return_ 0x0500 (.lit (.bool true))] [],
+        .return_ 0x06 (.lit (.bool false))] }
+
+def «IsASoftHyphenOrABidiControl» : Alg :=
+  { id := n%"IsASoftHyphenOrABidiControl",
+    clause := n%"TextLayoutAlgorithm",
+    params := [{ name := n%"character" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.field (.var n%"character") n%"code units")
+            [
+              .lit (.codePoint 0x00AD),
+              .lit (.codePoint 0x061C),
+              .lit (.codePoint 0x200E),
+              .lit (.codePoint 0x200F),
+              .lit (.codePoint 0x202A),
+              .lit (.codePoint 0x202B),
+              .lit (.codePoint 0x202C)]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02
+          (.isOneOf (.field (.var n%"character") n%"code units")
+            [
+              .lit (.codePoint 0x202D),
+              .lit (.codePoint 0x202E),
+              .lit (.codePoint 0x2066),
+              .lit (.codePoint 0x2067),
+              .lit (.codePoint 0x2068),
+              .lit (.codePoint 0x2069)]) [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «TheNumberOfCharsInTheChildrenOf» : Alg :=
+  { id := n%"TheNumberOfCharsInTheChildrenOf",
+    clause := n%"__svg__SVGTextContentElement__getNumberOfChars",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"count" (.lit (.math 0 1)),
+        .forEach 0x02 n%"child" (.call n%"TheChildNodesOf" [.var n%"node"])
+          [
+            .let_ 0x0201 n%"own"
+              (.returnIfAbrupt
+                (.apply (.lit (.algorithm n%"SVGTextContentElement.getNumberOfChars"))
+                  [.var n%"child"])),
+            .set 0x0202 (.var n%"count") (.prim .add [.var n%"count", .var n%"own"])],
+        .return_ 0x03 (.var n%"count")] }
+
+def «ThePathThatATextPathHasItself» : Alg :=
+  { id := n%"ThePathThatATextPathHasItself",
+    clause := n%"TextPathElement",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"given"
+          (.call n%"TheSpecifiedTextOf" [.var n%"element", .lit (.string u%"path")]),
+        .if_ 0x02 (.is (.var n%"given") (.lit (.enum n%"none")))
+          [.return_ 0x0200 (.lit (.enum n%"none"))] [],
+        .let_ 0x03 n%"path" (.call n%"ThePathOfSVGPathData" [.var n%"given"]),
+        .if_ 0x04
+          (.is (.call n%"HasNoItems" [.field (.var n%"path") n%"subpaths"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.lit (.enum n%"none"))] [],
+        .return_ 0x05 (.var n%"path")] }
+
+def «TheShapeThatATextPathNames» : Alg :=
+  { id := n%"TheShapeThatATextPathNames",
+    clause := n%"TextPathAttributes",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"reference" (.call n%"TheURLReferenceAttributeOf" [.var n%"element"]),
+        .if_ 0x02 (.is (.var n%"reference") (.lit .null)) [.return_ 0x0200 (.lit (.enum n%"none"))]
+          [],
+        .let_ 0x03 n%"target"
+          (.call n%"ProcessAURLReference"
+            [.var n%"reference", .var n%"element", .lit (.string u%"href")]),
+        .if_ 0x04
+          (.or
+            [
+              .is (.var n%"target") (.lit (.enum n%"unresolved")),
+              .is (.var n%"target") (.lit (.enum n%"invalid"))])
+          [.return_ 0x0400 (.lit (.enum n%"none"))] [],
+        .if_ 0x05 (.is (.call n%"IsAShape" [.var n%"target"]) (.lit (.bool false)))
+          [.return_ 0x0500 (.lit (.enum n%"none"))] [],
+        .return_ 0x06 (.var n%"target")] }
+
+def «TheShapeOfItsOwnGlyphCells» : Alg :=
+  { id := n%"TheShapeOfItsOwnGlyphCells",
+    clause := n%"hit-testing",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"TheShapeOfTheCellsOf"
+            [
+              .mustBeNormal
+                (.apply
+                  (.closure true [] [n%"element"]
+                    [
+                      .let_ 0x00 n%"the character there are" (.list []),
+                      .forEach 0x00 n%"character"
+                        (.call n%"TheAddressableCharactersIn" [.var n%"element"])
+                        [
+                          .if_ 0x00
+                            (.is (.field (.var n%"character") n%"element") (.var n%"element"))
+                            [
+                              .act 0x00 .append
+                                [.var n%"character", .var n%"the character there are"]] []],
+                      .return_ 0x00 (.var n%"the character there are")]) [])])] }
+
+def «TheShapeOfTheCellsOf» : Alg :=
+  { id := n%"TheShapeOfTheCellsOf",
+    clause := n%"hit-testing",
+    params := [{ name := n%"characters" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"shape" (.call n%"AnEmptyShape" []),
+        .forEach 0x02 n%"character" (.var n%"characters")
+          [
+            .if_ 0x0201
+              (.and
+                [
+                  .is (.call n%"IsTheFirstCharacterOfATypographicCharacter" [.var n%"character"])
+                    (.lit (.bool true)),
+                  .is (.field (.field (.var n%"character") n%"information") n%"hidden")
+                    (.lit (.bool false))])
+              [
+                .set 0x020100 (.var n%"shape")
+                  (.call n%"TheUnionOf"
+                    [
+                      .var n%"shape",
+                      .call n%"TheShapeWithTheCorners"
+                        [
+                          .call n%"TheGlyphCellOf"
+                            [
+                              .field (.var n%"character") n%"typographic character",
+                              .field (.var n%"character") n%"element"]]])] []],
+        .return_ 0x03 (.var n%"shape")] }
+
+def «ThePaintedPartsOf» : Alg :=
+  { id := n%"ThePaintedPartsOf",
+    clause := n%"TextRenderingOrder",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"parts" (.list []),
+        .forEach 0x03 n%"chunk"
+          (.call n%"TheChunksOf"
+            [
+              .call n%"TheTextElementAround"
+                [.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"]]])
+          [
+            .let_ 0x0301 n%"begins" (.lit (.bool true)),
+            .forEach 0x0302 n%"character" (.field (.var n%"chunk") n%"characters")
+              [
+                .if_ 0x030201 (.is (.field (.var n%"character") n%"node") (.var n%"node"))
+                  [
+                    .if_ 0x03020101
+                      (.or
+                        [
+                          .is (.var n%"begins") (.lit (.bool true)),
+                          .is (.call n%"StandsByItself" [.var n%"character"]) (.lit (.bool true))])
+                      [
+                        .act 0x0302010100 .append
+                          [
+                            .record n%"Record" [n%"text", n%"characters"]
+                              [.field (.var n%"chunk") n%"text", .list [.var n%"character"]],
+                            .var n%"parts"]]
+                      [
+                        .act 0x0302010100 .append
+                          [.var n%"character", .field (.prim .last [.var n%"parts"]) n%"characters"]],
+                    .set 0x03020102 (.var n%"begins") (.lit (.bool false))] []]],
+        .return_ 0x04 (.var n%"parts")] }
+
+def «StandsByItself» : Alg :=
+  { id := n%"StandsByItself",
+    clause := n%"TextRenderingOrder",
+    params := [{ name := n%"character" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsTheFirstCharacterOfATypographicCharacter" [.var n%"character"])
+            (.lit (.bool false))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.not
+            (.is (.field (.field (.var n%"character") n%"information") n%"rotate")
+              (.lit (.enum n%"unspecified")))) [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03
+          (.or
+            [
+              .not
+                (.is (.call n%"TheValueForACharacter" [.var n%"character", .lit (.string u%"dx")])
+                  (.lit (.enum n%"not specified"))),
+              .not
+                (.is (.call n%"TheValueForACharacter" [.var n%"character", .lit (.string u%"dy")])
+                  (.lit (.enum n%"not specified")))]) [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
+
+def «IsInsideOfAText» : Alg :=
+  { id := n%"IsInsideOfAText",
+    clause := n%"TransformProperty",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"IsWithinATextElement"
+            [.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"]])] }
+
+def «IsAddressableByAnAttribute» : Alg :=
+  { id := n%"IsAddressableByAnAttribute",
+    clause := n%"Definitions",
+    params := [{ name := n%"information" }, { name := n%"characters" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"information") n%"addressable") (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"index" (.field (.var n%"information") n%"global index number"),
+        .if_ 0x03 (.compare .eq (.var n%"index") (.lit (.math 0 1)))
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .let_ 0x04 n%"before"
+          (.call n%"ItemAt" [.var n%"characters", .prim .sub [.var n%"index", .lit (.math 1 1)]]),
+        .let_ 0x05 n%"one" (.call n%"ItemAt" [.var n%"characters", .var n%"index"]),
+        .if_ 0x06 (.not (.is (.field (.var n%"before") n%"node") (.field (.var n%"one") n%"node")))
+          [.return_ 0x0600 (.lit (.bool true))] [],
+        .if_ 0x07
+          (.and
+            [
+              .is
+                (.call n%"IsALeadingSurrogate"
+                  [
+                    .prim .numericValue
+                      [
+                        .prim .codeUnitAt
+                          [.field (.var n%"before") n%"code units", .lit (.math 0 1)]]])
+                (.lit (.bool true)),
+              .is
+                (.call n%"IsATrailingSurrogate"
+                  [
+                    .prim .numericValue
+                      [.prim .codeUnitAt [.field (.var n%"one") n%"code units", .lit (.math 0 1)]]])
+                (.lit (.bool true))]) [.return_ 0x0700 (.lit (.bool false))] [],
+        .return_ 0x08 (.lit (.bool true))] }
 
 end Web.Gen.Svg2.R20261006

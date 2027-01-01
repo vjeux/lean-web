@@ -334,24 +334,13 @@ def «TheDeclarationsOfTheUserAgentStyleSheetFor» : Alg :=
               (.call n%"MapSet"
                 [.var n%"declarations", .lit (.string u%"transform-origin"), .lit (.string u%"0 0")])]
           [],
-        .let_ 0x08 n%"space"
-          (.call n%"AttributeWith"
-            [
-              .var n%"element",
-              .lit (.string u%"http://www.w3.org/XML/1998/namespace"),
-              .lit (.string u%"space")]),
-        .if_ 0x09
-          (.and
-            [
-              .not (.is (.var n%"space") (.lit .null)),
-              .is (.field (.var n%"space") n%"value") (.lit (.string u%"preserve"))])
+        .let_ 0x08 n%"collapse" (.call n%"TheCollapseForXMLSpace" [.var n%"element"]),
+        .if_ 0x09 (.not (.is (.var n%"collapse") (.lit (.enum n%"none"))))
           [
             .perform 0x0900
               (.call n%"MapSet"
-                [
-                  .var n%"declarations",
-                  .lit (.string u%"white-space-collapse"),
-                  .lit (.string u%"preserve-spaces")])] [],
+                [.var n%"declarations", .lit (.string u%"white-space-collapse"), .var n%"collapse"])]
+          [],
         .if_ 0x0A
           (.and
             [

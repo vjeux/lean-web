@@ -118,7 +118,7 @@ helper TermFindIntersectingOrEnclosedDescendants: “the shape … that is sensi
     if value is ~none~ or IsARenderedElement(element) is false then return AnEmptyShape()
     if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return AnEmptyShape()
     if value is ~bounding-box~ or IsAnSVGElementNamedOneOf(element, « "image", "foreignObject" ») is true then return TheShapeWithTheCorners(TheCornersOf(TheObjectBoundingBoxOf(element)))
-    if IsATextContentElement(element) is true then return TheShapeOfTheGlyphCellsOf(element)
+    if IsATextContentElement(element) is true then return TheShapeOfItsOwnGlyphCells(element)
     let filled = TheFilledShapeOf(element)
     let shape = TheShapeOfAPath(filled.[[path]], filled.[[rule]])
     if value is one of (~visiblestroke~, ~stroke~) then return TheStrokeShapeOf(element)
@@ -222,7 +222,7 @@ helper TextSelection: the ability to search for text strings: the text of an ele
 
   operation TheTextOfAnElement(element)
     let text = ""
-    for each character in TheAddressableCharactersIn(element) do set text = #stringConcat(text, character.[[code units]])
+    for each character in TheAddressableCharactersIn(element) do set text = #stringConcat(text, TheCodeUnitShownFor(character))
     return text
 
 helper InterfaceSVGSVGElement: deselects all
@@ -348,19 +348,6 @@ helper ImageElement: the color of a picture's rectangle at a point
     let part = « (point[0] - box.[[x]]) / box.[[width]], (point[1] - box.[[y]]) / box.[[height]] »
     return TheRGBASampleOf(TheSampleOfAnImage(picture.[[image]], picture.[[view]], part, picture.[[resampling]]))
 
-helper TSpanAttributes: “spacingAndGlyphs”: how much a glyph is stretched, by the nearest element that says how long its text is
-
-  operation TheStretchOf(character)
-    let node = character.[[element]]
-    while node is not null and IsATextContentElement(node) is true
-      if HasAValidTextLength(node) is true then
-        if AreGlyphsStretched(node) is false then return Matrix2D(1, 0, 0, 1, 0, 0)
-        let factor = TheComputedTextLengthOf(node) / TheUserAgentsTextLengthOf(node)
-        if IsTheWritingModeHorizontal(node) is true then return Matrix2D(factor, 0, 0, 1, 0, 0)
-        return Matrix2D(1, 0, 0, factor, 0, 0)
-      set node = TheParentInTheRenderedTreeOf(node)
-    return Matrix2D(1, 0, 0, 1, 0, 0)
-
 helper TextPathAttributes: a text on a path that isn't there
 
   operation IsInATextPathInError(element)
@@ -414,4 +401,3 @@ helper InterfaceSVGSVGElement: “… or checkEnclosure(_element_, _rect_) is ca
 
   operation SVGSVGElement.checkEnclosure(thisObject, element, rect)
     return CheckIntersectionOrCheckEnclosure(thisObject, "checkEnclosure", element, rect)
-

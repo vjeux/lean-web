@@ -22,7 +22,8 @@ def «initial SVGElement» : Alg :=
         .set 0x06 (.field (.var n%"object") n%"computed style") (.lit (.enum n%"none")),
         .set 0x07 (.field (.var n%"object") n%"reference") (.lit .null),
         .set 0x08 (.field (.var n%"object") n%"timing") (.lit (.enum n%"none")),
-        .return_ 0x09 (.lit (.enum n%"unused"))] }
+        .set 0x09 (.field (.var n%"object") n%"CSS layout") (.lit (.enum n%"none")),
+        .return_ 0x0A (.lit (.enum n%"unused"))] }
 
 def «initial SVGStyleElement» : Alg :=
   { id := n%"initial SVGStyleElement",

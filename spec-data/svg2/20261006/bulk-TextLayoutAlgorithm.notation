@@ -28,7 +28,7 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
           let length = TheNumberOfDOMCharactersIn(node)
           let i = 0; let j = 0
           while j < length
-            if result[index + j].[[addressable]] is true then
+            if IsAddressableByAnAttribute(result[index + j], TheDOMCharactersIn(text)) is true then
               if i < newCheckCount then set result[index + j].[[anchored chunk]] = true else set result[index + j].[[anchored chunk]] = false
               if i < #listLength(x) then set resolveX[index + j] = x[i]
               if inTextPath is true and horizontal is false then set resolveX[index] = ~unspecified~

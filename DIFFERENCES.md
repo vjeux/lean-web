@@ -2732,12 +2732,22 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 
 ### The layout of SVG's text uses the names that its steps have made (SVG 2 §11.5)
 
-- **The reference**: nine steps name something that is not there or that belongs to another step: _new_check_count_, `dy` for `dx`, a loop's variable outside of the loop, 1 for the first character.
+- **The reference**: eight steps name something that is not there or that belongs to another step: _new_check_count_, `dy` for `dx`, a loop's variable outside of the loop, 1 for the first character. Others take away that a chunk begins at a character, drop `dx` and `dy` where there is an `x`, begin a `textPath` where the text before it ended, or divide by 0 for a single character.
 - **Here** ([svg-text-layout](docs/spec-issues/svg-text-layout.md)): each has the name that is meant; the page lists them. The correction is in `spec-data/svg2/20261006/corrections.txt`, and holds in every profile.
+- **Also here**, by the same page: `text-anchor` centers a text without an `x`; `dx` and `dy` count beside `x` and `y`; a `textPath` begins at its path, and a chunk ends with it; past its end `rotate` keeps its last number; `textLength` is read from a `textPath`, too, and spreads the characters in the order in which they stand, where a descendant with a length of its own moves as one. All three browsers do these, but for the last two, where Chromium and WebKit do, or the text says it elsewhere.
 - **Why**: read as written, a run stops at the first text, and with that name put right the `x` and `y` of a first character would do nothing.
-- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which ran the page's program on Dec 29 2026, place characters by `x`, `dx`, `dy` and `rotate` as the corrected steps do. Firefox adds `y` for text on a horizontal path, which the text ignores and Chromium too.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which ran the page's program on Dec 29 2026, place characters by `x`, `dx`, `dy` and `rotate` as the corrected steps do. Firefox adds `y` for text on a horizontal path, which the text ignores and Chromium too. Both and WebKit 27.2 (Playwright's build 2413) were asked `tests/operations/svgtext.js` on Jan 1 2027.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### The characters of an SVG text, their lengths, their angles and how they are painted (SVG 2 §11.9, §11.10.3.2, §11.13.1)
+
+- **The reference**: a text in `defs`, `clipPath`, `mask`, `marker`, `pattern` or `symbol` has no characters; `getComputedTextLength()` of a text without characters throws; `getRotationOfChar()` is the direction of the advance, 90 degrees for a letter that stands upright in a line that goes down; `xml:space="default"` removes line feeds; and all letters of a chunk are painted as one path, also those of several elements.
+- **Here** ([a-text-that-is-not-drawn](docs/spec-issues/a-text-that-is-not-drawn.md), [the-length-of-a-text-without-characters](docs/spec-issues/the-length-of-a-text-without-characters.md), [the-rotation-of-a-character-that-stands-upright](docs/spec-issues/the-rotation-of-a-character-that-stands-upright.md), [a-line-feed-in-a-text](docs/spec-issues/a-line-feed-in-a-text.md), [the-painting-of-a-chunk](docs/spec-issues/the-painting-of-a-chunk.md)): such a text is laid out; the length is 0; the angle is that of the glyph; a line feed is a space; and each element's letters are painted by themselves, and each letter that `dx`, `dy` or `rotate` moves. The steps are in `spec-data/svg2/20261006/`, and hold in every profile.
+- **Why**: the three engines agree against the text, and for the length, the angle and the line feed web-platform-tests asserts it. WebKit removes line feeds, as the text says.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/svgtext.js` and `textpictures.js` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/svgtext`, `operations/textpictures`.
 
 ### The stroke of an SVG shape is as wide as `stroke-width` (SVG 2 §13.5.7)
 

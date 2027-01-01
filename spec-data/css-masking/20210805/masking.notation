@@ -89,16 +89,18 @@ prose ClipPathElement: A clipPath element can contain path elements, text elemen
       set drawn = instance
       set place = Multiplied(place, Multiplied(TheMatrixOfTheContentOf(child), TheMatrixOfAnElementInItsParent(instance)))
     if IsAShape(drawn) is false and IsAnSVGElementNamed(drawn, "text") is false then return AnEmptyShape()
-    if TheComputedValueOf(drawn, "visibility") is not ~visible~ then return AnEmptyShape()
-    let rule = TheComputedValueOf(drawn, "clip-rule")
-    if IsAShape(drawn) is true then let shape = TheShapeOfAPath(TransformedPath(TheEquivalentPathOf(drawn), place), rule) else let shape = TheShapeOfATextInAClipPath(drawn, place, rule)
+    if IsAShape(drawn) is true and TheComputedValueOf(drawn, "visibility") is not ~visible~ then return AnEmptyShape()
+    if IsAShape(drawn) is true then let shape = TheShapeOfAPath(TransformedPath(TheEquivalentPathOf(drawn), place), TheComputedValueOf(drawn, "clip-rule")) else let shape = TheShapeOfATextInAClipPath(drawn, place)
     return ClippedByItsOwnClipPath(shape, child, place, seen)
 
 helper ClipPathElement: “the raw geometry of” a text element: the outlines of its glyphs
 
-  operation TheShapeOfATextInAClipPath(text, place, rule)
+  operation TheShapeOfATextInAClipPath(text, place)
     let shape = AnEmptyShape()
-    for each chunk in TheChunksOf(text) do set shape = TheUnionOf(shape, TheShapeOfAPath(TransformedPath(TheEquivalentPathOfAChunk(chunk, text), place), rule))
+    for each node in TheTextNodesIn(text)
+      let element = TheParentInTheRenderedTreeOf(node)
+      if TheComputedValueOf(element, "visibility") is ~visible~ then
+        for each part in ThePaintedPartsOf(node) do set shape = TheUnionOf(shape, TheShapeOfAPath(TransformedPath(TheEquivalentPathOfAChunk(part), place), TheComputedValueOf(element, "clip-rule")))
     return shape
 
 prose ClipPathElement: The clipPath element or any of its children can specify property clip-path. If a valid clip-path reference is placed on a clipPath element, the resulting clipping path is the intersection of the contents of the clipPath element with the referenced clipping path. If a valid clip-path reference is placed on one of the children of a clipPath element, then the given child element is clipped by the referenced clipping path before OR'ing the silhouette of the child element with the silhouettes of the other child elements.

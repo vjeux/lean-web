@@ -99,7 +99,7 @@ helper StrokeShape: “the equivalent path of the element (or the individual chu
 
   operation ThePathToStroke(element, chunk)
     let path = NewPath()
-    if chunk is ~none~ then set path = WithoutSecondClosepaths(TheEquivalentPathOf(element)) else set path = TheEquivalentPathOfAChunk(chunk, element)
+    if chunk is ~none~ then set path = WithoutSecondClosepaths(TheEquivalentPathOf(element)) else set path = TheEquivalentPathOfAChunk(chunk)
     if TheVectorEffectsOf(element) contains ~non-scaling-stroke~ then return TransformedPath(path, TheMatrixToTheHostSpace(element))
     return path
 

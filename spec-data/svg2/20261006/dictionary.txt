@@ -394,8 +394,6 @@ if $a then return true else return false
   Return true if $a, and false otherwise.
 if $a.[[is 2D]] is true then set thisObject.[[value]] = TheTransformFunctionOf(~matrix~, $a)
   If $a.is2D() would return true, then set the ⟦SVGTransform⟧(#InterfaceSVGTransform) object's ⟦value⟧(#TransformValue) to a matrix(…) value that represents the same matrix as $a.
-if $a[$b + $c].[[$d]] is true then
-  If the *"$d"* flag of $a[$b + $c] is true, then:
 if $a[$b] is ~unspecified~ then set $a[$b] = 0
   If $a[$b] is unspecified, set it to 0.
 if $a[$b].[[$c]] is false then
@@ -477,17 +475,19 @@ if IsASingleClosedSubpath($a) is true then
   If $a is a ⟦closed subpath⟧(#TermClosedSubpath) depending on the values of ⟦text-anchor⟧(#TextAnchorProperty) and ⟦direction⟧(#DirectionProperty) of the element the character at _index_ is in:
 if IsATextContentElement(element) is true and IsPartOfATextSelection(event) is true then perform SelectText(element, event)
   If the element is a ⟦text content element⟧(#TermTextContentElement), and the event type is one which the user agent recognizes as part of a text-selection operation (e.g., a mouse click and drag, or a double-click), then the ⟦text selection⟧(#TextSelection) algorithm is performed;
-if IsATextNode($a) is true then return #listLength(TheTextWithNormalizedWhitespaceOf($a))
+if IsATextNode($a) is true then return #stringLength(TheTextWithNormalizedWhitespaceOf($a))
   If $a is a DOM text node, return the length of the text content of $a, after normalizing whitespace according to the value of the ⟦white-space⟧(css-text-3#white-space-property) property on its parent element.
 if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale~, ~rotate~, ~skewX~, ~skewY~ ») is true then return TheConstantOfTheTransformTypeTable(thisObject.[[value]])
   If the ⟦SVGTransform⟧(#InterfaceSVGTransform)'s ⟦value⟧(#TransformValue) is a matrix(…), translate(…), scale(…), rotate(…), skewX(…) or skewY(…) function, then return the corresponding constant value from the transform type table above.
 if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewX~, ~skewY~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
   If the ⟦SVGTransform⟧(#InterfaceSVGTransform) object's ⟦value⟧(#TransformValue) is a rotate(…), skewX(…) or skewY(…) function, return its angle argument in degrees.
+if IsAddressableByAnAttribute($a[$b + $c], TheDOMCharactersIn(text)) is true then
+  If the *"addressable"* flag of $a[$b + $c] is true, then:
 if IsAnASCIICaseInsensitivePrefix($a, $b) is true and IsAHyphenBehind($b, $a) is true then return true
   If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) prefix of $b and the code point in $b immediately following the prefix is U+002D HYPHEN-MINUS (-), return true.
 if IsAnAbsoluteValue(TheWidthPropertyOf(element)) is true and IsAnAbsoluteValue(TheHeightPropertyOf(element)) is true then
   If the ⟦width⟧(#Sizing) and ⟦height⟧(#Sizing) sizing properties on the '⟦svg⟧(#SVGElement)' element are both absolute values:
-if IsAnElement($a) is true and IsANonRenderedElement($a) is true then return 0 else if IsAnElement($a) is true then return TheSumOf(MappedWith(TheChildNodesOf($a), steps(given child: return ? algorithm "SVGTextContentElement.getNumberOfChars".(child))))
+if IsAnElement($a) is true and IsANonRenderedElement($a) is true then return 0 else if IsAnElement($a) is true then return TheNumberOfCharsInTheChildrenOf($a)
   If $a is an ⟦Element⟧(dom#interface-element): • If the element is ⟦not rendered⟧(#Rendered-vs-NonRendered) (e.g., because the ⟦display⟧(#VisibilityControl) property has the used value none), then return 0; • Otherwise, set _count_ to 0, and for each child of $a: • Recursively call this algorithm and add the returned value to _count_. Return _count_.
 if IsAnSVGElementNamed($a, "svg") is true or IsAnSVGElementNamed($a, "g") is true then
   If $a is an '⟦svg⟧(#SVGElement)' or '⟦g⟧(#GElement)' element, then

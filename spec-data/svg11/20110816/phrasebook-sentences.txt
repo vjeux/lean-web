@@ -21,4 +21,6 @@ TheTextInAnSVGFont: css-fonts-4#cluster-matching
 TheFontSizeOfTheBaselineTable: css-inline-3#dominant-baseline-property
 TheBaselineForAnOlderName: css-inline-3#alignment-baseline-property
 TheFormForVerticalText: css-writing-modes-4#glyph-orientation
+TheAngleOfAGlyph: css-writing-modes-4#glyph-orientation
+TheAdvanceOfATurnedGlyph: css-writing-modes-4#glyph-orientation
 TheTargetByXLinkShow: html#following-hyperlinks-2

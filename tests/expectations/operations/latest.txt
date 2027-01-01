@@ -39,7 +39,9 @@ run shapes
 run smil
 run speculation
 run strokes
+run svgtext
 run text
+run textpictures
 run timing
 run variables
 
@@ -61,11 +63,38 @@ fail: “a box clipped by a triangle” shows 2 and not 6 at 2 (chromium), 2 and
 fail: “a box of overflow that is hidden” shows 3 and not 9 at 2 (chromium), 3 and not 9 at 2 (firefox), 3 and not 9 at 2 (webkit)
   boxes/29
 
+fail (spec 023 FR10): “a closed path, a long text” shows 80,0 and not 0,0 at 17 (chromium), 80,0 and not 10,20 at 17 (firefox), 80,0 and not 0,0 at 17 (webkit)
+  svgtext/312
+
+fail (spec 023 FR10): “a closed path, end at the start” shows 10,50 and not 0,0 at 1 (chromium), 10,50 and not -30,10 at 1 (firefox), 10,50 and not 0,0 at 1 (webkit)
+  svgtext/311
+
+fail (spec 023 FR10): “a closed path, middle at the start” shows 10,30 and not 0,0 at 1 (chromium), 10,30 and not -10,10 at 1 (firefox), 10,30 and not 0,0 at 1 (webkit)
+  svgtext/310
+
+fail (spec 023 FR10): “a closed path, startOffset="-10"” shows 10,20 and not 0,0 at 1 (chromium), 10,20 and not 0,10 at 1 (firefox), 10,20 and not 0,0 at 1 (webkit)
+  svgtext/104
+
+fail (spec 023 FR10): “a closed path, startOffset="150%"” shows 50,50 and not 0,0 at 1 (chromium), 50,50 and not 10,15 at 1 (firefox), 50,50 and not 0,0 at 1 (webkit)
+  svgtext/103
+
+fail (spec 023 FR10): “a closed path, startOffset="90%"” shows 14,10 and not 0,0 at 9 (chromium), 14,10 and not 10,15 at 9 (firefox), 14,10 and not 0,0 at 9 (webkit)
+  svgtext/102
+
 fail: “a filter by an element in units of the box” shows 255,0,0,255 and not 0,0,0,0 at 7 (chromium), 255,0,0,255 and not 0,0,0,0 at 7 (firefox), 255,0,0,255 and not 255,0,0,64 at 7 (webkit)
   effects/78
 
 fail: “a fragment that is taken out and put in again” shows InvalidStateError and not 0 at 1 (chromium), true and not false at 0 (firefox), InvalidStateError and not 0 at 1 (webkit)
   animation/388
+
+fail (spec 023 FR10): “a length of letters that are hidden by a path” shows 10,92,20,10 and not -5,-8,35,110 at 0 (chromium), 20,-8,10,10 and not 20,92,10,10 at 6 (firefox), 20,-8,10,10 and not 0,0,0,0 at 6 (webkit)
+  svgtext/327
+
+fail (spec 023 FR10): “a path attribute that only moves, and an href” shows 10,0 and not 0,0 at 2 (chromium), 0,0 and not 1.464,1.464 at 1 (firefox), 10,0 and not 0,0 at 2 (webkit)
+  svgtext/321
+
+fail (spec 023 FR10): “a path without a length” shows 10,0 and not 0,0 at 2 (chromium), 0,0 and not 6.464,6.464 at 1 (firefox), 10,0 and not 0,0 at 2 (webkit)
+  svgtext/318
 
 fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “a syncbase that begins later, with an offset longer than the duration, and not over” shows 6.4 and not 1 at 3 (chromium), 6.4 and not 0 at 3 (firefox), 6.4 and not 1 at 3 (webkit)
   timing/139
@@ -76,8 +105,14 @@ fail (spec 023 FR11): “a syncbase that comes late, and not too late” shows 2
 fail: “a syncbase that is added” shows 0.4444 and not 1 at 8 (chromium), 1.3333 and not 0 at 7 (firefox), 1.5 and not InvalidStateError at 6 (webkit)
   animation/383
 
-fail (spec 023 FR11): “a use xlink:href="#p" with xlink:href #r, href #q” shows #p and not  at 1 (chromium), #p and not  at 1 (firefox), #q and not #r at 0 (webkit)
-  sandwich/553
+fail (spec 023 FR10): “a textPath that is too long” shows 30,0 and not 0,0 at 13 (chromium), 30,0 and not 110,145 at 13 (firefox), 30,0 and not 0,0 at 13 (webkit)
+  svgtext/85
+
+fail (spec 023 FR10): “a textPath with a negative startOffset” shows 10,0 and not 0,0 at 2 (chromium), 0,0 and not -5,100 at 1 (firefox), 10,0 and not 0,0 at 2 (webkit)
+  svgtext/86
+
+fail (spec 023 FR11): “a use xlink:href="#p" with href #q, xlink:href #r” shows #q and not #r at 0 (chromium), #p and not  at 1 (firefox), #q and not #r at 0 (webkit)
+  sandwich/552
 
 fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “an end that moves so that what begins with it is over” shows InvalidStateError and not 15 at 4 (chromium), 1 and not 8 at 3 (firefox), InvalidStateError and not 5 at 4 (webkit)
   timing/140
@@ -85,11 +120,17 @@ fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “an end t
 fail: “another language that is taken away” shows InvalidStateError and not 0 at 0 (chromium), 1.7778 and not 0 at 7 (firefox), InvalidStateError and not 0 at 0 (webkit)
   animation/431
 
+fail (docs/open-points.md): “baseline-shift: super” shows 20,46.667 and not 20,45 at 5 (chromium), 20,46.667 and not 20,46.6 at 5 (firefox), 20,46.667 and not 20,50 at 5 (webkit)
+  svgtext/121
+
 fail: “beginElement twice, and back in front of both” shows InvalidStateError and not 5 at 25 (chromium), InvalidStateError and not 2 at 25 (firefox), 0 and not 1 at 7 (webkit)
   animation/425
 
 fail (spec 023 FR11): “beginElementAt(-3)” shows 3 and not 1 at 3 (chromium), 3 and not 2 at 3 (firefox), 3 and not 1 at 3 (webkit)
   sandwich/144
+
+fail (spec 023 FR10): “boxes beyond the end of a path” shows 10,92,30,10 and not -5,-8,45,110 at 0 (chromium), 30,-8,10,10 and not 30,92,10,10 at 8 (firefox), 30,-8,10,10 and not 0,0,0,0 at 8 (webkit)
+  svgtext/255
 
 fail: “d="M0,0 L4,4" from="M0,0 L2,3 a" to="M0,0 L6,6" dur="4s"” shows 3 and not 4 at 2 (chromium), 3 and not 4 at 2 (firefox), 3 and not 4 at 2 (webkit)
   attributes/189
@@ -139,6 +180,12 @@ fail: “fillText in a gradient that is made half as wide” shows 255,0,0,255 a
 fail: “fillText of a glyph that is no whole pixels high” shows 0,0,0,51 and not 0,0,0,0 at 0 (chromium), 0,0,0,51 and not 0,0,0,0 at 0 (firefox), 0,0,0,51 and not 0,0,0,0 at 0 (webkit)
   text/68
 
+fail (spec 023 FR10): “inline-size with text-anchor” shows 8: and not 10: at 0 (chromium), 8: and not 10: at 0 (firefox), 8: and not 10: at 0 (webkit)
+  svgtext/142
+
+fail (spec 023 FR10): “inline-size” shows 8: and not 10: at 0 (chromium), 8: and not 10: at 0 (firefox), 8: and not 10: at 0 (webkit)
+  svgtext/141
+
 fail (spec 023 FR11): “keySplines .5 0 .5+1” shows 0.8471 and not 2 at 0 (chromium), 0.8471 and not 1 at 0 (firefox), 0.8471 and not 2 at 0 (webkit)
   sandwich/48
 
@@ -162,6 +209,9 @@ fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “late cli
 
 fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “late click, an end still to come” shows 4 and not 1 at 3 (chromium), 4 and not 0 at 3 (firefox), 4 and not 1 at 3 (webkit)
   sandwich/84
+
+fail (spec 023 FR10): “letters turned around, with letter-spacing” shows 90,20 and not 85,20 at 2 (chromium), 90,20 and not 85,20 at 2 (firefox), 100,20 and not 70,20 at 1 (webkit)
+  svgtext/305
 
 fail (spec 023 FR11): “no duration: begin="0s" repeatDur="0"” shows 1 and not 3 at 0 (chromium), 1 and not 3 at 0 (firefox), 1 and not 3 at 0 (webkit)
   sandwich/219
@@ -187,6 +237,15 @@ fail: “script: back behind a beginElement” shows InvalidStateError and not 2
 fail: “script: click - 1s” shows 4 and not 1 at 7 (chromium), 4 and not 0 at 7 (firefox), 4 and not 1 at 7 (webkit)
   animation/244
 
+fail (spec 023 FR10): “sideways-lr with textLength” shows 100,160 and not 100,100 at 1 (chromium), 100,160 and not 100,110 at 1 (firefox), 100,160 and not 100,110 at 1 (webkit)
+  svgtext/345
+
+fail (docs/spec-issues/svg-text-layout.md): “textLength of both” shows 35,20 and not 25,20 at 5 (chromium), 35,20 and not 32,20 at 5 (firefox), 35,20 and not 32,20 at 5 (webkit)
+  svgtext/68
+
+fail (docs/spec-issues/svg-text-layout.md): “textLength on a tspan on a path” shows 40,100 and not 80,100 at 13 (chromium), 50,100 and not 30,100 at 9 (firefox), 50,100 and not 30,100 at 9 (webkit)
+  svgtext/350
+
 fail: “the edge of a curve” shows 0,0,0,68 and not 0,0,0,64 at 1 (chromium), 0,0,0,68 and not 0,0,0,54 at 1 (firefox), 0,0,0,68 and not 0,0,0,54 at 1 (webkit)
   canvas/11
 
@@ -202,11 +261,17 @@ fail: “the state :unchecked” shows h and not SyntaxError at 0 (chromium), h 
 fail: “units of lengths” shows 8.000 and not 8.576 at 13 (chromium), 8.000 and not 9.000 at 13 (firefox), 8.000 and not 8.576 at 13 (webkit)
   reflecting/36
 
+fail (spec 023 FR10): “vertical-rl with a tspan that is horizontal” shows 100,40 and not 95,48 at 9 (chromium), 100,40 and not 95,48 at 9 (firefox), 100,40 and not 100,50 at 9 (webkit)
+  svgtext/176
+
 fail: “wallclock” shows 60 and not InvalidStateError at 0 (chromium), 60 and not InvalidStateError at 0 (firefox), 60 and not InvalidStateError at 0 (webkit)
   animation/387
 
 fail: “whether a rectangle 0,0,12,12 meets or has one inside” shows true, and not false, at 3 (chromium), true and not throws at 0 (firefox), true and not false at 2 (webkit)
   pointers/70
+
+fail (docs/open-points.md): “white-space: pre” shows 50,20 and not 60,20 at 18 (chromium), 10,30 and not 10,32 at 21 (firefox), 50,20 and not 60,20 at 18 (webkit)
+  svgtext/38
 
 fail: “without alpha” shows {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desynchronized":false,"willReadFrequently":false} and not {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desync…
   canvas/49
@@ -217,6 +282,10 @@ skip: unsupported: IsAFocusableArea
 skip: unsupported: QueueADetailsToggleEventTask
   selectors/418
   selectors/419
+
+skip: unsupported: Selection.removeAllRanges
+  svgtext/362
+  svgtext/363
 
 skip: unsupported: set HTMLInputElement.indeterminate
   selectors/451

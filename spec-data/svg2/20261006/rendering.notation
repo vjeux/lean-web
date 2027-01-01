@@ -39,7 +39,7 @@ prose TermUserCoordinateSystem: Each SVG viewport generates a viewport coordinat
 
   operation TheMatrixOfAnElementInItsParent(element)
     if EstablishesANewSVGViewport(element) is true then return TheMatrixOfAViewportInItsParent(element)
-    if IsAReferencedEffect(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
+    if IsAReferencedEffect(element) is true or IsInsideOfAText(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
     return Multiplied(TheMotionTransformOf(element), TheTransformPropertyAsAMatrix(element))
 
 helper TermUserCoordinateSystem: the current coordinate system that is active, as a matrix into the system of an element around it, or into that of the canvas for `null`; the contents of a marker go on with the element that shows it
@@ -602,6 +602,7 @@ prose RenderingOrder: descendants, in tree order
     if IsAnSVGElementNamed(element, "foreignObject") is true then return layers
     for each child in TheChildrenToRenderOf(element)
       if IsAnElement(child) is true and IsAnUnknownElement(child) is false then set layers = #listConcat(layers, TheLayersOf(child))
+      else if child is an Object with slot [[Text]] and IsWithinATextElement(element) is true then set layers = #listConcat(layers, TheLayersOfAText(child))
     return layers
 
 prose EstablishingStackingContex: A new stacking context must be established at an SVG element for its descendants if any of the following conditions are met. For the property-based conditions, the property must apply to the element and have the given computed value.
@@ -695,7 +696,7 @@ prose PaintingShapesAndText: The order in which fill, stroke and markers are pai
     if IsAGraphicsElement(element) is false then return « »
     if IsAnSVGElementNamedOneOf(element, « "image", "foreignObject" ») is true then
       if IsEmbeddedContentRendered(element) is true then return « Record { [[kind]]: ~content~, [[element]]: element } » else return « »
-    if IsATextContentElement(element) is true then return TheLayersOfAText(element)
+    if IsATextContentElement(element) is true then return « »
     let layers = « »
     for each kind in ThePaintOrderOf(element)
       if kind is ~markers~ then set layers = #listConcat(layers, TheLayersOfTheMarkersOf(element))

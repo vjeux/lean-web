@@ -114,7 +114,8 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
               n%"resolveDy",
               n%"resolveX",
               n%"resolveY",
-              n%"result"]
+              n%"result",
+              n%"text"]
             [
               .if_ 0x030201
                 (.or
@@ -152,10 +153,11 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                     [
                       .if_ 0x0302010601
                         (.is
-                          (.field
-                            (.call n%"ItemAt"
-                              [.var n%"result", .prim .add [.var n%"index", .var n%"j"]])
-                            n%"addressable") (.lit (.bool true)))
+                          (.call n%"IsAddressableByAnAttribute"
+                            [
+                              .call n%"ItemAt"
+                                [.var n%"result", .prim .add [.var n%"index", .var n%"j"]],
+                              .call n%"TheDOMCharactersIn" [.var n%"text"]]) (.lit (.bool true)))
                         [
                           .if_ 0x030201060101 (.compare .lt (.var n%"i") (.var n%"newChunkCount"))
                             [
@@ -163,13 +165,7 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                                 (.field
                                   (.call n%"ItemAt"
                                     [.var n%"result", .prim .add [.var n%"index", .var n%"j"]])
-                                  n%"anchored chunk") (.lit (.bool true))]
-                            [
-                              .set 0x03020106010100
-                                (.field
-                                  (.call n%"ItemAt"
-                                    [.var n%"result", .prim .add [.var n%"index", .var n%"j"]])
-                                  n%"anchored chunk") (.lit (.bool false))],
+                                  n%"anchored chunk") (.lit (.bool true))] [],
                           .if_ 0x030201060102
                             (.compare .lt (.var n%"i") (.call n%"SizeOf" [.var n%"x"]))
                             [
@@ -246,15 +242,7 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                                     (.field
                                       (.call n%"ItemAt"
                                         [.var n%"result", .prim .add [.var n%"index", .var n%"j"]])
-                                      n%"rotate")
-                                    (.field
-                                      (.call n%"ItemAt"
-                                        [
-                                          .var n%"result",
-                                          .prim .sub
-                                            [
-                                              .prim .add [.var n%"index", .var n%"j"],
-                                              .lit (.math 1 1)]]) n%"rotate")] []],
+                                      n%"rotate") (.prim .last [.var n%"rotate"])] []],
                           .set 0x030201060109 (.var n%"i")
                             (.prim .add [.var n%"i", .lit (.math 1 1)])] [],
                       .set 0x0302010602 (.var n%"j") (.prim .add [.var n%"j", .lit (.math 1 1)])]]
@@ -265,9 +253,14 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                 [
                   .let_ 0x03020201 n%"index"
                     (.call n%"TheGlobalIndexNumberOfTheFirstCharacterIn" [.var n%"node"]),
-                  .set 0x03020202
-                    (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"anchored chunk")
-                    (.lit (.bool true)),
+                  .perform 0x03020202
+                    (.call n%"BeginAtThePath"
+                      [
+                        .var n%"node",
+                        .var n%"result",
+                        .var n%"resolveX",
+                        .var n%"resolveY",
+                        .var n%"horizontal"]),
                   .set 0x03020203 (.field (.var n%"inTextPath") n%"value") (.lit (.bool true))] [],
               .forEach 0x030203 n%"child" (.call n%"TheChildNodesOf" [.var n%"node"])
                 [
@@ -357,13 +350,7 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
               .if_ 0x050202
                 (.and
                   [
-                    .or
-                      [
-                        .is (.call n%"IsAnSVGElementNamed" [.var n%"node", .lit (.string u%"text")])
-                          (.lit (.bool true)),
-                        .is
-                          (.call n%"IsAnSVGElementNamed" [.var n%"node", .lit (.string u%"tspan")])
-                          (.lit (.bool true))],
+                    .is (.call n%"IsATextContentElement" [.var n%"node"]) (.lit (.bool true)),
                     .is (.call n%"HasAValidTextLength" [.var n%"node"]) (.lit (.bool true))])
                 [
                   .let_ 0x05020201 n%"a" (.lit (.infinity false)),
@@ -415,11 +402,33 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                                 .call n%"SizeOf"
                                   [.apply (.var n%"resolvedDescendantNodesOf") [.var n%"node"]]],
                             .lit (.math 1 1)]),
-                      .let_ 0x0502020404 n%"d" (.prim .div [.var n%"delta", .var n%"n"]),
+                      .let_ 0x0502020404 n%"d" (.lit (.math 0 1)),
+                      .if_ 0x0502020404
+                        (.is (.call n%"AreGlyphsStretched" [.var n%"node"]) (.lit (.bool true)))
+                        [
+                          .perform 0x050202040400
+                            (.call n%"StretchTheGlyphsIn"
+                              [
+                                .var n%"node",
+                                .var n%"root",
+                                .var n%"result",
+                                .var n%"a",
+                                .var n%"b",
+                                .apply (.var n%"resolvedDescendantNodesOf") [.var n%"node"],
+                                .var n%"horizontal"])]
+                        [
+                          .if_ 0x050202040400 (.not (.is (.var n%"n") (.lit (.math 0 1))))
+                            [
+                              .set 0x05020204040000 (.var n%"d")
+                                (.prim .div [.var n%"delta", .var n%"n"])] []],
                       .let_ 0x0502020405 n%"shift" (.lit (.math 0 1)),
                       .forEach 0x0502020406 n%"k"
-                        (.call n%"TheNumbersFrom" [.var n%"i", .var n%"j"])
+                        (.call n%"PairsOf"
+                          [
+                            .call n%"TheNeighborsInVisualOrder"
+                              [.var n%"root", .var n%"i", .var n%"j"]])
                         [
+                          .lets 0x0502020406 [n%"k", n%"next"] (.var n%"k"),
                           .if_ 0x050202040601 (.is (.var n%"horizontal") (.lit (.bool true)))
                             [
                               .set 0x05020204060100
@@ -438,15 +447,16 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                           .if_ 0x050202040602
                             (.and
                               [
+                                .not (.is (.var n%"next") (.lit (.enum n%"none"))),
                                 .is
-                                  (.field (.call n%"ItemAt" [.var n%"result", .var n%"k"])
-                                    n%"middle") (.lit (.bool false)),
-                                .is
-                                  (.call n%"IsInAResolvedDescendantNodeButNotItsFirstCharacter"
+                                  (.call n%"AreSpacedApart"
                                     [
+                                      .var n%"root",
                                       .var n%"k",
+                                      .var n%"next",
+                                      .var n%"text",
                                       .apply (.var n%"resolvedDescendantNodesOf") [.var n%"node"]])
-                                  (.lit (.bool false))])
+                                  (.lit (.bool true))])
                             [
                               .set 0x05020204060200 (.var n%"shift")
                                 (.prim .add [.var n%"shift", .var n%"d"])] []]] []] [],
@@ -458,24 +468,38 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
         .while_ 0x0603 (.compare .lt (.var n%"index") (.var n%"count"))
           [
             .if_ 0x060301
-              (.not
-                (.is (.call n%"ItemAt" [.var n%"resolveX", .var n%"index"])
-                  (.lit (.enum n%"unspecified"))))
+              (.and
+                [
+                  .not
+                    (.is (.call n%"ItemAt" [.var n%"resolveX", .var n%"index"])
+                      (.lit (.enum n%"unspecified"))),
+                  .is (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"middle")
+                    (.lit (.bool false))])
               [
                 .set 0x06030100 (.field (.var n%"shift") n%"x")
                   (.prim .sub
                     [
-                      .call n%"ItemAt" [.var n%"resolveX", .var n%"index"],
+                      .prim .add
+                        [
+                          .call n%"ItemAt" [.var n%"resolveX", .var n%"index"],
+                          .call n%"ItemAt" [.var n%"resolveDx", .var n%"index"]],
                       .field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"x"])] [],
             .if_ 0x060302
-              (.not
-                (.is (.call n%"ItemAt" [.var n%"resolveY", .var n%"index"])
-                  (.lit (.enum n%"unspecified"))))
+              (.and
+                [
+                  .not
+                    (.is (.call n%"ItemAt" [.var n%"resolveY", .var n%"index"])
+                      (.lit (.enum n%"unspecified"))),
+                  .is (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"middle")
+                    (.lit (.bool false))])
               [
                 .set 0x06030200 (.field (.var n%"shift") n%"y")
                   (.prim .sub
                     [
-                      .call n%"ItemAt" [.var n%"resolveY", .var n%"index"],
+                      .prim .add
+                        [
+                          .call n%"ItemAt" [.var n%"resolveY", .var n%"index"],
+                          .call n%"ItemAt" [.var n%"resolveDy", .var n%"index"]],
                       .field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"y"])] [],
             .set 0x060303 (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"x")
               (.prim .add
@@ -508,7 +532,9 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                           [.var n%"result", .prim .add [.var n%"index", .lit (.math 1 1)]])
                         n%"anchored chunk") (.lit (.bool true))] []] [],
             .set 0x060305 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
-        .forEach 0x0701 n%"i" (.call n%"PairsOf" [.call n%"TheAnchoredChunksOf" [.var n%"result"]])
+        .forEach 0x0701 n%"i"
+          (.call n%"PairsOf"
+            [.call n%"TheAnchoredChunksWithinTheirPaths" [.var n%"text", .var n%"result"]])
           [
             .lets 0x0701 [n%"i", n%"j"] (.var n%"i"),
             .let_ 0x07010101 n%"a" (.lit (.infinity false)),
@@ -618,7 +644,7 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                     .let_ 0x0805010206 n%"y"
                       (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"y"),
                     .let_ 0x0805010206 n%"angle"
-                      (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"rotate"),
+                      (.call n%"TheAngleIn" [.call n%"ItemAt" [.var n%"result", .var n%"index"]]),
                     .if_ 0x080501020701 (.is (.var n%"horizontal") (.lit (.bool true)))
                       [
                         .let_ 0x08050102070101 n%"mid"

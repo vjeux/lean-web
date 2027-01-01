@@ -324,7 +324,7 @@ def «TheShapeThatIsSensitiveToHitDetection» : Alg :=
               (.call n%"TheShapeWithTheCorners"
                 [.call n%"TheCornersOf" [.call n%"TheObjectBoundingBoxOf" [.var n%"element"]]])] [],
         .if_ 0x05 (.is (.call n%"IsATextContentElement" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0500 (.call n%"TheShapeOfTheGlyphCellsOf" [.var n%"element"])] [],
+          [.return_ 0x0500 (.call n%"TheShapeOfItsOwnGlyphCells" [.var n%"element"])] [],
         .let_ 0x06 n%"filled" (.call n%"TheFilledShapeOf" [.var n%"element"]),
         .let_ 0x07 n%"shape"
           (.call n%"TheShapeOfAPath"
@@ -1471,7 +1471,8 @@ def «TheTextOfAnElement» : Alg :=
         .forEach 0x02 n%"character" (.call n%"TheAddressableCharactersIn" [.var n%"element"])
           [
             .set 0x0200 (.var n%"text")
-              (.prim .stringConcat [.var n%"text", .field (.var n%"character") n%"code units"])],
+              (.prim .stringConcat
+                [.var n%"text", .call n%"TheCodeUnitShownFor" [.var n%"character"]])],
         .return_ 0x03 (.var n%"text")] }
 
 def «RemoveAllRangesOfTheSelection» : Alg :=
@@ -1932,71 +1933,6 @@ def «TheColorOfAnImageAt» : Alg :=
                   .field (.var n%"picture") n%"view",
                   .var n%"part",
                   .field (.var n%"picture") n%"resampling"]])] }
-
-def «TheStretchOf» : Alg :=
-  { id := n%"TheStretchOf",
-    clause := n%"TSpanAttributes",
-    params := [{ name := n%"character" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"node" (.field (.var n%"character") n%"element"),
-        .while_ 0x02
-          (.and
-            [
-              .not (.is (.var n%"node") (.lit .null)),
-              .is (.call n%"IsATextContentElement" [.var n%"node"]) (.lit (.bool true))])
-          [
-            .if_ 0x0201 (.is (.call n%"HasAValidTextLength" [.var n%"node"]) (.lit (.bool true)))
-              [
-                .if_ 0x020101
-                  (.is (.call n%"AreGlyphsStretched" [.var n%"node"]) (.lit (.bool false)))
-                  [
-                    .return_ 0x02010100
-                      (.call n%"Matrix2D"
-                        [
-                          .lit (.math 1 1),
-                          .lit (.math 0 1),
-                          .lit (.math 0 1),
-                          .lit (.math 1 1),
-                          .lit (.math 0 1),
-                          .lit (.math 0 1)])] [],
-                .let_ 0x020102 n%"factor"
-                  (.prim .div
-                    [
-                      .call n%"TheComputedTextLengthOf" [.var n%"node"],
-                      .call n%"TheUserAgentsTextLengthOf" [.var n%"node"]]),
-                .if_ 0x020103
-                  (.is (.call n%"IsTheWritingModeHorizontal" [.var n%"node"]) (.lit (.bool true)))
-                  [
-                    .return_ 0x02010300
-                      (.call n%"Matrix2D"
-                        [
-                          .var n%"factor",
-                          .lit (.math 0 1),
-                          .lit (.math 0 1),
-                          .lit (.math 1 1),
-                          .lit (.math 0 1),
-                          .lit (.math 0 1)])] [],
-                .return_ 0x020104
-                  (.call n%"Matrix2D"
-                    [
-                      .lit (.math 1 1),
-                      .lit (.math 0 1),
-                      .lit (.math 0 1),
-                      .var n%"factor",
-                      .lit (.math 0 1),
-                      .lit (.math 0 1)])] [],
-            .set 0x0202 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
-        .return_ 0x03
-          (.call n%"Matrix2D"
-            [
-              .lit (.math 1 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 1 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1)])] }
 
 def «IsInATextPathInError» : Alg :=
   { id := n%"IsInATextPathInError",

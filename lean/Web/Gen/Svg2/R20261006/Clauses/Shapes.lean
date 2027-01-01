@@ -249,9 +249,7 @@ def «ThePathToStroke» : Alg :=
           [
             .set 0x0200 (.var n%"path")
               (.call n%"WithoutSecondClosepaths" [.call n%"TheEquivalentPathOf" [.var n%"element"]])]
-          [
-            .set 0x0200 (.var n%"path")
-              (.call n%"TheEquivalentPathOfAChunk" [.var n%"chunk", .var n%"element"])],
+          [.set 0x0200 (.var n%"path") (.call n%"TheEquivalentPathOfAChunk" [.var n%"chunk"])],
         .if_ 0x03
           (.is
             (.call n%"IsAnItemOf"

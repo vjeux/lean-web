@@ -1297,10 +1297,10 @@
 [a use xlink:href="#p" with href #q, xlink:href #r]
 = #r  6  (chromium)
 = #q  4  (firefox)
-= #q #p 4  (webkit)
+= #r #p 6  (webkit)
 [a use xlink:href="#p" with xlink:href #r, href #q]
 = #q  4  (chromium, firefox)
-= #r #p 6  (webkit)
+= #q #p 4  (webkit)
 [a use href="#p" xlink:href="#r" with href #q]
 = #q #p 4
 [a use href="#p" xlink:href="#r" with xlink:href #q]
@@ -1310,5 +1310,4 @@
 = #r #p 6  (chromium)
 = #q #p 4  (firefox, webkit)
 [a use href="#p" xlink:href="#r" with xlink:href #r, href #q]
-= #q #p 4  (chromium, firefox)
-= #r #p 6  (webkit)
+= #q #p 4

@@ -14,33 +14,30 @@ def «TheAddressableCharactersIn» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"characters" (.list []),
-        .forEach 0x02 n%"character" (.call n%"TheCharactersInTheElement" [.var n%"element"])
-          [
-            .if_ 0x0201 (.is (.call n%"IsAddressable" [.var n%"character"]) (.lit (.bool true)))
-              [.act 0x020100 .append [.var n%"character", .var n%"characters"]] []],
-        .return_ 0x03 (.var n%"characters")] }
-
-def «IsAddressable» : Alg :=
-  { id := n%"IsAddressable",
-    clause := n%"Definitions",
-    params := [{ name := n%"character" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01 (.is (.call n%"IsCollapsedAway" [.var n%"character"]) (.lit (.bool true)))
-          [.return_ 0x0100 (.lit (.bool false))] [],
-        .let_ 0x02 n%"node" (.field (.var n%"character") n%"element"),
-        .while_ 0x03
-          (.and
-            [
-              .not (.is (.var n%"node") (.lit .null)),
-              .is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true))])
-          [
-            .if_ 0x0301 (.is (.call n%"TheUsedDisplayOf" [.var n%"node"]) (.lit (.enum n%"none")))
-              [.return_ 0x030100 (.lit (.bool false))] [],
-            .set 0x0302 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
-        .return_ 0x04 (.lit (.bool true))] }
+        .let_ 0x01 n%"text" (.call n%"TheTextElementAround" [.var n%"element"]),
+        .if_ 0x02 (.is (.var n%"text") (.lit .null)) [.return_ 0x0200 (.list [])] [],
+        .return_ 0x03
+          (.mustBeNormal
+            (.apply
+              (.closure true [] [n%"element", n%"text"]
+                [
+                  .let_ 0x00 n%"the character there are" (.list []),
+                  .forEach 0x00 n%"character"
+                    (.call n%"TheCharactersWithTheirPlacesIn" [.var n%"text"])
+                    [
+                      .if_ 0x00
+                        (.and
+                          [
+                            .is
+                              (.field (.field (.var n%"character") n%"information") n%"addressable")
+                              (.lit (.bool true)),
+                            .is
+                              (.call n%"IsInclusiveDescendant"
+                                [.field (.var n%"character") n%"node", .var n%"element"])
+                              (.lit (.bool true))])
+                        [.act 0x00 .append [.var n%"character", .var n%"the character there are"]]
+                        []],
+                  .return_ 0x00 (.var n%"the character there are")]) []))] }
 
 def «IsNotAddressable» : Alg :=
   { id := n%"IsNotAddressable",
@@ -49,11 +46,14 @@ def «IsNotAddressable» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"character"
-          (.call n%"TheCharacterWithTheIndex" [.var n%"text", .var n%"index"]),
-        .if_ 0x02 (.is (.call n%"IsAddressable" [.var n%"character"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .return_ 0x03 (.lit (.bool true))] }
+        .if_ 0x01
+          (.is
+            (.call n%"TheTypographicCharacterAt"
+              [.field (.var n%"text") n%"CSS layout", .var n%"index"]) (.lit (.enum n%"none")))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02
+          (.call n%"IsASoftHyphenOrABidiControl"
+            [.call n%"TheCharacterWithTheIndex" [.var n%"text", .var n%"index"]])] }
 
 def «IsATextContentElement» : Alg :=
   { id := n%"IsATextContentElement",
@@ -194,34 +194,23 @@ def «TheChunksOf» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"chunks" (.list []),
-        .let_ 0x02 n%"first" (.lit (.math 0 1)),
-        .let_ 0x03 n%"characters" (.call n%"TheAddressableCharactersIn" [.var n%"text"]),
-        .let_ 0x04 n%"index" (.lit (.math 0 1)),
-        .while_ 0x05 (.compare .lt (.var n%"index") (.call n%"SizeOf" [.var n%"characters"]))
+        .forEach 0x02 n%"character" (.call n%"TheAddressableCharactersIn" [.var n%"text"])
           [
-            .if_ 0x0501
-              (.and
+            .if_ 0x0201
+              (.or
                 [
-                  .compare .gt (.var n%"index") (.lit (.math 0 1)),
-                  .is
-                    (.call n%"StartsANewTextChunk"
-                      [.call n%"ItemAt" [.var n%"characters", .var n%"index"]]) (.lit (.bool true))])
+                  .is (.call n%"HasNoItems" [.var n%"chunks"]) (.lit (.bool true)),
+                  .is (.call n%"StartsANewTextChunk" [.var n%"character"]) (.lit (.bool true))])
               [
-                .act 0x050101 .append
+                .act 0x020100 .append
                   [
-                    .record n%"Record" [n%"text", n%"first", n%"last"]
-                      [.var n%"text", .var n%"first", .prim .sub [.var n%"index", .lit (.math 1 1)]],
-                    .var n%"chunks"],
-                .set 0x050102 (.var n%"first") (.var n%"index")] [],
-            .set 0x0502 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
-        .if_ 0x06 (.is (.call n%"HasNoItems" [.var n%"characters"]) (.lit (.bool true)))
-          [.return_ 0x0600 (.var n%"chunks")] [],
-        .act 0x07 .append
-          [
-            .record n%"Record" [n%"text", n%"first", n%"last"]
-              [.var n%"text", .var n%"first", .prim .sub [.var n%"index", .lit (.math 1 1)]],
-            .var n%"chunks"],
-        .return_ 0x08 (.var n%"chunks")] }
+                    .record n%"Record" [n%"text", n%"characters"]
+                      [.var n%"text", .list [.var n%"character"]],
+                    .var n%"chunks"]]
+              [
+                .act 0x020100 .append
+                  [.var n%"character", .field (.prim .last [.var n%"chunks"]) n%"characters"]]],
+        .return_ 0x03 (.var n%"chunks")] }
 
 def «IsALinefeedOrCarriageReturn» : Alg :=
   { id := n%"IsALinefeedOrCarriageReturn",
@@ -304,7 +293,7 @@ def «TheAdvanceWithKerningOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"one" (.call n%"TheTypographicCharacterOf" [.var n%"character"]),
+        .let_ 0x01 n%"one" (.field (.var n%"character") n%"typographic character"),
         .return_ 0x02
           (.prim .add
             [.call n%"TheAdvanceOf" [.var n%"one"], .call n%"TheKerningAfter" [.var n%"one"]])] }
@@ -316,31 +305,20 @@ def «TheAdvanceOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"glyph" (.prim .first [.field (.var n%"typographicCharacter") n%"glyphs"]),
+        .let_ 0x01 n%"advance" (.field (.var n%"typographicCharacter") n%"horizontal advance"),
         .if_ 0x02
-          (.is
-            (.call n%"IsTheWritingModeHorizontal"
-              [.field (.var n%"typographicCharacter") n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.field (.var n%"typographicCharacter") n%"horizontal advance")] [],
-        .if_ 0x03 (.is (.field (.var n%"glyph") n%"orientation") (.lit (.enum n%"sideways")))
+          (.is (.call n%"DoesAGlyphStandUpright" [.var n%"typographicCharacter"])
+            (.lit (.bool true)))
           [
-            .return_ 0x0300
-              (.call n%"TheAdvanceOfATurnedGlyph"
-                [
-                  .var n%"typographicCharacter",
-                  .call n%"TheAngleOfAGlyph"
-                    [
-                      .call n%"ItemAt"
-                        [.field (.var n%"typographicCharacter") n%"characters", .lit (.math 0 1)],
-                      .field (.var n%"typographicCharacter") n%"element"]])] [],
-        .if_ 0x04
-          (.is (.field (.var n%"typographicCharacter") n%"vertical advance") (.lit (.enum n%"none")))
+            .set 0x0200 (.var n%"advance")
+              (.field (.var n%"typographicCharacter") n%"vertical advance")] [],
+        .if_ 0x03 (.is (.var n%"advance") (.lit (.enum n%"none")))
           [
-            .return_ 0x0400
-              (.call n%"TheComputedValueOf"
-                [.field (.var n%"typographicCharacter") n%"element", .lit (.string u%"font-size")])]
-          [],
-        .return_ 0x05 (.field (.var n%"typographicCharacter") n%"vertical advance")] }
+            .set 0x0300 (.var n%"advance")
+              (.call n%"TheHeightOfTheEMBoxOf"
+                [.prim .first [.field (.var n%"typographicCharacter") n%"glyphs"]])] [],
+        .return_ 0x04
+          (.prim .mul [.var n%"advance", .field (.var n%"typographicCharacter") n%"stretch"])] }
 
 def «TheBaselineTableOf» : Alg :=
   { id := n%"TheBaselineTableOf",
@@ -378,10 +356,14 @@ def «TheDominantBaselineOf» : Alg :=
           [.return_ 0x0300 (.call n%"TheBaselineByTheScriptOf" [.var n%"element"])] [],
         .if_ 0x04 (.not (.is (.var n%"value") (.lit (.enum n%"auto"))))
           [.return_ 0x0400 (.var n%"value")] [],
-        .if_ 0x05
-          (.is (.call n%"IsTheWritingModeHorizontal" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0500 (.lit (.enum n%"alphabetic"))] [],
-        .return_ 0x06 (.call n%"TheDominantBaselineForVerticalText" [.var n%"element"])] }
+        .let_ 0x05 n%"text" (.call n%"TheTextElementAround" [.var n%"element"]),
+        .if_ 0x06
+          (.or
+            [
+              .is (.var n%"text") (.lit .null),
+              .is (.call n%"IsTheWritingModeHorizontal" [.var n%"text"]) (.lit (.bool true))])
+          [.return_ 0x0600 (.lit (.enum n%"alphabetic"))] [],
+        .return_ 0x07 (.call n%"TheDominantBaselineForVerticalText" [.var n%"element"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheAlignmentBaselineOf» : Alg :=
@@ -400,23 +382,6 @@ def «TheAlignmentBaselineOf» : Alg :=
                 [.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"]])] [],
         .return_ 0x03 (.var n%"value")] }
 
-def «TheCharactersInTheElement» : Alg :=
-  { id := n%"TheCharactersInTheElement",
-    clause := n%"GlyphsMetrics",
-    params := [{ name := n%"element" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"characters" (.list []),
-        .forEach 0x02 n%"node" (.call n%"TheTextNodesIn" [.var n%"element"])
-          [
-            .if_ 0x0201 (.is (.call n%"IsATextNodeRendered" [.var n%"node"]) (.lit (.bool true)))
-              [
-                .set 0x020100 (.var n%"characters")
-                  (.prim .listConcat
-                    [.var n%"characters", .call n%"TheCharactersOfATextNode" [.var n%"node"]])] []],
-        .return_ 0x03 (.var n%"characters")] }
-
 def «IsATextNodeRendered» : Alg :=
   { id := n%"IsATextNodeRendered",
     clause := n%"GlyphsMetrics",
@@ -424,14 +389,18 @@ def «IsATextNodeRendered» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"parent" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"]),
-        .if_ 0x02
-          (.or
+        .let_ 0x01 n%"element" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"]),
+        .while_ 0x02
+          (.and
             [
-              .is (.var n%"parent") (.lit .null),
-              .is (.call n%"IsAnElement" [.var n%"parent"]) (.lit (.bool false))])
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .return_ 0x03 (.call n%"IsDrawn" [.var n%"parent"])] }
+              .not (.is (.var n%"element") (.lit .null)),
+              .is (.call n%"IsAnElement" [.var n%"element"]) (.lit (.bool true))])
+          [
+            .if_ 0x0201 (.is (.call n%"IsWithoutALayout" [.var n%"element"]) (.lit (.bool true)))
+              [.return_ 0x020100 (.lit (.bool false))] [],
+            .set 0x0202 (.var n%"element")
+              (.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"])],
+        .return_ 0x03 (.lit (.bool true))] }
 
 def «TheTextElementAround» : Alg :=
   { id := n%"TheTextElementAround",
@@ -440,18 +409,19 @@ def «TheTextElementAround» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"node" (.var n%"element"),
-        .while_ 0x02
+        .let_ 0x01 n%"text" (.lit .null),
+        .let_ 0x02 n%"node" (.var n%"element"),
+        .while_ 0x03
           (.and
             [
               .not (.is (.var n%"node") (.lit .null)),
               .is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true))])
           [
-            .if_ 0x0201
+            .if_ 0x0301
               (.is (.call n%"IsAnSVGElementNamed" [.var n%"node", .lit (.string u%"text")])
-                (.lit (.bool true))) [.return_ 0x020100 (.var n%"node")] [],
-            .set 0x0202 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
-        .return_ 0x03 (.lit .null)] }
+                (.lit (.bool true))) [.set 0x030100 (.var n%"text") (.var n%"node")] [],
+            .set 0x0302 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
+        .return_ 0x04 (.var n%"text")] }
 
 def «IsWithinATextElement» : Alg :=
   { id := n%"IsWithinATextElement",
@@ -523,56 +493,6 @@ def «TheDirectionalityOfAList» : Alg :=
           [.return_ 0x0100 (.lit (.enum n%"horizontal"))] [],
         .return_ 0x02 (.lit (.enum n%"vertical"))] }
 
-def «TheSupplementalRotationOf» : Alg :=
-  { id := n%"TheSupplementalRotationOf",
-    clause := n%"TSpanAttributes",
-    params := [{ name := n%"character" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"node" (.field (.var n%"character") n%"element"),
-        .while_ 0x02
-          (.and
-            [
-              .not (.is (.var n%"node") (.lit .null)),
-              .is (.call n%"IsATextContentElement" [.var n%"node"]) (.lit (.bool true))])
-          [
-            .let_ 0x0201 n%"values"
-              (.call n%"TheListOfValuesOf" [.var n%"node", .lit (.string u%"rotate")]),
-            .if_ 0x0202 (.not (.is (.call n%"HasNoItems" [.var n%"values"]) (.lit (.bool true))))
-              [
-                .return_ 0x020200
-                  (.call n%"TheRotationForAnIndex"
-                    [
-                      .var n%"values",
-                      .call n%"TheIndexWithinAnElement" [.var n%"character", .var n%"node"]])] [],
-            .set 0x0203 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
-        .return_ 0x03 (.lit (.math 0 1))] }
-
-def «TheRotationForAnIndex» : Alg :=
-  { id := n%"TheRotationForAnIndex",
-    clause := n%"TSpanAttributes",
-    params := [{ name := n%"values" }, { name := n%"index" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01 (.compare .lt (.var n%"index") (.call n%"SizeOf" [.var n%"values"]))
-          [.return_ 0x0100 (.call n%"ItemAt" [.var n%"values", .var n%"index"])] [],
-        .return_ 0x02 (.prim .last [.var n%"values"])] }
-
-def «TheRotationOfAGlyph» : Alg :=
-  { id := n%"TheRotationOfAGlyph",
-    clause := n%"TSpanAttributes",
-    params := [{ name := n%"character" }],
-    quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.prim .add
-            [
-              .call n%"TheSupplementalRotationOf" [.var n%"character"],
-              .call n%"TheRotationByThePathOrTheOrientation" [.var n%"character"]])] }
-
 def «TheComputedTextLengthOf» : Alg :=
   { id := n%"TheComputedTextLengthOf",
     clause := n%"TSpanAttributes",
@@ -582,36 +502,9 @@ def «TheComputedTextLengthOf» : Alg :=
       [
         .let_ 0x01 n%"value"
           (.call n%"TheSpecifiedValueOf" [.var n%"element", .lit (.string u%"textLength")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"not specified")))
-          [.return_ 0x0200 (.call n%"TheUserAgentsTextLengthOf" [.var n%"element"])] [],
-        .return_ 0x03
+        .return_ 0x02
           (.call n%"InUserUnits"
             [.var n%"value", .var n%"element", .call n%"TheDirectionOfALine" [.var n%"element"]])] }
-
-def «TheUserAgentsTextLengthOf» : Alg :=
-  { id := n%"TheUserAgentsTextLengthOf",
-    clause := n%"TSpanAttributes",
-    params := [{ name := n%"element" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"length" (.lit (.math 0 1)),
-        .let_ 0x02 n%"characters" (.call n%"TheAddressableCharactersIn" [.var n%"element"]),
-        .forEach 0x03 n%"character" (.var n%"characters")
-          [
-            .if_ 0x0301
-              (.is (.call n%"IsTheFirstCharacterOfATypographicCharacter" [.var n%"character"])
-                (.lit (.bool true)))
-              [
-                .set 0x030101 (.var n%"length")
-                  (.prim .add
-                    [.var n%"length", .call n%"TheAdvanceWithKerningOf" [.var n%"character"]]),
-                .if_ 0x030102 (.not (.is (.var n%"character") (.prim .last [.var n%"characters"])))
-                  [
-                    .set 0x03010200 (.var n%"length")
-                      (.prim .add [.var n%"length", .call n%"TheSpacingAfter" [.var n%"character"]])]
-                  []] []],
-        .return_ 0x04 (.var n%"length")] }
 
 def «HasAValidTextLength» : Alg :=
   { id := n%"HasAValidTextLength",
@@ -679,23 +572,15 @@ def «AreGlyphsStretched» : Alg :=
 def «TheSystemForTheGlyphsOf» : Alg :=
   { id := n%"TheSystemForTheGlyphsOf",
     clause := n%"TSpanNotes",
-    params := [{ name := n%"character" }, { name := n%"position" }],
+    params := [{ name := n%"typographicCharacter" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"angle"
-          (.call n%"InRadians" [.call n%"TheRotationOfAGlyph" [.var n%"character"]]),
-        .let_ 0x02 n%"cosine" (.call n%"TheCosineOf" [.var n%"angle"]),
-        .let_ 0x03 n%"sine" (.call n%"TheSineOf" [.var n%"angle"]),
-        .return_ 0x04
-          (.call n%"Matrix2D"
+        .return_ 0x01
+          (.call n%"Multiplied"
             [
-              .var n%"cosine",
-              .var n%"sine",
-              .prim .sub [.lit (.math 0 1), .var n%"sine"],
-              .var n%"cosine",
-              .call n%"ItemAt" [.var n%"position", .lit (.math 0 1)],
-              .call n%"ItemAt" [.var n%"position", .lit (.math 1 1)]])] }
+              .call n%"TheSystemOfTheLineAt" [.var n%"typographicCharacter"],
+              .call n%"TheSystemOfAGlyphOnItsLine" [.var n%"typographicCharacter"]])] }
 
 def «TheCSSLayoutOf» : Alg :=
   { id := n%"TheCSSLayoutOf",
@@ -720,21 +605,28 @@ def «TheTextWithItsInlineElements» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"parts" (.list []),
-        .let_ 0x02 n%"index" (.lit (.math 0 1)),
+        .let_ 0x02 n%"characters" (.call n%"TheDOMCharactersIn" [.var n%"text"]),
         .forEach 0x03 n%"node" (.call n%"TheTextNodesIn" [.var n%"text"])
           [
             .if_ 0x0301 (.is (.call n%"IsATextNodeRendered" [.var n%"node"]) (.lit (.bool true)))
               [
-                .let_ 0x030101 n%"characters" (.call n%"TheCharactersOfATextNode" [.var n%"node"]),
-                .forEach 0x030102 n%"character" (.var n%"characters")
-                  [
-                    .set 0x03010201 (.field (.var n%"character") n%"global index") (.var n%"index"),
-                    .set 0x03010202 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
-                .act 0x030103 .append
+                .act 0x030100 .append
                   [
                     .record n%"Record" [n%"characters", n%"style"]
                       [
-                        .var n%"characters",
+                        .mustBeNormal
+                          (.apply
+                            (.closure true [] [n%"characters", n%"node"]
+                              [
+                                .let_ 0x00 n%"the character there are" (.list []),
+                                .forEach 0x00 n%"character" (.var n%"characters")
+                                  [
+                                    .if_ 0x00
+                                      (.is (.field (.var n%"character") n%"node") (.var n%"node"))
+                                      [
+                                        .act 0x00 .append
+                                          [.var n%"character", .var n%"the character there are"]] []],
+                                .return_ 0x00 (.var n%"the character there are")]) []),
                         .call n%"TheComputedStyleOf" [.field (.var n%"node") n%"parent"]],
                     .var n%"parts"]] []],
         .return_ 0x04 (.var n%"parts")] }
@@ -797,7 +689,12 @@ def «TheUsedDisplayOfText» : Alg :=
         .if_ 0x01 (.is (.call n%"TheUsedDisplayOf" [.var n%"element"]) (.lit (.enum n%"none")))
           [.return_ 0x0100 (.lit (.enum n%"none"))] [],
         .if_ 0x02
-          (.is (.call n%"IsATextContentBlockElement" [.var n%"element"]) (.lit (.bool true)))
+          (.and
+            [
+              .is (.call n%"IsATextContentBlockElement" [.var n%"element"]) (.lit (.bool true)),
+              .is
+                (.call n%"TheTextElementAround"
+                  [.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"]]) (.lit .null)])
           [.return_ 0x0200 (.lit (.enum n%"block"))] [],
         .if_ 0x03 (.is (.call n%"IsCorrectlyParented" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0300 (.lit (.enum n%"inline"))] [],
@@ -863,15 +760,9 @@ def «ThePathOfATextPath» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"given"
-          (.call n%"TheSpecifiedTextOf" [.var n%"element", .lit (.string u%"path")]),
-        .if_ 0x02 (.not (.is (.var n%"given") (.lit (.enum n%"none"))))
-          [
-            .let_ 0x0201 n%"path" (.call n%"ThePathOfSVGPathData" [.var n%"given"]),
-            .if_ 0x0202
-              (.is (.call n%"HasNoItems" [.field (.var n%"path") n%"subpaths"]) (.lit (.bool true)))
-              [.return_ 0x020200 (.call n%"ThePathOfItsReference" [.var n%"element"])]
-              [.return_ 0x020200 (.var n%"path")]] [],
+        .let_ 0x01 n%"own" (.call n%"ThePathThatATextPathHasItself" [.var n%"element"]),
+        .if_ 0x02 (.not (.is (.var n%"own") (.lit (.enum n%"none"))))
+          [.return_ 0x0200 (.var n%"own")] [],
         .return_ 0x03 (.call n%"ThePathOfItsReference" [.var n%"element"])] }
 
 def «ThePathOfItsReference» : Alg :=
@@ -881,21 +772,10 @@ def «ThePathOfItsReference» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"reference" (.call n%"TheURLReferenceAttributeOf" [.var n%"element"]),
-        .if_ 0x02 (.is (.var n%"reference") (.lit .null))
+        .let_ 0x01 n%"target" (.call n%"TheShapeThatATextPathNames" [.var n%"element"]),
+        .if_ 0x02 (.is (.var n%"target") (.lit (.enum n%"none")))
           [.return_ 0x0200 (.lit (.enum n%"in error"))] [],
-        .let_ 0x03 n%"target"
-          (.call n%"ProcessAURLReference"
-            [.var n%"reference", .var n%"element", .lit (.string u%"href")]),
-        .if_ 0x04
-          (.or
-            [
-              .is (.var n%"target") (.lit (.enum n%"unresolved")),
-              .is (.var n%"target") (.lit (.enum n%"invalid"))])
-          [.return_ 0x0400 (.lit (.enum n%"in error"))] [],
-        .if_ 0x05 (.is (.call n%"IsAShape" [.var n%"target"]) (.lit (.bool false)))
-          [.return_ 0x0500 (.lit (.enum n%"in error"))] [],
-        .return_ 0x06
+        .return_ 0x03
           (.call n%"TransformedPath"
             [
               .call n%"TheEquivalentPathOf" [.var n%"target"],
@@ -916,31 +796,40 @@ def «IsATextPathRendered» : Alg :=
 def «TheStartOffsetOf» : Alg :=
   { id := n%"TheStartOffsetOf",
     clause := n%"TextPathAttributes",
-    params := [{ name := n%"element" }],
+    params := [{ name := n%"element" }, { name := n%"path" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"value"
           (.call n%"TheValueOfAnAttribute" [.var n%"element", .lit (.string u%"startOffset")]),
-        .let_ 0x02 n%"path" (.call n%"ThePathOfATextPath" [.var n%"element"]),
-        .if_ 0x03
+        .if_ 0x02
           (.or
             [
               .is (.var n%"value") (.lit (.enum n%"failure")),
-              .is (.var n%"path") (.lit (.enum n%"in error"))]) [.return_ 0x0300 (.lit (.math 0 1))]
-          [],
-        .if_ 0x04 (.is (.call n%"IsAPercentage" [.var n%"value"]) (.lit (.bool true)))
+              .is (.call n%"HasNoItems" [.field (.var n%"path") n%"subpaths"]) (.lit (.bool true))])
+          [.return_ 0x0200 (.lit (.math 0 1))] [],
+        .if_ 0x03 (.is (.call n%"IsAPercentage" [.var n%"value"]) (.lit (.bool true)))
           [
-            .return_ 0x0400
+            .return_ 0x0300
               (.call n%"TheDistanceOfAPercentage"
                 [.field (.var n%"value") n%"percentage", .call n%"TheLengthOfAPath" [.var n%"path"]])]
           [],
-        .return_ 0x05
+        .let_ 0x04 n%"distance"
+          (.call n%"InUserUnits"
+            [
+              .var n%"value",
+              .var n%"element",
+              .call n%"TheDirectionOfALine" [.call n%"TheTextElementAround" [.var n%"element"]]]),
+        .if_ 0x05
+          (.not
+            (.is (.call n%"ThePathThatATextPathHasItself" [.var n%"element"])
+              (.lit (.enum n%"none")))) [.return_ 0x0500 (.var n%"distance")] [],
+        .return_ 0x06
           (.call n%"TheDistanceInTheAuthorsUnits"
             [
-              .var n%"element",
-              .call n%"InUserUnits"
-                [.var n%"value", .var n%"element", .call n%"TheDirectionOfALine" [.var n%"element"]]])] }
+              .call n%"TheShapeThatATextPathNames" [.var n%"element"],
+              .var n%"distance",
+              .call n%"TheLengthOfAPath" [.var n%"path"]])] }
 
 def «IsASingleClosedSubpath» : Alg :=
   { id := n%"IsASingleClosedSubpath",
@@ -964,34 +853,36 @@ def «TheCharwidthOf» : Alg :=
 def «TheLayersOfAText» : Alg :=
   { id := n%"TheLayersOfAText",
     clause := n%"TextRenderingOrder",
-    params := [{ name := n%"text" }],
+    params := [{ name := n%"node" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"layers" (.list []),
-        .forEach 0x02 n%"chunk"
-          (.call n%"TheChunksOf" [.call n%"TheTextElementAround" [.var n%"text"]])
+        .let_ 0x01 n%"element" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"]),
+        .let_ 0x02 n%"layers" (.list []),
+        .if_ 0x03 (.is (.call n%"IsPainted" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0300 (.var n%"layers")] [],
+        .forEach 0x04 n%"part" (.call n%"ThePaintedPartsOf" [.var n%"node"])
           [
-            .forEach 0x0201 n%"kind" (.call n%"ThePaintOrderOf" [.var n%"text"])
+            .forEach 0x0401 n%"kind" (.call n%"ThePaintOrderOf" [.var n%"element"])
               [
-                .if_ 0x020101 (.not (.is (.var n%"kind") (.lit (.enum n%"markers"))))
+                .if_ 0x040101 (.not (.is (.var n%"kind") (.lit (.enum n%"markers"))))
                   [
-                    .act 0x02010100 .append
+                    .act 0x04010100 .append
                       [
                         .record n%"Record" [n%"kind", n%"element", n%"chunk"]
-                          [.var n%"kind", .var n%"text", .var n%"chunk"],
+                          [.var n%"kind", .var n%"element", .var n%"part"],
                         .var n%"layers"]] []]],
-        .return_ 0x03 (.var n%"layers")] }
+        .return_ 0x05 (.var n%"layers")] }
 
 def «TheEquivalentPathOfAChunk» : Alg :=
   { id := n%"TheEquivalentPathOfAChunk",
     clause := n%"TextRenderingOrder",
-    params := [{ name := n%"chunk" }, { name := n%"element" }],
+    params := [{ name := n%"chunk" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"path" (.call n%"NewPath" []),
-        .forEach 0x02 n%"glyph" (.call n%"TheGlyphsOfAChunk" [.var n%"chunk", .var n%"element"])
+        .forEach 0x02 n%"glyph" (.call n%"TheGlyphsOfAChunk" [.var n%"chunk"])
           [
             .forEach 0x0201 n%"subpath"
               (.field
@@ -1107,62 +998,59 @@ def «TheAlignmentBaselineForAnOldValue» : Alg :=
           (.call n%"ParseAPropertyValue" [.lit (.string u%"alignment-baseline"), .var n%"value"])] }
 
 set_option exponentiation.threshold 16777216 in
-def «TheXMLSpaceOf» : Alg :=
-  { id := n%"TheXMLSpaceOf",
+def «TheCollapseForXMLSpace» : Alg :=
+  { id := n%"TheCollapseForXMLSpace",
     clause := n%"LegacyXMLSpace",
     params := [{ name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"node" (.var n%"element"),
-        .while_ 0x02
+        .note 0x01,
+        .let_ 0x02 n%"attribute"
+          (.call n%"AttributeWith"
+            [
+              .var n%"element",
+              .lit (.string u%"http://www.w3.org/XML/1998/namespace"),
+              .lit (.string u%"space")]),
+        .if_ 0x03
+          (.or
+            [
+              .is (.var n%"attribute") (.lit .null),
+              .not
+                (.isOneOf (.field (.var n%"attribute") n%"value")
+                  [.lit (.string u%"default"), .lit (.string u%"preserve")])])
+          [.return_ 0x0300 (.lit (.enum n%"none"))] [],
+        .if_ 0x04 (.is (.field (.var n%"attribute") n%"value") (.lit (.string u%"preserve")))
+          [.return_ 0x0400 (.lit (.string u%"preserve-spaces"))] [],
+        .return_ 0x05 (.lit (.string u%"collapse"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «TheCodeUnitShownFor» : Alg :=
+  { id := n%"TheCodeUnitShownFor",
+    clause := n%"LegacyXMLSpace",
+    params := [{ name := n%"character" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"unit" (.field (.var n%"character") n%"code units"),
+        .if_ 0x02
+          (.not
+            (.isOneOf (.var n%"unit")
+              [.lit (.codePoint 0x0009), .lit (.codePoint 0x000A), .lit (.codePoint 0x000D)]))
+          [.return_ 0x0200 (.var n%"unit")] [],
+        .let_ 0x03 n%"collapse"
+          (.call n%"TheComputedValueOf"
+            [.field (.var n%"character") n%"element", .lit (.string u%"white-space-collapse")]),
+        .if_ 0x04
+          (.isOneOf (.var n%"collapse") [.lit (.enum n%"preserve"), .lit (.enum n%"break-spaces")])
+          [.return_ 0x0400 (.var n%"unit")] [],
+        .if_ 0x05
           (.and
             [
-              .not (.is (.var n%"node") (.lit .null)),
-              .is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true))])
-          [
-            .let_ 0x0201 n%"attribute"
-              (.call n%"AttributeWith"
-                [
-                  .var n%"node",
-                  .lit (.string u%"http://www.w3.org/XML/1998/namespace"),
-                  .lit (.string u%"space")]),
-            .if_ 0x0202
-              (.and
-                [
-                  .not (.is (.var n%"attribute") (.lit .null)),
-                  .isOneOf (.field (.var n%"attribute") n%"value")
-                    [.lit (.string u%"default"), .lit (.string u%"preserve")]])
-              [.return_ 0x020200 (.field (.var n%"attribute") n%"value")] [],
-            .set 0x0203 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
-        .return_ 0x03 (.lit (.string u%"default"))] }
-
-def «TheTextWithoutExtraSpace» : Alg :=
-  { id := n%"TheTextWithoutExtraSpace",
-    clause := n%"LegacyXMLSpace",
-    params := [{ name := n%"data" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"without"
-          (.call n%"WithoutTheCodePoints"
-            [.var n%"data", .list [.lit (.codePoint 0x000A), .lit (.codePoint 0x000D)]]),
-        .return_ 0x02
-          (.call n%"StripAndCollapseASCIIWhitespace"
-            [.call n%"TheTextWithSpacesFor" [.var n%"without", .list [.lit (.codePoint 0x0009)]]])] }
-
-def «TheTextWithItsSpace» : Alg :=
-  { id := n%"TheTextWithItsSpace",
-    clause := n%"LegacyXMLSpace",
-    params := [{ name := n%"data" }],
-    quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.call n%"TheTextWithSpacesFor"
-            [
-              .var n%"data",
-              .list [.lit (.codePoint 0x0009), .lit (.codePoint 0x000A), .lit (.codePoint 0x000D)]])] }
+              .is (.var n%"collapse") (.lit (.enum n%"preserve-breaks")),
+              .not (.is (.var n%"unit") (.lit (.codePoint 0x0009)))])
+          [.return_ 0x0500 (.var n%"unit")] [],
+        .return_ 0x06 (.lit (.string u%" "))] }
 
 def «TheTextWithNormalizedWhitespaceOf» : Alg :=
   { id := n%"TheTextWithNormalizedWhitespaceOf",
@@ -1171,24 +1059,16 @@ def «TheTextWithNormalizedWhitespaceOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"element" (.field (.var n%"node") n%"parent"),
-        .if_ 0x02 (.is (.call n%"DoesXMLSpaceCount" [.var n%"element"]) (.lit (.bool false)))
-          [.return_ 0x0200 (.call n%"TheTextCollapsedByCSS" [.var n%"node"])] [],
-        .if_ 0x03 (.is (.call n%"TheXMLSpaceOf" [.var n%"element"]) (.lit (.string u%"preserve")))
-          [.return_ 0x0300 (.call n%"TheTextWithItsSpace" [.field (.var n%"node") n%"data"])] [],
-        .return_ 0x04 (.call n%"TheTextWithoutExtraSpace" [.field (.var n%"node") n%"data"])] }
-
-def «DoesXMLSpaceCount» : Alg :=
-  { id := n%"DoesXMLSpaceCount",
-    clause := n%"DuplicateWhiteSpace",
-    params := [{ name := n%"element" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.is (.call n%"IsSetByAStyleSheet" [.var n%"element", .lit (.string u%"white-space")])
-            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02 (.lit (.bool true))] }
+        .let_ 0x01 n%"text" (.lit (.string u%"")),
+        .forEach 0x02 n%"character"
+          (.call n%"TheAddressableCharactersIn" [.field (.var n%"node") n%"parent"])
+          [
+            .if_ 0x0201 (.is (.field (.var n%"character") n%"node") (.var n%"node"))
+              [
+                .set 0x020100 (.var n%"text")
+                  (.prim .stringConcat
+                    [.var n%"text", .call n%"TheCodeUnitShownFor" [.var n%"character"]])] []],
+        .return_ 0x03 (.var n%"text")] }
 
 def «CanASelectionStartAt» : Alg :=
   { id := n%"CanASelectionStartAt",
@@ -1315,7 +1195,8 @@ def «TheTextForTheClipboard» : Alg :=
           (.call n%"TheSelectedCharacters" [.var n%"text", .var n%"start", .var n%"end"])
           [
             .set 0x0200 (.var n%"copied")
-              (.call n%"Appended" [.var n%"copied", .field (.var n%"character") n%"code units"])],
+              (.call n%"Appended"
+                [.var n%"copied", .call n%"TheCodeUnitShownFor" [.var n%"character"]])],
         .return_ 0x03 (.var n%"copied")] }
 
 def «TheOrderOfASelection» : Alg :=
@@ -1324,31 +1205,6 @@ def «TheOrderOfASelection» : Alg :=
     params := [{ name := n%"text" }],
     quantities := true,
     body := .steps [.return_ 0x01 (.call n%"TheAddressableCharactersIn" [.var n%"text"])] }
-
-def «TheCharactersOfATextNode» : Alg :=
-  { id := n%"TheCharactersOfATextNode",
-    clause := n%"InterfaceSVGTextContentElement",
-    params := [{ name := n%"node" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"text" (.call n%"TheTextWithNormalizedWhitespaceOf" [.var n%"node"]),
-        .let_ 0x02 n%"characters" (.list []),
-        .let_ 0x03 n%"index" (.lit (.math 0 1)),
-        .while_ 0x04 (.compare .lt (.var n%"index") (.call n%"StringLength" [.var n%"text"]))
-          [
-            .act 0x0401 .append
-              [
-                .record n%"Record" [n%"index", n%"code units", n%"node", n%"element"]
-                  [
-                    .var n%"index",
-                    .call n%"CodeUnitSubstringByPositions"
-                      [.var n%"text", .var n%"index", .prim .add [.var n%"index", .lit (.math 1 1)]],
-                    .var n%"node",
-                    .field (.var n%"node") n%"parent"],
-                .var n%"characters"],
-            .set 0x0402 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
-        .return_ 0x05 (.var n%"characters")] }
 
 def «get SVGTextContentElement.textLength» : Alg :=
   { id := n%"get SVGTextContentElement.textLength",
@@ -1370,7 +1226,11 @@ def «TheInitialValueOfTextLength» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"TheUserUnits" [.call n%"TheUserAgentsTextLengthOf" [.var n%"element"]])] }
+          (.call n%"TheUserUnits"
+            [
+              .returnIfAbrupt
+                (.apply (.lit (.algorithm n%"SVGTextContentElement.getComputedTextLength"))
+                  [.var n%"element"])])] }
 
 set_option exponentiation.threshold 16777216 in
 def «get SVGTextContentElement.lengthAdjust» : Alg :=

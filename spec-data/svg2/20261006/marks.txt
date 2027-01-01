@@ -58,10 +58,10 @@ PointMode/item-3 steps InterfaceSVGSVGElement/requirement-1
   represent the current translation of a given 'svg' element (being exposed
 PointMode/item-4 steps InterfaceSVGSVGElement/prose-8
   be detached, which is the case for SVGPoint objects created using their
-Definitions/1/item-1 reader
-  For the purposes of mapping text positioning attributes, the index is
-Definitions/1/item-2 reader
-  For the purposes of SVG DOM text methods, the index is measured in UTF-16
+Definitions/1/item-1 steps helper:IsAddressableByAnAttribute
+  #c8241f182b352d75
+Definitions/1/item-2 steps Definitions/prose-13
+  #2e2b86a359e7fd6e
 TSpanAttributes/1/intro head
   #c5c7882e011f393e
 TSpanAttributes/1/item-1 steps TextLayoutAlgorithm/1
@@ -2178,12 +2178,20 @@ TSpanAttributes/prose-7 steps TSpanAttributes/prose-2
   If more <length>s are provided than characters, then any extra <length>s
 TSpanAttributes/prose-8 steps TSpanAttributes/2
   If more characters exist than <length>s, or if the attribute is not
-TSpanAttributes/prose-9 steps TSpanAttributes/prose-10
-  The supplemental rotation, in degrees, about the current text position
-TSpanAttributes/prose-11 steps TSpanAttributes/requirement-1
-  If more <number>s are provided than there are characters, then the extra
-TSpanAttributes/requirement-2 steps TSpanAttributes/prose-10
-  If the attribute is not specified and if an ancestor of a 'tspan' element
+TSpanAttributes/prose-9 steps TextLayoutAlgorithm/1
+  #ec68d788a1e09132
+TSpanAttributes/prose-10 steps TextLayoutAlgorithm/1
+  #325a8b9bbd866b1f
+TSpanAttributes/prose-11 steps TextLayoutAlgorithm/1
+  #95e00d57e73a9d62
+TSpanAttributes/requirement-1 steps TextLayoutAlgorithm/1
+  #2638f4190ff22bf4
+TSpanAttributes/requirement-2 steps TextLayoutAlgorithm/1
+  #04287dddbf474516
+TSpanAttributes/prose-12 steps TextLayoutAlgorithm/1
+  #a714f3c7f9971217
+TSpanAttributes/prose-14 steps TextLayoutAlgorithm/1
+  #a845339d5c8ae7c9
 TSpanAttributes/requirement-3 steps TextLayoutAlgorithm/1
   #68fd0a81f2f75313
 TSpanAttributes/prose-18 head
@@ -2688,6 +2696,8 @@ LegacyXMLSpace/requirement-3 steps LegacyXMLSpace/prose-1
   Note that any child element of a 'text' element may also have an
 LegacyXMLSpace/prose-2 head
   'default'
+LegacyXMLSpace/prose-3 issue a-line-feed-in-a-text
+  #a1af5e8e4e4ca228
 LegacyXMLSpace/prose-4 head
   'preserve'
 LegacyXMLSpace/prose-6 reader
@@ -2724,6 +2734,8 @@ LegacyXMLSpace/prose-20 head
   The 'xml:space' attribute is:
 LegacyXMLSpace/prose-21 data svg2-attributes
   Animatable: no.
+DuplicateWhiteSpace/requirement-1 steps UAStyleSheet/requirement-1; text css-cascade-5#cascade-sort
+  #d7cdaf899788bd59
 TextDecorationProperties/prose-1 reader
   Text in SVG can be decorated with an underline, overline, and/or
 TextDecorationProperties/prose-3 text css-text-decor-4#painting-order
@@ -2762,6 +2774,8 @@ DOMInterfaces/table-1 reader
   | SVG 2 Requirement: | Have a DOM method to convert a 'text' element to
 InterfaceSVGTextContentElement/prose-1 reader
   The SVGTextContentElement interface is implemented by elements that
+InterfaceSVGTextContentElement/prose-2 steps GlyphsMetrics/prose-18
+  #a00aac67b3302b31
 InterfaceSVGTextContentElement/prose-3 head
   The numeric length adjustment type constants defined on
 InterfaceSVGTextContentElement/prose-6 reader

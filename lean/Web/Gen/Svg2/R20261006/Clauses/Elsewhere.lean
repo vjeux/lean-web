@@ -378,34 +378,6 @@ def «MeetsTheInclusionCriteriaOfTheMappings» : Alg :=
           [.return_ 0x0200 (.lit (.bool true))] [],
         .return_ 0x03 (.call n%"IsAFocusableElement" [.var n%"element"])] }
 
-set_option exponentiation.threshold 16777216 in
-def «TheTextCollapsedByCSS» : Alg :=
-  { id := n%"TheTextCollapsedByCSS",
-    clause := n%"LegacyXMLSpace",
-    params := [{ name := n%"node" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.isOneOf
-            (.call n%"TheComputedValueOf"
-              [.field (.var n%"node") n%"parent", .lit (.string u%"white-space-collapse")])
-            [.lit (.enum n%"preserve"), .lit (.enum n%"break-spaces")])
-          [.return_ 0x0100 (.field (.var n%"node") n%"data")] [],
-        .return_ 0x02 (.call n%"StripAndCollapseASCIIWhitespace" [.field (.var n%"node") n%"data"])] }
-
-def «IsSetByAStyleSheet» : Alg :=
-  { id := n%"IsSetByAStyleSheet",
-    clause := n%"LegacyXMLSpace",
-    params := [{ name := n%"element" }, { name := n%"name" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.is (.call n%"TheDeclarationThatWinsFor" [.var n%"element", .var n%"name"])
-            (.lit (.enum n%"none"))) [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02 (.lit (.bool true))] }
-
 def «TheTypeOfAMember» : Alg :=
   { id := n%"TheTypeOfAMember",
     clause := n%"SVGObjectInitialization",

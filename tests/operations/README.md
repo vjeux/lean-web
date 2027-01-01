@@ -35,4 +35,7 @@ writes `answers/` anew. Chromium was started with `--use-angle=swiftshader --ena
 
 Three answers of WebKit change from run to run: in `animation.js` with `a begin="1s;2s" dur="4s"` and `b begin="a.begin"` or `b begin="a.end-3s"`, and with `a begin="1s;4s" dur="2s"`, `b begin="a.end"` and a clock that goes back. Of 13 runs on Jan 1 2027 six to eight gave the one that stands in `answers/`, and the others another one for the second animation.
 
+Eight answers of WebKit to `sandwich.js` change, too: those with a `use` whose `href` and `xlink:href` are both animated. Of eight runs on Jan 1 2027, five or six gave the one that stands in `answers/`.
+
 Chromium and WebKit draw a picture at 45 times its size, and `page.js` takes the middle of each pixel, so that a case says what a drawing covers and not how an engine smooths its edges. The pictures of filters are drawn at their size.
+A picture of SVG has only the fonts that are in it, so `page.js` puts Ahem into those that have a `text`.

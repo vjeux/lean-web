@@ -11,6 +11,7 @@ helper ReflectingAttributes: what an element keeps: the objects that it made for
     set object.[[computed style]] = ~none~
     set object.[[reference]] = null
     set object.[[timing]] = ~none~
+    set object.[[CSS layout]] = ~none~
 
 helper RequiredCSSFeatures: an element with a style sheet has none until CSS has read its block
 

@@ -102,6 +102,7 @@ helper TextLayoutAlgorithm: “The CSS renderer returns a set of typographic cha
   fields typographic character
     [[characters]]: List
     [[starts a line]]: Boolean
+    [[is from right to left]]: Boolean
     [[element]]: Object with slot [[Element]]
     [[x]]: mathematical value
     [[y]]: mathematical value
@@ -109,6 +110,7 @@ helper TextLayoutAlgorithm: “The CSS renderer returns a set of typographic cha
 helper TermBaselineTable: the baseline tables of a font, by the baseline that each script has for its own, for lines in both directions. A font that says nothing of them has none
 
   fields font
+    [[baselines]]: ordered map
     [[horizontal baseline tables]]: ordered map
     [[vertical baseline tables]]: ordered map
 
@@ -195,18 +197,6 @@ helper TermInclusionCriteria: the inclusion criteria of the mappings: what has a
     if AttributeWith(element, null, "role") is not null then return true
     if IsATextContentElement(element) is true then return true
     return IsAFocusableElement(element)
-
-helper LegacyXMLSpace: white space … processed by CSS
-
-  operation TheTextCollapsedByCSS(node)
-    if TheComputedValueOf(node.[[parent]], "white-space-collapse") is one of (~preserve~, ~break-spaces~) then return node.[[data]]
-    return StripAndCollapseASCIIWhitespace(node.[[data]])
-
-helper LegacyXMLSpace: whether a style sheet or a `style` attribute sets a property on the element
-
-  operation IsSetByAStyleSheet(element, name)
-    if TheDeclarationThatWinsFor(element, name) is ~none~ then return false
-    return true
 
 helper SVGObjectInitialization: the type of a member of an interface
 
@@ -416,3 +406,9 @@ helper processingURL: “modifications … of attributes or properties, or remov
       if IsAnSVGElement(element) is true and element.[[reference]] is not null then
         perform WhenTheDocumentOfAReferenceChanges(element)
         if IsAnSVGElementNamed(element, "use") is true and TheReferencedElementOfAUseElement(element) is not element.[[referenced element]] then perform WhenTheReferenceOfAUseElementIsSet(element)
+
+helper TextLayoutAlgorithm: “The CSS renderer returns a set of typographic characters with their positions”, in the order in which they stand on their lines
+
+  fields text layout
+    [[typographic characters]]: List
+    [[paths]]: ordered map

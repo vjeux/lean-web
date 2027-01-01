@@ -20,29 +20,17 @@ def «SVGTextContentElement.getNumberOfChars» : Alg :=
         .if_ 0x02 (.is (.call n%"IsATextNode" [.var n%"node"]) (.lit (.bool true)))
           [
             .return_ 0x0200
-              (.call n%"SizeOf" [.call n%"TheTextWithNormalizedWhitespaceOf" [.var n%"node"]])] [],
+              (.prim .stringLength [.call n%"TheTextWithNormalizedWhitespaceOf" [.var n%"node"]])]
+          [],
         .if_ 0x03
           (.and
             [
               .is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true)),
-              .is (.call n%"IsANonRenderedElement" [.var n%"node"]) (.lit (.bool true))])
+              .is (.call n%"IsWithoutALayout" [.var n%"node"]) (.lit (.bool true))])
           [.return_ 0x0300 (.lit (.math 0 1))]
           [
             .if_ 0x0300 (.is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true)))
-              [
-                .return_ 0x030000
-                  (.call n%"TheSumOf"
-                    [
-                      .call n%"MappedWith"
-                        [
-                          .call n%"TheChildNodesOf" [.var n%"node"],
-                          .closure false [{ name := n%"child" }] []
-                            [
-                              .return_ 0x03000000
-                                (.returnIfAbrupt
-                                  (.apply
-                                    (.lit (.algorithm n%"SVGTextContentElement.getNumberOfChars"))
-                                    [.var n%"child"]))]]])] []],
+              [.return_ 0x030000 (.call n%"TheNumberOfCharsInTheChildrenOf" [.var n%"node"])] []],
         .return_ 0x04 (.lit (.math 0 1))] }
 
 def «SVGTextContentElement.getComputedTextLength» : Alg :=
@@ -58,6 +46,8 @@ def «SVGTextContentElement.getComputedTextLength» : Alg :=
           (.returnIfAbrupt
             (.apply (.lit (.algorithm n%"SVGTextContentElement.getNumberOfChars"))
               [.var n%"thisObject"])),
+        .if_ 0x02 (.compare .eq (.var n%"count") (.lit (.math 0 1)))
+          [.return_ 0x0200 (.lit (.math 0 1))] [],
         .let_ 0x02 n%"length"
           (.returnIfAbrupt
             (.apply (.lit (.algorithm n%"SVGTextContentElement.getSubStringLength"))
@@ -229,7 +219,7 @@ def «SVGTextContentElement.getCharNumAtPosition» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"characters" (.call n%"TheCharactersIn" [.var n%"thisObject"]),
+        .let_ 0x01 n%"characters" (.call n%"TheAddressableCharactersIn" [.var n%"thisObject"]),
         .let_ 0x02 n%"last" (.prim .sub [.call n%"SizeOf" [.var n%"characters"], .lit (.math 1 1)]),
         .let_ 0x03 n%"charnum" (.lit (.math 0 1)),
         .let_ 0x04 n%"result" (.prim .neg [.lit (.math 1 1)]),

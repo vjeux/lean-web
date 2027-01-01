@@ -94,8 +94,8 @@ prose UAStyleSheet: The following user agent style sheet must be applied in all 
     let isSVG = IsAnSVGElementNamed(element, "svg")
     if (isSVG is true and isRoot is false) or IsAnSVGElementNamedOneOf(element, « "image", "marker", "pattern", "symbol" ») is true then perform MapSet(declarations, "overflow", "hidden")
     if isSVG is false or (IsAnSVGElement(element.[[parent]]) is true and IsAnSVGElementNamed(element.[[parent]], "foreignObject") is false) then perform MapSet(declarations, "transform-origin", "0 0")
-    let space = AttributeWith(element, "http://www.w3.org/XML/1998/namespace", "space")
-    if space is not null and space.[[value]] is "preserve" then perform MapSet(declarations, "white-space-collapse", "preserve-spaces")
+    let collapse = TheCollapseForXMLSpace(element)
+    if collapse is not ~none~ then perform MapSet(declarations, "white-space-collapse", collapse)
     if IsAnSVGElementNamed(element, "a") is true and TheURLReferenceAttributeOf(element) is not null then perform MapSet(declarations, "cursor", "pointer")
     return declarations
 

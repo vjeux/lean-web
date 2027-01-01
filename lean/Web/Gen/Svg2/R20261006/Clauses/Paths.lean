@@ -2020,7 +2020,7 @@ def «TheLengthOfTheSubpath» : Alg :=
 def «TheDistanceInTheAuthorsUnits» : Alg :=
   { id := n%"TheDistanceInTheAuthorsUnits",
     clause := n%"DistanceAlongAPath",
-    params := [{ name := n%"element" }, { name := n%"distance" }],
+    params := [{ name := n%"element" }, { name := n%"distance" }, { name := n%"length" }],
     quantities := true,
     body := .steps
       [
@@ -2028,11 +2028,7 @@ def «TheDistanceInTheAuthorsUnits» : Alg :=
         .if_ 0x02 (.is (.var n%"authors") (.lit (.enum n%"no length by the author")))
           [.return_ 0x0200 (.var n%"distance")] [],
         .return_ 0x03
-          (.call n%"ScaledByTheAuthor"
-            [
-              .var n%"distance",
-              .var n%"authors",
-              .call n%"TheComputedLengthOfThePathOf" [.var n%"element"]])] }
+          (.call n%"ScaledByTheAuthor" [.var n%"distance", .var n%"authors", .var n%"length"])] }
 
 def «TheAuthorsPathLengthOf» : Alg :=
   { id := n%"TheAuthorsPathLengthOf",

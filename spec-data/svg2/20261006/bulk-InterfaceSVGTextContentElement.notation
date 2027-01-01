@@ -2,8 +2,8 @@ clause __svg__SVGTextContentElement__getNumberOfChars: The getNumberOfChars meth
 
   operation SVGTextContentElement.getNumberOfChars(thisObject)
     let node = thisObject
-    if IsATextNode(node) is true then return #listLength(TheTextWithNormalizedWhitespaceOf(node))
-    if IsAnElement(node) is true and IsANonRenderedElement(node) is true then return 0 else if IsAnElement(node) is true then return TheSumOf(MappedWith(TheChildNodesOf(node), steps(given child: return ? algorithm "SVGTextContentElement.getNumberOfChars".(child))))
+    if IsATextNode(node) is true then return #stringLength(TheTextWithNormalizedWhitespaceOf(node))
+    if IsAnElement(node) is true and IsANonRenderedElement(node) is true then return 0 else if IsAnElement(node) is true then return TheNumberOfCharsInTheChildrenOf(node)
     return 0
 
 clause __svg__SVGTextContentElement__getComputedTextLength: The getComputedTextLength method is used to compute a *"length"* for the text within the element. When getComputedTextLength() is called, the following steps are run:

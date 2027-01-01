@@ -120,7 +120,11 @@ def «TheMatrixOfAnElementInItsParent» : Alg :=
         .if_ 0x01
           (.is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0100 (.call n%"TheMatrixOfAViewportInItsParent" [.var n%"element"])] [],
-        .if_ 0x02 (.is (.call n%"IsAReferencedEffect" [.var n%"element"]) (.lit (.bool true)))
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"IsAReferencedEffect" [.var n%"element"]) (.lit (.bool true)),
+              .is (.call n%"IsInsideOfAText" [.var n%"element"]) (.lit (.bool true))])
           [
             .return_ 0x0200
               (.call n%"Matrix2D"
@@ -1622,7 +1626,17 @@ def «TheLayersOfTheChildrenOf» : Alg :=
                   .is (.call n%"IsAnUnknownElement" [.var n%"child"]) (.lit (.bool false))])
               [
                 .set 0x030100 (.var n%"layers")
-                  (.prim .listConcat [.var n%"layers", .call n%"TheLayersOf" [.var n%"child"]])] []],
+                  (.prim .listConcat [.var n%"layers", .call n%"TheLayersOf" [.var n%"child"]])]
+              [
+                .if_ 0x0302
+                  (.and
+                    [
+                      .isA (.var n%"child") (.withSlot n%"Text"),
+                      .is (.call n%"IsWithinATextElement" [.var n%"element"]) (.lit (.bool true))])
+                  [
+                    .set 0x030200 (.var n%"layers")
+                      (.prim .listConcat
+                        [.var n%"layers", .call n%"TheLayersOfAText" [.var n%"child"]])] []]],
         .return_ 0x04 (.var n%"layers")] }
 
 def «EstablishesAStackingContext» : Alg :=
@@ -1883,7 +1897,7 @@ def «TheOwnLayersOf» : Alg :=
                         [.lit (.enum n%"content"), .var n%"element"]])]
               [.return_ 0x030100 (.list [])]] [],
         .if_ 0x04 (.is (.call n%"IsATextContentElement" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0400 (.call n%"TheLayersOfAText" [.var n%"element"])] [],
+          [.return_ 0x0400 (.list [])] [],
         .let_ 0x05 n%"layers" (.list []),
         .forEach 0x06 n%"kind" (.call n%"ThePaintOrderOf" [.var n%"element"])
           [
