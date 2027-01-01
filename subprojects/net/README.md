@@ -2,7 +2,7 @@
 
 The network below Fetch: the bytes that a browser sends, and how it reads what comes back. HTTP/1.1, 2 and 3, QUIC, TLS, DNS, WebSocket, the transports of WebRTC, and cookies.
 
-**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache; and what a server of HTTP/1.1 reads, and a server of HTTP/2. And a client of TLS, 1.3 and 1.2, with its records, and a server of 1.3. And of the DNS the names, with the order in which a client asks the servers of a service. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
+**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache; and what a server of HTTP/1.1 reads, and a server of HTTP/2. And a client of TLS, 1.3 and 1.2, with its records, and a server of both. And QUIC, versions 1 and 2, from its handshake to its last packet. And of the DNS the names, with the order in which a client asks the servers of a service. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)).
 
@@ -437,6 +437,56 @@ def sent : Option (Bool × List UInt8 × List UInt8) := do
 
 That what is sealed opens to the same header and the same frames is proved for all keys and packets. `Net.Quic.KeyPhases` changes the keys of a long connection, `Net.Quic.Arrived` says which packets came and when to acknowledge them, and `Net.Quic.OwnIds` and `Net.Quic.TheirIds` keep the connection IDs of both ends.
 
+**A connection of QUIC** puts all of this together. `Net.Quic.Connection.client` begins one, `next` gives the next datagram that has to go out, `receive` takes one that came, and `deadline` says when to call `expire`. The socket, the time and every random byte are yours. Here a client and a server with a key that both have speak with each other:
+
+```lean
+import Net.Quic.Connection
+open Net Net.Quic
+
+/-- A key that both ends have, so that nobody needs a certificate. -/
+def key : Tls13.PreShared := { identity := "us".toUTF8, key := ⟨Array.replicate 32 9⟩ }
+
+def ours : Tls13.Chance :=
+  { random := ⟨Array.replicate 32 1⟩, session := .empty, share := fun group => ⟨Array.replicate (Tls13.randomSize true group) 3⟩ }
+
+def theirs : Tls13.Chance.OfServer :=
+  { random := ⟨Array.replicate 32 4⟩, share := fun group => ⟨Array.replicate (Tls13.randomSize false group) 5⟩ }
+
+/-- What each end allows the other one: a stream, and 1,000 bytes on it. -/
+def limits : Parameters :=
+  { initial_max_data := 1000, initial_max_stream_data_bidi_remote := 1000, initial_max_streams_bidi := 1 }
+
+/-- All datagrams that an end has to send at this time. Each takes 11 random bytes, which are 0 here. -/
+def sent (now : Nat) : (most : Nat) → Connection → List Bytes × Connection
+  | 0, own => ([], own)
+  | most + 1, own => match own.next ⟨Array.replicate 11 0⟩ now with
+    | some (datagram, own) => let (rest, own) := sent now most own; (datagram.bytes :: rest, own)
+    | none => ([], own)
+
+/-- Both ends, once all datagrams of the first one have come to the other. -/
+def carry (now : Nat) (one other : Connection) : Connection × Connection :=
+  let (datagrams, one) := sent now 9 one
+  (one, datagrams.foldl (fun own datagram => (own.receive datagram 0 .notEct now).1) other)
+
+/-- How large the client's first datagram is, whether its handshake is complete, and what the server reads. Times are microseconds. -/
+def talk : Option (Nat × Bool × String) := do
+  let protocols := ["h3".toUTF8]
+  let (client, _) ← Connection.client {} { protocols } limits "to there".toUTF8 "to us".toUTF8 .one ours 0 { psks := [(key, 0)] }
+  let ([hello], client) := sent 0 9 client | none
+  let .sealed first :: _ := Outer.split hello 8 | none
+  let server ← Connection.server {} {} limits first "to them".toUTF8 0 (now := 20000)
+  let (server, _) := (server.receive hello 0 .notEct 20000).1.answer { protocols, known := [(0, key)] } theirs 20000
+  let (server, client) := carry 40000 server client
+  let (some id, client) := client.openStream false | none
+  let (_, server) := carry 60000 (client.write id "hello".toUTF8 true) server
+  return (hello.size, client.handshake.isComplete, String.fromUTF8! (server.read id 100).1.1)
+
+#eval talk
+-- some (1200, true, "hello")
+```
+
+It speaks versions 1 and 2, goes on with tickets and early data, moves to other paths, and sends datagrams that may be lost. `receive`, `expire` and what is said of certificates give events: what the server has, which streams have data, and how it ended. `Net.Quic.ConnectionChoices` has what an endpoint does where the texts leave it open, and `Net.Quic.Endpoint` what stands beside the connections of a socket: whose a datagram is, tokens, and stateless resets.
+
 **Names of domains** are lists of labels, each of them bytes, and `Name.read?` and `Name.write` have them as text. Which servers a domain has for a service, its `SRV` records say, each with a priority and a weight. `Reply.locate?` puts them in the order in which a client asks them; what is random comes from you, as everywhere:
 
 ```lean
@@ -468,7 +518,7 @@ def servers : List (String × Nat) := match answer.locate? most () (name "_a._tc
 
 **The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server and its server to Node's client, `net/http1` its HTTP/1.1 to Node's client and server, `net/messages` what it reads of messages to Node's own parser, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
 
-**Not there yet:** the rest: DTLS, QUIC's handshake and its paths, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
+**Not there yet:** the rest: DTLS, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
 
 ## What is where
 

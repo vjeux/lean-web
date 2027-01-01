@@ -177,6 +177,7 @@
 "bal-Latn" = "a locale with a document in CLDR's `collation/`, `bal_Latn.xml`, that none of the three engines has for Intl.Collator"
 
 # Of network protocols (spec 069).
+"quic-connection" = "a name of what `lean-web-net` is asked for, one end of a connection of QUIC"
 'Content-Disposition: attachment; filename="' = "RFC 6266 §5, where a line of the page ends behind the semicolon"
 
 # Of shaders (spec 067).
@@ -206,6 +207,7 @@
 "3632,3634,3635,3648,3653" = "vowels of Thai, U+0E30, U+0E32, U+0E33 and U+0E40 to U+0E45, as HarfBuzz 15.2.0 has them in the Universal engine"
 "7401,7404,7406,7409" = "U+1CE9 to U+1CEC and U+1CEE to U+1CF1, signs of the Vedas that stand alone: HarfBuzz 15.2.0 was asked the same"
 "999999999999999" = "RFC 9651 §3.3.1 and §4.1.4, which write it with commas: the largest Integer of a structured field"
+"0x0a0a0a0a" = "RFC 9000 §15: a version that never is one, 0x?a?a?a?a, with 0 in the places of the question marks"
 "0x100000001b3" = "the prime of FNV-1a in 64 bits, by which the shapes of a PDF are told apart"
 "0x29f83ddeaff255ae7842fae4ca83390d" = "the MD5 in a profile for sRGB, by `png_sRGB_checks` of libpng 1.6.40's `png.c`"
 "0x34562abf994ccd066d2c5721d0d68c5d" = "the MD5 in another profile for sRGB, by the same table"

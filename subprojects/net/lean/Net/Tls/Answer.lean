@@ -220,9 +220,13 @@ def Server.transcript (own : Server) : Bytes :=
 
 /-- A ClientHello. Its version is chosen first, and where that is an older one this machine is over (RFC 9846, E.2). Behind a
 HelloRetryRequest it has to be the first one again: "the client MUST send the same ClientHello without modification, except" for what
-RFC 9846, 4.2.2 lists, without early data, with one share of the group that was asked for, and with the cookie. -/
+RFC 9846, 4.2.2 lists, without early data, with one share of the group that was asked for, and with the cookie. What QUIC says in an
+extension is for QUIC alone: "A fatal unsupported_extension alert MUST be sent by an implementation that supports this extension if the
+extension is received when the transport is not QUIC" (RFC 9001, 8.2), whatever the version is. -/
 def Server.takeHello (own : Server) (raw : Bytes) : Step.OfServer := do
   let hello ← helloOf own.service.carrier raw
+  if own.service.carrier != .quic && (hello.extensions.getD []).any (·.extension_type == .quic_transport_parameters) then
+    throw .unsupported_extension
   if (← own.service.version hello) != own.service.carrier.version13 then
     if own.retried.isSome then throw .illegal_parameter
     return ({ own with stage := .older }, [])

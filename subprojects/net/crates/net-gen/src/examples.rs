@@ -347,18 +347,34 @@ const PRINTED: [Printed; 38] = [
     printed("rfc9001", "A.5", "packet = ", &[("packet =", "short_packet")]),
 ];
 
+/// RFC 9369 prints for version 2 of QUIC what RFC 9001 prints for version 1, in the same paragraphs. These words are other ones there.
+const OF_VERSION_2: [(&str, &str); 8] = [
+    ("quic key:", "quicv2 key:"),
+    ("quic iv:", "quicv2 iv:"),
+    ("quic hp:", "quicv2 hp:"),
+    ("c300000001088394", "d36b3343cf088394"),
+    ("c000000001088394", "d76b3343cf088394"),
+    ("c1000000010008f0", "d16b3343cf0008f0"),
+    ("cf000000010008f0", "dc6b3343cf0008f0"),
+    ("ff000000010008f0", "cf6b3343cf0008f0"),
+];
+
 pub fn read(name: &str, text: &mut Reading) -> Result<Vec<Example>> {
+    let (like, others) = if name == "rfc9369" { ("rfc9001", &OF_VERSION_2[..]) } else { (name, &[][..]) };
+    let of =
+        |words: &'static str| others.iter().find(|(old, _)| *old == words).map_or(words, |(_, new)| *new);
     let mut found = Vec::new();
-    for own in PRINTED.iter().filter(|own| own.text == name) {
-        let paragraph = text.example(&format!("§{}", own.section), own.beginning)?;
-        found.extend(own.read(&paragraph).with_context(|| format!("§{}", own.section))?);
+    for own in PRINTED.iter().filter(|own| own.text == like) {
+        let paragraph = text.example(&format!("§{}", own.section), of(own.beginning))?;
+        let labels: Vec<&str> = own.values.iter().map(|(label, _)| of(label)).collect();
+        found.extend(own.read(&paragraph, &labels).with_context(|| format!("§{}", own.section))?);
     }
     Ok(found)
 }
 
 impl Printed {
-    /// The values of its paragraph, each with all of its lines.
-    fn read(&self, paragraph: &Paragraph) -> Result<Vec<Example>> {
+    /// The values of its paragraph, each with all of its lines, behind these labels.
+    fn read(&self, paragraph: &Paragraph, labels: &[&str]) -> Result<Vec<Example>> {
         let lines = paragraph.lines.iter().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "));
         // A value goes on in the lines that name no other one. What stands before a line that begins with `=` is how it is computed.
         let mut all: Vec<(String, Vec<String>)> = Vec::new();
@@ -377,8 +393,7 @@ impl Printed {
             }
         }
         let own: Vec<&str> = all.iter().map(|(label, _)| label.as_str()).collect();
-        let named: Vec<&str> = self.values.iter().map(|(label, _)| *label).collect();
-        ensure!(own == named, "it has the values {own:?}, and not {named:?}");
+        ensure!(own == labels, "it has the values {own:?}, and not {labels:?}");
         let values = all.iter().zip(self.values);
         let one = |((_, own), (_, name)): (&(String, Vec<String>), &(&str, &'static str))| {
             let (value, how) = own.split_last().with_context(|| (*name).to_string())?;
@@ -465,7 +480,8 @@ mod tests {
     fn printed_values_are_read() {
         let of = |own: &Printed, lines: &str| {
             let text = format!("\n1.  A\n\n{lines}");
-            own.read(&Reading::new(&text).example("§1", "").unwrap())
+            let labels: Vec<&str> = own.values.iter().map(|(label, _)| *label).collect();
+            own.read(&Reading::new(&text).example("§1", "").unwrap(), &labels)
         };
         let digits = printed("rfc8422", "5.1.1", "", &[("", "own")]);
         let (path, lean) = module("rfc8422", &of(&digits, "   00 0A 00 06\n   00 04\n").unwrap());

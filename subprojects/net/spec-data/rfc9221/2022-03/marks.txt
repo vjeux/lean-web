@@ -1,9 +1,13 @@
 # What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+3/4 Net.Quic.Connection.datagramRoom
+  A value greater than 0 indicates that the endpoint supports the DATAGRAM
 3/10 reader
   The max_datagram_frame_size transport parameter is a unidirectional limit
 3/11 out it says what others may consider
   Application protocols that use DATAGRAM frames MAY choose to only
+3/12 Net.Quic.Parameters.remembered
+  When clients use 0-RTT, they MAY store the value of the server's
 3/13 reader
   Doing so allows the client to send DATAGRAM frames in 0-RTT packets.
 3/14 out what a server does is a choice
@@ -14,16 +18,30 @@
   If datagram support is integral to the application, the application
 4/1 reader
   DATAGRAM frames are used to transmit application data in an unreliable
+4/2 Net.Quic.DatagramFrame.codec
+  The Type field in the DATAGRAM frame takes the form 0b0011000X (or the
+4/3 Net.Quic.DatagramFrame.codec
+  The least significant bit of the Type field in the DATAGRAM frame is the
 4/4 head
   DATAGRAM frames are structured as follows:
 4/6 head
   Figure 1: DATAGRAM Frame Format
 4/7 head
   DATAGRAM frames contain the following fields:
+4/9 Net.Quic.DatagramFrame.codec
+  This field is present only when the LEN bit is set to 1.
+4/11 Net.Quic.DatagramFrame.codec
+  Note that empty (i.e., zero-length) datagrams are allowed.
+5/2 Net.Quic.Connection.nextDatagram?, Net.Quic.Connection.fill
+  This frame SHOULD be sent as soon as possible (as determined by factors
+5/4 Net.Quic.Frame.isAllowed
+  Like STREAM frames, DATAGRAM frames contain application data and MUST be
 5/5 reader
   Note that while the max_datagram_frame_size transport parameter places a
 5/6 reader
   DATAGRAM frames cannot be fragmented; therefore, application protocols
+5.1/1 Net.Quic.Connection.onFrame
+  DATAGRAM frames belong to a QUIC connection as a whole and are not
 5.1/2 reader
   However, it is expected that applications will want to differentiate
 5.1/3 reader
@@ -34,8 +52,12 @@
   If the application needs to support the coexistence of multiple flows of
 5.1/6 reader
   This is a simple approach that allows a large number of flows to be
+5.2/2 Net.Quic.Arrived.take
+  Receivers SHOULD support delaying ACK frames (within the limits specified
 5.2/3 reader
   Receivers will continue to send ACK frames when conditions indicate a
+5.2/4 Net.Quic.Connection.onProbe
+  As with any ack-eliciting frame, when a sender suspects that a packet
 5.2/7 reader
   Due to reordering, this can include a DATAGRAM frame that was thought to
 5.2/8 reader
@@ -48,12 +70,20 @@
   The risk associated with not providing flow control for DATAGRAM frames
 5.3/3 reader
   For example, it might not be able to store the frame contents in memory.
+5.3/4 choice
+  However, since DATAGRAM frames are inherently unreliable, they MAY be
+5.4/1 Net.Quic.Connection.fill
+  DATAGRAM frames employ the QUIC connection's congestion controller.
+5.4/2 Net.Quic.Connection.fill
+  As a result, a connection might be unable to send a DATAGRAM frame
 5.4/4 reader
   Implementations that use packet pacing (Section 7.7 of [RFC9002]) can
 5.4/5 reader
   Implementations can optionally support allowing the application to
 6/1 reader
   The DATAGRAM frame shares the same security properties as the rest of the
+6/2 Net.Quic.Frame.isAllowed
+  All application data transmitted with the DATAGRAM frame, like the STREAM
 6/3 reader
   Application protocols that allow DATAGRAM frames to be sent in 0-RTT
 6/4 reader

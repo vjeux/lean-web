@@ -21,7 +21,7 @@ def connectionId : Bytes := hex "8394 c8f0 3e51 5708"
 def keys_of_initial_packets : Bool :=
   let label (length : Nat) (name : String) := (Tls13.HkdfLabel.codec.write { length, label := ("tls13 " ++ name).toUTF8, context := .empty }).toOption
   [(32, "client in"), (32, "server in"), (16, "quic key"), (12, "quic iv"), (16, "quic hp")].map (fun (length, name) => label length name) == [client_in, server_in, quic_key, quic_iv, quic_hp].map some &&
-  Crypto.Hkdf.extract .sha256 initialSalt connectionId == initial_secret && initialSecrets connectionId == some (client_initial_secret, server_initial_secret) &&
+  Crypto.Hkdf.extract .sha256 Version.one.initialSalt connectionId == initial_secret && initialSecrets connectionId == some (client_initial_secret, server_initial_secret) &&
   ((initialKeys connectionId).map fun (client, server) => [client, server].map fun own => (own.key, own.iv, own.headerKey)) ==
     some [(client_initial_key, client_initial_iv, client_initial_hp), (server_initial_key, server_initial_iv, server_initial_hp)]
 
@@ -80,7 +80,7 @@ def retry_packet_has_its_tag : Bool :=
 /-- spec 069 FR9: "The secret key and the nonce are values derived by calling HKDF-Expand-Label using 0xd9c9943e6101fd200021506bcc02814c73030f25c79d71ce876eca876e6fca8e as the secret, with labels being "quic key" and "quic iv" (Section 5.1)" (RFC 9001, 5.8). -/
 def key_of_retry_packets : Bool :=
   let secret := hex "d9c9 943e 6101 fd20 0021 506b cc02 814c 7303 0f25 c79d 71ce 876e ca87 6e6f ca8e"
-  ((PacketSuite.of .TLS_AES_128_GCM_SHA256).bind (PacketKeys.of · secret)).any fun own => own.key == retryKey && own.iv == retryNonce
+  ((PacketSuite.of .TLS_AES_128_GCM_SHA256).bind (PacketKeys.of · secret)).any fun own => own.key == Version.one.retryKey && own.iv == Version.one.retryNonce
 
 #guard key_of_retry_packets
 
@@ -115,18 +115,20 @@ def behind (own : KeyPhases) (number : Nat) (packet : Bytes) (now : Nat) : Optio
   | .frames payload phase own => if payload == hex "0100 0000" then some (phase, own) else none
   | _ => none
 
-/-- spec 069 FR9: who changes its keys waits until the handshake is confirmed, until a packet under the keys of now was acknowledged, and then three times the time of a probe unless there is no time for that; and the peer, which sees it by one packet, changes its own at once (RFC 9001, 6.1, 6.2 and 6.5). -/
+/-- spec 069 FR9: who changes its keys waits until the handshake is confirmed, until a packet under the keys of now was acknowledged, and after the first change three times the time of a probe more, unless there is no time for that; and the peer, which sees it by one packet, changes its own at once (RFC 9001, 6.1, 6.2 and 6.5). -/
 def keys_that_change : Bool := (do
   let (client, server) ← ends
   let early := client.renew true true 100 0
   let client := client.wrote 0 none
   let client ← (client.hear 0 0 1000).toOption
-  let (soon, unconfirmed, urgent) := (client.renew true true 100 1299, client.renew false true 100 1300, { client with written := 3 * 2 ^ 21 }.renew true false 100 1000)
-  let turned := client.renew true true 100 1300
+  let unconfirmed := client.renew false true 100 1000
+  let turned := client.renew true true 100 1000
   let (phase, answered) ← behind server 1 (packetOf turned 1) 2000
   let server := answered.wrote 0 (some 1)
   let (phase', again) ← behind turned 0 (packetOf server 0) 2100
-  return early.writePhase = 0 && soon.writePhase = 0 && unconfirmed.writePhase = 0 && urgent.writePhase = 1 && turned.writePhase = 1 && turned.bit && turned.readPhase = 0 && phase = 1 && answered.writePhase = 1 && answered.readPhase = 1 &&
+  let next ← ((again.wrote 1 none).hear 1 1 2100).toOption
+  let (soon, later, urgent) := (next.renew true true 100 2399, next.renew true true 100 2400, { next with written := 3 * 2 ^ 21 }.renew true false 100 2100)
+  return early.writePhase = 0 && soon.writePhase = 1 && later.writePhase = 2 && unconfirmed.writePhase = 0 && urgent.writePhase = 2 && turned.writePhase = 1 && turned.bit && turned.readPhase = 0 && phase = 1 && answered.writePhase = 1 && answered.readPhase = 1 &&
     answered.owed = some 1 && server.owed = none && phase' = 1 && again.readPhase = 1 && again.writePhase = 1 && !again.canTurn true true 100 9000).getD false
 
 #guard keys_that_change

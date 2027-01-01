@@ -534,6 +534,13 @@ timeout (Section 10.1), the receiver might close the connection even when the se
 def remind (own : Streams) : Streams :=
   { own with allowed := { own.allowed with blockedAt := none }, all := own.all.map fun stream => { stream with sending := stream.sending.map (·.remind) } }
 
+/-- The connection is over: "A CONNECTION_CLOSE frame causes all streams to immediately become closed; open streams can be assumed to be implicitly reset" (RFC 9000, 10.2), and "If there are open streams that have not been explicitly closed, they are implicitly closed when the connection is closed" (RFC 9000, 19.19). Nothing can be written or opened any more, and what has come before can still be read. -/
+def close (own : Streams) : Streams :=
+  let full (one : Allowance) : Allowance := { one with limit := one.used, blockedAt := some one.used }
+  { own with
+    all := own.all.filterMap fun stream => stream.receiving.map fun _ => { stream with sending := none }
+    allowed := full own.allowed, allowedBidi := full own.allowedBidi, allowedUni := full own.allowedUni, wantsBidi := false, wantsUni := false }
+
 end Streams
 
 end Net.Quic

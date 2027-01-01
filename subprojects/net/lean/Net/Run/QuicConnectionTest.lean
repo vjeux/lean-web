@@ -1,0 +1,156 @@
+import Net.Run.QuicConnection
+import Net.Test.TlsServer
+
+/-!
+# What the program says of a connection of QUIC
+
+Two of them with each other: a client and a server of `Net.Run.QuicConnection`, asked by lines, with their datagrams carried from one to the other.
+-/
+
+namespace Net.Run.QuicConnectionTest
+
+open Protocol (Json)
+open Net.Quic
+
+private def text (name value : String) : String × Json := (name, .str value)
+
+private def number (name : String) (value : Int) : String × Json := (name, .num value)
+
+private def bytes (name : String) (value : Bytes) : String × Json := (name, .ofHex value)
+
+private def yes (name : String) : String × Json := (name, .bool true)
+
+private def numbers (name : String) (all : List Nat) : String × Json := (name, .arr (all.map ofNat))
+
+/-- Both ends, what each has said, and the time. -/
+structure Both where
+  client : QuicEnd := {}
+  server : QuicEnd := {}
+  ours : List Json := []
+  theirs : List Json := []
+  now : Nat := 1000000
+
+/-- Ask one of them, `isServer` says which one, and the datagrams that it sends then. -/
+def Both.say (own : Both) (isServer : Bool) (fields : List (String × Json)) : List Json × Both :=
+  let own := { own with now := own.now + 1000 }
+  match askQuicConnection (if isServer then own.server else own.client) (.obj (fields ++ [number "now" own.now])) with
+  | .error why => ([], { own with ours := own.ours ++ [.str why] })
+  | .ok (answer, after) =>
+    (((answer.field? "out").bind (·.arr?)).getD [], if isServer then { own with server := after, theirs := own.theirs ++ [answer] } else { own with client := after, ours := own.ours ++ [answer] })
+
+/-- Carry datagrams to one of them, and what it answers to the other one, until nobody has any. -/
+def Both.carry (fuel : Nat) (toServer : Bool) (own : Both) (datagrams : List Json) : Both :=
+  match fuel with
+  | 0 => own
+  | fuel + 1 => datagrams.foldl (init := own) fun own datagram =>
+    let (out, own) := own.say toServer ([text "do" "receive", bytes "address" "there".toUTF8] ++ ["path", "bytes", "mark"].filterMap fun name => (datagram.field? name).map (name, ·))
+    own.carry fuel (!toServer) out
+
+/-- Both at once. -/
+def Both.ask (own : Both) (isServer : Bool) (fields : List (String × Json)) : Both :=
+  let (out, own) := own.say isServer fields
+  own.carry 60 (!isServer) out
+
+/-- What one end has said of its connection. -/
+def eventsIn (said : List Json) : List Json :=
+  said.flatMap fun one => ((one.field? "events").bind (·.arr?)).getD []
+
+/-- The names of its events. -/
+def namesIn (said : List Json) : List String :=
+  (eventsIn said).filterMap fun event => match event with
+    | .arr (.str name :: _) => some name
+    | own => (own.field? "is").bind (·.str?)
+
+/-- The transport parameters of both. -/
+private def parameters : String × Json :=
+  let own : Parameters := {
+    initial_max_data := 100000, initial_max_stream_data_bidi_local := 30000, initial_max_stream_data_bidi_remote := 30000, initial_max_streams_bidi := 10, max_idle_timeout := 30000, max_datagram_frame_size := 65535
+    active_connection_id_limit := 4, grease_quic_bit := true }
+  bytes "parameters" (own.write.getD .empty)
+
+private def point : Bytes := match Net.Test.TlsServer.p256 with | .ecdsa _ point => point | _ => .empty
+
+private def key : List (String × Json) := [bytes "certificate" "one".toUTF8, text "kind" "p256", bytes "key" point]
+
+/-- What a client says when it begins. -/
+private def begins : List (String × Json) := [
+  text "do" "client", text "seed" "01", numbers "versions" [0x0304], numbers "suites" [0x1301], numbers "groups" [0x001d], numbers "shares" [0x001d], numbers "schemes" [0x0403], ("protocols", .arr [.str "h3"]), text "name" "a.test",
+  ("keys", .arr [.obj key]), ("exports", .obj [text "label" "", number "size" 0]), parameters, bytes "destination" "first ID".toUTF8, bytes "source" "client".toUTF8, bytes "address" "there".toUTF8]
+
+/-- And what a server is. -/
+private def serves : List (String × Json) := [
+  text "do" "server", text "seed" "02", numbers "versions" [0x0304], numbers "suites" [0x1301], numbers "groups" [0x001d], ("protocols", .arr [.str "h3"]), ("keys", .arr [.obj (key ++ [text "secret" "07"])]),
+  ("tickets", .obj [number "mostEarly" 1]), parameters, bytes "source" "serving.".toUTF8]
+
+/-- A connection at its beginning, when all has been said, with more about both. -/
+private def connected (more server : List (String × Json) := []) (own : Both := {}) : Both :=
+  let begun := match askQuicConnection own.server (.obj (server ++ serves)) with | .ok (_, begun) => begun | _ => {}
+  { own with server := begun }.ask false (more ++ begins)
+
+/-- The last answer that has something by this name. -/
+private def last (said : List Json) (name : String) : Option Json :=
+  said.reverse.findSome? (·.field? name)
+
+/-- spec 069 FR9, FR21: a client and a server of QUIC by their lines: the handshake with a ticket and a token, a question on a stream with its answer, a datagram that may be lost, new keys on both sides, and the end, which both hear (RFC 9000, 7; RFC 9000, 10.2; RFC 9001, 6; RFC 9221, 5). -/
+def answers_about_connections : Bool :=
+  let own := connected
+  let asked := (own.ask false [text "do" "open"]).ask false [text "do" "write", number "id" 0, text "bytes" "6869", yes "isEnd"]
+  let read := asked.ask true [text "do" "read", number "id" 0, number "most" 10]
+  let answered := (read.ask true [text "do" "write", number "id" 0, text "bytes" "796f", yes "isEnd"]).ask false [text "do" "read", number "id" 0, number "most" 10]
+  let more := (answered.ask false [text "do" "datagram", text "bytes" "ff"]).ask false [text "do" "renew"]
+  let pinged := (more.ask false [text "do" "ping"]).ask false [text "do" "about"]
+  let ended := pinged.ask false [text "do" "close", number "code" 7, yes "isApplications", text "reason" "done"]
+  namesIn own.ours == ["accepted", "complete", "openable", "confirmed", "ticket", "token"] && namesIn own.theirs == ["openable", "accepted", "complete", "ticket", "confirmed"] &&
+    last asked.ours "id" == some (ofNat 0) && last read.theirs "bytes" == some (.str "6869") && last read.theirs "isEnd" == some (.bool true) && last answered.ours "bytes" == some (.str "796f") &&
+    (eventsIn more.theirs).contains (.obj [text "is" "datagram", text "bytes" "ff"]) && last pinged.ours "phases" == some (.arr [ofNat 1, ofNat 1]) && last pinged.ours "version" == some (ofNat 1) &&
+    (eventsIn ended.ours).getLast? == some (.obj [text "is" "ended", number "code" 7, yes "isApplications", text "reason" "done", yes "isOurs"]) &&
+    (eventsIn ended.theirs).getLast? == some (.obj [text "is" "ended", number "code" 7, yes "isApplications", text "reason" "done", ("isOurs", .bool false)])
+
+#guard answers_about_connections
+
+/-- The kinds of packets in a datagram. -/
+private def kindsIn (datagram : Json) : List PacketKind :=
+  (((datagram.field? "bytes").bind (·.hex?)).elim [] (Outer.split · 8)).filterMap fun | .sealed packet => some packet.kind | _ => none
+
+/-- spec 069 FR9, FR21: a server that wants to see the address first sends a Retry packet, and takes the client that comes back with its token (RFC 9000, 8.1.2), and one that has the token of an earlier connection at once (RFC 9000, 8.1.3); one that speaks only version 2 says so, and the client begins again with that (RFC 9368, 2.1); a server that speaks both changes the version without a round trip (RFC 9369, 4.1); and a server that knows nothing of a connection answers its packets with a stateless reset, which ends it (RFC 9000, 10.3). -/
+def answers_to_first_datagrams : Bool :=
+  let retried := connected [] [yes "retries"]
+  let known := connected [yes "again"] [yes "retries", yes "again"] { connected with ours := [], theirs := [] }
+  let both := [numbers "speaks" [1, 0x6b3343cf]]
+  
+  let other := connected both [numbers "speaks" [0x6b3343cf]]
+  let again := connected [numbers "speaks" [0x6b3343cf, 1], number "version" 0x6b3343cf, yes "isAfterNegotiation"] [numbers "speaks" [0x6b3343cf]] { other with ours := [], theirs := [] }
+  let changed := (connected both [numbers "speaks" [0x6b3343cf, 1]]).ask false [text "do" "about"]
+  -- The server comes back without any connection.
+  let begun := connected
+  let forgotten := ({ begun with server := (match askQuicConnection {} (.obj serves) with | .ok (_, own) => own | _ => {}) }).ask false [text "do" "ping"]
+  namesIn retried.ours == ["accepted", "complete", "openable", "confirmed", "ticket", "token"] && retried.client.connection.any (·.retrySource.isSome) &&
+    namesIn known.ours == ["accepted", "complete", "openable", "confirmed", "ticket", "token"] && known.client.connection.any (fun own => own.retrySource.isNone && !own.token.isEmpty) &&
+    (eventsIn other.ours) == [.obj [text "is" "ended", number "version" 0x6b3343cf]] && namesIn again.ours == ["accepted", "complete", "openable", "confirmed", "ticket", "token"] && last changed.ours "version" == some (ofNat 0x6b3343cf) &&
+    (eventsIn forgotten.ours).getLast? == some (.obj [text "is" "ended", text "why" "reset"])
+
+#guard answers_to_first_datagrams
+
+/-- spec 069 FR9, FR21: the next connection goes on with the ticket, its question goes out with the first datagram, and the server has it before its handshake is complete (RFC 9001, 4.6). -/
+def answers_about_early_data : Bool :=
+  let before := connected
+  let own := { before with ours := [], theirs := [], server := { before.server with connection := none } }
+  let (hello, own) := own.say false ([yes "again", yes "early"] ++ begins)
+  let (_, own) := own.say false [text "do" "open"]
+  let (question, own) := own.say false [text "do" "write", number "id" 0, text "bytes" "6869", yes "isEnd"]
+  let whole := (own.carry 60 true hello).carry 60 true question
+  hello.map kindsIn == [[.initial]] && question.map kindsIn == [[.zeroRtt]] && namesIn whole.ours == ["accepted", "early", "complete", "confirmed", "ticket", "token", "finished"] && (eventsIn whole.ours).contains (.obj [text "is" "early", yes "isTaken"]) &&
+    namesIn whole.theirs == ["openable", "accepted", "early", "complete", "ticket", "confirmed", "opened", "readable"]
+
+#guard answers_about_early_data
+
+/-- spec 069 FR9, FR21: a client goes over another path, and its server follows; before the handshake is done it may not (RFC 9000, 9). -/
+def answers_about_paths : Bool :=
+  let own := connected
+  let moved := ((own.ask false [text "do" "move", number "path" 1, yes "isGoal"]).ask false [text "do" "ping"]).ask false [text "do" "about"]
+  let tooEarly := (({} : Both).ask false begins).ask false [text "do" "move", number "path" 1]
+  (namesIn moved.ours).contains "moved" && (namesIn moved.theirs).contains "moved" && last moved.ours "path" == some (ofNat 1) && last tooEarly.ours "error" == some (.str "mayNotMove")
+
+#guard answers_about_paths
+
+end Net.Run.QuicConnectionTest

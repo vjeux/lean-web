@@ -78,6 +78,9 @@ deriving DecidableEq, Repr
 
 namespace Parameters
 
+/-- What an endpoint says that takes DATAGRAM frames: "For most uses of DATAGRAM frames, it is RECOMMENDED to send a value of 65535 in the max_datagram_frame_size transport parameter to indicate that this endpoint will accept any DATAGRAM frame that fits inside a QUIC packet" (RFC 9221, 3). -/
+def anyDatagramFrame : Nat := 65535
+
 /-- The least size of a UDP payload that every endpoint takes: "Values below 1200 are invalid" (RFC 9000, 18.2). -/
 def leastPayload : Nat := 1200
 

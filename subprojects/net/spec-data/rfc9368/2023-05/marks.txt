@@ -28,12 +28,16 @@
   * The "Negotiated Version" is the QUIC version in use on the connection
 1.2/7 reader
   * The "Maximum Segment Lifetime" (MSL) represents the time a QUIC packet
+1.2/8 reader
+  Implementations can make this configurable, and a RECOMMENDED value is
 1.2/9 reader
   Note that the term "segment" here originated in Section 3.4.1 of [TCP].
 2/1 reader
   This document specifies two means of performing version negotiation:
 2/2 reader
   1) "incompatible", which requires a round trip and is applicable to all
+2/3 Net.Quic.Connection.client
+  The client initiates a QUIC connection by choosing an Original Version
 2/4 reader
   The client's first flight includes Version Information (see Section 3),
 2/5 out what a server does is a choice
@@ -58,6 +62,8 @@
   The handshake of the Negotiated Version will exchange Version Information
 2.1/11 reader
   Only servers can start incompatible version negotiation.
+2.1/12 Net.Quic.Connection.onNegotiation
+  Clients MUST NOT send Version Negotiation packets and servers MUST ignore
 2.2/1 reader
   If A and B are two distinct versions of QUIC, A is said to be
 2.2/2 reader
@@ -102,6 +108,10 @@
   Mutually compatible versions SHOULD use the same mechanism.
 2.3/12 reader
   Note that, after the first flight is converted to the Negotiated Version,
+2.3/13 Net.Quic.Connection.upgrade
+  If the Negotiated Version has requirements that apply during the
+2.3/14 Net.Quic.Connection.upgrade
+  In particular, if the Negotiated Version mandates that endpoints perform
 2.3/15 reader
   For instance, if the Negotiated Version requires that the 5-tuple remain
 2.3/17 out what a server does is a choice
@@ -138,6 +148,8 @@
   During the handshake, endpoints will exchange Version Information, which
 3/2 out it says how standards are to be written
   Any version of QUIC that supports this mechanism MUST provide a mechanism
+3/3 Net.Quic.Parameters.take
+  In QUIC version 1, the Version Information is transmitted using a new
 3/4 head
   The contents of Version Information are shown below (using the notation
 3/6 head
@@ -212,10 +224,16 @@
   This validation of Available Versions is not sufficient to prevent
 4/41 reader
   Downgrade prevention also depends on the client ignoring Version
+4/42 Net.Quic.Version.failure?
+  After the process of version negotiation described in this document
+4/43 Net.Quic.Connection.keysFor
+  That remains true even if other versions were used in the Version field
 4/45 reader
   This prevents an attacker's ability to influence version negotiation by
 6/1 reader
   When a client creates a QUIC connection, its goal is to use an
+6/2 reader
+  Therefore, when considering which versions are compatible, clients will
 6/3 reader
   If the client's first flight advertises multiple Application-Layer
 6/4 reader
@@ -228,6 +246,8 @@
   * The new QUIC version supports ALPN.
 6/8 out it says how standards are to be written
   * The version of QUIC for which the ALPN token was originally defined is
+6/9 Net.Quic.Connection.Before
+  When incompatible version negotiation is in use, the second connection
 7/1 out it says how standards are to be written
   In order to facilitate the deployment of future versions of QUIC,
 7/2 reader
@@ -260,8 +280,12 @@
   For example, this could be accomplished by defining which transformations
 7.3/4 out it says how standards are to be written
   That document could specify that compatible version negotiation causes
+8/1 Net.Quic.Version.failure?
+  Because QUIC version 1 was the only QUIC version that was published on
 8/2 reader
   This allows version negotiation to work with servers that only support
+8/3 Net.Quic.Version.failure?
+  Note that implementations that wish to use version negotiation to
 9/1 reader
   The security of this version negotiation mechanism relies on the
 9/2 reader

@@ -8,12 +8,24 @@
   All transmissions in QUIC are sent with a packet-level header, which
 3/2 reader
   The encryption level indicates the packet number space, as described in
+3/3 Net.Quic.Connection.emit
+  Packet numbers never repeat within a packet number space for the lifetime
+3/4 Net.Quic.Connection.emit
+  Packet numbers are sent in monotonically increasing order within a space,
+3/5 Net.Quic.Connection.reserve
+  It is permitted for some packet numbers to never be used, leaving
 3/6 reader
   This design obviates the need for disambiguating between transmissions
 3/7 reader
   QUIC packets can contain multiple frames of different types.
+3/8 Net.Quic.Connection.lostOne
+  The recovery mechanisms ensure that data and frames that need reliable
 3/9 head
   The types of frames contained in a packet affect recovery and congestion
+3/10 Net.Quic.Connection.addAck
+  * All packets are acknowledged, though packets that contain no ack-
+3/11 Net.Quic.Connection.onOpened, Net.Quic.Recovery.probeTime
+  * Long header packets that contain CRYPTO frames are critical to the
 5/1 reader
   At a high level, an endpoint measures the time from when a packet was
 5/2 reader
@@ -128,6 +140,8 @@
   | Experience with QUIC shows that 9/8 works well.
 6.1.2/14 reader
   Smaller thresholds reduce reordering resilience and increase spurious
+6.2/1 Net.Quic.Connection.onProbe
+  A Probe Timeout (PTO) triggers the sending of one or two probe datagrams
 6.2/2 reader
   A PTO enables a connection to recover from loss of tail packets or
 6.2/7 reader
@@ -174,22 +188,50 @@
   In particular, this can happen when 0-RTT is accepted but the server
 6.2.3/1 out what a server does is a choice
   When a server receives an Initial packet containing duplicate CRYPTO
+6.2.3/2 Net.Quic.Connection.onSealed, Net.Quic.Connection.hurry
+  When a client receives Handshake or 1-RTT packets prior to obtaining
+6.2.3/3 Net.Quic.Connection.hurry
+  To speed up handshake completion under these conditions, an endpoint MAY,
+6.2.3/4 Net.Quic.Connection.hurry
+  Doing so at most once for each connection is adequate to quickly recover
 6.2.3/5 reader
   An endpoint that always retransmits packets in response to receiving
+6.2.3/6 Net.Quic.Connection.gather
+  Endpoints can also use coalesced packets (see Section 12.2 of
 6.2.3/7 reader
   For example, a client can coalesce an Initial packet containing PING and
+6.2.4/2 Net.Quic.Connection.onProbe
+  An endpoint MAY send up to two full-sized datagrams containing
+6.2.4/3 Net.Quic.Connection.fill
+  All probe packets sent on a PTO MUST be ack-eliciting.
+6.2.4/4 Net.Quic.Connection.onProbe
+  In addition to sending data in the packet number space for which the
 6.2.4/5 reader
   This is particularly valuable when the server has both Initial and
+6.2.4/6 Net.Quic.Connection.gather
+  If the sender wants to elicit a faster acknowledgment on PTO, it can skip
+6.2.4/7 Net.Quic.Connection.onProbe
+  An endpoint SHOULD include new data in packets that are sent on PTO
+6.2.4/8 Net.Quic.Connection.onProbe
+  Previously sent data MAY be sent if no new data can be sent.
+6.2.4/9 choice
+  Implementations MAY use alternative strategies for determining the
 6.2.4/10 reader
   It is possible the sender has no new or previously sent data to send.
 6.2.4/11 reader
   As an example, consider the following sequence of events: new application
+6.2.4/12 Net.Quic.Connection.fill
+  When there is no data to send, the sender SHOULD send a PING or other
+6.2.4/13 choice
+  Alternatively, instead of sending an ack-eliciting packet, the sender MAY
 6.2.4/14 reader
   Doing so avoids sending an additional packet but increases the risk that
 6.2.4/15 reader
   Consecutive PTO periods increase exponentially, and as a result,
 6.2.4/16 reader
   Sending two packets on PTO expiration increases resilience to packet
+6.2.4/17 Net.Quic.Connection.onProbe
+  When the PTO timer expires multiple times and new data cannot be sent,
 6.2.4/18 reader
   Sending the same payload may be simpler and ensures the highest priority
 6.2.4/19 reader

@@ -18,7 +18,7 @@ structure IdChoices where
   most : Nat := 4
   /-- How many IDs it gives in a whole connection: "An endpoint MAY limit the total number of connection IDs issued for each connection to avoid the risk of running out of connection IDs; see Section 10.3.2" (RFC 9000, 5.1.1). -/
   mostInAll : Nat := 2 ^ 20
-  /-- Whether an ID that comes twice with another number or token is an error: "If an endpoint receives a NEW_CONNECTION_ID frame that repeats a previously issued connection ID with a different Stateless Reset Token field value or a different Sequence Number field value, or if a sequence number is used for different connection IDs, the
+  /-- Whether an ID that comes twice with another number or token is an error, and a token that is there for another ID: "The same stateless reset token MUST NOT be used for multiple connection IDs. Endpoints are not required to compare new values against all previous values, but a duplicate value MAY be treated as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 10.3.2). "If an endpoint receives a NEW_CONNECTION_ID frame that repeats a previously issued connection ID with a different Stateless Reset Token field value or a different Sequence Number field value, or if a sequence number is used for different connection IDs, the
   endpoint MAY treat that receipt as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 19.15). -/
   refusesRepeats : Bool := true
   /-- Whether a peer may retire the ID to which its packet went: "The sequence number specified in a RETIRE_CONNECTION_ID frame MUST NOT refer to the Destination Connection ID field of the packet in which the frame is contained. The peer MAY treat this as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 19.16). -/
@@ -55,6 +55,10 @@ namespace OwnIds
 /-- From the first one: "The initial connection ID issued by an endpoint is sent in the Source Connection ID field of the long packet header (Section 17.2) during the handshake. The sequence number of the initial connection ID is 0" (RFC 9000, 5.1.1). -/
 def start (id : Bytes) (choices : IdChoices := {}) : OwnIds :=
   { choices, all := [{ sequence := 0, id, token := .empty, isOwed := false }] }
+
+/-- With the ID of the address that a server prefers, which its transport parameters have said: "If the preferred_address transport parameter is sent, the sequence number of the supplied connection ID is 1" (RFC 9000, 5.1.1). -/
+def prefer (own : OwnIds) (address : PreferredAddress) : OwnIds :=
+  { own with all := own.all ++ [{ sequence := 1, id := address.connection_id, token := address.stateless_reset_token, isOwed := false }], next := 2 }
 
 /-- Whether a packet with this Destination Connection ID is ours: "When an endpoint issues a connection ID, it MUST accept packets that carry this connection ID for the duration of the connection or until its peer invalidates the connection ID via a RETIRE_CONNECTION_ID frame (Section 19.16)" (RFC 9000, 5.1.1). One that the peer should
 retire is taken until it does: "The endpoint SHOULD continue to accept the previously issued connection IDs until they are retired by the peer" (RFC 9000, 5.1.2). -/
@@ -141,12 +145,16 @@ this connection ID on any path" (RFC 9000, 9.6.3). -/
 def prefer (own : TheirIds) (address : PreferredAddress) : TheirIds :=
   { own with all := own.all ++ [{ sequence := 1, id := address.connection_id, token := some address.stateless_reset_token }] }
 
-/-- Whether these 16 bytes are a token that the peer has given with an ID that we use, or have used and not retired: "An endpoint MUST NOT check for any stateless reset tokens associated with connection IDs it has not used or for connection IDs that have been retired" (RFC 9000, 10.3.1). All of them are compared, whatever the first ones say: "When comparing a
+/-- With the token of the server's first one, which its transport parameters have: "Servers can also issue a stateless_reset_token transport parameter during the handshake that applies to the connection ID that it selected during the handshake" (see RFC 9000, 10.3). -/
+def withToken (own : TheirIds) (token : Option Bytes) : TheirIds :=
+  { own with all := own.all.map fun one => if one.sequence = 0 then { one with token := token <|> one.token } else one }
+
+/-- Whether these 16 bytes, which came on a path, are the token of the ID that we use there, or have used and not retired: "The endpoint identifies a received datagram as a Stateless Reset by comparing the last 16 bytes of the datagram with all stateless reset tokens associated with the remote address on which the datagram was received" (RFC 9000, 10.3.1). "This includes Stateless Reset Token field values from NEW_CONNECTION_ID frames and the server's transport parameters but excludes stateless reset tokens associated with connection IDs that are either unused or retired" (RFC 9000, 10.3.1): "An endpoint MUST NOT check for any stateless reset tokens associated with connection IDs it has not used or for connection IDs that have been retired" (RFC 9000, 10.3.1). All of them are compared, whatever the first ones say: "When comparing a
 datagram to stateless reset token values, endpoints MUST perform the comparison without leaking information about the value of the token. For example, performing this comparison in constant time protects the value of individual stateless reset tokens from information leakage through timing side channels" (RFC 9000, 10.3.1). -/
-def isReset (own : TheirIds) (token : Bytes) : Bool :=
+def isReset (own : TheirIds) (token : Bytes) (path : Nat) : Bool :=
   token.size = 16 && own.all.foldl (init := false) fun found one =>
     let differs := (one.token.getD (Crypto.zeros 16)).data.zip token.data |>.foldl (init := (0 : UInt8)) fun all (a, b) => all ||| (a ^^^ b)
-    found || differs == 0 && one.path.isSome && one.token.isSome
+    found || differs == 0 && one.path == some path && one.token.isSome
 
 /-- The ID for the packets on a path. -/
 def on (own : TheirIds) (path : Nat) : Option Bytes :=
@@ -168,7 +176,13 @@ def pick (own : TheirIds) (path : Nat) : Option TheirIds := do
   let one ← own.all.find? (·.path.isNone)
   return { own with all := own.all.map fun other => if other.sequence = one.sequence then { other with path := some path } else other }
 
-/-- With another ID on a path, the one before being retired: "Endpoints SHOULD retire connection IDs when they are no longer actively using either the local or destination address for which the connection ID was used" (RFC 9000, 5.1.2). -/
+/-- With another ID on a path, when there is an unused one: "At any time, endpoints MAY change the Destination Connection ID they transmit with to a value that has not been used on another path" (RFC 9000, 9.5). The one before is retired. -/
+def change (own : TheirIds) (path : Nat) : Option TheirIds := do
+  let one ← own.all.find? (·.path.isNone)
+  let before := own.all.filter (·.path = some path)
+  return before.foldl (fun own one => own.retire one.sequence) { own with all := own.all.map fun other => if other.sequence = one.sequence then { other with path := some path } else if other.path = some path then { other with path := none } else other }
+
+/-- Without a path, whose ID is retired: "Endpoints SHOULD retire connection IDs when they are no longer actively using either the local or destination address for which the connection ID was used" (RFC 9000, 5.1.2). -/
 def leave (own : TheirIds) (path : Nat) : TheirIds :=
   (own.all.filter (·.path = some path)).foldl (fun own one => own.retire one.sequence) own
 
@@ -190,7 +204,8 @@ def hear (own : TheirIds) (frame : NewConnectionIdFrame) : Except Nat TheirIds :
   if own.isEmpty then throw ErrorCode.PROTOCOL_VIOLATION
   if sequence < prior then throw ErrorCode.FRAME_ENCODING_ERROR
   let known (one : TheirId) : Bool := one.sequence = sequence && one.id == frame.connection_id && one.token.all (· == frame.stateless_reset_token)
-  if own.choices.refusesRepeats && own.all.any (fun one => (one.sequence = sequence || one.id == frame.connection_id) && !known one) then throw ErrorCode.PROTOCOL_VIOLATION
+  let isOfAnother (one : TheirId) : Bool := one.sequence = sequence || one.id == frame.connection_id || one.token == some frame.stateless_reset_token
+  if own.choices.refusesRepeats && own.all.any (fun one => isOfAnother one && !known one) then throw ErrorCode.PROTOCOL_VIOLATION
   let own :=
     if own.all.any (·.sequence = sequence) || own.retired.has sequence then own
     else if sequence < own.retirePriorTo then own.retire sequence

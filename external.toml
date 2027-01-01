@@ -9371,7 +9371,7 @@ license = """IETF Trust's Legal Provisions, with Revised BSD for code (its secti
 
 [rfc9369]
 title = "RFC 9369, QUIC Version 2"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9369.versions.2023-05]

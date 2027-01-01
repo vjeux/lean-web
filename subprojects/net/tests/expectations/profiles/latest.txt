@@ -19,6 +19,7 @@ run rfc8336
 run rfc8422
 run rfc8449
 run rfc8996
+run rfc9001
 run rfc9112
 run rfc9113
 run rfc9325

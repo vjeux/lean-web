@@ -166,9 +166,11 @@ def Server.transcript (own : Server) : Bytes :=
 /-- A ClientHello (`greetingOf`). In another handshake of a connection the client has to have the version of the first one: "If a server established
 a TLS connection with a previous version of TLS and receives a TLS 1.3 ClientHello in a renegotiation, it MUST retain the previous protocol
 version. In particular, it MUST NOT negotiate TLS 1.3" (RFC 9846, 4.2.2), so `hello` is always looked at for TLS 1.2 here. A stack can refuse
-one that asks for "a different […] server name (in the server_name extension) than was used earlier" (RFC 5746, 5). -/
+one that asks for "a different […] server name (in the server_name extension) than was used earlier" (RFC 5746, 5). The transport
+parameters of QUIC are for that alone, as in TLS 1.3 (`Tls13.Server.takeHello`). -/
 def Server.takeHello (own : Server) (raw : Bytes) : Step.OfServer := do
   let hello ← Tls13.helloOf own.service.carrier raw
+  if (hello.extensions.getD []).any (·.extension_type == .quic_transport_parameters) then throw .unsupported_extension
   let _ ← { own.service with versions := [own.service.carrier.version12] }.version hello
   let greeting ← greetingOf own.service hello
   let isSecure ← greeting.isSecure own.before own.choices.takesOldClient

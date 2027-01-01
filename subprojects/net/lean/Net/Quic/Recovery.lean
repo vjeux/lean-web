@@ -33,6 +33,8 @@ structure SentPacket (α : Type) where
   codepoint : Codepoint := .notEct
   /-- On which path it went, by its number: "Packets sent on other paths do not contribute RTT samples to the current path, as described in Section 9.4 of [QUIC-TRANSPORT]" (RFC 9002, 5.3). -/
   path : Nat := 0
+  /-- Whether it only asks how large a datagram may be: "Loss of a QUIC packet that is carried in a PMTU probe is therefore not a reliable indication of congestion and SHOULD NOT trigger a congestion control reaction; see Item 7 in Section 3 of [DPLPMTUD]" (RFC 9000, 14.4). -/
+  asksForSize : Bool := false
   carried : α
 deriving Repr
 
@@ -126,7 +128,9 @@ def isWaiting (own : Recovery α) (space : NumberSpace) : Bool :=
 /-! ## Sending -/
 
 /-- A packet went out: "After a packet is sent, information about the packet is stored" (RFC 9002, A.5), `OnPacketSent`. "A sender SHOULD restart its PTO timer every time an ack-eliciting packet is sent or
-acknowledged, or when Initial or Handshake keys are discarded (Section 4.9 of [QUIC-TLS])" (RFC 9002, 6.2.1), which the time of the last one does. -/
+acknowledged, or when Initial or Handshake keys are discarded (Section 4.9 of [QUIC-TLS])" (RFC 9002, 6.2.1), which the time of the last one does.
+
+One on another path only asks whether the peer is there, and the controller doesn't count it: "A sender can make exceptions for probe packets so that their loss detection is independent and does not unduly cause the congestion controller to reduce its sending rate" (RFC 9000, 9.4). -/
 def sent (own : Recovery α) (space : NumberSpace) (packet : SentPacket α) : Recovery α :=
   let next (one : SentSpace α) : SentSpace α :=
     { one with
@@ -134,7 +138,7 @@ def sent (own : Recovery α) (space : NumberSpace) (packet : SentPacket α) : Re
       time_of_last_ack_eliciting_packet := if packet.in_flight && packet.ack_eliciting then packet.time_sent else one.time_of_last_ack_eliciting_packet }
   { own with
     spaces := own.spaces.modify space next, ecn := own.ecn.send space packet.codepoint
-    congestion := if packet.in_flight then own.congestion.sent packet.sent_bytes else own.congestion }
+    congestion := if packet.in_flight && packet.path = own.path then own.congestion.sent packet.sent_bytes else own.congestion }
 
 /-! ## Losses -/
 
@@ -196,7 +200,7 @@ retransmitting the data, sending an updated frame, or discarding the frame" (RFC
 def onLost (own : Recovery α) (space : NumberSpace) (lost : List (SentPacket α)) (now : Nat) : Recovery α :=
   let here := lost.filter fun packet => packet.in_flight && packet.path = own.path
   let counts := here.filter fun packet =>
-    !(own.choices.ignoresEarlyLosses && space != .initial && (own.earliestAcked.get space).any (packet.packet_number < ·))
+    !packet.asksForSize && !(own.choices.ignoresEarlyLosses && space != .initial && (own.earliestAcked.get space).any (packet.packet_number < ·))
   let congestion := own.congestion.gone ((here.map (·.sent_bytes)).sum)
   let own := { own with
     congestion := ((counts.map (·.time_sent)).max?).elim congestion (congestion.congested · now)
@@ -317,8 +321,8 @@ def acknowledge (own : Recovery α) (space : NumberSpace) (largest : Nat) (has :
 inductive Expired (α : Type) where
   /-- It was too early. -/
   | nothing
-  /-- These packets are lost. -/
-  | lost (packets : List (SentPacket α))
+  /-- These packets of a space are lost. -/
+  | lost (space : NumberSpace) (packets : List (SentPacket α))
   /-- A probe has to go out in this space: "When a PTO timer expires, a sender MUST send at least one ack-eliciting packet in the packet number space as a probe" (RFC 9002, 6.2.4). "When the PTO fires, the client MUST send a Handshake
   packet if it has Handshake keys, otherwise it MUST send an Initial packet in a UDP datagram with a payload of at least 1200 bytes" (RFC 9002, 6.2.2.1). -/
   | probe (space : NumberSpace)
@@ -330,7 +334,7 @@ def expire (own : Recovery α) (now : Nat) : Expired α × Recovery α :=
   else match own.lossTime with
     | some (_, space) =>
       let (lost, own) := own.giveUp space now
-      (.lost lost, (own.forgetEnds).arm now)
+      (.lost space lost, (own.forgetEnds).arm now)
     | none =>
       match own.probeTime now with
       | some (_, space) => (.probe space, { own with pto_count := own.pto_count + 1 }.arm now)
@@ -420,14 +424,13 @@ theorem good_arm {own : Recovery α} (h : own.Good) (now : Nat) : (own.arm now).
 
 theorem good_forgetEnds {own : Recovery α} (h : own.Good) : own.forgetEnds.Good := h
 
-/-- spec 069 FR9: a packet that goes out on the path is counted when it is in flight (RFC 9002, B.4). -/
-theorem good_sent {own : Recovery α} (h : own.Good) (space : NumberSpace) (packet : SentPacket α) (here : packet.path = own.path) :
-    (own.sent space packet).Good := by
-  have cons (packets : List (SentPacket α)) : bytesOf own.path (packet :: packets) = (if packet.in_flight then packet.sent_bytes else 0) + bytesOf own.path packets := by
-    simp only [bytesOf, List.filter_cons, here, decide_true, Bool.and_true]
+/-- spec 069 FR9: a packet that goes out is counted when it is in flight on the path that is used (RFC 9002, B.4). -/
+theorem good_sent {own : Recovery α} (h : own.Good) (space : NumberSpace) (packet : SentPacket α) : (own.sent space packet).Good := by
+  have cons (packets : List (SentPacket α)) : bytesOf own.path (packet :: packets) = (if packet.in_flight && packet.path = own.path then packet.sent_bytes else 0) + bytesOf own.path packets := by
+    simp only [bytesOf, List.filter_cons]
     split <;> simp
   unfold Good at h ⊢
-  cases space <;> cases flies : packet.in_flight <;>
+  cases space <;> cases flies : (packet.in_flight && decide (packet.path = own.path)) <;>
     simp [sent, onTheWay, PerSpace.modify, PerSpace.set, PerSpace.get, cons, flies, Congestion.sent] at h ⊢ <;> omega
 
 theorem congested_bytes (own : Congestion) (sentAt now : Nat) : (own.congested sentAt now).bytes_in_flight = own.bytes_in_flight := by

@@ -33,7 +33,7 @@ const fn source(text: &'static str, space: &'static str) -> Source {
 }
 
 /// The texts, those first whose names are used where several have one for the same number.
-pub const SOURCES: [Source; 32] = [
+pub const SOURCES: [Source; 33] = [
     Source { text: "rfc9846", space: "Tls13", examples: Some(("3.", "Examples13")) },
     source("rfc8879", "Tls13"),
     source("rfc9345", "Tls13"),
@@ -60,6 +60,7 @@ pub const SOURCES: [Source; 32] = [
     source("rfc7714", "Tls"),
     source("rfc8449", "Tls"),
     source("rfc9001", "Tls"),
+    source("rfc9369", "Tls"),
     source("rfc9147", "Dtls13"),
     source("rfc6347", "Dtls12"),
     source("rfc9849", "Ech"),

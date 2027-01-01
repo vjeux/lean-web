@@ -75,9 +75,9 @@ def turn (own : KeyPhases) : Option KeyPhases := do
 
 /-- Whether we may begin with new keys now: "An endpoint MUST NOT initiate a key update prior to having confirmed the handshake (Section 4.1.2). An endpoint MUST NOT initiate a subsequent key update unless it has received an acknowledgment for a packet that was sent protected with keys from the current key phase" (RFC
 9001, 6.1), which here holds for the first one too, for "A peer is permitted to initiate a key update after receiving an acknowledgment of a packet in the current key phase" (RFC 9001, 6.2). When there is time, one waits for longer: "Endpoints SHOULD wait three times the PTO before initiating a key update after receiving an
-acknowledgment that confirms that the previous key update was received" (RFC 9001, 6.5); `isUrgent` says that there is none. -/
+acknowledgment that confirms that the previous key update was received" (RFC 9001, 6.5), which the first one doesn't have; `isUrgent` says that there is no time. -/
 def canTurn (own : KeyPhases) (isConfirmed isUrgent : Bool) (probe now : Nat) : Bool :=
-  isConfirmed && own.readPhase = own.writePhase && own.ackedAt.any fun time => isUrgent || time + 3 * probe ≤ now
+  isConfirmed && own.readPhase = own.writePhase && own.ackedAt.any fun time => isUrgent || own.writePhase = 0 || time + 3 * probe ≤ now
 
 /-- New keys when they are due: "Endpoints MUST initiate a key update before sending more protected packets than the confidentiality limit for the selected AEAD permits" (RFC 9001, 6.6). "Once the handshake is confirmed (see Section 4.1.2), an endpoint MAY initiate a key update" (RFC 9001, 6) at any time, which `isWanted`
 asks for. -/

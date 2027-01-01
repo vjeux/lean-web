@@ -44,9 +44,9 @@ const ONLY_IN_NODE: [&str; 11] = [
 ];
 
 /// The folders of `tests/profiles/` that these are in.
-const TEXTS: [&str; 11] = [
-    "rfc5246", "rfc7838", "rfc7919", "rfc8336", "rfc8422", "rfc8449", "rfc8996", "rfc9112", "rfc9113",
-    "rfc9325", "rfc9846",
+const TEXTS: [&str; 12] = [
+    "rfc5246", "rfc7838", "rfc7919", "rfc8336", "rfc8422", "rfc8449", "rfc8996", "rfc9001", "rfc9112",
+    "rfc9113", "rfc9325", "rfc9846",
 ];
 
 /// What a case is about.

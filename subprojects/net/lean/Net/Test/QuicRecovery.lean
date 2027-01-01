@@ -70,7 +70,7 @@ def packets_that_are_lost : Bool :=
   let (first, own) := own.expire 24500
   let (second, own) := own.expire 25500
   let names : Recovery.Expired Unit → Option (List Nat)
-    | .lost all => some (all.map (·.packet_number))
+    | .lost _ all => some (all.map (·.packet_number))
     | _ => none
   lost == [0, 1] && own.congestion.bytes_in_flight == 1200 && (early.1 matches .nothing) && names first == some [2] && names second == some [3] &&
   ((own.spaces.application).sent_packets.map (·.packet_number)) == [5] && (ackAt own [4, 5] 900000).1 == []

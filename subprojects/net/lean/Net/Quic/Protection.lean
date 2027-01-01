@@ -2,6 +2,7 @@ import Compression.Bytes
 import Net.Gen.Packets.Quic
 import Net.Gen.Packets.QuicProtected
 import Net.Quic.PacketNumber
+import Net.Quic.Versions
 import Net.Tls.Records
 
 /-!
@@ -111,6 +112,8 @@ end Header
 
 /-- What belongs to a cipher suite in QUIC: "The Authenticated Encryption with Associated Data (AEAD) function (see [AEAD]) used for QUIC packet protection is the AEAD that is negotiated for use with the TLS connection" (RFC 9001, 5.3). -/
 structure PacketSuite extends Tls13.Suite where
+  /-- How the labels begin with which its keys are derived (`Version.label`). -/
+  label : String := "quic"
   /-- What masks a header, from a key and a sample of 16 bytes, `header_protection(hp_key, sample)`, its first 5 bytes: "Specific header protection functions are defined based on the selected cipher suite; see Section 5.4.3 and Section 5.4.4" (RFC 9001, 5.4.1). -/
   mask : (key sample : Bytes) → Option Bytes
   /-- How many packets one key may protect: "For AEAD_AES_128_GCM and AEAD_AES_256_GCM, the confidentiality limit is 2^23 encrypted packets; see Appendix B.1. For AEAD_CHACHA20_POLY1305, the confidentiality limit is greater than the number of possible packets (2^62) and so can be
@@ -135,11 +138,12 @@ def chaCha20Mask (key sample : Bytes) : Option Bytes := do
 
 /-- The suites that QUIC has here: "QUIC can use any of the cipher suites defined in [TLS13] with the exception of TLS_AES_128_CCM_8_SHA256. A cipher suite MUST NOT be negotiated unless a header protection scheme is defined for the cipher suite" (RFC 9001, 5.3). "These cipher suites have a 16-byte
 authentication tag and produce an output 16 bytes larger than their input" (RFC 9001, 5.3). -/
-def PacketSuite.of (suite : Tls.CipherSuite) : Option PacketSuite := do
+def PacketSuite.of (suite : Tls.CipherSuite) (version : Version := .one) : Option PacketSuite := do
   let own ← Tls13.Suite.of suite .quic
+  let label := version.label
   match suite with
-  | .TLS_AES_128_GCM_SHA256 | .TLS_AES_256_GCM_SHA384 => some { own with mask := aesMask, mostPackets := 2 ^ 23, mostForgeries := 2 ^ 52 }
-  | .TLS_CHACHA20_POLY1305_SHA256 => some { own with mask := chaCha20Mask, mostPackets := 2 ^ 62, mostForgeries := 2 ^ 36 }
+  | .TLS_AES_128_GCM_SHA256 | .TLS_AES_256_GCM_SHA384 => some { own with label, mask := aesMask, mostPackets := 2 ^ 23, mostForgeries := 2 ^ 52 }
+  | .TLS_CHACHA20_POLY1305_SHA256 => some { own with label, mask := chaCha20Mask, mostPackets := 2 ^ 62, mostForgeries := 2 ^ 36 }
   | _ => none
 
 /-! ## Keys -/
@@ -160,34 +164,33 @@ provides key separation between QUIC and TLS; see Section 9.6" (RFC 9001, 5.1).
 "Both "quic key" and "quic hp" are used to produce keys, so the Length provided to HKDF-Expand-Label along with these labels is determined by the size of keys in the AEAD or header protection algorithm. The Length provided with "quic iv" is the minimum length of the AEAD nonce or 8 bytes if that is
 larger; see [AEAD]" (RFC 9001, 5.1). -/
 def PacketKeys.of (suite : PacketSuite) (secret : Bytes) : Option PacketKeys := do
-  let derive (label : String) (length : Nat) := Tls13.expandLabel suite.hash secret label .empty length
-  return { suite, secret, key := ← derive "quic key" suite.keySize, iv := ← derive "quic iv" suite.ivSize, headerKey := ← derive "quic hp" suite.keySize }
+  let derive (label : String) (length : Nat) := Tls13.expandLabel suite.hash secret (suite.label ++ label) .empty length
+  return { suite, secret, key := ← derive " key" suite.keySize, iv := ← derive " iv" suite.ivSize, headerKey := ← derive " hp" suite.keySize }
 
 /-- The next generation (RFC 9001, 6.1): "The endpoint creates a new write secret from the existing write secret as performed in Section 7.2 of [TLS13]. This uses the KDF function provided by TLS with a label of "quic ku". The corresponding key and IV are created from that secret as defined in Section 5.1. The
 header protection key is not updated" (RFC 9001, 6.1): `secret_<n+1> = HKDF-Expand-Label(secret_<n>, "quic ku", "", Hash.length)`. -/
 def PacketKeys.next (own : PacketKeys) : Option PacketKeys := do
-  let secret ← Tls13.expandLabel own.suite.hash own.secret "quic ku" .empty own.suite.hash.outputSize
+  let secret ← Tls13.expandLabel own.suite.hash own.secret (own.suite.label ++ " ku") .empty own.suite.hash.outputSize
   return { (← PacketKeys.of own.suite secret) with headerKey := own.headerKey }
 
-/-- `initial_salt = 0x38762cf7f55934b34d179ae6a4c80cadccbb7f0a` (RFC 9001, 5.2): "Future versions of QUIC SHOULD generate a new salt value, thus ensuring that the keys are different for each version of QUIC". -/
-def initialSalt : Bytes := Compression.hex "3876 2cf7 f559 34b3 4d17 9ae6 a4c8 0cad ccbb 7f0a"
+
 
 /-- The secrets of Initial packets, of the client and of the server (RFC 9001, 5.2): "Initial packets apply the packet protection process, but use a secret derived from the Destination Connection ID field from the client's first Initial packet. This secret is determined by using HKDF-Extract (see Section 2.2 of [HKDF])
 with a salt of 0x38762cf7f55934b34d179ae6a4c80cadccbb7f0a and the input keying material (IKM) of the Destination Connection ID field. This produces an intermediate pseudorandom key (PRK) that is used to derive two separate secrets for sending and receiving" (RFC 9001, 5.2).
 
 `initial_secret = HKDF-Extract(initial_salt, client_dst_connection_id)`, `client_initial_secret = HKDF-Expand-Label(initial_secret, "client in", "", Hash.length)` and `server_initial_secret = HKDF-Expand-Label(initial_secret, "server in", "", Hash.length)`. "The hash function for HKDF when deriving initial secrets and
 keys is SHA-256 [SHA]" (RFC 9001, 5.2), and "The HKDF-Expand-Label function defined in TLS 1.3 MUST be used for Initial packets even where the TLS versions offered do not include TLS 1.3" (RFC 9001, 5.2). -/
-def initialSecrets (connectionId : Bytes) : Option (Bytes × Bytes) := do
+def initialSecrets (connectionId : Bytes) (version : Version := .one) : Option (Bytes × Bytes) := do
   let hash := Tls13.Carrier.quic.kdf .sha256
-  let secret := Hkdf.extract hash.toHash initialSalt connectionId
+  let secret := Hkdf.extract hash.toHash version.initialSalt connectionId
   return (← Tls13.expandLabel hash secret "client in" .empty 32, ← Tls13.expandLabel hash secret "server in" .empty 32)
 
 /-- The keys of Initial packets, of the client and of the server: "* Initial packets use AEAD_AES_128_GCM with keys derived from the Destination Connection ID field of the first Initial packet sent by the client; see Section 5.2" (RFC 9001, 5). "Prior to TLS selecting a cipher suite, AES header protection is used (Section 5.4.3),
 matching the AEAD_AES_128_GCM packet protection" (RFC 9001, 5.4.1). "The secrets used for constructing subsequent Initial packets change when a server sends a Retry packet to use the connection ID value selected by the server. The secrets do not change when a client changes the Destination Connection ID it uses in response to an
 Initial packet from the server" (RFC 9001, 5.2): whoever makes them has the ID for that. -/
-def initialKeys (connectionId : Bytes) : Option (PacketKeys × PacketKeys) := do
-  let suite ← PacketSuite.of .TLS_AES_128_GCM_SHA256
-  let (client, server) ← initialSecrets connectionId
+def initialKeys (connectionId : Bytes) (version : Version := .one) : Option (PacketKeys × PacketKeys) := do
+  let suite ← PacketSuite.of .TLS_AES_128_GCM_SHA256 version
+  let (client, server) ← initialSecrets connectionId version
   return (← PacketKeys.of suite client, ← PacketKeys.of suite server)
 
 /-! ## One packet -/
@@ -276,24 +279,22 @@ theorem unseal_seal {own : PacketKeys} {header : Header} {number : Nat} {payload
 
 /-! ## Retry packets -/
 
-/-- "The secret key, K, is 128 bits equal to 0xbe0c690b9f66575a1d766b54e368c84e" and "The nonce, N, is 96 bits equal to 0x461599d35d632bf2239825bb" (see RFC 9001, 5.8). -/
-def retryKey : Bytes := Compression.hex "be0c 690b 9f66 575a 1d76 6b54 e368 c84e"
-def retryNonce : Bytes := Compression.hex "4615 99d3 5d63 2bf2 2398 25bb"
 
-/-- The tag of a Retry packet, for a client whose first Initial packet had this Destination Connection ID (RFC 9001, 5.8): "The Retry Integrity Tag is a 128-bit field that is computed as the output of AEAD_AES_128_GCM used with the following inputs:" the key and the nonce above, and
+
+/-- The tag of a Retry packet, for a client whose first Initial packet had this Destination Connection ID (RFC 9001, 5.8): "The Retry Integrity Tag is a 128-bit field that is computed as the output of AEAD_AES_128_GCM used with the following inputs:" the key and the nonce of the version, and
 
 * "* The plaintext, P, is empty" (RFC 9001, 5.8);
 * "* The associated data, A, is the contents of the Retry Pseudo-Packet, as illustrated in Figure 8:" (RFC 9001, 5.8), which has the ID with its length in front: "The Retry Pseudo-Packet is not sent over the wire. It is computed by taking the transmitted Retry packet, removing the Retry Integrity Tag, and prepending the two following
-  fields:" (RFC 9001, 5.8). -/
-def retryTag (originalId : Bytes) (packet : RetryPacket) : Option Bytes := do
+  fields:" (RFC 9001, 5.8). It stands there as it went over the network, so with the type of the version. -/
+def retryTag (originalId : Bytes) (packet : RetryPacket) (version : Version := .one) : Option Bytes := do
   let pseudo ← (Protected.RetryPseudoPacket.codec.write {
     original_destination_connection_id := originalId, fixed_bit := packet.fixed_bit, unused := packet.unused, version := packet.version
     destination_connection_id := packet.destination_connection_id, source_connection_id := packet.source_connection_id, retry_token := packet.retry_token }).toOption
-  (← Tls13.aesGcm retryKey).encrypt retryNonce .empty pseudo
+  (← Tls13.aesGcm version.retryKey).encrypt version.retryNonce .empty (Version.changeAt pseudo (1 + originalId.size) version.coded)
 
 /-- Whether a Retry packet answers an Initial packet with this ID: "Retry packets (see Section 17.2.5 of [QUIC-TRANSPORT]) carry a Retry Integrity Tag that provides two properties: it allows the discarding of packets that have accidentally been corrupted by the network, and only an entity that observes an Initial packet can send a valid Retry
 packet" (RFC 9001, 5.8). -/
-def isRetryOf (originalId : Bytes) (packet : RetryPacket) : Bool :=
-  retryTag originalId packet == some packet.retry_integrity_tag
+def isRetryOf (originalId : Bytes) (packet : RetryPacket) (version : Version := .one) : Bool :=
+  retryTag originalId packet version == some packet.retry_integrity_tag
 
 end Net.Quic

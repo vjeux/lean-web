@@ -26,16 +26,22 @@
   As this mechanism does not currently distinguish between QUIC versions,
 4/5 reader
   For example, an origin advertising support for "h3" in Alt-Svc should
+4/6 Net.Quic.Connection.saysVersions, Net.Quic.Version.failure?
+  Any QUIC endpoint that supports QUIC version 2 MUST send, process, and
 4/7 reader
   Note that version 2 meets the definition in [QUIC-VN] of a compatible
 4/8 reader
   Therefore, servers can use compatible negotiation to switch a connection
+4/9 Net.Quic.Connection.upgrade, Net.Quic.Connection.adopt
+  Endpoints that support both versions SHOULD support compatible version
 4.1/1 reader
   Compatible version negotiation between versions 1 and 2 follows the same
 4.1/2 reader
   This section uses the terms "original version" and "negotiated version"
 4.1/3 out what a server does is a choice
   If the server sends a Retry packet, it MUST use the original version.
+4.1/5 Net.Quic.Connection.onRetry
+  The client MUST NOT use a different version in the subsequent Initial
 4.1/6 out what a server does is a choice
   The server MAY encode the QUIC version in its Retry token to validate
 4.1/7 reader
@@ -54,14 +60,24 @@
   The server MUST NOT discard its original version Initial receive keys
 4.1/19 reader
   Endpoints have no need to generate the keying material that would allow
+4.1/20 Net.Quic.Connection.blank
+  The client MUST NOT send 0-RTT packets using the negotiated version, even
 4.1/21 reader
   Servers can accept 0-RTT and then process 0-RTT packets from the original
+5/1 Net.Quic.Memory.take
+  TLS session tickets and NEW_TOKEN tokens are specific to the QUIC version
+5/2 Net.Quic.Memory.take
+  Clients MUST NOT use a session ticket or token from a QUIC version 1
+5/3 Net.Quic.Memory.take
+  When a connection includes compatible version negotiation, any issued
 5/4 out what a server does is a choice
   Servers MUST validate the originating version of any session ticket or
 5/5 reader
   A rejected ticket results in falling back to a full TLS handshake,
 5/6 reader
   A rejected token results in the client address remaining unverified,
+5/7 reader
+  After compatible version negotiation, any resulting session ticket maps
 8/1 reader
   QUIC version 2 introduces no changes to the security or privacy
 8/2 reader
@@ -80,53 +96,119 @@ A/5 reader
   All values are shown in hexadecimal.
 A.1/1 head
   The labels generated during the execution of the HKDF-Expand-Label
+A.1/2 Net.Examples.Rfc9369.client_in
+  client in: 00200f746c73313320636c69656e7420696e00
+A.1/3 Net.Examples.Rfc9369.server_in
+  server in: 00200f746c7331332073657276657220696e00
+A.1/4 Net.Examples.Rfc9369.quic_key
+  quicv2 key: 001010746c73313320717569637632206b657900
+A.1/5 Net.Examples.Rfc9369.quic_iv
+  quicv2 iv: 000c0f746c7331332071756963763220697600
+A.1/6 Net.Examples.Rfc9369.quic_hp
+  quicv2 hp: 00100f746c7331332071756963763220687000
 A.1/7 head
   The initial secret is common:
+A.1/8 Net.Examples.Rfc9369.initial_secret
+  initial_secret = HKDF-Extract(initial_salt, cid) =
 A.1/9 head
   The secrets for protecting client packets are:
+A.1/10 Net.Examples.Rfc9369.client_initial_secret
+  client_initial_secret = HKDF-Expand-Label(initial_secret, "client in",
+A.1/11 Net.Examples.Rfc9369.client_initial_key
+  key = HKDF-Expand-Label(client_initial_secret, "quicv2 key", "", 16) =
+A.1/12 Net.Examples.Rfc9369.client_initial_iv
+  iv = HKDF-Expand-Label(client_initial_secret, "quicv2 iv", "", 12) =
+A.1/13 Net.Examples.Rfc9369.client_initial_hp
+  hp = HKDF-Expand-Label(client_initial_secret, "quicv2 hp", "", 16) =
 A.1/14 head
   The secrets for protecting server packets are:
+A.1/15 Net.Examples.Rfc9369.server_initial_secret
+  server_initial_secret = HKDF-Expand-Label(initial_secret, "server in",
+A.1/16 Net.Examples.Rfc9369.server_initial_key
+  key = HKDF-Expand-Label(server_initial_secret, "quicv2 key", "", 16) =
+A.1/17 Net.Examples.Rfc9369.server_initial_iv
+  iv = HKDF-Expand-Label(server_initial_secret, "quicv2 iv", "", 12) =
+A.1/18 Net.Examples.Rfc9369.server_initial_hp
+  hp = HKDF-Expand-Label(server_initial_secret, "quicv2 hp", "", 16) =
 A.2/1 reader
   The client sends an Initial packet.
 A.2/2 head
   The unprotected payload of this packet contains the following CRYPTO
+A.2/3 Net.Examples.Rfc9369.client_initial_payload
+  060040f1010000ed0303ebf8fa56f129 39b9584a3896472ec40bb863cfd3e868
 A.2/4 reader
   The unprotected header indicates a length of 1182 bytes: the 4-byte
 A.2/5 head
   The header includes the connection ID and a packet number of 2:
+A.2/6 Net.Examples.Rfc9369.client_initial_header
+  d36b3343cf088394c8f03e5157080000449e00000002
 A.2/7 reader
   Protecting the payload produces an output that is sampled for header
 A.2/8 head
   Because the header uses a 4-byte packet number encoding, the first 16
+A.2/9 Net.Examples.Rfc9369.client_sample
+  sample = ffe67b6abcdb4298b485dd04de806071
+A.2/10 Net.Examples.Rfc9369.client_mask
+  mask = AES-ECB(hp, sample)[0..4] = 94a0c95e80
+A.2/11 Net.Examples.Rfc9369.client_protected_first, Net.Examples.Rfc9369.client_protected_number, Net.Examples.Rfc9369.client_protected_header
+  header[0] ^= mask[0] & 0x0f = d7 header[18..21] ^= mask[1..4] = a0c95e82
 A.2/12 head
   The resulting protected packet is:
+A.2/13 Net.Examples.Rfc9369.client_initial_packet
+  d76b3343cf088394c8f03e5157080000 449ea0c95e82ffe67b6abcdb4298b485
 A.3/1 head
   The server sends the following payload in response, including an ACK
+A.3/2 Net.Examples.Rfc9369.server_initial_payload
+  02000000000600405a020000560303ee fce7f7b37ba1d1632e96677825ddf739
 A.3/3 head
   The header from the server includes a new connection ID and a 2-byte
+A.3/4 Net.Examples.Rfc9369.server_initial_header
+  d16b3343cf0008f067a5502a4262b50040750001
 A.3/5 head
   As a result, after protection, the header protection sample is taken,
+A.3/6 Net.Examples.Rfc9369.server_sample, Net.Examples.Rfc9369.server_mask, Net.Examples.Rfc9369.server_protected_header
+  sample = 6f05d8a4398c47089698baeea26b91eb mask = 4dd92e91ea header =
 A.3/7 head
   The final protected packet is then:
+A.3/8 Net.Examples.Rfc9369.server_initial_packet
+  dc6b3343cf0008f067a5502a4262b500 4075d92faaf16f05d8a4398c47089698
 A.4/1 reader
   This shows a Retry packet that might be sent in response to the Initial
 A.4/2 head
   The integrity check includes the client-chosen connection ID value of
+A.4/3 Net.Examples.Rfc9369.retry_packet
+  cf6b3343cf0008f067a5502a4262b574 6f6b656ec8646ce8bfe33952d9555436
 A.5/1 reader
   This example shows some of the steps required to protect a packet with a
 A.5/2 reader
   It uses AEAD_CHACHA20_POLY1305.
 A.5/3 reader
   In this example, TLS produces an application write secret from which a
+A.5/4 Net.Examples.Rfc9369.short_secret
+  secret = 9ac312a7f877468ebe69422748ad00a1
+A.5/5 Net.Examples.Rfc9369.short_key
+  key = HKDF-Expand-Label(secret, "quicv2 key", "", 32) =
+A.5/6 Net.Examples.Rfc9369.short_iv
+  iv = HKDF-Expand-Label(secret, "quicv2 iv", "", 12) =
+A.5/7 Net.Examples.Rfc9369.short_hp
+  hp = HKDF-Expand-Label(secret, "quicv2 hp", "", 32) =
+A.5/8 Net.Examples.Rfc9369.short_next_secret
+  ku = HKDF-Expand-Label(secret, "quicv2 ku", "", 32) =
 A.5/9 reader
   The following shows the steps involved in protecting a minimal packet
 A.5/10 reader
   This packet contains a single PING frame (that is, a payload of just
 A.5/11 reader
   In this example, using a packet number of length 3 (that is, 49140 is
+A.5/12 Net.Examples.Rfc9369.short_packet_number, Net.Examples.Rfc9369.short_nonce, Net.Examples.Rfc9369.short_header, Net.Examples.Rfc9369.short_payload, Net.Examples.Rfc9369.short_ciphertext
+  pn = 654360564 (decimal) nonce = a6b5bc6ab7dafce328ff4a29 unprotected
 A.5/13 reader
   The resulting ciphertext is the minimum size possible.
 A.5/14 reader
   One byte is skipped to produce the sample for header protection.
+A.5/15 Net.Examples.Rfc9369.short_sample, Net.Examples.Rfc9369.short_mask, Net.Examples.Rfc9369.short_protected_header
+  sample = e7b6b932bc27d786f4bc2bb20f2162ba mask = 97580e32bf header =
 A.5/16 reader
   The protected packet is the smallest possible packet size of 21 bytes.
+A.5/17 Net.Examples.Rfc9369.short_packet
+  packet = 5558b1c60ae7b6b932bc27d786f4bc2bb20f2162ba

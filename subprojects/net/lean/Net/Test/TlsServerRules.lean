@@ -1,4 +1,6 @@
 import Net.Test.TlsServer
+import Net.Tls.Server12
+import Net.Tls.Versions
 
 /-!
 # What a client of TLS 1.3 may not do
@@ -77,6 +79,20 @@ def parameters_of_a_client : Bool :=
   alertFor (put ⟨0x1234⟩ (hex "00")) == none && alertFor (put ⟨0x5a5a⟩ .empty) == none && alertFor (put ⟨17⟩ (hex "0000")) == none
 
 #guard parameters_of_a_client
+
+/-- spec 069 FR10: what QUIC says in an extension of TLS is for QUIC alone: over TCP a server refuses it, in whichever version, and no client sends
+it there (RFC 9001, 8.2). -/
+def parameters_of_quic_over_tcp : Bool :=
+  let quic : Tls.Extension := { extension_type := .quic_transport_parameters, extension_data := hex "0e0102" }
+  let older (change : Tls12.ClientHello → Tls12.ClientHello) : Option Tls.AlertDescription := do
+    let hello ← helloFor { versions := [0x0303], suites := [.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256] }
+    match ({ service := { versions := [0x0303], suites := [.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256] } } : Tls12.Server).receive (message (change hello)) with
+    | .ok _ => none
+    | .error why => some why
+  alertFor (put .quic_transport_parameters (hex "0e0102")) == some .unsupported_extension && older id == none && older (put .quic_transport_parameters (hex "0e0102")) == some .unsupported_extension &&
+    (Tls.Connection.start {} { others := [quic] } Net.Test.TlsRules.chance).isNone && (Tls.Connection.start {} {} Net.Test.TlsRules.chance).isSome
+
+#guard parameters_of_quic_over_tcp
 
 /-- spec 069 FR10: extensions of a ClientHello (4.3): one twice, one that belongs elsewhere, what is left over in one, those that have to be
 there (9.2), two names of the server (RFC 6066, 3), and how long a record may be (RFC 8449, 4; RFC 6066, 4). -/

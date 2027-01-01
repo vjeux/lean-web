@@ -15,7 +15,7 @@ import Net.Run.QuicRecovery
   by a packet whose keys were of this `phase`. `renew` changes the keys when they are due, or when it `isWanted` and may be, with `isConfirmed`, and a `probe` and `now` for the times.
 - `arrived` has a packet that came: its `number`, whether it is `quiet`, its mark, `codepoint`, and how long an acknowledgment may wait, `delay`. `acknowledge` gives the next ACK frame with at most so many `ranges`, and `forget` says that one with the largest number `acked` came. `ranges` reads an ACK frame.
 - `ours` begins with a connection ID of ours, `id`, of which the peer takes `limit`; `issue` gives another one with its `token`; `replace` asks the peer to retire all of them; `new` gives the next frame, `lost` has the number of a lost one, and `retired` that of one which the peer has retired in a packet `to` an ID.
-- `theirs` begins with the peer's `id`, and how many we take, `limit`; `address` has a preferred address; `known` has a NEW_CONNECTION_ID `frame`; `pick` and `leave` are about a `path`; `retire` gives the next number that has to be said to be retired, and `isReset` asks whether a `token` is one of theirs.
+- `theirs` begins with the peer's `id`, and how many we take, `limit`; `address` has a preferred address; `known` has a NEW_CONNECTION_ID `frame`; `pick` and `leave` are about a `path`; `retire` gives the next number that has to be said to be retired, and `isReset` asks whether a `token` is the one of a `path`, 0 if nothing is said.
 -/
 
 namespace Net.Run
@@ -151,7 +151,7 @@ def askQuicPackets (own : QuicPackets) (r : Json) : Except String (Json × QuicP
   | "retire" =>
     let some (number, next) := own.theirs.takeRetired | return (.null, own)
     return (ofNat number, { own with theirs := next })
-  | "isReset" => return (.bool (own.theirs.isReset (← digits r "token")), own)
+  | "isReset" => return (.bool (own.theirs.isReset (← digits r "token") ((← nat? r "path").getD 0)), own)
   | other => throw s!"nothing to do for `{other}`"
 
 end Net.Run

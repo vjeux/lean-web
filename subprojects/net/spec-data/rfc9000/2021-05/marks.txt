@@ -20,12 +20,26 @@
   QUIC packet: A complete processable unit of QUIC that can be encapsulated
 1.2/10 reader
   One or more QUIC packets can be encapsulated in a single UDP datagram.
+1.2/11 Net.Quic.Frame.isEliciting
+  Ack-eliciting packet: A QUIC packet that contains frames other than ACK,
+1.2/12 Net.Quic.Arrived.take
+  These cause a recipient to send an acknowledgment; see Section 13.2.1.
 1.2/13 reader
   Frame: A unit of structured protocol information.
 1.2/14 reader
   There are multiple frame types, each of which carries different
 1.2/15 reader
   Frames are contained in QUIC packets.
+1.2/16 reader
+  Address: When used without qualification, the tuple of IP version, IP
+1.2/17 Net.Quic.Places.find
+  Connection ID: An identifier that is used to identify a QUIC connection
+1.2/18 Net.Quic.OwnIds.issue
+  Each endpoint selects one or more connection IDs for its peer to include
+1.2/19 reader
+  This value is opaque to the peer.
+1.2/20 Net.Quic.StreamKind
+  Stream: A unidirectional or bidirectional channel of ordered bytes within
 1.2/21 reader
   A QUIC connection can carry multiple simultaneous streams.
 1.2/22 reader
@@ -56,6 +70,8 @@
   x (A..B): Indicates that x can be any length from A to B; A can be
 1.3/14 reader
   x (L) ...: Indicates that x is repeated zero or more times and that each
+1.3/15 Net.Codec.number
+  This document uses network byte order (that is, big endian) values.
 1.3/17 reader
   By convention, individual fields reference a complex field by using the
 1.3/18 head
@@ -168,8 +184,12 @@
   STOP_SENDING is most useful for streams in the "Recv" or "Size Known"
 4/1 reader
   Receivers need to limit the amount of data that they are required to
+4/5 Net.Quic.Handshake.receive
+  Data sent in CRYPTO frames is not flow controlled in the same way as
 4/6 reader
   QUIC relies on the cryptographic protocol implementation to avoid
+4/7 Net.Quic.Handshake.deliver
+  To avoid excessive buffering at multiple layers, QUIC implementations
 4.1/2 head
   This leads to two levels of data flow control in QUIC:
 4.1/10 reader
@@ -216,6 +236,8 @@
   Each connection starts with a handshake phase, during which the two
 5/3 reader
   The handshake (Section 7) confirms that both endpoints are willing to
+5/4 Net.Quic.Connection.writable
+  An application protocol can use the connection during the handshake phase
 5/5 reader
   0-RTT allows application data to be sent by a client before receiving a
 5/6 reader
@@ -238,12 +260,22 @@
   Each endpoint selects connection IDs using an implementation-specific
 5.1/5 reader
   Multiple connection IDs are used so that endpoints can send packets that
+5.1/8 Net.Quic.LongHeaderPacket.codec
+  Packets with long headers include Source Connection ID and Destination
+5.1/9 Net.Quic.Connection.onOpened
+  These fields are used to set the connection IDs for new connections; see
 5.1/12 reader
   Endpoints using a load balancer that routes based on connection ID could
 5.1/13 reader
   A fixed portion could encode an explicit length, which allows the entire
+5.1/14 Net.Quic.negotiationFor, Net.Quic.Version.answer
+  A Version Negotiation (Section 17.2.1) packet echoes the connection IDs
+5.1/15 Net.Quic.Places.find
+  A zero-length connection ID can be used when a connection ID is not
 5.1/16 reader
   However, multiplexing connections on the same local IP address and port
+5.1/17 Net.Quic.Places.add
+  An endpoint MUST NOT use the same IP address and port for multiple
 5.1/18 Net.Quic.OwnIds.missing, Net.Quic.OwnIds.issue
   When an endpoint uses a non-zero-length connection ID, it needs to ensure
 5.1.1/4 Net.Quic.TheirIds.prefer
@@ -272,16 +304,34 @@
   Incoming packets are classified on receipt.
 5.2/2 reader
   Packets can either be associated with an existing connection or -- for
+5.2/3 Net.Quic.Places.find
+  Endpoints try to associate a packet with an existing connection.
+5.2/4 Net.Quic.Places.find
+  If the packet has a non-zero-length Destination Connection ID
 5.2/5 reader
   Note that more than one connection ID can be associated with a
+5.2/6 Net.Quic.Places.find
+  If the Destination Connection ID is zero length and the addressing
 5.2/7 reader
   An endpoint can use just destination IP and port or both source and
+5.2/8 Net.Quic.statelessReset
+  Endpoints can send a Stateless Reset (Section 10.3) for any packets that
 5.2/9 reader
   A Stateless Reset allows a peer to more quickly identify when a
 5.2/11 reader
   For example, packets are discarded if they indicate a different protocol
+5.2/12 Net.Quic.Connection.onSealed
+  Invalid packets that lack strong integrity protection, such as Initial,
+5.2/13 Net.Quic.Connection.onSealed
+  An endpoint MUST generate a connection error if processing the contents
+5.2.1/2 Net.Quic.Places.find
+  Clients that choose to receive zero-length connection IDs can use the
+5.2.1/3 Net.Quic.Places.find
+  Packets that do not match an existing connection -- based on Destination
 5.2.1/4 reader
   Due to packet reordering or loss, a client might receive packets for a
+5.2.1/6 Net.Quic.Connection.keysFor
+  If a client receives a packet that uses a different version than it
 5.2.2/1 out what a server does is a choice
   If a server receives a packet that indicates an unsupported version and
 5.2.2/2 out what a server does is a choice
@@ -338,6 +388,12 @@
   An implementation designed for use with a specific application protocol
 5.3/4 head
   When implementing the client role, an application protocol can:
+5.3/5 Net.Quic.Connection.client
+  * open a connection, which begins the exchange described in Section 7;
+5.3/6 Net.Quic.Connection.Before
+  * enable Early Data when available; and
+5.3/7 Net.Quic.HandshakeEvent
+  * be informed when Early Data has been accepted or rejected by a server.
 5.3/8 head
   When implementing the server role, an application protocol can:
 5.3/9 out what a server does is a choice
@@ -348,12 +404,24 @@
   * if Early Data is supported, retrieve application-controlled data from
 5.3/12 head
   In either role, an application protocol can:
+5.3/13 Net.Quic.Connection.client
+  * configure minimum values for the initial number of permitted streams of
+5.3/14 Net.Quic.Connection.client, Net.Quic.Streams.raise
+  * control resource allocation for receive buffers by setting flow control
+5.3/15 Net.Quic.HandshakeEvent
+  * identify whether the handshake has completed successfully or is still
+5.3/16 Net.Quic.Connection.ping, Net.Quic.ConnectionChoices
+  * keep a connection from silently closing, by either generating PING
+5.3/17 Net.Quic.Connection.close
+  * immediately close (Section 10.2) the connection.
 6/1 reader
   Version negotiation allows a server to indicate that it does not support
 6/2 out what a server does is a choice
   A server sends a Version Negotiation packet in response to each packet
 6/3 out what a server does is a choice
   The size of the first packet sent by a client will determine whether a
+6/4 Net.Quic.Connection.leastFor
+  Clients that support multiple QUIC versions SHOULD ensure that the first
 6/5 reader
   This ensures that the server responds if there is a mutually supported
 6/6 out what a server does is a choice
@@ -362,8 +430,12 @@
   If the version selected by the client is not acceptable to the server,
 6.1/2 out what a server does is a choice
   This includes a list of versions that the server will accept.
+6.1/3 Net.Quic.negotiationFor
+  An endpoint MUST NOT send a Version Negotiation packet in response to
 6.1/4 reader
   This system allows a server to process packets with unsupported versions
+6.1/5 Net.Quic.Recovery.probeTime
+  Though either the Initial packet or the Version Negotiation packet that
 6.1/6 out what a server does is a choice
   A server MAY limit the number of Version Negotiation packets it sends.
 6.1/7 out what a server does is a choice
@@ -378,26 +450,66 @@
   In particular, that future work will ensure robustness against version
 6.3/1 reader
   For a server to use a new version in the future, clients need to
+6.3/4 Net.Quic.negotiationFor
+  For instance, an endpoint could include a reserved version in a Version
+6.3/5 choice
+  Endpoints MAY send packets with a reserved version to test that a peer
 7/1 reader
   QUIC relies on a combined cryptographic and transport handshake to
+7/3 Net.Quic.Version.one
+  The version of QUIC defined in this document is identified as 0x00000001
+7/4 Net.Quic.CryptoStream
+  QUIC provides reliable, ordered delivery of the cryptographic handshake
 7/5 reader
   QUIC packet protection is used to encrypt as much of the handshake
 7/6 head
   The cryptographic handshake MUST provide the following properties:
 7/7 head
   * authenticated key exchange, where
+7/8 Net.Quic.Connection.certified
+  - a server is always authenticated,
+7/9 Net.Quic.Connection.identified
+  - a client is optionally authenticated,
+7/10 Net.Tls13.Client.start
+  - every connection produces distinct and unrelated keys, and
+7/11 Net.Quic.PacketKeys.of
+  - keying material is usable for packet protection for both 0-RTT and
 7/12 head
   * authenticated exchange of values for transport parameters of both
+7/13 Net.Quic.Handshake.offerOf
+  * authenticated negotiation of an application protocol (TLS uses
 7/16 reader
   Figure 4 shows a simplified handshake and the exchange of packets and
+7/17 Net.Quic.Connection.writable
+  Exchange of application data during the handshake is enabled where
+7/18 Net.Quic.Connection.writable
+  Once the handshake is complete, endpoints are able to exchange
 7/22 reader
   Figure 4: Simplified QUIC Handshake
+7/23 Net.Quic.Ecn.next
+  Endpoints can use packets sent during the handshake to test for Explicit
+7/24 Net.Quic.Ecn.hear
+  An endpoint validates support for ECN by observing whether the ACK frames
 7/26 reader
   This avoids situations where there is a disagreement about the protocol
 7.2/1 reader
   A connection ID is used to ensure consistent routing of packets, as
+7.2/2 Net.Quic.Connection.onOpened
+  The long header contains two connection IDs: the Destination Connection
+7.2/3 Net.Quic.Connection.onOpened
+  During the handshake, packets with the long header (Section 17.2) are
+7.2/4 Net.Quic.Connection.blank
+  Each endpoint uses the Source Connection ID field to specify the
+7.2/6 Net.Quic.Connection.client
+  When an Initial packet is sent by a client that has not previously
+7.2/12 Net.Quic.Connection.blank
+  0-RTT packets in the first flight use the same Destination Connection ID
+7.2/13 Net.Quic.Connection.onRetry, Net.Quic.Connection.onOpened
+  Upon first receiving an Initial or Retry packet from the server, the
 7.2/14 reader
   This means that a client might have to change the connection ID it sets
+7.2/16 Net.Quic.Connection.onRetry, Net.Quic.Connection.onOpened
+  A client MUST change the Destination Connection ID it uses for sending
 7.2/17 out what a server does is a choice
   A server MUST set the Destination Connection ID it uses for sending
 7.2/19 reader
@@ -424,22 +536,30 @@
   Figure 8 shows a similar handshake that includes a Retry packet.
 7.3/23 head
   Figure 8: Use of Connection IDs in a Handshake with Retry
+7.3/24 Net.Quic.Connection.withIds
+  In both cases (Figures 7 and 8), the client sets the value of the
 7.3/25 Net.Quic.Parameters.idFailure?
   When the handshake does not include a Retry (Figure 7), the server sets
 7.3/26 Net.Quic.Parameters.idFailure?
   In this case, the server does not include a retry_source_connection_id
 7.3/27 Net.Quic.Parameters.idFailure?
   When the handshake includes a Retry (Figure 8), the server sets
+7.4/1 Net.Quic.Handshake.offerOf
+  During connection establishment, both endpoints make authenticated
 7.4/2 Net.Quic.Parameters, Net.Quic.Parameters.read, Net.Quic.Streams.start
   Endpoints are required to comply with the restrictions that each
 7.4/5 reader
   The encoding of the transport parameters is detailed in Section 18.
+7.4/7 Net.Quic.Connection.absorb
+  Once the handshake completes, the transport parameters declared by the
 7.4/9 reader
   Definitions for each of the defined transport parameters are included in
 7.4/13 reader
   Endpoints use transport parameters to authenticate the negotiation of
 7.4/14 reader
   ALPN (see [ALPN]) allows clients to offer multiple application protocols
+7.4/15 reader
+  The transport parameters that a client includes during the handshake
 7.4/16 reader
   Application protocols can recommend values for transport parameters, such
 7.4/17 reader
@@ -486,6 +606,12 @@
   Specifically, lowering the max_udp_payload_size could result in dropped
 7.4.1/32 out what a server does is a choice
   A server MUST reject 0-RTT data if the restored values for transport
+7.4.1/33 Net.Quic.Connection.client, Net.Quic.Connection.writable
+  When sending frames in 0-RTT packets, a client MUST only use remembered
+7.4.1/34 Net.Quic.Connection.absorb
+  Updated values of transport parameters from the handshake apply only to
+7.4.1/35 Net.Quic.Connection.client
+  For instance, flow control limits from remembered transport parameters
 7.4.1/36 out what a server does is a choice
   A server MAY treat the use of updated transport parameters in 0-RTT as a
 7.4.2/1 reader
@@ -500,6 +626,8 @@
   However, if the client adds support for a discarded transport parameter,
 7.4.2/7 out it says how standards are to be written
   New transport parameters can avoid this problem by setting a default of
+7.4.2/8 reader
+  Clients can avoid this problem by remembering all parameters, even those
 7.4.2/9 reader
   New transport parameters can be registered according to the rules in
 7.5/2 reader
@@ -510,6 +638,12 @@
   An endpoint's buffer size does not need to remain constant during the
 7.5/7 reader
   Being unable to buffer CRYPTO frames during the handshake can lead to a
+7.5/8 Net.Quic.HandshakeChoices
+  If an endpoint's buffer is exceeded during the handshake, it can expand
+7.5/10 Net.Quic.Handshake.receive
+  Once the handshake completes, if an endpoint is unable to buffer all data
+7.5/11 Net.Quic.Connection.onOpened
+  Packets containing discarded CRYPTO frames MUST be acknowledged because
 8/1 reader
   Address validation ensures that an endpoint cannot be used for a traffic
 8/2 reader
@@ -520,8 +654,12 @@
   The primary defense against amplification attacks is verifying that a
 8/7 reader
   Address validation is performed both during connection establishment (see
+8.1/1 reader
+  Connection establishment implicitly provides address validation for both
 8.1/2 reader
   In particular, receipt of a packet protected with Handshake keys confirms
+8.1/4 choice
+  Additionally, an endpoint MAY consider the peer address validated if the
 8.1/6 reader
   Initial packets from the server are protected with keys that are derived
 8.1/7 reader
@@ -542,8 +680,16 @@
   A deadlock could occur when the server reaches its anti- amplification
 8.1/16 reader
   In this case, when the client has no reason to send additional packets,
+8.1/17 Net.Quic.Recovery.probeTime
+  To prevent this deadlock, clients MUST send a packet on a Probe Timeout
+8.1/18 Net.Quic.Recovery.probeTime, Net.Quic.Connection.leastFor
+  Specifically, the client MUST send an Initial packet in a UDP datagram
 8.1/19 out what a server does is a choice
   A server might wish to validate the client address before starting the
+8.1/20 Net.Quic.Connection.blank
+  QUIC uses a token in the Initial packet to provide address validation
+8.1/21 Net.Quic.Connection.onRetry, Net.Quic.Connection.Before
+  This token is delivered to the client during connection establishment
 8.1/22 out what a server does is a choice
   In addition to sending limits imposed prior to address validation,
 8.1.1/1 out what a server does is a choice
@@ -552,6 +698,8 @@
   These tokens are carried in the same field but require different handling
 8.1.2/1 out what a server does is a choice
   Upon receiving the client's Initial packet, the server can request
+8.1.2/2 Net.Quic.Connection.onRetry, Net.Quic.Connection.blank
+  This token MUST be repeated by the client in all Initial packets it sends
 8.1.2/3 out what a server does is a choice
   In response to processing an Initial packet containing a token that was
 8.1.2/4 out what a server does is a choice
@@ -574,6 +722,16 @@
   Note that a server has not established any state for the connection at
 8.1.2/13 head
   A flow showing the use of a Retry packet is shown in Figure 9.
+8.1.2/14 head
+  Client Server
+8.1.2/15 Net.Quic.Connection.client
+  Initial[0]: CRYPTO[CH] ->
+8.1.2/16 Net.Quic.Connection.onRetry
+  <- Retry+Token
+8.1.2/17 Net.Quic.Connection.onRetry
+  Initial+Token[1]: CRYPTO[CH] ->
+8.1.2/18 Net.Quic.Connection.answer
+  Initial[0]: CRYPTO[SH] ACK[1] Handshake[0]: CRYPTO[EE, CERT, CV, FIN] <-
 8.1.2/19 head
   Figure 9: Example Handshake with Retry
 8.1.3/1 out what a server does is a choice
@@ -582,6 +740,12 @@
   Address validation is especially important with 0-RTT because a server
 8.1.3/3 out what a server does is a choice
   The server uses the NEW_TOKEN frame (Section 19.7) to provide the client
+8.1.3/4 Net.Quic.Connection.client
+  In a future connection, the client includes this token in Initial packets
+8.1.3/5 Net.Quic.Connection.blank, Net.Quic.Connection.onRetry
+  The client MUST include the token in all Initial packets it sends, unless
+8.1.3/6 Net.Quic.Memory.keep
+  The client MUST NOT use the token provided in a Retry for future
 8.1.3/7 out what a server does is a choice
   Servers MAY discard any Initial packet that does not carry the expected
 8.1.3/8 reader
@@ -600,16 +764,32 @@
   Information that allows the server to distinguish between tokens from
 8.1.3/15 reader
   It is unlikely that the client port number is the same on two different
+8.1.3/16 Net.Quic.Memory.take
+  A token received in a NEW_TOKEN frame is applicable to any server that
 8.1.3/18 reader
   Including a token might allow the server to validate the client address
+8.1.3/19 Net.Quic.Memory.take
+  A client MUST NOT include a token that is not applicable to the server
+8.1.3/20 Net.Quic.Memory.take
+  A client MAY use a token from any previous connection to that server.
 8.1.3/21 reader
   A token allows a server to correlate activity between the connection
+8.1.3/22 Net.Quic.Memory.keep
+  Clients that want to break continuity of identity with a server can
+8.1.3/23 Net.Quic.Connection.onRetry
+  In comparison, a token obtained in a Retry packet MUST be used
+8.1.3/24 Net.Quic.Memory.take
+  A client SHOULD NOT reuse a token from a NEW_TOKEN frame for different
 8.1.3/25 reader
   Reusing a token allows connections to be linked by entities on the
+8.1.3/26 Net.Quic.Memory.keep
+  Clients might receive multiple tokens on a single connection.
 8.1.3/27 reader
   Aside from preventing linkability, any token can be used in any
 8.1.3/28 out what a server does is a choice
   Servers can send additional tokens to either enable address validation
+8.1.3/29 Net.Quic.Memory.take
+  For a client, this ambiguity means that sending the most recent unused
 8.1.3/30 reader
   Though saving and using older tokens have no negative consequences,
 8.1.3/31 out what a server does is a choice
@@ -630,6 +810,10 @@
   For instance, a client might be able to reuse a token.
 8.1.3/39 out what a server does is a choice
   To avoid attacks that exploit this property, a server can limit its use
+8.1.3/40 Net.Quic.Memory.take
+  Clients MAY use tokens obtained on one connection for any connection
+8.1.3/41 Net.Quic.Memory.take
+  When selecting a token to use, clients do not need to consider other
 8.1.4/1 out what a server does is a choice
   An address validation token MUST be difficult to guess.
 8.1.4/2 out what a server does is a choice
@@ -664,6 +848,10 @@
   Tokens that are provided in NEW_TOKEN frames (Section 19.7) need to be
 8.1.4/17 out what a server does is a choice
   Servers are encouraged to allow tokens to be used only once, if possible;
+8.2/1 Net.Quic.Paths.follow, Net.Quic.Connection.tryPath
+  Path validation is used by both peers during connection migration (see
+8.2/3 Net.Quic.Paths.respond
+  Path validation tests that packets sent on a path to a peer are received
 8.2/4 reader
   Path validation is used to ensure that packets received from a migrating
 8.2/5 reader
@@ -672,6 +860,8 @@
   Acknowledgments cannot be used for return path validation because they
 8.2/7 reader
   Endpoints independently determine reachability on each direction of a
+8.2/8 Net.Quic.Path.prove
+  Path validation can be used at any time by either endpoint.
 8.2/9 reader
   For instance, an endpoint might check that a peer is still in possession
 8.2/10 reader
@@ -680,26 +870,58 @@
   Though the mechanism described here might be effective for the creation
 8.2/12 reader
   Effective NAT traversal needs additional synchronization mechanisms that
+8.2/13 Net.Quic.Connection.probePath
+  An endpoint MAY include other frames with the PATH_CHALLENGE and
+8.2/14 Net.Quic.Connection.probePath
+  In particular, an endpoint can include PADDING frames with a
+8.2/15 Net.Quic.Connection.probePath
+  An endpoint can also include its own PATH_CHALLENGE frame when sending a
+8.2/16 Net.Quic.Connection.tryPath
+  An endpoint uses a new connection ID for probes sent from a new local
+8.2/17 Net.Quic.Connection.probePath
+  When probing a new path, an endpoint can ensure that its peer has an
+8.2/18 Net.Quic.Connection.probePath
+  Sending NEW_CONNECTION_ID and PATH_CHALLENGE frames in the same packet,
+8.2/19 Net.Quic.Connection.tryPath
+  An endpoint can choose to simultaneously probe multiple paths.
+8.2/20 Net.Quic.Connection.mayMove
+  The number of simultaneous paths used for probes is limited by the number
+8.2.1/3 Net.Quic.Connection.probePath
+  However, an endpoint SHOULD NOT send multiple PATH_CHALLENGE frames in a
 8.2.1/5 reader
   This ensures that connection migration is no more load on a new path than
 8.2.1/8 reader
   Sending UDP datagrams of this size ensures that the network path from the
 8.2.1/9 reader
   When an endpoint is unable to expand the datagram size to 1200 bytes due
+8.2.1/11 Net.Quic.Paths.respond
+  This additional validation can be performed after a PATH_RESPONSE is
+8.2.1/12 Net.Quic.Connection.receive
+  Unlike other cases where datagrams are expanded, endpoints MUST NOT
 8.2.2/4 reader
   This ensures that path validation by a peer only succeeds if the path is
+8.2.2/6 Net.Quic.Connection.probePath, Net.Quic.Path.expandsTo
+  An endpoint MUST expand datagrams that contain a PATH_RESPONSE frame to
 8.2.2/7 reader
   This verifies that the path is able to carry datagrams of this size in
 8.2.2/9 reader
   This is expected to only occur if the received PATH_CHALLENGE was not
 8.2.2/11 reader
   The peer is expected to send more PATH_CHALLENGE frames as necessary to
+8.2.3/6 Net.Quic.Connection.ackedOne
+  Receipt of an acknowledgment for a packet containing a PATH_CHALLENGE
 8.2.4/3 reader
   When setting this timer, implementations are cautioned that the new path
 8.2.4/5 reader
   This timeout allows for multiple PTOs to expire prior to failing path
+8.2.4/6 Net.Quic.Paths.respond
+  Note that the endpoint might receive packets containing other frames on
 8.2.4/8 reader
   This does not necessarily imply a failure of the connection -- endpoints
+8.2.4/9 Net.Quic.Connection.tooNarrow
+  If no paths are available, an endpoint can wait for a new path to become
+8.2.4/10 Net.Quic.Connection.tooNarrow
+  An endpoint that has no valid network path to its peer MAY signal this
 8.2.4/11 reader
   A path validation might be abandoned for other reasons besides failure.
 9/1 reader
@@ -708,26 +930,52 @@
   This section describes the process by which an endpoint migrates to a new
 9/3 reader
   The design of QUIC relies on endpoints retaining a stable address for the
+9/6 Net.Quic.Connection.follow
+  If the peer violates this requirement, the endpoint MUST either drop the
 9/7 reader
   Generating a Stateless Reset or closing the connection would allow third
 9/8 reader
   Not all changes of peer address are intentional, or active, migrations.
 9/9 reader
   The peer could experience NAT rebinding: a change of address due to a
+9/12 choice
+  An endpoint capable of connection migration MAY wait for a new path to
 9/13 reader
   This document limits migration of connections to new client addresses,
 9/15 out what a server does is a choice
   Servers do not send non- probing packets (see Section 9.1) toward a
+9.1/2 Net.Quic.Paths.expire
+  Failure of path validation simply means that the new path is not usable
+9.1/3 Net.Quic.Paths.expire
+  Failure to validate a path does not cause the connection to end unless
+9.1/5 Net.Quic.Frame.isProbing
+  A packet containing only probing frames is a "probing packet", and a
+9.2/1 Net.Quic.Connection.enter
+  An endpoint can migrate a connection to a new local address by sending
 9.2/3 reader
   Therefore, a migrating endpoint can send to its peer knowing that the
+9.2/4 Net.Quic.Connection.tryPath
+  Thus, an endpoint can migrate to a new local address without first
+9.2/5 Net.Quic.Connection.tryPath
+  To establish reachability on the new path, an endpoint initiates path
+9.2/6 choice
+  An endpoint MAY defer path validation until after a peer sends the next
 9.2/7 reader
   When migrating, the new path might not support the endpoint's current
+9.2/8 Net.Quic.Recovery.changePath
+  Therefore, the endpoint resets its congestion controller and RTT
 9.2/9 reader
   The new path might not have the same ECN capability.
+9.2/10 Net.Quic.Recovery.changePath
+  Therefore, the endpoint validates ECN capability as described in Section
 9.3/3 reader
   If the recipient has no unused connection IDs from the peer, it will not
 9.3/5 reader
   This ensures that an endpoint does not send packets to an old peer
+9.3/6 Net.Quic.Path.room, Net.Quic.Connection.follow
+  An endpoint MAY send data to an unvalidated peer address, but it MUST
+9.3/8 Net.Quic.PathChoices
+  In particular, if an endpoint returns to a previously validated path
 9.3/10 reader
   Receiving a packet from a new peer address could be the result of a NAT
 9.3/11 out what a server does is a choice
@@ -736,6 +984,8 @@
   It is possible that a peer is spoofing its source address to cause an
 9.3.1/2 reader
   If the endpoint sends significantly more data than the spoofing peer,
+9.3.1/3 Net.Quic.Paths.follow
+  As described in Section 9.3, an endpoint is required to validate a peer's
 9.3.1/5 reader
   In the absence of this limit, an endpoint risks being used for a
 9.3.2/1 reader
@@ -744,8 +994,14 @@
   The packet with the spoofed address will be seen to come from a migrating
 9.3.2/3 reader
   After a spurious migration, validation of the source address will fail
+9.3.2/5 Net.Quic.Connection.follow
+  Additionally, receipt of packets with higher packet numbers from the
+9.3.2/6 Net.Quic.Paths.follow
+  This will cause the validation of the address of the spurious migration
 9.3.2/8 reader
   This results in new packets on the connection being handled generically.
+9.3.2/9 Net.Quic.statelessReset
+  For instance, an endpoint MAY send a Stateless Reset in response to any
 9.3.3/1 reader
   An off-path attacker that can observe packets might forward copies of
 9.3.3/2 reader
@@ -760,6 +1016,8 @@
   This style of attack relies on the attacker using a path that has
 9.3.3/7 reader
   The attack is more reliable if relatively few packets are sent or if
+9.3.3/8 Net.Quic.Connection.follow
+  A non-probing packet received on the original path that increases the
 9.3.3/9 reader
   Eliciting packets on this path increases the likelihood that the attack
 9.3.3/10 reader
@@ -786,12 +1044,18 @@
   Conversely, a change in connection ID is more likely to indicate an
 9.4/1 reader
   The capacity available on the new path might not be the same as the old
+9.4/3 Net.Quic.Connection.enter
+  On confirming a peer's ownership of its new address, an endpoint MUST
+9.4/4 choice
+  Because port-only changes are commonly the result of NAT rebinding or
 9.4/5 reader
   In cases where congestion control state retained from an old path is used
 9.4/6 reader
   Generally, implementations are advised to be cautious when using previous
 9.4/7 reader
   There could be apparent reordering at the receiver when an endpoint sends
+9.4/8 Net.Quic.Arrived.take
+  A receiver of packets on multiple paths will still send ACK frames
 9.4/9 reader
   While multiple paths might be used during connection migration, a single
 9.4/10 reader
@@ -800,8 +1064,20 @@
   Using a stable connection ID on multiple network paths would allow a
 9.5/2 reader
   An endpoint that moves between networks might not wish to have their
+9.5/3 Net.Quic.OwnIds.issue
+  For this to be effective, endpoints need to ensure that connection IDs
+9.5/4 Net.Quic.Connection.changeId
+  At any time, endpoints MAY change the Destination Connection ID they
+9.5/5 Net.Quic.TheirIds.pick
+  An endpoint MUST NOT reuse a connection ID when sending from more than
+9.5/6 Net.Quic.TheirIds.pick
+  Similarly, an endpoint MUST NOT reuse a connection ID when sending to
+9.5/8 Net.Quic.Connection.follow
+  These requirements regarding connection ID reuse apply only to the
 9.5/9 reader
   For example, after a period of network inactivity, NAT rebinding might
+9.5/10 Net.Quic.Connection.follow
+  An endpoint responds to such an event as described in Section 9.3.
 9.5/11 reader
   Using different connection IDs for packets sent in both directions on
 9.5/12 reader
@@ -820,6 +1096,10 @@
   Changing the address from which it sends packets at the same time might
 9.5/20 reader
   This ensures that the mechanisms that support migration are exercised
+9.5/23 Net.Quic.Connection.missingIds
+  To ensure that migration is possible and packets sent on different paths
+9.5/24 Net.Quic.Connection.probePath
+  If a peer might have exhausted available connection IDs, a migrating
 9.6/1 reader
   QUIC allows servers to accept connections on one IP address and attempt
 9.6/2 reader
@@ -828,10 +1108,18 @@
   This section describes the protocol for migrating a connection to a
 9.6/4 reader
   Migrating a connection to a new server address mid-connection is not
+9.6/5 Net.Quic.Connection.receive
+  If a client receives packets from a new server address when the client
 9.6.1/1 out what a server does is a choice
   A server conveys a preferred address by including the preferred_address
 9.6.1/2 out what a server does is a choice
   Servers MAY communicate a preferred address of each address family (IPv4
+9.6.1/3 Net.Quic.Connection.preferredAddress
+  Once the handshake is confirmed, the client SHOULD select one of the two
+9.6.1/4 Net.Quic.Connection.tryPath
+  A client constructs packets using any previously unused active connection
+9.6.1/6 Net.Quic.Paths.expire
+  If path validation fails, the client MUST continue sending all future
 9.6.2/2 out what a server does is a choice
   A server might receive a packet addressed to its preferred IP address at
 9.6.2/3 out what a server does is a choice
@@ -848,12 +1136,28 @@
   The server SHOULD drop newer packets for this connection that are
 9.6.2/9 out what a server does is a choice
   The server MAY continue to process delayed packets that are received on
+9.6.2/10 Net.Quic.Parameters.remembered
+  The addresses that a server provides in the preferred_address transport
+9.6.3/1 Net.Quic.Connection.tryPath
+  A client might need to perform a connection migration before it has
+9.6.3/2 Net.Quic.Connection.tryPath
+  In this case, the client SHOULD perform path validation to both the
+9.6.3/3 Net.Quic.Paths.goal?, Net.Quic.Paths.reach
+  If path validation of the server's preferred address succeeds, the client
+9.6.3/4 Net.Quic.Paths.goal?
+  If path validation of the server's preferred address fails but validation
 9.6.3/5 out what a server does is a choice
   If packets received at the server's preferred address have a different
 9.6.3/6 reader
   In addition to intentional simultaneous migration, this might also occur
 9.6.3/7 out what a server does is a choice
   Servers SHOULD initiate path validation to the client's new address upon
+9.6.3/8 Net.Quic.Connection.preferredAddress
+  A client that migrates to a new address SHOULD use a preferred address
+9.7/1 Net.Quic.flowLabel
+  Endpoints that send data using IPv6 SHOULD apply an IPv6 flow label in
+9.7/2 Net.Quic.flowLabel
+  The flow label generation MUST be designed to minimize the chances of
 9.7/3 reader
   [RFC6437] suggests deriving values using a pseudorandom function to
 9.7/4 reader
@@ -862,12 +1166,20 @@
   A cryptographic hash function that combines these inputs with a local
 10/1 head
   An established QUIC connection can be terminated in one of three ways:
+10/5 Net.Quic.Connection.expire
+  An endpoint MAY discard connection state if it does not have a validated
+10.1/1 Net.Quic.Connection.idleTime, Net.Quic.Connection.expire
+  If a max_idle_timeout is specified by either endpoint in its transport
+10.1/3 Net.Quic.Connection.idleTime
+  By announcing a max_idle_timeout, an endpoint commits to initiating an
 10.1/6 reader
   Restarting this timer when sending a packet ensures that connections are
 10.1/8 reader
   This allows for multiple PTOs to expire, and therefore multiple probes to
 10.1.1/1 reader
   An endpoint that sends packets close to the effective timeout risks
+10.1.1/2 Net.Quic.Connection.ping
+  An endpoint can send a PING or another ack-eliciting frame to test the
 10.1.1/3 reader
   This is especially useful if any available application data cannot be
 10.1.1/4 reader
@@ -876,6 +1188,10 @@
   An endpoint might need to send ack-eliciting packets to avoid an idle
 10.1.2/3 reader
   This facility could be used when the application wishes to avoid losing
+10.1.2/4 Net.Quic.ConnectionChoices
+  With this option, an endpoint could send a PING frame (Section 19.2)
+10.1.2/5 Net.Quic.Connection.emit
+  Sending a packet containing a PING frame restarts the idle timeout for
 10.1.2/6 reader
   Sending a PING frame causes the peer to respond with an acknowledgment,
 10.1.2/7 out it says how standards are to be written
@@ -888,34 +1204,64 @@
   However, state in middleboxes might time out earlier than that.
 10.1.2/11 reader
   Though REQ-5 in [RFC4787] recommends a 2-minute timeout interval,
+10.2/5 Net.Quic.Connection.orClose
+  Violations of the protocol lead to an immediate close.
 10.2/6 reader
   An immediate close can be used after an application protocol has arranged
 10.2/7 reader
   This might be after the application protocol negotiates a graceful
 10.2/8 reader
   The application protocol can exchange messages that are needed for both
+10.2/9 Net.Quic.Connection.close
+  When QUIC consequently closes the connection, a CONNECTION_CLOSE frame
 10.2/10 reader
   The closing and draining connection states exist to ensure that
 10.2/12 reader
   Disposing of connection state prior to exiting the closing or draining
+10.2/13 choice
+  Endpoints that have some alternative means to ensure that late- arriving
 10.2/14 out what a server does is a choice
   Servers that retain an open socket for accepting new connections SHOULD
+10.2/16 Net.Quic.statelessReset
+  The endpoint MAY send a Stateless Reset in response to any further
+10.2.1/6 Net.Quic.Connection.receive
+  An endpoint's selected connection ID and the QUIC version are sufficient
+10.2.1/7 Net.Quic.Connection.receive
+  An endpoint that is closing is not required to process any received
+10.2.1/9 choice
+  An endpoint MAY drop packet protection keys when entering the closing
 10.2.1/10 reader
   However, an endpoint that discards packet protection keys cannot identify
+10.2.1/11 Net.Quic.Connection.next
+  To avoid being used for an amplification attack, such endpoints MUST
 10.2.1/13 reader
   | Note: Allowing retransmission of a closing packet is an | exception to
 10.2.1/14 reader
   Sending new packet numbers | is primarily of advantage to loss recovery
 10.2.1/15 reader
   Retransmitting the final packet requires less | state.
+10.2.1/16 Net.Quic.Connection.receive
+  While in the closing state, an endpoint could receive packets from a new
+10.2.1/18 Net.Quic.Connection.receive
+  An endpoint is not expected to handle key updates when it is closing
 10.2.1/19 reader
   A key update might prevent the endpoint from moving from the closing
 10.2.2/3 reader
   Retaining packet protection keys is unnecessary once a connection is in
+10.2.2/4 choice
+  An endpoint that receives a CONNECTION_CLOSE frame MAY send a single
+10.2.2/5 Net.Quic.Connection.next
+  An endpoint MUST NOT send further packets.
 10.2.2/6 reader
   Doing so could result in a constant exchange of CONNECTION_CLOSE frames
+10.2.2/9 Net.Quic.Connection.drain
+  In other words, the endpoint uses the same end time but ceases
 10.2.3/1 reader
   When sending a CONNECTION_CLOSE frame, the goal is to ensure that the
+10.2.3/2 Net.Quic.Connection.close
+  Generally, this means sending the frame in a packet with the highest
+10.2.3/4 Net.Quic.Connection.close
+  However, prior to confirming the handshake, it is possible that more
 10.2.3/5 head
   More specifically:
 10.2.3/6 reader
@@ -930,22 +1276,48 @@
   Sending a CONNECTION_CLOSE of type 0x1d in an Initial or Handshake packet
 10.2.3/14 reader
   Otherwise, information about the application state might be revealed.
+10.2.3/17 Net.Quic.Connection.close
+  An endpoint can send a CONNECTION_CLOSE frame in an Initial packet.
 10.2.3/18 reader
   This might be in response to unauthenticated information received in
 10.2.3/19 reader
   Such an immediate close might expose legitimate connections to a denial
 10.2.3/20 reader
   QUIC does not include defensive measures for on-path attacks during the
+10.2.3/21 Net.Quic.Connection.onSealed
+  However, at the cost of reducing feedback about errors for legitimate
+10.2.3/22 Net.Quic.Connection.onSealed
+  For this reason, endpoints MAY discard packets rather than immediately
 10.2.3/23 out what a server does is a choice
   An endpoint that has not established state, such as a server that detects
+10.2.3/24 reader
+  An endpoint that has no state for the connection does not enter a closing
 10.3/1 reader
   A stateless reset is provided as an option of last resort for an endpoint
 10.3/2 reader
   A crash or outage might result in peers continuing to send data to an
+10.3/3 Net.Quic.statelessReset
+  An endpoint MAY send a Stateless Reset in response to receiving a packet
+10.3/4 reader
+  A stateless reset is not appropriate for indicating errors in active
+10.3/5 Net.Quic.Connection.close
+  An endpoint that wishes to communicate a fatal connection error MUST use
+10.3/6 Net.Quic.resetToken
+  To support this process, an endpoint issues a stateless reset token,
+10.3/7 Net.Quic.Connection.isReset
+  If the peer subsequently receives a Stateless Reset, which is a UDP
+10.3/8 Net.Quic.resetToken
+  A stateless reset token is specific to a connection ID.
+10.3/9 Net.Quic.OwnIds.takeNew
+  An endpoint issues a stateless reset token by including the value in the
 10.3/10 out what a server does is a choice
   Servers can also issue a stateless_reset_token transport parameter during
 10.3/11 reader
   These exchanges are protected by encryption, so only client and server
+10.3/12 Net.Quic.Parameters.areClients
+  Note that clients cannot use the stateless_reset_token transport
+10.3/13 Net.Quic.TheirIds.retire
+  Tokens are invalidated when their associated connection ID is retired via
 10.3/14 head
   An endpoint that receives packets that it cannot process sends a packet
 10.3/15 Net.Quic.StatelessReset.codec
@@ -954,20 +1326,36 @@
   Figure 10: Stateless Reset
 10.3/17 reader
   This design ensures that a Stateless Reset is -- to the extent possible
+10.3/18 Net.Quic.StatelessReset.codec
+  A Stateless Reset uses an entire UDP datagram, starting with the first
+10.3/19 Net.Quic.statelessReset
+  The remainder of the first byte and an arbitrary number of bytes
+10.3/20 Net.Quic.StatelessReset.codec
+  The last 16 bytes of the datagram contain a stateless reset token.
 10.3/21 reader
   To entities other than its intended recipient, a Stateless Reset will
+10.3/22 Net.Quic.StatelessReset.codec
+  For the Stateless Reset to appear as a valid QUIC packet, the
 10.3/23 reader
   The resulting minimum size of 21 bytes does not guarantee that a
 10.3/25 reader
   This ensures that any Stateless Reset sent by the peer is
+10.3/26 Net.Quic.statelessReset
+  An endpoint that sends a Stateless Reset in response to a packet that is
 10.3/27 reader
   These values assume that the stateless reset token is the same length as
 10.3/28 reader
   Additional unpredictable bytes are necessary if the endpoint could have
+10.3/29 Net.Quic.statelessReset
+  An endpoint MUST NOT send a Stateless Reset that is three times or more
 10.3/30 reader
   Section 10.3.3 describes additional limits on Stateless Reset size.
 10.3/32 reader
   To give an example, with the set of AEAD functions defined in [QUIC-TLS],
+10.3/33 Net.Quic.statelessReset
+  Endpoints MUST send Stateless Resets formatted as a packet with a short
+10.3/35 choice
+  An endpoint MAY send a Stateless Reset in response to a packet with a
 10.3/36 reader
   Sending a Stateless Reset is not effective prior to the stateless reset
 10.3/37 reader
@@ -990,6 +1378,8 @@
   This might also trigger another Stateless Reset in response; see Section
 10.3/46 reader
   A Stateless Reset that is not correctly routed is an ineffective error
+10.3/47 Net.Quic.Connection.idleTime
+  In this case, endpoints will need to rely on other methods -- such as
 10.3/48 reader
   * The randomly generated connection ID can be used by entities other than
 10.3/49 reader
@@ -1000,6 +1390,12 @@
   An endpoint that supports multiple versions of QUIC needs to generate a
 10.3/52 out it says how standards are to be written
   Designers of new versions of QUIC need to be aware of this and either (1)
+10.3.1/2 Net.Quic.TheirIds
+  An endpoint remembers all stateless reset tokens associated with the
+10.3.1/3 Net.Quic.TheirIds.isReset
+  This includes Stateless Reset Token field values from NEW_CONNECTION_ID
+10.3.1/4 Net.Quic.TheirIds.isReset
+  The endpoint identifies a received datagram as a Stateless Reset by
 10.3.1/5 reader
   This comparison can be performed for every inbound datagram.
 10.3.1/10 reader
@@ -1008,54 +1404,102 @@
   Another approach would be to store and compare the transformed values of
 10.3.1/12 reader
   An endpoint is not expected to protect information about whether a packet
+10.3.2/1 Net.Quic.resetToken
+  The stateless reset token MUST be difficult to guess.
 10.3.2/2 reader
   In order to create a stateless reset token, an endpoint could randomly
 10.3.2/3 reader
   However, this presents a coordination problem when there are multiple
 10.3.2/4 reader
   Stateless reset specifically exists to handle the case where state is
+10.3.2/5 Net.Quic.resetToken
+  A single static key can be used across all connections to the same
+10.3.2/6 Net.Quic.resetToken
+  An endpoint could use HMAC [RFC2104] (for example, HMAC(static_key,
+10.3.2/7 Net.Quic.resetToken
+  The output of this function is truncated to 16 bytes to produce the
 10.3.2/8 reader
   An endpoint that loses state can use the same method to generate a valid
 10.3.2/9 reader
   The connection ID comes from the packet that the endpoint receives.
 10.3.2/10 reader
   This design relies on the peer always sending a connection ID in its
+10.3.2/11 Net.Quic.Connection.issueId, Net.Quic.statelessReset
+  An endpoint that uses this design MUST either use the same connection ID
+10.3.2/12 Net.Quic.resetToken
+  In addition, it cannot provide a zero-length connection ID.
 10.3.2/13 reader
   Revealing the stateless reset token allows any entity to terminate the
+10.3.2/14 Net.Quic.Places.add
+  This method for choosing the stateless reset token means that the
 10.3.2/15 reader
   A denial-of-service attack is possible if the same connection ID is used
+10.3.2/16 Net.Quic.Places.add
+  A connection ID from a connection that is reset by revealing the
+10.3.2/17 Net.Quic.OwnIds.issue
+  The same stateless reset token MUST NOT be used for multiple connection
+10.3.2/18 Net.Quic.TheirIds.hear
+  Endpoints are not required to compare new values against all previous
 10.3.2/19 reader
   Note that Stateless Resets do not have any cryptographic protection.
 10.3.3/1 reader
   The design of a Stateless Reset is such that without knowing the
 10.3.3/2 reader
   For instance, if a server sends a Stateless Reset to another server, it
+10.3.3/3 Net.Quic.statelessReset
+  An endpoint MUST ensure that every Stateless Reset that it sends is
 10.3.3/4 reader
   In the event of a loop, this results in packets eventually being too
+10.3.3/5 reader
+  An endpoint can remember the number of Stateless Resets that it has sent
+10.3.3/6 reader
+  Using separate limits for different remote addresses will ensure that
 10.3.3/7 reader
   A Stateless Reset that is smaller than 41 bytes might be identifiable as
 10.3.3/8 reader
   Conversely, not sending a Stateless Reset in response to a small packet
+11/1 Net.Quic.Connection.close
+  An endpoint that detects an error SHOULD signal the existence of that
 11/2 reader
   Both transport-level and application-level errors can affect an entire
 11/3 reader
   Only application- level errors can be isolated to a single stream; see
 11/5 reader
   Where this specification identifies error conditions, it also identifies
+11/6 choice
+  In particular, an endpoint MAY use any applicable error code when it
 11/7 reader
   A stateless reset (Section 10.3) is not suitable for any error that can
+11/8 Net.Quic.Places.find
+  A stateless reset MUST NOT be used by an endpoint that has the state
+11.1/2 Net.Quic.Connection.closeFrame
+  Application-specific protocol errors are signaled using the
+11.1/3 Net.Quic.Connection.closeFrame
+  Errors that are specific to the transport, including all those described
 11.1/4 reader
   A CONNECTION_CLOSE frame could be sent in a packet that is lost.
+11.1/5 Net.Quic.Connection.receive
+  An endpoint SHOULD be prepared to retransmit a packet containing a
+11.1/6 Net.Quic.Connection.receive
+  Limiting the number of retransmissions and the time over which this final
 11.1/7 reader
   An endpoint that chooses not to retransmit packets containing a
 11.1/8 reader
   The only mechanism available to an endpoint that continues to receive
 11.1/12 reader
   Discarding invalid Initial packets might be used to reduce exposure to
+11.2/1 Net.Quic.Connection.resetStream
+  If an application-level error affects a single stream but otherwise
 11.2/2 reader
   Resetting a stream without the involvement of the application protocol
+11.2/3 Net.Quic.Connection.resetStream
+  RESET_STREAM MUST only be instigated by the application protocol that
 11.2/4 reader
   The semantics of the application error code carried in RESET_STREAM are
+11.2/5 Net.Quic.Connection.resetStream, Net.Quic.Connection.stopStream
+  Only the application protocol is able to cause a stream to be terminated.
+11.2/6 Net.Quic.Connection.resetStream, Net.Quic.Sending.stop
+  A local instance of the application protocol uses a direct API call, and
 11.2/7 out it says how standards are to be written
   Application protocols SHOULD define rules for handling streams that are
 12/1 reader
@@ -1064,10 +1508,14 @@
   Packets have confidentiality and integrity protection; see Section 12.1.
 12/3 reader
   Packets are carried in UDP datagrams; see Section 12.2.
+12/4 Net.Quic.Connection.writable
+  This version of QUIC uses the long packet header during connection
 12.1/1 reader
   QUIC packets have different levels of cryptographic protection based on
 12.1/2 reader
   Details of packet protection are found in [QUIC-TLS]; this section
+12.1/3 Net.Quic.Connection.onNegotiation
+  Version Negotiation packets have no cryptographic protection; see
 12.1/4 Net.Quic.retryTag, Net.Quic.isRetryOf
   Retry packets use an AEAD function [AEAD] to protect against accidental
 12.1/5 Net.Quic.initialKeys
@@ -1088,24 +1536,56 @@
   Packets protected with 0-RTT and 1-RTT keys have strong confidentiality
 12.1/13 reader
   The Packet Number field that appears in some packet types has alternative
+12.1/14 Net.Quic.Connection.emit
+  The underlying packet number increases with each packet sent in a given
+12.2/3 reader
+  The length of the Payload field is learned once header protection is
+12.2/4 Net.Quic.Connection.gather
+  Using the Length field, a sender can coalesce multiple QUIC packets into
 12.2/5 reader
   This can reduce the number of UDP datagrams needed to complete the
+12.2/6 reader
+  This can also be used to construct Path Maximum Transmission Unit (PMTU)
 12.2/8 reader
   Coalescing packets in order of increasing encryption levels (Initial,
+12.2/10 Net.Quic.Connection.fill
+  An endpoint SHOULD include multiple frames in a single packet if they are
+12.2/12 Net.Quic.Connection.gather
+  Senders MUST NOT coalesce QUIC packets with different connection IDs into
+12.2/15 Net.Quic.Connection.onOuter
+  The receiver of coalesced QUIC packets MUST individually process each
+12.2/16 Net.Quic.Connection.onSealed, Net.Quic.Connection.onOuter
+  For example, if decryption fails (because the keys are not available or
+12.2/18 Net.Quic.Outer.next
+  Note also that there is no situation where a Retry or Version Negotiation
 12.3/1 Net.Quic.mostPacketNumber, Net.Quic.PacketKeys.nonce
   The packet number is an integer in the range 0 to 2^62-1.
 12.3/2 reader
   This number is used in determining the cryptographic nonce for packet
+12.3/3 Net.Quic.Connection
+  Each endpoint maintains a separate packet number for sending and
 12.3/4 Net.Quic.AckFrame.of
   Packet numbers are limited to this range because they need to be
 12.3/5 Net.Quic.packetNumberSize
   When present in a long or short header, however, packet numbers are
+12.3/6 Net.Quic.VersionNegotiationPacket.codec, Net.Quic.RetryPacket.codec
+  Version Negotiation (Section 17.2.1) and Retry (Section 17.2.5) packets
 12.3/7 head
   Packet numbers are divided into three spaces in QUIC:
 12.3/11 reader
   As described in [QUIC-TLS], each packet type uses different protection
+12.3/12 Net.Quic.PacketKind.space
+  Conceptually, a packet number space is the context in which a packet can
+12.3/13 Net.Quic.Connection.addAck
+  Initial packets can only be sent with Initial packet protection keys and
+12.3/14 Net.Quic.Connection.addAck
+  Similarly, Handshake packets are sent at the Handshake encryption level
 12.3/15 reader
   This enforces cryptographic separation between the data sent in the
+12.3/19 Net.Quic.Connection.emit
+  A QUIC endpoint MUST NOT reuse a packet number within the same packet
+12.3/20 Net.Quic.Connection.expire, Net.Quic.statelessReset
+  If the packet number for sending reaches 2^62-1, the sender MUST close
 12.3/21 Net.Quic.Arrived.isDuplicate
   A receiver MUST discard a newly unprotected packet unless it is certain
 12.3/23 reader
@@ -1116,6 +1596,10 @@
   Any minimum needs to account for large variations in round-trip time,
 12.3/26 reader
   Packet number encoding at a sender and decoding at a receiver are
+12.4/1 Net.Quic.PacketPayload.codec
+  The payload of QUIC packets, after removing packet protection, consists
+12.4/2 Net.Quic.VersionNegotiationPacket.codec, Net.Quic.StatelessReset.codec, Net.Quic.RetryPacket.codec
+  Version Negotiation, Stateless Reset, and Retry packets do not contain
 12.4/3 Net.Quic.PacketPayload.codec
   Packet Payload { Frame (8..) ..., }
 12.4/7 Net.Quic.Frame.codec, Net.Quic.PacketPayload.codec
@@ -1176,8 +1660,16 @@
   Note that it is not possible to send the following frames in 0-RTT
 12.5/10 out what a server does is a choice
   A server MAY treat receipt of these frames in 0-RTT packets as a
+13/1 Net.Quic.Connection.fill
+  A sender sends one or more frames in a QUIC packet; see Section 12.4.
+13/3 choice
+  A sender MAY wait for a short period of time to collect multiple frames
+13/4 choice
+  An implementation MAY use knowledge about application sending behavior or
 13/5 reader
   This waiting period is an implementation decision, and an implementation
+13/7 Net.Quic.Connection.addStreams
+  A single QUIC packet can include multiple STREAM frames from one or more
 13/8 reader
   One of the benefits of QUIC is avoidance of head-of-line blocking across
 13/9 reader
@@ -1186,6 +1678,8 @@
   Note that when data from multiple streams is included in a single QUIC
 13.1/5 reader
   For further discussion of how this might be achieved, see Section 21.4.
+13.2/1 Net.Quic.Arrived.take
+  Endpoints acknowledge all packets they receive and process.
 13.2/2 Net.Quic.Arrived.take
   However, only ack-eliciting packets cause an ACK frame to be sent within
 13.2/5 reader
@@ -1202,12 +1696,18 @@
   A sender uses the receiver's max_ack_delay value in determining timeouts
 13.2.1/5 reader
   Prior to handshake confirmation, an endpoint might not have packet
+13.2.1/6 Net.Quic.Connection.openStored
+  It might therefore buffer them and acknowledge them when the requisite
 13.2.1/9 reader
   This avoids an infinite feedback loop of acknowledgments, which could
 13.2.1/10 reader
   Non-ack-eliciting packets are eventually acknowledged when the endpoint
 13.2.1/11 reader
   An endpoint that is only sending ACK frames will not receive
+13.2.1/14 Net.Quic.Connection.fill
+  An endpoint that is only sending non-ack-eliciting packets might choose
+13.2.1/15 Net.Quic.Connection.fill
+  In that case, an endpoint MUST NOT send an ack-eliciting frame in all
 13.2.1/20 reader
   The algorithms in [QUIC-RECOVERY] are expected to be resilient to
 13.2.1/21 reader
@@ -1230,6 +1730,8 @@
   This recommendation is general in nature and consistent with
 13.2.2/10 reader
   Knowledge of network conditions, knowledge of the peer's congestion
+13.2.2/11 Net.Quic.Connection.receive
+  A receiver MAY process multiple available packets before determining
 13.2.3/1 Net.Quic.AckFrame.of
   When an ACK frame is sent, one or more ranges of acknowledged packets are
 13.2.3/2 reader
@@ -1272,18 +1774,26 @@
   However, endpoints SHOULD include buffering delays caused by
 13.2.5/8 reader
   This information is especially useful during the handshake when delays
+13.2.6/2 Net.Quic.Connection.addAck
+  For instance, packets that are protected with 1-RTT keys MUST be
 13.2.6/3 out what a server does is a choice
   Packets that a client sends with 0-RTT packet protection MUST be
 13.2.6/4 reader
   This can mean that the client is unable to use these acknowledgments if
 13.2.6/5 reader
   Note that the same limitation applies to other data sent by the server
+13.2.7/1 Net.Quic.Frame.isInFlight
+  Packets containing PADDING frames are considered to be in flight for
 13.2.7/2 reader
   Packets containing only PADDING frames therefore consume congestion
+13.2.7/3 Net.Quic.Connection.fill
+  To avoid a deadlock, a sender SHOULD ensure that other frames are sent
 13.3/10 Net.Quic.Arrived.frame?
   * ACK frames carry the most recent set of acknowledgments and the
 13.3/11 reader
   Delaying the transmission of packets containing ACK frames or resending
+13.3/15 Net.Quic.Connection.close
+  * Connection close signals, including packets that contain
 13.3/16 reader
   Resending these signals is described in Section 10.
 13.3/19 reader
@@ -1296,8 +1806,12 @@
   Even though a sender is encouraged to assemble frames containing up-
 13.3/42 reader
   A sender that retransmits copies of frames needs to handle decreases in
+13.3/43 Net.Quic.Allowance.grow
+  A receiver MUST accept packets containing an outdated frame, such as a
 13.3/45 reader
   This includes packets that are acknowledged after being declared lost,
+13.3/48 Net.Quic.Recovery.onLost
+  Upon detecting losses, a sender MUST take appropriate congestion control
 13.3/49 reader
   The details of loss detection and congestion control are described in
 13.4/1 reader
@@ -1306,12 +1820,16 @@
   A network node can then indicate congestion by setting the ECN-CE
 13.4/4 reader
   Endpoints react to reported congestion by reducing their sending rate in
+13.4/5 Net.Quic.Ecn.hear
+  To enable ECN, a sending QUIC endpoint first determines whether a path
 13.4.1/1 reader
   The use of ECN requires the receiving endpoint to read the ECN field from
 13.4.1/4 reader
   Failing to report the ECN counts will cause the sender to disable the use
 13.4.1/6 Net.Quic.Arrived.frame?
   These ECN counts are included in subsequent ACK frames; see Sections 13.2
+13.4.1/8 Net.Quic.Connection.onOpened
+  Coalesced QUIC packets (see Section 12.2) share the same IP header so the
 13.4.1/9 reader
   For example, if one each of an Initial, Handshake, and 1-RTT QUIC packet
 13.4.1/11 reader
@@ -1364,6 +1882,8 @@
   | Note: This requirement to support a UDP payload of 1200 bytes | limits
 14/11 reader
   This affects Initial packets | and path validation.
+14/12 Net.Quic.SizeSearch
+  Any maximum datagram size larger than 1200 bytes can be discovered using
 14/14 reader
   A sender can avoid exceeding this limit, once the value is known.
 14/15 reader
@@ -1374,6 +1894,8 @@
   However, the size of a datagram is not authenticated.
 14/20 reader
   That is, if an endpoint receives a datagram of a certain size, it cannot
+14/21 Net.Quic.Connection.receive
+  Therefore, an endpoint MUST NOT close a connection when it receives a
 14.1/2 reader
   Initial packets can even be coalesced with invalid packets, which a
 14.1/3 out what a server does is a choice
@@ -1382,6 +1904,8 @@
   Sending UDP datagrams of this size ensures that the network path supports
 14.1/5 reader
   Additionally, a client that expands Initial packets helps reduce the
+14.1/6 choice
+  Datagrams containing Initial packets MAY exceed 1200 bytes if the sender
 14.1/7 out what a server does is a choice
   A server MUST discard an Initial packet that is carried in a UDP datagram
 14.1/8 out what a server does is a choice
@@ -1394,10 +1918,20 @@
   The UDP payload includes one or more QUIC packet headers and protected
 14.2/3 reader
   The PMTU can depend on path characteristics and can therefore change over
+14.2/4 Net.Quic.SizeSearch
+  The largest UDP payload an endpoint sends at any given time is referred
 14.2/7 reader
   Both DPLPMTUD and PMTUD send datagrams that are larger than the current
+14.2/9 Net.Quic.Connection.tooNarrow
+  If a QUIC endpoint determines that the PMTU between any pair of local and
+14.2/10 Net.Quic.Connection.tooNarrow
+  An endpoint MAY terminate the connection if an alternative path cannot be
 14.2/11 reader
   Each pair of local and remote addresses could have a different PMTU.
+14.2/12 Net.Quic.Path
+  QUIC implementations that implement any kind of PMTU discovery therefore
+14.2/13 Net.Quic.PathChoices
+  A QUIC implementation MAY be more conservative in computing the maximum
 14.2.1/1 reader
   PMTUD [RFC1191] [RFC8201] relies on reception of ICMP messages (that is,
 14.2.1/2 reader
@@ -1410,14 +1944,20 @@
   The requirements for generating ICMP [RFC1812] [RFC4443] state that the
 14.2.1/7 reader
   The size of the quoted packet can actually be smaller, or the information
+14.2.1/13 choice
+  Any reduction in QUIC's maximum datagram size in response to ICMP
 14.3/1 reader
   DPLPMTUD [DPLPMTUD] relies on tracking loss or acknowledgment of QUIC
 14.3/2 reader
   PMTU probes for DPLPMTUD that use the PADDING frame implement "Probing
+14.3/5 Net.Quic.Path
+  QUIC endpoints implementing DPLPMTUD maintain a DPLPMTUD Maximum Packet
 14.3/6 reader
   This corresponds to the maximum datagram size.
 14.3.1/1 reader
   From the perspective of DPLPMTUD, QUIC is an acknowledged Packetization
+14.3.3/2 Net.Quic.Connection.tooLarge
+  In addition to UDP port validation, QUIC validates an ICMP message by
 14.3.3/3 reader
   The considerations for processing ICMP messages described in Section
 14.4/2 reader
@@ -1440,6 +1980,10 @@
   | Note: The purpose of using a packet with a long header is only | to
 14.4.1/8 reader
   This packet does not | need to be a valid packet, and it can be sent even
+15/1 Net.Quic.LongHeaderPacket.codec
+  QUIC versions are identified using a 32-bit unsigned number.
+15/2 Net.Quic.VersionNegotiationPacket.codec
+  The version 0x00000000 is reserved to represent version negotiation.
 15/4 reader
   Other versions of QUIC might have different properties from this version.
 15/5 reader
@@ -1448,20 +1992,38 @@
   Version 0x00000001 of QUIC uses TLS as a cryptographic handshake
 15/7 reader
   Versions with the most significant 16 bits of the version number cleared
+15/9 Net.Quic.Version.information, Net.Quic.negotiationFor
+  A client or server MAY advertise support for any of these reserved
+15/10 Net.Quic.Version.isReserved
+  Reserved version numbers will never represent a real protocol; a client
+16/1 Net.VarInt.codec
+  QUIC packets and frames commonly use a variable-length encoding for
+16/2 Net.VarInt.shortest
+  This encoding ensures that smaller integer values need fewer bytes to
+16/5 Net.VarInt.codec
+  This means that integers are encoded on 1, 2, 4, or 8 bytes and can
 16/6 reader
   Table 4 summarizes the encoding properties.
 16/8 reader
   Table 4: Summary of Integer Encodings
 16/9 reader
   An example of a decoding algorithm and sample encodings are shown in
+16/10 Net.VarInt.codec
+  Values do not need to be encoded on the minimum number of bytes
 16/11 reader
   Versions (Section 15), packet numbers sent in the header (Section 17.1),
+17/1 Net.Codec.number
+  All numeric values are encoded in network byte order (that is, big
 17/2 reader
   Hexadecimal notation is used for describing the value of fields.
 17.1/4 reader
   The encoded packet number is protected as described in Section 5.4 of
 17.1/7 reader
   A peer receiving the packet will then correctly decode the packet number,
+17.1/10 head
+  Pseudocode and an example for packet number encoding can be found in
+17.1/11 Net.Quic.Connection.unsealed
+  At a receiver, protection of the packet number is removed prior to
 17.1/13 reader
   Recovering the full packet number is necessary to successfully complete
 17.1/16 reader
@@ -1470,16 +2032,26 @@
   Long Header Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet
 17.2/2 reader
   Figure 13: Long Header Packet Format
+17.2/3 Net.Quic.Connection.writable
+  Long headers are used for packets that are sent prior to the
+17.2/4 Net.Quic.Connection.writable
+  Once 1-RTT keys are available, a sender switches to sending packets using
 17.2/5 reader
   The long form allows for special packets -- such as the Version
 17.2/6 head
   Packets that use the long header contain the following fields:
 17.2/10 reader
   A value of 1 for this bit allows QUIC to coexist with other protocols;
+17.2/12 head
+  Packet types are listed in Table 5.
+17.2/17 Net.Quic.LongHeaderPacket.codec
+  This length is encoded as an 8-bit unsigned integer.
 17.2/20 out what a server does is a choice
   In order to properly form a Version Negotiation packet, servers SHOULD be
 17.2/22 reader
   Section 7.2 describes the use of this field in more detail.
+17.2/24 Net.Quic.LongHeaderPacket.codec
+  This length is encoded as an 8-bit unsigned integer.
 17.2/27 out what a server does is a choice
   In order to properly form a Version Negotiation packet, servers SHOULD be
 17.2/29 reader
@@ -1490,14 +2062,26 @@
   Table 5: Long Header Packet Types
 17.2/34 reader
   The header form bit, Destination and Source Connection ID lengths,
+17.2/35 Net.Quic.LongHeaderPacket.codec
+  The other fields in the first byte are version specific.
 17.2/36 reader
   See [QUIC-INVARIANTS] for details on how packets from different versions
 17.2/37 reader
   The interpretation of the fields and the payload are specific to a
 17.2/38 head
   While type-specific semantics for this version are described in the
+17.2/40 Net.Quic.Header.bits
+  These bits are protected using header protection; see Section 5.4 of
 17.2/43 reader
   Discarding such a packet after only removing header protection can expose
+17.2/45 Net.Quic.Header.numberSize
+  That is, the length of the Packet Number field is the value of this field
+17.2/46 Net.Quic.Header.bits
+  These bits are protected using header protection; see Section 5.4 of
+17.2/49 Net.Quic.Header.masked
+  The packet number is protected using header protection; see Section 5.4
+17.2/50 Net.Quic.Header.numberSize
+  The length of the Packet Number field is encoded in the Packet Number
 17.2.1/1 reader
   A Version Negotiation packet is inherently not version specific.
 17.2.1/3 reader
@@ -1512,6 +2096,8 @@
   Figure 14: Version Negotiation Packet
 17.2.1/8 out what a server does is a choice
   The value in the Unused field is set to an arbitrary value by the server.
+17.2.1/9 Net.Quic.Version.answer
+  Clients MUST ignore the value of this field.
 17.2.1/10 out what a server does is a choice
   Where QUIC might be multiplexed with other protocols (see [RFC7983]),
 17.2.1/11 reader
@@ -1530,32 +2116,72 @@
   In particular, connection IDs might have a smaller minimum length or a
 17.2.1/18 out what a server does is a choice
   Version- specific rules for the connection ID therefore MUST NOT
+17.2.1/19 Net.Quic.VersionNegotiationPacket.codec
+  The remainder of the Version Negotiation packet is a list of 32-bit
+17.2.1/20 Net.Quic.Connection.onNegotiation
+  A Version Negotiation packet is not acknowledged.
 17.2.1/21 reader
   It is only sent in response to a packet that indicates an unsupported
+17.2.1/22 Net.Quic.VersionNegotiationPacket.codec
+  The Version Negotiation packet does not include the Packet Number and
+17.2.1/23 Net.Quic.Outer.next
+  Consequently, a Version Negotiation packet consumes an entire UDP
 17.2.1/24 out what a server does is a choice
   A server MUST NOT send more than one Version Negotiation packet in
 17.2.1/25 reader
   See Section 6 for a description of the version negotiation process.
+17.2.2/2 Net.Quic.Frame.isAllowed
+  It carries the first CRYPTO frames sent by the client and server to
 17.2.2/3 Net.Quic.InitialPacket.codec
   Initial Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet Type
 17.2.2/4 head
   Figure 15: Initial Packet
+17.2.2/5 Net.Quic.InitialPacket.codec
+  The Initial packet contains a long header as well as the Length and
+17.2.2/6 Net.Quic.Header.bits
+  The first byte contains the Reserved and Packet Number Length bits; see
 17.2.2/7 reader
   Between the Source Connection ID and Length fields, there are two
+17.2.2/9 Net.Quic.InitialPacket.codec
+  This value is 0 if no token is present.
+17.2.2/10 Net.Quic.Connection.blank, Net.Quic.Connection.isMeant
+  Initial packets sent by the server MUST set the Token Length field to 0;
+17.2.2/12 Net.Quic.initialKeys
+  In order to prevent tampering by version-unaware middleboxes, Initial
 17.2.2/13 reader
   This protection does not provide confidentiality or integrity against
+17.2.2/14 Net.Quic.Handshake.next
+  The client and server use the Initial packet type for any packet that
+17.2.2/15 Net.Quic.Handshake.again
+  This includes all cases where a new packet containing the initial
 17.2.2/16 out what a server does is a choice
   A server sends its first Initial packet in response to a client Initial.
 17.2.2/17 out what a server does is a choice
   A server MAY send multiple Initial packets.
 17.2.2/18 reader
   The cryptographic key exchange could require multiple round trips or
+17.2.2/19 Net.Quic.Frame.isAllowed
+  The payload of an Initial packet includes a CRYPTO frame (or frames)
+17.2.2/20 Net.Quic.Frame.isAllowed
+  PING, PADDING, and CONNECTION_CLOSE frames of type 0x1c are also
+17.2.2/21 Net.Quic.Connection.onSealed
+  An endpoint that receives an Initial packet containing other frames can
+17.2.2/22 Net.Quic.Handshake.client
+  The first packet sent by a client always includes a CRYPTO frame that
+17.2.2/23 Net.Quic.Handshake.next
+  The first CRYPTO frame sent always begins at an offset of 0; see Section
 17.2.2/24 reader
   Note that if the server sends a TLS HelloRetryRequest (see Section 4.7 of
+17.2.2/25 Net.Quic.Handshake.next
+  These Initial packets will continue the cryptographic handshake and will
 17.2.2.1/2 out what a server does is a choice
   A server stops sending and processing Initial packets when it receives
 17.2.2.1/3 reader
   Though packets might still be in flight or awaiting acknowledgment, no
+17.2.2.1/4 Net.Quic.Connection.withoutKeys
+  Initial packet protection keys are discarded (see Section 4.9.1 of
+17.2.3/2 Net.Quic.Header.bits
+  The first byte contains the Reserved and Packet Number Length bits; see
 17.2.3/3 reader
   A 0-RTT packet is used to carry "early" data from the client to the
 17.2.3/4 reader
@@ -1566,16 +2192,40 @@
   0-RTT Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet Type
 17.2.3/7 head
   Figure 16: 0-RTT Packet
+17.2.3/8 Net.Quic.PacketKind.space
+  Packet numbers for 0-RTT protected packets use the same space as 1-RTT
 17.2.3/9 reader
   After a client receives a Retry packet, 0-RTT packets are likely to have
+17.2.3/11 Net.Quic.Connection.emit
+  New packet numbers MUST be used for any new packets that are sent; as
+17.2.3/12 reader
+  A client only receives acknowledgments for its 0-RTT packets once the
+17.2.3/13 Net.Quic.Connection.writable
+  A client MUST NOT send 0-RTT packets once it starts processing 1-RTT
 17.2.3/14 reader
   This means that 0-RTT packets cannot contain any response to frames from
+17.2.3/15 Net.Quic.Connection.addAck
+  For instance, a client cannot send an ACK frame in a 0-RTT packet,
+17.2.3/16 Net.Quic.Connection.addAck
+  An acknowledgment for a 1-RTT packet MUST be carried in a 1-RTT packet.
 17.2.3/17 out what a server does is a choice
   A server SHOULD treat a violation of remembered limits (Section 7.4.1) as
+17.2.4/2 Net.Quic.Header.bits
+  The first byte contains the Reserved and Packet Number Length bits; see
+17.2.4/3 Net.Quic.Frame.isAllowed
+  It is used to carry cryptographic handshake messages and acknowledgments
 17.2.4/4 Net.Quic.HandshakePacket.codec
   Handshake Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet
 17.2.4/5 head
   Figure 17: Handshake Protected Packet
+17.2.4/6 Net.Quic.Connection.emit
+  Once a client has received a Handshake packet from a server, it uses
+17.2.4/8 Net.Quic.Connection.emit
+  Handshake packets have their own packet number space, and thus the first
+17.2.4/9 Net.Quic.Frame.isAllowed
+  The payload of this packet contains CRYPTO frames and could contain PING,
+17.2.4/10 Net.Quic.Frame.isAllowed
+  Handshake packets MAY contain CONNECTION_CLOSE frames of type 0x1c.
 17.2.5/2 reader
   It carries an address validation token created by the server.
 17.2.5/3 reader
@@ -1584,6 +2234,10 @@
   Retry Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet Type
 17.2.5/5 head
   Figure 18: Retry Packet
+17.2.5/6 Net.Quic.RetryPacket.codec
+  A Retry packet does not contain any protected fields.
+17.2.5/7 Net.Quic.Connection.onRetry
+  The value in the Unused field is set to an arbitrary value by the server;
 17.2.5/8 head
   In addition to the fields from the long header, it contains these
 17.2.5.1/3 out what a server does is a choice
@@ -1598,22 +2252,40 @@
   A server MUST NOT send more than one Retry packet in response to a single
 17.2.5.2/4 reader
   This diminishes an attacker's ability to inject a Retry packet and
+17.2.5.2/7 Net.Quic.Connection.onRetry
+  A client sets the Destination Connection ID field of this Initial packet
 17.2.5.2/8 reader
   Changing the Destination Connection ID field also results in a change to
+17.2.5.2/9 Net.Quic.Connection.onRetry
+  It also sets the Token field to the token provided in the Retry packet.
 17.2.5.2/11 reader
   A Retry packet does not include a packet number and cannot be explicitly
+17.2.5.3/1 Net.Quic.Connection.onRetry, Net.Quic.Connection.blank
+  Subsequent Initial packets from the client include the connection ID and
+17.2.5.3/2 Net.Quic.Connection.onRetry, Net.Quic.Connection.onOpened
+  The client copies the Source Connection ID field from the Retry packet to
+17.2.5.3/3 Net.Quic.Connection.blank
+  The value of the Token field is copied to all subsequent Initial packets;
+17.2.5.3/4 Net.Quic.Connection.leastFor
+  Other than updating the Destination Connection ID and Token fields, the
 17.2.5.3/6 out what a server does is a choice
   A server MAY treat a packet that contains a different cryptographic
 17.2.5.3/7 reader
   Note that including a Token field reduces the available space for the
 17.2.5.3/10 reader
   In particular, 0-RTT packets contain confidential information that will
+17.2.5.3/11 Net.Quic.Connection.onRetry
+  The keys used to protect these new 0-RTT packets will not change as a
 17.2.5.3/12 reader
   However, the data sent in these packets could be different than what was
 17.2.5.3/13 reader
   Sending these new packets with the same packet number is likely to
 17.2.5.3/14 out what a server does is a choice
   A server MAY abort the connection if it detects that the client reset the
+17.2.5.3/15 Net.Quic.Parameters.idFailure?
+  The connection IDs used in Initial and Retry packets exchanged between
+17.3/1 Net.Quic.OneRttPacket.codec
+  This version of QUIC defines a single packet type that uses the short
 17.3.1/2 reader
   It is used after the version and 1-RTT keys are negotiated.
 17.3.1/3 Net.Quic.OneRttPacket.codec
@@ -1622,12 +2294,24 @@
   1-RTT packets contain the following fields:
 17.3.1/9 reader
   A value of 1 for this bit allows QUIC to coexist with other protocols;
+17.3.1/12 Net.Quic.Header.bits
+  These bits are protected using header protection; see Section 5.4 of
 17.3.1/15 reader
   Discarding such a packet after only removing header protection can expose
 17.3.1/17 reader
   See [QUIC-TLS] for details.
+17.3.1/18 Net.Quic.Header.bits
+  This bit is protected using header protection; see Section 5.4 of
+17.3.1/20 Net.Quic.Header.numberSize
+  That is, the length of the Packet Number field is the value of this field
+17.3.1/21 Net.Quic.Header.bits
+  These bits are protected using header protection; see Section 5.4 of
 17.3.1/23 reader
   See Section 5.1 for more details.
+17.3.1/25 Net.Quic.Header.masked
+  The packet number is protected using header protection; see Section 5.4
+17.3.1/26 Net.Quic.Header.numberSize
+  The length of the Packet Number field is encoded in Packet Number Length
 17.3.1/27 reader
   See Section 17.1 for details.
 17.3.1/29 reader
@@ -1638,12 +2322,18 @@
   See [QUIC-INVARIANTS] for details on how packets from different versions
 17.4/1 reader
   The latency spin bit, which is defined for 1-RTT packets (Section
+17.4/2 Net.Quic.Path.turn
+  The server reflects the spin value received, while the client "spins" it
 17.4/3 reader
   On-path observers can measure the time between two spin bit toggle events
+17.4/4 Net.Quic.Outside.header
+  The spin bit is only present in 1-RTT packets, since it is possible to
 17.4/5 reader
   Therefore, the spin bit is available after version negotiation and
 17.4/6 reader
   On-path measurement and use of the latency spin bit are further discussed
+17.4/9 Net.Quic.Paths.start
+  Each endpoint unilaterally decides if the spin bit is enabled or disabled
 17.4/12 reader
   As each endpoint disables the spin bit independently, this ensures that
 17.4/18 out what a server does is a choice
@@ -1670,8 +2360,14 @@
   This limit does act as an additional constraint on datagram size in the
 18.2/19 reader
   It is expected that this is the space an endpoint dedicates to holding
+18.2/41 Net.Quic.AckChoices
+  This value SHOULD include the receiver's expected delays in alarms
 18.2/42 reader
   For example, if a receiver sets a timer for 5ms and alarms commonly fire
+18.2/46 Net.Quic.Connection.mayMove
+  An endpoint that receives this transport parameter MUST NOT use a new
+18.2/47 Net.Quic.Connection.mayMove
+  This transport parameter does not prohibit connection migration after a
 18.2/50 out what a server does is a choice
   This transport parameter is only sent by a server.
 18.2/51 out what a server does is a choice
@@ -1686,12 +2382,16 @@
   Finally, a 16-byte Stateless Reset Token field includes the stateless
 18.2/58 head
   The format of this transport parameter is shown in Figure 22 below.
+18.2/59 Net.Quic.TheirIds.prefer
+  The Connection ID field and the Stateless Reset Token field contain an
 18.2/60 reader
   Having these values sent alongside the preferred address ensures that
 18.2/65 Net.Quic.PreferredAddress.codec
   Preferred Address { IPv4 Address (32), IPv4 Port (16), IPv6 Address
 18.2/66 head
   Figure 22: Preferred Address Format
+18.2/72 Net.Quic.OwnIds.missing
+  If an endpoint issues a zero-length connection ID, it will never send a
 18.2/75 out what a server does is a choice
   This transport parameter is only sent by a server.
 18.2/79 out what a server does is a choice
@@ -1702,18 +2402,26 @@
   This section describes the format and semantics of the core QUIC frame
 19.1/1 Net.Quic.Frame.codec, Net.Quic.PaddingFrame
   A PADDING frame (type=0x00) has no semantic value.
+19.1/3 Net.Quic.Draft.expand
+  Padding can be used to increase an Initial packet to the minimum required
 19.1/4 Net.Quic.PaddingFrame.codec
   PADDING frames are formatted as shown in Figure 23, which shows that
 19.1/5 Net.Quic.PaddingFrame.codec
   That is, a PADDING frame consists of the single byte that identifies the
 19.1/7 head
   Figure 23: PADDING Frame Format
+19.2/1 Net.Quic.Connection.ping
+  Endpoints can use PING frames (type=0x01) to verify that their peers are
 19.2/2 Net.Quic.PingFrame.codec
   PING frames are formatted as shown in Figure 24, which shows that PING
 19.2/3 Net.Quic.PingFrame.codec
   PING Frame { Type (i) = 0x01, }
 19.2/4 head
   Figure 24: PING Frame Format
+19.2/5 Net.Quic.Frame.isEliciting
+  The receiver of a PING frame simply needs to acknowledge the packet
+19.2/6 Net.Quic.Connection.ping
+  The PING frame can be used to keep a connection alive when an application
 19.3/1 Net.Quic.Arrived.frame?
   Receivers send ACK frames (types 0x02 and 0x03) to inform senders of
 19.3/2 Net.Quic.AckFrame.codec
@@ -1732,6 +2440,8 @@
   Packets from different packet number spaces can be identified using the
 19.3/10 Net.Quic.Recovery.acknowledge
   An acknowledgment for a packet needs to indicate both a packet number and
+19.3/11 Net.Quic.Connection.addAck
+  This is accomplished by having each ACK frame only acknowledge packet
 19.3/12 reader
   Version Negotiation and Retry packets cannot be acknowledged because they
 19.3/13 reader
@@ -1806,6 +2516,12 @@
   Figure 29: STOP_SENDING Frame Format
 19.5/9 head
   STOP_SENDING frames contain the following fields:
+19.6/1 Net.Quic.CryptoFrame.codec
+  A CRYPTO frame (type=0x06) is used to transmit cryptographic handshake
+19.6/2 Net.Quic.Frame.isAllowed
+  It can be sent in all packet types except 0-RTT.
+19.6/3 Net.Quic.CryptoStream
+  The CRYPTO frame offers the cryptographic protocol an in-order stream of
 19.6/4 Net.Quic.CryptoFrame.codec
   CRYPTO frames are functionally identical to STREAM frames, except that
 19.6/5 head
@@ -1816,10 +2532,16 @@
   Figure 30: CRYPTO Frame Format
 19.6/8 head
   CRYPTO frames contain the following fields:
+19.6/12 Net.Quic.CryptoStream
+  There is a separate flow of cryptographic handshake data in each
+19.6/13 Net.Quic.CryptoStream
+  This implies that each encryption level is treated as a separate CRYPTO
 19.6/16 Net.Quic.CryptoFrame.codec
   Unlike STREAM frames, which include a stream ID indicating to which
 19.6/17 Net.Quic.CryptoFrame.codec
   The stream does not have an explicit end, so CRYPTO frames do not have a
+19.7/1 Net.Quic.Connection.giveToken
+  A server sends a NEW_TOKEN frame (type=0x07) to provide the client with a
 19.7/2 head
   NEW_TOKEN frames are formatted as shown in Figure 31.
 19.7/3 Net.Quic.NewTokenFrame.codec
@@ -1832,6 +2554,8 @@
   The token MUST NOT be empty.
 19.7/10 reader
   A client might receive multiple NEW_TOKEN frames that contain the same
+19.7/11 Net.Quic.Memory.keep
+  Clients are responsible for discarding duplicate values, which might be
 19.7/13 out what a server does is a choice
   A server MUST treat receipt of a NEW_TOKEN frame as a connection error of
 19.8/2 Net.Quic.StreamFrame.codec
@@ -1952,6 +2676,8 @@
   Figure 40: RETIRE_CONNECTION_ID Frame Format
 19.16/9 head
   RETIRE_CONNECTION_ID frames contain the following field:
+19.17/1 Net.Quic.Connection.probePath
+  Endpoints can use PATH_CHALLENGE frames (type=0x1a) to check reachability
 19.17/2 head
   PATH_CHALLENGE frames are formatted as shown in Figure 41.
 19.17/3 Net.Quic.PathChallengeFrame.codec
@@ -1962,12 +2688,20 @@
   PATH_CHALLENGE frames contain the following field:
 19.17/7 reader
   Including 64 bits of entropy in a PATH_CHALLENGE frame ensures that it is
+19.18/1 Net.Quic.Connection.probePath
+  A PATH_RESPONSE frame (type=0x1b) is sent in response to a PATH_CHALLENGE
 19.18/2 head
   PATH_RESPONSE frames are formatted as shown in Figure 42.
+19.18/3 Net.Quic.PathResponseFrame.codec
+  The format of a PATH_RESPONSE frame is identical to that of the
 19.18/4 Net.Quic.PathResponseFrame.codec
   PATH_RESPONSE Frame { Type (i) = 0x1b, Data (64), }
 19.18/5 head
   Figure 42: PATH_RESPONSE Frame Format
+19.19/1 Net.Quic.Connection.close
+  An endpoint sends a CONNECTION_CLOSE frame (type=0x1c or 0x1d) to notify
+19.19/4 Net.Quic.Streams.close
+  If there are open streams that have not been explicitly closed, they are
 19.19/5 head
   CONNECTION_CLOSE frames are formatted as shown in Figure 43.
 19.19/6 Net.Quic.ConnectionCloseFrame.codec
@@ -1976,14 +2710,28 @@
   Figure 43: CONNECTION_CLOSE Frame Format
 19.19/8 head
   CONNECTION_CLOSE frames contain the following fields:
+19.19/10 Net.Quic.Connection.closeFrame
+  A CONNECTION_CLOSE frame of type 0x1c uses codes from the space defined
+19.19/11 Net.Quic.Connection.closeFrame
+  A CONNECTION_CLOSE frame of type 0x1d uses codes defined by the
 19.19/16 reader
   Because a CONNECTION_CLOSE frame cannot be split between packets, any
+19.19/18 Net.Quic.ConnectionCloseFrame.codec
+  This can be zero length if the sender chooses not to give details beyond
+19.19/19 Net.Quic.Connection.reasonFor
+  This SHOULD be a UTF-8 encoded string [RFC3629], though the frame does
+19.19/21 Net.Quic.Connection.closeFrame
+  When an application wishes to abandon a connection during the handshake,
+19.20/1 Net.Quic.Connection.onFrame
+  The server uses a HANDSHAKE_DONE frame (type=0x1e) to signal confirmation
 19.20/2 head
   HANDSHAKE_DONE frames are formatted as shown in Figure 44, which shows
 19.20/3 Net.Quic.HandshakeDoneFrame.codec
   HANDSHAKE_DONE Frame { Type (i) = 0x1e, }
 19.20/4 head
   Figure 44: HANDSHAKE_DONE Frame Format
+19.20/5 Net.Quic.Connection.onFrame
+  A HANDSHAKE_DONE frame can only be sent by the server.
 19.20/6 out what a server does is a choice
   Servers MUST NOT send a HANDSHAKE_DONE frame before completing the
 19.20/7 out what a server does is a choice
@@ -1992,16 +2740,32 @@
   QUIC frames do not use a self-describing encoding.
 19.21/2 reader
   An endpoint therefore needs to understand the syntax of all frames before
+19.21/3 reader
+  This allows for efficient encoding of frames, but it means that an
+19.21/4 Net.Quic.Connection.datagramRoom
+  An extension to QUIC that wishes to use a new type of frame MUST first
+19.21/5 Net.Quic.Parameters
+  An endpoint can use a transport parameter to signal its willingness to
+19.21/6 reader
+  One transport parameter can indicate support for one or more extension
 19.21/7 out it says how standards are to be written
   Extensions that modify or replace core protocol functionality (including
 19.21/8 out it says how standards are to be written
   Such extensions SHOULD define their interaction with previously defined
+19.21/9 Net.Quic.Frame.isInFlight, Net.Quic.Frame.isEliciting
+  Extension frames MUST be congestion controlled and MUST cause an ACK
+19.21/10 reader
+  The exception is extension frames that replace or supplement the ACK
+19.21/11 reader
+  Extension frames are not included in flow control unless specified in the
 19.21/12 reader
   An IANA registry is used to manage the assignment of frame types; see
 20/1 Net.VarInt.codec, Net.Quic.ConnectionCloseFrame.codec
   QUIC transport error codes and application error codes are 62-bit
 20.1/1 head
   This section lists the defined QUIC transport error codes that can be
+20.1/2 Net.Quic.Connection.close
+  These errors apply to the entire connection.
 20.1/20 reader
   An endpoint is unlikely to receive a CONNECTION_CLOSE frame carrying this
 20.1/24 reader
@@ -2116,6 +2880,8 @@
   The use of tokens provided with the NEW_TOKEN frame (Section 8.1.3)
 21.5.2/7 reader
   Clients, however, are not obligated to use the NEW_TOKEN frame.
+21.5.2/8 Net.Quic.MemoryChoices
+  Request forgery attacks that rely on the Token field can be avoided if
 21.5.2/9 reader
   Clients could avoid using NEW_TOKEN if the server address changes.
 21.5.2/10 reader
@@ -2178,16 +2944,30 @@
   These additional steps are all discretionary because, depending on
 21.5.6/5 reader
   Services offered over loopback interfaces often lack proper
+21.5.6/6 choice
+  Endpoints MAY prevent connection attempts or migration to a loopback
+21.5.6/7 Net.Quic.mayConnect, Net.Quic.Connection.preferredAddress
+  Endpoints SHOULD NOT allow connections or migration to a loopback address
 21.5.6/8 reader
   Endpoints that depend on these capabilities could offer an option to
+21.5.6/9 reader
+  Similarly, endpoints could regard a change in address to a link-local
 21.5.6/10 reader
   Endpoints could refuse to use these addresses entirely, but that carries
+21.5.6/11 Net.Quic.Connection.preferredAddress
+  Endpoints SHOULD NOT refuse to use an address unless they have specific
+21.5.6/12 Net.Quic.MemoryChoices
+  Endpoints MAY choose to reduce the risk of request forgery by not
 21.5.6/13 reader
   Note that this does not prevent an attacker from using the Destination
 21.5.6/14 reader
   Endpoints are not expected to have specific information about the
 21.5.6/15 reader
   However, it might be possible over time to identify specific UDP ports
+21.5.6/16 choice
+  Endpoints MAY choose to avoid sending datagrams to these ports or not
+21.5.6/17 choice
+  Endpoints MAY retire connection IDs containing patterns known to be
 21.5.6/18 reader
   | Note: Modifying endpoints to apply these protections is more |
 21.6/1 reader
@@ -2210,6 +2990,10 @@
   However, some receivers will overcommit memory and advertise flow control
 21.7/6 reader
   The overcommitment strategy can lead to better performance when endpoints
+21.7/7 Net.Quic.Streams.raise
+  QUIC deployments SHOULD provide mitigations for stream fragmentation
+21.7/8 Net.Quic.Streams.raise, Net.Quic.Pieces
+  Mitigations could consist of avoiding overcommitting memory, limiting the
 21.8/1 reader
   An adversarial endpoint can open a large number of streams, exhausting
 21.8/2 reader
@@ -2234,6 +3018,10 @@
   Messages can also be used to change and revert state in small or
 21.9/3 reader
   If processing costs are disproportionately large in comparison to
+21.9/4 Net.Quic.Connection.onOpened
+  While there are legitimate uses for all messages, implementations SHOULD
+21.9/5 Net.Quic.Connection.onOpened
+  Endpoints MAY respond to this condition with a connection error or by
 21.11/1 reader
   Stateless resets create a possible denial-of-service attack analogous to
 21.11/2 reader

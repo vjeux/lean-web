@@ -4,10 +4,20 @@
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 2/2 reader
   This document uses terms and notational conventions from [QUIC].
+3/1 Net.Quic.Parameters.take
+  The grease_quic_bit transport parameter (0x2ab2) is defined for QUIC
 3/2 reader
   This transport parameter can be sent by both client and server.
+3/3 Net.Quic.Parameters.take
+  The transport parameter is sent with an empty value; an endpoint that
+3.1/1 Net.Quic.Connection.blank
+  Endpoints that receive the grease_quic_bit transport parameter from a
 3.1/3 reader
   This could include Initial, Handshake, and Retry packets.
+3.1/4 Net.Quic.Connection.blank
+  A client MAY also set the QUIC Bit to 0 in Initial, Handshake, or 0-RTT
+3.1/5 Net.Quic.Memory.take
+  However, a client MUST NOT set the QUIC Bit to 0 unless the Initial
 3.1/6 reader
   | This 7-day limit allows for changes in server configuration.
 3.1/7 reader

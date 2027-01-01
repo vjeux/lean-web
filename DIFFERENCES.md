@@ -3334,6 +3334,12 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Node** does not know this extension, so that it counts for nothing, and its records can be longer than the client has asked for.
 - **Tests**: `tests/profiles/rfc8449/a-limit-of-63-bytes.case`.
 
+### The transport parameters of QUIC are refused over TCP (RFC 9001 §8.2)
+
+- **The standard**: “A fatal unsupported_extension alert MUST be sent by an implementation that supports this extension if the extension is received when the transport is not QUIC.”
+- **Node** has QUIC in its OpenSSL, and passes over this extension in a ClientHello over TCP.
+- **Tests**: `tests/profiles/rfc9001/transport-parameters-without-quic.case`.
+
 ### An extension stands in the messages that it is for (RFC 9846 §4.3)
 
 - **The standard**: “If an implementation receives an extension which it recognizes and which is not specified for the message in which it appears, it MUST abort the handshake with an "illegal_parameter" alert.”

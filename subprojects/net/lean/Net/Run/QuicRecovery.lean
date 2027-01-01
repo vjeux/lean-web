@@ -73,7 +73,7 @@ def askQuicRecovery (own : QuicSender) (r : Json) : Except String (Json × QuicS
     let (what, own) := own.expire now
     return shown own (match what with
       | .nothing => []
-      | .lost packets => [("lost", numbersOf packets)]
+      | .lost _ packets => [("lost", numbersOf packets)]
       | .probe space => [("probe", named space)])
   | "confirm" => return shown ({ own with isConfirmed := true }.arm now)
   | "keys" => return shown ({ own with hasHandshakeKeys := true }.arm now)

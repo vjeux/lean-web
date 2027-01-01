@@ -135,6 +135,8 @@ structure AckChoices where
   /-- How many ranges are remembered and sent: "A receiver limits the number of ACK Ranges (Section 19.3.1) it remembers and sends in ACK frames, both to limit the size of ACK frames and to avoid resource exhaustion" (RFC 9000, 13.2.3), and "Receivers MAY also limit ACK frame size further
   to preserve space for other frames or to limit the capacity that acknowledgments consume" (RFC 9000, 13.2.3). -/
   mostRanges : Nat := 32
+  /-- How late a timer may go off, in microseconds, for which an acknowledgment goes out that much earlier than we have promised: "This value SHOULD include the receiver's expected delays in alarms firing" (RFC 9000, 18.2), which is `max_ack_delay`. -/
+  alarms : Nat := 1000
 deriving DecidableEq, Repr
 
 /-- The packets that came in one space. -/

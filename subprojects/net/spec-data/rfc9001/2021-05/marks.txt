@@ -8,6 +8,12 @@
   For brevity, the acronym TLS is used to refer to TLS 1.3, though a newer
 4/1 reader
   QUIC carries TLS handshake data in CRYPTO frames, each of which consists
+4/3 Net.Quic.Handshake.lost, Net.Quic.Handshake.acked
+  As with TLS over TCP, once TLS handshake data has been delivered to QUIC,
+4/7 Net.Quic.Connection.onFrame
+  The packet number space that is used determines the semantics of frames.
+4/8 Net.Quic.Frame.isAllowed
+  Some frames are prohibited in different packet number spaces; see Section
 4/12 head
   Table 1: Encryption Keys by Packet Type
 4/13 reader
@@ -30,30 +36,68 @@
   The server MUST send a HANDSHAKE_DONE frame as soon as the handshake is
 4.1.3/1 reader
   In order to drive the handshake, TLS depends on being able to send and
+4.1.3/2 Net.Quic.Handshake.next, Net.Quic.Handshake.receive
+  There are two basic functions on this interface: one where QUIC requests
 4.1.3/6 out what a server does is a choice
   A QUIC server starts the process by providing TLS with the client's
+4.1.3/8 Net.Quic.Handshake.spaceOf
+  TLS encryption levels determine the QUIC packet type and keys that are
+4.1.3/14 Net.Quic.PacketKind.space
+  These four levels correspond to three packet number spaces: Initial and
+4.1.3/15 Net.Quic.Handshake.next
+  QUIC takes the unprotected content of TLS handshake records as the
+4.1.3/16 Net.Quic.Handshake.apply
+  TLS record protection is not used by QUIC.
+4.1.3/20 Net.Quic.Handshake.take
+  TLS application data and other content types cannot be carried by QUIC at
 4.1.3/21 head
   When an endpoint receives a QUIC packet containing a CRYPTO frame from
+4.1.3/30 Net.Quic.Handshake.deliver
+  Each time that TLS is provided with new data, new handshake bytes are
 4.1.3/31 reader
   TLS might not provide any bytes if the handshake messages it has received
 4.1.3/32 reader
   The content of CRYPTO frames might either be processed incrementally by
+4.1.3/36 Net.Quic.Handshake.apply
+  Once the TLS handshake is complete, this is indicated to QUIC along with
+4.1.3/37 Net.Quic.Connection.absorb
+  At this stage, the transport parameters that the peer advertised during
+4.1.3/38 reader
+  Once the handshake is complete, TLS becomes passive.
+4.1.3/39 reader
+  TLS can still receive data from its peer and respond in kind, but it will
 4.1.3/40 reader
   One reason to send data is that the server might wish to provide
+4.1.3/41 Net.Quic.Handshake.receive
+  When the handshake is complete, QUIC only needs to provide TLS with any
+4.1.3/42 Net.Quic.Handshake.deliver
+  In the same manner that is used during the handshake, new data is
 4.1.4/2 reader
   The availability of new keys is always a result of providing inputs to
+4.1.4/3 reader
+  TLS only provides new keys after being initialized (by a client) or when
 4.1.4/4 reader
   However, a TLS implementation could perform some of its processing
 4.1.4/5 reader
   In particular, the process of validating a certificate can take some
+4.1.4/8 Net.Quic.Connection.onSealed
+  An endpoint SHOULD continue to respond to packets that can be processed
 4.1.4/10 head
   TLS provides QUIC with three items as a new encryption level becomes
 4.1.4/16 reader
   After providing a QUIC client with the first handshake bytes, the TLS
 4.1.4/17 out what a server does is a choice
   On the server, after receiving handshake bytes that contain a ClientHello
+4.1.4/18 Net.Quic.Connection.writable
+  Although TLS only uses one encryption level at a time, QUIC may use more
+4.1.4/19 Net.Quic.Connection.writable
+  For instance, after sending its Finished message (using a CRYPTO frame at
+4.1.4/20 Net.Quic.Connection.writable, Net.Quic.Handshake.next
+  If the Finished message is lost, the endpoint uses the Handshake
 4.1.4/21 reader
   Reordering or loss of packets can mean that QUIC will need to handle
+4.1.4/22 Net.Quic.Connection.keysFor
+  During the handshake, this means potentially handling packets at higher
 4.1.4/23 out what a server does is a choice
   In particular, server implementations need to be able to read packets at
 4.1.4/24 out what a server does is a choice
@@ -68,12 +112,22 @@
   Each arrow is tagged with the encryption level used for that
 4.1.5/4 head
   Client Server ====== ======
+4.1.5/5 Net.Quic.Handshake.client, Net.Quic.Handshake.apply
+  Get Handshake Initial -------------> Install tx 0-RTT keys 0-RTT - - - -
+4.1.5/6 Net.Quic.Handshake.server, Net.Quic.Handshake.apply
+  Handshake Received Get Handshake <------------- Initial Install rx 0-RTT
+4.1.5/7 Net.Quic.Handshake.take, Net.Quic.Handshake.apply
+  Handshake Received (Initial) Install Handshake keys Handshake Received
+4.1.5/8 Net.Quic.Connection.absorb, Net.Quic.Connection.confirm
+  Handshake Received Handshake Complete Handshake Confirmed Install rx
 4.1.5/9 head
   Figure 5: Interaction Summary between QUIC and TLS
 4.1.5/10 head
   Figure 5 shows the multiple packets that form a single "flight" of
 4.1.5/11 reader
   This shows multiple "Get Handshake" invocations to retrieve handshake
+4.1.5/12 Net.Quic.Handshake.deliver
+  New handshake messages are requested after incoming packets have been
 4.1.5/13 head
   Figure 5 shows one possible structure for a simple handshake exchange.
 4.1.5/14 reader
@@ -90,6 +144,10 @@
   This is acceptable provided that the features of TLS 1.3 that are used by
 4.2/6 reader
   A badly configured TLS implementation could negotiate TLS 1.2 or another
+4.2/7 Net.Quic.Handshake.offerOf
+  An endpoint MUST terminate the connection if a version of TLS older than
+4.3/1 Net.Quic.Handshake.client
+  The first Initial packet from a client contains the start or all of its
 4.3/2 reader
   Servers might need to parse the entire ClientHello (e.g., to access
 4.3/3 reader
@@ -132,30 +190,72 @@
   The requirements for client authentication vary based on application
 4.4/11 out what a server does is a choice
   A server MUST NOT use post-handshake client authentication (as defined in
+4.4/12 Net.Quic.Handshake.take
+  More specifically, servers MUST NOT send post- handshake TLS
 4.5/1 reader
   QUIC can use the session resumption feature of TLS 1.3.
+4.5/3 Net.Quic.Handshake.client
+  Session resumption can be used to provide 0-RTT and can also be used when
 4.5/4 reader
   Endpoints that use session resumption might need to remember some
+4.5/5 Net.Tls13.PreShared
+  TLS requires that some information be retained; see Section 4.6.1 of
 4.5/6 reader
   QUIC itself does not depend on any state being retained when resuming a
 4.5/7 reader
   Application protocols could depend on state that is retained between
+4.5/8 Net.Quic.Connection.Before
+  Clients can store any state required for resumption along with the
 4.5/9 out what a server does is a choice
   Servers can use the session ticket to help carry state.
 4.5/10 reader
   Session resumption allows servers to link activity on the original
+4.5/11 Net.Quic.Connection.Before
+  Clients can choose not to enable resumption to avoid creating this
+4.5/12 Net.Tls13.takeTicket
+  Clients SHOULD NOT reuse tickets as that allows entities other than the
+4.6/1 Net.Quic.Connection.writable
+  The 0-RTT feature in QUIC allows a client to send application data before
 4.6/2 reader
   This is made possible by reusing negotiated parameters from a previous
+4.6/3 Net.Quic.Connection.Before
+  To enable this, 0-RTT depends on the client remembering critical
+4.6/4 Net.Quic.Connection.Before, Net.Tls13.PreShared
+  This information includes parameters that determine TLS state, as
+4.6/5 Net.Quic.Connection.client
+  This information determines how 0-RTT packets and their contents are
+4.6/6 Net.Quic.Connection.Before
+  To ensure that the same information is available to both endpoints, all
+4.6/7 Net.Quic.Connection.client
+  Endpoints cannot selectively disregard information that might alter the
+4.6/8 Net.Tls13.PreShared.isAlive
+  [TLS13] sets a limit of seven days on the time between the original
+4.6/9 reader
+  There are other constraints on 0-RTT usage, notably those caused by the
+4.6.1/1 reader
+  The TLS early_data extension in the NewSessionTicket message is defined
+4.6.1/2 reader
+  QUIC does not use TLS early data.
+4.6.1/3 Net.Quic.Connection.writable
+  QUIC uses 0-RTT packets to carry early data.
 4.6.1/5 out what a server does is a choice
   To indicate that the server does not accept 0-RTT data, the early_data
+4.6.1/6 Net.Quic.Streams.start
+  The amount of data that the client can send in QUIC 0-RTT is controlled
 4.6.1/7 out what a server does is a choice
   Servers MUST NOT send the early_data extension with a max_early_data_size
+4.6.1/11 Net.Quic.Connection.Before
+  A client that attempts 0-RTT might also provide an address validation
 4.6.2/2 out what a server does is a choice
   The server then processes and acknowledges the 0-RTT packets that it
 4.6.2/4 out what a server does is a choice
   A server will always reject 0-RTT if it sends a TLS HelloRetryRequest.
 4.6.2/5 out what a server does is a choice
   When rejecting 0-RTT, a server MUST NOT process any 0-RTT packets, even
+4.6.2/10 Net.Quic.Connection.onRetry
+  A client MAY reattempt 0-RTT if it receives a Retry or Version
+4.6.2/11 Net.Quic.Connection.onRetry
+  These packets do not signify rejection of 0-RTT.
 4.6.3/1 out what a server does is a choice
   When a server receives a ClientHello with the early_data extension, it
 4.6.3/2 out what a server does is a choice
@@ -178,18 +278,44 @@
   The HelloRetryRequest message (see Section 4.1.4 of [TLS13]) can be used
 4.7/3 out what a server does is a choice
   Although it is in principle possible to use this feature for address
+4.8/1 Net.Quic.codeOfAlert
+  If TLS experiences an error, it generates an appropriate alert as defined
+4.8/5 Net.Quic.codeOfAlert
+  QUIC is only able to convey an alert level of "fatal".
 4.8/6 reader
   In TLS 1.3, the only existing uses for the "warning" level are to signal
+4.9/1 Net.Quic.Connection.withoutKeys
+  After QUIC has completed a move to a new encryption level, packet
 4.9/2 reader
   This occurs several times during the handshake, as well as when keys are
+4.9/3 Net.Quic.Connection.withoutKeys
+  Packet protection keys are not discarded immediately when new keys are
+4.9/4 Net.Quic.Handshake.next
+  If packets from a lower encryption level contain CRYPTO frames, frames
+4.9/5 Net.Quic.Connection.addAck
+  Similarly, an endpoint generates acknowledgments for packets at the same
+4.9/6 Net.Quic.Connection.withoutKeys
+  Thus, it is possible that keys for a lower encryption level are needed
 4.9/8 reader
   Different methods for determining this are provided for Initial keys
 4.9/9 reader
   These methods do not prevent packets from being received or sent at that
+4.9/12 Net.Quic.Draft.expand
+  These packets MAY also include PADDING frames.
 4.9.1/1 reader
   Packets protected with Initial secrets (Section 5.2) are not
 4.9.1/2 reader
   To limit these attacks, Initial packet protection keys are discarded more
+4.9.1/3 reader
+  The successful use of Handshake packets indicates that no more Initial
+4.9.1/4 Net.Quic.Connection.emit, Net.Quic.Connection.onOpened
+  Thus, a client MUST discard Initial keys when it first sends a Handshake
+4.9.1/5 Net.Quic.Connection.withoutKeys
+  Endpoints MUST NOT send Initial packets after this point.
+4.9.1/6 Net.Quic.Connection.withoutKeys
+  This results in abandoning loss recovery state for the Initial encryption
+4.9.3/1 Net.Quic.PacketKind.space, Net.Quic.Connection.writable
+  0-RTT and 1-RTT packets share the same packet number space, and clients
 4.9.3/3 out what a server does is a choice
   Additionally, a server MAY discard 0-RTT keys as soon as it receives a
 4.9.3/4 reader
@@ -230,6 +356,8 @@
   This process in pseudocode is:
 5.2/10 Net.Quic.initialSecrets
   The connection ID used with HKDF-Expand-Label is the Destination
+5.2/11 Net.Quic.Connection.client, Net.Quic.Connection.onRetry
+  This will be a randomly selected value unless the client creates the
 5.2/12 out it says how standards are to be written
   Future versions of QUIC SHOULD generate a new salt value, thus ensuring
 5.2/13 reader
@@ -302,6 +430,10 @@
   And the packet number offset of a long header packet can be calculated
 5.4.2/16 reader
   For example, for a packet with a short header, an 8-byte connection ID,
+5.4.2/17 Net.Quic.Outer.split
+  Multiple QUIC packets might be included in the same UDP datagram.
+5.4.2/18 Net.Quic.Connection.onOuter
+  Each packet is handled separately.
 5.4.3/1 reader
   This section defines the packet protection algorithm for
 5.4.3/4 reader
@@ -328,6 +460,8 @@
   Application data that is received in 0-RTT could cause an application at
 5.6/4 reader
   Additional actions taken by a server as a result of processing replayed
+5.6/5 Net.Quic.Connection.Before
+  A client therefore MUST NOT use 0-RTT for application data unless
 5.6/6 out it says how standards are to be written
   An application protocol that uses QUIC MUST include a profile that
 5.6/7 reader
@@ -336,8 +470,16 @@
   Though replaying packets might result in additional connection attempts,
 5.6/9 reader
   A TLS handshake cannot be successfully completed using replayed packets.
+5.6/10 choice
+  A client MAY wish to apply additional restrictions on what data it sends
+5.6/11 Net.Quic.Connection.writable, Net.Quic.Frame.isAllowed
+  A client otherwise treats 0-RTT keys as equivalent to 1-RTT keys, except
+5.6/12 Net.Quic.Connection.writable
+  A client that receives an indication that its 0-RTT data has been
 5.6/14 out what a server does is a choice
   A server MUST NOT use 0-RTT keys to protect packets; it uses 1-RTT keys
+5.6/17 reader
+  | Note: 0-RTT data can be acknowledged by the server as it | receives it,
 5.6/18 reader
   The 1-RTT keys necessary | to remove packet protection cannot be derived
 5.7/1 reader
@@ -360,8 +502,12 @@
   Because sending acknowledgments indicates that all frames in a packet
 5.7/12 reader
   | Note: TLS implementations might provide all 1-RTT secrets prior | to
+5.7/13 Net.Quic.Connection.unsealed
+  Even where QUIC implementations have | 1-RTT read keys, those keys are
 5.7/14 reader
   The requirement for the server to wait for the client Finished message
+5.7/15 choice
+  A client can avoid the potential for head-of-line blocking that this
 5.7/16 reader
   This enables immediate server processing for those packets.
 5.7/17 out what a server does is a choice
@@ -490,8 +636,14 @@
   The integrity limit applies to the number of packets decrypted within a
 6.6/9 reader
   Details on enforcing these limits for each AEAD algorithm follow below.
+6.6/17 Net.Quic.PacketSuite.of
+  For AEAD_AES_128_CCM, the confidentiality limit is 2^21.5 encrypted
 6.6/18 reader
   Applying a limit reduces the probability that an attacker can distinguish
+6.6/19 Net.Quic.Connection.onSealed
+  In addition to counting packets sent, endpoints MUST count the number of
+6.6/23 Net.Quic.PacketSuite.of
+  For AEAD_AES_128_CCM, the integrity limit is 2^21.5 invalid packets; see
 6.6/24 reader
   Applying this limit reduces the probability that an attacker can
 6.6/26 out it says how standards are to be written
@@ -512,6 +664,8 @@
   For example, an attacker could inject a packet containing an ACK frame to
 7/5 reader
   Note that such a packet could cause a legitimate packet to be dropped as
+7/6 Net.Quic.Connection.onSealed
+  Implementations SHOULD use caution in relying on any data that is
 7/7 reader
   It is also possible for the attacker to tamper with data that is carried
 8/1 reader
@@ -522,16 +676,22 @@
   In addition to negotiation of cryptographic parameters, the TLS handshake
 8.1/1 reader
   QUIC requires that the cryptographic handshake provide authenticated
+8.1/3 Net.Quic.Handshake.offerOf
+  Unless another mechanism is used for agreeing on an application protocol,
 8.1/6 out it says what others may consider
   An application protocol MAY restrict the QUIC versions that it can
 8.1/7 out what a server does is a choice
   Servers MUST select an application protocol compatible with the QUIC
 8.1/8 out what a server does is a choice
   The server MUST treat the inability to select a compatible application
+8.1/9 Net.Quic.Handshake.take
+  Similarly, a client MUST treat the selection of an incompatible
 8.2/2 reader
   Different versions of QUIC might define a different method for
 8.2/3 reader
   Including transport parameters in the TLS handshake provides integrity
+8.2/5 Net.Quic.Parameters.read, Net.Quic.Parameters.write
+  The extension_data field of the quic_transport_parameters extension
 8.2/8 reader
   Transport parameters become available prior to the completion of the
 8.2/9 out what a server does is a choice
@@ -540,8 +700,22 @@
   However, the value of transport parameters is not authenticated until the
 8.2/11 reader
   Any tampering with transport parameters will cause the handshake to fail.
+8.2/12 Net.Tls.Connection.start
+  Endpoints MUST NOT send this extension in a TLS connection that does not
+8.2/13 Net.Tls13.Server.takeHello, Net.Tls12.Server.takeHello, Net.Tls13.checkExtensions
+  A fatal unsupported_extension alert MUST be sent by an implementation
+8.2/14 Net.Tls13.Client.finish
+  Negotiating the quic_transport_parameters extension causes the
+8.3/1 Net.Tls13.Client.finish
+  The TLS EndOfEarlyData message is not used with QUIC.
+8.3/2 Net.Quic.Handshake.apply
+  QUIC does not rely on this message to mark the end of 0-RTT data or to
+8.3/3 Net.Tls13.Client.finish
+  Clients MUST NOT send the EndOfEarlyData message.
 8.3/4 out what a server does is a choice
   A server MUST treat receipt of a CRYPTO frame in a 0-RTT packet as a
+8.3/5 Net.Tls13.Client.finish
+  As a result, EndOfEarlyData does not appear in the TLS handshake
 8.4/1 reader
   Appendix D.4 of [TLS13] describes an alteration to the TLS 1.3 handshake
 8.4/2 reader
@@ -606,6 +780,8 @@
   A small ClientHello that results in a large block of handshake messages
 9.3/2 reader
   QUIC includes three defenses against this attack.
+9.3/3 Net.Quic.Connection.leastFor
+  First, the packet containing a ClientHello MUST be padded to a minimum
 9.3/4 reader
   Second, if responding to an unverified source address, the server is
 9.3/5 reader
@@ -646,6 +822,10 @@
   Similarly, guesses for the packet number length can be tried and exposed.
 9.5/3 reader
   If the recipient of a packet discards packets with duplicate packet
+9.5/4 Net.Quic.KeyPhases.take
+  For authentication to be free from side channels, the entire process of
+9.5/5 Net.Quic.PacketKeys.seal
+  For the sending of packets, construction and protection of packet
 9.5/6 reader
   During a key update, the time taken to generate new keys could reveal
 9.5/7 reader
@@ -672,10 +852,12 @@
   This version of QUIC uses the string "quic".
 9.6/7 reader
   Other versions can use a version-specific label in place of that string.
-9.6/8 Net.Quic.initialSalt, Net.Quic.initialSecrets
+9.6/8 Net.Quic.Version, Net.Quic.initialSecrets
   The initial secrets use a key that is specific to the negotiated QUIC
 9.6/9 out it says how standards are to be written
   New QUIC versions SHOULD define a new salt value used in calculating
+9.7/1 Net.Quic.Connection.client
+  QUIC depends on endpoints being able to generate secure random numbers,
 9.7/2 reader
   See [RFC4086] for guidance on secure random number generation.
 A/1 reader
