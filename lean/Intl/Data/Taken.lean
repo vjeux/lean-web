@@ -1,4 +1,4 @@
-import Intl.Locale.Likely
+import Intl.Locale.Codes
 
 /-!
 # What ICU takes from the locale data
@@ -20,6 +20,8 @@ structure Taken where
   /-- Names that stand for another one everywhere, and those that do for collations. -/
   aliases : List (String × String)
   collationAliases : List (String × String)
+  /-- How it reads language tags and writes them. -/
+  codes : Locale.Codes := {}
 deriving Repr, Inhabited
 
 /-- Whether a document of the data is taken: that of a listed language, with its likely script or without a script, or that of a language with a listed script. None that has a variant is, as `ca_ES_VALENCIA`. -/

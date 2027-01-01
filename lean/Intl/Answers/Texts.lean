@@ -50,15 +50,18 @@ def regionName? (I : Implementation) (v : Names.View) (code : String) : Option S
     if I.choices.oldRegions.has code then (I.aliases.region? code).bind (if I.choices.oldRegions == .listed then { v with alt := none } else v).region?
     else none
 
-/-- The identifier whose name is looked for: ICU has the name of `root` for a language that nobody knows, which few locales have. -/
-def askedFor (I : Implementation) (id : Locale.LanguageId) : Locale.LanguageId := if I.asIcu && id.language.getD "und" == "und" then { id with language := some "root" } else id
+/-- The identifier whose name is looked for: ICU has the name of `root` for a language that nobody knows, which few locales have. An old region without a name has that of the one in its place, as alone; and `posix` is a variant in ICU. -/
+def askedFor (I : Implementation) (v : Names.View) (id : Locale.Id) : Locale.LanguageId :=
+  let id := (if I.tags?.isSome then Locale.withPosix id else id).language
+  let region (code : String) : String := if (v.region? code).isNone && I.choices.oldRegions.has code then (I.aliases.region? code).getD code else code
+  { id with language := if I.asIcu && id.language.getD "und" == "und" then some "root" else id.language, region := id.region.map fun code => region (code.map Char.toUpper) }
 
 /-- The name of a code, of a type and in a style of §12.2.3; `none` where the data has none. -/
 def displayName? (I : Implementation) (name type display style code : String) : Option String :=
   let v : Names.View := { I, name, alt := if style == "long" then none else some "short", hasFixedBrackets := I.choices.hasFixedBrackets }
   let asItStands (usage : String) : Option String → Option String := Option.map (Numbers.inContext I name usage (contextOf I))
   match type with
-  | "language" => asItStands "languages" ((Locale.Id.read I.grammars.core code).bind fun id => v.language? (display == "dialect") (askedFor I id.language))
+  | "language" => asItStands "languages" ((Locale.Id.read I.grammars.core code).bind fun id => v.language? (display == "dialect") (askedFor I v id))
   | "region" => asItStands "territory" (regionName? I v code)
   | "script" => asItStands "script" (match I.choices.scriptNames with
     | .alone => v.scriptAlone? code

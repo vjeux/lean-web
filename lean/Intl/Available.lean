@@ -24,9 +24,12 @@ def countsFor (service part : String) : Bool := match service with
     | _ => false
   | _ => part == "dates/calendars/calendar"
 
-/-- The documents that have such a part of their own: `parts` has the locales of each, which `cldr data` writes beside the documents of the release. -/
+/-- The document that is none of the release: which locales have which parts, by `cldr data`. -/
+def partsPath : String := "parts"
+
+/-- The documents that have such a part of their own. -/
 def documentsFor (r : Release) (service : String) : Std.HashSet String :=
-  (((r.root "parts").all "part").filter fun e => (e.attribute? "name").any (countsFor service)).foldl (init := ∅) fun all e => all.insertMany (Locale.words e.text)
+  (((r.root partsPath).all "part").filter fun e => (e.attribute? "name").any (countsFor service)).foldl (init := ∅) fun all e => all.insertMany (Locale.words e.text)
 
 /-- The names that a name of the data begins with, itself first: `zh_Hant_HK`, `zh_Hant`, `zh`. -/
 def beginnings (name : String) : List String :=

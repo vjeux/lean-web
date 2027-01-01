@@ -6,4 +6,5 @@ pub mod currencies;
 pub mod data;
 mod dtd;
 pub mod icu;
+pub mod icu_codes;
 mod xml;

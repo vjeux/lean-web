@@ -45,12 +45,35 @@ def usesOldSyntax (I : Implementation) : Operation O
 /-- The identifier in a String. -/
 def idOf (I : Implementation) (v : Val O.toSorts) : Option Locale.Id := (textOf v).bind (Locale.Id.read I.grammars.core)
 
-/-- `ProcessLocaleId ( _tag_ )`: the canonical form of an identifier (UTS #35 Part 1, Annex C). -/
+/-- `ProcessLocaleId ( _tag_ )`: the canonical form of an identifier (UTS #35 Part 1, Annex C). One that two engines have from ICU is in its canonical form already (`old-codes-of-icu`), but for the order of its parts. -/
 def processLocaleId (I : Implementation) : Operation O
-  | [tag] => match (idOf I tag).bind (Locale.canonical I.aliases Locale.fuel) with
+  | [tag] => match (idOf I tag).bind fun id => match I.tags? with
+      | none => Locale.canonical I.aliases Locale.fuel id
+      | some tags => (tags.identifierOf I.grammars.core Locale.fuel id).map tags.ordered with
     | some id => .text id.toString
     | none => .missing n%"ProcessLocaleId"
   | _ => .missing n%"ProcessLocaleId"
+
+/-- `IdentifierOfTag ( _tag_ )`: what ICU makes of a tag (`old-codes-of-icu`). -/
+def identifierOfTag (I : Implementation) : Operation O
+  | [tag] => match I.tags?, textOf tag with
+    | some tags, some text => orMissing n%"IdentifierOfTag" ((tags.read I.grammars.core Locale.fuel text).map fun id => .text (tags.ordered id).toString)
+    | _, _ => .missing n%"IdentifierOfTag"
+  | _ => .missing n%"IdentifierOfTag"
+
+/-- `TagOfIdentifier ( _identifier_ )`: the tag that ICU writes for an identifier of its own. -/
+def tagOfIdentifier (I : Implementation) : Operation O
+  | [identifier] => match I.tags?, idOf I identifier with
+    | some tags, some id => .text (tags.written id).toString
+    | _, _ => .missing n%"TagOfIdentifier"
+  | _ => .missing n%"TagOfIdentifier"
+
+/-- `KeepsTag ( _tag_ )`: whether a list of locales has a tag as it is, without asking ICU. -/
+def keepsTag (I : Implementation) : Operation O
+  | [tag] => match I.tags?, textOf tag with
+    | some tags, some text => .bool (tags.keeps text)
+    | _, _ => .missing n%"KeepsTag"
+  | _ => .missing n%"KeepsTag"
 
 /-- `ProcessLocaleValue ( _key_, _value_ )`: the canonical form of a value of a key of `-u-`. -/
 def processLocaleValue (I : Implementation) : Operation O
@@ -71,7 +94,10 @@ def likelySubtags (I : Implementation) : Operation O
     | none => .missing n%"LikelySubtags"
     | some id =>
       let language := match Nat.beq how n%"add" with
-        | true => Locale.addLikely I.aliases.likely id.language
+        | true => (Locale.addLikely I.aliases.likely id.language).map fun most =>
+          -- V8 sees by its length whether anything was added, and `en-Latn-ZZ` is as long as `en-Latn-US`. `und` is nothing there.
+          let length (id : Locale.LanguageId) : Nat := id.toString.length - if id.language.isNone then 3 else 0
+          if I.choices.addsByLength && length most == length id.language then id.language else most
         | false => Locale.removeLikely I.aliases.likely .region id.language
       match language with
       | some language => .text { id with language }.toString
@@ -82,7 +108,8 @@ def likelySubtags (I : Implementation) : Operation O
 def ofLocales (I : Implementation) : List (Name × Operation O) :=
   [(n%"MatchesLocaleNonterminal", matchesNonterminal I), (n%"LongestLocalePrefix", longestPrefix I),
     (n%"LongestLocaleSubstring", longestPart I), (n%"UsesOldLocaleSyntax", usesOldSyntax I), (n%"ProcessLocaleId", processLocaleId I),
-    (n%"ProcessLocaleValue", processLocaleValue I), (n%"LikelySubtags", likelySubtags I),
+    (n%"ProcessLocaleValue", processLocaleValue I), (n%"LikelySubtags", likelySubtags I), (n%"IdentifierOfTag", identifierOfTag I),
+    (n%"TagOfIdentifier", tagOfIdentifier I), (n%"KeepsTag", keepsTag I),
     (n%"DefaultLocale", fun _ => .text I.defaultLocale)]
 
 end Intl.Answers

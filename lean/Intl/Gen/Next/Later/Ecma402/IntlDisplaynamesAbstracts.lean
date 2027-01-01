@@ -25,6 +25,13 @@ def «CanonicalCodeForDisplayNames» : Alg :=
             .if_ 0x0102
               (.is (.call n%"IsWellFormedLanguageTag" [.var n%"code"]) (.lit (.bool false)))
               [.throw_ 0x010200 n%"RangeError"] [],
+            .if_ 0x0103 (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+              [
+                .return_ 0x010300
+                  (.call n%"TagOfIdentifier"
+                    [
+                      .call n%"CanonicalizeUnicodeLocaleId"
+                        [.call n%"IdentifierOfTag" [.var n%"code"]]])] [],
             .return_ 0x0103 (.call n%"CanonicalizeUnicodeLocaleId" [.var n%"code"])] [],
         .if_ 0x02 (.is (.var n%"type") (.lit (.string u%"region")))
           [

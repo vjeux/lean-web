@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use crate::icu_codes::{self, Codes};
 use crate::xml::{self, Element};
 use anyhow::{Context as _, Result, ensure};
 
@@ -23,6 +24,8 @@ pub struct Taken {
     /// Names that stand for another one, for all data and for collations.
     aliases: Vec<(String, String)>,
     collation_aliases: Vec<(String, String)>,
+    /// How it reads language tags and writes them.
+    codes: Codes,
 }
 
 /// What the release in a directory takes.
@@ -33,11 +36,13 @@ pub fn read(directory: &Path) -> Result<Taken> {
     };
     let cldr = text(VERSION)?;
     let cldr = cldr.split_once("CLDRVersion{\"").and_then(|(_, rest)| rest.split_once('"'));
-    of_config(&text(CONFIG)?, cldr.with_context(|| format!("{VERSION} names no version"))?.0)
+    let codes =
+        icu_codes::read(&text(icu_codes::TAGS)?, &text(icu_codes::LOCALES)?, &text(icu_codes::LIKELY)?)?;
+    of_config(&text(CONFIG)?, cldr.with_context(|| format!("{VERSION} names no version"))?.0, codes)
         .with_context(|| format!("reading {CONFIG}"))
 }
 
-fn of_config(text: &str, cldr: &str) -> Result<Taken> {
+fn of_config(text: &str, cldr: &str, codes: Codes) -> Result<Taken> {
     let root = xml::read(text)?;
     let convert = only(&root, "convert")?;
     let mut collations = all(convert, "directory").filter(|own| attribute(own, "dir") == Some("coll"));
@@ -48,6 +53,7 @@ fn of_config(text: &str, cldr: &str) -> Result<Taken> {
         collations: names(only(collations, "localeIds")?)?,
         aliases: aliases(convert)?,
         collation_aliases: aliases(collations)?,
+        codes,
     })
 }
 
@@ -99,7 +105,8 @@ pub fn module(releases: &[(&str, Taken)]) -> String {
     };
     let pairs = |pairs: &[(String, String)]| {
         let pairs: Vec<String> = pairs.iter().map(|(from, to)| format!("(\"{from}\", \"{to}\")")).collect();
-        format!("[{}]", pairs.join(", "))
+        let lines: Vec<String> = pairs.chunks(12).map(|some| some.join(", ")).collect();
+        format!("[{}]", lines.join(",\n      "))
     };
     let versions: Vec<&str> = releases.iter().map(|(version, _)| *version).collect();
     let mut out = format!(
@@ -109,13 +116,21 @@ pub fn module(releases: &[(&str, Taken)]) -> String {
     let name = |version: &str| format!("v{}", version.replace('.', "_"));
     for (version, taken) in releases {
         out += &format!(
-            "def {} : Taken where\n  cldr := \"{}\"\n  locales := {}\n  collations := {}\n  aliases := {}\n  collationAliases := {}\n\n",
+            "def {} : Taken where\n  cldr := \"{}\"\n  locales := {}\n  collations := {}\n  aliases := {}\n  collationAliases := {}\n  codes := {{\n    beginnings := {}\n    languages := {}\n    wholes := {}\n    writtenLanguages := {}\n    writtenRegions := {}\n    likelyLanguages := {}\n    likelyRegions := {}\n    namedRegions := {} }}\n\n",
             name(version),
             taken.cldr,
             list(&taken.locales),
             list(&taken.collations),
             pairs(&taken.aliases),
-            pairs(&taken.collation_aliases)
+            pairs(&taken.collation_aliases),
+            pairs(&taken.codes.beginnings),
+            pairs(&taken.codes.languages),
+            pairs(&taken.codes.wholes),
+            pairs(&taken.codes.written_languages),
+            pairs(&taken.codes.written_regions),
+            pairs(&taken.codes.likely_languages),
+            pairs(&taken.codes.likely_regions),
+            pairs(&taken.codes.named_regions)
         );
     }
     let all: Vec<String> = versions.iter().map(|version| name(version)).collect();
@@ -146,13 +161,24 @@ mod tests {
     fn lists_and_aliases_are_read() {
         let pair = |from: &str, to: &str| (from.to_string(), to.to_string());
         let strings = |all: &[&str]| all.iter().map(|one| one.to_string()).collect::<Vec<_>>();
-        let taken = of_config(LISTS, "48").unwrap();
+        let codes = || Codes {
+            beginnings: vec![pair("sgn-br", "bzs")],
+            languages: vec![pair("aar", "aa")],
+            wholes: vec![pair("hy-arevela", "hy")],
+            written_languages: vec![pair("in", "id")],
+            written_regions: vec![pair("bu", "mm")],
+            likely_languages: vec![pair("aam", "aas")],
+            likely_regions: vec![pair("172", "ru")],
+            named_regions: vec![pair("an", "cw")],
+        };
+        let taken = of_config(LISTS, "48", codes()).unwrap();
         let expected = Taken {
             cldr: "48".to_string(),
             locales: strings(&["af", "az_Cyrl", "ks", "ks_Deva", "in_ID"]),
             collations: strings(&["root", "af"]),
             aliases: vec![pair("ars", "ar_SA")],
             collation_aliases: vec![pair("yue", "zh_Hant")],
+            codes: codes(),
         };
         assert_eq!(taken, expected);
         let lean = module(&[("78.3", taken)]);
@@ -164,6 +190,8 @@ mod tests {
         );
         assert!(
             lean.contains("aliases := [(\"ars\", \"ar_SA\")]")
+                && lean
+                    .contains("beginnings := [(\"sgn-br\", \"bzs\")]\n    languages := [(\"aar\", \"aa\")]")
                 && lean.ends_with("def all : List Taken := [v78_3]\n\nend Intl.Data.Gen.Icu\n")
         );
     }
@@ -171,7 +199,17 @@ mod tests {
     /// spec 017 FR5: a file of another form is refused, for a list that is not found would be one of no locales.
     #[test]
     fn another_list_of_locales_is_refused() {
-        let why = |text: &str| format!("{:#}", of_config(text, "48").unwrap_err());
+        let codes = || Codes {
+            beginnings: vec![],
+            languages: vec![],
+            wholes: vec![],
+            written_languages: vec![],
+            written_regions: vec![],
+            likely_languages: vec![],
+            likely_regions: vec![],
+            named_regions: vec![],
+        };
+        let why = |text: &str| format!("{:#}", of_config(text, "48", codes()).unwrap_err());
         assert!(why("<config/>").contains("<config> has no <convert>"));
         assert!(why(&LISTS.replace("\"coll\"", "\"collations\"")).contains("which collations"));
         assert!(why(&LISTS.replace("af, az_Cyrl", "af; az_Cyrl")).contains("no name of a locale"));

@@ -1,4 +1,3 @@
-// not yet: v8, javascriptcore
 // The canonical form of a language with a variant that stands for a region or for another language (UTS #35 Part 1, Annex C; ECMA-402 §6.2.2).
 for (const tag of ['sv-aaland', 'no-bokmal', 'no-nynorsk', 'zh-hakka', 'hy-arevela', 'aa-saaho']) log(tag, Intl.getCanonicalLocales(tag)[0]);
 log(Intl.NumberFormat.supportedLocalesOf(['en-US-posix', 'en-US-u-va-posix']).join());

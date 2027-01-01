@@ -35,8 +35,9 @@ def byTheText (data : Intl.Data.Release) : Except String Intl.Implementation :=
   | _, none => .error s!"nothing says how the locale data {data.version} are read"
   | some zones, some texts => .ok (Intl.Implementation.ofRelease texts data zones.database "en-US")
 
-/-- Read the file that `cldr data` writes. -/
+/-- Read the file that `cldr data` writes. One that it wrote before it told which locales have which parts is refused: V8 would have no locales by it. -/
 def readLocales (file : String) : IO (Except String Intl.Data.Release) := do
-  return (Intl.Data.Release.read (← IO.FS.readBinFile file)).mapError fun why => s!"{file}: {why}"
+  return ((Intl.Data.Release.read (← IO.FS.readBinFile file)).bind fun data =>
+    if data.paths.contains Intl.partsPath then .ok data else .error "an older `cldr data` wrote it, without the parts of each locale").mapError fun why => s!"{file}: {why}"
 
 end Run

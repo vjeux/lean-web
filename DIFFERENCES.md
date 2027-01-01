@@ -1507,6 +1507,24 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`; `tests/profiles/locale-of-an-inner-object.js`.
 
+### What ICU makes of a language tag, by profile (§6.2.2, §9.2.1, §12.5.1, §15.1.1, §15.3)
+
+- **The reference**: a tag has the canonical form of UTS #35, by the aliases of the locale data, and an Intl.Locale keeps it.
+- **Here** ([intl-identifiers-of-icu](docs/spec-issues/intl-identifiers-of-icu.md)): with the profiles `v8` and `javascriptcore` an Intl.Locale keeps the identifier that ICU makes of a tag, and a tag is written from that one. `javascriptcore` replaces only the old codes of ICU's own tables, so `sh`, `tl` and `en-SU` stay, and `new Intl.Locale("iw").language` is `iw`. `v8` goes by the aliases, too, and has `en-US-u-va-posix` for `en-US-posix`. `spidermonkey` and `test262` follow the text.
+- **Why**: each engine profile does what its engine does.
+- **The engines**: V8 and JavaScriptCore have both steps from ICU, and SpiderMonkey has tables of its own, made from the locale data.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `tables_of_old_codes_are_read`; `lean/Intl/CodesTest.lean`; `tests/profiles/old-codes-of-icu.js`, `tests/profiles/names-of-old-languages.js`, `tests/profiles/old-variants-of-languages.js`.
+
+### `variants` of an Intl.Locale, by profile (§15.1.2, step 8; §15.3.23)
+
+- **The reference**: an Intl.Locale has an accessor and an option of this name.
+- **Here** ([no-variants-of-a-locale](docs/spec-issues/no-variants-of-a-locale.md)): the profile `v8` has neither. The other profiles have both.
+- **Why**: each engine profile has what its engine ships turned on.
+- **The engines**: V8 14.6 has neither; SpiderMonkey and JavaScriptCore have both.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`; `tests/profiles/variants-of-a-locale.js`.
+
 ### The exponent of a number has the digits of its numbering system (§16.5.5)
 
 - **The reference**: the digits of a number are those of the numbering system, and the exponent behind them has those of ASCII.

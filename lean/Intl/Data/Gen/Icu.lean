@@ -34,6 +34,64 @@ def v78_3 : Taken where
     "wo", "xh", "yi", "yo", "yue_CN", "yue_Hans_CN", "yue_Hans", "yue_Hant", "yue", "zh_CN", "zh_Hans", "zh_Hant", "zh_HK", "zh_MO", "zh_SG", "zh_TW", "zh", "zu"]
   aliases := [("ars", "ar_SA"), ("no_NO_NY", "nn_NO"), ("no_NO", "no")]
   collationAliases := [("yue", "zh_Hant"), ("yue_Hant", "zh_Hant"), ("yue_CN", "zh_Hans"), ("yue_Hans", "zh_Hans"), ("yue_Hans_CN", "zh_Hans"), ("sr_ME", "sr_Cyrl_ME")]
+  codes := {
+    beginnings := [("art-lojban", "jbo"), ("en-gb-oed", "en-gb-oxendict"), ("i-ami", "ami"), ("i-bnn", "bnn"), ("i-hak", "hak"), ("i-klingon", "tlh"), ("i-lux", "lb"), ("i-navajo", "nv"), ("i-pwn", "pwn"), ("i-tao", "tao"), ("i-tay", "tay"), ("i-tsu", "tsu"),
+      ("no-bok", "nb"), ("no-nyn", "nn"), ("sgn-be-fr", "sfb"), ("sgn-be-nl", "vgt"), ("sgn-ch-de", "sgg"), ("zh-guoyu", "cmn"), ("zh-hakka", "hak"), ("zh-min-nan", "nan"), ("zh-xiang", "hsn"), ("i-default", "en-x-i-default"), ("i-enochian", "und-x-i-enochian"), ("i-mingo", "see-x-i-mingo"),
+      ("zh-min", "nan-x-zh-min"), ("sgn-br", "bzs"), ("sgn-co", "csn"), ("sgn-de", "gsg"), ("sgn-dk", "dsl"), ("sgn-es", "ssp"), ("sgn-fr", "fsl"), ("sgn-gb", "bfi"), ("sgn-gr", "gss"), ("sgn-ie", "isg"), ("sgn-it", "ise"), ("sgn-jp", "jsl"),
+      ("sgn-mx", "mfs"), ("sgn-ni", "ncs"), ("sgn-nl", "dse"), ("sgn-no", "nsl"), ("sgn-pt", "psr"), ("sgn-se", "swl"), ("sgn-us", "ase"), ("sgn-za", "sfs"), ("zh-cmn", "cmn"), ("zh-cmn-hans", "cmn-hans"), ("zh-cmn-hant", "cmn-hant"), ("zh-gan", "gan"),
+      ("zh-wuu", "wuu"), ("zh-yue", "yue"), ("ja-latn-hepburn-heploc", "ja-latn-alalc97")]
+    languages := [("aar", "aa"), ("abk", "ab"), ("ave", "ae"), ("afr", "af"), ("aka", "ak"), ("amh", "am"), ("arg", "an"), ("ara", "ar"), ("asm", "as"), ("ava", "av"), ("aym", "ay"), ("aze", "az"),
+      ("bak", "ba"), ("bel", "be"), ("bul", "bg"), ("bis", "bi"), ("bam", "bm"), ("ben", "bn"), ("bod", "bo"), ("bre", "br"), ("bos", "bs"), ("cat", "ca"), ("che", "ce"), ("cha", "ch"),
+      ("cos", "co"), ("cre", "cr"), ("ces", "cs"), ("chu", "cu"), ("chv", "cv"), ("cym", "cy"), ("dan", "da"), ("deu", "de"), ("div", "dv"), ("dzo", "dz"), ("ewe", "ee"), ("ell", "el"),
+      ("eng", "en"), ("epo", "eo"), ("spa", "es"), ("est", "et"), ("eus", "eu"), ("fas", "fa"), ("ful", "ff"), ("fin", "fi"), ("fij", "fj"), ("fao", "fo"), ("fra", "fr"), ("fry", "fy"),
+      ("gle", "ga"), ("gla", "gd"), ("glg", "gl"), ("grn", "gn"), ("guj", "gu"), ("glv", "gv"), ("hau", "ha"), ("heb", "he"), ("hin", "hi"), ("hmo", "ho"), ("hrv", "hr"), ("hat", "ht"),
+      ("hun", "hu"), ("hye", "hy"), ("her", "hz"), ("ina", "ia"), ("ind", "id"), ("ile", "ie"), ("ibo", "ig"), ("iii", "ii"), ("ipk", "ik"), ("ido", "io"), ("isl", "is"), ("ita", "it"),
+      ("iku", "iu"), ("jpn", "ja"), ("jav", "jv"), ("kat", "ka"), ("kon", "kg"), ("kik", "ki"), ("kua", "kj"), ("kaz", "kk"), ("kal", "kl"), ("khm", "km"), ("kan", "kn"), ("kor", "ko"),
+      ("kau", "kr"), ("kas", "ks"), ("kur", "ku"), ("kom", "kv"), ("cor", "kw"), ("kir", "ky"), ("lat", "la"), ("ltz", "lb"), ("lug", "lg"), ("lim", "li"), ("lin", "ln"), ("lao", "lo"),
+      ("lit", "lt"), ("lub", "lu"), ("lav", "lv"), ("mlg", "mg"), ("mah", "mh"), ("mri", "mi"), ("mkd", "mk"), ("mal", "ml"), ("mon", "mn"), ("mar", "mr"), ("msa", "ms"), ("mlt", "mt"),
+      ("mya", "my"), ("nau", "na"), ("nob", "nb"), ("nde", "nd"), ("nep", "ne"), ("ndo", "ng"), ("nld", "nl"), ("nno", "nn"), ("nor", "no"), ("nbl", "nr"), ("nav", "nv"), ("nya", "ny"),
+      ("oci", "oc"), ("oji", "oj"), ("orm", "om"), ("ori", "or"), ("oss", "os"), ("pan", "pa"), ("pli", "pi"), ("pol", "pl"), ("pus", "ps"), ("por", "pt"), ("que", "qu"), ("roh", "rm"),
+      ("run", "rn"), ("ron", "ro"), ("rus", "ru"), ("kin", "rw"), ("san", "sa"), ("srd", "sc"), ("snd", "sd"), ("sme", "se"), ("sag", "sg"), ("sin", "si"), ("slk", "sk"), ("slv", "sl"),
+      ("smo", "sm"), ("sna", "sn"), ("som", "so"), ("sqi", "sq"), ("srp", "sr"), ("ssw", "ss"), ("sot", "st"), ("sun", "su"), ("swe", "sv"), ("swa", "sw"), ("tam", "ta"), ("tel", "te"),
+      ("tgk", "tg"), ("tha", "th"), ("tir", "ti"), ("tuk", "tk"), ("tsn", "tn"), ("ton", "to"), ("tur", "tr"), ("tso", "ts"), ("tat", "tt"), ("twi", "tw"), ("tah", "ty"), ("uig", "ug"),
+      ("ukr", "uk"), ("urd", "ur"), ("uzb", "uz"), ("ven", "ve"), ("vie", "vi"), ("vol", "vo"), ("wln", "wa"), ("wol", "wo"), ("xho", "xh"), ("yid", "yi"), ("yor", "yo"), ("zha", "za"),
+      ("zho", "zh"), ("zul", "zu"), ("jaw", "jw"), ("mol", "mo"), ("tgl", "tl")]
+    wholes := [("art-lojban", "jbo"), ("hy-arevela", "hy"), ("hy-arevmda", "hyw"), ("zh-guoyu", "zh"), ("zh-hakka", "hak"), ("zh-xiang", "hsn"), ("zh-gan", "gan"), ("zh-min-nan", "nan"), ("zh-wuu", "wuu"), ("zh-yue", "yue")]
+    writtenLanguages := [("in", "id"), ("iw", "he"), ("ji", "yi"), ("jw", "jv"), ("mo", "ro"), ("aam", "aas"), ("adp", "dz"), ("aue", "ktz"), ("ayx", "nun"), ("bgm", "bcg"), ("bjd", "drl"), ("ccq", "rki"),
+      ("cjr", "mom"), ("cka", "cmr"), ("cmk", "xch"), ("coy", "pij"), ("cqu", "quh"), ("drh", "khk"), ("drw", "prs"), ("gav", "dev"), ("gfx", "vaj"), ("ggn", "gvr"), ("gti", "nyc"), ("guv", "duz"),
+      ("hrr", "jal"), ("ibi", "opa"), ("ilw", "gal"), ("jeg", "oyb"), ("kgc", "tdf"), ("kgh", "kml"), ("koj", "kwv"), ("krm", "bmf"), ("ktr", "dtp"), ("kvs", "gdj"), ("kwq", "yam"), ("kxe", "tvd"),
+      ("kzj", "dtp"), ("kzt", "dtp"), ("lii", "raq"), ("lmm", "rmx"), ("meg", "cir"), ("mst", "mry"), ("mwj", "vaj"), ("myt", "mry"), ("nad", "xny"), ("ncp", "kdz"), ("nnx", "ngv"), ("nts", "pij"),
+      ("oun", "vaj"), ("pcr", "adx"), ("pmc", "huw"), ("pmu", "phr"), ("ppa", "bfy"), ("ppr", "lcq"), ("pry", "prt"), ("puz", "pub"), ("sca", "hle"), ("skk", "oyb"), ("tdu", "dtp"), ("thc", "tpo"),
+      ("thx", "oyb"), ("tie", "ras"), ("tkk", "twm"), ("tlw", "weo"), ("tmp", "tyj"), ("tne", "kak"), ("tnf", "prs"), ("tsf", "taj"), ("uok", "ema"), ("xba", "cax"), ("xia", "acn"), ("xkh", "waw"),
+      ("xsj", "suj"), ("ybd", "rki"), ("yma", "lrr"), ("ymt", "mtm"), ("yos", "zom"), ("yuu", "yug")]
+    writtenRegions := [("bu", "mm"), ("dd", "de"), ("fx", "fr"), ("tp", "tl"), ("yd", "ye"), ("zr", "cd")]
+    likelyLanguages := [("aam", "aas"), ("adp", "dz"), ("agp", "apf"), ("ais", "ami"), ("ajp", "apc"), ("ajt", "aeb"), ("aju", "jrb"), ("alb", "sq"), ("als", "sq"), ("arb", "ar"), ("arm", "hy"), ("asd", "snz"),
+      ("aue", "ktz"), ("ayr", "ay"), ("ayx", "nun"), ("azj", "az"), ("baq", "eu"), ("baz", "nvo"), ("bcc", "bal"), ("bcl", "bik"), ("bgm", "bcg"), ("bh", "bho"), ("bhk", "fbl"), ("bic", "bir"),
+      ("bjd", "drl"), ("bjq", "bzc"), ("bkb", "ebk"), ("blg", "iba"), ("btb", "beb"), ("bur", "my"), ("bxk", "luy"), ("bxr", "bua"), ("ccq", "rki"), ("chi", "zh"), ("cjr", "mom"), ("cka", "cmr"),
+      ("cld", "syr"), ("cls", "sa"), ("cmk", "xch"), ("cmn", "zh"), ("coy", "pij"), ("cqu", "quh"), ("cwd", "cr"), ("cze", "cs"), ("daf", "dnj"), ("dap", "njz"), ("dek", "sqm"), ("dgo", "doi"),
+      ("dhd", "mwr"), ("dik", "din"), ("diq", "zza"), ("dit", "dif"), ("djl", "dze"), ("dkl", "aqd"), ("drh", "mn"), ("drr", "kzk"), ("dud", "uth"), ("duj", "dwu"), ("dut", "nl"), ("dwl", "dbt"),
+      ("ekk", "et"), ("elp", "amq"), ("emk", "man"), ("esk", "ik"), ("fat", "ak"), ("fre", "fr"), ("fuc", "ff"), ("gav", "dev"), ("gaz", "om"), ("gbc", "wny"), ("gbo", "grb"), ("geo", "ka"),
+      ("ger", "de"), ("gfx", "vaj"), ("ggn", "gvr"), ("ggo", "esg"), ("ggr", "gtu"), ("gio", "aou"), ("gli", "kzk"), ("gno", "gon"), ("gom", "kok"), ("gre", "el"), ("gti", "nyc"), ("gug", "gn"),
+      ("guv", "duz"), ("gya", "gba"), ("hdn", "hai"), ("hea", "hmn"), ("him", "srx"), ("hrr", "jal"), ("ibi", "opa"), ("ice", "is"), ("ike", "iu"), ("ill", "ilm"), ("ilw", "gal"), ("in", "id"),
+      ("iw", "he"), ("izi", "eza"), ("jar", "jgk"), ("jeg", "oyb"), ("ji", "yi"), ("jw", "jv"), ("kdv", "zkd"), ("kgc", "tdf"), ("kgd", "ncq"), ("kgh", "kml"), ("kgm", "plu"), ("khk", "mn"),
+      ("kmr", "ku"), ("knc", "kr"), ("kng", "kg"), ("koj", "kwv"), ("kpp", "jkm"), ("kpv", "kv"), ("krm", "bmf"), ("ktr", "dtp"), ("kvs", "gdj"), ("kwq", "yam"), ("kxe", "tvd"), ("kxl", "kru"),
+      ("kzh", "dgl"), ("kzj", "dtp"), ("kzt", "dtp"), ("lak", "ksp"), ("lbk", "bnc"), ("leg", "enl"), ("lii", "raq"), ("llo", "ngt"), ("lmm", "rmx"), ("lvs", "lv"), ("mac", "mk"), ("mao", "mi"),
+      ("may", "ms"), ("meg", "cir"), ("mgx", "jbk"), ("mhr", "chm"), ("mnt", "wnn"), ("mo", "ro"), ("mof", "xnt"), ("mst", "mry"), ("mup", "raj"), ("mwd", "dmw"), ("mwj", "vaj"), ("myd", "aog"),
+      ("myt", "mry"), ("nad", "xny"), ("nbf", "nru"), ("nbx", "gll"), ("ncp", "kdz"), ("nln", "azd"), ("nlr", "nrk"), ("nns", "nbr"), ("nnx", "ngv"), ("nom", "cbr"), ("noo", "dtd"), ("npi", "ne"),
+      ("nte", "eko"), ("nts", "pij"), ("nxu", "bpp"), ("ojg", "oj"), ("ory", "or"), ("oun", "vaj"), ("pat", "kxr"), ("pbu", "ps"), ("pcr", "adx"), ("per", "fa"), ("pes", "fa"), ("plt", "mg"),
+      ("pmc", "huw"), ("pmk", "crr"), ("pmu", "phr"), ("pnb", "lah"), ("ppa", "bfy"), ("ppr", "lcq"), ("prp", "gu"), ("pry", "prt"), ("puz", "pub"), ("quz", "qu"), ("rmr", "emx"), ("rmy", "rom"),
+      ("rum", "ro"), ("sap", "aqt"), ("sca", "hle"), ("scc", "sr"), ("scr", "hr"), ("sgl", "isk"), ("skk", "oyb"), ("slo", "sk"), ("smd", "kmb"), ("snb", "iba"), ("spy", "kln"), ("src", "sc"),
+      ("sul", "sgd"), ("sum", "ulw"), ("swh", "sw"), ("szd", "umi"), ("tdu", "dtp"), ("tgg", "bjp"), ("thc", "tpo"), ("thw", "ola"), ("thx", "oyb"), ("tib", "bo"), ("tid", "itd"), ("tie", "ras"),
+      ("tkk", "twm"), ("tl", "fil"), ("tlw", "weo"), ("tmk", "tdg"), ("tmp", "tyj"), ("tne", "kak"), ("tpw", "tpn"), ("tsf", "taj"), ("ttq", "tmh"), ("tw", "ak"), ("umu", "del"), ("unp", "wro"),
+      ("uok", "ema"), ("uzn", "uz"), ("wel", "cy"), ("wgw", "wgb"), ("wit", "nol"), ("wiw", "nwo"), ("xba", "cax"), ("xia", "acn"), ("xkh", "waw"), ("xpe", "kpe"), ("xrq", "dmw"), ("xsj", "suj"),
+      ("xsl", "den"), ("xss", "zko"), ("ybd", "rki"), ("ydd", "yi"), ("yen", "ynq"), ("yiy", "yrm"), ("yma", "lrr"), ("ymt", "mtm"), ("yos", "zom"), ("yuu", "yug"), ("zai", "zap"), ("zir", "scv"),
+      ("zkb", "kjh"), ("zsm", "ms"), ("zyb", "za")]
+    likelyRegions := [("062", "034"), ("172", "ru"), ("200", "cz"), ("230", "et"), ("280", "de"), ("532", "cw"), ("582", "fm"), ("736", "sd"), ("830", "je"), ("886", "ye"), ("890", "rs"), ("an", "cw"),
+      ("bu", "mm"), ("cs", "rs"), ("ct", "ki"), ("dd", "de"), ("dy", "bj"), ("fq", "aq"), ("fx", "fr"), ("hv", "bf"), ("jt", "um"), ("mi", "um"), ("nh", "vu"), ("nq", "aq"),
+      ("nt", "sa"), ("pc", "fm"), ("pu", "um"), ("pz", "pa"), ("qu", "eu"), ("rh", "zw"), ("su", "ru"), ("tp", "tl"), ("uk", "gb"), ("vd", "vn"), ("wk", "um"), ("yd", "ye"),
+      ("yu", "rs"), ("zr", "cd")]
+    namedRegions := [("an", "cw"), ("bu", "mm"), ("cs", "rs"), ("dd", "de"), ("dy", "bj"), ("fx", "fr"), ("hv", "bf"), ("nh", "vu"), ("rh", "zw"), ("su", "ru"), ("tp", "tl"), ("uk", "gb"),
+      ("vd", "vn"), ("yd", "ye"), ("yu", "rs"), ("zr", "cd")] }
 
 def v79_1 : Taken where
   cldr := "49"
@@ -65,6 +123,64 @@ def v79_1 : Taken where
     "wo", "xh", "yi", "yo", "yue_CN", "yue_Hans_CN", "yue_Hans", "yue_Hant", "yue", "zh_CN", "zh_Hans", "zh_Hant", "zh_HK", "zh_MO", "zh_SG", "zh_TW", "zh", "zu"]
   aliases := [("ars", "ar_SA"), ("no_NO_NY", "nn_NO"), ("no_NO", "no")]
   collationAliases := [("yue", "zh_Hant"), ("yue_Hant", "zh_Hant"), ("yue_CN", "zh_Hans"), ("yue_Hans", "zh_Hans"), ("yue_Hans_CN", "zh_Hans")]
+  codes := {
+    beginnings := [("art-lojban", "jbo"), ("en-gb-oed", "en-gb-oxendict"), ("i-ami", "ami"), ("i-bnn", "bnn"), ("i-hak", "hak"), ("i-klingon", "tlh"), ("i-lux", "lb"), ("i-navajo", "nv"), ("i-pwn", "pwn"), ("i-tao", "tao"), ("i-tay", "tay"), ("i-tsu", "tsu"),
+      ("no-bok", "nb"), ("no-nyn", "nn"), ("sgn-be-fr", "sfb"), ("sgn-be-nl", "vgt"), ("sgn-ch-de", "sgg"), ("zh-guoyu", "cmn"), ("zh-hakka", "hak"), ("zh-min-nan", "nan"), ("zh-xiang", "hsn"), ("i-default", "en-x-i-default"), ("i-enochian", "und-x-i-enochian"), ("i-mingo", "see-x-i-mingo"),
+      ("zh-min", "nan-x-zh-min"), ("sgn-br", "bzs"), ("sgn-co", "csn"), ("sgn-de", "gsg"), ("sgn-dk", "dsl"), ("sgn-es", "ssp"), ("sgn-fr", "fsl"), ("sgn-gb", "bfi"), ("sgn-gr", "gss"), ("sgn-ie", "isg"), ("sgn-it", "ise"), ("sgn-jp", "jsl"),
+      ("sgn-mx", "mfs"), ("sgn-ni", "ncs"), ("sgn-nl", "dse"), ("sgn-no", "nsl"), ("sgn-pt", "psr"), ("sgn-se", "swl"), ("sgn-us", "ase"), ("sgn-za", "sfs"), ("zh-cmn", "cmn"), ("zh-cmn-hans", "cmn-hans"), ("zh-cmn-hant", "cmn-hant"), ("zh-gan", "gan"),
+      ("zh-wuu", "wuu"), ("zh-yue", "yue"), ("ja-latn-hepburn-heploc", "ja-latn-alalc97")]
+    languages := [("aar", "aa"), ("abk", "ab"), ("ave", "ae"), ("afr", "af"), ("aka", "ak"), ("amh", "am"), ("arg", "an"), ("ara", "ar"), ("asm", "as"), ("ava", "av"), ("aym", "ay"), ("aze", "az"),
+      ("bak", "ba"), ("bel", "be"), ("bul", "bg"), ("bis", "bi"), ("bam", "bm"), ("ben", "bn"), ("bod", "bo"), ("bre", "br"), ("bos", "bs"), ("cat", "ca"), ("che", "ce"), ("cha", "ch"),
+      ("cos", "co"), ("cre", "cr"), ("ces", "cs"), ("chu", "cu"), ("chv", "cv"), ("cym", "cy"), ("dan", "da"), ("deu", "de"), ("div", "dv"), ("dzo", "dz"), ("ewe", "ee"), ("ell", "el"),
+      ("eng", "en"), ("epo", "eo"), ("spa", "es"), ("est", "et"), ("eus", "eu"), ("fas", "fa"), ("ful", "ff"), ("fin", "fi"), ("fij", "fj"), ("fao", "fo"), ("fra", "fr"), ("fry", "fy"),
+      ("gle", "ga"), ("gla", "gd"), ("glg", "gl"), ("grn", "gn"), ("guj", "gu"), ("glv", "gv"), ("hau", "ha"), ("heb", "he"), ("hin", "hi"), ("hmo", "ho"), ("hrv", "hr"), ("hat", "ht"),
+      ("hun", "hu"), ("hye", "hy"), ("her", "hz"), ("ina", "ia"), ("ind", "id"), ("ile", "ie"), ("ibo", "ig"), ("iii", "ii"), ("ipk", "ik"), ("ido", "io"), ("isl", "is"), ("ita", "it"),
+      ("iku", "iu"), ("jpn", "ja"), ("jav", "jv"), ("kat", "ka"), ("kon", "kg"), ("kik", "ki"), ("kua", "kj"), ("kaz", "kk"), ("kal", "kl"), ("khm", "km"), ("kan", "kn"), ("kor", "ko"),
+      ("kau", "kr"), ("kas", "ks"), ("kur", "ku"), ("kom", "kv"), ("cor", "kw"), ("kir", "ky"), ("lat", "la"), ("ltz", "lb"), ("lug", "lg"), ("lim", "li"), ("lin", "ln"), ("lao", "lo"),
+      ("lit", "lt"), ("lub", "lu"), ("lav", "lv"), ("mlg", "mg"), ("mah", "mh"), ("mri", "mi"), ("mkd", "mk"), ("mal", "ml"), ("mon", "mn"), ("mar", "mr"), ("msa", "ms"), ("mlt", "mt"),
+      ("mya", "my"), ("nau", "na"), ("nob", "nb"), ("nde", "nd"), ("nep", "ne"), ("ndo", "ng"), ("nld", "nl"), ("nno", "nn"), ("nor", "no"), ("nbl", "nr"), ("nav", "nv"), ("nya", "ny"),
+      ("oci", "oc"), ("oji", "oj"), ("orm", "om"), ("ori", "or"), ("oss", "os"), ("pan", "pa"), ("pli", "pi"), ("pol", "pl"), ("pus", "ps"), ("por", "pt"), ("que", "qu"), ("roh", "rm"),
+      ("run", "rn"), ("ron", "ro"), ("rus", "ru"), ("kin", "rw"), ("san", "sa"), ("srd", "sc"), ("snd", "sd"), ("sme", "se"), ("sag", "sg"), ("sin", "si"), ("slk", "sk"), ("slv", "sl"),
+      ("smo", "sm"), ("sna", "sn"), ("som", "so"), ("sqi", "sq"), ("srp", "sr"), ("ssw", "ss"), ("sot", "st"), ("sun", "su"), ("swe", "sv"), ("swa", "sw"), ("tam", "ta"), ("tel", "te"),
+      ("tgk", "tg"), ("tha", "th"), ("tir", "ti"), ("tuk", "tk"), ("tsn", "tn"), ("ton", "to"), ("tur", "tr"), ("tso", "ts"), ("tat", "tt"), ("twi", "tw"), ("tah", "ty"), ("uig", "ug"),
+      ("ukr", "uk"), ("urd", "ur"), ("uzb", "uz"), ("ven", "ve"), ("vie", "vi"), ("vol", "vo"), ("wln", "wa"), ("wol", "wo"), ("xho", "xh"), ("yid", "yi"), ("yor", "yo"), ("zha", "za"),
+      ("zho", "zh"), ("zul", "zu"), ("jaw", "jw"), ("mol", "mo"), ("tgl", "tl")]
+    wholes := [("art-lojban", "jbo"), ("hy-arevela", "hy"), ("hy-arevmda", "hyw"), ("zh-guoyu", "zh"), ("zh-hakka", "hak"), ("zh-xiang", "hsn"), ("zh-gan", "gan"), ("zh-min-nan", "nan"), ("zh-wuu", "wuu"), ("zh-yue", "yue")]
+    writtenLanguages := [("in", "id"), ("iw", "he"), ("ji", "yi"), ("jw", "jv"), ("mo", "ro"), ("aam", "aas"), ("adp", "dz"), ("aue", "ktz"), ("ayx", "nun"), ("bgm", "bcg"), ("bjd", "drl"), ("ccq", "rki"),
+      ("cjr", "mom"), ("cka", "cmr"), ("cmk", "xch"), ("coy", "pij"), ("cqu", "quh"), ("drh", "khk"), ("drw", "prs"), ("gav", "dev"), ("gfx", "vaj"), ("ggn", "gvr"), ("gti", "nyc"), ("guv", "duz"),
+      ("hrr", "jal"), ("ibi", "opa"), ("ilw", "gal"), ("jeg", "oyb"), ("kgc", "tdf"), ("kgh", "kml"), ("koj", "kwv"), ("krm", "bmf"), ("ktr", "dtp"), ("kvs", "gdj"), ("kwq", "yam"), ("kxe", "tvd"),
+      ("kzj", "dtp"), ("kzt", "dtp"), ("lii", "raq"), ("lmm", "rmx"), ("meg", "cir"), ("mst", "mry"), ("mwj", "vaj"), ("myt", "mry"), ("nad", "xny"), ("ncp", "kdz"), ("nnx", "ngv"), ("nts", "pij"),
+      ("oun", "vaj"), ("pcr", "adx"), ("pmc", "huw"), ("pmu", "phr"), ("ppa", "bfy"), ("ppr", "lcq"), ("pry", "prt"), ("puz", "pub"), ("sca", "hle"), ("skk", "oyb"), ("tdu", "dtp"), ("thc", "tpo"),
+      ("thx", "oyb"), ("tie", "ras"), ("tkk", "twm"), ("tlw", "weo"), ("tmp", "tyj"), ("tne", "kak"), ("tnf", "prs"), ("tsf", "taj"), ("uok", "ema"), ("xba", "cax"), ("xia", "acn"), ("xkh", "waw"),
+      ("xsj", "suj"), ("ybd", "rki"), ("yma", "lrr"), ("ymt", "mtm"), ("yos", "zom"), ("yuu", "yug")]
+    writtenRegions := [("bu", "mm"), ("dd", "de"), ("fx", "fr"), ("tp", "tl"), ("yd", "ye"), ("zr", "cd")]
+    likelyLanguages := [("aam", "aas"), ("adp", "dz"), ("agp", "apf"), ("ais", "ami"), ("ajp", "apc"), ("ajt", "aeb"), ("aju", "jrb"), ("alb", "sq"), ("als", "sq"), ("arb", "ar"), ("arm", "hy"), ("asd", "snz"),
+      ("aue", "ktz"), ("ayr", "ay"), ("ayx", "nun"), ("azj", "az"), ("baq", "eu"), ("baz", "nvo"), ("bcc", "bal"), ("bcl", "bik"), ("bgm", "bcg"), ("bh", "bho"), ("bhk", "fbl"), ("bic", "bir"),
+      ("bjd", "drl"), ("bjq", "bzc"), ("bkb", "ebk"), ("blg", "iba"), ("btb", "beb"), ("bur", "my"), ("bxk", "luy"), ("bxr", "bua"), ("ccq", "rki"), ("chi", "zh"), ("cjr", "mom"), ("cka", "cmr"),
+      ("cld", "syr"), ("cls", "sa"), ("cmk", "xch"), ("cmn", "zh"), ("coy", "pij"), ("cqu", "quh"), ("cwd", "cr"), ("cze", "cs"), ("daf", "dnj"), ("dap", "njz"), ("dek", "sqm"), ("dgo", "doi"),
+      ("dhd", "mwr"), ("dik", "din"), ("diq", "zza"), ("dit", "dif"), ("djl", "dze"), ("dkl", "aqd"), ("drh", "mn"), ("drr", "kzk"), ("dud", "uth"), ("duj", "dwu"), ("dut", "nl"), ("dwl", "dbt"),
+      ("ekk", "et"), ("elp", "amq"), ("emk", "man"), ("esk", "ik"), ("fre", "fr"), ("fuc", "ff"), ("gav", "dev"), ("gaz", "om"), ("gbc", "wny"), ("gbo", "grb"), ("geo", "ka"), ("ger", "de"),
+      ("gfx", "vaj"), ("ggn", "gvr"), ("ggo", "esg"), ("ggr", "gtu"), ("gio", "aou"), ("gli", "kzk"), ("gno", "gon"), ("gom", "kok"), ("gre", "el"), ("gti", "nyc"), ("gug", "gn"), ("guv", "duz"),
+      ("gya", "gba"), ("hdn", "hai"), ("hea", "hmn"), ("him", "srx"), ("hrr", "jal"), ("ibi", "opa"), ("ice", "is"), ("ike", "iu"), ("ill", "ilm"), ("ilw", "gal"), ("in", "id"), ("iw", "he"),
+      ("izi", "eza"), ("jar", "jgk"), ("jeg", "oyb"), ("ji", "yi"), ("jw", "jv"), ("kdv", "zkd"), ("kgc", "tdf"), ("kgd", "ncq"), ("kgh", "kml"), ("kgm", "plu"), ("khk", "mn"), ("kmr", "ku"),
+      ("knc", "kr"), ("kng", "kg"), ("koj", "kwv"), ("kpp", "jkm"), ("kpv", "kv"), ("krm", "bmf"), ("ktr", "dtp"), ("kvs", "gdj"), ("kwq", "yam"), ("kxe", "tvd"), ("kxl", "kru"), ("kzh", "dgl"),
+      ("kzj", "dtp"), ("kzt", "dtp"), ("lak", "ksp"), ("lbk", "bnc"), ("leg", "enl"), ("lii", "raq"), ("llo", "ngt"), ("lmm", "rmx"), ("lvs", "lv"), ("mac", "mk"), ("mao", "mi"), ("may", "ms"),
+      ("meg", "cir"), ("mgx", "jbk"), ("mhr", "chm"), ("mnt", "wnn"), ("mo", "ro"), ("mof", "xnt"), ("mrd", "mgp"), ("mst", "mry"), ("mup", "raj"), ("mwd", "dmw"), ("mwj", "vaj"), ("myd", "aog"),
+      ("myt", "mry"), ("nad", "xny"), ("nbf", "nru"), ("nbx", "gll"), ("ncp", "kdz"), ("nln", "azd"), ("nlr", "nrk"), ("nns", "nbr"), ("nnx", "ngv"), ("nom", "cbr"), ("noo", "dtd"), ("npi", "ne"),
+      ("nte", "eko"), ("nts", "pij"), ("nxu", "bpp"), ("ojg", "oj"), ("ory", "or"), ("oun", "vaj"), ("pat", "kxr"), ("pbu", "ps"), ("pcr", "adx"), ("per", "fa"), ("pes", "fa"), ("plt", "mg"),
+      ("pmc", "huw"), ("pmk", "crr"), ("pmu", "phr"), ("pnb", "lah"), ("ppa", "bfy"), ("ppr", "lcq"), ("prp", "gu"), ("pry", "prt"), ("puz", "pub"), ("quz", "qu"), ("rmr", "emx"), ("rmy", "rom"),
+      ("rum", "ro"), ("sap", "aqt"), ("sca", "hle"), ("scc", "sr"), ("scr", "hr"), ("sgl", "isk"), ("shl", "mrh"), ("skk", "oyb"), ("slo", "sk"), ("smd", "kmb"), ("snb", "iba"), ("spy", "kln"),
+      ("src", "sc"), ("sul", "sgd"), ("sum", "ulw"), ("swh", "sw"), ("szd", "umi"), ("tdu", "dtp"), ("tgg", "bjp"), ("thc", "tpo"), ("thw", "ola"), ("thx", "oyb"), ("tib", "bo"), ("tid", "itd"),
+      ("tie", "ras"), ("tkk", "twm"), ("tl", "fil"), ("tlw", "weo"), ("tmk", "tdg"), ("tmp", "tyj"), ("tne", "kak"), ("tpw", "tpn"), ("tsf", "taj"), ("ttq", "tmh"), ("tw", "ak"), ("umu", "del"),
+      ("unp", "wro"), ("uok", "ema"), ("uzn", "uz"), ("wel", "cy"), ("wgw", "wgb"), ("wit", "nol"), ("wiw", "nwo"), ("xba", "cax"), ("xia", "acn"), ("xkh", "waw"), ("xpe", "kpe"), ("xrq", "dmw"),
+      ("xsj", "suj"), ("xsl", "den"), ("xss", "zko"), ("ybd", "rki"), ("ydd", "yi"), ("yen", "ynq"), ("yiy", "yrm"), ("yma", "lrr"), ("ymt", "mtm"), ("yol", "enm"), ("yos", "zom"), ("yuu", "yug"),
+      ("zai", "zap"), ("zir", "scv"), ("zkb", "kjh"), ("zsm", "ms"), ("zyb", "za")]
+    likelyRegions := [("062", "034"), ("172", "ru"), ("200", "cz"), ("230", "et"), ("280", "de"), ("532", "cw"), ("582", "fm"), ("736", "sd"), ("830", "je"), ("886", "ye"), ("890", "rs"), ("an", "cw"),
+      ("bu", "mm"), ("cs", "rs"), ("ct", "ki"), ("dd", "de"), ("dy", "bj"), ("fq", "aq"), ("fx", "fr"), ("hv", "bf"), ("jt", "um"), ("mi", "um"), ("nh", "vu"), ("nq", "aq"),
+      ("nt", "sa"), ("pc", "fm"), ("pu", "um"), ("pz", "pa"), ("qu", "eu"), ("rh", "zw"), ("su", "ru"), ("tp", "tl"), ("uk", "gb"), ("vd", "vn"), ("wk", "um"), ("yd", "ye"),
+      ("yu", "rs"), ("zr", "cd")]
+    namedRegions := [("an", "cw"), ("bu", "mm"), ("cs", "rs"), ("dd", "de"), ("dy", "bj"), ("fx", "fr"), ("hv", "bf"), ("nh", "vu"), ("rh", "zw"), ("su", "ru"), ("tp", "tl"), ("uk", "gb"),
+      ("vd", "vn"), ("yd", "ye"), ("yu", "rs"), ("zr", "cd")] }
 
 def all : List Taken := [v78_3, v79_1]
 

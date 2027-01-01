@@ -95,6 +95,16 @@ inductive LongNumbers where
   | cutBehindEqualDigits
 deriving DecidableEq, Repr
 
+/-- How the canonical form of a language tag is made, and what an Intl.Locale keeps (`old-codes-of-icu`). -/
+inductive LanguageTags where
+  /-- By the aliases of UTS #35 alone. -/
+  | byAliases
+  /-- By ICU, which reads a tag and writes one from what it has read, each by its own tables of old codes. -/
+  | byIcu
+  /-- By ICU and the aliases in between. A tag of two small letters in a list of locales stays as it is, but for these. -/
+  | byBoth (notKept : List String)
+deriving DecidableEq, Repr
+
 /-- What an engine chooses where ECMA-402 leaves the texts of a locale to it. ECMA-262 alone reads nothing of it. What a field has by default is what the texts say. -/
 structure LocaleChoices where
   /-- Whether a service has only the locales for which the locale data have something of it, with two that are other names, `ars` and `no-NO`, and not all that ICU takes (`locales-of-each-service`). -/
@@ -145,6 +155,11 @@ structure LocaleChoices where
   /-- Types of collations that it names and has no rules for, so that it sorts by the order of the root (`collations-of-the-root`). -/
   collationsByName : List String := []
   longNumbers : LongNumbers := .whole
+  languageTags : LanguageTags := .byAliases
+  /-- Values of the key `tz` that stay, although the locale data have another one for them (`old-codes-of-icu`). -/
+  keptZones : List String := []
+  /-- Whether `maximize` leaves an identifier whose maximal form is as long as it is (`likely-subtags-of-the-same-length`). -/
+  addsByLength : Bool := false
 deriving DecidableEq, Repr
 
 end EcmaEngine

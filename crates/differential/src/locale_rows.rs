@@ -16,14 +16,10 @@ pub fn known(text: &Text<'_>) -> Option<&'static str> {
     let (ours, theirs) = (&as_written(text.ours)[..], &as_written(text.theirs)[..]);
     let is = |engines: &[&str]| engines.contains(&engine);
     let call = line.split('(').next().unwrap_or_default();
-    let (of, last) =
-        (label.split(' ').next().unwrap_or_default(), label.rsplit(' ').next().unwrap_or_default());
+    let last = label.rsplit(' ').next().unwrap_or_default();
     let calendar = line.split('\'').nth(3).unwrap_or_default();
     let is_style = ["full", "long", "medium", "short"].contains(&last);
     match call {
-        "names" if calendar == "language" => {
-            (is(&["javascriptcore"]) && is_old(of)).then_some("names-of-old-languages")
-        }
         "region" => (is(&["javascriptcore"]) && label == "direction" && (ours, theirs) == ("rtl", "ltr"))
             .then_some("preferences-of-a-region"),
         "currencies" if last == "name" => {
@@ -80,11 +76,6 @@ fn as_written(text: &str) -> String {
     UNSEEN
         .iter()
         .fold(text.to_string(), |text, c| text.replace(&format!("<{:X}>", u32::from(*c)), &c.to_string()))
-}
-
-/// The languages for whose old codes JavaScriptCore has a name: those that the locale data have an alias for, and a name.
-fn is_old(code: &str) -> bool {
-    ["fat", "prs", "saz", "sh", "tl", "tw"].contains(&code.split('-').next().unwrap_or_default())
 }
 
 /// The value of a decimal digit of any script. Unicode has the ten of each one after the other, with nothing numeric in front of the zero.
@@ -343,15 +334,15 @@ mod tests {
         (&'static str, &'static str, &'static str, &'static str, &'static str, Option<&'static str>);
 
     const EXAMPLES: &[Example] = &[
+        ("javascriptcore", "names('af', 'language', 'sr')", "sr long", "Serwies", "Serbies", None),
         (
             "javascriptcore",
             "names('af', 'language', 'sh')",
             "sh long",
             "Serwies (Latyn)",
             "Serwo-Kroaties",
-            Some("names-of-old-languages"),
+            None,
         ),
-        ("javascriptcore", "names('af', 'language', 'sr')", "sr long", "Serwies", "Serbies", None),
         ("v8", "names('af', 'language', 'sh')", "sh long", "Serwies (Latyn)", "Serwo-Kroaties", None),
         ("javascriptcore", "region('ps')", "direction", "rtl", "ltr", Some("preferences-of-a-region")),
         ("javascriptcore", "region('ps')", "direction", "ltr", "rtl", None),

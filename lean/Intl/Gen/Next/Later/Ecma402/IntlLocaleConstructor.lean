@@ -42,13 +42,18 @@ def «%Intl.Locale%» : Alg :=
           [.throw_ 0x0700 n%"TypeError"] [],
         .if_ 0x08
           (.and [.isA (.var n%"tag") .object, .hasSlot (.var n%"tag") n%"InitializedLocale"])
-          [.let_ 0x0801 n%"tag" (.field (.var n%"tag") n%"Locale")]
+          [
+            .let_ 0x0801 n%"tag" (.field (.var n%"tag") n%"Locale"),
+            .if_ 0x0801 (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+              [.set 0x080100 (.var n%"tag") (.call n%"TagOfIdentifier" [.var n%"tag"])] []]
           [.let_ 0x0901 n%"tag" (.returnIfAbrupt (.call n%"ToString" [.var n%"tag"]))],
         .set 0x0A (.var n%"options")
           (.returnIfAbrupt (.call n%"CoerceOptionsToObject" [.var n%"options"])),
         .if_ 0x0B (.is (.call n%"IsWellFormedLanguageTag" [.var n%"tag"]) (.lit (.bool false)))
           [.throw_ 0x0B00 n%"RangeError"] [],
         .note 0x0C,
+        .if_ 0x0D (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+          [.set 0x0D00 (.var n%"tag") (.call n%"IdentifierOfTag" [.var n%"tag"])] [],
         .set 0x0D (.var n%"tag") (.call n%"CanonicalizeUnicodeLocaleId" [.var n%"tag"]),
         .set 0x0E (.var n%"tag")
           (.returnIfAbrupt (.call n%"UpdateLanguageId" [.var n%"tag", .var n%"options"])),
@@ -230,15 +235,18 @@ def «UpdateLanguageId» : Alg :=
                 (.call n%"MatchesLocaleNonterminal"
                   [.var n%"region", .lit (.enum n%"unicode_region_subtag")]) (.lit (.bool false)))
               [.throw_ 0x070100 n%"RangeError"] []] [],
-        .let_ 0x08 n%"variants"
-          (.returnIfAbrupt
-            (.call n%"GetOption"
-              [
-                .var n%"options",
-                .lit (.string u%"variants"),
-                .lit (.enum n%"string"),
-                .lit (.enum n%"empty"),
-                .call n%"GetLocaleVariants" [.var n%"baseName"]])),
+        .if_ 0x08 (.pred .has [.lit (.enum n%"no-variants-of-a-locale")])
+          [.let_ 0x0800 n%"variants" (.call n%"GetLocaleVariants" [.var n%"baseName"])]
+          [
+            .let_ 0x0800 n%"variants"
+              (.returnIfAbrupt
+                (.call n%"GetOption"
+                  [
+                    .var n%"options",
+                    .lit (.string u%"variants"),
+                    .lit (.enum n%"string"),
+                    .lit (.enum n%"empty"),
+                    .call n%"GetLocaleVariants" [.var n%"baseName"]]))],
         .if_ 0x09 (.not (.is (.var n%"variants") (.lit .undefined)))
           [
             .if_ 0x0901 (.is (.var n%"variants") (.lit (.string u%"")))

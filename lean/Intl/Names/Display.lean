@@ -41,6 +41,11 @@ def View.scriptAlone? (v : View) (code : String) : Option String := v.named? (na
 
 /-! ## Languages -/
 
+/-- The name of a language with nothing behind it. ICU looks for that of its canonical form, too, which can have a region: an engine that keeps old codes (`old-codes-of-icu`) has "Dari" for `prs`, by `fa_AF`. -/
+def View.languageAlone? (v : View) (code : String) : Option String :=
+  let named (name : String) : Option String := v.named? (names ++ (["languages"] : Path)) "language" name
+  named code <|> if v.I.asIcu then (Locale.canonicalLanguage v.I.aliases Locale.fuel { language := some code }).bind fun id => named (Data.fileName id) else none
+
 /-- Every way to take some of a list, those with the most first, and among those as many the ones that keep what is first. -/
 def choices {α : Type} : List α → List (List α)
   | [] => [[]]
@@ -58,7 +63,7 @@ def View.longest? (v : View) (combined : Bool) (id : LanguageId) : Option (Strin
   let isOne := id.script.isNone || id.region.isNone
   let further := if v.I.asIcu then further.filter fun subtags => if subtags.isEmpty then language != "und" else isOne && subtags.length == 1 else further
   further.findSome? fun subtags =>
-    (v.named? (names ++ (["languages"] : Path)) "language" ("_".intercalate (language :: subtags))).map (·, subtags)
+    (if subtags.isEmpty then v.languageAlone? language else v.named? (names ++ (["languages"] : Path)) "language" ("_".intercalate (language :: subtags))).map (·, subtags)
 
 /-- Brackets inside of brackets (`#Nested_Bracket_Replacement`), where the pattern for the whole name has some, too. The engines do not ask the data for them: brackets of the kind that the pattern has become square ones, and others stay. -/
 def View.withInnerBrackets (v : View) (s : String) : String :=

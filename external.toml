@@ -1047,23 +1047,23 @@ license = "Unicode-3.0 (LICENSE)"
 
 # ICU's own tests of collation with rules (spec 061 FR17), and of where a text breaks, which are not run yet. `icuver.txt` says which locale data a release has, and `config.xml` which locales it takes from them (spec 017 FR5).
 [icu]
-title = "The test data of ICU, Unicode's library for its algorithms and its locale data, which all three engines are built with, and the lists of its locales"
+title = "The test data of ICU, Unicode's library for its algorithms and its locale data, which all three engines are built with, the lists of its locales, and its tables of old codes"
 used-by = ["gen", "conformance tailorings"]
 latest = { tags = "https://github.com/unicode-org/icu", pattern = "refs/tags/release-{version}\n" }
 
 [icu.versions."79.1"]
 git = "https://github.com/unicode-org/icu"
 commit = "ddc6b66926bfac6036144ca9902992a0d6d50af9"
-paths = ["LICENSE", "icu4c/source/data/misc/icuver.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "tools/cldr/cldr-to-icu/config.xml"]
-hash = "sha256:f5964430771e93c6f431883a09c6e7ddec6714b644ceebddf9234d90a8a617d8"
+paths = ["LICENSE", "icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp", "icu4c/source/data/misc/icuver.txt", "icu4c/source/data/misc/langInfo.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "tools/cldr/cldr-to-icu/config.xml"]
+hash = "sha256:007862cc517416f6a98b97c9848303d78b59ebef891b8019c78a4bf2d508565d"
 license = "Unicode-3.0 (https://www.unicode.org/license.txt)"
 
 # What V8 and SpiderMonkey have.
 [icu.versions."78.3"]
 git = "https://github.com/unicode-org/icu"
 commit = "21d1eb0f306e1141c10931e914dfc038c06121da"
-paths = ["LICENSE", "icu4c/source/data/misc/icuver.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "tools/cldr/cldr-to-icu/config.xml"]
-hash = "sha256:19c7384953a03e0209078a3d006d1f25b0c785018e32f78e3126a4e88ae05725"
+paths = ["LICENSE", "icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp", "icu4c/source/data/misc/icuver.txt", "icu4c/source/data/misc/langInfo.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "tools/cldr/cldr-to-icu/config.xml"]
+hash = "sha256:5b9d33eccfdb5eecd41920b7bbd4b9e892697e61bf34dcb903b27f91becf5d01"
 license = "Unicode-3.0 (https://www.unicode.org/license.txt)"
 
 [uax11]

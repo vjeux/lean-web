@@ -103,6 +103,27 @@ def «CanonicalizeUnicodeLocaleId» : Alg :=
                 [.var n%"localeId", .var n%"extension", .var n%"newExtension"])] [],
         .return_ 0x03 (.var n%"localeId")] }
 
+def «IdentifierOfTag» : Alg :=
+  { id := n%"IdentifierOfTag",
+    clause := n%"sec-canonicalizeunicodelocaleid",
+    params := [{ name := n%"tag", type := .string }],
+    returns := .string,
+    body := .hostDefined }
+
+def «TagOfIdentifier» : Alg :=
+  { id := n%"TagOfIdentifier",
+    clause := n%"sec-canonicalizeunicodelocaleid",
+    params := [{ name := n%"identifier", type := .string }],
+    returns := .string,
+    body := .hostDefined }
+
+def «KeepsTag» : Alg :=
+  { id := n%"KeepsTag",
+    clause := n%"sec-canonicalizeunicodelocaleid",
+    params := [{ name := n%"tag", type := .string }],
+    returns := .boolean,
+    body := .hostDefined }
+
 def «DefaultLocale» : Alg :=
   { id := n%"DefaultLocale",
     clause := n%"sec-defaultlocale",

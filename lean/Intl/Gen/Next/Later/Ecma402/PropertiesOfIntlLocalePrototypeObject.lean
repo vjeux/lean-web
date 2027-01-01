@@ -18,7 +18,10 @@ def «%get Intl.Locale.prototype.baseName%» : Alg :=
         .perform 0x02
           (.returnIfAbrupt
             (.call n%"RequireInternalSlot" [.var n%"loc", .lit (.field n%"InitializedLocale")])),
-        .return_ 0x03 (.call n%"GetLocaleBaseName" [.field (.var n%"loc") n%"Locale"])] }
+        .let_ 0x03 n%"baseName" (.call n%"GetLocaleBaseName" [.field (.var n%"loc") n%"Locale"]),
+        .if_ 0x03 (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+          [.return_ 0x0300 (.call n%"TagOfIdentifier" [.var n%"baseName"])] [],
+        .return_ 0x03 (.var n%"baseName")] }
 
 def «%get Intl.Locale.prototype.calendar%» : Alg :=
   { id := n%"%get Intl.Locale.prototype.calendar%",
@@ -113,6 +116,8 @@ def «%Intl.Locale.prototype.maximize%» : Alg :=
           (.call n%"LikelySubtags" [.field (.var n%"loc") n%"Locale", .lit (.enum n%"add")]),
         .if_ 0x03 (.is (.var n%"maximal") (.lit (.enum n%"error")))
           [.set 0x0300 (.var n%"maximal") (.field (.var n%"loc") n%"Locale")] [],
+        .if_ 0x04 (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+          [.set 0x0400 (.var n%"maximal") (.call n%"TagOfIdentifier" [.var n%"maximal"])] [],
         .return_ 0x04
           (.mustBeNormal
             (.call n%"Construct" [.lit (.intrinsic n%"Intl.Locale"), .list [.var n%"maximal"]]))] }
@@ -132,6 +137,8 @@ def «%Intl.Locale.prototype.minimize%» : Alg :=
           (.call n%"LikelySubtags" [.field (.var n%"loc") n%"Locale", .lit (.enum n%"remove")]),
         .if_ 0x03 (.is (.var n%"minimal") (.lit (.enum n%"error")))
           [.set 0x0300 (.var n%"minimal") (.field (.var n%"loc") n%"Locale")] [],
+        .if_ 0x04 (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+          [.set 0x0400 (.var n%"minimal") (.call n%"TagOfIdentifier" [.var n%"minimal"])] [],
         .return_ 0x04
           (.mustBeNormal
             (.call n%"Construct" [.lit (.intrinsic n%"Intl.Locale"), .list [.var n%"minimal"]]))] }
@@ -199,6 +206,8 @@ def «%Intl.Locale.prototype.toString%» : Alg :=
         .perform 0x02
           (.returnIfAbrupt
             (.call n%"RequireInternalSlot" [.var n%"loc", .lit (.field n%"InitializedLocale")])),
+        .if_ 0x03 (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+          [.return_ 0x0300 (.call n%"TagOfIdentifier" [.field (.var n%"loc") n%"Locale"])] [],
         .return_ 0x03 (.field (.var n%"loc") n%"Locale")] }
 
 def «%Intl.Locale.prototype.getCalendars%» : Alg :=

@@ -39,9 +39,14 @@ an instance. The constructor is a function. -/
 theorem prototypes_are_no_instances : (constructors.all fun (c, p, _) =>
     shape p == some (some n%"Object.prototype", true, true) && (P.intrinsics.find? c).any (·.kind matches .function _)) = true := by decide +kernel
 
+/-- A property that not every profile has, as it is where one has it. -/
+def whereItIs : PropertyDef → PropertyDef
+  | .only _ _ p => p
+  | p => p
+
 /-- The accessor property with a String as its key. -/
 def accessor? (x : Name) (key : Utf16) : Option (Option PropValue × Option PropValue) :=
-  (P.intrinsics.find? x).bind fun i => i.properties.findSome? fun
+  (P.intrinsics.find? x).bind fun i => i.properties.findSome? fun p => match whereItIs p with
     | .accessor k g s .. => if k == .string key then some (g, s) else none
     | _ => none
 
@@ -57,7 +62,7 @@ theorem accessors_have_no_setter : (accessors.all fun (x, key) => match accessor
     | _ => false) = true := by decide +kernel
 
 /-- Every property of an object that is an accessor. -/
-def allAccessors (x : Name) : List PropKey := ((P.intrinsics.find? x).map (·.properties)).getD [] |>.filterMap fun
+def allAccessors (x : Name) : List PropKey := ((P.intrinsics.find? x).map (·.properties)).getD [] |>.filterMap fun p => match whereItIs p with
   | .accessor k .. => some k
   | _ => none
 

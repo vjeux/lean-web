@@ -457,3 +457,98 @@ correction intl-locale-of-an-inner-object
       let own = #fieldNamed(%Intl.ListFormat%.[[LocaleData]], durationFormat.[[Locale]])
       set lf.[[Locale]] = durationFormat.[[Locale]]
       set lf.[[Templates]] = #fieldNamed(own.[[unit]], listStyle)
+
+# V8 and JavaScriptCore read a language tag into an identifier of ICU, which an Intl.Locale keeps, and write a tag from it wherever a program gets one. In JavaScriptCore an old code stays in the identifier.
+
+correction intl-identifiers-of-icu
+  in sec-canonicalizeunicodelocaleid
+  adds
+    implementation operation IdentifierOfTag(tag: String): String
+
+correction intl-identifiers-of-icu
+  in sec-canonicalizeunicodelocaleid
+  adds
+    implementation operation TagOfIdentifier(identifier: String): String
+
+correction intl-identifiers-of-icu
+  in sec-canonicalizeunicodelocaleid
+  adds
+    implementation operation KeepsTag(tag: String): Boolean
+
+correction intl-identifiers-of-icu
+  in sec-canonicalizelocalelist CanonicalizeLocaleList
+  step 7.3.3.1 #93f25aed73911243
+  becomes
+    let tag = kValue.[[Locale]]
+    if #has(~intl-identifiers-of-icu~) then set tag = TagOfIdentifier(tag)
+
+correction intl-identifiers-of-icu
+  in sec-canonicalizelocalelist CanonicalizeLocaleList
+  step 7.3.6 #ab966388add01452
+  becomes
+    let canonicalizedTag = tag
+    if not #has(~intl-identifiers-of-icu~) then set canonicalizedTag = CanonicalizeUnicodeLocaleId(tag)
+    else if KeepsTag(tag) is false then set canonicalizedTag = TagOfIdentifier(CanonicalizeUnicodeLocaleId(IdentifierOfTag(tag)))
+
+correction intl-identifiers-of-icu
+  in sec-Intl.Locale Intl.Locale
+  step 8.1 #c8079a6b3b9319e3
+  becomes
+    let tag = tag.[[Locale]]
+    if #has(~intl-identifiers-of-icu~) then set tag = TagOfIdentifier(tag)
+
+correction intl-identifiers-of-icu
+  in sec-Intl.Locale Intl.Locale
+  step 13 #7e35fe2ac2dd022f
+  becomes
+    if #has(~intl-identifiers-of-icu~) then set tag = IdentifierOfTag(tag)
+    set tag = CanonicalizeUnicodeLocaleId(tag)
+
+correction intl-identifiers-of-icu
+  in sec-Intl.Locale.prototype.toString Intl.Locale.prototype.toString
+  step 3 #2b066d182c09d853
+  becomes
+    if #has(~intl-identifiers-of-icu~) then return TagOfIdentifier(loc.[[Locale]])
+    return loc.[[Locale]]
+
+correction intl-identifiers-of-icu
+  in sec-Intl.Locale.prototype.baseName get Intl.Locale.prototype.baseName
+  step 3 #f1345bcf951449c4
+  becomes
+    let baseName = GetLocaleBaseName(loc.[[Locale]])
+    if #has(~intl-identifiers-of-icu~) then return TagOfIdentifier(baseName)
+    return baseName
+
+correction intl-identifiers-of-icu
+  in sec-Intl.Locale.prototype.maximize Intl.Locale.prototype.maximize
+  step 4 #0233e5660fcdd330
+  becomes
+    if #has(~intl-identifiers-of-icu~) then set maximal = TagOfIdentifier(maximal)
+    return ! Construct(%Intl.Locale%, « maximal »)
+
+correction intl-identifiers-of-icu
+  in sec-Intl.Locale.prototype.minimize Intl.Locale.prototype.minimize
+  step 4 #2a6c0fdecd6d03f2
+  becomes
+    if #has(~intl-identifiers-of-icu~) then set minimal = TagOfIdentifier(minimal)
+    return ! Construct(%Intl.Locale%, « minimal »)
+
+correction intl-identifiers-of-icu
+  in sec-canonicalcodefordisplaynames CanonicalCodeForDisplayNames
+  step 1.3 #de6fc37b09bb3edf
+  becomes
+    if #has(~intl-identifiers-of-icu~) then return TagOfIdentifier(CanonicalizeUnicodeLocaleId(IdentifierOfTag(code)))
+    return CanonicalizeUnicodeLocaleId(code)
+
+# V8 14.6 has neither the option `variants` of an Intl.Locale nor its accessor.
+
+correction no-variants-of-a-locale
+  in sec-updatelanguageid UpdateLanguageId
+  step 8 #1339f5010224e6b7
+  becomes
+    if #has(~no-variants-of-a-locale~) then let variants = GetLocaleVariants(baseName)
+    else let variants = ? GetOption(options, "variants", ~string~, ~empty~, GetLocaleVariants(baseName))
+
+correction no-variants-of-a-locale
+  in sec-Intl.Locale.prototype.variants get Intl.Locale.prototype.variants
+  leaves out

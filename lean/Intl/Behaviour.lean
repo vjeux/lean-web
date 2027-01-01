@@ -107,6 +107,11 @@ def dataOf (I : Implementation) (service slotName locale : String) : Datum :=
 
 /-! ## The answers -/
 
+/-- The identifier of a tag in its canonical form, by the aliases of UTS #35 or as ICU makes it. -/
+def canonicalIn (I : Implementation) (tag : String) : Option Locale.Id := match I.tags? with
+  | none => (Locale.Id.read I.grammars.core tag).bind (Locale.canonical I.aliases Locale.fuel)
+  | some tags => tags.canonical I.grammars.core Locale.fuel tag
+
 /-- What an implementation answers, as `Lawful` speaks of it. -/
 def Implementation.behaviour (I : Implementation) : Behaviour where
   defaultLocale := I.defaultLocale
@@ -115,7 +120,7 @@ def Implementation.behaviour (I : Implementation) : Behaviour where
     if nonterminal == "unicode_bcp47_locale_id" then I.grammars.core.accepts n%"unicode_locale_id" (text.toList.map (·.toNat)) && !Locale.usesOldSyntax I.grammars.core text
     else I.grammars.core.accepts (nameOf nonterminal) (text.toList.map (·.toNat))
   -- One that has no canonical form is not its own.
-  canonical tag := (((Locale.Id.read I.grammars.core tag).bind (Locale.canonical I.aliases Locale.fuel)).map (·.toString)).getD ""
+  canonical tag := (canonicalIn I tag).elim "" (·.toString)
   zoneNames := I.zones.source.lines.zones.map (·.name) ++ I.zones.source.lines.links.map (·.1)
   zones := I.zones.names
   currencies := currencies I

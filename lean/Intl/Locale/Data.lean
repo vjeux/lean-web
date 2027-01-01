@@ -47,7 +47,7 @@ def likelySubtags (g : Grammar) (r : Release) : LikelySubtags :=
     fun all e => match (e.attribute? "to").bind fun s => LanguageId.read g (normal s) with
       | some to => all.insert (normal ((e.attribute? "from").getD "")) to
       | none => all
-  ⟨fun s => all[normal s]?⟩
+  { find := fun s => all[normal s]? }
 
 /-- The rules of one kind of alias in `supplementalMetadata.xml` (Annex C, definition 2 and Preprocessing, steps 1 to 4). What stands
 for a script, a region or a variant is a languageId behind `und-`. A type that is no languageId gives no rule. -/

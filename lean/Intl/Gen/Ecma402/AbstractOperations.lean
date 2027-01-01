@@ -45,15 +45,30 @@ def «CanonicalizeLocaleList» : Alg :=
                     [
                       .isA (.var n%"kValue") .object,
                       .hasSlot (.var n%"kValue") n%"InitializedLocale"])
-                  [.let_ 0x07030301 n%"tag" (.field (.var n%"kValue") n%"Locale")]
+                  [
+                    .let_ 0x07030301 n%"tag" (.field (.var n%"kValue") n%"Locale"),
+                    .if_ 0x07030301 (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")])
+                      [.set 0x0703030100 (.var n%"tag") (.call n%"TagOfIdentifier" [.var n%"tag"])]
+                      []]
                   [
                     .let_ 0x07030401 n%"tag"
                       (.returnIfAbrupt (.call n%"ToString" [.var n%"kValue"]))],
                 .if_ 0x070305
                   (.is (.call n%"IsWellFormedLanguageTag" [.var n%"tag"]) (.lit (.bool false)))
                   [.throw_ 0x07030500 n%"RangeError"] [],
-                .let_ 0x070306 n%"canonicalizedTag"
-                  (.call n%"CanonicalizeUnicodeLocaleId" [.var n%"tag"]),
+                .let_ 0x070306 n%"canonicalizedTag" (.var n%"tag"),
+                .if_ 0x070306 (.not (.pred .has [.lit (.enum n%"intl-identifiers-of-icu")]))
+                  [
+                    .set 0x07030600 (.var n%"canonicalizedTag")
+                      (.call n%"CanonicalizeUnicodeLocaleId" [.var n%"tag"])]
+                  [
+                    .if_ 0x070306 (.is (.call n%"KeepsTag" [.var n%"tag"]) (.lit (.bool false)))
+                      [
+                        .set 0x07030600 (.var n%"canonicalizedTag")
+                          (.call n%"TagOfIdentifier"
+                            [
+                              .call n%"CanonicalizeUnicodeLocaleId"
+                                [.call n%"IdentifierOfTag" [.var n%"tag"]]])] []],
                 .if_ 0x070307 (.not (.contains (.var n%"seen") (.var n%"canonicalizedTag")))
                   [.act 0x07030700 .append [.var n%"canonicalizedTag", .var n%"seen"]] []] [],
             .set 0x0704 (.var n%"k") (.prim .add [.var n%"k", .lit (.math 1 1)])],

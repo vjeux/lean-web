@@ -39,6 +39,8 @@ structure Implementation extends Locales where
   collators : Option Collation.Collators := none
   /-- The locales of a service constructor, by `%Intl.NumberFormat%`, where it has others than `locales` has; those of `Intl.Collator` are with its collators. -/
   localesOfService : List (String × Thunk (List (String × String))) := []
+  /-- How it reads language tags and writes them, where it does not go by UTS #35 alone. -/
+  tags? : Option Locale.Tags := none
 
 instance : CoeOut Implementation Locales := ⟨Implementation.toLocales⟩
 
@@ -75,8 +77,16 @@ def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones
     document := fun name => I.data.document s!"segments/{name}", parents := Data.parentsOf data "segmentations", likely := I.aliases.likely
     known := { sets := texts.sets, database := Unicode.reference } }
   let rules := Std.HashMap.ofList (names.flatMap fun name => ["GraphemeClusterBreak", "WordBreak", "SentenceBreak"].map fun kind => ((name, kind), Thunk.mk fun _ => source.rules name kind))
+  let codes := (taken.map (·.codes)).getD {}
+  let tags (notKept? : Option (List String)) : Locale.Tags := { codes, aliases := I.aliases, hasAliases := notKept?.isSome, notKept?, keptZones := choices.keptZones }
+  let tags? := match choices.languageTags with
+    | .byAliases => none
+    | .byIcu => some (tags none)
+    | .byBoth notKept => some (tags (some notKept))
   { I with
-    defaultLocale, choices, directory, calendarData, zones, localesOfService
+    -- All three engines add likely subtags by ICU, which takes old codes, too. A canonical tag has none but `jaw`.
+    aliases := { I.aliases with likely := codes.likely I.aliases.likely }
+    tags?, defaultLocale, choices, directory, calendarData, zones, localesOfService
     formats := fun name calendar => (formats[(name, calendar)]?).elim (Dates.requiredFormats (calendarData name calendar)) Thunk.get
     eras := fun calendar => (eras.lookup calendar).elim [] Thunk.get
     segments := fun name kind => (rules[(name, kind)]?).elim (source.rules name kind) Thunk.get
