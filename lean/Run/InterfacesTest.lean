@@ -181,11 +181,20 @@ def an_uncaptured_error_is_in_its_event (R : Ready) : Bool :=
     return (← gives R r "target.seen === 'a limit'").1 matches .bool true
   seen matches .ok true
 
+/-- spec 016 FR5, spec 020 FR1 (WebAssembly JavaScript Interface, asynchronously compile a WebAssembly module, step 2.2: “Queue a task on _taskSource_, if provided”): `WebAssembly.compile` provides none, and the steps are
+queued all the same, as a task of the JavaScript engine's own; a source that is provided is that of the task. It is asked of a worker, whose tasks are of no document. -/
+def a_task_source_need_not_be_provided (R : Ready) : Bool :=
+  let sources (given : Value M) : Except String (List Name) := do
+    let (_, r) ← after R (← (Live.new R "DedicatedWorkerGlobalScope").mapError (·.why)) n%"QueueATaskOnTheSourceIfProvided" [given, .undefined]
+    return r.state.page.tasks.map (·.source)
+  sources .absent matches .ok [n%"JavaScript engine task source"] && sources (.enum n%"networking task source") matches .ok [n%"networking task source"]
+
 /-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`held/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=
   [("a_page_keeps_the_functions_of_a_table", a_page_keeps_the_functions_of_a_table), ("names_of_attributes_in_a_processing_instruction", names_of_attributes_in_a_processing_instruction),
     ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("a_page_has_an_address", a_page_has_an_address), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told),
-    ("a_fired_event_has_its_attributes", a_fired_event_has_its_attributes), ("a_slotchange_bubbles", a_slotchange_bubbles), ("an_uncaptured_error_is_in_its_event", an_uncaptured_error_is_in_its_event)]
+    ("a_fired_event_has_its_attributes", a_fired_event_has_its_attributes), ("a_slotchange_bubbles", a_slotchange_bubbles), ("an_uncaptured_error_is_in_its_event", an_uncaptured_error_is_in_its_event),
+    ("a_task_source_need_not_be_provided", a_task_source_need_not_be_provided)]
 
 end Run.InterfacesTest

@@ -106,6 +106,6 @@ open asynchronously-instantiate-a-webassembly-module#6.1: Queue a task to perfor
 helper asynchronously-compile-a-webassembly-module: “Queue a task on _taskSource_, if provided”
 
   operation QueueATaskOnTheSourceIfProvided(taskSource, steps)
-    let source = taskSource
-    if source is not present then set source = TheTaskSourceWhenNoneIsProvided()
+    let source = TheTaskSourceWhenNoneIsProvided()
+    if taskSource is present then set source = taskSource
     perform QueueAGlobalTask(source, #currentRealm().[[GlobalObject]], steps)

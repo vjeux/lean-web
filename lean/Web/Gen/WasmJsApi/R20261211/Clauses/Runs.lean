@@ -298,9 +298,9 @@ def «QueueATaskOnTheSourceIfProvided» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"source" (.var n%"taskSource"),
-        .if_ 0x02 (.not (.isPresent (.var n%"source")))
-          [.set 0x0200 (.var n%"source") (.call n%"TheTaskSourceWhenNoneIsProvided" [])] [],
+        .let_ 0x01 n%"source" (.call n%"TheTaskSourceWhenNoneIsProvided" []),
+        .if_ 0x02 (.isPresent (.var n%"taskSource"))
+          [.set 0x0200 (.var n%"source") (.var n%"taskSource")] [],
         .perform 0x03
           (.call n%"QueueAGlobalTask"
             [.var n%"source", .field (.prim .currentRealm []) n%"GlobalObject", .var n%"steps"]),
