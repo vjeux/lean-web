@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SnapshotConfig::SnapshotConfig`, src/node.h:673 -/
 def node.SnapshotConfig.SnapshotConfig_673_3 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_node_SnapshotConfig_flags)

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__loop_configure`, deps/uv/src/unix/loop.c:214 -/
 def uv__loop_configure (loop : Ptr) (option : UInt32) (ap : Ptr) : M Int32 := do
   let mut loop' : Ptr := loop

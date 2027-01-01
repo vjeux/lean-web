@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::PlatformWorkerData::PlatformWorkerData`, src/node_platform.cc:20 -/
 def unnamed.PlatformWorkerData.PlatformWorkerData_20 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_unnamed_PlatformWorkerData_task_queue)
@@ -49,7 +51,7 @@ def node.NodePlatform.GetPageAllocator (this : Ptr) : M Ptr := do
 
 /-- `node::NodePlatform::GetStackTracePrinter::::operator void (*)()`, src/node_platform.cc:798 -/
 def NodePlatform.GetStackTracePrinter.operator_void_CallStarCall (this : Ptr) : M Ptr := do
-  return (Ptr.code 1611) -- :798
+  return (Ptr.code 1644) -- :798
 
 /-- `node::NodePlatform::GetStackTracePrinter`, src/node_platform.cc:797 -/
 def node.NodePlatform.GetStackTracePrinter (this : Ptr) : M Ptr := do
@@ -67,13 +69,13 @@ def node.unnamed.GetTaskPriorityName (priority : UInt8) : M Ptr := do
   let mut priority' : UInt8 := priority
   let t1 : UInt8 := priority' -- :33
   if t1 == (2 : UInt8) then
-    return (Ptr.to 17192 0) -- :35
+    return (Ptr.to 17358 0) -- :35
   else if t1 == (1 : UInt8) then
-    return (Ptr.to 17193 0) -- :37
+    return (Ptr.to 17359 0) -- :37
   else if t1 == (0 : UInt8) then
-    return (Ptr.to 17194 0) -- :39
+    return (Ptr.to 17360 0) -- :39
   else
-    return (Ptr.to 17195 0) -- :41
+    return (Ptr.to 17361 0) -- :41
 
 /-- `node::(anonymous namespace)::PrintSourceLocation`, src/node_platform.cc:45 -/
 def node.unnamed.PrintSourceLocation (outside : Outside) (location : Ptr) : M Unit := do
@@ -86,21 +88,21 @@ def node.unnamed.PrintSourceLocation (outside : Outside) (location : Ptr) : M Un
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.c_str loc
     let t5 : Ptr ← alloc 8
     store t5 t4
-    let t6 : Int32 ← outside.c.fprintf t3 (Ptr.to 2653 0) t5
+    let t6 : Int32 ← outside.c.fprintf t3 (Ptr.to 2657 0) t5
   else
     let t7 : Ptr ← outside.c.place_of_stderr -- :50
     let t8 : Ptr ← load Ptr t7
     let t9 : Ptr ← alloc 0
-    let t10 : Int32 ← outside.c.fprintf t8 (Ptr.to 17191 0) t9
+    let t10 : Int32 ← outside.c.fprintf t8 (Ptr.to 17357 0) t9
   std.basic_string_char_char_traits_allocator.end_basic_string loc
 
 /-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::operator void (*)(node::DelayedTask *)`, src/node_platform.cc:675 -/
 def PerIsolatePlatformData.FlushForegroundTasksInternal.operator_void_CallStarCallnode__DelayedTask_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1612) -- :675
+  return (Ptr.code 1645) -- :675
 
 /-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::operator()::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:677 -/
 def FlushForegroundTasksInternal.operatorCall.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1613) -- :677
+  return (Ptr.code 1646) -- :677
 
 /-- `node::PerIsolatePlatformData::DecreaseHandleCount`, src/node_platform.cc:464 :467 -/
 def node.PerIsolatePlatformData.DecreaseHandleCount.loop_467 (through : Through) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -124,7 +126,7 @@ def PerIsolatePlatformData.DeleteFromScheduledTasks.operatorCall (this : Ptr) (d
 
 /-- `node::PerIsolatePlatformData::Shutdown::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:452 -/
 def PerIsolatePlatformData.Shutdown.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1620) -- :452
+  return (Ptr.code 1653) -- :452
 
 /-- `node::PerIsolatePlatformData::PostNonNestableDelayedTaskImpl`, src/node_platform.cc:421 -/
 def node.PerIsolatePlatformData.PostNonNestableDelayedTaskImpl (through : Through) (this : Ptr) (task : Ptr) (delay_in_seconds : Double) (location : Ptr) : M Unit := do
@@ -163,7 +165,7 @@ def DelayedTaskScheduler.TakeTimerTask.invoke (a0 : Ptr) : M Unit := do
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::TakeTimerTask::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:232 -/
 def DelayedTaskScheduler.TakeTimerTask.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1623) -- :232
+  return (Ptr.code 1656) -- :232
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run::::operator()`, src/node_platform.cc:188 -/
 def StopTask.Run.operatorCall (this : Ptr) (handle' : Ptr) : M Unit := do
@@ -176,7 +178,7 @@ def StopTask.Run.invoke (a0 : Ptr) : M Unit := do
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:188 -/
 def StopTask.Run.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1625) -- :188
+  return (Ptr.code 1658) -- :188
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::FlushTasks`, src/node_platform.cc:164 :172 -/
 def WorkerThreadsTaskRunner.DelayedTaskScheduler.FlushTasks.loop_172 (through : Through) (begin2 : Ptr) (end2 : Ptr) : M Unit := do

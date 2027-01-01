@@ -22,6 +22,7 @@ import NodeProgram.Gen.SrcNodeCredentials2
 import NodeProgram.Gen.SrcNodeDir
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcNodeI18n
+import NodeProgram.Gen.SrcInspectorJsApi
 import NodeProgram.Gen.SrcInternalOnlyV8
 import NodeProgram.Gen.SrcNodeIpcSerdes
 import NodeProgram.Gen.SrcNodeLocks
@@ -34,6 +35,7 @@ import NodeProgram.Gen.SrcNodeTraceEvents
 import NodeProgram.Gen.SrcNodeTypes
 import NodeProgram.Gen.DepsUvSrcUnixFs2
 import NodeProgram.Gen.SrcNodeErrors5
+import NodeProgram.Gen.SrcInspectorProfiler
 import NodeProgram.Gen.SrcCryptoCryptoHash
 import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.DepsUvSrcFsPoll2
@@ -49,27 +51,24 @@ import NodeProgram.Gen.DepsUvSrcUnixFs3
 import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.SrcNodeProcessObject2
 import NodeProgram.Gen.SrcAsyncWrap8
-import NodeProgram.Gen.SrcNodeSqlite
+import NodeProgram.Gen.SrcNodeSqlite2
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcCryptoCryptoContext2
+import NodeProgram.Gen.SrcNodeBuiltins2
 import NodeProgram.Gen.SrcNodeSockaddr
 import NodeProgram.Gen.SrcNodeBuffer3
 import NodeProgram.Gen.SrcNodeSymbols
 import NodeProgram.Gen.SrcNodeTaskQueue2
 import NodeProgram.Gen.SrcNodeUrlPattern2
 import NodeProgram.Gen.SrcNodeUtil2
-import NodeProgram.Gen.SrcNodeWasi2
 import NodeProgram.Gen.SrcNodeWasmWebApi2
-import NodeProgram.Gen.SrcNodeWebstorage
 import NodeProgram.Gen.SrcNodeSqliteVfs2
 import NodeProgram.Gen.SrcCryptoCryptoBio2
 import NodeProgram.Gen.SrcNodeHttpParser2
 import NodeProgram.Gen.SrcNodeMessaging2
-import NodeProgram.Gen.SrcNodeBuiltins2
 import NodeProgram.Gen.SrcNodeContextify2
-import NodeProgram.Gen.SrcNodeEnvVar4
 import NodeProgram.Gen.DepsV8IncludeCppgcVisitorHeader
 import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeMemInlHeader2
@@ -77,6 +76,7 @@ import NodeProgram.Gen.SrcNodeSqlite4
 import NodeProgram.Gen.SrcAsyncWrap12
 import NodeProgram.Gen.SrcCryptoCryptoClientHelloHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil4
+import NodeProgram.Gen.SrcNodeBuiltins3
 import NodeProgram.Gen.SrcNodeShadowRealm4
 import NodeProgram.Gen.SrcNodeSqliteVfs3
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader3
@@ -85,16 +85,14 @@ import NodeProgram.Gen.SrcCryptoCryptoHash3
 import NodeProgram.Gen.SrcCryptoCryptoTls3
 import NodeProgram.Gen.SrcFsEventWrap3
 import NodeProgram.Gen.SrcJsStream2
+import NodeProgram.Gen.SrcModuleWrap3
 import NodeProgram.Gen.DepsV8IncludeCppgcPersistentHeader4
-import NodeProgram.Gen.SrcNodeWasi4
 import NodeProgram.Gen.SrcCryptoCryptoMac3
 import NodeProgram.Gen.SrcCryptoCryptoTls5
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader4
 import NodeProgram.Gen.SrcEncodingBinding4
-import NodeProgram.Gen.SrcModuleWrap5
 import NodeProgram.Gen.SrcNodeBlob4
 import NodeProgram.Gen.SrcNodeConstants7
-import NodeProgram.Gen.SrcNodeContextify5
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel5
 import NodeProgram.Gen.SrcNodeErrors7
 import NodeProgram.Gen.SrcNodeFile15
@@ -103,15 +101,11 @@ import NodeProgram.Gen.SrcNodeHttp215
 import NodeProgram.Gen.SrcNodeModules3
 import NodeProgram.Gen.SrcNodeProcessMethods4
 import NodeProgram.Gen.SrcNodeSnapshotable4
-import NodeProgram.Gen.SrcNodeSqlite8
-import NodeProgram.Gen.SrcNodeSqlite12
+import NodeProgram.Gen.SrcNodeSqlite6
 import NodeProgram.Gen.SrcNodeUrl3
-import NodeProgram.Gen.SrcNodeV84
-import NodeProgram.Gen.SrcNodeWasi7
 import NodeProgram.Gen.SrcCryptoCryptoTls6
 import NodeProgram.Gen.SrcNodeCrypto2
 import NodeProgram.Gen.SrcNodeHttp216
-import NodeProgram.Gen.SrcNodeSqlite14
 import NodeProgram.Gen.SrcNodeWasi11
 import NodeProgram.Gen.LibraryMadeHere2
 import NodeProgram.Gen.LibraryMadeHere4
@@ -124,6 +118,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M Int32 := do
@@ -145,25 +141,25 @@ def called.byPointer_Ptr_Ptr_Int32 (outside : Outside) (through : Through) (f : 
     return (← crypto.unnamed.NewSessionCallback outside through a0 a1)
   if f == Ptr.code 483 then
     return (← crypto.unnamed.TLSExtStatusCallback outside through a0 a1)
-  if f == Ptr.code 879 then
+  if f == Ptr.code 912 then
     return (← Buffer.unnamed.FastByteLengthUtf8 outside a0 a1)
-  if f == Ptr.code 1822 then
-    return (← function.alloc_func.operatorCall_42 outside through a0 a1)
-  if f == Ptr.code 1826 then
+  if f == Ptr.code 1855 then
+    return (← function.alloc_func.operatorCall_43 outside through a0 a1)
+  if f == Ptr.code 1859 then
     return (← node.sqlite.xFilter through a0 a1)
-  if f == Ptr.code 1840 then
+  if f == Ptr.code 1873 then
     return (← sqlite.VirtualTableModule.xBestIndex outside a0 a1)
-  if f == Ptr.code 1843 then
+  if f == Ptr.code 1876 then
     return (← sqlite.VirtualTableModule.xOpen a0 a1)
-  if f == Ptr.code 1849 then
+  if f == Ptr.code 1882 then
     return (← sqlite.VirtualTableModule.xRowid a0 a1)
-  if f == Ptr.code 1872 then
+  if f == Ptr.code 1905 then
     return (← sqlite.unnamed.PermissionVfsCurrentTime through a0 a1)
-  if f == Ptr.code 1874 then
+  if f == Ptr.code 1907 then
     return (← sqlite.unnamed.PermissionVfsCurrentTimeInt64 through a0 a1)
-  if f == Ptr.code 1883 then
+  if f == Ptr.code 1916 then
     return (← sqlite.unnamed.PermissionFileSize through a0 a1)
-  if f == Ptr.code 1886 then
+  if f == Ptr.code 1919 then
     return (← sqlite.unnamed.PermissionCheckReservedLock through a0 a1)
   if f == Ptr.null then
     undefined "a call of null"
@@ -171,21 +167,21 @@ def called.byPointer_Ptr_Ptr_Int32 (outside : Outside) (through : Through) (f : 
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Int32_Ptr_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Int32) (a3 : Ptr) : M Int32 := do
-  if f == Ptr.code 1091 then
+  if f == Ptr.code 1124 then
     return (← uv_fs_close outside through a0 a1 a2 a3)
-  if f == Ptr.code 1107 then
+  if f == Ptr.code 1140 then
     return (← uv_fs_fsync outside through a0 a1 a2 a3)
-  if f == Ptr.code 1108 then
+  if f == Ptr.code 1141 then
     return (← uv_fs_fdatasync outside through a0 a1 a2 a3)
-  if f == Ptr.code 1117 then
+  if f == Ptr.code 1150 then
     return (← uv_fs_fstat outside through a0 a1 a2 a3)
-  if f == Ptr.code 1170 then
+  if f == Ptr.code 1203 then
     return (← http2.Http2Session.OnFrameNotSent outside through a0 a1 a2 a3)
-  if f == Ptr.code 1174 then
+  if f == Ptr.code 1207 then
     return (← http2.Http2Session.OnInvalidFrame outside through a0 a1 a2 a3)
-  if f == Ptr.code 1864 then
+  if f == Ptr.code 1897 then
     return (← sqlite.unnamed.PermissionVfsAccess outside through a0 a1 a2 a3)
-  if f == Ptr.code 1865 then
+  if f == Ptr.code 1898 then
     return (← sqlite.unnamed.PermissionVfsFullPathname outside through a0 a1 a2 a3)
   if f == Ptr.null then
     undefined "a call of null"
@@ -199,29 +195,29 @@ def called.byPointer_Ptr_Ptr_Ptr_Int32 (outside : Outside) (through : Through) (
     return (← crypto.ClientHelloCallback.Invoke through a0 a1 a2)
   if f == Ptr.code 513 then
     return (← unnamed.FipsIndicatorState.OnOpenSSLIndicator outside through a0 a1 a2)
-  if f == Ptr.code 1164 then
+  if f == Ptr.code 1197 then
     return (← http2.Http2Session.OnBeginFrame outside through a0 a1 a2)
-  if f == Ptr.code 1165 then
+  if f == Ptr.code 1198 then
     return (← http2.Http2Session.OnBeginHeadersCallback outside through a0 a1 a2)
-  if f == Ptr.code 1167 then
+  if f == Ptr.code 1200 then
     return (← http2.Http2Session.OnFrameReceive outside through a0 a1 a2)
-  if f == Ptr.code 1175 then
+  if f == Ptr.code 1208 then
     return (← http2.Http2Session.OnFrameSent outside through a0 a1 a2)
-  if f == Ptr.code 1755 then
+  if f == Ptr.code 1788 then
     return (← uv_udp_getpeername outside through a0 a1 a2)
-  if f == Ptr.code 1756 then
+  if f == Ptr.code 1789 then
     return (← uv_tcp_getpeername outside through a0 a1 a2)
-  if f == Ptr.code 1757 then
+  if f == Ptr.code 1790 then
     return (← uv_udp_getsockname outside through a0 a1 a2)
-  if f == Ptr.code 1758 then
+  if f == Ptr.code 1791 then
     return (← uv_tcp_getsockname outside through a0 a1 a2)
-  if f == Ptr.code 1854 then
+  if f == Ptr.code 1887 then
     return (← outside.sqlite.sqlite3session_patchset a0 a1 a2)
-  if f == Ptr.code 1855 then
+  if f == Ptr.code 1888 then
     return (← outside.sqlite.sqlite3session_changeset a0 a1 a2)
-  if f == Ptr.code 1875 then
+  if f == Ptr.code 1908 then
     return (← sqlite.unnamed.PermissionVfsSetSystemCall through a0 a1 a2)
-  if f == Ptr.code 2374 then
+  if f == Ptr.code 2407 then
     return (← uv_shutdown a0 a1 a2)
   if f == Ptr.null then
     undefined "a call of null"
@@ -261,142 +257,130 @@ def called.byPointer_Ptr_Ptr_Ptr_Ptr_Unit (outside : Outside) (through : Through
     return (← unnamed.FSEventWrap.Initialize outside through a0 a1 a2 a3)
   if f == Ptr.code 691 then
     return (← node.heap.Initialize outside a0 a1 a2 a3)
-  if f == Ptr.code 774 then
+  if f == Ptr.code 794 then
+    return (← inspector.unnamed.Initialize outside through a0 a1 a2 a3)
+  if f == Ptr.code 805 then
+    return (← node.profiler.Initialize outside a0 a1 a2 a3)
+  if f == Ptr.code 807 then
     return (← node.internal_only_v8.Initialize outside a0 a1 a2 a3)
-  if f == Ptr.code 780 then
+  if f == Ptr.code 813 then
     return (← node.JSStream.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 809 then
+  if f == Ptr.code 842 then
     return (← loader.ModuleWrap.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 833 then
+  if f == Ptr.code 866 then
     return (← node.Blob.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 894 then
+  if f == Ptr.code 927 then
     return (← Buffer.unnamed.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 908 then
+  if f == Ptr.code 941 then
     return (← builtins.BuiltinLoader.CreatePerContextProperties outside a0 a1 a2 a3)
-  if f == Ptr.code 910 then
+  if f == Ptr.code 943 then
     return (← node.cjs_lexer.Initialize outside a0 a1 a2 a3)
-  if f == Ptr.code 912 then
+  if f == Ptr.code 945 then
     return (← node.InitConfig outside through a0 a1 a2 a3)
-  if f == Ptr.code 916 then
+  if f == Ptr.code 949 then
     return (← node.constants.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 947 then
+  if f == Ptr.code 980 then
     return (← node.contextify.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 961 then
+  if f == Ptr.code 994 then
     return (← node.credentials.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 968 then
+  if f == Ptr.code 1001 then
     return (← node.crypto.Initialize_6 outside through a0 a1 a2 a3)
-  if f == Ptr.code 972 then
+  if f == Ptr.code 1005 then
     return (← diagnostics_channel.BindingData.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 986 then
+  if f == Ptr.code 1019 then
     return (← node.fs_dir.CreatePerContextProperties a0 a1 a2 a3)
-  if f == Ptr.code 1009 then
+  if f == Ptr.code 1042 then
     return (← node.errors.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1010 then
+  if f == Ptr.code 1043 then
     return (← refused.node_ffi_Initialize a0 a1 a2 a3)
-  if f == Ptr.code 1072 then
-    return (← function.alloc_func.operatorCall_36 outside through a0 a1 a2 a3)
-  if f == Ptr.code 1127 then
+  if f == Ptr.code 1105 then
+    return (← function.alloc_func.operatorCall_37 outside through a0 a1 a2 a3)
+  if f == Ptr.code 1160 then
     return (← node.fs.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1186 then
+  if f == Ptr.code 1219 then
     return (← node.http2.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1215 then
+  if f == Ptr.code 1248 then
     return (← node.http_parser.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1228 then
+  if f == Ptr.code 1261 then
     return (← node.i18n.CreatePerContextProperties a0 a1 a2 a3)
-  if f == Ptr.code 1232 then
+  if f == Ptr.code 1265 then
     return (← node.ipc_serdes.Initialize outside a0 a1 a2 a3)
-  if f == Ptr.code 1241 then
+  if f == Ptr.code 1274 then
     return (← worker.locks.CreatePerContextProperties a0 a1 a2 a3)
-  if f == Ptr.code 1259 then
+  if f == Ptr.code 1292 then
     return (← worker.unnamed.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1272 then
+  if f == Ptr.code 1305 then
     return (← modules.BindingData.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1579 then
+  if f == Ptr.code 1612 then
     return (← node.options_parser.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1596 then
+  if f == Ptr.code 1629 then
     return (← node.os.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1610 then
+  if f == Ptr.code 1643 then
     return (← node.performance.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1659 then
+  if f == Ptr.code 1692 then
     return (← node.process.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1685 then
+  if f == Ptr.code 1718 then
     return (← refused.node_report_Initialize a0 a1 a2 a3)
-  if f == Ptr.code 1697 then
+  if f == Ptr.code 1730 then
     return (← refused.node_sea_Initialize a0 a1 a2 a3)
-  if f == Ptr.code 1717 then
+  if f == Ptr.code 1750 then
     return (← node.serdes.Initialize outside a0 a1 a2 a3)
-  if f == Ptr.code 1735 then
+  if f == Ptr.code 1768 then
     return (← node.mksnapshot.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1761 then
+  if f == Ptr.code 1794 then
     return (← node.SocketAddressBlockListWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1861 then
+  if f == Ptr.code 1894 then
     return (← node.sqlite.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1899 then
+  if f == Ptr.code 1932 then
     return (← node.symbols.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1904 then
+  if f == Ptr.code 1937 then
     return (← node.task_queue.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1916 then
+  if f == Ptr.code 1949 then
     return (← node.NodeCategorySet.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1969 then
+  if f == Ptr.code 2002 then
     return (← node.unnamed.InitializeTypes outside a0 a1 a2 a3)
-  if f == Ptr.code 1980 then
+  if f == Ptr.code 2013 then
     return (← url.BindingData.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 1996 then
+  if f == Ptr.code 2029 then
     return (← node.url_pattern.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2016 then
+  if f == Ptr.code 2049 then
     return (← node.util.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2037 then
-    return (← node.v8_utils.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2182 then
-    return (← node.wasi.InitializePreview1 outside a0 a1 a2 a3)
   let from_0 : Unit ← called.byPointer_Ptr_Ptr_Ptr_Ptr_Unit.from_0 outside through f a0 a1 a2 a3 -- :0
   return from_0
 
 /-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M UInt32 := do
-  if f == Ptr.code 928 then
-    return (← contextify.ContextifyContext.PropertyQueryCallback outside through a0 a1)
-  if f == Ptr.code 929 then
-    return (← contextify.ContextifyContext.PropertyGetterCallback outside through a0 a1)
-  if f == Ptr.code 931 then
-    return (← contextify.ContextifyContext.PropertyDescriptorCallback outside through a0 a1)
-  if f == Ptr.code 932 then
-    return (← contextify.ContextifyContext.PropertyDeleterCallback outside through a0 a1)
-  if f == Ptr.code 987 then
-    return (← node.EnvGetter outside through a0 a1)
-  if f == Ptr.code 989 then
-    return (← node.EnvQuery outside through a0 a1)
-  if f == Ptr.code 990 then
-    return (← node.EnvDeleter outside through a0 a1)
-  if f == Ptr.code 1850 then
-    return (← sqlite.DatabaseLimits.LimitsGetter outside through a0 a1)
-  if f == Ptr.code 1852 then
-    return (← sqlite.DatabaseLimits.LimitsQuery outside through a0 a1)
-  if f == Ptr.code 2080 then
-    return (← wasi.WASI.SchedYield outside through a0 a1)
-  if f == Ptr.code 2094 then
-    return (← WASI.WasiFunction.FastCallback_5 outside through a0 a1)
-  if f == Ptr.code 2205 then
-    return (← node.webstorage.StorageGetter outside through a0 a1)
-  if f == Ptr.code 2207 then
-    return (← node.webstorage.StorageQuery outside through a0 a1)
-  if f == Ptr.code 2208 then
-    return (← node.webstorage.StorageDeleter outside through a0 a1)
+def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) (a7 : UInt32) (a8 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2102 then
+    return (← wasi.WASI.PathLink outside through a0 a1 a2 a3 a4 a5 a6 a7 a8)
   if f == Ptr.null then
     undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32 f a0 a1)
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7 a8)
 
 /-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2059 then
-    return (← wasi.WASI.FdRead outside through a0 a1 a2 a3 a4 a5)
-  if f == Ptr.code 2065 then
-    return (← wasi.WASI.FdWrite outside through a0 a1 a2 a3 a4 a5)
-  if f == Ptr.code 2076 then
-    return (← wasi.WASI.PollOneoff outside through a0 a1 a2 a3 a4 a5)
+def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) (a7 : UInt64) (a8 : UInt64) (a9 : UInt32) (a10 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2103 then
+    return (← wasi.WASI.PathOpen outside through a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10)
   if f == Ptr.null then
     undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5)
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt64) (a7 : UInt64) (a8 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2101 then
+    return (← wasi.WASI.PathFilestatSetTimes outside through a0 a1 a2 a3 a4 a5 a6 a7 a8)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7 a8)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt64) (a4 : UInt64) (a5 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2078 then
+    return (← wasi.WASI.FdAdvise outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.code 2087 then
+    return (← wasi.WASI.FdFilestatSetTimes outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 f a0 a1 a2 a3 a4 a5)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
@@ -480,46 +464,46 @@ def called.byPointer_Ptr_Ptr_Unit (outside : Outside) (through : Through) (f : P
     return (← node.PrintLibuvHandleInformation.invoke outside through a0 a1)
   if f == Ptr.code 660 then
     return (← Environment.RequestInterruptFromV8.invoke outside through a0 a1)
-  if f == Ptr.code 794 then
+  if f == Ptr.code 804 then
+    return (← function.alloc_func.operatorCall_35 outside a0 a1)
+  if f == Ptr.code 827 then
     return (← loader.ModuleWrap.HasAsyncGraph_1019 outside through a0 a1)
-  if f == Ptr.code 802 then
+  if f == Ptr.code 835 then
     return (← node.loader.PathHelpersLazyGetter outside through a0 a1)
-  if f == Ptr.code 803 then
+  if f == Ptr.code 836 then
     return (← node.loader.ImportMetaResolveLazyGetter outside through a0 a1)
-  if f == Ptr.code 895 then
+  if f == Ptr.code 928 then
     return (← builtins.BuiltinLoader.ConfigStringGetter outside a0 a1)
-  if f == Ptr.code 896 then
+  if f == Ptr.code 929 then
     return (← builtins.BuiltinLoader.BuiltinIdsGetter outside through a0 a1)
-  if f == Ptr.code 897 then
+  if f == Ptr.code 930 then
     return (← builtins.BuiltinLoader.GetBuiltinCategories_621 outside through a0 a1)
-  if f == Ptr.code 902 then
+  if f == Ptr.code 935 then
     return (← builtins.BuiltinLoader.GetNatives outside through a0 a1)
-  if f == Ptr.code 942 then
+  if f == Ptr.code 975 then
     return (← internal.TraceTraitBase_Wrappable.Trace through a0 a1)
-  if f == Ptr.code 945 then
+  if f == Ptr.code 978 then
     return (← internal.RootVisitor.HandleWeak outside a0 a1)
-  if f == Ptr.code 946 then
+  if f == Ptr.code 979 then
     return (← internal.BasicPersistent.TraceAsRoot outside through a0 a1)
-  if f == Ptr.code 1008 then
+  if f == Ptr.code 1041 then
     return (← node.unnamed.DefaultAbortHandler outside through a0 a1)
-  if f == Ptr.code 1183 then
+  if f == Ptr.code 1216 then
     return (← mem.NgLibMemoryManager_Http2Session_nghttp2_mem.FreeImpl outside through a0 a1)
-  if f == Ptr.code 1255 then
+  if f == Ptr.code 1288 then
     return (← worker.unnamed.ExposeLazyDOMExceptionPropertyGetter outside through a0 a1)
-  if f == Ptr.code 1660 then
+  if f == Ptr.code 1693 then
     return (← node.GetParentProcessId outside a0 a1)
-  if f == Ptr.code 1662 then
+  if f == Ptr.code 1695 then
     return (← node.DebugPortGetter outside through a0 a1)
-  if f == Ptr.code 1664 then
+  if f == Ptr.code 1697 then
     return (← node.ProcessTitleGetter outside through a0 a1)
-  if f == Ptr.code 1696 then
+  if f == Ptr.code 1729 then
     return (← refused.node_sea_LoadSingleExecutableApplication a0 a1)
-  if f == Ptr.code 1764 then
-    return (← function.alloc_func.operatorCall_40 outside through a0 a1)
-  if f == Ptr.code 1869 then
+  if f == Ptr.code 1797 then
+    return (← function.alloc_func.operatorCall_41 outside through a0 a1)
+  if f == Ptr.code 1902 then
     return (← sqlite.unnamed.PermissionVfsDlClose through a0 a1)
-  if f == Ptr.code 1995 then
-    return (← function.alloc_func.operatorCall_43 outside through a0 a1)
   let from_0 : Unit ← called.byPointer_Ptr_Ptr_Unit.from_0 outside through f a0 a1 -- :0
   return from_0
 

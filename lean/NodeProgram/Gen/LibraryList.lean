@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::list::emplace_front`, list:1266 -/
 def std.list_string_allocator.emplace_front (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.ListOf.emplaceFront (Tp := element_std_basic_string_char_char_traits_allocator_2) (make := fun p => discard (std.construct_at_31 p a0)) this)

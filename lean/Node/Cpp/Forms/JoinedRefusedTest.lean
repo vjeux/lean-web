@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.JoinedRefusedTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- The place of `sample::Plugin::id`. -/
 @[simp] abbrev at_sample_Plugin_id : Nat := 8
 
@@ -42,7 +44,7 @@ structure Through where
   virtual_ZNK6sample6Plugin4lateEv : Ptr → M Int32
 
 /-- The places from 0 on. -/
-def cells_0 : List (Option (Array Byte)) := [
+def cells_0 : List Object := [
   Node.Cpp.zeros 4]
 
 /-- The variables of the program, and its texts. -/

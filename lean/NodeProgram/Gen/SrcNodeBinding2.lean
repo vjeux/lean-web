@@ -26,13 +26,13 @@ import NodeProgram.Gen.SrcTimers
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.SrcAsyncWrap7
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.SrcNodeLocks2
 import NodeProgram.Gen.SrcModuleWrap2
+import NodeProgram.Gen.SrcNodeBuiltins2
 import NodeProgram.Gen.SrcNodePerf2
 import NodeProgram.Gen.SrcNodeI18n2
 import NodeProgram.Gen.SrcNodeHttpParser2
@@ -51,6 +51,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::binding::CreateInternalBindingTemplates`, src/node_binding.cc:975 :0 -/
 def node.binding.CreateInternalBindingTemplates.from_0 (outside : Outside) (through : Through) (isolate_data' : Ptr) (templ'17 : Ptr) : M Unit := do
@@ -371,13 +373,13 @@ def node.binding.GetLinkedBinding.loop_1062 (outside : Outside) (through : Throu
 def node.binding.GetLinkedBinding.from_1068 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (module_name_v : Ptr) (name : Ptr) (mod₀ : Ptr) : M Unit := do
   let mut mod : Ptr := mod₀
   if (mod == Ptr.null) then -- :1068
-    let t24 : Ptr ← load Ptr (Ptr.to 10582 0) -- :1069
+    let t24 : Ptr ← load Ptr (Ptr.to 10759 0) -- :1069
     let t25 : Ptr ← node.binding.FindModule outside through t24 name (cast Int32 k.NM_F_LINKED)
     let t26 : Ptr := t25
     mod := t26
   if (mod == Ptr.null) then -- :1071
     let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1072
-    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 10590 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 10767 0)
     node.THROW_ERR_INVALID_MODULE_2 outside through env t27 module_name_v
     node.Utf8Value.end_Utf8Value module_name_v
     return ()
@@ -431,7 +433,7 @@ def node.binding.GetLinkedBinding.from_1068 (outside : Outside) (through : Throu
       through.byPointer_Ptr_Ptr_Ptr_Unit t46 t47 t48 t50
     else
       let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1088
-      std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 10591 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 10768 0)
       node.THROW_ERR_INVALID_MODULE outside through env t51
       node.Utf8Value.end_Utf8Value module_name_v
       return ()
@@ -470,13 +472,13 @@ def node.binding.GetLinkedBinding (outside : Outside) (through : Through) (args 
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsString t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 10588 0)
+    let t5 : Bool ← load Bool (Ptr.to 10765 0)
     if !t5 then
-      store ((Ptr.to 10586 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10587 0)
-      store ((Ptr.to 10586 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 10586 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10589 0)
-      store (Ptr.to 10588 0) true
-    node.Assert outside through (Ptr.to 10586 0)
+      store ((Ptr.to 10763 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10764 0)
+      store ((Ptr.to 10763 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 10763 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10766 0)
+      store (Ptr.to 10765 0) true
+    node.Assert outside through (Ptr.to 10763 0)
     stop (.check "line 1046")
   let module_name : Ptr ← alloc size_of_v8_Local_String -- :1048
   let t6 : Ptr ← alloc size_of_v8_Local_Value
@@ -520,25 +522,25 @@ def node.binding.GetLinkedBinding (outside : Outside) (through : Through) (args 
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_16 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t49 : Int32 ← Library.strcmp mod_name' (Ptr.to 10619 0)
+  let t49 : Int32 ← Library.strcmp mod_name' (Ptr.to 10796 0)
   if (t49 == (0 : Int32)) then
     let t50 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.timers_binding_template t50 isolate_data'
     let t51 : Ptr ← v8.Local_ObjectTemplate.operatorIs_360_2 templ t50
   else
-    let t52 : Int32 ← Library.strcmp mod_name' (Ptr.to 8421 0)
+    let t52 : Int32 ← Library.strcmp mod_name' (Ptr.to 8425 0)
     if (t52 == (0 : Int32)) then
       let t53 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
       node.IsolateData.url_binding_template t53 isolate_data'
       let t54 : Ptr ← v8.Local_ObjectTemplate.operatorIs_360_2 templ t53
     else
-      let t55 : Int32 ← Library.strcmp mod_name' (Ptr.to 10620 0)
+      let t55 : Int32 ← Library.strcmp mod_name' (Ptr.to 10797 0)
       if (t55 == (0 : Int32)) then
         let t56 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
         node.IsolateData.worker_binding_template t56 isolate_data'
         let t57 : Ptr ← v8.Local_ObjectTemplate.operatorIs_360_2 templ t56
       else
-        let t58 : Int32 ← Library.strcmp mod_name' (Ptr.to 10621 0)
+        let t58 : Int32 ← Library.strcmp mod_name' (Ptr.to 10798 0)
         if (t58 == (0 : Int32)) then
           let t59 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
           node.IsolateData.icu_binding_template t59 isolate_data'
@@ -551,7 +553,7 @@ def node.binding.GetInternalBindingExportObject.part_999_16 (isolate_data' : Ptr
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_15 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t46 : Int32 ← Library.strcmp mod_name' (Ptr.to 10618 0)
+  let t46 : Int32 ← Library.strcmp mod_name' (Ptr.to 10795 0)
   if (t46 == (0 : Int32)) then
     let t47 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.process_methods_binding_template t47 isolate_data'
@@ -562,7 +564,7 @@ def node.binding.GetInternalBindingExportObject.part_999_15 (isolate_data' : Ptr
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_14 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t43 : Int32 ← Library.strcmp mod_name' (Ptr.to 10617 0)
+  let t43 : Int32 ← Library.strcmp mod_name' (Ptr.to 10794 0)
   if (t43 == (0 : Int32)) then
     let t44 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.performance_binding_template t44 isolate_data'
@@ -573,7 +575,7 @@ def node.binding.GetInternalBindingExportObject.part_999_14 (isolate_data' : Ptr
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_13 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t40 : Int32 ← Library.strcmp mod_name' (Ptr.to 10308 0)
+  let t40 : Int32 ← Library.strcmp mod_name' (Ptr.to 10485 0)
   if (t40 == (0 : Int32)) then
     let t41 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.module_wrap_binding_template t41 isolate_data'
@@ -584,7 +586,7 @@ def node.binding.GetInternalBindingExportObject.part_999_13 (isolate_data' : Ptr
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_12 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t37 : Int32 ← Library.strcmp mod_name' (Ptr.to 10616 0)
+  let t37 : Int32 ← Library.strcmp mod_name' (Ptr.to 10793 0)
   if (t37 == (0 : Int32)) then
     let t38 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.modules_binding_template t38 isolate_data'
@@ -595,7 +597,7 @@ def node.binding.GetInternalBindingExportObject.part_999_12 (isolate_data' : Ptr
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_11 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t34 : Int32 ← Library.strcmp mod_name' (Ptr.to 10615 0)
+  let t34 : Int32 ← Library.strcmp mod_name' (Ptr.to 10792 0)
   if (t34 == (0 : Int32)) then
     let t35 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.mksnapshot_binding_template t35 isolate_data'
@@ -606,7 +608,7 @@ def node.binding.GetInternalBindingExportObject.part_999_11 (isolate_data' : Ptr
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_10 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t31 : Int32 ← Library.strcmp mod_name' (Ptr.to 10614 0)
+  let t31 : Int32 ← Library.strcmp mod_name' (Ptr.to 10791 0)
   if (t31 == (0 : Int32)) then
     let t32 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.messaging_binding_template t32 isolate_data'
@@ -617,7 +619,7 @@ def node.binding.GetInternalBindingExportObject.part_999_10 (isolate_data' : Ptr
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_9 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t28 : Int32 ← Library.strcmp mod_name' (Ptr.to 10613 0)
+  let t28 : Int32 ← Library.strcmp mod_name' (Ptr.to 10790 0)
   if (t28 == (0 : Int32)) then
     let t29 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.locks_binding_template t29 isolate_data'
@@ -628,7 +630,7 @@ def node.binding.GetInternalBindingExportObject.part_999_9 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_8 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t25 : Int32 ← Library.strcmp mod_name' (Ptr.to 10612 0)
+  let t25 : Int32 ← Library.strcmp mod_name' (Ptr.to 10789 0)
   if (t25 == (0 : Int32)) then
     let t26 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.http_parser_binding_template t26 isolate_data'
@@ -639,7 +641,7 @@ def node.binding.GetInternalBindingExportObject.part_999_8 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_7 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t22 : Int32 ← Library.strcmp mod_name' (Ptr.to 10611 0)
+  let t22 : Int32 ← Library.strcmp mod_name' (Ptr.to 10788 0)
   if (t22 == (0 : Int32)) then
     let t23 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.fs_dir_binding_template t23 isolate_data'
@@ -650,7 +652,7 @@ def node.binding.GetInternalBindingExportObject.part_999_7 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_6 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t19 : Int32 ← Library.strcmp mod_name' (Ptr.to 10610 0)
+  let t19 : Int32 ← Library.strcmp mod_name' (Ptr.to 10787 0)
   if (t19 == (0 : Int32)) then
     let t20 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.fs_binding_template t20 isolate_data'
@@ -661,7 +663,7 @@ def node.binding.GetInternalBindingExportObject.part_999_6 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_5 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t16 : Int32 ← Library.strcmp mod_name' (Ptr.to 7608 0)
+  let t16 : Int32 ← Library.strcmp mod_name' (Ptr.to 7612 0)
   if (t16 == (0 : Int32)) then
     let t17 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.encoding_binding_binding_template t17 isolate_data'
@@ -672,7 +674,7 @@ def node.binding.GetInternalBindingExportObject.part_999_5 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_4 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t13 : Int32 ← Library.strcmp mod_name' (Ptr.to 10609 0)
+  let t13 : Int32 ← Library.strcmp mod_name' (Ptr.to 10786 0)
   if (t13 == (0 : Int32)) then
     let t14 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.diagnostics_channel_binding_template t14 isolate_data'
@@ -683,7 +685,7 @@ def node.binding.GetInternalBindingExportObject.part_999_4 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_3 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t10 : Int32 ← Library.strcmp mod_name' (Ptr.to 10608 0)
+  let t10 : Int32 ← Library.strcmp mod_name' (Ptr.to 10785 0)
   if (t10 == (0 : Int32)) then
     let t11 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.contextify_binding_template t11 isolate_data'
@@ -694,7 +696,7 @@ def node.binding.GetInternalBindingExportObject.part_999_3 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999_2 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t7 : Int32 ← Library.strcmp mod_name' (Ptr.to 10607 0)
+  let t7 : Int32 ← Library.strcmp mod_name' (Ptr.to 10784 0)
   if (t7 == (0 : Int32)) then
     let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.builtins_binding_template t8 isolate_data'
@@ -705,7 +707,7 @@ def node.binding.GetInternalBindingExportObject.part_999_2 (isolate_data' : Ptr)
 
 /-- `node::binding::GetInternalBindingExportObject`, src/node_binding.cc:988 :999 -/
 def node.binding.GetInternalBindingExportObject.part_999 (isolate_data' : Ptr) (mod_name' : Ptr) (templ : Ptr) : M Unit := do
-  let t4 : Int32 ← Library.strcmp mod_name' (Ptr.to 10606 0)
+  let t4 : Int32 ← Library.strcmp mod_name' (Ptr.to 10783 0)
   if (t4 == (0 : Int32)) then
     let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.blob_binding_template t5 isolate_data'
@@ -720,7 +722,7 @@ def node.binding.GetInternalBindingExportObject (outside : Outside) (result : Pt
   let mut mod_name' : Ptr := mod_name
   let templ : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :991
   v8.Local_ObjectTemplate.Local_371 templ
-  let t1 : Int32 ← Library.strcmp mod_name' (Ptr.to 1747 0) -- :997
+  let t1 : Int32 ← Library.strcmp mod_name' (Ptr.to 1751 0) -- :997
   if (t1 == (0 : Int32)) then
     let t2 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     node.IsolateData.async_wrap_binding_template t2 isolate_data'
@@ -752,23 +754,23 @@ def node.binding.InitInternalBinding (outside : Outside) (through : Through) (re
   node.binding.GetInternalBindingExportObject outside exports t2 t3 t4
   let t5 : Ptr ← load Ptr (mod' +ₚ at_node_node_module_nm_register_func) -- :1013
   if (!(t5 == Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 10600 0)
+    let t6 : Bool ← load Bool (Ptr.to 10777 0)
     if !t6 then
-      store ((Ptr.to 10597 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10598 0)
-      store ((Ptr.to 10597 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10599 0)
-      store ((Ptr.to 10597 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10601 0)
-      store (Ptr.to 10600 0) true
-    node.Assert outside through (Ptr.to 10597 0)
+      store ((Ptr.to 10774 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10775 0)
+      store ((Ptr.to 10774 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10776 0)
+      store ((Ptr.to 10774 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10778 0)
+      store (Ptr.to 10777 0) true
+    node.Assert outside through (Ptr.to 10774 0)
     stop (.check "line 1013")
   let t7 : Ptr ← load Ptr (mod' +ₚ at_node_node_module_nm_context_register_func) -- :1014
   if (!(t7 != Ptr.null)) then
-    let t8 : Bool ← load Bool (Ptr.to 10605 0)
+    let t8 : Bool ← load Bool (Ptr.to 10782 0)
     if !t8 then
-      store ((Ptr.to 10602 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10603 0)
-      store ((Ptr.to 10602 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10604 0)
-      store ((Ptr.to 10602 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10601 0)
-      store (Ptr.to 10605 0) true
-    node.Assert outside through (Ptr.to 10602 0)
+      store ((Ptr.to 10779 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10780 0)
+      store ((Ptr.to 10779 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10781 0)
+      store ((Ptr.to 10779 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10778 0)
+      store (Ptr.to 10782 0) true
+    node.Assert outside through (Ptr.to 10779 0)
     stop (.check "line 1014")
   let unused : Ptr ← alloc size_of_v8_Local_Value -- :1015
   let t9 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -803,13 +805,13 @@ def node.binding.GetInternalBinding (outside : Outside) (through : Through) (arg
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 10594 0)
+    let t6 : Bool ← load Bool (Ptr.to 10771 0)
     if !t6 then
-      store ((Ptr.to 10592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10593 0)
-      store ((Ptr.to 10592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 10592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10595 0)
-      store (Ptr.to 10594 0) true
-    node.Assert outside through (Ptr.to 10592 0)
+      store ((Ptr.to 10769 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10770 0)
+      store ((Ptr.to 10769 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 10769 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10772 0)
+      store (Ptr.to 10771 0) true
+    node.Assert outside through (Ptr.to 10769 0)
     stop (.check "line 1026")
   let module_ : Ptr ← alloc size_of_v8_Local_String -- :1028
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -824,7 +826,7 @@ def node.binding.GetInternalBinding (outside : Outside) (through : Through) (arg
   let exports : Ptr ← alloc size_of_v8_Local_Object -- :1030
   v8.Local_Object.Local_371 exports
   let mod : Ptr ← alloc 8 -- :1032
-  let t10 : Ptr ← load Ptr (Ptr.to 10581 0)
+  let t10 : Ptr ← load Ptr (Ptr.to 10758 0)
   let t11 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 module_v
   let t12 : Ptr ← node.binding.FindModule outside through t10 t11 (cast Int32 k.NM_F_INTERNAL)
   store mod t12
@@ -834,11 +836,11 @@ def node.binding.GetInternalBinding (outside : Outside) (through : Through) (arg
     let t15 : Ptr ← load Ptr mod
     node.binding.InitInternalBinding outside through t14 realm t15
     let t16 : Ptr ← v8.Local_Object.operatorIs_360_2 exports t14
-    let t17 : Ptr ← alloc size_of_std_pair_21 -- :1035
+    let t17 : Ptr ← alloc size_of_std_pair_22 -- :1035
     std.set.insert_745 t17 (realm +ₚ at_node_Realm_internal_bindings) mod
   else
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1037
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10596 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10773 0)
     node.THROW_ERR_INVALID_MODULE_4 outside through isolate t18 module_v
     node.Utf8Value.end_Utf8Value module_v
     outside.v8.v8_HandleScope_end_HandleScope scope

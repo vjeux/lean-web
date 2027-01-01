@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::DelayedTaskScheduler`, src/node_platform.cc:107 -/
 def WorkerThreadsTaskRunner.DelayedTaskScheduler.DelayedTaskScheduler_107 (outside : Outside) (through : Through) (this : Ptr) (tasks : Ptr) : M Unit := do
   let mut tasks' : Ptr := tasks
@@ -77,7 +79,7 @@ def node.PerIsolatePlatformData.FlushForegroundTasksInternal.loop_662 (outside :
     let t12 : Ptr ← std.unique_ptr.operatorMinusMore delayed
     let t13 : Int32 ← uv_timer_init t11 (t12 +ₚ at_node_DelayedTask_timer)
     let t14 : Ptr ← std.unique_ptr.operatorMinusMore delayed -- :670
-    let t15 : Int32 ← uv_timer_start through (t14 +ₚ at_node_DelayedTask_timer) (Ptr.code 1614) delay_millis (cast UInt64 (0 : Int32))
+    let t15 : Int32 ← uv_timer_start through (t14 +ₚ at_node_DelayedTask_timer) (Ptr.code 1647) delay_millis (cast UInt64 (0 : Int32))
     let t16 : Ptr ← std.unique_ptr.operatorMinusMore delayed -- :671
     uv_unref (t16 +ₚ at_node_DelayedTask_timer)
     let t17 : UInt32 ← load UInt32 (this +ₚ at_node_PerIsolatePlatformData_uv_handle_count) -- :672
@@ -120,13 +122,13 @@ def node.NodePlatform.AddIsolateFinishedCallback (outside : Outside) (through : 
   let t3 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :548
   let t4 : Bool ← std.shared_ptr_Data.operator_bool ((t3 +ₚ at_std_pair_second_18) +ₚ at_std_pair_second_17)
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 17115 0)
+    let t5 : Bool ← load Bool (Ptr.to 17281 0)
     if !t5 then
-      store ((Ptr.to 17112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17113 0)
-      store ((Ptr.to 17112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17114 0)
-      store ((Ptr.to 17112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17116 0)
-      store (Ptr.to 17115 0) true
-    node.Assert outside through (Ptr.to 17112 0)
+      store ((Ptr.to 17278 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17279 0)
+      store ((Ptr.to 17278 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17280 0)
+      store ((Ptr.to 17278 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17282 0)
+      store (Ptr.to 17281 0) true
+    node.Assert outside through (Ptr.to 17278 0)
     stop (.check "line 548")
   let t6 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :549
   let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore ((t6 +ₚ at_std_pair_second_18) +ₚ at_std_pair_second_17)
@@ -146,30 +148,30 @@ def DelayedTaskScheduler.ScheduleTask.Run (outside : Outside) (through : Through
   let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get timer
   let t6 : Int32 ← uv_timer_init (t4 +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_loop) t5
   if (!((0 : Int32) == t6)) then
-    let t7 : Bool ← load Bool (Ptr.to 17160 0)
+    let t7 : Bool ← load Bool (Ptr.to 17326 0)
     if !t7 then
-      store ((Ptr.to 17157 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17158 0)
-      store ((Ptr.to 17157 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17159 0)
-      store ((Ptr.to 17157 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17161 0)
-      store (Ptr.to 17160 0) true
-    node.Assert outside through (Ptr.to 17157 0)
+      store ((Ptr.to 17323 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17324 0)
+      store ((Ptr.to 17323 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17325 0)
+      store ((Ptr.to 17323 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17327 0)
+      store (Ptr.to 17326 0) true
+    node.Assert outside through (Ptr.to 17323 0)
     stop (.check "line 207")
   let t8 : Ptr ← std.unique_ptr.release (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) -- :208
   let t9 : Ptr ← std.unique_ptr.operatorMinusMore timer
   let t10 : Ptr := t8
   store (t9 +ₚ at_uv_timer_s_data) t10
   let t11 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get timer -- :209
-  let t12 : Int32 ← uv_timer_start through t11 (Ptr.code 1624) delay_millis (cast UInt64 (0 : Int32))
+  let t12 : Int32 ← uv_timer_start through t11 (Ptr.code 1657) delay_millis (cast UInt64 (0 : Int32))
   if (!((0 : Int32) == t12)) then
-    let t13 : Bool ← load Bool (Ptr.to 17165 0)
+    let t13 : Bool ← load Bool (Ptr.to 17331 0)
     if !t13 then
-      store ((Ptr.to 17162 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17163 0)
-      store ((Ptr.to 17162 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17164 0)
-      store ((Ptr.to 17162 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17161 0)
-      store (Ptr.to 17165 0) true
-    node.Assert outside through (Ptr.to 17162 0)
+      store ((Ptr.to 17328 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17329 0)
+      store ((Ptr.to 17328 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17330 0)
+      store ((Ptr.to 17328 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17327 0)
+      store (Ptr.to 17331 0) true
+    node.Assert outside through (Ptr.to 17328 0)
     stop (.check "line 209")
-  let t14 : Ptr ← alloc size_of_std_pair_35 -- :210
+  let t14 : Ptr ← alloc size_of_std_pair_36 -- :210
   let t15 : Ptr ← load Ptr (this +ₚ at_DelayedTaskScheduler_ScheduleTask_scheduler)
   let t16 : Ptr ← alloc 8
   let t17 : Ptr ← std.unique_ptr.release timer

@@ -35,6 +35,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::InternalCallbackScope::Close`, src/api/callback.cc:166 :235 -/
 def node.InternalCallbackScope.Close.from_235 (outside : Outside) (through : Through) (this : Ptr) (perform_stopping_check : Ptr) (isolate : Ptr) (idle : Ptr) (tick_info : Ptr) (weakref_cleanup : Ptr) (context : Ptr) : M Unit := do
   let t67 : Bool ← node.TickInfo.has_tick_scheduled tick_info -- :235
@@ -306,7 +308,7 @@ def node.InternalCallbackScope.InternalCallbackScope_70 (outside : Outside) (thr
   let isolate : Ptr ← alloc 8 -- :100
   let t15 : Ptr ← node.Environment.isolate env'
   store isolate t15
-  let t16 : Ptr ← (pure (Ptr.to 7613 0)) -- :101
+  let t16 : Ptr ← (pure (Ptr.to 7617 0)) -- :101
   let t17 : Int32 ← load Int32 t16
   if (decide (t17 > (0 : Int32))) then
     let t18 : Ptr ← std.optional.emplace_765 outside (this +ₚ at_node_InternalCallbackScope_allow_js) isolate

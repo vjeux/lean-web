@@ -32,6 +32,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::LegacyTracingAgent::CreateTraceConfig`, src/tracing/agent_legacy.cc:223 -/
 def tracing.LegacyTracingAgent.CreateTraceConfig (outside : Outside) (this : Ptr) : M Ptr := do
   let t1 : Bool ← std.unordered_map.empty (this +ₚ at_tracing_LegacyTracingAgent_categories) -- :224
@@ -127,7 +129,7 @@ def tracing.LegacyTracingAgent.Disconnect (outside : Outside) (through : Through
 
 /-- `node::tracing::LegacyTracingAgent::~LegacyTracingAgent`, src/tracing/agent_legacy.cc:111 -/
 def tracing.LegacyTracingAgent.end_LegacyTracingAgent (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3026)
+  store this (Ptr.code 3065)
   through.virtual_ZN4node7tracing18LegacyTracingAgent11StopTracingEv this -- :112
   std.unordered_map.clear_8 (this +ₚ at_tracing_LegacyTracingAgent_categories) -- :114
   std.unordered_map.clear_9 through (this +ₚ at_tracing_LegacyTracingAgent_writers) -- :115
@@ -135,42 +137,42 @@ def tracing.LegacyTracingAgent.end_LegacyTracingAgent (outside : Outside) (throu
   uv_close outside through (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_async) Ptr.null -- :119
   let t1 : Int32 ← uv_run outside through (this +ₚ at_tracing_LegacyTracingAgent_tracing_loop) k.UV_RUN_ONCE_2 -- :120
   node.CheckedUvLoopClose outside through (this +ₚ at_tracing_LegacyTracingAgent_tracing_loop) -- :121
-  std.unique_ptr.end_unique_ptr_231 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
+  std.unique_ptr.end_unique_ptr_234 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
   tracing.AgentWriterHandle.end_AgentWriterHandle through (this +ₚ at_tracing_LegacyTracingAgent_tracing_file_writer)
   std.list_unique_ptr_allocator.end_list_3 outside (this +ₚ at_tracing_LegacyTracingAgent_metadata_events)
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_tracing_LegacyTracingAgent_metadata_events_mutex)
   std.set.end_set_2 (this +ₚ at_tracing_LegacyTracingAgent_to_be_initialized)
   node.ConditionVariableBase_LibuvMutexTraits.end_ConditionVariableBase outside (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_condvar)
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_mutex)
-  std.unique_ptr.end_unique_ptr_232 through (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller)
+  std.unique_ptr.end_unique_ptr_235 through (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller)
   std.unordered_map.end_unordered_map_38 through (this +ₚ at_tracing_LegacyTracingAgent_writers)
   std.unordered_map.end_unordered_map_39 (this +ₚ at_tracing_LegacyTracingAgent_categories)
   tracing.Agent.end_Agent this
 
 /-- `node::tracing::NodeTraceStateObserver::OnTraceEnabled`, src/tracing/agent_legacy.cc:59 :62 -/
 def tracing.NodeTraceStateObserver.OnTraceEnabled.part_62 (outside : Outside) (through : Through) (title : Ptr) : M Unit := do
-  let t2 : Bool ← load Bool (Ptr.to 21988 0) -- :62
+  let t2 : Bool ← load Bool (Ptr.to 22152 0) -- :62
   if !t2 then
-    std.atomic_long.atomic_241 (Ptr.to 21987 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 21988 0) true
+    std.atomic_long.atomic_241 (Ptr.to 22151 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 22152 0) true
   let mut trace_event_unique_category_group_enabled63 : Ptr := (default : Ptr)
   let t3 : UInt32 ← std.memory_order_seq_cst_50
-  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 21987 0) t3
+  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 22151 0) t3
   let t5 : Ptr := (pointerOf (cast UInt64 t4))
   trace_event_unique_category_group_enabled63 := t5
   if (!(trace_event_unique_category_group_enabled63 != Ptr.null)) then
-    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17168 0)
+    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17334 0)
     let t7 : Ptr := t6
     trace_event_unique_category_group_enabled63 := t7
     let t8 : UInt64 ← numberOf trace_event_unique_category_group_enabled63
     let t9 : UInt32 ← std.memory_order_seq_cst_50
-    std.atomic_base_long_0.store__57 (Ptr.to 21987 0) (cast Int64 t8) t9
+    std.atomic_base_long_0.store__57 (Ptr.to 22151 0) (cast Int64 t8) t9
   let t10 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled63
   if (isTrue ((cast Int32 t10) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t11 : Ptr ← alloc size_of_node_tracing_TraceStringWithCopy
     let t12 : Ptr ← std.basic_string_char_char_traits_allocator.c_str title
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t11 t12
-    node.tracing.AddMetadataEvent_3 outside through trace_event_unique_category_group_enabled63 (Ptr.to 17375 0) (Ptr.to 2074 0) t11
+    node.tracing.AddMetadataEvent_3 outside through trace_event_unique_category_group_enabled63 (Ptr.to 17541 0) (Ptr.to 2078 0) t11
   return ()
 
 end NodeProgram.Gen

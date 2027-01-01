@@ -12,40 +12,42 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::variant::~variant`, variant:1237 -/
 def std.variant.end_variant (this : Ptr) : M Unit := do
-  Std.VariantOf.finish (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) this
+  Std.VariantOf.finish (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) this
 
 /-- `std::variant::operator=`, variant:1248 -/
 def std.variant.operatorIs_1248_4 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.VariantOf.assignValue (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) (made_at := 1) (isDirect := true) (make := fun p => Std.made_321 p a0) (assign_value := fun p => Std.assigned_40 p a0) this a0)
+  return (← Std.VariantOf.assignValue (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) (made_at := 1) (isDirect := true) (make := fun p => Std.made_329 p a0) (assign_value := fun p => Std.assigned_40 p a0) this a0)
 
 /-- `std::variant::operator=`, variant:1248 -/
 def std.variant.operatorIs_1248_5 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.VariantOf.assignValue (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) (made_at := 0) (isDirect := true) (make := fun p => Std.made_322 p a0) (assign_value := fun p => Std.assigned_41 p a0) this a0)
+  return (← Std.VariantOf.assignValue (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) (made_at := 0) (isDirect := true) (make := fun p => Std.made_330 p a0) (assign_value := fun p => Std.assigned_41 p a0) this a0)
 
 /-- `std::variant::operator=`, variant:1239 -/
 def std.variant.operatorIs_1239_2 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.VariantOf.assign (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) (areDirect := [true, true]) this a0)
+  return (← Std.VariantOf.assign (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) (areDirect := [true, true]) this a0)
 
 /-- `std::variant::operator=`, variant:1240 -/
 def std.variant.operatorIs_1240 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.VariantOf.assignMoved (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) this a0)
+  return (← Std.VariantOf.assignMoved (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) this a0)
 
 /-- `std::variant::variant`, variant:1184 -/
 def std.variant.variant_1184_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.VariantOf.ofVariant (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) this a0
+  Std.VariantOf.ofVariant (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) this a0
 
 /-- `std::variant::variant`, variant:1185 -/
 def std.variant.variant_1185 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.VariantOf.ofMoved (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) this a0
+  Std.VariantOf.ofMoved (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) this a0
 
 /-- `std::variant::variant`, variant:1194 -/
 def std.variant.variant_1194_9 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.VariantOf.ofValue (indexAt := 360) (made_at := 1) (make := fun p => Std.made_326 p a0) this a0
+  Std.VariantOf.ofValue (indexAt := 360) (made_at := 1) (make := fun p => Std.made_334 p a0) this a0
 
 /-- `std::variant::operator=`, variant:1248 -/
 def std.variant.operatorIs_1248_6 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.VariantOf.assignValue (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) (made_at := 0) (isDirect := true) (make := fun p => Std.made_327 p a0) (assign_value := fun p => Std.assigned_45 p a0) this a0)
+  return (← Std.VariantOf.assignValue (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) (made_at := 0) (isDirect := true) (make := fun p => Std.made_335 p a0) (assign_value := fun p => Std.assigned_45 p a0) this a0)
 
 end NodeProgram.Gen

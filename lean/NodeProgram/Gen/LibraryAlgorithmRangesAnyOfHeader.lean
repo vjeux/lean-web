@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::__any_of::operator()`, __algorithm/ranges_any_of.h:47 -/
 def ranges.any_of.operatorCall_47 (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Bool := do
-  return (← Std.Algorithm.anyOfIn (Range_ := Std.Table.whole) (Pred := Std.called_232) this a0 a1 a2)
+  return (← Std.Algorithm.anyOfIn (Range_ := Std.Table.whole) (Pred := Std.called_240) this a0 a1 a2)
 
 end NodeProgram.Gen

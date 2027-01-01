@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::deque::clear`, deque:2522 -/
 def std.deque.clear (this : Ptr) : M Unit := do
   Std.Deque.clear (Tp := element_node_crypto_unnamed_FipsIndicatorEvent) this

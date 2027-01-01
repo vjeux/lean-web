@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::__reverse::operator()`, __algorithm/ranges_reverse.h:63 -/
 def ranges.reverse.operatorCall_63 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Algorithm.reverseIn (Range_ := Std.Vector.whole 32) (Value := element_std_basic_string_char_char_traits_allocator_48) result this a0

@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs::FSReqWrapSync::~FSReqWrapSync`, src/node_file.h:485 -/
 def fs.FSReqWrapSync.end_FSReqWrapSync (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   uv_fs_req_cleanup outside through (this +ₚ at_fs_FSReqWrapSync_req) -- :485

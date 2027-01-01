@@ -19,7 +19,6 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.DepsUvSrcUnixCore3
 import NodeProgram.Gen.DepsUvSrcUnixLinux3
 import NodeProgram.Gen.SrcUtilHeader4
-import NodeProgram.Gen.DepsUvSrcUnixLinux4
 import NodeProgram.Gen.DepsUvSrcUvCommon3
 import NodeProgram.Gen.SrcApiEncoding2
 import NodeProgram.Gen.SrcEnvInlHeader5
@@ -33,9 +32,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_os`, src/node_os.cc:478 -/
 def register_os : M Unit := do
-  node.node_module_register (Ptr.to 16890 0) -- :478
+  node.node_module_register (Ptr.to 17056 0) -- :478
 
 /-- `node::os::FastGetAvailableParallelism`, src/node_os.cc:417 -/
 def node.os.FastGetAvailableParallelism (outside : Outside) (receiver : Ptr) : M UInt32 := do
@@ -56,26 +57,26 @@ def node.os.GetPriority (outside : Outside) (through : Through) (args : Ptr) : M
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :396
   if (!(t2 == (2 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 16907 0)
+    let t3 : Bool ← load Bool (Ptr.to 17073 0)
     if !t3 then
-      store ((Ptr.to 16905 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16906 0)
-      store ((Ptr.to 16905 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
-      store ((Ptr.to 16905 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16908 0)
-      store (Ptr.to 16907 0) true
-    node.Assert outside through (Ptr.to 16905 0)
+      store ((Ptr.to 17071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17072 0)
+      store ((Ptr.to 17071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1861 0)
+      store ((Ptr.to 17071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17074 0)
+      store (Ptr.to 17073 0) true
+    node.Assert outside through (Ptr.to 17071 0)
     stop (.check "line 396")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :397
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsInt32 t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 16911 0)
+    let t7 : Bool ← load Bool (Ptr.to 17077 0)
     if !t7 then
-      store ((Ptr.to 16909 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16910 0)
-      store ((Ptr.to 16909 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 16909 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16908 0)
-      store (Ptr.to 16911 0) true
-    node.Assert outside through (Ptr.to 16909 0)
+      store ((Ptr.to 17075 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17076 0)
+      store ((Ptr.to 17075 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 17075 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17074 0)
+      store (Ptr.to 17077 0) true
+    node.Assert outside through (Ptr.to 17075 0)
     stop (.check "line 397")
   let t8 : Ptr ← alloc size_of_v8_Local_Int32 -- :399
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -93,18 +94,18 @@ def node.os.GetPriority (outside : Outside) (through : Through) (args : Ptr) : M
     let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
     let t15 : Bool ← outside.v8.v8_Value_IsObject t14
     if (!t15) then
-      let t16 : Bool ← load Bool (Ptr.to 16914 0)
+      let t16 : Bool ← load Bool (Ptr.to 17080 0)
       if !t16 then
-        store ((Ptr.to 16912 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16913 0)
-        store ((Ptr.to 16912 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5085 0)
-        store ((Ptr.to 16912 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16908 0)
-        store (Ptr.to 16914 0) true
-      node.Assert outside through (Ptr.to 16912 0)
+        store ((Ptr.to 17078 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17079 0)
+        store ((Ptr.to 17078 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5089 0)
+        store ((Ptr.to 17078 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17074 0)
+        store (Ptr.to 17080 0) true
+      node.Assert outside through (Ptr.to 17078 0)
       stop (.check "line 404")
     let t17 : Ptr ← alloc size_of_v8_Maybe_void -- :405
     let t18 : Ptr ← alloc size_of_v8_Local_Value
     outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (1 : Int32)
-    node.Environment.CollectUVExceptionInfo outside through t17 env t18 err (Ptr.to 16915 0) Ptr.null Ptr.null Ptr.null
+    node.Environment.CollectUVExceptionInfo outside through t17 env t18 err (Ptr.to 17081 0) Ptr.null Ptr.null Ptr.null
     node.USE_19 t17
     return () -- :406
   let t19 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :409
@@ -119,18 +120,18 @@ def node.os.SetPriority.part_382 (outside : Outside) (through : Through) (args :
   let t22 : Ptr ← v8.Local_Value.operatorMinusMore t21
   let t23 : Bool ← outside.v8.v8_Value_IsObject t22
   if (!t23) then
-    let t24 : Bool ← load Bool (Ptr.to 16928 0)
+    let t24 : Bool ← load Bool (Ptr.to 17094 0)
     if !t24 then
-      store ((Ptr.to 16926 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16927 0)
-      store ((Ptr.to 16926 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
-      store ((Ptr.to 16926 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16919 0)
-      store (Ptr.to 16928 0) true
-    node.Assert outside through (Ptr.to 16926 0)
+      store ((Ptr.to 17092 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17093 0)
+      store ((Ptr.to 17092 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3032 0)
+      store ((Ptr.to 17092 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17085 0)
+      store (Ptr.to 17094 0) true
+    node.Assert outside through (Ptr.to 17092 0)
     stop (.check "line 382")
   let t25 : Ptr ← alloc size_of_v8_Maybe_void -- :383
   let t26 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t26 args (2 : Int32)
-  node.Environment.CollectUVExceptionInfo outside through t25 env t26 err (Ptr.to 16929 0) Ptr.null Ptr.null Ptr.null
+  node.Environment.CollectUVExceptionInfo outside through t25 env t26 err (Ptr.to 17095 0) Ptr.null Ptr.null Ptr.null
   let t27 : Bool ← v8.Maybe_void.IsNothing t25
   if t27 then
     return some () -- :385
@@ -142,39 +143,39 @@ def node.os.SetPriority (outside : Outside) (through : Through) (args : Ptr) : M
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :373
   if (!(t2 == (3 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 16918 0)
+    let t3 : Bool ← load Bool (Ptr.to 17084 0)
     if !t3 then
-      store ((Ptr.to 16916 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16917 0)
-      store ((Ptr.to 16916 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2111 0)
-      store ((Ptr.to 16916 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16919 0)
-      store (Ptr.to 16918 0) true
-    node.Assert outside through (Ptr.to 16916 0)
+      store ((Ptr.to 17082 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17083 0)
+      store ((Ptr.to 17082 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
+      store ((Ptr.to 17082 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17085 0)
+      store (Ptr.to 17084 0) true
+    node.Assert outside through (Ptr.to 17082 0)
     stop (.check "line 373")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :374
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsInt32 t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 16922 0)
+    let t7 : Bool ← load Bool (Ptr.to 17088 0)
     if !t7 then
-      store ((Ptr.to 16920 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16921 0)
-      store ((Ptr.to 16920 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 16920 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16919 0)
-      store (Ptr.to 16922 0) true
-    node.Assert outside through (Ptr.to 16920 0)
+      store ((Ptr.to 17086 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17087 0)
+      store ((Ptr.to 17086 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 17086 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17085 0)
+      store (Ptr.to 17088 0) true
+    node.Assert outside through (Ptr.to 17086 0)
     stop (.check "line 374")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :375
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (1 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 16925 0)
+    let t11 : Bool ← load Bool (Ptr.to 17091 0)
     if !t11 then
-      store ((Ptr.to 16923 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16924 0)
-      store ((Ptr.to 16923 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 16923 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16919 0)
-      store (Ptr.to 16925 0) true
-    node.Assert outside through (Ptr.to 16923 0)
+      store ((Ptr.to 17089 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17090 0)
+      store ((Ptr.to 17089 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 17089 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17085 0)
+      store (Ptr.to 17091 0) true
+    node.Assert outside through (Ptr.to 17089 0)
     stop (.check "line 375")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :377
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -343,20 +344,20 @@ def node.os.GetUserInfo (outside : Outside) (through : Through) (args : Ptr) : M
   if (isTrue err) then
     let t17 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :318
     if (!(decide (t17 ≥ (2 : Int32)))) then
-      let t18 : Bool ← load Bool (Ptr.to 16932 0)
+      let t18 : Bool ← load Bool (Ptr.to 17098 0)
       if !t18 then
-        store ((Ptr.to 16930 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16931 0)
-        store ((Ptr.to 16930 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5668 0)
-        store ((Ptr.to 16930 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16933 0)
-        store (Ptr.to 16932 0) true
-      node.Assert outside through (Ptr.to 16930 0)
+        store ((Ptr.to 17096 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17097 0)
+        store ((Ptr.to 17096 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5672 0)
+        store ((Ptr.to 17096 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17099 0)
+        store (Ptr.to 17098 0) true
+      node.Assert outside through (Ptr.to 17096 0)
       stop (.check "line 318")
     let t19 : Ptr ← alloc size_of_v8_Maybe_void -- :319
     let t20 : Ptr ← alloc size_of_v8_Local_Value
     let t21 : Int32 ← v8.FunctionCallbackInfo_Value.Length args
     let t22 : Int32 ← sub t21 (1 : Int32)
     outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args t22
-    node.Environment.CollectUVExceptionInfo outside through t19 env t20 err (Ptr.to 16934 0) Ptr.null Ptr.null Ptr.null
+    node.Environment.CollectUVExceptionInfo outside through t19 env t20 err (Ptr.to 17100 0) Ptr.null Ptr.null Ptr.null
     node.USE_19 t19
     return () -- :321
   let free_passwd : Ptr ← alloc size_of_node_OnScopeLeaveImpl_39 -- :324
@@ -378,20 +379,20 @@ def node.os.GetHomeDirectory (outside : Outside) (through : Through) (args : Ptr
   if (isTrue err) then -- :284
     let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :285
     if (!(decide (t3 ≥ (1 : Int32)))) then
-      let t4 : Bool ← load Bool (Ptr.to 16937 0)
+      let t4 : Bool ← load Bool (Ptr.to 17103 0)
       if !t4 then
-        store ((Ptr.to 16935 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16936 0)
-        store ((Ptr.to 16935 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-        store ((Ptr.to 16935 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16938 0)
-        store (Ptr.to 16937 0) true
-      node.Assert outside through (Ptr.to 16935 0)
+        store ((Ptr.to 17101 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17102 0)
+        store ((Ptr.to 17101 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+        store ((Ptr.to 17101 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17104 0)
+        store (Ptr.to 17103 0) true
+      node.Assert outside through (Ptr.to 17101 0)
       stop (.check "line 285")
     let t5 : Ptr ← alloc size_of_v8_Maybe_void -- :286
     let t6 : Ptr ← alloc size_of_v8_Local_Value
     let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args
     let t8 : Int32 ← sub t7 (1 : Int32)
     outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args t8
-    node.Environment.CollectUVExceptionInfo outside through t5 env t6 err (Ptr.to 16939 0) Ptr.null Ptr.null Ptr.null
+    node.Environment.CollectUVExceptionInfo outside through t5 env t6 err (Ptr.to 17105 0) Ptr.null Ptr.null Ptr.null
     node.USE_19 t5
     return () -- :288
   let home : Ptr ← alloc size_of_v8_Local_String -- :291
@@ -412,13 +413,13 @@ def node.os.GetHomeDirectory (outside : Outside) (through : Through) (args : Ptr
 def node.os.GetInterfaceAddresses.part_210 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) : M Unit := do
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :210
   if (!(decide (t4 ≥ (1 : Int32)))) then
-    let t5 : Bool ← load Bool (Ptr.to 16942 0)
+    let t5 : Bool ← load Bool (Ptr.to 17108 0)
     if !t5 then
-      store ((Ptr.to 16940 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16941 0)
-      store ((Ptr.to 16940 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 16940 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16943 0)
-      store (Ptr.to 16942 0) true
-    node.Assert outside through (Ptr.to 16940 0)
+      store ((Ptr.to 17106 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17107 0)
+      store ((Ptr.to 17106 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 17106 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17109 0)
+      store (Ptr.to 17108 0) true
+    node.Assert outside through (Ptr.to 17106 0)
     stop (.check "line 210")
   let t6 : Ptr ← alloc size_of_v8_Maybe_void -- :211
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -427,7 +428,7 @@ def node.os.GetInterfaceAddresses.part_210 (outside : Outside) (through : Throug
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args t9
   let t10 : Ptr ← outside.c.errno_location
   let t11 : Int32 ← load Int32 t10
-  node.Environment.CollectUVExceptionInfo outside through t6 env t7 t11 (Ptr.to 16944 0) Ptr.null Ptr.null Ptr.null
+  node.Environment.CollectUVExceptionInfo outside through t6 env t7 t11 (Ptr.to 17110 0) Ptr.null Ptr.null Ptr.null
   node.USE_19 t6
   return () -- :213
 
@@ -529,7 +530,7 @@ def node.os.GetInterfaceAddresses.loop_222 (outside : Outside) (through : Throug
     store (t51 +ₚ 24) (cast Int32 (cast UInt8 t42))
     store (t51 +ₚ 32) (cast Int32 (cast UInt8 t46))
     store (t51 +ₚ 40) (cast Int32 (cast UInt8 t50))
-    let t52 : Int32 ← Library.snprintf t25 t26 (Ptr.to 16945 0) t51
+    let t52 : Int32 ← Library.snprintf t25 t26 (Ptr.to 17111 0) t51
     let t53 : Ptr ← load Ptr interfaces -- :245
     let t54 : Ptr ← forward t53 (toInt i) 80
     let t55 : UInt16 ← load UInt16 (((t54 +ₚ at_uv_interface_address_s_address) +ₚ at_uv_interface_address_s_address4) +ₚ at_sockaddr_in_sin_family)
@@ -558,68 +559,13 @@ def node.os.GetInterfaceAddresses.loop_222 (outside : Outside) (through : Throug
         node.Environment.ipv6_string t73 env
         let t74 : Ptr ← v8.Local_String.operatorIs_360 family t73
       else
-        let t75 : Ptr ← outside.c.strncpy ip (Ptr.to 16946 0) (cast UInt64 (46 : Int32)) -- :254
+        let t75 : Ptr ← outside.c.strncpy ip (Ptr.to 17112 0) (cast UInt64 (46 : Int32)) -- :254
         let t76 : Ptr ← alloc size_of_v8_Local_String -- :255
         node.Environment.unknown_string t76 env
         let t77 : Ptr ← v8.Local_String.operatorIs_360 family t76
     let from_258 : Int32 ← node.os.GetInterfaceAddresses.from_258 outside env isolate interfaces i ip netmask mac name family no_scope_id result' -- :258
     i := from_258
   return (back, i)
-
-/-- `node::os::GetInterfaceAddresses`, src/node_os.cc:195 -/
-def node.os.GetInterfaceAddresses (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :196
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :197
-  let mut isolate : Ptr := t2
-  let interfaces : Ptr ← alloc 8 -- :198
-  let count' : Ptr ← alloc 4 -- :199
-  let mut i : Int32 := (default : Int32)
-  let ip : Ptr ← alloc 46 -- :200
-  let netmask : Ptr ← alloc 46 -- :201
-  let mac : Ptr ← alloc size_of_std_array_char_18 -- :202
-  let name : Ptr ← alloc size_of_v8_Local_String -- :203
-  v8.Local_String.Local_371 name
-  let family : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 family
-  let t3 : Int32 ← uv_interface_addresses outside through interfaces count' -- :205
-  let mut err : Int32 := t3
-  if (err == k.UV_ENOSYS) then -- :207
-    return ()
-  if (isTrue err) then -- :209
-    let part_210 : Unit ← node.os.GetInterfaceAddresses.part_210 outside through args env -- :210
-    return part_210
-  let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_40 -- :216
-  let t12 : Ptr ← alloc size_of_node_os_GetInterfaceAddresses
-  store t12 interfaces
-  store (t12 +ₚ 8) count'
-  node.OnScopeLeave_40 cleanup t12
-  let no_scope_id : Ptr ← alloc size_of_v8_Local_Value -- :219
-  let t13 : Ptr ← alloc size_of_v8_Local_Integer
-  let t14 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_Integer_New t13 isolate t14
-  v8.Local_Value.Local_380_8 no_scope_id t13
-  let result' : Ptr ← alloc size_of_v8_LocalVector_Value -- :220
-  v8.LocalVector_Value.LocalVector_626 result' isolate
-  let t15 : Int32 ← load Int32 count' -- :221
-  let t16 : Int32 ← mul t15 (7 : Int32)
-  v8.LocalVector_Value.reserve result' (cast UInt64 t16)
-  let t17 : Int32 := (0 : Int32) -- :222
-  i := t17
-  let loop_222 : (Option Unit × Int32) ← node.os.GetInterfaceAddresses.loop_222 outside through env isolate interfaces count' i ip netmask mac name family cleanup no_scope_id result' -- :222
-  i := loop_222.2
-  if let some answer := loop_222.1 then
-    return answer
-  let t100 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :273
-  v8.FunctionCallbackInfo_Value.GetReturnValue t100 args
-  let t101 : Ptr ← alloc size_of_v8_Local_Array
-  let t102 : Ptr ← v8.LocalVector_Value.data_659 result'
-  let t103 : UInt64 ← v8.LocalVector_Value.size result'
-  outside.v8.v8_Array_New_2 t101 isolate t102 t103
-  outside.v8.v8_ReturnValue_Set_5 t100 t101
-  v8.LocalVector_Value.end_LocalVector result'
-  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_40 outside through cleanup
-  return ()
 
 /-- `node::os::GetUptime`, src/node_os.cc:172 -/
 def node.os.GetUptime (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -634,7 +580,7 @@ def node.os.GetUptime (outside : Outside) (through : Through) (args : Ptr) : M U
     let t5 : Int32 ← v8.FunctionCallbackInfo_Value.Length args
     let t6 : Int32 ← sub t5 (1 : Int32)
     outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args t6
-    node.Environment.CollectUVExceptionInfo outside through t3 env t4 err (Ptr.to 16955 0) Ptr.null Ptr.null Ptr.null
+    node.Environment.CollectUVExceptionInfo outside through t3 env t4 err (Ptr.to 17121 0) Ptr.null Ptr.null Ptr.null
     node.USE_19 t3
     return () -- :178
   let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :181
@@ -697,20 +643,20 @@ def node.os.GetOSInformation (outside : Outside) (through : Through) (args : Ptr
   if (err != (0 : Int32)) then -- :87
     let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :88
     if (!(decide (t3 ≥ (1 : Int32)))) then
-      let t4 : Bool ← load Bool (Ptr.to 16958 0)
+      let t4 : Bool ← load Bool (Ptr.to 17124 0)
       if !t4 then
-        store ((Ptr.to 16956 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16957 0)
-        store ((Ptr.to 16956 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-        store ((Ptr.to 16956 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16959 0)
-        store (Ptr.to 16958 0) true
-      node.Assert outside through (Ptr.to 16956 0)
+        store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17123 0)
+        store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+        store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17125 0)
+        store (Ptr.to 17124 0) true
+      node.Assert outside through (Ptr.to 17122 0)
       stop (.check "line 88")
     let t5 : Ptr ← alloc size_of_v8_Maybe_void -- :89
     let t6 : Ptr ← alloc size_of_v8_Local_Value
     let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args
     let t8 : Int32 ← sub t7 (1 : Int32)
     outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args t8
-    node.Environment.CollectUVExceptionInfo outside through t5 env t6 err (Ptr.to 16960 0) Ptr.null Ptr.null Ptr.null
+    node.Environment.CollectUVExceptionInfo outside through t5 env t6 err (Ptr.to 17126 0) Ptr.null Ptr.null Ptr.null
     node.USE_19 t5
     return () -- :91
   let osInformation : Ptr ← alloc (4 * size_of_v8_Local_Value) -- :95
@@ -775,20 +721,20 @@ def node.os.GetHostname (outside : Outside) (through : Through) (args : Ptr) : M
   if (r != (0 : Int32)) then -- :69
     let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :70
     if (!(decide (t3 ≥ (1 : Int32)))) then
-      let t4 : Bool ← load Bool (Ptr.to 16963 0)
+      let t4 : Bool ← load Bool (Ptr.to 17129 0)
       if !t4 then
-        store ((Ptr.to 16961 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16962 0)
-        store ((Ptr.to 16961 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-        store ((Ptr.to 16961 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16964 0)
-        store (Ptr.to 16963 0) true
-      node.Assert outside through (Ptr.to 16961 0)
+        store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17128 0)
+        store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+        store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17130 0)
+        store (Ptr.to 17129 0) true
+      node.Assert outside through (Ptr.to 17127 0)
       stop (.check "line 70")
     let t5 : Ptr ← alloc size_of_v8_Maybe_void -- :71
     let t6 : Ptr ← alloc size_of_v8_Local_Value
     let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args
     let t8 : Int32 ← sub t7 (1 : Int32)
     outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args t8
-    node.Environment.CollectUVExceptionInfo outside through t5 env t6 r (Ptr.to 16965 0) Ptr.null Ptr.null Ptr.null
+    node.Environment.CollectUVExceptionInfo outside through t5 env t6 r (Ptr.to 17131 0) Ptr.null Ptr.null Ptr.null
     node.USE_19 t5
     return () -- :73
   let ret : Ptr ← alloc size_of_v8_Local_Value -- :76

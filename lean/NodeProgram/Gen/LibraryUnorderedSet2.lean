@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unordered_set::find`, unordered_set:851 -/
 def std.unordered_set.find_851 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.find_ (Hash := fun a0 => do NodeAresTask.Hash.operatorCall Ptr.null (← load Ptr a0)) (Pred := fun a0 a1 => do NodeAresTask.Equal.operatorCall Ptr.null (← load Ptr a0) (← load Ptr a1)) result this a0

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::UnionBytes::is_one_byte`, src/node_union_bytes.h:68 -/
 def node.UnionBytes.is_one_byte (this : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_UnionBytes_one_byte_resource) -- :68

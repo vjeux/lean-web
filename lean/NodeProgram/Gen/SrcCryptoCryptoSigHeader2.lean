@@ -18,9 +18,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::SignConfiguration::~SignConfiguration`, src/crypto/crypto_sig.h:98 -/
 def crypto.SignConfiguration.end_SignConfiguration (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2643)
+  store this (Ptr.code 2676)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_SignConfiguration_context_string) -- :98
   ncrypto.Digest.end_Digest through (this +ₚ at_crypto_SignConfiguration_digest)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_SignConfiguration_signature)
@@ -31,7 +33,7 @@ def crypto.SignConfiguration.end_SignConfiguration (outside : Outside) (through 
 /-- `node::crypto::SignConfiguration::SignConfiguration`, src/crypto/crypto_sig.h:118 -/
 def crypto.SignConfiguration.SignConfiguration_118 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2643)
+  store this (Ptr.code 2676)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_SignConfiguration_key) Ptr.null
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_SignConfiguration_data)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_SignConfiguration_signature)
@@ -44,18 +46,18 @@ def crypto.SignConfiguration.SignConfiguration_118 (through : Through) (this : P
 
 /-- `node::crypto::SignBase::~SignBase`, src/crypto/crypto_sig.h:18 -/
 def crypto.SignBase.end_SignBase (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2646)
+  store this (Ptr.code 2679)
   ncrypto.EVPMDCtxPointer.end_EVPMDCtxPointer through (this +ₚ at_crypto_SignBase_mdctx) -- :18
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::crypto::Verify::~Verify`, src/crypto/crypto_sig.h:76 -/
 def crypto.Verify.end_Verify (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2644)
+  store this (Ptr.code 2677)
   crypto.SignBase.end_SignBase outside through this -- :76
 
 /-- `node::crypto::Sign::~Sign`, src/crypto/crypto_sig.h:46 -/
 def crypto.Sign.end_Sign (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2645)
+  store this (Ptr.code 2678)
   crypto.SignBase.end_SignBase outside through this -- :46
 
 end NodeProgram.Gen

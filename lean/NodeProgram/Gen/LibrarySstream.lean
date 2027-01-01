@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::basic_ostringstream::basic_ostringstream`, sstream:1019 -/
 def std.basic_ostringstream_char_char_traits_allocator.basic_ostringstream_1019 (this : Ptr) : M Unit := do
   Std.Stream.ofNothing this
@@ -20,6 +22,18 @@ def std.basic_ostringstream_char_char_traits_allocator.end_basic_ostringstream (
 
 /-- `std::basic_ostringstream::str`, sstream:1097 -/
 def std.basic_ostringstream_char_char_traits_allocator.str_1097 (result : Ptr) (this : Ptr) : M Unit := do
+  Std.Stream.str result this
+
+/-- `std::basic_stringstream::basic_stringstream`, sstream:1157 -/
+def std.basic_stringstream_char_char_traits_allocator.basic_stringstream_1157 (this : Ptr) : M Unit := do
+  Std.Stream.ofNothing this
+
+/-- `std::basic_stringstream::~basic_stringstream`, sstream:1280 -/
+def std.basic_stringstream_char_char_traits_allocator.end_basic_stringstream (this : Ptr) : M Unit := do
+  Std.Stream.finish this
+
+/-- `std::basic_stringstream::str`, sstream:1237 -/
+def std.basic_stringstream_char_char_traits_allocator.str_1237 (result : Ptr) (this : Ptr) : M Unit := do
   Std.Stream.str result this
 
 end NodeProgram.Gen

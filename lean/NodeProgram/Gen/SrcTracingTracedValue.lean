@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::TracedValue::WriteComma`, src/tracing/traced_value.cc:201 -/
 def tracing.TracedValue.WriteComma (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_tracing_TracedValue_first_item) -- :202
@@ -27,23 +29,23 @@ def tracing.TracedValue.WriteComma (this : Ptr) : M Unit := do
 /-- `node::tracing::(anonymous namespace)::EscapeString`, src/tracing/traced_value.cc:30 :43 -/
 def tracing.unnamed.EscapeString.part_43 (result : Ptr) (value' : Ptr) (number_buffer : Ptr) (p : Int32) (i : Int32) (c : Int32) (t74 : Int32) : M Unit := do
   if t74 == (12 : Int32) then
-    let t76 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 9951 0) -- :43
+    let t76 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 10129 0) -- :43
   else if t74 == (10 : Int32) then
-    let t77 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 9949 0) -- :44
+    let t77 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 10127 0) -- :44
   else if t74 == (13 : Int32) then
-    let t78 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 9952 0) -- :45
+    let t78 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 10130 0) -- :45
   else if t74 == (9 : Int32) then
-    let t79 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 9948 0) -- :46
+    let t79 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 10126 0) -- :46
   else if t74 == (92 : Int32) then
     let t80 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 304 0) -- :47
   else if t74 == (34 : Int32) then
     let t81 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 305 0) -- :48
   else
     if ((decide (c < (32 : Int32))) || (decide (c > (126 : Int32)))) then -- :50
-      let t82 : UInt64 ← node.arraysize_41 number_buffer -- :51
+      let t82 : UInt64 ← node.arraysize_42 number_buffer -- :51
       let t83 : Ptr ← alloc 8
       store t83 (cast Int32 (cast UInt16 c))
-      let t84 : Int32 ← Library.snprintf number_buffer t82 (Ptr.to 22012 0) t83
+      let t84 : Int32 ← Library.snprintf number_buffer t82 (Ptr.to 22176 0) t83
       let t85 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result number_buffer -- :54
     else
       let t86 : Ptr ← forward value' (toInt p) 1 -- :56
@@ -56,7 +58,7 @@ def tracing.unnamed.EscapeString.from_41 (result : Ptr) (value' : Ptr) (number_b
   let mut p : Int32 := p₀
   let t74 : Int32 := c -- :41
   if t74 == (8 : Int32) then
-    let t75 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 9947 0) -- :42
+    let t75 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 10125 0) -- :42
   else
     tracing.unnamed.EscapeString.part_43 result value' number_buffer p i c t74 -- :43
   let t89 : Int32 := i
@@ -89,7 +91,7 @@ def tracing.unnamed.EscapeString.loop_38 (result : Ptr) (value' : Ptr) (number_b
           if (decide (c < (240 : Int32))) then
             let t11 : Int32 := (c &&& (15 : Int32))
             c := t11
-            let t12 : Ptr ← forward (Ptr.to 22010 0) (toInt t11) 1
+            let t12 : Ptr ← forward (Ptr.to 22174 0) (toInt t11) 1
             let t13 : Int8 ← load Int8 t12
             let t14 : Ptr ← forward value' (toInt i) 1
             let t15 : Int8 ← load Int8 t14
@@ -115,7 +117,7 @@ def tracing.unnamed.EscapeString.loop_38 (result : Ptr) (value' : Ptr) (number_b
               let t26 : UInt8 := (cast UInt8 t25)
               t' := t26
               let t27 : Int32 ← shiftRight (cast Int32 t26) (4 : Int32)
-              let t28 : Ptr ← forward (Ptr.to 22011 0) (toInt t27) 1
+              let t28 : Ptr ← forward (Ptr.to 22175 0) (toInt t27) 1
               let t29 : Int8 ← load Int8 t28
               let t30 : Int32 ← shiftLeft (1 : Int32) c
               t31 := (isTrue ((cast Int32 t29) &&& t30))
@@ -225,7 +227,7 @@ def tracing.TracedValue.WriteName (this : Ptr) (name : Ptr) : M Unit := do
   tracing.TracedValue.WriteComma this -- :210
   let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1381 (this +ₚ at_tracing_TracedValue_data) (34 : Int8) -- :211
   let t2 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 (this +ₚ at_tracing_TracedValue_data) name' -- :212
-  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 (this +ₚ at_tracing_TracedValue_data) (Ptr.to 22009 0) -- :213
+  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 (this +ₚ at_tracing_TracedValue_data) (Ptr.to 22173 0) -- :213
 
 /-- `node::tracing::TracedValue::BeginArray`, src/tracing/traced_value.cc:148 -/
 def tracing.TracedValue.BeginArray_148 (this : Ptr) (name : Ptr) : M Unit := do
@@ -239,7 +241,7 @@ def tracing.TracedValue.BeginArray_148 (this : Ptr) (name : Ptr) : M Unit := do
 def tracing.TracedValue.TracedValue_114 (this : Ptr) (root_is_array : Bool) : M Unit := do
   let mut root_is_array' : Bool := root_is_array
   v8.ConvertableToTraceFormat.ConvertableToTraceFormat_377 this
-  store this (Ptr.code 3030)
+  store this (Ptr.code 3069)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_tracing_TracedValue_data)
   store (this +ₚ at_tracing_TracedValue_first_item) true
   store (this +ₚ at_tracing_TracedValue_root_is_array) root_is_array'
@@ -269,16 +271,16 @@ def tracing.TracedValue.SetInteger (this : Ptr) (name : Ptr) (value : Int32) : M
 
 /-- `node::tracing::AsyncWrapArgs::Cast`, src/tracing/traced_value.cc:233 -/
 def tracing.AsyncWrapArgs.Cast (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  let data' : Ptr ← alloc size_of_std_unique_ptr_175 -- :234
+  let data' : Ptr ← alloc size_of_std_unique_ptr_180 -- :234
   tracing.TracedValue.Create through data'
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :235
   let t2 : Int64 ← load Int64 (this +ₚ at_tracing_AsyncWrapArgs_execution_async_id)
-  tracing.TracedValue.SetInteger t1 (Ptr.to 22006 0) (cast Int32 t2)
+  tracing.TracedValue.SetInteger t1 (Ptr.to 22170 0) (cast Int32 t2)
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :236
   let t4 : Int64 ← load Int64 (this +ₚ at_tracing_AsyncWrapArgs_trigger_async_id)
-  tracing.TracedValue.SetInteger t3 (Ptr.to 22007 0) (cast Int32 t4)
-  std.unique_ptr.unique_ptr_229_5 through result data' -- :237
-  std.unique_ptr.end_unique_ptr_233 through data'
+  tracing.TracedValue.SetInteger t3 (Ptr.to 22171 0) (cast Int32 t4)
+  std.unique_ptr.unique_ptr_229_6 through result data' -- :237
+  std.unique_ptr.end_unique_ptr_236 through data'
   return ()
 
 /-- `node::tracing::TracedValue::SetString`, src/tracing/traced_value.cc:137 -/

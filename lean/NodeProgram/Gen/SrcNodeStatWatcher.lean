@@ -10,10 +10,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StatWatcher::RegisterExternalReferences`, src/node_stat_watcher.cc:61 -/
 def node.StatWatcher.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1897) -- :63
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1898) -- :64
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1930) -- :63
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1931) -- :64
 
 end NodeProgram.Gen

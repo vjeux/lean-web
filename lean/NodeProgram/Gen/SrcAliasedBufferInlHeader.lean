@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AliasedBufferBase::GetValue`, src/aliased_buffer-inl.h:176 -/
 def node.AliasedBufferBase_unsigned_int_Uint32Array.GetValue (this : Ptr) (index : UInt64) : M UInt32 := do
   let mut index' : UInt64 := index
@@ -128,7 +130,7 @@ def node.AliasedBufferBase_unsigned_char_Uint8Array.GetNativeBuffer (this : Ptr)
 
 /-- `node::AliasedBufferBase::MemoryInfoName`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_unsigned_int_Uint32Array.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7582 0) -- :257
+  return (Ptr.to 7586 0) -- :257
 
 /-- `node::AliasedBufferBase::SelfSize`, src/aliased_buffer-inl.h:242 -/
 def node.AliasedBufferBase_unsigned_int_Uint32Array.SelfSize (this : Ptr) : M UInt64 := do
@@ -136,15 +138,15 @@ def node.AliasedBufferBase_unsigned_int_Uint32Array.SelfSize (this : Ptr) : M UI
 
 /-- `node::AliasedBufferBase::MemoryInfoName`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_double_Float64Array.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9417 0) -- :257
+  return (Ptr.to 9421 0) -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfoName`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_int_Int32Array.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9418 0) -- :257
+  return (Ptr.to 9422 0) -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfoName`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_unsigned_char_Uint8Array.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9419 0) -- :257
+  return (Ptr.to 9423 0) -- :257
 
 /-- `node::AliasedBufferBase::SelfSize`, src/aliased_buffer-inl.h:242 -/
 def node.AliasedBufferBase_double_Float64Array.SelfSize (this : Ptr) : M UInt64 := do
@@ -164,11 +166,11 @@ def node.AliasedBufferBase.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::AliasedBufferBase::MemoryInfoName`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9434 0) -- :257
+  return (Ptr.to 9438 0) -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfoName`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_long_BigInt64Array.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12448 0) -- :257
+  return (Ptr.to 12621 0) -- :257
 
 /-- `node::AliasedBufferBase::GetJSArray`, src/aliased_buffer-inl.h:126 -/
 def node.AliasedBufferBase_long_BigInt64Array.GetJSArray (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do

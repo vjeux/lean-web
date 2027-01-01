@@ -31,6 +31,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::X509View::ifEc`, deps/ncrypto/ncrypto.cc:1987 -/
 def ncrypto.X509View.ifEc (outside : Outside) (through : Through) (this : Ptr) (callback : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1988

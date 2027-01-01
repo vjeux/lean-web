@@ -12,12 +12,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TCPWrap::TransferData::TransferData`, src/tcp_wrap.h:77 -/
 def TCPWrap.TransferData.TransferData_77 (this : Ptr) (socket : Int32) (type' : UInt32) : M Unit := do
   let mut socket' : Int32 := socket
   let mut type'2 : UInt32 := type'
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 3022)
+  store this (Ptr.code 3061)
   store (this +ₚ at_TCPWrap_TransferData_socket) socket'
   store (this +ₚ at_TCPWrap_TransferData_type) type'2
 
@@ -27,7 +29,7 @@ def TCPWrap.TransferData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::TCPWrap::TransferData::MemoryInfoName`, src/tcp_wrap.h:87 -/
 def TCPWrap.TransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21917 0) -- :87
+  return (Ptr.to 22081 0) -- :87
 
 /-- `node::TCPWrap::TransferData::MemoryInfo`, src/tcp_wrap.h:86 -/
 def TCPWrap.TransferData.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -38,17 +40,17 @@ def node.TCPWrap.MemoryInfoName (outside : Outside) (through : Through) (this : 
   let t1 : UInt32 ← node.AsyncWrap.provider_type this -- :55
   let t2 : Int32 := (cast Int32 t1)
   if t2 == (41 : Int32) then
-    return (Ptr.to 21918 0) -- :57
+    return (Ptr.to 22082 0) -- :57
   else if t2 == (40 : Int32) then
-    return (Ptr.to 19972 0) -- :59
+    return (Ptr.to 20137 0) -- :59
   else
-    let t3 : Bool ← load Bool (Ptr.to 21921 0) -- :61
+    let t3 : Bool ← load Bool (Ptr.to 22085 0) -- :61
     if !t3 then
-      store ((Ptr.to 21919 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21920 0)
-      store ((Ptr.to 21919 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 21919 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21922 0)
-      store (Ptr.to 21921 0) true
-    node.Assert outside through (Ptr.to 21919 0)
+      store ((Ptr.to 22083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22084 0)
+      store ((Ptr.to 22083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 22083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22086 0)
+      store (Ptr.to 22085 0) true
+    node.Assert outside through (Ptr.to 22083 0)
     stop (.check "line 61")
   undefined "the end of a function that gives something"
 

@@ -20,10 +20,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HistogramBase::HistogramTransferData::HistogramTransferData`, src/histogram.h:372 -/
 def HistogramBase.HistogramTransferData.HistogramTransferData_372 (this : Ptr) (histogram : Ptr) : M Unit := do
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2739)
+  store this (Ptr.code 2772)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_HistogramBase_HistogramTransferData_histogram) histogram
 
 /-- `node::HistogramImpl::histogram`, src/histogram.h:224 -/
@@ -92,15 +94,15 @@ def node.HandleHistogramMixin_IterationHistogram.InitTemplate (outside : Outside
   v8.Local_ObjectTemplate.Local_360 t5 instance_
   v8.Local_Template.Local_380 t4 t5
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6235 0)
-  node.SetFastMethod_2 outside isolate' t4 t6 (Ptr.code 695) (Ptr.to 9571 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6239 0)
+  node.SetFastMethod_2 outside isolate' t4 t6 (Ptr.code 695) (Ptr.to 9575 0)
   let t7 : Ptr ← alloc size_of_v8_Local_Template -- :478
   let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t8 instance_
   v8.Local_Template.Local_380 t7 t8
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9859 0)
-  node.SetFastMethod_2 outside isolate' t7 t9 (Ptr.code 696) (Ptr.to 9572 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9863 0)
+  node.SetFastMethod_2 outside isolate' t7 t9 (Ptr.code 696) (Ptr.to 9576 0)
 
 /-- `node::HandleHistogramMixin::HandleHistogramMixin`, src/histogram.h:458 -/
 def node.HandleHistogramMixin_IterationHistogram.HandleHistogramMixin_458 (this : Ptr) : M Unit := do
@@ -123,15 +125,15 @@ def node.HandleHistogramMixin_IntervalHistogram.InitTemplate (outside : Outside)
   v8.Local_ObjectTemplate.Local_360 t5 instance_
   v8.Local_Template.Local_380 t4 t5
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6235 0)
-  node.SetFastMethod_2 outside isolate' t4 t6 (Ptr.code 698) (Ptr.to 9569 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6239 0)
+  node.SetFastMethod_2 outside isolate' t4 t6 (Ptr.code 698) (Ptr.to 9573 0)
   let t7 : Ptr ← alloc size_of_v8_Local_Template -- :478
   let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t8 instance_
   v8.Local_Template.Local_380 t7 t8
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9859 0)
-  node.SetFastMethod_2 outside isolate' t7 t9 (Ptr.code 699) (Ptr.to 9570 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9863 0)
+  node.SetFastMethod_2 outside isolate' t7 t9 (Ptr.code 699) (Ptr.to 9574 0)
 
 /-- `node::HandleHistogramMixin::HandleHistogramMixin`, src/histogram.h:458 -/
 def node.HandleHistogramMixin_IntervalHistogram.HandleHistogramMixin_458 (this : Ptr) : M Unit := do
@@ -159,7 +161,7 @@ def Histogram.Options.Options_30 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 def HistogramBase.HistogramTransferData.HistogramTransferData_369 (this : Ptr) (histogram : Ptr) : M Unit := do
   let mut histogram' : Ptr := histogram
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2739)
+  store this (Ptr.code 2772)
   let t1 : Ptr ← node.HistogramImpl.histogram (if histogram' == Ptr.null then Ptr.null else (histogram' +ₚ 48))
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_HistogramBase_HistogramTransferData_histogram) t1
 
@@ -179,7 +181,7 @@ def Histogram.RecordedSnapshot.RecordedSnapshot_47_2 (this : Ptr) (unnamed' : Pt
 
 /-- `node::Histogram::~Histogram`, src/histogram.h:86 -/
 def node.Histogram.end_Histogram (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2738)
+  store this (Ptr.code 2771)
   node.MutexBase_LibuvRwlockTraits.end_MutexBase outside (this +ₚ at_node_Histogram_mutex) -- :86
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_Histogram_recorded_snapshot_cache)
   std.unique_ptr.end_unique_ptr_139 through (this +ₚ at_node_Histogram_histogram)
@@ -191,7 +193,7 @@ def node.IterationHistogram.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::IterationHistogram::MemoryInfoName`, src/histogram.h:582 -/
 def node.IterationHistogram.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9857 0) -- :582
+  return (Ptr.to 9861 0) -- :582
 
 /-- `node::IterationHistogram::GetTransferMode`, src/histogram.h:573 -/
 def node.IterationHistogram.GetTransferMode (this : Ptr) : M UInt32 := do
@@ -203,7 +205,7 @@ def node.IntervalHistogram.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::IntervalHistogram::MemoryInfoName`, src/histogram.h:523 -/
 def node.IntervalHistogram.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9858 0) -- :523
+  return (Ptr.to 9862 0) -- :523
 
 /-- `node::IntervalHistogram::GetTransferMode`, src/histogram.h:517 -/
 def node.IntervalHistogram.GetTransferMode (this : Ptr) : M UInt32 := do
@@ -215,11 +217,11 @@ def node.SlidingWindowHistogram.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SlidingWindowHistogram::MemoryInfoName`, src/histogram.h:407 -/
 def node.SlidingWindowHistogram.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9670 0) -- :407
+  return (Ptr.to 9674 0) -- :407
 
 /-- `node::HistogramBase::HistogramTransferData::~HistogramTransferData`, src/histogram.h:367 -/
 def HistogramBase.HistogramTransferData.end_HistogramTransferData (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2739)
+  store this (Ptr.code 2772)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_HistogramBase_HistogramTransferData_histogram) -- :367
   worker.TransferData.end_TransferData this
 
@@ -229,7 +231,7 @@ def HistogramBase.HistogramTransferData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::HistogramBase::HistogramTransferData::MemoryInfoName`, src/histogram.h:381 -/
 def HistogramBase.HistogramTransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9860 0) -- :381
+  return (Ptr.to 9864 0) -- :381
 
 /-- `node::HistogramBase::GetTransferMode`, src/histogram.h:362 -/
 def node.HistogramBase.GetTransferMode (this : Ptr) : M UInt32 := do
@@ -241,7 +243,7 @@ def node.HistogramBase.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::HistogramBase::MemoryInfoName`, src/histogram.h:338 -/
 def node.HistogramBase.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9861 0) -- :338
+  return (Ptr.to 9865 0) -- :338
 
 /-- `node::Histogram::SelfSize`, src/histogram.h:180 -/
 def node.Histogram.SelfSize (this : Ptr) : M UInt64 := do
@@ -249,6 +251,6 @@ def node.Histogram.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::Histogram::MemoryInfoName`, src/histogram.h:179 -/
 def node.Histogram.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9669 0) -- :179
+  return (Ptr.to 9673 0) -- :179
 
 end NodeProgram.Gen

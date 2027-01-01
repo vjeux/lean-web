@@ -21,13 +21,13 @@ import NodeProgram.Gen.SrcCompileCache
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcNodeFileHeader2
 import NodeProgram.Gen.DepsUvSrcUnixFs3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader9
+import NodeProgram.Gen.SrcDebugUtilsInlHeader10
 import NodeProgram.Gen.SrcCompileCache2
 import NodeProgram.Gen.SrcPath2
 import NodeProgram.Gen.LibraryUnorderedMap3
 import NodeProgram.Gen.SrcNodeFile4
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader10
+import NodeProgram.Gen.SrcDebugUtilsInlHeader12
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -37,6 +37,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::CompileCacheHandler::Enable`, src/compile_cache.cc:556 :608 -/
 def node.CompileCacheHandler.Enable.part_608 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (cache_tag : Ptr) (absolute_cache_dir_base : Ptr) (cache_dir_with_tag : Ptr) : M (Option Unit) := do
@@ -52,16 +54,16 @@ def node.CompileCacheHandler.Enable.part_608 (outside : Outside) (through : Thro
       let t37 : Ptr ← uv_strerror through err'
       t36 := t37
     else
-      t36 := (Ptr.to 2625 0)
+      t36 := (Ptr.to 2629 0)
     let t38 : Ptr := t36
     store t35 t38
-    node.CompileCacheHandler.Debug outside through this (Ptr.to 2624 0) cache_dir_with_tag t35
+    node.CompileCacheHandler.Debug outside through this (Ptr.to 2628 0) cache_dir_with_tag t35
   if ((err' != (0 : Int32)) && (err' != k.UV_EEXIST)) then -- :617
     let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :618
     let t40 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t41 : Ptr ← uv_strerror through err'
     std.basic_string_char_char_traits_allocator.basic_string_1082 t40 t41
-    std.operatorPlus_4 t39 (Ptr.to 2626 0) t40
+    std.operatorPlus_4 t39 (Ptr.to 2630 0) t40
     let t42 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (result +ₚ at_node_CompileCacheEnableResult_message) t39
     std.basic_string_char_char_traits_allocator.end_basic_string t39
     std.basic_string_char_char_traits_allocator.end_basic_string t40
@@ -129,7 +131,7 @@ def node.CompileCacheHandler.Enable (outside : Outside) (through : Through) (res
   std.operatorPlus_2 cache_dir_with_tag t4 cache_tag
   std.basic_string_char_char_traits_allocator.end_basic_string t4
   node.CompileCacheEnableResult.CompileCacheEnableResult_57 result -- :563
-  node.CompileCacheHandler.Debug_2 outside through this (Ptr.to 2616 0) dir cache_tag cache_dir_with_tag -- :564
+  node.CompileCacheHandler.Debug_2 outside through this (Ptr.to 2620 0) dir cache_tag cache_dir_with_tag -- :564
   let t6 : Bool ← node.HasOption option' node.EnableOption.READ_ONLY -- :569
   let mut read_only : Bool := t6
   let mut t10 : Bool := (!read_only) -- :570
@@ -143,8 +145,8 @@ def node.CompileCacheHandler.Enable (outside : Outside) (through : Through) (res
   if t11 then
     let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :574
     let t13 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t13 (Ptr.to 2617 0) cache_dir_with_tag
-    std.operatorPlus_3 t12 t13 (Ptr.to 2618 0)
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t13 (Ptr.to 2621 0) cache_dir_with_tag
+    std.operatorPlus_3 t12 t13 (Ptr.to 2622 0)
     let t14 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (result +ₚ at_node_CompileCacheEnableResult_message) t12
     std.basic_string_char_char_traits_allocator.end_basic_string t12
     std.basic_string_char_char_traits_allocator.end_basic_string t13
@@ -161,8 +163,8 @@ def node.CompileCacheHandler.Enable (outside : Outside) (through : Through) (res
   if (!t18) then
     let t19 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :584
     let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t20 (Ptr.to 2619 0) cache_dir_with_tag
-    std.operatorPlus_3 t19 t20 (Ptr.to 2618 0)
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t20 (Ptr.to 2623 0) cache_dir_with_tag
+    std.operatorPlus_3 t19 t20 (Ptr.to 2622 0)
     let t21 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (result +ₚ at_node_CompileCacheEnableResult_message) t19
     std.basic_string_char_char_traits_allocator.end_basic_string t19
     std.basic_string_char_char_traits_allocator.end_basic_string t20
@@ -223,17 +225,17 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
     store type_name t5
     let t6 : Bool ← std.operatorIsIs_3 (entry +ₚ at_node_CompileCacheEntry_cache) Ptr.null -- :416
     if t6 then
-      node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2628 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) -- :417
+      node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2632 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) -- :417
       let t7 : Ptr ← std.hash_map_iterator___hash_iterator.operatorPlusPlus_947 begin1 -- :421
       continue
     let t8 : Bool ← load Bool (entry +ₚ at_node_CompileCacheEntry_refreshed) -- :423
     if ((cast Int32 t8) == (cast Int32 false)) then
-      node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2629 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) -- :424
+      node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2633 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) -- :424
       let t9 : Ptr ← std.hash_map_iterator___hash_iterator.operatorPlusPlus_947 begin1 -- :428
       continue
     let t10 : Bool ← load Bool (entry +ₚ at_node_CompileCacheEntry_persisted) -- :430
     if ((cast Int32 t10) == (cast Int32 true)) then
-      node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2630 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) -- :431
+      node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2634 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) -- :431
       let t11 : Ptr ← std.hash_map_iterator___hash_iterator.operatorPlusPlus_947 begin1 -- :435
       continue
     let t12 : Ptr ← std.unique_ptr.operatorMinusMore (entry +ₚ at_node_CompileCacheEntry_cache) -- :440
@@ -276,8 +278,8 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
     store t36 mkstemp_req
     node.OnScopeLeave_9 cleanup_mkstemp t36
     let cache_filename_tmp : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :468
-    std.basic_string_char_char_traits_allocator.operatorPlus_3 cache_filename_tmp (entry +ₚ at_node_CompileCacheEntry_cache_filename) (Ptr.to 2631 0)
-    node.CompileCacheHandler.Debug_5 outside through this (Ptr.to 2632 0) (entry +ₚ at_node_CompileCacheEntry_source_filename) type_name -- :469
+    std.basic_string_char_char_traits_allocator.operatorPlus_3 cache_filename_tmp (entry +ₚ at_node_CompileCacheEntry_cache_filename) (Ptr.to 2635 0)
+    node.CompileCacheHandler.Debug_5 outside through this (Ptr.to 2636 0) (entry +ₚ at_node_CompileCacheEntry_source_filename) type_name -- :469
     let t37 : Ptr ← std.basic_string_char_char_traits_allocator.c_str cache_filename_tmp -- :472
     let t38 : Int32 ← uv_fs_mkstemp outside through Ptr.null mkstemp_req t37 Ptr.null
     let mut err : Int32 := t38
@@ -285,13 +287,13 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
       let t39 : Ptr ← alloc 8 -- :475
       let t40 : Ptr ← uv_strerror through err
       store t39 t40
-      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2633 0) t39
+      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2637 0) t39
       std.basic_string_char_char_traits_allocator.end_basic_string cache_filename_tmp -- :476
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_9 outside through cleanup_mkstemp
       std.vector_unsigned_int_allocator.end_vector headers
       let t41 : Ptr ← std.hash_map_iterator___hash_iterator.operatorPlusPlus_947 begin1
       continue
-    node.CompileCacheHandler.Debug_4 outside through this (Ptr.to 2634 0) (mkstemp_req +ₚ at_uv_fs_s_path) -- :478
+    node.CompileCacheHandler.Debug_4 outside through this (Ptr.to 2638 0) (mkstemp_req +ₚ at_uv_fs_s_path) -- :478
     let t42 : UInt64 ← node.CompileCacheHandler.kMagicNumberOffset -- :479
     let t43 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t42
     let t44 : UInt64 ← node.CompileCacheHandler.kCodeSizeOffset
@@ -302,7 +304,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
     let t49 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t48
     let t50 : UInt64 ← node.CompileCacheHandler.kCacheHashOffset
     let t51 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t50
-    node.CompileCacheHandler.Debug_3 outside through this (Ptr.to 2635 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) (mkstemp_req +ₚ at_uv_fs_s_path) t43 t45 t47 t49 t51
+    node.CompileCacheHandler.Debug_3 outside through this (Ptr.to 2639 0) type_name (entry +ₚ at_node_CompileCacheEntry_source_filename) (mkstemp_req +ₚ at_uv_fs_s_path) t43 t45 t47 t49 t51
     let headers_buf : Ptr ← alloc size_of_uv_buf_t -- :492
     let t52 : Ptr ← std.vector.data_441 headers
     let t53 : UInt64 ← std.vector_unsigned_int_allocator.size headers
@@ -327,7 +329,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
       let t60 : Ptr ← alloc 8 -- :503
       let t61 : Ptr ← uv_strerror through err
       store t60 t61
-      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2636 0) t60
+      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2640 0) t60
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_8 outside through cleanup_write -- :504
       std.basic_string_char_char_traits_allocator.end_basic_string cache_filename_tmp
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_9 outside through cleanup_mkstemp
@@ -347,7 +349,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
       let t67 : Ptr ← alloc 8 -- :513
       let t68 : Ptr ← uv_strerror through err
       store t67 t68
-      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2636 0) t67
+      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2640 0) t67
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_7 outside through cleanup_close -- :514
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_8 outside through cleanup_write
       std.basic_string_char_char_traits_allocator.end_basic_string cache_filename_tmp
@@ -355,7 +357,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
       std.vector_unsigned_int_allocator.end_vector headers
       let t69 : Ptr ← std.hash_map_iterator___hash_iterator.operatorPlusPlus_947 begin1
       continue
-    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2637 0) -- :517
+    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2641 0) -- :517
     let rename_req : Ptr ← alloc size_of_uv_fs_s -- :520
     let cleanup_rename : Ptr ← alloc size_of_node_OnScopeLeaveImpl_9 -- :521
     let t70 : Ptr ← alloc size_of_node_CompileCacheHandler_Persist
@@ -363,7 +365,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
     node.OnScopeLeave_6 cleanup_rename t70
     let cache_filename_final : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :523
     std.basic_string_char_char_traits_allocator.basic_string_1022 cache_filename_final (entry +ₚ at_node_CompileCacheEntry_cache_filename)
-    node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2638 0) (mkstemp_req +ₚ at_uv_fs_s_path) cache_filename_final -- :524
+    node.CompileCacheHandler.Debug_6 outside through this (Ptr.to 2642 0) (mkstemp_req +ₚ at_uv_fs_s_path) cache_filename_final -- :524
     let t71 : Ptr ← load Ptr (mkstemp_req +ₚ at_uv_fs_s_path) -- :527
     let t72 : Ptr ← std.basic_string_char_char_traits_allocator.c_str cache_filename_final
     let t73 : Int32 ← uv_fs_rename outside through Ptr.null rename_req t71 t72 Ptr.null
@@ -373,7 +375,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
       let t75 : Ptr ← alloc 8 -- :533
       let t76 : Ptr ← uv_strerror through err
       store t75 t76
-      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2636 0) t75
+      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2640 0) t75
       std.basic_string_char_char_traits_allocator.end_basic_string cache_filename_final -- :534
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_6 outside through cleanup_rename
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_7 outside through cleanup_close
@@ -383,7 +385,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
       std.vector_unsigned_int_allocator.end_vector headers
       let t77 : Ptr ← std.hash_map_iterator___hash_iterator.operatorPlusPlus_947 begin1
       continue
-    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2637 0) -- :536
+    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2641 0) -- :536
     let t78 : Bool := true -- :537
     store (entry +ₚ at_node_CompileCacheEntry_persisted) t78
     std.basic_string_char_char_traits_allocator.end_basic_string cache_filename_final
@@ -400,7 +402,7 @@ def node.CompileCacheHandler.Persist.loop_413 (outside : Outside) (through : Thr
 def node.CompileCacheHandler.Persist (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_node_CompileCacheHandler_read_only) -- :399
   if t1 then
-    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2627 0) -- :400
+    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2631 0) -- :400
     return () -- :401
   let range1 : Ptr := (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) -- :413
   let begin1 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_4
@@ -408,7 +410,7 @@ def node.CompileCacheHandler.Persist (outside : Outside) (through : Through) (th
   let end1 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_4
   std.unordered_map.end__1224 end1 range1
   node.CompileCacheHandler.Persist.loop_413 outside through this begin1 end1 -- :413
-  node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2639 0) -- :542
+  node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2643 0) -- :542
   std.unordered_map.clear_3 outside (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) -- :543
   return ()
 
@@ -431,18 +433,18 @@ def node.CompileCacheHandler.MaybeSave_362 (outside : Outside) (through : Throug
     return () -- :365
   let t2 : UInt8 ← load UInt8 (entry' +ₚ at_node_CompileCacheEntry_type) -- :367
   if (!(t2 == node.CachedCodeType.kStrippedTypeScript)) then
-    let t3 : Bool ← load Bool (Ptr.to 2643 0)
+    let t3 : Bool ← load Bool (Ptr.to 2647 0)
     if !t3 then
-      store ((Ptr.to 2640 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2641 0)
-      store ((Ptr.to 2640 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2642 0)
-      store ((Ptr.to 2640 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2644 0)
-      store (Ptr.to 2643 0) true
-    node.Assert outside through (Ptr.to 2640 0)
+      store ((Ptr.to 2644 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2645 0)
+      store ((Ptr.to 2644 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2646 0)
+      store ((Ptr.to 2644 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2648 0)
+      store (Ptr.to 2647 0) true
+    node.Assert outside through (Ptr.to 2644 0)
     stop (.check "line 367")
   let t4 : Ptr ← alloc 8 -- :368
   let t5 : Ptr ← node.CompileCacheEntry.type_name outside through entry'
   store t4 t5
-  node.CompileCacheHandler.Debug_7 outside through this (Ptr.to 2645 0) t4 (entry' +ₚ at_node_CompileCacheEntry_source_filename)
+  node.CompileCacheHandler.Debug_7 outside through this (Ptr.to 2649 0) t4 (entry' +ₚ at_node_CompileCacheEntry_source_filename)
   let t6 : UInt64 ← std.basic_string_view_char_char_traits.size transpiled -- :374
   let mut cache_size : Int32 := (cast Int32 t6)
   let t7 : Nat := (toInt (cast UInt64 cache_size)).toNat -- :375
@@ -477,25 +479,25 @@ def node.CompileCacheHandler.MaybeSaveImpl (outside : Outside) (through : Throug
   let t3 : Ptr ← alloc 8
   let mut t4 : Ptr := (default : Ptr)
   if rejected' then
-    t4 := (Ptr.to 2842 0)
+    t4 := (Ptr.to 2846 0)
   else
     let t5 : Bool ← std.operatorIsIs_3 (entry' +ₚ at_node_CompileCacheEntry_cache) Ptr.null
-    t4 := (if t5 then (Ptr.to 2843 0) else (Ptr.to 2844 0))
+    t4 := (if t5 then (Ptr.to 2847 0) else (Ptr.to 2848 0))
   let t7 : Ptr := t4
   store t3 t7
-  node.CompileCacheHandler.Debug_8 outside through this (Ptr.to 2841 0) t1 (entry' +ₚ at_node_CompileCacheEntry_source_filename) t3
+  node.CompileCacheHandler.Debug_8 outside through this (Ptr.to 2845 0) t1 (entry' +ₚ at_node_CompileCacheEntry_source_filename) t3
   let t8 : Bool ← std.operatorIsIs_3 (entry' +ₚ at_node_CompileCacheEntry_cache) Ptr.null -- :332
   if ((!t8) && (!rejected')) then
-    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2845 0) -- :333
+    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2849 0) -- :333
     return () -- :334
   let t9 : Bool ← load Bool (this +ₚ at_node_CompileCacheHandler_read_only) -- :336
   if t9 then
-    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2846 0) -- :337
+    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2850 0) -- :337
     return () -- :338
   let t10 : Ptr ← alloc 8 -- :340
   let t11 : Bool ← std.operatorIsIs_3 (entry' +ₚ at_node_CompileCacheEntry_cache) Ptr.null
-  store t10 (if t11 then (Ptr.to 2848 0) else (Ptr.to 2849 0))
-  node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2847 0) t10
+  store t10 (if t11 then (Ptr.to 2852 0) else (Ptr.to 2853 0))
+  node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2851 0) t10
   let t13 : Ptr ← alloc size_of_v8_Local_Function -- :343
   v8.Local_Function.Local_360 t13 func_or_mod
   let t14 : Ptr ← node.SerializeCodeCache_2 outside t13
@@ -522,25 +524,25 @@ def node.CompileCacheHandler.MaybeSaveImpl_2 (outside : Outside) (through : Thro
   let t3 : Ptr ← alloc 8
   let mut t4 : Ptr := (default : Ptr)
   if rejected' then
-    t4 := (Ptr.to 2842 0)
+    t4 := (Ptr.to 2846 0)
   else
     let t5 : Bool ← std.operatorIsIs_3 (entry' +ₚ at_node_CompileCacheEntry_cache) Ptr.null
-    t4 := (if t5 then (Ptr.to 2843 0) else (Ptr.to 2844 0))
+    t4 := (if t5 then (Ptr.to 2847 0) else (Ptr.to 2848 0))
   let t7 : Ptr := t4
   store t3 t7
-  node.CompileCacheHandler.Debug_8 outside through this (Ptr.to 2841 0) t1 (entry' +ₚ at_node_CompileCacheEntry_source_filename) t3
+  node.CompileCacheHandler.Debug_8 outside through this (Ptr.to 2845 0) t1 (entry' +ₚ at_node_CompileCacheEntry_source_filename) t3
   let t8 : Bool ← std.operatorIsIs_3 (entry' +ₚ at_node_CompileCacheEntry_cache) Ptr.null -- :332
   if ((!t8) && (!rejected')) then
-    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2845 0) -- :333
+    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2849 0) -- :333
     return () -- :334
   let t9 : Bool ← load Bool (this +ₚ at_node_CompileCacheHandler_read_only) -- :336
   if t9 then
-    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2846 0) -- :337
+    node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 2850 0) -- :337
     return () -- :338
   let t10 : Ptr ← alloc 8 -- :340
   let t11 : Bool ← std.operatorIsIs_3 (entry' +ₚ at_node_CompileCacheEntry_cache) Ptr.null
-  store t10 (if t11 then (Ptr.to 2848 0) else (Ptr.to 2849 0))
-  node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2847 0) t10
+  store t10 (if t11 then (Ptr.to 2852 0) else (Ptr.to 2853 0))
+  node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2851 0) t10
   let t13 : Ptr ← alloc size_of_v8_Local_Module -- :343
   v8.Local_Module.Local_360 t13 func_or_mod
   let t14 : Ptr ← node.SerializeCodeCache outside t13
@@ -579,7 +581,7 @@ def node.CompileCacheHandler.GetOrInsert.part_261 (outside : Outside) (through :
   let t18 : Bool ← std.basic_string_char_char_traits_allocator.empty relative_path -- :269
   if (!t18) then
     let t19 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 file_path relative_path -- :270
-    node.CompileCacheHandler.Debug_9 outside through this (Ptr.to 2646 0) file_path (this +ₚ at_node_CompileCacheHandler_compile_cache_dir) -- :271
+    node.CompileCacheHandler.Debug_9 outside through this (Ptr.to 2650 0) file_path (this +ₚ at_node_CompileCacheHandler_compile_cache_dir) -- :271
   std.basic_string_char_char_traits_allocator.end_basic_string relative_path
   std.basic_string_char_char_traits_allocator.end_basic_string normalized_file_path
   return none
@@ -656,13 +658,13 @@ def CompileCacheHandler.ReadCacheFile.operatorCall (outside : Outside) (through 
   let t1 : Int32 ← load Int32 this -- :130
   let t2 : Int32 ← uv_fs_close outside through Ptr.null close_req t1 Ptr.null
   if (!((0 : Int32) == t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 2650 0)
+    let t3 : Bool ← load Bool (Ptr.to 2654 0)
     if !t3 then
-      store ((Ptr.to 2647 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2648 0)
-      store ((Ptr.to 2647 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2649 0)
-      store ((Ptr.to 2647 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2651 0)
-      store (Ptr.to 2650 0) true
-    node.Assert outside through (Ptr.to 2647 0)
+      store ((Ptr.to 2651 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2652 0)
+      store ((Ptr.to 2651 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2653 0)
+      store ((Ptr.to 2651 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2655 0)
+      store (Ptr.to 2654 0) true
+    node.Assert outside through (Ptr.to 2651 0)
     stop (.check "line 130")
   uv_fs_req_cleanup outside through close_req -- :131
 

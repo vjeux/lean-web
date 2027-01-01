@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_poll_init`, deps/uv/src/unix/poll.c:67 -/
 def uv_poll_init (outside : Outside) (loop : Ptr) (handle : Ptr) (fd : Int32) : M Int32 := do
   let mut loop' : Ptr := loop

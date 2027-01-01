@@ -2,43 +2,34 @@
 import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.DepsUvSrcUnixThread
 import NodeProgram.Gen.LibraryStringView
-import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.DepsUvSrcUnixCore
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
-import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsUvSrcUnixCore2
-import NodeProgram.Gen.DepsUvSrcTimer
 import NodeProgram.Gen.DepsUvSrcUnixThread2
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.DepsV8IncludeV8DebugHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcNodeWatchdogHeader
-import NodeProgram.Gen.SrcAliasedBufferHeader
-import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeWatchdog
 import NodeProgram.Gen.SrcNodeErrors2
-import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.DepsUvSrcUvCommon2
 import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcEnv3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.SrcApiHooks
 import NodeProgram.Gen.SrcNodeSockaddrHeader
 import NodeProgram.Gen.SrcNodeWatchdog2
 import NodeProgram.Gen.SrcNodeSockaddr
 import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcHandleWrapHeader
+import NodeProgram.Gen.SrcNodeWatchdog3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader20
 import NodeProgram.Gen.SrcNodeSockaddrInlHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader22
-import NodeProgram.Gen.SrcDebugUtilsInlHeader23
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -49,175 +40,7 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::(anonymous namespace)::FormatJavaScriptStack`, src/node_watchdog.cc:145 :147 -/
-def node.unnamed.FormatJavaScriptStack.loop_147 (outside : Outside) (through : Through) (result : Ptr) (stack' : Ptr) (isolate' : Ptr) (i₀ : Int32) : M Int32 := do
-  let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :147
-    let t1 : Ptr ← v8.Local_StackTrace.operatorMinusMore stack'
-    let t2 : Int32 ← outside.v8.v8_StackTrace_GetFrameCount t1
-    if !(decide (i < t2)) then
-      break
-    let frame : Ptr ← alloc size_of_v8_Local_StackFrame -- :148
-    let t3 : Ptr ← v8.Local_StackTrace.operatorMinusMore stack'
-    outside.v8.v8_StackTrace_GetFrame frame t3 isolate' (cast UInt32 i)
-    let function_name : Ptr ← alloc size_of_node_Utf8Value -- :149
-    let t4 : Ptr ← alloc size_of_v8_Local_Value
-    let t5 : Ptr ← alloc size_of_v8_Local_String
-    let t6 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
-    outside.v8.v8_StackFrame_GetFunctionName t5 t6
-    v8.Local_Value.Local_380_3 t4 t5
-    node.Utf8Value.Utf8Value_141 outside through function_name isolate' t4
-    let script_name : Ptr ← alloc size_of_node_Utf8Value -- :150
-    let t7 : Ptr ← alloc size_of_v8_Local_Value
-    let t8 : Ptr ← alloc size_of_v8_Local_String
-    let t9 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
-    outside.v8.v8_StackFrame_GetScriptName t8 t9
-    v8.Local_Value.Local_380_3 t7 t8
-    node.Utf8Value.Utf8Value_141 outside through script_name isolate' t7
-    let line : Ptr ← alloc 4 -- :151
-    let t10 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
-    let t11 : Int32 ← v8.StackFrame.GetLineNumber outside t10
-    store line t11
-    let column : Ptr ← alloc 4 -- :152
-    let t12 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
-    let t13 : Int32 ← v8.StackFrame.GetColumn outside t12
-    store column t13
-    let t14 : UInt64 ← node.MaybeStackBuffer_char_1024.length function_name -- :153
-    if (t14 == (cast UInt64 (0 : Int32))) then
-      let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :154
-      let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 19979 0)
-      node.SPrintF_103 outside through t15 t16 script_name line column
-      let t17 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t15
-      std.basic_string_char_char_traits_allocator.end_basic_string t15
-    else
-      let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :156
-      let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 19980 0)
-      node.SPrintF_102 outside through t18 t19 function_name script_name line column
-      let t20 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t18
-      std.basic_string_char_char_traits_allocator.end_basic_string t18
-    node.Utf8Value.end_Utf8Value script_name
-    node.Utf8Value.end_Utf8Value function_name
-    let t21 : Int32 := i
-    let t22 : Int32 ← add t21 (1 : Int32)
-    let t23 : Int32 := t22
-    i := t23
-  return i
-
-/-- `node::(anonymous namespace)::FormatJavaScriptStack`, src/node_watchdog.cc:145 -/
-def node.unnamed.FormatJavaScriptStack (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (stack' : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  std.basic_string_char_char_traits_allocator.basic_string_1006 result -- :146
-  let mut i : Int32 := (0 : Int32) -- :147
-  let loop_147 : Int32 ← node.unnamed.FormatJavaScriptStack.loop_147 outside through result stack' isolate' i -- :147
-  i := loop_147
-  return () -- :160
-
-/-- `node::(anonymous namespace)::ResourceList::ToString`, src/node_watchdog.cc:231 :233 -/
-def unnamed.ResourceList.ToString.loop_233 (outside : Outside) (through : Through) (result : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
-  for _ in Rounds.mk do -- :233
-    let t1 : Bool ← std.operatorIsIs_2 begin2 end2
-    if !(!t1) then
-      break
-    let t2 : Ptr ← std.wrap_iter.operatorStar begin2
-    let entry : Ptr := t2
-    let t3 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :234
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t3 (Ptr.to 19969 0) (entry +ₚ at_ResourceList_Entry_name)
-    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t3
-    std.basic_string_char_char_traits_allocator.end_basic_string t3
-    let t5 : UInt64 ← load UInt64 (entry +ₚ at_ResourceList_Entry_count) -- :235
-    if (decide (t5 > (cast UInt64 (1 : Int32)))) then
-      let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 19970 0)
-      node.SPrintF_101 outside through t6 t7 (entry +ₚ at_ResourceList_Entry_count)
-      let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t6
-      std.basic_string_char_char_traits_allocator.end_basic_string t6
-    let t9 : Bool ← std.basic_string_char_char_traits_allocator.empty (entry +ₚ at_ResourceList_Entry_details) -- :236
-    if (!t9) then
-      let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      let t11 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      std.basic_string_char_char_traits_allocator.operatorPlus_2 t11 (Ptr.to 15059 0) (entry +ₚ at_ResourceList_Entry_details)
-      std.operatorPlus_3 t10 t11 (Ptr.to 6460 0)
-      let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t10
-      std.basic_string_char_char_traits_allocator.end_basic_string t10
-      std.basic_string_char_char_traits_allocator.end_basic_string t11
-    let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 280 0) -- :237
-    let t14 : Ptr ← std.wrap_iter.operatorPlusPlus_64_13 begin2
-  return ()
-
-/-- `node::(anonymous namespace)::ResourceList::ToString`, src/node_watchdog.cc:231 -/
-def unnamed.ResourceList.ToString (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1006 result -- :232
-  let range2 : Ptr := (this +ₚ at_unnamed_ResourceList_entries) -- :233
-  let begin2 : Ptr ← alloc size_of_std_wrap_iter_84
-  std.vector_OtherPrimeInfo_allocator.begin_351 begin2 range2
-  let end2 : Ptr ← alloc size_of_std_wrap_iter_84
-  std.vector_OtherPrimeInfo_allocator.end__357 end2 range2
-  unnamed.ResourceList.ToString.loop_233 outside through result begin2 end2 -- :233
-  return () -- :239
-
-/-- `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics`, src/node_watchdog.cc:255 :291 -/
-def node.unnamed.FormatProcessTimeoutDiagnostics.from_291 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (resources : Ptr) (handle_wraps : Ptr) : M Unit := do
-  let t46 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :291
-  let t47 : Ptr ← node.Environment.timeout_info env'
-  node.AliasedBufferBase_int_Int32Array.operatorAt_186 t46 t47 (cast UInt64 (0 : Int32))
-  let t48 : Int32 ← AliasedBufferBase.Reference.operator_int t46
-  let mut timeouts : Int32 := t48
-  if (decide (timeouts > (0 : Int32))) then -- :292
-    let t49 : Ptr ← node.Environment.timer_handle env' -- :294
-    let mut timer_handle : Ptr := t49
-    let t50 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :295
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t50 (Ptr.to 17285 0)
-    let t51 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t52 : Int32 ← uv_is_active timer_handle
-    if (isTrue t52) then
-      let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 19966 0)
-      let t54 : Ptr ← alloc 8
-      let t55 : UInt64 ← uv_timer_get_due_in timer_handle
-      store t54 t55
-      node.SPrintF_33 outside through t51 t53 t54
-    else
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t51 (Ptr.to 214 0)
-    unnamed.ResourceList.Add resources t50 t51 (cast UInt64 timeouts)
-    std.basic_string_char_char_traits_allocator.end_basic_string t51
-    std.basic_string_char_char_traits_allocator.end_basic_string t50
-  let t56 : Ptr ← node.Environment.immediate_info env' -- :302
-  let t57 : UInt32 ← node.ImmediateInfo.ref_count t56
-  let mut immediates : UInt32 := t57
-  if (decide (immediates > (cast UInt32 (0 : Int32)))) then -- :303
-    let t58 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t58 (Ptr.to 17286 0)
-    let t59 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t59 (Ptr.to 214 0)
-    unnamed.ResourceList.Add resources t58 t59 (cast UInt64 immediates)
-    std.basic_string_char_char_traits_allocator.end_basic_string t59
-    std.basic_string_char_char_traits_allocator.end_basic_string t58
-  let t60 : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics_2 -- :307
-  store t60 resources
-  node.Environment.ForEachWorker outside through env' t60
-  let walk_data : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics_WalkData -- :319
-  store (walk_data +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_env) env'
-  store (walk_data +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_handle_wraps) handle_wraps
-  store (walk_data +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_resources) resources
-  let t61 : Ptr ← node.Environment.event_loop env' -- :324
-  let t62 : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics
-  let t63 : Ptr ← unnamed.FormatProcessTimeoutDiagnostics.operator_void_CallStarCalluv_handle_s_Star__void_Star t62
-  uv_walk through t61 t63 walk_data
-  let t64 : Bool ← unnamed.ResourceList.empty resources -- :342
-  if t64 then
-    let t65 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 19967 0) -- :343
-  else
-    let t66 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 19968 0) -- :345
-    let t67 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :346
-    unnamed.ResourceList.ToString outside through t67 resources
-    let t68 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t67
-    std.basic_string_char_char_traits_allocator.end_basic_string t67
-  std.unordered_set.end_unordered_set_2 handle_wraps -- :348
-  unnamed.ResourceList.end_ResourceList resources
-  return ()
+variable [Surroundings]
 
 /-- `node::(anonymous namespace)::DescribeHandle`, src/node_watchdog.cc:165 :168 -/
 def node.unnamed.DescribeHandle.part_168 (outside : Outside) (through : Through) (result : Ptr) (name : Ptr) (handle'2 : Ptr) : M Unit := do
@@ -236,7 +59,7 @@ def node.unnamed.DescribeHandle.part_168 (outside : Outside) (through : Through)
   if (!t5) then
     let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :173
     let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.operatorPlus_3 t7 local_ (Ptr.to 19971 0)
+    std.basic_string_char_char_traits_allocator.operatorPlus_3 t7 local_ (Ptr.to 20136 0)
     std.operatorPlus_2 t6 t7 remote
     let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result t6
     std.basic_string_char_char_traits_allocator.end_basic_string t6
@@ -248,9 +71,9 @@ def node.unnamed.DescribeHandle.part_168 (outside : Outside) (through : Through)
       let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
       std.basic_string_view_char_char_traits.basic_string_view_312 t11 name
       let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 19972 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 20137 0)
       let t13 : Bool ← std.operatorIsIs t11 t12
-      std.basic_string_char_char_traits_allocator.operatorPlus_2 t10 (if t13 then (Ptr.to 19973 0) else (Ptr.to 19974 0)) local_
+      std.basic_string_char_char_traits_allocator.operatorPlus_2 t10 (if t13 then (Ptr.to 20138 0) else (Ptr.to 20139 0)) local_
       let t15 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result t10
       std.basic_string_char_char_traits_allocator.end_basic_string t10
   std.basic_string_char_char_traits_allocator.end_basic_string remote -- :178
@@ -269,7 +92,7 @@ def node.unnamed.DescribeHandle.part_180 (outside : Outside) (through : Through)
     let t17 : Bool ← std.basic_string_char_char_traits_allocator.empty local_' -- :183
     if (!t17) then
       let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      std.basic_string_char_char_traits_allocator.operatorPlus_2 t18 (Ptr.to 19975 0) local_'
+      std.basic_string_char_char_traits_allocator.operatorPlus_2 t18 (Ptr.to 20140 0) local_'
       let t19 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result t18
       std.basic_string_char_char_traits_allocator.end_basic_string t18
     std.basic_string_char_char_traits_allocator.end_basic_string local_' -- :184
@@ -299,7 +122,7 @@ def node.unnamed.DescribeHandle (outside : Outside) (through : Through) (result 
     let t39 : Bool ← std.basic_string_char_char_traits_allocator.empty result
     let t41 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 19978 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 20143 0)
     node.SPrintF_29 outside through t41 t42 fd
     std.operatorPlus_4 t38 (if t39 then (Ptr.to 214 0) else (Ptr.to 282 0)) t41
     let t43 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t38
@@ -318,8 +141,8 @@ def node.unnamed.FormatProcessTimeoutDiagnostics.loop_278 (outside : Outside) (t
     let handle' : Ptr ← alloc 8 -- :279
     let t28 : Ptr ← node.HandleWrap.GetHandle wrap'
     store handle' t28
-    let t29 : Ptr ← alloc size_of_std_pair_42 -- :280
-    std.unordered_set.insert_778_7 t29 handle_wraps handle'
+    let t29 : Ptr ← alloc size_of_std_pair_43 -- :280
+    std.unordered_set.insert_778_8 t29 handle_wraps handle'
     let t30 : Ptr ← node.BaseObject.persistent wrap' -- :281
     let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
     let mut t33 : Bool := t31
@@ -372,7 +195,7 @@ def node.unnamed.FormatProcessTimeoutDiagnostics (outside : Outside) (through : 
     t7 := (decide (t6 > (0 : Int32)))
   let t8 : Bool := t7
   if t8 then
-    let t9 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 19964 0) -- :263
+    let t9 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 20129 0) -- :263
     let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :264
     let t11 : Ptr ← alloc size_of_v8_Local_StackTrace
     v8.Local_StackTrace.Local_360 t11 stack'
@@ -380,7 +203,7 @@ def node.unnamed.FormatProcessTimeoutDiagnostics (outside : Outside) (through : 
     let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t10
     std.basic_string_char_char_traits_allocator.end_basic_string t10
   else
-    let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 19965 0) -- :266
+    let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 20130 0) -- :266
   let resources : Ptr ← alloc size_of_node_unnamed_ResourceList -- :269
   unnamed.ResourceList.ResourceList_219 resources
   let t14 : Ptr ← node.Environment.req_wrap_queue env' -- :271
@@ -405,13 +228,13 @@ def node.unnamed.FormatProcessTimeoutDiagnostics (outside : Outside) (through : 
 /-- `node::(anonymous namespace)::FormatProcessTimeoutHeader`, src/node_watchdog.cc:121 -/
 def node.unnamed.FormatProcessTimeoutHeader (outside : Outside) (through : Through) (result : Ptr) (duration' : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :122
-  std.basic_string_view_char_char_traits.basic_string_view_351 t1 (Ptr.to 19981 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t1 (Ptr.to 20146 0)
   let t2 : Ptr ← alloc 4
   let t3 : Int32 ← uv_os_getpid outside
   store t2 t3
   let t4 : Ptr ← alloc 4
   store t4 node.ExitCode.kProcessTimeout
-  node.SPrintF_104 outside through result t1 t2 duration' t4
+  node.SPrintF_106 outside through result t1 t2 duration' t4
   return ()
 
 /-- `node::ProcessTimeoutWatchdog::OnTimeout`, src/node_watchdog.cc:549 -/
@@ -441,13 +264,13 @@ def node.ProcessTimeoutWatchdog.OnTimeout (outside : Outside) (through : Through
   let t9 : Ptr ← outside.c.place_of_stderr -- :565
   let t10 : Ptr ← load Ptr t9
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 19932 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20097 0)
   let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t13 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore state
   node.unnamed.FormatProcessTimeoutHeader outside through t12 (t13 +ₚ at_ProcessTimeoutWatchdog_State_duration)
   let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.unnamed.FormatProcessTimeoutDiagnostics outside through t14 env'
-  node.FPrintF_84 outside through t10 t11 t12 t14
+  node.FPrintF_85 outside through t10 t11 t12 t14
   std.basic_string_char_char_traits_allocator.end_basic_string t14
   std.basic_string_char_char_traits_allocator.end_basic_string t12
   let t15 : Ptr ← outside.c.place_of_stderr -- :569
@@ -458,9 +281,9 @@ def node.ProcessTimeoutWatchdog.OnTimeout (outside : Outside) (through : Through
   if t19 then
     let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :572
     let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 19933 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 20098 0)
     let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t22 (Ptr.to 19873 0)
+    std.basic_string_view_char_char_traits.basic_string_view_312 t22 (Ptr.to 20038 0)
     let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 214 0)
     let t24 : Ptr ← alloc size_of_v8_Local_Value
@@ -504,11 +327,11 @@ def node.ProcessTimeoutWatchdog.Run.part_484 (outside : Outside) (through : Thro
     let t30 : Ptr ← load Ptr (self +ₚ at_node_ProcessTimeoutWatchdog_env)
     let t31 : Bool ← node.Environment.is_stopping t30
     if t31 then
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t29 (Ptr.to 19875 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t29 (Ptr.to 20040 0)
     else
       let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 19935 0)
-      node.SPrintF_101 outside through t29 t32 (Ptr.to 19872 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 20100 0)
+      node.SPrintF_103 outside through t29 t32 (Ptr.to 20037 0)
     std.operatorPlus t26 t27 t29
     node.unnamed.ForceProcessTimeoutExit outside through t26
     std.basic_string_char_char_traits_allocator.end_basic_string t26
@@ -527,11 +350,11 @@ def node.ProcessTimeoutWatchdog.Run.part_484 (outside : Outside) (through : Thro
     if (t40 == State.Phase.kHandling) then
       let t41 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :514
       let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 19936 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 20101 0)
       let t43 : Ptr ← alloc 4
       let t44 : Int32 ← uv_os_getpid outside
       store t43 t44
-      node.SPrintF_100 outside through t41 t42 t43 (Ptr.to 19874 0)
+      node.SPrintF_102 outside through t41 t42 t43 (Ptr.to 20039 0)
       node.unnamed.ForceProcessTimeoutExit outside through t41
       std.basic_string_char_char_traits_allocator.end_basic_string t41
   return ()
@@ -562,7 +385,7 @@ def node.ProcessTimeoutWatchdog.Run.part_530 (outside : Outside) (through : Thro
     let t60 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t61 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore state
     node.unnamed.FormatProcessTimeoutHeader outside through t60 (t61 +ₚ at_ProcessTimeoutWatchdog_State_duration)
-    std.operatorPlus_3 t59 t60 (Ptr.to 19875 0)
+    std.operatorPlus_3 t59 t60 (Ptr.to 20040 0)
     node.unnamed.ForceProcessTimeoutExit outside through t59
     std.basic_string_char_char_traits_allocator.end_basic_string t59
     std.basic_string_char_char_traits_allocator.end_basic_string t60
@@ -582,7 +405,7 @@ def node.ProcessTimeoutWatchdog.Run.from_524 (outside : Outside) (through : Thro
 /-- `node::ProcessTimeoutWatchdog::Run`, src/node_watchdog.cc:458 -/
 def node.ProcessTimeoutWatchdog.Run (outside : Outside) (through : Through) (arg : Ptr) : M Unit := do
   let mut arg' : Ptr := arg
-  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 19934 0) -- :459
+  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 20099 0) -- :459
   let mut self : Ptr := arg' -- :461
   let state : Ptr ← alloc size_of_std_shared_ptr_State -- :462
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 state (self +ₚ at_node_ProcessTimeoutWatchdog_state)

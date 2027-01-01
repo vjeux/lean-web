@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::Worker::TakeHeapSnapshot::::operator()::::(lambda at ../src/node_worker.cc:1377:9)`, src/node_worker.cc:1377 -/
 def TakeHeapSnapshot.operatorCall.lambda_1377 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.unique_ptr.unique_ptr_221_33 outside through this unnamed'
@@ -35,7 +37,7 @@ def TakeHeapSnapshot.operatorCall.lambda_1377 (outside : Outside) (through : Thr
 
 /-- `node::worker::Worker::TakeHeapSnapshot::::~(lambda at ../src/node_worker.cc:1367:40)`, src/node_worker.cc:1367 -/
 def Worker.TakeHeapSnapshot.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_199 outside through this -- :1367
+  std.unique_ptr.end_unique_ptr_202 outside through this -- :1367
 
 /-- `node::worker::Worker::TakeHeapSnapshot::::(lambda at ../src/node_worker.cc:1367:40)`, src/node_worker.cc:1367 -/
 def Worker.TakeHeapSnapshot.lambda_1367 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -46,8 +48,8 @@ def Worker.TakeHeapSnapshot.lambda_1367 (outside : Outside) (through : Through) 
 
 /-- `node::worker::Worker::GetHeapStatistics::::operator()::::~(lambda at ../src/node_worker.cc:1217:9)`, src/node_worker.cc:1217 -/
 def GetHeapStatistics.operatorCall.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_200 (this +ₚ 8) -- :1217
-  std.unique_ptr.end_unique_ptr_201 outside through this
+  std.unique_ptr.end_unique_ptr_203 (this +ₚ 8) -- :1217
+  std.unique_ptr.end_unique_ptr_204 outside through this
 
 /-- `node::worker::Worker::GetHeapStatistics::::operator()::::(lambda at ../src/node_worker.cc:1217:9)`, src/node_worker.cc:1217 -/
 def GetHeapStatistics.operatorCall.lambda_1217 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -56,7 +58,7 @@ def GetHeapStatistics.operatorCall.lambda_1217 (outside : Outside) (through : Th
 
 /-- `node::worker::Worker::GetHeapStatistics::::~(lambda at ../src/node_worker.cc:1206:40)`, src/node_worker.cc:1206 -/
 def Worker.GetHeapStatistics.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_201 outside through this -- :1206
+  std.unique_ptr.end_unique_ptr_204 outside through this -- :1206
 
 /-- `node::worker::Worker::GetHeapStatistics::::(lambda at ../src/node_worker.cc:1206:40)`, src/node_worker.cc:1206 -/
 def Worker.GetHeapStatistics.lambda_1206 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -94,24 +96,24 @@ def StopCpuProfile.operatorCall.operatorCall.part_1043 (outside : Outside) (thro
 def worker.WorkerThreadData.WorkerThreadData_165.from_214 (outside : Outside) (through : Through) (this : Ptr) (allocator' : Ptr) (params : Ptr) (isolate : Ptr) (locker : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
   let t20 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_worker_WorkerThreadData_isolate_data) -- :214
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 20269 0)
+    let t21 : Bool ← load Bool (Ptr.to 20434 0)
     if !t21 then
-      store ((Ptr.to 20266 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20267 0)
-      store ((Ptr.to 20266 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20268 0)
-      store ((Ptr.to 20266 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20270 0)
-      store (Ptr.to 20269 0) true
-    node.Assert outside through (Ptr.to 20266 0)
+      store ((Ptr.to 20431 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20432 0)
+      store ((Ptr.to 20431 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20433 0)
+      store ((Ptr.to 20431 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20435 0)
+      store (Ptr.to 20434 0) true
+    node.Assert outside through (Ptr.to 20431 0)
     stop (.check "line 214")
   let t22 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_worker_WorkerThreadData_isolate_data) -- :215
   let t23 : Bool ← node.IsolateData.is_building_snapshot t22
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 20274 0)
+    let t24 : Bool ← load Bool (Ptr.to 20439 0)
     if !t24 then
-      store ((Ptr.to 20271 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20272 0)
-      store ((Ptr.to 20271 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20273 0)
-      store ((Ptr.to 20271 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20270 0)
-      store (Ptr.to 20274 0) true
-    node.Assert outside through (Ptr.to 20271 0)
+      store ((Ptr.to 20436 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20437 0)
+      store ((Ptr.to 20436 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20438 0)
+      store ((Ptr.to 20436 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20435 0)
+      store (Ptr.to 20439 0) true
+    node.Assert outside through (Ptr.to 20436 0)
     stop (.check "line 215")
   let t25 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_worker_WorkerThreadData_isolate_data) -- :216
   let t26 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w)
@@ -174,7 +176,7 @@ def worker.Worker.New.from_741 (outside : Outside) (through : Through) (args : P
     let t224 : UInt64 ← load UInt64 (worker' +ₚ at_worker_Worker_environment_flags) -- :752
     let t225 : UInt64 := (t224 ||| node.EnvironmentFlags.kNoAddonPermissionForLinkedBindings)
     store (worker' +ₚ at_worker_Worker_environment_flags) t225
-  std.vector_string_allocator.end_vector_125 exec_argv_out
+  std.vector_string_allocator.end_vector_127 exec_argv_out
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
   std.basic_string_char_char_traits_allocator.end_basic_string name

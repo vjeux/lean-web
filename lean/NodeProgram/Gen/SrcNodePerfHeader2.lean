@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::performance::PerformanceEntry::Notify`, src/node_perf.h:112 -/
 def performance.PerformanceEntry.Notify_2 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env

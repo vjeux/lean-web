@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__constexpr_strlen`, __string/constexpr_c_functions.h:49 -/
 def std.constexpr_strlen (str : Ptr) : M UInt64 := do
   let mut str' : Ptr := str

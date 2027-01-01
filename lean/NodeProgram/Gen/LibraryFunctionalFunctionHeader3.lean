@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
 def function.alloc_func.operatorCall (through : Through) (this : Ptr) (arg : Ptr) (arg' : Ptr) : M Unit := do
   std.invoke_r through (this +ₚ at_function_alloc_func___func) arg arg' -- :167
@@ -172,32 +174,37 @@ def function.alloc_func.operatorCall_34 (through : Through) (this : Ptr) (arg : 
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_38 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.invoke_r_38 outside through (this +ₚ at_function_alloc_func___func_38) -- :167
+def function.alloc_func.operatorCall_35 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  std.invoke_r_35 outside result (this +ₚ at_function_alloc_func___func_35) -- :167
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_39 (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) : M Unit := do
-  std.invoke_r_39 through result (this +ₚ at_function_alloc_func___func_39) arg -- :167
+def function.alloc_func.operatorCall_39 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  std.invoke_r_39 outside through (this +ₚ at_function_alloc_func___func_39) -- :167
+  return ()
+
+/-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
+def function.alloc_func.operatorCall_40 (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) : M Unit := do
+  std.invoke_r_40 through result (this +ₚ at_function_alloc_func___func_40) arg -- :167
   return ()
 
 /-- `std::function::function`, __functional/function.h:952 -/
-def std.function.function_952_39 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_sqlite_Initialize_type outside through) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1762) (endCode := Ptr.code 1763) (callCode := Ptr.code 1764) this a0
+def std.function.function_952_40 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.FunctionOf.ofTarget (Fp := element_node_sqlite_Initialize_type outside through) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1795) (endCode := Ptr.code 1796) (callCode := Ptr.code 1797) this a0
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_40 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) : M Unit := do
-  std.invoke_r_40 outside through (this +ₚ at_function_alloc_func___func_40) arg -- :167
+def function.alloc_func.operatorCall_41 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) : M Unit := do
+  std.invoke_r_41 outside through (this +ₚ at_function_alloc_func___func_41) arg -- :167
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_41 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) : M Bool := do
-  let t1 : Bool ← std.invoke_r_41 outside through (this +ₚ at_function_alloc_func___func_41) arg -- :167
+def function.alloc_func.operatorCall_42 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) : M Bool := do
+  let t1 : Bool ← std.invoke_r_42 outside through (this +ₚ at_function_alloc_func___func_42) arg -- :167
   return t1
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_42 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) : M Int32 := do
-  let t1 : Int32 ← std.invoke_r_42 outside through (this +ₚ at_function_alloc_func___func_42) arg -- :167
+def function.alloc_func.operatorCall_43 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) : M Int32 := do
+  let t1 : Int32 ← std.invoke_r_43 outside through (this +ₚ at_function_alloc_func___func_43) arg -- :167
   return t1
 
 end NodeProgram.Gen

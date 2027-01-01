@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::HeapStatistics::SpaceStatistics::~SpaceStatistics`, deps/v8/include/cppgc/heap-statistics.h:88 -/
 def HeapStatistics.SpaceStatistics.end_SpaceStatistics (this : Ptr) : M Unit := do
   HeapStatistics.FreeListStatistics.end_FreeListStatistics (this +ₚ at_HeapStatistics_SpaceStatistics_free_list_stats) -- :88

@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::performance::PerformanceState::Deserialize`, src/node_perf.cc:123 -/
 def performance.PerformanceState.Deserialize (outside : Outside) (this : Ptr) (context : Ptr) (time_origin : UInt64) (time_origin_timestamp : Double) : M Unit := do
   let mut time_origin' : UInt64 := time_origin
@@ -59,57 +61,57 @@ def node.performance.CreatePerIsolateProperties (outside : Outside) (through : T
   v8.Local_ObjectTemplate.Local_360 t5 target
   v8.Local_Template.Local_380 t4 t5
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 17006 0)
-  node.SetMethod outside isolate t4 t6 (Ptr.code 1597)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 17172 0)
+  node.SetMethod outside isolate t4 t6 (Ptr.code 1630)
   let t7 : Ptr ← alloc size_of_v8_Local_Template -- :399
   let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t8 target
   v8.Local_Template.Local_380 t7 t8
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 17007 0)
-  node.SetMethod outside isolate t7 t9 (Ptr.code 1598)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 17173 0)
+  node.SetMethod outside isolate t7 t9 (Ptr.code 1631)
   let t10 : Ptr ← alloc size_of_v8_Local_Template -- :403
   let t11 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t11 target
   v8.Local_Template.Local_380 t10 t11
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 17008 0)
-  node.SetMethod outside isolate t10 t12 (Ptr.code 1599)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 17174 0)
+  node.SetMethod outside isolate t10 t12 (Ptr.code 1632)
   let t13 : Ptr ← alloc size_of_v8_Local_Template -- :404
   let t14 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t14 target
   v8.Local_Template.Local_380 t13 t14
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 17009 0)
-  node.SetMethod outside isolate t13 t15 (Ptr.code 1600)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 17175 0)
+  node.SetMethod outside isolate t13 t15 (Ptr.code 1633)
   let t16 : Ptr ← alloc size_of_v8_Local_Template -- :405
   let t17 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t17 target
   v8.Local_Template.Local_380 t16 t17
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 17010 0)
-  node.SetMethod outside isolate t16 t18 (Ptr.code 1601)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 17176 0)
+  node.SetMethod outside isolate t16 t18 (Ptr.code 1634)
   let t19 : Ptr ← alloc size_of_v8_Local_Template -- :406
   let t20 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t20 target
   v8.Local_Template.Local_380 t19 t20
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 17011 0)
-  node.SetMethod outside isolate t19 t21 (Ptr.code 1602)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 17177 0)
+  node.SetMethod outside isolate t19 t21 (Ptr.code 1635)
   let t22 : Ptr ← alloc size_of_v8_Local_Template -- :407
   let t23 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t23 target
   v8.Local_Template.Local_380 t22 t23
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 17012 0)
-  node.SetMethod outside isolate t22 t24 (Ptr.code 1603)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 17178 0)
+  node.SetMethod outside isolate t22 t24 (Ptr.code 1636)
   let t25 : Ptr ← alloc size_of_v8_Local_Template -- :408
   let t26 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t26 target
   v8.Local_Template.Local_380 t25 t26
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 17013 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate t25 t27 (Ptr.code 1604) (Ptr.to 16974 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 17179 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate t25 t27 (Ptr.code 1637) (Ptr.to 17140 0)
 
 /-- `_register_isolate_performance`, src/node_perf.cc:497 -/
 def register_isolate_performance (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
@@ -175,26 +177,26 @@ def node.performance.SetupPerformanceObservers (outside : Outside) (through : Th
   let mut realm : Ptr := t1
   let t2 : UInt32 ← node.Realm.kind realm -- :160
   if (!((cast Int32 t2) == (cast Int32 node.Realm.kPrincipal))) then
-    let t3 : Bool ← load Bool (Ptr.to 17060 0)
+    let t3 : Bool ← load Bool (Ptr.to 17226 0)
     if !t3 then
-      store ((Ptr.to 17058 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17059 0)
-      store ((Ptr.to 17058 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10945 0)
-      store ((Ptr.to 17058 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17061 0)
-      store (Ptr.to 17060 0) true
-    node.Assert outside through (Ptr.to 17058 0)
+      store ((Ptr.to 17224 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17225 0)
+      store ((Ptr.to 17224 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11122 0)
+      store ((Ptr.to 17224 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17227 0)
+      store (Ptr.to 17226 0) true
+    node.Assert outside through (Ptr.to 17224 0)
     stop (.check "line 160")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :161
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsFunction t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 17064 0)
+    let t7 : Bool ← load Bool (Ptr.to 17230 0)
     if !t7 then
-      store ((Ptr.to 17062 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17063 0)
-      store ((Ptr.to 17062 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
-      store ((Ptr.to 17062 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17061 0)
-      store (Ptr.to 17064 0) true
-    node.Assert outside through (Ptr.to 17062 0)
+      store ((Ptr.to 17228 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17229 0)
+      store ((Ptr.to 17228 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7049 0)
+      store ((Ptr.to 17228 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17227 0)
+      store (Ptr.to 17230 0) true
+    node.Assert outside through (Ptr.to 17228 0)
     stop (.check "line 161")
   let t8 : Ptr ← alloc size_of_v8_Local_Function -- :162
   let t9 : Ptr ← alloc size_of_v8_Local_Value

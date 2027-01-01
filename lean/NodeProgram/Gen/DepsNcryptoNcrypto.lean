@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::DataPointer::DataPointer`, deps/ncrypto/ncrypto.cc:471 -/
 def ncrypto.DataPointer.DataPointer_471 (this : Ptr) (other : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (other +ₚ at_ncrypto_DataPointer_data)

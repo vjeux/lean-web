@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::ArrayBuffer::kMaxByteLength`, deps/v8/include/v8-array-buffer.h:419 -/
 def v8.ArrayBuffer.kMaxByteLength_3 : M UInt64 := do
   let t1 : UInt64 ← shiftLeft (cast UInt64 (1 : Int32)) (53 : Int32)
@@ -32,11 +34,11 @@ def v8.ArrayBuffer.kMaxByteLength_5 : M UInt64 := do
 
 /-- `v8::ArrayBuffer::Allocator::Allocator`, deps/v8/include/v8-array-buffer.h:153 -/
 def ArrayBuffer.Allocator.Allocator_153 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2470)
+  store this (Ptr.code 2503)
 
 /-- `v8::ArrayBuffer::Allocator::~Allocator`, deps/v8/include/v8-array-buffer.h:155 -/
 def ArrayBuffer.Allocator.end_Allocator (this : Ptr) : M Unit := do
-  store this (Ptr.code 2470)
+  store this (Ptr.code 2503)
 
 /-- `v8::ArrayBuffer::Allocator::GetPageAllocator`, deps/v8/include/v8-array-buffer.h:198 -/
 def ArrayBuffer.Allocator.GetPageAllocator (this : Ptr) : M Ptr := do

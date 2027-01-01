@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncHooks::pop_async_context::::operator()`, src/env.cc:206 -/
 def AsyncHooks.pop_async_context.operatorCall_2 (this : Ptr) (ptr : Ptr) : M Bool := do
   let mut ptr' : Ptr := ptr
@@ -71,10 +73,10 @@ def Environment.ToggleImmediateRef.operator_void_CallStarCalluv_idle_s_Star (thi
 
 /-- `node::Environment::CleanupHandles::::operator()`, src/env.cc:1513 -/
 def Environment.CleanupHandles.operatorCall (this : Ptr) : M Unit := do
-  let t1 : Int32 ← load Int32 (Ptr.to 7613 0) -- :1513
+  let t1 : Int32 ← load Int32 (Ptr.to 7617 0) -- :1513
   let t2 : Int32 ← sub t1 (1 : Int32)
   let t3 : Int32 := t2
-  store (Ptr.to 7613 0) t3
+  store (Ptr.to 7617 0) t3
 
 /-- `node::Environment::CleanupHandles::::(lambda at ../src/env.cc:1513:28)`, src/env.cc:1513 -/
 def Environment.CleanupHandles.lambda_1513 (this : Ptr) (unnamed' : Ptr) : M Unit := do

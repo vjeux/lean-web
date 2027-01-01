@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::GetTraceEnvVarOptions`, src/node_env_var.cc:447 -/
 def node.GetTraceEnvVarOptions (through : Through) (result : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -34,7 +36,7 @@ def node.GetTraceEnvVarOptions (through : Through) (result : Ptr) (env : Ptr) : 
   if (env' != Ptr.null) then
     node.Environment.options cli_options env'
   else
-    let t1 : Ptr ← (pure (Ptr.to 16215 0))
+    let t1 : Ptr ← (pure (Ptr.to 16381 0))
     let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t1
     let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t2 +ₚ at_node_PerProcessOptions_per_isolate)
     std.shared_ptr_EnvironmentOptions.shared_ptr_473 cli_options (t3 +ₚ at_node_PerIsolateOptions_per_env)
@@ -59,17 +61,17 @@ def node.GetTraceEnvVarOptions (through : Through) (result : Ptr) (env : Ptr) : 
 /-- `node::RegisterEnvVarExternalReferences`, src/node_env_var.cc:707 -/
 def node.RegisterEnvVarExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39_13 registry' (Ptr.code 987) -- :708
-  node.ExternalReferenceRegistry.Register_39_8 registry' (Ptr.code 988) -- :709
-  node.ExternalReferenceRegistry.Register_39_9 registry' (Ptr.code 989) -- :710
-  node.ExternalReferenceRegistry.Register_39_11 registry' (Ptr.code 990) -- :711
-  node.ExternalReferenceRegistry.Register_39_10 registry' (Ptr.code 991) -- :712
-  node.ExternalReferenceRegistry.Register_39_12 registry' (Ptr.code 992) -- :713
-  node.ExternalReferenceRegistry.Register_39_7 registry' (Ptr.code 993) -- :714
-  node.ExternalReferenceRegistry.Register_39_6 registry' (Ptr.code 994) -- :715
-  node.ExternalReferenceRegistry.Register_39_3 registry' (Ptr.code 995) -- :716
-  node.ExternalReferenceRegistry.Register_39_4 registry' (Ptr.code 996) -- :717
-  node.ExternalReferenceRegistry.Register_39_5 registry' (Ptr.code 997) -- :718
+  node.ExternalReferenceRegistry.Register_39_13 registry' (Ptr.code 1020) -- :708
+  node.ExternalReferenceRegistry.Register_39_8 registry' (Ptr.code 1021) -- :709
+  node.ExternalReferenceRegistry.Register_39_9 registry' (Ptr.code 1022) -- :710
+  node.ExternalReferenceRegistry.Register_39_11 registry' (Ptr.code 1023) -- :711
+  node.ExternalReferenceRegistry.Register_39_10 registry' (Ptr.code 1024) -- :712
+  node.ExternalReferenceRegistry.Register_39_12 registry' (Ptr.code 1025) -- :713
+  node.ExternalReferenceRegistry.Register_39_7 registry' (Ptr.code 1026) -- :714
+  node.ExternalReferenceRegistry.Register_39_6 registry' (Ptr.code 1027) -- :715
+  node.ExternalReferenceRegistry.Register_39_3 registry' (Ptr.code 1028) -- :716
+  node.ExternalReferenceRegistry.Register_39_4 registry' (Ptr.code 1029) -- :717
+  node.ExternalReferenceRegistry.Register_39_5 registry' (Ptr.code 1030) -- :718
 
 /-- `_register_external_reference_env_var`, src/node_env_var.cc:722 -/
 def register_external_reference_env_var (registry : Ptr) : M Unit := do
@@ -79,7 +81,7 @@ def register_external_reference_env_var (registry : Ptr) : M Unit := do
 /-- `node::MapKVStore::MapKVStore`, src/node_env_var.cc:66 -/
 def node.MapKVStore.MapKVStore_66 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.KVStore.KVStore_308 this
-  store this (Ptr.code 2791)
+  store this (Ptr.code 2830)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_MapKVStore_mutex)
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_MapKVStore_map)
 
@@ -123,7 +125,7 @@ def node.DateTimeConfigurationChangeNotification (outside : Outside) (through : 
 def node.RealEnvStore.Delete (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (property' : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :191
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12508 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12681 0)
   let key : Ptr ← alloc size_of_node_Utf8Value -- :193
   let t1 : Ptr ← alloc size_of_v8_Local_Value
   let t2 : Ptr ← alloc size_of_v8_Local_String
@@ -155,7 +157,7 @@ def node.RealEnvStore.Query_185 (outside : Outside) (through : Through) (this : 
 def node.RealEnvStore.Set (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (property' : Ptr) (value : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :151
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12508 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12681 0)
   let key : Ptr ← alloc size_of_node_Utf8Value -- :153
   let t1 : Ptr ← alloc size_of_v8_Local_Value
   let t2 : Ptr ← alloc size_of_v8_Local_String
@@ -181,7 +183,7 @@ def node.RealEnvStore.Set (outside : Outside) (through : Through) (this : Ptr) (
 def node.RealEnvStore.Get_109 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (key : Ptr) : M Unit := do
   let mut key' : Ptr := key
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :110
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12508 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12681 0)
   let init_sz : Ptr ← alloc 8 -- :112
   store init_sz (cast UInt64 (256 : Int32))
   let val : Ptr ← alloc size_of_node_MaybeStackBuffer_char_256 -- :113

@@ -9,6 +9,8 @@ or how two elements compare (`Equal`). An iterator that is a pointer is given it
 same with a container in place of two iterators.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Algorithm
 
 /-- The number of the first element for which the answer is yes; how many there are when there is none. -/

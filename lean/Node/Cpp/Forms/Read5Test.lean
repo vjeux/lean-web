@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.Read5Test
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- How many bytes a `v::L` has. -/
 @[simp] abbrev size_of_v_L : Nat := 4
 

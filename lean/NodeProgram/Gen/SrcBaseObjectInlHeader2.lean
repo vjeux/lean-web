@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObject::TagBaseObject`, src/base_object-inl.h:83 -/
 def node.BaseObject.TagBaseObject (outside : Outside) (isolate_data : Ptr) (object : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
@@ -43,13 +45,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193 (outside : Outside) (through : 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 6997 0)
+    let t4 : Bool ← load Bool (Ptr.to 7001 0)
     if !t4 then
-      store ((Ptr.to 6995 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 6995 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 6995 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6998 0)
-      store (Ptr.to 6997 0) true
-    node.Assert outside through (Ptr.to 6995 0)
+      store ((Ptr.to 6999 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 6999 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 6999 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7002 0)
+      store (Ptr.to 7001 0) true
+    node.Assert outside through (Ptr.to 6999 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -88,13 +90,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_15 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_3) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_3 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 18398 0)
+    let t4 : Bool ← load Bool (Ptr.to 18564 0)
     if !t4 then
-      store ((Ptr.to 18397 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 18397 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 18397 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18399 0)
-      store (Ptr.to 18398 0) true
-    node.Assert outside through (Ptr.to 18397 0)
+      store ((Ptr.to 18563 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 18563 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 18563 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18565 0)
+      store (Ptr.to 18564 0) true
+    node.Assert outside through (Ptr.to 18563 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_3 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -534,13 +536,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_2 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_2) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_2 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 7605 0)
+    let t4 : Bool ← load Bool (Ptr.to 7609 0)
     if !t4 then
-      store ((Ptr.to 7604 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 7604 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 7604 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7606 0)
-      store (Ptr.to 7605 0) true
-    node.Assert outside through (Ptr.to 7604 0)
+      store ((Ptr.to 7608 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 7608 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 7608 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7610 0)
+      store (Ptr.to 7609 0) true
+    node.Assert outside through (Ptr.to 7608 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_2 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -620,13 +622,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_3 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_4) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_4 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 10741 0)
+    let t4 : Bool ← load Bool (Ptr.to 10918 0)
     if !t4 then
-      store ((Ptr.to 10740 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 10740 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 10740 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10742 0)
-      store (Ptr.to 10741 0) true
-    node.Assert outside through (Ptr.to 10740 0)
+      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10919 0)
+      store (Ptr.to 10918 0) true
+    node.Assert outside through (Ptr.to 10917 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_4 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -691,13 +693,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_4 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_5) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_5 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 12325 0)
+    let t4 : Bool ← load Bool (Ptr.to 12498 0)
     if !t4 then
-      store ((Ptr.to 12324 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 12324 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 12324 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12326 0)
-      store (Ptr.to 12325 0) true
-    node.Assert outside through (Ptr.to 12324 0)
+      store ((Ptr.to 12497 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 12497 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 12497 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12499 0)
+      store (Ptr.to 12498 0) true
+    node.Assert outside through (Ptr.to 12497 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_5 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -762,13 +764,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_5 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_6) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_6 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 14350 0)
+    let t4 : Bool ← load Bool (Ptr.to 14516 0)
     if !t4 then
-      store ((Ptr.to 14349 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 14349 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 14349 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14351 0)
-      store (Ptr.to 14350 0) true
-    node.Assert outside through (Ptr.to 14349 0)
+      store ((Ptr.to 14515 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 14515 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 14515 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14517 0)
+      store (Ptr.to 14516 0) true
+    node.Assert outside through (Ptr.to 14515 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_6 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -821,13 +823,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_6 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_7) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_7 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 15488 0)
+    let t4 : Bool ← load Bool (Ptr.to 15654 0)
     if !t4 then
-      store ((Ptr.to 15487 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 15487 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 15487 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15489 0)
-      store (Ptr.to 15488 0) true
-    node.Assert outside through (Ptr.to 15487 0)
+      store ((Ptr.to 15653 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 15653 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 15653 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15655 0)
+      store (Ptr.to 15654 0) true
+    node.Assert outside through (Ptr.to 15653 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_7 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -845,13 +847,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_7 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_8) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_8 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 15500 0)
+    let t4 : Bool ← load Bool (Ptr.to 15666 0)
     if !t4 then
-      store ((Ptr.to 15499 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 15499 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 15499 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15501 0)
-      store (Ptr.to 15500 0) true
-    node.Assert outside through (Ptr.to 15499 0)
+      store ((Ptr.to 15665 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 15665 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 15665 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15667 0)
+      store (Ptr.to 15666 0) true
+    node.Assert outside through (Ptr.to 15665 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_8 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -979,13 +981,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_8 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_9) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_9 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 15648 0)
+    let t4 : Bool ← load Bool (Ptr.to 15814 0)
     if !t4 then
-      store ((Ptr.to 15647 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 15647 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 15647 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15649 0)
-      store (Ptr.to 15648 0) true
-    node.Assert outside through (Ptr.to 15647 0)
+      store ((Ptr.to 15813 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 15813 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 15813 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15815 0)
+      store (Ptr.to 15814 0) true
+    node.Assert outside through (Ptr.to 15813 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_9 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -1062,13 +1064,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_9 (outside : Outside) (through 
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_10) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_10 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 16211 0)
+    let t4 : Bool ← load Bool (Ptr.to 16377 0)
     if !t4 then
-      store ((Ptr.to 16210 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 16210 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 16210 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16212 0)
-      store (Ptr.to 16211 0) true
-    node.Assert outside through (Ptr.to 16210 0)
+      store ((Ptr.to 16376 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 16376 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 16376 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16378 0)
+      store (Ptr.to 16377 0) true
+    node.Assert outside through (Ptr.to 16376 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_10 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -1103,13 +1105,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_10 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_11) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_11 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 17349 0)
+    let t4 : Bool ← load Bool (Ptr.to 17515 0)
     if !t4 then
-      store ((Ptr.to 17348 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 17348 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 17348 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17350 0)
-      store (Ptr.to 17349 0) true
-    node.Assert outside through (Ptr.to 17348 0)
+      store ((Ptr.to 17514 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 17514 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 17514 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17516 0)
+      store (Ptr.to 17515 0) true
+    node.Assert outside through (Ptr.to 17514 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_11 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -1144,13 +1146,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_11 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_12) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_12 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 17904 0)
+    let t4 : Bool ← load Bool (Ptr.to 18070 0)
     if !t4 then
-      store ((Ptr.to 17903 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 17903 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 17903 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17905 0)
-      store (Ptr.to 17904 0) true
-    node.Assert outside through (Ptr.to 17903 0)
+      store ((Ptr.to 18069 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 18069 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 18069 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18071 0)
+      store (Ptr.to 18070 0) true
+    node.Assert outside through (Ptr.to 18069 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_12 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -1235,13 +1237,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_13 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_14) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_14 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 18380 0)
+    let t4 : Bool ← load Bool (Ptr.to 18546 0)
     if !t4 then
-      store ((Ptr.to 18379 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 18379 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 18379 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18381 0)
-      store (Ptr.to 18380 0) true
-    node.Assert outside through (Ptr.to 18379 0)
+      store ((Ptr.to 18545 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 18545 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 18545 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18547 0)
+      store (Ptr.to 18546 0) true
+    node.Assert outside through (Ptr.to 18545 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_14 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -1334,13 +1336,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_14 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_15) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_15 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 18392 0)
+    let t4 : Bool ← load Bool (Ptr.to 18558 0)
     if !t4 then
-      store ((Ptr.to 18391 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 18391 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 18391 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18393 0)
-      store (Ptr.to 18392 0) true
-    node.Assert outside through (Ptr.to 18391 0)
+      store ((Ptr.to 18557 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 18557 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 18557 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18559 0)
+      store (Ptr.to 18558 0) true
+    node.Assert outside through (Ptr.to 18557 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_15 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -1384,13 +1386,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_16 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_16) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_16 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 18723 0)
+    let t4 : Bool ← load Bool (Ptr.to 18889 0)
     if !t4 then
-      store ((Ptr.to 18722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 18722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 18722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18724 0)
-      store (Ptr.to 18723 0) true
-    node.Assert outside through (Ptr.to 18722 0)
+      store ((Ptr.to 18888 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 18888 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 18888 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18890 0)
+      store (Ptr.to 18889 0) true
+    node.Assert outside through (Ptr.to 18888 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_16 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)
@@ -1425,13 +1427,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_17 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_17) +ₚ at_node_BaseObjectPtrImpl_pointer_data) t2
   let t3 : Ptr ← node.BaseObjectPtrImpl.pointer_data_17 this -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 19109 0)
+    let t4 : Bool ← load Bool (Ptr.to 19275 0)
     if !t4 then
-      store ((Ptr.to 19108 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6996 0)
-      store ((Ptr.to 19108 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
-      store ((Ptr.to 19108 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19110 0)
-      store (Ptr.to 19109 0) true
-    node.Assert outside through (Ptr.to 19108 0)
+      store ((Ptr.to 19274 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7000 0)
+      store ((Ptr.to 19274 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2536 0)
+      store ((Ptr.to 19274 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19276 0)
+      store (Ptr.to 19275 0) true
+    node.Assert outside through (Ptr.to 19274 0)
     stop (.check "line 198")
   let t5 : Ptr ← node.BaseObjectPtrImpl.pointer_data_17 this -- :199
   let t6 : UInt32 ← load UInt32 (t5 +ₚ at_BaseObject_PointerData_weak_ptr_count)

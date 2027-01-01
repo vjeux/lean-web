@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::Rsa::OtherPrimeInfoPointer::OtherPrimeInfoPointer`, deps/ncrypto/ncrypto.h:712 -/
 def Rsa.OtherPrimeInfoPointer.OtherPrimeInfoPointer_712 (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr_bignum_st_FunctionDeleter.unique_ptr_196_2 through (this +ₚ at_Rsa_OtherPrimeInfoPointer_r)

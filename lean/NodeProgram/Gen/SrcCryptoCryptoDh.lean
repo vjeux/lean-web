@@ -27,6 +27,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::DiffieHellman::RegisterExternalReferences`, src/crypto/crypto_dh.cc:564 -/
 def crypto.DiffieHellman.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -111,7 +113,7 @@ def crypto.DiffieHellman.DiffieHellman_48 (outside : Outside) (through : Through
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2543)
+  store this (Ptr.code 2576)
   ncrypto.DHPointer.DHPointer_2349 through (this +ₚ at_crypto_DiffieHellman_dh) dh
   node.BaseObject.MakeWeak outside through this -- :50
 
@@ -119,7 +121,7 @@ def crypto.DiffieHellman.DiffieHellman_48 (outside : Outside) (through : Through
 def crypto.unnamed.PutDhError (outside : Outside) (reason : Int32) : M Unit := do
   let mut reason' : Int32 := reason
   outside.openssl.ERR_new -- :85
-  outside.openssl.ERR_set_debug (Ptr.to 4187 0) (85 : Int32) (Ptr.to 195 0)
+  outside.openssl.ERR_set_debug (Ptr.to 4191 0) (85 : Int32) (Ptr.to 195 0)
   let t1 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (5 : Int32) reason' Ptr.null t1
 
@@ -134,6 +136,6 @@ def crypto.DiffieHellman.MemoryInfo (through : Through) (this : Ptr) (tracker : 
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4188 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t4 Ptr.null
 
 end NodeProgram.Gen

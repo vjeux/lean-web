@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::TLSWrap::underlying_stream`, src/crypto/crypto_tls.h:183 -/
 def crypto.TLSWrap.underlying_stream (this : Ptr) : M Ptr := do
   let t1 : Ptr ← node.StreamListener.stream (this +ₚ 136) -- :184

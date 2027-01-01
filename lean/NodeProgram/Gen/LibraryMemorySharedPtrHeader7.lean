@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_46 (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_SocketAddressBlockList) (make := fun p => discard (std.construct_at_307 outside through p)) (ends := Ptr.code 1754) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_SocketAddressBlockList) (make := fun p => discard (std.construct_at_307 outside through p)) (ends := Ptr.code 1787) (enables := none) result
 
 end NodeProgram.Gen

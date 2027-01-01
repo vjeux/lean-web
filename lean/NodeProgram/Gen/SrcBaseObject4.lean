@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObject::MakeLazilyInitializedJSTemplate`, src/base_object.cc:90 -/
 def node.BaseObject.MakeLazilyInitializedJSTemplate_90 (outside : Outside) (result : Ptr) (isolate_data : Ptr) (internal_field_count : Int32) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
@@ -84,7 +86,7 @@ def node.BaseObjectList.Cleanup (outside : Outside) (through : Through) (this : 
 
 /-- `node::BaseObject::~BaseObject`, src/base_object.cc:31 -/
 def node.BaseObject.end_BaseObject (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2475)
+  store this (Ptr.code 2508)
   let t1 : Ptr ← node.BaseObject.realm this -- :32
   node.Realm.UntrackBaseObject t1 this
   let t2 : Bool ← node.BaseObject.has_pointer_data this -- :34
@@ -93,13 +95,13 @@ def node.BaseObject.end_BaseObject (outside : Outside) (through : Through) (this
     let mut metadata : Ptr := t3
     let t4 : UInt32 ← load UInt32 (metadata +ₚ at_BaseObject_PointerData_strong_ptr_count) -- :36
     if (!(t4 == (cast UInt32 (0 : Int32)))) then
-      let t5 : Bool ← load Bool (Ptr.to 1775 0)
+      let t5 : Bool ← load Bool (Ptr.to 1779 0)
       if !t5 then
-        store ((Ptr.to 1772 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1773 0)
-        store ((Ptr.to 1772 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1774 0)
-        store ((Ptr.to 1772 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1776 0)
-        store (Ptr.to 1775 0) true
-      node.Assert outside through (Ptr.to 1772 0)
+        store ((Ptr.to 1776 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1777 0)
+        store ((Ptr.to 1776 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1778 0)
+        store ((Ptr.to 1776 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1780 0)
+        store (Ptr.to 1779 0) true
+      node.Assert outside through (Ptr.to 1776 0)
       stop (.check "line 36")
     let t6 : Ptr := Ptr.null -- :37
     store (metadata +ₚ at_BaseObject_PointerData_self) t6
@@ -136,13 +138,13 @@ def node.BaseObject.LazilyInitializedJSTemplateConstructor (outside : Outside) (
   let t2 : Ptr ← v8.Local_Object.operatorMinusMore t1
   let t3 : Int32 ← outside.v8.v8_Object_InternalFieldCount t2
   if (!(decide (t3 ≥ (cast Int32 node.BaseObject.kInternalFieldCount)))) then
-    let t4 : Bool ← load Bool (Ptr.to 1765 0)
+    let t4 : Bool ← load Bool (Ptr.to 1769 0)
     if !t4 then
-      store ((Ptr.to 1762 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1763 0)
-      store ((Ptr.to 1762 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1764 0)
-      store ((Ptr.to 1762 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1766 0)
-      store (Ptr.to 1765 0) true
-    node.Assert outside through (Ptr.to 1762 0)
+      store ((Ptr.to 1766 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1767 0)
+      store ((Ptr.to 1766 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1768 0)
+      store ((Ptr.to 1766 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1770 0)
+      store (Ptr.to 1769 0) true
+    node.Assert outside through (Ptr.to 1766 0)
     stop (.check "line 78")
   let t5 : Ptr ← node.Environment.GetCurrent_203 outside args -- :79
   let mut env : Ptr := t5
@@ -164,13 +166,13 @@ def BaseObject.MakeWeak.operatorCall (outside : Outside) (through : Through) (th
     t5 := (t4 == (cast UInt32 (0 : Int32)))
   let t6 : Bool := t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 1770 0)
+    let t7 : Bool ← load Bool (Ptr.to 1774 0)
     if !t7 then
-      store ((Ptr.to 1767 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1768 0)
-      store ((Ptr.to 1767 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1769 0)
-      store ((Ptr.to 1767 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1771 0)
-      store (Ptr.to 1770 0) true
-    node.Assert outside through (Ptr.to 1767 0)
+      store ((Ptr.to 1771 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1772 0)
+      store ((Ptr.to 1771 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1773 0)
+      store ((Ptr.to 1771 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1775 0)
+      store (Ptr.to 1774 0) true
+    node.Assert outside through (Ptr.to 1771 0)
     stop (.check "line 68")
   through.virtual_ZN4node10BaseObject11OnGCCollectEv obj -- :70
 

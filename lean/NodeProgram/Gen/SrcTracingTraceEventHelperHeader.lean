@@ -10,13 +10,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::TraceEventHelper::GetCategoryGroupEnabled`, src/tracing/trace_event_helper.h:22 -/
 def tracing.TraceEventHelper.GetCategoryGroupEnabled (through : Through) (group : Ptr) : M Ptr := do
   let mut group' : Ptr := group
   let t1 : Ptr ← tracing.TraceEventHelper.GetTracingController -- :24
   let mut controller : Ptr := t1
   if (controller == Ptr.null) then -- :26
-    return (Ptr.to 966 0) -- :27
+    return (Ptr.to 970 0) -- :27
   let t2 : Ptr ← through.virtual_ZN2v817TracingController23GetCategoryGroupEnabledEPKc controller group' -- :29
   return t2
 

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
 def std.vector.end_vector_15 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.finish (Tp := element_node_http2_NgHttp2StreamWrite outside through) this

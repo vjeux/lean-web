@@ -14,6 +14,638 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_27 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
+  let mut i : UInt64 := i₀
+  let maybe_field'187 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2256 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2257 : UInt64 := i
+  let t2258 : UInt64 := (t2257 + (1 : UInt64))
+  i := t2258
+  let t2259 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2257
+  let t2260 : UInt64 ← load UInt64 t2259
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'187 t2256 t2260
+  let field'187 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'187
+  let t2261 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'187 field'187
+  if (!t2261) then
+    let t2262 : Ptr ← outside.c.place_of_stderr
+    let t2263 : Ptr ← load Ptr t2262
+    let t2264 : Ptr ← alloc 0
+    let t2265 : Int32 ← outside.c.fprintf t2263 (Ptr.to 8634 0) t2264
+  let t2266 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2267 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2267 field'187
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_q_string) t2266 t2267
+  let maybe_field'188 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2268 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2269 : UInt64 := i
+  let t2270 : UInt64 := (t2269 + (1 : UInt64))
+  i := t2270
+  let t2271 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2269
+  let t2272 : UInt64 ← load UInt64 t2271
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'188 t2268 t2272
+  let field'188 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'188
+  let t2273 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'188 field'188
+  if (!t2273) then
+    let t2274 : Ptr ← outside.c.place_of_stderr
+    let t2275 : Ptr ← load Ptr t2274
+    let t2276 : Ptr ← alloc 0
+    let t2277 : Int32 ← outside.c.fprintf t2275 (Ptr.to 8635 0) t2276
+  let t2278 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2279 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2279 field'188
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_qi_string) t2278 t2279
+  let maybe_field'189 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2280 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2281 : UInt64 := i
+  let t2282 : UInt64 := (t2281 + (1 : UInt64))
+  i := t2282
+  let t2283 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2281
+  let t2284 : UInt64 ← load UInt64 t2283
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'189 t2280 t2284
+  let field'189 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'189
+  let t2285 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'189 field'189
+  if (!t2285) then
+    let t2286 : Ptr ← outside.c.place_of_stderr
+    let t2287 : Ptr ← load Ptr t2286
+    let t2288 : Ptr ← alloc 0
+    let t2289 : Int32 ← outside.c.fprintf t2287 (Ptr.to 8636 0) t2288
+  let t2290 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2291 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2291 field'189
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_r_string) t2290 t2291
+  let maybe_field'190 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2292 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2293 : UInt64 := i
+  let t2294 : UInt64 := (t2293 + (1 : UInt64))
+  i := t2294
+  let t2295 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2293
+  let t2296 : UInt64 ← load UInt64 t2295
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'190 t2292 t2296
+  let field'190 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'190
+  let t2297 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'190 field'190
+  if (!t2297) then
+    let t2298 : Ptr ← outside.c.place_of_stderr
+    let t2299 : Ptr ← load Ptr t2298
+    let t2300 : Ptr ← alloc 0
+    let t2301 : Int32 ← outside.c.fprintf t2299 (Ptr.to 8637 0) t2300
+  let t2302 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2303 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2303 field'190
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_rsa_string) t2302 t2303
+  let maybe_field'191 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2304 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2305 : UInt64 := i
+  let t2306 : UInt64 := (t2305 + (1 : UInt64))
+  i := t2306
+  let t2307 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2305
+  let t2308 : UInt64 ← load UInt64 t2307
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'191 t2304 t2308
+  let field'191 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'191
+  let t2309 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'191 field'191
+  if (!t2309) then
+    let t2310 : Ptr ← outside.c.place_of_stderr
+    let t2311 : Ptr ← load Ptr t2310
+    let t2312 : Ptr ← alloc 0
+    let t2313 : Int32 ← outside.c.fprintf t2311 (Ptr.to 8638 0) t2312
+  let t2314 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2315 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2315 field'191
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_t_string) t2314 t2315
+  let maybe_field'192 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2316 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2317 : UInt64 := i
+  let t2318 : UInt64 := (t2317 + (1 : UInt64))
+  i := t2318
+  let t2319 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2317
+  let t2320 : UInt64 ← load UInt64 t2319
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'192 t2316 t2320
+  let field'192 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'192
+  let t2321 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'192 field'192
+  if (!t2321) then
+    let t2322 : Ptr ← outside.c.place_of_stderr
+    let t2323 : Ptr ← load Ptr t2322
+    let t2324 : Ptr ← alloc 0
+    let t2325 : Int32 ← outside.c.fprintf t2323 (Ptr.to 8639 0) t2324
+  let t2326 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2327 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2327 field'192
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_x_string) t2326 t2327
+  let from_0_28 : Unit ← node.IsolateData.DeserializeProperties.from_0_28 outside through this info' i isolate_scope handle_scope -- :0
+  return from_0_28
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_26 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
+  let mut i : UInt64 := i₀
+  let maybe_field'181 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2184 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2185 : UInt64 := i
+  let t2186 : UInt64 := (t2185 + (1 : UInt64))
+  i := t2186
+  let t2187 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2185
+  let t2188 : UInt64 ← load UInt64 t2187
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'181 t2184 t2188
+  let field'181 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'181
+  let t2189 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'181 field'181
+  if (!t2189) then
+    let t2190 : Ptr ← outside.c.place_of_stderr
+    let t2191 : Ptr ← load Ptr t2190
+    let t2192 : Ptr ← alloc 0
+    let t2193 : Int32 ← outside.c.fprintf t2191 (Ptr.to 8628 0) t2192
+  let t2194 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2195 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2195 field'181
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_oct_string) t2194 t2195
+  let maybe_field'182 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2196 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2197 : UInt64 := i
+  let t2198 : UInt64 := (t2197 + (1 : UInt64))
+  i := t2198
+  let t2199 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2197
+  let t2200 : UInt64 ← load UInt64 t2199
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'182 t2196 t2200
+  let field'182 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'182
+  let t2201 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'182 field'182
+  if (!t2201) then
+    let t2202 : Ptr ← outside.c.place_of_stderr
+    let t2203 : Ptr ← load Ptr t2202
+    let t2204 : Ptr ← alloc 0
+    let t2205 : Int32 ← outside.c.fprintf t2203 (Ptr.to 8629 0) t2204
+  let t2206 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2207 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2207 field'182
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_okp_string) t2206 t2207
+  let maybe_field'183 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2208 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2209 : UInt64 := i
+  let t2210 : UInt64 := (t2209 + (1 : UInt64))
+  i := t2210
+  let t2211 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2209
+  let t2212 : UInt64 ← load UInt64 t2211
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'183 t2208 t2212
+  let field'183 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'183
+  let t2213 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'183 field'183
+  if (!t2213) then
+    let t2214 : Ptr ← outside.c.place_of_stderr
+    let t2215 : Ptr ← load Ptr t2214
+    let t2216 : Ptr ← alloc 0
+    let t2217 : Int32 ← outside.c.fprintf t2215 (Ptr.to 8630 0) t2216
+  let t2218 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2219 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2219 field'183
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_oth_string) t2218 t2219
+  let maybe_field'184 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2220 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2221 : UInt64 := i
+  let t2222 : UInt64 := (t2221 + (1 : UInt64))
+  i := t2222
+  let t2223 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2221
+  let t2224 : UInt64 ← load UInt64 t2223
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'184 t2220 t2224
+  let field'184 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'184
+  let t2225 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'184 field'184
+  if (!t2225) then
+    let t2226 : Ptr ← outside.c.place_of_stderr
+    let t2227 : Ptr ← load Ptr t2226
+    let t2228 : Ptr ← alloc 0
+    let t2229 : Int32 ← outside.c.fprintf t2227 (Ptr.to 8631 0) t2228
+  let t2230 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2231 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2231 field'184
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_p_string) t2230 t2231
+  let maybe_field'185 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2232 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2233 : UInt64 := i
+  let t2234 : UInt64 := (t2233 + (1 : UInt64))
+  i := t2234
+  let t2235 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2233
+  let t2236 : UInt64 ← load UInt64 t2235
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'185 t2232 t2236
+  let field'185 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'185
+  let t2237 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'185 field'185
+  if (!t2237) then
+    let t2238 : Ptr ← outside.c.place_of_stderr
+    let t2239 : Ptr ← load Ptr t2238
+    let t2240 : Ptr ← alloc 0
+    let t2241 : Int32 ← outside.c.fprintf t2239 (Ptr.to 8632 0) t2240
+  let t2242 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2243 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2243 field'185
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_priv_string) t2242 t2243
+  let maybe_field'186 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2244 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2245 : UInt64 := i
+  let t2246 : UInt64 := (t2245 + (1 : UInt64))
+  i := t2246
+  let t2247 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2245
+  let t2248 : UInt64 ← load UInt64 t2247
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'186 t2244 t2248
+  let field'186 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'186
+  let t2249 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'186 field'186
+  if (!t2249) then
+    let t2250 : Ptr ← outside.c.place_of_stderr
+    let t2251 : Ptr ← load Ptr t2250
+    let t2252 : Ptr ← alloc 0
+    let t2253 : Int32 ← outside.c.fprintf t2251 (Ptr.to 8633 0) t2252
+  let t2254 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2255 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2255 field'186
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_pub_string) t2254 t2255
+  let from_0_27 : Unit ← node.IsolateData.DeserializeProperties.from_0_27 outside through this info' i isolate_scope handle_scope -- :0
+  return from_0_27
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_25 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
+  let mut i : UInt64 := i₀
+  let maybe_field'175 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2112 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2113 : UInt64 := i
+  let t2114 : UInt64 := (t2113 + (1 : UInt64))
+  i := t2114
+  let t2115 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2113
+  let t2116 : UInt64 ← load UInt64 t2115
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'175 t2112 t2116
+  let field'175 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'175
+  let t2117 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'175 field'175
+  if (!t2117) then
+    let t2118 : Ptr ← outside.c.place_of_stderr
+    let t2119 : Ptr ← load Ptr t2118
+    let t2120 : Ptr ← alloc 0
+    let t2121 : Int32 ← outside.c.fprintf t2119 (Ptr.to 8622 0) t2120
+  let t2122 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2123 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2123 field'175
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_dq_string) t2122 t2123
+  let maybe_field'176 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2124 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2125 : UInt64 := i
+  let t2126 : UInt64 := (t2125 + (1 : UInt64))
+  i := t2126
+  let t2127 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2125
+  let t2128 : UInt64 ← load UInt64 t2127
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'176 t2124 t2128
+  let field'176 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'176
+  let t2129 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'176 field'176
+  if (!t2129) then
+    let t2130 : Ptr ← outside.c.place_of_stderr
+    let t2131 : Ptr ← load Ptr t2130
+    let t2132 : Ptr ← alloc 0
+    let t2133 : Int32 ← outside.c.fprintf t2131 (Ptr.to 8623 0) t2132
+  let t2134 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2135 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2135 field'176
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_e_string) t2134 t2135
+  let maybe_field'177 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2136 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2137 : UInt64 := i
+  let t2138 : UInt64 := (t2137 + (1 : UInt64))
+  i := t2138
+  let t2139 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2137
+  let t2140 : UInt64 ← load UInt64 t2139
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'177 t2136 t2140
+  let field'177 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'177
+  let t2141 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'177 field'177
+  if (!t2141) then
+    let t2142 : Ptr ← outside.c.place_of_stderr
+    let t2143 : Ptr ← load Ptr t2142
+    let t2144 : Ptr ← alloc 0
+    let t2145 : Int32 ← outside.c.fprintf t2143 (Ptr.to 8624 0) t2144
+  let t2146 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2147 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2147 field'177
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_ec_string) t2146 t2147
+  let maybe_field'178 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2148 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2149 : UInt64 := i
+  let t2150 : UInt64 := (t2149 + (1 : UInt64))
+  i := t2150
+  let t2151 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2149
+  let t2152 : UInt64 ← load UInt64 t2151
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'178 t2148 t2152
+  let field'178 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'178
+  let t2153 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'178 field'178
+  if (!t2153) then
+    let t2154 : Ptr ← outside.c.place_of_stderr
+    let t2155 : Ptr ← load Ptr t2154
+    let t2156 : Ptr ← alloc 0
+    let t2157 : Int32 ← outside.c.fprintf t2155 (Ptr.to 8625 0) t2156
+  let t2158 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2159 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2159 field'178
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_k_string) t2158 t2159
+  let maybe_field'179 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2160 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2161 : UInt64 := i
+  let t2162 : UInt64 := (t2161 + (1 : UInt64))
+  i := t2162
+  let t2163 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2161
+  let t2164 : UInt64 ← load UInt64 t2163
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'179 t2160 t2164
+  let field'179 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'179
+  let t2165 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'179 field'179
+  if (!t2165) then
+    let t2166 : Ptr ← outside.c.place_of_stderr
+    let t2167 : Ptr ← load Ptr t2166
+    let t2168 : Ptr ← alloc 0
+    let t2169 : Int32 ← outside.c.fprintf t2167 (Ptr.to 8626 0) t2168
+  let t2170 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2171 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2171 field'179
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_kty_string) t2170 t2171
+  let maybe_field'180 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2172 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2173 : UInt64 := i
+  let t2174 : UInt64 := (t2173 + (1 : UInt64))
+  i := t2174
+  let t2175 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2173
+  let t2176 : UInt64 ← load UInt64 t2175
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'180 t2172 t2176
+  let field'180 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'180
+  let t2177 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'180 field'180
+  if (!t2177) then
+    let t2178 : Ptr ← outside.c.place_of_stderr
+    let t2179 : Ptr ← load Ptr t2178
+    let t2180 : Ptr ← alloc 0
+    let t2181 : Int32 ← outside.c.fprintf t2179 (Ptr.to 8627 0) t2180
+  let t2182 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2183 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2183 field'180
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_n_string) t2182 t2183
+  let from_0_26 : Unit ← node.IsolateData.DeserializeProperties.from_0_26 outside through this info' i isolate_scope handle_scope -- :0
+  return from_0_26
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_24 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
+  let mut i : UInt64 := i₀
+  let maybe_field'169 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2040 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2041 : UInt64 := i
+  let t2042 : UInt64 := (t2041 + (1 : UInt64))
+  i := t2042
+  let t2043 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2041
+  let t2044 : UInt64 ← load UInt64 t2043
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'169 t2040 t2044
+  let field'169 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'169
+  let t2045 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'169 field'169
+  if (!t2045) then
+    let t2046 : Ptr ← outside.c.place_of_stderr
+    let t2047 : Ptr ← load Ptr t2046
+    let t2048 : Ptr ← alloc 0
+    let t2049 : Int32 ← outside.c.fprintf t2047 (Ptr.to 8616 0) t2048
+  let t2050 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2051 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2051 field'169
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_iterator_string) t2050 t2051
+  let maybe_field'170 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2052 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2053 : UInt64 := i
+  let t2054 : UInt64 := (t2053 + (1 : UInt64))
+  i := t2054
+  let t2055 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2053
+  let t2056 : UInt64 ← load UInt64 t2055
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'170 t2052 t2056
+  let field'170 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'170
+  let t2057 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'170 field'170
+  if (!t2057) then
+    let t2058 : Ptr ← outside.c.place_of_stderr
+    let t2059 : Ptr ← load Ptr t2058
+    let t2060 : Ptr ← alloc 0
+    let t2061 : Int32 ← outside.c.fprintf t2059 (Ptr.to 8617 0) t2060
+  let t2062 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2063 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2063 field'170
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_akp_string) t2062 t2063
+  let maybe_field'171 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2064 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2065 : UInt64 := i
+  let t2066 : UInt64 := (t2065 + (1 : UInt64))
+  i := t2066
+  let t2067 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2065
+  let t2068 : UInt64 ← load UInt64 t2067
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'171 t2064 t2068
+  let field'171 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'171
+  let t2069 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'171 field'171
+  if (!t2069) then
+    let t2070 : Ptr ← outside.c.place_of_stderr
+    let t2071 : Ptr ← load Ptr t2070
+    let t2072 : Ptr ← alloc 0
+    let t2073 : Int32 ← outside.c.fprintf t2071 (Ptr.to 8618 0) t2072
+  let t2074 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2075 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2075 field'171
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_alg_string) t2074 t2075
+  let maybe_field'172 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2076 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2077 : UInt64 := i
+  let t2078 : UInt64 := (t2077 + (1 : UInt64))
+  i := t2078
+  let t2079 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2077
+  let t2080 : UInt64 ← load UInt64 t2079
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'172 t2076 t2080
+  let field'172 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'172
+  let t2081 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'172 field'172
+  if (!t2081) then
+    let t2082 : Ptr ← outside.c.place_of_stderr
+    let t2083 : Ptr ← load Ptr t2082
+    let t2084 : Ptr ← alloc 0
+    let t2085 : Int32 ← outside.c.fprintf t2083 (Ptr.to 8619 0) t2084
+  let t2086 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2087 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2087 field'172
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_crv_string) t2086 t2087
+  let maybe_field'173 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2088 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2089 : UInt64 := i
+  let t2090 : UInt64 := (t2089 + (1 : UInt64))
+  i := t2090
+  let t2091 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2089
+  let t2092 : UInt64 ← load UInt64 t2091
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'173 t2088 t2092
+  let field'173 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'173
+  let t2093 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'173 field'173
+  if (!t2093) then
+    let t2094 : Ptr ← outside.c.place_of_stderr
+    let t2095 : Ptr ← load Ptr t2094
+    let t2096 : Ptr ← alloc 0
+    let t2097 : Int32 ← outside.c.fprintf t2095 (Ptr.to 8620 0) t2096
+  let t2098 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2099 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2099 field'173
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_d_string) t2098 t2099
+  let maybe_field'174 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2100 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2101 : UInt64 := i
+  let t2102 : UInt64 := (t2101 + (1 : UInt64))
+  i := t2102
+  let t2103 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2101
+  let t2104 : UInt64 ← load UInt64 t2103
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'174 t2100 t2104
+  let field'174 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'174
+  let t2105 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'174 field'174
+  if (!t2105) then
+    let t2106 : Ptr ← outside.c.place_of_stderr
+    let t2107 : Ptr ← load Ptr t2106
+    let t2108 : Ptr ← alloc 0
+    let t2109 : Int32 ← outside.c.fprintf t2107 (Ptr.to 8621 0) t2108
+  let t2110 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2111 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2111 field'174
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_dp_string) t2110 t2111
+  let from_0_25 : Unit ← node.IsolateData.DeserializeProperties.from_0_25 outside through this info' i isolate_scope handle_scope -- :0
+  return from_0_25
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_23 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
+  let mut i : UInt64 := i₀
+  let maybe_field'163 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1968 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1969 : UInt64 := i
+  let t1970 : UInt64 := (t1969 + (1 : UInt64))
+  i := t1970
+  let t1971 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1969
+  let t1972 : UInt64 ← load UInt64 t1971
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'163 t1968 t1972
+  let field'163 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'163
+  let t1973 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'163 field'163
+  if (!t1973) then
+    let t1974 : Ptr ← outside.c.place_of_stderr
+    let t1975 : Ptr ← load Ptr t1974
+    let t1976 : Ptr ← alloc 0
+    let t1977 : Int32 ← outside.c.fprintf t1975 (Ptr.to 8610 0) t1976
+  let t1978 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1979 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t1979 field'163
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_internal_crypto_keys_string) t1978 t1979
+  let maybe_field'164 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1980 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1981 : UInt64 := i
+  let t1982 : UInt64 := (t1981 + (1 : UInt64))
+  i := t1982
+  let t1983 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1981
+  let t1984 : UInt64 ← load UInt64 t1983
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'164 t1980 t1984
+  let field'164 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'164
+  let t1985 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'164 field'164
+  if (!t1985) then
+    let t1986 : Ptr ← outside.c.place_of_stderr
+    let t1987 : Ptr ← load Ptr t1986
+    let t1988 : Ptr ← alloc 0
+    let t1989 : Int32 ← outside.c.fprintf t1987 (Ptr.to 8611 0) t1988
+  let t1990 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1991 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t1991 field'164
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_inverse_string) t1990 t1991
+  let maybe_field'165 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1992 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1993 : UInt64 := i
+  let t1994 : UInt64 := (t1993 + (1 : UInt64))
+  i := t1994
+  let t1995 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1993
+  let t1996 : UInt64 ← load UInt64 t1995
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'165 t1992 t1996
+  let field'165 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'165
+  let t1997 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'165 field'165
+  if (!t1997) then
+    let t1998 : Ptr ← outside.c.place_of_stderr
+    let t1999 : Ptr ← load Ptr t1998
+    let t2000 : Ptr ← alloc 0
+    let t2001 : Int32 ← outside.c.fprintf t1999 (Ptr.to 8612 0) t2000
+  let t2002 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2003 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2003 field'165
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ipv4_string) t2002 t2003
+  let maybe_field'166 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2004 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2005 : UInt64 := i
+  let t2006 : UInt64 := (t2005 + (1 : UInt64))
+  i := t2006
+  let t2007 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2005
+  let t2008 : UInt64 ← load UInt64 t2007
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'166 t2004 t2008
+  let field'166 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'166
+  let t2009 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'166 field'166
+  if (!t2009) then
+    let t2010 : Ptr ← outside.c.place_of_stderr
+    let t2011 : Ptr ← load Ptr t2010
+    let t2012 : Ptr ← alloc 0
+    let t2013 : Int32 ← outside.c.fprintf t2011 (Ptr.to 8613 0) t2012
+  let t2014 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2015 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2015 field'166
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ipv6_string) t2014 t2015
+  let maybe_field'167 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2016 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2017 : UInt64 := i
+  let t2018 : UInt64 := (t2017 + (1 : UInt64))
+  i := t2018
+  let t2019 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2017
+  let t2020 : UInt64 ← load UInt64 t2019
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'167 t2016 t2020
+  let field'167 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'167
+  let t2021 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'167 field'167
+  if (!t2021) then
+    let t2022 : Ptr ← outside.c.place_of_stderr
+    let t2023 : Ptr ← load Ptr t2022
+    let t2024 : Ptr ← alloc 0
+    let t2025 : Int32 ← outside.c.fprintf t2023 (Ptr.to 8614 0) t2024
+  let t2026 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2027 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2027 field'167
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_isclosing_string) t2026 t2027
+  let maybe_field'168 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t2028 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2029 : UInt64 := i
+  let t2030 : UInt64 := (t2029 + (1 : UInt64))
+  i := t2030
+  let t2031 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t2029
+  let t2032 : UInt64 ← load UInt64 t2031
+  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'168 t2028 t2032
+  let field'168 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_371 field'168
+  let t2033 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'168 field'168
+  if (!t2033) then
+    let t2034 : Ptr ← outside.c.place_of_stderr
+    let t2035 : Ptr ← load Ptr t2034
+    let t2036 : Ptr ← alloc 0
+    let t2037 : Int32 ← outside.c.fprintf t2035 (Ptr.to 8615 0) t2036
+  let t2038 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t2039 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t2039 field'168
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_issuercert_string) t2038 t2039
+  let from_0_24 : Unit ← node.IsolateData.DeserializeProperties.from_0_24 outside through this info' i isolate_scope handle_scope -- :0
+  return from_0_24
+
 /-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
 def node.IsolateData.DeserializeProperties.from_0_22 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
   let mut i : UInt64 := i₀
@@ -32,7 +664,7 @@ def node.IsolateData.DeserializeProperties.from_0_22 (outside : Outside) (throug
     let t1902 : Ptr ← outside.c.place_of_stderr
     let t1903 : Ptr ← load Ptr t1902
     let t1904 : Ptr ← alloc 0
-    let t1905 : Int32 ← outside.c.fprintf t1903 (Ptr.to 8600 0) t1904
+    let t1905 : Int32 ← outside.c.fprintf t1903 (Ptr.to 8604 0) t1904
   let t1906 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1907 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1907 field'157
@@ -52,7 +684,7 @@ def node.IsolateData.DeserializeProperties.from_0_22 (outside : Outside) (throug
     let t1914 : Ptr ← outside.c.place_of_stderr
     let t1915 : Ptr ← load Ptr t1914
     let t1916 : Ptr ← alloc 0
-    let t1917 : Int32 ← outside.c.fprintf t1915 (Ptr.to 8601 0) t1916
+    let t1917 : Int32 ← outside.c.fprintf t1915 (Ptr.to 8605 0) t1916
   let t1918 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1919 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1919 field'158
@@ -72,7 +704,7 @@ def node.IsolateData.DeserializeProperties.from_0_22 (outside : Outside) (throug
     let t1926 : Ptr ← outside.c.place_of_stderr
     let t1927 : Ptr ← load Ptr t1926
     let t1928 : Ptr ← alloc 0
-    let t1929 : Int32 ← outside.c.fprintf t1927 (Ptr.to 8602 0) t1928
+    let t1929 : Int32 ← outside.c.fprintf t1927 (Ptr.to 8606 0) t1928
   let t1930 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1931 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1931 field'159
@@ -92,7 +724,7 @@ def node.IsolateData.DeserializeProperties.from_0_22 (outside : Outside) (throug
     let t1938 : Ptr ← outside.c.place_of_stderr
     let t1939 : Ptr ← load Ptr t1938
     let t1940 : Ptr ← alloc 0
-    let t1941 : Int32 ← outside.c.fprintf t1939 (Ptr.to 8603 0) t1940
+    let t1941 : Int32 ← outside.c.fprintf t1939 (Ptr.to 8607 0) t1940
   let t1942 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1943 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1943 field'160
@@ -112,7 +744,7 @@ def node.IsolateData.DeserializeProperties.from_0_22 (outside : Outside) (throug
     let t1950 : Ptr ← outside.c.place_of_stderr
     let t1951 : Ptr ← load Ptr t1950
     let t1952 : Ptr ← alloc 0
-    let t1953 : Int32 ← outside.c.fprintf t1951 (Ptr.to 8604 0) t1952
+    let t1953 : Int32 ← outside.c.fprintf t1951 (Ptr.to 8608 0) t1952
   let t1954 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1955 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1955 field'161
@@ -132,7 +764,7 @@ def node.IsolateData.DeserializeProperties.from_0_22 (outside : Outside) (throug
     let t1962 : Ptr ← outside.c.place_of_stderr
     let t1963 : Ptr ← load Ptr t1962
     let t1964 : Ptr ← alloc 0
-    let t1965 : Int32 ← outside.c.fprintf t1963 (Ptr.to 8605 0) t1964
+    let t1965 : Int32 ← outside.c.fprintf t1963 (Ptr.to 8609 0) t1964
   let t1966 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1967 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1967 field'162
@@ -158,7 +790,7 @@ def node.IsolateData.DeserializeProperties.from_0_21 (outside : Outside) (throug
     let t1830 : Ptr ← outside.c.place_of_stderr
     let t1831 : Ptr ← load Ptr t1830
     let t1832 : Ptr ← alloc 0
-    let t1833 : Int32 ← outside.c.fprintf t1831 (Ptr.to 8594 0) t1832
+    let t1833 : Int32 ← outside.c.fprintf t1831 (Ptr.to 8598 0) t1832
   let t1834 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1835 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1835 field'151
@@ -178,7 +810,7 @@ def node.IsolateData.DeserializeProperties.from_0_21 (outside : Outside) (throug
     let t1842 : Ptr ← outside.c.place_of_stderr
     let t1843 : Ptr ← load Ptr t1842
     let t1844 : Ptr ← alloc 0
-    let t1845 : Int32 ← outside.c.fprintf t1843 (Ptr.to 8595 0) t1844
+    let t1845 : Int32 ← outside.c.fprintf t1843 (Ptr.to 8599 0) t1844
   let t1846 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1847 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1847 field'152
@@ -198,7 +830,7 @@ def node.IsolateData.DeserializeProperties.from_0_21 (outside : Outside) (throug
     let t1854 : Ptr ← outside.c.place_of_stderr
     let t1855 : Ptr ← load Ptr t1854
     let t1856 : Ptr ← alloc 0
-    let t1857 : Int32 ← outside.c.fprintf t1855 (Ptr.to 8596 0) t1856
+    let t1857 : Int32 ← outside.c.fprintf t1855 (Ptr.to 8600 0) t1856
   let t1858 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1859 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1859 field'153
@@ -218,7 +850,7 @@ def node.IsolateData.DeserializeProperties.from_0_21 (outside : Outside) (throug
     let t1866 : Ptr ← outside.c.place_of_stderr
     let t1867 : Ptr ← load Ptr t1866
     let t1868 : Ptr ← alloc 0
-    let t1869 : Int32 ← outside.c.fprintf t1867 (Ptr.to 8597 0) t1868
+    let t1869 : Int32 ← outside.c.fprintf t1867 (Ptr.to 8601 0) t1868
   let t1870 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1871 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1871 field'154
@@ -238,7 +870,7 @@ def node.IsolateData.DeserializeProperties.from_0_21 (outside : Outside) (throug
     let t1878 : Ptr ← outside.c.place_of_stderr
     let t1879 : Ptr ← load Ptr t1878
     let t1880 : Ptr ← alloc 0
-    let t1881 : Int32 ← outside.c.fprintf t1879 (Ptr.to 8598 0) t1880
+    let t1881 : Int32 ← outside.c.fprintf t1879 (Ptr.to 8602 0) t1880
   let t1882 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1883 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1883 field'155
@@ -258,7 +890,7 @@ def node.IsolateData.DeserializeProperties.from_0_21 (outside : Outside) (throug
     let t1890 : Ptr ← outside.c.place_of_stderr
     let t1891 : Ptr ← load Ptr t1890
     let t1892 : Ptr ← alloc 0
-    let t1893 : Int32 ← outside.c.fprintf t1891 (Ptr.to 8599 0) t1892
+    let t1893 : Int32 ← outside.c.fprintf t1891 (Ptr.to 8603 0) t1892
   let t1894 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1895 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1895 field'156
@@ -284,7 +916,7 @@ def node.IsolateData.DeserializeProperties.from_0_20 (outside : Outside) (throug
     let t1758 : Ptr ← outside.c.place_of_stderr
     let t1759 : Ptr ← load Ptr t1758
     let t1760 : Ptr ← alloc 0
-    let t1761 : Int32 ← outside.c.fprintf t1759 (Ptr.to 8588 0) t1760
+    let t1761 : Int32 ← outside.c.fprintf t1759 (Ptr.to 8592 0) t1760
   let t1762 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1763 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1763 field'145
@@ -304,7 +936,7 @@ def node.IsolateData.DeserializeProperties.from_0_20 (outside : Outside) (throug
     let t1770 : Ptr ← outside.c.place_of_stderr
     let t1771 : Ptr ← load Ptr t1770
     let t1772 : Ptr ← alloc 0
-    let t1773 : Int32 ← outside.c.fprintf t1771 (Ptr.to 8589 0) t1772
+    let t1773 : Int32 ← outside.c.fprintf t1771 (Ptr.to 8593 0) t1772
   let t1774 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1775 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1775 field'146
@@ -324,7 +956,7 @@ def node.IsolateData.DeserializeProperties.from_0_20 (outside : Outside) (throug
     let t1782 : Ptr ← outside.c.place_of_stderr
     let t1783 : Ptr ← load Ptr t1782
     let t1784 : Ptr ← alloc 0
-    let t1785 : Int32 ← outside.c.fprintf t1783 (Ptr.to 8590 0) t1784
+    let t1785 : Int32 ← outside.c.fprintf t1783 (Ptr.to 8594 0) t1784
   let t1786 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1787 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1787 field'147
@@ -344,7 +976,7 @@ def node.IsolateData.DeserializeProperties.from_0_20 (outside : Outside) (throug
     let t1794 : Ptr ← outside.c.place_of_stderr
     let t1795 : Ptr ← load Ptr t1794
     let t1796 : Ptr ← alloc 0
-    let t1797 : Int32 ← outside.c.fprintf t1795 (Ptr.to 8591 0) t1796
+    let t1797 : Int32 ← outside.c.fprintf t1795 (Ptr.to 8595 0) t1796
   let t1798 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1799 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1799 field'148
@@ -364,7 +996,7 @@ def node.IsolateData.DeserializeProperties.from_0_20 (outside : Outside) (throug
     let t1806 : Ptr ← outside.c.place_of_stderr
     let t1807 : Ptr ← load Ptr t1806
     let t1808 : Ptr ← alloc 0
-    let t1809 : Int32 ← outside.c.fprintf t1807 (Ptr.to 8592 0) t1808
+    let t1809 : Int32 ← outside.c.fprintf t1807 (Ptr.to 8596 0) t1808
   let t1810 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1811 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1811 field'149
@@ -384,642 +1016,12 @@ def node.IsolateData.DeserializeProperties.from_0_20 (outside : Outside) (throug
     let t1818 : Ptr ← outside.c.place_of_stderr
     let t1819 : Ptr ← load Ptr t1818
     let t1820 : Ptr ← alloc 0
-    let t1821 : Int32 ← outside.c.fprintf t1819 (Ptr.to 8593 0) t1820
+    let t1821 : Int32 ← outside.c.fprintf t1819 (Ptr.to 8597 0) t1820
   let t1822 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t1823 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t1823 field'150
   v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_hash_algorithm_string) t1822 t1823
   let from_0_21 : Unit ← node.IsolateData.DeserializeProperties.from_0_21 outside through this info' i isolate_scope handle_scope -- :0
   return from_0_21
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_19 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let maybe_field'139 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1680 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1681 : UInt64 := i
-  let t1682 : UInt64 := (t1681 + (1 : UInt64))
-  i := t1682
-  let t1683 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1681
-  let t1684 : UInt64 ← load UInt64 t1683
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'139 t1680 t1684
-  let field'139 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'139
-  let t1685 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'139 field'139
-  if (!t1685) then
-    let t1686 : Ptr ← outside.c.place_of_stderr
-    let t1687 : Ptr ← load Ptr t1686
-    let t1688 : Ptr ← alloc 0
-    let t1689 : Int32 ← outside.c.fprintf t1687 (Ptr.to 8582 0) t1688
-  let t1690 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1691 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1691 field'139
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_function_string) t1690 t1691
-  let maybe_field'140 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1692 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1693 : UInt64 := i
-  let t1694 : UInt64 := (t1693 + (1 : UInt64))
-  i := t1694
-  let t1695 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1693
-  let t1696 : UInt64 ← load UInt64 t1695
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'140 t1692 t1696
-  let field'140 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'140
-  let t1697 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'140 field'140
-  if (!t1697) then
-    let t1698 : Ptr ← outside.c.place_of_stderr
-    let t1699 : Ptr ← load Ptr t1698
-    let t1700 : Ptr ← alloc 0
-    let t1701 : Int32 ← outside.c.fprintf t1699 (Ptr.to 8583 0) t1700
-  let t1702 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1703 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1703 field'140
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_get_string) t1702 t1703
-  let maybe_field'141 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1704 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1705 : UInt64 := i
-  let t1706 : UInt64 := (t1705 + (1 : UInt64))
-  i := t1706
-  let t1707 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1705
-  let t1708 : UInt64 ← load UInt64 t1707
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'141 t1704 t1708
-  let field'141 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'141
-  let t1709 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'141 field'141
-  if (!t1709) then
-    let t1710 : Ptr ← outside.c.place_of_stderr
-    let t1711 : Ptr ← load Ptr t1710
-    let t1712 : Ptr ← alloc 0
-    let t1713 : Int32 ← outside.c.fprintf t1711 (Ptr.to 8584 0) t1712
-  let t1714 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1715 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1715 field'141
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_get_data_clone_error_string) t1714 t1715
-  let maybe_field'142 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1716 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1717 : UInt64 := i
-  let t1718 : UInt64 := (t1717 + (1 : UInt64))
-  i := t1718
-  let t1719 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1717
-  let t1720 : UInt64 ← load UInt64 t1719
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'142 t1716 t1720
-  let field'142 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'142
-  let t1721 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'142 field'142
-  if (!t1721) then
-    let t1722 : Ptr ← outside.c.place_of_stderr
-    let t1723 : Ptr ← load Ptr t1722
-    let t1724 : Ptr ← alloc 0
-    let t1725 : Int32 ← outside.c.fprintf t1723 (Ptr.to 8585 0) t1724
-  let t1726 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1727 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1727 field'142
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_get_shared_array_buffer_id_string) t1726 t1727
-  let maybe_field'143 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1728 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1729 : UInt64 := i
-  let t1730 : UInt64 := (t1729 + (1 : UInt64))
-  i := t1730
-  let t1731 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1729
-  let t1732 : UInt64 ← load UInt64 t1731
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'143 t1728 t1732
-  let field'143 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'143
-  let t1733 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'143 field'143
-  if (!t1733) then
-    let t1734 : Ptr ← outside.c.place_of_stderr
-    let t1735 : Ptr ← load Ptr t1734
-    let t1736 : Ptr ← alloc 0
-    let t1737 : Int32 ← outside.c.fprintf t1735 (Ptr.to 8586 0) t1736
-  let t1738 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1739 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1739 field'143
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_gid_string) t1738 t1739
-  let maybe_field'144 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1740 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1741 : UInt64 := i
-  let t1742 : UInt64 := (t1741 + (1 : UInt64))
-  i := t1742
-  let t1743 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1741
-  let t1744 : UInt64 ← load UInt64 t1743
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'144 t1740 t1744
-  let field'144 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'144
-  let t1745 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'144 field'144
-  if (!t1745) then
-    let t1746 : Ptr ← outside.c.place_of_stderr
-    let t1747 : Ptr ← load Ptr t1746
-    let t1748 : Ptr ← alloc 0
-    let t1749 : Int32 ← outside.c.fprintf t1747 (Ptr.to 8587 0) t1748
-  let t1750 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1751 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1751 field'144
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_groups_string) t1750 t1751
-  let from_0_20 : Unit ← node.IsolateData.DeserializeProperties.from_0_20 outside through this info' i isolate_scope handle_scope -- :0
-  return from_0_20
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_18 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let maybe_field'133 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1608 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1609 : UInt64 := i
-  let t1610 : UInt64 := (t1609 + (1 : UInt64))
-  i := t1610
-  let t1611 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1609
-  let t1612 : UInt64 ← load UInt64 t1611
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'133 t1608 t1612
-  let field'133 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'133
-  let t1613 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'133 field'133
-  if (!t1613) then
-    let t1614 : Ptr ← outside.c.place_of_stderr
-    let t1615 : Ptr ← load Ptr t1614
-    let t1616 : Ptr ← alloc 0
-    let t1617 : Int32 ← outside.c.fprintf t1615 (Ptr.to 8576 0) t1616
-  let t1618 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1619 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1619 field'133
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_filename_string) t1618 t1619
-  let maybe_field'134 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1620 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1621 : UInt64 := i
-  let t1622 : UInt64 := (t1621 + (1 : UInt64))
-  i := t1622
-  let t1623 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1621
-  let t1624 : UInt64 ← load UInt64 t1623
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'134 t1620 t1624
-  let field'134 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'134
-  let t1625 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'134 field'134
-  if (!t1625) then
-    let t1626 : Ptr ← outside.c.place_of_stderr
-    let t1627 : Ptr ← load Ptr t1626
-    let t1628 : Ptr ← alloc 0
-    let t1629 : Int32 ← outside.c.fprintf t1627 (Ptr.to 8577 0) t1628
-  let t1630 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1631 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1631 field'134
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_filter_string) t1630 t1631
-  let maybe_field'135 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1632 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1633 : UInt64 := i
-  let t1634 : UInt64 := (t1633 + (1 : UInt64))
-  i := t1634
-  let t1635 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1633
-  let t1636 : UInt64 ← load UInt64 t1635
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'135 t1632 t1636
-  let field'135 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'135
-  let t1637 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'135 field'135
-  if (!t1637) then
-    let t1638 : Ptr ← outside.c.place_of_stderr
-    let t1639 : Ptr ← load Ptr t1638
-    let t1640 : Ptr ← alloc 0
-    let t1641 : Int32 ← outside.c.fprintf t1639 (Ptr.to 8578 0) t1640
-  let t1642 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1643 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1643 field'135
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_flags_string) t1642 t1643
-  let maybe_field'136 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1644 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1645 : UInt64 := i
-  let t1646 : UInt64 := (t1645 + (1 : UInt64))
-  i := t1646
-  let t1647 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1645
-  let t1648 : UInt64 ← load UInt64 t1647
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'136 t1644 t1648
-  let field'136 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'136
-  let t1649 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'136 field'136
-  if (!t1649) then
-    let t1650 : Ptr ← outside.c.place_of_stderr
-    let t1651 : Ptr ← load Ptr t1650
-    let t1652 : Ptr ← alloc 0
-    let t1653 : Int32 ← outside.c.fprintf t1651 (Ptr.to 8579 0) t1652
-  let t1654 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1655 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1655 field'136
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_flowlabel_string) t1654 t1655
-  let maybe_field'137 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1656 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1657 : UInt64 := i
-  let t1658 : UInt64 := (t1657 + (1 : UInt64))
-  i := t1658
-  let t1659 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1657
-  let t1660 : UInt64 ← load UInt64 t1659
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'137 t1656 t1660
-  let field'137 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'137
-  let t1661 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'137 field'137
-  if (!t1661) then
-    let t1662 : Ptr ← outside.c.place_of_stderr
-    let t1663 : Ptr ← load Ptr t1662
-    let t1664 : Ptr ← alloc 0
-    let t1665 : Int32 ← outside.c.fprintf t1663 (Ptr.to 8580 0) t1664
-  let t1666 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1667 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1667 field'137
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_frames_received_string) t1666 t1667
-  let maybe_field'138 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1668 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1669 : UInt64 := i
-  let t1670 : UInt64 := (t1669 + (1 : UInt64))
-  i := t1670
-  let t1671 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1669
-  let t1672 : UInt64 ← load UInt64 t1671
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'138 t1668 t1672
-  let field'138 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'138
-  let t1673 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'138 field'138
-  if (!t1673) then
-    let t1674 : Ptr ← outside.c.place_of_stderr
-    let t1675 : Ptr ← load Ptr t1674
-    let t1676 : Ptr ← alloc 0
-    let t1677 : Int32 ← outside.c.fprintf t1675 (Ptr.to 8581 0) t1676
-  let t1678 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1679 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1679 field'138
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_frames_sent_string) t1678 t1679
-  let from_0_19 : Unit ← node.IsolateData.DeserializeProperties.from_0_19 outside through this info' i isolate_scope handle_scope -- :0
-  return from_0_19
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_17 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let maybe_field'127 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1536 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1537 : UInt64 := i
-  let t1538 : UInt64 := (t1537 + (1 : UInt64))
-  i := t1538
-  let t1539 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1537
-  let t1540 : UInt64 ← load UInt64 t1539
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'127 t1536 t1540
-  let field'127 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'127
-  let t1541 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'127 field'127
-  if (!t1541) then
-    let t1542 : Ptr ← outside.c.place_of_stderr
-    let t1543 : Ptr ← load Ptr t1542
-    let t1544 : Ptr ← alloc 0
-    let t1545 : Int32 ← outside.c.fprintf t1543 (Ptr.to 8570 0) t1544
-  let t1546 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1547 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1547 field'127
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_extractable_string) t1546 t1547
-  let maybe_field'128 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1548 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1549 : UInt64 := i
-  let t1550 : UInt64 := (t1549 + (1 : UInt64))
-  i := t1550
-  let t1551 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1549
-  let t1552 : UInt64 ← load UInt64 t1551
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'128 t1548 t1552
-  let field'128 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'128
-  let t1553 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'128 field'128
-  if (!t1553) then
-    let t1554 : Ptr ← outside.c.place_of_stderr
-    let t1555 : Ptr ← load Ptr t1554
-    let t1556 : Ptr ← alloc 0
-    let t1557 : Int32 ← outside.c.fprintf t1555 (Ptr.to 8571 0) t1556
-  let t1558 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1559 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1559 field'128
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_family_string) t1558 t1559
-  let maybe_field'129 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1560 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1561 : UInt64 := i
-  let t1562 : UInt64 := (t1561 + (1 : UInt64))
-  i := t1562
-  let t1563 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1561
-  let t1564 : UInt64 ← load UInt64 t1563
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'129 t1560 t1564
-  let field'129 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'129
-  let t1565 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'129 field'129
-  if (!t1565) then
-    let t1566 : Ptr ← outside.c.place_of_stderr
-    let t1567 : Ptr ← load Ptr t1566
-    let t1568 : Ptr ← alloc 0
-    let t1569 : Int32 ← outside.c.fprintf t1567 (Ptr.to 8572 0) t1568
-  let t1570 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1571 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1571 field'129
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_fatal_exception_string) t1570 t1571
-  let maybe_field'130 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1572 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1573 : UInt64 := i
-  let t1574 : UInt64 := (t1573 + (1 : UInt64))
-  i := t1574
-  let t1575 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1573
-  let t1576 : UInt64 ← load UInt64 t1575
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'130 t1572 t1576
-  let field'130 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'130
-  let t1577 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'130 field'130
-  if (!t1577) then
-    let t1578 : Ptr ← outside.c.place_of_stderr
-    let t1579 : Ptr ← load Ptr t1578
-    let t1580 : Ptr ← alloc 0
-    let t1581 : Int32 ← outside.c.fprintf t1579 (Ptr.to 8573 0) t1580
-  let t1582 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1583 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1583 field'130
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_fd_string) t1582 t1583
-  let maybe_field'131 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1584 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1585 : UInt64 := i
-  let t1586 : UInt64 := (t1585 + (1 : UInt64))
-  i := t1586
-  let t1587 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1585
-  let t1588 : UInt64 ← load UInt64 t1587
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'131 t1584 t1588
-  let field'131 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'131
-  let t1589 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'131 field'131
-  if (!t1589) then
-    let t1590 : Ptr ← outside.c.place_of_stderr
-    let t1591 : Ptr ← load Ptr t1590
-    let t1592 : Ptr ← alloc 0
-    let t1593 : Int32 ← outside.c.fprintf t1591 (Ptr.to 8574 0) t1592
-  let t1594 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1595 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1595 field'131
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_fields_string) t1594 t1595
-  let maybe_field'132 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1596 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1597 : UInt64 := i
-  let t1598 : UInt64 := (t1597 + (1 : UInt64))
-  i := t1598
-  let t1599 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1597
-  let t1600 : UInt64 ← load UInt64 t1599
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'132 t1596 t1600
-  let field'132 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'132
-  let t1601 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'132 field'132
-  if (!t1601) then
-    let t1602 : Ptr ← outside.c.place_of_stderr
-    let t1603 : Ptr ← load Ptr t1602
-    let t1604 : Ptr ← alloc 0
-    let t1605 : Int32 ← outside.c.fprintf t1603 (Ptr.to 8575 0) t1604
-  let t1606 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1607 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1607 field'132
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_file_string) t1606 t1607
-  let from_0_18 : Unit ← node.IsolateData.DeserializeProperties.from_0_18 outside through this info' i isolate_scope handle_scope -- :0
-  return from_0_18
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_16 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let maybe_field'121 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1464 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1465 : UInt64 := i
-  let t1466 : UInt64 := (t1465 + (1 : UInt64))
-  i := t1466
-  let t1467 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1465
-  let t1468 : UInt64 ← load UInt64 t1467
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'121 t1464 t1468
-  let field'121 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'121
-  let t1469 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'121 field'121
-  if (!t1469) then
-    let t1470 : Ptr ← outside.c.place_of_stderr
-    let t1471 : Ptr ← load Ptr t1470
-    let t1472 : Ptr ← alloc 0
-    let t1473 : Int32 ← outside.c.fprintf t1471 (Ptr.to 8564 0) t1472
-  let t1474 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1475 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1475 field'121
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_events_waiting) t1474 t1475
-  let maybe_field'122 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1476 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1477 : UInt64 := i
-  let t1478 : UInt64 := (t1477 + (1 : UInt64))
-  i := t1478
-  let t1479 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1477
-  let t1480 : UInt64 ← load UInt64 t1479
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'122 t1476 t1480
-  let field'122 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'122
-  let t1481 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'122 field'122
-  if (!t1481) then
-    let t1482 : Ptr ← outside.c.place_of_stderr
-    let t1483 : Ptr ← load Ptr t1482
-    let t1484 : Ptr ← alloc 0
-    let t1485 : Int32 ← outside.c.fprintf t1483 (Ptr.to 8565 0) t1484
-  let t1486 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1487 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1487 field'122
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_events) t1486 t1487
-  let maybe_field'123 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1488 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1489 : UInt64 := i
-  let t1490 : UInt64 := (t1489 + (1 : UInt64))
-  i := t1490
-  let t1491 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1489
-  let t1492 : UInt64 ← load UInt64 t1491
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'123 t1488 t1492
-  let field'123 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'123
-  let t1493 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'123 field'123
-  if (!t1493) then
-    let t1494 : Ptr ← outside.c.place_of_stderr
-    let t1495 : Ptr ← load Ptr t1494
-    let t1496 : Ptr ← alloc 0
-    let t1497 : Int32 ← outside.c.fprintf t1495 (Ptr.to 8566 0) t1496
-  let t1498 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1499 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1499 field'123
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_exclusive_string) t1498 t1499
-  let maybe_field'124 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1500 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1501 : UInt64 := i
-  let t1502 : UInt64 := (t1501 + (1 : UInt64))
-  i := t1502
-  let t1503 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1501
-  let t1504 : UInt64 ← load UInt64 t1503
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'124 t1500 t1504
-  let field'124 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'124
-  let t1505 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'124 field'124
-  if (!t1505) then
-    let t1506 : Ptr ← outside.c.place_of_stderr
-    let t1507 : Ptr ← load Ptr t1506
-    let t1508 : Ptr ← alloc 0
-    let t1509 : Int32 ← outside.c.fprintf t1507 (Ptr.to 8567 0) t1508
-  let t1510 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1511 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1511 field'124
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_exponent_string) t1510 t1511
-  let maybe_field'125 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1512 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1513 : UInt64 := i
-  let t1514 : UInt64 := (t1513 + (1 : UInt64))
-  i := t1514
-  let t1515 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1513
-  let t1516 : UInt64 ← load UInt64 t1515
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'125 t1512 t1516
-  let field'125 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'125
-  let t1517 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'125 field'125
-  if (!t1517) then
-    let t1518 : Ptr ← outside.c.place_of_stderr
-    let t1519 : Ptr ← load Ptr t1518
-    let t1520 : Ptr ← alloc 0
-    let t1521 : Int32 ← outside.c.fprintf t1519 (Ptr.to 8568 0) t1520
-  let t1522 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1523 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1523 field'125
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_exports_string) t1522 t1523
-  let maybe_field'126 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1524 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1525 : UInt64 := i
-  let t1526 : UInt64 := (t1525 + (1 : UInt64))
-  i := t1526
-  let t1527 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1525
-  let t1528 : UInt64 ← load UInt64 t1527
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'126 t1524 t1528
-  let field'126 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'126
-  let t1529 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'126 field'126
-  if (!t1529) then
-    let t1530 : Ptr ← outside.c.place_of_stderr
-    let t1531 : Ptr ← load Ptr t1530
-    let t1532 : Ptr ← alloc 0
-    let t1533 : Int32 ← outside.c.fprintf t1531 (Ptr.to 8569 0) t1532
-  let t1534 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1535 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1535 field'126
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_external_stream_string) t1534 t1535
-  let from_0_17 : Unit ← node.IsolateData.DeserializeProperties.from_0_17 outside through this info' i isolate_scope handle_scope -- :0
-  return from_0_17
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_15 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let maybe_field'115 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1392 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1393 : UInt64 := i
-  let t1394 : UInt64 := (t1393 + (1 : UInt64))
-  i := t1394
-  let t1395 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1393
-  let t1396 : UInt64 ← load UInt64 t1395
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'115 t1392 t1396
-  let field'115 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'115
-  let t1397 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'115 field'115
-  if (!t1397) then
-    let t1398 : Ptr ← outside.c.place_of_stderr
-    let t1399 : Ptr ← load Ptr t1398
-    let t1400 : Ptr ← alloc 0
-    let t1401 : Int32 ← outside.c.fprintf t1399 (Ptr.to 8558 0) t1400
-  let t1402 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1403 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1403 field'115
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_env_var_settings_string) t1402 t1403
-  let maybe_field'116 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1404 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1405 : UInt64 := i
-  let t1406 : UInt64 := (t1405 + (1 : UInt64))
-  i := t1406
-  let t1407 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1405
-  let t1408 : UInt64 ← load UInt64 t1407
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'116 t1404 t1408
-  let field'116 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'116
-  let t1409 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'116 field'116
-  if (!t1409) then
-    let t1410 : Ptr ← outside.c.place_of_stderr
-    let t1411 : Ptr ← load Ptr t1410
-    let t1412 : Ptr ← alloc 0
-    let t1413 : Int32 ← outside.c.fprintf t1411 (Ptr.to 8559 0) t1412
-  let t1414 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1415 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1415 field'116
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_err_sqlite_error_string) t1414 t1415
-  let maybe_field'117 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1416 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1417 : UInt64 := i
-  let t1418 : UInt64 := (t1417 + (1 : UInt64))
-  i := t1418
-  let t1419 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1417
-  let t1420 : UInt64 ← load UInt64 t1419
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'117 t1416 t1420
-  let field'117 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'117
-  let t1421 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'117 field'117
-  if (!t1421) then
-    let t1422 : Ptr ← outside.c.place_of_stderr
-    let t1423 : Ptr ← load Ptr t1422
-    let t1424 : Ptr ← alloc 0
-    let t1425 : Int32 ← outside.c.fprintf t1423 (Ptr.to 8560 0) t1424
-  let t1426 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1427 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1427 field'117
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_errcode_string) t1426 t1427
-  let maybe_field'118 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1428 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1429 : UInt64 := i
-  let t1430 : UInt64 := (t1429 + (1 : UInt64))
-  i := t1430
-  let t1431 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1429
-  let t1432 : UInt64 ← load UInt64 t1431
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'118 t1428 t1432
-  let field'118 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'118
-  let t1433 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'118 field'118
-  if (!t1433) then
-    let t1434 : Ptr ← outside.c.place_of_stderr
-    let t1435 : Ptr ← load Ptr t1434
-    let t1436 : Ptr ← alloc 0
-    let t1437 : Int32 ← outside.c.fprintf t1435 (Ptr.to 8561 0) t1436
-  let t1438 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1439 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1439 field'118
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_errno_string) t1438 t1439
-  let maybe_field'119 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1440 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1441 : UInt64 := i
-  let t1442 : UInt64 := (t1441 + (1 : UInt64))
-  i := t1442
-  let t1443 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1441
-  let t1444 : UInt64 ← load UInt64 t1443
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'119 t1440 t1444
-  let field'119 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'119
-  let t1445 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'119 field'119
-  if (!t1445) then
-    let t1446 : Ptr ← outside.c.place_of_stderr
-    let t1447 : Ptr ← load Ptr t1446
-    let t1448 : Ptr ← alloc 0
-    let t1449 : Int32 ← outside.c.fprintf t1447 (Ptr.to 8562 0) t1448
-  let t1450 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1451 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1451 field'119
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_error_string) t1450 t1451
-  let maybe_field'120 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1452 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1453 : UInt64 := i
-  let t1454 : UInt64 := (t1453 + (1 : UInt64))
-  i := t1454
-  let t1455 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t1453
-  let t1456 : UInt64 ← load UInt64 t1455
-  v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'120 t1452 t1456
-  let field'120 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_371 field'120
-  let t1457 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'120 field'120
-  if (!t1457) then
-    let t1458 : Ptr ← outside.c.place_of_stderr
-    let t1459 : Ptr ← load Ptr t1458
-    let t1460 : Ptr ← alloc 0
-    let t1461 : Int32 ← outside.c.fprintf t1459 (Ptr.to 8563 0) t1460
-  let t1462 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1463 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t1463 field'120
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_errstr_string) t1462 t1463
-  let from_0_16 : Unit ← node.IsolateData.DeserializeProperties.from_0_16 outside through this info' i isolate_scope handle_scope -- :0
-  return from_0_16
 
 end NodeProgram.Gen

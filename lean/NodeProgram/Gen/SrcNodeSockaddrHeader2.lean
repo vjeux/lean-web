@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SocketAddressBlockList::SubnetTrie::Node::Node`, src/node_sockaddr.h:360 -/
 def SubnetTrie.Node.Node_360 (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr_Node_default_delete.unique_ptr_196 through (this +ₚ at_SubnetTrie_Node_children)

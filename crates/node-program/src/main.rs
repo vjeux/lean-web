@@ -35,6 +35,62 @@ const NAMESPACE: &str = "NodeProgram.Gen";
 
 /// Beside the modules: what they were made from, and what was made; and what of C++'s own library the program calls and nobody has written yet.
 const MADE_FROM: &str = "made-from.txt";
+
+/// The file with what the program calls of others.
+const OUTSIDE: &str = "outside.txt";
+
+/// The virtual functions that V8 calls of objects that C++ gives it, by their names for the linker.
+const ASKED_BY_OTHERS: &[&str] = &[
+    // `Platform::GetForegroundTaskRunner(Isolate *, TaskPriority)`
+    "_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE",
+];
+
+/// The types of functions that others call, in Lean, where the C++ itself may call none of that type: V8's callbacks (`v8-callbacks.h`, `v8-template.h`, `v8-script.h`), and what the system calls. What a function
+/// gives by value has a place before the other parameters.
+const CALLED_BY_OTHERS: &[linked::Signature] = &[
+    // `atexit`, `pthread_once`, `pthread_atfork`, and what stands before `main`.
+    (&[], "Unit"),
+    // A handler of signals.
+    (&["Int32"], "Unit"),
+    (&["Int32", "Ptr", "Ptr"], "Unit"),
+    // `FunctionCallback`, `PromiseRejectCallback`, `MicrotaskCallback`, `WeakCallbackInfo<T>::Callback`, and the enumerators.
+    (&["Ptr"], "Unit"),
+    // `AbortOnUncaughtExceptionCallback`
+    (&["Ptr"], "Bool"),
+    // A thread.
+    (&["Ptr"], "Ptr"),
+    // `AccessorNameGetterCallback`, `MessageCallback`, `InterruptCallback`, `FatalErrorCallback`, `OOMErrorCallback`, `HostCreateShadowRealmContextCallback`
+    (&["Ptr", "Ptr"], "Unit"),
+    // `AllowWasmCodeGenerationCallback`
+    (&["Ptr", "Ptr"], "Bool"),
+    // `AccessorNameSetterCallback`, `HostInitializeImportMetaObjectCallback`, `BuildEmbedderGraphCallback`, `SyntheticModuleEvaluationSteps`
+    (&["Ptr", "Ptr", "Ptr"], "Unit"),
+    // `PrepareStackTraceCallback`
+    (&["Ptr", "Ptr", "Ptr", "Ptr"], "Unit"),
+    // `ResolveModuleCallback`
+    (&["Ptr", "Ptr", "Ptr", "Ptr", "Ptr"], "Unit"),
+    // `HostImportModuleDynamicallyCallback`, and with a phase
+    (&["Ptr", "Ptr", "Ptr", "Ptr", "Ptr", "Ptr"], "Unit"),
+    (&["Ptr", "Ptr", "Ptr", "Ptr", "Ptr", "Int32", "Ptr"], "Unit"),
+    // `ResolveModuleByIndexCallback`
+    (&["Ptr", "Ptr", "UInt64", "Ptr"], "Unit"),
+    // `ModifyCodeGenerationFromStringsCallback2`
+    (&["Ptr", "Ptr", "Ptr", "Bool"], "Unit"),
+    // The handlers of named and of indexed properties.
+    (&["Ptr", "Ptr"], "UInt32"),
+    (&["Ptr", "Ptr", "Ptr"], "UInt32"),
+    (&["UInt32", "Ptr"], "UInt32"),
+    (&["UInt32", "Ptr", "Ptr"], "UInt32"),
+    // `Array::IterationCallback`
+    (&["UInt32", "Ptr", "Ptr"], "Int32"),
+    // `GCCallbackWithData`, `NearHeapLimitCallback`
+    (&["Ptr", "UInt32", "UInt32", "Ptr"], "Unit"),
+    (&["Ptr", "UInt64", "UInt64"], "UInt64"),
+    // `PromiseHook`
+    (&["Int32", "Ptr", "Ptr"], "Unit"),
+    // `BackingStore::DeleterCallback`
+    (&["Ptr", "UInt64", "Ptr"], "Unit"),
+];
 const TO_WRITE: &str = "to-write.txt";
 
 /// The owner of C++'s library in what comes from outside (`Owners::whose`).
@@ -124,16 +180,31 @@ fn make_in(source: &Path, package: &Path, scratch: &Path) -> Result<Files> {
             .with_context(|| file.to_string())
     });
     let parts = parts.into_iter().collect::<Result<Vec<_>>>()?;
-    let whole = linked::link(parts, |name| owners.whose(name))?;
+    let whole = linked::link(parts, |name| owners.whose(name), CALLED_BY_OTHERS, ASKED_BY_OTHERS)?;
     let stops = whole.stops().into_iter().map(|(f, why)| (f.of.clone(), why, f.place.clone()));
     hold(&stops.collect::<Vec<_>>(), STOPS)?;
+    let outside = outside(&whole);
     let places = places_in(whole.functions.iter().map(|f| f.place.as_str()));
     let of_cpp = whole.outside.iter().filter(|((of, _), _)| of == OF_CPP);
     let to_write = to_write(of_cpp.map(|((_, name), of)| (name.as_str(), of.whole.as_str())));
     let mut files = whole.modules(NAMESPACE, linked::module_of)?;
     files.insert(units::PLACES.to_string(), places);
     files.insert(TO_WRITE.to_string(), to_write);
+    files.insert(OUTSIDE.to_string(), outside);
     Ok(files)
+}
+
+/// What the program calls of others, for whoever writes what answers: the owner, its name in Lean and in C++, its type in C++, and the types of its parameters and of what it gives in Lean.
+fn outside(whole: &linked::Whole) -> String {
+    let mut out = String::from(
+        "# What Node's C++ calls of others (spec 021 FR25), with a tab between: whose it is, its name in Lean, its name in C++, its type there, and in Lean its parameters and what it gives. `cargo xtask gen node-program` writes this.\n",
+    );
+    for ((of, name), o) in &whole.outside {
+        let (types, ret) = (o.types.join(" "), o.ret);
+        writeln!(out, "{of}\t{name}\t{}\t{}\t{types}\t{ret}", o.whole, o.declared.trim())
+            .expect("a text takes everything");
+    }
+    out
 }
 
 /// What of C++'s own library is to be written, each on a line: what stops in the middle of a function, and what the program asks of somebody else until then, by its name in `OutsideCpp`.

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::remove`, __algorithm/remove.h:28 -/
 def std.remove (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Algorithm.remove (Iterator := Std.Contiguous.steps 1) (Value := Std.Element.plain 1 "Int8") (Equal := Std.equal_8) result a0 a1 a2

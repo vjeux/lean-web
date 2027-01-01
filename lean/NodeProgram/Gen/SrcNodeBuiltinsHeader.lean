@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::builtins::BuiltinSource::BuiltinSource`, src/node_builtins.h:72 -/
 def builtins.BuiltinSource.BuiltinSource_72 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_builtins_BuiltinSource_id) (unnamed' +ₚ at_builtins_BuiltinSource_id)

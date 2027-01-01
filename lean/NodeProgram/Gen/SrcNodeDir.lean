@@ -15,14 +15,16 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs_dir::RegisterExternalReferences`, src/node_dir.cc:439 -/
 def node.fs_dir.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 973) -- :440
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 974) -- :441
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 975) -- :442
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 976) -- :443
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 977) -- :444
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1006) -- :440
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1007) -- :441
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1008) -- :442
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1009) -- :443
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1010) -- :444
 
 /-- `_register_external_reference_fs_dir`, src/node_dir.cc:454 -/
 def register_external_reference_fs_dir (registry : Ptr) : M Unit := do
@@ -36,22 +38,22 @@ def node.fs_dir.CreatePerContextProperties (target : Ptr) (unused : Ptr) (contex
 /-- `node::fs_dir::OpenDirSync::::operator()`, src/node_dir.cc:403 -/
 def fs_dir.OpenDirSync.operatorCall (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :403
-  let t1 : Bool ← load Bool (Ptr.to 12334 0)
+  let t1 : Bool ← load Bool (Ptr.to 12507 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 12333 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 12334 0) true
+    std.atomic_long.atomic_241 (Ptr.to 12506 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 12507 0) true
   let mut trace_event_unique_category_group_enabled403 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_31
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12333 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12506 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled403 := t4
   if (!(trace_event_unique_category_group_enabled403 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12335 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12508 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled403 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled403
     let t8 : UInt32 ← std.memory_order_seq_cst_31
-    std.atomic_base_long_0.store__57 (Ptr.to 12333 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 12506 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled403
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -75,22 +77,22 @@ def fs_dir.OpenDirSync.lambda_400 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 /-- `node::fs_dir::OpenDir::::operator()`, src/node_dir.cc:371 -/
 def fs_dir.OpenDir.operatorCall (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :371
-  let t1 : Bool ← load Bool (Ptr.to 12347 0)
+  let t1 : Bool ← load Bool (Ptr.to 12520 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 12346 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 12347 0) true
+    std.atomic_long.atomic_241 (Ptr.to 12519 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 12520 0) true
   let mut trace_event_unique_category_group_enabled371 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_31
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12346 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12519 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled371 := t4
   if (!(trace_event_unique_category_group_enabled371 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12335 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12508 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled371 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled371
     let t8 : UInt32 ← std.memory_order_seq_cst_31
-    std.atomic_base_long_0.store__57 (Ptr.to 12346 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 12519 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled371
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -106,33 +108,33 @@ def node.fs_dir.get_dir_func_name_by_type (req_type : Int32) : M Ptr := do
   let mut req_type' : Int32 := req_type
   let t1 : Int32 := req_type' -- :49
   if t1 == (31 : Int32) then
-    return (Ptr.to 12329 0) -- :53
+    return (Ptr.to 12502 0) -- :53
   else if t1 == (32 : Int32) then
-    return (Ptr.to 12380 0) -- :54
+    return (Ptr.to 12553 0) -- :54
   else if t1 == (33 : Int32) then
-    return (Ptr.to 12410 0) -- :55
+    return (Ptr.to 12583 0) -- :55
   else
     return (Ptr.to 436 0) -- :58
 
 /-- `node::fs_dir::DirHandle::Read::::operator()`, src/node_dir.cc:291 -/
 def DirHandle.Read.operatorCall (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :291
-  let t1 : Bool ← load Bool (Ptr.to 12367 0)
+  let t1 : Bool ← load Bool (Ptr.to 12540 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 12366 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 12367 0) true
+    std.atomic_long.atomic_241 (Ptr.to 12539 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 12540 0) true
   let mut trace_event_unique_category_group_enabled291 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_31
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12366 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12539 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled291 := t4
   if (!(trace_event_unique_category_group_enabled291 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12335 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12508 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled291 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled291
     let t8 : UInt32 ← std.memory_order_seq_cst_31
-    std.atomic_base_long_0.store__57 (Ptr.to 12366 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 12539 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled291
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -146,22 +148,22 @@ def DirHandle.Read.operatorCall (through : Through) (this : Ptr) : M Bool := do
 /-- `node::fs_dir::DirHandle::Close::::operator()`, src/node_dir.cc:199 -/
 def DirHandle.Close.operatorCall (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :199
-  let t1 : Bool ← load Bool (Ptr.to 12399 0)
+  let t1 : Bool ← load Bool (Ptr.to 12572 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 12398 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 12399 0) true
+    std.atomic_long.atomic_241 (Ptr.to 12571 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 12572 0) true
   let mut trace_event_unique_category_group_enabled199 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_31
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12398 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12571 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled199 := t4
   if (!(trace_event_unique_category_group_enabled199 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12335 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12508 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled199 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled199
     let t8 : UInt32 ← std.memory_order_seq_cst_31
-    std.atomic_base_long_0.store__57 (Ptr.to 12398 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 12571 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled199
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -175,22 +177,22 @@ def DirHandle.Close.operatorCall (through : Through) (this : Ptr) : M Bool := do
 /-- `node::fs_dir::DirHandle::GCClose::::operator()`, src/node_dir.cc:136 -/
 def DirHandle.GCClose.operatorCall_3 (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :136
-  let t1 : Bool ← load Bool (Ptr.to 12419 0)
+  let t1 : Bool ← load Bool (Ptr.to 12592 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 12418 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 12419 0) true
+    std.atomic_long.atomic_241 (Ptr.to 12591 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 12592 0) true
   let mut trace_event_unique_category_group_enabled136 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_31
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12418 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12591 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled136 := t4
   if (!(trace_event_unique_category_group_enabled136 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12335 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12508 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled136 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled136
     let t8 : UInt32 ← std.memory_order_seq_cst_31
-    std.atomic_base_long_0.store__57 (Ptr.to 12418 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 12591 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled136
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -223,13 +225,13 @@ def DirHandle.GCClose.lambda_149 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 def fs_dir.DirHandle.New_113 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :114
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 12434 0)
+    let t2 : Bool ← load Bool (Ptr.to 12607 0)
     if !t2 then
-      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12433 0)
-      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12435 0)
-      store (Ptr.to 12434 0) true
-    node.Assert outside through (Ptr.to 12432 0)
+      store ((Ptr.to 12605 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12606 0)
+      store ((Ptr.to 12605 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 12605 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12608 0)
+      store (Ptr.to 12607 0) true
+    node.Assert outside through (Ptr.to 12605 0)
     stop (.check "line 114")
 
 end NodeProgram.Gen

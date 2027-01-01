@@ -15,9 +15,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::RSACipherConfig::~RSACipherConfig`, src/crypto/crypto_rsa.h:55 -/
 def crypto.RSACipherConfig.end_RSACipherConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2631)
+  store this (Ptr.code 2664)
   ncrypto.Digest.end_Digest through (this +ₚ at_crypto_RSACipherConfig_digest) -- :55
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_RSACipherConfig_label)
   node.MemoryRetainer.end_MemoryRetainer this
@@ -25,7 +27,7 @@ def crypto.RSACipherConfig.end_RSACipherConfig (outside : Outside) (through : Th
 /-- `node::crypto::RSACipherConfig::RSACipherConfig`, src/crypto/crypto_rsa.h:60 -/
 def crypto.RSACipherConfig.RSACipherConfig_60 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2631)
+  store this (Ptr.code 2664)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_RSACipherConfig_label)
   store (this +ₚ at_crypto_RSACipherConfig_padding) (0 : Int32)
   ncrypto.Digest.Digest_367 through (this +ₚ at_crypto_RSACipherConfig_digest)
@@ -33,7 +35,7 @@ def crypto.RSACipherConfig.RSACipherConfig_60 (through : Through) (this : Ptr) :
 /-- `node::crypto::RsaKeyPairParams::RsaKeyPairParams`, src/crypto/crypto_rsa.h:22 -/
 def crypto.RsaKeyPairParams.RsaKeyPairParams_22 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2632)
+  store this (Ptr.code 2665)
   ncrypto.Digest.Digest_368 through (this +ₚ at_crypto_RsaKeyPairParams_md) Ptr.null
   ncrypto.Digest.Digest_368 through (this +ₚ at_crypto_RsaKeyPairParams_mgf1_md) Ptr.null
   let t1 : Int32 ← negate (1 : Int32)
@@ -41,7 +43,7 @@ def crypto.RsaKeyPairParams.RsaKeyPairParams_22 (through : Through) (this : Ptr)
 
 /-- `node::crypto::RsaKeyPairParams::~RsaKeyPairParams`, src/crypto/crypto_rsa.h:22 -/
 def crypto.RsaKeyPairParams.end_RsaKeyPairParams (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2632)
+  store this (Ptr.code 2665)
   ncrypto.Digest.end_Digest through (this +ₚ at_crypto_RsaKeyPairParams_mgf1_md) -- :22
   ncrypto.Digest.end_Digest through (this +ₚ at_crypto_RsaKeyPairParams_md)
   node.MemoryRetainer.end_MemoryRetainer this
@@ -49,7 +51,7 @@ def crypto.RsaKeyPairParams.end_RsaKeyPairParams (through : Through) (this : Ptr
 /-- `node::crypto::RsaKeyPairParams::RsaKeyPairParams`, src/crypto/crypto_rsa.h:22 -/
 def crypto.RsaKeyPairParams.RsaKeyPairParams_22_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2632)
+  store this (Ptr.code 2665)
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_crypto_RsaKeyPairParams_variant)
   store (this +ₚ at_crypto_RsaKeyPairParams_variant) t1
   let t2 : UInt32 ← load UInt32 (unnamed' +ₚ at_crypto_RsaKeyPairParams_modulus_bits)

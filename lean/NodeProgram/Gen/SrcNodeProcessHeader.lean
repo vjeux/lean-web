@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::process::BindingData::kHrTimeBufferLength`, src/node_process.h:98 -/
 def process.BindingData.kHrTimeBufferLength : M UInt64 := do
   return (cast UInt64 (3 : Int32))
@@ -28,6 +30,6 @@ def process.BindingData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::process::BindingData::MemoryInfoName`, src/node_process.h:72 -/
 def process.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :72
+  return (Ptr.to 7587 0) -- :72
 
 end NodeProgram.Gen

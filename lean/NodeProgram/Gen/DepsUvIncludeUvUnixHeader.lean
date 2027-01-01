@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_buf_t::uv_buf_t`, deps/uv/include/uv/unix.h:117 -/
 def uv_buf_t.uv_buf_t_117 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_uv_buf_t_base)

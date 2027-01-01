@@ -33,6 +33,7 @@ import NodeProgram.Gen.DepsV8IncludeV8ScriptHeader
 import NodeProgram.Gen.LibraryMemoryAllocatorHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.SrcBaseObject
+import NodeProgram.Gen.SrcInspectorAgentHeader
 import NodeProgram.Gen.LibraryCompareOrderingHeader
 import NodeProgram.Gen.SrcAsyncWrap
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
@@ -93,6 +94,7 @@ import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
 import NodeProgram.Gen.SrcCompileCacheHeader
 import NodeProgram.Gen.LibraryInitializerList
 import NodeProgram.Gen.LibraryFunctionalHashHeader
+import NodeProgram.Gen.LibraryIos
 import NodeProgram.Gen.SrcPermissionPermissionBaseHeader
 import NodeProgram.Gen.SrcCleanupQueueHeader
 import NodeProgram.Gen.LibrarySourceLocation
@@ -119,6 +121,8 @@ import NodeProgram.Gen.SrcBaseObject2
 import NodeProgram.Gen.SrcCleanupQueue
 import NodeProgram.Gen.DepsV8IncludeCppgcPersistentHeader
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader
+import NodeProgram.Gen.LibraryUtilitySwapHeader
+import NodeProgram.Gen.SrcInspectorProfilerHeader
 import NodeProgram.Gen.DepsV8IncludeV8ObjectHeader
 import NodeProgram.Gen.DepsV8IncludeV8ContainerHeader
 import NodeProgram.Gen.SrcNodeMetadata
@@ -182,7 +186,6 @@ import NodeProgram.Gen.SrcCryptoCryptoDsaHeader
 import NodeProgram.Gen.SrcCryptoCryptoEcHeader
 import NodeProgram.Gen.SrcCryptoCryptoRsaHeader
 import NodeProgram.Gen.SrcNodeBobHeader
-import NodeProgram.Gen.LibraryIos
 import NodeProgram.Gen.LibraryCharconvToCharsIntegralHeader
 import NodeProgram.Gen.LibraryCharconvToCharsResultHeader
 import NodeProgram.Gen.LibraryCharconvToCharsFloatingPointHeader
@@ -256,9 +259,9 @@ import NodeProgram.Gen.SrcCryptoCryptoRandomHeader
 import NodeProgram.Gen.SrcCryptoCryptoSigHeader
 import NodeProgram.Gen.SrcCryptoCryptoTlsHeader
 import NodeProgram.Gen.SrcCryptoCryptoTurboshakeHeader
-import NodeProgram.Gen.LibraryUtilitySwapHeader
 import NodeProgram.Gen.LibraryMutexOnceFlagHeader
 import NodeProgram.Gen.SrcEncodingBindingHeader
+import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 import NodeProgram.Gen.LibraryNumbers
 import NodeProgram.Gen.LibraryAlgorithmClampHeader
 import NodeProgram.Gen.LibraryAlgorithmFillHeader
@@ -303,6 +306,7 @@ import NodeProgram.Gen.SrcNodeModulesHeader
 import NodeProgram.Gen.SrcNodeSqliteHeader
 import NodeProgram.Gen.SrcNodeSqliteVfsHeader
 import NodeProgram.Gen.LibraryAlgorithmFillNHeader
+import NodeProgram.Gen.SrcNodeSqlite
 import NodeProgram.Gen.SrcNodeWasiHeader
 import NodeProgram.Gen.DepsUvwasiIncludeUvwasiHeader
 import NodeProgram.Gen.SrcNodeWasi
@@ -348,7 +352,8 @@ import NodeProgram.Gen.SrcCompileCacheHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.LibraryInitializerList2
-import NodeProgram.Gen.SrcInspectorAgentHeader
+import NodeProgram.Gen.SrcInspectorAgentHeader2
+import NodeProgram.Gen.LibraryIomanip
 import NodeProgram.Gen.SrcPermissionBooleanPermissionHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.SrcCaresWrapHeader
@@ -357,8 +362,9 @@ import NodeProgram.Gen.SrcNodeMessagingHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcDataqueueQueueHeader
 import NodeProgram.Gen.SrcJsonUtils
-import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 import NodeProgram.Gen.SrcTracingAgentHeader
+import NodeProgram.Gen.DepsV8IncludeV8InspectorHeader
+import NodeProgram.Gen.DepsSimdjsonSimdjsonHeader
 import NodeProgram.Gen.SrcNodeDotenvHeader
 import NodeProgram.Gen.LibraryAlgorithmRemoveHeader
 import NodeProgram.Gen.SrcNodePlatform2
@@ -367,13 +373,13 @@ import NodeProgram.Gen.DepsV8IncludeV8SourceLocationHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader5
 import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcNodeHttpCommonHeader
+import NodeProgram.Gen.SrcDebugUtilsInlHeader6
 import NodeProgram.Gen.SrcNodeOptions
 import NodeProgram.Gen.SrcNodeOptions2
 import NodeProgram.Gen.LibraryRangesSplitViewHeader
 import NodeProgram.Gen.LibraryRangesViewInterfaceHeader
 import NodeProgram.Gen.DepsV8IncludeLibplatformV8TracingHeader
 import NodeProgram.Gen.SrcNodeShadowRealmHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader6
 import NodeProgram.Gen.DepsSqliteSqlite3Header
 import NodeProgram.Gen.LibraryIteratorReverseIteratorHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader5
@@ -444,6 +450,7 @@ import NodeProgram.Gen.SrcHandleWrap
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcNodeI18n
+import NodeProgram.Gen.SrcInspectorJsApi
 import NodeProgram.Gen.SrcInternalOnlyV8
 import NodeProgram.Gen.SrcNodeIpcSerdes
 import NodeProgram.Gen.SrcNodeLocks
@@ -485,7 +492,6 @@ import NodeProgram.Gen.SrcNodeProfiling
 import NodeProgram.Gen.SrcNodeBindingHeader
 import NodeProgram.Gen.SrcNodeContextifyHeader
 import NodeProgram.Gen.SrcNodeConfigFile
-import NodeProgram.Gen.DepsSimdjsonSimdjsonHeader
 import NodeProgram.Gen.SrcNodePlatform3
 import NodeProgram.Gen.SrcTracingAgentLegacyHeader
 import NodeProgram.Gen.DepsV8IncludeV8InitializationHeader
@@ -495,6 +501,7 @@ import NodeProgram.Gen.LibraryFilesystemDirectoryIteratorHeader
 import NodeProgram.Gen.SrcNodeHttp2
 import NodeProgram.Gen.LibraryOptional4
 import NodeProgram.Gen.DepsV8IncludeCppgcHeapStatisticsHeader
+import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.SrcStreamPipe
 import NodeProgram.Gen.DepsMerveMerveHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
@@ -527,6 +534,7 @@ import NodeProgram.Gen.LibraryUtilityPairHeader4
 import NodeProgram.Gen.SrcCallbackQueueHeader
 import NodeProgram.Gen.LibraryAlgorithmRangesSortHeader
 import NodeProgram.Gen.SrcCppgcHelpers
+import NodeProgram.Gen.SrcInspectorProfiler
 import NodeProgram.Gen.DepsV8IncludeV8InternalHeader3
 import NodeProgram.Gen.SrcAliasedBufferHeader2
 import NodeProgram.Gen.SrcNodeExternalReference
@@ -581,6 +589,7 @@ import NodeProgram.Gen.SrcNodeBuiltinsHeader3
 import NodeProgram.Gen.SrcNodeFileHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader6
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel3
+import NodeProgram.Gen.SrcInspectorProfilerHeader2
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader2
 import NodeProgram.Gen.SrcNodeProcessObject
 import NodeProgram.Gen.SrcNodeMetadata2
@@ -594,7 +603,7 @@ import NodeProgram.Gen.LibraryAlgorithmSortHeader
 import NodeProgram.Gen.LibraryAlgorithmUniqueHeader
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader6
 import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader2
-import NodeProgram.Gen.LibraryIomanip
+import NodeProgram.Gen.SrcNodeFileUtils
 import NodeProgram.Gen.SrcNodeProcessEvents
 import NodeProgram.Gen.LibraryQueue3
 import NodeProgram.Gen.LibraryStringCharTraitsHeader
@@ -626,7 +635,7 @@ import NodeProgram.Gen.SrcNodeRealmInlHeader4
 import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.SrcApiEncoding2
 import NodeProgram.Gen.SrcNodePlatformHeader3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader9
+import NodeProgram.Gen.SrcDebugUtilsInlHeader10
 import NodeProgram.Gen.SrcAsyncWrap3
 import NodeProgram.Gen.SrcAsyncWrap4
 import NodeProgram.Gen.SrcAsyncWrap5
@@ -642,6 +651,7 @@ import NodeProgram.Gen.SrcNodeDotenv
 import NodeProgram.Gen.SrcApiHooks
 import NodeProgram.Gen.SrcCleanupQueue2
 import NodeProgram.Gen.SrcCleanupQueueInlHeader
+import NodeProgram.Gen.SrcDiagnosticfilenameInlHeader
 import NodeProgram.Gen.SrcNodeProcessObject2
 import NodeProgram.Gen.SrcCleanupQueueHeader2
 import NodeProgram.Gen.SrcTracingTracedValue2
@@ -660,7 +670,6 @@ import NodeProgram.Gen.SrcCryptoCryptoX509Header
 import NodeProgram.Gen.SrcStreamBase2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader2
 import NodeProgram.Gen.SrcDataqueueQueue
-import NodeProgram.Gen.SrcNodeFileUtils
 import NodeProgram.Gen.SrcNodeProcessInlHeader
 import NodeProgram.Gen.SrcHistogramHeader
 import NodeProgram.Gen.LibraryFunctionalOperationsHeader2
@@ -679,9 +688,10 @@ import NodeProgram.Gen.SrcAliasedStructInlHeader
 import NodeProgram.Gen.SrcNodeLocksHeader
 import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader2
 import NodeProgram.Gen.LibraryAlgorithmCopyHeader2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.DepsV8IncludeV8PlatformHeader2
 import NodeProgram.Gen.SrcNodeSockaddrHeader
-import NodeProgram.Gen.SrcNodeSqlite
+import NodeProgram.Gen.SrcNodeSqlite2
 import NodeProgram.Gen.LibraryMap3
 import NodeProgram.Gen.LibraryVariant3
 import NodeProgram.Gen.SrcCallbackQueueInlHeader3
@@ -709,6 +719,7 @@ import NodeProgram.Gen.SrcUtilHeader5
 import NodeProgram.Gen.SrcNodeFile4
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcCompileCacheHeader3
+import NodeProgram.Gen.LibraryUtilityPairHeader6
 import NodeProgram.Gen.SrcAliasedBufferInlHeader3
 import NodeProgram.Gen.LibraryList2
 import NodeProgram.Gen.SrcNodeRealm3
@@ -721,14 +732,14 @@ import NodeProgram.Gen.SrcAsyncWrap10
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcCaresWrap2
 import NodeProgram.Gen.SrcCallbackQueueInlHeader4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader10
+import NodeProgram.Gen.SrcDebugUtilsInlHeader12
 import NodeProgram.Gen.SrcStreamBaseInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
 import NodeProgram.Gen.SrcUtilInlHeader7
 import NodeProgram.Gen.SrcCryptoCryptoArgon2Header2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.SrcCryptoCryptoKeys2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcCryptoCryptoClientHello
 import NodeProgram.Gen.SrcCryptoCryptoPkcs12Header
 import NodeProgram.Gen.SrcCryptoCryptoContext2
@@ -750,10 +761,12 @@ import NodeProgram.Gen.SrcNodeLocks2
 import NodeProgram.Gen.SrcHandleWrap2
 import NodeProgram.Gen.SrcModuleWrap2
 import NodeProgram.Gen.SrcHistogram2
+import NodeProgram.Gen.SrcNodeBuiltins2
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader2
 import NodeProgram.Gen.SrcNodeOptionsInlHeader2
 import NodeProgram.Gen.SrcFsEventWrap2
 import NodeProgram.Gen.SrcHistogram3
+import NodeProgram.Gen.SrcInspectorJsApi2
 import NodeProgram.Gen.SrcInternalOnlyV82
 import NodeProgram.Gen.SrcJsStream
 import NodeProgram.Gen.SrcNodeWatchdog2
@@ -777,7 +790,7 @@ import NodeProgram.Gen.SrcNodeSea3
 import NodeProgram.Gen.SrcNodeSerdes2
 import NodeProgram.Gen.SrcSignalWrap2
 import NodeProgram.Gen.SrcSpawnSync2
-import NodeProgram.Gen.SrcNodeSqlite2
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcStreamPipe2
 import NodeProgram.Gen.SrcStringDecoder2
 import NodeProgram.Gen.SrcNodeSymbols
@@ -810,7 +823,6 @@ import NodeProgram.Gen.SrcNodeHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
 import NodeProgram.Gen.SrcLruCacheInlHeader
 import NodeProgram.Gen.SrcNodeSqliteVfs2
-import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.DepsV8IncludeCppgcHeapStatisticsHeader2
 import NodeProgram.Gen.SrcNodeWasmWebApiHeader
 import NodeProgram.Gen.LibraryArray4
@@ -866,7 +878,6 @@ import NodeProgram.Gen.LibraryNumericAccumulateHeader
 import NodeProgram.Gen.LibraryDeque3
 import NodeProgram.Gen.SrcNodeFile6
 import NodeProgram.Gen.SrcNodeSnapshotableHeader2
-import NodeProgram.Gen.SrcUtil4
 import NodeProgram.Gen.SrcNodeProfiling2
 import NodeProgram.Gen.SrcNodeI18n2
 import NodeProgram.Gen.SrcNodeHttpParser2
@@ -877,24 +888,26 @@ import NodeProgram.Gen.LibraryAlgorithmCountIfHeader
 import NodeProgram.Gen.SrcNodeDotenv2
 import NodeProgram.Gen.SrcTracingAgentLegacy2
 import NodeProgram.Gen.LibraryRegex2
-import NodeProgram.Gen.SrcNodeBuiltins2
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader2
 import NodeProgram.Gen.SrcNodeDiagnosticsChannelHeader2
 import NodeProgram.Gen.SrcNodeFileInlHeader2
 import NodeProgram.Gen.LibraryIteratorAccessHeader4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader12
+import NodeProgram.Gen.SrcUtil4
+import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcNodeFile7
 import NodeProgram.Gen.SrcNodeFile8
 import NodeProgram.Gen.LibraryAlgorithmRangesAnyOfHeader
 import NodeProgram.Gen.SrcNodeHttp24
 import NodeProgram.Gen.SrcNodeMessagingHeader2
-import NodeProgram.Gen.LibraryUtilityPairHeader6
+import NodeProgram.Gen.LibraryUtilityPairHeader7
 import NodeProgram.Gen.SrcNodeSockaddrHeader2
 import NodeProgram.Gen.LibraryUtilityExchangeHeader2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader15
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader4
 import NodeProgram.Gen.LibraryInitializerList3
 import NodeProgram.Gen.DepsAdaAdaHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader7
+import NodeProgram.Gen.SrcNodeV83
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader3
 import NodeProgram.Gen.LibrarySpan2
 import NodeProgram.Gen.DepsV8IncludeLibplatformV8TracingHeader2
@@ -908,7 +921,7 @@ import NodeProgram.Gen.DepsUvSrcUnixPoll3
 import NodeProgram.Gen.DepsUvSrcUnixProcess4
 import NodeProgram.Gen.DepsUvSrcUnixUdp3
 import NodeProgram.Gen.DepsUvSrcUnixTty3
-import NodeProgram.Gen.LibraryUtilityPairHeader7
+import NodeProgram.Gen.LibraryUtilityPairHeader8
 import NodeProgram.Gen.SrcApiHooks2
 import NodeProgram.Gen.SrcEnvInlHeader8
 import NodeProgram.Gen.SrcEnv6
@@ -916,6 +929,7 @@ import NodeProgram.Gen.LibraryTypeTraitsInvokeHeader
 import NodeProgram.Gen.SrcNodePlatform7
 import NodeProgram.Gen.SrcNodeWorker3
 import NodeProgram.Gen.SrcCryptoCryptoContext3
+import NodeProgram.Gen.SrcInspectorProfiler2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader10
 import NodeProgram.Gen.SrcPermissionPermission3
 import NodeProgram.Gen.SrcCaresWrap3
@@ -947,6 +961,8 @@ import NodeProgram.Gen.SrcNodeDiagnosticsChannel4
 import NodeProgram.Gen.LibraryAlgorithmAnyOfHeader
 import NodeProgram.Gen.SrcDataqueueQueue2
 import NodeProgram.Gen.SrcEncodingBinding3
+import NodeProgram.Gen.SrcNodeFileUtils2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader16
 import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeContextify2
 import NodeProgram.Gen.SrcNodeEnvVar4
@@ -971,19 +987,18 @@ import NodeProgram.Gen.SrcNodeHttpCommonInlHeader2
 import NodeProgram.Gen.SrcNodeHttpCommonHeader2
 import NodeProgram.Gen.SrcNodeMemInlHeader2
 import NodeProgram.Gen.SrcNodeMessaging3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcNodeUrl2
 import NodeProgram.Gen.SrcNodeProcessMethods3
 import NodeProgram.Gen.LibraryMap4
 import NodeProgram.Gen.Decided13
 import NodeProgram.Gen.SrcNodeSockaddr2
 import NodeProgram.Gen.SrcNodeSqlite4
+import NodeProgram.Gen.LibraryList3
 import NodeProgram.Gen.SrcNodeSqliteHeader2
 import NodeProgram.Gen.LibraryAlgorithmAllOfHeader2
 import NodeProgram.Gen.DepsAdaAdaHeader4
-import NodeProgram.Gen.SrcNodeV83
 import NodeProgram.Gen.SrcNodeWasi3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
+import NodeProgram.Gen.SrcDebugUtilsInlHeader17
 import NodeProgram.Gen.SrcNodeWebstorage2
 import NodeProgram.Gen.SrcCallbackQueueInlHeader5
 import NodeProgram.Gen.SrcNodeZlib5
@@ -1000,6 +1015,7 @@ import NodeProgram.Gen.SrcApiEmbedHelpers2
 import NodeProgram.Gen.SrcApiEnvironment4
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader2
 import NodeProgram.Gen.SrcEnv7
+import NodeProgram.Gen.SrcNode4
 import NodeProgram.Gen.SrcNodeSnapshotable3
 import NodeProgram.Gen.SrcAsyncWrap12
 import NodeProgram.Gen.SrcCallbackQueueInlHeader6
@@ -1032,32 +1048,35 @@ import NodeProgram.Gen.SrcDataqueueQueue3
 import NodeProgram.Gen.SrcUtilHeader7
 import NodeProgram.Gen.SrcBaseObjectInlHeader7
 import NodeProgram.Gen.SrcEncodingBindingHeader2
-import NodeProgram.Gen.SrcNodeFileUtils2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader15
-import NodeProgram.Gen.SrcDiagnosticfilenameInlHeader
+import NodeProgram.Gen.SrcEnv8
 import NodeProgram.Gen.SrcNodeBinding2
 import NodeProgram.Gen.SrcHandleWrap4
 import NodeProgram.Gen.SrcHistogram5
 import NodeProgram.Gen.SrcHistogram6
 import NodeProgram.Gen.LibraryAlgorithmLowerBoundHeader
 import NodeProgram.Gen.SrcHistogramHeader2
+import NodeProgram.Gen.SrcUtilInlHeader8
+import NodeProgram.Gen.SrcDebugUtilsInlHeader18
 import NodeProgram.Gen.SrcJsStreamHeader
-import NodeProgram.Gen.SrcModuleWrap3
 import NodeProgram.Gen.SrcNodeDotenv3
 import NodeProgram.Gen.SrcNodeOptions4
+import NodeProgram.Gen.SrcDebugUtilsInlHeader19
 import NodeProgram.Gen.SrcTracingAgent2
+import NodeProgram.Gen.SrcNodeBuiltins3
 import NodeProgram.Gen.SrcNodeZlib6
 import NodeProgram.Gen.SrcNodeConstants2
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader3
 import NodeProgram.Gen.DepsV8IncludeCppgcAllocationHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader10
 import NodeProgram.Gen.SrcNodeFileInlHeader4
+import NodeProgram.Gen.SrcNodeDir3
 import NodeProgram.Gen.SrcNodeFile10
 import NodeProgram.Gen.SrcUtil5
 import NodeProgram.Gen.SrcNodeFile11
-import NodeProgram.Gen.LibraryMemorySharedPtrHeader6
 import NodeProgram.Gen.SrcNodeFile12
+import NodeProgram.Gen.LibraryMemorySharedPtrHeader6
 import NodeProgram.Gen.SrcStreamBaseInlHeader3
+import NodeProgram.Gen.SrcNodeFile13
 import NodeProgram.Gen.SrcStreamBaseHeader2
 import NodeProgram.Gen.SrcNodeHttp26
 import NodeProgram.Gen.SrcNodeHttp2Header3
@@ -1067,18 +1086,16 @@ import NodeProgram.Gen.SrcNodeMessaging4
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader10
 import NodeProgram.Gen.SrcNodeOptions5
 import NodeProgram.Gen.SrcNodeOptionsHeader3
-import NodeProgram.Gen.SrcNodeOs3
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader2
 import NodeProgram.Gen.SrcNodeProcessHeader2
 import NodeProgram.Gen.SrcNodeProcessObject3
 import NodeProgram.Gen.SrcNodeShadowRealm2
 import NodeProgram.Gen.SrcNodeShadowRealm3
 import NodeProgram.Gen.SrcNodeShadowRealm4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader16
 import NodeProgram.Gen.LibraryUnorderedMap6
 import NodeProgram.Gen.SrcNodeSqlite5
 import NodeProgram.Gen.SrcNodeSqliteVfs3
-import NodeProgram.Gen.LibraryList3
+import NodeProgram.Gen.SrcLruCacheInlHeader2
 import NodeProgram.Gen.SrcNodeSqliteHeader3
 import NodeProgram.Gen.SrcNodeStatWatcher3
 import NodeProgram.Gen.SrcNodeStatWatcherHeader
@@ -1088,7 +1105,9 @@ import NodeProgram.Gen.SrcNodeUrlPatternHeader
 import NodeProgram.Gen.SrcNodeUtil3
 import NodeProgram.Gen.DepsV8IncludeCppgcHeapStatisticsHeader3
 import NodeProgram.Gen.SrcNodeV8Header2
+import NodeProgram.Gen.SrcNodeWasi4
 import NodeProgram.Gen.SrcNodeWasmWebApi3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader20
 import NodeProgram.Gen.SrcNodeWatchdogHeader2
 import NodeProgram.Gen.SrcEnvInlHeader9
 import NodeProgram.Gen.SrcProcessWrap3
@@ -1143,7 +1162,6 @@ import NodeProgram.Gen.SrcCryptoCryptoX5095
 import NodeProgram.Gen.SrcDataqueueQueue4
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader11
 import NodeProgram.Gen.SrcNodeRealmInlHeader6
-import NodeProgram.Gen.SrcEnv8
 import NodeProgram.Gen.SrcEnv9
 import NodeProgram.Gen.SrcEnv10
 import NodeProgram.Gen.SrcEnv11
@@ -1170,29 +1188,28 @@ import NodeProgram.Gen.SrcHistogram7
 import NodeProgram.Gen.SrcBaseObjectInlHeader8
 import NodeProgram.Gen.SrcHistogram8
 import NodeProgram.Gen.SrcHistogramHeader3
+import NodeProgram.Gen.SrcInspectorJsApi3
+import NodeProgram.Gen.SrcInspectorProfiler3
 import NodeProgram.Gen.SrcJsStream2
+import NodeProgram.Gen.SrcModuleWrap3
 import NodeProgram.Gen.LibraryOptional9
 import NodeProgram.Gen.SrcNodeErrorsHeader7
-import NodeProgram.Gen.SrcModuleWrap4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader17
 import NodeProgram.Gen.SrcNodeConfigFile2
 import NodeProgram.Gen.SrcNodeBinding3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader18
 import NodeProgram.Gen.SrcNodeTaskRunner2
 import NodeProgram.Gen.SrcNodeSea4
-import NodeProgram.Gen.SrcNode4
+import NodeProgram.Gen.SrcNode5
 import NodeProgram.Gen.SrcNodeCjsLexer3
 import NodeProgram.Gen.SrcNodeZlib7
 import NodeProgram.Gen.SrcNodeConstants3
 import NodeProgram.Gen.SrcNodeContextify4
 import NodeProgram.Gen.SrcCppgcHelpersHeader3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader21
 import NodeProgram.Gen.DepsV8IncludeCppgcPersistentHeader4
-import NodeProgram.Gen.SrcNodeDir3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader19
-import NodeProgram.Gen.SrcUtilHeader8
-import NodeProgram.Gen.SrcNodeFile13
-import NodeProgram.Gen.SrcNodeFile14
+import NodeProgram.Gen.SrcNodeDir4
 import NodeProgram.Gen.SrcNodeFileInlHeader5
+import NodeProgram.Gen.SrcUtilHeader8
+import NodeProgram.Gen.SrcNodeFile14
 import NodeProgram.Gen.SrcNodeFileHeader3
 import NodeProgram.Gen.SrcNodeHttp27
 import NodeProgram.Gen.SrcEnvInlHeader10
@@ -1202,21 +1219,15 @@ import NodeProgram.Gen.SrcNodeHttpCommonInlHeader3
 import NodeProgram.Gen.SrcNodeI18n3
 import NodeProgram.Gen.SrcNodeLocks3
 import NodeProgram.Gen.LibraryDeque4
+import NodeProgram.Gen.SrcDebugUtilsInlHeader22
+import NodeProgram.Gen.SrcNodeOs3
 import NodeProgram.Gen.SrcNodePerf3
 import NodeProgram.Gen.SrcNodePlatform8
 import NodeProgram.Gen.SrcNodeRealm5
-import NodeProgram.Gen.SrcDebugUtilsInlHeader20
 import NodeProgram.Gen.SrcNodeSockaddrInlHeader2
 import NodeProgram.Gen.SrcNodeSockaddrHeader3
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader7
-import NodeProgram.Gen.SrcLruCacheInlHeader2
-import NodeProgram.Gen.SrcNodeSqlite6
-import NodeProgram.Gen.SrcNodeSqlite7
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader4
-import NodeProgram.Gen.SrcNodeWasi4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader21
-import NodeProgram.Gen.SrcDebugUtilsInlHeader22
-import NodeProgram.Gen.SrcDebugUtilsInlHeader23
 import NodeProgram.Gen.SrcNodeWebstorage3
 import NodeProgram.Gen.SrcNodeWorkerHeader2
 import NodeProgram.Gen.SrcPermissionFsPermission2
@@ -1260,12 +1271,10 @@ import NodeProgram.Gen.LibraryFunctionalFunctionHeader4
 import NodeProgram.Gen.Decided16
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader8
 import NodeProgram.Gen.SrcEncodingBinding4
-import NodeProgram.Gen.SrcEnv27
 import NodeProgram.Gen.SrcHeapUtils4
 import NodeProgram.Gen.SrcHistogram9
-import NodeProgram.Gen.SrcModuleWrap5
-import NodeProgram.Gen.SrcNode5
-import NodeProgram.Gen.SrcNodeConfigFile3
+import NodeProgram.Gen.SrcModuleWrap4
+import NodeProgram.Gen.SrcNode6
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader3
 import NodeProgram.Gen.SrcNodeMainInstance
 import NodeProgram.Gen.SrcUtilHeader9
@@ -1284,6 +1293,8 @@ import NodeProgram.Gen.SrcNodeContextifyHeader2
 import NodeProgram.Gen.SrcNodeCredentials4
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader16
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel5
+import NodeProgram.Gen.SrcNodeDir5
+import NodeProgram.Gen.SrcNodeEnvVar5
 import NodeProgram.Gen.SrcNodeErrors7
 import NodeProgram.Gen.SrcNodeFile15
 import NodeProgram.Gen.SrcNodeFile16
@@ -1300,6 +1311,7 @@ import NodeProgram.Gen.SrcNodeHttp212
 import NodeProgram.Gen.SrcNodeHttp213
 import NodeProgram.Gen.SrcNodeHttp214
 import NodeProgram.Gen.SrcNodeHttp215
+import NodeProgram.Gen.SrcDebugUtilsInlHeader23
 import NodeProgram.Gen.SrcDebugUtilsInlHeader24
 import NodeProgram.Gen.SrcNodeHttpParser4
 import NodeProgram.Gen.SrcNodeLocks4
@@ -1316,17 +1328,19 @@ import NodeProgram.Gen.SrcNodeProcessObject4
 import NodeProgram.Gen.SrcNodeSnapshotable4
 import NodeProgram.Gen.SrcNodeSockaddr3
 import NodeProgram.Gen.SrcNodeSockaddr4
+import NodeProgram.Gen.SrcNodeSqlite6
+import NodeProgram.Gen.SrcNodeSqlite7
 import NodeProgram.Gen.SrcNodeSqlite8
 import NodeProgram.Gen.SrcNodeSqlite9
 import NodeProgram.Gen.SrcNodeSqlite10
 import NodeProgram.Gen.SrcNodeSqlite11
 import NodeProgram.Gen.SrcNodeSqlite12
-import NodeProgram.Gen.SrcNodeSqlite13
 import NodeProgram.Gen.SrcNodeSqliteVfs4
 import NodeProgram.Gen.SrcNodeUrl3
 import NodeProgram.Gen.SrcNodeUrlPattern4
 import NodeProgram.Gen.SrcNodeV84
 import NodeProgram.Gen.SrcNodeWasi5
+import NodeProgram.Gen.SrcDebugUtilsInlHeader25
 import NodeProgram.Gen.SrcNodeWasi6
 import NodeProgram.Gen.SrcNodeWasi7
 import NodeProgram.Gen.SrcNodeWasi8
@@ -1340,32 +1354,29 @@ import NodeProgram.Gen.SrcNodeZlib9
 import NodeProgram.Gen.SrcNodeZlib10
 import NodeProgram.Gen.SrcNodeZlib11
 import NodeProgram.Gen.SrcNodeZlib12
-import NodeProgram.Gen.SrcPermissionFsPermission3
 import NodeProgram.Gen.SrcPermissionFsPermissionHeader5
+import NodeProgram.Gen.LibraryIteratorAccessHeader5
 import NodeProgram.Gen.SrcStreamBase4
 import NodeProgram.Gen.SrcStreamBase5
 import NodeProgram.Gen.SrcTcpWrap4
 import NodeProgram.Gen.SrcTimers3
 import NodeProgram.Gen.SrcTracingTracedValueHeader3
 import NodeProgram.Gen.SrcUdpWrap4
-import NodeProgram.Gen.LibraryIteratorAccessHeader5
 import NodeProgram.Gen.Decided17
 import NodeProgram.Gen.SrcCallbackQueueInlHeader7
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader5
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader17
 import NodeProgram.Gen.SrcCryptoCryptoTls6
 import NodeProgram.Gen.SrcDataqueueQueue5
-import NodeProgram.Gen.SrcNode6
+import NodeProgram.Gen.SrcNode7
 import NodeProgram.Gen.SrcNodeCrypto2
-import NodeProgram.Gen.SrcNodeEnvVar5
 import NodeProgram.Gen.SrcNodeHttp216
 import NodeProgram.Gen.SrcNodeLocksHeader2
 import NodeProgram.Gen.SrcNodeMessaging6
 import NodeProgram.Gen.SrcNodeOptions7
 import NodeProgram.Gen.SrcNodeOptions8
-import NodeProgram.Gen.SrcNodeSqlite14
 import NodeProgram.Gen.SrcNodeWasi11
-import NodeProgram.Gen.SrcPermissionFsPermission4
+import NodeProgram.Gen.SrcPermissionFsPermission3
 import NodeProgram.Gen.SrcTracingAgentLegacy4
 import NodeProgram.Gen.LibraryMadeHere
 import NodeProgram.Gen.LibraryMadeHere2
@@ -1386,6 +1397,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- One that is too deep never ends. -/
 def never : Through where
   again_std_default_delete_Node_operatorCall_2 _ _ := stop .forever
@@ -1401,6 +1414,7 @@ def never : Through where
   byPointer_Int32_Ptr_Int32_Int64_Int64 _ _ _ _ _ := stop .forever
   byPointer_Int32_Ptr_Ptr_Int32 _ _ _ _ := stop .forever
   byPointer_Int32_Ptr_Ptr_Unit _ _ _ _ := stop .forever
+  byPointer_Int32_Unit _ _ := stop .forever
   byPointer_Ptr_Bool _ _ := stop .forever
   byPointer_Ptr_Bool_Unit _ _ _ := stop .forever
   byPointer_Ptr_Int32 _ _ := stop .forever
@@ -1433,6 +1447,7 @@ def never : Through where
   byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Bool _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_Bool_Unit _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Double_Double_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Int32 _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Int32_Int32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
@@ -1442,11 +1457,14 @@ def never : Through where
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 _ _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit _ _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit _ _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Unit _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_UInt32 _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
@@ -1469,14 +1487,21 @@ def never : Through where
   byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_UInt32_Unit _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_UInt64_Ptr_Unit _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Unit _ _ _ := stop .forever
   byPointer_Ptr_UInt32_UInt32 _ _ _ := stop .forever
+  byPointer_Ptr_UInt32_UInt32_Ptr_Unit _ _ _ _ _ := stop .forever
   byPointer_Ptr_UInt64_Ptr _ _ _ := stop .forever
   byPointer_Ptr_UInt64_Ptr_Unit _ _ _ _ := stop .forever
+  byPointer_Ptr_UInt64_UInt64_UInt64 _ _ _ _ := stop .forever
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Unit _ _ := stop .forever
+  byPointer_UInt32_Ptr_Ptr_Int32 _ _ _ _ := stop .forever
+  byPointer_UInt32_Ptr_Ptr_UInt32 _ _ _ _ := stop .forever
+  byPointer_UInt32_Ptr_UInt32 _ _ _ := stop .forever
   byPointer_UInt64_Ptr _ _ := stop .forever
   byPointer_UInt64_UInt64_Ptr _ _ _ := stop .forever
+  byPointer__Unit _ := stop .forever
   virtual_ZN2v811ArrayBuffer9Allocator21AllocateUninitializedEm _ _ := stop .forever
   virtual_ZN2v811ArrayBuffer9Allocator4FreeEPvm _ _ _ := stop .forever
   virtual_ZN2v811ArrayBuffer9Allocator8AllocateEm _ _ := stop .forever
@@ -1514,6 +1539,7 @@ def never : Through where
   virtual_ZN2v87JobTaskD1Ev _ := stop .forever
   virtual_ZN2v88Platform16GetPageAllocatorEv _ := stop .forever
   virtual_ZN2v88Platform22CurrentClockTimeMillisEv _ := stop .forever
+  virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE _ _ _ _ := stop .forever
   virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE _ _ := stop .forever
   virtual_ZN2v88platform7tracing17TracingController24RemoveTraceStateObserverEPNS_17TracingController18TraceStateObserverE _ _ := stop .forever
   virtual_ZN2v88platform7tracing17TracingController31CurrentCpuTimestampMicrosecondsEv _ := stop .forever
@@ -1945,8 +1971,14 @@ def never : Through where
   virtual_ZN4node7tracing5Agent21AddTraceStateObserverEPN2v817TracingController18TraceStateObserverE _ _ := stop .forever
   virtual_ZN4node7tracing5Agent24RemoveTraceStateObserverEPN2v817TracingController18TraceStateObserverE _ _ := stop .forever
   virtual_ZN4node7tracing5AgentD1Ev _ := stop .forever
+  virtual_ZN4node8profiler20V8CoverageConnection5StartEv _ := stop .forever
   virtual_ZN4node8profiler20V8CoverageConnectionD1Ev _ := stop .forever
+  virtual_ZN4node8profiler20V8ProfilerConnection12WriteProfileENSt3__117basic_string_viewIcNS2_11char_traitsIcEEEE _ _ := stop .forever
+  virtual_ZN4node8profiler20V8ProfilerConnection25V8ProfilerSessionDelegateD1Ev _ := stop .forever
+  virtual_ZN4node8profiler20V8ProfilerConnection3EndEv _ := stop .forever
+  virtual_ZN4node8profiler23V8CpuProfilerConnection5StartEv _ := stop .forever
   virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev _ := stop .forever
+  virtual_ZN4node8profiler24V8HeapProfilerConnection5StartEv _ := stop .forever
   virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev _ := stop .forever
   virtual_ZN4node9Cleanable5CleanEv _ := stop .forever
   virtual_ZN4node9DataQueue10get_readerEv _ _ := stop .forever
@@ -1957,6 +1989,9 @@ def never : Through where
   virtual_ZN4node9DataQueue5sliceEmNSt3__18optionalImEE _ _ _ _ := stop .forever
   virtual_ZN4node9StreamReq12GetAsyncWrapEv _ := stop .forever
   virtual_ZN4node9StreamReq6OnDoneEi _ _ := stop .forever
+  virtual_ZN4node9inspector16InspectorSession8DispatchERKN12v8_inspector10StringViewE _ _ := stop .forever
+  virtual_ZN4node9inspector16InspectorSessionD1Ev _ := stop .forever
+  virtual_ZN4node9inspector24InspectorSessionDelegateD1Ev _ := stop .forever
   virtual_ZN5cppgc15CustomSpaceBaseD1Ev _ := stop .forever
   virtual_ZN5cppgc8internal11RootVisitor13VisitWeakRootEPKvNS_15TraceDescriptorEPFvRKNS_14LivenessBrokerES3_ES3_N2v814SourceLocationE _ _ _ _ _ _ := stop .forever
   virtual_ZN8simdjson8internal25dom_parser_implementationD1Ev _ := stop .forever
@@ -1999,6 +2034,7 @@ def never : Through where
   virtual_ZNK4node14PrincipalRealm22tick_callback_functionEv _ _ := stop .forever
   virtual_ZNK4node14PrincipalRealm23buffer_prototype_objectEv _ _ := stop .forever
   virtual_ZNK4node14PrincipalRealm23promise_reject_callbackEv _ _ := stop .forever
+  virtual_ZNK4node14PrincipalRealm23source_map_cache_getterEv _ _ := stop .forever
   virtual_ZNK4node14PrincipalRealm24timers_callback_functionEv _ _ := stop .forever
   virtual_ZNK4node14PrincipalRealm24udp_constructor_functionEv _ _ := stop .forever
   virtual_ZNK4node14PrincipalRealm25async_hooks_init_functionEv _ _ := stop .forever
@@ -2132,6 +2168,13 @@ def never : Through where
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE6lengthEv _ := stop .forever
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE7GetNameEPNS1_12Http2SessionE _ _ _ := stop .forever
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE8GetValueEPNS1_12Http2SessionE _ _ _ := stop .forever
+  virtual_ZNK4node8profiler20V8CoverageConnection11GetFilenameEv _ _ := stop .forever
+  virtual_ZNK4node8profiler20V8CoverageConnection12GetDirectoryEv _ _ := stop .forever
+  virtual_ZNK4node8profiler20V8CoverageConnection4typeEv _ := stop .forever
+  virtual_ZNK4node8profiler20V8ProfilerConnection11GetFilenameEv _ _ := stop .forever
+  virtual_ZNK4node8profiler20V8ProfilerConnection12GetDirectoryEv _ _ := stop .forever
+  virtual_ZNK4node8profiler20V8ProfilerConnection13profile_fieldEv _ := stop .forever
+  virtual_ZNK4node8profiler20V8ProfilerConnection4typeEv _ := stop .forever
   virtual_ZNK4node9AsyncWrap14MemoryInfoNameEv _ := stop .forever
   virtual_ZNK4node9AsyncWrap15diagnostic_nameEv _ _ := stop .forever
   virtual_ZNK4node9AsyncWrap18IsDoneInitializingEv _ := stop .forever
@@ -2161,6 +2204,7 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Int32_Ptr_Int32_Int64_Int64 a0 a1 a2 a3 a4 := called.byPointer_Int32_Ptr_Int32_Int64_Int64 outside a0 a1 a2 a3 a4
   byPointer_Int32_Ptr_Ptr_Int32 a0 a1 a2 a3 := called.byPointer_Int32_Ptr_Ptr_Int32 outside a0 a1 a2 a3
   byPointer_Int32_Ptr_Ptr_Unit a0 a1 a2 a3 := called.byPointer_Int32_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3
+  byPointer_Int32_Unit a0 a1 := called.byPointer_Int32_Unit outside a0 a1
   byPointer_Ptr_Bool a0 a1 := called.byPointer_Ptr_Bool outside a0 a1
   byPointer_Ptr_Bool_Unit a0 a1 a2 := called.byPointer_Ptr_Bool_Unit outside through.get a0 a1 a2
   byPointer_Ptr_Int32 a0 a1 := called.byPointer_Ptr_Int32 outside through.get a0 a1
@@ -2193,6 +2237,7 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr a0 a1 a2 := called.byPointer_Ptr_Ptr_Ptr outside through.get a0 a1 a2
   byPointer_Ptr_Ptr_Ptr_Bool a0 a1 a2 a3 := called.byPointer_Ptr_Ptr_Ptr_Bool outside through.get a0 a1 a2 a3
+  byPointer_Ptr_Ptr_Ptr_Bool_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Ptr_Bool_Unit outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Ptr_Ptr_Double_Double_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Double_Double_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Int32 a0 a1 a2 a3 := called.byPointer_Ptr_Ptr_Ptr_Int32 outside through.get a0 a1 a2 a3
   byPointer_Ptr_Ptr_Ptr_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Int32_Int32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
@@ -2202,11 +2247,14 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 outside through.get a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit a0 a1 a2 a3 a4 a5 a6 a7 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5 a6 a7
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit a0 a1 a2 a3 a4 a5 a6 a7 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5 a6 a7
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 outside a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Ptr_Ptr_Ptr_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3 a4
+  byPointer_Ptr_Ptr_Ptr_UInt32 a0 a1 a2 a3 := called.byPointer_Ptr_Ptr_Ptr_UInt32 outside through.get a0 a1 a2 a3
   byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
@@ -2229,55 +2277,63 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 outside through.get a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_UInt32_Unit a0 a1 a2 a3 := called.byPointer_Ptr_Ptr_UInt32_Unit outside through.get a0 a1 a2 a3
+  byPointer_Ptr_Ptr_UInt64_Ptr_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_UInt64_Ptr_Unit outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Ptr_Unit a0 a1 a2 := called.byPointer_Ptr_Ptr_Unit outside through.get a0 a1 a2
   byPointer_Ptr_UInt32_UInt32 a0 a1 a2 := called.byPointer_Ptr_UInt32_UInt32 outside through.get a0 a1 a2
+  byPointer_Ptr_UInt32_UInt32_Ptr_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_UInt32_UInt32_Ptr_Unit outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_UInt64_Ptr a0 a1 a2 := called.byPointer_Ptr_UInt64_Ptr outside through.get a0 a1 a2
   byPointer_Ptr_UInt64_Ptr_Unit a0 a1 a2 a3 := called.byPointer_Ptr_UInt64_Ptr_Unit outside through.get a0 a1 a2 a3
+  byPointer_Ptr_UInt64_UInt64_UInt64 a0 a1 a2 a3 := called.byPointer_Ptr_UInt64_UInt64_UInt64 outside through.get a0 a1 a2 a3
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit outside a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Unit a0 a1 := called.byPointer_Ptr_Unit outside through.get a0 a1
+  byPointer_UInt32_Ptr_Ptr_Int32 a0 a1 a2 a3 := called.byPointer_UInt32_Ptr_Ptr_Int32 outside a0 a1 a2 a3
+  byPointer_UInt32_Ptr_Ptr_UInt32 a0 a1 a2 a3 := called.byPointer_UInt32_Ptr_Ptr_UInt32 outside through.get a0 a1 a2 a3
+  byPointer_UInt32_Ptr_UInt32 a0 a1 a2 := called.byPointer_UInt32_Ptr_UInt32 outside through.get a0 a1 a2
   byPointer_UInt64_Ptr a0 a1 := called.byPointer_UInt64_Ptr outside a0 a1
   byPointer_UInt64_UInt64_Ptr a0 a1 a2 := called.byPointer_UInt64_UInt64_Ptr outside a0 a1 a2
+  byPointer__Unit a0 := called.byPointer__Unit outside through.get a0
   virtual_ZN2v811ArrayBuffer9Allocator21AllocateUninitializedEm a0 a1 := called.virtual_ZN2v811ArrayBuffer9Allocator21AllocateUninitializedEm outside through.get a0 a1
   virtual_ZN2v811ArrayBuffer9Allocator4FreeEPvm a0 a1 a2 := called.virtual_ZN2v811ArrayBuffer9Allocator4FreeEPvm outside through.get a0 a1 a2
   virtual_ZN2v811ArrayBuffer9Allocator8AllocateEm a0 a1 := called.virtual_ZN2v811ArrayBuffer9Allocator8AllocateEm outside through.get a0 a1
   virtual_ZN2v811ArrayBuffer9AllocatorD1Ev a0 := called.virtual_ZN2v811ArrayBuffer9AllocatorD1Ev outside through.get a0
-  virtual_ZN2v813EmbedderGraph4Node10IsRootNodeEv a0 := called.virtual_ZN2v813EmbedderGraph4Node10IsRootNodeEv through.get a0
-  virtual_ZN2v813EmbedderGraph4Node10NamePrefixEv a0 := called.virtual_ZN2v813EmbedderGraph4Node10NamePrefixEv a0
-  virtual_ZN2v813EmbedderGraph4Node11SizeInBytesEv a0 := called.virtual_ZN2v813EmbedderGraph4Node11SizeInBytesEv a0
-  virtual_ZN2v813EmbedderGraph4Node11WrapperNodeEv a0 := called.virtual_ZN2v813EmbedderGraph4Node11WrapperNodeEv a0
-  virtual_ZN2v813EmbedderGraph4Node14IsEmbedderNodeEv a0 := called.virtual_ZN2v813EmbedderGraph4Node14IsEmbedderNodeEv a0
-  virtual_ZN2v813EmbedderGraph4Node4NameEv a0 := called.virtual_ZN2v813EmbedderGraph4Node4NameEv a0
+  virtual_ZN2v813EmbedderGraph4Node10IsRootNodeEv a0 := called.virtual_ZN2v813EmbedderGraph4Node10IsRootNodeEv outside through.get a0
+  virtual_ZN2v813EmbedderGraph4Node10NamePrefixEv a0 := called.virtual_ZN2v813EmbedderGraph4Node10NamePrefixEv outside a0
+  virtual_ZN2v813EmbedderGraph4Node11SizeInBytesEv a0 := called.virtual_ZN2v813EmbedderGraph4Node11SizeInBytesEv outside a0
+  virtual_ZN2v813EmbedderGraph4Node11WrapperNodeEv a0 := called.virtual_ZN2v813EmbedderGraph4Node11WrapperNodeEv outside a0
+  virtual_ZN2v813EmbedderGraph4Node14IsEmbedderNodeEv a0 := called.virtual_ZN2v813EmbedderGraph4Node14IsEmbedderNodeEv outside a0
+  virtual_ZN2v813EmbedderGraph4Node4NameEv a0 := called.virtual_ZN2v813EmbedderGraph4Node4NameEv outside a0
   virtual_ZN2v813EmbedderGraph4NodeD1Ev a0 := called.virtual_ZN2v813EmbedderGraph4NodeD1Ev outside a0
-  virtual_ZN2v813EmbedderGraph6V8NodeERKNS_5LocalINS_5ValueEEE a0 a1 := called.virtual_ZN2v813EmbedderGraph6V8NodeERKNS_5LocalINS_5ValueEEE through.get a0 a1
-  virtual_ZN2v813EmbedderGraph7AddEdgeEPNS0_4NodeES2_PKc a0 a1 a2 a3 := called.virtual_ZN2v813EmbedderGraph7AddEdgeEPNS0_4NodeES2_PKc a0 a1 a2 a3
-  virtual_ZN2v813EmbedderGraph7AddNodeENSt3__110unique_ptrINS0_4NodeENS1_14default_deleteIS3_EEEE a0 a1 := called.virtual_ZN2v813EmbedderGraph7AddNodeENSt3__110unique_ptrINS0_4NodeENS1_14default_deleteIS3_EEEE through.get a0 a1
-  virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateENS_5LocalINS_8FunctionEEE a0 a1 a2 := called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateENS_5LocalINS_8FunctionEEE a0 a1 a2
-  virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ a0 a1 a2 a3 := called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ a0 a1 a2 a3
-  virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE a0 a1 := called.virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE a0 a1
-  virtual_ZN2v814MicrotaskQueueD1Ev a0 := called.virtual_ZN2v814MicrotaskQueueD1Ev a0
-  virtual_ZN2v817AllocationProfile10GetSamplesEv a0 := called.virtual_ZN2v817AllocationProfile10GetSamplesEv a0
-  virtual_ZN2v817AllocationProfile11GetRootNodeEv a0 := called.virtual_ZN2v817AllocationProfile11GetRootNodeEv a0
-  virtual_ZN2v817AllocationProfileD1Ev a0 := called.virtual_ZN2v817AllocationProfileD1Ev a0
+  virtual_ZN2v813EmbedderGraph6V8NodeERKNS_5LocalINS_5ValueEEE a0 a1 := called.virtual_ZN2v813EmbedderGraph6V8NodeERKNS_5LocalINS_5ValueEEE outside through.get a0 a1
+  virtual_ZN2v813EmbedderGraph7AddEdgeEPNS0_4NodeES2_PKc a0 a1 a2 a3 := called.virtual_ZN2v813EmbedderGraph7AddEdgeEPNS0_4NodeES2_PKc outside a0 a1 a2 a3
+  virtual_ZN2v813EmbedderGraph7AddNodeENSt3__110unique_ptrINS0_4NodeENS1_14default_deleteIS3_EEEE a0 a1 := called.virtual_ZN2v813EmbedderGraph7AddNodeENSt3__110unique_ptrINS0_4NodeENS1_14default_deleteIS3_EEEE outside through.get a0 a1
+  virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateENS_5LocalINS_8FunctionEEE a0 a1 a2 := called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateENS_5LocalINS_8FunctionEEE outside a0 a1 a2
+  virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ a0 a1 a2 a3 := called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ outside a0 a1 a2 a3
+  virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE a0 a1 := called.virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE outside a0 a1
+  virtual_ZN2v814MicrotaskQueueD1Ev a0 := called.virtual_ZN2v814MicrotaskQueueD1Ev outside a0
+  virtual_ZN2v817AllocationProfile10GetSamplesEv a0 := called.virtual_ZN2v817AllocationProfile10GetSamplesEv outside a0
+  virtual_ZN2v817AllocationProfile11GetRootNodeEv a0 := called.virtual_ZN2v817AllocationProfile11GetRootNodeEv outside a0
+  virtual_ZN2v817AllocationProfileD1Ev a0 := called.virtual_ZN2v817AllocationProfileD1Ev outside a0
   virtual_ZN2v817TracingController13AddTraceEventEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEj a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 := called.virtual_ZN2v817TracingController13AddTraceEventEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEj outside a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12
   virtual_ZN2v817TracingController23GetCategoryGroupEnabledEPKc a0 a1 := called.virtual_ZN2v817TracingController23GetCategoryGroupEnabledEPKc outside a0 a1
   virtual_ZN2v817TracingController24RemoveTraceStateObserverEPNS0_18TraceStateObserverE a0 a1 := called.virtual_ZN2v817TracingController24RemoveTraceStateObserverEPNS0_18TraceStateObserverE outside a0 a1
   virtual_ZN2v817TracingController24UpdateTraceEventDurationEPKhPKcm a0 a1 a2 a3 := called.virtual_ZN2v817TracingController24UpdateTraceEventDurationEPKhPKcm outside a0 a1 a2 a3
   virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEjl a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 := called.virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEjl outside a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13
-  virtual_ZN2v821MeasureMemoryDelegateD1Ev a0 := called.virtual_ZN2v821MeasureMemoryDelegateD1Ev a0
-  virtual_ZN2v824ConvertableToTraceFormatD1Ev a0 := called.virtual_ZN2v824ConvertableToTraceFormatD1Ev a0
-  virtual_ZN2v824DiscardedSamplesDelegateD1Ev a0 := called.virtual_ZN2v824DiscardedSamplesDelegateD1Ev a0
+  virtual_ZN2v821MeasureMemoryDelegateD1Ev a0 := called.virtual_ZN2v821MeasureMemoryDelegateD1Ev outside a0
+  virtual_ZN2v824ConvertableToTraceFormatD1Ev a0 := called.virtual_ZN2v824ConvertableToTraceFormatD1Ev outside a0
+  virtual_ZN2v824DiscardedSamplesDelegateD1Ev a0 := called.virtual_ZN2v824DiscardedSamplesDelegateD1Ev outside a0
   virtual_ZN2v84Task3RunEv a0 := called.virtual_ZN2v84Task3RunEv outside through.get a0
-  virtual_ZN2v84TaskD1Ev a0 := called.virtual_ZN2v84TaskD1Ev through.get a0
+  virtual_ZN2v84TaskD1Ev a0 := called.virtual_ZN2v84TaskD1Ev outside through.get a0
   virtual_ZN2v86Object9WrappableD1Ev a0 := called.virtual_ZN2v86Object9WrappableD1Ev outside through.get a0
   virtual_ZN2v86String26ExternalStringResourceBaseD1Ev a0 := called.virtual_ZN2v86String26ExternalStringResourceBaseD1Ev outside through.get a0
-  virtual_ZN2v87CppHeapD1Ev a0 := called.virtual_ZN2v87CppHeapD1Ev a0
-  virtual_ZN2v87JobTaskD1Ev a0 := called.virtual_ZN2v87JobTaskD1Ev a0
-  virtual_ZN2v88Platform16GetPageAllocatorEv a0 := called.virtual_ZN2v88Platform16GetPageAllocatorEv a0
+  virtual_ZN2v87CppHeapD1Ev a0 := called.virtual_ZN2v87CppHeapD1Ev outside a0
+  virtual_ZN2v87JobTaskD1Ev a0 := called.virtual_ZN2v87JobTaskD1Ev outside a0
+  virtual_ZN2v88Platform16GetPageAllocatorEv a0 := called.virtual_ZN2v88Platform16GetPageAllocatorEv outside a0
   virtual_ZN2v88Platform22CurrentClockTimeMillisEv a0 := called.virtual_ZN2v88Platform22CurrentClockTimeMillisEv outside a0
+  virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE a0 a1 a2 a3 := called.virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE outside through.get a0 a1 a2 a3
   virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE a0 a1 := called.virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE outside a0 a1
   virtual_ZN2v88platform7tracing17TracingController24RemoveTraceStateObserverEPNS_17TracingController18TraceStateObserverE a0 a1 := called.virtual_ZN2v88platform7tracing17TracingController24RemoveTraceStateObserverEPNS_17TracingController18TraceStateObserverE outside a0 a1
   virtual_ZN2v88platform7tracing17TracingController31CurrentCpuTimestampMicrosecondsEv a0 := called.virtual_ZN2v88platform7tracing17TracingController31CurrentCpuTimestampMicrosecondsEv outside a0
-  virtual_ZN2v89JSVisitor5VisitERKNS_19TracedReferenceBaseE a0 a1 := called.virtual_ZN2v89JSVisitor5VisitERKNS_19TracedReferenceBaseE a0 a1
+  virtual_ZN2v89JSVisitor5VisitERKNS_19TracedReferenceBaseE a0 a1 := called.virtual_ZN2v89JSVisitor5VisitERKNS_19TracedReferenceBaseE outside a0 a1
   virtual_ZN4node10BaseObject11OnGCCollectEv a0 := called.virtual_ZN4node10BaseObject11OnGCCollectEv through.get a0
   virtual_ZN4node10BaseObject20FinalizeTransferReadEN2v85LocalINS1_7ContextEEEPNS1_17ValueDeserializerE a0 a1 a2 a3 := called.virtual_ZN4node10BaseObject20FinalizeTransferReadEN2v85LocalINS1_7ContextEEEPNS1_17ValueDeserializerE outside through.get a0 a1 a2 a3
   virtual_ZN4node10BaseObject20TransferForMessagingEv a0 a1 := called.virtual_ZN4node10BaseObject20TransferForMessagingEv outside through.get a0 a1
@@ -2705,9 +2761,15 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   virtual_ZN4node7tracing5Agent21AddTraceStateObserverEPN2v817TracingController18TraceStateObserverE a0 a1 := called.virtual_ZN4node7tracing5Agent21AddTraceStateObserverEPN2v817TracingController18TraceStateObserverE through.get a0 a1
   virtual_ZN4node7tracing5Agent24RemoveTraceStateObserverEPN2v817TracingController18TraceStateObserverE a0 a1 := called.virtual_ZN4node7tracing5Agent24RemoveTraceStateObserverEPN2v817TracingController18TraceStateObserverE through.get a0 a1
   virtual_ZN4node7tracing5AgentD1Ev a0 := called.virtual_ZN4node7tracing5AgentD1Ev outside through.get a0
-  virtual_ZN4node8profiler20V8CoverageConnectionD1Ev a0 := called.virtual_ZN4node8profiler20V8CoverageConnectionD1Ev a0
-  virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev a0 := called.virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev a0
-  virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev a0 := called.virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev a0
+  virtual_ZN4node8profiler20V8CoverageConnection5StartEv a0 := called.virtual_ZN4node8profiler20V8CoverageConnection5StartEv outside through.get a0
+  virtual_ZN4node8profiler20V8CoverageConnectionD1Ev a0 := called.virtual_ZN4node8profiler20V8CoverageConnectionD1Ev through.get a0
+  virtual_ZN4node8profiler20V8ProfilerConnection12WriteProfileENSt3__117basic_string_viewIcNS2_11char_traitsIcEEEE a0 a1 := called.virtual_ZN4node8profiler20V8ProfilerConnection12WriteProfileENSt3__117basic_string_viewIcNS2_11char_traitsIcEEEE outside through.get a0 a1
+  virtual_ZN4node8profiler20V8ProfilerConnection25V8ProfilerSessionDelegateD1Ev a0 := called.virtual_ZN4node8profiler20V8ProfilerConnection25V8ProfilerSessionDelegateD1Ev a0
+  virtual_ZN4node8profiler20V8ProfilerConnection3EndEv a0 := called.virtual_ZN4node8profiler20V8ProfilerConnection3EndEv outside through.get a0
+  virtual_ZN4node8profiler23V8CpuProfilerConnection5StartEv a0 := called.virtual_ZN4node8profiler23V8CpuProfilerConnection5StartEv outside through.get a0
+  virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev a0 := called.virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev through.get a0
+  virtual_ZN4node8profiler24V8HeapProfilerConnection5StartEv a0 := called.virtual_ZN4node8profiler24V8HeapProfilerConnection5StartEv outside through.get a0
+  virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev a0 := called.virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev through.get a0
   virtual_ZN4node9Cleanable5CleanEv a0 := called.virtual_ZN4node9Cleanable5CleanEv a0
   virtual_ZN4node9DataQueue10get_readerEv a0 a1 := called.virtual_ZN4node9DataQueue10get_readerEv outside through.get a0 a1
   virtual_ZN4node9DataQueue20BackpressureListener10BeforePullEv a0 := called.virtual_ZN4node9DataQueue20BackpressureListener10BeforePullEv a0
@@ -2717,12 +2779,15 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   virtual_ZN4node9DataQueue5sliceEmNSt3__18optionalImEE a0 a1 a2 a3 := called.virtual_ZN4node9DataQueue5sliceEmNSt3__18optionalImEE through.get a0 a1 a2 a3
   virtual_ZN4node9StreamReq12GetAsyncWrapEv a0 := called.virtual_ZN4node9StreamReq12GetAsyncWrapEv a0
   virtual_ZN4node9StreamReq6OnDoneEi a0 a1 := called.virtual_ZN4node9StreamReq6OnDoneEi outside through.get a0 a1
+  virtual_ZN4node9inspector16InspectorSession8DispatchERKN12v8_inspector10StringViewE a0 a1 := called.virtual_ZN4node9inspector16InspectorSession8DispatchERKN12v8_inspector10StringViewE a0 a1
+  virtual_ZN4node9inspector16InspectorSessionD1Ev a0 := called.virtual_ZN4node9inspector16InspectorSessionD1Ev a0
+  virtual_ZN4node9inspector24InspectorSessionDelegateD1Ev a0 := called.virtual_ZN4node9inspector24InspectorSessionDelegateD1Ev a0
   virtual_ZN5cppgc15CustomSpaceBaseD1Ev a0 := called.virtual_ZN5cppgc15CustomSpaceBaseD1Ev a0
   virtual_ZN5cppgc8internal11RootVisitor13VisitWeakRootEPKvNS_15TraceDescriptorEPFvRKNS_14LivenessBrokerES3_ES3_N2v814SourceLocationE a0 a1 a2 a3 a4 a5 := called.virtual_ZN5cppgc8internal11RootVisitor13VisitWeakRootEPKvNS_15TraceDescriptorEPFvRKNS_14LivenessBrokerES3_ES3_N2v814SourceLocationE a0 a1 a2 a3 a4 a5
   virtual_ZN8simdjson8internal25dom_parser_implementationD1Ev a0 := called.virtual_ZN8simdjson8internal25dom_parser_implementationD1Ev a0
-  virtual_ZNK2v86Object9Wrappable5TraceEPN5cppgc7VisitorE a0 a1 := called.virtual_ZNK2v86Object9Wrappable5TraceEPN5cppgc7VisitorE through.get a0 a1
-  virtual_ZNK2v86String22ExternalStringResource4dataEv a0 := called.virtual_ZNK2v86String22ExternalStringResource4dataEv a0
-  virtual_ZNK2v86String22ExternalStringResource6lengthEv a0 := called.virtual_ZNK2v86String22ExternalStringResource6lengthEv a0
+  virtual_ZNK2v86Object9Wrappable5TraceEPN5cppgc7VisitorE a0 a1 := called.virtual_ZNK2v86Object9Wrappable5TraceEPN5cppgc7VisitorE outside through.get a0 a1
+  virtual_ZNK2v86String22ExternalStringResource4dataEv a0 := called.virtual_ZNK2v86String22ExternalStringResource4dataEv outside a0
+  virtual_ZNK2v86String22ExternalStringResource6lengthEv a0 := called.virtual_ZNK2v86String22ExternalStringResource6lengthEv outside a0
   virtual_ZNK2v86String29ExternalOneByteStringResource4dataEv a0 := called.virtual_ZNK2v86String29ExternalOneByteStringResource4dataEv outside through.get a0
   virtual_ZNK2v86String29ExternalOneByteStringResource6lengthEv a0 := called.virtual_ZNK2v86String29ExternalOneByteStringResource6lengthEv outside through.get a0
   virtual_ZNK3ada14url_aggregator10get_originEv a0 a1 := called.virtual_ZNK3ada14url_aggregator10get_originEv a0 a1
@@ -2759,6 +2824,7 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   virtual_ZNK4node14PrincipalRealm22tick_callback_functionEv a0 a1 := called.virtual_ZNK4node14PrincipalRealm22tick_callback_functionEv a0 a1
   virtual_ZNK4node14PrincipalRealm23buffer_prototype_objectEv a0 a1 := called.virtual_ZNK4node14PrincipalRealm23buffer_prototype_objectEv a0 a1
   virtual_ZNK4node14PrincipalRealm23promise_reject_callbackEv a0 a1 := called.virtual_ZNK4node14PrincipalRealm23promise_reject_callbackEv a0 a1
+  virtual_ZNK4node14PrincipalRealm23source_map_cache_getterEv a0 a1 := called.virtual_ZNK4node14PrincipalRealm23source_map_cache_getterEv a0 a1
   virtual_ZNK4node14PrincipalRealm24timers_callback_functionEv a0 a1 := called.virtual_ZNK4node14PrincipalRealm24timers_callback_functionEv a0 a1
   virtual_ZNK4node14PrincipalRealm24udp_constructor_functionEv a0 a1 := called.virtual_ZNK4node14PrincipalRealm24udp_constructor_functionEv a0 a1
   virtual_ZNK4node14PrincipalRealm25async_hooks_init_functionEv a0 a1 := called.virtual_ZNK4node14PrincipalRealm25async_hooks_init_functionEv a0 a1
@@ -2892,6 +2958,13 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE6lengthEv a0 := called.virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE6lengthEv outside through.get a0
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE7GetNameEPNS1_12Http2SessionE a0 a1 a2 := called.virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE7GetNameEPNS1_12Http2SessionE outside through.get a0 a1 a2
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE8GetValueEPNS1_12Http2SessionE a0 a1 a2 := called.virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE8GetValueEPNS1_12Http2SessionE outside through.get a0 a1 a2
+  virtual_ZNK4node8profiler20V8CoverageConnection11GetFilenameEv a0 a1 := called.virtual_ZNK4node8profiler20V8CoverageConnection11GetFilenameEv outside through.get a0 a1
+  virtual_ZNK4node8profiler20V8CoverageConnection12GetDirectoryEv a0 a1 := called.virtual_ZNK4node8profiler20V8CoverageConnection12GetDirectoryEv a0 a1
+  virtual_ZNK4node8profiler20V8CoverageConnection4typeEv a0 := called.virtual_ZNK4node8profiler20V8CoverageConnection4typeEv a0
+  virtual_ZNK4node8profiler20V8ProfilerConnection11GetFilenameEv a0 a1 := called.virtual_ZNK4node8profiler20V8ProfilerConnection11GetFilenameEv outside through.get a0 a1
+  virtual_ZNK4node8profiler20V8ProfilerConnection12GetDirectoryEv a0 a1 := called.virtual_ZNK4node8profiler20V8ProfilerConnection12GetDirectoryEv a0 a1
+  virtual_ZNK4node8profiler20V8ProfilerConnection13profile_fieldEv a0 := called.virtual_ZNK4node8profiler20V8ProfilerConnection13profile_fieldEv a0
+  virtual_ZNK4node8profiler20V8ProfilerConnection4typeEv a0 := called.virtual_ZNK4node8profiler20V8ProfilerConnection4typeEv a0
   virtual_ZNK4node9AsyncWrap14MemoryInfoNameEv a0 := called.virtual_ZNK4node9AsyncWrap14MemoryInfoNameEv outside through.get a0
   virtual_ZNK4node9AsyncWrap15diagnostic_nameEv a0 a1 := called.virtual_ZNK4node9AsyncWrap15diagnostic_nameEv through.get a0 a1
   virtual_ZNK4node9AsyncWrap18IsDoneInitializingEv a0 := called.virtual_ZNK4node9AsyncWrap18IsDoneInitializingEv a0

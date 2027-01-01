@@ -19,13 +19,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::NormalizeFileURLOrPath`, src/path.cc:357 -/
 def node.NormalizeFileURLOrPath (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (path' : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let normalized_string : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :358
   std.basic_string_char_char_traits_allocator.basic_string_1174 normalized_string path'
   let file_scheme : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :359
-  std.basic_string_view_char_char_traits.basic_string_view_351 file_scheme (Ptr.to 18711 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 file_scheme (Ptr.to 18877 0)
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :360
   std.basic_string_view_char_char_traits.basic_string_view_312 t1 file_scheme
   let t2 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1841 normalized_string t1
@@ -40,13 +42,13 @@ def node.NormalizeFileURLOrPath (outside : Outside) (through : Through) (result 
     let t5 : Bool ← std.optional_storage_base_string_0.has_value_15 file_path -- :363
     if (!t5) then
       std.basic_string_char_char_traits_allocator.basic_string_1006 result -- :364
-      std.optional_string.end_optional_20 file_path
+      std.optional_string.end_optional_21 file_path
       tl.expected_url_aggregator_errors.end_expected outside out
       std.basic_string_char_char_traits_allocator.end_basic_string normalized_string
       return ()
     let t6 : Ptr ← std.optional_string.value_838_12 file_path -- :366
     let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 normalized_string t6
-    std.optional_string.end_optional_20 file_path
+    std.optional_string.end_optional_21 file_path
     tl.expected_url_aggregator_errors.end_expected outside out
   let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :368
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits

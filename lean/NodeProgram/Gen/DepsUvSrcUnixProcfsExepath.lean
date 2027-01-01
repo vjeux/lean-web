@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_exepath`, deps/uv/src/unix/procfs-exepath.c:28 -/
 def uv_exepath (outside : Outside) (buffer : Ptr) (size : Ptr) : M Int32 := do
   let mut buffer' : Ptr := buffer

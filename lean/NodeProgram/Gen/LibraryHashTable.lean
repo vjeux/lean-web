@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__hash_const_iterator::operator*`, __hash_table:361 -/
 def std.hash_const_iterator.operatorStar (this : Ptr) : M Ptr := do
   return (← Std.TableIterator.value this)

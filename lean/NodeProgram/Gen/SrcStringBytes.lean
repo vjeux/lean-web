@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::ExternString::byte_length`, src/string_bytes.cc:73 -/
 def unnamed.ExternString.byte_length (through : Through) (this : Ptr) : M UInt64 := do
   let t1 : UInt64 ← through.virtual_ZNK4node12_GLOBAL__N_112ExternStringIN2v86String22ExternalStringResourceEtE6lengthEv_srcSlashstring_bytes_cc this -- :73
@@ -23,9 +25,9 @@ def unnamed.ExternString.ExternString_126 (outside : Outside) (through : Through
   let mut data'2 : Ptr := data'
   let mut length' : UInt64 := length
   String.ExternalStringResource.ExternalStringResource_374 this
-  store this (Ptr.code 3019)
+  store this (Ptr.code 3058)
   store (this +ₚ at_unnamed_ExternString_isolate) isolate'
-  std.make_unique_160 (this +ₚ at_unnamed_ExternString_external_memory_accounter)
+  std.make_unique_164 (this +ₚ at_unnamed_ExternString_external_memory_accounter)
   store (this +ₚ at_unnamed_ExternString_data) data'2
   store (this +ₚ at_unnamed_ExternString_length) length'
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter) -- :131
@@ -97,9 +99,9 @@ def unnamed.ExternString.ExternString_126_2 (outside : Outside) (through : Throu
   let mut data'2 : Ptr := data'
   let mut length' : UInt64 := length
   String.ExternalOneByteStringResource.ExternalOneByteStringResource_427 this
-  store this (Ptr.code 3020)
+  store this (Ptr.code 3059)
   store (this +ₚ at_unnamed_ExternString_isolate_2) isolate'
-  std.make_unique_160 (this +ₚ at_unnamed_ExternString_external_memory_accounter_2)
+  std.make_unique_164 (this +ₚ at_unnamed_ExternString_external_memory_accounter_2)
   store (this +ₚ at_unnamed_ExternString_data_2) data'2
   store (this +ₚ at_unnamed_ExternString_length_2) length'
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter_2) -- :131
@@ -189,7 +191,7 @@ def unnamed.ExternString.data (this : Ptr) : M Ptr := do
 
 /-- `node::(anonymous namespace)::ExternString::~ExternString`, src/string_bytes.cc:60 -/
 def unnamed.ExternString.end_ExternString (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3019)
+  store this (Ptr.code 3058)
   let t1 : Ptr ← load Ptr (this +ₚ at_unnamed_ExternString_data) -- :61
   Library.free t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter) -- :62
@@ -216,7 +218,7 @@ def unnamed.ExternString.data_2 (this : Ptr) : M Ptr := do
 
 /-- `node::(anonymous namespace)::ExternString::~ExternString`, src/string_bytes.cc:60 -/
 def unnamed.ExternString.end_ExternString_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3020)
+  store this (Ptr.code 3059)
   let t1 : Ptr ← load Ptr (this +ₚ at_unnamed_ExternString_data_2) -- :61
   Library.free t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter_2) -- :62

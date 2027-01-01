@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::EVPMacCtxPointer::~EVPMacCtxPointer`, deps/ncrypto/ncrypto.cc:8542 -/
 def ncrypto.EVPMacCtxPointer.end_EVPMacCtxPointer (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr.reset through (this +ₚ at_ncrypto_EVPMacCtxPointer_ctx) Ptr.null -- :8543

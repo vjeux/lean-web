@@ -40,6 +40,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::IterationHistogram::Create`, src/histogram.cc:2729 -/
 def node.IterationHistogram.Create (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (histogram : Ptr) (type' : UInt32) : M Unit := do
   let at_env : Ptr ← alloc 8
@@ -121,13 +123,13 @@ def node.HistogramBase.Add (outside : Outside) (through : Through) (args : Ptr) 
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
   let t11 : Bool ← outside.v8.v8_FunctionTemplate_HasInstance t9 t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9775 0)
+    let t12 : Bool ← load Bool (Ptr.to 9779 0)
     if !t12 then
-      store ((Ptr.to 9773 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9774 0)
-      store ((Ptr.to 9773 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9770 0)
-      store ((Ptr.to 9773 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9776 0)
-      store (Ptr.to 9775 0) true
-    node.Assert outside through (Ptr.to 9773 0)
+      store ((Ptr.to 9777 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9778 0)
+      store ((Ptr.to 9777 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9774 0)
+      store ((Ptr.to 9777 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9780 0)
+      store (Ptr.to 9779 0) true
+    node.Assert outside through (Ptr.to 9777 0)
     stop (.check "line 2171")
   let other : Ptr ← alloc 8 -- :2172
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :2173
@@ -166,13 +168,13 @@ def node.HistogramBase.Record (outside : Outside) (through : Through) (args : Pt
     t8 := t7
   let t9 : Bool := t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 9783 0)
+    let t10 : Bool ← load Bool (Ptr.to 9787 0)
     if !t10 then
-      store ((Ptr.to 9781 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9782 0)
-      store ((Ptr.to 9781 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9680 0)
-      store ((Ptr.to 9781 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9784 0)
-      store (Ptr.to 9783 0) true
-    node.Assert outside through (Ptr.to 9781 0)
+      store ((Ptr.to 9785 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9786 0)
+      store ((Ptr.to 9785 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9684 0)
+      store ((Ptr.to 9785 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9788 0)
+      store (Ptr.to 9787 0) true
+    node.Assert outside through (Ptr.to 9785 0)
     stop (.check "line 2146")
   let lossless : Ptr ← alloc 1 -- :2147
   store lossless true
@@ -203,7 +205,7 @@ def node.HistogramBase.Record (outside : Outside) (through : Through) (args : Pt
   let t25 : Bool ← load Bool lossless -- :2151
   if ((!t25) || (decide (value < (cast Int64 (0 : Int32))))) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2152
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 9683 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 9687 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let histogram : Ptr ← alloc 8 -- :2153
@@ -715,8 +717,8 @@ def unnamed.QrdeJob.DoThreadPoolWork (outside : Outside) (through : Through) (th
 def node.Histogram.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : UInt64 ← node.Histogram.GetMemorySize outside this -- :184
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 9668 0) t1 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 9672 0) t1 Ptr.null
   let t2 : UInt64 ← node.Histogram.GetCachedRecordedSnapshotMemorySize outside this -- :185
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 9836 0) t2 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 9840 0) t2 Ptr.null
 
 end NodeProgram.Gen

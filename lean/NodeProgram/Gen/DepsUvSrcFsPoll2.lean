@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 mutual
 /-- `uv__fs_poll_close`, deps/uv/src/fs-poll.c:167 -/
 def uv__fs_poll_close (outside : Outside) (through : Through) (handle : Ptr) : M Unit := do

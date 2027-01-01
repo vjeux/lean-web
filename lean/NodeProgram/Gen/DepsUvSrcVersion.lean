@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_version_string`, deps/uv/src/version.c:43 -/
 def uv_version_string : M Ptr := do
   return (Ptr.to 668 0) -- :44

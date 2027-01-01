@@ -68,6 +68,12 @@ int do_loop() { int i = 0, s = 0; do { i++; if (i == 2) continue; s += i; } whil
 int switched(int x) { int s = 0; switch (x) { case 1: s += 1; case 2: s += 2; break; default: s += 100; case 3: s += 3; } return s; }
 int switch_in_loop() { int s = 0; for (int i = 0; i < 4; i++) { switch (i) { case 1: continue; case 3: s += 100; break; } s += i; } return s; }
 int gone(int x) { int s = 0; if (x) goto end; s = 1; end: s += 10; return s; }
+int from_its_number() { Pair a = {1, 2}; uintptr_t n = reinterpret_cast<uintptr_t>(&a); return reinterpret_cast<Pair*>(n)->b; }
+int number_of_a_place() { Pair a = {1, 2}; uintptr_t n = reinterpret_cast<uintptr_t>(&a); return reinterpret_cast<uintptr_t>(&a.b) - n; }
+int aligned_number() { int64_t a = 3; return reinterpret_cast<uintptr_t>(&a) % 8; }
+int number_in_bytes(int i) { Pair a = {1, 2}; Pair* p = &a; u8 b[8]; for (int k = 0; k < 8; k++) b[k] = reinterpret_cast<u8*>(&p)[k]; return b[i] == (reinterpret_cast<uintptr_t>(&a) >> (8 * i) & 255); }
+int pointer_from_bytes() { Pair a = {1, 2}; Pair* p = &a; Pair* q = nullptr; for (int k = 0; k < 8; k++) reinterpret_cast<u8*>(&q)[k] = reinterpret_cast<u8*>(&p)[k]; return q->b; }
+int function_from_its_number(int x) { uintptr_t n = reinterpret_cast<uintptr_t>(&narrow_enum); return reinterpret_cast<int (*)(int)>(n)(x); }
 int go_back() { int i = 0; again: i++; if (i < 5) goto again; return i; }
 int beside_a_constant(int k) { int s = PLAIN_TWO; for (unsigned k = 1; k < 3; k++) { if (k == 2) return s + PLAIN_ONE * 10; s += k; } return k; }
 int go_in(int i, int n) { int s = 0; goto in; for (; i < n; i++) { in: s = s * 10 + i; if (i == 4) continue; s += 1; } return s; }

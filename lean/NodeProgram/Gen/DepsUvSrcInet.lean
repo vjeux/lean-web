@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `inet_pton4`, deps/uv/src/inet.c:175 :187 -/
 def inet_pton4.part_187 (saw_digit₀ : Int32) (octets : Ptr) (tp : Ptr) (pch : Ptr) : M (Option Int32 × Int32) := do
   let mut saw_digit : Int32 := saw_digit₀

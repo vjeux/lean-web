@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::LocalBase::LocalBase`, deps/v8/include/v8-local-handle.h:291 -/
 def v8.LocalBase_Context.LocalBase_291 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   api_internal.IndirectHandleBase.IndirectHandleBase_70 this unnamed'

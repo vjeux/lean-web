@@ -43,7 +43,7 @@ import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.SrcCryptoCryptoBioHeader
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcStreamBase2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcCryptoCryptoTls2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader7
@@ -62,6 +62,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::crypto::TLSWrap::Initialize`, src/crypto/crypto_tls.cc:2471 :2493 -/
 def crypto.TLSWrap.Initialize.from_2493 (outside : Outside) (through : Through) (target : Ptr) (env : Ptr) (isolate : Ptr) (t' : Ptr) (tlsWrapString : Ptr) : M Unit := do
@@ -102,32 +104,32 @@ def crypto.TLSWrap.Initialize.from_2493 (outside : Outside) (through : Through) 
   let t41 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2508
   v8.Local_FunctionTemplate.Local_360 t41 t'
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 6215 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 6219 0)
   node.SetProtoMethod outside isolate t41 t42 (Ptr.code 427)
   let t43 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2509
   v8.Local_FunctionTemplate.Local_360 t43 t'
   let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 6216 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 6220 0)
   node.SetProtoMethod outside isolate t43 t44 (Ptr.code 428)
   let t45 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2510
   v8.Local_FunctionTemplate.Local_360 t45 t'
   let t46 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 6217 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 6221 0)
   node.SetProtoMethod outside isolate t45 t46 (Ptr.code 429)
   let t47 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2511
   v8.Local_FunctionTemplate.Local_360 t47 t'
   let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 6218 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 6222 0)
   node.SetProtoMethod outside isolate t47 t48 (Ptr.code 430)
   let t49 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2512
   v8.Local_FunctionTemplate.Local_360 t49 t'
   let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 6219 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 6223 0)
   node.SetProtoMethod outside isolate t49 t50 (Ptr.code 431)
   let t51 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2513
   v8.Local_FunctionTemplate.Local_360 t51 t'
   let t52 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 6220 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 6224 0)
   node.SetProtoMethod outside isolate t51 t52 (Ptr.code 432)
   let from_2514 : Unit ← crypto.TLSWrap.Initialize.from_2514 outside through target env isolate t' tlsWrapString -- :2514
   return from_2514
@@ -153,21 +155,21 @@ def crypto.TLSWrap.Initialize (outside : Outside) (through : Through) (target : 
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6211 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6215 0)
   node.SetMethod_2 outside t7 t8 t9 (Ptr.code 425)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :2484
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 6212 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 6216 0)
   node.SetMethodNoSideEffect_2 outside t10 t11 t12 (Ptr.code 426)
   let t13 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :2487
   let mut isolate' : Ptr := t13
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name isolate' (Ptr.to 6213 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name isolate' (Ptr.to 6217 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole (1 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -189,7 +191,7 @@ def crypto.TLSWrap.Initialize (outside : Outside) (through : Through) (target : 
   node.AsyncWrap.MakeLazilyInitializedJSTemplate outside through t' env (cast Int32 node.AsyncWrap.kInternalFieldCount)
   let tlsWrapString : Ptr ← alloc size_of_v8_Local_String -- :2490
   let t21 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_16 outside through tlsWrapString t21 (Ptr.to 6214 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through tlsWrapString t21 (Ptr.to 6218 0)
   let t22 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :2492
   let t23 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t23 tlsWrapString
@@ -203,7 +205,7 @@ def crypto.TLSWrap.InvokeQueued (outside : Outside) (through : Through) (this : 
   store at_status status
   let at_error_str : Ptr ← alloc 8
   store at_error_str error_str
-  node.Debug_10 outside through this (Ptr.to 6550 0) at_status at_error_str -- :464
+  node.Debug_10 outside through this (Ptr.to 6554 0) at_status at_error_str -- :464
   let t1 : Bool ← loadBits Bool 5 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_write_callback_scheduled) -- :465
   if (!t1) then
     return ()
@@ -224,7 +226,7 @@ def crypto.TLSWrap.ClearIn.from_1067 (outside : Outside) (through : Through) (th
   let t30 : Int32 ← load Int32 written -- :1067
   let t31 : Int32 ← negate (1 : Int32)
   if (t30 != t31) then
-    node.Debug_3 outside through this (Ptr.to 6469 0) -- :1068
+    node.Debug_3 outside through this (Ptr.to 6473 0) -- :1068
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return -- :1069
     std.unique_ptr.end_unique_ptr_99 outside bs
     return ()
@@ -240,7 +242,7 @@ def crypto.TLSWrap.ClearIn.from_1067 (outside : Outside) (through : Through) (th
     t37 := (t36 == (5 : Int32))
   let t38 : Bool := t37
   if t38 then
-    node.Debug_6 outside through this (Ptr.to 6470 0) err -- :1075
+    node.Debug_6 outside through this (Ptr.to 6474 0) err -- :1075
     let t39 : Bool := (inBits 1 true) -- :1076
     storeBits 5 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_write_callback_scheduled) t39
     let t40 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1079
@@ -251,7 +253,7 @@ def crypto.TLSWrap.ClearIn.from_1067 (outside : Outside) (through : Through) (th
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return -- :1080
     std.unique_ptr.end_unique_ptr_99 outside bs
     return ()
-  node.Debug_3 outside through this (Ptr.to 6471 0) -- :1083
+  node.Debug_3 outside through this (Ptr.to 6475 0) -- :1083
   let t42 : Ptr ← std.unique_ptr.operatorIs_239_13 outside (this +ₚ at_crypto_TLSWrap_pending_cleartext_input) bs -- :1086
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
   std.unique_ptr.end_unique_ptr_99 outside bs
@@ -259,10 +261,10 @@ def crypto.TLSWrap.ClearIn.from_1067 (outside : Outside) (through : Through) (th
 
 /-- `node::crypto::TLSWrap::ClearIn`, src/crypto/crypto_tls.cc:1039 -/
 def crypto.TLSWrap.ClearIn (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  node.Debug_3 outside through this (Ptr.to 6461 0) -- :1040
+  node.Debug_3 outside through this (Ptr.to 6465 0) -- :1040
   let t1 : Bool ← ncrypto.SSLPointer.operatorIsIs (this +ₚ at_crypto_TLSWrap_ssl) Ptr.null -- :1042
   if t1 then
-    node.Debug_3 outside through this (Ptr.to 6462 0) -- :1043
+    node.Debug_3 outside through this (Ptr.to 6466 0) -- :1043
     return () -- :1044
   let t2 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_crypto_TLSWrap_pending_cleartext_input) -- :1047
   let mut t5 : Bool := (!t2)
@@ -272,7 +274,7 @@ def crypto.TLSWrap.ClearIn (outside : Outside) (through : Through) (this : Ptr) 
     t5 := (t4 == (cast UInt64 (0 : Int32)))
   let t6 : Bool := t5
   if t6 then
-    node.Debug_3 outside through this (Ptr.to 6463 0) -- :1049
+    node.Debug_3 outside through this (Ptr.to 6467 0) -- :1049
     return () -- :1050
   let bs : Ptr ← alloc size_of_std_unique_ptr_60 -- :1053
   std.unique_ptr.unique_ptr_221_13 outside bs (this +ₚ at_crypto_TLSWrap_pending_cleartext_input)
@@ -302,7 +304,7 @@ def crypto.TLSWrap.ClearIn (outside : Outside) (through : Through) (this : Ptr) 
   let t20 : Ptr ← std.unique_ptr.operatorMinusMore bs
   let t21 : UInt64 ← outside.v8.v8_BackingStore_ByteLength t20
   store t19 t21
-  node.Debug_8 outside through this (Ptr.to 6449 0) t19 written
+  node.Debug_8 outside through this (Ptr.to 6453 0) t19 written
   let t22 : Int32 ← load Int32 written -- :1064
   let t23 : Int32 ← negate (1 : Int32)
   let mut t27 : Bool := (t22 == t23)
@@ -313,13 +315,13 @@ def crypto.TLSWrap.ClearIn (outside : Outside) (through : Through) (this : Ptr) 
     t27 := (t24 == (cast Int32 t26))
   let t28 : Bool := t27
   if (!t28) then
-    let t29 : Bool ← load Bool (Ptr.to 6467 0)
+    let t29 : Bool ← load Bool (Ptr.to 6471 0)
     if !t29 then
-      store ((Ptr.to 6464 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6465 0)
-      store ((Ptr.to 6464 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6466 0)
-      store ((Ptr.to 6464 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6468 0)
-      store (Ptr.to 6467 0) true
-    node.Assert outside through (Ptr.to 6464 0)
+      store ((Ptr.to 6468 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6469 0)
+      store ((Ptr.to 6468 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6470 0)
+      store ((Ptr.to 6468 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6472 0)
+      store (Ptr.to 6471 0) true
+    node.Assert outside through (Ptr.to 6468 0)
     stop (.check "line 1064")
   let from_1067 : Unit ← crypto.TLSWrap.ClearIn.from_1067 outside through this bs mark_pop_error_on_return written -- :1067
   return from_1067
@@ -334,7 +336,7 @@ def TLSWrap.ClearOut.operatorCall_2.loop_893 (outside : Outside) (through : Thro
       break
     let t5 : Bool ← through.virtual_ZN4node6crypto7TLSWrap9IsClosingEv t3 -- :894
     if t5 then
-      node.Debug_3 outside through t3 (Ptr.to 6472 0) -- :895
+      node.Debug_3 outside through t3 (Ptr.to 6476 0) -- :895
       back := some false -- :896
       break
     let t6 : Int32 ← load Int32 t2 -- :899
@@ -361,7 +363,7 @@ def TLSWrap.ClearOut.operatorCall_2.loop_893 (outside : Outside) (through : Thro
     node.StreamResource.EmitRead through (t3 +ₚ 72) (cast Int64 avail) buf -- :909
     let t16 : Bool ← ncrypto.SSLPointer.operatorIsIs (t3 +ₚ at_crypto_TLSWrap_ssl) Ptr.null -- :914
     if t16 then
-      node.Debug_3 outside through t3 (Ptr.to 6473 0) -- :915
+      node.Debug_3 outside through t3 (Ptr.to 6477 0) -- :915
       back := some false -- :916
       break
     let t17 : Int32 ← load Int32 t2 -- :919
@@ -407,20 +409,20 @@ def crypto.TLSWrap.EncOut.from_795 (outside : Outside) (through : Through) (this
     t27 := (t26 != (cast UInt64 (0 : Int32)))
   let t28 : Bool := t27
   if (!t28) then
-    let t29 : Bool ← load Bool (Ptr.to 6503 0)
+    let t29 : Bool ← load Bool (Ptr.to 6507 0)
     if !t29 then
-      store ((Ptr.to 6500 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6501 0)
-      store ((Ptr.to 6500 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6502 0)
-      store ((Ptr.to 6500 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6504 0)
-      store (Ptr.to 6503 0) true
-    node.Assert outside through (Ptr.to 6500 0)
+      store ((Ptr.to 6504 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6505 0)
+      store ((Ptr.to 6504 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6506 0)
+      store ((Ptr.to 6504 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6508 0)
+      store (Ptr.to 6507 0) true
+    node.Assert outside through (Ptr.to 6504 0)
     stop (.check "line 795")
   let buf : Ptr ← alloc (10 * size_of_uv_buf_t) -- :797
   let mut bufs : Ptr := buf -- :798
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :799
   let loop_799 : UInt64 ← crypto.TLSWrap.EncOut.loop_799 data' size' count' buf i -- :799
   i := loop_799
-  node.Debug_9 outside through this (Ptr.to 6505 0) count' -- :802
+  node.Debug_9 outside through this (Ptr.to 6509 0) count' -- :802
   let res : Ptr ← alloc size_of_node_StreamWriteResult -- :803
   let t40 : Ptr ← crypto.TLSWrap.underlying_stream this
   let t41 : UInt64 ← load UInt64 count'
@@ -436,7 +438,7 @@ def crypto.TLSWrap.EncOut.from_795 (outside : Outside) (through : Through) (this
     return ()
   let t45 : Bool ← load Bool (res +ₚ at_node_StreamWriteResult_async) -- :809
   if (!t45) then
-    node.Debug_3 outside through this (Ptr.to 6506 0) -- :810
+    node.Debug_3 outside through this (Ptr.to 6510 0) -- :810
     let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :811
     let t46 : Ptr ← node.BaseObject.env this
     let t47 : Ptr ← node.Environment.isolate t46
@@ -456,7 +458,7 @@ def crypto.TLSWrap.EncOut.from_795 (outside : Outside) (through : Through) (this
 
 /-- `node::crypto::TLSWrap::EncOut`, src/crypto/crypto_tls.cc:731 :766 -/
 def crypto.TLSWrap.EncOut.part_766 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  node.Debug_3 outside through this (Ptr.to 6497 0) -- :766
+  node.Debug_3 outside through this (Ptr.to 6501 0) -- :766
   let t12 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_crypto_TLSWrap_pending_cleartext_input) -- :767
   let mut t15 : Bool := (!t12)
   if !t15 then
@@ -467,10 +469,10 @@ def crypto.TLSWrap.EncOut.part_766 (outside : Outside) (through : Through) (this
   if t16 then
     let t17 : Bool ← loadBits Bool 6 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_in_dowrite) -- :769
     if (!t17) then
-      node.Debug_3 outside through this (Ptr.to 6498 0) -- :770
+      node.Debug_3 outside through this (Ptr.to 6502 0) -- :770
       crypto.TLSWrap.InvokeQueued outside through this (0 : Int32) Ptr.null -- :771
     else
-      node.Debug_3 outside through this (Ptr.to 6499 0) -- :773
+      node.Debug_3 outside through this (Ptr.to 6503 0) -- :773
       let strong_ref : Ptr ← alloc size_of_node_BaseObjectPtrImpl_TLSWrap_0 -- :782
       node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_193 outside through strong_ref this
       let t18 : Ptr ← node.BaseObject.env this -- :783
@@ -484,18 +486,18 @@ def crypto.TLSWrap.EncOut.part_766 (outside : Outside) (through : Through) (this
 
 /-- `node::crypto::TLSWrap::EncOut`, src/crypto/crypto_tls.cc:731 -/
 def crypto.TLSWrap.EncOut (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  node.Debug_3 outside through this (Ptr.to 6491 0) -- :732
+  node.Debug_3 outside through this (Ptr.to 6495 0) -- :732
   let t1 : UInt64 ← load UInt64 (this +ₚ at_crypto_TLSWrap_write_size) -- :735
   if (t1 != (cast UInt64 (0 : Int32))) then
-    node.Debug_3 outside through this (Ptr.to 6492 0) -- :736
+    node.Debug_3 outside through this (Ptr.to 6496 0) -- :736
     return () -- :737
   let t2 : Bool ← crypto.TLSWrap.is_awaiting_new_session this -- :741
   if t2 then
-    node.Debug_3 outside through this (Ptr.to 6493 0) -- :742
+    node.Debug_3 outside through this (Ptr.to 6497 0) -- :742
     return () -- :743
   let t3 : Bool ← loadBits Bool 6 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_has_active_write_issued_by_prev_listener) -- :746
   if t3 then
-    node.Debug_3 outside through this (Ptr.to 6494 0) -- :747
+    node.Debug_3 outside through this (Ptr.to 6498 0) -- :747
     return () -- :750
   let t4 : Bool ← loadBits Bool 4 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_established) -- :754
   let mut t6 : Bool := t4
@@ -504,12 +506,12 @@ def crypto.TLSWrap.EncOut (outside : Outside) (through : Through) (this : Ptr) :
     t6 := t5
   let t7 : Bool := t6
   if t7 then
-    node.Debug_3 outside through this (Ptr.to 6495 0) -- :755
+    node.Debug_3 outside through this (Ptr.to 6499 0) -- :755
     let t8 : Bool := (inBits 1 true) -- :756
     storeBits 5 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_write_callback_scheduled) t8
   let t9 : Bool ← ncrypto.SSLPointer.operatorIsIs (this +ₚ at_crypto_TLSWrap_ssl) Ptr.null -- :759
   if t9 then
-    node.Debug_3 outside through this (Ptr.to 6496 0) -- :760
+    node.Debug_3 outside through this (Ptr.to 6500 0) -- :760
     return () -- :761
   let t10 : Ptr ← load Ptr (this +ₚ at_crypto_TLSWrap_enc_out) -- :765
   let t11 : Int64 ← outside.openssl.BIO_ctrl t10 (10 : Int32) (cast Int64 (0 : Int32)) Ptr.null
@@ -566,11 +568,11 @@ def crypto.TLSWrap.ClearOut.part_965 (outside : Outside) (through : Through) (th
       return some answer
   let t102 : Bool ← TLSWrap.ClearOut.operatorCall_2 outside through emit -- :1024
   if (!t102) then
-    node.Debug_6 outside through this (Ptr.to 6479 0) err -- :1025
+    node.Debug_6 outside through this (Ptr.to 6483 0) err -- :1025
     outside.v8.v8_HandleScope_end_HandleScope handle_scope -- :1026
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return some ()
-  node.Debug_6 outside through this (Ptr.to 6480 0) err -- :1029
+  node.Debug_6 outside through this (Ptr.to 6484 0) err -- :1029
   let t103 : Ptr ← load Ptr (this +ₚ at_crypto_TLSWrap_enc_out) -- :1032
   let t104 : Int64 ← outside.openssl.BIO_ctrl t103 (10 : Int32) (cast Int64 (0 : Int32)) Ptr.null
   if ((cast Int32 t104) != (0 : Int32)) then
@@ -612,7 +614,7 @@ def crypto.TLSWrap.ClearOut.loop_925 (outside : Outside) (through : Through) (th
     let t11 : Int32 := t10
     store read_ t11
     TLSWrap.SSLLibraryCallScope.end_SSLLibraryCallScope ssl_library_call_scope
-    node.Debug_6 outside through this (Ptr.to 6477 0) read_ -- :931
+    node.Debug_6 outside through this (Ptr.to 6481 0) read_ -- :931
     let t12 : Int32 ← load Int32 read_ -- :933
     if (decide (t12 ≤ (0 : Int32))) then
       break
@@ -660,14 +662,14 @@ def crypto.TLSWrap.ClearOut.loop_925 (outside : Outside) (through : Through) (th
 
 /-- `node::crypto::TLSWrap::ClearOut`, src/crypto/crypto_tls.cc:870 -/
 def crypto.TLSWrap.ClearOut (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  node.Debug_3 outside through this (Ptr.to 6474 0) -- :871
+  node.Debug_3 outside through this (Ptr.to 6478 0) -- :871
   let t1 : Bool ← loadBits Bool 2 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_eof) -- :874
   if t1 then
-    node.Debug_3 outside through this (Ptr.to 6475 0) -- :875
+    node.Debug_3 outside through this (Ptr.to 6479 0) -- :875
     return () -- :876
   let t2 : Bool ← ncrypto.SSLPointer.operatorIsIs (this +ₚ at_crypto_TLSWrap_ssl) Ptr.null -- :879
   if t2 then
-    node.Debug_3 outside through this (Ptr.to 6476 0) -- :880
+    node.Debug_3 outside through this (Ptr.to 6480 0) -- :880
     return () -- :881
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :884
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
@@ -704,7 +706,7 @@ def crypto.TLSWrap.FlushPendingShutdown (outside : Outside) (through : Through) 
   let t9 : Bool := t8
   let mut can_send_close_notify : Bool := t9
   if (!can_send_close_notify) then -- :1401
-    node.Debug_3 outside through this (Ptr.to 6401 0) -- :1402
+    node.Debug_3 outside through this (Ptr.to 6405 0) -- :1402
     return () -- :1403
   let pending : Ptr ← alloc size_of_node_BaseObjectPtrImpl_AsyncWrap_0 -- :1406
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_235 pending (this +ₚ at_crypto_TLSWrap_pending_shutdown)
@@ -759,7 +761,7 @@ def crypto.TLSWrap.Cycle (outside : Outside) (through : Through) (this : Ptr) : 
     t3 := t2
   let t4 : Bool := t3
   if t4 then
-    node.Debug_3 outside through this (Ptr.to 6261 0) -- :2436
+    node.Debug_3 outside through this (Ptr.to 6265 0) -- :2436
     crypto.TLSWrap.ScheduleDeferredCycle outside through this -- :2437
     return () -- :2438
   let t5 : Int32 ← load Int32 (this +ₚ at_crypto_TLSWrap_cycle_depth) -- :2442
@@ -784,7 +786,7 @@ def crypto.TLSWrap.WritesIssuedByPrevListenerDone (outside : Outside) (through :
   if (t5 == Ptr.null) then
     return ()
   let t6 : Ptr ← load Ptr w -- :2428
-  node.Debug_3 outside through t6 (Ptr.to 6262 0)
+  node.Debug_3 outside through t6 (Ptr.to 6266 0)
   let t7 : Ptr ← load Ptr w -- :2429
   let t8 : Bool := (inBits 1 false)
   storeBits 6 1 ((t7 +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_has_active_write_issued_by_prev_listener) t8
@@ -809,13 +811,13 @@ def crypto.TLSWrap.GetEphemeralKeyInfo (outside : Outside) (through : Through) (
   let t7 : Ptr ← load Ptr w -- :2377
   let t8 : Bool ← ncrypto.SSLPointer.operator_bool (t7 +ₚ at_crypto_TLSWrap_ssl)
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 6268 0)
+    let t9 : Bool ← load Bool (Ptr.to 6272 0)
     if !t9 then
-      store ((Ptr.to 6265 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6266 0)
-      store ((Ptr.to 6265 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6267 0)
-      store ((Ptr.to 6265 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6269 0)
-      store (Ptr.to 6268 0) true
-    node.Assert outside through (Ptr.to 6265 0)
+      store ((Ptr.to 6269 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6270 0)
+      store ((Ptr.to 6269 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6271 0)
+      store ((Ptr.to 6269 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6273 0)
+      store (Ptr.to 6272 0) true
+    node.Assert outside through (Ptr.to 6269 0)
     stop (.check "line 2377")
   let t10 : Ptr ← load Ptr w -- :2380
   let t11 : Bool ← crypto.TLSWrap.is_server t10
@@ -838,7 +840,7 @@ def crypto.TLSWrap.GetEphemeralKeyInfo (outside : Outside) (through : Through) (
 
 /-- `node::crypto::TLSWrap::NewSessionDoneCb`, src/crypto/crypto_tls.cc:475 -/
 def crypto.TLSWrap.NewSessionDoneCb (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  node.Debug_3 outside through this (Ptr.to 6549 0) -- :476
+  node.Debug_3 outside through this (Ptr.to 6553 0) -- :476
   crypto.TLSWrap.Cycle outside through this -- :477
 
 /-- `node::crypto::TLSWrap::NewSessionDone`, src/crypto/crypto_tls.cc:2345 -/
@@ -926,7 +928,7 @@ def crypto.TLSWrap.ExportKeyingMaterial.from_2286 (outside : Outside) (through :
   let t36 : Int32 ← outside.openssl.SSL_export_keying_material t29 t31 (cast UInt64 olen) t32 t33 t34 t35 (cast Int32 use_context)
   if (t36 != (1 : Int32)) then
     let t37 : UInt64 ← outside.openssl.ERR_get_error -- :2298
-    node.crypto.ThrowCryptoError outside through env t37 (Ptr.to 6279 0)
+    node.crypto.ThrowCryptoError outside through env t37 (Ptr.to 6283 0)
     crypto.ByteSource.end_ByteSource outside context
     std.unique_ptr.end_unique_ptr_99 outside bs
     node.Utf8Value.end_Utf8Value label
@@ -968,26 +970,26 @@ def crypto.TLSWrap.ExportKeyingMaterial (outside : Outside) (through : Through) 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsInt32 t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 6274 0)
+    let t4 : Bool ← load Bool (Ptr.to 6278 0)
     if !t4 then
-      store ((Ptr.to 6272 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6273 0)
-      store ((Ptr.to 6272 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 6272 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6275 0)
-      store (Ptr.to 6274 0) true
-    node.Assert outside through (Ptr.to 6272 0)
+      store ((Ptr.to 6276 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6277 0)
+      store ((Ptr.to 6276 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 6276 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6279 0)
+      store (Ptr.to 6278 0) true
+    node.Assert outside through (Ptr.to 6276 0)
     stop (.check "line 2271")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :2272
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsString t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 6278 0)
+    let t8 : Bool ← load Bool (Ptr.to 6282 0)
     if !t8 then
-      store ((Ptr.to 6276 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6277 0)
-      store ((Ptr.to 6276 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 6276 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6275 0)
-      store (Ptr.to 6278 0) true
-    node.Assert outside through (Ptr.to 6276 0)
+      store ((Ptr.to 6280 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6281 0)
+      store ((Ptr.to 6280 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 6280 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6279 0)
+      store (Ptr.to 6282 0) true
+    node.Assert outside through (Ptr.to 6280 0)
     stop (.check "line 2272")
   let t9 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2274
   let mut env : Ptr := t9
@@ -1142,7 +1144,7 @@ def crypto.TLSWrap.SetSession (outside : Outside) (through : Through) (args : Pt
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2117
   if (decide (t7 < (1 : Int32))) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2118
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6292 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6296 0)
     node.THROW_ERR_MISSING_ARGS outside through env t8
     return ()
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :2120
@@ -1150,7 +1152,7 @@ def crypto.TLSWrap.SetSession (outside : Outside) (through : Through) (args : Pt
   let t10 : Bool ← node.Buffer.HasInstance outside t9
   if (!t10) then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6293 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6297 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t11
     return ()
   let sbuf : Ptr ← alloc size_of_node_ArrayBufferViewContents_unsigned_char_64 -- :2121
@@ -1168,7 +1170,7 @@ def crypto.TLSWrap.SetSession (outside : Outside) (through : Through) (args : Pt
   let t16 : Ptr ← load Ptr w -- :2126
   let t17 : Bool ← ncrypto.SSLPointer.setSession outside (t16 +ₚ at_crypto_TLSWrap_ssl) sess
   if (!t17) then
-    node.Environment.ThrowError_785 outside through env (Ptr.to 6294 0) -- :2127
+    node.Environment.ThrowError_785 outside through env (Ptr.to 6298 0) -- :2127
     std.unique_ptr.end_unique_ptr_105 through sess
     return ()
   std.unique_ptr.end_unique_ptr_105 through sess
@@ -1320,20 +1322,20 @@ def crypto.TLSWrap.SetKeyCert.part_1962 (outside : Outside) (through : Through) 
   let t22 : Ptr ← node.BaseObject.Unwrap_4 outside t20
   let mut sc : Ptr := t22
   if (!(sc != Ptr.null)) then -- :1963
-    let t23 : Bool ← load Bool (Ptr.to 6314 0)
+    let t23 : Bool ← load Bool (Ptr.to 6318 0)
     if !t23 then
-      store ((Ptr.to 6311 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6312 0)
-      store ((Ptr.to 6311 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6313 0)
-      store ((Ptr.to 6311 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6315 0)
-      store (Ptr.to 6314 0) true
-    node.Assert outside through (Ptr.to 6311 0)
+      store ((Ptr.to 6315 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6316 0)
+      store ((Ptr.to 6315 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6317 0)
+      store ((Ptr.to 6315 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6319 0)
+      store (Ptr.to 6318 0) true
+    node.Assert outside through (Ptr.to 6315 0)
     stop (.check "line 1963")
   let t24 : Ptr ← load Ptr w -- :1964
   let t25 : Bool ← crypto.TLSWrap.UseSecureContext outside through t24 sc true
   if (!t25) then
     let t26 : UInt64 ← outside.openssl.ERR_get_error -- :1965
     let mut err : UInt64 := t26
-    node.crypto.ThrowCryptoError outside through env err (Ptr.to 6316 0) -- :1966
+    node.crypto.ThrowCryptoError outside through env err (Ptr.to 6320 0) -- :1966
     return some ()
   return none
 
@@ -1367,7 +1369,7 @@ def crypto.TLSWrap.SetKeyCert (outside : Outside) (through : Through) (args : Pt
     t14 := (!t13)
   let t15 : Bool := t14
   if t15 then
-    node.Environment.ThrowTypeError outside through env (Ptr.to 6310 0) -- :1954
+    node.Environment.ThrowTypeError outside through env (Ptr.to 6314 0) -- :1954
     return ()
   let ctx : Ptr ← alloc size_of_v8_Local_Value -- :1956
   outside.v8.v8_FunctionCallbackInfo_operatorAt ctx args (0 : Int32)
@@ -1385,14 +1387,14 @@ def crypto.TLSWrap.SetKeyCert (outside : Outside) (through : Through) (args : Pt
     if let some answer := part_1962 then
       return answer
   else
-    node.Environment.ThrowTypeError outside through env (Ptr.to 6310 0) -- :1969
+    node.Environment.ThrowTypeError outside through env (Ptr.to 6314 0) -- :1969
     return ()
 
 /-- `node::crypto::TLSWrap::ResumeAfterCertCb`, src/crypto/crypto_tls.cc:1542 -/
 def crypto.TLSWrap.ResumeAfterCertCb (outside : Outside) (through : Through) (arg : Ptr) : M Unit := do
   let mut arg' : Ptr := arg
   let mut c : Ptr := arg' -- :1543
-  node.Debug_3 outside through c (Ptr.to 6375 0) -- :1544
+  node.Debug_3 outside through c (Ptr.to 6379 0) -- :1544
   crypto.TLSWrap.Cycle outside through c -- :1545
 
 /-- `node::crypto::TLSWrap::ScheduleDeferredCycle::::operator()`, src/crypto/crypto_tls.cc:1390 -/
@@ -1415,7 +1417,7 @@ def crypto.TLSWrap.CreateShutdownWrap (through : Through) (this : Ptr) (req_wrap
 
 /-- `node::crypto::TLSWrap::ReadStop`, src/crypto/crypto_tls.cc:1126 -/
 def crypto.TLSWrap.ReadStop (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
-  node.Debug_3 outside through this (Ptr.to 6455 0) -- :1127
+  node.Debug_3 outside through this (Ptr.to 6459 0) -- :1127
   let t1 : Ptr ← crypto.TLSWrap.underlying_stream this -- :1128
   let mut t2 : Int32 := (default : Int32)
   if (t1 != Ptr.null) then

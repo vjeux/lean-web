@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ResetStdio`, src/node.cc:667 :700 -/
 def node.ResetStdio.loop_700 (outside : Outside) (fd : Int32) (flags' : Int32) (err₀ : Int32) : M Int32 := do
   let mut err : Int32 := err₀
@@ -71,10 +73,10 @@ def node.ResetStdio.loop_689 (outside : Outside) (fd : Int32) (flags'₀ : Int32
 
 /-- `node::ProcessGlobalArgsInternal::::operator()`, src/node.cc:817 -/
 def node.ProcessGlobalArgsInternal.operatorCall (this : Ptr) (arg : Ptr) : M Bool := do
-  let t1 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10393 0) -- :818
+  let t1 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10570 0) -- :818
   let mut t3 : Bool := t1
   if !t3 then
-    let t2 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10394 0)
+    let t2 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10571 0)
     t3 := t2
   let t4 : Bool := t3
   return t4
@@ -88,10 +90,10 @@ def node.InitializeNodeWithArgsInternal.loop_1064 (seen₀ : UInt64) (begin3 : P
       break
     let t104 : Ptr ← std.wrap_iter.operatorStar begin3
     let arg : Ptr := t104
-    let t105 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 10388 0) -- :1065
+    let t105 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 10565 0) -- :1065
     let mut t107 : Bool := t105
     if !t107 then
-      let t106 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10389 0)
+      let t106 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10566 0)
       t107 := t106
     let t108 : Bool := t107
     if t108 then
@@ -103,11 +105,11 @@ def node.InitializeNodeWithArgsInternal.loop_1064 (seen₀ : UInt64) (begin3 : P
 
 /-- `node::InitializeOncePerProcessInternal::::operator bool (*)(unsigned char *, unsigned long)`, src/node.cc:1327 -/
 def node.InitializeOncePerProcessInternal.operator_bool_CallStarCallunsigned_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 810) -- :1327
+  return (Ptr.code 843) -- :1327
 
 /-- `node::InitializeOncePerProcessInternal::::operator()::::operator int (*)(const char *, unsigned long, void *)`, src/node.cc:1243 -/
 def InitializeOncePerProcessInternal.operatorCall.operator_int_CallStarCallconst_char_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 811) -- :1243
+  return (Ptr.code 844) -- :1243
 
 /-- `node::InitializeOncePerProcessInternal::::operator()`, src/node.cc:1240 -/
 def node.InitializeOncePerProcessInternal.operatorCall_2 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
@@ -119,7 +121,7 @@ def node.InitializeOncePerProcessInternal.operatorCall_2 (outside : Outside) (re
 
 /-- `node::conf_section_name`, src/node.cc:184 -/
 def node.conf_section_name : M Ptr := do
-  return (Ptr.to 10344 0)
+  return (Ptr.to 10521 0)
 
 /-- `node::PlatformInit`, src/node.cc:536 :639 -/
 def node.PlatformInit.loop_639 (outside : Outside) (lim : Ptr) (min'₀ : UInt64) (max'₀ : UInt64) : M (UInt64 × UInt64) := do

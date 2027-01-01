@@ -9,6 +9,8 @@ called in the end; and the pointer that it is called with. An object of `make_sh
 program sees it.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Shared
 
 def pointer (this : Ptr) : M Ptr := load Ptr this

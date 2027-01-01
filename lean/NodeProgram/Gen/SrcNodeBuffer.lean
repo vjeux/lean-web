@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Buffer::New`, src/node_buffer.cc:283 -/
 def node.Buffer.New_4 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (ab : Ptr) (byte_offset : UInt64) (length : UInt64) : M Unit := do
   let mut env' : Ptr := env
@@ -29,13 +31,13 @@ def node.Buffer.New_4 (outside : Outside) (through : Through) (result : Ptr) (en
   node.Environment.buffer_prototype_object through t1 env'
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!(!t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 11216 0)
+    let t3 : Bool ← load Bool (Ptr.to 11393 0)
     if !t3 then
-      store ((Ptr.to 11213 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11214 0)
-      store ((Ptr.to 11213 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11215 0)
-      store ((Ptr.to 11213 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11217 0)
-      store (Ptr.to 11216 0) true
-    node.Assert outside through (Ptr.to 11213 0)
+      store ((Ptr.to 11390 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11391 0)
+      store ((Ptr.to 11390 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11392 0)
+      store ((Ptr.to 11390 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11394 0)
+      store (Ptr.to 11393 0) true
+    node.Assert outside through (Ptr.to 11390 0)
     stop (.check "line 287")
   let ui : Ptr ← alloc size_of_v8_Local_Uint8Array -- :288
   let t4 : Ptr ← alloc size_of_v8_Local_ArrayBuffer
@@ -71,13 +73,13 @@ def node.Buffer.Length_2 (outside : Outside) (through : Through) (val : Ptr) : M
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore val -- :270
   let t2 : Bool ← outside.v8.v8_Value_IsArrayBufferView t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 11225 0)
+    let t3 : Bool ← load Bool (Ptr.to 11402 0)
     if !t3 then
-      store ((Ptr.to 11223 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11224 0)
-      store ((Ptr.to 11223 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10728 0)
-      store ((Ptr.to 11223 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11226 0)
-      store (Ptr.to 11225 0) true
-    node.Assert outside through (Ptr.to 11223 0)
+      store ((Ptr.to 11400 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11401 0)
+      store ((Ptr.to 11400 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10905 0)
+      store ((Ptr.to 11400 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11403 0)
+      store (Ptr.to 11402 0) true
+    node.Assert outside through (Ptr.to 11400 0)
     stop (.check "line 270")
   let ui : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :271
   v8.Local_Value.As_10 ui val
@@ -90,13 +92,13 @@ def node.Buffer.Data_2 (outside : Outside) (through : Through) (val : Ptr) : M P
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore val -- :258
   let t2 : Bool ← outside.v8.v8_Value_IsArrayBufferView t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 11229 0)
+    let t3 : Bool ← load Bool (Ptr.to 11406 0)
     if !t3 then
-      store ((Ptr.to 11227 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11228 0)
-      store ((Ptr.to 11227 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10728 0)
-      store ((Ptr.to 11227 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11230 0)
-      store (Ptr.to 11229 0) true
-    node.Assert outside through (Ptr.to 11227 0)
+      store ((Ptr.to 11404 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11405 0)
+      store ((Ptr.to 11404 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10905 0)
+      store ((Ptr.to 11404 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11407 0)
+      store (Ptr.to 11406 0) true
+    node.Assert outside through (Ptr.to 11404 0)
     stop (.check "line 258")
   let ui : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :259
   v8.Local_Value.As_10 ui val
@@ -173,13 +175,13 @@ def Buffer.unnamed.CopyArrayBufferImpl (outside : Outside) (through : Through) (
   let t3 : UInt64 ← outside.v8.v8_ArrayBuffer_CopyArrayBufferBytes t1 (cast UInt64 source_start') (cast UInt64 bytes_to_copy') t2 (cast UInt64 target_start')
   let mut bytes_copied : UInt32 := (cast UInt32 t3)
   if (!(bytes_copied == bytes_to_copy')) then -- :1786
-    let t4 : Bool ← load Bool (Ptr.to 10926 0)
+    let t4 : Bool ← load Bool (Ptr.to 11103 0)
     if !t4 then
-      store ((Ptr.to 10923 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10924 0)
-      store ((Ptr.to 10923 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10925 0)
-      store ((Ptr.to 10923 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10927 0)
-      store (Ptr.to 10926 0) true
-    node.Assert outside through (Ptr.to 10923 0)
+      store ((Ptr.to 11100 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11101 0)
+      store ((Ptr.to 11100 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11102 0)
+      store ((Ptr.to 11100 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11104 0)
+      store (Ptr.to 11103 0) true
+    node.Assert outside through (Ptr.to 11100 0)
     stop (.check "line 1786")
 
 /-- `node::Buffer::(anonymous namespace)::FastCopyArrayBuffer`, src/node_buffer.cc:1809 -/
@@ -190,24 +192,24 @@ def Buffer.unnamed.FastCopyArrayBuffer (outside : Outside) (through : Through) (
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore target -- :1815
   let t2 : Bool ← outside.v8.v8_Value_IsArrayBuffer t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 10900 0)
+    let t3 : Bool ← load Bool (Ptr.to 11077 0)
     if !t3 then
-      store ((Ptr.to 10897 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10898 0)
-      store ((Ptr.to 10897 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10899 0)
-      store ((Ptr.to 10897 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10901 0)
-      store (Ptr.to 10900 0) true
-    node.Assert outside through (Ptr.to 10897 0)
+      store ((Ptr.to 11074 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11075 0)
+      store ((Ptr.to 11074 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11076 0)
+      store ((Ptr.to 11074 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11078 0)
+      store (Ptr.to 11077 0) true
+    node.Assert outside through (Ptr.to 11074 0)
     stop (.check "line 1815")
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore source -- :1816
   let t5 : Bool ← outside.v8.v8_Value_IsArrayBuffer t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 10905 0)
+    let t6 : Bool ← load Bool (Ptr.to 11082 0)
     if !t6 then
-      store ((Ptr.to 10902 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10903 0)
-      store ((Ptr.to 10902 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10904 0)
-      store ((Ptr.to 10902 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10901 0)
-      store (Ptr.to 10905 0) true
-    node.Assert outside through (Ptr.to 10902 0)
+      store ((Ptr.to 11079 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11080 0)
+      store ((Ptr.to 11079 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11081 0)
+      store ((Ptr.to 11079 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11078 0)
+      store (Ptr.to 11082 0) true
+    node.Assert outside through (Ptr.to 11079 0)
     stop (.check "line 1816")
   let t7 : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :1818
   v8.Local_Value.As_9 t7 target
@@ -253,65 +255,65 @@ def Buffer.unnamed.CopyArrayBuffer (outside : Outside) (through : Through) (args
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBuffer t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 10908 0)
+    let t4 : Bool ← load Bool (Ptr.to 11085 0)
     if !t4 then
-      store ((Ptr.to 10906 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10907 0)
-      store ((Ptr.to 10906 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10869 0)
-      store ((Ptr.to 10906 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10909 0)
-      store (Ptr.to 10908 0) true
-    node.Assert outside through (Ptr.to 10906 0)
+      store ((Ptr.to 11083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11084 0)
+      store ((Ptr.to 11083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11046 0)
+      store ((Ptr.to 11083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11086 0)
+      store (Ptr.to 11085 0) true
+    node.Assert outside through (Ptr.to 11083 0)
     stop (.check "line 1796")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :1797
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsUint32 t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 10912 0)
+    let t8 : Bool ← load Bool (Ptr.to 11089 0)
     if !t8 then
-      store ((Ptr.to 10910 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10911 0)
-      store ((Ptr.to 10910 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
-      store ((Ptr.to 10910 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10909 0)
-      store (Ptr.to 10912 0) true
-    node.Assert outside through (Ptr.to 10910 0)
+      store ((Ptr.to 11087 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11088 0)
+      store ((Ptr.to 11087 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
+      store ((Ptr.to 11087 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11086 0)
+      store (Ptr.to 11089 0) true
+    node.Assert outside through (Ptr.to 11087 0)
     stop (.check "line 1797")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :1798
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (2 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsArrayBuffer t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 10916 0)
+    let t12 : Bool ← load Bool (Ptr.to 11093 0)
     if !t12 then
-      store ((Ptr.to 10913 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10914 0)
-      store ((Ptr.to 10913 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10915 0)
-      store ((Ptr.to 10913 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10909 0)
-      store (Ptr.to 10916 0) true
-    node.Assert outside through (Ptr.to 10913 0)
+      store ((Ptr.to 11090 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11091 0)
+      store ((Ptr.to 11090 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11092 0)
+      store ((Ptr.to 11090 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11086 0)
+      store (Ptr.to 11093 0) true
+    node.Assert outside through (Ptr.to 11090 0)
     stop (.check "line 1798")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :1799
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (3 : Int32)
   let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
   let t15 : Bool ← outside.v8.v8_Value_IsUint32 t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 10919 0)
+    let t16 : Bool ← load Bool (Ptr.to 11096 0)
     if !t16 then
-      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10918 0)
-      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9700 0)
-      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10909 0)
-      store (Ptr.to 10919 0) true
-    node.Assert outside through (Ptr.to 10917 0)
+      store ((Ptr.to 11094 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11095 0)
+      store ((Ptr.to 11094 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9704 0)
+      store ((Ptr.to 11094 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11086 0)
+      store (Ptr.to 11096 0) true
+    node.Assert outside through (Ptr.to 11094 0)
     stop (.check "line 1799")
   let t17 : Ptr ← alloc size_of_v8_Local_Value -- :1800
   outside.v8.v8_FunctionCallbackInfo_operatorAt t17 args (4 : Int32)
   let t18 : Ptr ← v8.Local_Value.operatorMinusMore t17
   let t19 : Bool ← outside.v8.v8_Value_IsUint32 t18
   if (!t19) then
-    let t20 : Bool ← load Bool (Ptr.to 10922 0)
+    let t20 : Bool ← load Bool (Ptr.to 11099 0)
     if !t20 then
-      store ((Ptr.to 10920 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10921 0)
-      store ((Ptr.to 10920 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1938 0)
-      store ((Ptr.to 10920 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10909 0)
-      store (Ptr.to 10922 0) true
-    node.Assert outside through (Ptr.to 10920 0)
+      store ((Ptr.to 11097 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11098 0)
+      store ((Ptr.to 11097 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1942 0)
+      store ((Ptr.to 11097 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11086 0)
+      store (Ptr.to 11099 0) true
+    node.Assert outside through (Ptr.to 11097 0)
     stop (.check "line 1800")
   let from_1802 : Unit ← Buffer.unnamed.CopyArrayBuffer.from_1802 outside through args -- :1802
   return from_1802
@@ -616,13 +618,13 @@ def Buffer.unnamed.MaskArgs.from_1514 (outside : Outside) (through : Through) (s
   let t19 : Ptr ← v8.Local_Value.operatorMinusMore source_obj -- :1519
   let t20 : Bool ← outside.v8.v8_Value_IsArrayBufferView t19
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 10993 0)
+    let t21 : Bool ← load Bool (Ptr.to 11170 0)
     if !t21 then
-      store ((Ptr.to 10990 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10991 0)
-      store ((Ptr.to 10990 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10992 0)
-      store ((Ptr.to 10990 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10977 0)
-      store (Ptr.to 10993 0) true
-    node.Assert outside through (Ptr.to 10990 0)
+      store ((Ptr.to 11167 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11168 0)
+      store ((Ptr.to 11167 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11169 0)
+      store ((Ptr.to 11167 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11154 0)
+      store (Ptr.to 11170 0) true
+    node.Assert outside through (Ptr.to 11167 0)
     stop (.check "line 1519")
   let source : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   v8.Local_Value.As_10 source source_obj
@@ -641,22 +643,22 @@ def Buffer.unnamed.MaskArgs.from_1514 (outside : Outside) (through : Through) (s
   let mut source_data : Ptr := t30
   if (decide (source_length > (cast UInt64 (0 : Int32)))) then
     if (!(source_data != Ptr.null)) then
-      let t31 : Bool ← load Bool (Ptr.to 10996 0)
+      let t31 : Bool ← load Bool (Ptr.to 11173 0)
       if !t31 then
-        store ((Ptr.to 10994 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10991 0)
-        store ((Ptr.to 10994 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10995 0)
-        store ((Ptr.to 10994 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10977 0)
-        store (Ptr.to 10996 0) true
-      node.Assert outside through (Ptr.to 10994 0)
+        store ((Ptr.to 11171 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11168 0)
+        store ((Ptr.to 11171 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11172 0)
+        store ((Ptr.to 11171 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11154 0)
+        store (Ptr.to 11173 0) true
+      node.Assert outside through (Ptr.to 11171 0)
       stop (.check "line 1519")
   if (!(decide (length' ≤ source_length))) then -- :1520
-    let t32 : Bool ← load Bool (Ptr.to 11000 0)
+    let t32 : Bool ← load Bool (Ptr.to 11177 0)
     if !t32 then
-      store ((Ptr.to 10997 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10998 0)
-      store ((Ptr.to 10997 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10999 0)
-      store ((Ptr.to 10997 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10977 0)
-      store (Ptr.to 11000 0) true
-    node.Assert outside through (Ptr.to 10997 0)
+      store ((Ptr.to 11174 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11175 0)
+      store ((Ptr.to 11174 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11176 0)
+      store ((Ptr.to 11174 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11154 0)
+      store (Ptr.to 11177 0) true
+    node.Assert outside through (Ptr.to 11174 0)
     stop (.check "line 1520")
   Buffer.unnamed.MaskImpl source_data dest length' mask' -- :1521
   return true -- :1522
@@ -669,13 +671,13 @@ def Buffer.unnamed.MaskArgs (outside : Outside) (through : Through) (source_obj 
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore destination_obj -- :1503
   let t2 : Bool ← outside.v8.v8_Value_IsArrayBufferView t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 10976 0)
+    let t3 : Bool ← load Bool (Ptr.to 11153 0)
     if !t3 then
-      store ((Ptr.to 10973 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10974 0)
-      store ((Ptr.to 10973 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10975 0)
-      store ((Ptr.to 10973 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10977 0)
-      store (Ptr.to 10976 0) true
-    node.Assert outside through (Ptr.to 10973 0)
+      store ((Ptr.to 11150 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11151 0)
+      store ((Ptr.to 11150 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11152 0)
+      store ((Ptr.to 11150 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11154 0)
+      store (Ptr.to 11153 0) true
+    node.Assert outside through (Ptr.to 11150 0)
     stop (.check "line 1503")
   let destination : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :1504
   v8.Local_Value.As_10 destination destination_obj
@@ -692,22 +694,22 @@ def Buffer.unnamed.MaskArgs (outside : Outside) (through : Through) (source_obj 
   let t8 : UInt64 ← outside.v8.v8_ArrayBufferView_ByteLength t7
   let mut destination_length : UInt64 := t8
   if (!(decide (offset' ≤ destination_length))) then -- :1509
-    let t9 : Bool ← load Bool (Ptr.to 10981 0)
+    let t9 : Bool ← load Bool (Ptr.to 11158 0)
     if !t9 then
-      store ((Ptr.to 10978 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10979 0)
-      store ((Ptr.to 10978 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10980 0)
-      store ((Ptr.to 10978 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10977 0)
-      store (Ptr.to 10981 0) true
-    node.Assert outside through (Ptr.to 10978 0)
+      store ((Ptr.to 11155 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11156 0)
+      store ((Ptr.to 11155 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11157 0)
+      store ((Ptr.to 11155 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11154 0)
+      store (Ptr.to 11158 0) true
+    node.Assert outside through (Ptr.to 11155 0)
     stop (.check "line 1509")
   if (!(decide (length' ≤ (destination_length - offset')))) then -- :1510
-    let t10 : Bool ← load Bool (Ptr.to 10985 0)
+    let t10 : Bool ← load Bool (Ptr.to 11162 0)
     if !t10 then
-      store ((Ptr.to 10982 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10983 0)
-      store ((Ptr.to 10982 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10984 0)
-      store ((Ptr.to 10982 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10977 0)
-      store (Ptr.to 10985 0) true
-    node.Assert outside through (Ptr.to 10982 0)
+      store ((Ptr.to 11159 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11160 0)
+      store ((Ptr.to 11159 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11161 0)
+      store ((Ptr.to 11159 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11154 0)
+      store (Ptr.to 11162 0) true
+    node.Assert outside through (Ptr.to 11159 0)
     stop (.check "line 1510")
   let t11 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore destination_ab -- :1511
   let t12 : Ptr ← outside.v8.v8_ArrayBuffer_Data t11
@@ -716,13 +718,13 @@ def Buffer.unnamed.MaskArgs (outside : Outside) (through : Through) (source_obj 
   let t15 : Ptr ← forward t12 (toInt t14) 1
   let mut destination_data : Ptr := t15
   if (!(destination_data != Ptr.null)) then -- :1513
-    let t16 : Bool ← load Bool (Ptr.to 10989 0)
+    let t16 : Bool ← load Bool (Ptr.to 11166 0)
     if !t16 then
-      store ((Ptr.to 10986 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10987 0)
-      store ((Ptr.to 10986 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10988 0)
-      store ((Ptr.to 10986 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10977 0)
-      store (Ptr.to 10989 0) true
-    node.Assert outside through (Ptr.to 10986 0)
+      store ((Ptr.to 11163 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11164 0)
+      store ((Ptr.to 11163 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11165 0)
+      store ((Ptr.to 11163 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11154 0)
+      store (Ptr.to 11166 0) true
+    node.Assert outside through (Ptr.to 11163 0)
     stop (.check "line 1513")
   let from_1514 : Bool ← Buffer.unnamed.MaskArgs.from_1514 outside through source_obj destination_obj offset' length' mask' destination_data -- :1514
   return from_1514
@@ -751,13 +753,13 @@ def Buffer.unnamed.FastIsLatin1 (outside : Outside) (through : Through) (receive
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore value -- :1434
   let t2 : Bool ← outside.v8.v8_Value_IsString t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 11004 0)
+    let t3 : Bool ← load Bool (Ptr.to 11181 0)
     if !t3 then
-      store ((Ptr.to 11001 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11002 0)
-      store ((Ptr.to 11001 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11003 0)
-      store ((Ptr.to 11001 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11005 0)
-      store (Ptr.to 11004 0) true
-    node.Assert outside through (Ptr.to 11001 0)
+      store ((Ptr.to 11178 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11179 0)
+      store ((Ptr.to 11178 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11180 0)
+      store ((Ptr.to 11178 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11182 0)
+      store (Ptr.to 11181 0) true
+    node.Assert outside through (Ptr.to 11178 0)
     stop (.check "line 1434")
   let t4 : Ptr ← alloc size_of_v8_Local_String -- :1435
   v8.Local_Value.As_7 t4 value
@@ -831,13 +833,13 @@ def Buffer.unnamed.FastSwap64 (outside : Outside) (through : Through) (receiver 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore buffer_obj -- :1363
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11030 0)
+    let t4 : Bool ← load Bool (Ptr.to 11207 0)
     if !t4 then
-      store ((Ptr.to 11027 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11028 0)
-      store ((Ptr.to 11027 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11029 0)
-      store ((Ptr.to 11027 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11031 0)
-      store (Ptr.to 11030 0) true
-    node.Assert outside through (Ptr.to 11027 0)
+      store ((Ptr.to 11204 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11205 0)
+      store ((Ptr.to 11204 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11206 0)
+      store ((Ptr.to 11204 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11208 0)
+      store (Ptr.to 11207 0) true
+    node.Assert outside through (Ptr.to 11204 0)
     stop (.check "line 1363")
   let ts_obj : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   v8.Local_Value.As_10 ts_obj buffer_obj
@@ -856,23 +858,23 @@ def Buffer.unnamed.FastSwap64 (outside : Outside) (through : Through) (receiver 
   let mut ts_obj_data : Ptr := t13
   if (decide (ts_obj_length > (cast UInt64 (0 : Int32)))) then
     if (!(ts_obj_data != Ptr.null)) then
-      let t14 : Bool ← load Bool (Ptr.to 11033 0)
+      let t14 : Bool ← load Bool (Ptr.to 11210 0)
       if !t14 then
-        store ((Ptr.to 11032 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11028 0)
-        store ((Ptr.to 11032 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10848 0)
-        store ((Ptr.to 11032 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11031 0)
-        store (Ptr.to 11033 0) true
-      node.Assert outside through (Ptr.to 11032 0)
+        store ((Ptr.to 11209 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11205 0)
+        store ((Ptr.to 11209 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11025 0)
+        store ((Ptr.to 11209 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11208 0)
+        store (Ptr.to 11210 0) true
+      node.Assert outside through (Ptr.to 11209 0)
       stop (.check "line 1363")
   let t15 : Bool ← nbytes.SwapBytes64 ts_obj_data ts_obj_length -- :1364
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 11037 0)
+    let t16 : Bool ← load Bool (Ptr.to 11214 0)
     if !t16 then
-      store ((Ptr.to 11034 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11035 0)
-      store ((Ptr.to 11034 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11036 0)
-      store ((Ptr.to 11034 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11031 0)
-      store (Ptr.to 11037 0) true
-    node.Assert outside through (Ptr.to 11034 0)
+      store ((Ptr.to 11211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11212 0)
+      store ((Ptr.to 11211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11213 0)
+      store ((Ptr.to 11211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11208 0)
+      store (Ptr.to 11214 0) true
+    node.Assert outside through (Ptr.to 11211 0)
     stop (.check "line 1364")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -883,13 +885,13 @@ def Buffer.unnamed.Swap64 (outside : Outside) (through : Through) (args : Ptr) :
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11040 0)
+    let t4 : Bool ← load Bool (Ptr.to 11217 0)
     if !t4 then
-      store ((Ptr.to 11038 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11039 0)
-      store ((Ptr.to 11038 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10844 0)
-      store ((Ptr.to 11038 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11041 0)
-      store (Ptr.to 11040 0) true
-    node.Assert outside through (Ptr.to 11038 0)
+      store ((Ptr.to 11215 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11216 0)
+      store ((Ptr.to 11215 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11021 0)
+      store ((Ptr.to 11215 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11218 0)
+      store (Ptr.to 11217 0) true
+    node.Assert outside through (Ptr.to 11215 0)
     stop (.check "line 1353")
   let ts_obj : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   let t5 : Ptr ← alloc size_of_v8_Local_Value
@@ -910,23 +912,23 @@ def Buffer.unnamed.Swap64 (outside : Outside) (through : Through) (args : Ptr) :
   let mut ts_obj_data : Ptr := t14
   if (decide (ts_obj_length > (cast UInt64 (0 : Int32)))) then
     if (!(ts_obj_data != Ptr.null)) then
-      let t15 : Bool ← load Bool (Ptr.to 11043 0)
+      let t15 : Bool ← load Bool (Ptr.to 11220 0)
       if !t15 then
-        store ((Ptr.to 11042 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11039 0)
-        store ((Ptr.to 11042 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10848 0)
-        store ((Ptr.to 11042 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11041 0)
-        store (Ptr.to 11043 0) true
-      node.Assert outside through (Ptr.to 11042 0)
+        store ((Ptr.to 11219 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11216 0)
+        store ((Ptr.to 11219 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11025 0)
+        store ((Ptr.to 11219 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11218 0)
+        store (Ptr.to 11220 0) true
+      node.Assert outside through (Ptr.to 11219 0)
       stop (.check "line 1353")
   let t16 : Bool ← nbytes.SwapBytes64 ts_obj_data ts_obj_length -- :1354
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 11046 0)
+    let t17 : Bool ← load Bool (Ptr.to 11223 0)
     if !t17 then
-      store ((Ptr.to 11044 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11045 0)
-      store ((Ptr.to 11044 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11036 0)
-      store ((Ptr.to 11044 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11041 0)
-      store (Ptr.to 11046 0) true
-    node.Assert outside through (Ptr.to 11044 0)
+      store ((Ptr.to 11221 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11222 0)
+      store ((Ptr.to 11221 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11213 0)
+      store ((Ptr.to 11221 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11218 0)
+      store (Ptr.to 11223 0) true
+    node.Assert outside through (Ptr.to 11221 0)
     stop (.check "line 1354")
 
 /-- `node::Buffer::(anonymous namespace)::FastSwap32`, src/node_buffer.cc:1339 -/
@@ -937,13 +939,13 @@ def Buffer.unnamed.FastSwap32 (outside : Outside) (through : Through) (receiver 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore buffer_obj -- :1345
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11049 0)
+    let t4 : Bool ← load Bool (Ptr.to 11226 0)
     if !t4 then
-      store ((Ptr.to 11047 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11048 0)
-      store ((Ptr.to 11047 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11029 0)
-      store ((Ptr.to 11047 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11050 0)
-      store (Ptr.to 11049 0) true
-    node.Assert outside through (Ptr.to 11047 0)
+      store ((Ptr.to 11224 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11225 0)
+      store ((Ptr.to 11224 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11206 0)
+      store ((Ptr.to 11224 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11227 0)
+      store (Ptr.to 11226 0) true
+    node.Assert outside through (Ptr.to 11224 0)
     stop (.check "line 1345")
   let ts_obj : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   v8.Local_Value.As_10 ts_obj buffer_obj
@@ -962,23 +964,23 @@ def Buffer.unnamed.FastSwap32 (outside : Outside) (through : Through) (receiver 
   let mut ts_obj_data : Ptr := t13
   if (decide (ts_obj_length > (cast UInt64 (0 : Int32)))) then
     if (!(ts_obj_data != Ptr.null)) then
-      let t14 : Bool ← load Bool (Ptr.to 11052 0)
+      let t14 : Bool ← load Bool (Ptr.to 11229 0)
       if !t14 then
-        store ((Ptr.to 11051 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11048 0)
-        store ((Ptr.to 11051 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10848 0)
-        store ((Ptr.to 11051 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11050 0)
-        store (Ptr.to 11052 0) true
-      node.Assert outside through (Ptr.to 11051 0)
+        store ((Ptr.to 11228 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11225 0)
+        store ((Ptr.to 11228 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11025 0)
+        store ((Ptr.to 11228 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11227 0)
+        store (Ptr.to 11229 0) true
+      node.Assert outside through (Ptr.to 11228 0)
       stop (.check "line 1345")
   let t15 : Bool ← nbytes.SwapBytes32 ts_obj_data ts_obj_length -- :1346
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 11056 0)
+    let t16 : Bool ← load Bool (Ptr.to 11233 0)
     if !t16 then
-      store ((Ptr.to 11053 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11054 0)
-      store ((Ptr.to 11053 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11055 0)
-      store ((Ptr.to 11053 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11050 0)
-      store (Ptr.to 11056 0) true
-    node.Assert outside through (Ptr.to 11053 0)
+      store ((Ptr.to 11230 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11231 0)
+      store ((Ptr.to 11230 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11232 0)
+      store ((Ptr.to 11230 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11227 0)
+      store (Ptr.to 11233 0) true
+    node.Assert outside through (Ptr.to 11230 0)
     stop (.check "line 1346")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -989,13 +991,13 @@ def Buffer.unnamed.Swap32 (outside : Outside) (through : Through) (args : Ptr) :
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11059 0)
+    let t4 : Bool ← load Bool (Ptr.to 11236 0)
     if !t4 then
-      store ((Ptr.to 11057 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11058 0)
-      store ((Ptr.to 11057 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10844 0)
-      store ((Ptr.to 11057 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11060 0)
-      store (Ptr.to 11059 0) true
-    node.Assert outside through (Ptr.to 11057 0)
+      store ((Ptr.to 11234 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11235 0)
+      store ((Ptr.to 11234 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11021 0)
+      store ((Ptr.to 11234 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11237 0)
+      store (Ptr.to 11236 0) true
+    node.Assert outside through (Ptr.to 11234 0)
     stop (.check "line 1335")
   let ts_obj : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   let t5 : Ptr ← alloc size_of_v8_Local_Value
@@ -1016,23 +1018,23 @@ def Buffer.unnamed.Swap32 (outside : Outside) (through : Through) (args : Ptr) :
   let mut ts_obj_data : Ptr := t14
   if (decide (ts_obj_length > (cast UInt64 (0 : Int32)))) then
     if (!(ts_obj_data != Ptr.null)) then
-      let t15 : Bool ← load Bool (Ptr.to 11062 0)
+      let t15 : Bool ← load Bool (Ptr.to 11239 0)
       if !t15 then
-        store ((Ptr.to 11061 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11058 0)
-        store ((Ptr.to 11061 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10848 0)
-        store ((Ptr.to 11061 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11060 0)
-        store (Ptr.to 11062 0) true
-      node.Assert outside through (Ptr.to 11061 0)
+        store ((Ptr.to 11238 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11235 0)
+        store ((Ptr.to 11238 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11025 0)
+        store ((Ptr.to 11238 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11237 0)
+        store (Ptr.to 11239 0) true
+      node.Assert outside through (Ptr.to 11238 0)
       stop (.check "line 1335")
   let t16 : Bool ← nbytes.SwapBytes32 ts_obj_data ts_obj_length -- :1336
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 11065 0)
+    let t17 : Bool ← load Bool (Ptr.to 11242 0)
     if !t17 then
-      store ((Ptr.to 11063 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11064 0)
-      store ((Ptr.to 11063 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11055 0)
-      store ((Ptr.to 11063 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11060 0)
-      store (Ptr.to 11065 0) true
-    node.Assert outside through (Ptr.to 11063 0)
+      store ((Ptr.to 11240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11241 0)
+      store ((Ptr.to 11240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11232 0)
+      store ((Ptr.to 11240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11237 0)
+      store (Ptr.to 11242 0) true
+    node.Assert outside through (Ptr.to 11240 0)
     stop (.check "line 1336")
 
 /-- `node::Buffer::(anonymous namespace)::FastSwap16`, src/node_buffer.cc:1321 -/
@@ -1043,13 +1045,13 @@ def Buffer.unnamed.FastSwap16 (outside : Outside) (through : Through) (receiver 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore buffer_obj -- :1327
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11068 0)
+    let t4 : Bool ← load Bool (Ptr.to 11245 0)
     if !t4 then
-      store ((Ptr.to 11066 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11067 0)
-      store ((Ptr.to 11066 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11029 0)
-      store ((Ptr.to 11066 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11069 0)
-      store (Ptr.to 11068 0) true
-    node.Assert outside through (Ptr.to 11066 0)
+      store ((Ptr.to 11243 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11244 0)
+      store ((Ptr.to 11243 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11206 0)
+      store ((Ptr.to 11243 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11246 0)
+      store (Ptr.to 11245 0) true
+    node.Assert outside through (Ptr.to 11243 0)
     stop (.check "line 1327")
   let ts_obj : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   v8.Local_Value.As_10 ts_obj buffer_obj
@@ -1068,23 +1070,23 @@ def Buffer.unnamed.FastSwap16 (outside : Outside) (through : Through) (receiver 
   let mut ts_obj_data : Ptr := t13
   if (decide (ts_obj_length > (cast UInt64 (0 : Int32)))) then
     if (!(ts_obj_data != Ptr.null)) then
-      let t14 : Bool ← load Bool (Ptr.to 11071 0)
+      let t14 : Bool ← load Bool (Ptr.to 11248 0)
       if !t14 then
-        store ((Ptr.to 11070 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11067 0)
-        store ((Ptr.to 11070 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10848 0)
-        store ((Ptr.to 11070 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11069 0)
-        store (Ptr.to 11071 0) true
-      node.Assert outside through (Ptr.to 11070 0)
+        store ((Ptr.to 11247 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11244 0)
+        store ((Ptr.to 11247 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11025 0)
+        store ((Ptr.to 11247 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11246 0)
+        store (Ptr.to 11248 0) true
+      node.Assert outside through (Ptr.to 11247 0)
       stop (.check "line 1327")
   let t15 : Bool ← nbytes.SwapBytes16 ts_obj_data ts_obj_length -- :1328
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 11075 0)
+    let t16 : Bool ← load Bool (Ptr.to 11252 0)
     if !t16 then
-      store ((Ptr.to 11072 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11073 0)
-      store ((Ptr.to 11072 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11074 0)
-      store ((Ptr.to 11072 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11069 0)
-      store (Ptr.to 11075 0) true
-    node.Assert outside through (Ptr.to 11072 0)
+      store ((Ptr.to 11249 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11250 0)
+      store ((Ptr.to 11249 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11251 0)
+      store ((Ptr.to 11249 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11246 0)
+      store (Ptr.to 11252 0) true
+    node.Assert outside through (Ptr.to 11249 0)
     stop (.check "line 1328")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -1095,13 +1097,13 @@ def Buffer.unnamed.Swap16 (outside : Outside) (through : Through) (args : Ptr) :
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11078 0)
+    let t4 : Bool ← load Bool (Ptr.to 11255 0)
     if !t4 then
-      store ((Ptr.to 11076 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11077 0)
-      store ((Ptr.to 11076 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10844 0)
-      store ((Ptr.to 11076 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11079 0)
-      store (Ptr.to 11078 0) true
-    node.Assert outside through (Ptr.to 11076 0)
+      store ((Ptr.to 11253 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11254 0)
+      store ((Ptr.to 11253 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11021 0)
+      store ((Ptr.to 11253 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11256 0)
+      store (Ptr.to 11255 0) true
+    node.Assert outside through (Ptr.to 11253 0)
     stop (.check "line 1317")
   let ts_obj : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   let t5 : Ptr ← alloc size_of_v8_Local_Value
@@ -1122,23 +1124,23 @@ def Buffer.unnamed.Swap16 (outside : Outside) (through : Through) (args : Ptr) :
   let mut ts_obj_data : Ptr := t14
   if (decide (ts_obj_length > (cast UInt64 (0 : Int32)))) then
     if (!(ts_obj_data != Ptr.null)) then
-      let t15 : Bool ← load Bool (Ptr.to 11081 0)
+      let t15 : Bool ← load Bool (Ptr.to 11258 0)
       if !t15 then
-        store ((Ptr.to 11080 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11077 0)
-        store ((Ptr.to 11080 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10848 0)
-        store ((Ptr.to 11080 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11079 0)
-        store (Ptr.to 11081 0) true
-      node.Assert outside through (Ptr.to 11080 0)
+        store ((Ptr.to 11257 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11254 0)
+        store ((Ptr.to 11257 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11025 0)
+        store ((Ptr.to 11257 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11256 0)
+        store (Ptr.to 11258 0) true
+      node.Assert outside through (Ptr.to 11257 0)
       stop (.check "line 1317")
   let t16 : Bool ← nbytes.SwapBytes16 ts_obj_data ts_obj_length -- :1318
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 11084 0)
+    let t17 : Bool ← load Bool (Ptr.to 11261 0)
     if !t17 then
-      store ((Ptr.to 11082 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11083 0)
-      store ((Ptr.to 11082 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11074 0)
-      store ((Ptr.to 11082 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11079 0)
-      store (Ptr.to 11084 0) true
-    node.Assert outside through (Ptr.to 11082 0)
+      store ((Ptr.to 11259 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11260 0)
+      store ((Ptr.to 11259 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11251 0)
+      store ((Ptr.to 11259 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11256 0)
+      store (Ptr.to 11261 0) true
+    node.Assert outside through (Ptr.to 11259 0)
     stop (.check "line 1318")
 
 /-- `node::Buffer::(anonymous namespace)::IndexOfOffset`, src/node_buffer.cc:983 -/
@@ -1379,6 +1381,6 @@ def Buffer.New.invoke (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
 
 /-- `node::Buffer::New::::operator void (*)(void *, unsigned long, void *)`, src/node_buffer.cc:547 -/
 def Buffer.New.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 876) -- :547
+  return (Ptr.code 909) -- :547
 
 end NodeProgram.Gen

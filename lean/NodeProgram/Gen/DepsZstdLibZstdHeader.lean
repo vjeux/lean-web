@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ZSTD_customMem`, deps/zstd/lib/zstd.h:1946 -/
 def ZSTD_customMem (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_ZSTD_customMem_customAlloc)

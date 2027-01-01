@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::exists`, __filesystem/operations.h:153 -/
 def std.filesystem.exists_ (outside : Outside) (p : Ptr) (ec : Ptr) : M Bool := do
   let s : Ptr ← alloc size_of_std_filesystem_file_status -- :154

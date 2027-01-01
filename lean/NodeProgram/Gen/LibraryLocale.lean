@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::locale::classic`, __locale:97 -/
 def std.locale.classic : M Ptr := do
   return (← Std.Locale.classic)
@@ -24,12 +26,12 @@ def std.tolower (a0 : Int8) (a1 : Ptr) : M Int8 := do
 
 /-- `std::use_facet`, __locale:168 -/
 def std.use_facet (outside : Outside) (l : Ptr) : M Ptr := do
-  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18535 0) -- :169
+  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18701 0) -- :169
   return t1
 
 /-- `std::use_facet`, __locale:168 -/
 def std.use_facet_2 (outside : Outside) (l : Ptr) : M Ptr := do
-  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18536 0) -- :169
+  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18702 0) -- :169
   return t1
 
 end NodeProgram.Gen

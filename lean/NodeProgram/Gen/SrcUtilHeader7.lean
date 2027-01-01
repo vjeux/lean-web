@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
 def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_13 (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_13) -- :711

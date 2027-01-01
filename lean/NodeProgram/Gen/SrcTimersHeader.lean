@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::timers::BindingData::type_int`, src/timers.h:19 -/
 def timers.BindingData.type_int : M UInt8 := do
   return node.EmbedderObjectType.k_timers_binding_data
@@ -20,7 +22,7 @@ def timers.BindingData.binding_type_int : M UInt8 := do
 
 /-- `node::timers::BindingData::MemoryInfoName`, src/timers.h:24 -/
 def timers.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :24
+  return (Ptr.to 7587 0) -- :24
 
 /-- `node::timers::BindingData::SelfSize`, src/timers.h:23 -/
 def timers.BindingData.SelfSize (this : Ptr) : M UInt64 := do

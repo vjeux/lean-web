@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `heap_node_swap`, deps/uv/src/heap-inl.h:72 -/
 def heap_node_swap (heap' : Ptr) (parent : Ptr) (child : Ptr) : M Unit := do
   let mut heap'2 : Ptr := heap'

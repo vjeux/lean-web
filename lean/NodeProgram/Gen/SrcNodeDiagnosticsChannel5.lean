@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::diagnostics_channel::BindingData::CreatePerContextProperties`, src/node_diagnostics_channel.cc:174 -/
 def diagnostics_channel.BindingData.CreatePerContextProperties (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
   let mut priv' : Ptr := priv

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__process_close`, deps/uv/src/unix/process.c:1117 :1119 -/
 def uv__process_close.loop_1119 (handle' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :1119

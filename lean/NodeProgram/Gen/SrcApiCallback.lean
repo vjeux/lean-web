@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::InternalCallbackScope::InternalCallbackScope::::operator()`, src/api/callback.cc:91 -/
 def InternalCallbackScope.InternalCallbackScope.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr

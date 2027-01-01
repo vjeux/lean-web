@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::HeapStatistics::FreeListStatistics::~FreeListStatistics`, deps/v8/include/cppgc/heap-statistics.h:73 -/
 def HeapStatistics.FreeListStatistics.end_FreeListStatistics (this : Ptr) : M Unit := do
   std.vector_unsigned_long_allocator.end_vector (this +ₚ at_HeapStatistics_FreeListStatistics_free_size) -- :73

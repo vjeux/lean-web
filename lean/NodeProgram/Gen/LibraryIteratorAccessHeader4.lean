@@ -12,13 +12,7 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `std::cbegin`, __iterator/access.h:58 -/
-def std.cbegin_55 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_217 a0))
-
-/-- `std::cend`, __iterator/access.h:63 -/
-def std.cend_55 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_219 a0))
+variable [Surroundings]
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_57 (a0 : Ptr) : M Ptr := do
@@ -30,11 +24,11 @@ def std.cend_57 (a0 : Ptr) : M Ptr := do
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_59 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_234 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_233 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
 def std.cend_59 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_236 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_235 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_61 (a0 : Ptr) : M Ptr := do
@@ -45,36 +39,36 @@ def std.cend_61 (a0 : Ptr) : M Ptr := do
   return (← Std.Choice.ofContainer (call := Std.called_244 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
-def std.cbegin_62 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_246 a0))
+def std.cbegin_63 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_250 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
-def std.cend_62 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_248 a0))
+def std.cend_63 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_252 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_64 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_255 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_254 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
 def std.cend_64 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_257 a0))
-
-/-- `std::begin`, __iterator/access.h:40 -/
-def std.begin_66 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_263 result a0)
-
-/-- `std::end`, __iterator/access.h:50 -/
-def std.end__66 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_264 result a0)
+  return (← Std.Choice.ofContainer (call := Std.called_256 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_66 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_269 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_263 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
 def std.cend_66 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_271 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_265 a0))
+
+/-- `std::begin`, __iterator/access.h:40 -/
+def std.begin_68 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_271 result a0)
+
+/-- `std::end`, __iterator/access.h:50 -/
+def std.end__68 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_272 result a0)
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_68 (a0 : Ptr) : M Ptr := do
@@ -86,27 +80,27 @@ def std.cend_68 (a0 : Ptr) : M Ptr := do
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_70 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_286 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_285 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
 def std.cend_70 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_288 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_287 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
-def std.cbegin_72 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_295 result a0)
+def std.cbegin_72 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_294 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
-def std.cend_72 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_297 result a0)
+def std.cend_72 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_296 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
-def std.cbegin_73 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_299 a0))
+def std.cbegin_73 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_298 result a0)
 
 /-- `std::cend`, __iterator/access.h:63 -/
-def std.cend_73 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_301 a0))
+def std.cend_73 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_300 result a0)
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_74 (result : Ptr) (a0 : Ptr) : M Unit := do
@@ -150,19 +144,19 @@ def std.cend_78 (result : Ptr) (a0 : Ptr) : M Unit := do
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_79 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_324 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_323 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
 def std.cend_79 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_326 a0))
+  return (← Std.Choice.ofContainer (call := Std.called_325 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_80 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_328 result a0)
+  Std.Choice.ofContainerInto (call := Std.called_327 result a0)
 
 /-- `std::cend`, __iterator/access.h:63 -/
 def std.cend_80 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_330 result a0)
+  Std.Choice.ofContainerInto (call := Std.called_329 result a0)
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
 def std.cbegin_81 (a0 : Ptr) : M Ptr := do
@@ -173,19 +167,35 @@ def std.cend_81 (a0 : Ptr) : M Ptr := do
   return (← Std.Choice.ofContainer (call := Std.called_334 a0))
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
-def std.cbegin_82 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_336 a0))
+def std.cbegin_82 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_336 result a0)
 
 /-- `std::end`, __iterator/access.h:50 -/
-def std.end__83 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_337 a0))
+def std.end__83 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_337 result a0)
 
 /-- `std::begin`, __iterator/access.h:40 -/
-def std.begin_84 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_339 result a0)
+def std.begin_84 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_339 a0))
 
 /-- `std::end`, __iterator/access.h:50 -/
-def std.end__84 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_341 result a0)
+def std.end__84 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_341 a0))
+
+/-- `std::begin`, __iterator/access.h:40 -/
+def std.begin_85 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_343 a0))
+
+/-- `std::end`, __iterator/access.h:50 -/
+def std.end__85 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_345 a0))
+
+/-- `std::begin`, __iterator/access.h:40 -/
+def std.begin_86 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_347 result a0)
+
+/-- `std::end`, __iterator/access.h:50 -/
+def std.end__86 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_349 result a0)
 
 end NodeProgram.Gen

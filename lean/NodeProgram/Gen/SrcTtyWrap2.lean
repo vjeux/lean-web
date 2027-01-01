@@ -18,9 +18,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_tty_wrap`, src/tty_wrap.cc:177 -/
 def register_tty_wrap : M Unit := do
-  node.node_module_register (Ptr.to 22013 0) -- :177
+  node.node_module_register (Ptr.to 22177 0) -- :177
 
 /-- `node::TTYWrap::SetRawMode`, src/tty_wrap.cc:121 -/
 def node.TTYWrap.SetRawMode (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -76,13 +78,13 @@ def node.TTYWrap.IsTTY (outside : Outside) (through : Through) (args : Ptr) : M 
     return ()
   let t7 : Int32 ← load Int32 fd -- :90
   if (!(decide (t7 ≥ (0 : Int32)))) then
-    let t8 : Bool ← load Bool (Ptr.to 22028 0)
+    let t8 : Bool ← load Bool (Ptr.to 22192 0)
     if !t8 then
-      store ((Ptr.to 22026 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22027 0)
-      store ((Ptr.to 22026 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18910 0)
-      store ((Ptr.to 22026 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22029 0)
-      store (Ptr.to 22028 0) true
-    node.Assert outside through (Ptr.to 22026 0)
+      store ((Ptr.to 22190 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22191 0)
+      store ((Ptr.to 22190 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19076 0)
+      store ((Ptr.to 22190 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22193 0)
+      store (Ptr.to 22192 0) true
+    node.Assert outside through (Ptr.to 22190 0)
     stop (.check "line 90")
   let t9 : Int32 ← load Int32 fd -- :91
   let t10 : UInt32 ← uv_guess_handle outside t9

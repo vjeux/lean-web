@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_listen`, deps/uv/src/unix/stream.c:600 -/
 def uv_listen (outside : Outside) (through : Through) (stream : Ptr) (backlog : Int32) (cb : Ptr) : M Int32 := do
   let mut stream' : Ptr := stream

@@ -32,6 +32,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CompileCacheHandler::ReadCacheFile`, src/compile_cache.cc:111 :212 -/
 def node.CompileCacheHandler.ReadCacheFile.from_212 (outside : Outside) (through : Through) (this : Ptr) (entry' : Ptr) (defer_req_cleanup : Ptr) (defer_close : Ptr) (headers : Ptr) (total_read : Ptr) (buffer : Ptr) : M Unit := do
   let t71 : UInt64 ← node.CompileCacheHandler.kCacheSizeOffset -- :212
@@ -41,7 +43,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_212 (outside : Outside) (through
   if ((cast UInt64 t73) != t74) then
     let t75 : UInt64 ← node.CompileCacheHandler.kCacheSizeOffset -- :213
     let t76 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t75
-    node.CompileCacheHandler.Debug_11 outside through this (Ptr.to 2660 0) t76 total_read
+    node.CompileCacheHandler.Debug_11 outside through this (Ptr.to 2664 0) t76 total_read
     std.unique_ptr.end_unique_ptr_95 buffer -- :216
     std.vector_unsigned_int_allocator.end_vector headers
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
@@ -59,7 +61,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_212 (outside : Outside) (through
   if (t82 != t83) then
     let t84 : UInt64 ← node.CompileCacheHandler.kCacheHashOffset -- :221
     let t85 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t84
-    node.CompileCacheHandler.Debug_12 outside through this (Ptr.to 2661 0) t85 cache_hash
+    node.CompileCacheHandler.Debug_12 outside through this (Ptr.to 2665 0) t85 cache_hash
     std.unique_ptr.end_unique_ptr_95 buffer -- :224
     std.vector_unsigned_int_allocator.end_vector headers
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
@@ -70,7 +72,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_212 (outside : Outside) (through
   let t88 : UInt64 ← load UInt64 total_read
   outside.v8.v8_ScriptCompiler_CachedData_CachedData t86 t87 (cast Int32 t88) ScriptCompiler.CachedData.BufferOwned
   std.unique_ptr_CachedData_default_delete.reset outside (entry' +ₚ at_node_CompileCacheEntry_cache) t86
-  node.CompileCacheHandler.Debug_10 outside through this (Ptr.to 2662 0) total_read -- :229
+  node.CompileCacheHandler.Debug_10 outside through this (Ptr.to 2666 0) total_read -- :229
   std.unique_ptr.end_unique_ptr_95 buffer
   std.vector_unsigned_int_allocator.end_vector headers
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
@@ -111,7 +113,7 @@ def node.CompileCacheHandler.ReadCacheFile.loop_182 (outside : Outside) (through
       let t67 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result)
       let t68 : Ptr ← uv_strerror through (cast Int32 t67)
       store t66 t68
-      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2653 0) t66
+      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2657 0) t66
       std.unique_ptr.end_unique_ptr_95 buffer -- :202
       std.vector_unsigned_int_allocator.end_vector headers
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
@@ -135,7 +137,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_155 (outside : Outside) (through
   if (t36 != t37) then
     let t38 : UInt64 ← node.CompileCacheHandler.kMagicNumberOffset -- :156
     let t39 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t38
-    node.CompileCacheHandler.Debug_13 outside through this (Ptr.to 2657 0) (Ptr.to 2615 0) t39
+    node.CompileCacheHandler.Debug_13 outside through this (Ptr.to 2661 0) (Ptr.to 2619 0) t39
     std.vector_unsigned_int_allocator.end_vector headers -- :159
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup
@@ -147,7 +149,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_155 (outside : Outside) (through
   if (t42 != t43) then
     let t44 : UInt64 ← node.CompileCacheHandler.kCodeSizeOffset -- :164
     let t45 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t44
-    node.CompileCacheHandler.Debug_12 outside through this (Ptr.to 2658 0) (entry' +ₚ at_node_CompileCacheEntry_code_size) t45
+    node.CompileCacheHandler.Debug_12 outside through this (Ptr.to 2662 0) (entry' +ₚ at_node_CompileCacheEntry_code_size) t45
     std.vector_unsigned_int_allocator.end_vector headers -- :167
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup
@@ -159,7 +161,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_155 (outside : Outside) (through
   if (t48 != t49) then
     let t50 : UInt64 ← node.CompileCacheHandler.kCodeHashOffset -- :170
     let t51 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t50
-    node.CompileCacheHandler.Debug_12 outside through this (Ptr.to 2659 0) (entry' +ₚ at_node_CompileCacheEntry_code_hash) t51
+    node.CompileCacheHandler.Debug_12 outside through this (Ptr.to 2663 0) (entry' +ₚ at_node_CompileCacheEntry_code_hash) t51
     std.vector_unsigned_int_allocator.end_vector headers -- :173
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup
@@ -184,7 +186,7 @@ def node.CompileCacheHandler.ReadCacheFile (outside : Outside) (through : Throug
   let t1 : Ptr ← alloc 8 -- :112
   let t2 : Ptr ← node.CompileCacheEntry.type_name outside through entry'
   store t1 t2
-  node.CompileCacheHandler.Debug_18 outside through this (Ptr.to 2652 0) (entry' +ₚ at_node_CompileCacheEntry_cache_filename) t1 (entry' +ₚ at_node_CompileCacheEntry_source_filename)
+  node.CompileCacheHandler.Debug_18 outside through this (Ptr.to 2656 0) (entry' +ₚ at_node_CompileCacheEntry_cache_filename) t1 (entry' +ₚ at_node_CompileCacheEntry_source_filename)
   let req : Ptr ← alloc size_of_uv_fs_s -- :117
   let defer_req_cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_10 -- :118
   let t3 : Ptr ← alloc size_of_node_CompileCacheHandler_ReadCacheFile
@@ -200,7 +202,7 @@ def node.CompileCacheHandler.ReadCacheFile (outside : Outside) (through : Throug
     let t8 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result)
     let t9 : Ptr ← uv_strerror through (cast Int32 t8)
     store t7 t9
-    node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2653 0) t7
+    node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2657 0) t7
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup -- :124
     return ()
   uv_fs_req_cleanup outside through req -- :126
@@ -221,7 +223,7 @@ def node.CompileCacheHandler.ReadCacheFile (outside : Outside) (through : Throug
   let t15 : Int32 ← load Int32 r -- :139
   let t16 : UInt64 ← load UInt64 (headers_buf +ₚ at_uv_buf_t_len)
   if (t15 != (cast Int32 t16)) then
-    node.CompileCacheHandler.Debug_16 outside through this (Ptr.to 2654 0) r -- :140
+    node.CompileCacheHandler.Debug_16 outside through this (Ptr.to 2658 0) r -- :140
     let t17 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result) -- :141
     let mut t19 : Bool := (decide (t17 < (cast Int64 (0 : Int32))))
     if t19 then
@@ -233,7 +235,7 @@ def node.CompileCacheHandler.ReadCacheFile (outside : Outside) (through : Throug
       let t22 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result)
       let t23 : Ptr ← uv_strerror through (cast Int32 t22)
       store t21 t23
-      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2655 0) t21
+      node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2659 0) t21
     node.CompileCacheHandler.Debug_15 outside through this (Ptr.to 280 0) -- :144
     std.vector_unsigned_int_allocator.end_vector headers -- :145
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
@@ -249,7 +251,7 @@ def node.CompileCacheHandler.ReadCacheFile (outside : Outside) (through : Throug
   let t31 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t30
   let t32 : UInt64 ← node.CompileCacheHandler.kCacheHashOffset
   let t33 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t32
-  node.CompileCacheHandler.Debug_14 outside through this (Ptr.to 2656 0) t25 t27 t29 t31 t33
+  node.CompileCacheHandler.Debug_14 outside through this (Ptr.to 2660 0) t25 t27 t29 t31 t33
   let from_155 : Unit ← node.CompileCacheHandler.ReadCacheFile.from_155 outside through this entry' req defer_req_cleanup file defer_close headers headers_buf -- :155
   return from_155
 

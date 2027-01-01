@@ -22,24 +22,26 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::performance::CreateELDHistogram::::operator()`, src/node_perf.cc:351 :359 -/
 def performance.CreateELDHistogram.operatorCall.from_359 (outside : Outside) (through : Through) (histogram : Ptr) : M Unit := do
-  let t43 : Bool ← load Bool (Ptr.to 17027 0) -- :359
+  let t43 : Bool ← load Bool (Ptr.to 17193 0) -- :359
   if !t43 then
-    std.atomic_long.atomic_241 (Ptr.to 17026 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17027 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17192 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17193 0) true
   let mut trace_event_unique_category_group_enabled360 : Ptr := (default : Ptr)
   let t44 : UInt32 ← std.memory_order_seq_cst_37
-  let t45 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17026 0) t44
+  let t45 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17192 0) t44
   let t46 : Ptr := (pointerOf (cast UInt64 t45))
   trace_event_unique_category_group_enabled360 := t46
   if (!(trace_event_unique_category_group_enabled360 != Ptr.null)) then
-    let t47 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17020 0)
+    let t47 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17186 0)
     let t48 : Ptr := t47
     trace_event_unique_category_group_enabled360 := t48
     let t49 : UInt64 ← numberOf trace_event_unique_category_group_enabled360
     let t50 : UInt32 ← std.memory_order_seq_cst_37
-    std.atomic_base_long_0.store__57 (Ptr.to 17026 0) (cast Int64 t49) t50
+    std.atomic_base_long_0.store__57 (Ptr.to 17192 0) (cast Int64 t49) t50
   let t51 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled360
   if (isTrue ((cast Int32 t51) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t52 : UInt64 ← node.tracing.kNoId_26
@@ -48,23 +50,23 @@ def performance.CreateELDHistogram.operatorCall.from_359 (outside : Outside) (th
     let t55 : Double ← node.Histogram.Mean outside through histogram
     let t56 : Int32 ← (Double.toWhole t55 : M Int32)
     store t54 t56
-    let t57 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled360 (Ptr.to 9795 0) Ptr.null t52 t53 (cast UInt32 (0 : Int32)) (Ptr.to 2594 0) t54
-  let t58 : Bool ← load Bool (Ptr.to 17029 0) -- :361
+    let t57 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled360 (Ptr.to 9799 0) Ptr.null t52 t53 (cast UInt32 (0 : Int32)) (Ptr.to 2598 0) t54
+  let t58 : Bool ← load Bool (Ptr.to 17195 0) -- :361
   if !t58 then
-    std.atomic_long.atomic_241 (Ptr.to 17028 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17029 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17194 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17195 0) true
   let mut trace_event_unique_category_group_enabled362 : Ptr := (default : Ptr)
   let t59 : UInt32 ← std.memory_order_seq_cst_37
-  let t60 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17028 0) t59
+  let t60 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17194 0) t59
   let t61 : Ptr := (pointerOf (cast UInt64 t60))
   trace_event_unique_category_group_enabled362 := t61
   if (!(trace_event_unique_category_group_enabled362 != Ptr.null)) then
-    let t62 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17020 0)
+    let t62 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17186 0)
     let t63 : Ptr := t62
     trace_event_unique_category_group_enabled362 := t63
     let t64 : UInt64 ← numberOf trace_event_unique_category_group_enabled362
     let t65 : UInt32 ← std.memory_order_seq_cst_37
-    std.atomic_base_long_0.store__57 (Ptr.to 17028 0) (cast Int64 t64) t65
+    std.atomic_base_long_0.store__57 (Ptr.to 17194 0) (cast Int64 t64) t65
   let t66 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled362
   if (isTrue ((cast Int32 t66) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t67 : UInt64 ← node.tracing.kNoId_26
@@ -73,52 +75,52 @@ def performance.CreateELDHistogram.operatorCall.from_359 (outside : Outside) (th
     let t70 : Double ← node.Histogram.Stddev outside through histogram
     let t71 : Int32 ← (Double.toWhole t70 : M Int32)
     store t69 t71
-    let t72 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled362 (Ptr.to 9796 0) Ptr.null t67 t68 (cast UInt32 (0 : Int32)) (Ptr.to 2594 0) t69
+    let t72 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled362 (Ptr.to 9800 0) Ptr.null t67 t68 (cast UInt32 (0 : Int32)) (Ptr.to 2598 0) t69
   return ()
 
 /-- `node::performance::CreateELDHistogram::::operator()`, src/node_perf.cc:351 -/
 def performance.CreateELDHistogram.operatorCall (outside : Outside) (through : Through) (this : Ptr) (histogram : Ptr) : M Unit := do
   let t1 : UInt64 ← node.Histogram.RecordDelta outside through histogram -- :352
   let mut delta : UInt64 := t1
-  let t2 : Bool ← load Bool (Ptr.to 17019 0) -- :353
+  let t2 : Bool ← load Bool (Ptr.to 17185 0) -- :353
   if !t2 then
-    std.atomic_long.atomic_241 (Ptr.to 17018 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17019 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17184 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17185 0) true
   let mut trace_event_unique_category_group_enabled354 : Ptr := (default : Ptr)
   let t3 : UInt32 ← std.memory_order_seq_cst_37
-  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17018 0) t3
+  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17184 0) t3
   let t5 : Ptr := (pointerOf (cast UInt64 t4))
   trace_event_unique_category_group_enabled354 := t5
   if (!(trace_event_unique_category_group_enabled354 != Ptr.null)) then
-    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17020 0)
+    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17186 0)
     let t7 : Ptr := t6
     trace_event_unique_category_group_enabled354 := t7
     let t8 : UInt64 ← numberOf trace_event_unique_category_group_enabled354
     let t9 : UInt32 ← std.memory_order_seq_cst_37
-    std.atomic_base_long_0.store__57 (Ptr.to 17018 0) (cast Int64 t8) t9
+    std.atomic_base_long_0.store__57 (Ptr.to 17184 0) (cast Int64 t8) t9
   let t10 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled354
   if (isTrue ((cast Int32 t10) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t11 : UInt64 ← node.tracing.kNoId_26
     let t12 : UInt64 ← node.tracing.kNoId_26
     let t13 : Ptr ← alloc 4
     store t13 (cast Int32 delta)
-    let t14 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled354 (Ptr.to 17021 0) Ptr.null t11 t12 (cast UInt32 (0 : Int32)) (Ptr.to 2594 0) t13
-  let t15 : Bool ← load Bool (Ptr.to 17023 0) -- :355
+    let t14 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled354 (Ptr.to 17187 0) Ptr.null t11 t12 (cast UInt32 (0 : Int32)) (Ptr.to 2598 0) t13
+  let t15 : Bool ← load Bool (Ptr.to 17189 0) -- :355
   if !t15 then
-    std.atomic_long.atomic_241 (Ptr.to 17022 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17023 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17188 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17189 0) true
   let mut trace_event_unique_category_group_enabled356 : Ptr := (default : Ptr)
   let t16 : UInt32 ← std.memory_order_seq_cst_37
-  let t17 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17022 0) t16
+  let t17 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17188 0) t16
   let t18 : Ptr := (pointerOf (cast UInt64 t17))
   trace_event_unique_category_group_enabled356 := t18
   if (!(trace_event_unique_category_group_enabled356 != Ptr.null)) then
-    let t19 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17020 0)
+    let t19 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17186 0)
     let t20 : Ptr := t19
     trace_event_unique_category_group_enabled356 := t20
     let t21 : UInt64 ← numberOf trace_event_unique_category_group_enabled356
     let t22 : UInt32 ← std.memory_order_seq_cst_37
-    std.atomic_base_long_0.store__57 (Ptr.to 17022 0) (cast Int64 t21) t22
+    std.atomic_base_long_0.store__57 (Ptr.to 17188 0) (cast Int64 t21) t22
   let t23 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled356
   if (isTrue ((cast Int32 t23) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t24 : UInt64 ← node.tracing.kNoId_26
@@ -126,23 +128,23 @@ def performance.CreateELDHistogram.operatorCall (outside : Outside) (through : T
     let t26 : Ptr ← alloc 4
     let t27 : Int64 ← node.Histogram.Min outside histogram
     store t26 (cast Int32 t27)
-    let t28 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled356 (Ptr.to 9794 0) Ptr.null t24 t25 (cast UInt32 (0 : Int32)) (Ptr.to 2594 0) t26
-  let t29 : Bool ← load Bool (Ptr.to 17025 0) -- :357
+    let t28 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled356 (Ptr.to 9798 0) Ptr.null t24 t25 (cast UInt32 (0 : Int32)) (Ptr.to 2598 0) t26
+  let t29 : Bool ← load Bool (Ptr.to 17191 0) -- :357
   if !t29 then
-    std.atomic_long.atomic_241 (Ptr.to 17024 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17025 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17190 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17191 0) true
   let mut trace_event_unique_category_group_enabled358 : Ptr := (default : Ptr)
   let t30 : UInt32 ← std.memory_order_seq_cst_37
-  let t31 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17024 0) t30
+  let t31 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17190 0) t30
   let t32 : Ptr := (pointerOf (cast UInt64 t31))
   trace_event_unique_category_group_enabled358 := t32
   if (!(trace_event_unique_category_group_enabled358 != Ptr.null)) then
-    let t33 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17020 0)
+    let t33 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17186 0)
     let t34 : Ptr := t33
     trace_event_unique_category_group_enabled358 := t34
     let t35 : UInt64 ← numberOf trace_event_unique_category_group_enabled358
     let t36 : UInt32 ← std.memory_order_seq_cst_37
-    std.atomic_base_long_0.store__57 (Ptr.to 17024 0) (cast Int64 t35) t36
+    std.atomic_base_long_0.store__57 (Ptr.to 17190 0) (cast Int64 t35) t36
   let t37 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled358
   if (isTrue ((cast Int32 t37) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t38 : UInt64 ← node.tracing.kNoId_26
@@ -150,7 +152,7 @@ def performance.CreateELDHistogram.operatorCall (outside : Outside) (through : T
     let t40 : Ptr ← alloc 4
     let t41 : Int64 ← node.Histogram.Max outside histogram
     store t40 (cast Int32 t41)
-    let t42 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled358 (Ptr.to 414 0) Ptr.null t38 t39 (cast UInt32 (0 : Int32)) (Ptr.to 2594 0) t40
+    let t42 : UInt64 ← node.tracing.AddTraceEvent_10 through (67 : Int8) trace_event_unique_category_group_enabled358 (Ptr.to 414 0) Ptr.null t38 t39 (cast UInt32 (0 : Int32)) (Ptr.to 2598 0) t40
   let from_359 : Unit ← performance.CreateELDHistogram.operatorCall.from_359 outside through histogram -- :359
   return from_359
 
@@ -175,14 +177,14 @@ def node.performance.ReconcileGarbageCollectionTracking (outside : Outside) (thr
     let t5 : UInt16 := (cast UInt16 (0 : Int32)) -- :264
     store (state +ₚ at_performance_PerformanceState_current_gc_type) t5
     let t6 : Ptr ← node.Environment.isolate env' -- :265
-    outside.v8.v8_Isolate_AddGCPrologueCallback t6 (Ptr.code 1606) env' v8.kGCTypeAll
+    outside.v8.v8_Isolate_AddGCPrologueCallback t6 (Ptr.code 1639) env' v8.kGCTypeAll
     let t7 : Ptr ← node.Environment.isolate env' -- :267
-    outside.v8.v8_Isolate_AddGCEpilogueCallback t7 (Ptr.code 1607) env' v8.kGCTypeAll
-    node.Environment.AddCleanupHook outside through env' (Ptr.code 1608) env' -- :269
+    outside.v8.v8_Isolate_AddGCEpilogueCallback t7 (Ptr.code 1640) env' v8.kGCTypeAll
+    node.Environment.AddCleanupHook outside through env' (Ptr.code 1641) env' -- :269
     let t8 : Bool := true -- :270
     store (state +ₚ at_performance_PerformanceState_gc_tracking_installed) t8
   else
-    node.Environment.RemoveCleanupHook env' (Ptr.code 1608) env' -- :272
+    node.Environment.RemoveCleanupHook env' (Ptr.code 1641) env' -- :272
     node.performance.GarbageCollectionCleanupHook outside env' -- :273
 
 /-- `node::performance::UpdateGarbageCollectionTracking`, src/node_perf.cc:277 -/

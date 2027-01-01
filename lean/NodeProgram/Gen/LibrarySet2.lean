@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::set::~set`, set:712 -/
 def std.set.end_set (through : Through) (this : Ptr) : M Unit := do
   Std.Sorted.finish (value_type := element_ncrypto_X509Pointer through) this
@@ -40,38 +42,38 @@ def std.set_pair_less_allocator.insert_767 (result : Ptr) (this : Ptr) (a0 : Ptr
 
 /-- `std::set::emplace`, set:736 -/
 def std.set_string_less_allocator.emplace (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Sorted.emplace (value_type := element_std_basic_string_char_char_traits_allocator_69) (Compare := Std.StringOf.less 1) (make := fun p => discard (std.construct_at_147 p a0)) result this
+  Std.Sorted.emplace (value_type := element_std_basic_string_char_char_traits_allocator_71) (Compare := Std.StringOf.less 1) (make := fun p => discard (std.construct_at_147 p a0)) result this
 
 /-- `std::set::~set`, set:712 -/
 def std.set_string_less_allocator.end_set_3 (this : Ptr) : M Unit := do
-  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_143) this
+  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_145) this
 
 /-- `std::set::insert`, set:751 -/
 def std.set_string_less_allocator.insert_751 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Sorted.insertRange (value_type := element_std_basic_string_char_char_traits_allocator_143) (Compare := Std.StringOf.less 1) (InputIterator := Std.Range.same Std.SortedIterator.steps.places (element_std_basic_string_char_char_traits_allocator_143)) this a0 a1
+  Std.Sorted.insertRange (value_type := element_std_basic_string_char_char_traits_allocator_145) (Compare := Std.StringOf.less 1) (InputIterator := Std.Range.same Std.SortedIterator.steps.places (element_std_basic_string_char_char_traits_allocator_145)) this a0 a1
 
 /-- `std::multiset::multiset`, set:1126 -/
 def std.multiset_string_less_allocator.multiset_1126 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Sorted.ofTable (value_type := element_std_basic_string_char_char_traits_allocator_143) this a0
+  Std.Sorted.ofTable (value_type := element_std_basic_string_char_char_traits_allocator_145) this a0
 
 /-- `std::multiset::operator=`, set:1132 -/
 def std.multiset_string_less_allocator.operatorIs_1132 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Sorted.assignMulti (value_type := element_std_basic_string_char_char_traits_allocator_143) this a0)
+  return (← Std.Sorted.assignMulti (value_type := element_std_basic_string_char_char_traits_allocator_145) this a0)
 
 /-- `std::multiset::operator=`, set:1171 -/
 def std.multiset_string_less_allocator.operatorIs_1171 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Sorted.assignMultiMoved (value_type := element_std_basic_string_char_char_traits_allocator_143) this a0)
+  return (← Std.Sorted.assignMultiMoved (value_type := element_std_basic_string_char_char_traits_allocator_145) this a0)
 
 /-- `std::multiset::~multiset`, set:1177 -/
 def std.multiset_string_less_allocator.end_multiset (this : Ptr) : M Unit := do
-  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_143) this
+  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_145) this
 
 /-- `std::multiset::erase`, set:1241 -/
 def std.multiset_string_less_allocator.erase_1241 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Sorted.erase (value_type := element_std_basic_string_char_char_traits_allocator_143) (Compare := Std.StringOf.less 1) result this a0
+  Std.Sorted.erase (value_type := element_std_basic_string_char_char_traits_allocator_145) (Compare := Std.StringOf.less 1) result this a0
 
 /-- `std::multiset::insert`, set:1216 -/
 def std.multiset_string_less_allocator.insert_1216 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Sorted.insertRangeMulti (value_type := element_std_basic_string_char_char_traits_allocator_143) (Compare := Std.StringOf.less 1) (InputIterator := Std.Range.same Std.SortedIterator.steps.places (element_std_basic_string_char_char_traits_allocator_143)) this a0 a1
+  Std.Sorted.insertRangeMulti (value_type := element_std_basic_string_char_char_traits_allocator_145) (Compare := Std.StringOf.less 1) (InputIterator := Std.Range.same Std.SortedIterator.steps.places (element_std_basic_string_char_char_traits_allocator_145)) this a0 a1
 
 end NodeProgram.Gen

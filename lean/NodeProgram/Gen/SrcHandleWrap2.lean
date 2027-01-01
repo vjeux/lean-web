@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HandleWrap::GetConstructorTemplate`, src/handle_wrap.cc:162 :166 -/
 def node.HandleWrap.GetConstructorTemplate_162.part_166 (outside : Outside) (through : Through) (result : Ptr) (isolate_data' : Ptr) : M Unit := do
   let t2 : Ptr ← node.IsolateData.isolate isolate_data' -- :166
@@ -34,7 +36,7 @@ def node.HandleWrap.GetConstructorTemplate_162.part_166 (outside : Outside) (thr
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :168
   let t7 : Ptr ← alloc size_of_v8_Local_String
   let t8 : Ptr ← node.IsolateData.isolate isolate_data'
-  node.FIXED_ONE_BYTE_STRING_12 outside through t7 t8 (Ptr.to 9474 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t7 t8 (Ptr.to 9478 0)
   outside.v8.v8_FunctionTemplate_SetClassName t6 t7
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :170
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
@@ -43,22 +45,22 @@ def node.HandleWrap.GetConstructorTemplate_162.part_166 (outside : Outside) (thr
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :171
   v8.Local_FunctionTemplate.Local_360 t11 result
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 3874 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 3878 0)
   node.SetProtoMethod outside isolate t11 t12 (Ptr.code 682)
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :172
   v8.Local_FunctionTemplate.Local_360 t13 result
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9475 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9479 0)
   node.SetProtoMethodNoSideEffect outside isolate t13 t14 (Ptr.code 683)
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :173
   v8.Local_FunctionTemplate.Local_360 t15 result
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 9476 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 9480 0)
   node.SetProtoMethod outside isolate t15 t16 (Ptr.code 684)
   let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :174
   v8.Local_FunctionTemplate.Local_360 t17 result
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9477 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9481 0)
   node.SetProtoMethod outside isolate t17 t18 (Ptr.code 685)
   let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :175
   v8.Local_FunctionTemplate.Local_360 t19 result

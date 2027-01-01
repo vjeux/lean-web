@@ -14,15 +14,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObjectList::BaseObjectList`, src/base_object.h:239 -/
 def node.BaseObjectList.BaseObjectList_239 (this : Ptr) : M Unit := do
   node.ListHead.ListHead_272_5 this
   node.MemoryRetainer.MemoryRetainer_123 (this +ₚ 16)
-  store (this +ₚ 16) (Ptr.code 2477)
+  store (this +ₚ 16) (Ptr.code 2510)
 
 /-- `node::BaseObjectList::~BaseObjectList`, src/base_object.h:239 -/
 def node.BaseObjectList.end_BaseObjectList (this : Ptr) : M Unit := do
-  store (this +ₚ 16) (Ptr.code 2477)
+  store (this +ₚ 16) (Ptr.code 2510)
   node.MemoryRetainer.end_MemoryRetainer (this +ₚ 16) -- :239
   node.ListHead.end_ListHead this
 

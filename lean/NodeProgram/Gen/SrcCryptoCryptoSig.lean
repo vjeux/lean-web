@@ -29,6 +29,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Sign::RegisterExternalReferences`, src/crypto/crypto_sig.cc:385 -/
 def crypto.Sign.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -66,13 +68,13 @@ def crypto.SignTraits.EncodeOutput (outside : Outside) (through : Through) (resu
     outside.v8.v8_Boolean_New t4 t5 ((cast Int32 t8) == (1 : Int32))
     v8.MaybeLocal_Value.MaybeLocal_745_8 result t4
     return ()
-  let t9 : Bool ← load Bool (Ptr.to 6078 0) -- :867
+  let t9 : Bool ← load Bool (Ptr.to 6082 0) -- :867
   if !t9 then
-    store ((Ptr.to 6076 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6077 0)
-    store ((Ptr.to 6076 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 6076 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6079 0)
-    store (Ptr.to 6078 0) true
-  node.Assert outside through (Ptr.to 6076 0)
+    store ((Ptr.to 6080 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6081 0)
+    store ((Ptr.to 6080 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 6080 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6083 0)
+    store (Ptr.to 6082 0) true
+  node.Assert outside through (Ptr.to 6080 0)
   stop (.check "line 867")
 
 /-- `node::crypto::SignTraits::DeriveBits::::operator()`, src/crypto/crypto_sig.cc:758 -/
@@ -105,13 +107,13 @@ def SignTraits.DeriveBits.operatorCall (outside : Outside) (through : Through) (
     else if t11 == (1 : Int32) then
       ncrypto.EVPMDCtxPointer.verifyInit outside result t3 t4 (t2 +ₚ at_crypto_SignConfiguration_digest) -- :776
       return ()
-  let t12 : Bool ← load Bool (Ptr.to 6082 0) -- :779
+  let t12 : Bool ← load Bool (Ptr.to 6086 0) -- :779
   if !t12 then
-    store ((Ptr.to 6080 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6081 0)
-    store ((Ptr.to 6080 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 6080 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6083 0)
-    store (Ptr.to 6082 0) true
-  node.Assert outside through (Ptr.to 6080 0)
+    store ((Ptr.to 6084 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6085 0)
+    store ((Ptr.to 6084 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 6084 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6087 0)
+    store (Ptr.to 6086 0) true
+  node.Assert outside through (Ptr.to 6084 0)
   stop (.check "line 779")
 
 /-- `node::crypto::(anonymous namespace)::GetDSASigEncFromJS`, src/crypto/crypto_sig.cc:65 -/
@@ -119,13 +121,13 @@ def crypto.unnamed.GetDSASigEncFromJS (outside : Outside) (through : Through) (v
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore val -- :66
   let t2 : Bool ← outside.v8.v8_Value_IsInt32 t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 6143 0)
+    let t3 : Bool ← load Bool (Ptr.to 6147 0)
     if !t3 then
-      store ((Ptr.to 6140 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6141 0)
-      store ((Ptr.to 6140 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6142 0)
-      store ((Ptr.to 6140 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6144 0)
-      store (Ptr.to 6143 0) true
-    node.Assert outside through (Ptr.to 6140 0)
+      store ((Ptr.to 6144 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6145 0)
+      store ((Ptr.to 6144 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6146 0)
+      store ((Ptr.to 6144 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6148 0)
+      store (Ptr.to 6147 0) true
+    node.Assert outside through (Ptr.to 6144 0)
     stop (.check "line 66")
   let t4 : Ptr ← alloc size_of_v8_Local_Int32 -- :67
   v8.Local_Value.As_5 t4 val
@@ -145,13 +147,13 @@ def crypto.unnamed.GetSaltLenFromJS.part_59 (outside : Outside) (through : Throu
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore val -- :59
   let t4 : Bool ← outside.v8.v8_Value_IsInt32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 6147 0)
+    let t5 : Bool ← load Bool (Ptr.to 6151 0)
     if !t5 then
-      store ((Ptr.to 6145 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6146 0)
-      store ((Ptr.to 6145 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6142 0)
-      store ((Ptr.to 6145 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6148 0)
-      store (Ptr.to 6147 0) true
-    node.Assert outside through (Ptr.to 6145 0)
+      store ((Ptr.to 6149 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6150 0)
+      store ((Ptr.to 6149 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6146 0)
+      store ((Ptr.to 6149 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6152 0)
+      store (Ptr.to 6151 0) true
+    node.Assert outside through (Ptr.to 6149 0)
     stop (.check "line 59")
   let t6 : Ptr ← alloc size_of_std_optional_int -- :60
   let t7 : Ptr ← alloc 4
@@ -177,25 +179,25 @@ def crypto.unnamed.GetSaltLenFromJS (outside : Outside) (through : Through) (res
 def crypto.unnamed.CheckThrow.part_221 (outside : Outside) (through : Through) (env' : Ptr) (scope : Ptr) (t7 : Int32) : M (Option Unit) := do
   if t7 == (4 : Int32) then
     let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :221
-    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6111 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6115 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t9
     outside.v8.v8_HandleScope_end_HandleScope scope
     return some ()
   else if t7 == (5 : Int32) then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :224
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6112 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6116 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t10
     outside.v8.v8_HandleScope_end_HandleScope scope
     return some ()
   else if t7 == (6 : Int32) then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :227
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6113 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6117 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t11
     outside.v8.v8_HandleScope_end_HandleScope scope
     return some ()
   else
     let t12 : Ptr ← node.GetAbortHandler -- :230
-    through.byPointer_Ptr_Ptr_Unit t12 (Ptr.to 6114 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t12 (Ptr.to 6118 0) Ptr.null
     stop (.check "line 230")
   return none
 
@@ -222,7 +224,7 @@ def crypto.SignBase.SignBase_345 (outside : Outside) (through : Through) (this :
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2646)
+  store this (Ptr.code 2679)
   ncrypto.EVPMDCtxPointer.EVPMDCtxPointer_8076 through (this +ₚ at_crypto_SignBase_mdctx)
   node.BaseObject.MakeWeak outside through this -- :347
 
@@ -232,7 +234,7 @@ def crypto.Verify.Verify_482 (outside : Outside) (through : Through) (this : Ptr
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   crypto.SignBase.SignBase_345 outside through this env' t1
-  store this (Ptr.code 2644)
+  store this (Ptr.code 2677)
 
 /-- `node::crypto::Verify::New`, src/crypto/crypto_sig.cc:504 -/
 def crypto.Verify.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -261,17 +263,17 @@ def crypto.Verify.Initialize (outside : Outside) (through : Through) (env : Ptr)
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :490
   v8.Local_FunctionTemplate.Local_360 t6 t'
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 1315 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 1319 0)
   node.SetProtoMethod outside isolate t6 t7 (Ptr.code 407)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :491
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3484 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3488 0)
   node.SetProtoMethod outside isolate t8 t9 (Ptr.code 408)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :492
   v8.Local_FunctionTemplate.Local_360 t10 t'
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6091 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6095 0)
   node.SetProtoMethod outside isolate t10 t11 (Ptr.code 409)
   let t12 : Ptr ← alloc size_of_v8_Local_Context -- :494
   node.Environment.context through t12 env'
@@ -279,7 +281,7 @@ def crypto.Verify.Initialize (outside : Outside) (through : Through) (env : Ptr)
   v8.Local_Object.Local_360 t13 target
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t14 t'
-  node.SetConstructorFunction_4 outside t12 t13 (Ptr.to 6092 0) t14 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t12 t13 (Ptr.to 6096 0) t14 node.SetConstructorFunctionFlag.SET_CLASS_NAME
 
 /-- `node::crypto::Sign::SignUpdate::::operator void (*)(node::crypto::Sign *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_sig.cc:408 -/
 def Sign.SignUpdate.operator_void_CallStarCallnode__crypto__Sign_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
@@ -291,7 +293,7 @@ def crypto.Sign.Sign_354 (outside : Outside) (through : Through) (this : Ptr) (e
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   crypto.SignBase.SignBase_345 outside through this env' t1
-  store this (Ptr.code 2645)
+  store this (Ptr.code 2678)
 
 /-- `node::crypto::Sign::New`, src/crypto/crypto_sig.cc:393 -/
 def crypto.Sign.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -309,7 +311,7 @@ def crypto.Sign.Initialize.from_382 (outside : Outside) (target : Ptr) : M Unit 
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'4 isolate'5 (Ptr.to 6102 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'4 isolate'5 (Ptr.to 6106 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole (6 : Int32))
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -336,7 +338,7 @@ def crypto.Sign.Initialize.from_379 (outside : Outside) (target : Ptr) (kSignJob
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_2 outside constant_name' isolate'2 (Ptr.to 6101 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_2 outside constant_name' isolate'2 (Ptr.to 6105 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole kSignJobModeVerify)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -359,7 +361,7 @@ def crypto.Sign.Initialize.from_379 (outside : Outside) (target : Ptr) (kSignJob
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_15 outside constant_name'2 isolate'3 (Ptr.to 4987 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_15 outside constant_name'2 isolate'3 (Ptr.to 4991 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole kSigEncDER)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -382,7 +384,7 @@ def crypto.Sign.Initialize.from_379 (outside : Outside) (target : Ptr) (kSignJob
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'4
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'4 (Ptr.to 4988 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'4 (Ptr.to 4992 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole kSigEncP1363)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

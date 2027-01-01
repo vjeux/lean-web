@@ -24,6 +24,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KEMEncapsulateJob::Initialize`, src/crypto/crypto_kem.cc:98 -/
 def crypto.KEMEncapsulateJob.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -47,7 +49,7 @@ def node.crypto.InitializeKEM (outside : Outside) (through : Through) (env : Ptr
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name isolate (Ptr.to 4759 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name isolate (Ptr.to 4763 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole kKEMEncapsulate)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -70,7 +72,7 @@ def node.crypto.InitializeKEM (outside : Outside) (through : Through) (env : Ptr
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name' isolate' (Ptr.to 4760 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name' isolate' (Ptr.to 4764 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole kKEMDecapsulate)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -112,7 +114,7 @@ def crypto.unnamed.DoKEMDecapsulate (outside : Outside) (through : Through) (env
   let t3 : Bool ← ncrypto.DataPointer.operator_bool shared_key -- :55
   if (!t3) then
     crypto.CryptoErrorStore.Insert outside through errors'2 crypto.NodeCryptoError.DECAPSULATION_FAILED -- :56
-    crypto.CryptoErrorStore.SetNodeErrorCode errors'2 (Ptr.to 3199 0) -- :57
+    crypto.CryptoErrorStore.SetNodeErrorCode errors'2 (Ptr.to 3203 0) -- :57
     let t4 : Bool := false -- :58
     ncrypto.DataPointer.end_DataPointer outside shared_key
     return t4
@@ -169,7 +171,7 @@ def crypto.KEMEncapsulateJob.DoThreadPoolWork (outside : Outside) (through : Thr
     let t15 : Ptr ← crypto.CryptoJob_KEMEncapsulateTraits.errors this -- :126
     let mut errors' : Ptr := t15
     crypto.CryptoErrorStore.Insert outside through errors' crypto.NodeCryptoError.ENCAPSULATION_FAILED -- :127
-    crypto.CryptoErrorStore.SetNodeErrorCode errors' (Ptr.to 3199 0) -- :128
+    crypto.CryptoErrorStore.SetNodeErrorCode errors' (Ptr.to 3203 0) -- :128
   std.optional_EncapsulateResult.end_optional outside result'
   ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
 

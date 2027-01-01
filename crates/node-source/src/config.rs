@@ -69,9 +69,24 @@ pub const SOURCES: &[&str] = &[
     "deps/ncrypto/engine.cc",
 ];
 
-/// The files of `src/` that are not compiled here, by their beginnings: the headers of the inspector are made of `deps/inspector_protocol` by a program in Python, what writes a single
-/// executable needs all of LIEF's and postject's, and in the release a snapshot stands in the place of the stub.
-const NOT_COMPILED: &[&str] = &["src/inspector", "src/node_sea_bin.cc", "src/node_snapshot_stub.cc"];
+/// The files of `src/` that are not compiled here, by their beginnings: the inspector itself, whose protocol is made of `deps/inspector_protocol` by a program in Python, what writes a single executable needs
+/// all of LIEF's and postject's, and in the release a snapshot stands in the place of the stub. The two bindings of the inspector and its profiler are compiled: each program asks for the first one when it has
+/// made `console`, and what they call of the inspector is somebody else's.
+const NOT_COMPILED: &[&str] = &[
+    "src/inspector/",
+    "src/inspector_agent.cc",
+    "src/inspector_io.cc",
+    "src/inspector_socket.cc",
+    "src/inspector_socket_server.cc",
+    "src/node_sea_bin.cc",
+    "src/node_snapshot_stub.cc",
+];
+
+/// What the headers that `deps/inspector_protocol` makes have for the bindings of the inspector: the name of a text, as `src/inspector/node_string.h` has it.
+pub const PROTOCOL: (&str, &str) = (
+    "node/inspector/protocol/Protocol.h",
+    "#pragma once\n#include <string>\n#include \"v8-inspector.h\"\nnamespace node::inspector::protocol {\nusing String = std::string;\n}\n",
+);
 
 pub fn is_compiled(name: &str) -> bool {
     !is_left_out(name) && !NOT_COMPILED.iter().any(|start| name.starts_with(start))
@@ -196,18 +211,7 @@ pub const OF_OTHERS: &[Owner] = &[
     owner("ada", &["ada", "tl"], &[]),
     owner("simdjson", &["simdjson"], &[]),
     owner("simdutf", &["simdutf"], &[]),
-    owner(
-        "Node's inspector",
-        &[
-            "node::inspector",
-            "node::profiler",
-            "_register_inspector",
-            "_register_profiler",
-            "_register_external_reference_inspector",
-            "_register_external_reference_profiler",
-        ],
-        &[],
-    ),
+    owner("Node's inspector", &["node::inspector"], &[]),
     owner(
         "Node's single executables",
         &[
@@ -316,6 +320,48 @@ pub const PAUSES: &[(&str, &str, &str)] = &[(
     "deps/uv/src/unix/async.c",
     "#if defined(__i386__) || defined(__x86_64__)\n  __asm__ __volatile__ (\"rep; nop\" ::: \"memory\");",
 )];
+
+/// A function that saves a pointer which nobody may have written yet, and puts it back, whatever it is. C++ gives a read of such a pointer no meaning.
+pub struct PutBack {
+    pub name: &'static str,
+    pub file: &'static str,
+    /// How its definition begins.
+    pub begins: &'static str,
+    /// The place in Lean of what it saves.
+    pub place: &'static str,
+    /// The place where it has it in the meantime, when that is a part of an object, from which a lambda puts it back.
+    pub kept: Option<&'static str>,
+    /// Where it has it in the meantime.
+    pub saved: &'static str,
+    /// What it does with it.
+    pub steps: &'static [&'static str],
+}
+
+pub const PUT_BACK: &[PutBack] = &[
+    PutBack {
+        name: "uv_loop_init",
+        file: "deps/uv/src/unix/loop.c",
+        begins: "int uv_loop_init(",
+        place: "at_uv_loop_s_data",
+        kept: None,
+        saved: "saved_data",
+        steps: &[
+            "  saved_data = loop->data;\n  memset(loop, 0, sizeof(*loop));\n  loop->data = saved_data;\n",
+        ],
+    },
+    PutBack {
+        name: "CloseHandle",
+        file: "src/env-inl.h",
+        begins: "inline void Environment::CloseHandle(",
+        place: "at_uv_handle_s_data",
+        kept: Some("at_CloseHandle_CloseData_original_data"),
+        saved: "original_data",
+        steps: &[
+            "  handle->data = new CloseData { this, callback, handle->data };\n",
+            "    handle->data = data->original_data;\n",
+        ],
+    },
+];
 
 /// The libraries whose functions are Lean functions by themselves as well, each made from its C and compared with that (spec 021 FR25): what they do is in no standard.
 pub const LIBRARIES: &[Library] = &[

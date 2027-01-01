@@ -12,19 +12,21 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Dotenv::ParsePath::::operator()`, src/node_dotenv.cc:328 -/
 def Dotenv.ParsePath.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let close_req : Ptr ← alloc size_of_uv_fs_s -- :329
   let t1 : Int32 ← load Int32 this -- :330
   let t2 : Int32 ← uv_fs_close outside through Ptr.null close_req t1 Ptr.null
   if (!((0 : Int32) == t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 12498 0)
+    let t3 : Bool ← load Bool (Ptr.to 12671 0)
     if !t3 then
-      store ((Ptr.to 12496 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12497 0)
-      store ((Ptr.to 12496 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2649 0)
-      store ((Ptr.to 12496 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12499 0)
-      store (Ptr.to 12498 0) true
-    node.Assert outside through (Ptr.to 12496 0)
+      store ((Ptr.to 12669 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12670 0)
+      store ((Ptr.to 12669 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2653 0)
+      store ((Ptr.to 12669 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12672 0)
+      store (Ptr.to 12671 0) true
+    node.Assert outside through (Ptr.to 12669 0)
     stop (.check "line 330")
   uv_fs_req_cleanup outside through close_req -- :331
 

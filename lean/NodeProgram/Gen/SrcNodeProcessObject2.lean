@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SetVersions`, src/node_process_object.cc:79 -/
 def node.SetVersions (outside : Outside) (through : Through) (isolate : Ptr) (versions : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -39,21 +41,21 @@ def node.SetVersions (outside : Outside) (through : Through) (isolate : Ptr) (ve
   v8.Local_Context.Local_360 t3 context
   let t4 : Ptr ← alloc size_of_v8_Local_Name
   let t5 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t5 isolate' (Ptr.to 8317 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t5 isolate' (Ptr.to 8321 0)
   v8.Local_Name.Local_380 t4 t5
   let t6 : Ptr ← alloc size_of_v8_Local_Value
   let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   let t8 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t8 context
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t10 : Ptr ← (pure (Ptr.to 16005 0))
+  let t10 : Ptr ← (pure (Ptr.to 16171 0))
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t9 ((t10 +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_node)
   node.ToV8Value_8 outside through t7 t8 t9 Ptr.null
   v8.MaybeLocal_Value.ToLocalChecked outside t6 t7
   outside.v8.v8_Object_DefineOwnProperty t1 t2 t3 t4 t6 v8.ReadOnly
   v8.Maybe_bool.Check outside t1
   let t11 : Ptr ← alloc size_of_std_array_pair_31 -- :86
-  let t12 : Ptr ← (pure (Ptr.to 16005 0))
+  let t12 : Ptr ← (pure (Ptr.to 16171 0))
   Metadata.Versions.pairs t11 (t12 +ₚ at_node_Metadata_versions)
   let range1 : Ptr := t11
   let t13 : Ptr ← std.array_OptionNamespaces_5.begin_213 range1
@@ -71,11 +73,11 @@ def node.CreateProcessObject.from_120 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t29 context
   let t30 : Ptr ← alloc size_of_v8_Local_Name
   let t31 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t31 isolate (Ptr.to 3604 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t31 isolate (Ptr.to 3608 0)
   v8.Local_Name.Local_380 t30 t31
   let t32 : Ptr ← alloc size_of_v8_Local_Value
   let t33 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t33 isolate (Ptr.to 2670 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t33 isolate (Ptr.to 2674 0)
   v8.Local_Value.Local_380_3 t32 t33
   outside.v8.v8_Object_DefineOwnProperty t27 t28 t29 t30 t32 v8.ReadOnly
   v8.Maybe_bool.Check outside t27
@@ -90,7 +92,7 @@ def node.CreateProcessObject.from_120 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t37 context
   let t38 : Ptr ← alloc size_of_v8_Local_Name
   let t39 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t39 isolate (Ptr.to 17366 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t39 isolate (Ptr.to 17532 0)
   v8.Local_Name.Local_380 t38 t39
   let t40 : Ptr ← alloc size_of_v8_Local_Value
   let t41 : Ptr ← alloc size_of_v8_Local_Object
@@ -104,14 +106,14 @@ def node.CreateProcessObject.from_120 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t44 context
   let t45 : Ptr ← alloc size_of_v8_Local_Name
   let t46 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t46 isolate (Ptr.to 17367 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t46 isolate (Ptr.to 17533 0)
   v8.Local_Name.Local_380 t45 t46
   let t47 : Ptr ← alloc size_of_v8_Local_Value
   let t48 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   let t49 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t49 context
   let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t51 : Ptr ← (pure (Ptr.to 16005 0))
+  let t51 : Ptr ← (pure (Ptr.to 16171 0))
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t50 (t51 +ₚ at_node_Metadata_arch)
   node.ToV8Value_8 outside through t48 t49 t50 Ptr.null
   v8.MaybeLocal_Value.ToLocalChecked outside t47 t48
@@ -123,14 +125,14 @@ def node.CreateProcessObject.from_120 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t54 context
   let t55 : Ptr ← alloc size_of_v8_Local_Name
   let t56 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t56 isolate (Ptr.to 8098 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t56 isolate (Ptr.to 8102 0)
   v8.Local_Name.Local_380 t55 t56
   let t57 : Ptr ← alloc size_of_v8_Local_Value
   let t58 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   let t59 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t59 context
   let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t61 : Ptr ← (pure (Ptr.to 16005 0))
+  let t61 : Ptr ← (pure (Ptr.to 16171 0))
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t60 (t61 +ₚ at_node_Metadata_platform)
   node.ToV8Value_8 outside through t58 t59 t60 Ptr.null
   v8.MaybeLocal_Value.ToLocalChecked outside t57 t58
@@ -217,13 +219,13 @@ def node.PatchProcessObject.from_227 (outside : Outside) (through : Through) (is
   v8.Local_Context.Local_360 t76 context
   let t77 : Ptr ← alloc size_of_v8_Local_Name
   let t78 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t78 isolate (Ptr.to 17365 0)
+  node.FIXED_ONE_BYTE_STRING outside through t78 isolate (Ptr.to 17531 0)
   v8.Local_Name.Local_380 t77 t78
   let t79 : Bool ← node.Environment.owns_process_state env
   let t81 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t81
   v8.Local_Value.Local_371 t81
-  outside.v8.v8_Object_SetNativeDataProperty t74 t75 t76 t77 (Ptr.code 1662) (if t79 then (Ptr.code 1661) else Ptr.null) t81 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Object_SetNativeDataProperty t74 t75 t76 t77 (Ptr.code 1695) (if t79 then (Ptr.code 1694) else Ptr.null) t81 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
   let t82 : Bool ← v8.Maybe_bool.IsJust t74
   if (!t82) then
     return () -- :237
@@ -238,7 +240,7 @@ def node.PatchProcessObject.from_227 (outside : Outside) (through : Through) (is
   v8.Local_Context.Local_360 t86 context
   let t87 : Ptr ← alloc size_of_v8_Local_Name
   let t88 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t88 isolate (Ptr.to 17366 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t88 isolate (Ptr.to 17532 0)
   v8.Local_Name.Local_380 t87 t88
   let t89 : Ptr ← alloc size_of_v8_Local_Value
   let t90 : Ptr ← alloc size_of_v8_Local_Object

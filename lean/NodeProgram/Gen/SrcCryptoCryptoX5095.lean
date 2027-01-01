@@ -32,6 +32,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::(anonymous namespace)::CreateName`, src/crypto/crypto_x509.cc:508 :534 -/
 def crypto.unnamed.CreateName.loop_534 (outside : Outside) (result : Ptr) (env' : Ptr) (context : Ptr) (groups : Ptr) (group_lengths : Ptr) (begin2' : Ptr) (end2' : Ptr) : M (Option Unit) := do
   let mut back : Option Unit := none
@@ -355,7 +357,7 @@ def crypto.ManagedX509.MemoryInfo (outside : Outside) (through : Through) (this 
   let t3 : Int32 ← outside.openssl.i2d_X509 t2 Ptr.null
   let mut size' : Int32 := t3
   if (decide (size' > (0 : Int32))) then -- :172
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3620 0) (cast UInt64 size') Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3624 0) (cast UInt64 size') Ptr.null
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
 
 /-- `node::crypto::X509CertificateSnapshot::size_bytes`, src/crypto/crypto_x509.cc:154 -/
@@ -372,6 +374,6 @@ def crypto.X509CertificateSnapshot.size_bytes (this : Ptr) : M UInt64 := do
 def crypto.X509CertificateSnapshot.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : UInt64 ← crypto.X509CertificateSnapshot.size_bytes this -- :164
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 7150 0) t1 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 7154 0) t1 Ptr.null
 
 end NodeProgram.Gen

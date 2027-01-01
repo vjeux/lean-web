@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::Rsa::Rsa`, deps/ncrypto/ncrypto.cc:7290 -/
 def ncrypto.Rsa.Rsa_7290 (through : Through) (this : Ptr) : M Unit := do
   store (this +ₚ at_ncrypto_Rsa_rsa) false

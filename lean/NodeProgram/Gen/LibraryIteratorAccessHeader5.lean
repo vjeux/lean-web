@@ -10,16 +10,34 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::cend`, __iterator/access.h:63 -/
-def std.cend_82 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_338 a0))
+def std.cend_82 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_338 result a0)
 
 /-- `std::cbegin`, __iterator/access.h:58 -/
-def std.cbegin_83 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_340 result a0)
+def std.cbegin_83 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_340 a0))
 
 /-- `std::cend`, __iterator/access.h:63 -/
-def std.cend_83 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_342 result a0)
+def std.cend_83 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_342 a0))
+
+/-- `std::cbegin`, __iterator/access.h:58 -/
+def std.cbegin_84 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_344 a0))
+
+/-- `std::cend`, __iterator/access.h:63 -/
+def std.cend_84 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_346 a0))
+
+/-- `std::cbegin`, __iterator/access.h:58 -/
+def std.cbegin_85 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_348 result a0)
+
+/-- `std::cend`, __iterator/access.h:63 -/
+def std.cend_85 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_350 result a0)
 
 end NodeProgram.Gen

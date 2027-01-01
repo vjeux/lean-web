@@ -10,6 +10,8 @@ namespace Node.Gen.Histogram
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `a call through a pointer`, made here -/
 def byPointer_Ptr_Bool (outside : Outside) (f : Ptr) (a0 : Ptr) : M Bool := do
   if f == Ptr.code 0 then

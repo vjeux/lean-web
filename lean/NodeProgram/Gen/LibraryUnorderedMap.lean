@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unordered_map::end`, unordered_map:1226 -/
 def std.unordered_map.end__1226 (result : Ptr) (this : Ptr) : M Unit := do
   Std.Table.end_ result this
@@ -55,6 +57,18 @@ def std.unordered_map.find_1393_7 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Uni
 /-- `std::unordered_map::unordered_map`, unordered_map:1100 -/
 def std.unordered_map.unordered_map_1100 (this : Ptr) : M Unit := do
   Std.Table.empty this
+
+/-- `std::__hash_map_const_iterator::operator++`, unordered_map:1001 -/
+def std.hash_map_const_iterator___hash_const_iterator.operatorPlusPlus_1001 (this : Ptr) : M Ptr := do
+  return (← Std.TableIterator.next this)
+
+/-- `std::__hash_map_const_iterator::operator*`, unordered_map:998 -/
+def std.hash_map_const_iterator___hash_const_iterator.operatorStar (this : Ptr) : M Ptr := do
+  return (← Std.TableIterator.value this)
+
+/-- `std::unordered_map::begin`, unordered_map:1225 -/
+def std.unordered_map.begin_1225 (result : Ptr) (this : Ptr) : M Unit := do
+  Std.Table.begin_ result this
 
 /-- `std::unordered_map::reserve`, unordered_map:1465 -/
 def std.unordered_map.reserve (this : Ptr) (a0 : UInt64) : M Unit := do
@@ -151,18 +165,6 @@ def std.unordered_map.operatorAt_1741_8 (this : Ptr) (a0 : Ptr) : M Ptr := do
 /-- `std::unordered_map::operator[]`, unordered_map:1741 -/
 def std.unordered_map.operatorAt_1741_9 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Table.index (value_type := element_std_pair_10) (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_2 Ptr.null a0 a1) (Key := Std.Element.plain 8 "Ptr") (Tp := Std.Element.plain 8 "Ptr") (second := 8) this a0)
-
-/-- `std::__hash_map_const_iterator::operator++`, unordered_map:1001 -/
-def std.hash_map_const_iterator___hash_const_iterator.operatorPlusPlus_1001 (this : Ptr) : M Ptr := do
-  return (← Std.TableIterator.next this)
-
-/-- `std::__hash_map_const_iterator::operator*`, unordered_map:998 -/
-def std.hash_map_const_iterator___hash_const_iterator.operatorStar (this : Ptr) : M Ptr := do
-  return (← Std.TableIterator.value this)
-
-/-- `std::unordered_map::begin`, unordered_map:1225 -/
-def std.unordered_map.begin_1225 (result : Ptr) (this : Ptr) : M Unit := do
-  Std.Table.begin_ result this
 
 /-- `std::unordered_map::operator[]`, unordered_map:1741 -/
 def std.unordered_map.operatorAt_1741_10 (this : Ptr) (a0 : Ptr) : M Ptr := do

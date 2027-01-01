@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::FunctionCallbackInfo::GetIsolate`, deps/v8/include/v8-function-callback.h:647 -/
 def v8.FunctionCallbackInfo_Value.GetIsolate (this : Ptr) : M Ptr := do
   let t1 : Ptr ← forward (this +ₚ at_v8_FunctionCallbackInfo_Value_values) (toInt v8.FunctionCallbackInfo.kIsolateIndex) 8 -- :648

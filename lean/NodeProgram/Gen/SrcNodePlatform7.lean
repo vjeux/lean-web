@@ -31,6 +31,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Stop`, src/node_platform.cc:143 -/
 def WorkerThreadsTaskRunner.DelayedTaskScheduler.Stop_ (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let locked : Ptr ← alloc size_of_node_TaskQueue_Locked -- :144
@@ -41,7 +43,7 @@ def WorkerThreadsTaskRunner.DelayedTaskScheduler.Stop_ (outside : Outside) (thro
   let t3 : Ptr ← alloc size_of_std_unique_ptr_StopTask_default_delete
   let t4 : Ptr ← alloc 8
   store t4 this
-  std.make_unique_121 t3 t4
+  std.make_unique_125 t3 t4
   std.unique_ptr_Task_default_delete.unique_ptr_229 through t2 t3
   TaskQueue.Locked.Push_3 outside through locked t2 false
   std.unique_ptr_Task_default_delete.end_unique_ptr through t2
@@ -97,16 +99,16 @@ def node.NodePlatform.Shutdown (outside : Outside) (through : Through) (this : P
   let t8 : Bool ← std.shared_ptr_Data.operator_bool per_isolate -- :561
   if t8 then
     let t9 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_NodePlatform_worker_thread_task_runner) -- :562
-    let t10 : Ptr ← alloc size_of_std_function_15
+    let t10 : Ptr ← alloc size_of_std_function_16
     let t11 : Ptr ← alloc size_of_node_NodePlatform_Shutdown_type
     store t11 per_isolate
     store (t11 +ₚ 8) at_isolate
-    std.function.function_952_37 t10 t11
+    std.function.function_952_38 t10 t11
     node.WorkerThreadsTaskRunner.Shutdown outside through t9 t10
     std.function.end_function through t10
   else
     let t12 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_NodePlatform_worker_thread_task_runner) -- :571
-    let t13 : Ptr ← alloc size_of_std_function_15
+    let t13 : Ptr ← alloc size_of_std_function_16
     std.function.function_862 t13 Ptr.null
     node.WorkerThreadsTaskRunner.Shutdown outside through t12 t13
     std.function.end_function through t13
@@ -123,19 +125,19 @@ def node.NodePlatform.NodePlatform_472 (outside : Outside) (through : Through) (
   let mut tracing_controller' : Ptr := tracing_controller
   let mut page_allocator' : Ptr := page_allocator
   node.MultiIsolatePlatform.MultiIsolatePlatform_381 this
-  store this (Ptr.code 2882)
+  store this (Ptr.code 2921)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_NodePlatform_per_isolate_mutex)
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_NodePlatform_per_isolate)
   std.shared_ptr_Data.shared_ptr_326 (this +ₚ at_node_NodePlatform_worker_thread_task_runner)
   store (this +ₚ at_node_NodePlatform_has_shut_down) false
   store (this +ₚ at_node_NodePlatform_debug_log_level) node.PlatformDebugLogLevel.kNone
-  let t1 : Ptr ← (pure (Ptr.to 7283 0)) -- :475
+  let t1 : Ptr ← (pure (Ptr.to 7287 0)) -- :475
   let t2 : Bool ← node.EnabledDebugList.enabled t1 node.DebugCategory.PLATFORM_VERBOSE
   if t2 then
     let t3 : Int32 := node.PlatformDebugLogLevel.kVerbose -- :477
     store (this +ₚ at_node_NodePlatform_debug_log_level) t3
   else
-    let t4 : Ptr ← (pure (Ptr.to 7283 0)) -- :478
+    let t4 : Ptr ← (pure (Ptr.to 7287 0)) -- :478
     let t5 : Bool ← node.EnabledDebugList.enabled t4 node.DebugCategory.PLATFORM_MINIMAL
     if t5 then
       let t6 : Int32 := node.PlatformDebugLogLevel.kMinimal -- :480
@@ -171,18 +173,18 @@ def node.NodePlatform.ForIsolate (outside : Outside) (through : Through) (this :
   store at_isolate isolate
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :735
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_NodePlatform_per_isolate_mutex)
-  let data' : Ptr ← alloc size_of_std_pair_33 -- :736
+  let data' : Ptr ← alloc size_of_std_pair_34 -- :736
   let t1 : Ptr ← std.unordered_map.operatorAt_1741_47 through (this +ₚ at_node_NodePlatform_per_isolate) at_isolate
   std.pair.pair_79_8 through data' t1
   let t2 : Ptr ← load Ptr (data' +ₚ at_std_pair_first_8) -- :737
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 17103 0)
+    let t3 : Bool ← load Bool (Ptr.to 17269 0)
     if !t3 then
-      store ((Ptr.to 17101 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17102 0)
-      store ((Ptr.to 17101 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15927 0)
-      store ((Ptr.to 17101 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17104 0)
-      store (Ptr.to 17103 0) true
-    node.Assert outside through (Ptr.to 17101 0)
+      store ((Ptr.to 17267 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17268 0)
+      store ((Ptr.to 17267 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16093 0)
+      store ((Ptr.to 17267 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17270 0)
+      store (Ptr.to 17269 0) true
+    node.Assert outside through (Ptr.to 17267 0)
     stop (.check "line 737")
   let t4 : Ptr ← load Ptr (data' +ₚ at_std_pair_first_8) -- :738
   let t5 : Ptr := t4
@@ -211,18 +213,18 @@ def node.NodePlatform.ForNodeIsolate (outside : Outside) (through : Through) (re
   store at_isolate isolate
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :743
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_NodePlatform_per_isolate_mutex)
-  let data' : Ptr ← alloc size_of_std_pair_33 -- :744
+  let data' : Ptr ← alloc size_of_std_pair_34 -- :744
   let t1 : Ptr ← std.unordered_map.operatorAt_1741_47 through (this +ₚ at_node_NodePlatform_per_isolate) at_isolate
   std.pair.pair_79_8 through data' t1
   let t2 : Ptr ← load Ptr (data' +ₚ at_std_pair_first_8) -- :745
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 17099 0)
+    let t3 : Bool ← load Bool (Ptr.to 17265 0)
     if !t3 then
-      store ((Ptr.to 17097 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17098 0)
-      store ((Ptr.to 17097 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15927 0)
-      store ((Ptr.to 17097 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17100 0)
-      store (Ptr.to 17099 0) true
-    node.Assert outside through (Ptr.to 17097 0)
+      store ((Ptr.to 17263 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17264 0)
+      store ((Ptr.to 17263 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16093 0)
+      store ((Ptr.to 17263 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17266 0)
+      store (Ptr.to 17265 0) true
+    node.Assert outside through (Ptr.to 17263 0)
     stop (.check "line 745")
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 result (data' +ₚ at_std_pair_second_17) -- :746
   std.pair.end_pair_10 through data'
@@ -269,13 +271,13 @@ def node.NodePlatform.UnregisterIsolate (outside : Outside) (through : Through) 
   std.unordered_map.end__1224 t1 (this +ₚ at_node_NodePlatform_per_isolate)
   let t2 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs existing_it t1
   if (!(!t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 17120 0)
+    let t3 : Bool ← load Bool (Ptr.to 17286 0)
     if !t3 then
-      store ((Ptr.to 17117 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17118 0)
-      store ((Ptr.to 17117 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17119 0)
-      store ((Ptr.to 17117 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17121 0)
-      store (Ptr.to 17120 0) true
-    node.Assert outside through (Ptr.to 17117 0)
+      store ((Ptr.to 17283 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17284 0)
+      store ((Ptr.to 17283 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17285 0)
+      store ((Ptr.to 17283 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17287 0)
+      store (Ptr.to 17286 0) true
+    node.Assert outside through (Ptr.to 17283 0)
     stop (.check "line 532")
   let t4 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore existing_it -- :533
   let existing : Ptr := (t4 +ₚ at_std_pair_second_18)
@@ -298,7 +300,7 @@ def node.NodePlatform.RegisterIsolate_520 (outside : Outside) (through : Through
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :522
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_NodePlatform_per_isolate_mutex)
   let insertion : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_14 -- :523
-  let t1 : Ptr ← alloc size_of_std_pair_33
+  let t1 : Ptr ← alloc size_of_std_pair_34
   let t2 : Ptr ← alloc size_of_std_shared_ptr_PerIsolatePlatformData
   std.shared_ptr_Data.shared_ptr_326 t2
   std.make_pair_2 t1 at_delegate t2
@@ -307,13 +309,13 @@ def node.NodePlatform.RegisterIsolate_520 (outside : Outside) (through : Through
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
   let t3 : Bool ← load Bool (insertion +ₚ at_std_pair___hash_map_iterator_bool_second_2) -- :526
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 17125 0)
+    let t4 : Bool ← load Bool (Ptr.to 17291 0)
     if !t4 then
-      store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17123 0)
-      store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17124 0)
-      store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17126 0)
-      store (Ptr.to 17125 0) true
-    node.Assert outside through (Ptr.to 17122 0)
+      store ((Ptr.to 17288 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17289 0)
+      store ((Ptr.to 17288 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17290 0)
+      store ((Ptr.to 17288 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17292 0)
+      store (Ptr.to 17291 0) true
+    node.Assert outside through (Ptr.to 17288 0)
     stop (.check "line 526")
   MutexBase.ScopedLock.end_ScopedLock outside lock
 
@@ -331,26 +333,26 @@ def node.NodePlatform.RegisterIsolate_509 (outside : Outside) (through : Through
   let t1 : Ptr ← std.shared_ptr_PerIsolateOptions.get delegate
   store ptr t1
   let insertion : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_14 -- :514
-  let t2 : Ptr ← alloc size_of_std_pair_33
+  let t2 : Ptr ← alloc size_of_std_pair_34
   std.make_pair_2 t2 ptr delegate
   std.unordered_map.emplace_15 through insertion (this +ₚ at_node_NodePlatform_per_isolate) at_isolate t2
   std.pair.end_pair_10 through t2
   let t3 : Bool ← load Bool (insertion +ₚ at_std_pair___hash_map_iterator_bool_second_2) -- :517
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 17129 0)
+    let t4 : Bool ← load Bool (Ptr.to 17295 0)
     if !t4 then
-      store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17128 0)
-      store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17124 0)
-      store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17130 0)
-      store (Ptr.to 17129 0) true
-    node.Assert outside through (Ptr.to 17127 0)
+      store ((Ptr.to 17293 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17294 0)
+      store ((Ptr.to 17293 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17290 0)
+      store ((Ptr.to 17293 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17296 0)
+      store (Ptr.to 17295 0) true
+    node.Assert outside through (Ptr.to 17293 0)
     stop (.check "line 517")
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through delegate
   MutexBase.ScopedLock.end_ScopedLock outside lock
 
 /-- `node::NodePlatform::~NodePlatform`, src/node_platform.cc:505 -/
 def node.NodePlatform.end_NodePlatform (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2882)
+  store this (Ptr.code 2921)
   node.NodePlatform.Shutdown outside through this Ptr.null -- :506
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_NodePlatform_worker_thread_task_runner)
   std.unordered_map.end_unordered_map_33 through (this +ₚ at_node_NodePlatform_per_isolate)

@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.JoinedCirclesTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- The place of `sample::local::L::k`. -/
 @[simp] abbrev at_local__L_k : Nat := 8
 
@@ -139,10 +141,10 @@ structure Through where
   virtual_ZZN6sampleL5localEiEN1L1gEv_two_cc : Ptr → M Int32
 
 /-- `entries`, joined/circles/one.cc:9 -/
-def data_3 : Option (Array Byte) := Node.Cpp.made (3 * size_of_sample_Entry) [(0, bytesOf (Ptr.to 10 0)), (8, bytesOf (Ptr.code 3)), (16, bytesOf (Ptr.code 4)), (24, bytesOf (Ptr.to 11 0)), (48, bytesOf (Ptr.to 12 0)), (56, bytesOf (Ptr.code 2)), (64, bytesOf (Ptr.code 5))]
+def data_3 : Object := Node.Cpp.made (3 * size_of_sample_Entry) [(0, bytesOf (Ptr.to 10 0)), (8, bytesOf (Ptr.code 3)), (16, bytesOf (Ptr.code 4)), (24, bytesOf (Ptr.to 11 0)), (48, bytesOf (Ptr.to 12 0)), (56, bytesOf (Ptr.code 2)), (64, bytesOf (Ptr.code 5))]
 
 /-- The places from 0 on. -/
-def cells_0 : List (Option (Array Byte)) := [
+def cells_0 : List Object := [
   Node.Cpp.zeros 4,
   Node.Cpp.zeros 4,
   Node.Cpp.numbers 1 1 [1],

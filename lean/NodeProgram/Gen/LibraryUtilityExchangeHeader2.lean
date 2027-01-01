@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::exchange`, __utility/exchange.h:29 -/
 def std.exchange_6 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Utility.exchangeObject (T1 := element_std_optional_Denial) (assign_value := fun p => Std.assigned_37 p a0 a1) result a0 a1

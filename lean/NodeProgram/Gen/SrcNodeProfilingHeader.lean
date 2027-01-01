@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HeapProfileOptions::HeapProfileOptions`, src/node_profiling.h:14 -/
 def node.HeapProfileOptions.HeapProfileOptions_14_3 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_node_HeapProfileOptions_sample_interval)

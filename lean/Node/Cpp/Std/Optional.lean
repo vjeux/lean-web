@@ -7,6 +7,8 @@ import Node.Cpp.Std.Element
 the bytes of the value.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Optional
 
 variable (Tp : Element)

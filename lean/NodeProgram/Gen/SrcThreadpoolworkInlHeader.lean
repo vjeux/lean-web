@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ThreadPoolWork::ScheduleWork::::operator()`, src/threadpoolwork-inl.h:48 -/
 def ThreadPoolWork.ScheduleWork.operatorCall (outside : Outside) (through : Through) (this : Ptr) (req : Ptr) (status : Int32) : M Unit := do
   let mut req' : Ptr := req
@@ -28,22 +30,22 @@ def ThreadPoolWork.ScheduleWork.operatorCall (outside : Outside) (through : Thro
   let mut self : Ptr := t2
   let t3 : Ptr ← load Ptr (self +ₚ at_node_ThreadPoolWork_env) -- :50
   node.Environment.DecreaseWaitingRequestCounter outside through t3
-  let t4 : Bool ← load Bool (Ptr.to 2987 0) -- :51
+  let t4 : Bool ← load Bool (Ptr.to 2991 0) -- :51
   if !t4 then
-    std.atomic_long.atomic_241 (Ptr.to 2986 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2987 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2990 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2991 0) true
   let mut trace_event_unique_category_group_enabled56 : Ptr := (default : Ptr)
   let t5 : UInt32 ← std.memory_order_seq_cst_8
-  let t6 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2986 0) t5
+  let t6 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2990 0) t5
   let t7 : Ptr := (pointerOf (cast UInt64 t6))
   trace_event_unique_category_group_enabled56 := t7
   if (!(trace_event_unique_category_group_enabled56 != Ptr.null)) then
-    let t8 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2988 0)
+    let t8 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2992 0)
     let t9 : Ptr := t8
     trace_event_unique_category_group_enabled56 := t9
     let t10 : UInt64 ← numberOf trace_event_unique_category_group_enabled56
     let t11 : UInt32 ← std.memory_order_seq_cst_8
-    std.atomic_base_long_0.store__57 (Ptr.to 2986 0) (cast Int64 t10) t11
+    std.atomic_base_long_0.store__57 (Ptr.to 2990 0) (cast Int64 t10) t11
   let t12 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled56
   if (isTrue ((cast Int32 t12) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -56,7 +58,7 @@ def ThreadPoolWork.ScheduleWork.operatorCall (outside : Outside) (through : Thro
     let t16 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t17 : UInt64 ← node.tracing.kNoId_5
     let t18 : UInt32 ← load UInt32 trace_event_flags
-    let t19 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled56 t14 t15 t16 t17 t18 (Ptr.to 2989 0) at_status
+    let t19 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled56 t14 t15 t16 t17 t18 (Ptr.to 2993 0) at_status
   let t20 : Int32 ← load Int32 at_status -- :57
   through.virtual_ZN4node14ThreadPoolWork19AfterThreadPoolWorkEi self t20
 
@@ -76,22 +78,22 @@ def ThreadPoolWork.ScheduleWork.operatorCall_2 (through : Through) (this : Ptr) 
   node.ContainerOf_7 t1 (16 : Int64) req'
   let t2 : Ptr ← ContainerOfHelper.operator_node_uv_work_s_ThreadPoolWork.ThreadPoolWork_Star t1
   let mut self : Ptr := t2
-  let t3 : Bool ← load Bool (Ptr.to 2991 0) -- :42
+  let t3 : Bool ← load Bool (Ptr.to 2995 0) -- :42
   if !t3 then
-    std.atomic_long.atomic_241 (Ptr.to 2990 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2991 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2994 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2995 0) true
   let mut trace_event_unique_category_group_enabled43 : Ptr := (default : Ptr)
   let t4 : UInt32 ← std.memory_order_seq_cst_8
-  let t5 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2990 0) t4
+  let t5 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2994 0) t4
   let t6 : Ptr := (pointerOf (cast UInt64 t5))
   trace_event_unique_category_group_enabled43 := t6
   if (!(trace_event_unique_category_group_enabled43 != Ptr.null)) then
-    let t7 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2992 0)
+    let t7 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2996 0)
     let t8 : Ptr := t7
     trace_event_unique_category_group_enabled43 := t8
     let t9 : UInt64 ← numberOf trace_event_unique_category_group_enabled43
     let t10 : UInt32 ← std.memory_order_seq_cst_8
-    std.atomic_base_long_0.store__57 (Ptr.to 2990 0) (cast Int64 t9) t10
+    std.atomic_base_long_0.store__57 (Ptr.to 2994 0) (cast Int64 t9) t10
   let t11 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled43
   if (isTrue ((cast Int32 t11) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t12 : Ptr ← load Ptr (self +ₚ at_node_ThreadPoolWork_type)
@@ -99,22 +101,22 @@ def ThreadPoolWork.ScheduleWork.operatorCall_2 (through : Through) (this : Ptr) 
     let t14 : UInt64 ← node.tracing.kNoId_5
     let t15 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled43 t12 Ptr.null t13 t14 (cast UInt32 (0 : Int32))
   through.virtual_ZN4node14ThreadPoolWork16DoThreadPoolWorkEv self -- :44
-  let t16 : Bool ← load Bool (Ptr.to 2994 0) -- :45
+  let t16 : Bool ← load Bool (Ptr.to 2998 0) -- :45
   if !t16 then
-    std.atomic_long.atomic_241 (Ptr.to 2993 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2994 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2997 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2998 0) true
   let mut trace_event_unique_category_group_enabled46 : Ptr := (default : Ptr)
   let t17 : UInt32 ← std.memory_order_seq_cst_8
-  let t18 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2993 0) t17
+  let t18 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2997 0) t17
   let t19 : Ptr := (pointerOf (cast UInt64 t18))
   trace_event_unique_category_group_enabled46 := t19
   if (!(trace_event_unique_category_group_enabled46 != Ptr.null)) then
-    let t20 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2992 0)
+    let t20 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2996 0)
     let t21 : Ptr := t20
     trace_event_unique_category_group_enabled46 := t21
     let t22 : UInt64 ← numberOf trace_event_unique_category_group_enabled46
     let t23 : UInt32 ← std.memory_order_seq_cst_8
-    std.atomic_base_long_0.store__57 (Ptr.to 2993 0) (cast Int64 t22) t23
+    std.atomic_base_long_0.store__57 (Ptr.to 2997 0) (cast Int64 t22) t23
   let t24 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled46
   if (isTrue ((cast Int32 t24) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t25 : Ptr ← load Ptr (self +ₚ at_node_ThreadPoolWork_type)
@@ -135,22 +137,22 @@ def ThreadPoolWork.ScheduleWork.operator_void_CallStarCalluv_work_s_Star (this :
 def node.ThreadPoolWork.ScheduleWork (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_ThreadPoolWork_env) -- :34
   node.Environment.IncreaseWaitingRequestCounter t1
-  let t2 : Bool ← load Bool (Ptr.to 2996 0) -- :35
+  let t2 : Bool ← load Bool (Ptr.to 3000 0) -- :35
   if !t2 then
-    std.atomic_long.atomic_241 (Ptr.to 2995 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2996 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2999 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 3000 0) true
   let mut trace_event_unique_category_group_enabled36 : Ptr := (default : Ptr)
   let t3 : UInt32 ← std.memory_order_seq_cst_8
-  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2995 0) t3
+  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2999 0) t3
   let t5 : Ptr := (pointerOf (cast UInt64 t4))
   trace_event_unique_category_group_enabled36 := t5
   if (!(trace_event_unique_category_group_enabled36 != Ptr.null)) then
-    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2988 0)
+    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2992 0)
     let t7 : Ptr := t6
     trace_event_unique_category_group_enabled36 := t7
     let t8 : UInt64 ← numberOf trace_event_unique_category_group_enabled36
     let t9 : UInt32 ← std.memory_order_seq_cst_8
-    std.atomic_base_long_0.store__57 (Ptr.to 2995 0) (cast Int64 t8) t9
+    std.atomic_base_long_0.store__57 (Ptr.to 2999 0) (cast Int64 t8) t9
   let t10 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled36
   if (isTrue ((cast Int32 t10) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -173,13 +175,13 @@ def node.ThreadPoolWork.ScheduleWork (outside : Outside) (through : Through) (th
   let t24 : Int32 ← uv_queue_work outside t19 (this +ₚ at_node_ThreadPoolWork_work_req) t21 t23
   let mut status : Int32 := t24
   if (!(status == (0 : Int32))) then -- :59
-    let t25 : Bool ← load Bool (Ptr.to 3000 0)
+    let t25 : Bool ← load Bool (Ptr.to 3004 0)
     if !t25 then
-      store ((Ptr.to 2997 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2998 0)
-      store ((Ptr.to 2997 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2999 0)
-      store ((Ptr.to 2997 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3001 0)
-      store (Ptr.to 3000 0) true
-    node.Assert outside through (Ptr.to 2997 0)
+      store ((Ptr.to 3001 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3002 0)
+      store ((Ptr.to 3001 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3003 0)
+      store ((Ptr.to 3001 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3005 0)
+      store (Ptr.to 3004 0) true
+    node.Assert outside through (Ptr.to 3001 0)
     stop (.check "line 59")
 
 end NodeProgram.Gen

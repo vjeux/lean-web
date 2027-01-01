@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::PipeWrap::Connect`, src/pipe_wrap.cc:234 :249 -/
 def node.PipeWrap.Connect.from_249 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (wrap : Ptr) (req_wrap_obj : Ptr) (name : Ptr) : M Unit := do
   let t29 : Ptr ← alloc size_of_node_ConnectWrap -- :249
@@ -38,7 +40,7 @@ def node.PipeWrap.Connect.from_249 (outside : Outside) (through : Through) (args
   let t31 : Ptr ← load Ptr wrap -- :251
   let t32 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name
   let t33 : UInt64 ← node.MaybeStackBuffer_char_1024.length name
-  let t34 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch outside through req_wrap (Ptr.code 2317) (t31 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t32 t33 k.UV_PIPE_NO_TRUNCATE_2 (Ptr.code 2318)
+  let t34 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch outside through req_wrap (Ptr.code 2350) (t31 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t32 t33 k.UV_PIPE_NO_TRUNCATE_2 (Ptr.code 2351)
   let mut err : Int32 := t34
   if (isTrue err) then -- :257
     let t35 : Ptr := req_wrap -- :258
@@ -74,26 +76,26 @@ def node.PipeWrap.Connect (outside : Outside) (through : Through) (args : Ptr) :
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 21159 0)
+    let t10 : Bool ← load Bool (Ptr.to 21323 0)
     if !t10 then
-      store ((Ptr.to 21157 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21158 0)
-      store ((Ptr.to 21157 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 21157 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21160 0)
-      store (Ptr.to 21159 0) true
-    node.Assert outside through (Ptr.to 21157 0)
+      store ((Ptr.to 21321 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21322 0)
+      store ((Ptr.to 21321 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 21321 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21324 0)
+      store (Ptr.to 21323 0) true
+    node.Assert outside through (Ptr.to 21321 0)
     stop (.check "line 240")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :241
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsString t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 21163 0)
+    let t14 : Bool ← load Bool (Ptr.to 21327 0)
     if !t14 then
-      store ((Ptr.to 21161 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21162 0)
-      store ((Ptr.to 21161 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 21161 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21160 0)
-      store (Ptr.to 21163 0) true
-    node.Assert outside through (Ptr.to 21161 0)
+      store ((Ptr.to 21325 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21326 0)
+      store ((Ptr.to 21325 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 21325 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21324 0)
+      store (Ptr.to 21327 0) true
+    node.Assert outside through (Ptr.to 21325 0)
     stop (.check "line 241")
   let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :243
   let t15 : Ptr ← alloc size_of_v8_Local_Value
@@ -182,7 +184,7 @@ def node.PipeWrap.Listen (outside : Outside) (through : Through) (args : Ptr) : 
       return ()
   let t19 : Ptr ← load Ptr wrap -- :206
   let t20 : Int32 ← load Int32 backlog
-  let t21 : Int32 ← uv_listen outside through (t19 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t20 (Ptr.code 2319)
+  let t21 : Int32 ← uv_listen outside through (t19 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t20 (Ptr.code 2352)
   let mut err : Int32 := t21
   let t22 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :208
   v8.FunctionCallbackInfo_Value.GetReturnValue t22 args
@@ -196,45 +198,45 @@ def node.PipeWrap.PipeWrap_156 (outside : Outside) (through : Through) (this : P
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.ConnectionWrap_PipeWrap_uv_pipe_s.ConnectionWrap_23 outside through this env' t1 provider'
-  store this (Ptr.code 2995)
-  store (this +ₚ 104) (Ptr.code 2996)
+  store this (Ptr.code 3034)
+  store (this +ₚ 104) (Ptr.code 3035)
   let t2 : Ptr ← node.Environment.event_loop env' -- :161
   let t3 : Int32 ← uv_pipe_init outside t2 (this +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) (cast Int32 ipc')
   let mut r : Int32 := t3
   if (!(r == (0 : Int32))) then -- :162
-    let t4 : Bool ← load Bool (Ptr.to 21175 0)
+    let t4 : Bool ← load Bool (Ptr.to 21339 0)
     if !t4 then
-      store ((Ptr.to 21173 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21174 0)
-      store ((Ptr.to 21173 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19920 0)
-      store ((Ptr.to 21173 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21176 0)
-      store (Ptr.to 21175 0) true
-    node.Assert outside through (Ptr.to 21173 0)
+      store ((Ptr.to 21337 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21338 0)
+      store ((Ptr.to 21337 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20085 0)
+      store ((Ptr.to 21337 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21340 0)
+      store (Ptr.to 21339 0) true
+    node.Assert outside through (Ptr.to 21337 0)
     stop (.check "line 162")
 
 /-- `node::PipeWrap::New`, src/pipe_wrap.cc:123 -/
 def node.PipeWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :127
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21179 0)
+    let t2 : Bool ← load Bool (Ptr.to 21343 0)
     if !t2 then
-      store ((Ptr.to 21177 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21178 0)
-      store ((Ptr.to 21177 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 21177 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21180 0)
-      store (Ptr.to 21179 0) true
-    node.Assert outside through (Ptr.to 21177 0)
+      store ((Ptr.to 21341 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21342 0)
+      store ((Ptr.to 21341 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 21341 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21344 0)
+      store (Ptr.to 21343 0) true
+    node.Assert outside through (Ptr.to 21341 0)
     stop (.check "line 127")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :128
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsInt32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21183 0)
+    let t6 : Bool ← load Bool (Ptr.to 21347 0)
     if !t6 then
-      store ((Ptr.to 21181 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21182 0)
-      store ((Ptr.to 21181 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 21181 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21180 0)
-      store (Ptr.to 21183 0) true
-    node.Assert outside through (Ptr.to 21181 0)
+      store ((Ptr.to 21345 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21346 0)
+      store ((Ptr.to 21345 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 21345 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21344 0)
+      store (Ptr.to 21347 0) true
+    node.Assert outside through (Ptr.to 21345 0)
     stop (.check "line 128")
   let t7 : Ptr ← node.Environment.GetCurrent_203 outside args -- :129
   let mut env : Ptr := t7
@@ -265,13 +267,13 @@ def node.PipeWrap.New (outside : Outside) (through : Through) (args : Ptr) : M U
     let t18 : Bool := true -- :147
     ipc := t18
   else
-    let t19 : Bool ← load Bool (Ptr.to 21186 0) -- :150
+    let t19 : Bool ← load Bool (Ptr.to 21350 0) -- :150
     if !t19 then
-      store ((Ptr.to 21184 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21185 0)
-      store ((Ptr.to 21184 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 21184 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21180 0)
-      store (Ptr.to 21186 0) true
-    node.Assert outside through (Ptr.to 21184 0)
+      store ((Ptr.to 21348 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21349 0)
+      store ((Ptr.to 21348 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 21348 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21344 0)
+      store (Ptr.to 21350 0) true
+    node.Assert outside through (Ptr.to 21348 0)
     stop (.check "line 150")
   let t20 : Ptr ← alloc size_of_node_PipeWrap -- :153
   let t21 : Ptr ← alloc size_of_v8_Local_Object

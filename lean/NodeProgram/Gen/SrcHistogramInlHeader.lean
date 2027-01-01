@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Histogram::LogBuckets`, src/histogram-inl.h:221 :227 -/
 def node.Histogram.LogBuckets.loop_227 (through : Through) (fn' : Ptr) (iter : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :227
@@ -149,22 +151,22 @@ def node.Histogram.Percentile (outside : Outside) (through : Through) (this : Pt
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :140
   MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock (this +ₚ at_node_Histogram_mutex)
   if (!(Double.lt (Double.ofWhole (0 : Int32)) percentile')) then -- :141
-    let t1 : Bool ← load Bool (Ptr.to 9851 0)
+    let t1 : Bool ← load Bool (Ptr.to 9855 0)
     if !t1 then
-      store ((Ptr.to 9848 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9849 0)
-      store ((Ptr.to 9848 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9850 0)
-      store ((Ptr.to 9848 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9852 0)
-      store (Ptr.to 9851 0) true
-    node.Assert outside through (Ptr.to 9848 0)
+      store ((Ptr.to 9852 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9853 0)
+      store ((Ptr.to 9852 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9854 0)
+      store ((Ptr.to 9852 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9856 0)
+      store (Ptr.to 9855 0) true
+    node.Assert outside through (Ptr.to 9852 0)
     stop (.check "line 141")
   if (!(Double.le percentile' (Double.ofWhole (100 : Int32)))) then -- :142
-    let t2 : Bool ← load Bool (Ptr.to 9856 0)
+    let t2 : Bool ← load Bool (Ptr.to 9860 0)
     if !t2 then
-      store ((Ptr.to 9853 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9854 0)
-      store ((Ptr.to 9853 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9855 0)
-      store ((Ptr.to 9853 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9852 0)
-      store (Ptr.to 9856 0) true
-    node.Assert outside through (Ptr.to 9853 0)
+      store ((Ptr.to 9857 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9858 0)
+      store ((Ptr.to 9857 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9859 0)
+      store ((Ptr.to 9857 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9856 0)
+      store (Ptr.to 9860 0) true
+    node.Assert outside through (Ptr.to 9857 0)
     stop (.check "line 142")
   let t3 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Histogram_histogram) -- :143
   let t4 : Int64 ← hdr_value_at_percentile t3 percentile'
@@ -465,13 +467,13 @@ def node.Histogram.RecordDelta.part_192 (outside : Outside) (through : Through) 
   let mut delta : Int64 := delta₀
   let t3 : UInt64 ← load UInt64 (this +ₚ at_node_Histogram_prev) -- :192
   if (!(decide (time ≥ t3))) then
-    let t4 : Bool ← load Bool (Ptr.to 9846 0)
+    let t4 : Bool ← load Bool (Ptr.to 9850 0)
     if !t4 then
-      store ((Ptr.to 9843 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9844 0)
-      store ((Ptr.to 9843 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9845 0)
-      store ((Ptr.to 9843 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9847 0)
-      store (Ptr.to 9846 0) true
-    node.Assert outside through (Ptr.to 9843 0)
+      store ((Ptr.to 9847 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9848 0)
+      store ((Ptr.to 9847 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9849 0)
+      store ((Ptr.to 9847 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9851 0)
+      store (Ptr.to 9850 0) true
+    node.Assert outside through (Ptr.to 9847 0)
     stop (.check "line 192")
   let t5 : UInt64 ← load UInt64 (this +ₚ at_node_Histogram_prev) -- :193
   let t6 : Int64 := (cast Int64 (time - t5))

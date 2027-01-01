@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::once_flag::once_flag`, __mutex/once_flag.h:51 -/
 def std.once_flag.once_flag_51 (this : Ptr) : M Unit := do
   Std.Utility.nothing this

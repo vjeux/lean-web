@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `LRUCache::Put`, src/lru_cache-inl.h:20 -/
 def LRUCache_string_BaseObjectPtrImpl.Put (outside : Outside) (through : Through) (this : Ptr) (key : Ptr) (value : Ptr) : M Unit := do
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_31 -- :21

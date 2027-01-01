@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs::FSContinuationData::PushPath`, src/node_file-inl.h:22 -/
 def fs.FSContinuationData.PushPath_22 (this : Ptr) (path' : Ptr) : M Unit := do
   std.vector_string_allocator.push_back_452_4 (this +ₚ at_fs_FSContinuationData_paths) path' -- :23
@@ -36,13 +38,13 @@ def fs.FSContinuationData.PushPath_22 (this : Ptr) (path' : Ptr) : M Unit := do
 def fs.FSContinuationData.PopPath (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.vector_double_allocator.empty (this +ₚ at_fs_FSContinuationData_paths) -- :42
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 14225 0)
+    let t2 : Bool ← load Bool (Ptr.to 14391 0)
     if !t2 then
-      store ((Ptr.to 14222 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14223 0)
-      store ((Ptr.to 14222 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14224 0)
-      store ((Ptr.to 14222 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14226 0)
-      store (Ptr.to 14225 0) true
-    node.Assert outside through (Ptr.to 14222 0)
+      store ((Ptr.to 14388 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14389 0)
+      store ((Ptr.to 14388 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14390 0)
+      store ((Ptr.to 14388 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14392 0)
+      store (Ptr.to 14391 0) true
+    node.Assert outside through (Ptr.to 14388 0)
     stop (.check "line 42")
   let t3 : Ptr ← std.vector_string_allocator.back_429_2 (this +ₚ at_fs_FSContinuationData_paths) -- :43
   std.basic_string_char_char_traits_allocator.basic_string_1042 result t3
@@ -81,12 +83,12 @@ def fs.FSContinuationData.FSContinuationData_14 (this : Ptr) (req : Ptr) (mode :
   let mut mode' : Int32 := mode
   let mut done_cb' : Ptr := done_cb
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2814)
+  store this (Ptr.code 2853)
   store (this +ₚ at_fs_FSContinuationData_done_cb) done_cb'
   store (this +ₚ at_fs_FSContinuationData_req) req'
   store (this +ₚ at_fs_FSContinuationData_mode) mode'
-  std.vector_string_allocator.vector_133_83 (this +ₚ at_fs_FSContinuationData_paths)
-  std.vector_string_allocator.vector_133_83 (this +ₚ at_fs_FSContinuationData_enoent_paths)
+  std.vector_string_allocator.vector_133_85 (this +ₚ at_fs_FSContinuationData_paths)
+  std.vector_string_allocator.vector_133_85 (this +ₚ at_fs_FSContinuationData_enoent_paths)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_fs_FSContinuationData_first_path)
 
 /-- `node::fs::FSReqBase::Init`, src/node_file-inl.h:62 -/
@@ -102,13 +104,13 @@ def fs.FSReqBase.Init_62 (outside : Outside) (through : Through) (this : Ptr) (s
   if (data'2 != Ptr.null) then -- :69
     let t3 : Bool ← load Bool (this +ₚ at_fs_FSReqBase_has_data) -- :70
     if (!(!t3)) then
-      let t4 : Bool ← load Bool (Ptr.to 12443 0)
+      let t4 : Bool ← load Bool (Ptr.to 12616 0)
       if !t4 then
-        store ((Ptr.to 12440 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12441 0)
-        store ((Ptr.to 12440 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12442 0)
-        store ((Ptr.to 12440 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12444 0)
-        store (Ptr.to 12443 0) true
-      node.Assert outside through (Ptr.to 12440 0)
+        store ((Ptr.to 12613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12614 0)
+        store ((Ptr.to 12613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12615 0)
+        store ((Ptr.to 12613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12617 0)
+        store (Ptr.to 12616 0) true
+      node.Assert outside through (Ptr.to 12613 0)
       stop (.check "line 70")
     node.MaybeStackBuffer_char_64.AllocateSufficientStorage outside through (this +ₚ at_fs_FSReqBase_buffer) (len' + (cast UInt64 (1 : Int32))) -- :71
     node.MaybeStackBuffer_char_64.SetLengthAndZeroTerminate outside through (this +ₚ at_fs_FSReqBase_buffer) len' -- :72

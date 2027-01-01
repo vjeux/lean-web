@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TraceEnvVarOptions::TraceEnvVarOptions`, src/node_env_var.cc:425 -/
 def node.TraceEnvVarOptions.TraceEnvVarOptions_425_2 (this : Ptr) : M Unit := do
   storeBits 0 1 (this +ₚ at_node_TraceEnvVarOptions_print_message) false
@@ -271,13 +273,13 @@ def node.KVStore.Clone.loop_295 (outside : Outside) (through : Through) (result 
     let t9 : Ptr ← v8.Local_Value.operatorMinusMore key -- :301
     let t10 : Bool ← outside.v8.v8_Value_IsString t9
     if (!t10) then
-      let t11 : Bool ← load Bool (Ptr.to 12546 0)
+      let t11 : Bool ← load Bool (Ptr.to 12719 0)
       if !t11 then
-        store ((Ptr.to 12543 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12544 0)
-        store ((Ptr.to 12543 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12545 0)
-        store ((Ptr.to 12543 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12547 0)
-        store (Ptr.to 12546 0) true
-      node.Assert outside through (Ptr.to 12543 0)
+        store ((Ptr.to 12716 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12717 0)
+        store ((Ptr.to 12716 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12718 0)
+        store ((Ptr.to 12716 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12720 0)
+        store (Ptr.to 12719 0) true
+      node.Assert outside through (Ptr.to 12716 0)
       stop (.check "line 301")
     let t12 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :302
     let t13 : Ptr ← alloc size_of_v8_Local_String
@@ -335,7 +337,7 @@ def RealEnvStore.Enumerate.lambda_203 (this : Ptr) (unnamed' : Ptr) : M Unit := 
 def node.RealEnvStore.Query_163 (outside : Outside) (this : Ptr) (key : Ptr) : M Int32 := do
   let mut key' : Ptr := key
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :164
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12508 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12681 0)
   let val : Ptr ← alloc 2 -- :166
   let init_sz : Ptr ← alloc 8 -- :167
   store init_sz (2 : UInt64)
@@ -353,11 +355,11 @@ def node.RealEnvStore.Query_163 (outside : Outside) (this : Ptr) (key : Ptr) : M
 /-- `node::RealEnvStore::RealEnvStore`, src/node_env_var.cc:42 -/
 def node.RealEnvStore.RealEnvStore_42 (this : Ptr) : M Unit := do
   node.KVStore.KVStore_308 this
-  store this (Ptr.code 2792)
+  store this (Ptr.code 2831)
 
 /-- `node::RealEnvStore::~RealEnvStore`, src/node_env_var.cc:42 -/
 def node.RealEnvStore.end_RealEnvStore (this : Ptr) : M Unit := do
-  store this (Ptr.code 2792)
+  store this (Ptr.code 2831)
   node.KVStore.end_KVStore this -- :42
 
 end NodeProgram.Gen

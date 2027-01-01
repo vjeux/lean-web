@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcWrapperList::Cleanup`, src/cppgc_helpers.cc:6 :7 -/
 def node.CppgcWrapperList.Cleanup.loop_7 (through : Through) (this : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :7

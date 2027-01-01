@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::construct_at`, __memory/construct_at.h:38 -/
 def std.construct_at_32 (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
@@ -575,7 +577,7 @@ def std.construct_at_197 (location : Ptr) (args : Ptr) : M Ptr := do
 def std.construct_at_226 (through : Through) (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr := location' -- :40
-  blankOut size_of_std_unique_ptr_125 t1
+  blankOut size_of_std_unique_ptr_130 t1
   std.unique_ptr.unique_ptr_221_24 through t1 args
   return t1
 
@@ -645,7 +647,7 @@ def std.construct_at_227 (location : Ptr) (args : Ptr) : M Ptr := do
 def std.construct_at_288 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr := location' -- :40
-  blankOut size_of_std_unique_ptr_130 t1
+  blankOut size_of_std_unique_ptr_135 t1
   let t2 : Ptr ← load Ptr args
   let t3 : Ptr ← alloc 8
   let t4 : Ptr ← PerIsolatePlatformData.FlushForegroundTasksInternal.operator_void_CallStarCallnode__DelayedTask_Star args'
@@ -677,7 +679,7 @@ def std.construct_at_295 (location : Ptr) (args : Ptr) : M Ptr := do
 def std.construct_at_310 (through : Through) (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr := location' -- :40
-  blankOut size_of_std_unique_ptr_140 t1
+  blankOut size_of_std_unique_ptr_145 t1
   std.unique_ptr.unique_ptr_221_30 through t1 args
   return t1
 

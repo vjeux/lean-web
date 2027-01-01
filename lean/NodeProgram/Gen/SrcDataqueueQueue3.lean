@@ -31,6 +31,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::FdEntry::Create`, src/dataqueue/queue.cc:871 -/
 def unnamed.FdEntry.Create (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (path' : Ptr) (status : Ptr) : M Unit := do
   let at_env : Ptr ← alloc 8
@@ -95,13 +97,13 @@ def node.DataQueue.CreateInMemoryEntryFromBackingStore (outside : Outside) (thro
   store at_length length
   let t1 : Bool ← std.shared_ptr_Data.operator_bool store_ -- :1179
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 7179 0)
+    let t2 : Bool ← load Bool (Ptr.to 7183 0)
     if !t2 then
-      store ((Ptr.to 7176 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7177 0)
-      store ((Ptr.to 7176 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7178 0)
-      store ((Ptr.to 7176 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7180 0)
-      store (Ptr.to 7179 0) true
-    node.Assert outside through (Ptr.to 7176 0)
+      store ((Ptr.to 7180 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7181 0)
+      store ((Ptr.to 7180 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7182 0)
+      store ((Ptr.to 7180 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7184 0)
+      store (Ptr.to 7183 0) true
+    node.Assert outside through (Ptr.to 7180 0)
     stop (.check "line 1179")
   let t3 : UInt64 ← load UInt64 at_offset -- :1180
   let t4 : UInt64 ← load UInt64 at_length
@@ -144,9 +146,9 @@ def FdEntry.ReaderImpl.ReaderImpl_980 (outside : Outside) (through : Through) (t
   DataQueue.Reader.Reader_138 this
   node.StreamListener.StreamListener_119 (this +ₚ 16)
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 40)
-  store this (Ptr.code 2678)
-  store (this +ₚ 8) (Ptr.code 2679)
-  store (this +ₚ 16) (Ptr.code 2680)
+  store this (Ptr.code 2711)
+  store (this +ₚ 8) (Ptr.code 2712)
+  store (this +ₚ 16) (Ptr.code 2713)
   let t1 : Ptr ← node.BaseObjectPtrImpl_FileHandle_0.operatorMinusMore handle'
   let t2 : Ptr ← node.BaseObject.env t1
   store (this +ₚ at_FdEntry_ReaderImpl_env) t2

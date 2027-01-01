@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__metrics_set_provider_entry_time`, deps/uv/src/uv-common.c:1018 -/
 def uv__metrics_set_provider_entry_time (outside : Outside) (loop : Ptr) : M Unit := do
   let mut loop' : Ptr := loop

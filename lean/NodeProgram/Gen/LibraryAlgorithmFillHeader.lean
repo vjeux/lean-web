@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::fill`, __algorithm/fill.h:39 -/
 def std.fill (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Algorithm.fill (Iterator := Std.Contiguous.steps 8) (Value := Std.Element.plain 8 "UInt64") a0 a1 a2

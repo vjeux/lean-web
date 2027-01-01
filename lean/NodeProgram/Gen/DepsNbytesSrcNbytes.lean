@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `nbytes::ForceAscii`, deps/nbytes/src/nbytes.cpp:195 :228 -/
 def nbytes.ForceAscii.loop_228 (mask : UInt64) (srcw : Ptr) (dstw : Ptr) (i₀ : UInt64) (n : UInt64) : M UInt64 := do
   let mut i : UInt64 := i₀

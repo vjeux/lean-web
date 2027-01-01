@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::construct_at`, __memory/construct_at.h:38 -/
 def std.construct_at_56 (through : Through) (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location

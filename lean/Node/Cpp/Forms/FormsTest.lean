@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.FormsTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- How many bytes a `std::_CmpUnspecifiedParam` has. -/
 @[simp] abbrev size_of_std_CmpUnspecifiedParam : Nat := 1
 

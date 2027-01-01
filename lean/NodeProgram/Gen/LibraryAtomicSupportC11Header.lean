@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__cxx_atomic_compare_exchange_strong`, __atomic/support/c11.h:135 -/
 def std.cxx_atomic_compare_exchange_strong (a : Ptr) (expected : Ptr) (value : Ptr) (success : UInt32) (failure' : UInt32) : M Bool := do
   let mut a' : Ptr := a

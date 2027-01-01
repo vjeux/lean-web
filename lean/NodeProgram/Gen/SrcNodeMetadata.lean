@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Metadata::Versions::pairs::::operator()`, src/node_metadata.cc:199 -/
 def Versions.pairs.operatorCall (this : Ptr) (a : Ptr) (b : Ptr) : M Bool := do
   let t1 : Ptr ← alloc size_of_std_strong_ordering -- :199
@@ -48,13 +50,13 @@ def Metadata.Versions.InitializeIntlVersions (outside : Outside) (this : Ptr) : 
 
 /-- `node::Metadata::Release::Release`, src/node_metadata.cc:204 -/
 def Metadata.Release.Release_204 (this : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_Metadata_Release_name) (Ptr.to 8317 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_Metadata_Release_name) (Ptr.to 8321 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_Metadata_Release_lts)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_Metadata_Release_source_url)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_Metadata_Release_headers_url)
-  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Release_lts) (Ptr.to 16007 0) -- :206
-  let t2 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Release_source_url) (Ptr.to 16008 0) -- :213
-  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Release_headers_url) (Ptr.to 16009 0) -- :214
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Release_lts) (Ptr.to 16173 0) -- :206
+  let t2 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Release_source_url) (Ptr.to 16174 0) -- :213
+  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Release_headers_url) (Ptr.to 16175 0) -- :214
 
 /-- `node::search`, src/node_metadata.cc:65 -/
 def node.search (s : Ptr) (c : Int8) (n : UInt64) : M UInt64 := do
@@ -89,7 +91,7 @@ def node.GetOpenSSLVersion (outside : Outside) (result : Ptr) : M Unit := do
   let t3 : Ptr ← forward version (toInt first_space) 1 -- :78
   let t4 : Int8 ← load Int8 t3
   if ((cast Int32 t4) == (cast Int32 (0 : Int8))) then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 16056 0) -- :79
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 16222 0) -- :79
     return ()
   let mut start : UInt64 := (first_space + (cast UInt64 (1 : Int32))) -- :82
   let t5 : Ptr ← forward version (toInt start) 1 -- :83
@@ -105,7 +107,7 @@ def node.GetOpenSSLVersion (outside : Outside) (result : Ptr) : M Unit := do
 
 /-- `node::Metadata::Versions::Versions`, src/node_metadata.cc:107 :127 -/
 def Metadata.Versions.Versions_107.from_127 (outside : Outside) (this : Ptr) : M Unit := do
-  let t19 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_llhttp) (Ptr.to 16040 0) -- :127
+  let t19 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_llhttp) (Ptr.to 16206 0) -- :127
   let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :134
   let t21 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
@@ -133,25 +135,25 @@ def Metadata.Versions.Versions_107.from_127 (outside : Outside) (this : Ptr) : M
   std.basic_string_char_char_traits_allocator.end_basic_string t27
   std.basic_string_char_char_traits_allocator.end_basic_string t23
   std.basic_string_char_char_traits_allocator.end_basic_string t24
-  let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_undici) (Ptr.to 16041 0) -- :141
-  let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_acorn) (Ptr.to 16042 0) -- :144
-  let t35 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_merve) (Ptr.to 16043 0) -- :145
-  let t36 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_uvwasi) (Ptr.to 16044 0) -- :146
-  let t37 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_zstd) (Ptr.to 16045 0) -- :147
-  let t38 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_amaro) (Ptr.to 16046 0) -- :151
+  let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_undici) (Ptr.to 16207 0) -- :141
+  let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_acorn) (Ptr.to 16208 0) -- :144
+  let t35 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_merve) (Ptr.to 16209 0) -- :145
+  let t36 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_uvwasi) (Ptr.to 16210 0) -- :146
+  let t37 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_zstd) (Ptr.to 16211 0) -- :147
+  let t38 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_amaro) (Ptr.to 16212 0) -- :151
   let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :156
   node.GetOpenSSLVersion outside t39
   let t40 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (this +ₚ at_Metadata_Versions_openssl) t39
   std.basic_string_char_char_traits_allocator.end_basic_string t39
-  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_ncrypto) (Ptr.to 16047 0) -- :157
-  let t42 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_icu) (Ptr.to 16048 0) -- :161
-  let t43 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_unicode) (Ptr.to 16049 0) -- :162
-  let t44 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_simdjson) (Ptr.to 16050 0) -- :170
-  let t45 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_simdutf) (Ptr.to 16051 0) -- :171
-  let t46 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_sqlite) (Ptr.to 16052 0) -- :173
-  let t47 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_libffi) (Ptr.to 16053 0) -- :176
-  let t48 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_ada) (Ptr.to 16054 0) -- :178
-  let t49 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_nbytes) (Ptr.to 16055 0) -- :179
+  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_ncrypto) (Ptr.to 16213 0) -- :157
+  let t42 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_icu) (Ptr.to 16214 0) -- :161
+  let t43 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_unicode) (Ptr.to 16215 0) -- :162
+  let t44 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_simdjson) (Ptr.to 16216 0) -- :170
+  let t45 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_simdutf) (Ptr.to 16217 0) -- :171
+  let t46 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_sqlite) (Ptr.to 16218 0) -- :173
+  let t47 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_libffi) (Ptr.to 16219 0) -- :176
+  let t48 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_ada) (Ptr.to 16220 0) -- :178
+  let t49 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_nbytes) (Ptr.to 16221 0) -- :179
   return ()
 
 end NodeProgram.Gen

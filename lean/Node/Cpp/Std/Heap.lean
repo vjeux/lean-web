@@ -8,6 +8,8 @@ import Node.Cpp.Std.Deque
 ([alg.heap.operations]): the element `i` isn't smaller than those at `2 i + 1` and `2 i + 2`, so the first one is the largest.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Heap
 
 /-- `sizeof(priority_queue)` -/

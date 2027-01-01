@@ -10,6 +10,8 @@ namespace Node.Gen.Histogram
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `counts_get_direct`, deps/histogram/src/hdr_histogram.c:81 -/
 def counts_get_direct (h : Ptr) (index : Int32) : M Int64 := do
   let mut h' : Ptr := h

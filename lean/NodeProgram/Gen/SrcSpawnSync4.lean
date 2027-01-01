@@ -27,9 +27,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SyncProcessRunner::TryInitializeAndRunLoop`, src/spawn_sync.cc:464 :516 -/
 def node.SyncProcessRunner.TryInitializeAndRunLoop.from_516 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (r : Ptr) : M Unit := do
-  let t33 : Ptr := (Ptr.code 2341) -- :516
+  let t33 : Ptr := (Ptr.code 2374) -- :516
   store ((this +ₚ at_node_SyncProcessRunner_uv_process_options) +ₚ at_uv_process_options_s_exit_cb) t33
   let t34 : Ptr ← load Ptr (this +ₚ at_node_SyncProcessRunner_uv_loop) -- :517
   let t35 : Int32 ← uv_spawn outside through t34 (this +ₚ at_node_SyncProcessRunner_uv_process) (this +ₚ at_node_SyncProcessRunner_uv_process_options)
@@ -58,17 +60,17 @@ def node.SyncProcessRunner.TryInitializeAndRunLoop.from_516 (outside : Outside) 
   let t52 : Int32 ← load Int32 r -- :535
   if (decide (t52 < (0 : Int32))) then
     let t53 : Ptr ← node.GetAbortHandler -- :537
-    through.byPointer_Ptr_Ptr_Unit t53 (Ptr.to 21390 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t53 (Ptr.to 21554 0) Ptr.null
     stop (.check "line 537")
   let t54 : Int64 ← load Int64 (this +ₚ at_node_SyncProcessRunner_exit_status) -- :540
   if (!(decide (t54 ≥ (cast Int64 (0 : Int32))))) then
-    let t55 : Bool ← load Bool (Ptr.to 21394 0)
+    let t55 : Bool ← load Bool (Ptr.to 21558 0)
     if !t55 then
-      store ((Ptr.to 21391 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21392 0)
-      store ((Ptr.to 21391 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21393 0)
-      store ((Ptr.to 21391 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21389 0)
-      store (Ptr.to 21394 0) true
-    node.Assert outside through (Ptr.to 21391 0)
+      store ((Ptr.to 21555 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21556 0)
+      store ((Ptr.to 21555 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21557 0)
+      store ((Ptr.to 21555 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21553 0)
+      store (Ptr.to 21558 0) true
+    node.Assert outside through (Ptr.to 21555 0)
     stop (.check "line 540")
   v8.JustVoid result -- :541
   return ()
@@ -78,13 +80,13 @@ def node.SyncProcessRunner.TryInitializeAndRunLoop (outside : Outside) (through 
   let r : Ptr ← alloc 4 -- :465
   let t1 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessRunner_lifecycle) -- :469
   if (!((cast Int32 t1) == (cast Int32 node.SyncProcessRunner.kUninitialized))) then
-    let t2 : Bool ← load Bool (Ptr.to 21388 0)
+    let t2 : Bool ← load Bool (Ptr.to 21552 0)
     if !t2 then
-      store ((Ptr.to 21385 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21386 0)
-      store ((Ptr.to 21385 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21387 0)
-      store ((Ptr.to 21385 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21389 0)
-      store (Ptr.to 21388 0) true
-    node.Assert outside through (Ptr.to 21385 0)
+      store ((Ptr.to 21549 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21550 0)
+      store ((Ptr.to 21549 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21551 0)
+      store ((Ptr.to 21549 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21553 0)
+      store (Ptr.to 21552 0) true
+    node.Assert outside through (Ptr.to 21549 0)
     stop (.check "line 469")
   let t3 : UInt32 := node.SyncProcessRunner.kInitialized -- :470
   store (this +ₚ at_node_SyncProcessRunner_lifecycle) t3
@@ -142,13 +144,13 @@ def node.SyncProcessRunner.Run (outside : Outside) (through : Through) (result :
   v8.EscapableHandleScope.EscapableHandleScope_840 outside scope t2
   let t3 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessRunner_lifecycle) -- :450
   if (!((cast Int32 t3) == (cast Int32 node.SyncProcessRunner.kUninitialized))) then
-    let t4 : Bool ← load Bool (Ptr.to 21397 0)
+    let t4 : Bool ← load Bool (Ptr.to 21561 0)
     if !t4 then
-      store ((Ptr.to 21395 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21396 0)
-      store ((Ptr.to 21395 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21387 0)
-      store ((Ptr.to 21395 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21398 0)
-      store (Ptr.to 21397 0) true
-    node.Assert outside through (Ptr.to 21395 0)
+      store ((Ptr.to 21559 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21560 0)
+      store ((Ptr.to 21559 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21551 0)
+      store ((Ptr.to 21559 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21562 0)
+      store (Ptr.to 21561 0) true
+    node.Assert outside through (Ptr.to 21559 0)
     stop (.check "line 450")
   let r : Ptr ← alloc size_of_v8_Maybe_void -- :452
   let t5 : Ptr ← alloc size_of_v8_Local_Value

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__strscpy`, deps/uv/src/strscpy.c:25 :28 -/
 def uv__strscpy.loop_28 (d' : Ptr) (s' : Ptr) (n' : UInt64) (i : Ptr) : M (Option Int64) := do
   let mut back : Option Int64 := none

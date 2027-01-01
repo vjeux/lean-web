@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::MakeUtf8String`, src/util.cc:101 -/
 def node.MakeUtf8String (outside : Outside) (through : Through) (isolate : Ptr) (value : Ptr) (target : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -615,6 +617,24 @@ def node.SetFastMethod_2 (outside : Outside) (isolate : Ptr) (that : Ptr) (name 
   v8.Local_Data.Local_380_11 t8 t9
   outside.v8.v8_Template_Set t5 t6 t8 v8.None
 
+/-- `node::GetCurrentTimeInMicroseconds`, src/util.cc:229 -/
+def node.GetCurrentTimeInMicroseconds (outside : Outside) (through : Through) : M Double := do
+  let mut kMicrosecondsPerSecond : Double := (Double.ofFraction (10 * 10 ^ 5) 1) -- :230
+  let tv : Ptr ← alloc size_of_uv_timeval64_t -- :231
+  let t1 : Int32 ← uv_gettimeofday outside tv -- :232
+  if (!((0 : Int32) == t1)) then
+    let t2 : Bool ← load Bool (Ptr.to 22391 0)
+    if !t2 then
+      store ((Ptr.to 22388 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22389 0)
+      store ((Ptr.to 22388 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22390 0)
+      store ((Ptr.to 22388 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22392 0)
+      store (Ptr.to 22391 0) true
+    node.Assert outside through (Ptr.to 22388 0)
+    stop (.check "line 232")
+  let t3 : Int64 ← load Int64 (tv +ₚ at_uv_timeval64_t_tv_sec) -- :233
+  let t4 : Int32 ← load Int32 (tv +ₚ at_uv_timeval64_t_tv_usec)
+  return (Double.add (Double.mul kMicrosecondsPerSecond (Double.ofWhole t3)) (Double.ofWhole t4))
+
 /-- `node::SetFastMethod`, src/util.cc:368 -/
 def node.SetFastMethod (outside : Outside) (context : Ptr) (that : Ptr) (name : Ptr) (slow_callback : Ptr) (c_function : Ptr) : M Unit := do
   let mut slow_callback' : Ptr := slow_callback
@@ -720,7 +740,7 @@ def node.DetermineSpecificErrorType.part_753 (outside : Outside) (through : Thro
   v8.Local_String.Local_371 js_str
   let t40 : Bool ← v8.MaybeLocal_String.ToLocal_2 str js_str -- :756
   if (!t40) then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 22220 0) -- :757
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 22383 0) -- :757
     return ()
   let name' : Ptr ← alloc size_of_node_Utf8Value -- :759
   let t41 : Ptr ← node.Environment.isolate env'
@@ -742,24 +762,6 @@ def node.DetermineSpecificErrorType.part_752 (outside : Outside) (through : Thro
     let part_753 : Unit ← node.DetermineSpecificErrorType.part_753 outside through result input env' -- :753
     return some part_753
   return none
-
-/-- `node::GetCurrentTimeInMicroseconds`, src/util.cc:229 -/
-def node.GetCurrentTimeInMicroseconds (outside : Outside) (through : Through) : M Double := do
-  let mut kMicrosecondsPerSecond : Double := (Double.ofFraction (10 * 10 ^ 5) 1) -- :230
-  let tv : Ptr ← alloc size_of_uv_timeval64_t -- :231
-  let t1 : Int32 ← uv_gettimeofday outside tv -- :232
-  if (!((0 : Int32) == t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 22228 0)
-    if !t2 then
-      store ((Ptr.to 22225 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22226 0)
-      store ((Ptr.to 22225 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22227 0)
-      store ((Ptr.to 22225 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22229 0)
-      store (Ptr.to 22228 0) true
-    node.Assert outside through (Ptr.to 22225 0)
-    stop (.check "line 232")
-  let t3 : Int64 ← load Int64 (tv +ₚ at_uv_timeval64_t_tv_sec) -- :233
-  let t4 : Int32 ← load Int32 (tv +ₚ at_uv_timeval64_t_tv_usec)
-  return (Double.add (Double.mul kMicrosecondsPerSecond (Double.ofWhole t3)) (Double.ofWhole t4))
 
 /-- `node::SetProtoDispose`, src/util.cc:544 -/
 def node.SetProtoDispose (outside : Outside) (isolate : Ptr) (that : Ptr) (callback : Ptr) : M Unit := do

@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::NgHeaders::NgHeaders`, src/node_http_common-inl.h:18 :33 -/
 def node.NgHeaders_Http2HeadersTraits.NgHeaders_18.from_33 (outside : Outside) (through : Through) (this : Ptr) (env' : Ptr) (header_string : Ptr) (header_string_len : Int32) : M Unit := do
   let t22 : UInt64 ← load UInt64 (this +ₚ at_node_NgHeaders_Http2HeadersTraits_count) -- :33
@@ -39,13 +41,13 @@ def node.NgHeaders_Http2HeadersTraits.NgHeaders_18.from_33 (outside : Outside) (
   let t29 : UInt64 ← node.MaybeStackBuffer_char_3000.length (this +ₚ at_node_NgHeaders_Http2HeadersTraits_buf)
   let t30 : Ptr ← forward t28 (toInt t29) 1
   if (!(!before t30 t27)) then
-    let t31 : Bool ← load Bool (Ptr.to 15440 0)
+    let t31 : Bool ← load Bool (Ptr.to 15606 0)
     if !t31 then
-      store ((Ptr.to 15437 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15438 0)
-      store ((Ptr.to 15437 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15439 0)
-      store ((Ptr.to 15437 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15428 0)
-      store (Ptr.to 15440 0) true
-    node.Assert outside through (Ptr.to 15437 0)
+      store ((Ptr.to 15603 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15604 0)
+      store ((Ptr.to 15603 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15605 0)
+      store ((Ptr.to 15603 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15594 0)
+      store (Ptr.to 15606 0) true
+    node.Assert outside through (Ptr.to 15603 0)
     stop (.check "line 41")
   let t32 : Ptr ← node.Environment.isolate env' -- :42
   let t33 : Ptr ← alloc size_of_v8_Local_Value
@@ -54,13 +56,13 @@ def node.NgHeaders_Http2HeadersTraits.NgHeaders_18.from_33 (outside : Outside) (
   v8.Local_Value.Local_380_3 t33 t34
   let t35 : UInt64 ← node.StringBytes.Write outside through t32 header_contents (cast UInt64 header_string_len) t33 node.LATIN1
   if (!(t35 == (cast UInt64 header_string_len))) then
-    let t36 : Bool ← load Bool (Ptr.to 15444 0)
+    let t36 : Bool ← load Bool (Ptr.to 15610 0)
     if !t36 then
-      store ((Ptr.to 15441 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15442 0)
-      store ((Ptr.to 15441 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15443 0)
-      store ((Ptr.to 15441 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15428 0)
-      store (Ptr.to 15444 0) true
-    node.Assert outside through (Ptr.to 15441 0)
+      store ((Ptr.to 15607 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15608 0)
+      store ((Ptr.to 15607 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15609 0)
+      store ((Ptr.to 15607 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15594 0)
+      store (Ptr.to 15610 0) true
+    node.Assert outside through (Ptr.to 15607 0)
     stop (.check "line 42")
   let mut n : UInt64 := (cast UInt64 (0 : Int32)) -- :49
   let mut p : Ptr := (default : Ptr) -- :50
@@ -94,24 +96,24 @@ def node.NgHeaders_Http2HeadersTraits.NgHeaders_18 (outside : Outside) (through 
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore header_count -- :23
   let t8 : Bool ← outside.v8.v8_Value_IsUint32 t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 15427 0)
+    let t9 : Bool ← load Bool (Ptr.to 15593 0)
     if !t9 then
-      store ((Ptr.to 15424 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15425 0)
-      store ((Ptr.to 15424 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15426 0)
-      store ((Ptr.to 15424 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15428 0)
-      store (Ptr.to 15427 0) true
-    node.Assert outside through (Ptr.to 15424 0)
+      store ((Ptr.to 15590 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15591 0)
+      store ((Ptr.to 15590 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15592 0)
+      store ((Ptr.to 15590 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15594 0)
+      store (Ptr.to 15593 0) true
+    node.Assert outside through (Ptr.to 15590 0)
     stop (.check "line 23")
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore header_string -- :24
   let t11 : Bool ← outside.v8.v8_Value_IsString t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 15432 0)
+    let t12 : Bool ← load Bool (Ptr.to 15598 0)
     if !t12 then
-      store ((Ptr.to 15429 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15430 0)
-      store ((Ptr.to 15429 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15431 0)
-      store ((Ptr.to 15429 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15428 0)
-      store (Ptr.to 15432 0) true
-    node.Assert outside through (Ptr.to 15429 0)
+      store ((Ptr.to 15595 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15596 0)
+      store ((Ptr.to 15595 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15597 0)
+      store ((Ptr.to 15595 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15594 0)
+      store (Ptr.to 15598 0) true
+    node.Assert outside through (Ptr.to 15595 0)
     stop (.check "line 24")
   let t13 : Ptr ← alloc size_of_v8_Local_Uint32 -- :25
   v8.Local_Value.As_2 t13 header_count
@@ -127,13 +129,13 @@ def node.NgHeaders_Http2HeadersTraits.NgHeaders_18 (outside : Outside) (through 
   let t20 : UInt64 ← load UInt64 (this +ₚ at_node_NgHeaders_Http2HeadersTraits_count) -- :28
   if (t20 == (cast UInt64 (0 : Int32))) then
     if (!(header_string_len == (0 : Int32))) then -- :29
-      let t21 : Bool ← load Bool (Ptr.to 15436 0)
+      let t21 : Bool ← load Bool (Ptr.to 15602 0)
       if !t21 then
-        store ((Ptr.to 15433 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15434 0)
-        store ((Ptr.to 15433 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15435 0)
-        store ((Ptr.to 15433 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15428 0)
-        store (Ptr.to 15436 0) true
-      node.Assert outside through (Ptr.to 15433 0)
+        store ((Ptr.to 15599 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15600 0)
+        store ((Ptr.to 15599 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15601 0)
+        store ((Ptr.to 15599 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15594 0)
+        store (Ptr.to 15602 0) true
+      node.Assert outside through (Ptr.to 15599 0)
       stop (.check "line 29")
     return () -- :30
   let from_33 : Unit ← node.NgHeaders_Http2HeadersTraits.NgHeaders_18.from_33 outside through this env' header_string header_string_len -- :33

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::hash::operator()`, __functional/hash.h:329 -/
 def std.hash.operatorCall (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Hash.ofPointer this a0)

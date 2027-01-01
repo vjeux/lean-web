@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- The place of `hdr_histogram_bucket_config::bucket_count`. -/
 @[simp] abbrev at_hdr_histogram_bucket_config_bucket_count : Nat := 52
 
@@ -16303,6 +16305,228 @@ open Node.Cpp
 /-- `node::(anonymous namespace)::QrdeDequantization::kNone`, src/histogram.cc:687 -/
 @[simp] abbrev unnamed.QrdeDequantization.kNone : UInt32 := (0 : UInt32)
 
+/-- The place of `node::MaybeStackBuffer::buf_` of <v8::Value, 1024>. -/
+@[simp] abbrev at_node_MaybeStackBuffer_Value_1024_buf : Nat := 24
+
+/-- The place of `node::MaybeStackBuffer::buf_st_` of <v8::Value, 1024>. -/
+@[simp] abbrev at_node_MaybeStackBuffer_Value_1024_buf_st : Nat := 32
+
+/-- The place of `node::MaybeStackBuffer::capacity_` of <v8::Value, 1024>. -/
+@[simp] abbrev at_node_MaybeStackBuffer_Value_1024_capacity : Nat := 16
+
+/-- The place of `node::MaybeStackBuffer::isolate_` of <v8::Value, 1024>. -/
+@[simp] abbrev at_node_MaybeStackBuffer_Value_1024_isolate : Nat := 0
+
+/-- The place of `node::MaybeStackBuffer::length_` of <v8::Value, 1024>. -/
+@[simp] abbrev at_node_MaybeStackBuffer_Value_1024_length : Nat := 8
+
+/-- The place of `node::MaybeStackBuffer::local_vector_` of <v8::Value, 1024>. -/
+@[simp] abbrev at_node_MaybeStackBuffer_Value_1024_local_vector : Nat := 8224
+
+/-- How many bytes a `node::MaybeStackBuffer<v8::Value, 1024>` has. -/
+@[simp] abbrev size_of_node_MaybeStackBuffer_Value_1024 : Nat := 8256
+
+/-- How many bytes a `node::SlicedArguments` has. -/
+@[simp] abbrev size_of_node_SlicedArguments : Nat := 8256
+
+/-- The place of `node::profiler::V8ProfilerConnection::V8ProfilerSessionDelegate::connection_`. -/
+@[simp] abbrev at_V8ProfilerConnection_V8ProfilerSessionDelegate_connection : Nat := 8
+
+/-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/inspector_profiler.cc:458:22), std::allocator<(lambda at ../src/inspector_profiler.cc:458:22)>, std::string ()>. -/
+@[simp] abbrev at_function_alloc_func___func_35 : Nat := 0
+
+/-- The place of `simdjson::fallback::ondemand::object::iter`. -/
+@[simp] abbrev at_ondemand_object_iter : Nat := 0
+
+/-- The place of `simdjson::fallback::ondemand::parser::_allocator`. -/
+@[simp] abbrev at_ondemand_parser__allocator : Nat := 72
+
+/-- The place of `simdjson::fallback::ondemand::parser::_capacity`. -/
+@[simp] abbrev at_ondemand_parser__capacity : Nat := 16
+
+/-- The place of `simdjson::fallback::ondemand::parser::_document_len`. -/
+@[simp] abbrev at_ondemand_parser__document_len : Nat := 40
+
+/-- The place of `simdjson::fallback::ondemand::parser::_max_capacity`. -/
+@[simp] abbrev at_ondemand_parser__max_capacity : Nat := 24
+
+/-- The place of `simdjson::fallback::ondemand::parser::_max_depth`. -/
+@[simp] abbrev at_ondemand_parser__max_depth : Nat := 32
+
+/-- The place of `simdjson::fallback::ondemand::parser::implementation`. -/
+@[simp] abbrev at_ondemand_parser_implementation : Nat := 8
+
+/-- The place of `simdjson::fallback::ondemand::parser::string_buf`. -/
+@[simp] abbrev at_ondemand_parser_string_buf : Nat := 48
+
+/-- The place of `simdjson::fallback::ondemand::parser::threaded`. -/
+@[simp] abbrev at_ondemand_parser_threaded : Nat := 0
+
+/-- The place of `node::profiler::V8CoverageConnection::ending_`. -/
+@[simp] abbrev at_profiler_V8CoverageConnection_ending : Nat := 96
+
+/-- The place of `node::profiler::V8CoverageConnection::session_`. -/
+@[simp] abbrev at_profiler_V8CoverageConnection_session : Nat := 88
+
+/-- The place of `node::profiler::V8CpuProfilerConnection::ending_`. -/
+@[simp] abbrev at_profiler_V8CpuProfilerConnection_ending : Nat := 96
+
+/-- The place of `node::profiler::V8CpuProfilerConnection::session_`. -/
+@[simp] abbrev at_profiler_V8CpuProfilerConnection_session : Nat := 88
+
+/-- The place of `node::profiler::V8HeapProfilerConnection::ending_`. -/
+@[simp] abbrev at_profiler_V8HeapProfilerConnection_ending : Nat := 96
+
+/-- The place of `node::profiler::V8HeapProfilerConnection::session_`. -/
+@[simp] abbrev at_profiler_V8HeapProfilerConnection_session : Nat := 88
+
+/-- The place of `node::profiler::V8ProfilerConnection::env_`. -/
+@[simp] abbrev at_profiler_V8ProfilerConnection_env : Nat := 80
+
+/-- The place of `node::profiler::V8ProfilerConnection::id_`. -/
+@[simp] abbrev at_profiler_V8ProfilerConnection_id : Nat := 16
+
+/-- The place of `node::profiler::V8ProfilerConnection::profile_ids_`. -/
+@[simp] abbrev at_profiler_V8ProfilerConnection_profile_ids : Nat := 24
+
+/-- The place of `node::profiler::V8ProfilerConnection::session_`. -/
+@[simp] abbrev at_profiler_V8ProfilerConnection_session : Nat := 8
+
+/-- The place of `std::unique_ptr::__deleter_` of <node::profiler::V8HeapProfilerConnection, std::default_delete<node::profiler::V8HeapProfilerConnection>>. -/
+@[simp] abbrev at_std_unique_ptr___deleter : Nat := 0
+
+/-- The place of `std::unique_ptr::__deleter_` of <node::profiler::V8CpuProfilerConnection, std::default_delete<node::profiler::V8CpuProfilerConnection>>. -/
+@[simp] abbrev at_std_unique_ptr___deleter_2 : Nat := 0
+
+/-- The place of `std::unique_ptr::__deleter_` of <node::profiler::V8CoverageConnection, std::default_delete<node::profiler::V8CoverageConnection>>. -/
+@[simp] abbrev at_std_unique_ptr___deleter_3 : Nat := 0
+
+/-- The place of `std::unique_ptr::__ptr_` of <node::profiler::V8HeapProfilerConnection, std::default_delete<node::profiler::V8HeapProfilerConnection>>. -/
+@[simp] abbrev at_std_unique_ptr___ptr : Nat := 0
+
+/-- The place of `std::unique_ptr::__ptr_` of <node::profiler::V8CpuProfilerConnection, std::default_delete<node::profiler::V8CpuProfilerConnection>>. -/
+@[simp] abbrev at_std_unique_ptr___ptr_2 : Nat := 0
+
+/-- The place of `std::unique_ptr::__ptr_` of <node::profiler::V8CoverageConnection, std::default_delete<node::profiler::V8CoverageConnection>>. -/
+@[simp] abbrev at_std_unique_ptr___ptr_3 : Nat := 0
+
+/-- The place of `v8_inspector::StringView::::m_characters16`. -/
+@[simp] abbrev at_v8_inspector_StringView_m_characters16 : Nat := 0
+
+/-- The place of `v8_inspector::StringView::::m_characters8`. -/
+@[simp] abbrev at_v8_inspector_StringView_m_characters8 : Nat := 0
+
+/-- The place of `v8_inspector::StringView::m_is8Bit`. -/
+@[simp] abbrev at_v8_inspector_StringView_m_is8Bit : Nat := 0
+
+/-- The place of `v8_inspector::StringView::m_length`. -/
+@[simp] abbrev at_v8_inspector_StringView_m_length : Nat := 8
+
+/-- How many bytes a `node::profiler::ReplacePlaceholders::type` has. -/
+@[simp] abbrev size_of_node_profiler_ReplacePlaceholders_type : Nat := 1
+
+/-- How many bytes a `node::profiler::StartProfilers::` has. -/
+@[simp] abbrev size_of_node_profiler_StartProfilers : Nat := 1
+
+/-- How many bytes a `node::profiler::V8CoverageConnection` has. -/
+@[simp] abbrev size_of_node_profiler_V8CoverageConnection : Nat := 104
+
+/-- How many bytes a `node::profiler::V8CpuProfilerConnection` has. -/
+@[simp] abbrev size_of_node_profiler_V8CpuProfilerConnection : Nat := 104
+
+/-- How many bytes a `node::profiler::V8HeapProfilerConnection` has. -/
+@[simp] abbrev size_of_node_profiler_V8HeapProfilerConnection : Nat := 104
+
+/-- How many bytes a `node::profiler::V8ProfilerConnection` has. -/
+@[simp] abbrev size_of_node_profiler_V8ProfilerConnection : Nat := 88
+
+/-- How many bytes a `node::profiler::V8ProfilerConnection::V8ProfilerSessionDelegate` has. -/
+@[simp] abbrev size_of_node_profiler_V8ProfilerConnection_V8ProfilerSessionDelegate : Nat := 16
+
+/-- How many bytes a `simdjson::fallback::ondemand::document` has. -/
+@[simp] abbrev size_of_simdjson_fallback_ondemand_document : Nat := 56
+
+/-- How many bytes a `simdjson::fallback::ondemand::object` has. -/
+@[simp] abbrev size_of_simdjson_fallback_ondemand_object : Nat := 24
+
+/-- How many bytes a `simdjson::fallback::ondemand::parser` has. -/
+@[simp] abbrev size_of_simdjson_fallback_ondemand_parser : Nat := 80
+
+/-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::document>` has. -/
+@[simp] abbrev size_of_simdjson_simdjson_result_document : Nat := 64
+
+/-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::object>` has. -/
+@[simp] abbrev size_of_simdjson_simdjson_result_object : Nat := 32
+
+/-- How many bytes a `simdjson::simdjson_result<std::string_view>` has. -/
+@[simp] abbrev size_of_simdjson_simdjson_result_string_view : Nat := 24
+
+/-- How many bytes a `simdjson::simdjson_result<unsigned long>` has. -/
+@[simp] abbrev size_of_simdjson_simdjson_result_unsigned_long : Nat := 16
+
+/-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::value>` has. -/
+@[simp] abbrev size_of_simdjson_simdjson_result_value : Nat := 32
+
+/-- How many bytes a `std::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>` has. -/
+@[simp] abbrev size_of_std_basic_stringstream_char_char_traits_allocator : Nat := 392
+
+/-- How many bytes a `std::default_delete<node::profiler::V8CoverageConnection>` has. -/
+@[simp] abbrev size_of_std_default_delete_V8CoverageConnection : Nat := 1
+
+/-- How many bytes a `std::default_delete<node::profiler::V8CpuProfilerConnection>` has. -/
+@[simp] abbrev size_of_std_default_delete_V8CpuProfilerConnection : Nat := 1
+
+/-- How many bytes a `std::default_delete<node::profiler::V8HeapProfilerConnection>` has. -/
+@[simp] abbrev size_of_std_default_delete_V8HeapProfilerConnection : Nat := 1
+
+/-- How many bytes a `std::function<std::string ()>` has. -/
+@[simp] abbrev size_of_std_function_13 : Nat := 32
+
+/-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/inspector_profiler.cc:458:22), std::allocator<(lambda at ../src/inspector_profiler.cc:458:22)>, std::string ()>` has. -/
+@[simp] abbrev size_of_std_function_alloc_func_35 : Nat := 1
+
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, std::function<std::string ()>>, void *> *>>` has. -/
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_3 : Nat := 8
+
+/-- How many bytes a `std::initializer_list<std::pair<const std::string, std::function<std::string ()>>>` has. -/
+@[simp] abbrev size_of_std_initializer_list_pair_2 : Nat := 16
+
+/-- How many bytes a `std::optional<v8::ScriptOrigin>` has. -/
+@[simp] abbrev size_of_std_optional_ScriptOrigin : Nat := 48
+
+/-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<unsigned long, void *> *>, bool>` has. -/
+@[simp] abbrev size_of_std_pair_18 : Nat := 16
+
+/-- How many bytes a `std::pair<const std::string, std::function<std::string ()>>` has. -/
+@[simp] abbrev size_of_std_pair_string_function : Nat := 64
+
+/-- How many bytes a `std::unique_ptr<node::profiler::V8CoverageConnection, std::default_delete<node::profiler::V8CoverageConnection>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_96 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::profiler::V8CpuProfilerConnection, std::default_delete<node::profiler::V8CpuProfilerConnection>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_97 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::profiler::V8HeapProfilerConnection, std::default_delete<node::profiler::V8HeapProfilerConnection>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_98 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::inspector::InspectorSessionDelegate, std::default_delete<node::inspector::InspectorSessionDelegate>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_99 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::profiler::V8ProfilerConnection::V8ProfilerSessionDelegate, std::default_delete<node::profiler::V8ProfilerConnection::V8ProfilerSessionDelegate>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_100 : Nat := 8
+
+/-- How many bytes a `std::unordered_map<std::string, std::function<std::string ()>, std::hash<std::string>, std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::function<std::string ()>>>>` has. -/
+@[simp] abbrev size_of_std_unordered_map_4 : Nat := 56
+
+/-- How many bytes a `v8::ScriptOrigin` has. -/
+@[simp] abbrev size_of_v8_ScriptOrigin : Nat := 40
+
+/-- How many bytes a `v8_inspector::StringView` has. -/
+@[simp] abbrev size_of_v8_inspector_StringView : Nat := 24
+
+/-- How many bytes a `v8_inspector::StringView::` has. -/
+@[simp] abbrev size_of_v8_inspector_StringView_2 : Nat := 8
+
 /-- The place of `node::internal_only_v8::PrototypeChainHas::context_`. -/
 @[simp] abbrev at_internal_only_v8_PrototypeChainHas_context : Nat := 8
 
@@ -16601,10 +16825,10 @@ open Node.Cpp
 @[simp] abbrev size_of_std_optional_destruct_base_Watchdog_0 : Nat := 1160
 
 /-- How many bytes a `std::pair<const node::loader::ModuleCacheKey, unsigned long>` has. -/
-@[simp] abbrev size_of_std_pair_18 : Nat := 80
+@[simp] abbrev size_of_std_pair_19 : Nat := 80
 
 /-- How many bytes a `std::pair<std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<int, node::loader::ModuleWrap *>, void *> *>>, std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<int, node::loader::ModuleWrap *>, void *> *>>>` has. -/
-@[simp] abbrev size_of_std_pair_19 : Nat := 16
+@[simp] abbrev size_of_std_pair_20 : Nat := 16
 
 /-- How many bytes a `std::pair<v8::LocalVector<v8::Module>, v8::LocalVector<v8::Message>>` has. -/
 @[simp] abbrev size_of_std_pair_LocalVector_LocalVector : Nat := 48
@@ -16616,7 +16840,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_unique_ptr_CachedData_default_delete : Nat := 8
 
 /-- How many bytes a `std::unordered_map<node::loader::ModuleCacheKey, unsigned long, node::loader::ModuleCacheKey::Hash, std::equal_to<node::loader::ModuleCacheKey>, std::allocator<std::pair<const node::loader::ModuleCacheKey, unsigned long>>>` has. -/
-@[simp] abbrev size_of_std_unordered_map_4 : Nat := 56
+@[simp] abbrev size_of_std_unordered_map_5 : Nat := 56
 
 /-- How many bytes a `std::vector<node::loader::ModuleWrap *, std::allocator<node::loader::ModuleWrap *>>` has. -/
 @[simp] abbrev size_of_std_vector_9 : Nat := 24
@@ -16686,9 +16910,6 @@ open Node.Cpp
 
 /-- How many bytes a `v8::ScriptCompiler::Source` has. -/
 @[simp] abbrev size_of_v8_ScriptCompiler_Source : Nat := 104
-
-/-- How many bytes a `v8::ScriptOrigin` has. -/
-@[simp] abbrev size_of_v8_ScriptOrigin : Nat := 40
 
 /-- How many bytes a `v8::ScriptOriginOptions` has. -/
 @[simp] abbrev size_of_v8_ScriptOriginOptions : Nat := 4
@@ -17132,7 +17353,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_optional_5 : Nat := 16
 
 /-- How many bytes a `std::pair<const std::string, node::options_parser::OptionMappingDetails>` has. -/
-@[simp] abbrev size_of_std_pair_20 : Nat := 72
+@[simp] abbrev size_of_std_pair_21 : Nat := 72
 
 /-- How many bytes a `std::pair<const std::string, std::string>` has. -/
 @[simp] abbrev size_of_std_pair_string_string_2 : Nat := 64
@@ -17171,10 +17392,10 @@ open Node.Cpp
 @[simp] abbrev size_of_std_tuple_types_2 : Nat := 1
 
 /-- How many bytes a `std::unique_ptr<node::SnapshotData, std::default_delete<node::SnapshotData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_96 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_101 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::NodePlatform, std::default_delete<node::NodePlatform>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_97 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_102 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::tracing::Agent, node::tracing::Agent::Deleter>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_Agent_Deleter : Nat := 8
@@ -17264,10 +17485,10 @@ open Node.Cpp
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_9 : Nat := 8
 
 /-- How many bytes a `std::pair<std::__tree_const_iterator<node::node_module *, std::__tree_node<node::node_module *, void *> *, long>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_21 : Nat := 16
+@[simp] abbrev size_of_std_pair_22 : Nat := 16
 
 /-- How many bytes a `std::pair<void *const, node::binding::global_handle_map_t::Entry>` has. -/
-@[simp] abbrev size_of_std_pair_22 : Nat := 24
+@[simp] abbrev size_of_std_pair_23 : Nat := 24
 
 /-- The place of `node::BlobBindingData::StoredDataObject::blob`. -/
 @[simp] abbrev at_BlobBindingData_StoredDataObject_blob : Nat := 8
@@ -17315,7 +17536,7 @@ open Node.Cpp
 @[simp] abbrev at_Pull_Impl_reader : Nat := 0
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_blob.cc:373:15), std::allocator<(lambda at ../src/node_blob.cc:373:15)>, void (int, const node::DataQueue::Vec *, unsigned long, std::function<void (unsigned long)>)>. -/
-@[simp] abbrev at_function_alloc_func___func_35 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_36 : Nat := 0
 
 /-- The place of `node::BaseObjectPtrImpl::data_` of <node::Blob, 0>. -/
 @[simp] abbrev at_node_BaseObjectPtrImpl_Blob_0_data : Nat := 0
@@ -17384,10 +17605,10 @@ open Node.Cpp
 @[simp] abbrev size_of_node_unnamed_Concat_View : Nat := 32
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_blob.cc:373:15), std::allocator<(lambda at ../src/node_blob.cc:373:15)>, void (int, const node::DataQueue::Vec *, unsigned long, std::function<void (unsigned long)>)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_35 : Nat := 8
+@[simp] abbrev size_of_std_function_alloc_func_36 : Nat := 8
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::BlobBindingData::StoredDataObject>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_3 : Nat := 8
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_4 : Nat := 8
 
 /-- How many bytes a `std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<std::string, node::BlobBindingData::StoredDataObject>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_10 : Nat := 8
@@ -17396,7 +17617,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_pair_string_StoredDataObject : Nat := 88
 
 /-- How many bytes a `std::unique_ptr<node::Blob::BlobTransferData, std::default_delete<node::Blob::BlobTransferData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_98 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_103 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<Impl, std::default_delete<Impl>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_Impl_default_delete : Nat := 8
@@ -17870,7 +18091,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_builtins_BuiltinSource : Nat := 56
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<node::builtins::BuiltinSourceType, std::vector<std::string>>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_4 : Nat := 8
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_5 : Nat := 8
 
 /-- How many bytes a `std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<std::string, v8::Global<v8::Module>>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_11 : Nat := 8
@@ -17894,10 +18115,10 @@ open Node.Cpp
 @[simp] abbrev size_of_std_map_const_iterator___tree_const_iterator : Nat := 8
 
 /-- How many bytes a `std::pair<std::__tree_const_iterator<std::string, std::__tree_node<std::string, void *> *, long>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_23 : Nat := 16
+@[simp] abbrev size_of_std_pair_24 : Nat := 16
 
 /-- How many bytes a `std::pair<const std::string, node::builtins::BuiltinCodeCacheData>` has. -/
-@[simp] abbrev size_of_std_pair_24 : Nat := 64
+@[simp] abbrev size_of_std_pair_25 : Nat := 64
 
 /-- How many bytes a `std::pair<std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<std::string, v8::Global<v8::Module>>, void *> *>>, bool>` has. -/
 @[simp] abbrev size_of_std_pair___hash_map_iterator_bool_6 : Nat := 16
@@ -17927,7 +18148,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_tree_const_iterator_3 : Nat := 8
 
 /-- How many bytes a `std::unordered_map<std::string, std::unique_ptr<node::StaticExternalByteResource<unsigned short, unsigned short, v8::String::ExternalStringResource>>, std::hash<std::string>, std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::unique_ptr<node::StaticExternalByteResource<unsigned short, unsigned short, v8::String::ExternalStringResource>>>>>` has. -/
-@[simp] abbrev size_of_std_unordered_map_5 : Nat := 56
+@[simp] abbrev size_of_std_unordered_map_6 : Nat := 56
 
 /-- How many bytes a `std::__wrap_iter<const node::builtins::CodeCacheInfo *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_43 : Nat := 8
@@ -18004,30 +18225,6 @@ open Node.Cpp
 /-- The place of `node::PerProcessOptions::use_openssl_ca`. -/
 @[simp] abbrev at_node_PerProcessOptions_use_openssl_ca : Nat := 585
 
-/-- The place of `simdjson::fallback::ondemand::parser::_allocator`. -/
-@[simp] abbrev at_ondemand_parser__allocator : Nat := 72
-
-/-- The place of `simdjson::fallback::ondemand::parser::_capacity`. -/
-@[simp] abbrev at_ondemand_parser__capacity : Nat := 16
-
-/-- The place of `simdjson::fallback::ondemand::parser::_document_len`. -/
-@[simp] abbrev at_ondemand_parser__document_len : Nat := 40
-
-/-- The place of `simdjson::fallback::ondemand::parser::_max_capacity`. -/
-@[simp] abbrev at_ondemand_parser__max_capacity : Nat := 24
-
-/-- The place of `simdjson::fallback::ondemand::parser::_max_depth`. -/
-@[simp] abbrev at_ondemand_parser__max_depth : Nat := 32
-
-/-- The place of `simdjson::fallback::ondemand::parser::implementation`. -/
-@[simp] abbrev at_ondemand_parser_implementation : Nat := 8
-
-/-- The place of `simdjson::fallback::ondemand::parser::string_buf`. -/
-@[simp] abbrev at_ondemand_parser_string_buf : Nat := 48
-
-/-- The place of `simdjson::fallback::ondemand::parser::threaded`. -/
-@[simp] abbrev at_ondemand_parser_threaded : Nat := 0
-
 /-- The place of `std::array::__elems_` of <node::options_parser::OptionNamespaces, 5>. -/
 @[simp] abbrev at_std_array_OptionNamespaces_5___elems : Nat := 0
 
@@ -18076,15 +18273,6 @@ open Node.Cpp
 /-- How many bytes a `simdjson::fallback::ondemand::array` has. -/
 @[simp] abbrev size_of_simdjson_fallback_ondemand_array : Nat := 24
 
-/-- How many bytes a `simdjson::fallback::ondemand::document` has. -/
-@[simp] abbrev size_of_simdjson_fallback_ondemand_document : Nat := 56
-
-/-- How many bytes a `simdjson::fallback::ondemand::object` has. -/
-@[simp] abbrev size_of_simdjson_fallback_ondemand_object : Nat := 24
-
-/-- How many bytes a `simdjson::fallback::ondemand::parser` has. -/
-@[simp] abbrev size_of_simdjson_fallback_ondemand_parser : Nat := 80
-
 /-- How many bytes a `simdjson::fallback::ondemand::value` has. -/
 @[simp] abbrev size_of_simdjson_fallback_ondemand_value : Nat := 24
 
@@ -18097,9 +18285,6 @@ open Node.Cpp
 /-- How many bytes a `simdjson::simdjson_result<bool>` has. -/
 @[simp] abbrev size_of_simdjson_simdjson_result_bool : Nat := 8
 
-/-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::document>` has. -/
-@[simp] abbrev size_of_simdjson_simdjson_result_document : Nat := 64
-
 /-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::field>` has. -/
 @[simp] abbrev size_of_simdjson_simdjson_result_field : Nat := 40
 
@@ -18109,20 +18294,8 @@ open Node.Cpp
 /-- How many bytes a `simdjson::simdjson_result<long>` has. -/
 @[simp] abbrev size_of_simdjson_simdjson_result_long : Nat := 16
 
-/-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::object>` has. -/
-@[simp] abbrev size_of_simdjson_simdjson_result_object : Nat := 32
-
 /-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::object_iterator>` has. -/
 @[simp] abbrev size_of_simdjson_simdjson_result_object_iterator : Nat := 40
-
-/-- How many bytes a `simdjson::simdjson_result<std::string_view>` has. -/
-@[simp] abbrev size_of_simdjson_simdjson_result_string_view : Nat := 24
-
-/-- How many bytes a `simdjson::simdjson_result<unsigned long>` has. -/
-@[simp] abbrev size_of_simdjson_simdjson_result_unsigned_long : Nat := 16
-
-/-- How many bytes a `simdjson::simdjson_result<simdjson::fallback::ondemand::value>` has. -/
-@[simp] abbrev size_of_simdjson_simdjson_result_value : Nat := 32
 
 /-- How many bytes a `std::array<node::options_parser::OptionNamespaces, 5>` has. -/
 @[simp] abbrev size_of_std_array_OptionNamespaces_5 : Nat := 20
@@ -18134,13 +18307,13 @@ open Node.Cpp
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_13 : Nat := 8
 
 /-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<std::string, void *> *>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_25 : Nat := 16
+@[simp] abbrev size_of_std_pair_26 : Nat := 16
 
 /-- How many bytes a `std::pair<std::string, node::options_parser::OptionMappingDetails>` has. -/
-@[simp] abbrev size_of_std_pair_26 : Nat := 72
+@[simp] abbrev size_of_std_pair_27 : Nat := 72
 
 /-- How many bytes a `std::unordered_map<std::string, node::options_parser::OptionMappingDetails, std::hash<std::string>, std::equal_to<std::string>, std::allocator<std::pair<const std::string, node::options_parser::OptionMappingDetails>>>` has. -/
-@[simp] abbrev size_of_std_unordered_map_6 : Nat := 56
+@[simp] abbrev size_of_std_unordered_map_7 : Nat := 56
 
 /-- How many bytes a `std::unordered_set<std::string, std::hash<std::string>, std::equal_to<std::string>, std::allocator<std::string>>` has. -/
 @[simp] abbrev size_of_std_unordered_set : Nat := 56
@@ -18458,10 +18631,10 @@ open Node.Cpp
 @[simp] abbrev size_of_std_source_location : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<v8::MeasureMemoryDelegate, std::default_delete<v8::MeasureMemoryDelegate>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_99 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_104 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<v8::MicrotaskQueue, std::default_delete<v8::MicrotaskQueue>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_100 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_105 : Nat := 8
 
 /-- How many bytes a `std::__wrap_iter<const v8::internal::LocalUnchecked<v8::String> *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_50 : Nat := 8
@@ -19067,10 +19240,10 @@ open Node.Cpp
 @[simp] abbrev size_of_node_fs_dir_OpenDirSync_2 : Nat := 1
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_dir.cc:165:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_dir.cc:165:23)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_101 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_106 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_dir.cc:149:25)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_dir.cc:149:25)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_102 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_107 : Nat := 8
 
 /-- How many bytes a `v8::Global<v8::BigInt64Array>` has. -/
 @[simp] abbrev size_of_v8_Global_BigInt64Array : Nat := 8
@@ -19241,7 +19414,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_TraceEnvVarOptions : Nat := 1
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, std::string>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_5 : Nat := 8
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_6 : Nat := 8
 
 /-- How many bytes a `std::shared_ptr<node::MapKVStore>` has. -/
 @[simp] abbrev size_of_std_shared_ptr_MapKVStore : Nat := 16
@@ -19331,7 +19504,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_errors_TriggerUncaughtException_UncaughtExceptionGuard : Nat := 1
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_errors.cc:1099:25)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_errors.cc:1099:25)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_103 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_108 : Nat := 8
 
 /-- How many bytes a `v8::LocalBase<v8::StackTrace>` has. -/
 @[simp] abbrev size_of_v8_LocalBase_StackTrace : Nat := 8
@@ -19574,7 +19747,7 @@ open Node.Cpp
 @[simp] abbrev at_fs_WriteFileJob_syscall : Nat := 320
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_file.cc:4955:23), std::allocator<(lambda at ../src/node_file.cc:4955:23)>, node::fs::(anonymous namespace)::CpError (std::filesystem::path, std::filesystem::path)>. -/
-@[simp] abbrev at_function_alloc_func___func_36 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_37 : Nat := 0
 
 /-- The place of `node::BaseObjectPtrImpl::data_` of <node::fs::FileHandle::CloseReq, 0>. -/
 @[simp] abbrev at_node_BaseObjectPtrImpl_CloseReq_0_data : Nat := 0
@@ -20189,34 +20362,34 @@ open Node.Cpp
 @[simp] abbrev size_of_std_filesystem_path_iterator : Nat := 24
 
 /-- How many bytes a `std::function<node::fs::(anonymous namespace)::CpError (std::filesystem::path, std::filesystem::path)>` has. -/
-@[simp] abbrev size_of_std_function_13 : Nat := 32
+@[simp] abbrev size_of_std_function_14 : Nat := 32
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_file.cc:4955:23), std::allocator<(lambda at ../src/node_file.cc:4955:23)>, node::fs::(anonymous namespace)::CpError (std::filesystem::path, std::filesystem::path)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_36 : Nat := 24
+@[simp] abbrev size_of_std_function_alloc_func_37 : Nat := 24
 
 /-- How many bytes a `std::shared_ptr<node::fs::(anonymous namespace)::ReadDirRecursiveRequest>` has. -/
 @[simp] abbrev size_of_std_shared_ptr_ReadDirRecursiveRequest : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::fs::WriteFileJob, std::default_delete<node::fs::WriteFileJob>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_104 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::fs::ReadFileJob, std::default_delete<node::fs::ReadFileJob>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_105 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::fs::(anonymous namespace)::ReadDirRecursiveWork, std::default_delete<node::fs::(anonymous namespace)::ReadDirRecursiveWork>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_106 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::fs::(anonymous namespace)::ScannedDirectory, std::default_delete<node::fs::(anonymous namespace)::ScannedDirectory>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_107 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::fs::FSContinuationData, std::default_delete<node::fs::FSContinuationData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_108 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::fs::FileHandle::TransferData, std::default_delete<node::fs::FileHandle::TransferData>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_109 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_file.cc:410:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_file.cc:410:23)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::fs::ReadFileJob, std::default_delete<node::fs::ReadFileJob>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_110 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::fs::(anonymous namespace)::ReadDirRecursiveWork, std::default_delete<node::fs::(anonymous namespace)::ReadDirRecursiveWork>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_111 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::fs::(anonymous namespace)::ScannedDirectory, std::default_delete<node::fs::(anonymous namespace)::ScannedDirectory>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_112 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::fs::FSContinuationData, std::default_delete<node::fs::FSContinuationData>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_113 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::fs::FileHandle::TransferData, std::default_delete<node::fs::FileHandle::TransferData>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_114 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_file.cc:410:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_file.cc:410:23)>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_115 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::fs::CpDirJob, std::default_delete<node::fs::CpDirJob>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_CpDirJob_default_delete : Nat := 8
@@ -21761,7 +21934,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_deque_iterator_5 : Nat := 32
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<int, node::BaseObjectPtrImpl<node::http2::Http2Stream, false>>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_6 : Nat := 8
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_7 : Nat := 8
 
 /-- How many bytes a `std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<int, node::BaseObjectPtrImpl<node::http2::Http2Stream, false>>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_16 : Nat := 8
@@ -21773,28 +21946,28 @@ open Node.Cpp
 @[simp] abbrev size_of_std_ranges_any_of : Nat := 1
 
 /-- How many bytes a `std::unique_ptr<node::performance::PerformanceEntry<node::http2::Http2SessionPerformanceEntryTraits>, std::default_delete<node::performance::PerformanceEntry<node::http2::Http2SessionPerformanceEntryTraits>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_111 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::performance::PerformanceEntry<node::http2::Http2StreamPerformanceEntryTraits>, std::default_delete<node::performance::PerformanceEntry<node::http2::Http2StreamPerformanceEntryTraits>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_112 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2549:25)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2549:25)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_113 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2523:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2523:9)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_114 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:1956:25)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:1956:25)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_115 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:906:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:906:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_116 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:837:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:837:23)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::performance::PerformanceEntry<node::http2::Http2StreamPerformanceEntryTraits>, std::default_delete<node::performance::PerformanceEntry<node::http2::Http2StreamPerformanceEntryTraits>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_117 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:787:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:787:23)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2549:25)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2549:25)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_118 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2523:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:2523:9)>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_119 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:1956:25)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:1956:25)>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_120 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:906:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:906:9)>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_121 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:837:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:837:23)>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_122 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:787:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_http2.cc:787:23)>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_123 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::NgRcBufPointer<node::http2::Http2RcBufferPointerTraits>::External, std::default_delete<node::NgRcBufPointer<node::http2::Http2RcBufferPointerTraits>::External>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_External_default_delete : Nat := 8
@@ -22169,7 +22342,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_i18n_ConverterObject_Decode : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<UConverter, node::i18n::ConverterDeleter>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_119 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_124 : Nat := 8
 
 /-- The place of `node::ipc_serdes::IPCDeserializerDelegate::ab_`. -/
 @[simp] abbrev at_ipc_serdes_IPCDeserializerDelegate_ab : Nat := 16
@@ -22202,7 +22375,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_ipc_serdes_IPCSerializerDelegate : Nat := 32
 
 /-- How many bytes a `std::pair<unsigned char *, unsigned long>` has. -/
-@[simp] abbrev size_of_std_pair_27 : Nat := 16
+@[simp] abbrev size_of_std_pair_28 : Nat := 16
 
 /-- How many bytes a `v8::Local<v8::DataView>` has. -/
 @[simp] abbrev size_of_v8_Local_DataView : Nat := 8
@@ -22361,16 +22534,16 @@ open Node.Cpp
 @[simp] abbrev size_of_std_hash_const_iterator_9 : Nat := 8
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::u16string, std::deque<std::shared_ptr<node::worker::locks::Lock>>>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_7 : Nat := 8
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_8 : Nat := 8
 
 /-- How many bytes a `std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<std::u16string, std::deque<std::shared_ptr<node::worker::locks::Lock>>>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_17 : Nat := 8
 
 /-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<node::Environment *, void *> *>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_28 : Nat := 16
+@[simp] abbrev size_of_std_pair_29 : Nat := 16
 
 /-- How many bytes a `std::pair<const std::u16string, node::worker::locks::LockRequest *>` has. -/
-@[simp] abbrev size_of_std_pair_29 : Nat := 40
+@[simp] abbrev size_of_std_pair_30 : Nat := 40
 
 /-- How many bytes a `std::pair<const std::u16string, std::deque<std::shared_ptr<node::worker::locks::Lock>>>` has. -/
 @[simp] abbrev size_of_std_pair_u16string_deque : Nat := 112
@@ -22379,13 +22552,13 @@ open Node.Cpp
 @[simp] abbrev size_of_std_shared_ptr_Lock : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::worker::locks::LockRequest, std::default_delete<node::worker::locks::LockRequest>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_120 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_125 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_locks.cc:765:38)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_locks.cc:765:38)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_121 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_126 : Nat := 8
 
 /-- How many bytes a `std::unordered_map<std::u16string, node::worker::locks::LockRequest *, std::hash<std::u16string>, std::equal_to<std::u16string>, std::allocator<std::pair<const std::u16string, node::worker::locks::LockRequest *>>>` has. -/
-@[simp] abbrev size_of_std_unordered_map_7 : Nat := 56
+@[simp] abbrev size_of_std_unordered_map_8 : Nat := 56
 
 /-- How many bytes a `std::unordered_set<node::Environment *, std::hash<node::Environment *>, std::equal_to<node::Environment *>, std::allocator<node::Environment *>>` has. -/
 @[simp] abbrev size_of_std_unordered_set_2 : Nat := 56
@@ -22430,10 +22603,10 @@ open Node.Cpp
 @[simp] abbrev at_v8_ResourceConstraints_max_young_generation_size : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::ProcessTimeoutWatchdog, std::default_delete<node::ProcessTimeoutWatchdog>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_122 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_127 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::Environment, node::FunctionDeleter<node::Environment, &node::FreeEnvironment>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_123 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_128 : Nat := 8
 
 /-- How many bytes a `v8::Locker` has. -/
 @[simp] abbrev size_of_v8_Locker : Nat := 16
@@ -22661,7 +22834,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_initializer_list : Nat := 16
 
 /-- How many bytes a `std::pair<std::__tree_const_iterator<node::worker::MessagePortData *, std::__tree_node<node::worker::MessagePortData *, void *> *, long>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_30 : Nat := 16
+@[simp] abbrev size_of_std_pair_31 : Nat := 16
 
 /-- How many bytes a `std::pair<const std::string, std::weak_ptr<node::worker::SiblingGroup>>` has. -/
 @[simp] abbrev size_of_std_pair_string_weak_ptr : Nat := 48
@@ -22676,16 +22849,16 @@ open Node.Cpp
 @[simp] abbrev size_of_std_tree_const_iterator_4 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::worker::MessagePortData, std::default_delete<node::worker::MessagePortData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_124 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_129 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::worker::TransferData, std::default_delete<node::worker::TransferData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_125 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_130 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::worker::JSTransferable::Data, std::default_delete<node::worker::JSTransferable::Data>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_Data_default_delete : Nat := 8
 
 /-- How many bytes a `std::unordered_map<std::string, std::weak_ptr<node::worker::SiblingGroup>, std::hash<std::string>, std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::weak_ptr<node::worker::SiblingGroup>>>>` has. -/
-@[simp] abbrev size_of_std_unordered_map_8 : Nat := 56
+@[simp] abbrev size_of_std_unordered_map_9 : Nat := 56
 
 /-- How many bytes a `std::weak_ptr<node::worker::SiblingGroup>` has. -/
 @[simp] abbrev size_of_std_weak_ptr_SiblingGroup : Nat := 16
@@ -23036,7 +23209,7 @@ open Node.Cpp
 @[simp] abbrev at_OptionsParser_SimpleOptionField_vector_field : Nat := 8
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_options.cc:2548:33), std::allocator<(lambda at ../src/node_options.cc:2548:33)>, std::string (const char *)>. -/
-@[simp] abbrev at_function_alloc_func___func_37 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_38 : Nat := 0
 
 /-- The place of `node::options_parser::ArgsInfo::exec_args`. -/
 @[simp] abbrev at_options_parser_ArgsInfo_exec_args : Nat := 32
@@ -23291,40 +23464,40 @@ open Node.Cpp
 @[simp] abbrev size_of_std_array_Local_4_2 : Nat := 32
 
 /-- How many bytes a `std::function<std::string (const char *)>` has. -/
-@[simp] abbrev size_of_std_function_14 : Nat := 32
+@[simp] abbrev size_of_std_function_15 : Nat := 32
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_options.cc:2548:33), std::allocator<(lambda at ../src/node_options.cc:2548:33)>, std::string (const char *)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_37 : Nat := 1
+@[simp] abbrev size_of_std_function_alloc_func_38 : Nat := 1
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerProcessOptions>::OptionInfo>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_8 : Nat := 8
-
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::DebugOptions>::Implication>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_9 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionMappingDetails>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::DebugOptions>::Implication>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_10 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, std::vector<std::string>>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionMappingDetails>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_11 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerProcessOptions>::Implication>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, std::vector<std::string>>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_12 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerIsolateOptions>::OptionInfo>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerProcessOptions>::Implication>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_13 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerIsolateOptions>::Implication>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerIsolateOptions>::OptionInfo>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_14 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::EnvironmentOptions>::OptionInfo>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerIsolateOptions>::Implication>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_15 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::EnvironmentOptions>::Implication>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::EnvironmentOptions>::OptionInfo>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_16 : Nat := 8
 
-/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::DebugOptions>::OptionInfo>, void *> *>>` has. -/
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::EnvironmentOptions>::Implication>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_17 : Nat := 8
+
+/-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::DebugOptions>::OptionInfo>, void *> *>>` has. -/
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_18 : Nat := 8
 
 /-- How many bytes a `std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<std::string, std::unordered_map<std::string, node::options_parser::OptionMappingDetails>>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_20 : Nat := 8
@@ -23357,10 +23530,10 @@ open Node.Cpp
 @[simp] abbrev size_of_std_initializer_list_long : Nat := 16
 
 /-- How many bytes a `std::pair<std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerProcessOptions>::Implication>, void *> *>>, std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerProcessOptions>::Implication>, void *> *>>>` has. -/
-@[simp] abbrev size_of_std_pair_31 : Nat := 16
+@[simp] abbrev size_of_std_pair_32 : Nat := 16
 
 /-- How many bytes a `std::pair<std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerIsolateOptions>::Implication>, void *> *>>, std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerIsolateOptions>::Implication>, void *> *>>>` has. -/
-@[simp] abbrev size_of_std_pair_32 : Nat := 16
+@[simp] abbrev size_of_std_pair_33 : Nat := 16
 
 /-- How many bytes a `std::pair<std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<std::string, node::options_parser::OptionsParser<node::PerProcessOptions>::OptionInfo>, void *> *>>, bool>` has. -/
 @[simp] abbrev size_of_std_pair___hash_map_iterator_bool_10 : Nat := 16
@@ -23501,7 +23674,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_shared_ptr_SimpleOptionField_11 : Nat := 16
 
 /-- How many bytes a `std::unordered_map<std::string, std::unordered_map<std::string, node::options_parser::OptionMappingDetails>, std::hash<std::string>, std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::unordered_map<std::string, node::options_parser::OptionMappingDetails>>>>` has. -/
-@[simp] abbrev size_of_std_unordered_map_9 : Nat := 56
+@[simp] abbrev size_of_std_unordered_map_10 : Nat := 56
 
 /-- `std::errc::result_out_of_range`, __system_error/errc.h:241 -/
 @[simp] abbrev std.errc.result_out_of_range : Int32 := (34 : Int32)
@@ -23681,10 +23854,10 @@ open Node.Cpp
 @[simp] abbrev size_of_node_performance_PerformanceState_SerializeInfo : Nat := 40
 
 /-- How many bytes a `std::unique_ptr<node::performance::PerformanceEntry<node::performance::GCPerformanceEntryTraits>, std::default_delete<node::performance::PerformanceEntry<node::performance::GCPerformanceEntryTraits>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_126 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_131 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_perf.cc:238:21)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_perf.cc:238:21)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_127 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_132 : Nat := 8
 
 /-- How many bytes a `v8::Global<v8::BigUint64Array>` has. -/
 @[simp] abbrev size_of_v8_Global_BigUint64Array : Nat := 8
@@ -23750,7 +23923,7 @@ open Node.Cpp
 @[simp] abbrev at_WorkerThreadsTaskRunner_DelayedTaskScheduler_timers : Nat := 1200
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_platform.cc:562:42), std::allocator<(lambda at ../src/node_platform.cc:562:42)>, void ()>. -/
-@[simp] abbrev at_function_alloc_func___func_38 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_39 : Nat := 0
 
 /-- The place of `node::ContainerOfHelper::pointer_` of <uv_loop_s, node::WorkerThreadsTaskRunner::DelayedTaskScheduler>. -/
 @[simp] abbrev at_node_ContainerOfHelper_pointer_5 : Nat := 0
@@ -24041,10 +24214,10 @@ open Node.Cpp
 @[simp] abbrev size_of_node_unnamed_PlatformWorkerData : Nat := 64
 
 /-- How many bytes a `std::function<void ()>` has. -/
-@[simp] abbrev size_of_std_function_15 : Nat := 32
+@[simp] abbrev size_of_std_function_16 : Nat := 32
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_platform.cc:562:42), std::allocator<(lambda at ../src/node_platform.cc:562:42)>, void ()>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_38 : Nat := 16
+@[simp] abbrev size_of_std_function_alloc_func_39 : Nat := 16
 
 /-- How many bytes a `std::__hash_const_iterator<std::__hash_node<uv_timer_s *, void *> *>` has. -/
 @[simp] abbrev size_of_std_hash_const_iterator_10 : Nat := 8
@@ -24053,13 +24226,13 @@ open Node.Cpp
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_29 : Nat := 8
 
 /-- How many bytes a `std::pair<node::IsolatePlatformDelegate *, std::shared_ptr<node::PerIsolatePlatformData>>` has. -/
-@[simp] abbrev size_of_std_pair_33 : Nat := 24
+@[simp] abbrev size_of_std_pair_34 : Nat := 24
 
 /-- How many bytes a `std::pair<v8::Isolate *const, std::pair<node::IsolatePlatformDelegate *, std::shared_ptr<node::PerIsolatePlatformData>>>` has. -/
-@[simp] abbrev size_of_std_pair_34 : Nat := 32
+@[simp] abbrev size_of_std_pair_35 : Nat := 32
 
 /-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<uv_timer_s *, void *> *>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_35 : Nat := 16
+@[simp] abbrev size_of_std_pair_36 : Nat := 16
 
 /-- How many bytes a `std::pair<std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<v8::Isolate *, std::pair<node::IsolatePlatformDelegate *, std::shared_ptr<node::PerIsolatePlatformData>>>, void *> *>>, bool>` has. -/
 @[simp] abbrev size_of_std_pair___hash_map_iterator_bool_14 : Nat := 16
@@ -24071,25 +24244,25 @@ open Node.Cpp
 @[simp] abbrev size_of_std_shared_ptr_WorkerThreadsTaskRunner : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::DelayedTask, std::default_delete<node::DelayedTask>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_128 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::TaskQueueEntry, std::default_delete<node::TaskQueueEntry>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_129 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::DelayedTask, void (*)(node::DelayedTask *)>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_130 : Nat := 16
-
-/-- How many bytes a `std::unique_ptr<unsigned long, std::default_delete<unsigned long>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_131 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::WorkerThreadsTaskRunner::DelayedTaskScheduler, std::default_delete<node::WorkerThreadsTaskRunner::DelayedTaskScheduler>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_132 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::(anonymous namespace)::PlatformWorkerData, std::default_delete<node::(anonymous namespace)::PlatformWorkerData>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_133 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask, std::default_delete<node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::TaskQueueEntry, std::default_delete<node::TaskQueueEntry>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_134 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::DelayedTask, void (*)(node::DelayedTask *)>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_135 : Nat := 16
+
+/-- How many bytes a `std::unique_ptr<unsigned long, std::default_delete<unsigned long>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_136 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::WorkerThreadsTaskRunner::DelayedTaskScheduler, std::default_delete<node::WorkerThreadsTaskRunner::DelayedTaskScheduler>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_137 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::(anonymous namespace)::PlatformWorkerData, std::default_delete<node::(anonymous namespace)::PlatformWorkerData>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_138 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask, std::default_delete<node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_139 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<v8::JobTask, std::default_delete<v8::JobTask>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_JobTask_default_delete : Nat := 8
@@ -24293,7 +24466,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_to_chars_result : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<v8::AllocationProfile, std::default_delete<v8::AllocationProfile>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_135 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_140 : Nat := 8
 
 /-- How many bytes a `std::__wrap_iter<const v8::AllocationProfile::Sample *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_73 : Nat := 8
@@ -24524,7 +24697,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_tree_const_iterator_5 : Nat := 8
 
 /-- The place of `std::__function::__alloc_func::__func_` of <v8::MaybeLocal<v8::Value> (*)(const node::StartExecutionCallbackInfoWithModule &), std::allocator<v8::MaybeLocal<v8::Value> (*)(const node::StartExecutionCallbackInfoWithModule &)>, v8::MaybeLocal<v8::Value> (const node::StartExecutionCallbackInfoWithModule &)>. -/
-@[simp] abbrev at_function_alloc_func___func_39 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_40 : Nat := 0
 
 /-- The place of `node::sea::SeaResource::exec_argv`. -/
 @[simp] abbrev at_sea_SeaResource_exec_argv : Nat := 128
@@ -24545,7 +24718,7 @@ open Node.Cpp
 @[simp] abbrev sea.SeaFlags.kVfsArchive : UInt32 := (64 : UInt32)
 
 /-- How many bytes a `std::__function::__alloc_func<v8::MaybeLocal<v8::Value> (*)(const node::StartExecutionCallbackInfoWithModule &), std::allocator<v8::MaybeLocal<v8::Value> (*)(const node::StartExecutionCallbackInfoWithModule &)>, v8::MaybeLocal<v8::Value> (const node::StartExecutionCallbackInfoWithModule &)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_39 : Nat := 8
+@[simp] abbrev size_of_std_function_alloc_func_40 : Nat := 8
 
 /-- How many bytes a `std::__wrap_iter<char **>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_76 : Nat := 8
@@ -24590,7 +24763,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_shadow_realm_ShadowRealm_WeakCallback : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_shadow_realm.cc:63:30)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_shadow_realm.cc:63:30)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_136 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_141 : Nat := 8
 
 /-- How many bytes a `v8::WeakCallbackInfo<node::shadow_realm::ShadowRealm>` has. -/
 @[simp] abbrev size_of_v8_WeakCallbackInfo_ShadowRealm : Nat := 40
@@ -24641,7 +24814,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_v8_utils_BindingData_InternalFieldInfo : Nat := 40
 
 /-- How many bytes a `std::unique_ptr<node::ExternalReferenceRegistry, std::default_delete<node::ExternalReferenceRegistry>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_137 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_142 : Nat := 8
 
 /-- How many bytes a `std::__wrap_iter<const node::PropInfo *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_78 : Nat := 8
@@ -24803,7 +24976,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_list_iterator_4 : Nat := 8
 
 /-- How many bytes a `std::pair<const node::SocketAddress, node::SocketAddress>` has. -/
-@[simp] abbrev size_of_std_pair_36 : Nat := 272
+@[simp] abbrev size_of_std_pair_37 : Nat := 272
 
 /-- How many bytes a `std::pair<const node::SocketAddress, bool>` has. -/
 @[simp] abbrev size_of_std_pair_SocketAddress_bool : Nat := 144
@@ -24818,16 +24991,16 @@ open Node.Cpp
 @[simp] abbrev size_of_std_shared_ptr_SocketAddressBlockList : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::SocketAddressBase::TransferData, std::default_delete<node::SocketAddressBase::TransferData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_138 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_143 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::SocketAddressBlockListWrap::TransferData, std::default_delete<node::SocketAddressBlockListWrap::TransferData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_139 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_144 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::SocketAddressBlockList::SocketAddressMaskRule, std::default_delete<node::SocketAddressBlockList::SocketAddressMaskRule>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_140 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_145 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::SocketAddressBlockList::SocketAddressRangeRule, std::default_delete<node::SocketAddressBlockList::SocketAddressRangeRule>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_141 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_146 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::SocketAddressBlockList::SubnetTrie::Node, std::default_delete<node::SocketAddressBlockList::SubnetTrie::Node>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_Node_default_delete_2 : Nat := 8
@@ -24836,7 +25009,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_unique_ptr_Rule_default_delete : Nat := 8
 
 /-- How many bytes a `std::unordered_map<node::SocketAddress, bool, node::SocketAddress::Hash, std::equal_to<node::SocketAddress>, std::allocator<std::pair<const node::SocketAddress, bool>>>` has. -/
-@[simp] abbrev size_of_std_unordered_map_10 : Nat := 56
+@[simp] abbrev size_of_std_unordered_map_11 : Nat := 56
 
 /-- How many bytes a `std::vector<node::SocketAddress, std::allocator<node::SocketAddress>>` has. -/
 @[simp] abbrev size_of_std_vector_SocketAddress_allocator : Nat := 24
@@ -24896,13 +25069,13 @@ open Node.Cpp
 @[simp] abbrev at_SQLitePermissionVFS_Denial_scope : Nat := 0
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_sqlite.cc:5115:49), std::allocator<(lambda at ../src/node_sqlite.cc:5115:49)>, void (bool)>. -/
-@[simp] abbrev at_function_alloc_func___func_40 : Nat := 0
-
-/-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_sqlite.cc:3156:32), std::allocator<(lambda at ../src/node_sqlite.cc:3156:32)>, bool (std::string_view)>. -/
 @[simp] abbrev at_function_alloc_func___func_41 : Nat := 0
 
-/-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_sqlite.cc:3118:34), std::allocator<(lambda at ../src/node_sqlite.cc:3118:34)>, int (int)>. -/
+/-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_sqlite.cc:3156:32), std::allocator<(lambda at ../src/node_sqlite.cc:3156:32)>, bool (std::string_view)>. -/
 @[simp] abbrev at_function_alloc_func___func_42 : Nat := 0
+
+/-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_sqlite.cc:3118:34), std::allocator<(lambda at ../src/node_sqlite.cc:3118:34)>, int (int)>. -/
+@[simp] abbrev at_function_alloc_func___func_43 : Nat := 0
 
 /-- The place of `v8::internal::WrappedIterator::it_` of <std::__wrap_iter<v8::internal::LocalUnchecked<v8::Name> *>, v8::Local<v8::Name>>. -/
 @[simp] abbrev at_internal_WrappedIterator___wrap_iter_Local_it_5 : Nat := 0
@@ -25640,13 +25813,13 @@ open Node.Cpp
 @[simp] abbrev size_of_std_array_optional_11 : Nat := 88
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_sqlite.cc:3118:34), std::allocator<(lambda at ../src/node_sqlite.cc:3118:34)>, int (int)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_40 : Nat := 16
+@[simp] abbrev size_of_std_function_alloc_func_41 : Nat := 16
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_sqlite.cc:3156:32), std::allocator<(lambda at ../src/node_sqlite.cc:3156:32)>, bool (std::string_view)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_41 : Nat := 24
+@[simp] abbrev size_of_std_function_alloc_func_42 : Nat := 24
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_sqlite.cc:5115:49), std::allocator<(lambda at ../src/node_sqlite.cc:5115:49)>, void (bool)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_42 : Nat := 8
+@[simp] abbrev size_of_std_function_alloc_func_43 : Nat := 8
 
 /-- How many bytes a `std::__hash_const_iterator<std::__hash_node<node::sqlite::Database *, void *> *>` has. -/
 @[simp] abbrev size_of_std_hash_const_iterator_11 : Nat := 8
@@ -25682,19 +25855,19 @@ open Node.Cpp
 @[simp] abbrev size_of_std_optional_Denial : Nat := 48
 
 /-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<node::sqlite::Session *, void *> *>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_37 : Nat := 16
-
-/-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<node::sqlite::Statement *, void *> *>, bool>` has. -/
 @[simp] abbrev size_of_std_pair_38 : Nat := 16
 
-/-- How many bytes a `std::pair<std::__tree_const_iterator<node::sqlite::BackupJob *, std::__tree_node<node::sqlite::BackupJob *, void *> *, long>, bool>` has. -/
+/-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<node::sqlite::Statement *, void *> *>, bool>` has. -/
 @[simp] abbrev size_of_std_pair_39 : Nat := 16
 
-/-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<node::sqlite::Database *, void *> *>, bool>` has. -/
+/-- How many bytes a `std::pair<std::__tree_const_iterator<node::sqlite::BackupJob *, std::__tree_node<node::sqlite::BackupJob *, void *> *, long>, bool>` has. -/
 @[simp] abbrev size_of_std_pair_40 : Nat := 16
 
-/-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<const void *, void *> *>, bool>` has. -/
+/-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<node::sqlite::Database *, void *> *>, bool>` has. -/
 @[simp] abbrev size_of_std_pair_41 : Nat := 16
+
+/-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<const void *, void *> *>, bool>` has. -/
+@[simp] abbrev size_of_std_pair_42 : Nat := 16
 
 /-- How many bytes a `std::pair<std::string, node::BaseObjectPtrImpl<node::sqlite::Statement, false>>` has. -/
 @[simp] abbrev size_of_std_pair_string_BaseObjectPtrImpl : Nat := 40
@@ -25709,10 +25882,10 @@ open Node.Cpp
 @[simp] abbrev size_of_std_tree_const_iterator_6 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<sqlite3_stmt, node::FunctionDeleter<sqlite3_stmt, &node::sqlite::FinalizeStatement>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_142 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_147 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<sqlite3_session, node::FunctionDeleter<sqlite3_session, &sqlite3session_delete>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_143 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_148 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<void, node::FunctionDeleter<void, &sqlite3_free>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_void_FunctionDeleter_2 : Nat := 8
@@ -25949,7 +26122,7 @@ open Node.Cpp
 @[simp] abbrev size_of_sqlite3_vfs : Nat := 168
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_sqlite_vfs.cc:521:34)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_sqlite_vfs.cc:521:34)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_144 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_149 : Nat := 8
 
 /-- The place of `node::ContainerOfHelper::pointer_` of <uv_fs_poll_s, node::StatWatcher>. -/
 @[simp] abbrev at_node_ContainerOfHelper_uv_fs_poll_s_StatWatcher_pointer : Nat := 0
@@ -26120,7 +26293,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_tuple_path_string_string : Nat := 104
 
 /-- How many bytes a `std::unique_ptr<char *[], std::default_delete<char *[]>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_145 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_150 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<std::__node<char>, std::default_delete<std::__node<char>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr___node_default_delete : Nat := 8
@@ -26360,7 +26533,7 @@ open Node.Cpp
 @[simp] abbrev at_ada_url_pattern_result_username : Nat := 112
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_url_pattern.cc:475:18), std::allocator<(lambda at ../src/node_url_pattern.cc:475:18)>, v8::MaybeLocal<v8::Value> ()>. -/
-@[simp] abbrev at_function_alloc_func___func_43 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_44 : Nat := 0
 
 /-- The place of `node::url_pattern::(anonymous namespace)::URLPatternMatchArgs::base_url`. -/
 @[simp] abbrev at_unnamed_URLPatternMatchArgs_base_url : Nat := 400
@@ -26435,13 +26608,13 @@ open Node.Cpp
 @[simp] abbrev size_of_node_url_pattern_unnamed_URLPatternMatchArgs : Nat := 440
 
 /-- How many bytes a `std::function<v8::MaybeLocal<v8::Value> ()>` has. -/
-@[simp] abbrev size_of_std_function_16 : Nat := 32
+@[simp] abbrev size_of_std_function_17 : Nat := 32
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_url_pattern.cc:475:18), std::allocator<(lambda at ../src/node_url_pattern.cc:475:18)>, v8::MaybeLocal<v8::Value> ()>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_43 : Nat := 24
+@[simp] abbrev size_of_std_function_alloc_func_44 : Nat := 24
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<std::string, std::optional<std::string>>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_18 : Nat := 8
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_19 : Nat := 8
 
 /-- How many bytes a `std::optional<ada::url_pattern_init>` has. -/
 @[simp] abbrev size_of_std_optional_url_pattern_init : Nat := 368
@@ -26735,7 +26908,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_v8_utils_GCProfiler : Nat := 472
 
 /-- How many bytes a `std::unique_ptr<node::JSONOutputStream, std::default_delete<node::JSONOutputStream>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_146 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_151 : Nat := 8
 
 /-- How many bytes a `v8::HeapCodeStatistics` has. -/
 @[simp] abbrev size_of_v8_HeapCodeStatistics : Nat := 32
@@ -27236,7 +27409,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_wasm_web_api_WasmStreamingObject : Nat := 72
 
 /-- How many bytes a `std::function<void (v8::WasmStreaming::ModuleCachingInterface &)>` has. -/
-@[simp] abbrev size_of_std_function_17 : Nat := 32
+@[simp] abbrev size_of_std_function_18 : Nat := 32
 
 /-- How many bytes a `std::shared_ptr<v8::WasmStreaming>` has. -/
 @[simp] abbrev size_of_std_shared_ptr_WasmStreaming : Nat := 16
@@ -27476,7 +27649,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_worker_Worker : Nat := 448
 
 /-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<const uv_handle_s *, void *> *>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_42 : Nat := 16
+@[simp] abbrev size_of_std_pair_43 : Nat := 16
 
 /-- How many bytes a `std::reverse_iterator<std::__wrap_iter<node::SigintWatchdogBase **>>` has. -/
 @[simp] abbrev size_of_std_reverse_iterator___wrap_iter : Nat := 8
@@ -27485,7 +27658,7 @@ open Node.Cpp
 @[simp] abbrev size_of_std_shared_ptr_State : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_watchdog.cc:489:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_watchdog.cc:489:9)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_147 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_152 : Nat := 8
 
 /-- How many bytes a `std::unordered_set<const uv_handle_s *, std::hash<const uv_handle_s *>, std::equal_to<const uv_handle_s *>, std::allocator<const uv_handle_s *>>` has. -/
 @[simp] abbrev size_of_std_unordered_set_3 : Nat := 56
@@ -27575,10 +27748,10 @@ open Node.Cpp
 @[simp] abbrev at_Isolate_CreateParams_array_buffer_allocator_shared : Nat := 104
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_worker.cc:582:49), std::allocator<(lambda at ../src/node_worker.cc:582:49)>, std::string (const char *)>. -/
-@[simp] abbrev at_function_alloc_func___func_44 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_45 : Nat := 0
 
 /-- The place of `std::__function::__alloc_func::__func_` of <(lambda at ../src/node_worker.cc:405:43), std::allocator<(lambda at ../src/node_worker.cc:405:43)>, void (node::Environment *, int)>. -/
-@[simp] abbrev at_function_alloc_func___func_45 : Nat := 0
+@[simp] abbrev at_function_alloc_func___func_46 : Nat := 0
 
 /-- The place of `node::BaseObjectPtrImpl::data_` of <node::worker::WorkerCpuProfileTaker, 0>. -/
 @[simp] abbrev at_node_BaseObjectPtrImpl_WorkerCpuProfileTaker_0_data : Nat := 0
@@ -27863,79 +28036,79 @@ open Node.Cpp
 @[simp] abbrev size_of_node_worker_unnamed_CreateWorkerPerIsolateProperties : Nat := 16
 
 /-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_worker.cc:405:43), std::allocator<(lambda at ../src/node_worker.cc:405:43)>, void (node::Environment *, int)>` has. -/
-@[simp] abbrev size_of_std_function_alloc_func_44 : Nat := 8
-
-/-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_worker.cc:582:49), std::allocator<(lambda at ../src/node_worker.cc:582:49)>, std::string (const char *)>` has. -/
 @[simp] abbrev size_of_std_function_alloc_func_45 : Nat := 8
 
+/-- How many bytes a `std::__function::__alloc_func<(lambda at ../src/node_worker.cc:582:49), std::allocator<(lambda at ../src/node_worker.cc:582:49)>, std::string (const char *)>` has. -/
+@[simp] abbrev size_of_std_function_alloc_func_46 : Nat := 8
+
 /-- How many bytes a `std::pair<std::__hash_const_iterator<std::__hash_node<node::worker::Worker *, void *> *>, bool>` has. -/
-@[simp] abbrev size_of_std_pair_43 : Nat := 16
+@[simp] abbrev size_of_std_pair_44 : Nat := 16
 
 /-- How many bytes a `std::shared_ptr<node::ArrayBufferAllocator>` has. -/
 @[simp] abbrev size_of_std_shared_ptr_ArrayBufferAllocator : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::ArrayBufferAllocator, std::default_delete<node::ArrayBufferAllocator>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_148 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1367:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1367:40)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_149 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1377:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1377:9)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_150 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1206:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1206:40)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_151 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1217:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1217:9)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_152 : Nat := 8
-
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1137:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1137:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_153 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1145:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1145:9)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1367:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1367:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_154 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1092:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1092:40)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1377:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1377:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_155 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::BaseObjectPtrImpl<node::worker::WorkerHeapSnapshotTaker, false>, std::default_delete<node::BaseObjectPtrImpl<node::worker::WorkerHeapSnapshotTaker, false>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1206:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1206:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_156 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1098:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1098:9)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1217:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1217:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_157 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1018:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1018:40)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1137:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1137:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_158 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1031:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1031:9)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1145:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1145:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_159 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:970:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:970:40)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1092:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1092:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_160 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:974:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:974:9)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::BaseObjectPtrImpl<node::worker::WorkerHeapSnapshotTaker, false>, std::default_delete<node::BaseObjectPtrImpl<node::worker::WorkerHeapSnapshotTaker, false>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_161 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:886:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:886:40)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1098:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1098:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_162 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:892:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:892:9)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1018:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1018:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_163 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:797:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:797:9)>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1031:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:1031:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_164 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<v8::HeapStatistics, std::default_delete<v8::HeapStatistics>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:970:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:970:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_165 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::BaseObjectPtrImpl<node::worker::WorkerHeapStatisticsTaker, false>, std::default_delete<node::BaseObjectPtrImpl<node::worker::WorkerHeapStatisticsTaker, false>>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:974:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:974:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_166 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<uv_rusage_t, std::default_delete<uv_rusage_t>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:886:40)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:886:40)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_167 : Nat := 8
 
-/-- How many bytes a `std::unique_ptr<node::PerProcessOptions, std::default_delete<node::PerProcessOptions>>` has. -/
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:892:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:892:9)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_168 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:797:9)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_worker.cc:797:9)>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_169 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<v8::HeapStatistics, std::default_delete<v8::HeapStatistics>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_170 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::BaseObjectPtrImpl<node::worker::WorkerHeapStatisticsTaker, false>, std::default_delete<node::BaseObjectPtrImpl<node::worker::WorkerHeapStatisticsTaker, false>>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_171 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<uv_rusage_t, std::default_delete<uv_rusage_t>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_172 : Nat := 8
+
+/-- How many bytes a `std::unique_ptr<node::PerProcessOptions, std::default_delete<node::PerProcessOptions>>` has. -/
+@[simp] abbrev size_of_std_unique_ptr_173 : Nat := 8
 
 /-- How many bytes a `type` has. -/
 @[simp] abbrev size_of_type : Nat := 144
@@ -29189,7 +29362,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_SyncProcessStdioPipe : Nat := 592
 
 /-- How many bytes a `std::unique_ptr<node::SyncProcessStdioPipe, std::default_delete<node::SyncProcessStdioPipe>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_169 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_174 : Nat := 8
 
 /-- How many bytes a `std::__wrap_iter<std::unique_ptr<node::SyncProcessStdioPipe> *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_90 : Nat := 8
@@ -29336,7 +29509,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_StreamPipe_Unpipe : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/stream_pipe.cc:71:23)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/stream_pipe.cc:71:23)>>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_170 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_175 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::StreamPipe, std::default_delete<node::StreamPipe>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_StreamPipe_default_delete : Nat := 8
@@ -29573,7 +29746,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_TCPWrap_TransferData : Nat := 16
 
 /-- How many bytes a `std::unique_ptr<node::TCPWrap::TransferData, std::default_delete<node::TCPWrap::TransferData>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_171 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_176 : Nat := 8
 
 /-- The place of `v8::internal::CFunctionBuilderWithFunction::fn_` of <v8::CTypeInfoBuilder<void>, v8::CTypeInfoBuilder<v8::Local<v8::Object>>, v8::CTypeInfoBuilder<bool>>. -/
 @[simp] abbrev at_internal_CFunctionBuilderWithFunction_fn_42 : Nat := 0
@@ -29738,7 +29911,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_tracing_TracingController : Nat := 96
 
 /-- How many bytes a `std::__hash_map_const_iterator<std::__hash_const_iterator<std::__hash_node<std::__hash_value_type<int, std::multiset<std::string>>, void *> *>>` has. -/
-@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_19 : Nat := 8
+@[simp] abbrev size_of_std_hash_map_const_iterator___hash_const_iterator_20 : Nat := 8
 
 /-- How many bytes a `std::multiset<std::string, std::less<std::string>, std::allocator<std::string>>` has. -/
 @[simp] abbrev size_of_std_multiset_string_less_allocator : Nat := 48
@@ -29753,13 +29926,13 @@ open Node.Cpp
 @[simp] abbrev size_of_std_tree_const_iterator_7 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<v8::platform::tracing::TraceObject, std::default_delete<v8::platform::tracing::TraceObject>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_172 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_177 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::tracing::AsyncTraceWriter, std::default_delete<node::tracing::AsyncTraceWriter>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_173 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_178 : Nat := 8
 
 /-- How many bytes a `std::unique_ptr<node::tracing::NodeTraceStateObserver, std::default_delete<node::tracing::NodeTraceStateObserver>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_174 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_179 : Nat := 8
 
 /-- How many bytes a `v8::platform::tracing::TraceConfig` has. -/
 @[simp] abbrev size_of_v8_platform_tracing_TraceConfig : Nat := 32
@@ -29780,7 +29953,7 @@ open Node.Cpp
 @[simp] abbrev size_of_node_tracing_TracedValue : Nat := 48
 
 /-- How many bytes a `std::unique_ptr<node::tracing::TracedValue, std::default_delete<node::tracing::TracedValue>>` has. -/
-@[simp] abbrev size_of_std_unique_ptr_175 : Nat := 8
+@[simp] abbrev size_of_std_unique_ptr_180 : Nat := 8
 
 /-- The place of `node::TTYWrap::handle_`. -/
 @[simp] abbrev at_node_TTYWrap_handle : Nat := 176

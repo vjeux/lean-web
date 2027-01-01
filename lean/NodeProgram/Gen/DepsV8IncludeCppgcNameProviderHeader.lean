@@ -10,12 +10,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::NameProvider::~NameProvider`, deps/v8/include/cppgc/name-provider.h:52 -/
 def cppgc.NameProvider.end_NameProvider (this : Ptr) : M Unit := do
-  store this (Ptr.code 2763)
+  store this (Ptr.code 2802)
 
 /-- `cppgc::NameProvider::NameProvider`, deps/v8/include/cppgc/name-provider.h:26 -/
 def cppgc.NameProvider.NameProvider_26 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2763)
+  store this (Ptr.code 2802)
 
 end NodeProgram.Gen

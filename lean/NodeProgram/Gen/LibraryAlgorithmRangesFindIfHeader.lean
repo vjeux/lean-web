@@ -11,12 +11,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::__find_if::operator()`, __algorithm/ranges_find_if.h:57 -/
 def ranges.find_if.operatorCall_57 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Algorithm.findIfIn (Range_ := Std.Vector.whole 32) (Pred := Std.called_213) result this a0 a1 a2
+  Std.Algorithm.findIfIn (Range_ := Std.Vector.whole 32) (Pred := Std.called_221) result this a0 a1 a2
 
 /-- `std::ranges::__find_if::operator()`, __algorithm/ranges_find_if.h:57 -/
 def ranges.find_if.operatorCall_57_2 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Algorithm.findIfIn (Range_ := Std.Vector.whole 16) (Pred := Std.called_266) result this a0 a1 a2
+  Std.Algorithm.findIfIn (Range_ := Std.Vector.whole 16) (Pred := Std.called_274) result this a0 a1 a2
 
 end NodeProgram.Gen

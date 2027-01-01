@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::BasicPersistent::TraceAsRoot`, deps/v8/include/cppgc/persistent.h:227 -/
 def internal.BasicPersistent.TraceAsRoot (outside : Outside) (through : Through) (root_visitor : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr

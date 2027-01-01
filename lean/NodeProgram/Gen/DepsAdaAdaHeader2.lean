@@ -10,17 +10,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ada::url_pattern_init::~url_pattern_init`, deps/ada/ada.h:4724 -/
 def ada.url_pattern_init.end_url_pattern_init (this : Ptr) : M Unit := do
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_base_url) -- :4724
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_hash)
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_search)
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_pathname)
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_port)
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_hostname)
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_password)
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_username)
-  std.optional_string.end_optional_18 (this +ₚ at_ada_url_pattern_init_protocol)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_base_url) -- :4724
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_hash)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_search)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_pathname)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_port)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_hostname)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_password)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_username)
+  std.optional_string.end_optional_19 (this +ₚ at_ada_url_pattern_init_protocol)
 
 /-- `ada::url_pattern_init::operator=`, deps/ada/ada.h:4724 -/
 def ada.url_pattern_init.operatorIs_4724 (this : Ptr) (unnamed' : Ptr) : M Ptr := do

@@ -7,6 +7,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsUvSrcUnixLoopWatcher
 import NodeProgram.Gen.DepsUvSrcTimer
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.DepsHistogramSrcHdrHistogram
@@ -33,6 +34,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::IterationHistogram::IterationHistogram`, src/histogram.cc:2711 -/
 def node.IterationHistogram.IterationHistogram_2711 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (wrap : Ptr) (type' : UInt32) (histogram : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -45,7 +48,7 @@ def node.IterationHistogram.IterationHistogram_2711 (outside : Outside) (through
   node.HistogramImpl.HistogramImpl_1922 (this +ₚ 104) t2
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
   node.HandleHistogramMixin_IterationHistogram.HandleHistogramMixin_458 (this +ₚ 120)
-  store this (Ptr.code 2733)
+  store this (Ptr.code 2766)
   store (this +ₚ at_node_IterationHistogram_prepare_time) (cast UInt64 (0 : Int32))
   store (this +ₚ at_node_IterationHistogram_check_time) (cast UInt64 (0 : Int32))
   store (this +ₚ at_node_IterationHistogram_timeout) (cast Int64 (0 : Int32))
@@ -109,7 +112,7 @@ def node.IntervalHistogram.GetConstructorTemplate.part_2596 (outside : Outside) 
   outside.v8.v8_FunctionTemplate_Inherit t6 t7
   let t8 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :2599
   let t9 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t9 isolate (Ptr.to 9669 0)
+  node.FIXED_ONE_BYTE_STRING outside through t9 isolate (Ptr.to 9673 0)
   outside.v8.v8_FunctionTemplate_SetClassName t8 t9
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2600
   v8.Local_FunctionTemplate.Local_360 t10 result
@@ -142,7 +145,7 @@ def node.IntervalHistogram.IntervalHistogram_2615 (outside : Outside) (through :
   node.HistogramImpl.HistogramImpl_1922 (this +ₚ 104) t2
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
   node.HandleHistogramMixin_IntervalHistogram.HandleHistogramMixin_458 (this +ₚ 120)
-  store this (Ptr.code 2734)
+  store this (Ptr.code 2767)
   store (this +ₚ at_node_IntervalHistogram_interval) interval'
   store (this +ₚ at_node_IntervalHistogram_on_interval) on_interval'
   node.BaseObject.MakeWeak outside through this -- :2625

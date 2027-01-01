@@ -12,10 +12,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::loader::ModuleCacheKey::ModuleCacheKey`, src/module_wrap.h:48 -/
 def loader.ModuleCacheKey.ModuleCacheKey_48 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2745)
+  store this (Ptr.code 2784)
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_loader_ModuleCacheKey_specifier) (unnamed' +ₚ at_loader_ModuleCacheKey_specifier)
   std.vector_pair_allocator.vector_261 (this +ₚ at_loader_ModuleCacheKey_import_attributes) (unnamed' +ₚ at_loader_ModuleCacheKey_import_attributes)
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_loader_ModuleCacheKey_hash)
@@ -23,7 +25,7 @@ def loader.ModuleCacheKey.ModuleCacheKey_48 (this : Ptr) (unnamed' : Ptr) : M Un
 
 /-- `node::loader::ModuleCacheKey::~ModuleCacheKey`, src/module_wrap.h:48 -/
 def loader.ModuleCacheKey.end_ModuleCacheKey (this : Ptr) : M Unit := do
-  store this (Ptr.code 2745)
+  store this (Ptr.code 2784)
   std.vector_pair_allocator.end_vector_4 (this +ₚ at_loader_ModuleCacheKey_import_attributes) -- :48
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_loader_ModuleCacheKey_specifier)
   node.MemoryRetainer.end_MemoryRetainer this
@@ -32,7 +34,7 @@ def loader.ModuleCacheKey.end_ModuleCacheKey (this : Ptr) : M Unit := do
 def loader.ModuleCacheKey.ModuleCacheKey_86 (this : Ptr) (specifier : Ptr) (import_attributes : Ptr) (hash' : UInt64) : M Unit := do
   let mut hash'2 : UInt64 := hash'
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2745)
+  store this (Ptr.code 2784)
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_loader_ModuleCacheKey_specifier) specifier
   std.vector_pair_allocator.vector_261 (this +ₚ at_loader_ModuleCacheKey_import_attributes) import_attributes
   store (this +ₚ at_loader_ModuleCacheKey_hash) hash'2

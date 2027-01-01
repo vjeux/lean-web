@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::api_constants::kFullyConstructedBitFieldOffsetFromPayload`, deps/v8/include/cppgc/internal/api-constants.h:28 -/
 def internal.api_constants.kFullyConstructedBitFieldOffsetFromPayload : M UInt64 := do
   return ((cast UInt64 (2 : Int32)) * (2 : UInt64))

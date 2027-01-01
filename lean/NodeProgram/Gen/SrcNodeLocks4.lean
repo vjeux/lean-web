@@ -44,6 +44,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::locks::LockManager::CleanupEnvironment`, src/node_locks.cc:774 :778 -/
 def locks.LockManager.CleanupEnvironment.loop_778 (through : Through) (this : Ptr) (at_env_to_cleanup : Ptr) (resource_iter : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :778
@@ -102,7 +104,7 @@ def locks.LockManager.CleanupEnvironment (outside : Outside) (through : Through)
   let request_iter : Ptr ← alloc size_of_std_deque_iterator_8 -- :797
   std.deque.begin_717 request_iter (this +ₚ at_locks_LockManager_pending_queue)
   locks.LockManager.CleanupEnvironment.loop_797 outside this at_env_to_cleanup request_iter -- :797
-  let t29 : UInt64 ← std.unordered_set.erase_794_7 (this +ₚ at_locks_LockManager_registered_envs) at_env_to_cleanup -- :807
+  let t29 : UInt64 ← std.unordered_set.erase_794_8 (this +ₚ at_locks_LockManager_registered_envs) at_env_to_cleanup -- :807
   MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'
 
 /-- `node::worker::locks::LockManager::OnEnvironmentCleanup`, src/node_locks.cc:811 -/
@@ -203,8 +205,8 @@ def locks.LockManager.ProcessQueue.from_455 (outside : Outside) (through : Throu
   if (!t196) then
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock -- :470
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_168 outside if_available_request
-    std.unique_ptr.end_unique_ptr_168 outside grantable_request
+    std.unique_ptr.end_unique_ptr_171 outside if_available_request
+    std.unique_ptr.end_unique_ptr_171 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return some ()
   let callback_arg : Ptr ← alloc size_of_v8_Local_Value -- :474
@@ -294,8 +296,8 @@ def locks.LockManager.ProcessQueue.from_399 (outside : Outside) (through : Throu
   let t132 : Bool ← std.unique_ptr.operator_bool grantable_request -- :399
   if (!t132) then
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_168 outside if_available_request
-    std.unique_ptr.end_unique_ptr_168 outside grantable_request
+    std.unique_ptr.end_unique_ptr_171 outside if_available_request
+    std.unique_ptr.end_unique_ptr_171 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return some ()
   let t133 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request -- :409
@@ -373,7 +375,7 @@ def locks.LockManager.ProcessQueue.loop_254 (outside : Outside) (this : Ptr) (at
         t26 := t25
       let t27 : Bool := t26
       if t27 then
-        let t28 : Ptr ← alloc size_of_std_pair_28 -- :291
+        let t28 : Ptr ← alloc size_of_std_pair_29 -- :291
         let t29 : Ptr ← alloc 8
         let t30 : Ptr ← locks.LockRequest.env request
         store t29 t30
@@ -407,13 +409,13 @@ def locks.LockManager.ProcessQueue.loop_231 (outside : Outside) (through : Throu
   for _ in Rounds.mk do -- :231
     if !true then
       break
-    let grantable_request : Ptr ← alloc size_of_std_unique_ptr_120 -- :232
-    std.unique_ptr.unique_ptr_196_37 outside grantable_request
-    let if_available_request : Ptr ← alloc size_of_std_unique_ptr_120 -- :233
-    std.unique_ptr.unique_ptr_196_37 outside if_available_request
+    let grantable_request : Ptr ← alloc size_of_std_unique_ptr_125 -- :232
+    std.unique_ptr.unique_ptr_196_38 outside grantable_request
+    let if_available_request : Ptr ← alloc size_of_std_unique_ptr_125 -- :233
+    std.unique_ptr.unique_ptr_196_38 outside if_available_request
     let other_envs_to_wake : Ptr ← alloc size_of_std_unordered_set_2 -- :234
     std.unordered_set.unordered_set_637 other_envs_to_wake
-    let first_seen_for_resource : Ptr ← alloc size_of_std_unordered_map_7 -- :251
+    let first_seen_for_resource : Ptr ← alloc size_of_std_unordered_map_8 -- :251
     std.unordered_map.unordered_map_1100 first_seen_for_resource
     let scoped_lock' : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :253
     MutexBase.ScopedLock.ScopedLock_297 outside scoped_lock' (this +ₚ at_locks_LockManager_mutex)
@@ -566,26 +568,26 @@ def locks.LockManager.Request.from_592 (outside : Outside) (through : Through) (
   let mut manager : Ptr := t55
   let scoped_lock' : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :609
   MutexBase.ScopedLock.ScopedLock_297 outside scoped_lock' (manager +ₚ at_locks_LockManager_mutex)
-  let t56 : Ptr ← alloc size_of_std_pair_28 -- :612
-  std.unordered_set.insert_778_5 t56 (manager +ₚ at_locks_LockManager_registered_envs) env
+  let t56 : Ptr ← alloc size_of_std_pair_29 -- :612
+  std.unordered_set.insert_778_6 t56 (manager +ₚ at_locks_LockManager_registered_envs) env
   let t57 : Bool ← load Bool (t56 +ₚ at_std_pair_second_15)
   if t57 then
     let t58 : Ptr ← load Ptr env -- :613
     let t59 : Ptr ← load Ptr env
-    node.Environment.AddCleanupHook outside through t58 (Ptr.code 1239) t59
-  let lock_request : Ptr ← alloc size_of_std_unique_ptr_120 -- :616
+    node.Environment.AddCleanupHook outside through t58 (Ptr.code 1272) t59
+  let lock_request : Ptr ← alloc size_of_std_unique_ptr_125 -- :616
   let t60 : Ptr ← alloc size_of_std_basic_string_2
   node.TwoByteValue.ToU16String t60 resource_name
   let t61 : Ptr ← alloc 4
   let t62 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   node.MaybeStackBuffer_char_1024.ToStringView t62 mode
   let t63 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 8388 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 8392 0)
   let t64 : Bool ← std.operatorIsIs t62 t63
   store t61 (if t64 then Lock.Mode.Shared else Lock.Mode.Exclusive)
   let t66 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.MaybeStackBuffer_char_1024.ToString t66 client_id
-  std.make_unique_111 outside lock_request env waiting_promise released_promise callback t60 t61 t66 steal if_available
+  std.make_unique_115 outside lock_request env waiting_promise released_promise callback t60 t61 t66 steal if_available
   std.basic_string_char_char_traits_allocator.end_basic_string t66
   std.basic_string_char_char_traits_allocator.end_basic_string t60
   let t67 : Bool ← load Bool steal -- :628
@@ -593,7 +595,7 @@ def locks.LockManager.Request.from_592 (outside : Outside) (through : Through) (
     let t68 : Ptr ← std.deque_unique_ptr_allocator.emplace_front outside (manager +ₚ at_locks_LockManager_pending_queue) lock_request -- :629
   else
     std.deque_unique_ptr_allocator.push_back_1595 outside (manager +ₚ at_locks_LockManager_pending_queue) lock_request -- :631
-  std.unique_ptr.end_unique_ptr_168 outside lock_request
+  std.unique_ptr.end_unique_ptr_171 outside lock_request
   MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'
   let t69 : Ptr ← load Ptr env -- :635
   locks.LockManager.ProcessQueue outside through manager t69
@@ -616,39 +618,39 @@ def locks.LockManager.Request.from_583 (outside : Outside) (through : Through) (
   let t20 : Ptr ← v8.Local_Value.operatorMinusMore t19
   let t21 : Bool ← outside.v8.v8_Value_IsBoolean t20
   if (!t21) then
-    let t22 : Bool ← load Bool (Ptr.to 15779 0)
+    let t22 : Bool ← load Bool (Ptr.to 15945 0)
     if !t22 then
-      store ((Ptr.to 15777 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15778 0)
-      store ((Ptr.to 15777 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5092 0)
-      store ((Ptr.to 15777 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15767 0)
-      store (Ptr.to 15779 0) true
-    node.Assert outside through (Ptr.to 15777 0)
+      store ((Ptr.to 15943 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15944 0)
+      store ((Ptr.to 15943 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5096 0)
+      store ((Ptr.to 15943 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15933 0)
+      store (Ptr.to 15945 0) true
+    node.Assert outside through (Ptr.to 15943 0)
     stop (.check "line 583")
   let t23 : Ptr ← alloc size_of_v8_Local_Value -- :584
   outside.v8.v8_FunctionCallbackInfo_operatorAt t23 args (4 : Int32)
   let t24 : Ptr ← v8.Local_Value.operatorMinusMore t23
   let t25 : Bool ← outside.v8.v8_Value_IsBoolean t24
   if (!t25) then
-    let t26 : Bool ← load Bool (Ptr.to 15782 0)
+    let t26 : Bool ← load Bool (Ptr.to 15948 0)
     if !t26 then
-      store ((Ptr.to 15780 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15781 0)
-      store ((Ptr.to 15780 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9704 0)
-      store ((Ptr.to 15780 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15767 0)
-      store (Ptr.to 15782 0) true
-    node.Assert outside through (Ptr.to 15780 0)
+      store ((Ptr.to 15946 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15947 0)
+      store ((Ptr.to 15946 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9708 0)
+      store ((Ptr.to 15946 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15933 0)
+      store (Ptr.to 15948 0) true
+    node.Assert outside through (Ptr.to 15946 0)
     stop (.check "line 584")
   let t27 : Ptr ← alloc size_of_v8_Local_Value -- :585
   outside.v8.v8_FunctionCallbackInfo_operatorAt t27 args (5 : Int32)
   let t28 : Ptr ← v8.Local_Value.operatorMinusMore t27
   let t29 : Bool ← outside.v8.v8_Value_IsFunction t28
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 15785 0)
+    let t30 : Bool ← load Bool (Ptr.to 15951 0)
     if !t30 then
-      store ((Ptr.to 15783 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15784 0)
-      store ((Ptr.to 15783 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14826 0)
-      store ((Ptr.to 15783 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15767 0)
-      store (Ptr.to 15785 0) true
-    node.Assert outside through (Ptr.to 15783 0)
+      store ((Ptr.to 15949 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15950 0)
+      store ((Ptr.to 15949 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14992 0)
+      store ((Ptr.to 15949 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15933 0)
+      store (Ptr.to 15951 0) true
+    node.Assert outside through (Ptr.to 15949 0)
     stop (.check "line 585")
   let resource_name : Ptr ← alloc size_of_node_TwoByteValue -- :587
   let t31 : Ptr ← alloc size_of_v8_Local_Value
@@ -692,52 +694,52 @@ def locks.LockManager.Request (outside : Outside) (through : Through) (args : Pt
   node.Environment.context through context t4
   let t5 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :579
   if (!(t5 == (6 : Int32))) then
-    let t6 : Bool ← load Bool (Ptr.to 15766 0)
+    let t6 : Bool ← load Bool (Ptr.to 15932 0)
     if !t6 then
-      store ((Ptr.to 15764 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15765 0)
-      store ((Ptr.to 15764 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5228 0)
-      store ((Ptr.to 15764 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15767 0)
-      store (Ptr.to 15766 0) true
-    node.Assert outside through (Ptr.to 15764 0)
+      store ((Ptr.to 15930 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15931 0)
+      store ((Ptr.to 15930 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5232 0)
+      store ((Ptr.to 15930 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15933 0)
+      store (Ptr.to 15932 0) true
+    node.Assert outside through (Ptr.to 15930 0)
     stop (.check "line 579")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :580
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsString t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 15770 0)
+    let t10 : Bool ← load Bool (Ptr.to 15936 0)
     if !t10 then
-      store ((Ptr.to 15768 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15769 0)
-      store ((Ptr.to 15768 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 15768 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15767 0)
-      store (Ptr.to 15770 0) true
-    node.Assert outside through (Ptr.to 15768 0)
+      store ((Ptr.to 15934 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15935 0)
+      store ((Ptr.to 15934 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 15934 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15933 0)
+      store (Ptr.to 15936 0) true
+    node.Assert outside through (Ptr.to 15934 0)
     stop (.check "line 580")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :581
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsString t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 15773 0)
+    let t14 : Bool ← load Bool (Ptr.to 15939 0)
     if !t14 then
-      store ((Ptr.to 15771 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15772 0)
-      store ((Ptr.to 15771 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 15771 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15767 0)
-      store (Ptr.to 15773 0) true
-    node.Assert outside through (Ptr.to 15771 0)
+      store ((Ptr.to 15937 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15938 0)
+      store ((Ptr.to 15937 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 15937 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15933 0)
+      store (Ptr.to 15939 0) true
+    node.Assert outside through (Ptr.to 15937 0)
     stop (.check "line 581")
   let t15 : Ptr ← alloc size_of_v8_Local_Value -- :582
   outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (2 : Int32)
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
   let t17 : Bool ← outside.v8.v8_Value_IsString t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 15776 0)
+    let t18 : Bool ← load Bool (Ptr.to 15942 0)
     if !t18 then
-      store ((Ptr.to 15774 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15775 0)
-      store ((Ptr.to 15774 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10215 0)
-      store ((Ptr.to 15774 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15767 0)
-      store (Ptr.to 15776 0) true
-    node.Assert outside through (Ptr.to 15774 0)
+      store ((Ptr.to 15940 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15941 0)
+      store ((Ptr.to 15940 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10393 0)
+      store ((Ptr.to 15940 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15933 0)
+      store (Ptr.to 15942 0) true
+    node.Assert outside through (Ptr.to 15940 0)
     stop (.check "line 582")
   let from_583 : Unit ← locks.LockManager.Request.from_583 outside through args env isolate scope context -- :583
   return from_583

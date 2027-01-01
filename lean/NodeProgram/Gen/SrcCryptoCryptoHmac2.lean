@@ -45,6 +45,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::HmacTraits::DeriveBits`, src/crypto/crypto_hmac.cc:224 -/
 def crypto.HmacTraits.DeriveBits (outside : Outside) (through : Through) (env : Ptr) (params : Ptr) (out : Ptr) (mode : UInt32) (errors' : Ptr) : M Bool := do
   let mut env' : Ptr := env
@@ -97,7 +99,7 @@ def crypto.HmacTraits.AdditionalConfig.from_195 (outside : Outside) (through : T
   let t24 : Bool ← ncrypto.Digest.operator_bool (params' +ₚ at_crypto_HmacConfig_digest) -- :195
   if (!t24) then
     let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :196
-    std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 4540 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 4544 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t25 digest
     v8.Nothing_3 result -- :197
     node.Utf8Value.end_Utf8Value digest
@@ -126,7 +128,7 @@ def crypto.HmacTraits.AdditionalConfig.from_195 (outside : Outside) (through : T
   let t35 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 data' -- :205
   if (!t35) then
     let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :206
-    std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 4541 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 4545 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t36
     v8.Nothing_3 result -- :207
     node.Utf8Value.end_Utf8Value digest
@@ -151,7 +153,7 @@ def crypto.HmacTraits.AdditionalConfig.from_195 (outside : Outside) (through : T
     let t44 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 signature -- :213
     if (!t44) then
       let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :214
-      std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 4714 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 4718 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t45
       v8.Nothing_3 result -- :215
       node.Utf8Value.end_Utf8Value digest
@@ -180,13 +182,13 @@ def crypto.HmacTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsUint32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4704 0)
+    let t5 : Bool ← load Bool (Ptr.to 4708 0)
     if !t5 then
-      store ((Ptr.to 4702 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4703 0)
-      store ((Ptr.to 4702 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2953 0)
-      store ((Ptr.to 4702 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4705 0)
-      store (Ptr.to 4704 0) true
-    node.Assert outside through (Ptr.to 4702 0)
+      store ((Ptr.to 4706 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4707 0)
+      store ((Ptr.to 4706 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2957 0)
+      store ((Ptr.to 4706 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4709 0)
+      store (Ptr.to 4708 0) true
+    node.Assert outside through (Ptr.to 4706 0)
     stop (.check "line 186")
   let t6 : Ptr ← alloc size_of_v8_Local_Uint32 -- :187
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -201,26 +203,26 @@ def crypto.HmacTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsString t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 4709 0)
+    let t14 : Bool ← load Bool (Ptr.to 4713 0)
     if !t14 then
-      store ((Ptr.to 4706 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4707 0)
-      store ((Ptr.to 4706 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4708 0)
-      store ((Ptr.to 4706 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4705 0)
-      store (Ptr.to 4709 0) true
-    node.Assert outside through (Ptr.to 4706 0)
+      store ((Ptr.to 4710 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4711 0)
+      store ((Ptr.to 4710 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4712 0)
+      store ((Ptr.to 4710 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4709 0)
+      store (Ptr.to 4713 0) true
+    node.Assert outside through (Ptr.to 4710 0)
     stop (.check "line 190")
   let t15 : Ptr ← alloc size_of_v8_Local_Value -- :191
   outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (cast Int32 (offset' + (cast UInt32 (2 : Int32))))
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
   let t17 : Bool ← outside.v8.v8_Value_IsObject t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 4713 0)
+    let t18 : Bool ← load Bool (Ptr.to 4717 0)
     if !t18 then
-      store ((Ptr.to 4710 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4711 0)
-      store ((Ptr.to 4710 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4712 0)
-      store ((Ptr.to 4710 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4705 0)
-      store (Ptr.to 4713 0) true
-    node.Assert outside through (Ptr.to 4710 0)
+      store ((Ptr.to 4714 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4715 0)
+      store ((Ptr.to 4714 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4716 0)
+      store ((Ptr.to 4714 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4709 0)
+      store (Ptr.to 4717 0) true
+    node.Assert outside through (Ptr.to 4714 0)
     stop (.check "line 191")
   let digest : Ptr ← alloc size_of_node_Utf8Value -- :193
   let t19 : Ptr ← node.Environment.isolate env
@@ -239,13 +241,13 @@ def crypto.HmacTraits.AdditionalConfig (outside : Outside) (through : Through) (
 def crypto.HmacConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_HmacConfig_key) Ptr.null -- :174
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_HmacConfig_data) (Ptr.to 1693 0) -- :175
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_HmacConfig_signature) (Ptr.to 4715 0) -- :176
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_HmacConfig_data) (Ptr.to 1697 0) -- :175
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_HmacConfig_signature) (Ptr.to 4719 0) -- :176
 
 /-- `node::crypto::HmacConfig::HmacConfig`, src/crypto/crypto_hmac.cc:160 -/
 def crypto.HmacConfig.HmacConfig_160 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2576)
+  store this (Ptr.code 2609)
   let t1 : Int32 ← load Int32 (other +ₚ at_crypto_HmacConfig_mode)
   store (this +ₚ at_crypto_HmacConfig_mode) t1
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_HmacConfig_key) (other +ₚ at_crypto_HmacConfig_key)
@@ -290,7 +292,7 @@ def crypto.Hmac.HmacDigest (outside : Outside) (through : Through) (args : Ptr) 
       let t16 : Ptr ← load Ptr hmac -- :141
       ncrypto.HMACCtxPointer.reset through (t16 +ₚ at_crypto_Hmac_ctx)
       let t17 : UInt64 ← outside.openssl.ERR_get_error -- :142
-      node.crypto.ThrowCryptoError outside through env t17 (Ptr.to 4716 0)
+      node.crypto.ThrowCryptoError outside through env t17 (Ptr.to 4720 0)
       return ()
     let t18 : Ptr ← load Ptr hmac -- :144
     ncrypto.HMACCtxPointer.reset through (t18 +ₚ at_crypto_Hmac_ctx)
@@ -323,7 +325,7 @@ def crypto.Hmac.Hmac_34 (outside : Outside) (through : Through) (this : Ptr) (en
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2577)
+  store this (Ptr.code 2610)
   ncrypto.HMACCtxPointer.HMACCtxPointer_8612 through (this +ₚ at_crypto_Hmac_ctx)
   node.BaseObject.MakeWeak outside through this -- :35
 
@@ -354,12 +356,12 @@ def crypto.Hmac.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :48
   v8.Local_FunctionTemplate.Local_360 t6 t'
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 1315 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 1319 0)
   node.SetProtoMethod outside isolate t6 t7 (Ptr.code 336)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :49
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3484 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3488 0)
   node.SetProtoMethod outside isolate t8 t9 (Ptr.code 337)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :50
   v8.Local_FunctionTemplate.Local_360 t10 t'
@@ -372,7 +374,7 @@ def crypto.Hmac.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   v8.Local_Object.Local_360 t13 target
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t14 t'
-  node.SetConstructorFunction_4 outside t12 t13 (Ptr.to 4717 0) t14 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t12 t13 (Ptr.to 4721 0) t14 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t15 : Ptr ← alloc size_of_v8_Local_Object -- :54
   v8.Local_Object.Local_360 t15 target
   crypto.DeriveBitsJob_HmacTraits.Initialize outside through env' t15
@@ -388,6 +390,6 @@ def crypto.Hmac.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M 
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3500 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3504 0) t4 Ptr.null
 
 end NodeProgram.Gen

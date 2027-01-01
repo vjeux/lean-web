@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::CJSLexer::CJSLexer`, deps/merve/merve.cpp:1571 -/
 def lexer.CJSLexer.CJSLexer_1571 (this : Ptr) (out_exports : Ptr) (out_re_exports : Ptr) : M Unit := do
   store (this +ₚ at_lexer_CJSLexer_source) Ptr.null

@@ -12,15 +12,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::modules::BindingData::PackageConfig::~PackageConfig`, src/node_modules.h:28 -/
 def BindingData.PackageConfig.end_PackageConfig (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_BindingData_PackageConfig_raw_json) -- :28
-  std.optional_string.end_optional_14 (this +ₚ at_BindingData_PackageConfig_scripts)
-  std.optional_string.end_optional_14 (this +ₚ at_BindingData_PackageConfig_imports)
-  std.optional_string.end_optional_14 (this +ₚ at_BindingData_PackageConfig_exports)
+  std.optional_string.end_optional_15 (this +ₚ at_BindingData_PackageConfig_scripts)
+  std.optional_string.end_optional_15 (this +ₚ at_BindingData_PackageConfig_imports)
+  std.optional_string.end_optional_15 (this +ₚ at_BindingData_PackageConfig_exports)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_BindingData_PackageConfig_type)
-  std.optional_string.end_optional_14 (this +ₚ at_BindingData_PackageConfig_main)
-  std.optional_string.end_optional_14 (this +ₚ at_BindingData_PackageConfig_name)
+  std.optional_string.end_optional_15 (this +ₚ at_BindingData_PackageConfig_main)
+  std.optional_string.end_optional_15 (this +ₚ at_BindingData_PackageConfig_name)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_BindingData_PackageConfig_file_path)
 
 /-- `node::modules::BindingData::PackageConfig::PackageConfig`, src/node_modules.h:28 -/
@@ -38,7 +40,7 @@ def BindingData.PackageConfig.PackageConfig_28 (this : Ptr) (unnamed' : Ptr) : M
 /-- `node::modules::BindingData::ErrorContext::~ErrorContext`, src/node_modules.h:42 -/
 def BindingData.ErrorContext.end_ErrorContext (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_BindingData_ErrorContext_specifier) -- :42
-  std.optional_string.end_optional_14 (this +ₚ at_BindingData_ErrorContext_base)
+  std.optional_string.end_optional_15 (this +ₚ at_BindingData_ErrorContext_base)
 
 /-- `node::modules::BindingData::ErrorContext::ErrorContext`, src/node_modules.h:42 -/
 def BindingData.ErrorContext.ErrorContext_42 (this : Ptr) : M Unit := do

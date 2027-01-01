@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::transform`, __algorithm/transform.h:22 -/
 def std.transform (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) : M Unit := do
   Std.Algorithm.transform (Iterator := Std.Contiguous.steps 1) (Output := Std.Contiguous.steps 1) (transforms := Std.moved) result a0 a1 a2 a3

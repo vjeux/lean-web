@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::SecureContext::kTicketKeyReturnIndex`, src/crypto/crypto_context.h:127 -/
 def crypto.SecureContext.kTicketKeyReturnIndex : M Int32 := do
   return (0 : Int32)
@@ -61,7 +63,7 @@ def crypto.SecureContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::SecureContext::MemoryInfoName`, src/crypto/crypto_context.h:121 -/
 def crypto.SecureContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3845 0) -- :121
+  return (Ptr.to 3849 0) -- :121
 
 /-- `node::crypto::SecureContext::ctx`, src/crypto/crypto_context.h:64 -/
 def crypto.SecureContext.ctx_64 (this : Ptr) : M Ptr := do

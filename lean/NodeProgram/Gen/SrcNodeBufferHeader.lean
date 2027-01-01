@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Buffer::kMaxLength`, src/node_buffer.h:32 -/
 def node.Buffer.kMaxLength_2 : M UInt64 := do
   let t1 : UInt64 ← v8.Uint8Array.kMaxLength_2

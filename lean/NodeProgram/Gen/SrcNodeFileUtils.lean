@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::WriteFileSync`, src/node_file_utils.cc:29 :72 -/
 def node.WriteFileSync.loop_72 (iovs : Ptr) (idx₀ : UInt64) (written₀ : UInt64) : M (UInt64 × UInt64) := do
   let mut idx : UInt64 := idx₀

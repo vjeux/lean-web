@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::stack::empty`, stack:237 -/
 def std.stack.empty (this : Ptr) : M Bool := do
   return (← Std.QueueOf.isEmpty this)

@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_fs_read`, deps/uv/src/unix/fs.c:2016 :2021 -/
 def uv_fs_read.loop_2021 (outside : Outside) (through : Through) (loop' : Ptr) (req' : Ptr) (file' : Int32) (bufs' : Ptr) (nbufs' : UInt32) (off' : Int64) (cb' : Ptr) (go₀ : Nat) : M (Option Int32 × Nat) := do
   let mut go : Nat := go₀

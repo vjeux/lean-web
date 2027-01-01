@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::Worker::has_ref`, src/node_worker.h:72 -/
 def worker.Worker.has_ref (this : Ptr) : M Bool := do
   let t1 : Bool ← load Bool (this +ₚ at_worker_Worker_has_ref) -- :72
@@ -46,7 +48,7 @@ def worker.Worker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::Worker::MemoryInfoName`, src/node_worker.h:61 -/
 def worker.Worker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19963 0) -- :61
+  return (Ptr.to 20128 0) -- :61
 
 /-- `node::worker::Worker::MemoryInfo`, src/node_worker.h:60 -/
 def worker.Worker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

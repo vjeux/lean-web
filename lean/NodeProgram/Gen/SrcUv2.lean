@@ -22,9 +22,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_uv`, src/uv.cc:150 -/
 def register_uv : M Unit := do
-  node.node_module_register (Ptr.to 22275 0) -- :150
+  node.node_module_register (Ptr.to 22438 0) -- :150
 
 /-- `node::uv::ErrName`, src/uv.cc:70 -/
 def node.uv.ErrName (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -50,9 +52,9 @@ def node.uv.ErrName (outside : Outside) (through : Through) (args : Ptr) : M Uni
   if t10 then
     let t11 : Ptr ← alloc size_of_v8_Maybe_bool -- :75
     let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t12 (Ptr.to 22280 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t12 (Ptr.to 22443 0)
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 22281 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 22444 0)
     node.ProcessEmitDeprecationWarning outside through t11 env t12 t13
     let t14 : Bool ← v8.Maybe_bool.IsNothing t11
     let t15 : Bool := t14
@@ -67,13 +69,13 @@ def node.uv.ErrName (outside : Outside) (through : Through) (args : Ptr) : M Uni
   let t19 : Int32 ← outside.v8.v8_Int32_Value t18
   let mut err : Int32 := t19
   if (!(decide (err < (0 : Int32)))) then -- :84
-    let t20 : Bool ← load Bool (Ptr.to 22285 0)
+    let t20 : Bool ← load Bool (Ptr.to 22448 0)
     if !t20 then
-      store ((Ptr.to 22282 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22283 0)
-      store ((Ptr.to 22282 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22284 0)
-      store ((Ptr.to 22282 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22286 0)
-      store (Ptr.to 22285 0) true
-    node.Assert outside through (Ptr.to 22282 0)
+      store ((Ptr.to 22445 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22446 0)
+      store ((Ptr.to 22445 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22447 0)
+      store ((Ptr.to 22445 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22449 0)
+      store (Ptr.to 22448 0) true
+    node.Assert outside through (Ptr.to 22445 0)
     stop (.check "line 84")
   let name : Ptr ← alloc 50 -- :85
   let t21 : Ptr ← uv_err_name_r err name (50 : UInt64) -- :86

@@ -40,6 +40,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HistogramBase::GetConstructorTemplate`, src/histogram.cc:2283 :2287 -/
 def node.HistogramBase.GetConstructorTemplate.part_2287 (outside : Outside) (through : Through) (result : Ptr) (isolate_data' : Ptr) : M Unit := do
   let t2 : Ptr ← node.IsolateData.isolate isolate_data' -- :2287
@@ -51,7 +53,7 @@ def node.HistogramBase.GetConstructorTemplate.part_2287 (outside : Outside) (thr
   node.NewFunctionTemplate outside t3 isolate (Ptr.code 705) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 result t3
   let classname : Ptr ← alloc size_of_v8_Local_String -- :2289
-  node.FIXED_ONE_BYTE_STRING outside through classname isolate (Ptr.to 9669 0)
+  node.FIXED_ONE_BYTE_STRING outside through classname isolate (Ptr.to 9673 0)
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :2290
   let t7 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t7 classname
@@ -66,29 +68,29 @@ def node.HistogramBase.GetConstructorTemplate.part_2287 (outside : Outside) (thr
   v8.Local_ObjectTemplate.Local_360 t11 instance_
   v8.Local_Template.Local_380 t10 t11
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 9671 0)
-  node.SetFastMethod_2 outside isolate t10 t12 (Ptr.code 708) (Ptr.to 9566 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 9675 0)
+  node.SetFastMethod_2 outside isolate t10 t12 (Ptr.code 708) (Ptr.to 9570 0)
   let t13 : Ptr ← alloc size_of_v8_Local_Template -- :2294
   let t14 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t14 instance_
   v8.Local_Template.Local_380 t13 t14
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 9743 0)
-  node.SetFastMethod_2 outside isolate t13 t15 (Ptr.code 709) (Ptr.to 9567 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 9747 0)
+  node.SetFastMethod_2 outside isolate t13 t15 (Ptr.code 709) (Ptr.to 9571 0)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2296
   v8.Local_FunctionTemplate.Local_360 t16 result
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 9744 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 9748 0)
   node.SetProtoMethod outside isolate t16 t17 (Ptr.code 706)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2297
   v8.Local_FunctionTemplate.Local_360 t18 result
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9745 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9749 0)
   node.SetProtoMethod outside isolate t18 t19 (Ptr.code 707)
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2298
   v8.Local_FunctionTemplate.Local_360 t20 result
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 9746 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 9750 0)
   node.SetProtoMethod outside isolate t20 t21 (Ptr.code 710)
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2299
   v8.Local_FunctionTemplate.Local_360 t22 result
@@ -119,7 +121,7 @@ def node.HistogramBase.Initialize (outside : Outside) (through : Through) (isola
   v8.Local_FunctionTemplate.Local_360 t3 tmpl
   v8.Local_Template.Local_380_2 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 9742 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 9746 0)
   node.SetMethodNoSideEffect outside isolate t2 t4 (Ptr.code 704)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :2324
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
@@ -127,7 +129,7 @@ def node.HistogramBase.Initialize (outside : Outside) (through : Through) (isola
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t7 tmpl
-  node.SetConstructorFunction_2 outside isolate t5 (Ptr.to 9669 0) t7 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_2 outside isolate t5 (Ptr.to 9673 0) t7 node.SetConstructorFunctionFlag.NONE
 
 /-- `node::HistogramImpl::GetLogBuckets::::operator()`, src/histogram.cc:3329 -/
 def HistogramImpl.GetLogBuckets.operatorCall (this : Ptr) (value : Int64) (count' : Int64) : M Unit := do
@@ -162,13 +164,13 @@ def node.HistogramImpl.GetPercentilesAt (outside : Outside) (through : Through) 
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsMap t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9595 0)
+    let t8 : Bool ← load Bool (Ptr.to 9599 0)
     if !t8 then
-      store ((Ptr.to 9592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9593 0)
-      store ((Ptr.to 9592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9594 0)
-      store ((Ptr.to 9592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9596 0)
-      store (Ptr.to 9595 0) true
-    node.Assert outside through (Ptr.to 9592 0)
+      store ((Ptr.to 9596 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9597 0)
+      store ((Ptr.to 9596 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9598 0)
+      store ((Ptr.to 9596 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9600 0)
+      store (Ptr.to 9599 0) true
+    node.Assert outside through (Ptr.to 9596 0)
     stop (.check "line 3276")
   let map' : Ptr ← alloc size_of_v8_Local_Map -- :3277
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -179,13 +181,13 @@ def node.HistogramImpl.GetPercentilesAt (outside : Outside) (through : Through) 
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsFloat64Array t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 9600 0)
+    let t13 : Bool ← load Bool (Ptr.to 9604 0)
     if !t13 then
-      store ((Ptr.to 9597 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9598 0)
-      store ((Ptr.to 9597 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9599 0)
-      store ((Ptr.to 9597 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9596 0)
-      store (Ptr.to 9600 0) true
-    node.Assert outside through (Ptr.to 9597 0)
+      store ((Ptr.to 9601 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9602 0)
+      store ((Ptr.to 9601 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9603 0)
+      store ((Ptr.to 9601 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9600 0)
+      store (Ptr.to 9604 0) true
+    node.Assert outside through (Ptr.to 9601 0)
     stop (.check "line 3278")
   let input : Ptr ← alloc size_of_v8_Local_Float64Array -- :3279
   let t14 : Ptr ← alloc size_of_v8_Local_Value
@@ -222,19 +224,19 @@ def node.HistogramImpl.DoDiff.part_3251 (outside : Outside) (through : Through) 
     return some ()
   else if t11 == (2 : Int32) then
     let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3253
-    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 9601 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 9605 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t12
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through diff
     return some ()
   else if t11 == (3 : Int32) then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3256
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9602 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9606 0)
     node.THROW_ERR_INVALID_STATE outside through env t13
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through diff
     return some ()
   else if t11 == (4 : Int32) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3259
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9603 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9607 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t14
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through diff
     return some ()
@@ -1029,8 +1031,8 @@ def node.HistogramImpl.DoExport (outside : Outside) (through : Through) (args : 
 def unnamed.QrdeJob.QrdeJob_967 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (resolver : Ptr) (histogram : Ptr) (snapshot_source : Ptr) (probabilities : Ptr) (dequantization : UInt32) : M Unit := do
   let mut env' : Ptr := env
   let mut dequantization' : UInt32 := dequantization
-  node.ThreadPoolWork.ThreadPoolWork_318 outside through this env' (Ptr.to 9829 0)
-  store this (Ptr.code 2737)
+  node.ThreadPoolWork.ThreadPoolWork_318 outside through this env' (Ptr.to 9833 0)
+  store this (Ptr.code 2770)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_unnamed_QrdeJob_histogram) histogram
   Histogram.RecordedSnapshotSource.RecordedSnapshotSource_54_2 through (this +ₚ at_unnamed_QrdeJob_snapshot_source) snapshot_source
   std.shared_ptr_Data.shared_ptr_326 (this +ₚ at_unnamed_QrdeJob_snapshot)

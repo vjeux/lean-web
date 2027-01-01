@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BuildHeapProfileNode`, src/node_profiling.cc:16 :21 -/
 def node.BuildHeapProfileNode.loop_21 (selfSize : Ptr) (selfCount : Ptr) (begin1 : Ptr) (end1 : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :21
@@ -39,13 +41,13 @@ def node.ParseCpuProfileOptions.part_105 (outside : Outside) (through : Through)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsInt32 t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 17383 0)
+    let t7 : Bool ← load Bool (Ptr.to 17549 0)
     if !t7 then
-      store ((Ptr.to 17381 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17382 0)
-      store ((Ptr.to 17381 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 17381 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17380 0)
-      store (Ptr.to 17383 0) true
-    node.Assert outside through (Ptr.to 17381 0)
+      store ((Ptr.to 17547 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17548 0)
+      store ((Ptr.to 17547 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 17547 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17546 0)
+      store (Ptr.to 17549 0) true
+    node.Assert outside through (Ptr.to 17547 0)
     stop (.check "line 105")
   let t8 : Ptr ← alloc size_of_v8_Local_Int32 -- :106
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -64,13 +66,13 @@ def node.ParseCpuProfileOptions.part_109 (outside : Outside) (through : Through)
   let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
   let t16 : Bool ← outside.v8.v8_Value_IsUint32 t15
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 17386 0)
+    let t17 : Bool ← load Bool (Ptr.to 17552 0)
     if !t17 then
-      store ((Ptr.to 17384 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17385 0)
-      store ((Ptr.to 17384 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
-      store ((Ptr.to 17384 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17380 0)
-      store (Ptr.to 17386 0) true
-    node.Assert outside through (Ptr.to 17384 0)
+      store ((Ptr.to 17550 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17551 0)
+      store ((Ptr.to 17550 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
+      store ((Ptr.to 17550 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17546 0)
+      store (Ptr.to 17552 0) true
+    node.Assert outside through (Ptr.to 17550 0)
     stop (.check "line 109")
   let t18 : Ptr ← alloc size_of_v8_Local_Uint32 -- :110
   let t19 : Ptr ← alloc size_of_v8_Local_Value
@@ -89,13 +91,13 @@ def node.ParseHeapProfileOptions.part_84 (outside : Outside) (through : Through)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsNumber t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 17394 0)
+    let t7 : Bool ← load Bool (Ptr.to 17560 0)
     if !t7 then
-      store ((Ptr.to 17392 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17393 0)
-      store ((Ptr.to 17392 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 17392 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17391 0)
-      store (Ptr.to 17394 0) true
-    node.Assert outside through (Ptr.to 17392 0)
+      store ((Ptr.to 17558 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17559 0)
+      store ((Ptr.to 17558 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 17558 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17557 0)
+      store (Ptr.to 17560 0) true
+    node.Assert outside through (Ptr.to 17558 0)
     stop (.check "line 84")
   let t8 : Ptr ← alloc size_of_v8_Local_Number -- :85
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -115,13 +117,13 @@ def node.ParseHeapProfileOptions.part_89 (outside : Outside) (through : Through)
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
   let t17 : Bool ← outside.v8.v8_Value_IsInt32 t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 17397 0)
+    let t18 : Bool ← load Bool (Ptr.to 17563 0)
     if !t18 then
-      store ((Ptr.to 17395 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17396 0)
-      store ((Ptr.to 17395 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 17395 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17391 0)
-      store (Ptr.to 17397 0) true
-    node.Assert outside through (Ptr.to 17395 0)
+      store ((Ptr.to 17561 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17562 0)
+      store ((Ptr.to 17561 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 17561 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17557 0)
+      store (Ptr.to 17563 0) true
+    node.Assert outside through (Ptr.to 17561 0)
     stop (.check "line 89")
   let t19 : Ptr ← alloc size_of_v8_Local_Int32 -- :90
   let t20 : Ptr ← alloc size_of_v8_Local_Value
@@ -140,13 +142,13 @@ def node.ParseHeapProfileOptions.part_93 (outside : Outside) (through : Through)
   let t26 : Ptr ← v8.Local_Value.operatorMinusMore t25
   let t27 : Bool ← outside.v8.v8_Value_IsUint32 t26
   if (!t27) then
-    let t28 : Bool ← load Bool (Ptr.to 17400 0)
+    let t28 : Bool ← load Bool (Ptr.to 17566 0)
     if !t28 then
-      store ((Ptr.to 17398 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17399 0)
-      store ((Ptr.to 17398 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1914 0)
-      store ((Ptr.to 17398 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17391 0)
-      store (Ptr.to 17400 0) true
-    node.Assert outside through (Ptr.to 17398 0)
+      store ((Ptr.to 17564 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17565 0)
+      store ((Ptr.to 17564 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1918 0)
+      store ((Ptr.to 17564 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17557 0)
+      store (Ptr.to 17566 0) true
+    node.Assert outside through (Ptr.to 17564 0)
     stop (.check "line 93")
   let t29 : Ptr ← alloc size_of_v8_Local_Uint32 -- :94
   let t30 : Ptr ← alloc size_of_v8_Local_Value

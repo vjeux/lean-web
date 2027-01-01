@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::allocator::allocator`, __memory/allocator.h:93 -/
 def std.allocator_LocalUnchecked.allocator_93 (this : Ptr) : M Unit := do
   Std.Utility.nothing this

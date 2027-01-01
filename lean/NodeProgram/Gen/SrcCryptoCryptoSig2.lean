@@ -43,6 +43,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::(anonymous namespace)::CanUsePrehashedFallback`, src/crypto/crypto_sig.cc:243 -/
 def crypto.unnamed.CanUsePrehashedFallback (outside : Outside) (key : Ptr) (digest : Ptr) (has_context : Bool) : M Bool := do
   let mut has_context' : Bool := has_context
@@ -65,7 +67,7 @@ def crypto.unnamed.ConvertSignatureToP1363 (outside : Outside) (through : Throug
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_std_optional_unsigned_int -- :149
   ncrypto.EVPKeyPointer.getBytesOfRS outside through t1 pkey
-  let t2 : UInt32 ← std.optional_unsigned_int.value_or_864 t1 (Ptr.to 6075 0)
+  let t2 : UInt32 ← std.optional_unsigned_int.value_or_864 t1 (Ptr.to 6079 0)
   let mut n : UInt32 := t2
   let t3 : UInt32 ← node.crypto.kNoDsaSignature -- :150
   if (n == t3) then
@@ -468,7 +470,7 @@ def crypto.SignTraits.DeriveBits (outside : Outside) (through : Through) (env : 
   let t9 : Bool := t8
   if t9 then
     crypto.CryptoErrorStore.Insert outside through errors'2 crypto.NodeCryptoError.CONTEXT_UNSUPPORTED -- :739
-    crypto.CryptoErrorStore.SetNodeErrorCode errors'2 (Ptr.to 3199 0) -- :740
+    crypto.CryptoErrorStore.SetNodeErrorCode errors'2 (Ptr.to 3203 0) -- :740
     return false -- :741
   let t10 : Int32 ← load Int32 (params +ₚ at_crypto_SignConfiguration_padding) -- :744
   let mut padding' : Int32 := t10
@@ -524,13 +526,13 @@ def crypto.unnamed.GetPaddingFromJS (outside : Outside) (through : Through) (key
     let t3 : Ptr ← v8.Local_Value.operatorMinusMore val -- :50
     let t4 : Bool ← outside.v8.v8_Value_IsInt32 t3
     if (!t4) then
-      let t5 : Bool ← load Bool (Ptr.to 6151 0)
+      let t5 : Bool ← load Bool (Ptr.to 6155 0)
       if !t5 then
-        store ((Ptr.to 6149 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6150 0)
-        store ((Ptr.to 6149 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6142 0)
-        store ((Ptr.to 6149 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6152 0)
-        store (Ptr.to 6151 0) true
-      node.Assert outside through (Ptr.to 6149 0)
+        store ((Ptr.to 6153 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6154 0)
+        store ((Ptr.to 6153 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6146 0)
+        store ((Ptr.to 6153 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6156 0)
+        store (Ptr.to 6155 0) true
+      node.Assert outside through (Ptr.to 6153 0)
       stop (.check "line 50")
     let t6 : Ptr ← alloc size_of_v8_Local_Int32 -- :51
     v8.Local_Value.As_5 t6 val
@@ -543,7 +545,7 @@ def crypto.unnamed.GetPaddingFromJS (outside : Outside) (through : Through) (key
 /-- `node::crypto::SignConfiguration::SignConfiguration`, src/crypto/crypto_sig.cc:610 -/
 def crypto.SignConfiguration.SignConfiguration_610 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2643)
+  store this (Ptr.code 2676)
   let t1 : Int32 ← load Int32 (other +ₚ at_crypto_SignConfiguration_mode)
   store (this +ₚ at_crypto_SignConfiguration_mode) t1
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_SignConfiguration_key) (other +ₚ at_crypto_SignConfiguration_key)
@@ -640,7 +642,7 @@ def crypto.unnamed.CheckThrow.part_213 (outside : Outside) (through : Through) (
   let t7 : Int32 := error' -- :216
   if t7 == (2 : Int32) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :218
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6110 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6114 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t8
     outside.v8.v8_HandleScope_end_HandleScope scope
     return (some (), on)
@@ -664,7 +666,7 @@ def crypto.unnamed.CheckThrow.loop_196 (outside : Outside) (through : Through) (
     if on || t2 == (3 : Int32) then
       on := true
       let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :201
-      std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 6108 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 6112 0)
       node.THROW_ERR_CRYPTO_INVALID_STATE_3 outside through env' t3
       outside.v8.v8_HandleScope_end_HandleScope scope
       back := some ()
@@ -672,7 +674,7 @@ def crypto.unnamed.CheckThrow.loop_196 (outside : Outside) (through : Through) (
     if on || t2 == (7 : Int32) then
       on := true
       let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :204
-      std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 6109 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 6113 0)
       node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t4
       outside.v8.v8_HandleScope_end_HandleScope scope
       back := some ()
@@ -680,7 +682,7 @@ def crypto.unnamed.CheckThrow.loop_196 (outside : Outside) (through : Through) (
     if on || t2 == (8 : Int32) then
       on := true
       let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :207
-      std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 3106 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 3110 0)
       node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t5
       outside.v8.v8_HandleScope_end_HandleScope scope
       back := some ()
@@ -723,7 +725,7 @@ def Verify.VerifyUpdate.operatorCall (outside : Outside) (through : Through) (th
   let mut env : Ptr := t1
   if (decide (size'2 > (cast UInt64 (2147483647 : Int32)))) then -- :523
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :524
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3387 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3391 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t2
     return ()
   let t3 : Int32 ← crypto.SignBase.Update outside verify' data'2 size'2 -- :526
@@ -741,7 +743,7 @@ def crypto.unnamed.ConvertSignatureToP1363_2 (outside : Outside) (through : Thro
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_std_optional_unsigned_int -- :126
   ncrypto.EVPKeyPointer.getBytesOfRS outside through t1 pkey
-  let t2 : UInt32 ← std.optional_unsigned_int.value_or_864 t1 (Ptr.to 6075 0)
+  let t2 : UInt32 ← std.optional_unsigned_int.value_or_864 t1 (Ptr.to 6079 0)
   let mut n : UInt32 := t2
   let t3 : UInt32 ← node.crypto.kNoDsaSignature -- :127
   if (n == t3) then
@@ -774,13 +776,13 @@ def crypto.unnamed.Node_SignFinal.part_103 (outside : Outside) (through : Throug
   let t22 : Ptr ← std.unique_ptr.operatorMinusMore sig
   let t23 : UInt64 ← outside.v8.v8_BackingStore_ByteLength t22
   if (!(decide (t21 ≤ t23))) then
-    let t24 : Bool ← load Bool (Ptr.to 6138 0)
+    let t24 : Bool ← load Bool (Ptr.to 6142 0)
     if !t24 then
-      store ((Ptr.to 6135 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6136 0)
-      store ((Ptr.to 6135 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6137 0)
-      store ((Ptr.to 6135 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6139 0)
-      store (Ptr.to 6138 0) true
-    node.Assert outside through (Ptr.to 6135 0)
+      store ((Ptr.to 6139 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6140 0)
+      store ((Ptr.to 6139 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6141 0)
+      store ((Ptr.to 6139 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6143 0)
+      store (Ptr.to 6142 0) true
+    node.Assert outside through (Ptr.to 6139 0)
     stop (.check "line 104")
   let t25 : UInt64 ← load UInt64 (sig_buf +ₚ at_ncrypto_Buffer_unsigned_char_len_2) -- :105
   let t26 : Ptr ← std.unique_ptr.operatorMinusMore sig
@@ -897,13 +899,13 @@ def crypto.Sign.SignFinal_418 (outside : Outside) (through : Through) (result : 
     let t12 : Ptr ← std.unique_ptr.operatorMinusMore buffer -- :437
     let t13 : Ptr ← outside.v8.v8_BackingStore_Data t12
     if (!(t13 != Ptr.null)) then
-      let t14 : Bool ← load Bool (Ptr.to 6096 0)
+      let t14 : Bool ← load Bool (Ptr.to 6100 0)
       if !t14 then
-        store ((Ptr.to 6093 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6094 0)
-        store ((Ptr.to 6093 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6095 0)
-        store ((Ptr.to 6093 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6097 0)
-        store (Ptr.to 6096 0) true
-      node.Assert outside through (Ptr.to 6093 0)
+        store ((Ptr.to 6097 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6098 0)
+        store ((Ptr.to 6097 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6099 0)
+        store ((Ptr.to 6097 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6101 0)
+        store (Ptr.to 6100 0) true
+      node.Assert outside through (Ptr.to 6097 0)
       stop (.check "line 437")
   Sign.SignResult.SignResult_55 outside result error buffer -- :439
   std.unique_ptr.end_unique_ptr_99 outside buffer
@@ -959,7 +961,7 @@ def Sign.SignUpdate.operatorCall (outside : Outside) (through : Through) (this :
   let mut env : Ptr := t1
   if (decide (size'2 > (cast UInt64 (2147483647 : Int32)))) then -- :411
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3387 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3391 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t2
     return ()
   let t3 : Int32 ← crypto.SignBase.Update outside sign'2 data'2 size'2 -- :413

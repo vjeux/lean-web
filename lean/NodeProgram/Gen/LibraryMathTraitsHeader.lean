@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__math::isfinite`, __math/traits.h:75 -/
 def std.math.isfinite (a0 : Double) : M Bool := do
   return (← Std.Utility.isFinite a0)

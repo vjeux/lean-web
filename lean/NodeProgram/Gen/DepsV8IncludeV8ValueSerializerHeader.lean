@@ -10,20 +10,22 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::ValueDeserializer::Delegate::Delegate`, deps/v8/include/v8-value-serializer.h:217 -/
 def ValueDeserializer.Delegate.Delegate_217 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2852)
+  store this (Ptr.code 2891)
 
 /-- `v8::ValueDeserializer::Delegate::~Delegate`, deps/v8/include/v8-value-serializer.h:219 -/
 def ValueDeserializer.Delegate.end_Delegate (this : Ptr) : M Unit := do
-  store this (Ptr.code 2852)
+  store this (Ptr.code 2891)
 
 /-- `v8::ValueSerializer::Delegate::Delegate`, deps/v8/include/v8-value-serializer.h:67 -/
 def ValueSerializer.Delegate.Delegate_67 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2853)
+  store this (Ptr.code 2892)
 
 /-- `v8::ValueSerializer::Delegate::~Delegate`, deps/v8/include/v8-value-serializer.h:69 -/
 def ValueSerializer.Delegate.end_Delegate (this : Ptr) : M Unit := do
-  store this (Ptr.code 2853)
+  store this (Ptr.code 2892)
 
 end NodeProgram.Gen

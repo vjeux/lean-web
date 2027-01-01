@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__tty_close`, deps/uv/src/unix/tty.c:345 :345 -/
 def uv__tty_close.loop_345 (outside : Outside) (through : Through) (handle' : Ptr) (expected : Ptr) (fd₀ : Int32) (go₀ : Nat) : M (Int32 × Nat) := do
   let mut fd : Int32 := fd₀

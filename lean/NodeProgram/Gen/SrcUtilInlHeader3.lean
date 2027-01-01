@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::OneByteString`, src/util-inl.h:162 -/
 def node.OneByteString (outside : Outside) (result : Ptr) (isolate : Ptr) (data' : Ptr) (length : Int32) (type' : Int32) : M Unit := do
   let mut isolate' : Ptr := isolate

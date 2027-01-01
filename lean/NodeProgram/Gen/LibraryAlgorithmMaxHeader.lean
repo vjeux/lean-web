@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::max`, __algorithm/max.h:35 -/
 def std.max (a0 : Ptr) (a1 : Ptr) : M Ptr := do
   return (← Std.Choice.most (Less := fun a b => do return decide (toInt (← load UInt64 a) < toInt (← load UInt64 b))) a0 a1)

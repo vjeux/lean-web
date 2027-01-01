@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::CJSLexer::tryParseObjectDefineOrKeys`, deps/merve/merve.cpp:982 :1109 -/
 def lexer.CJSLexer.tryParseObjectDefineOrKeys.loop_1109 (this : Ptr) (revertPos₀ : Ptr) (ch₀ : Int8) : M (Option Unit × Ptr × Int8) := do
   let mut revertPos : Ptr := revertPos₀

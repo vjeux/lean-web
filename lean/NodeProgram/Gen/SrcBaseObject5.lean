@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObjectList::MemoryInfo`, src/base_object.cc:177 :178 -/
 def node.BaseObjectList.MemoryInfo.loop_178 (outside : Outside) (through : Through) (tracker' : Ptr) (begin1 : Ptr) (end1 : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :178
@@ -26,7 +28,7 @@ def node.BaseObjectList.MemoryInfo.loop_178 (outside : Outside) (through : Throu
       let t5 : Bool ← outside.v8.v8_PersistentBase_IsWeak t4
       let mut t6 : Ptr := (default : Ptr)
       if t5 then
-        let t7 : Ptr ← load Ptr (Ptr.to 1748 0)
+        let t7 : Ptr ← load Ptr (Ptr.to 1752 0)
         t6 := t7
       else
         t6 := Ptr.null

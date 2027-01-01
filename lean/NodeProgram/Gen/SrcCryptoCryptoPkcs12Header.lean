@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::PKCS12Contents::~PKCS12Contents`, src/crypto/crypto_pkcs12.h:15 -/
 def crypto.PKCS12Contents.end_PKCS12Contents (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr.end_unique_ptr_100 outside (this +ₚ at_crypto_PKCS12Contents_ca) -- :15

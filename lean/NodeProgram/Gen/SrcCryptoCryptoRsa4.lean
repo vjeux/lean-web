@@ -29,6 +29,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::RSACipherTraits::AdditionalConfig`, src/crypto/crypto_rsa.cc:239 :254 -/
 def crypto.RSACipherTraits.AdditionalConfig.part_254 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (offset' : UInt32) (params' : Ptr) (env : Ptr) : M (Option Unit) := do
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :255
@@ -36,13 +38,13 @@ def crypto.RSACipherTraits.AdditionalConfig.part_254 (outside : Outside) (throug
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 5895 0)
+    let t15 : Bool ← load Bool (Ptr.to 5899 0)
     if !t15 then
-      store ((Ptr.to 5893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5894 0)
-      store ((Ptr.to 5893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4708 0)
-      store ((Ptr.to 5893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5892 0)
-      store (Ptr.to 5895 0) true
-    node.Assert outside through (Ptr.to 5893 0)
+      store ((Ptr.to 5897 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5898 0)
+      store ((Ptr.to 5897 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4712 0)
+      store ((Ptr.to 5897 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5896 0)
+      store (Ptr.to 5899 0) true
+    node.Assert outside through (Ptr.to 5897 0)
     stop (.check "line 255")
   let digest : Ptr ← alloc size_of_node_Utf8Value -- :256
   let t16 : Ptr ← node.Environment.isolate env
@@ -57,7 +59,7 @@ def crypto.RSACipherTraits.AdditionalConfig.part_254 (outside : Outside) (throug
   let t21 : Bool ← ncrypto.Digest.operator_bool (params' +ₚ at_crypto_RSACipherConfig_digest) -- :258
   if (!t21) then
     let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :259
-    std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 4540 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 4544 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t22 digest
     v8.Nothing_3 result -- :260
     node.Utf8Value.end_Utf8Value digest
@@ -73,7 +75,7 @@ def crypto.RSACipherTraits.AdditionalConfig.part_254 (outside : Outside) (throug
     let t26 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 label -- :265
     if (!t26) then
       let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :266
-      std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 5896 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 5900 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t27
       v8.Nothing_3 result -- :267
       node.Utf8Value.end_Utf8Value digest
@@ -100,13 +102,13 @@ def crypto.RSACipherTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 5891 0)
+    let t6 : Bool ← load Bool (Ptr.to 5895 0)
     if !t6 then
-      store ((Ptr.to 5889 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5890 0)
-      store ((Ptr.to 5889 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2953 0)
-      store ((Ptr.to 5889 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5892 0)
-      store (Ptr.to 5891 0) true
-    node.Assert outside through (Ptr.to 5889 0)
+      store ((Ptr.to 5893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5894 0)
+      store ((Ptr.to 5893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2957 0)
+      store ((Ptr.to 5893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5896 0)
+      store (Ptr.to 5895 0) true
+    node.Assert outside through (Ptr.to 5893 0)
     stop (.check "line 249")
   let t7 : Ptr ← alloc size_of_v8_Local_Uint32 -- :250
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -130,6 +132,6 @@ def crypto.RSACipherTraits.AdditionalConfig (outside : Outside) (through : Throu
 /-- `node::crypto::RSACipherConfig::MemoryInfo`, src/crypto/crypto_rsa.cc:235 -/
 def crypto.RSACipherConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_RSACipherConfig_label) (Ptr.to 5897 0) -- :236
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_RSACipherConfig_label) (Ptr.to 5901 0) -- :236
 
 end NodeProgram.Gen

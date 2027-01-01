@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sqlite::SQLitePermissionVFS::Denial::Denial`, src/node_sqlite_vfs.h:26 -/
 def SQLitePermissionVFS.Denial.Denial_26 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 (unnamed' +ₚ at_SQLitePermissionVFS_Denial_scope)

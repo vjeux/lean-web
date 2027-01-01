@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::kNoDsaSignature`, src/crypto/crypto_sig.h:14 -/
 def node.crypto.kNoDsaSignature : M UInt32 := do
   let t1 : Int32 ← negate (1 : Int32)
@@ -27,7 +29,7 @@ def Sign.SignResult.SignResult_55 (outside : Outside) (this : Ptr) (err : Int32)
 
 /-- `node::crypto::SignTraits::JobName`, src/crypto/crypto_sig.h:131 -/
 def crypto.SignTraits.JobName : M Ptr := do
-  return (Ptr.to 6164 0)
+  return (Ptr.to 6168 0)
 
 /-- `node::crypto::SignConfiguration::SelfSize`, src/crypto/crypto_sig.h:126 -/
 def crypto.SignConfiguration.SelfSize (this : Ptr) : M UInt64 := do
@@ -35,7 +37,7 @@ def crypto.SignConfiguration.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::SignConfiguration::MemoryInfoName`, src/crypto/crypto_sig.h:125 -/
 def crypto.SignConfiguration.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 6153 0) -- :125
+  return (Ptr.to 6157 0) -- :125
 
 /-- `node::crypto::SignBase::SelfSize`, src/crypto/crypto_sig.h:40 -/
 def crypto.SignBase.SelfSize (this : Ptr) : M UInt64 := do
@@ -43,7 +45,7 @@ def crypto.SignBase.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::SignBase::MemoryInfoName`, src/crypto/crypto_sig.h:39 -/
 def crypto.SignBase.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 6154 0) -- :39
+  return (Ptr.to 6158 0) -- :39
 
 /-- `node::crypto::SignTraits::Provider`, src/crypto/crypto_sig.h:133 -/
 def crypto.SignTraits.Provider : M UInt32 := do

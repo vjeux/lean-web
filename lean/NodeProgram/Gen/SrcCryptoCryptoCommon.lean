@@ -34,6 +34,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::GetPeerCert`, src/crypto/crypto_common.cc:287 :335 -/
 def node.crypto.GetPeerCert.from_335 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (clear_error_on_return : Ptr) (cert : Ptr) (peer_certs : Ptr) (result' : Ptr) (issuer_chain : Ptr) (maybe_issuer_chain : Ptr) : M Unit := do
   api_internal.IndirectHandleBase.Clear issuer_chain -- :335
@@ -166,7 +168,7 @@ def node.crypto.ECPointToBuffer (outside : Outside) (through : Through) (result 
   let mut len : UInt64 := t1
   if (len == (cast UInt64 (0 : Int32))) then -- :264
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :265
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3575 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3579 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t2
     zero size_of_v8_MaybeLocal_Object result -- :266
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -183,7 +185,7 @@ def node.crypto.ECPointToBuffer (outside : Outside) (through : Through) (result 
   len := t9
   if (len == (cast UInt64 (0 : Int32))) then -- :278
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :279
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 3576 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 3580 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t10
     zero size_of_v8_MaybeLocal_Object result -- :280
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -339,13 +341,13 @@ def node.crypto.GetEphemeralKey (outside : Outside) (through : Through) (result 
   let mut env' : Ptr := env
   let t1 : Bool ← ncrypto.SSLPointer.isServer outside ssl -- :207
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 3580 0)
+    let t2 : Bool ← load Bool (Ptr.to 3584 0)
     if !t2 then
-      store ((Ptr.to 3577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3578 0)
-      store ((Ptr.to 3577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3579 0)
-      store ((Ptr.to 3577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3581 0)
-      store (Ptr.to 3580 0) true
-    node.Assert outside through (Ptr.to 3577 0)
+      store ((Ptr.to 3581 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3582 0)
+      store ((Ptr.to 3581 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3583 0)
+      store ((Ptr.to 3581 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3585 0)
+      store (Ptr.to 3584 0) true
+    node.Assert outside through (Ptr.to 3581 0)
     stop (.check "line 207")
   let scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :209
   let t3 : Ptr ← node.Environment.isolate env'
@@ -357,7 +359,7 @@ def node.crypto.GetEphemeralKey (outside : Outside) (through : Through) (result 
     let t5 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :214
     let t6 : Ptr ← node.Environment.isolate env'
     let t7 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_6 t7 (Ptr.to 3582 0)
+    v8.MemorySpan_string_view.MemorySpan_117_6 t7 (Ptr.to 3586 0)
     outside.v8.v8_DictionaryTemplate_New t5 t6 t7
     let t8 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t5
     let t9 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :215
@@ -424,7 +426,7 @@ def node.crypto.GetCipherInfo (outside : Outside) (through : Through) (result : 
     let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :193
     let t5 : Ptr ← node.Environment.isolate env'
     let t6 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_6 t6 (Ptr.to 3583 0)
+    v8.MemorySpan_string_view.MemorySpan_117_6 t6 (Ptr.to 3587 0)
     outside.v8.v8_DictionaryTemplate_New t4 t5 t6
     let t7 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t4
     let t8 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :194
@@ -494,7 +496,7 @@ def node.crypto.GetValidationErrorReason (outside : Outside) (through : Through)
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t7
   let mut suggest_system_ca : Bool := t14
   if suggest_system_ca then -- :71
-    let t15 : Ptr ← std.basic_string_char_char_traits_allocator.append_2995 reason (Ptr.to 3593 0) -- :72
+    let t15 : Ptr ← std.basic_string_char_char_traits_allocator.append_2995 reason (Ptr.to 3597 0) -- :72
   let t16 : Ptr ← alloc size_of_v8_Local_String -- :75
   let t17 : Ptr ← node.Environment.isolate env'
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits

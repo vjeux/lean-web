@@ -44,6 +44,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KeyPairGenTraits::EncodeKey`, src/crypto/crypto_keygen.h:273 -/
 def crypto.KeyPairGenTraits_DhKeyGenTraits.EncodeKey (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (params : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -107,8 +109,8 @@ def crypto.KeyPairGenTraits_DhKeyGenTraits.AdditionalConfig (outside : Outside) 
 
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2547)
-  store (this +ₚ 72) (Ptr.code 2548)
+  store this (Ptr.code 2580)
+  store (this +ₚ 72) (Ptr.code 2581)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config) -- :44
   crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob outside through this
 
@@ -164,8 +166,8 @@ def crypto.KeyGenJob_KeyPairGenTraits.KeyGenJob_100 (outside : Outside) (through
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt32 ← crypto.KeyPairGenTraits.Provider
   crypto.CryptoJob_KeyPairGenTraits.CryptoJob_340 outside through this env' t1 t2 mode' params
-  store this (Ptr.code 2547)
-  store (this +ₚ 72) (Ptr.code 2548)
+  store this (Ptr.code 2580)
+  store (this +ₚ 72) (Ptr.code 2581)
   crypto.WebCryptoKeyGenConfig.WebCryptoKeyGenConfig_33 outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config) config
   store (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_status) crypto.KeyGenJobStatus.FAILED
 
@@ -175,13 +177,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.New (outside : Outside) (through : Through
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :50
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 4213 0)
+    let t3 : Bool ← load Bool (Ptr.to 4217 0)
     if !t3 then
-      store ((Ptr.to 4211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4212 0)
-      store ((Ptr.to 4211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 4211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4214 0)
-      store (Ptr.to 4213 0) true
-    node.Assert outside through (Ptr.to 4211 0)
+      store ((Ptr.to 4215 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4216 0)
+      store ((Ptr.to 4215 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 4215 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4218 0)
+      store (Ptr.to 4217 0) true
+    node.Assert outside through (Ptr.to 4215 0)
     stop (.check "line 50")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :52
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -309,8 +311,8 @@ def crypto.KeyPairGenTraits_DsaKeyGenTraits.AdditionalConfig (outside : Outside)
 
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2557)
-  store (this +ₚ 72) (Ptr.code 2558)
+  store this (Ptr.code 2590)
+  store (this +ₚ 72) (Ptr.code 2591)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_2) -- :44
   crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_2 outside through this
 
@@ -384,8 +386,8 @@ def crypto.KeyGenJob_KeyPairGenTraits.KeyGenJob_100_2 (outside : Outside) (throu
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt32 ← crypto.KeyPairGenTraits.Provider_2
   crypto.CryptoJob_KeyPairGenTraits.CryptoJob_340_2 outside through this env' t1 t2 mode' params
-  store this (Ptr.code 2557)
-  store (this +ₚ 72) (Ptr.code 2558)
+  store this (Ptr.code 2590)
+  store (this +ₚ 72) (Ptr.code 2591)
   crypto.WebCryptoKeyGenConfig.WebCryptoKeyGenConfig_33 outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_2) config
   store (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_status_2) crypto.KeyGenJobStatus.FAILED
 
@@ -395,13 +397,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.New_2 (outside : Outside) (through : Throu
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :50
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 4334 0)
+    let t3 : Bool ← load Bool (Ptr.to 4338 0)
     if !t3 then
-      store ((Ptr.to 4333 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4212 0)
-      store ((Ptr.to 4333 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 4333 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4335 0)
-      store (Ptr.to 4334 0) true
-    node.Assert outside through (Ptr.to 4333 0)
+      store ((Ptr.to 4337 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4216 0)
+      store ((Ptr.to 4337 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 4337 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4339 0)
+      store (Ptr.to 4338 0) true
+    node.Assert outside through (Ptr.to 4337 0)
     stop (.check "line 50")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :52
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -492,8 +494,8 @@ def crypto.KeyPairGenTraits_EcKeyGenTraits.AdditionalConfig (outside : Outside) 
 
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_3 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2564)
-  store (this +ₚ 72) (Ptr.code 2565)
+  store this (Ptr.code 2597)
+  store (this +ₚ 72) (Ptr.code 2598)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_3) -- :44
   crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_3 outside through this
 
@@ -549,8 +551,8 @@ def crypto.KeyGenJob_KeyPairGenTraits.KeyGenJob_100_3 (outside : Outside) (throu
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt32 ← crypto.KeyPairGenTraits.Provider_3
   crypto.CryptoJob_KeyPairGenTraits.CryptoJob_340_3 outside through this env' t1 t2 mode' params
-  store this (Ptr.code 2564)
-  store (this +ₚ 72) (Ptr.code 2565)
+  store this (Ptr.code 2597)
+  store (this +ₚ 72) (Ptr.code 2598)
   crypto.WebCryptoKeyGenConfig.WebCryptoKeyGenConfig_33 outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_3) config
   store (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_status_3) crypto.KeyGenJobStatus.FAILED
 
@@ -560,13 +562,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.New_3 (outside : Outside) (through : Throu
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :50
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 4484 0)
+    let t3 : Bool ← load Bool (Ptr.to 4488 0)
     if !t3 then
-      store ((Ptr.to 4483 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4212 0)
-      store ((Ptr.to 4483 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 4483 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4485 0)
-      store (Ptr.to 4484 0) true
-    node.Assert outside through (Ptr.to 4483 0)
+      store ((Ptr.to 4487 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4216 0)
+      store ((Ptr.to 4487 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 4487 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4489 0)
+      store (Ptr.to 4488 0) true
+    node.Assert outside through (Ptr.to 4487 0)
     stop (.check "line 50")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :52
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -694,8 +696,8 @@ def crypto.KeyPairGenTraits_NamedKeyPairGenTraits.AdditionalConfig (outside : Ou
 
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_SecretKeyGenTraits.end_KeyGenJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2594)
-  store (this +ₚ 72) (Ptr.code 2595)
+  store this (Ptr.code 2627)
+  store (this +ₚ 72) (Ptr.code 2628)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_SecretKeyGenTraits_webcrypto_config) -- :44
   crypto.CryptoJob_SecretKeyGenTraits.end_CryptoJob outside through this
 
@@ -790,8 +792,8 @@ def crypto.KeyGenJob_SecretKeyGenTraits.KeyGenJob_100 (outside : Outside) (throu
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt32 ← crypto.SecretKeyGenTraits.Provider
   crypto.CryptoJob_SecretKeyGenTraits.CryptoJob_340 outside through this env' t1 t2 mode' params
-  store this (Ptr.code 2594)
-  store (this +ₚ 72) (Ptr.code 2595)
+  store this (Ptr.code 2627)
+  store (this +ₚ 72) (Ptr.code 2628)
   crypto.WebCryptoKeyGenConfig.WebCryptoKeyGenConfig_33 outside (this +ₚ at_crypto_KeyGenJob_SecretKeyGenTraits_webcrypto_config) config
   store (this +ₚ at_crypto_KeyGenJob_SecretKeyGenTraits_status) crypto.KeyGenJobStatus.FAILED
 
@@ -801,13 +803,13 @@ def crypto.KeyGenJob_SecretKeyGenTraits.New (outside : Outside) (through : Throu
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :50
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 4871 0)
+    let t3 : Bool ← load Bool (Ptr.to 4875 0)
     if !t3 then
-      store ((Ptr.to 4870 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4212 0)
-      store ((Ptr.to 4870 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 4870 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4872 0)
-      store (Ptr.to 4871 0) true
-    node.Assert outside through (Ptr.to 4870 0)
+      store ((Ptr.to 4874 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4216 0)
+      store ((Ptr.to 4874 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 4874 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4876 0)
+      store (Ptr.to 4875 0) true
+    node.Assert outside through (Ptr.to 4874 0)
     stop (.check "line 50")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :52
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -837,8 +839,8 @@ def crypto.KeyGenJob_SecretKeyGenTraits.New (outside : Outside) (through : Throu
 
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_4 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2596)
-  store (this +ₚ 72) (Ptr.code 2597)
+  store this (Ptr.code 2629)
+  store (this +ₚ 72) (Ptr.code 2630)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_4) -- :44
   crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_4 outside through this
 
@@ -912,8 +914,8 @@ def crypto.KeyGenJob_KeyPairGenTraits.KeyGenJob_100_4 (outside : Outside) (throu
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt32 ← crypto.KeyPairGenTraits.Provider_4
   crypto.CryptoJob_KeyPairGenTraits.CryptoJob_340_4 outside through this env' t1 t2 mode' params
-  store this (Ptr.code 2596)
-  store (this +ₚ 72) (Ptr.code 2597)
+  store this (Ptr.code 2629)
+  store (this +ₚ 72) (Ptr.code 2630)
   crypto.WebCryptoKeyGenConfig.WebCryptoKeyGenConfig_33 outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_4) config
   store (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_status_4) crypto.KeyGenJobStatus.FAILED
 
@@ -923,13 +925,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.New_4 (outside : Outside) (through : Throu
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :50
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 4895 0)
+    let t3 : Bool ← load Bool (Ptr.to 4899 0)
     if !t3 then
-      store ((Ptr.to 4894 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4212 0)
-      store ((Ptr.to 4894 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 4894 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4896 0)
-      store (Ptr.to 4895 0) true
-    node.Assert outside through (Ptr.to 4894 0)
+      store ((Ptr.to 4898 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4216 0)
+      store ((Ptr.to 4898 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 4898 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4900 0)
+      store (Ptr.to 4899 0) true
+    node.Assert outside through (Ptr.to 4898 0)
     stop (.check "line 50")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :52
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -959,8 +961,8 @@ def crypto.KeyGenJob_KeyPairGenTraits.New_4 (outside : Outside) (through : Throu
 
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_5 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2634)
-  store (this +ₚ 72) (Ptr.code 2635)
+  store this (Ptr.code 2667)
+  store (this +ₚ 72) (Ptr.code 2668)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_5) -- :44
   crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_5 outside through this
 
@@ -972,8 +974,8 @@ def crypto.KeyGenJob_KeyPairGenTraits.KeyGenJob_100_5 (outside : Outside) (throu
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt32 ← crypto.KeyPairGenTraits.Provider_5
   crypto.CryptoJob_KeyPairGenTraits.CryptoJob_340_5 outside through this env' t1 t2 mode' params
-  store this (Ptr.code 2634)
-  store (this +ₚ 72) (Ptr.code 2635)
+  store this (Ptr.code 2667)
+  store (this +ₚ 72) (Ptr.code 2668)
   crypto.WebCryptoKeyGenConfig.WebCryptoKeyGenConfig_33 outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_5) config
   store (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_status_5) crypto.KeyGenJobStatus.FAILED
 
@@ -983,13 +985,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.New_5 (outside : Outside) (through : Throu
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :50
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 5953 0)
+    let t3 : Bool ← load Bool (Ptr.to 5957 0)
     if !t3 then
-      store ((Ptr.to 5952 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4212 0)
-      store ((Ptr.to 5952 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 5952 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5954 0)
-      store (Ptr.to 5953 0) true
-    node.Assert outside through (Ptr.to 5952 0)
+      store ((Ptr.to 5956 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4216 0)
+      store ((Ptr.to 5956 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 5956 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5958 0)
+      store (Ptr.to 5957 0) true
+    node.Assert outside through (Ptr.to 5956 0)
     stop (.check "line 50")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :52
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)

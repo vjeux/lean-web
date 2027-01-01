@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Realm::context`, src/node_realm-inl.h:50 -/
 def node.Realm.context (result : Ptr) (this : Ptr) : M Unit := do
   node.PersistentToLocal.Strong_2 result (this +ₚ at_node_Realm_context) -- :51
@@ -76,13 +78,13 @@ def node.Realm.AddBindingData_9 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_9 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 15645 0)
+    let t5 : Bool ← load Bool (Ptr.to 15811 0)
     if !t5 then
-      store ((Ptr.to 15644 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
-      store ((Ptr.to 15644 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
-      store ((Ptr.to 15644 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15646 0)
-      store (Ptr.to 15645 0) true
-    node.Assert outside through (Ptr.to 15644 0)
+      store ((Ptr.to 15810 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7578 0)
+      store ((Ptr.to 15810 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7579 0)
+      store ((Ptr.to 15810 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15812 0)
+      store (Ptr.to 15811 0) true
+    node.Assert outside through (Ptr.to 15810 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_9 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_6 outside through t6 item

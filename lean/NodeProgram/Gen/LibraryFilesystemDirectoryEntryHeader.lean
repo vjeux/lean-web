@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::directory_entry::path`, __filesystem/directory_entry.h:92 -/
 def filesystem.directory_entry.path (this : Ptr) : M Ptr := do
   missing "the type `__int128`" -- :92

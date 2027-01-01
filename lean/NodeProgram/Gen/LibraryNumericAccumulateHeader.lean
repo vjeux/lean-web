@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::accumulate`, __numeric/accumulate.h:39 -/
 def std.accumulate (a0 : Ptr) (a1 : Ptr) (a2 : UInt64) (a3 : Ptr) : M UInt64 := do
   return (← Std.Algorithm.accumulate (α := UInt64) (Iterator := Std.Contiguous.steps 24) (BinaryOperation := Std.called_91) a0 a1 a2 a3)

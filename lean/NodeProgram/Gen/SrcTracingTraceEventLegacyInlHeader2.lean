@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::AddMetadataEventImpl`, src/tracing/trace_event_legacy_inl.h:487 -/
 def node.tracing.AddMetadataEventImpl (outside : Outside) (through : Through) (category_group_enabled : Ptr) (name : Ptr) (num_args : Int32) (arg_names : Ptr) (arg_types : Ptr) (arg_values : Ptr) (flags : UInt32) : M Unit := do
   let mut category_group_enabled' : Ptr := category_group_enabled

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::operator==`, __iterator/wrap_iter.h:124 -/
 def std.operatorIsIs_2 (a0 : Ptr) (a1 : Ptr) : M Bool := do
   return (← Std.Contiguous.equal a0 a1)

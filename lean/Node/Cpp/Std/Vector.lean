@@ -11,6 +11,8 @@ three are null as long as it has none.
 The names in backticks in front of a comment are those of the functions of C++, by their declaration; the program that reads Node's C++ takes them from here.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Vector
 
 /-- `sizeof(vector)` -/

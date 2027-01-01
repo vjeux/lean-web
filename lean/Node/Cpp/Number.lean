@@ -49,6 +49,8 @@ instance : Whole Int64 := ⟨8, true, Int64.toInt, Int64.ofInt⟩
 /-- A `bool` becomes a number so; a number becomes a `bool` by `isTrue`. -/
 instance : Whole Bool := ⟨1, false, fun b => if b then 1 else 0, (· != 0)⟩
 
+variable [Surroundings]
+
 section
 variable {α β : Type} [Whole α] [Whole β]
 
@@ -207,26 +209,18 @@ instance : Scalar Single := { size := 4, toBytes := fun x => digits x.toBits 4, 
 instance : Scalar Ptr := { size := 8, toBytes := bytesOf, at_ := pointerAt }
 
 /-- Reads a number or a pointer. -/
-def load (α : Type) [Scalar α] (p : Ptr) : M α := fun σ => match p with
-  | .to o k => match objectOf σ o with
-    | .ok b => match Scalar.at_ b k with
-      | .ok a => .ok a σ
-      | .error why => .error why
-    | .error why => .error why
-  | _ => .error (.undefined "a read of what is no object")
+def load (α : Type) [Scalar α] (p : Ptr) : M α := look p (some (Scalar.size α)) Scalar.at_
+
+/-- Reads a pointer that somebody may not have written yet, to put it back. C++ gives the value of such eight bytes no meaning, and a compiled program keeps them as they are. -/
+def loadKept (p : Ptr) : M Ptr := look p (some 8) fun b k => if (List.range 8).all fun i => b[k + i]? == some .blank then .ok .unwritten else pointerAt b k
 
 /-- Writes a number or a pointer. -/
 def store {α : Type} [Scalar α] (p : Ptr) (a : α) : M Unit := writeBytes p (Scalar.toBytes a)
 
 /-- Reads a bit field: `width` bits from the bit `first` of the byte at `p` on. -/
-def loadBits (α : Type) [Whole α] (first width : Nat) (p : Ptr) : M α := fun σ => match p with
-  | .to o k => match objectOf σ o with
-    | .ok b => match numberAt b k ((first + width + 7) / 8) with
-      -- The bits first, then what they are in the type: for a `bool` every number but 0 is `true`.
-      | .ok n => .ok (inBits width (ofInt (n / 2 ^ first % 2 ^ width : Nat))) σ
-      | .error why => .error why
-    | .error why => .error why
-  | _ => .error (.undefined "a read of what is no object")
+def loadBits (α : Type) [Whole α] (first width : Nat) (p : Ptr) : M α := look p (some ((first + width + 7) / 8)) fun b k =>
+  -- The bits first, then what they are in the type: for a `bool` every number but 0 is `true`.
+  (numberAt b k ((first + width + 7) / 8)).map fun n => inBits width (ofInt (n / 2 ^ first % 2 ^ width : Nat))
 
 /-- Writes a bit field. The bits beside it stay; where nobody has written them they are 0. -/
 def storeBits {α : Type} [Whole α] (first width : Nat) (p : Ptr) (a : α) : M Unit := do
@@ -235,12 +229,13 @@ def storeBits {α : Type} [Whole α] (first width : Nat) (p : Ptr) (a : α) : M 
   let new := old % 2 ^ first + value * 2 ^ first + old / 2 ^ (first + width) * 2 ^ (first + width)
   writeBytes p (digits new ((first + width + 7) / 8))
 
-/-- `reinterpret_cast<uintptr_t>(p)`: only a pointer to no object has a number that is known. -/
+/-- `reinterpret_cast<uintptr_t>(p)` -/
 def numberOf (p : Ptr) : M UInt64 := match p with
   | .address n => pure (UInt64.ofNat n)
-  | _ => missing "the address of an object as a number"
+  | .unwritten => undefined "a read of what was never written"
+  | p => if p.hasNumber then pure (UInt64.ofNat p.number) else missing "the number of such an address"
 
 /-- `reinterpret_cast<T *>(n)` -/
-def pointerOf (n : UInt64) : Ptr := .address n.toNat
+def pointerOf (n : UInt64) : Ptr := .ofNumber n.toNat
 
 end Node.Cpp

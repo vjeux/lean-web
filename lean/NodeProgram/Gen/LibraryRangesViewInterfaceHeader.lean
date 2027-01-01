@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::view_interface::data`, __ranges/view_interface.h:97 -/
 def ranges.view_interface_subrange.data_97 (this : Ptr) : M Ptr := do
   return (← Std.Subrange.data this)

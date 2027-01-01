@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_cond_signal`, deps/uv/src/unix/thread.c:803 -/
 def uv_cond_signal (outside : Outside) (cond : Ptr) : M Unit := do
   let mut cond' : Ptr := cond

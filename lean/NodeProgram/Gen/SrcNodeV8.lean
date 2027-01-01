@@ -12,8 +12,8 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeSnapshotableHeader
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
+import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -24,27 +24,29 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::v8_utils::RegisterExternalReferences`, src/node_v8.cc:848 -/
 def node.v8_utils.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2017) -- :849
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2018) -- :850
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2019) -- :851
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2020) -- :852
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2021) -- :853
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2022) -- :854
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2023) -- :855
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2024) -- :856
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2025) -- :857
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2026) -- :858
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2027) -- :859
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2028) -- :860
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2029) -- :861
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18948 0) -- :862
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2030) -- :863
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2031) -- :864
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2032) -- :865
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2033) -- :866
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2050) -- :849
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2051) -- :850
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2052) -- :851
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2053) -- :852
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2054) -- :853
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2055) -- :854
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2056) -- :855
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2057) -- :856
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2058) -- :857
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2059) -- :858
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2060) -- :859
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2061) -- :860
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2062) -- :861
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 19114 0) -- :862
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2063) -- :863
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2064) -- :864
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2065) -- :865
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2066) -- :866
 
 /-- `_register_external_reference_v8`, src/node_v8.cc:873 -/
 def register_external_reference_v8 (registry : Ptr) : M Unit := do
@@ -116,7 +118,7 @@ def v8_utils.BindingData.BindingData_108.part_125 (outside : Outside) (through :
   let t15 : Ptr ← alloc size_of_v8_Local_Value
   let t16 : Ptr ← alloc size_of_v8_Local_String
   let t17 : Ptr ← node.Realm.isolate realm'
-  node.FIXED_ONE_BYTE_STRING_23 outside through t16 t17 (Ptr.to 19089 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through t16 t17 (Ptr.to 19255 0)
   v8.Local_Value.Local_380_3 t15 t16
   let t18 : Ptr ← alloc size_of_v8_Local_Value
   let t19 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -131,7 +133,7 @@ def v8_utils.BindingData.BindingData_108.part_125 (outside : Outside) (through :
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   let t24 : Ptr ← alloc size_of_v8_Local_String
   let t25 : Ptr ← node.Realm.isolate realm'
-  node.FIXED_ONE_BYTE_STRING_28 outside through t24 t25 (Ptr.to 19090 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through t24 t25 (Ptr.to 19256 0)
   v8.Local_Value.Local_380_3 t23 t24
   let t26 : Ptr ← alloc size_of_v8_Local_Value
   let t27 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -146,7 +148,7 @@ def v8_utils.BindingData.BindingData_108.part_125 (outside : Outside) (through :
   let t31 : Ptr ← alloc size_of_v8_Local_Value
   let t32 : Ptr ← alloc size_of_v8_Local_String
   let t33 : Ptr ← node.Realm.isolate realm'
-  node.FIXED_ONE_BYTE_STRING_21 outside through t32 t33 (Ptr.to 19091 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t32 t33 (Ptr.to 19257 0)
   v8.Local_Value.Local_380_3 t31 t32
   let t34 : Ptr ← alloc size_of_v8_Local_Value
   let t35 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -169,17 +171,17 @@ def node.v8_utils.GetGCTypeName (gc_type : UInt32) : M Ptr := do
   let mut gc_type' : UInt32 := gc_type
   let t1 : Int32 := (cast Int32 gc_type') -- :355
   if t1 == (1 : Int32) then
-    return (Ptr.to 19038 0) -- :357
+    return (Ptr.to 19204 0) -- :357
   else if t1 == (2 : Int32) then
-    return (Ptr.to 19039 0) -- :359
+    return (Ptr.to 19205 0) -- :359
   else if t1 == (4 : Int32) then
-    return (Ptr.to 19040 0) -- :361
+    return (Ptr.to 19206 0) -- :361
   else if t1 == (8 : Int32) then
-    return (Ptr.to 19041 0) -- :363
+    return (Ptr.to 19207 0) -- :363
   else if t1 == (16 : Int32) then
-    return (Ptr.to 19042 0) -- :365
+    return (Ptr.to 19208 0) -- :365
   else
-    return (Ptr.to 17195 0) -- :367
+    return (Ptr.to 17361 0) -- :367
 
 /-- `node::v8_utils::GetHashSeed`, src/node_v8.cc:348 -/
 def node.v8_utils.GetHashSeed (outside : Outside) (args : Ptr) : M Unit := do
@@ -198,13 +200,13 @@ def node.v8_utils.FastIsStringOneByteRepresentation (outside : Outside) (through
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore target -- :341
   let t2 : Bool ← outside.v8.v8_Value_IsString t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 19046 0)
+    let t3 : Bool ← load Bool (Ptr.to 19212 0)
     if !t3 then
-      store ((Ptr.to 19043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19044 0)
-      store ((Ptr.to 19043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19045 0)
-      store ((Ptr.to 19043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19047 0)
-      store (Ptr.to 19046 0) true
-    node.Assert outside through (Ptr.to 19043 0)
+      store ((Ptr.to 19209 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19210 0)
+      store ((Ptr.to 19209 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19211 0)
+      store ((Ptr.to 19209 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19213 0)
+      store (Ptr.to 19212 0) true
+    node.Assert outside through (Ptr.to 19209 0)
     stop (.check "line 341")
   let t4 : Ptr ← alloc size_of_v8_Local_String -- :342
   v8.Local_Value.As_7 t4 target
@@ -216,26 +218,26 @@ def node.v8_utils.FastIsStringOneByteRepresentation (outside : Outside) (through
 def node.v8_utils.IsStringOneByteRepresentation (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :333
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 19050 0)
+    let t2 : Bool ← load Bool (Ptr.to 19216 0)
     if !t2 then
-      store ((Ptr.to 19048 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19049 0)
-      store ((Ptr.to 19048 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 19048 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19051 0)
-      store (Ptr.to 19050 0) true
-    node.Assert outside through (Ptr.to 19048 0)
+      store ((Ptr.to 19214 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19215 0)
+      store ((Ptr.to 19214 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 19214 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19217 0)
+      store (Ptr.to 19216 0) true
+    node.Assert outside through (Ptr.to 19214 0)
     stop (.check "line 333")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :334
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 19054 0)
+    let t6 : Bool ← load Bool (Ptr.to 19220 0)
     if !t6 then
-      store ((Ptr.to 19052 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19053 0)
-      store ((Ptr.to 19052 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 19052 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19051 0)
-      store (Ptr.to 19054 0) true
-    node.Assert outside through (Ptr.to 19052 0)
+      store ((Ptr.to 19218 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19219 0)
+      store ((Ptr.to 19218 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 19218 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19217 0)
+      store (Ptr.to 19220 0) true
+    node.Assert outside through (Ptr.to 19218 0)
     stop (.check "line 334")
   let t7 : Ptr ← alloc size_of_v8_Local_String -- :335
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -255,13 +257,13 @@ def node.v8_utils.SetFlagsFromString (outside : Outside) (through : Through) (ar
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 19065 0)
+    let t4 : Bool ← load Bool (Ptr.to 19231 0)
     if !t4 then
-      store ((Ptr.to 19063 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19064 0)
-      store ((Ptr.to 19063 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 19063 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19066 0)
-      store (Ptr.to 19065 0) true
-    node.Assert outside through (Ptr.to 19063 0)
+      store ((Ptr.to 19229 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19230 0)
+      store ((Ptr.to 19229 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 19229 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19232 0)
+      store (Ptr.to 19231 0) true
+    node.Assert outside through (Ptr.to 19229 0)
     stop (.check "line 264")
   let flags : Ptr ← alloc size_of_node_Utf8Value -- :265
   let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args

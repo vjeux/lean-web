@@ -11,6 +11,8 @@ Each element has memory of its own, so its place stays ([unord.req]): the next o
 The order is open, and `Open` says how many buckets there are. A new element comes to the front of its bucket, and the first one of a bucket to the front of all.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Hash
 
 /-! ## `std::hash`, for the types that the library has it for ([unord.hash]) -/
@@ -409,7 +411,7 @@ def equal (a b : Ptr) : M Bool := return (← load Ptr a) == (← load Ptr b)
 def differ (a b : Ptr) : M Bool := return (← load Ptr a) != (← load Ptr b)
 
 /-- The elements between two of them. -/
-def places (first last : Ptr) : M (List Ptr) := fun σ => (do go σ.size (← load Ptr first) (← load Ptr last) : M (List Ptr)) σ
+def places (first last : Ptr) : M (List Ptr) := fun σ => (do go σ.store.size (← load Ptr first) (← load Ptr last) : M (List Ptr)) σ
 where
   go : Nat → Ptr → Ptr → M (List Ptr)
     | 0, _, _ => undefined "a range without an end"

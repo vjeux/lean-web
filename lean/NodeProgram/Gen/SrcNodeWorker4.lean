@@ -42,13 +42,13 @@ import NodeProgram.Gen.SrcNodeProfilingHeader2
 import NodeProgram.Gen.SrcNodeWorker2
 import NodeProgram.Gen.DepsUvSrcUnixLoop2
 import NodeProgram.Gen.SrcEnv5
-import NodeProgram.Gen.SrcUtilHeader5
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.SrcNode3
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcNodeProfiling2
 import NodeProgram.Gen.SrcNodeWorker3
+import NodeProgram.Gen.SrcUtilHeader6
 import NodeProgram.Gen.SrcApiEmbedHelpers2
 import NodeProgram.Gen.SrcApiEnvironment4
 import NodeProgram.Gen.SrcBaseObjectInlHeader7
@@ -58,7 +58,7 @@ import NodeProgram.Gen.SrcApiEnvironment5
 import NodeProgram.Gen.SrcEnv26
 import NodeProgram.Gen.SrcHeapUtils3
 import NodeProgram.Gen.SrcNodeErrorsHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader19
+import NodeProgram.Gen.SrcDebugUtilsInlHeader21
 import NodeProgram.Gen.SrcEnvInlHeader10
 import NodeProgram.Gen.SrcNodeWorkerHeader2
 
@@ -70,6 +70,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::worker::Worker::TakeHeapSnapshot::::operator()::::operator()`, src/node_worker.cc:1377 -/
 def TakeHeapSnapshot.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
@@ -114,13 +116,13 @@ def Worker.TakeHeapSnapshot.operatorCall (outside : Outside) (through : Through)
   std.unique_ptr.unique_ptr_202_56 through snapshot t3
   let t4 : Bool ← std.unique_ptr.operator_bool snapshot -- :1371
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 20159 0)
+    let t5 : Bool ← load Bool (Ptr.to 20324 0)
     if !t5 then
-      store ((Ptr.to 20157 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20158 0)
-      store ((Ptr.to 20157 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7021 0)
-      store ((Ptr.to 20157 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20160 0)
-      store (Ptr.to 20159 0) true
-    node.Assert outside through (Ptr.to 20157 0)
+      store ((Ptr.to 20322 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20323 0)
+      store ((Ptr.to 20322 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7025 0)
+      store ((Ptr.to 20322 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20325 0)
+      store (Ptr.to 20324 0) true
+    node.Assert outside through (Ptr.to 20322 0)
     stop (.check "line 1371")
   let t6 : Ptr ← load Ptr (this +ₚ 8) -- :1376
   let t7 : Ptr ← alloc size_of_node_worker_Worker_TakeHeapSnapshot_operatorCall
@@ -145,13 +147,13 @@ def worker.Worker.TakeHeapSnapshot (outside : Outside) (through : Through) (args
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1346
   if (!(t6 == (1 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 20163 0)
+    let t7 : Bool ← load Bool (Ptr.to 20328 0)
     if !t7 then
-      store ((Ptr.to 20161 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20162 0)
-      store ((Ptr.to 20161 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 20161 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20164 0)
-      store (Ptr.to 20163 0) true
-    node.Assert outside through (Ptr.to 20161 0)
+      store ((Ptr.to 20326 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20327 0)
+      store ((Ptr.to 20326 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 20326 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20329 0)
+      store (Ptr.to 20328 0) true
+    node.Assert outside through (Ptr.to 20326 0)
     stop (.check "line 1346")
   let options : Ptr ← alloc size_of_v8_HeapProfiler_HeapSnapshotOptions -- :1347
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -159,7 +161,7 @@ def worker.Worker.TakeHeapSnapshot (outside : Outside) (through : Through) (args
   node.heap.GetHeapSnapshotOptions outside through options t8
   let t9 : Ptr ← load Ptr w -- :1349
   let t10 : Ptr ← load Ptr w
-  node.Debug_9 outside through t9 (Ptr.to 20165 0) ((t10 +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id)
+  node.Debug_9 outside through t9 (Ptr.to 20330 0) ((t10 +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id)
   let env : Ptr ← alloc 8 -- :1351
   let t11 : Ptr ← load Ptr w
   let t12 : Ptr ← node.BaseObject.env t11
@@ -182,10 +184,10 @@ def worker.Worker.TakeHeapSnapshot (outside : Outside) (through : Through) (args
   if (!t20) then
     AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope -- :1356
     return ()
-  let taker : Ptr ← alloc size_of_std_unique_ptr_156 -- :1361
+  let taker : Ptr ← alloc size_of_std_unique_ptr_161 -- :1361
   let t21 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0
   node.MakeDetachedBaseObject_6 outside through t21 env wrap
-  std.make_unique_133 taker t21
+  std.make_unique_137 taker t21
   node.BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0.end_BaseObjectPtrImpl outside through t21
   let t22 : Ptr ← load Ptr w -- :1367
   let t23 : Ptr ← alloc size_of_node_worker_Worker_TakeHeapSnapshot
@@ -210,14 +212,14 @@ def worker.Worker.TakeHeapSnapshot (outside : Outside) (through : Through) (args
     zero size_of_v8_Local_Object t30
     v8.Local_Object.Local_371 t30
     outside.v8.v8_ReturnValue_Set_3 t29 t30
-  std.unique_ptr.end_unique_ptr_199 outside through taker
+  std.unique_ptr.end_unique_ptr_202 outside through taker
   AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope
 
 /-- `node::worker::Worker::GetHeapStatistics::::operator()`, src/node_worker.cc:1206 -/
 def Worker.GetHeapStatistics.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
   let mut worker_env' : Ptr := worker_env
-  let heap_stats : Ptr ← alloc size_of_std_unique_ptr_165 -- :1210
-  std.make_unique_134 outside heap_stats
+  let heap_stats : Ptr ← alloc size_of_std_unique_ptr_170 -- :1210
+  std.make_unique_138 outside heap_stats
   let t1 : Ptr ← node.Environment.isolate worker_env' -- :1211
   let t2 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get heap_stats
   outside.v8.v8_Isolate_GetHeapStatistics t1 t2
@@ -227,7 +229,7 @@ def Worker.GetHeapStatistics.operatorCall (outside : Outside) (through : Through
   std.unique_ptr.unique_ptr_221_35 (t4 +ₚ 8) heap_stats
   node.Environment.SetImmediateThreadsafe_6 outside through t3 t4 node.CallbackFlags.kUnrefed
   GetHeapStatistics.operatorCall.lambda outside through t4
-  std.unique_ptr.end_unique_ptr_200 heap_stats
+  std.unique_ptr.end_unique_ptr_203 heap_stats
 
 /-- `node::worker::Worker::GetHeapStatistics`, src/node_worker.cc:1185 -/
 def worker.Worker.GetHeapStatistics (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -264,10 +266,10 @@ def worker.Worker.GetHeapStatistics (outside : Outside) (through : Through) (arg
   if (!t15) then
     AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope -- :1195
     return ()
-  let taker : Ptr ← alloc size_of_std_unique_ptr_166 -- :1200
+  let taker : Ptr ← alloc size_of_std_unique_ptr_171 -- :1200
   let t16 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_19
   node.MakeDetachedBaseObject_7 outside through t16 env wrap
-  std.make_unique_135 taker t16
+  std.make_unique_139 taker t16
   node.BaseObjectPtrImpl.end_BaseObjectPtrImpl_18 outside through t16
   let t17 : Ptr ← load Ptr w -- :1206
   let t18 : Ptr ← alloc size_of_node_worker_Worker_GetHeapStatistics
@@ -291,7 +293,7 @@ def worker.Worker.GetHeapStatistics (outside : Outside) (through : Through) (arg
     zero size_of_v8_Local_Object t25
     v8.Local_Object.Local_371 t25
     outside.v8.v8_ReturnValue_Set_3 t24 t25
-  std.unique_ptr.end_unique_ptr_201 outside through taker
+  std.unique_ptr.end_unique_ptr_204 outside through taker
   AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope
 
 /-- `node::worker::Worker::StopHeapProfile::::operator()::::operator()`, src/node_worker.cc:1145 -/
@@ -337,7 +339,7 @@ def StopHeapProfile.operatorCall.operatorCall (outside : Outside) (through : Thr
     let t13 : Ptr ← alloc size_of_v8_Local_Value -- :1163
     let t14 : Ptr ← alloc size_of_v8_Local_Object
     let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 19055 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 19221 0)
     node.ERR_HEAP_PROFILE_NOT_STARTED outside through t14 isolate t15
     v8.Local_Value.Local_380_2 t13 t14
     let t16 : Ptr ← forward argv (toInt (0 : Int32)) 8
@@ -430,7 +432,7 @@ def StartHeapProfile.operatorCall.operatorCall (outside : Outside) (through : Th
     let t6 : Ptr ← alloc size_of_v8_Local_Value -- :1108
     let t7 : Ptr ← alloc size_of_v8_Local_Object
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20182 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20347 0)
     node.ERR_HEAP_PROFILE_HAVE_BEEN_STARTED outside through t7 isolate t8
     v8.Local_Value.Local_380_2 t6 t7
     let t9 : Ptr ← forward argv (toInt (0 : Int32)) 8
@@ -533,7 +535,7 @@ def StopCpuProfile.operatorCall.operatorCall (outside : Outside) (through : Thro
     let t17 : Ptr ← alloc size_of_v8_Local_Value -- :1052
     let t18 : Ptr ← alloc size_of_v8_Local_Object
     let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 19061 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 19227 0)
     node.ERR_CPU_PROFILE_NOT_STARTED outside through t18 isolate t19
     v8.Local_Value.Local_380_2 t17 t18
     let t20 : Ptr ← forward argv (toInt (0 : Int32)) 8
@@ -570,13 +572,13 @@ def worker.Worker.StopCpuProfile (outside : Outside) (through : Through) (args :
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsUint32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 20185 0)
+    let t11 : Bool ← load Bool (Ptr.to 20350 0)
     if !t11 then
-      store ((Ptr.to 20183 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20184 0)
-      store ((Ptr.to 20183 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
-      store ((Ptr.to 20183 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20186 0)
-      store (Ptr.to 20185 0) true
-    node.Assert outside through (Ptr.to 20183 0)
+      store ((Ptr.to 20348 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20349 0)
+      store ((Ptr.to 20348 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3671 0)
+      store ((Ptr.to 20348 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20351 0)
+      store (Ptr.to 20350 0) true
+    node.Assert outside through (Ptr.to 20348 0)
     stop (.check "line 1004")
   let t12 : Ptr ← alloc size_of_v8_Maybe_unsigned_int -- :1005
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -653,7 +655,7 @@ def StartCpuProfile.operatorCall.operatorCall (outside : Outside) (through : Thr
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :984
     let t8 : Ptr ← alloc size_of_v8_Local_Object
     let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 19062 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 19228 0)
     node.ERR_CPU_PROFILE_TOO_MANY outside through t8 isolate t9
     v8.Local_Value.Local_380_2 t7 t8
     let t10 : Ptr ← forward argv (toInt (0 : Int32)) 8
@@ -797,22 +799,22 @@ def worker.Worker.CreateEnvMessagePort (outside : Outside) (through : Through) (
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :455
   let t1 : Ptr ← load Ptr (this +ₚ at_worker_Worker_isolate)
   outside.v8.v8_HandleScope_HandleScope handle_scope t1
-  let data' : Ptr ← alloc size_of_std_unique_ptr_124 -- :456
-  std.unique_ptr.unique_ptr_196_42 through data'
+  let data' : Ptr ← alloc size_of_std_unique_ptr_129 -- :456
+  std.unique_ptr.unique_ptr_196_43 through data'
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :458
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_worker_Worker_mutex)
   let t2 : Ptr ← std.unique_ptr.operatorIs_239_28 through data' (this +ₚ at_worker_Worker_child_port_data) -- :459
   MutexBase.ScopedLock.end_ScopedLock outside lock
   let t3 : Ptr ← alloc size_of_v8_Local_Context -- :463
   node.Environment.context through t3 env'
-  let t4 : Ptr ← alloc size_of_std_unique_ptr_124
+  let t4 : Ptr ← alloc size_of_std_unique_ptr_129
   std.unique_ptr.unique_ptr_221_23 through t4 data'
   let t5 : Ptr ← alloc size_of_std_shared_ptr_SiblingGroup
   std.shared_ptr_Data.shared_ptr_326 t5
   let t6 : Ptr ← worker.MessagePort.New_738 outside through env' t3 t4 t5
   let t7 : Ptr := t6
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t5
-  std.unique_ptr.end_unique_ptr_175 through t4
+  std.unique_ptr.end_unique_ptr_178 through t4
   let mut child_port : Ptr := t7
   if (child_port != Ptr.null) then -- :468
     let t8 : Ptr ← alloc size_of_v8_Local_Object -- :469
@@ -820,7 +822,7 @@ def worker.Worker.CreateEnvMessagePort (outside : Outside) (through : Through) (
     node.BaseObject.object_55 outside t8 child_port t9
     node.Environment.set_message_port through env' t8
   let t10 : Bool := (child_port != Ptr.null) -- :471
-  std.unique_ptr.end_unique_ptr_175 through data'
+  std.unique_ptr.end_unique_ptr_178 through data'
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return t10
 
@@ -832,14 +834,14 @@ def worker.Worker.Run.from_420 (outside : Outside) (through : Through) (this : P
     std.optional_Scope.end_optional_2 outside context_scope -- :422
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
     worker.WorkerThreadData.end_WorkerThreadData outside through data'
     std.basic_string_char_char_traits_allocator.end_basic_string trace_name
     return ()
-  node.Debug_9 outside through this (Ptr.to 20252 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :425
+  node.Debug_9 outside through this (Ptr.to 20417 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :425
   let t90 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :426
   let t91 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get env_
   let t92 : Ptr ← alloc size_of_std_function_4
@@ -855,14 +857,14 @@ def worker.Worker.Run.from_420 (outside : Outside) (through : Through) (this : P
     std.optional_Scope.end_optional_2 outside context_scope -- :430
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
     worker.WorkerThreadData.end_WorkerThreadData outside through data'
     std.basic_string_char_char_traits_allocator.end_basic_string trace_name
     return ()
-  node.Debug_9 outside through this (Ptr.to 20253 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :433
+  node.Debug_9 outside through this (Ptr.to 20418 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :433
   std.optional_Scope.end_optional_2 outside context_scope
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   let exit_code : Ptr ← alloc size_of_v8_Maybe_ExitCode -- :438
@@ -883,14 +885,14 @@ def worker.Worker.Run.from_420 (outside : Outside) (through : Through) (this : P
   let t103 : Ptr ← alloc 4 -- :444
   let t104 : Int32 ← load Int32 (this +ₚ at_worker_Worker_exit_code)
   store t103 t104
-  node.Debug_58 outside through this (Ptr.to 20254 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) t103
+  node.Debug_65 outside through this (Ptr.to 20419 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) t103
   MutexBase.ScopedLock.end_ScopedLock outside lock'
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-  std.unique_ptr.end_unique_ptr_171 through env_
+  std.unique_ptr.end_unique_ptr_174 through env_
   outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
   Isolate.Scope.end_Scope outside isolate_scope
   outside.v8.v8_Locker_end_Locker locker
-  node.Debug_9 outside through this (Ptr.to 20255 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :451
+  node.Debug_9 outside through this (Ptr.to 20420 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :451
   worker.WorkerThreadData.end_WorkerThreadData outside through data'
   std.basic_string_char_char_traits_allocator.end_basic_string trace_name
   return ()
@@ -899,13 +901,13 @@ def worker.Worker.Run.from_420 (outside : Outside) (through : Through) (this : P
 def worker.Worker.Run.from_402 (outside : Outside) (through : Through) (this : Ptr) (trace_name : Ptr) (data' : Ptr) (locker : Ptr) (isolate_scope : Ptr) (outer_seal : Ptr) (env_ : Ptr) (cleanup_env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) : M Unit := do
   let t72 : Bool ← std.operatorIsIs_3 env_ Ptr.null -- :402
   if (!(!t72)) then
-    let t73 : Bool ← load Bool (Ptr.to 20250 0)
+    let t73 : Bool ← load Bool (Ptr.to 20415 0)
     if !t73 then
-      store ((Ptr.to 20247 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20248 0)
-      store ((Ptr.to 20247 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20249 0)
-      store ((Ptr.to 20247 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20235 0)
-      store (Ptr.to 20250 0) true
-    node.Assert outside through (Ptr.to 20247 0)
+      store ((Ptr.to 20412 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20413 0)
+      store ((Ptr.to 20412 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20414 0)
+      store ((Ptr.to 20412 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20400 0)
+      store (Ptr.to 20415 0) true
+    node.Assert outside through (Ptr.to 20412 0)
     stop (.check "line 402")
   let t74 : Bool ← std.optional_Scope.operator_bool outside context_scope -- :403
   if (!t74) then
@@ -922,7 +924,7 @@ def worker.Worker.Run.from_402 (outside : Outside) (through : Through) (this : P
   let t81 : Ptr ← alloc size_of_std_function
   let t82 : Ptr ← alloc size_of_node_worker_Worker_Run_type
   store t82 this
-  std.function.function_952_42 t81 t82
+  std.function.function_952_43 t81 t82
   node.SetProcessExitHandler through t80 t81
   std.function.end_function through t81
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :410
@@ -933,7 +935,7 @@ def worker.Worker.Run.from_402 (outside : Outside) (through : Through) (this : P
     std.optional_Scope.end_optional_2 outside context_scope
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
@@ -944,7 +946,7 @@ def worker.Worker.Run.from_402 (outside : Outside) (through : Through) (this : P
   let t85 : Ptr := t84
   store (this +ₚ at_worker_Worker_env) t85
   MutexBase.ScopedLock.end_ScopedLock outside lock
-  node.Debug_9 outside through this (Ptr.to 20251 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :414
+  node.Debug_9 outside through this (Ptr.to 20416 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :414
   let t86 : Ptr ← load Ptr (this +ₚ at_worker_Worker_env) -- :417
   node.Environment.WaitForInspectorFrontendByOptions outside t86
   let t87 : Bool ← worker.Worker.is_stopped outside this -- :419
@@ -952,7 +954,7 @@ def worker.Worker.Run.from_402 (outside : Outside) (through : Through) (this : P
     std.optional_Scope.end_optional_2 outside context_scope
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
@@ -971,11 +973,11 @@ def worker.Worker.Run.from_376 (outside : Outside) (through : Through) (this : P
     t57 := (!t56)
   let t58 : Bool := t57
   if t58 then
-    worker.Worker.Exit_ outside through this node.ExitCode.kGenericUserError (Ptr.to 20245 0) (Ptr.to 20246 0) -- :378
+    worker.Worker.Exit_ outside through this node.ExitCode.kGenericUserError (Ptr.to 20410 0) (Ptr.to 20411 0) -- :378
     outside.v8.v8_TryCatch_end_TryCatch try_catch -- :381
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
@@ -987,7 +989,7 @@ def worker.Worker.Run.from_376 (outside : Outside) (through : Through) (this : P
   if t59 then
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
@@ -1020,7 +1022,7 @@ def worker.Worker.Run.from_376 (outside : Outside) (through : Through) (this : P
     std.optional_Scope.end_optional_2 outside context_scope
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
@@ -1035,7 +1037,7 @@ def worker.Worker.Run.part_360 (outside : Outside) (through : Through) (this : P
   let t32 : Ptr ← alloc 4 -- :360
   let t33 : UInt64 ← node.SnapshotData.kNodeBaseContextIndex_2
   store t32 (cast Int32 t33)
-  node.Debug_58 outside through this (Ptr.to 20243 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) t32
+  node.Debug_65 outside through this (Ptr.to 20408 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) t32
   let t34 : Ptr ← alloc size_of_v8_Local_Context -- :364
   let t35 : Ptr ← alloc size_of_v8_MaybeLocal_Context
   let t36 : Ptr ← load Ptr (this +ₚ at_worker_Worker_isolate)
@@ -1075,7 +1077,7 @@ def worker.Worker.Run.part_359 (outside : Outside) (through : Through) (this : P
   if (t31 != Ptr.null) then
     worker.Worker.Run.part_360 outside through this context -- :360
   else
-    node.Debug_9 outside through this (Ptr.to 20244 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :372
+    node.Debug_9 outside through this (Ptr.to 20409 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :372
     let t51 : Ptr ← alloc size_of_v8_Local_Context -- :374
     let t52 : Ptr ← load Ptr (this +ₚ at_worker_Worker_isolate)
     let t53 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
@@ -1087,7 +1089,7 @@ def worker.Worker.Run.part_359 (outside : Outside) (through : Through) (this : P
 
 /-- `node::worker::Worker::Run`, src/node_worker.cc:308 :321 -/
 def worker.Worker.Run.from_321 (outside : Outside) (through : Through) (this : Ptr) (trace_name : Ptr) (data' : Ptr) : M Unit := do
-  node.Debug_9 outside through this (Ptr.to 20241 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :321
+  node.Debug_9 outside through this (Ptr.to 20406 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :321
   let locker : Ptr ← alloc size_of_v8_Locker -- :323
   let t23 : Ptr ← load Ptr (this +ₚ at_worker_Worker_isolate)
   v8.Locker.Locker_114 outside locker t23
@@ -1097,8 +1099,8 @@ def worker.Worker.Run.from_321 (outside : Outside) (through : Through) (this : P
   let outer_seal : Ptr ← alloc size_of_v8_SealHandleScope -- :325
   let t25 : Ptr ← load Ptr (this +ₚ at_worker_Worker_isolate)
   outside.v8.v8_SealHandleScope_SealHandleScope outer_seal t25
-  let env_ : Ptr ← alloc size_of_std_unique_ptr_123 -- :327
-  std.unique_ptr.unique_ptr_196_38 through env_
+  let env_ : Ptr ← alloc size_of_std_unique_ptr_128 -- :327
+  std.unique_ptr.unique_ptr_196_39 through env_
   let cleanup_env : Ptr ← alloc size_of_node_OnScopeLeaveImpl_48 -- :328
   let t26 : Ptr ← alloc size_of_node_worker_Worker_Run
   store t26 env_
@@ -1107,7 +1109,7 @@ def worker.Worker.Run.from_321 (outside : Outside) (through : Through) (this : P
   let t27 : Bool ← worker.Worker.is_stopped outside this -- :341
   if t27 then
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_49 outside through cleanup_env
-    std.unique_ptr.end_unique_ptr_171 through env_
+    std.unique_ptr.end_unique_ptr_174 through env_
     outside.v8.v8_SealHandleScope_end_SealHandleScope outer_seal
     Isolate.Scope.end_Scope outside isolate_scope
     outside.v8.v8_Locker_end_Locker locker
@@ -1124,7 +1126,7 @@ def worker.Worker.Run.from_321 (outside : Outside) (through : Through) (this : P
   outside.v8.v8_TryCatch_TryCatch try_catch t29
   let t30 : Bool ← worker.Worker.UseWorkerContextSnapshot outside this -- :351
   if t30 then
-    node.Debug_9 outside through this (Ptr.to 20242 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :356
+    node.Debug_9 outside through this (Ptr.to 20407 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :356
   else
     worker.Worker.Run.part_359 outside through this context -- :359
   let from_376 : Unit ← worker.Worker.Run.from_376 outside through this trace_name data' locker isolate_scope outer_seal env_ cleanup_env handle_scope context try_catch -- :376
@@ -1135,23 +1137,23 @@ def worker.WorkerThreadData.WorkerThreadData_165 (outside : Outside) (through : 
   let mut w' : Ptr := w
   store (this +ₚ at_worker_WorkerThreadData_w) w'
   store (this +ₚ at_worker_WorkerThreadData_loop_init_failed) true
-  std.unique_ptr.unique_ptr_196_45 through (this +ₚ at_worker_WorkerThreadData_isolate_data)
+  std.unique_ptr.unique_ptr_196_46 through (this +ₚ at_worker_WorkerThreadData_isolate_data)
   let t1 : Int32 ← uv_loop_init outside through (this +ₚ at_worker_WorkerThreadData_loop) -- :167
   let mut ret : Int32 := t1
   if (ret != (0 : Int32)) then -- :168
     let err_buf : Ptr ← alloc 128 -- :169
     let t2 : Ptr ← uv_err_name_r ret err_buf (128 : UInt64) -- :170
-    worker.Worker.Exit_ outside through w' node.ExitCode.kGenericUserError (Ptr.to 20245 0) err_buf -- :172
+    worker.Worker.Exit_ outside through w' node.ExitCode.kGenericUserError (Ptr.to 20410 0) err_buf -- :172
     return () -- :173
   let t3 : Bool := false -- :175
   store (this +ₚ at_worker_WorkerThreadData_loop_init_failed) t3
   let t4 : Ptr ← alloc 0 -- :176
   let t5 : Int32 ← uv_loop_configure (this +ₚ at_worker_WorkerThreadData_loop) k.UV_METRICS_IDLE_TIME_2 t4
   let allocator' : Ptr ← alloc size_of_std_shared_ptr_ArrayBufferAllocator -- :178
-  let t6 : Ptr ← alloc size_of_std_unique_ptr_148
+  let t6 : Ptr ← alloc size_of_std_unique_ptr_153
   node.ArrayBufferAllocator.Create outside through t6 false
   std.shared_ptr_ArrayBufferAllocator.shared_ptr_517 allocator' t6
-  std.unique_ptr.end_unique_ptr_174 through t6
+  std.unique_ptr.end_unique_ptr_177 through t6
   let params : Ptr ← alloc size_of_v8_Isolate_CreateParams -- :180
   outside.v8.v8_Isolate_CreateParams_CreateParams params
   node.SetIsolateCreateParamsForNode outside params -- :181
@@ -1173,11 +1175,11 @@ def worker.WorkerThreadData.WorkerThreadData_165 (outside : Outside) (through : 
   let t11 : Ptr ← node.NewIsolate outside through params (this +ₚ at_worker_WorkerThreadData_loop) t8 t9 t10
   let mut isolate : Ptr := t11
   if (isolate == Ptr.null) then -- :186
-    worker.Worker.Exit_ outside through w' node.ExitCode.kGenericUserError (Ptr.to 20245 0) (Ptr.to 20265 0) -- :188
+    worker.Worker.Exit_ outside through w' node.ExitCode.kGenericUserError (Ptr.to 20410 0) (Ptr.to 20430 0) -- :188
     outside.v8.v8_Isolate_CreateParams_end_CreateParams params -- :191
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through allocator'
     return ()
-  outside.v8.v8_Isolate_AddNearHeapLimitCallback isolate (Ptr.code 2256) w' -- :197
+  outside.v8.v8_Isolate_AddNearHeapLimitCallback isolate (Ptr.code 2289) w' -- :197
   let locker : Ptr ← alloc size_of_v8_Locker -- :200
   v8.Locker.Locker_114 outside locker isolate
   let isolate_scope : Ptr ← alloc size_of_v8_Isolate_Scope -- :201

@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.PrintingTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- The variables of the program, and its texts. -/
 def variables : Store := #[
   Node.Cpp.numbers 7 1 [37, 115, 45, 37, 108, 100, 0],

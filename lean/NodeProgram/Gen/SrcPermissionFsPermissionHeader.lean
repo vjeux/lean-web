@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::FSPermission::RadixTree::Node::~Node`, src/permission/fs_permission.h:29 -/
 def RadixTree.Node.end_Node (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr_Node_default_delete.end_unique_ptr_3 through (this +ₚ at_RadixTree_Node_wildcard_child) -- :29

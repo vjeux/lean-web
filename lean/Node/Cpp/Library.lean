@@ -2,6 +2,8 @@ import Node.Cpp.Number
 
 /-! # What Node's C++ calls of C's library, by its man-pages -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp
 
 /-- An answer as the comparison prints it: whether it is a `double`, and its number. -/
@@ -10,27 +12,27 @@ def shown {α : Type} [Whole α] (a : α) : String := s!"0 {toInt a}"
 namespace Library
 
 /-- The number of a byte that somebody has written. -/
-def known : Byte → M UInt8
-  | .number n => pure n
-  | .blank => undefined "a read of what was never written"
-  | .pointer .. => missing "a number from the bytes of a pointer"
+def known (b : Byte) : M UInt8 := match b.value with
+  | .ok n => pure n
+  | .error why => stop why
 
 /-- The first `n` bytes of what a pointer leads to, of any numbers. -/
 def bytesFrom (p : Ptr) (n : Nat) : M (List UInt8) := if n = 0 then pure [] else do (← readBytes p n).mapM known
 
+/-- The same while nothing else is done. -/
+def knownAt (b : Array Byte) (k : Nat) : Except Stop UInt8 := match b[k]? with
+  | some x => x.value
+  | none => .error (.undefined "a read outside of an object")
+
 /-- The bytes from a place up to a zero, at most `most`. -/
-def bytesAt (p : Ptr) (most : Option Nat := none) : M (List UInt8) := fun σ => match p with
-  | .to o k => match objectOf σ o with
-    | .ok b => go b k (b.size - k) (most.getD b.size) [] σ
-    | .error why => .error why
-  | _ => .error (.undefined "a read of what is no object")
+def bytesAt (p : Ptr) (most : Option Nat := none) : M (List UInt8) := look p none fun b k => go b k (b.size - k) (most.getD b.size) []
 where
-  go (b : Array Byte) (k : Nat) : (left most : Nat) → List UInt8 → M (List UInt8)
-    | _, 0, out => pure out.reverse
-    | 0, _, _ => undefined "a read outside of an object"
-    | left + 1, most + 1, out => do
-      let x ← known (b.getD k .blank)
-      if x = 0 then pure out.reverse else go b (k + 1) left most (x :: out)
+  go (b : Array Byte) (k : Nat) : (left most : Nat) → List UInt8 → Except Stop (List UInt8)
+    | _, 0, out => .ok out.reverse
+    | 0, _, _ => .error (.undefined "a read outside of an object")
+    | left + 1, most + 1, out => match knownAt b k with
+      | .ok x => if x = 0 then .ok out.reverse else go b (k + 1) left most (x :: out)
+      | .error why => .error why
 
 def strlen (p : Ptr) : M UInt64 := return (← bytesAt p).length.toUInt64
 
@@ -47,10 +49,10 @@ def byteAt (p : Ptr) : M UInt8 := do match ← readBytes p 1 with
 
 /-- `strcmp(3)`, `strncmp(3)`: byte by byte up to the first that differs, and nothing is read behind that. -/
 def strcmp (p q : Ptr) (n : Option Nat := none) : M Int32 := fun σ => match p, q with
-  | .to o _, .to _ _ => match objectOf σ o with
-    | .ok b => go (min (b.size + 1) (n.getD (b.size + 1))) p q σ
-    | .error why => .error why
-  | _, _ => if n = some 0 then .ok 0 σ else .error (.undefined "a read of what is no object")
+  | .to o _, .to _ _ => match sizeAt σ o with
+    | .ok size => go (min (size + 1) (n.getD (size + 1))) p q σ
+    | .error why => .error why σ
+  | _, _ => if n = some 0 then .ok 0 σ else .error (.undefined "a read of what is no object") σ
 where
   go : Nat → Ptr → Ptr → M Int32
     | 0, _, _ => pure 0
@@ -76,18 +78,17 @@ def memset (p : Ptr) (value : Int32) (n : UInt64) : M Ptr := do
   return p
 
 /-- `memchr(3)`: byte by byte up to the first that is it. -/
-def memchr (p : Ptr) (value : Int32) (n : UInt64) : M Ptr := fun σ => match p with
-  | .to o k => match objectOf σ o with
-    | .ok b => go b k (min n.toNat (b.size - k + 1)) σ
-    | .error why => .error why
-  | _ => if n = 0 then .ok .null σ else .error (.undefined "a read of what is no object")
+def memchr (p : Ptr) (value : Int32) (n : UInt64) : M Ptr := do
+  if n = 0 then return .null
+  match ← look p none fun b k => go b k 0 (min n.toNat (b.size - k + 1)) with
+  | some i => return p +ₚ i
+  | none => return .null
 where
-  go (b : Array Byte) (k : Nat) : Nat → M Ptr
-    | 0 => pure .null
-    | n + 1 => do
-      let x ← match b[k]? with | some x => known x | none => undefined "a read outside of an object"
-      if x = cast UInt8 value then return match p with | .to o _ => .to o k | p => p
-      go b (k + 1) n
+  go (b : Array Byte) (k i : Nat) : Nat → Except Stop (Option Nat)
+    | 0 => .ok none
+    | n + 1 => match knownAt b (k + i) with
+      | .ok x => if x = cast UInt8 value then .ok (some i) else go b k (i + 1) n
+      | .error why => .error why
 
 def strchr (p : Ptr) (value : Int32) : M Ptr := do
   match ((← bytesAt p) ++ [0]).findIdx? (· == cast UInt8 value) with
@@ -141,13 +142,13 @@ def calloc (n size : UInt64) : M Ptr :=
 def realloc (p : Ptr) (n : UInt64) : M Ptr := do
   match p with
   | .null => malloc n
-  | .to o 0 => do
+  | .to _ 0 => do
     if n = 0 then
       free p
       return .null
     if n.toNat ≥ 2 ^ 47 then return .null
     if n.toNat > 2 ^ 32 then missing "so much memory"
-    let old ← objectAt o
+    let old ← look p none fun b _ => .ok b
     let q ← allocWith (old.extract 0 n.toNat ++ Array.replicate (n.toNat - old.size) .blank)
     free p
     return q
@@ -343,12 +344,13 @@ instance : ShownDouble Single := ⟨fun x => EcmaEngine.Binary64.toBits x.double
 def shownDouble {α : Type} [ShownDouble α] (a : α) : String := s!"1 {ShownDouble.bits a}"
 
 /-- What a call gives in the memory that a program begins with, behind what is done before `main`; or that it stops, since C++ gives it no meaning or something is not there yet. -/
-def given (variables : Store) (begin : M Unit) (call : M String) : String := match (do begin; call).run variables with
+def given [Surroundings] (variables : Store) (begin : M Unit) (call : M String) : String := match (do begin; call).run ⟨variables, Surroundings.any⟩ with
   | .ok s _ => s
-  | .error (.undefined _) => "undefined"
-  | .error (.missing _) => "missing"
-  | .error (.unsupported _) => "unsupported"
-  | .error (.check _) => "it ends"
-  | .error .forever => "it goes on"
+  | .error (.undefined _) _ => "undefined"
+  | .error (.missing _) _ => "missing"
+  | .error (.unsupported _) _ => "unsupported"
+  | .error (.check _) _ => "it ends"
+  | .error .forever _ => "it goes on"
+  | .error .asks _ => "it asks"
 
 end Node.Cpp

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TrackingTraceStateObserver::OnTraceDisabled`, src/env.h:601 -/
 def node.TrackingTraceStateObserver.OnTraceDisabled (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.TrackingTraceStateObserver.UpdateTraceCategoryState outside through this -- :602

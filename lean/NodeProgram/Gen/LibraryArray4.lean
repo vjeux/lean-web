@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::array::operator[]`, array:268 -/
 def std.array_BaseObjectPtrImpl_14.operatorAt_268_18 (outside : Outside) (through : Through) (this : Ptr) (a0 : UInt64) : M Ptr := do
   return (← Std.Array.index (Tp := element_node_BaseObjectPtrImpl_17 outside through) (N := 14) this a0)

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::CastTracedValue`, src/tracing/traced_value.h:28 -/
 def node.tracing.CastTracedValue_3 (through : Through) (result : Ptr) (value : Ptr) : M Unit := do
   tracing.ProcessMeta.Cast through result value -- :29

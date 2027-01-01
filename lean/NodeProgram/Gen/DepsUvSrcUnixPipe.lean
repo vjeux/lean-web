@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__pipe_close`, deps/uv/src/unix/pipe.c:178 -/
 def uv__pipe_close (outside : Outside) (through : Through) (handle : Ptr) : M Unit := do
   let mut handle' : Ptr := handle

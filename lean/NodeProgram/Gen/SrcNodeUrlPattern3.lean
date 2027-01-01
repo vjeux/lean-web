@@ -46,6 +46,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::url_pattern::(anonymous namespace)::URLPatternMatchArgs::URLPatternMatchArgs`, src/node_url_pattern.cc:568 -/
 def unnamed.URLPatternMatchArgs.URLPatternMatchArgs_568 (this : Ptr) : M Unit := do
   std.variant.variant_1181_2 (this +ₚ at_unnamed_URLPatternMatchArgs_input)
@@ -169,7 +171,7 @@ def url_pattern.unnamed.ParseURLPatternMatchArgs.part_592 (outside : Outside) (t
     std.optional_url_pattern_init.end_optional maybeInput
   else
     let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :598
-    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 18735 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 18901 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env' t29
     return some false -- :600
   return none
@@ -278,7 +280,7 @@ def URLPattern.URLPatternResult.ToJSValue (outside : Outside) (through : Through
   if t2 then
     let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :465
     let t4 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_9 t4 (Ptr.to 18739 0)
+    v8.MemorySpan_string_view.MemorySpan_117_9 t4 (Ptr.to 18905 0)
     outside.v8.v8_DictionaryTemplate_New t3 isolate t4
     let t5 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
     let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :466
@@ -297,12 +299,12 @@ def URLPattern.URLPatternResult.ToJSValue (outside : Outside) (through : Through
   let t10 : Ptr ← alloc size_of_v8_Local_Context
   node.Environment.context through t10 env'
   let t11 : UInt64 ← std.vector_variant_allocator.size (result' +ₚ at_ada_url_pattern_result_inputs)
-  let t12 : Ptr ← alloc size_of_std_function_16
+  let t12 : Ptr ← alloc size_of_std_function_17
   let t13 : Ptr ← alloc size_of_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type
   store t13 index
   store (t13 +ₚ 8) (result' +ₚ at_ada_url_pattern_result_inputs)
   store (t13 +ₚ 16) env'
-  std.function.function_952_40 t12 t13
+  std.function.function_952_41 t12 t13
   outside.v8.v8_Array_New_3 t9 t10 t11 t12
   v8.MaybeLocal_Value.MaybeLocal_751_5 (vals +ₚ 16) t9
   let t14 : Ptr ← alloc size_of_v8_MaybeLocal_Object
@@ -371,7 +373,7 @@ def url_pattern.URLPattern.URLPattern_163 (outside : Outside) (through : Through
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2929)
+  store this (Ptr.code 2968)
   ada.url_pattern_URLPatternRegexProvider.url_pattern_6072 outside (this +ₚ at_url_pattern_URLPattern_url_pattern) url_pattern'
   v8.Global_Value.Global_354 (this +ₚ at_url_pattern_URLPattern_protocol)
   v8.Global_Value.Global_354 (this +ₚ at_url_pattern_URLPattern_username)
@@ -402,13 +404,13 @@ def url_pattern.URLPattern.New.part_188 (outside : Outside) (through : Through) 
   std.variant.end_variant t4
   let t5 : Bool ← outside.ada.tl_expected_operator_bool_3_2 url_pattern' -- :190
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 18745 0)
+    let t6 : Bool ← load Bool (Ptr.to 18911 0)
     if !t6 then
-      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18743 0)
-      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18744 0)
-      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
-      store (Ptr.to 18745 0) true
-    node.Assert outside through (Ptr.to 18742 0)
+      store ((Ptr.to 18908 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18909 0)
+      store ((Ptr.to 18908 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18910 0)
+      store ((Ptr.to 18908 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18912 0)
+      store (Ptr.to 18911 0) true
+    node.Assert outside through (Ptr.to 18908 0)
     stop (.check "line 190")
   let t7 : Ptr ← alloc size_of_node_url_pattern_URLPattern -- :191
   let t8 : Ptr ← alloc size_of_v8_Local_Object
@@ -436,16 +438,16 @@ def url_pattern.URLPattern.New.part_213 (outside : Outside) (through : Through) 
     std.optional_url_pattern_init.end_optional t27
     let t31 : Bool ← std.optional_url_pattern_init.operator_bool init' -- :218
     if (!t31) then
-      std.optional_string.end_optional_18 base_url
-      std.optional_string.end_optional_18 input
+      std.optional_string.end_optional_19 base_url
+      std.optional_string.end_optional_19 input
       std.optional_url_pattern_init.end_optional init'
       return some ()
   else
     let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :220
-    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 18751 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 18917 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t32
-    std.optional_string.end_optional_18 base_url -- :221
-    std.optional_string.end_optional_18 input
+    std.optional_string.end_optional_19 base_url -- :221
+    std.optional_string.end_optional_19 input
     std.optional_url_pattern_init.end_optional init'
     return some ()
   return none
@@ -472,7 +474,7 @@ def url_pattern.URLPattern.New.part_236 (outside : Outside) (through : Through) 
   let t45 : Bool ← outside.v8.v8_Value_IsNull t44
   if t45 then
     let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :237
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t46 (Ptr.to 18736 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t46 (Ptr.to 18902 0)
     let t47 : Ptr ← std.optional_string.operatorIs_741_6 base_url t46
     std.basic_string_char_char_traits_allocator.end_basic_string t46
   else
@@ -482,15 +484,15 @@ def url_pattern.URLPattern.New.part_236 (outside : Outside) (through : Through) 
     let t50 : Bool ← outside.v8.v8_Value_IsUndefined t49
     if t50 then
       let t51 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :239
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t51 (Ptr.to 18756 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t51 (Ptr.to 18922 0)
       let t52 : Ptr ← std.optional_string.operatorIs_741_6 base_url t51
       std.basic_string_char_char_traits_allocator.end_basic_string t51
     else
       let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :241
-      std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 18757 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 18923 0)
       node.THROW_ERR_INVALID_ARG_TYPE outside through env t53
-      std.optional_string.end_optional_18 base_url -- :242
-      std.optional_string.end_optional_18 input
+      std.optional_string.end_optional_19 base_url -- :242
+      std.optional_string.end_optional_19 input
       std.optional_url_pattern_init.end_optional init'
       return some ()
   return none
@@ -503,21 +505,21 @@ def url_pattern.URLPattern.New.part_248 (outside : Outside) (through : Through) 
   let t59 : Bool ← outside.v8.v8_Value_IsObject t58
   if (!t59) then
     let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :249
-    std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 18758 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 18924 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t60
-    std.optional_string.end_optional_18 base_url -- :250
-    std.optional_string.end_optional_18 input
+    std.optional_string.end_optional_19 base_url -- :250
+    std.optional_string.end_optional_19 input
     std.optional_url_pattern_init.end_optional init'
     return some ()
   let t61 : Bool ← std.optional_storage_base_url_pattern_options_0.has_value options -- :252
   if (!(!t61)) then
-    let t62 : Bool ← load Bool (Ptr.to 18762 0)
+    let t62 : Bool ← load Bool (Ptr.to 18928 0)
     if !t62 then
-      store ((Ptr.to 18759 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18760 0)
-      store ((Ptr.to 18759 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18761 0)
-      store ((Ptr.to 18759 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
-      store (Ptr.to 18762 0) true
-    node.Assert outside through (Ptr.to 18759 0)
+      store ((Ptr.to 18925 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18926 0)
+      store ((Ptr.to 18925 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18927 0)
+      store ((Ptr.to 18925 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18912 0)
+      store (Ptr.to 18928 0) true
+    node.Assert outside through (Ptr.to 18925 0)
     stop (.check "line 252")
   let t63 : Ptr ← alloc size_of_std_optional_url_pattern_options -- :253
   let t64 : Ptr ← alloc size_of_v8_Local_Object
@@ -528,8 +530,8 @@ def url_pattern.URLPattern.New.part_248 (outside : Outside) (through : Through) 
   let t66 : Ptr ← std.optional_url_pattern_options.operatorIs_732 options t63
   let t67 : Bool ← std.optional_url_pattern_options.operator_bool options -- :254
   if (!t67) then
-    std.optional_string.end_optional_18 base_url
-    std.optional_string.end_optional_18 input
+    std.optional_string.end_optional_19 base_url
+    std.optional_string.end_optional_19 input
     std.optional_url_pattern_init.end_optional init'
     return some ()
   return none
@@ -565,13 +567,13 @@ def url_pattern.URLPattern.New.part_260 (outside : Outside) (through : Through) 
   node.BufferValue.BufferValue_164 outside through base_url_buffer' t72 t73
   let t74 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 base_url_buffer' -- :261
   if (!(t74 != Ptr.null)) then
-    let t75 : Bool ← load Bool (Ptr.to 18765 0)
+    let t75 : Bool ← load Bool (Ptr.to 18931 0)
     if !t75 then
-      store ((Ptr.to 18763 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18764 0)
-      store ((Ptr.to 18763 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18754 0)
-      store ((Ptr.to 18763 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
-      store (Ptr.to 18765 0) true
-    node.Assert outside through (Ptr.to 18763 0)
+      store ((Ptr.to 18929 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18930 0)
+      store ((Ptr.to 18929 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18920 0)
+      store ((Ptr.to 18929 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18912 0)
+      store (Ptr.to 18931 0) true
+    node.Assert outside through (Ptr.to 18929 0)
     stop (.check "line 261")
   let t76 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :262
   node.MaybeStackBuffer_char_1024.ToString t76 base_url_buffer'
@@ -584,13 +586,13 @@ def url_pattern.URLPattern.New.part_260 (outside : Outside) (through : Through) 
 def url_pattern.URLPattern.New.part_266 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (init' : Ptr) (input : Ptr) (base_url : Ptr) (options : Ptr) : M (Option Unit) := do
   let t84 : Bool ← std.optional_storage_base_url_pattern_options_0.has_value options -- :266
   if (!(!t84)) then
-    let t85 : Bool ← load Bool (Ptr.to 18768 0)
+    let t85 : Bool ← load Bool (Ptr.to 18934 0)
     if !t85 then
-      store ((Ptr.to 18766 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18767 0)
-      store ((Ptr.to 18766 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18761 0)
-      store ((Ptr.to 18766 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
-      store (Ptr.to 18768 0) true
-    node.Assert outside through (Ptr.to 18766 0)
+      store ((Ptr.to 18932 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18933 0)
+      store ((Ptr.to 18932 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18927 0)
+      store ((Ptr.to 18932 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18912 0)
+      store (Ptr.to 18934 0) true
+    node.Assert outside through (Ptr.to 18932 0)
     stop (.check "line 266")
   let t86 : Ptr ← alloc size_of_std_optional_url_pattern_options -- :267
   let t87 : Ptr ← alloc size_of_v8_Local_Object
@@ -601,8 +603,8 @@ def url_pattern.URLPattern.New.part_266 (outside : Outside) (through : Through) 
   let t89 : Ptr ← std.optional_url_pattern_options.operatorIs_732 options t86
   let t90 : Bool ← std.optional_url_pattern_options.operator_bool options -- :268
   if (!t90) then
-    std.optional_string.end_optional_18 base_url
-    std.optional_string.end_optional_18 input
+    std.optional_string.end_optional_19 base_url
+    std.optional_string.end_optional_19 input
     std.optional_url_pattern_init.end_optional init'
     return some ()
   return none
@@ -619,10 +621,10 @@ def url_pattern.URLPattern.New.part_265 (outside : Outside) (through : Through) 
       return some answer
   else
     let t91 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :270
-    std.basic_string_view_char_char_traits.basic_string_view_351 t91 (Ptr.to 18769 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t91 (Ptr.to 18935 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t91
-    std.optional_string.end_optional_18 base_url -- :272
-    std.optional_string.end_optional_18 input
+    std.optional_string.end_optional_19 base_url -- :272
+    std.optional_string.end_optional_19 input
     std.optional_url_pattern_init.end_optional init'
     return some ()
   return none
@@ -667,14 +669,14 @@ def url_pattern.URLPattern.New.part_256 (outside : Outside) (through : Through) 
 /-- `node::MemoryRetainerTraits::MemoryInfo`, src/node_url_pattern.cc:17 -/
 def node.MemoryRetainerTraits_url_pattern_void.MemoryInfo (outside : Outside) (through : Through) (tracker : Ptr) (value : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_protocol_component) (Ptr.to 18779 0) -- :18
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_username_component) (Ptr.to 18780 0) -- :19
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_password_component) (Ptr.to 18781 0) -- :20
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hostname_component) (Ptr.to 18782 0) -- :21
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_port_component) (Ptr.to 18783 0) -- :22
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_pathname_component) (Ptr.to 18784 0) -- :23
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_search_component) (Ptr.to 18785 0) -- :24
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hash_component) (Ptr.to 18786 0) -- :25
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_protocol_component) (Ptr.to 18945 0) -- :18
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_username_component) (Ptr.to 18946 0) -- :19
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_password_component) (Ptr.to 18947 0) -- :20
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hostname_component) (Ptr.to 18948 0) -- :21
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_port_component) (Ptr.to 18949 0) -- :22
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_pathname_component) (Ptr.to 18950 0) -- :23
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_search_component) (Ptr.to 18951 0) -- :24
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hash_component) (Ptr.to 18952 0) -- :25
 
 /-- `node::url_pattern::URLPatternRegexProvider::regex_search`, src/node_url_pattern.cc:122 :144 -/
 def url_pattern.URLPatternRegexProvider.regex_search.loop_144 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (env : Ptr) (exec_result : Ptr) (len : UInt64) (result' : Ptr) (i₀ : UInt64) : M (Option Unit × UInt64) := do

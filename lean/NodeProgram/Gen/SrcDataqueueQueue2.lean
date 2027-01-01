@@ -27,6 +27,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::DequeuePendingPull::::operator()`, src/dataqueue/queue.cc:1110 -/
 def ReaderImpl.DequeuePendingPull.operatorCall (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
@@ -82,24 +84,24 @@ def unnamed.FdEntry.slice (outside : Outside) (through : Through) (result : Ptr)
   let t11 : UInt64 ← load UInt64 new_start -- :914
   let t12 : UInt64 ← load UInt64 (this +ₚ at_unnamed_FdEntry_start)
   if (!(decide (t11 ≥ t12))) then
-    let t13 : Bool ← load Bool (Ptr.to 7200 0)
+    let t13 : Bool ← load Bool (Ptr.to 7204 0)
     if !t13 then
-      store ((Ptr.to 7197 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7198 0)
-      store ((Ptr.to 7197 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7199 0)
-      store ((Ptr.to 7197 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7201 0)
-      store (Ptr.to 7200 0) true
-    node.Assert outside through (Ptr.to 7197 0)
+      store ((Ptr.to 7201 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7202 0)
+      store ((Ptr.to 7201 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7203 0)
+      store ((Ptr.to 7201 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7205 0)
+      store (Ptr.to 7204 0) true
+    node.Assert outside through (Ptr.to 7201 0)
     stop (.check "line 914")
   let t14 : UInt64 ← load UInt64 new_end -- :915
   let t15 : UInt64 ← load UInt64 (this +ₚ at_unnamed_FdEntry_end)
   if (!(decide (t14 ≤ t15))) then
-    let t16 : Bool ← load Bool (Ptr.to 7205 0)
+    let t16 : Bool ← load Bool (Ptr.to 7209 0)
     if !t16 then
-      store ((Ptr.to 7202 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7203 0)
-      store ((Ptr.to 7202 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7204 0)
-      store ((Ptr.to 7202 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7201 0)
-      store (Ptr.to 7205 0) true
-    node.Assert outside through (Ptr.to 7202 0)
+      store ((Ptr.to 7206 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7207 0)
+      store ((Ptr.to 7206 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7208 0)
+      store ((Ptr.to 7206 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7205 0)
+      store (Ptr.to 7209 0) true
+    node.Assert outside through (Ptr.to 7206 0)
     stop (.check "line 915")
   let t17 : Ptr ← alloc size_of_std_unique_ptr_FdEntry_default_delete -- :917
   std.make_unique_71 outside through t17 (this +ₚ at_unnamed_FdEntry_env) (this +ₚ at_unnamed_FdEntry_path) (this +ₚ at_unnamed_FdEntry_stat) new_start new_end
@@ -317,13 +319,13 @@ def unnamed.NonIdempotentDataQueueReader.Pull.from_462 (outside : Outside) (thro
     return t36
   let t37 : Bool ← load Bool (this +ₚ at_unnamed_NonIdempotentDataQueueReader_pull_pending) -- :469
   if (!(!t37)) then
-    let t38 : Bool ← load Bool (Ptr.to 7248 0)
+    let t38 : Bool ← load Bool (Ptr.to 7252 0)
     if !t38 then
-      store ((Ptr.to 7245 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7246 0)
-      store ((Ptr.to 7245 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7247 0)
-      store ((Ptr.to 7245 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7249 0)
-      store (Ptr.to 7248 0) true
-    node.Assert outside through (Ptr.to 7245 0)
+      store ((Ptr.to 7249 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7250 0)
+      store ((Ptr.to 7249 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7251 0)
+      store ((Ptr.to 7249 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7253 0)
+      store (Ptr.to 7252 0) true
+    node.Assert outside through (Ptr.to 7249 0)
     stop (.check "line 469")
   let t39 : Bool := true -- :470
   store (this +ₚ at_unnamed_NonIdempotentDataQueueReader_pull_pending) t39
@@ -435,13 +437,13 @@ def unnamed.IdempotentDataQueueReader.Pull (outside : Outside) (through : Throug
     return t18
   let t19 : Bool ← load Bool (this +ₚ at_unnamed_IdempotentDataQueueReader_pull_pending) -- :293
   if (!(!t19)) then
-    let t20 : Bool ← load Bool (Ptr.to 7271 0)
+    let t20 : Bool ← load Bool (Ptr.to 7275 0)
     if !t20 then
-      store ((Ptr.to 7269 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7270 0)
-      store ((Ptr.to 7269 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7247 0)
-      store ((Ptr.to 7269 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7272 0)
-      store (Ptr.to 7271 0) true
-    node.Assert outside through (Ptr.to 7269 0)
+      store ((Ptr.to 7273 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7274 0)
+      store ((Ptr.to 7273 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7251 0)
+      store ((Ptr.to 7273 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7276 0)
+      store (Ptr.to 7275 0) true
+    node.Assert outside through (Ptr.to 7273 0)
     stop (.check "line 293")
   let t21 : Bool := true -- :294
   store (this +ₚ at_unnamed_IdempotentDataQueueReader_pull_pending) t21

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::__find::operator()`, __algorithm/ranges_find.h:62 -/
 def ranges.find.operatorCall_62_8 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Algorithm.findIn (Range_ := Std.Vector.whole 8) (Equal := Std.equal_13) result this a0 a1 a2

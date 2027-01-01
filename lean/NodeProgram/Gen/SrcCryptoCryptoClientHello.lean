@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::SelectNextProtocol`, src/crypto/crypto_client_hello.cc:124 -/
 def node.crypto.SelectNextProtocol (outside : Outside) (result : Ptr) (supported : Ptr) (offered : Ptr) : M Unit := do
   let t1 : Bool ← std.span.empty supported -- :126

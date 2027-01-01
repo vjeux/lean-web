@@ -11,10 +11,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KEMEncapsulateJob::~KEMEncapsulateJob`, src/crypto/crypto_kem.h:47 -/
 def crypto.KEMEncapsulateJob.end_KEMEncapsulateJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2582)
-  store (this +ₚ 72) (Ptr.code 2583)
+  store this (Ptr.code 2615)
+  store (this +ₚ 72) (Ptr.code 2616)
   std.optional_Output.end_optional outside (this +ₚ at_crypto_KEMEncapsulateJob_out) -- :47
   crypto.CryptoJob_KEMEncapsulateTraits.end_CryptoJob outside through this
 

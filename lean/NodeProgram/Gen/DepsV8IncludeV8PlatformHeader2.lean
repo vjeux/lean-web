@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Platform::CreateBlockingScope`, deps/v8/include/v8-platform.h:1453 -/
 def v8.Platform.CreateBlockingScope (result : Ptr) (this : Ptr) (blocking_type : Int32) : M Unit := do
   let mut blocking_type' : Int32 := blocking_type

@@ -31,6 +31,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::i18n::CreatePerIsolateProperties`, src/node_i18n.cc:687 -/
 def node.i18n.CreatePerIsolateProperties (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
@@ -41,22 +43,22 @@ def node.i18n.CreatePerIsolateProperties (outside : Outside) (through : Through)
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 15658 0)
-  node.SetMethod outside isolate t2 t4 (Ptr.code 1216)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 15824 0)
+  node.SetMethod outside isolate t2 t4 (Ptr.code 1249)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :694
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t6 target
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 15659 0)
-  node.SetMethod outside isolate t5 t7 (Ptr.code 1217)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 15825 0)
+  node.SetMethod outside isolate t5 t7 (Ptr.code 1250)
   let t8 : Ptr ← alloc size_of_v8_Local_Template -- :695
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t9 target
   v8.Local_Template.Local_380 t8 t9
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 15660 0)
-  node.SetMethod outside isolate t8 t10 (Ptr.code 1218)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 15826 0)
+  node.SetMethod outside isolate t8 t10 (Ptr.code 1251)
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :699
   let t11 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t11
@@ -68,7 +70,7 @@ def node.i18n.CreatePerIsolateProperties (outside : Outside) (through : Through)
   let t14 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t12
   outside.v8.v8_ObjectTemplate_SetInternalFieldCount t14 (cast Int32 node.BaseObject.kInternalFieldCount)
   let converter_string : Ptr ← alloc size_of_v8_Local_String -- :702
-  node.FIXED_ONE_BYTE_STRING outside through converter_string isolate (Ptr.to 15661 0)
+  node.FIXED_ONE_BYTE_STRING outside through converter_string isolate (Ptr.to 15827 0)
   let t15 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :704
   let t16 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t16 converter_string
@@ -82,22 +84,22 @@ def node.i18n.CreatePerIsolateProperties (outside : Outside) (through : Through)
   v8.Local_ObjectTemplate.Local_360 t20 target
   v8.Local_Template.Local_380 t19 t20
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 15662 0)
-  node.SetMethod outside isolate t19 t21 (Ptr.code 1219)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 15828 0)
+  node.SetMethod outside isolate t19 t21 (Ptr.code 1252)
   let t22 : Ptr ← alloc size_of_v8_Local_Template -- :709
   let t23 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t23 target
   v8.Local_Template.Local_380 t22 t23
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 15663 0)
-  node.SetMethod outside isolate t22 t24 (Ptr.code 1220)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 15829 0)
+  node.SetMethod outside isolate t22 t24 (Ptr.code 1253)
   let t25 : Ptr ← alloc size_of_v8_Local_Template -- :710
   let t26 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t26 target
   v8.Local_Template.Local_380 t25 t26
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 15664 0)
-  node.SetMethod outside isolate t25 t27 (Ptr.code 1221)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 15830 0)
+  node.SetMethod outside isolate t25 t27 (Ptr.code 1254)
 
 /-- `_register_isolate_icu`, src/node_i18n.cc:731 -/
 def register_isolate_icu (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
@@ -108,7 +110,7 @@ def register_isolate_icu (outside : Outside) (through : Through) (isolate_data :
 
 /-- `_register_icu`, src/node_i18n.cc:730 -/
 def register_icu : M Unit := do
-  node.node_module_register (Ptr.to 15657 0) -- :730
+  node.node_module_register (Ptr.to 15823 0) -- :730
 
 /-- `node::i18n::ConverterObject::Decode`, src/node_i18n.cc:419 :487 -/
 def i18n.ConverterObject.Decode.part_487 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (converter : Ptr) (result' : Ptr) (limit : UInt64) (cleanup : Ptr) (target : Ptr) : M (Option Unit) := do
@@ -163,13 +165,13 @@ def i18n.ConverterObject.Create (outside : Outside) (through : Through) (args : 
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :391
   if (!(decide (t6 ≥ (2 : Int32)))) then
-    let t7 : Bool ← load Bool (Ptr.to 15680 0)
+    let t7 : Bool ← load Bool (Ptr.to 15846 0)
     if !t7 then
-      store ((Ptr.to 15678 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15679 0)
-      store ((Ptr.to 15678 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5668 0)
-      store ((Ptr.to 15678 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15681 0)
-      store (Ptr.to 15680 0) true
-    node.Assert outside through (Ptr.to 15678 0)
+      store ((Ptr.to 15844 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15845 0)
+      store ((Ptr.to 15844 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5672 0)
+      store ((Ptr.to 15844 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15847 0)
+      store (Ptr.to 15846 0) true
+    node.Assert outside through (Ptr.to 15844 0)
     stop (.check "line 391")
   let label : Ptr ← alloc size_of_node_Utf8Value -- :392
   let t8 : Ptr ← node.Environment.isolate env
@@ -203,7 +205,7 @@ def i18n.ConverterObject.Create (outside : Outside) (through : Through) (args : 
   if fatal then -- :405
     let t20 : Int32 := k.U_ZERO_ERROR -- :406
     store status t20
-    outside.icu.ucnv_setToUCallBack_78 conv (Ptr.code 1222) Ptr.null Ptr.null Ptr.null status -- :407
+    outside.icu.ucnv_setToUCallBack_78 conv (Ptr.code 1255) Ptr.null Ptr.null Ptr.null status -- :407
   let t21 : Ptr ← alloc size_of_node_i18n_ConverterObject -- :411
   let t22 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t22 obj

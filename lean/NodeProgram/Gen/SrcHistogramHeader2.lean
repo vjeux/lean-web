@@ -14,15 +14,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::IterationHistogram::~IterationHistogram`, src/histogram.h:545 -/
 def node.IterationHistogram.end_IterationHistogram (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2733)
+  store this (Ptr.code 2766)
   node.HistogramImpl.end_HistogramImpl through (this +ₚ 104) -- :545
   node.HandleWrap.end_HandleWrap outside through this
 
 /-- `node::IntervalHistogram::~IntervalHistogram`, src/histogram.h:484 -/
 def node.IntervalHistogram.end_IntervalHistogram (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2734)
+  store this (Ptr.code 2767)
   node.HistogramImpl.end_HistogramImpl through (this +ₚ 104) -- :484
   node.HandleWrap.end_HandleWrap outside through this
 

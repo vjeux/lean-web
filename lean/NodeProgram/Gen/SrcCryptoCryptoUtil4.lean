@@ -46,10 +46,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::IsFipsEnabled`, src/crypto/crypto_util.cc:483 -/
 def node.crypto.IsFipsEnabled (outside : Outside) : M Bool := do
   let fips_lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :484
-  MutexBase.ScopedLock.ScopedLock_297 outside fips_lock (Ptr.to 6783 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside fips_lock (Ptr.to 6787 0)
   let t1 : Bool ← ncrypto.isFipsEnabled outside -- :485
   let t2 : Bool := t1
   MutexBase.ScopedLock.end_ScopedLock outside fips_lock
@@ -63,7 +65,7 @@ def node.crypto.SetEngine (outside : Outside) (through : Through) (args : Ptr) :
   let t3 : Bool ← permission.Permission.enabled t2
   if t3 then
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1037
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 3648 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 3652 0)
     node.THROW_ERR_CRYPTO_CUSTOM_ENGINE_NOT_SUPPORTED outside through env t4
     return ()
   let t5 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1043
@@ -76,13 +78,13 @@ def node.crypto.SetEngine (outside : Outside) (through : Through) (args : Ptr) :
     t9 := t8
   let t10 : Bool := t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 6835 0)
+    let t11 : Bool ← load Bool (Ptr.to 6839 0)
     if !t11 then
-      store ((Ptr.to 6832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6833 0)
-      store ((Ptr.to 6832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6834 0)
-      store ((Ptr.to 6832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6836 0)
-      store (Ptr.to 6835 0) true
-    node.Assert outside through (Ptr.to 6832 0)
+      store ((Ptr.to 6836 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6837 0)
+      store ((Ptr.to 6836 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6838 0)
+      store ((Ptr.to 6836 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6840 0)
+      store (Ptr.to 6839 0) true
+    node.Assert outside through (Ptr.to 6836 0)
     stop (.check "line 1043")
   let flags : Ptr ← alloc 4 -- :1044
   let t12 : Ptr ← alloc size_of_v8_Maybe_unsigned_int -- :1045
@@ -114,7 +116,7 @@ def node.crypto.SetEngine (outside : Outside) (through : Through) (args : Ptr) :
 /-- `node::crypto::GetFipsCrypto`, src/crypto/crypto_util.cc:553 -/
 def node.crypto.GetFipsCrypto (outside : Outside) (args : Ptr) : M Unit := do
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :554
-  let t1 : Ptr ← (pure (Ptr.to 16214 0))
+  let t1 : Ptr ← (pure (Ptr.to 16380 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t1
   let t2 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :555
   v8.FunctionCallbackInfo_Value.GetReturnValue t2 args
@@ -124,14 +126,14 @@ def node.crypto.GetFipsCrypto (outside : Outside) (args : Ptr) : M Unit := do
 
 /-- `node::crypto::(anonymous namespace)::FipsIndicatorState::Install`, src/crypto/crypto_util.cc:254 -/
 def unnamed.FipsIndicatorState.Install (outside : Outside) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← (pure (Ptr.to 16215 0)) -- :255
+  let t1 : Ptr ← (pure (Ptr.to 16381 0)) -- :255
   let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t1
   let t3 : Bool ← loadBits Bool 4 1 (t2 +ₚ at_node_PerProcessOptions_force_fips_crypto)
   let mut t7 : Bool := t3
   if t7 then
-    let t4 : Ptr ← (pure (Ptr.to 16215 0))
+    let t4 : Ptr ← (pure (Ptr.to 16381 0))
     let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t4
-    let t6 : Bool ← std_char_char_traits_allocator.operatorIsIs (t5 +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 6956 0)
+    let t6 : Bool ← std_char_char_traits_allocator.operatorIsIs (t5 +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 6960 0)
     t7 := t6
   let t8 : Bool := t7
   let t9 : UInt32 ← std.memory_order_release_2
@@ -142,14 +144,14 @@ def unnamed.FipsIndicatorState.Install (outside : Outside) (this : Ptr) : M Unit
 
 /-- `node::crypto::InstallFipsIndicatorCallback`, src/crypto/crypto_util.cc:426 -/
 def node.crypto.InstallFipsIndicatorCallback (outside : Outside) (through : Through) : M Unit := do
-  let t1 : Ptr ← (pure (Ptr.to 16215 0)) -- :428
+  let t1 : Ptr ← (pure (Ptr.to 16381 0)) -- :428
   let options : Ptr := t1
   let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore options -- :429
   let t3 : Bool ← loadBits Bool 4 1 (t2 +ₚ at_node_PerProcessOptions_force_fips_crypto)
   let mut t6 : Bool := t3
   if t6 then
     let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore options
-    let t5 : Bool ← std_char_char_traits_allocator.operatorIsIs (t4 +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 6956 0)
+    let t5 : Bool ← std_char_char_traits_allocator.operatorIsIs (t4 +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 6960 0)
     t6 := t5
   let t7 : Bool := t6
   let mut strict : Bool := t7
@@ -162,46 +164,46 @@ def node.crypto.InstallFipsIndicatorCallback (outside : Outside) (through : Thro
 /-- `node::crypto::InitCryptoOnce`, src/crypto/crypto_util.cc:488 -/
 def node.crypto.InitCryptoOnce (outside : Outside) (through : Through) : M Unit := do
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :489
-  let t1 : Ptr ← (pure (Ptr.to 16214 0))
+  let t1 : Ptr ← (pure (Ptr.to 16380 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t1
   let fips_lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :490
-  MutexBase.ScopedLock.ScopedLock_297 outside fips_lock (Ptr.to 6783 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside fips_lock (Ptr.to 6787 0)
   let t2 : Ptr ← outside.openssl.OPENSSL_INIT_new -- :492
   let mut settings : Ptr := t2
   if (!(settings != Ptr.null)) then -- :493
-    let t3 : Bool ← load Bool (Ptr.to 6948 0)
+    let t3 : Bool ← load Bool (Ptr.to 6952 0)
     if !t3 then
-      store ((Ptr.to 6945 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6946 0)
-      store ((Ptr.to 6945 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
-      store ((Ptr.to 6945 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6949 0)
-      store (Ptr.to 6948 0) true
-    node.Assert outside through (Ptr.to 6945 0)
+      store ((Ptr.to 6949 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6950 0)
+      store ((Ptr.to 6949 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6951 0)
+      store ((Ptr.to 6949 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6953 0)
+      store (Ptr.to 6952 0) true
+    node.Assert outside through (Ptr.to 6949 0)
     stop (.check "line 493")
-  let t4 : Ptr ← (pure (Ptr.to 16215 0)) -- :505
+  let t4 : Ptr ← (pure (Ptr.to 16381 0)) -- :505
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t4
   let t6 : Bool ← loadBits Bool 0 1 (t5 +ₚ at_node_PerProcessOptions_openssl_legacy_provider)
   if t6 then
-    let t7 : Ptr ← outside.openssl.OSSL_PROVIDER_load Ptr.null (Ptr.to 6950 0) -- :506
+    let t7 : Ptr ← outside.openssl.OSSL_PROVIDER_load Ptr.null (Ptr.to 6954 0) -- :506
     let mut legacy_provider : Ptr := t7
     if (legacy_provider == Ptr.null) then -- :507
       let t8 : Ptr ← outside.c.place_of_stderr -- :508
       let t9 : Ptr ← load Ptr t8
       let t10 : Ptr ← alloc 0
-      let t11 : Int32 ← outside.c.fprintf t9 (Ptr.to 6951 0) t10
+      let t11 : Int32 ← outside.c.fprintf t9 (Ptr.to 6955 0) t10
   let t12 : Int32 ← outside.openssl.OPENSSL_init_ssl (cast UInt64 (0 : Int32)) settings -- :513
   node.crypto.InstallFipsIndicatorCallback outside through -- :514
   ncrypto.ConfigurePqcEncoding outside -- :516
   outside.openssl.OPENSSL_INIT_free settings -- :517
   let t13 : Ptr := Ptr.null -- :518
   settings := t13
-  let t14 : Ptr ← (pure (Ptr.to 16215 0)) -- :521
+  let t14 : Ptr ← (pure (Ptr.to 16381 0)) -- :521
   let t15 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t14
   let t16 : Int64 ← load Int64 (t15 +ₚ at_node_PerProcessOptions_secure_heap)
   if (t16 != (cast Int64 (0 : Int32))) then
-    let t17 : Ptr ← (pure (Ptr.to 16215 0)) -- :522
+    let t17 : Ptr ← (pure (Ptr.to 16381 0)) -- :522
     let t18 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t17
     let t19 : Int64 ← load Int64 (t18 +ₚ at_node_PerProcessOptions_secure_heap)
-    let t20 : Ptr ← (pure (Ptr.to 16215 0))
+    let t20 : Ptr ← (pure (Ptr.to 16381 0))
     let t21 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t20
     let t22 : Int64 ← load Int64 (t21 +ₚ at_node_PerProcessOptions_secure_heap_min)
     let t23 : Int32 ← ncrypto.DataPointer.TryInitSecureHeap outside (cast UInt64 t19) (cast UInt64 t22)
@@ -210,12 +212,12 @@ def node.crypto.InitCryptoOnce (outside : Outside) (through : Through) : M Unit 
       let t25 : Ptr ← outside.c.place_of_stderr -- :526
       let t26 : Ptr ← load Ptr t25
       let t27 : Ptr ← alloc 0
-      let t28 : Int32 ← outside.c.fprintf t26 (Ptr.to 6952 0) t27
+      let t28 : Int32 ← outside.c.fprintf t26 (Ptr.to 6956 0) t27
     else if t24 == (1 : Int32) then
       let t29 : Ptr ← outside.c.place_of_stderr -- :530
       let t30 : Ptr ← load Ptr t29
       let t31 : Ptr ← alloc 0
-      let t32 : Int32 ← outside.c.fprintf t30 (Ptr.to 6953 0) t31
+      let t32 : Int32 ← outside.c.fprintf t30 (Ptr.to 6957 0) t31
     else if t24 == (2 : Int32) then
       pure ()
   let t33 : Ptr ← outside.openssl.SSL_COMP_get_compression_methods -- :543
@@ -230,17 +232,17 @@ def unnamed.FipsIndicatorState.Setup (outside : Outside) (through : Through) (th
   let mut env' : Ptr := env
   let t1 : Bool ← node.Environment.owns_process_state env' -- :266
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 6963 0)
+    let t2 : Bool ← load Bool (Ptr.to 6967 0)
     if !t2 then
-      store ((Ptr.to 6961 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6962 0)
-      store ((Ptr.to 6961 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6943 0)
-      store ((Ptr.to 6961 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6964 0)
-      store (Ptr.to 6963 0) true
-    node.Assert outside through (Ptr.to 6961 0)
+      store ((Ptr.to 6965 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6966 0)
+      store ((Ptr.to 6965 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
+      store ((Ptr.to 6965 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6968 0)
+      store (Ptr.to 6967 0) true
+    node.Assert outside through (Ptr.to 6965 0)
     stop (.check "line 266")
   let channel : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Channel_0 -- :267
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t3 (Ptr.to 6782 0)
+  std.basic_string_view_char_char_traits.basic_string_view_312 t3 (Ptr.to 6786 0)
   diagnostics_channel.Channel.Get outside through channel env' t3
   let t4 : Bool ← node.BaseObjectPtrImpl_Channel_0.operator_bool channel -- :269
   if (!t4) then
@@ -251,16 +253,16 @@ def unnamed.FipsIndicatorState.Setup (outside : Outside) (through : Through) (th
   let t6 : Ptr ← node.Realm.GetBindingData_83 outside through realm -- :272
   let mut binding' : Ptr := t6
   if (!(binding' != Ptr.null)) then -- :273
-    let t7 : Bool ← load Bool (Ptr.to 6968 0)
+    let t7 : Bool ← load Bool (Ptr.to 6972 0)
     if !t7 then
-      store ((Ptr.to 6965 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6966 0)
-      store ((Ptr.to 6965 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6967 0)
-      store ((Ptr.to 6965 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6964 0)
-      store (Ptr.to 6968 0) true
-    node.Assert outside through (Ptr.to 6965 0)
+      store ((Ptr.to 6969 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6970 0)
+      store ((Ptr.to 6969 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6971 0)
+      store ((Ptr.to 6969 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6968 0)
+      store (Ptr.to 6972 0) true
+    node.Assert outside through (Ptr.to 6969 0)
     stop (.check "line 273")
   let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :274
-  std.basic_string_char_char_traits_allocator.basic_string_1174 t8 (Ptr.to 6782 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1174 t8 (Ptr.to 6786 0)
   let t9 : UInt32 ← diagnostics_channel.BindingData.GetOrCreateChannelIndex outside through binding' t8
   let t10 : UInt32 := t9
   std.basic_string_char_char_traits_allocator.end_basic_string t8
@@ -269,13 +271,13 @@ def unnamed.FipsIndicatorState.Setup (outside : Outside) (through : Through) (th
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_unnamed_FipsIndicatorState_mutex)
   let t11 : Ptr ← load Ptr (this +ₚ at_unnamed_FipsIndicatorState_env) -- :279
   if (!(t11 == Ptr.null)) then
-    let t12 : Bool ← load Bool (Ptr.to 6972 0)
+    let t12 : Bool ← load Bool (Ptr.to 6976 0)
     if !t12 then
-      store ((Ptr.to 6969 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6970 0)
-      store ((Ptr.to 6969 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6971 0)
-      store ((Ptr.to 6969 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6964 0)
-      store (Ptr.to 6972 0) true
-    node.Assert outside through (Ptr.to 6969 0)
+      store ((Ptr.to 6973 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6974 0)
+      store ((Ptr.to 6973 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6975 0)
+      store ((Ptr.to 6973 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6968 0)
+      store (Ptr.to 6976 0) true
+    node.Assert outside through (Ptr.to 6973 0)
     stop (.check "line 279")
   let t13 : Ptr := env' -- :280
   store (this +ₚ at_unnamed_FipsIndicatorState_env) t13
@@ -300,7 +302,7 @@ def node.crypto.SetupFipsIndicatorChannel (outside : Outside) (through : Through
   let t2 : Bool ← node.Environment.owns_process_state env -- :440
   let mut t6 : Bool := t2
   if t6 then
-    let t3 : Ptr ← (pure (Ptr.to 16215 0))
+    let t3 : Ptr ← (pure (Ptr.to 16381 0))
     let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t3
     let t5 : Bool ← loadBits Bool 3 1 (t4 +ₚ at_node_PerProcessOptions_enable_fips_indicator_events)
     t6 := t5

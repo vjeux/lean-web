@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ossl_param_st::operator=`, deps/openssl/openssl/include/openssl/core.h:85 -/
 def ossl_param_st.operatorIs_85 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_ossl_param_st_key) -- :85

@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_cpu_info`, deps/uv/src/unix/linux.c:1695 :1695 -/
 def uv_cpu_info.loop_1695 (outside : Outside) (through : Through) (ci' : Ptr) (count' : Ptr) (fp₀ : Ptr) (p₀ : Ptr) (found₀ : Int32) (n₀ : Int32) (i₀ : UInt32) (cpu' : Ptr) (maxcpu₀ : UInt32) (size₀ : UInt32) (skip : Ptr) (cpus₀ : Ptr) (c₀ : Ptr) (t' : Ptr) (model₀ : Ptr) (bitmap : Ptr) (models : Ptr) (buf : Ptr) (go₀ : Nat) : M (Option Int32 × Ptr × Ptr × Int32 × Int32 × UInt32 × UInt32 × UInt32 × Ptr × Ptr × Ptr × Nat) := do
   let mut fp : Ptr := fp₀

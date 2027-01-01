@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::DisabledCheckingPolicy::CheckPointer`, deps/v8/include/cppgc/internal/pointer-policies.h:179 -/
 def internal.DisabledCheckingPolicy.CheckPointer_179 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let mut unnamed'2 : Ptr := unnamed'

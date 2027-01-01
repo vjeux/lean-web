@@ -32,6 +32,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SyncProcessRunner::BuildResultObject`, src/spawn_sync.cc:692 :748 -/
 def node.SyncProcessRunner.BuildResultObject.part_748 (outside : Outside) (result : Ptr) (this : Ptr) (scope : Ptr) (context : Ptr) (js_result : Ptr) : M (Option Unit) := do
   let t97 : Ptr ← alloc size_of_v8_Maybe_bool -- :748
@@ -202,7 +204,7 @@ def node.SyncProcessRunner.CloseHandlesAndDeleteLoop.part_548 (outside : Outside
   let mut r : Int32 := t9
   if (decide (r < (0 : Int32))) then -- :564
     let t10 : Ptr ← node.GetAbortHandler -- :565
-    through.byPointer_Ptr_Ptr_Unit t10 (Ptr.to 21376 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t10 (Ptr.to 21540 0) Ptr.null
     stop (.check "line 565")
   let t11 : Ptr ← load Ptr (this +ₚ at_node_SyncProcessRunner_uv_loop) -- :567
   node.CheckedUvLoopClose outside through t11
@@ -218,13 +220,13 @@ def node.SyncProcessRunner.CloseHandlesAndDeleteLoop.part_548 (outside : Outside
 def node.SyncProcessRunner.CloseHandlesAndDeleteLoop (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessRunner_lifecycle) -- :545
   if (!(decide ((cast Int32 t1) < (cast Int32 node.SyncProcessRunner.kHandlesClosed)))) then
-    let t2 : Bool ← load Bool (Ptr.to 21374 0)
+    let t2 : Bool ← load Bool (Ptr.to 21538 0)
     if !t2 then
-      store ((Ptr.to 21372 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21373 0)
-      store ((Ptr.to 21372 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21351 0)
-      store ((Ptr.to 21372 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21375 0)
-      store (Ptr.to 21374 0) true
-    node.Assert outside through (Ptr.to 21372 0)
+      store ((Ptr.to 21536 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21537 0)
+      store ((Ptr.to 21536 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21515 0)
+      store ((Ptr.to 21536 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21539 0)
+      store (Ptr.to 21538 0) true
+    node.Assert outside through (Ptr.to 21536 0)
     stop (.check "line 545")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_SyncProcessRunner_uv_loop) -- :547
   if (t3 != Ptr.null) then
@@ -238,19 +240,19 @@ def node.SyncProcessRunner.CloseHandlesAndDeleteLoop (outside : Outside) (throug
 def node.SyncProcessRunner.end_SyncProcessRunner (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessRunner_lifecycle) -- :437
   if (!((cast Int32 t1) == (cast Int32 node.SyncProcessRunner.kHandlesClosed))) then
-    let t2 : Bool ← load Bool (Ptr.to 21402 0)
+    let t2 : Bool ← load Bool (Ptr.to 21566 0)
     if !t2 then
-      store ((Ptr.to 21399 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21400 0)
-      store ((Ptr.to 21399 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21401 0)
-      store ((Ptr.to 21399 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21403 0)
-      store (Ptr.to 21402 0) true
-    node.Assert outside through (Ptr.to 21399 0)
+      store ((Ptr.to 21563 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21564 0)
+      store ((Ptr.to 21563 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21565 0)
+      store ((Ptr.to 21563 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21567 0)
+      store (Ptr.to 21566 0) true
+    node.Assert outside through (Ptr.to 21563 0)
     stop (.check "line 437")
   std.vector_unique_ptr_allocator.clear_7 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) -- :439
-  std.unique_ptr.end_unique_ptr_226 (this +ₚ at_node_SyncProcessRunner_cwd_buffer)
+  std.unique_ptr.end_unique_ptr_229 (this +ₚ at_node_SyncProcessRunner_cwd_buffer)
   std.unique_ptr.end_unique_ptr_98 (this +ₚ at_node_SyncProcessRunner_env_buffer)
   std.unique_ptr.end_unique_ptr_98 (this +ₚ at_node_SyncProcessRunner_args_buffer)
-  std.unique_ptr.end_unique_ptr_226 (this +ₚ at_node_SyncProcessRunner_file_buffer)
+  std.unique_ptr.end_unique_ptr_229 (this +ₚ at_node_SyncProcessRunner_file_buffer)
   std.vector_unique_ptr_allocator.end_vector_15 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
   std.vector.end_vector_23 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers)
 

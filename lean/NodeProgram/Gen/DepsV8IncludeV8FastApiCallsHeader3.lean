@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
 def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_54 (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_CTypeInfo
@@ -34,12 +36,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_54 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_54 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19746 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19912 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_54 outside (Ptr.to 19745 0)
-    store (Ptr.to 19746 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_54 outside (Ptr.to 19911 0)
+    store (Ptr.to 19912 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_35) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19745 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19911 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -95,12 +97,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_55 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_55 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19748 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19914 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_55 outside (Ptr.to 19747 0)
-    store (Ptr.to 19748 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_55 outside (Ptr.to 19913 0)
+    store (Ptr.to 19914 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_36) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19747 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19913 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -124,12 +126,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_56 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_56 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19750 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19916 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_56 outside (Ptr.to 19749 0)
-    store (Ptr.to 19750 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_56 outside (Ptr.to 19915 0)
+    store (Ptr.to 19916 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_36) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19749 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19915 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -190,12 +192,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_57 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_57 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19752 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19918 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_57 outside (Ptr.to 19751 0)
-    store (Ptr.to 19752 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_57 outside (Ptr.to 19917 0)
+    store (Ptr.to 19918 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_37) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19751 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19917 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -219,12 +221,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_58 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_58 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19754 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19920 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_58 outside (Ptr.to 19753 0)
-    store (Ptr.to 19754 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_58 outside (Ptr.to 19919 0)
+    store (Ptr.to 19920 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_37) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19753 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19919 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -282,12 +284,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_61 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_61 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19760 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19926 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_61 outside (Ptr.to 19759 0)
-    store (Ptr.to 19760 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_61 outside (Ptr.to 19925 0)
+    store (Ptr.to 19926 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_39) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19759 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19925 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -308,12 +310,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_62 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_62 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19762 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19928 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_62 outside (Ptr.to 19761 0)
-    store (Ptr.to 19762 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_62 outside (Ptr.to 19927 0)
+    store (Ptr.to 19928 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_39) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19761 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19927 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -372,12 +374,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_67 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_67 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19772 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19938 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_67 outside (Ptr.to 19771 0)
-    store (Ptr.to 19772 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_67 outside (Ptr.to 19937 0)
+    store (Ptr.to 19938 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_26) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19771 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19937 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -399,12 +401,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_68 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_68 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19774 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19940 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_68 outside (Ptr.to 19773 0)
-    store (Ptr.to 19774 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_68 outside (Ptr.to 19939 0)
+    store (Ptr.to 19940 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_26) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19773 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19939 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -462,12 +464,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_75 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_75 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19788 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19954 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_75 outside (Ptr.to 19787 0)
-    store (Ptr.to 19788 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_75 outside (Ptr.to 19953 0)
+    store (Ptr.to 19954 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_30) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19787 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19953 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -488,12 +490,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_76 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_76 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19790 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19956 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_76 outside (Ptr.to 19789 0)
-    store (Ptr.to 19790 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_76 outside (Ptr.to 19955 0)
+    store (Ptr.to 19956 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_30) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19789 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19955 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -549,12 +551,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_69 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_69 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19776 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19942 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_69 outside (Ptr.to 19775 0)
-    store (Ptr.to 19776 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_69 outside (Ptr.to 19941 0)
+    store (Ptr.to 19942 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_27) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19775 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19941 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -573,12 +575,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_70 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_70 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19778 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19944 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_70 outside (Ptr.to 19777 0)
-    store (Ptr.to 19778 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_70 outside (Ptr.to 19943 0)
+    store (Ptr.to 19944 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_27) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19777 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19943 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -635,12 +637,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_73 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_73 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19784 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19950 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_73 outside (Ptr.to 19783 0)
-    store (Ptr.to 19784 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_73 outside (Ptr.to 19949 0)
+    store (Ptr.to 19950 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_29) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19783 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19949 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -660,12 +662,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_74 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_74 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19786 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19952 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_74 outside (Ptr.to 19785 0)
-    store (Ptr.to 19786 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_74 outside (Ptr.to 19951 0)
+    store (Ptr.to 19952 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_29) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19785 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19951 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -722,12 +724,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_77 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_77 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19792 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19958 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_77 outside (Ptr.to 19791 0)
-    store (Ptr.to 19792 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_77 outside (Ptr.to 19957 0)
+    store (Ptr.to 19958 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_31) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19791 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19957 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -747,12 +749,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_78 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_78 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 19794 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 19960 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_78 outside (Ptr.to 19793 0)
-    store (Ptr.to 19794 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_78 outside (Ptr.to 19959 0)
+    store (Ptr.to 19960 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_31) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19793 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 19959 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -808,12 +810,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_81 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_81 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 21063 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 21228 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_81 outside (Ptr.to 21062 0)
-    store (Ptr.to 21063 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_81 outside (Ptr.to 21227 0)
+    store (Ptr.to 21228 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_41) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21062 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21227 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -832,12 +834,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_82 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_82 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 21065 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 21230 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_82 outside (Ptr.to 21064 0)
-    store (Ptr.to 21065 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_82 outside (Ptr.to 21229 0)
+    store (Ptr.to 21230 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_41) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21064 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21229 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/
@@ -906,12 +908,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_83 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_83 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 21951 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 22115 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_83 outside (Ptr.to 21950 0)
-    store (Ptr.to 21951 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_83 outside (Ptr.to 22114 0)
+    store (Ptr.to 22115 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_42) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21950 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 22114 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -928,12 +930,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_84 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_84 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 21953 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 22117 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_84 outside (Ptr.to 21952 0)
-    store (Ptr.to 21953 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_84 outside (Ptr.to 22116 0)
+    store (Ptr.to 22117 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_42) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21952 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 22116 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -950,12 +952,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_85 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_85 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 21955 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 22119 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_85 outside (Ptr.to 21954 0)
-    store (Ptr.to 21955 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_85 outside (Ptr.to 22118 0)
+    store (Ptr.to 22119 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_43) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21954 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 22118 0)
   return ()
 
 /-- `v8::internal::CFunctionInfoImpl::CFunctionInfoImpl`, deps/v8/include/v8-fast-api-calls.h:497 -/
@@ -972,12 +974,12 @@ def internal.CFunctionInfoImpl.CFunctionInfoImpl_497_86 (outside : Outside) (thi
 
 /-- `v8::internal::CFunctionBuilderWithFunction::Build`, deps/v8/include/v8-fast-api-calls.h:668 -/
 def internal.CFunctionBuilderWithFunction.Build_86 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 21957 0) -- :669
+  let t1 : Bool ← load Bool (Ptr.to 22121 0) -- :669
   if !t1 then
-    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_86 outside (Ptr.to 21956 0)
-    store (Ptr.to 21957 0) true
+    internal.CFunctionInfoImpl.CFunctionInfoImpl_497_86 outside (Ptr.to 22120 0)
+    store (Ptr.to 22121 0) true
   let t2 : Ptr ← load Ptr (this +ₚ at_internal_CFunctionBuilderWithFunction_fn_43) -- :671
-  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 21956 0)
+  outside.v8.v8_CFunction_CFunction result t2 (Ptr.to 22120 0)
   return ()
 
 /-- `v8::CFunction::ArgUnwrap::Make`, deps/v8/include/v8-fast-api-calls.h:723 -/

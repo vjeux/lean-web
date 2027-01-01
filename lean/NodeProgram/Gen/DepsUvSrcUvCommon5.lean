@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_tcp_connect`, deps/uv/src/uv-common.c:394 -/
 def uv_tcp_connect (outside : Outside) (through : Through) (req : Ptr) (handle : Ptr) (addr : Ptr) (cb : Ptr) : M Int32 := do
   let mut req' : Ptr := req

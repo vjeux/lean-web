@@ -31,30 +31,32 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StreamBase::RegisterExternalReferences`, src/stream_base.cc:660 -/
 def node.StreamBase.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  let t1 : Bool ← load Bool (Ptr.to 21501 0) -- :665
+  let t1 : Bool ← load Bool (Ptr.to 21665 0) -- :665
   if t1 then
     return ()
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2350) -- :666
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2351) -- :667
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2352) -- :668
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2353) -- :669
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2354) -- :670
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2355) -- :671
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2356) -- :672
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2357) -- :673
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2358) -- :674
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2359) -- :675
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2360) -- :676
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2361) -- :677
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2362) -- :678
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2363) -- :679
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2364) -- :680
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2365) -- :682
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2383) -- :666
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2384) -- :667
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2385) -- :668
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2386) -- :669
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2387) -- :670
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2388) -- :671
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2389) -- :672
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2390) -- :673
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2391) -- :674
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2392) -- :675
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2393) -- :676
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2394) -- :677
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2395) -- :678
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2396) -- :679
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2397) -- :680
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2398) -- :682
   let t2 : Bool := true -- :685
-  store (Ptr.to 21501 0) t2
+  store (Ptr.to 21665 0) t2
 
 /-- `node::StreamResource::RemoveStreamListener`, src/stream_base.cc:989 :997 -/
 def node.StreamResource.RemoveStreamListener.loop_997 (outside : Outside) (through : Through) (this : Ptr) (listener' : Ptr) (previous₀ : Ptr) (current₀ : Ptr) : M (Ptr × Ptr) := do
@@ -62,13 +64,13 @@ def node.StreamResource.RemoveStreamListener.loop_997 (outside : Outside) (throu
   let mut current : Ptr := current₀
   for _ in Rounds.mk do -- :997
     if (!(current != Ptr.null)) then -- :999
-      let t5 : Bool ← load Bool (Ptr.to 21456 0)
+      let t5 : Bool ← load Bool (Ptr.to 21620 0)
       if !t5 then
-        store ((Ptr.to 21453 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21454 0)
-        store ((Ptr.to 21453 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21455 0)
-        store ((Ptr.to 21453 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21452 0)
-        store (Ptr.to 21456 0) true
-      node.Assert outside through (Ptr.to 21453 0)
+        store ((Ptr.to 21617 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21618 0)
+        store ((Ptr.to 21617 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21619 0)
+        store ((Ptr.to 21617 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21616 0)
+        store (Ptr.to 21620 0) true
+      node.Assert outside through (Ptr.to 21617 0)
       stop (.check "line 999")
     if (current == listener') then -- :1000
       if (previous != Ptr.null) then -- :1001
@@ -91,13 +93,13 @@ def node.StreamResource.RemoveStreamListener.loop_997 (outside : Outside) (throu
 def node.StreamResource.RemoveStreamListener (outside : Outside) (through : Through) (this : Ptr) (listener : Ptr) : M Unit := do
   let mut listener' : Ptr := listener
   if (!(listener' != Ptr.null)) then -- :990
-    let t1 : Bool ← load Bool (Ptr.to 21451 0)
+    let t1 : Bool ← load Bool (Ptr.to 21615 0)
     if !t1 then
-      store ((Ptr.to 21449 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21450 0)
-      store ((Ptr.to 21449 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6568 0)
-      store ((Ptr.to 21449 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21452 0)
-      store (Ptr.to 21451 0) true
-    node.Assert outside through (Ptr.to 21449 0)
+      store ((Ptr.to 21613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21614 0)
+      store ((Ptr.to 21613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6572 0)
+      store ((Ptr.to 21613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21616 0)
+      store (Ptr.to 21615 0) true
+    node.Assert outside through (Ptr.to 21613 0)
     stop (.check "line 990")
   let mut previous : Ptr := (default : Ptr) -- :992
   let mut current : Ptr := (default : Ptr) -- :993
@@ -116,7 +118,7 @@ def node.StreamResource.RemoveStreamListener (outside : Outside) (through : Thro
 
 /-- `node::StreamListener::~StreamListener`, src/stream_base.cc:961 -/
 def node.StreamListener.end_StreamListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2655)
+  store this (Ptr.code 2688)
   let t1 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_stream) -- :962
   if (t1 != Ptr.null) then
     let t2 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_stream) -- :963
@@ -139,7 +141,7 @@ def node.StreamResource.end_StreamResource.loop_977 (outside : Outside) (through
 
 /-- `node::StreamResource::~StreamResource`, src/stream_base.cc:976 -/
 def node.StreamResource.end_StreamResource (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2654)
+  store this (Ptr.code 2687)
   node.StreamResource.end_StreamResource.loop_977 outside through this -- :977
 
 /-- `node::StreamBase::AddMethod`, src/stream_base.cc:581 -/
@@ -199,35 +201,35 @@ def node.StreamBase.AddMethods_601.from_635 (outside : Outside) (through : Throu
   let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :635
   v8.Local_FunctionTemplate.Local_360 t25 t'
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 12847 0)
-  node.SetProtoMethod outside isolate t25 t26 (Ptr.code 2359)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 13013 0)
+  node.SetProtoMethod outside isolate t25 t26 (Ptr.code 2392)
   let t27 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :636
   v8.Local_FunctionTemplate.Local_360 t27 t'
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 21507 0)
-  node.SetProtoMethod outside isolate t27 t28 (Ptr.code 2360)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 21671 0)
+  node.SetProtoMethod outside isolate t27 t28 (Ptr.code 2393)
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :640
   v8.Local_FunctionTemplate.Local_360 t29 t'
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 21508 0)
-  node.SetProtoMethod outside isolate t29 t30 (Ptr.code 2361)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 21672 0)
+  node.SetProtoMethod outside isolate t29 t30 (Ptr.code 2394)
   let t31 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :642
   v8.Local_FunctionTemplate.Local_360 t31 t'
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 21509 0)
-  node.SetProtoMethod outside isolate t31 t32 (Ptr.code 2362)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 21673 0)
+  node.SetProtoMethod outside isolate t31 t32 (Ptr.code 2395)
   let t33 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :644
   v8.Local_FunctionTemplate.Local_360 t33 t'
   let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 21510 0)
-  node.SetProtoMethod outside isolate t33 t34 (Ptr.code 2363)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 21674 0)
+  node.SetProtoMethod outside isolate t33 t34 (Ptr.code 2396)
   let t35 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :648
   let t36 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_PrototypeTemplate t35 t36
   let t37 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t35
   let t38 : Ptr ← alloc size_of_v8_Local_Name
   let t39 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t39 isolate (Ptr.to 21511 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t39 isolate (Ptr.to 21675 0)
   v8.Local_Name.Local_380 t38 t39
   let t40 : Ptr ← alloc size_of_v8_Local_Data
   let t41 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -239,8 +241,8 @@ def node.StreamBase.AddMethods_601.from_635 (outside : Outside) (through : Throu
   let t43 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t43 t'
   let t44 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t44 isolate (Ptr.to 21512 0)
-  node.StreamBase.AddAccessor outside isolate t42 (cast UInt32 ((cast Int32 v8.DontDelete) ||| (cast Int32 v8.DontEnum))) t43 (Ptr.code 2364) (Ptr.code 2365) t44
+  node.FIXED_ONE_BYTE_STRING_2 outside through t44 isolate (Ptr.to 21676 0)
+  node.StreamBase.AddAccessor outside isolate t42 (cast UInt32 ((cast Int32 v8.DontDelete) ||| (cast Int32 v8.DontEnum))) t43 (Ptr.code 2397) (Ptr.code 2398) t44
   outside.v8.v8_HandleScope_end_HandleScope scope
   return ()
 
@@ -268,13 +270,13 @@ def node.StreamListener.OnStreamAfterWrite (outside : Outside) (through : Throug
   let mut status' : Int32 := status
   let t1 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :972
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21459 0)
+    let t2 : Bool ← load Bool (Ptr.to 21623 0)
     if !t2 then
-      store ((Ptr.to 21457 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21458 0)
-      store ((Ptr.to 21457 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-      store ((Ptr.to 21457 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21460 0)
-      store (Ptr.to 21459 0) true
-    node.Assert outside through (Ptr.to 21457 0)
+      store ((Ptr.to 21621 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21622 0)
+      store ((Ptr.to 21621 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+      store ((Ptr.to 21621 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21624 0)
+      store (Ptr.to 21623 0) true
+    node.Assert outside through (Ptr.to 21621 0)
     stop (.check "line 972")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :973
   through.virtual_ZN4node14StreamListener18OnStreamAfterWriteEPNS_9WriteWrapEi t3 w' status'
@@ -285,13 +287,13 @@ def node.StreamListener.OnStreamAfterShutdown (outside : Outside) (through : Thr
   let mut status' : Int32 := status
   let t1 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :967
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21463 0)
+    let t2 : Bool ← load Bool (Ptr.to 21627 0)
     if !t2 then
-      store ((Ptr.to 21461 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21462 0)
-      store ((Ptr.to 21461 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-      store ((Ptr.to 21461 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21464 0)
-      store (Ptr.to 21463 0) true
-    node.Assert outside through (Ptr.to 21461 0)
+      store ((Ptr.to 21625 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21626 0)
+      store ((Ptr.to 21625 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+      store ((Ptr.to 21625 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21628 0)
+      store (Ptr.to 21627 0) true
+    node.Assert outside through (Ptr.to 21625 0)
     stop (.check "line 967")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :968
   through.virtual_ZN4node14StreamListener21OnStreamAfterShutdownEPNS_12ShutdownWrapEi t3 w' status'

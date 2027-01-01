@@ -18,6 +18,7 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcBaseObjectHeader2
 import NodeProgram.Gen.SrcFsEventWrap
 import NodeProgram.Gen.SrcHandleWrap
+import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
@@ -35,6 +36,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::(anonymous namespace)::FSEventWrap::OnEvent`, src/fs_event_wrap.cc:188 :230 -/
 def unnamed.FSEventWrap.OnEvent.from_230 (outside : Outside) (through : Through) (filename'₀ : Ptr) (wrap : Ptr) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (argv : Ptr) : M Unit := do
@@ -90,13 +93,13 @@ def unnamed.FSEventWrap.OnEvent (outside : Outside) (through : Through) (handle'
   let t5 : Ptr ← node.BaseObject.persistent wrap -- :196
   let t6 : Bool ← api_internal.IndirectHandleBase.IsEmpty t5
   if (!((cast Int32 t6) == (cast Int32 false))) then
-    let t7 : Bool ← load Bool (Ptr.to 9438 0)
+    let t7 : Bool ← load Bool (Ptr.to 9442 0)
     if !t7 then
-      store ((Ptr.to 9436 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9437 0)
-      store ((Ptr.to 9436 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2866 0)
-      store ((Ptr.to 9436 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9439 0)
-      store (Ptr.to 9438 0) true
-    node.Assert outside through (Ptr.to 9436 0)
+      store ((Ptr.to 9440 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9441 0)
+      store ((Ptr.to 9440 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2870 0)
+      store ((Ptr.to 9440 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9443 0)
+      store (Ptr.to 9442 0) true
+    node.Assert outside through (Ptr.to 9440 0)
     stop (.check "line 196")
   let event_string : Ptr ← alloc size_of_v8_Local_String -- :209
   v8.Local_String.Local_371 event_string
@@ -116,13 +119,13 @@ def unnamed.FSEventWrap.OnEvent (outside : Outside) (through : Through) (handle'
         node.Environment.change_string t13 env
         let t14 : Ptr ← v8.Local_String.operatorIs_360 event_string t13
       else
-        let t15 : Bool ← load Bool (Ptr.to 9443 0) -- :217
+        let t15 : Bool ← load Bool (Ptr.to 9447 0) -- :217
         if !t15 then
-          store ((Ptr.to 9440 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9441 0)
-          store ((Ptr.to 9440 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9442 0)
-          store ((Ptr.to 9440 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9439 0)
-          store (Ptr.to 9443 0) true
-        node.Assert outside through (Ptr.to 9440 0)
+          store ((Ptr.to 9444 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9445 0)
+          store ((Ptr.to 9444 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9446 0)
+          store ((Ptr.to 9444 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9443 0)
+          store (Ptr.to 9447 0) true
+        node.Assert outside through (Ptr.to 9444 0)
         stop (.check "line 217")
   let argv : Ptr ← alloc (3 * size_of_v8_Local_Value) -- :220
   let t16 : Ptr ← alloc size_of_v8_Local_Integer
@@ -150,34 +153,34 @@ def unnamed.FSEventWrap.Start (outside : Outside) (through : Through) (args : Pt
   let t4 : Ptr ← node.BaseObject.Unwrap_6 outside t2
   let mut wrap : Ptr := t4
   if (!(wrap != Ptr.null)) then -- :148
-    let t5 : Bool ← load Bool (Ptr.to 9447 0)
+    let t5 : Bool ← load Bool (Ptr.to 9451 0)
     if !t5 then
-      store ((Ptr.to 9444 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9445 0)
-      store ((Ptr.to 9444 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9446 0)
-      store ((Ptr.to 9444 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9448 0)
-      store (Ptr.to 9447 0) true
-    node.Assert outside through (Ptr.to 9444 0)
+      store ((Ptr.to 9448 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9449 0)
+      store ((Ptr.to 9448 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9450 0)
+      store ((Ptr.to 9448 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9452 0)
+      store (Ptr.to 9451 0) true
+    node.Assert outside through (Ptr.to 9448 0)
     stop (.check "line 148")
   let t6 : Bool ← node.HandleWrap.IsHandleClosing wrap -- :149
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 9452 0)
+    let t7 : Bool ← load Bool (Ptr.to 9456 0)
     if !t7 then
-      store ((Ptr.to 9449 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9450 0)
-      store ((Ptr.to 9449 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9451 0)
-      store ((Ptr.to 9449 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9448 0)
-      store (Ptr.to 9452 0) true
-    node.Assert outside through (Ptr.to 9449 0)
+      store ((Ptr.to 9453 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9454 0)
+      store ((Ptr.to 9453 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9455 0)
+      store ((Ptr.to 9453 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9452 0)
+      store (Ptr.to 9456 0) true
+    node.Assert outside through (Ptr.to 9453 0)
     stop (.check "line 149")
   let t8 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :151
   let mut argc : Int32 := t8
   if (!(decide (argc ≥ (4 : Int32)))) then -- :152
-    let t9 : Bool ← load Bool (Ptr.to 9456 0)
+    let t9 : Bool ← load Bool (Ptr.to 9460 0)
     if !t9 then
-      store ((Ptr.to 9453 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9454 0)
-      store ((Ptr.to 9453 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9455 0)
-      store ((Ptr.to 9453 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9448 0)
-      store (Ptr.to 9456 0) true
-    node.Assert outside through (Ptr.to 9453 0)
+      store ((Ptr.to 9457 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9458 0)
+      store ((Ptr.to 9457 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
+      store ((Ptr.to 9457 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9452 0)
+      store (Ptr.to 9460 0) true
+    node.Assert outside through (Ptr.to 9457 0)
     stop (.check "line 152")
   let path' : Ptr ← alloc size_of_node_BufferValue -- :154
   let t10 : Ptr ← node.Environment.isolate env
@@ -186,13 +189,13 @@ def unnamed.FSEventWrap.Start (outside : Outside) (through : Through) (args : Pt
   node.BufferValue.BufferValue_164 outside through path' t10 t11
   let t12 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :155
   if (!(t12 != Ptr.null)) then
-    let t13 : Bool ← load Bool (Ptr.to 9460 0)
+    let t13 : Bool ← load Bool (Ptr.to 9464 0)
     if !t13 then
-      store ((Ptr.to 9457 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9458 0)
-      store ((Ptr.to 9457 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
-      store ((Ptr.to 9457 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9448 0)
-      store (Ptr.to 9460 0) true
-    node.Assert outside through (Ptr.to 9457 0)
+      store ((Ptr.to 9461 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9462 0)
+      store ((Ptr.to 9461 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9463 0)
+      store ((Ptr.to 9461 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9452 0)
+      store (Ptr.to 9464 0) true
+    node.Assert outside through (Ptr.to 9461 0)
     stop (.check "line 155")
   let mut env__ : Ptr := env -- :156
   let mut perm__ : Int32 := permission.PermissionScope.kFileSystemRead
@@ -220,7 +223,7 @@ def unnamed.FSEventWrap.FSEventWrap_86 (outside : Outside) (through : Through) (
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.HandleWrap.HandleWrap_121 outside through this env' t1 (this +ₚ at_unnamed_FSEventWrap_handle) node.AsyncWrap.PROVIDER_FSEVENTWRAP
-  store this (Ptr.code 2724)
+  store this (Ptr.code 2757)
   let t2 : UInt32 ← unnamed.FSEventWrap.kDefaultEncoding
   store (this +ₚ at_unnamed_FSEventWrap_encoding) t2
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_unnamed_FSEventWrap_watched_path)
@@ -230,13 +233,13 @@ def unnamed.FSEventWrap.FSEventWrap_86 (outside : Outside) (through : Through) (
 def unnamed.FSEventWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :138
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 9463 0)
+    let t2 : Bool ← load Bool (Ptr.to 9467 0)
     if !t2 then
-      store ((Ptr.to 9461 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9462 0)
-      store ((Ptr.to 9461 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 9461 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9464 0)
-      store (Ptr.to 9463 0) true
-    node.Assert outside through (Ptr.to 9461 0)
+      store ((Ptr.to 9465 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9466 0)
+      store ((Ptr.to 9465 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 9465 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9468 0)
+      store (Ptr.to 9467 0) true
+    node.Assert outside through (Ptr.to 9465 0)
     stop (.check "line 138")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :139
   let mut env : Ptr := t3
@@ -271,7 +274,7 @@ def unnamed.FSEventWrap.Initialize (outside : Outside) (through : Through) (targ
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :113
   v8.Local_FunctionTemplate.Local_360 t10 t'
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6235 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6239 0)
   node.SetProtoMethod outside isolate t10 t11 (Ptr.code 679)
   let get_initialized_templ : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :115
   let t12 : Ptr ← node.Environment.isolate env
@@ -291,7 +294,7 @@ def unnamed.FSEventWrap.Initialize (outside : Outside) (through : Through) (targ
   let t20 : Ptr ← alloc size_of_v8_Local_Name
   let t21 : Ptr ← alloc size_of_v8_Local_String
   let t22 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_13 outside through t21 t22 (Ptr.to 9465 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t21 t22 (Ptr.to 9469 0)
   v8.Local_Name.Local_380 t20 t21
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t23 get_initialized_templ
@@ -305,7 +308,7 @@ def unnamed.FSEventWrap.Initialize (outside : Outside) (through : Through) (targ
   v8.Local_Object.Local_360 t26 target
   let t27 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t27 t'
-  node.SetConstructorFunction_4 outside t25 t26 (Ptr.to 9466 0) t27 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t25 t26 (Ptr.to 9470 0) t27 node.SetConstructorFunctionFlag.SET_CLASS_NAME
 
 /-- `node::(anonymous namespace)::FSEventWrap::GetInitialized`, src/fs_event_wrap.cc:95 -/
 def unnamed.FSEventWrap.GetInitialized (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -316,13 +319,13 @@ def unnamed.FSEventWrap.GetInitialized (outside : Outside) (through : Through) (
   let t3 : Ptr ← node.BaseObject.Unwrap_6 outside t1
   let mut wrap : Ptr := t3
   if (!(wrap != Ptr.null)) then -- :97
-    let t4 : Bool ← load Bool (Ptr.to 9469 0)
+    let t4 : Bool ← load Bool (Ptr.to 9473 0)
     if !t4 then
-      store ((Ptr.to 9467 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9468 0)
-      store ((Ptr.to 9467 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9446 0)
-      store ((Ptr.to 9467 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9470 0)
-      store (Ptr.to 9469 0) true
-    node.Assert outside through (Ptr.to 9467 0)
+      store ((Ptr.to 9471 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9472 0)
+      store ((Ptr.to 9471 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9450 0)
+      store ((Ptr.to 9471 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9474 0)
+      store (Ptr.to 9473 0) true
+    node.Assert outside through (Ptr.to 9471 0)
     stop (.check "line 97")
   let t5 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :98
   v8.FunctionCallbackInfo_Value.GetReturnValue t5 args
@@ -331,7 +334,7 @@ def unnamed.FSEventWrap.GetInitialized (outside : Outside) (through : Through) (
 
 /-- `node::(anonymous namespace)::FSEventWrap::~FSEventWrap`, src/fs_event_wrap.cc:73 -/
 def unnamed.FSEventWrap.end_FSEventWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2724)
+  store this (Ptr.code 2757)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_FSEventWrap_watched_path) -- :73
   node.HandleWrap.end_HandleWrap outside through this
 

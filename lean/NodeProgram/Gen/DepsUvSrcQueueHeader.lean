@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__queue_empty`, deps/uv/src/queue.h:32 -/
 def uv__queue_empty (q : Ptr) : M Int32 := do
   let mut q' : Ptr := q

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::directory_iterator::~directory_iterator`, __filesystem/directory_iterator.h:74 -/
 def filesystem.directory_iterator.end_directory_iterator (through : Through) (this : Ptr) : M Unit := do
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_filesystem_directory_iterator___imp) -- :74

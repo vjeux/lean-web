@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::locks::LockManager::~LockManager`, src/node_locks.h:161 -/
 def locks.LockManager.end_LockManager (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   std.unordered_set.end_unordered_set_2 (this +ₚ at_locks_LockManager_registered_envs) -- :161

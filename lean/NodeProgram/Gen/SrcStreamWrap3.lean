@@ -41,6 +41,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::LibuvStreamWrap::DoWrite`, src/stream_wrap.cc:487 -/
 def node.LibuvStreamWrap.DoWrite (outside : Outside) (through : Through) (this : Ptr) (req_wrap : Ptr) (bufs : Ptr) (count' : UInt64) (send_handle : Ptr) : M Int32 := do
   let mut req_wrap' : Ptr := req_wrap
@@ -49,7 +51,7 @@ def node.LibuvStreamWrap.DoWrite (outside : Outside) (through : Through) (this :
   let mut send_handle' : Ptr := send_handle
   let mut w : Ptr := req_wrap' -- :491
   let t1 : Ptr ← node.LibuvStreamWrap.stream this -- :492
-  let t2 : Int32 ← node.ReqWrap_uv_write_s.Dispatch outside through (if w == Ptr.null then Ptr.null else (w +ₚ 24)) (Ptr.code 2372) t1 bufs' count'2 send_handle' (Ptr.code 2373)
+  let t2 : Int32 ← node.ReqWrap_uv_write_s.Dispatch outside through (if w == Ptr.null then Ptr.null else (w +ₚ 24)) (Ptr.code 2405) t1 bufs' count'2 send_handle' (Ptr.code 2406)
   return t2
 
 /-- `node::LibuvStreamWrap::DoTryWrite`, src/stream_wrap.cc:451 -/
@@ -87,7 +89,7 @@ def node.LibuvStreamWrap.DoShutdown (outside : Outside) (through : Through) (thi
   let mut req_wrap_' : Ptr := req_wrap_
   let mut req_wrap : Ptr := req_wrap_' -- :432
   let t1 : Ptr ← node.LibuvStreamWrap.stream this -- :433
-  let t2 : Int32 ← node.ReqWrap_uv_shutdown_s.Dispatch outside through (if req_wrap == Ptr.null then Ptr.null else (req_wrap +ₚ 16)) (Ptr.code 2374) t1 (Ptr.code 2375)
+  let t2 : Int32 ← node.ReqWrap_uv_shutdown_s.Dispatch outside through (if req_wrap == Ptr.null then Ptr.null else (req_wrap +ₚ 16)) (Ptr.code 2407) t1 (Ptr.code 2408)
   return t2
 
 /-- `node::LibuvStreamWrap::CreateWriteWrap`, src/stream_wrap.cc:426 -/
@@ -181,13 +183,13 @@ def node.LibuvStreamWrap.SetBlocking (outside : Outside) (through : Through) (ar
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :340
   if (!(decide (t6 > (0 : Int32)))) then
-    let t7 : Bool ← load Bool (Ptr.to 21668 0)
+    let t7 : Bool ← load Bool (Ptr.to 21832 0)
     if !t7 then
-      store ((Ptr.to 21665 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21666 0)
-      store ((Ptr.to 21665 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21667 0)
-      store ((Ptr.to 21665 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21669 0)
-      store (Ptr.to 21668 0) true
-    node.Assert outside through (Ptr.to 21665 0)
+      store ((Ptr.to 21829 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21830 0)
+      store ((Ptr.to 21829 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21831 0)
+      store ((Ptr.to 21829 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21833 0)
+      store (Ptr.to 21832 0) true
+    node.Assert outside through (Ptr.to 21829 0)
     stop (.check "line 340")
   let t8 : Ptr ← load Ptr wrap -- :341
   let t9 : Bool ← through.virtual_ZN4node15LibuvStreamWrap7IsAliveEv t8
@@ -262,30 +264,30 @@ def node.AcceptHandle (outside : Outside) (through : Through) (result : Ptr) (en
   let t7 : Ptr ← node.BaseObject.Unwrap_15 outside t5
   let mut wrap : Ptr := t7
   if (!(wrap != Ptr.null)) then -- :268
-    let t8 : Bool ← load Bool (Ptr.to 21681 0)
+    let t8 : Bool ← load Bool (Ptr.to 21845 0)
     if !t8 then
-      store ((Ptr.to 21679 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21680 0)
-      store ((Ptr.to 21679 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9446 0)
-      store ((Ptr.to 21679 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21682 0)
-      store (Ptr.to 21681 0) true
-    node.Assert outside through (Ptr.to 21679 0)
+      store ((Ptr.to 21843 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21844 0)
+      store ((Ptr.to 21843 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9450 0)
+      store ((Ptr.to 21843 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21846 0)
+      store (Ptr.to 21845 0) true
+    node.Assert outside through (Ptr.to 21843 0)
     stop (.check "line 268")
   let t9 : Ptr ← node.HandleWrap.GetHandle wrap -- :269
   let mut stream : Ptr := t9
   if (!(stream != Ptr.null)) then -- :270
-    let t10 : Bool ← load Bool (Ptr.to 21685 0)
+    let t10 : Bool ← load Bool (Ptr.to 21849 0)
     if !t10 then
-      store ((Ptr.to 21683 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21684 0)
-      store ((Ptr.to 21683 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6542 0)
-      store ((Ptr.to 21683 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21682 0)
-      store (Ptr.to 21685 0) true
-    node.Assert outside through (Ptr.to 21683 0)
+      store ((Ptr.to 21847 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21848 0)
+      store ((Ptr.to 21847 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6546 0)
+      store ((Ptr.to 21847 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21846 0)
+      store (Ptr.to 21849 0) true
+    node.Assert outside through (Ptr.to 21847 0)
     stop (.check "line 270")
   let t11 : Ptr ← node.LibuvStreamWrap.stream parent' -- :272
   let t12 : Int32 ← uv_accept outside through t11 stream
   if (isTrue t12) then
     let t13 : Ptr ← node.GetAbortHandler -- :273
-    through.byPointer_Ptr_Ptr_Unit t13 (Ptr.to 21686 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t13 (Ptr.to 21850 0) Ptr.null
     stop (.check "line 273")
   let t14 : Ptr ← alloc size_of_v8_Local_Object -- :275
   let t15 : Ptr ← alloc size_of_v8_Local_Object
@@ -321,30 +323,30 @@ def node.AcceptHandle_2 (outside : Outside) (through : Through) (result : Ptr) (
   let t7 : Ptr ← node.BaseObject.Unwrap_15 outside t5
   let mut wrap : Ptr := t7
   if (!(wrap != Ptr.null)) then -- :268
-    let t8 : Bool ← load Bool (Ptr.to 21688 0)
+    let t8 : Bool ← load Bool (Ptr.to 21852 0)
     if !t8 then
-      store ((Ptr.to 21687 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21680 0)
-      store ((Ptr.to 21687 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9446 0)
-      store ((Ptr.to 21687 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21689 0)
-      store (Ptr.to 21688 0) true
-    node.Assert outside through (Ptr.to 21687 0)
+      store ((Ptr.to 21851 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21844 0)
+      store ((Ptr.to 21851 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9450 0)
+      store ((Ptr.to 21851 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21853 0)
+      store (Ptr.to 21852 0) true
+    node.Assert outside through (Ptr.to 21851 0)
     stop (.check "line 268")
   let t9 : Ptr ← node.HandleWrap.GetHandle wrap -- :269
   let mut stream : Ptr := t9
   if (!(stream != Ptr.null)) then -- :270
-    let t10 : Bool ← load Bool (Ptr.to 21691 0)
+    let t10 : Bool ← load Bool (Ptr.to 21855 0)
     if !t10 then
-      store ((Ptr.to 21690 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21684 0)
-      store ((Ptr.to 21690 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6542 0)
-      store ((Ptr.to 21690 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21689 0)
-      store (Ptr.to 21691 0) true
-    node.Assert outside through (Ptr.to 21690 0)
+      store ((Ptr.to 21854 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21848 0)
+      store ((Ptr.to 21854 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6546 0)
+      store ((Ptr.to 21854 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21853 0)
+      store (Ptr.to 21855 0) true
+    node.Assert outside through (Ptr.to 21854 0)
     stop (.check "line 270")
   let t11 : Ptr ← node.LibuvStreamWrap.stream parent' -- :272
   let t12 : Int32 ← uv_accept outside through t11 stream
   if (isTrue t12) then
     let t13 : Ptr ← node.GetAbortHandler -- :273
-    through.byPointer_Ptr_Ptr_Unit t13 (Ptr.to 21686 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t13 (Ptr.to 21850 0) Ptr.null
     stop (.check "line 273")
   let t14 : Ptr ← alloc size_of_v8_Local_Object -- :275
   let t15 : Ptr ← alloc size_of_v8_Local_Object
@@ -380,30 +382,30 @@ def node.AcceptHandle_3 (outside : Outside) (through : Through) (result : Ptr) (
   let t7 : Ptr ← node.BaseObject.Unwrap_15 outside t5
   let mut wrap : Ptr := t7
   if (!(wrap != Ptr.null)) then -- :268
-    let t8 : Bool ← load Bool (Ptr.to 21693 0)
+    let t8 : Bool ← load Bool (Ptr.to 21857 0)
     if !t8 then
-      store ((Ptr.to 21692 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21680 0)
-      store ((Ptr.to 21692 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9446 0)
-      store ((Ptr.to 21692 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21694 0)
-      store (Ptr.to 21693 0) true
-    node.Assert outside through (Ptr.to 21692 0)
+      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21844 0)
+      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9450 0)
+      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21858 0)
+      store (Ptr.to 21857 0) true
+    node.Assert outside through (Ptr.to 21856 0)
     stop (.check "line 268")
   let t9 : Ptr ← node.HandleWrap.GetHandle wrap -- :269
   let mut stream : Ptr := t9
   if (!(stream != Ptr.null)) then -- :270
-    let t10 : Bool ← load Bool (Ptr.to 21696 0)
+    let t10 : Bool ← load Bool (Ptr.to 21860 0)
     if !t10 then
-      store ((Ptr.to 21695 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21684 0)
-      store ((Ptr.to 21695 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6542 0)
-      store ((Ptr.to 21695 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21694 0)
-      store (Ptr.to 21696 0) true
-    node.Assert outside through (Ptr.to 21695 0)
+      store ((Ptr.to 21859 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21848 0)
+      store ((Ptr.to 21859 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6546 0)
+      store ((Ptr.to 21859 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21858 0)
+      store (Ptr.to 21860 0) true
+    node.Assert outside through (Ptr.to 21859 0)
     stop (.check "line 270")
   let t11 : Ptr ← node.LibuvStreamWrap.stream parent' -- :272
   let t12 : Int32 ← uv_accept outside through t11 stream
   if (isTrue t12) then
     let t13 : Ptr ← node.GetAbortHandler -- :273
-    through.byPointer_Ptr_Ptr_Unit t13 (Ptr.to 21686 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t13 (Ptr.to 21850 0) Ptr.null
     stop (.check "line 273")
   let t14 : Ptr ← alloc size_of_v8_Local_Object -- :275
   let t15 : Ptr ← alloc size_of_v8_Local_Object
@@ -436,13 +438,13 @@ def node.LibuvStreamWrap.OnUvRead.part_293 (outside : Outside) (through : Throug
         let t24 : Ptr ← v8.MaybeLocal_Object.operatorIs_734 pending_obj t22
       else
         if (!((cast Int32 type') == (cast Int32 k.UV_UNKNOWN_HANDLE_2))) then -- :302
-          let t25 : Bool ← load Bool (Ptr.to 21678 0)
+          let t25 : Bool ← load Bool (Ptr.to 21842 0)
           if !t25 then
-            store ((Ptr.to 21675 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21676 0)
-            store ((Ptr.to 21675 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21677 0)
-            store ((Ptr.to 21675 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21674 0)
-            store (Ptr.to 21678 0) true
-          node.Assert outside through (Ptr.to 21675 0)
+            store ((Ptr.to 21839 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21840 0)
+            store ((Ptr.to 21839 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21841 0)
+            store ((Ptr.to 21839 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21838 0)
+            store (Ptr.to 21842 0) true
+          node.Assert outside through (Ptr.to 21839 0)
           stop (.check "line 302")
   let local_pending_obj : Ptr ← alloc size_of_v8_Local_Object -- :305
   v8.Local_Object.Local_371 local_pending_obj
@@ -509,13 +511,13 @@ def node.LibuvStreamWrap.OnUvRead (outside : Outside) (through : Through) (resul
   let t13 : Ptr ← node.BaseObject.persistent this -- :290
   let t14 : Bool ← api_internal.IndirectHandleBase.IsEmpty t13
   if (!((cast Int32 t14) == (cast Int32 false))) then
-    let t15 : Bool ← load Bool (Ptr.to 21673 0)
+    let t15 : Bool ← load Bool (Ptr.to 21837 0)
     if !t15 then
-      store ((Ptr.to 21670 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21671 0)
-      store ((Ptr.to 21670 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21672 0)
-      store ((Ptr.to 21670 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21674 0)
-      store (Ptr.to 21673 0) true
-    node.Assert outside through (Ptr.to 21670 0)
+      store ((Ptr.to 21834 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21835 0)
+      store ((Ptr.to 21834 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21836 0)
+      store ((Ptr.to 21834 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21838 0)
+      store (Ptr.to 21837 0) true
+    node.Assert outside through (Ptr.to 21834 0)
     stop (.check "line 290")
   if (decide (nread' > (cast Int64 (0 : Int32)))) then -- :292
     let part_293 : (Option Unit) ← node.LibuvStreamWrap.OnUvRead.part_293 outside through result this scope context_scope type' -- :293

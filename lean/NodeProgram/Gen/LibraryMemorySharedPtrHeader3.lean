@@ -12,17 +12,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_12 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
   Std.Shared.made (bytes := size_of_node_ExclusiveAccess_HostPort_MutexBase) (make := fun p => discard (std.construct_at_93 outside through p a0)) (ends := Ptr.code 672) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_51 (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_permission_BooleanPermission) (make := fun p => discard (std.construct_at_347 p)) (ends := Ptr.code 2312) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_permission_BooleanPermission) (make := fun p => discard (std.construct_at_347 p)) (ends := Ptr.code 2345) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_52 (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_permission_BooleanPermission_0) (make := fun p => discard (std.construct_at_345 p)) (ends := Ptr.code 2313) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_permission_BooleanPermission_0) (make := fun p => discard (std.construct_at_345 p)) (ends := Ptr.code 2346) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
@@ -38,22 +40,22 @@ def std.make_shared_16 (outside : Outside) (through : Through) (result : Ptr) (a
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_17 (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_InitializationResultImpl) (make := fun p => discard (std.construct_at_127 p)) (ends := Ptr.code 812) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_InitializationResultImpl) (make := fun p => discard (std.construct_at_127 p)) (ends := Ptr.code 845) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_20 (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_MapKVStore) (make := fun p => discard (std.construct_at_181 outside through p)) (ends := Ptr.code 998) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_MapKVStore) (make := fun p => discard (std.construct_at_181 outside through p)) (ends := Ptr.code 1031) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_24 (outside : Outside) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : Ptr) (a5 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_worker_locks_Lock) (make := fun p => discard (std.construct_at_201 outside p a0 a1 a2 a3 a4 a5)) (ends := Ptr.code 1240) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_worker_locks_Lock) (make := fun p => discard (std.construct_at_201 outside p a0 a1 a2 a3 a4 a5)) (ends := Ptr.code 1273) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_26 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_worker_SiblingGroup) (make := fun p => discard (std.construct_at_205 outside through p a0)) (ends := Ptr.code 1257) (enables := some (0, 0)) result
+  Std.Shared.made (bytes := size_of_node_worker_SiblingGroup) (make := fun p => discard (std.construct_at_205 outside through p a0)) (ends := Ptr.code 1290) (enables := some (0, 0)) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_27 (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_worker_SiblingGroup) (make := fun p => discard (std.construct_at_211 outside through p)) (ends := Ptr.code 1257) (enables := some (0, 0)) result
+  Std.Shared.made (bytes := size_of_node_worker_SiblingGroup) (make := fun p => discard (std.construct_at_211 outside through p)) (ends := Ptr.code 1290) (enables := some (0, 0)) result
 
 end NodeProgram.Gen

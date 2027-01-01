@@ -29,9 +29,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_serdes`, src/node_serdes.cc:552 -/
 def register_serdes : M Unit := do
-  node.node_module_register (Ptr.to 17641 0) -- :552
+  node.node_module_register (Ptr.to 17807 0) -- :552
 
 /-- `node::serdes::DeserializerContext::DeserializerContext`, src/node_serdes.cc:290 -/
 def serdes.DeserializerContext.DeserializerContext_290 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (wrap : Ptr) (buffer : Ptr) : M Unit := do
@@ -40,8 +42,8 @@ def serdes.DeserializerContext.DeserializerContext_290 (outside : Outside) (thro
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
   ValueDeserializer.Delegate.Delegate_217 (this +ₚ 48)
-  store this (Ptr.code 2897)
-  store (this +ₚ 48) (Ptr.code 2898)
+  store this (Ptr.code 2936)
+  store (this +ₚ 48) (Ptr.code 2937)
   let t2 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t2 buffer
   let t3 : Ptr ← node.Buffer.Data_2 outside through t2
@@ -77,7 +79,7 @@ def serdes.DeserializerContext.New (outside : Outside) (through : Through) (args
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :332
   if (!t2) then
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :333
-    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 17678 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 17844 0)
     node.THROW_ERR_CONSTRUCT_CALL_REQUIRED_3 outside through env t3
     return ()
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :337
@@ -86,7 +88,7 @@ def serdes.DeserializerContext.New (outside : Outside) (through : Through) (args
   let t6 : Bool ← outside.v8.v8_Value_IsArrayBufferView t5
   if (!t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :338
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 17679 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 17845 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t7
     return ()
   let t8 : Ptr ← alloc size_of_node_serdes_DeserializerContext -- :342
@@ -150,7 +152,7 @@ def serdes.DeserializerContext.ReadHostObject (outside : Outside) (through : Thr
   let t21 : Bool ← outside.v8.v8_Value_IsObject t20
   if (!t21) then
     let t22 : Ptr ← node.BaseObject.env this -- :323
-    node.Environment.ThrowTypeError outside through t22 (Ptr.to 17680 0)
+    node.Environment.ThrowTypeError outside through t22 (Ptr.to 17846 0)
     zero size_of_v8_MaybeLocal_Object result -- :324
     v8.MaybeLocal_Object.MaybeLocal_739 result
     outside.v8.v8_Isolate_AllowJavascriptExecutionScope_end_AllowJavascriptExecutionScope allow_js
@@ -168,7 +170,7 @@ def serdes.SerializerContext.New (outside : Outside) (through : Through) (args :
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :175
   if (!t2) then
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :176
-    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 17683 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 17849 0)
     node.THROW_ERR_CONSTRUCT_CALL_REQUIRED_3 outside through env t3
     return ()
   let t4 : Ptr ← alloc size_of_node_serdes_SerializerContext -- :180
@@ -319,13 +321,13 @@ def serdes.SerializerContext.ThrowDataCloneError (outside : Outside) (through : 
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore get_data_clone_error -- :114
   let t12 : Bool ← outside.v8.v8_Value_IsFunction t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 17687 0)
+    let t13 : Bool ← load Bool (Ptr.to 17853 0)
     if !t13 then
-      store ((Ptr.to 17684 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17685 0)
-      store ((Ptr.to 17684 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17686 0)
-      store ((Ptr.to 17684 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17688 0)
-      store (Ptr.to 17687 0) true
-    node.Assert outside through (Ptr.to 17684 0)
+      store ((Ptr.to 17850 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17851 0)
+      store ((Ptr.to 17850 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17852 0)
+      store ((Ptr.to 17850 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17854 0)
+      store (Ptr.to 17853 0) true
+    node.Assert outside through (Ptr.to 17850 0)
     stop (.check "line 114")
   let error : Ptr ← alloc size_of_v8_Local_Value -- :115
   v8.Local_Value.Local_371 error
@@ -353,16 +355,16 @@ def serdes.SerializerContext.ThrowDataCloneError (outside : Outside) (through : 
 
 /-- `node::serdes::DeserializerContext::~DeserializerContext`, src/node_serdes.cc:73 -/
 def serdes.DeserializerContext.end_DeserializerContext (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2897)
-  store (this +ₚ 48) (Ptr.code 2898)
+  store this (Ptr.code 2936)
+  store (this +ₚ 48) (Ptr.code 2937)
   outside.v8.v8_ValueDeserializer_end_ValueDeserializer (this +ₚ at_serdes_DeserializerContext_deserializer) -- :73
   ValueDeserializer.Delegate.end_Delegate (this +ₚ 48)
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::serdes::SerializerContext::~SerializerContext`, src/node_serdes.cc:38 -/
 def serdes.SerializerContext.end_SerializerContext (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2899)
-  store (this +ₚ 48) (Ptr.code 2900)
+  store this (Ptr.code 2938)
+  store (this +ₚ 48) (Ptr.code 2939)
   outside.v8.v8_ValueSerializer_end_ValueSerializer (this +ₚ at_serdes_SerializerContext_serializer) -- :38
   ValueSerializer.Delegate.end_Delegate (this +ₚ 48)
   node.BaseObject.end_BaseObject outside through this

@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::LocalVector::begin`, deps/v8/include/v8-local-handle.h:636 -/
 def v8.LocalVector_Message.begin_636 (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_wrap_iter_41 -- :636
@@ -113,7 +115,7 @@ def v8.LocalVector_String.LocalVector_594 (this : Ptr) (unnamed' : Ptr) : M Unit
 /-- `v8::LocalVector::operator[]`, deps/v8/include/v8-local-handle.h:648 -/
 def v8.LocalVector_Name.operatorAt_648 (this : Ptr) (n : UInt64) : M Ptr := do
   let mut n' : UInt64 := n
-  let t1 : Ptr ← std.vector_LocalUnchecked_allocator.operatorAt_402_16 (this +ₚ at_v8_LocalVector_Name_backing) n' -- :648
+  let t1 : Ptr ← std.vector_LocalUnchecked_allocator.operatorAt_402_17 (this +ₚ at_v8_LocalVector_Name_backing) n' -- :648
   return t1
 
 /-- `v8::LocalVector::LocalVector`, deps/v8/include/v8-local-handle.h:627 -/
@@ -122,7 +124,7 @@ def v8.LocalVector_Name.LocalVector_627 (this : Ptr) (isolate : Ptr) (n : UInt64
   let mut n' : UInt64 := n
   let t1 : Ptr ← alloc size_of_std_allocator_LocalUnchecked_2
   v8.LocalVector_Name.make_allocator t1 isolate'
-  std.vector_LocalUnchecked_allocator.vector_154_15 (this +ₚ at_v8_LocalVector_Name_backing) n' t1
+  std.vector_LocalUnchecked_allocator.vector_154_16 (this +ₚ at_v8_LocalVector_Name_backing) n' t1
 
 /-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
 def v8.LocalVector_Value.emplace_back_2 (this : Ptr) (args : Ptr) : M Unit := do

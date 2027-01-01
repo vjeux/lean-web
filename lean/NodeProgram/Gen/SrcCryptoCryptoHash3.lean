@@ -32,6 +32,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Hash::OneShotDigest`, src/crypto/crypto_hash.cc:538 :545 -/
 def crypto.Hash.OneShotDigest.from_545 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) : M Unit := do
   let t28 : Ptr ← alloc size_of_v8_Local_Value -- :545
@@ -39,13 +41,13 @@ def crypto.Hash.OneShotDigest.from_545 (outside : Outside) (through : Through) (
   let t29 : Ptr ← v8.Local_Value.operatorMinusMore t28
   let t30 : Bool ← outside.v8.v8_Value_IsString t29
   if (!t30) then
-    let t31 : Bool ← load Bool (Ptr.to 4587 0)
+    let t31 : Bool ← load Bool (Ptr.to 4591 0)
     if !t31 then
-      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4585 0)
-      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4586 0)
-      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4587 0) true
-    node.Assert outside through (Ptr.to 4584 0)
+      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4589 0)
+      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4590 0)
+      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4591 0) true
+    node.Assert outside through (Ptr.to 4588 0)
     stop (.check "line 545")
   let t32 : Ptr ← alloc size_of_v8_Local_Value -- :546
   outside.v8.v8_FunctionCallbackInfo_operatorAt t32 args (5 : Int32)
@@ -60,13 +62,13 @@ def crypto.Hash.OneShotDigest.from_545 (outside : Outside) (through : Through) (
     t38 := t37
   let t39 : Bool := t38
   if (!t39) then
-    let t40 : Bool ← load Bool (Ptr.to 4591 0)
+    let t40 : Bool ← load Bool (Ptr.to 4595 0)
     if !t40 then
-      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4589 0)
-      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4590 0)
-      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4591 0) true
-    node.Assert outside through (Ptr.to 4588 0)
+      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4593 0)
+      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4594 0)
+      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4595 0) true
+    node.Assert outside through (Ptr.to 4592 0)
     stop (.check "line 546")
   let t41 : Ptr ← alloc size_of_v8_Local_Value -- :547
   outside.v8.v8_FunctionCallbackInfo_operatorAt t41 args (6 : Int32)
@@ -81,13 +83,13 @@ def crypto.Hash.OneShotDigest.from_545 (outside : Outside) (through : Through) (
     t47 := t46
   let t48 : Bool := t47
   if (!t48) then
-    let t49 : Bool ← load Bool (Ptr.to 4595 0)
+    let t49 : Bool ← load Bool (Ptr.to 4599 0)
     if !t49 then
-      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4593 0)
-      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4594 0)
-      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4595 0) true
-    node.Assert outside through (Ptr.to 4592 0)
+      store ((Ptr.to 4596 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4597 0)
+      store ((Ptr.to 4596 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4598 0)
+      store ((Ptr.to 4596 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4599 0) true
+    node.Assert outside through (Ptr.to 4596 0)
     stop (.check "line 547")
   let t50 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :549
   if (t50 == (7 : Int32)) then
@@ -108,52 +110,52 @@ def crypto.Hash.OneShotDigest (outside : Outside) (through : Through) (args : Pt
     t4 := (t3 == (9 : Int32))
   let t5 : Bool := t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 4569 0)
+    let t6 : Bool ← load Bool (Ptr.to 4573 0)
     if !t6 then
-      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4567 0)
-      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4568 0)
-      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4569 0) true
-    node.Assert outside through (Ptr.to 4566 0)
+      store ((Ptr.to 4570 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4571 0)
+      store ((Ptr.to 4570 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4572 0)
+      store ((Ptr.to 4570 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4573 0) true
+    node.Assert outside through (Ptr.to 4570 0)
     stop (.check "line 540")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :541
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsString t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 4573 0)
+    let t10 : Bool ← load Bool (Ptr.to 4577 0)
     if !t10 then
-      store ((Ptr.to 4571 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4572 0)
-      store ((Ptr.to 4571 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 4571 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4573 0) true
-    node.Assert outside through (Ptr.to 4571 0)
+      store ((Ptr.to 4575 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4576 0)
+      store ((Ptr.to 4575 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 4575 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4577 0) true
+    node.Assert outside through (Ptr.to 4575 0)
     stop (.check "line 541")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :542
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsInt32 t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 4576 0)
+    let t14 : Bool ← load Bool (Ptr.to 4580 0)
     if !t14 then
-      store ((Ptr.to 4574 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4575 0)
-      store ((Ptr.to 4574 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 4574 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4576 0) true
-    node.Assert outside through (Ptr.to 4574 0)
+      store ((Ptr.to 4578 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4579 0)
+      store ((Ptr.to 4578 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 4578 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4580 0) true
+    node.Assert outside through (Ptr.to 4578 0)
     stop (.check "line 542")
   let t15 : Ptr ← alloc size_of_v8_Local_Value -- :543
   outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (2 : Int32)
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
   let t17 : Bool ← outside.v8.v8_Value_IsObject t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 4579 0)
+    let t18 : Bool ← load Bool (Ptr.to 4583 0)
     if !t18 then
-      store ((Ptr.to 4577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4578 0)
-      store ((Ptr.to 4577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
-      store ((Ptr.to 4577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4579 0) true
-    node.Assert outside through (Ptr.to 4577 0)
+      store ((Ptr.to 4581 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4582 0)
+      store ((Ptr.to 4581 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3032 0)
+      store ((Ptr.to 4581 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4583 0) true
+    node.Assert outside through (Ptr.to 4581 0)
     stop (.check "line 543")
   let t19 : Ptr ← alloc size_of_v8_Local_Value -- :544
   outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (3 : Int32)
@@ -168,13 +170,13 @@ def crypto.Hash.OneShotDigest (outside : Outside) (through : Through) (args : Pt
     t25 := t24
   let t26 : Bool := t25
   if (!t26) then
-    let t27 : Bool ← load Bool (Ptr.to 4583 0)
+    let t27 : Bool ← load Bool (Ptr.to 4587 0)
     if !t27 then
-      store ((Ptr.to 4580 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4581 0)
-      store ((Ptr.to 4580 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4582 0)
-      store ((Ptr.to 4580 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
-      store (Ptr.to 4583 0) true
-    node.Assert outside through (Ptr.to 4580 0)
+      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4585 0)
+      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4586 0)
+      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4574 0)
+      store (Ptr.to 4587 0) true
+    node.Assert outside through (Ptr.to 4584 0)
     stop (.check "line 544")
   let from_545 : Unit ← crypto.Hash.OneShotDigest.from_545 outside through args env -- :545
   return from_545

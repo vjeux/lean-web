@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::is_trivially_destructible_v`, __type_traits/is_trivially_destructible.h:42 -/
 def std.is_trivially_destructible_v : M Bool := do
   let t1 : Bool ← std.integral_constant.value

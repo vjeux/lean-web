@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sqlite::SQLitePermissionVFS::SQLitePermissionVFS`, src/node_sqlite_vfs.cc:413 :423 -/
 def sqlite.SQLitePermissionVFS.SQLitePermissionVFS_413.from_423 (this : Ptr) : M Unit := do
   let t13 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_parent) -- :423
@@ -33,45 +35,45 @@ def sqlite.SQLitePermissionVFS.SQLitePermissionVFS_413.from_423 (this : Ptr) : M
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_zName) t22
   let t23 : Ptr := this -- :427
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_pAppData) t23
-  let t24 : Ptr := (Ptr.code 1862) -- :428
+  let t24 : Ptr := (Ptr.code 1895) -- :428
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xOpen) t24
-  let t25 : Ptr := (Ptr.code 1863) -- :429
+  let t25 : Ptr := (Ptr.code 1896) -- :429
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xDelete) t25
-  let t26 : Ptr := (Ptr.code 1864) -- :430
+  let t26 : Ptr := (Ptr.code 1897) -- :430
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xAccess) t26
-  let t27 : Ptr := (Ptr.code 1865) -- :431
+  let t27 : Ptr := (Ptr.code 1898) -- :431
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xFullPathname) t27
-  let t28 : Ptr := (Ptr.code 1866) -- :432
+  let t28 : Ptr := (Ptr.code 1899) -- :432
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xDlOpen) t28
-  let t29 : Ptr := (Ptr.code 1867) -- :433
+  let t29 : Ptr := (Ptr.code 1900) -- :433
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xDlError) t29
-  let t30 : Ptr := (Ptr.code 1868) -- :434
+  let t30 : Ptr := (Ptr.code 1901) -- :434
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xDlSym) t30
-  let t31 : Ptr := (Ptr.code 1869) -- :435
+  let t31 : Ptr := (Ptr.code 1902) -- :435
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xDlClose) t31
-  let t32 : Ptr := (Ptr.code 1870) -- :436
+  let t32 : Ptr := (Ptr.code 1903) -- :436
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xRandomness) t32
-  let t33 : Ptr := (Ptr.code 1871) -- :437
+  let t33 : Ptr := (Ptr.code 1904) -- :437
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xSleep) t33
-  let t34 : Ptr := (Ptr.code 1872) -- :438
+  let t34 : Ptr := (Ptr.code 1905) -- :438
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xCurrentTime) t34
-  let t35 : Ptr := (Ptr.code 1873) -- :439
+  let t35 : Ptr := (Ptr.code 1906) -- :439
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xGetLastError) t35
   let t36 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_parent) -- :440
   let t37 : Ptr ← load Ptr (t36 +ₚ at_sqlite3_vfs_xCurrentTimeInt64)
-  let t39 : Ptr := (if (t37 == Ptr.null) then Ptr.null else (Ptr.code 1874))
+  let t39 : Ptr := (if (t37 == Ptr.null) then Ptr.null else (Ptr.code 1907))
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xCurrentTimeInt64) t39
   let t40 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_parent) -- :443
   let t41 : Ptr ← load Ptr (t40 +ₚ at_sqlite3_vfs_xSetSystemCall)
-  let t43 : Ptr := (if (t41 == Ptr.null) then Ptr.null else (Ptr.code 1875))
+  let t43 : Ptr := (if (t41 == Ptr.null) then Ptr.null else (Ptr.code 1908))
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xSetSystemCall) t43
   let t44 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_parent) -- :445
   let t45 : Ptr ← load Ptr (t44 +ₚ at_sqlite3_vfs_xGetSystemCall)
-  let t47 : Ptr := (if (t45 == Ptr.null) then Ptr.null else (Ptr.code 1876))
+  let t47 : Ptr := (if (t45 == Ptr.null) then Ptr.null else (Ptr.code 1909))
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xGetSystemCall) t47
   let t48 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_parent) -- :447
   let t49 : Ptr ← load Ptr (t48 +ₚ at_sqlite3_vfs_xNextSystemCall)
-  let t51 : Ptr := (if (t49 == Ptr.null) then Ptr.null else (Ptr.code 1877))
+  let t51 : Ptr := (if (t49 == Ptr.null) then Ptr.null else (Ptr.code 1910))
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xNextSystemCall) t51
   return ()
 
@@ -159,7 +161,7 @@ def SQLitePermissionVFS.AllowsDatabase.lambda_521 (this : Ptr) (unnamed' : Ptr) 
 def sqlite.unnamed.CreateReadOnlyShmFilename (outside : Outside) (name : Ptr) : M Ptr := do
   let mut name' : Ptr := name
   let parameters : Ptr ← alloc 16 -- :51
-  store parameters (Ptr.to 18442 0)
+  store parameters (Ptr.to 18608 0)
   store (parameters +ₚ 8) (Ptr.to 136 0)
   let t1 : Ptr ← outside.sqlite.sqlite3_filename_database name' -- :52
   let t2 : Ptr ← outside.sqlite.sqlite3_filename_journal name'
@@ -210,7 +212,7 @@ def sqlite.SQLitePermissionVFS.Open.from_596 (outside : Outside) (through : Thro
   store (permission_file +ₚ at_unnamed_PermissionFile_can_write) t53
   let t54 : Bool := can_write_sidecar -- :610
   store (permission_file +ₚ at_unnamed_PermissionFile_can_write_sidecar) t54
-  let t55 : Ptr ← sqlite3_io_methods.operatorIs_854 (permission_file +ₚ at_unnamed_PermissionFile_methods) (Ptr.to 18429 0) -- :611
+  let t55 : Ptr ← sqlite3_io_methods.operatorIs_854 (permission_file +ₚ at_unnamed_PermissionFile_methods) (Ptr.to 18595 0) -- :611
   let t56 : Ptr ← load Ptr (real +ₚ at_sqlite3_file_pMethods) -- :612
   let t57 : Ptr ← std.min_3 ((permission_file +ₚ at_unnamed_PermissionFile_methods) +ₚ at_sqlite3_io_methods_iVersion) (t56 +ₚ at_sqlite3_io_methods_iVersion)
   let t58 : Int32 ← load Int32 t57

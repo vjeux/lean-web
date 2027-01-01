@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::LibuvMutexTraits::cond_signal`, src/node_mutex.h:172 -/
 def node.LibuvMutexTraits.cond_signal (outside : Outside) (cond : Ptr) : M Unit := do
   let mut cond' : Ptr := cond

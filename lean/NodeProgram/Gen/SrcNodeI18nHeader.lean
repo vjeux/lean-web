@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::i18n::ConverterDeleter::operator()`, src/node_i18n.h:57 -/
 def i18n.ConverterDeleter.operatorCall (outside : Outside) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
@@ -53,7 +55,7 @@ def i18n.ConverterObject.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::i18n::ConverterObject::MemoryInfoName`, src/node_i18n.h:92 -/
 def i18n.ConverterObject.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15714 0) -- :92
+  return (Ptr.to 15880 0) -- :92
 
 /-- `node::i18n::ConverterObject::MemoryInfo`, src/node_i18n.h:91 -/
 def i18n.ConverterObject.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

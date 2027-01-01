@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::pair::pair`, __utility/pair.h:79 -/
 def std.pair_string_int.pair_79 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_2) (T2 := Std.Element.plain 4 "Int32") (second := 32) this a0
@@ -127,16 +129,28 @@ def std.pair.pair_80_9 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := d
   Std.Pair.ofMoved (T1 := Std.Element.plain 8 "Ptr") (T2 := element_std_shared_ptr_PerIsolatePlatformData through) (second := 8) this a0
 
 /-- `std::pair::~pair`, __utility/pair.h:63 -/
+def std.pair_string_function.end_pair (through : Through) (this : Ptr) : M Unit := do
+  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_62) (T2 := element_std_function through) (second := 32) this
+
+/-- `std::pair::pair`, __utility/pair.h:79 -/
+def std.pair_string_function.pair_79 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_62) (T2 := element_std_function through) (second := 32) this a0
+
+/-- `std::pair::pair`, __utility/pair.h:80 -/
+def std.pair_string_function.pair_80 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_62) (T2 := element_std_function through) (second := 32) this a0
+
+/-- `std::pair::~pair`, __utility/pair.h:63 -/
 def std.pair_unsigned_int_function.end_pair (through : Through) (this : Ptr) : M Unit := do
-  Std.Pair.finish (T1 := Std.Element.plain 4 "UInt32") (T2 := element_std_function through) (second := 8) this
+  Std.Pair.finish (T1 := Std.Element.plain 4 "UInt32") (T2 := element_std_function_2 through) (second := 8) this
 
 /-- `std::pair::pair`, __utility/pair.h:79 -/
 def std.pair_unsigned_int_function.pair_79 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofPair (T1 := Std.Element.plain 4 "UInt32") (T2 := element_std_function through) (second := 8) this a0
+  Std.Pair.ofPair (T1 := Std.Element.plain 4 "UInt32") (T2 := element_std_function_2 through) (second := 8) this a0
 
 /-- `std::pair::pair`, __utility/pair.h:80 -/
 def std.pair_unsigned_int_function.pair_80 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofMoved (T1 := Std.Element.plain 4 "UInt32") (T2 := element_std_function through) (second := 8) this a0
+  Std.Pair.ofMoved (T1 := Std.Element.plain 4 "UInt32") (T2 := element_std_function_2 through) (second := 8) this a0
 
 /-- `std::make_pair`, __utility/pair.h:536 -/
 def std.make_pair (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
@@ -144,42 +158,42 @@ def std.make_pair (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
 
 /-- `std::pair::~pair`, __utility/pair.h:63 -/
 def std.pair_string_string.end_pair_6 (this : Ptr) : M Unit := do
-  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_110) (T2 := element_std_basic_string_char_char_traits_allocator_110) (second := 32) this
+  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_112) (T2 := element_std_basic_string_char_char_traits_allocator_112) (second := 32) this
 
 /-- `std::pair::pair`, __utility/pair.h:79 -/
 def std.pair_string_string.pair_79_6 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_110) (T2 := element_std_basic_string_char_char_traits_allocator_110) (second := 32) this a0
+  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_112) (T2 := element_std_basic_string_char_char_traits_allocator_112) (second := 32) this a0
 
 /-- `std::pair::pair`, __utility/pair.h:80 -/
 def std.pair_string_string.pair_80_6 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_110) (T2 := element_std_basic_string_char_char_traits_allocator_110) (second := 32) this a0
+  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_112) (T2 := element_std_basic_string_char_char_traits_allocator_112) (second := 32) this a0
 
 /-- `std::pair::pair`, __utility/pair.h:158 -/
 def std.pair_string_string.pair_158_7 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Pair.ofBoth (second := 32) (make_first := fun p => Std.made_306 p a0 a1) (make_second := fun p => Std.made_307 p a0 a1) this
+  Std.Pair.ofBoth (second := 32) (make_first := fun p => Std.made_314 p a0 a1) (make_second := fun p => Std.made_315 p a0 a1) this
 
 /-- `std::pair::pair`, __utility/pair.h:79 -/
-def std.pair_BuiltinSourceType_vector.pair_79_116 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofPair (T1 := Std.Element.plain 4 "Int32") (T2 := element_std_vector_string_allocator_116) (second := 8) this a0
+def std.pair_BuiltinSourceType_vector.pair_79_118 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Pair.ofPair (T1 := Std.Element.plain 4 "Int32") (T2 := element_std_vector_string_allocator_118) (second := 8) this a0
 
 /-- `std::pair::pair`, __utility/pair.h:80 -/
-def std.pair_BuiltinSourceType_vector.pair_80_116 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofMoved (T1 := Std.Element.plain 4 "Int32") (T2 := element_std_vector_string_allocator_116) (second := 8) this a0
+def std.pair_BuiltinSourceType_vector.pair_80_118 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Pair.ofMoved (T1 := Std.Element.plain 4 "Int32") (T2 := element_std_vector_string_allocator_118) (second := 8) this a0
 
 /-- `std::pair::~pair`, __utility/pair.h:63 -/
-def std.pair_BuiltinSourceType_vector.end_pair_116 (this : Ptr) : M Unit := do
-  Std.Pair.finish (T1 := Std.Element.plain 4 "Int32") (T2 := element_std_vector_string_allocator_116) (second := 8) this
+def std.pair_BuiltinSourceType_vector.end_pair_118 (this : Ptr) : M Unit := do
+  Std.Pair.finish (T1 := Std.Element.plain 4 "Int32") (T2 := element_std_vector_string_allocator_118) (second := 8) this
 
 /-- `std::pair::pair`, __utility/pair.h:79 -/
 def std.pair_string_string.pair_79_7 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_120) (T2 := element_std_basic_string_char_char_traits_allocator_120) (second := 32) this a0
+  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_122) (T2 := element_std_basic_string_char_char_traits_allocator_122) (second := 32) this a0
 
 /-- `std::pair::pair`, __utility/pair.h:80 -/
 def std.pair_string_string.pair_80_7 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_120) (T2 := element_std_basic_string_char_char_traits_allocator_120) (second := 32) this a0
+  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_122) (T2 := element_std_basic_string_char_char_traits_allocator_122) (second := 32) this a0
 
 /-- `std::pair::~pair`, __utility/pair.h:63 -/
 def std.pair_string_string.end_pair_7 (this : Ptr) : M Unit := do
-  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_120) (T2 := element_std_basic_string_char_char_traits_allocator_120) (second := 32) this
+  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_122) (T2 := element_std_basic_string_char_char_traits_allocator_122) (second := 32) this
 
 end NodeProgram.Gen

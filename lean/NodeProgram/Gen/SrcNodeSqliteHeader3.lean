@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sqlite::CallbackDepthGuard::CallbackDepthGuard`, src/node_sqlite.h:563 -/
 def sqlite.CallbackDepthGuard.CallbackDepthGuard_563 (outside : Outside) (through : Through) (this : Ptr) (db : Ptr) : M Unit := do
   let mut db' : Ptr := db

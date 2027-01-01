@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Environment::CloseHandle`, src/env-inl.h:249 -/
 def node.Environment.CloseHandle (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) (callback : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
@@ -54,6 +56,84 @@ def node.Environment.CloseHandle_2 (outside : Outside) (through : Through) (this
   let t7 : Ptr ← alloc size_of_node_Environment_CloseHandle -- :262
   let t8 : Ptr ← Environment.CloseHandle.operator_void_CallStarCalluv_handle_s_Star_2 t7
   uv_close outside through handle'2 t8
+
+/-- `node::Environment::bytes_read_string`, src/env-inl.h:908 -/
+def node.Environment.bytes_read_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.bytes_read_string result t1
+  return ()
+
+/-- `node::Environment::bytes_written_string`, src/env-inl.h:908 -/
+def node.Environment.bytes_written_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.bytes_written_string result t1
+  return ()
+
+/-- `node::Environment::frames_received_string`, src/env-inl.h:908 -/
+def node.Environment.frames_received_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.frames_received_string result t1
+  return ()
+
+/-- `node::Environment::time_to_first_byte_sent_string`, src/env-inl.h:908 -/
+def node.Environment.time_to_first_byte_sent_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.time_to_first_byte_sent_string result t1
+  return ()
+
+/-- `node::Environment::time_to_first_byte_string`, src/env-inl.h:908 -/
+def node.Environment.time_to_first_byte_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.time_to_first_byte_string result t1
+  return ()
+
+/-- `node::Environment::time_to_first_header_string`, src/env-inl.h:908 -/
+def node.Environment.time_to_first_header_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.time_to_first_header_string result t1
+  return ()
+
+/-- `node::Environment::id_string`, src/env-inl.h:908 -/
+def node.Environment.id_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.id_string result t1
+  return ()
+
+/-- `node::Environment::bytes_parsed_string`, src/env-inl.h:908 -/
+def node.Environment.bytes_parsed_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.bytes_parsed_string result t1
+  return ()
+
+/-- `node::Environment::parse_error_string`, src/env-inl.h:908 -/
+def node.Environment.parse_error_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.parse_error_string result t1
+  return ()
+
+/-- `node::IsolateData::lock_holder_constructor_template`, src/env-inl.h:876 -/
+def node.IsolateData.lock_holder_constructor_template (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate) -- :876
+  v8.Eternal_FunctionTemplate.Get result (this +ₚ at_node_IsolateData_lock_holder_constructor_template) t1
+  return ()
+
+/-- `node::Environment::exclusive_string`, src/env-inl.h:908 -/
+def node.Environment.exclusive_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.exclusive_string result t1
+  return ()
+
+/-- `node::Environment::shared_string`, src/env-inl.h:908 -/
+def node.Environment.shared_string (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.isolate_data this -- :908
+  node.IsolateData.shared_string result t1
+  return ()
+
+/-- `node::IsolateData::lock_info_template`, src/env-inl.h:876 -/
+def node.IsolateData.lock_info_template (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate) -- :876
+  v8.Eternal_DictionaryTemplate.Get result (this +ₚ at_node_IsolateData_lock_info_template) t1
+  return ()
 
 /-- `node::Environment::lock_info_template`, src/env-inl.h:945 -/
 def node.Environment.lock_info_template (result : Ptr) (this : Ptr) : M Unit := do
@@ -1504,8 +1584,8 @@ def node.Environment.set_cpu_usage_template (outside : Outside) (through : Throu
 def node.Environment.add_sub_worker_context (this : Ptr) (context : Ptr) : M Unit := do
   let at_context : Ptr ← alloc 8
   store at_context context
-  let t1 : Ptr ← alloc size_of_std_pair_43 -- :733
-  std.unordered_set.insert_778_8 t1 (this +ₚ at_node_Environment_sub_worker_contexts) at_context
+  let t1 : Ptr ← alloc size_of_std_pair_44 -- :733
+  std.unordered_set.insert_778_9 t1 (this +ₚ at_node_Environment_sub_worker_contexts) at_context
 
 /-- `node::Environment::thread_id_string`, src/env-inl.h:908 -/
 def node.Environment.thread_id_string (result : Ptr) (this : Ptr) : M Unit := do

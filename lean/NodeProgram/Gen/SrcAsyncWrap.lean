@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncWrap::EmitDestroy::::(lambda at ../src/async_wrap.cc:610:27)`, src/async_wrap.cc:610 -/
 def AsyncWrap.EmitDestroy.lambda_610 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   pure ()

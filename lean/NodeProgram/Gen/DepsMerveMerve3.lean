@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::::operator()`, deps/merve/merve.cpp:20 :24 -/
 def lexer.operatorCall_7.loop_24 (result : Ptr) (i'2₀ : Int32) : M Int32 := do
   let mut i'2 : Int32 := i'2₀

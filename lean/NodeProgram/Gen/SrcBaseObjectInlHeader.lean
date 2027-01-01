@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObject::has_pointer_data`, src/base_object-inl.h:147 -/
 def node.BaseObject.has_pointer_data (this : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_BaseObject_pointer_data) -- :148

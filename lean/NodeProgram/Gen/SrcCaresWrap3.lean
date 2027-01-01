@@ -49,14 +49,16 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::cares_wrap::GetNameInfoReqWrap::GetNameInfoReqWrap`, src/cares_wrap.cc:871 -/
 def cares_wrap.GetNameInfoReqWrap.GetNameInfoReqWrap_871 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (req_wrap_obj : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.ReqWrap_uv_getnameinfo_s.ReqWrap_18 outside through this env' t1 node.AsyncWrap.PROVIDER_GETNAMEINFOREQWRAP
-  store this (Ptr.code 2481)
-  store (this +ₚ 72) (Ptr.code 2482)
+  store this (Ptr.code 2514)
+  store (this +ₚ 72) (Ptr.code 2515)
 
 /-- `node::cares_wrap::GetAddrInfoReqWrap::GetAddrInfoReqWrap`, src/cares_wrap.cc:865 -/
 def cares_wrap.GetAddrInfoReqWrap.GetAddrInfoReqWrap_865 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (req_wrap_obj : Ptr) (order : UInt8) : M Unit := do
@@ -65,8 +67,8 @@ def cares_wrap.GetAddrInfoReqWrap.GetAddrInfoReqWrap_865 (outside : Outside) (th
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.ReqWrap_uv_getaddrinfo_s.ReqWrap_18 outside through this env' t1 node.AsyncWrap.PROVIDER_GETADDRINFOREQWRAP
-  store this (Ptr.code 2483)
-  store (this +ₚ 72) (Ptr.code 2484)
+  store this (Ptr.code 2516)
+  store (this +ₚ 72) (Ptr.code 2517)
   store (this +ₚ at_cares_wrap_GetAddrInfoReqWrap_order) order'
 
 /-- `node::cares_wrap::(anonymous namespace)::AfterGetNameInfo`, src/cares_wrap.cc:1908 -/
@@ -103,22 +105,22 @@ def cares_wrap.unnamed.AfterGetNameInfo (outside : Outside) (through : Through) 
   v8.Local_Value.Local_380 (argv +ₚ 16) t10
   if (status' == (0 : Int32)) then -- :1925
     cares_wrap.unnamed.AfterGetNameInfo.part_1927 outside hostname' service' env argv -- :1927
-  let t24 : Bool ← load Bool (Ptr.to 1959 0) -- :1933
+  let t24 : Bool ← load Bool (Ptr.to 1963 0) -- :1933
   if !t24 then
-    std.atomic_long.atomic_241 (Ptr.to 1958 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1959 0) true
+    std.atomic_long.atomic_241 (Ptr.to 1962 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 1963 0) true
   let mut trace_event_unique_category_group_enabled1936 : Ptr := (default : Ptr)
   let t25 : UInt32 ← std.memory_order_seq_cst_6
-  let t26 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1958 0) t25
+  let t26 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1962 0) t25
   let t27 : Ptr := (pointerOf (cast UInt64 t26))
   trace_event_unique_category_group_enabled1936 := t27
   if (!(trace_event_unique_category_group_enabled1936 != Ptr.null)) then
-    let t28 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t28 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t29 : Ptr := t28
     trace_event_unique_category_group_enabled1936 := t29
     let t30 : UInt64 ← numberOf trace_event_unique_category_group_enabled1936
     let t31 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1958 0) (cast Int64 t30) t31
+    std.atomic_base_long_0.store__57 (Ptr.to 1962 0) (cast Int64 t30) t31
   let t32 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1936
   if (isTrue ((cast Int32 t32) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -135,7 +137,7 @@ def cares_wrap.unnamed.AfterGetNameInfo (outside : Outside) (through : Through) 
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t39 hostname'
     let t40 : Ptr ← alloc size_of_node_tracing_TraceStringWithCopy
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t40 service'
-    let t41 : UInt64 ← node.tracing.AddTraceEvent_5 through (101 : Int8) trace_event_unique_category_group_enabled1936 (Ptr.to 1922 0) t35 t36 t37 t38 (Ptr.to 1947 0) t39 (Ptr.to 1960 0) t40
+    let t41 : UInt64 ← node.tracing.AddTraceEvent_5 through (101 : Int8) trace_event_unique_category_group_enabled1936 (Ptr.to 1926 0) t35 t36 t37 t38 (Ptr.to 1951 0) t39 (Ptr.to 1964 0) t40
   let t42 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1939
   let t43 : Ptr ← node.BaseObjectPtrImpl_GetNameInfoReqWrap_0.operatorMinusMore req_wrap
   let t44 : Ptr ← alloc size_of_v8_Local_String
@@ -149,22 +151,22 @@ def cares_wrap.unnamed.AfterGetNameInfo (outside : Outside) (through : Through) 
 
 /-- `node::cares_wrap::(anonymous namespace)::AfterGetAddrInfo`, src/cares_wrap.cc:1823 :1895 -/
 def cares_wrap.unnamed.AfterGetAddrInfo.from_1895 (outside : Outside) (through : Through) (cleanup : Ptr) (req_wrap : Ptr) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (argv : Ptr) (n : Ptr) (order : Ptr) : M Unit := do
-  let t46 : Bool ← load Bool (Ptr.to 1967 0) -- :1895
+  let t46 : Bool ← load Bool (Ptr.to 1971 0) -- :1895
   if !t46 then
-    std.atomic_long.atomic_241 (Ptr.to 1966 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1967 0) true
+    std.atomic_long.atomic_241 (Ptr.to 1970 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 1971 0) true
   let mut trace_event_unique_category_group_enabled1901 : Ptr := (default : Ptr)
   let t47 : UInt32 ← std.memory_order_seq_cst_6
-  let t48 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1966 0) t47
+  let t48 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1970 0) t47
   let t49 : Ptr := (pointerOf (cast UInt64 t48))
   trace_event_unique_category_group_enabled1901 := t49
   if (!(trace_event_unique_category_group_enabled1901 != Ptr.null)) then
-    let t50 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t50 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t51 : Ptr := t50
     trace_event_unique_category_group_enabled1901 := t51
     let t52 : UInt64 ← numberOf trace_event_unique_category_group_enabled1901
     let t53 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1966 0) (cast Int64 t52) t53
+    std.atomic_base_long_0.store__57 (Ptr.to 1970 0) (cast Int64 t52) t53
   let t54 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1901
   if (isTrue ((cast Int32 t54) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -177,7 +179,7 @@ def cares_wrap.unnamed.AfterGetAddrInfo.from_1895 (outside : Outside) (through :
     let t58 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t59 : UInt64 ← node.tracing.kNoId_3
     let t60 : UInt32 ← load UInt32 trace_event_flags
-    let t61 : UInt64 ← node.tracing.AddTraceEvent_6 through (101 : Int8) trace_event_unique_category_group_enabled1901 (Ptr.to 1946 0) t57 t58 t59 t60 (Ptr.to 1968 0) n (Ptr.to 122 0) order
+    let t61 : UInt64 ← node.tracing.AddTraceEvent_6 through (101 : Int8) trace_event_unique_category_group_enabled1901 (Ptr.to 1950 0) t57 t58 t59 t60 (Ptr.to 1972 0) n (Ptr.to 122 0) order
   let t62 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1904
   let t63 : Ptr ← node.BaseObjectPtrImpl_GetAddrInfoReqWrap_0.operatorMinusMore req_wrap
   let t64 : Ptr ← alloc size_of_v8_Local_String
@@ -257,7 +259,7 @@ def cares_wrap.unnamed.ParseCaaReply (outside : Outside) (through : Through) (re
     let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :378
     let t4 : Ptr ← node.Environment.isolate env'
     let t5 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t5 (Ptr.to 2132 0)
+    v8.MemorySpan_string_view.MemorySpan_117_5 t5 (Ptr.to 2136 0)
     outside.v8.v8_DictionaryTemplate_New t3 t4 t5
     let t6 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
     let t7 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :379
@@ -306,16 +308,16 @@ def cares_wrap.unnamed.ParseCaaReply (outside : Outside) (through : Through) (re
 def cares_wrap.unnamed.GetAnswerCountForTTLBuffer (buf : Ptr) (len : Int32) : M Int32 := do
   let mut buf' : Ptr := buf
   let mut len' : Int32 := len
-  let t1 : Int32 ← load Int32 (Ptr.to 2143 0) -- :215
+  let t1 : Int32 ← load Int32 (Ptr.to 2147 0) -- :215
   let t2 : Int32 ← add t1 (1 : Int32)
   if (decide (len' ≤ t2)) then
-    let t3 : Int32 ← load Int32 (Ptr.to 2144 0) -- :216
+    let t3 : Int32 ← load Int32 (Ptr.to 2148 0) -- :216
     return t3
-  let t4 : Int32 ← load Int32 (Ptr.to 2143 0) -- :219
+  let t4 : Int32 ← load Int32 (Ptr.to 2147 0) -- :219
   let t5 : Ptr ← forward buf' (toInt t4) 1
   let t6 : UInt8 ← load UInt8 t5
   let t7 : Int32 ← shiftLeft (cast Int32 t6) (8 : Int32)
-  let t8 : Int32 ← load Int32 (Ptr.to 2143 0)
+  let t8 : Int32 ← load Int32 (Ptr.to 2147 0)
   let t9 : Int32 ← add t8 (1 : Int32)
   let t10 : Ptr ← forward buf' (toInt t9) 1
   let t11 : UInt8 ← load UInt8 t10
@@ -457,13 +459,13 @@ def cares_wrap.AnyTraits.Parse.loop_1157 (outside : Outside) (through : Through)
 def cares_wrap.AnyTraits.Parse.part_1139 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (ret : Ptr) (addrttls : Ptr) (naddrttls : Ptr) (a_count : UInt32) : M (Option Unit) := do
   let t26 : Int32 ← load Int32 naddrttls -- :1139
   if (!((cast UInt32 t26) == a_count)) then
-    let t27 : Bool ← load Bool (Ptr.to 2078 0)
+    let t27 : Bool ← load Bool (Ptr.to 2082 0)
     if !t27 then
-      store ((Ptr.to 2075 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2076 0)
-      store ((Ptr.to 2075 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2077 0)
-      store ((Ptr.to 2075 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2079 0)
-      store (Ptr.to 2078 0) true
-    node.Assert outside through (Ptr.to 2075 0)
+      store ((Ptr.to 2079 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2080 0)
+      store ((Ptr.to 2079 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2081 0)
+      store ((Ptr.to 2079 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2083 0)
+      store (Ptr.to 2082 0) true
+    node.Assert outside through (Ptr.to 2079 0)
     stop (.check "line 1139")
   let tmpl : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1141
   node.Environment.a_record_template tmpl env
@@ -472,7 +474,7 @@ def cares_wrap.AnyTraits.Parse.part_1139 (outside : Outside) (through : Through)
     let t29 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1148
     let t30 : Ptr ← node.Environment.isolate env
     let t31 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_6 t31 (Ptr.to 2080 0)
+    v8.MemorySpan_string_view.MemorySpan_117_6 t31 (Ptr.to 2084 0)
     outside.v8.v8_DictionaryTemplate_New t29 t30 t31
     let t32 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t29
     let t33 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1149
@@ -578,7 +580,7 @@ def cares_wrap.AnyTraits.Parse.part_1172 (outside : Outside) (through : Through)
     let t75 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1179
     let t76 : Ptr ← node.Environment.isolate env
     let t77 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t77 (Ptr.to 2081 0)
+    v8.MemorySpan_string_view.MemorySpan_117_5 t77 (Ptr.to 2085 0)
     outside.v8.v8_DictionaryTemplate_New t75 t76 t77
     let t78 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl' t75
     let t79 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1180
@@ -1181,13 +1183,13 @@ def cares_wrap.unnamed.ParseSoaReply (outside : Outside) (through : Through) (re
 
 /-- `node::cares_wrap::ChannelWrap::~ChannelWrap`, src/cares_wrap.cc:966 -/
 def cares_wrap.ChannelWrap.end_ChannelWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2480)
+  store this (Ptr.code 2513)
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_ChannelWrap_channel) -- :967
   outside.cares.ares_destroy t1
   let t2 : Bool ← load Bool (this +ₚ at_cares_wrap_ChannelWrap_library_inited) -- :969
   if t2 then
     let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :970
-    MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 1813 0)
+    MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 1817 0)
     outside.cares.ares_library_cleanup -- :972
     MutexBase.ScopedLock.end_ScopedLock outside lock
   cares_wrap.ChannelWrap.CloseTimer outside through this -- :975
@@ -1226,7 +1228,7 @@ def cares_wrap.ChannelWrap.StartTimer (through : Through) (this : Ptr) : M Unit 
 def cares_wrap.NodeAresTask.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_NodeAresTask_channel) -- :886
-  node.MemoryTracker.TrackField_128 outside through tracker' (Ptr.to 2098 0) t1 Ptr.null
+  node.MemoryTracker.TrackField_128 outside through tracker' (Ptr.to 2102 0) t1 Ptr.null
 
 /-- `node::cares_wrap::ChannelWrap::AresTimeout`, src/cares_wrap.cc:878 -/
 def cares_wrap.ChannelWrap.AresTimeout (outside : Outside) (through : Through) (handle' : Ptr) : M Unit := do
@@ -1235,13 +1237,13 @@ def cares_wrap.ChannelWrap.AresTimeout (outside : Outside) (through : Through) (
   let mut channel : Ptr := t1
   let t2 : Ptr ← cares_wrap.ChannelWrap.timer_handle channel -- :880
   if (!(t2 == handle'2)) then
-    let t3 : Bool ← load Bool (Ptr.to 2102 0)
+    let t3 : Bool ← load Bool (Ptr.to 2106 0)
     if !t3 then
-      store ((Ptr.to 2099 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2100 0)
-      store ((Ptr.to 2099 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2101 0)
-      store ((Ptr.to 2099 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2103 0)
-      store (Ptr.to 2102 0) true
-    node.Assert outside through (Ptr.to 2099 0)
+      store ((Ptr.to 2103 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2104 0)
+      store ((Ptr.to 2103 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2105 0)
+      store ((Ptr.to 2103 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2107 0)
+      store (Ptr.to 2106 0) true
+    node.Assert outside through (Ptr.to 2103 0)
     stop (.check "line 880")
   let t4 : Ptr ← cares_wrap.ChannelWrap.cares_channel channel -- :881
   let t5 : Int32 ← negate (1 : Int32)
@@ -1258,7 +1260,7 @@ def cares_wrap.ChannelWrap.ChannelWrap_832 (outside : Outside) (through : Throug
   v8.Local_Object.Local_360 t1 object
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_DNSCHANNEL t2
-  store this (Ptr.code 2480)
+  store this (Ptr.code 2513)
   store (this +ₚ at_cares_wrap_ChannelWrap_timer_handle) Ptr.null
   store (this +ₚ at_cares_wrap_ChannelWrap_channel) Ptr.null
   store (this +ₚ at_cares_wrap_ChannelWrap_query_last_ok) true
@@ -1278,8 +1280,8 @@ def cares_wrap.ChannelWrap.MemoryInfo (outside : Outside) (through : Through) (t
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_ChannelWrap_timer_handle) -- :847
   if (t1 != Ptr.null) then
     let t2 : Ptr ← load Ptr (this +ₚ at_cares_wrap_ChannelWrap_timer_handle) -- :848
-    node.MemoryTracker.TrackField_280 through tracker' (Ptr.to 2124 0) t2 Ptr.null
-  node.MemoryTracker.TrackField_169 outside through tracker' (Ptr.to 2125 0) (this +ₚ at_cares_wrap_ChannelWrap_task_list) (Ptr.to 2126 0) Ptr.null true -- :849
+    node.MemoryTracker.TrackField_280 through tracker' (Ptr.to 2128 0) t2 Ptr.null
+  node.MemoryTracker.TrackField_169 outside through tracker' (Ptr.to 2129 0) (this +ₚ at_cares_wrap_ChannelWrap_task_list) (Ptr.to 2130 0) Ptr.null true -- :849
 
 /-- `node::cares_wrap::(anonymous namespace)::ares_poll_close_cb`, src/cares_wrap.cc:118 -/
 def cares_wrap.unnamed.ares_poll_close_cb (through : Through) (watcher : Ptr) : M Unit := do

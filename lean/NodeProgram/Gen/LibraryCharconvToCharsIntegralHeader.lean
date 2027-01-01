@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::to_chars`, __charconv/to_chars_integral.h:307 -/
 def std.to_chars_2 (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Int32) : M Unit := do
   Std.Digits.toChars result a0 a1 a2

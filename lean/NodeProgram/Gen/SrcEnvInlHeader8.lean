@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Environment::ForEachRealm`, src/env-inl.h:780 -/
 def node.Environment.ForEachRealm (outside : Outside) (through : Through) (this : Ptr) (iterator' : Ptr) : M Unit := do
   let t1 : Ptr ← node.Environment.principal_realm this -- :782
@@ -36,7 +38,7 @@ def node.Environment.CloseHandle_3 (outside : Outside) (through : Through) (this
   let t4 : Ptr ← alloc size_of_node_Environment_CloseHandle_CloseData -- :261
   store (t4 +ₚ at_CloseHandle_CloseData_env) this
   ClosePerEnvHandles.operatorCall.lambda_1477 (t4 +ₚ at_CloseHandle_CloseData_callback) callback
-  let t5 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
+  let t5 : Ptr ← loadKept (handle'2 +ₚ at_uv_handle_s_data)
   store (t4 +ₚ at_CloseHandle_CloseData_original_data) t5
   let t6 : Ptr := t4
   store (handle'2 +ₚ at_uv_handle_s_data) t6

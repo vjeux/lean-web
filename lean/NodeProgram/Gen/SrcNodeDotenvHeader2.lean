@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Dotenv::~Dotenv`, src/node_dotenv.h:26 -/
 def node.Dotenv.end_Dotenv (this : Ptr) : M Unit := do
   std.map.end_map (this +ₚ at_node_Dotenv_store) -- :26

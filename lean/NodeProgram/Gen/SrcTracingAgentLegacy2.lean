@@ -30,10 +30,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::LegacyTracingAgent::LegacyTracingAgent`, src/tracing/agent_legacy.cc:79 -/
 def tracing.LegacyTracingAgent.LegacyTracingAgent_79 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   tracing.Agent.Agent_30 this
-  store this (Ptr.code 3026)
+  store this (Ptr.code 3065)
   store (this +ₚ at_tracing_LegacyTracingAgent_started) false
   store (this +ₚ at_tracing_LegacyTracingAgent_next_writer_id) (1 : Int32)
   std.unordered_map.unordered_map_1100 (this +ₚ at_tracing_LegacyTracingAgent_categories)
@@ -47,16 +49,16 @@ def tracing.LegacyTracingAgent.LegacyTracingAgent_79 (outside : Outside) (throug
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_tracing_LegacyTracingAgent_metadata_events_mutex)
   std.list_string_allocator.list_695 (this +ₚ at_tracing_LegacyTracingAgent_metadata_events)
   tracing.AgentWriterHandle.AgentWriterHandle_67 (this +ₚ at_tracing_LegacyTracingAgent_tracing_file_writer)
-  std.unique_ptr.unique_ptr_196_51 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
+  std.unique_ptr.unique_ptr_196_52 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller) -- :81
   outside.v8.v8_platform_tracing_TracingController_Initialize t2 Ptr.null
-  let t3 : Ptr ← alloc size_of_std_unique_ptr_174 -- :83
+  let t3 : Ptr ← alloc size_of_std_unique_ptr_179 -- :83
   let t4 : Ptr ← alloc 8
   let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller)
   store t4 t5
-  std.make_unique_162 t3 t4
+  std.make_unique_166 t3 t4
   let t6 : Ptr ← std.unique_ptr.operatorIs_239_40 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer) t3
-  std.unique_ptr.end_unique_ptr_231 through t3
+  std.unique_ptr.end_unique_ptr_234 through t3
   let t7 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller) -- :85
   let t8 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
   through.virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE t7 t8
@@ -67,25 +69,25 @@ def tracing.LegacyTracingAgent.LegacyTracingAgent_79 (outside : Outside) (throug
   tracing.AgentWriterHandle.end_AgentWriterHandle through t9
   let t12 : Int32 ← uv_loop_init outside through (this +ₚ at_tracing_LegacyTracingAgent_tracing_loop) -- :88
   if (!(t12 == (0 : Int32))) then
-    let t13 : Bool ← load Bool (Ptr.to 21981 0)
+    let t13 : Bool ← load Bool (Ptr.to 22145 0)
     if !t13 then
-      store ((Ptr.to 21978 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21979 0)
-      store ((Ptr.to 21978 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21980 0)
-      store ((Ptr.to 21978 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21982 0)
-      store (Ptr.to 21981 0) true
-    node.Assert outside through (Ptr.to 21978 0)
+      store ((Ptr.to 22142 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22143 0)
+      store ((Ptr.to 22142 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22144 0)
+      store ((Ptr.to 22142 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22146 0)
+      store (Ptr.to 22145 0) true
+    node.Assert outside through (Ptr.to 22142 0)
     stop (.check "line 88")
   let t14 : Ptr ← alloc size_of_node_tracing_LegacyTracingAgent_LegacyTracingAgent -- :89
   let t15 : Ptr ← LegacyTracingAgent.LegacyTracingAgent.operator_void_CallStarCalluv_async_s_Star t14
   let t16 : Int32 ← uv_async_init outside through (this +ₚ at_tracing_LegacyTracingAgent_tracing_loop) (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_async) t15
   if (!(t16 == (0 : Int32))) then
-    let t17 : Bool ← load Bool (Ptr.to 21986 0)
+    let t17 : Bool ← load Bool (Ptr.to 22150 0)
     if !t17 then
-      store ((Ptr.to 21983 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21984 0)
-      store ((Ptr.to 21983 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21985 0)
-      store ((Ptr.to 21983 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21982 0)
-      store (Ptr.to 21986 0) true
-    node.Assert outside through (Ptr.to 21983 0)
+      store ((Ptr.to 22147 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22148 0)
+      store ((Ptr.to 22147 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22149 0)
+      store ((Ptr.to 22147 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22146 0)
+      store (Ptr.to 22150 0) true
+    node.Assert outside through (Ptr.to 22147 0)
     stop (.check "line 89")
   uv_unref (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_async) -- :98
 
@@ -106,7 +108,7 @@ def tracing.TracingController.AddMetadataEvent (outside : Outside) (through : Th
   let mut arg_values' : Ptr := arg_values
   let mut convertable_values' : Ptr := convertable_values
   let mut flags' : UInt32 := flags
-  let trace_event : Ptr ← alloc size_of_std_unique_ptr_172 -- :298
+  let trace_event : Ptr ← alloc size_of_std_unique_ptr_177 -- :298
   let t1 : Ptr ← alloc size_of_v8_platform_tracing_TraceObject
   tracing.TraceObject.TraceObject_49 through t1
   std.unique_ptr.unique_ptr_202_74 outside trace_event t1
@@ -119,11 +121,11 @@ def tracing.TracingController.AddMetadataEvent (outside : Outside) (through : Th
   let t7 : Ptr ← tracing.Agent.GetInstance -- :313
   let mut node_agent : Ptr := t7
   if (node_agent != Ptr.null) then -- :315
-    let t8 : Ptr ← alloc size_of_std_unique_ptr_172 -- :316
+    let t8 : Ptr ← alloc size_of_std_unique_ptr_177 -- :316
     std.unique_ptr.unique_ptr_221_39 outside t8 trace_event
     tracing.LegacyTracingAgent.AddMetadataEvent outside node_agent t8
-    std.unique_ptr.end_unique_ptr_229 outside t8
-  std.unique_ptr.end_unique_ptr_229 outside trace_event
+    std.unique_ptr.end_unique_ptr_232 outside t8
+  std.unique_ptr.end_unique_ptr_232 outside trace_event
 
 /-- `node::tracing::LegacyTracingAgent::StopTracing`, src/tracing/agent_legacy.cc:280 -/
 def tracing.LegacyTracingAgent.StopTracing (through : Through) (this : Ptr) : M Unit := do
@@ -154,9 +156,9 @@ def tracing.unnamed.flatten.loop_48 (result : Ptr) (begin2 : Ptr) (end2 : Ptr) :
 def tracing.unnamed.flatten (result : Ptr) (map' : Ptr) : M Unit := do
   std.set.set_618 result -- :47
   let range2 : Ptr := map' -- :48
-  let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_19
+  let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_20
   std.unordered_map.begin_1225 begin2 range2
-  let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_19
+  let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_20
   std.unordered_map.end__1226 end2 range2
   tracing.unnamed.flatten.loop_48 result begin2 end2 -- :48
   return () -- :50

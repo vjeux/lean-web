@@ -33,9 +33,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_util`, src/node_util.cc:673 -/
 def register_util : M Unit := do
-  node.node_module_register (Ptr.to 18807 0) -- :673
+  node.node_module_register (Ptr.to 18973 0) -- :673
 
 /-- `node::util::Initialize`, src/node_util.cc:531 :624 -/
 def node.util.Initialize.from_624 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (env : Ptr) (isolate : Ptr) (constants : Ptr) : M Unit := do
@@ -45,7 +47,7 @@ def node.util.Initialize.from_624 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t263 context
   let t264 : Ptr ← alloc size_of_v8_Local_Value
   let t265 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t265 isolate (Ptr.to 18828 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t265 isolate (Ptr.to 18994 0)
   v8.Local_Value.Local_380_3 t264 t265
   let t266 : Ptr ← alloc size_of_v8_Local_Value
   let t267 : Ptr ← alloc size_of_v8_Local_Integer
@@ -59,7 +61,7 @@ def node.util.Initialize.from_624 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t270 context
   let t271 : Ptr ← alloc size_of_v8_Local_Value
   let t272 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t272 isolate (Ptr.to 18829 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t272 isolate (Ptr.to 18995 0)
   v8.Local_Value.Local_380_3 t271 t272
   let t273 : Ptr ← alloc size_of_v8_Local_Value
   let t274 : Ptr ← alloc size_of_v8_Local_Integer
@@ -86,22 +88,22 @@ def node.util.Initialize.from_624 (outside : Outside) (through : Through) (targe
   let t283 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t283 target
   let t284 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t284 (Ptr.to 18830 0)
-  node.SetMethod_2 outside t282 t283 t284 (Ptr.code 1997)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t284 (Ptr.to 18996 0)
+  node.SetMethod_2 outside t282 t283 t284 (Ptr.code 2030)
   let t285 : Ptr ← alloc size_of_v8_Local_Context -- :632
   v8.Local_Context.Local_360 t285 context
   let t286 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t286 target
   let t287 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t287 (Ptr.to 18831 0)
-  node.SetMethod_2 outside t285 t286 t287 (Ptr.code 1998)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t287 (Ptr.to 18997 0)
+  node.SetMethod_2 outside t285 t286 t287 (Ptr.code 2031)
   let t288 : Ptr ← alloc size_of_v8_Local_Context -- :633
   v8.Local_Context.Local_360 t288 context
   let t289 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t289 target
   let t290 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t290 (Ptr.to 18832 0)
-  node.SetMethodNoSideEffect_2 outside t288 t289 t290 (Ptr.code 1999)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t290 (Ptr.to 18998 0)
+  node.SetMethodNoSideEffect_2 outside t288 t289 t290 (Ptr.code 2032)
   let from_635 : Unit ← node.util.Initialize.from_635 outside through target context env -- :635
   return from_635
 
@@ -113,7 +115,7 @@ def node.util.Initialize.from_608 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t228 context
   let t229 : Ptr ← alloc size_of_v8_Local_Value
   let t230 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t230 isolate (Ptr.to 18823 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t230 isolate (Ptr.to 18989 0)
   v8.Local_Value.Local_380_3 t229 t230
   let t231 : Ptr ← alloc size_of_v8_Local_Value
   let t232 : Ptr ← alloc size_of_v8_Local_Integer
@@ -127,7 +129,7 @@ def node.util.Initialize.from_608 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t235 context
   let t236 : Ptr ← alloc size_of_v8_Local_Value
   let t237 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t237 isolate (Ptr.to 18824 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t237 isolate (Ptr.to 18990 0)
   v8.Local_Value.Local_380_3 t236 t237
   let t238 : Ptr ← alloc size_of_v8_Local_Value
   let t239 : Ptr ← alloc size_of_v8_Local_Integer
@@ -141,7 +143,7 @@ def node.util.Initialize.from_608 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t242 context
   let t243 : Ptr ← alloc size_of_v8_Local_Value
   let t244 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t244 isolate (Ptr.to 18825 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t244 isolate (Ptr.to 18991 0)
   v8.Local_Value.Local_380_3 t243 t244
   let t245 : Ptr ← alloc size_of_v8_Local_Value
   let t246 : Ptr ← alloc size_of_v8_Local_Integer
@@ -155,7 +157,7 @@ def node.util.Initialize.from_608 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t249 context
   let t250 : Ptr ← alloc size_of_v8_Local_Value
   let t251 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t251 isolate (Ptr.to 18826 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t251 isolate (Ptr.to 18992 0)
   v8.Local_Value.Local_380_3 t250 t251
   let t252 : Ptr ← alloc size_of_v8_Local_Value
   let t253 : Ptr ← alloc size_of_v8_Local_Integer
@@ -169,7 +171,7 @@ def node.util.Initialize.from_608 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t256 context
   let t257 : Ptr ← alloc size_of_v8_Local_Value
   let t258 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_21 outside through t258 isolate (Ptr.to 18827 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t258 isolate (Ptr.to 18993 0)
   v8.Local_Value.Local_380_3 t257 t258
   let t259 : Ptr ← alloc size_of_v8_Local_Value
   let t260 : Ptr ← alloc size_of_v8_Local_Integer
@@ -188,7 +190,7 @@ def node.util.Initialize.from_594 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t193 context
   let t194 : Ptr ← alloc size_of_v8_Local_Value
   let t195 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t195 isolate (Ptr.to 18818 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t195 isolate (Ptr.to 18984 0)
   v8.Local_Value.Local_380_3 t194 t195
   let t196 : Ptr ← alloc size_of_v8_Local_Value
   let t197 : Ptr ← alloc size_of_v8_Local_Integer
@@ -202,7 +204,7 @@ def node.util.Initialize.from_594 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t200 context
   let t201 : Ptr ← alloc size_of_v8_Local_Value
   let t202 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t202 isolate (Ptr.to 18819 0)
+  node.FIXED_ONE_BYTE_STRING outside through t202 isolate (Ptr.to 18985 0)
   v8.Local_Value.Local_380_3 t201 t202
   let t203 : Ptr ← alloc size_of_v8_Local_Value
   let t204 : Ptr ← alloc size_of_v8_Local_Integer
@@ -216,7 +218,7 @@ def node.util.Initialize.from_594 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t207 context
   let t208 : Ptr ← alloc size_of_v8_Local_Value
   let t209 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t209 isolate (Ptr.to 18820 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t209 isolate (Ptr.to 18986 0)
   v8.Local_Value.Local_380_3 t208 t209
   let t210 : Ptr ← alloc size_of_v8_Local_Value
   let t211 : Ptr ← alloc size_of_v8_Local_Integer
@@ -230,7 +232,7 @@ def node.util.Initialize.from_594 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t214 context
   let t215 : Ptr ← alloc size_of_v8_Local_Value
   let t216 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t216 isolate (Ptr.to 18821 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t216 isolate (Ptr.to 18987 0)
   v8.Local_Value.Local_380_3 t215 t216
   let t217 : Ptr ← alloc size_of_v8_Local_Value
   let t218 : Ptr ← alloc size_of_v8_Local_Integer
@@ -244,7 +246,7 @@ def node.util.Initialize.from_594 (outside : Outside) (through : Through) (targe
   v8.Local_Context.Local_360 t221 context
   let t222 : Ptr ← alloc size_of_v8_Local_Value
   let t223 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t223 isolate (Ptr.to 18822 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t223 isolate (Ptr.to 18988 0)
   v8.Local_Value.Local_380_3 t222 t223
   let t224 : Ptr ← alloc size_of_v8_Local_Value
   let t225 : Ptr ← alloc size_of_v8_Local_Integer
@@ -291,7 +293,7 @@ def node.util.Initialize.from_0 (outside : Outside) (through : Through) (target 
   v8.Local_Context.Local_360 t172 context
   let t173 : Ptr ← alloc size_of_v8_Local_Value
   let t174 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t174 isolate (Ptr.to 18815 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t174 isolate (Ptr.to 18981 0)
   v8.Local_Value.Local_380_3 t173 t174
   let t175 : Ptr ← alloc size_of_v8_Local_Value
   let t176 : Ptr ← alloc size_of_v8_Local_Integer
@@ -305,7 +307,7 @@ def node.util.Initialize.from_0 (outside : Outside) (through : Through) (target 
   v8.Local_Context.Local_360 t179 context
   let t180 : Ptr ← alloc size_of_v8_Local_Value
   let t181 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t181 isolate (Ptr.to 18816 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t181 isolate (Ptr.to 18982 0)
   v8.Local_Value.Local_380_3 t180 t181
   let t182 : Ptr ← alloc size_of_v8_Local_Value
   let t183 : Ptr ← alloc size_of_v8_Local_Integer
@@ -319,7 +321,7 @@ def node.util.Initialize.from_0 (outside : Outside) (through : Through) (target 
   v8.Local_Context.Local_360 t186 context
   let t187 : Ptr ← alloc size_of_v8_Local_Value
   let t188 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t188 isolate (Ptr.to 18817 0)
+  node.FIXED_ONE_BYTE_STRING outside through t188 isolate (Ptr.to 18983 0)
   v8.Local_Value.Local_380_3 t187 t188
   let t189 : Ptr ← alloc size_of_v8_Local_Value
   let t190 : Ptr ← alloc size_of_v8_Local_Integer
@@ -604,7 +606,7 @@ def node.util.Initialize (outside : Outside) (through : Through) (target : Ptr) 
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Name
   let t12 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t12 isolate (Ptr.to 18808 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t12 isolate (Ptr.to 18974 0)
   v8.Local_Name.Local_380 t11 t12
   outside.v8.v8_Object_GetOwnPropertyDescriptor t8 t9 t10 t11
   v8.MaybeLocal_Value.ToLocalChecked outside t7 t8
@@ -623,13 +625,13 @@ def node.util.Initialize (outside : Outside) (through : Through) (target : Ptr) 
   let t18 : Ptr ← v8.Local_Value.operatorMinusMore getter -- :549
   let t19 : Bool ← outside.v8.v8_Value_IsFunction t18
   if (!t19) then
-    let t20 : Bool ← load Bool (Ptr.to 18812 0)
+    let t20 : Bool ← load Bool (Ptr.to 18978 0)
     if !t20 then
-      store ((Ptr.to 18809 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18810 0)
-      store ((Ptr.to 18809 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18811 0)
-      store ((Ptr.to 18809 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18813 0)
-      store (Ptr.to 18812 0) true
-    node.Assert outside through (Ptr.to 18809 0)
+      store ((Ptr.to 18975 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18976 0)
+      store ((Ptr.to 18975 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18977 0)
+      store ((Ptr.to 18975 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18979 0)
+      store (Ptr.to 18978 0) true
+    node.Assert outside through (Ptr.to 18975 0)
     stop (.check "line 549")
   let t21 : Ptr ← alloc size_of_v8_Maybe_bool -- :550
   let t22 : Ptr ← v8.Local_Object.operatorMinusMore target
@@ -637,7 +639,7 @@ def node.util.Initialize (outside : Outside) (through : Through) (target : Ptr) 
   v8.Local_Context.Local_360 t23 context
   let t24 : Ptr ← alloc size_of_v8_Local_Value
   let t25 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_32 outside through t25 isolate (Ptr.to 18814 0)
+  node.FIXED_ONE_BYTE_STRING_32 outside through t25 isolate (Ptr.to 18980 0)
   v8.Local_Value.Local_380_3 t24 t25
   let t26 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t26 getter
@@ -669,7 +671,7 @@ def node.util.ConstructSharedArrayBuffer (outside : Outside) (through : Through)
     t10 := (decide ((cast UInt64 t8) > t9))
   let t11 : Bool := t10
   if t11 then
-    node.Environment.ThrowRangeError outside through env (Ptr.to 10887 0) -- :466
+    node.Environment.ThrowRangeError outside through env (Ptr.to 11064 0) -- :466
     return () -- :467
   let sab : Ptr ← alloc size_of_v8_Local_SharedArrayBuffer -- :469
   v8.Local_SharedArrayBuffer.Local_371 sab
@@ -679,7 +681,7 @@ def node.util.ConstructSharedArrayBuffer (outside : Outside) (through : Through)
   outside.v8.v8_SharedArrayBuffer_MaybeNew t12 t13 (cast UInt64 t14) v8.BackingStoreInitializationMode.kZeroInitialized
   let t15 : Bool ← v8.MaybeLocal_SharedArrayBuffer.ToLocal t12 sab
   if (!t15) then
-    node.Environment.ThrowRangeError outside through env (Ptr.to 18859 0) -- :474
+    node.Environment.ThrowRangeError outside through env (Ptr.to 19025 0) -- :474
     return () -- :475
   let t16 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :477
   v8.FunctionCallbackInfo_Value.GetReturnValue t16 args
@@ -820,26 +822,26 @@ def node.util.GetCallSites (outside : Outside) (through : Through) (args : Ptr) 
   let mut env : Ptr := t3
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :263
   if (!(t4 == (1 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 18891 0)
+    let t5 : Bool ← load Bool (Ptr.to 19057 0)
     if !t5 then
-      store ((Ptr.to 18889 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18890 0)
-      store ((Ptr.to 18889 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 18889 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18892 0)
-      store (Ptr.to 18891 0) true
-    node.Assert outside through (Ptr.to 18889 0)
+      store ((Ptr.to 19055 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19056 0)
+      store ((Ptr.to 19055 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 19055 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19058 0)
+      store (Ptr.to 19057 0) true
+    node.Assert outside through (Ptr.to 19055 0)
     stop (.check "line 263")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :264
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsUint32 t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 18895 0)
+    let t9 : Bool ← load Bool (Ptr.to 19061 0)
     if !t9 then
-      store ((Ptr.to 18893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18894 0)
-      store ((Ptr.to 18893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
-      store ((Ptr.to 18893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18892 0)
-      store (Ptr.to 18895 0) true
-    node.Assert outside through (Ptr.to 18893 0)
+      store ((Ptr.to 19059 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19060 0)
+      store ((Ptr.to 19059 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3671 0)
+      store ((Ptr.to 19059 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19058 0)
+      store (Ptr.to 19061 0) true
+    node.Assert outside through (Ptr.to 19059 0)
     stop (.check "line 264")
   let t10 : Ptr ← alloc size_of_v8_Local_Uint32 -- :265
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -849,13 +851,13 @@ def node.util.GetCallSites (outside : Outside) (through : Through) (args : Ptr) 
   let t13 : UInt32 ← outside.v8.v8_Uint32_Value t12
   let mut frames : UInt32 := t13
   if (!((decide (frames ≥ (cast UInt32 (1 : Int32)))) && (decide (frames ≤ (cast UInt32 (200 : Int32)))))) then -- :266
-    let t14 : Bool ← load Bool (Ptr.to 18899 0)
+    let t14 : Bool ← load Bool (Ptr.to 19065 0)
     if !t14 then
-      store ((Ptr.to 18896 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18897 0)
-      store ((Ptr.to 18896 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18898 0)
-      store ((Ptr.to 18896 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18892 0)
-      store (Ptr.to 18899 0) true
-    node.Assert outside through (Ptr.to 18896 0)
+      store ((Ptr.to 19062 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19063 0)
+      store ((Ptr.to 19062 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19064 0)
+      store ((Ptr.to 19062 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19058 0)
+      store (Ptr.to 19065 0) true
+    node.Assert outside through (Ptr.to 19062 0)
     stop (.check "line 266")
   let stack' : Ptr ← alloc size_of_v8_Local_StackTrace -- :269
   outside.v8.v8_StackTrace_CurrentStackTrace stack' isolate (cast Int32 (frames + (cast UInt32 (1 : Int32)))) v8.StackTrace.kDetailed
@@ -870,7 +872,7 @@ def node.util.GetCallSites (outside : Outside) (through : Through) (args : Ptr) 
   if t17 then
     let t18 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :283
     let t19 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_7 t19 (Ptr.to 18900 0)
+    v8.MemorySpan_string_view.MemorySpan_117_7 t19 (Ptr.to 19066 0)
     outside.v8.v8_DictionaryTemplate_New t18 isolate t19
     let t20 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 callsite_template t18
     let t21 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :284
@@ -906,13 +908,13 @@ def node.util.GuessHandleType (outside : Outside) (through : Through) (args : Pt
     return ()
   let t7 : Int32 ← load Int32 fd -- :230
   if (!(decide (t7 ≥ (0 : Int32)))) then
-    let t8 : Bool ← load Bool (Ptr.to 18911 0)
+    let t8 : Bool ← load Bool (Ptr.to 19077 0)
     if !t8 then
-      store ((Ptr.to 18908 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18909 0)
-      store ((Ptr.to 18908 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18910 0)
-      store ((Ptr.to 18908 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18912 0)
-      store (Ptr.to 18911 0) true
-    node.Assert outside through (Ptr.to 18908 0)
+      store ((Ptr.to 19074 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19075 0)
+      store ((Ptr.to 19074 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19076 0)
+      store ((Ptr.to 19074 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19078 0)
+      store (Ptr.to 19077 0) true
+    node.Assert outside through (Ptr.to 19074 0)
     stop (.check "line 230")
   let t9 : Int32 ← load Int32 fd -- :232
   let t10 : UInt32 ← uv_guess_handle outside t9

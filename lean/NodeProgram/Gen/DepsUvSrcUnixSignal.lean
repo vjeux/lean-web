@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__signal_lock`, deps/uv/src/unix/signal.c:115 :119 -/
 def uv__signal_lock.loop_119 (outside : Outside) (r₀ : Int32) (data : Ptr) : M Int32 := do
   let mut r : Int32 := r₀

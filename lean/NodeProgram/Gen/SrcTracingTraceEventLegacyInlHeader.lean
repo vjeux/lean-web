@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::AddTraceEventImpl`, src/tracing/trace_event_legacy_inl.h:441 -/
 def node.tracing.AddTraceEventImpl (through : Through) (phase : Int8) (category_group_enabled : Ptr) (name : Ptr) (scope : Ptr) (id' : UInt64) (bind_id : UInt64) (num_args : Int32) (arg_names : Ptr) (arg_types : Ptr) (arg_values : Ptr) (flags : UInt32) : M UInt64 := do
   let mut phase' : Int8 := phase

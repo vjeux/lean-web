@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unordered_map::insert_or_assign`, unordered_map:1315 -/
 def std.unordered_map.insert_or_assign_1315 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Table.insertOrAssign (value_type := element_std_pair_string_int) (Hash := fun a0 => do ncrypto.CaseInsensitiveNameHash.operatorCall Ptr.null a0) (Pred := fun a0 a1 => do ncrypto.CaseInsensitiveNameEqual.operatorCall Ptr.null a0 a1) (make := fun p => discard (std.construct_at_5 p a0 a1)) (assign_second := fun p => Std.assigned_2 p a0 a1) (second := 32) result this a0

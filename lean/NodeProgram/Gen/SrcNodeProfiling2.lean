@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 mutual
 /-- `node::BuildHeapProfileNode`, src/node_profiling.cc:16 :40 -/
 def node.BuildHeapProfileNode.loop_40 (outside : Outside) (through : Through) (isolate' : Ptr) (writer' : Ptr) (begin1' : Ptr) (end1' : Ptr) : M Unit := do
@@ -53,21 +55,21 @@ def node.BuildHeapProfileNode (outside : Outside) (through : Through) (isolate :
   let end1 : Ptr ← alloc size_of_std_wrap_iter_74
   std.vector_OtherPrimeInfo_allocator.end__357 end1 range1
   node.BuildHeapProfileNode.loop_21 selfSize selfCount begin1 end1 -- :21
-  node.JSONWriter.json_keyvalue_14 writer' (Ptr.to 17408 0) selfSize -- :26
-  node.JSONWriter.json_keyvalue_13 writer' (Ptr.to 17409 0) selfCount -- :27
-  node.JSONWriter.json_keyvalue_12 writer' (Ptr.to 8275 0) (node'2 +ₚ at_AllocationProfile_Node_node_id) -- :28
-  node.JSONWriter.json_objectstart writer' (Ptr.to 17410 0) -- :29
-  node.JSONWriter.json_keyvalue_11 writer' (Ptr.to 17411 0) (node'2 +ₚ at_AllocationProfile_Node_script_id) -- :30
+  node.JSONWriter.json_keyvalue_14 writer' (Ptr.to 17574 0) selfSize -- :26
+  node.JSONWriter.json_keyvalue_13 writer' (Ptr.to 17575 0) selfCount -- :27
+  node.JSONWriter.json_keyvalue_12 writer' (Ptr.to 8279 0) (node'2 +ₚ at_AllocationProfile_Node_node_id) -- :28
+  node.JSONWriter.json_objectstart writer' (Ptr.to 17576 0) -- :29
+  node.JSONWriter.json_keyvalue_11 writer' (Ptr.to 17577 0) (node'2 +ₚ at_AllocationProfile_Node_script_id) -- :30
   let t11 : Ptr ← alloc 4 -- :31
   let t12 : Int32 ← load Int32 (node'2 +ₚ at_AllocationProfile_Node_line_number)
   let t13 : Int32 ← sub t12 (1 : Int32)
   store t11 t13
-  node.JSONWriter.json_keyvalue_10 writer' (Ptr.to 12668 0) t11
+  node.JSONWriter.json_keyvalue_10 writer' (Ptr.to 12841 0) t11
   let t14 : Ptr ← alloc 4 -- :32
   let t15 : Int32 ← load Int32 (node'2 +ₚ at_AllocationProfile_Node_column_number)
   let t16 : Int32 ← sub t15 (1 : Int32)
   store t14 t16
-  node.JSONWriter.json_keyvalue_9 writer' (Ptr.to 17412 0) t14
+  node.JSONWriter.json_keyvalue_9 writer' (Ptr.to 17578 0) t14
   let name : Ptr ← alloc size_of_node_Utf8Value -- :33
   let t17 : Ptr ← alloc size_of_v8_Local_Value
   let t18 : Ptr ← alloc size_of_v8_Local_String
@@ -83,13 +85,13 @@ def node.BuildHeapProfileNode (outside : Outside) (through : Through) (isolate :
   let t21 : Ptr ← alloc 8 -- :35
   let t22 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name
   store t21 t22
-  node.JSONWriter.json_keyvalue_8 writer' (Ptr.to 17413 0) t21
+  node.JSONWriter.json_keyvalue_8 writer' (Ptr.to 17579 0) t21
   let t23 : Ptr ← alloc 8 -- :36
   let t24 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 script_name
   store t23 t24
-  node.JSONWriter.json_keyvalue_7 writer' (Ptr.to 8421 0) t23
+  node.JSONWriter.json_keyvalue_7 writer' (Ptr.to 8425 0) t23
   node.JSONWriter.json_objectend writer' -- :37
-  node.JSONWriter.json_arraystart writer' (Ptr.to 17414 0) -- :39
+  node.JSONWriter.json_arraystart writer' (Ptr.to 17580 0) -- :39
   let range1' : Ptr := (node'2 +ₚ at_AllocationProfile_Node_children) -- :40
   let begin1' : Ptr ← alloc size_of_std_wrap_iter_75
   std.vector_OtherPrimeInfo_allocator.begin_351 begin1' range1'
@@ -116,15 +118,15 @@ def node.SerializeHeapProfile.loop_59 (writer : Ptr) (begin1 : Ptr) (end1 : Ptr)
     let t10 : UInt64 ← load UInt64 (sample' +ₚ at_AllocationProfile_Sample_size)
     let t11 : UInt32 ← load UInt32 (sample' +ₚ at_AllocationProfile_Sample_count)
     store t9 (t10 * (cast UInt64 t11))
-    node.JSONWriter.json_keyvalue_6 writer (Ptr.to 3602 0) t9
-    node.JSONWriter.json_keyvalue_5 writer (Ptr.to 17402 0) (sample' +ₚ at_AllocationProfile_Sample_size) -- :62
-    node.JSONWriter.json_keyvalue_4 writer (Ptr.to 17403 0) (sample' +ₚ at_AllocationProfile_Sample_count) -- :63
-    node.JSONWriter.json_keyvalue_3 writer (Ptr.to 17404 0) (sample' +ₚ at_AllocationProfile_Sample_node_id) -- :64
+    node.JSONWriter.json_keyvalue_6 writer (Ptr.to 3606 0) t9
+    node.JSONWriter.json_keyvalue_5 writer (Ptr.to 17568 0) (sample' +ₚ at_AllocationProfile_Sample_size) -- :62
+    node.JSONWriter.json_keyvalue_4 writer (Ptr.to 17569 0) (sample' +ₚ at_AllocationProfile_Sample_count) -- :63
+    node.JSONWriter.json_keyvalue_3 writer (Ptr.to 17570 0) (sample' +ₚ at_AllocationProfile_Sample_node_id) -- :64
     let t12 : Ptr ← alloc 8 -- :65
     let t13 : UInt64 ← load UInt64 (sample' +ₚ at_AllocationProfile_Sample_sample_id)
     store t12 (Double.ofWhole t13)
-    node.JSONWriter.json_keyvalue_2 writer (Ptr.to 17405 0) t12
-    node.JSONWriter.json_keyvalue writer (Ptr.to 17406 0) (sample' +ₚ at_AllocationProfile_Sample_is_live) -- :66
+    node.JSONWriter.json_keyvalue_2 writer (Ptr.to 17571 0) t12
+    node.JSONWriter.json_keyvalue writer (Ptr.to 17572 0) (sample' +ₚ at_AllocationProfile_Sample_is_live) -- :66
     node.JSONWriter.json_end writer -- :67
     let t14 : Ptr ← std.wrap_iter.operatorPlusPlus_64_7 begin1
   return ()
@@ -136,19 +138,19 @@ def node.SerializeHeapProfile (outside : Outside) (through : Through) (isolate :
   outside.v8.v8_HandleScope_HandleScope scope isolate'
   let t1 : Ptr ← outside.v8.v8_Isolate_GetHeapProfiler isolate' -- :50
   let mut profiler : Ptr := t1
-  let profile : Ptr ← alloc size_of_std_unique_ptr_135 -- :51
+  let profile : Ptr ← alloc size_of_std_unique_ptr_140 -- :51
   let t2 : Ptr ← outside.v8.v8_HeapProfiler_GetAllocationProfile profiler
   std.unique_ptr.unique_ptr_202_69 through profile t2
   let t3 : Bool ← std.unique_ptr.operator_bool profile -- :52
   if (!t3) then
     let t4 : Bool := false -- :53
-    std.unique_ptr.end_unique_ptr_186 through profile
+    std.unique_ptr.end_unique_ptr_189 through profile
     outside.v8.v8_HandleScope_end_HandleScope scope
     return t4
   let writer : Ptr ← alloc size_of_node_JSONWriter -- :55
   node.JSONWriter.JSONWriter_30 writer out true
   node.JSONWriter.json_start writer -- :56
-  node.JSONWriter.json_arraystart writer (Ptr.to 17401 0) -- :58
+  node.JSONWriter.json_arraystart writer (Ptr.to 17567 0) -- :58
   let t5 : Ptr ← std.unique_ptr.operatorMinusMore profile -- :59
   let t6 : Ptr ← through.virtual_ZN2v817AllocationProfile10GetSamplesEv t5
   let range1 : Ptr := t6
@@ -158,14 +160,14 @@ def node.SerializeHeapProfile (outside : Outside) (through : Through) (isolate :
   std.vector_OtherPrimeInfo_allocator.end__357 end1 range1
   node.SerializeHeapProfile.loop_59 writer begin1 end1 -- :59
   node.JSONWriter.json_arrayend writer -- :69
-  node.JSONWriter.json_objectstart writer (Ptr.to 17407 0) -- :71
+  node.JSONWriter.json_objectstart writer (Ptr.to 17573 0) -- :71
   let t15 : Ptr ← std.unique_ptr.operatorMinusMore profile -- :72
   let t16 : Ptr ← through.virtual_ZN2v817AllocationProfile11GetRootNodeEv t15
   node.BuildHeapProfileNode outside through isolate' t16 writer
   node.JSONWriter.json_objectend writer -- :73
   node.JSONWriter.json_end writer -- :75
   let t17 : Bool := true -- :76
-  std.unique_ptr.end_unique_ptr_186 through profile
+  std.unique_ptr.end_unique_ptr_189 through profile
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t17
 
@@ -174,13 +176,13 @@ def node.ParseCpuProfileOptions (outside : Outside) (through : Through) (result 
   node.CpuProfileOptions.CpuProfileOptions_26 result -- :102
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :103
   if (!(decide (t1 ≤ (2 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 17379 0)
+    let t2 : Bool ← load Bool (Ptr.to 17545 0)
     if !t2 then
-      store ((Ptr.to 17376 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17377 0)
-      store ((Ptr.to 17376 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17378 0)
-      store ((Ptr.to 17376 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17380 0)
-      store (Ptr.to 17379 0) true
-    node.Assert outside through (Ptr.to 17376 0)
+      store ((Ptr.to 17542 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17543 0)
+      store ((Ptr.to 17542 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17544 0)
+      store ((Ptr.to 17542 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17546 0)
+      store (Ptr.to 17545 0) true
+    node.Assert outside through (Ptr.to 17542 0)
     stop (.check "line 103")
   let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :104
   if (decide (t3 > (0 : Int32))) then
@@ -195,13 +197,13 @@ def node.ParseHeapProfileOptions (outside : Outside) (through : Through) (result
   node.HeapProfileOptions.HeapProfileOptions_14 result -- :81
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :82
   if (!(decide (t1 ≤ (3 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 17390 0)
+    let t2 : Bool ← load Bool (Ptr.to 17556 0)
     if !t2 then
-      store ((Ptr.to 17387 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17388 0)
-      store ((Ptr.to 17387 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17389 0)
-      store ((Ptr.to 17387 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17391 0)
-      store (Ptr.to 17390 0) true
-    node.Assert outside through (Ptr.to 17387 0)
+      store ((Ptr.to 17553 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17554 0)
+      store ((Ptr.to 17553 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17555 0)
+      store ((Ptr.to 17553 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17557 0)
+      store (Ptr.to 17556 0) true
+    node.Assert outside through (Ptr.to 17553 0)
     stop (.check "line 82")
   let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :83
   if (decide (t3 > (0 : Int32))) then

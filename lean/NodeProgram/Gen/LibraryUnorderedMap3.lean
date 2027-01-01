@@ -15,9 +15,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unordered_map::~unordered_map`, unordered_map:1190 -/
 def std.unordered_map.end_unordered_map_10 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Table.finish (value_type := element_std_pair_unsigned_int_unique_ptr_2 outside) this
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_60 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_string_function through) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::clear`, unordered_map:1340 -/
 def std.unordered_map.clear_3 (outside : Outside) (this : Ptr) : M Unit := do
@@ -25,71 +31,83 @@ def std.unordered_map.clear_3 (outside : Outside) (this : Ptr) : M Unit := do
 
 /-- `std::unordered_map::operator[]`, unordered_map:1741 -/
 def std.unordered_map.operatorAt_1741_34 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Table.index (value_type := element_std_pair_unsigned_int_function through) (Hash := Std.Hash.whole UInt32) (Pred := fun a0 a1 => do std.equal_to_unsigned_int.operatorCall Ptr.null a0 a1) (Key := Std.Element.plain 4 "UInt32") (Tp := element_std_function through) (second := 8) this a0)
+  return (← Std.Table.index (value_type := element_std_pair_unsigned_int_function through) (Hash := Std.Hash.whole UInt32) (Pred := fun a0 a1 => do std.equal_to_unsigned_int.operatorCall Ptr.null a0 a1) (Key := Std.Element.plain 4 "UInt32") (Tp := element_std_function_2 through) (second := 8) this a0)
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_62 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_61) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_63 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_63) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_62) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_64 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_64) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_65 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_65) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_63) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_66 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_65) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_67 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_66) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_68 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_68) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_67) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_69 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_69) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_70 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_70) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_68) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_71 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_71) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_70) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_72 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_71) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_73 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_72) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_74 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_73) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_75 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_74) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_77 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_76) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::~unordered_map`, unordered_map:1190 -/
 def std.unordered_map.end_unordered_map_19 (through : Through) (this : Ptr) : M Unit := do
   Std.Table.finish (value_type := element_std_pair_unsigned_int_function through) this
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_76 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_76) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_78 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_79 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_78) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_79 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_79) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_80 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_81 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_80) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_81 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_82 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_81) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_83 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_82) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_84 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_83) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::operator[]`, unordered_map:1749 -/
 def std.unordered_map.operatorAt_1749_5 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
@@ -112,36 +130,36 @@ def std.unordered_map.end_unordered_map_22 (outside : Outside) (through : Throug
   Std.Table.finish (value_type := element_std_pair_int_BaseObjectPtrImpl outside through) this
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_83 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_83) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_84 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_84) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_85 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_86 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_85) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_86 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_87 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_86) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_87 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_88 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_87) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_88 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_89 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_88) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_89 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_90 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_89) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_90 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_91 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_90) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_92 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_91) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_93 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_92) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::insert`, unordered_map:1733 -/
 def std.unordered_map.insert_1733 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
@@ -149,83 +167,71 @@ def std.unordered_map.insert_1733 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit :=
 
 /-- `std::unordered_map::operator[]`, unordered_map:1749 -/
 def std.unordered_map.operatorAt_1749_6 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Table.indexMoved (value_type := element_std_pair_string_vector) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) (Key := element_std_basic_string_char_char_traits_allocator_93) (Tp := element_std_vector_string_allocator_91) (second := 32) this a0)
+  return (← Std.Table.indexMoved (value_type := element_std_pair_string_vector) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) (Key := element_std_basic_string_char_char_traits_allocator_95) (Tp := element_std_vector_string_allocator_93) (second := 32) this a0)
 
 /-- `std::unordered_map::~unordered_map`, unordered_map:1190 -/
 def std.unordered_map.end_unordered_map_28 (this : Ptr) : M Unit := do
   Std.Table.finish (value_type := element_std_pair_string_vector) this
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_91 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_91) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_92 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_92) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_93 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_94 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_93) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_94 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_95 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_94) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_95 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_96 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_95) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_96 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_97 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_96) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_97 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_98 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_97) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_98 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_99 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_98) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_100 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_100) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_99) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_101 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_101) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_102 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_102) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_100) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_103 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_103) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
-
-/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_104 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_104) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_102) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_106 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_106) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_105) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_113 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_113) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+def std.unordered_map.unordered_map_1690_109 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_108) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690_116 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_116) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_115) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_126 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_126) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+def std.unordered_map.unordered_map_1690_119 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_118) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
-def std.unordered_map.unordered_map_1690_128 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_map.unordered_map_1690_129 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_128) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
+
+/-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
+def std.unordered_map.unordered_map_1690_131 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_130) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
 /-- `std::unordered_map::operator[]`, unordered_map:1741 -/
 def std.unordered_map.operatorAt_1741_60 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do

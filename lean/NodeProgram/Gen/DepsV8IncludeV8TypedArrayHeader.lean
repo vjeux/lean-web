@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::TypedArray::kMaxByteLength`, deps/v8/include/v8-typed-array.h:26 -/
 def v8.TypedArray.kMaxByteLength_2 : M UInt64 := do
   let t1 : UInt64 ← v8.ArrayBuffer.kMaxByteLength_3

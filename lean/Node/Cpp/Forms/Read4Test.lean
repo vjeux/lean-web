@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.Read4Test
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- How many bytes a `sample::Hi` has. -/
 @[simp] abbrev size_of_sample_Hi : Nat := 12
 

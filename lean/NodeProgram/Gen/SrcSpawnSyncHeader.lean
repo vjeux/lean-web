@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SyncProcessOutputBuffer::kBufferSize`, src/spawn_sync.h:40 -/
 def node.SyncProcessOutputBuffer.kBufferSize : M UInt32 := do
   return (cast UInt32 (65536 : Int32))

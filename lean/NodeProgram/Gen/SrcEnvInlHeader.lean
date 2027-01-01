@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Environment::GetCurrent`, src/env-inl.h:195 -/
 def node.Environment.GetCurrent_195 (outside : Outside) (context : Ptr) : M Ptr := do
   let t1 : Ptr ← alloc size_of_v8_Local_Context -- :196
@@ -431,6 +433,44 @@ def node.Environment.should_wait_for_inspector_frontend (this : Ptr) : M Bool :=
   let t1 : UInt64 ← load UInt64 (this +ₚ at_node_Environment_flags) -- :678
   return ((t1 &&& node.EnvironmentFlags.kNoWaitForInspectorFrontend) == (cast UInt64 (0 : Int32)))
 
+/-- `node::Environment::heap_profiler_connection`, src/env-inl.h:550 -/
+def node.Environment.heap_profiler_connection (this : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Environment_heap_profiler_connection) -- :551
+  return t1
+
+/-- `node::Environment::set_heap_prof_dir`, src/env-inl.h:562 -/
+def node.Environment.set_heap_prof_dir (this : Ptr) (dir : Ptr) : M Unit := do
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 (this +ₚ at_node_Environment_heap_prof_dir) dir -- :563
+
+/-- `node::Environment::set_heap_prof_interval`, src/env-inl.h:570 -/
+def node.Environment.set_heap_prof_interval (this : Ptr) (interval : UInt64) : M Unit := do
+  let mut interval' : UInt64 := interval
+  let t1 : UInt64 := interval' -- :571
+  store (this +ₚ at_node_Environment_heap_prof_interval) t1
+
+/-- `node::Environment::set_heap_prof_name`, src/env-inl.h:554 -/
+def node.Environment.set_heap_prof_name (this : Ptr) (name : Ptr) : M Unit := do
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 (this +ₚ at_node_Environment_heap_prof_name) name -- :555
+
+/-- `node::Environment::cpu_profiler_connection`, src/env-inl.h:515 -/
+def node.Environment.cpu_profiler_connection (this : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Environment_cpu_profiler_connection) -- :516
+  return t1
+
+/-- `node::Environment::set_cpu_prof_dir`, src/env-inl.h:535 -/
+def node.Environment.set_cpu_prof_dir (this : Ptr) (dir : Ptr) : M Unit := do
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 (this +ₚ at_node_Environment_cpu_prof_dir) dir -- :536
+
+/-- `node::Environment::set_cpu_prof_interval`, src/env-inl.h:519 -/
+def node.Environment.set_cpu_prof_interval (this : Ptr) (interval : UInt64) : M Unit := do
+  let mut interval' : UInt64 := interval
+  let t1 : UInt64 := interval' -- :520
+  store (this +ₚ at_node_Environment_cpu_prof_interval) t1
+
+/-- `node::Environment::set_cpu_prof_name`, src/env-inl.h:527 -/
+def node.Environment.set_cpu_prof_name (this : Ptr) (name : Ptr) : M Unit := do
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 (this +ₚ at_node_Environment_cpu_prof_name) name -- :528
+
 /-- `node::Environment::exit_info`, src/env-inl.h:372 -/
 def node.Environment.exit_info (this : Ptr) : M Ptr := do
   return (this +ₚ at_node_Environment_exit_info) -- :373
@@ -567,13 +607,13 @@ def node.Environment.DecreaseWaitingRequestCounter (outside : Outside) (through 
   store (this +ₚ at_node_Environment_request_waiting) t3
   let t4 : Int32 ← load Int32 (this +ₚ at_node_Environment_request_waiting) -- :276
   if (!(decide (t4 ≥ (0 : Int32)))) then
-    let t5 : Bool ← load Bool (Ptr.to 2206 0)
+    let t5 : Bool ← load Bool (Ptr.to 2210 0)
     if !t5 then
-      store ((Ptr.to 2203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2204 0)
-      store ((Ptr.to 2203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2205 0)
-      store ((Ptr.to 2203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2207 0)
-      store (Ptr.to 2206 0) true
-    node.Assert outside through (Ptr.to 2203 0)
+      store ((Ptr.to 2207 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2208 0)
+      store ((Ptr.to 2207 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2209 0)
+      store ((Ptr.to 2207 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2211 0)
+      store (Ptr.to 2210 0) true
+    node.Assert outside through (Ptr.to 2207 0)
     stop (.check "line 276")
 
 /-- `node::Environment::CloseHandle::::operator()`, src/env-inl.h:262 -/
@@ -783,7 +823,7 @@ def Environment.CloseHandle.operatorCall_3 (this : Ptr) (handle' : Ptr) : M Unit
   let t6 : Int32 := t5
   store (t3 +ₚ at_node_Environment_handle_cleanup_waiting) t6
   let t7 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :265
-  let t8 : Ptr ← load Ptr (t7 +ₚ at_CloseHandle_CloseData_original_data)
+  let t8 : Ptr ← loadKept (t7 +ₚ at_CloseHandle_CloseData_original_data)
   let t9 : Ptr := t8
   store (handle'2 +ₚ at_uv_handle_s_data) t9
   let t10 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :266
@@ -794,6 +834,53 @@ def Environment.CloseHandle.operatorCall_3 (this : Ptr) (handle' : Ptr) : M Unit
 def Environment.CloseHandle.invoke_3 (a0 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_node_Environment_CloseHandle
   Environment.CloseHandle.operatorCall_3 t1 a0
+
+/-- `node::Environment::is_in_inspector_console_call`, src/env-inl.h:284 -/
+def node.Environment.is_in_inspector_console_call (this : Ptr) : M Bool := do
+  let t1 : Bool ← load Bool (this +ₚ at_node_Environment_is_in_inspector_console_call) -- :285
+  return t1
+
+/-- `node::Environment::set_is_in_inspector_console_call`, src/env-inl.h:288 -/
+def node.Environment.set_is_in_inspector_console_call (this : Ptr) (value : Bool) : M Unit := do
+  let mut value' : Bool := value
+  let t1 : Bool := value' -- :289
+  store (this +ₚ at_node_Environment_is_in_inspector_console_call) t1
+
+/-- `node::Environment::heap_prof_interval`, src/env-inl.h:574 -/
+def node.Environment.heap_prof_interval (this : Ptr) : M UInt64 := do
+  let t1 : UInt64 ← load UInt64 (this +ₚ at_node_Environment_heap_prof_interval) -- :575
+  return t1
+
+/-- `node::Environment::heap_prof_name`, src/env-inl.h:558 -/
+def node.Environment.heap_prof_name (this : Ptr) : M Ptr := do
+  return (this +ₚ at_node_Environment_heap_prof_name) -- :559
+
+/-- `node::Environment::heap_prof_dir`, src/env-inl.h:566 -/
+def node.Environment.heap_prof_dir (this : Ptr) : M Ptr := do
+  return (this +ₚ at_node_Environment_heap_prof_dir) -- :567
+
+/-- `node::Environment::cpu_prof_interval`, src/env-inl.h:523 -/
+def node.Environment.cpu_prof_interval (this : Ptr) : M UInt64 := do
+  let t1 : UInt64 ← load UInt64 (this +ₚ at_node_Environment_cpu_prof_interval) -- :524
+  return t1
+
+/-- `node::Environment::cpu_prof_name`, src/env-inl.h:531 -/
+def node.Environment.cpu_prof_name (this : Ptr) : M Ptr := do
+  return (this +ₚ at_node_Environment_cpu_prof_name) -- :532
+
+/-- `node::Environment::cpu_prof_dir`, src/env-inl.h:539 -/
+def node.Environment.cpu_prof_dir (this : Ptr) : M Ptr := do
+  return (this +ₚ at_node_Environment_cpu_prof_dir) -- :540
+
+/-- `node::Environment::coverage_directory`, src/env-inl.h:504 -/
+def node.Environment.coverage_directory (this : Ptr) : M Ptr := do
+  return (this +ₚ at_node_Environment_coverage_directory) -- :505
+
+/-- `node::Environment::source_map_cache_getter`, src/env-inl.h:957 -/
+def node.Environment.source_map_cache_getter (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Environment_principal_realm) -- :957
+  through.virtual_ZNK4node14PrincipalRealm23source_map_cache_getterEv result t1
+  return ()
 
 /-- `node::Environment::PopShouldNotAbortOnUncaughtScope`, src/env-inl.h:409 -/
 def node.Environment.PopShouldNotAbortOnUncaughtScope (this : Ptr) : M Unit := do
@@ -858,7 +945,7 @@ def node.Environment.no_addon_permission_for_linked_bindings (this : Ptr) : M Bo
 /-- `node::Environment::ThrowRangeError`, src/env-inl.h:793 -/
 def node.Environment.ThrowRangeError (outside : Outside) (through : Through) (this : Ptr) (errmsg : Ptr) : M Unit := do
   let mut errmsg' : Ptr := errmsg
-  node.Environment.ThrowError_797 outside through this (Ptr.code 877) errmsg' -- :794
+  node.Environment.ThrowError_797 outside through this (Ptr.code 910) errmsg' -- :794
 
 /-- `node::IsolateData::embedder_id_for_cppgc`, src/env-inl.h:55 -/
 def node.IsolateData.embedder_id_for_cppgc (this : Ptr) : M Ptr := do
@@ -1223,13 +1310,13 @@ def node.IsolateData.set_worker_context (outside : Outside) (through : Through) 
   let mut context' : Ptr := context
   let t1 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_worker_context) -- :76
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 20296 0)
+    let t2 : Bool ← load Bool (Ptr.to 20461 0)
     if !t2 then
-      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20294 0)
-      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20295 0)
-      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20297 0)
-      store (Ptr.to 20296 0) true
-    node.Assert outside through (Ptr.to 20293 0)
+      store ((Ptr.to 20458 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20459 0)
+      store ((Ptr.to 20458 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20460 0)
+      store ((Ptr.to 20458 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20462 0)
+      store (Ptr.to 20461 0) true
+    node.Assert outside through (Ptr.to 20458 0)
     stop (.check "line 76")
   let t3 : Ptr := context' -- :77
   store (this +ₚ at_node_IsolateData_worker_context) t3

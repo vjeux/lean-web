@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Metadata::Release::~Release`, src/node_metadata.h:141 -/
 def Metadata.Release.end_Release (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_Metadata_Release_headers_url) -- :141

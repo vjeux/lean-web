@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::ExternString::NewSimpleFromCopy`, src/string_bytes.cc:221 -/
 def unnamed.ExternString.NewSimpleFromCopy (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (data' : Ptr) (length : UInt64) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -588,13 +590,13 @@ def node.StringBytes.Size (outside : Outside) (through : Through) (result : Ptr)
     let part_532 : (Option Unit) ← node.StringBytes.Size.part_532 outside result scope view t11 -- :532
     if let some answer := part_532 then
       return answer
-  let t33 : Bool ← load Bool (Ptr.to 21759 0) -- :557
+  let t33 : Bool ← load Bool (Ptr.to 21923 0) -- :557
   if !t33 then
-    store ((Ptr.to 21757 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21758 0)
-    store ((Ptr.to 21757 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 21757 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21760 0)
-    store (Ptr.to 21759 0) true
-  node.Assert outside through (Ptr.to 21757 0)
+    store ((Ptr.to 21921 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21922 0)
+    store ((Ptr.to 21921 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 21921 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21924 0)
+    store (Ptr.to 21923 0) true
+  node.Assert outside through (Ptr.to 21921 0)
   stop (.check "line 557")
   outside.v8.v8_String_ValueView_end_ValueView view
   outside.v8.v8_HandleScope_end_HandleScope scope

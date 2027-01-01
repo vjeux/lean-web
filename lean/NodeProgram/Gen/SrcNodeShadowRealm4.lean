@@ -30,6 +30,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::shadow_realm::ShadowRealm::set_host_import_module_dynamically_callback`, src/node_shadow_realm.cc:136 -/
 def shadow_realm.ShadowRealm.set_host_import_module_dynamically_callback (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
@@ -965,7 +967,7 @@ def shadow_realm.ShadowRealm.end_ShadowRealm.loop_87 (outside : Outside) (throug
 
 /-- `node::shadow_realm::ShadowRealm::~ShadowRealm`, src/node_shadow_realm.cc:86 -/
 def shadow_realm.ShadowRealm.end_ShadowRealm (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2901)
+  store this (Ptr.code 2940)
   shadow_realm.ShadowRealm.end_ShadowRealm.loop_87 outside through this -- :87
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_env) -- :91
   node.Environment.UntrackShadowRealm t2 this
@@ -992,11 +994,11 @@ def shadow_realm.ShadowRealm.ShadowRealm_77 (outside : Outside) (through : Throu
   v8.Local_ObjectTemplate.Local_371 t3
   node.NewContext outside through t1 t2 t3
   node.Realm.Realm_23 outside through this env' t1 node.Realm.kShadowRealm
-  store this (Ptr.code 2901)
-  v8.PersistentBase_Context.SetWeak_484 outside (this +ₚ at_node_Realm_context) this (Ptr.code 1718) v8.WeakCallbackType.kParameter -- :79
+  store this (Ptr.code 2940)
+  v8.PersistentBase_Context.SetWeak_484 outside (this +ₚ at_node_Realm_context) this (Ptr.code 1751) v8.WeakCallbackType.kParameter -- :79
   node.Realm.CreateProperties outside through this -- :80
   node.Environment.TrackShadowRealm env' this -- :82
-  node.Environment.AddCleanupHook outside through env' (Ptr.code 1719) this -- :83
+  node.Environment.AddCleanupHook outside through env' (Ptr.code 1752) this -- :83
 
 /-- `node::shadow_realm::ShadowRealm::DeleteMe`, src/node_shadow_realm.cc:69 -/
 def shadow_realm.ShadowRealm.DeleteMe (through : Through) (data' : Ptr) : M Unit := do
@@ -1028,7 +1030,7 @@ def shadow_realm.ShadowRealm.WeakCallback (outside : Outside) (through : Through
   store t3 realm
   node.Environment.SetImmediate_48 through t2 t3 node.CallbackFlags.kRefed
   let t4 : Ptr ← node.Realm.env realm -- :65
-  node.Environment.RemoveCleanupHook t4 (Ptr.code 1719) realm
+  node.Environment.RemoveCleanupHook t4 (Ptr.code 1752) realm
 
 /-- `node::shadow_realm::ShadowRealm::New`, src/node_shadow_realm.cc:20 -/
 def shadow_realm.ShadowRealm.New (outside : Outside) (through : Through) (env : Ptr) : M Ptr := do

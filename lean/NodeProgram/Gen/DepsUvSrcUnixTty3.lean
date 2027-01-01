@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_tty_init`, deps/uv/src/unix/tty.c:136 :136 -/
 def uv_tty_init.loop_136 (outside : Outside) (loop' : Ptr) (tty' : Ptr) (fd'₀ : Int32) (type₀ : UInt32) (flags₀ : Int32) (newfd₀ : Int32) (r₀ : Int32) (saved_flags₀ : Int32) (mode₀ : Int32) (path : Ptr) (go₀ : Nat) : M (Option Int32 × Int32 × UInt32 × Int32 × Int32 × Int32 × Int32 × Int32 × Nat) := do
   let mut fd' : Int32 := fd'₀

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Array::Cast`, deps/v8/include/v8-container.h:41 -/
 def v8.Array.Cast (value : Ptr) : M Ptr := do
   let mut value' : Ptr := value

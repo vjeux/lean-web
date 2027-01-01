@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::http_parser::Parser::OnStreamRead`, src/node_http_parser.cc:851 -/
 def http_parser.Parser.OnStreamRead (outside : Outside) (through : Through) (this : Ptr) (nread : Int64) (buf : Ptr) : M Unit := do
   let mut nread' : Int64 := nread
@@ -100,8 +102,8 @@ def http_parser.Parser.Parser_309 (outside : Outside) (through : Through) (this 
   v8.Local_Object.Local_360 t2 wrap
   node.AsyncWrap.AsyncWrap_546 outside through this t1 t2
   node.StreamListener.StreamListener_119 (this +ₚ 72)
-  store this (Ptr.code 2845)
-  store (this +ₚ 72) (Ptr.code 2846)
+  store this (Ptr.code 2884)
+  store (this +ₚ 72) (Ptr.code 2885)
   http_parser.StringPtrAllocator.StringPtrAllocator_134 (this +ₚ at_http_parser_Parser_allocator)
   http_parser.StringPtr.StringPtr_160 (this +ₚ at_http_parser_Parser_fields)
   http_parser.StringPtr.StringPtr_160 ((this +ₚ at_http_parser_Parser_fields) +ₚ 24)

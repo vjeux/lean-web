@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_check_stop`, deps/uv/src/unix/loop-watcher.c:67 :67 -/
 def uv_check_stop.loop_67 (handle' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :67

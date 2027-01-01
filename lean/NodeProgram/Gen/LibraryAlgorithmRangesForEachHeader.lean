@@ -10,12 +10,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::__for_each::operator()`, __algorithm/ranges_for_each.h:63 -/
 def ranges.for_each.operatorCall_63 (through : Through) (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Algorithm.forEachIn (Range_ := Std.Elements.ofRange (Std.Subrange.whole Std.TableIterator.steps) 32) (Func := Std.called_262 through) result this a0 a1 a2
+  Std.Algorithm.forEachIn (Range_ := Std.Elements.ofRange (Std.Subrange.whole Std.TableIterator.steps) 32) (Func := Std.called_270 through) result this a0 a1 a2
 
 /-- `std::ranges::__for_each::operator()`, __algorithm/ranges_for_each.h:63 -/
 def ranges.for_each.operatorCall_63_2 (through : Through) (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Algorithm.forEachIn (Range_ := Std.Elements.ofRange (Std.Subrange.whole Std.TableIterator.steps) 32) (Func := Std.called_265 through) result this a0 a1 a2
+  Std.Algorithm.forEachIn (Range_ := Std.Elements.ofRange (Std.Subrange.whole Std.TableIterator.steps) 32) (Func := Std.called_273 through) result this a0 a1 a2
 
 end NodeProgram.Gen

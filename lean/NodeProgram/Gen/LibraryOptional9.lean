@@ -10,9 +10,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::make_optional`, optional:1268 -/
 def std.make_optional (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Optional.made (call := Std.called_156 outside through result a0 a1 a2)
+  Std.Optional.made (call := Std.called_164 outside through result a0 a1 a2)
 
 /-- `std::optional::optional`, optional:673 -/
 def std.optional_Watchdog.optional_673 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -20,7 +22,7 @@ def std.optional_Watchdog.optional_673 (outside : Outside) (through : Through) (
 
 /-- `std::make_optional`, optional:1268 -/
 def std.make_optional_2 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Optional.made (call := Std.called_157 outside through result a0 a1)
+  Std.Optional.made (call := Std.called_165 outside through result a0 a1)
 
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_Watchdog.end_optional (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -28,7 +30,7 @@ def std.optional_Watchdog.end_optional (outside : Outside) (through : Through) (
 
 /-- `std::make_optional`, optional:1268 -/
 def std.make_optional_3 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Optional.made (call := Std.called_199 outside through result a0 a1 a2)
+  Std.Optional.made (call := Std.called_207 outside through result a0 a1 a2)
 
 /-- `std::optional::optional`, optional:673 -/
 def std.optional_Watchdog.optional_673_2 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -36,7 +38,7 @@ def std.optional_Watchdog.optional_673_2 (outside : Outside) (through : Through)
 
 /-- `std::make_optional`, optional:1268 -/
 def std.make_optional_4 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Optional.made (call := Std.called_200 outside through result a0 a1)
+  Std.Optional.made (call := Std.called_208 outside through result a0 a1)
 
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_Watchdog.end_optional_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do

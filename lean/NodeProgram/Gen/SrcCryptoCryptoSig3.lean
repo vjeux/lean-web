@@ -46,6 +46,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::SignTraits::AdditionalConfig`, src/crypto/crypto_sig.cc:636 :669 -/
 def crypto.SignTraits.AdditionalConfig.part_669 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (mode' : UInt32) (offset' : UInt32) (params' : Ptr) (clear_error_on_return : Ptr) (env : Ptr) : M (Option Unit) := do
   let digest : Ptr ← alloc size_of_node_Utf8Value -- :669
@@ -61,7 +63,7 @@ def crypto.SignTraits.AdditionalConfig.part_669 (outside : Outside) (through : T
   let t30 : Bool ← ncrypto.Digest.operator_bool (params' +ₚ at_crypto_SignConfiguration_digest) -- :671
   if (!t30) then
     let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :672
-    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4540 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4544 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t31 digest
     v8.Nothing_3 result -- :673
     node.Utf8Value.end_Utf8Value digest
@@ -79,7 +81,7 @@ def crypto.SignTraits.AdditionalConfig.part_697 (outside : Outside) (through : T
   let t62 : UInt64 ← crypto.ArrayBufferOrViewContents_char.size context_string -- :698
   if (decide (t62 > (cast UInt64 (255 : Int32)))) then
     let t63 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :699
-    std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 6089 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 6093 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t63
     v8.Nothing_3 result -- :700
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -101,7 +103,7 @@ def crypto.SignTraits.AdditionalConfig.part_697 (outside : Outside) (through : T
 def crypto.unnamed.ConvertSignatureToDER (outside : Outside) (through : Through) (result : Ptr) (pkey : Ptr) (out : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_optional_unsigned_int -- :170
   ncrypto.EVPKeyPointer.getBytesOfRS outside through t1 pkey
-  let t2 : UInt32 ← std.optional_unsigned_int.value_or_864 t1 (Ptr.to 6075 0)
+  let t2 : UInt32 ← std.optional_unsigned_int.value_or_864 t1 (Ptr.to 6079 0)
   let mut n : UInt32 := t2
   let t3 : UInt32 ← node.crypto.kNoDsaSignature -- :171
   if (n == t3) then
@@ -118,48 +120,48 @@ def crypto.unnamed.ConvertSignatureToDER (outside : Outside) (through : Through)
   ncrypto.ECDSASigPointer.New outside through asn1_sig
   let t6 : Bool ← ncrypto.ECDSASigPointer.operator_bool asn1_sig -- :178
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 6118 0)
+    let t7 : Bool ← load Bool (Ptr.to 6122 0)
     if !t7 then
-      store ((Ptr.to 6115 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6116 0)
-      store ((Ptr.to 6115 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6117 0)
-      store ((Ptr.to 6115 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6119 0)
-      store (Ptr.to 6118 0) true
-    node.Assert outside through (Ptr.to 6115 0)
+      store ((Ptr.to 6119 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6120 0)
+      store ((Ptr.to 6119 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6121 0)
+      store ((Ptr.to 6119 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6123 0)
+      store (Ptr.to 6122 0) true
+    node.Assert outside through (Ptr.to 6119 0)
     stop (.check "line 178")
   let r : Ptr ← alloc size_of_ncrypto_BignumPointer -- :179
   ncrypto.BignumPointer.BignumPointer_595 outside through r sig_data (cast UInt64 n)
   let t8 : Bool ← ncrypto.BignumPointer.operator_bool r -- :180
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 6122 0)
+    let t9 : Bool ← load Bool (Ptr.to 6126 0)
     if !t9 then
-      store ((Ptr.to 6120 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6121 0)
-      store ((Ptr.to 6120 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 225 0)
-      store ((Ptr.to 6120 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6119 0)
-      store (Ptr.to 6122 0) true
-    node.Assert outside through (Ptr.to 6120 0)
+      store ((Ptr.to 6124 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6125 0)
+      store ((Ptr.to 6124 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 225 0)
+      store ((Ptr.to 6124 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6123 0)
+      store (Ptr.to 6126 0) true
+    node.Assert outside through (Ptr.to 6124 0)
     stop (.check "line 180")
   let s : Ptr ← alloc size_of_ncrypto_BignumPointer -- :181
   let t10 : Ptr ← forward sig_data (toInt n) 1
   ncrypto.BignumPointer.BignumPointer_595 outside through s t10 (cast UInt64 n)
   let t11 : Bool ← ncrypto.BignumPointer.operator_bool s -- :182
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 6126 0)
+    let t12 : Bool ← load Bool (Ptr.to 6130 0)
     if !t12 then
-      store ((Ptr.to 6123 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6124 0)
-      store ((Ptr.to 6123 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6125 0)
-      store ((Ptr.to 6123 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6119 0)
-      store (Ptr.to 6126 0) true
-    node.Assert outside through (Ptr.to 6123 0)
+      store ((Ptr.to 6127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6128 0)
+      store ((Ptr.to 6127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6129 0)
+      store ((Ptr.to 6127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6123 0)
+      store (Ptr.to 6130 0) true
+    node.Assert outside through (Ptr.to 6127 0)
     stop (.check "line 182")
   let t13 : Bool ← ncrypto.ECDSASigPointer.setParams outside asn1_sig r s -- :183
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 6130 0)
+    let t14 : Bool ← load Bool (Ptr.to 6134 0)
     if !t14 then
-      store ((Ptr.to 6127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6128 0)
-      store ((Ptr.to 6127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6129 0)
-      store ((Ptr.to 6127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6119 0)
-      store (Ptr.to 6130 0) true
-    node.Assert outside through (Ptr.to 6127 0)
+      store ((Ptr.to 6131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6132 0)
+      store ((Ptr.to 6131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6133 0)
+      store ((Ptr.to 6131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6123 0)
+      store (Ptr.to 6134 0) true
+    node.Assert outside through (Ptr.to 6131 0)
     stop (.check "line 183")
   let buf : Ptr ← alloc size_of_ncrypto_Buffer_unsigned_char_2 -- :185
   ncrypto.ECDSASigPointer.encode outside buf asn1_sig
@@ -173,13 +175,13 @@ def crypto.unnamed.ConvertSignatureToDER (outside : Outside) (through : Through)
     return ()
   let t16 : Ptr ← load Ptr (buf +ₚ at_ncrypto_Buffer_unsigned_char_data_2) -- :189
   if (!(t16 != Ptr.null)) then
-    let t17 : Bool ← load Bool (Ptr.to 6134 0)
+    let t17 : Bool ← load Bool (Ptr.to 6138 0)
     if !t17 then
-      store ((Ptr.to 6131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6132 0)
-      store ((Ptr.to 6131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6133 0)
-      store ((Ptr.to 6131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6119 0)
-      store (Ptr.to 6134 0) true
-    node.Assert outside through (Ptr.to 6131 0)
+      store ((Ptr.to 6135 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6136 0)
+      store ((Ptr.to 6135 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6137 0)
+      store ((Ptr.to 6135 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6123 0)
+      store (Ptr.to 6138 0) true
+    node.Assert outside through (Ptr.to 6135 0)
     stop (.check "line 189")
   crypto.ByteSource.Allocated_251_2 result buf -- :190
   ncrypto.BignumPointer.end_BignumPointer through s
@@ -196,7 +198,7 @@ def crypto.SignTraits.AdditionalConfig.part_709 (outside : Outside) (through : T
   let t71 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 signature -- :710
   if (!t71) then
     let t72 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :711
-    std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 4714 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 4718 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t72
     v8.Nothing_3 result -- :712
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -239,7 +241,7 @@ def crypto.SignTraits.AdditionalConfig.from_688 (outside : Outside) (through : T
     let t56 : Int32 ← load Int32 (params' +ₚ at_crypto_SignConfiguration_dsa_encoding) -- :690
     if (t56 == crypto.DSASigEnc.Invalid) then
       let t57 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :691
-      std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 6088 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 6092 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t57
       v8.Nothing_3 result -- :692
       ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -325,13 +327,13 @@ def crypto.SignTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsUint32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 6086 0)
+    let t5 : Bool ← load Bool (Ptr.to 6090 0)
     if !t5 then
-      store ((Ptr.to 6084 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6085 0)
-      store ((Ptr.to 6084 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2953 0)
-      store ((Ptr.to 6084 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6087 0)
-      store (Ptr.to 6086 0) true
-    node.Assert outside through (Ptr.to 6084 0)
+      store ((Ptr.to 6088 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6089 0)
+      store ((Ptr.to 6088 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2957 0)
+      store ((Ptr.to 6088 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6091 0)
+      store (Ptr.to 6090 0) true
+    node.Assert outside through (Ptr.to 6088 0)
     stop (.check "line 644")
   let t6 : Ptr ← alloc size_of_v8_Local_Uint32 -- :646
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -373,7 +375,7 @@ def crypto.SignTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t17 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 data'3 -- :662
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :663
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 4541 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 4545 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     v8.Nothing_3 result -- :664
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -385,9 +387,9 @@ def crypto.SignTraits.AdditionalConfig (outside : Outside) (through : Through) (
 def crypto.SignConfiguration.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_SignConfiguration_key) Ptr.null -- :630
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_data) (Ptr.to 1693 0) -- :631
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_signature) (Ptr.to 4715 0) -- :632
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_context_string) (Ptr.to 6090 0) -- :633
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_data) (Ptr.to 1697 0) -- :631
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_signature) (Ptr.to 4719 0) -- :632
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_context_string) (Ptr.to 6094 0) -- :633
 
 /-- `node::crypto::Verify::VerifyFinal`, src/crypto/crypto_sig.cc:560 :587 -/
 def crypto.Verify.VerifyFinal_560.from_587 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (clear_error_on_return : Ptr) (verify : Ptr) (offset : Ptr) (data' : Ptr) (key : Ptr) (hbuf : Ptr) (padding' : Int32) : M Unit := do
@@ -403,7 +405,7 @@ def crypto.Verify.VerifyFinal_560.from_587 (outside : Outside) (through : Throug
   let mut dsa_sig_enc : Int32 := t25
   if (dsa_sig_enc == crypto.DSASigEnc.Invalid) then -- :589
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :590
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 6088 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 6092 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     crypto.KeyObjectData.end_KeyObjectData through data' -- :591
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -500,7 +502,7 @@ def crypto.Verify.VerifyFinal_560 (outside : Outside) (through : Through) (args 
   let t16 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 hbuf -- :582
   if (!t16) then
     let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :583
-    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3405 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3409 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t17
     crypto.KeyObjectData.end_KeyObjectData through data'
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -518,13 +520,13 @@ def crypto.SignBase.Init (outside : Outside) (through : Through) (this : Ptr) (d
   let mut digest' : Ptr := digest
   let t1 : Bool ← ncrypto.EVPMDCtxPointer.operatorIsIs (this +ₚ at_crypto_SignBase_mdctx) Ptr.null -- :318
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 6106 0)
+    let t2 : Bool ← load Bool (Ptr.to 6110 0)
     if !t2 then
-      store ((Ptr.to 6103 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6104 0)
-      store ((Ptr.to 6103 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6105 0)
-      store ((Ptr.to 6103 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6107 0)
-      store (Ptr.to 6106 0) true
-    node.Assert outside through (Ptr.to 6103 0)
+      store ((Ptr.to 6107 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6108 0)
+      store ((Ptr.to 6107 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6109 0)
+      store ((Ptr.to 6107 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6111 0)
+      store (Ptr.to 6110 0) true
+    node.Assert outside through (Ptr.to 6107 0)
     stop (.check "line 318")
   let md : Ptr ← alloc size_of_ncrypto_Digest -- :319
   let t3 : Ptr ← node.BaseObject.env this
@@ -636,7 +638,7 @@ def crypto.Sign.SignFinal_442 (outside : Outside) (through : Through) (args : Pt
   let mut dsa_sig_enc : Int32 := t21
   if (dsa_sig_enc == crypto.DSASigEnc.Invalid) then -- :466
     let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :467
-    std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 6088 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 6092 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t22
     crypto.KeyObjectData.end_KeyObjectData through data' -- :468
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -681,6 +683,6 @@ def crypto.SignBase.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) 
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4625 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4629 0) t4 Ptr.null
 
 end NodeProgram.Gen

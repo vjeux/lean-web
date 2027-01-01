@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Verify::VerifyUpdate`, src/crypto/crypto_sig.cc:518 -/
 def crypto.Verify.VerifyUpdate (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_node_crypto_Verify_VerifyUpdate -- :519
@@ -47,17 +49,17 @@ def crypto.Sign.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :362
   v8.Local_FunctionTemplate.Local_360 t6 t'
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 1315 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 1319 0)
   node.SetProtoMethod outside isolate t6 t7 (Ptr.code 413)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :363
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3484 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3488 0)
   node.SetProtoMethod outside isolate t8 t9 (Ptr.code 414)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :364
   v8.Local_FunctionTemplate.Local_360 t10 t'
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6098 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6102 0)
   node.SetProtoMethod outside isolate t10 t11 (Ptr.code 415)
   let t12 : Ptr ← alloc size_of_v8_Local_Context -- :366
   node.Environment.context through t12 env'
@@ -65,7 +67,7 @@ def crypto.Sign.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   v8.Local_Object.Local_360 t13 target
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t14 t'
-  node.SetConstructorFunction_4 outside t12 t13 (Ptr.to 6099 0) t14 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t12 t13 (Ptr.to 6103 0) t14 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t15 : Ptr ← alloc size_of_v8_Local_Object -- :368
   v8.Local_Object.Local_360 t15 target
   crypto.DeriveBitsJob_SignTraits.Initialize outside through env' t15
@@ -78,7 +80,7 @@ def crypto.Sign.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name isolate' (Ptr.to 6100 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name isolate' (Ptr.to 6104 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole kSignJobModeSign)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

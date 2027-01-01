@@ -30,6 +30,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncHooks::push_async_context::::operator()`, src/env.cc:136 -/
 def AsyncHooks.push_async_context.operatorCall_4 (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
@@ -39,13 +41,13 @@ def AsyncHooks.push_async_context.operatorCall_4 (outside : Outside) (through : 
     t2 := (!t1)
   let t3 : Bool := t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 8996 0)
+    let t4 : Bool ← load Bool (Ptr.to 9000 0)
     if !t4 then
-      store ((Ptr.to 8995 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8991 0)
-      store ((Ptr.to 8995 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8992 0)
-      store ((Ptr.to 8995 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 8997 0)
-      store (Ptr.to 8996 0) true
-    node.Assert outside through (Ptr.to 8995 0)
+      store ((Ptr.to 8999 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8995 0)
+      store ((Ptr.to 8999 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8996 0)
+      store ((Ptr.to 8999 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9001 0)
+      store (Ptr.to 9000 0) true
+    node.Assert outside through (Ptr.to 8999 0)
     stop (.check "line 136")
 
 /-- `node::AsyncHooks::push_async_context::::operator()`, src/env.cc:136 -/
@@ -57,13 +59,13 @@ def AsyncHooks.push_async_context.operatorCall_3 (outside : Outside) (through : 
     t2 := (!t1)
   let t3 : Bool := t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 8993 0)
+    let t4 : Bool ← load Bool (Ptr.to 8997 0)
     if !t4 then
-      store ((Ptr.to 8990 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8991 0)
-      store ((Ptr.to 8990 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8992 0)
-      store ((Ptr.to 8990 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 8994 0)
-      store (Ptr.to 8993 0) true
-    node.Assert outside through (Ptr.to 8990 0)
+      store ((Ptr.to 8994 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8995 0)
+      store ((Ptr.to 8994 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8996 0)
+      store ((Ptr.to 8994 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 8998 0)
+      store (Ptr.to 8997 0) true
+    node.Assert outside through (Ptr.to 8994 0)
     stop (.check "line 136")
 
 /-- `node::Environment::GetCwd`, src/env.cc:793 -/
@@ -75,18 +77,18 @@ def node.Environment.GetCwd (outside : Outside) (through : Through) (result : Pt
   if (t1 == (0 : Int32)) then
     let t2 : UInt64 ← load UInt64 size' -- :798
     if (!(decide (t2 > (cast UInt64 (0 : Int32))))) then
-      let t3 : Bool ← load Bool (Ptr.to 7780 0)
+      let t3 : Bool ← load Bool (Ptr.to 7784 0)
       if !t3 then
-        store ((Ptr.to 7777 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7778 0)
-        store ((Ptr.to 7777 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7779 0)
-        store ((Ptr.to 7777 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7781 0)
-        store (Ptr.to 7780 0) true
-      node.Assert outside through (Ptr.to 7777 0)
+        store ((Ptr.to 7781 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7782 0)
+        store ((Ptr.to 7781 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7783 0)
+        store ((Ptr.to 7781 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7785 0)
+        store (Ptr.to 7784 0) true
+      node.Assert outside through (Ptr.to 7781 0)
       stop (.check "line 798")
     std.basic_string_char_char_traits_allocator.basic_string_1082 result cwd -- :799
     return ()
   let t4 : Int8 ← node.kPathSeparator_2 -- :804
-  let t5 : UInt64 ← load UInt64 (Ptr.to 5673 0)
+  let t5 : UInt64 ← load UInt64 (Ptr.to 5677 0)
   let t6 : UInt64 ← std.basic_string_char_char_traits_allocator.find_last_of_3636 exec_path t4 t5
   std.basic_string_char_char_traits_allocator.substr result exec_path (cast UInt64 (0 : Int32)) t6
   return ()
@@ -146,55 +148,55 @@ def node.operatorLessLess_5.loop_327 (output : Ptr) (begin1 : Ptr) (end1 : Ptr) 
 
 /-- `node::operator<<`, src/env.cc:324 -/
 def node.operatorLessLess_5 (output : Ptr) (v : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7674 0) -- :326
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7678 0) -- :326
   let range1 : Ptr := v -- :327
   let begin1 : Ptr ← alloc size_of_std_wrap_iter_29
   std.vector_OtherPrimeInfo_allocator.begin_351 begin1 range1
   let end1 : Ptr ← alloc size_of_std_wrap_iter_29
   std.vector_OtherPrimeInfo_allocator.end__357 end1 range1
   node.operatorLessLess_5.loop_327 output begin1 end1 -- :327
-  let t8 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7675 0) -- :330
+  let t8 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7679 0) -- :330
   return output -- :331
 
 /-- `node::operator<<`, src/env.cc:2072 -/
 def node.operatorLessLess (output : Ptr) (i : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7666 0) -- :2074
-  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 7667 0)
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7670 0) -- :2074
+  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 7671 0)
   let t3 : UInt64 ← load UInt64 (i +ₚ at_AsyncHooks_SerializeInfo_async_ids_stack)
   let t4 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t2 t3
-  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 7668 0)
-  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 7667 0)
+  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 7672 0)
+  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 7671 0)
   let t7 : UInt64 ← load UInt64 (i +ₚ at_AsyncHooks_SerializeInfo_fields)
   let t8 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t6 t7
-  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 7669 0)
-  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 7667 0)
+  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 7673 0)
+  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 7671 0)
   let t11 : UInt64 ← load UInt64 (i +ₚ at_AsyncHooks_SerializeInfo_async_id_fields)
   let t12 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t10 t11
-  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 7670 0)
-  let t14 : Ptr ← std.operatorLessLess_2 t13 (Ptr.to 7667 0)
+  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 7674 0)
+  let t14 : Ptr ← std.operatorLessLess_2 t13 (Ptr.to 7671 0)
   let t15 : UInt64 ← load UInt64 (i +ₚ at_AsyncHooks_SerializeInfo_js_execution_async_resources)
   let t16 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t14 t15
-  let t17 : Ptr ← std.operatorLessLess_2 t16 (Ptr.to 7671 0)
-  let t18 : Ptr ← std.operatorLessLess_2 t17 (Ptr.to 7667 0)
+  let t17 : Ptr ← std.operatorLessLess_2 t16 (Ptr.to 7675 0)
+  let t18 : Ptr ← std.operatorLessLess_2 t17 (Ptr.to 7671 0)
   let t19 : Ptr ← node.operatorLessLess_5 t18 (i +ₚ at_AsyncHooks_SerializeInfo_native_execution_async_resources)
-  let t20 : Ptr ← std.operatorLessLess_2 t19 (Ptr.to 7672 0)
-  let t21 : Ptr ← std.operatorLessLess_2 t20 (Ptr.to 7673 0)
+  let t20 : Ptr ← std.operatorLessLess_2 t19 (Ptr.to 7676 0)
+  let t21 : Ptr ← std.operatorLessLess_2 t20 (Ptr.to 7677 0)
   return output -- :2083
 
 /-- `node::operator<<`, src/env.cc:1998 -/
 def node.operatorLessLess_2 (output : Ptr) (i : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7674 0) -- :2000
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7678 0) -- :2000
   let t2 : UInt64 ← load UInt64 (i +ₚ at_TickInfo_SerializeInfo_fields)
   let t3 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t1 t2
-  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 7675 0)
+  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 7679 0)
   return output -- :2001
 
 /-- `node::operator<<`, src/env.cc:1979 -/
 def node.operatorLessLess_3 (output : Ptr) (i : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7674 0) -- :1981
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7678 0) -- :1981
   let t2 : UInt64 ← load UInt64 (i +ₚ at_ImmediateInfo_SerializeInfo_fields)
   let t3 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t1 t2
-  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 7675 0)
+  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 7679 0)
   return output -- :1982
 
 /-- `node::Environment::Environment`, src/env.cc:974 :1174 -/
@@ -231,12 +233,12 @@ def node.Environment.Environment_974.part_1167 (this : Ptr) : M Unit := do
   let t186 : Bool ← std.basic_string_char_char_traits_allocator.empty first_argv -- :1179
   let mut t188 : Bool := (!t186)
   if t188 then
-    let t187 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7765 0)
+    let t187 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7769 0)
     t188 := (!t187)
   let t189 : Bool := t188
   let mut t191 : Bool := t189
   if t191 then
-    let t190 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7766 0)
+    let t190 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7770 0)
     t191 := (!t190)
   let t192 : Bool := t191
   if t192 then
@@ -382,13 +384,13 @@ def node.Environment.add_refs (outside : Outside) (through : Through) (this : Pt
   store (this +ₚ at_node_Environment_task_queues_async_refs) t3
   let t4 : Int64 ← load Int64 (this +ₚ at_node_Environment_task_queues_async_refs) -- :809
   if (!(decide (t4 ≥ (cast Int64 (0 : Int32))))) then
-    let t5 : Bool ← load Bool (Ptr.to 7775 0)
+    let t5 : Bool ← load Bool (Ptr.to 7779 0)
     if !t5 then
-      store ((Ptr.to 7772 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7773 0)
-      store ((Ptr.to 7772 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7774 0)
-      store ((Ptr.to 7772 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7776 0)
-      store (Ptr.to 7775 0) true
-    node.Assert outside through (Ptr.to 7772 0)
+      store ((Ptr.to 7776 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7777 0)
+      store ((Ptr.to 7776 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7778 0)
+      store ((Ptr.to 7776 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7780 0)
+      store (Ptr.to 7779 0) true
+    node.Assert outside through (Ptr.to 7776 0)
     stop (.check "line 809")
   let t6 : Int64 ← load Int64 (this +ₚ at_node_Environment_task_queues_async_refs) -- :810
   if (t6 == (cast Int64 (0 : Int32))) then

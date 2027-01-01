@@ -10,23 +10,25 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TCPWrap::RegisterExternalReferences`, src/tcp_wrap.cc:148 -/
 def node.TCPWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2391) -- :149
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2392) -- :150
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2393) -- :151
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2394) -- :152
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2395) -- :153
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2396) -- :154
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2397) -- :155
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2398) -- :157
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2399) -- :158
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2400) -- :159
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2401) -- :160
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2402) -- :161
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2403) -- :162
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2404) -- :163
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2424) -- :149
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2425) -- :150
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2426) -- :151
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2427) -- :152
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2428) -- :153
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2429) -- :154
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2430) -- :155
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2431) -- :157
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2432) -- :158
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2433) -- :159
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2434) -- :160
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2435) -- :161
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2436) -- :162
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2437) -- :163
 
 /-- `_register_external_reference_tcp_wrap`, src/tcp_wrap.cc:718 -/
 def register_external_reference_tcp_wrap (registry : Ptr) : M Unit := do

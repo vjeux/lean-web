@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Location::GetColumnNumber`, deps/v8/include/v8-script.h:130 -/
 def v8.Location.GetColumnNumber (this : Ptr) : M Int32 := do
   let t1 : Int32 ← load Int32 (this +ₚ at_v8_Location_column_number) -- :130
@@ -40,7 +42,7 @@ def ScriptCompiler.CompilationDetails.CompilationDetails_524 (this : Ptr) : M Un
 
 /-- `v8::ScriptCompiler::Source::~Source`, deps/v8/include/v8-script.h:549 -/
 def ScriptCompiler.Source.end_Source (outside : Outside) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_140 outside (this +ₚ at_ScriptCompiler_Source_consume_cache_task) -- :549
+  std.unique_ptr.end_unique_ptr_144 outside (this +ₚ at_ScriptCompiler_Source_consume_cache_task) -- :549
   std.unique_ptr_CachedData_default_delete.end_unique_ptr outside (this +ₚ at_ScriptCompiler_Source_cached_data)
 
 /-- `v8::ScriptCompiler::CompilationDetails::kTimeNotMeasured`, deps/v8/include/v8-script.h:528 -/

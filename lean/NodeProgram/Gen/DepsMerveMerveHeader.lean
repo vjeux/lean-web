@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::export_entry::~export_entry`, deps/merve/merve.h:93 -/
 def lexer.export_entry.end_export_entry (this : Ptr) : M Unit := do
   std.variant_string_string_view.end_variant (this +ₚ at_lexer_export_entry_name) -- :93

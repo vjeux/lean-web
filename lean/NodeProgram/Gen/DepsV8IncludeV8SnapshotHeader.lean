@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::DeserializeAPIWrapperCallback::DeserializeAPIWrapperCallback`, deps/v8/include/v8-snapshot.h:119 -/
 def v8.DeserializeAPIWrapperCallback.DeserializeAPIWrapperCallback_119 (this : Ptr) (function' : Ptr) (data' : Ptr) : M Unit := do
   let mut function'2 : Ptr := function'

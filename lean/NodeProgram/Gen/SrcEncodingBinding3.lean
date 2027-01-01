@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::encoding_binding::BindingData::BindingData`, src/encoding_binding.cc:37 -/
 def encoding_binding.BindingData.BindingData_37 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (object : Ptr) (info : Ptr) : M Unit := do
   let mut realm' : Ptr := realm
@@ -27,7 +29,7 @@ def encoding_binding.BindingData.BindingData_37 (outside : Outside) (through : T
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt8 ← encoding_binding.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2703)
+  store this (Ptr.code 2736)
   let t3 : Ptr ← node.Realm.isolate realm'
   let t4 : UInt64 ← encoding_binding.BindingData.kEncodeIntoResultsLength
   node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 outside through (this +ₚ at_encoding_binding_BindingData_encode_into_results_buffer) t3 t4 (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_BindingData_InternalFieldInfo_encode_into_results_buffer))
@@ -40,7 +42,7 @@ def encoding_binding.BindingData.BindingData_37 (outside : Outside) (through : T
     let t9 : Ptr ← alloc size_of_v8_Local_Value
     let t10 : Ptr ← alloc size_of_v8_Local_String
     let t11 : Ptr ← node.Realm.isolate realm'
-    node.FIXED_ONE_BYTE_STRING_24 outside through t10 t11 (Ptr.to 7565 0)
+    node.FIXED_ONE_BYTE_STRING_24 outside through t10 t11 (Ptr.to 7569 0)
     v8.Local_Value.Local_380_3 t9 t10
     let t12 : Ptr ← alloc size_of_v8_Local_Value
     let t13 : Ptr ← alloc size_of_v8_Local_Uint32Array

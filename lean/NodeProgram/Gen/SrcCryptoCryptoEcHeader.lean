@@ -11,27 +11,29 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::EcKeyGenTraits::JobName`, src/crypto/crypto_ec.h:76 -/
 def crypto.EcKeyGenTraits.JobName : M Ptr := do
-  return (Ptr.to 4494 0)
+  return (Ptr.to 4498 0)
 
 /-- `node::crypto::EcKeyPairParams::EcKeyPairParams`, src/crypto/crypto_ec.h:63 -/
 def crypto.EcKeyPairParams.EcKeyPairParams_63 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2562)
+  store this (Ptr.code 2595)
   store (this +ₚ at_crypto_EcKeyPairParams_algorithm) Ptr.null
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_crypto_EcKeyPairParams_curve_name)
 
 /-- `node::crypto::EcKeyPairParams::~EcKeyPairParams`, src/crypto/crypto_ec.h:63 -/
 def crypto.EcKeyPairParams.end_EcKeyPairParams (this : Ptr) : M Unit := do
-  store this (Ptr.code 2562)
+  store this (Ptr.code 2595)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_crypto_EcKeyPairParams_curve_name) -- :63
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::crypto::EcKeyPairParams::EcKeyPairParams`, src/crypto/crypto_ec.h:63 -/
 def crypto.EcKeyPairParams.EcKeyPairParams_63_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2562)
+  store this (Ptr.code 2595)
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_crypto_EcKeyPairParams_algorithm)
   store (this +ₚ at_crypto_EcKeyPairParams_algorithm) t1
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_crypto_EcKeyPairParams_curve_name) (unnamed' +ₚ at_crypto_EcKeyPairParams_curve_name)
@@ -44,7 +46,7 @@ def crypto.EcKeyPairParams.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::EcKeyPairParams::MemoryInfoName`, src/crypto/crypto_ec.h:68 -/
 def crypto.EcKeyPairParams.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4471 0) -- :68
+  return (Ptr.to 4475 0) -- :68
 
 /-- `node::crypto::ECDH::SelfSize`, src/crypto/crypto_ec.h:34 -/
 def crypto.ECDH.SelfSize (this : Ptr) : M UInt64 := do
@@ -52,6 +54,6 @@ def crypto.ECDH.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::ECDH::MemoryInfoName`, src/crypto/crypto_ec.h:33 -/
 def crypto.ECDH.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4466 0) -- :33
+  return (Ptr.to 4470 0) -- :33
 
 end NodeProgram.Gen

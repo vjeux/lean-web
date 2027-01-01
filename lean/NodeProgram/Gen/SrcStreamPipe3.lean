@@ -40,6 +40,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::InitializeStreamPipe`, src/stream_pipe.cc:314 -/
 def node.unnamed.InitializeStreamPipe (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
   let mut priv' : Ptr := priv
@@ -53,27 +55,27 @@ def node.unnamed.InitializeStreamPipe (outside : Outside) (through : Through) (t
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside pipe isolate (Ptr.code 2366) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside pipe isolate (Ptr.code 2399) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :323
   v8.Local_FunctionTemplate.Local_360 t5 pipe
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 21593 0)
-  node.SetProtoMethod outside isolate t5 t6 (Ptr.code 2367)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 21757 0)
+  node.SetProtoMethod outside isolate t5 t6 (Ptr.code 2400)
   let t7 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :324
   v8.Local_FunctionTemplate.Local_360 t7 pipe
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6235 0)
-  node.SetProtoMethod outside isolate t7 t8 (Ptr.code 2368)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6239 0)
+  node.SetProtoMethod outside isolate t7 t8 (Ptr.code 2401)
   let t9 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :325
   v8.Local_FunctionTemplate.Local_360 t9 pipe
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 21594 0)
-  node.SetProtoMethod outside isolate t9 t10 (Ptr.code 2369)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 21758 0)
+  node.SetProtoMethod outside isolate t9 t10 (Ptr.code 2402)
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :326
   v8.Local_FunctionTemplate.Local_360 t11 pipe
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 21595 0)
-  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 2370)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 21759 0)
+  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 2403)
   let t13 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore pipe -- :327
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   node.AsyncWrap.GetConstructorTemplate_105 outside through t14 env
@@ -89,7 +91,7 @@ def node.unnamed.InitializeStreamPipe (outside : Outside) (through : Through) (t
   v8.Local_Object.Local_360 t19 target
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t20 pipe
-  node.SetConstructorFunction_4 outside t18 t19 (Ptr.to 21596 0) t20 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t18 t19 (Ptr.to 21760 0) t20 node.SetConstructorFunctionFlag.SET_CLASS_NAME
 
 /-- `node::StreamPipe::Unpipe`, src/stream_pipe.cc:49 -/
 def node.StreamPipe.Unpipe_49 (outside : Outside) (through : Through) (this : Ptr) (is_in_deletion : Bool) : M Unit := do
@@ -153,7 +155,7 @@ def node.StreamPipe.StreamPipe_22 (outside : Outside) (through : Through) (this 
   v8.Local_Object.Local_360 t2 obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_33
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_STREAMPIPE t3
-  store this (Ptr.code 3005)
+  store this (Ptr.code 3044)
   store (this +ₚ at_node_StreamPipe_pending_writes) (0 : Int32)
   store (this +ₚ at_node_StreamPipe_is_reading) false
   store (this +ₚ at_node_StreamPipe_is_eof) false
@@ -166,22 +168,22 @@ def node.StreamPipe.StreamPipe_22 (outside : Outside) (through : Through) (this 
   StreamPipe.WritableListener.WritableListener_58 (this +ₚ at_node_StreamPipe_writable_listener)
   node.BaseObject.MakeWeak outside through this -- :26
   if (!(sink' != Ptr.null)) then -- :28
-    let t4 : Bool ← load Bool (Ptr.to 21646 0)
+    let t4 : Bool ← load Bool (Ptr.to 21810 0)
     if !t4 then
-      store ((Ptr.to 21644 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21645 0)
-      store ((Ptr.to 21644 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21613 0)
-      store ((Ptr.to 21644 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21647 0)
-      store (Ptr.to 21646 0) true
-    node.Assert outside through (Ptr.to 21644 0)
+      store ((Ptr.to 21808 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21809 0)
+      store ((Ptr.to 21808 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21777 0)
+      store ((Ptr.to 21808 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21811 0)
+      store (Ptr.to 21810 0) true
+    node.Assert outside through (Ptr.to 21808 0)
     stop (.check "line 28")
   if (!(source' != Ptr.null)) then -- :29
-    let t5 : Bool ← load Bool (Ptr.to 21650 0)
+    let t5 : Bool ← load Bool (Ptr.to 21814 0)
     if !t5 then
-      store ((Ptr.to 21648 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21649 0)
-      store ((Ptr.to 21648 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21609 0)
-      store ((Ptr.to 21648 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21647 0)
-      store (Ptr.to 21650 0) true
-    node.Assert outside through (Ptr.to 21648 0)
+      store ((Ptr.to 21812 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21813 0)
+      store ((Ptr.to 21812 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21773 0)
+      store ((Ptr.to 21812 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21811 0)
+      store (Ptr.to 21814 0) true
+    node.Assert outside through (Ptr.to 21812 0)
     stop (.check "line 29")
   node.StreamResource.PushStreamListener outside through source' (this +ₚ at_node_StreamPipe_readable_listener) -- :31
   node.StreamResource.PushStreamListener outside through sink' (this +ₚ at_node_StreamPipe_writable_listener) -- :32
@@ -264,39 +266,39 @@ def node.StreamPipe.New_243 (outside : Outside) (through : Through) (result : Pt
 def node.StreamPipe.New_275 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :276
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21599 0)
+    let t2 : Bool ← load Bool (Ptr.to 21763 0)
     if !t2 then
-      store ((Ptr.to 21597 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21598 0)
-      store ((Ptr.to 21597 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 21597 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21600 0)
-      store (Ptr.to 21599 0) true
-    node.Assert outside through (Ptr.to 21597 0)
+      store ((Ptr.to 21761 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21762 0)
+      store ((Ptr.to 21761 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 21761 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21764 0)
+      store (Ptr.to 21763 0) true
+    node.Assert outside through (Ptr.to 21761 0)
     stop (.check "line 276")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :277
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsObject t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21603 0)
+    let t6 : Bool ← load Bool (Ptr.to 21767 0)
     if !t6 then
-      store ((Ptr.to 21601 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21602 0)
-      store ((Ptr.to 21601 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 21601 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21600 0)
-      store (Ptr.to 21603 0) true
-    node.Assert outside through (Ptr.to 21601 0)
+      store ((Ptr.to 21765 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21766 0)
+      store ((Ptr.to 21765 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 21765 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21764 0)
+      store (Ptr.to 21767 0) true
+    node.Assert outside through (Ptr.to 21765 0)
     stop (.check "line 277")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :278
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (1 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 21606 0)
+    let t10 : Bool ← load Bool (Ptr.to 21770 0)
     if !t10 then
-      store ((Ptr.to 21604 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21605 0)
-      store ((Ptr.to 21604 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5085 0)
-      store ((Ptr.to 21604 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21600 0)
-      store (Ptr.to 21606 0) true
-    node.Assert outside through (Ptr.to 21604 0)
+      store ((Ptr.to 21768 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21769 0)
+      store ((Ptr.to 21768 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5089 0)
+      store ((Ptr.to 21768 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21764 0)
+      store (Ptr.to 21770 0) true
+    node.Assert outside through (Ptr.to 21768 0)
     stop (.check "line 278")
   let t11 : Ptr ← alloc size_of_v8_Local_Object -- :279
   let t12 : Ptr ← alloc size_of_v8_Local_Value
@@ -311,22 +313,22 @@ def node.StreamPipe.New_275 (outside : Outside) (through : Through) (args : Ptr)
   let t16 : Ptr ← node.StreamBase.FromObject outside t14
   let mut sink : Ptr := t16
   if (!(source != Ptr.null)) then -- :281
-    let t17 : Bool ← load Bool (Ptr.to 21610 0)
+    let t17 : Bool ← load Bool (Ptr.to 21774 0)
     if !t17 then
-      store ((Ptr.to 21607 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21608 0)
-      store ((Ptr.to 21607 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21609 0)
-      store ((Ptr.to 21607 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21600 0)
-      store (Ptr.to 21610 0) true
-    node.Assert outside through (Ptr.to 21607 0)
+      store ((Ptr.to 21771 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21772 0)
+      store ((Ptr.to 21771 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21773 0)
+      store ((Ptr.to 21771 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21764 0)
+      store (Ptr.to 21774 0) true
+    node.Assert outside through (Ptr.to 21771 0)
     stop (.check "line 281")
   if (!(sink != Ptr.null)) then -- :282
-    let t18 : Bool ← load Bool (Ptr.to 21614 0)
+    let t18 : Bool ← load Bool (Ptr.to 21778 0)
     if !t18 then
-      store ((Ptr.to 21611 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21612 0)
-      store ((Ptr.to 21611 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21613 0)
-      store ((Ptr.to 21611 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21600 0)
-      store (Ptr.to 21614 0) true
-    node.Assert outside through (Ptr.to 21611 0)
+      store ((Ptr.to 21775 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21776 0)
+      store ((Ptr.to 21775 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21777 0)
+      store ((Ptr.to 21775 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21764 0)
+      store (Ptr.to 21778 0) true
+    node.Assert outside through (Ptr.to 21775 0)
     stop (.check "line 282")
   let t19 : Ptr ← alloc size_of_v8_Maybe_4 -- :284
   let t20 : Ptr ← alloc size_of_v8_Local_Object
@@ -360,13 +362,13 @@ def StreamPipe.WritableListener.OnStreamAfterShutdown (outside : Outside) (throu
   let mut pipe : Ptr := t2
   let t3 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :198
   if (!(t3 != Ptr.null)) then
-    let t4 : Bool ← load Bool (Ptr.to 21625 0)
+    let t4 : Bool ← load Bool (Ptr.to 21789 0)
     if !t4 then
-      store ((Ptr.to 21623 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21624 0)
-      store ((Ptr.to 21623 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-      store ((Ptr.to 21623 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21626 0)
-      store (Ptr.to 21625 0) true
-    node.Assert outside through (Ptr.to 21623 0)
+      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21788 0)
+      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21790 0)
+      store (Ptr.to 21789 0) true
+    node.Assert outside through (Ptr.to 21787 0)
     stop (.check "line 198")
   let t5 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :199
   let mut prev' : Ptr := t5
@@ -444,13 +446,13 @@ def StreamPipe.WritableListener.OnStreamAfterWrite (outside : Outside) (through 
   if (status' != (0 : Int32)) then -- :182
     let t21 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :183
     if (!(t21 != Ptr.null)) then
-      let t22 : Bool ← load Bool (Ptr.to 21629 0)
+      let t22 : Bool ← load Bool (Ptr.to 21793 0)
       if !t22 then
-        store ((Ptr.to 21627 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21628 0)
-        store ((Ptr.to 21627 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-        store ((Ptr.to 21627 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21630 0)
-        store (Ptr.to 21629 0) true
-      node.Assert outside through (Ptr.to 21627 0)
+        store ((Ptr.to 21791 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21792 0)
+        store ((Ptr.to 21791 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+        store ((Ptr.to 21791 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21794 0)
+        store (Ptr.to 21793 0) true
+      node.Assert outside through (Ptr.to 21791 0)
       stop (.check "line 183")
     let t23 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :184
     let mut prev' : Ptr := t23
@@ -471,13 +473,13 @@ def node.StreamPipe.ProcessData (outside : Outside) (through : Through) (this : 
     t3 := (t2 == (0 : Int32))
   let t4 : Bool := t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 21634 0)
+    let t5 : Bool ← load Bool (Ptr.to 21798 0)
     if !t5 then
-      store ((Ptr.to 21631 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21632 0)
-      store ((Ptr.to 21631 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21633 0)
-      store ((Ptr.to 21631 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21635 0)
-      store (Ptr.to 21634 0) true
-    node.Assert outside through (Ptr.to 21631 0)
+      store ((Ptr.to 21795 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21796 0)
+      store ((Ptr.to 21795 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21797 0)
+      store ((Ptr.to 21795 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21799 0)
+      store (Ptr.to 21798 0) true
+    node.Assert outside through (Ptr.to 21795 0)
     stop (.check "line 143")
   let buffer : Ptr ← alloc size_of_uv_buf_t -- :144
   let t6 : Ptr ← std.unique_ptr.operatorMinusMore bs
@@ -521,13 +523,13 @@ def StreamPipe.ReadableListener.OnStreamRead.part_122 (outside : Outside) (throu
   let t7 : Int32 ← through.virtual_ZN4node14StreamResource8ReadStopEv t6
   let t8 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :127
   if (!(t8 != Ptr.null)) then
-    let t9 : Bool ← load Bool (Ptr.to 21638 0)
+    let t9 : Bool ← load Bool (Ptr.to 21802 0)
     if !t9 then
-      store ((Ptr.to 21636 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21637 0)
-      store ((Ptr.to 21636 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-      store ((Ptr.to 21636 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21639 0)
-      store (Ptr.to 21638 0) true
-    node.Assert outside through (Ptr.to 21636 0)
+      store ((Ptr.to 21800 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21801 0)
+      store ((Ptr.to 21800 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+      store ((Ptr.to 21800 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21803 0)
+      store (Ptr.to 21802 0) true
+    node.Assert outside through (Ptr.to 21800 0)
     stop (.check "line 127")
   let t10 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :128
   let t11 : Ptr ← alloc size_of_uv_buf_t
@@ -574,13 +576,13 @@ def StreamPipe.ReadableListener.OnStreamAlloc (outside : Outside) (through : Thr
   let t4 : UInt64 ← load UInt64 t3
   let mut size' : UInt64 := t4
   if (!(decide (size' > (cast UInt64 (0 : Int32))))) then -- :111
-    let t5 : Bool ← load Bool (Ptr.to 21642 0)
+    let t5 : Bool ← load Bool (Ptr.to 21806 0)
     if !t5 then
-      store ((Ptr.to 21640 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21641 0)
-      store ((Ptr.to 21640 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7779 0)
-      store ((Ptr.to 21640 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21643 0)
-      store (Ptr.to 21642 0) true
-    node.Assert outside through (Ptr.to 21640 0)
+      store ((Ptr.to 21804 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21805 0)
+      store ((Ptr.to 21804 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7783 0)
+      store ((Ptr.to 21804 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21807 0)
+      store (Ptr.to 21806 0) true
+    node.Assert outside through (Ptr.to 21804 0)
     stop (.check "line 111")
   let t6 : Ptr ← node.BaseObject.env pipe -- :112
   node.Environment.allocate_managed_buffer outside result t6 size'
@@ -684,7 +686,7 @@ def StreamPipe.Unpipe.operatorCall (outside : Outside) (through : Through) (this
 
 /-- `node::StreamPipe::~StreamPipe`, src/stream_pipe.cc:37 -/
 def node.StreamPipe.end_StreamPipe (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3005)
+  store this (Ptr.code 3044)
   node.StreamPipe.Unpipe_49 outside through this true -- :38
   StreamPipe.WritableListener.end_WritableListener outside through (this +ₚ at_node_StreamPipe_writable_listener)
   StreamPipe.ReadableListener.end_ReadableListener outside through (this +ₚ at_node_StreamPipe_readable_listener)

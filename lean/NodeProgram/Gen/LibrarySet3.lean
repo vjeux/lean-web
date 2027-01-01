@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::set::insert`, set:767 -/
 def std.set.insert_767 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Sorted.insertMoved (value_type := element_ncrypto_X509Pointer through) (Compare := fun a0 a1 => do crypto.X509Less.operatorCall outside Ptr.null a0 a1) result this a0

@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_types`, src/node_types.cc:127 -/
 def register_types : M Unit := do
-  node.node_module_register (Ptr.to 18595 0) -- :127
+  node.node_module_register (Ptr.to 18761 0) -- :127
 
 end NodeProgram.Gen

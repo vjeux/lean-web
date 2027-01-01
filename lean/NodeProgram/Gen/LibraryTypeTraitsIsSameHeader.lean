@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::is_same_v`, __type_traits/is_same.h:26 -/
 def std.is_same_v_2 : M Bool := do
   return false

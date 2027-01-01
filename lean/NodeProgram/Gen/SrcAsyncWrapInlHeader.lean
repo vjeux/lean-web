@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncWrap::context_frame`, src/async_wrap-inl.h:52 -/
 def node.AsyncWrap.context_frame (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let as_data : Ptr ← alloc size_of_v8_Local_Data -- :53

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::list::pop_front`, list:1318 -/
 def std.list.pop_front (outside : Outside) (this : Ptr) : M Unit := do
   Std.ListOf.popFront (Tp := element_node_DeserializeRequest outside) this

@@ -4,7 +4,6 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
-import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader5
 
@@ -16,6 +15,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::shadow_realm::ShadowRealm::set_message_port`, src/node_shadow_realm.cc:136 -/
 def shadow_realm.ShadowRealm.set_message_port (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do

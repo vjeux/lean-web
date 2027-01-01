@@ -19,13 +19,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TTYWrap::RegisterExternalReferences`, src/tty_wrap.cc:45 -/
 def node.TTYWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2419) -- :46
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2420) -- :47
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2421) -- :48
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2422) -- :49
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2452) -- :46
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2453) -- :47
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2454) -- :48
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2455) -- :49
 
 /-- `_register_external_reference_tty_wrap`, src/tty_wrap.cc:178 -/
 def register_external_reference_tty_wrap (registry : Ptr) : M Unit := do
@@ -93,13 +95,13 @@ def node.TTYWrap.GetWindowSize (outside : Outside) (through : Through) (args : P
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsArray t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 22024 0)
+    let t11 : Bool ← load Bool (Ptr.to 22188 0)
     if !t11 then
-      store ((Ptr.to 22022 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22023 0)
-      store ((Ptr.to 22022 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1873 0)
-      store ((Ptr.to 22022 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22025 0)
-      store (Ptr.to 22024 0) true
-    node.Assert outside through (Ptr.to 22022 0)
+      store ((Ptr.to 22186 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22187 0)
+      store ((Ptr.to 22186 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1877 0)
+      store ((Ptr.to 22186 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22189 0)
+      store (Ptr.to 22188 0) true
+    node.Assert outside through (Ptr.to 22186 0)
     stop (.check "line 102")
   let width : Ptr ← alloc 4 -- :104
   let height : Ptr ← alloc 4
@@ -121,7 +123,7 @@ def node.TTYWrap.Initialize.from_76 (outside : Outside) (target : Ptr) (context 
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name' isolate'2 (Ptr.to 22035 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name' isolate'2 (Ptr.to 22199 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole k.UV_TTY_MODE_IO_2)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -144,7 +146,7 @@ def node.TTYWrap.Initialize.from_76 (outside : Outside) (target : Ptr) (context 
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_2 outside constant_name'2 isolate'3 (Ptr.to 22036 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_2 outside constant_name'2 isolate'3 (Ptr.to 22200 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole k.UV_TTY_MODE_RAW_VT_2)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

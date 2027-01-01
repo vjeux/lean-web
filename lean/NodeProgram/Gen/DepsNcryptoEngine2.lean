@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::EnginePointer::loadPrivateKey`, deps/ncrypto/engine.cc:84 -/
 def ncrypto.EnginePointer.loadPrivateKey (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (key_name : Ptr) : M Unit := do
   let mut key_name' : Ptr := key_name

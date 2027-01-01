@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::set::begin`, set:714 -/
 def std.set.begin_714 (result : Ptr) (this : Ptr) : M Unit := do
   Std.Sorted.begin_ result this
@@ -20,7 +22,7 @@ def std.set.end__716 (result : Ptr) (this : Ptr) : M Unit := do
 
 /-- `std::set::insert`, set:745 -/
 def std.set_string_less_allocator.insert_745 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Sorted.insert (value_type := element_std_basic_string_char_char_traits_allocator_69) (Compare := Std.StringOf.less 1) result this a0
+  Std.Sorted.insert (value_type := element_std_basic_string_char_char_traits_allocator_71) (Compare := Std.StringOf.less 1) result this a0
 
 /-- `std::set::set`, set:618 -/
 def std.set.set_618 (this : Ptr) : M Unit := do
@@ -48,15 +50,15 @@ def std.set.insert_745 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
 
 /-- `std::set::erase`, set:779 -/
 def std.set_string_less_allocator.erase_779 (this : Ptr) (a0 : Ptr) : M UInt64 := do
-  return (← Std.Sorted.eraseKey (value_type := element_std_basic_string_char_char_traits_allocator_69) (Compare := Std.StringOf.less 1) this a0)
+  return (← Std.Sorted.eraseKey (value_type := element_std_basic_string_char_char_traits_allocator_71) (Compare := Std.StringOf.less 1) this a0)
 
 /-- `std::set::insert`, set:767 -/
 def std.set_string_less_allocator.insert_767 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Sorted.insertMoved (value_type := element_std_basic_string_char_char_traits_allocator_69) (Compare := Std.StringOf.less 1) result this a0
+  Std.Sorted.insertMoved (value_type := element_std_basic_string_char_char_traits_allocator_71) (Compare := Std.StringOf.less 1) result this a0
 
 /-- `std::set::~set`, set:712 -/
 def std.set_string_less_allocator.end_set (this : Ptr) : M Unit := do
-  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_69) this
+  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_71) this
 
 /-- `std::set::count`, set:846 -/
 def std.set_string_less_allocator.count_846 (this : Ptr) (a0 : Ptr) : M UInt64 := do
@@ -64,11 +66,11 @@ def std.set_string_less_allocator.count_846 (this : Ptr) (a0 : Ptr) : M UInt64 :
 
 /-- `std::set::operator=`, set:706 -/
 def std.set_string_less_allocator.operatorIs_706 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Sorted.assignMoved (value_type := element_std_basic_string_char_char_traits_allocator_69) this a0)
+  return (← Std.Sorted.assignMoved (value_type := element_std_basic_string_char_char_traits_allocator_71) this a0)
 
 /-- `std::set::set`, set:686 -/
 def std.set_string_less_allocator.set_686 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Sorted.ofListWith (value_type := element_std_basic_string_char_char_traits_allocator_69) (Compare := Std.StringOf.less 1) this a0 a1
+  Std.Sorted.ofListWith (value_type := element_std_basic_string_char_char_traits_allocator_71) (Compare := Std.StringOf.less 1) this a0 a1
 
 /-- `std::set::erase`, set:779 -/
 def std.set.erase_779 (this : Ptr) (a0 : Ptr) : M UInt64 := do
@@ -84,7 +86,7 @@ def std.set.end_set_2 (this : Ptr) : M Unit := do
 
 /-- `std::set::~set`, set:712 -/
 def std.set_string_less_allocator.end_set_2 (this : Ptr) : M Unit := do
-  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_101) this
+  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_103) this
 
 /-- `std::set::clear`, set:781 -/
 def std.set.clear (this : Ptr) : M Unit := do

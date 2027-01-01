@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AliasedBufferBase::Reference::operator unsigned int`, src/aliased_buffer.h:87 -/
 def AliasedBufferBase.Reference.operator_unsigned_int (this : Ptr) : M UInt32 := do
   let t1 : Ptr ← load Ptr (this +ₚ at_AliasedBufferBase_Reference_aliased_buffer) -- :88

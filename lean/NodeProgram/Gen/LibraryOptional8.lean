@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::optional::optional`, optional:690 -/
 def std.optional_lexer_analysis.optional_690 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Optional.ofValue (Tp := element_lexer_lexer_analysis) (make := fun p => Std.made p a0) this a0

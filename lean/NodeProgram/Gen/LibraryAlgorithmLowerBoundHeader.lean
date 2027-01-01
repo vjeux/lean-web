@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::lower_bound`, __algorithm/lower_bound.h:94 -/
 def std.lower_bound (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) : M Unit := do
   Std.Algorithm.lowerBound (Iterator := Std.Contiguous.steps 32) (Compare := Std.called_153) result a0 a1 a2 a3

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::any_of`, __algorithm/any_of.h:35 -/
 def std.any_of (through : Through) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Bool := do
   return (← Std.Algorithm.anyOf (Iterator := Std.Contiguous.steps 8) (Predicate := Std.called_96 through) a0 a1 a2)

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CpuProfileOptions::CpuProfileOptions`, src/node_profiling.h:26 -/
 def node.CpuProfileOptions.CpuProfileOptions_26 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_CpuProfileOptions_sampling_interval_us) (0 : Int32)

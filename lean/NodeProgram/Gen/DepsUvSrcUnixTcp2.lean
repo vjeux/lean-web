@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `new_socket`, deps/uv/src/unix/tcp.c:64 -/
 def new_socket (outside : Outside) (handle : Ptr) (domain : Int32) (flags : UInt32) : M Int32 := do
   let mut handle' : Ptr := handle

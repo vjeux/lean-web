@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::basic_ostream::operator<<`, __ostream/basic_ostream.h:146 -/
 def std.basic_ostream_char_char_traits.operatorLessLess_146 (this : Ptr) (a0 : UInt64) : M Ptr := do
   return (← Std.Stream.whole this a0)

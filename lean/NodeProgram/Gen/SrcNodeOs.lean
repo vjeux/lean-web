@@ -22,25 +22,27 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::os::RegisterExternalReferences`, src/node_os.cc:456 -/
 def node.os.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1580) -- :457
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1581) -- :458
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1582) -- :459
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1583) -- :460
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 16888 0) -- :461
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1584) -- :462
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 16887 0) -- :463
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1585) -- :464
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1586) -- :465
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1587) -- :466
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1588) -- :467
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1589) -- :468
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1590) -- :469
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1591) -- :470
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 16889 0) -- :471
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1592) -- :472
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1613) -- :457
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1614) -- :458
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1615) -- :459
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1616) -- :460
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 17054 0) -- :461
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1617) -- :462
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 17053 0) -- :463
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1618) -- :464
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1619) -- :465
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1620) -- :466
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1621) -- :467
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1622) -- :468
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1623) -- :469
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1624) -- :470
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 17055 0) -- :471
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1625) -- :472
 
 /-- `_register_external_reference_os`, src/node_os.cc:479 -/
 def register_external_reference_os (registry : Ptr) : M Unit := do
@@ -54,36 +56,36 @@ def node.os.Initialize.from_440 (outside : Outside) (through : Through) (target 
   let t28 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t28 target
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 16899 0)
-  node.SetMethod_2 outside t27 t28 t29 (Ptr.code 1588)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 17065 0)
+  node.SetMethod_2 outside t27 t28 t29 (Ptr.code 1621)
   let t30 : Ptr ← alloc size_of_v8_Local_Context -- :441
   v8.Local_Context.Local_360 t30 context
   let t31 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t31 target
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 16900 0)
-  node.SetMethod_2 outside t30 t31 t32 (Ptr.code 1589)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 17066 0)
+  node.SetMethod_2 outside t30 t31 t32 (Ptr.code 1622)
   let t33 : Ptr ← alloc size_of_v8_Local_Context -- :442
   v8.Local_Context.Local_360 t33 context
   let t34 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t34 target
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 16901 0)
-  node.SetMethod_2 outside t33 t34 t35 (Ptr.code 1590)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 17067 0)
+  node.SetMethod_2 outside t33 t34 t35 (Ptr.code 1623)
   let t36 : Ptr ← alloc size_of_v8_Local_Context -- :443
   v8.Local_Context.Local_360 t36 context
   let t37 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t37 target
   let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 16902 0)
-  node.SetFastMethodNoSideEffect_4 outside t36 t37 t38 (Ptr.code 1591) (Ptr.to 16889 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 17068 0)
+  node.SetFastMethodNoSideEffect_4 outside t36 t37 t38 (Ptr.code 1624) (Ptr.to 17055 0)
   let t39 : Ptr ← alloc size_of_v8_Local_Context -- :448
   v8.Local_Context.Local_360 t39 context
   let t40 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t40 target
   let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 16903 0)
-  node.SetMethod_2 outside t39 t40 t41 (Ptr.code 1592)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 17069 0)
+  node.SetMethod_2 outside t39 t40 t41 (Ptr.code 1625)
   let t42 : Ptr ← alloc size_of_v8_Maybe_bool -- :449
   let t43 : Ptr ← v8.Local_Object.operatorMinusMore target
   let t44 : Ptr ← alloc size_of_v8_Local_Context
@@ -91,7 +93,7 @@ def node.os.Initialize.from_440 (outside : Outside) (through : Through) (target 
   let t45 : Ptr ← alloc size_of_v8_Local_Value
   let t46 : Ptr ← alloc size_of_v8_Local_String
   let t47 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_13 outside through t46 t47 (Ptr.to 16904 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t46 t47 (Ptr.to 17070 0)
   v8.Local_Value.Local_380_3 t45 t46
   let t48 : Ptr ← alloc size_of_v8_Local_Value
   let t49 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -115,57 +117,57 @@ def node.os.Initialize (outside : Outside) (through : Through) (target : Ptr) (u
   let t4 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t4 target
   let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16891 0)
-  node.SetMethod_2 outside t3 t4 t5 (Ptr.code 1580)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 17057 0)
+  node.SetMethod_2 outside t3 t4 t5 (Ptr.code 1613)
   let t6 : Ptr ← alloc size_of_v8_Local_Context -- :431
   v8.Local_Context.Local_360 t6 context
   let t7 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t7 target
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 16892 0)
-  node.SetMethod_2 outside t6 t7 t8 (Ptr.code 1581)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 17058 0)
+  node.SetMethod_2 outside t6 t7 t8 (Ptr.code 1614)
   let t9 : Ptr ← alloc size_of_v8_Local_Context -- :432
   v8.Local_Context.Local_360 t9 context
   let t10 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t10 target
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 16893 0)
-  node.SetMethod_2 outside t9 t10 t11 (Ptr.code 1582)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 17059 0)
+  node.SetMethod_2 outside t9 t10 t11 (Ptr.code 1615)
   let t12 : Ptr ← alloc size_of_v8_Local_Context -- :433
   v8.Local_Context.Local_360 t12 context
   let t13 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t13 target
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 16894 0)
-  node.SetFastMethodNoSideEffect_4 outside t12 t13 t14 (Ptr.code 1583) (Ptr.to 16888 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 17060 0)
+  node.SetFastMethodNoSideEffect_4 outside t12 t13 t14 (Ptr.code 1616) (Ptr.to 17054 0)
   let t15 : Ptr ← alloc size_of_v8_Local_Context -- :435
   v8.Local_Context.Local_360 t15 context
   let t16 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t16 target
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 16895 0)
-  node.SetFastMethodNoSideEffect_4 outside t15 t16 t17 (Ptr.code 1584) (Ptr.to 16887 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17061 0)
+  node.SetFastMethodNoSideEffect_4 outside t15 t16 t17 (Ptr.code 1617) (Ptr.to 17053 0)
   let t18 : Ptr ← alloc size_of_v8_Local_Context -- :437
   v8.Local_Context.Local_360 t18 context
   let t19 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t19 target
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 16896 0)
-  node.SetMethod_2 outside t18 t19 t20 (Ptr.code 1585)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 17062 0)
+  node.SetMethod_2 outside t18 t19 t20 (Ptr.code 1618)
   let t21 : Ptr ← alloc size_of_v8_Local_Context -- :438
   v8.Local_Context.Local_360 t21 context
   let t22 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t22 target
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 16897 0)
-  node.SetMethod_2 outside t21 t22 t23 (Ptr.code 1586)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 17063 0)
+  node.SetMethod_2 outside t21 t22 t23 (Ptr.code 1619)
   let t24 : Ptr ← alloc size_of_v8_Local_Context -- :439
   v8.Local_Context.Local_360 t24 context
   let t25 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t25 target
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 16898 0)
-  node.SetMethod_2 outside t24 t25 t26 (Ptr.code 1587)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 17064 0)
+  node.SetMethod_2 outside t24 t25 t26 (Ptr.code 1620)
   let from_440 : Unit ← node.os.Initialize.from_440 outside through target context env -- :440
   return from_440
 
@@ -201,13 +203,13 @@ def node.os.GetLoadAvg (outside : Outside) (through : Through) (args : Ptr) : M 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsFloat64Array t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 16949 0)
+    let t4 : Bool ← load Bool (Ptr.to 17115 0)
     if !t4 then
-      store ((Ptr.to 16947 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16948 0)
-      store ((Ptr.to 16947 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9608 0)
-      store ((Ptr.to 16947 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16950 0)
-      store (Ptr.to 16949 0) true
-    node.Assert outside through (Ptr.to 16947 0)
+      store ((Ptr.to 17113 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17114 0)
+      store ((Ptr.to 17113 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9612 0)
+      store ((Ptr.to 17113 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17116 0)
+      store (Ptr.to 17115 0) true
+    node.Assert outside through (Ptr.to 17113 0)
     stop (.check "line 186")
   let array' : Ptr ← alloc size_of_v8_Local_Float64Array -- :187
   let t5 : Ptr ← alloc size_of_v8_Local_Value
@@ -216,13 +218,13 @@ def node.os.GetLoadAvg (outside : Outside) (through : Through) (args : Ptr) : M 
   let t6 : Ptr ← v8.Local_Float64Array.operatorMinusMore array' -- :188
   let t7 : UInt64 ← outside.v8.v8_TypedArray_Length t6
   if (!(t7 == (cast UInt64 (3 : Int32)))) then
-    let t8 : Bool ← load Bool (Ptr.to 16954 0)
+    let t8 : Bool ← load Bool (Ptr.to 17120 0)
     if !t8 then
-      store ((Ptr.to 16951 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16952 0)
-      store ((Ptr.to 16951 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16953 0)
-      store ((Ptr.to 16951 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16950 0)
-      store (Ptr.to 16954 0) true
-    node.Assert outside through (Ptr.to 16951 0)
+      store ((Ptr.to 17117 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17118 0)
+      store ((Ptr.to 17117 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17119 0)
+      store ((Ptr.to 17117 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17116 0)
+      store (Ptr.to 17120 0) true
+    node.Assert outside through (Ptr.to 17117 0)
     stop (.check "line 188")
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :189
   let t9 : Ptr ← v8.Local_Float64Array.operatorMinusMore array'

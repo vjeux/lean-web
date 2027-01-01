@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::Message::AddWASMModule`, src/node_messaging.cc:245 -/
 def worker.Message.AddWASMModule (outside : Outside) (through : Through) (this : Ptr) (mod : Ptr) : M UInt32 := do
   let t1 : Ptr ← std.vector.emplace_back_6 outside through (this +ₚ at_worker_Message_wasm_modules) mod -- :246
@@ -131,13 +133,13 @@ def unnamed.DeserializerDelegate.GetWasmModuleFromId (outside : Outside) (throug
   let t1 : Ptr ← load Ptr (this +ₚ at_unnamed_DeserializerDelegate_wasm_modules) -- :118
   let t2 : UInt64 ← std.vector.size_8 outside through t1
   if (!(decide ((cast UInt64 transfer_id') < t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 15960 0)
+    let t3 : Bool ← load Bool (Ptr.to 16126 0)
     if !t3 then
-      store ((Ptr.to 15957 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15958 0)
-      store ((Ptr.to 15957 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15959 0)
-      store ((Ptr.to 15957 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15961 0)
-      store (Ptr.to 15960 0) true
-    node.Assert outside through (Ptr.to 15957 0)
+      store ((Ptr.to 16123 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16124 0)
+      store ((Ptr.to 16123 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16125 0)
+      store ((Ptr.to 16123 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16127 0)
+      store (Ptr.to 16126 0) true
+    node.Assert outside through (Ptr.to 16123 0)
     stop (.check "line 118")
   let t4 : Ptr ← load Ptr (this +ₚ at_unnamed_DeserializerDelegate_wasm_modules) -- :119
   let t5 : Ptr ← std.vector.operatorAt_406_2 outside through t4 (cast UInt64 transfer_id')
@@ -150,13 +152,13 @@ def unnamed.DeserializerDelegate.ReadHostObject.part_93 (outside : Outside) (thr
   let t6 : Ptr ← load Ptr (this +ₚ at_unnamed_DeserializerDelegate_host_objects)
   let t7 : UInt64 ← std.vector.size_7 outside through t6
   if (!(decide ((cast UInt64 t5) < t7))) then
-    let t8 : Bool ← load Bool (Ptr.to 15970 0)
+    let t8 : Bool ← load Bool (Ptr.to 16136 0)
     if !t8 then
-      store ((Ptr.to 15967 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15968 0)
-      store ((Ptr.to 15967 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15969 0)
-      store ((Ptr.to 15967 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15971 0)
-      store (Ptr.to 15970 0) true
-    node.Assert outside through (Ptr.to 15967 0)
+      store ((Ptr.to 16133 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16134 0)
+      store ((Ptr.to 16133 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16135 0)
+      store ((Ptr.to 16133 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16137 0)
+      store (Ptr.to 16136 0) true
+    node.Assert outside through (Ptr.to 16133 0)
     stop (.check "line 93")
   let object : Ptr ← alloc size_of_v8_Local_Object -- :94
   let t9 : Ptr ← load Ptr (this +ₚ at_unnamed_DeserializerDelegate_host_objects)
@@ -224,13 +226,13 @@ def unnamed.DeserializerDelegate.ReadHostObject (outside : Outside) (through : T
   let t28 : Ptr ← v8.Local_Value.operatorMinusMore object' -- :106
   let t29 : Bool ← outside.v8.v8_Value_IsObject t28
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 15975 0)
+    let t30 : Bool ← load Bool (Ptr.to 16141 0)
     if !t30 then
-      store ((Ptr.to 15972 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15973 0)
-      store ((Ptr.to 15972 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15974 0)
-      store ((Ptr.to 15972 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15971 0)
-      store (Ptr.to 15975 0) true
-    node.Assert outside through (Ptr.to 15972 0)
+      store ((Ptr.to 16138 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16139 0)
+      store ((Ptr.to 16138 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16140 0)
+      store ((Ptr.to 16138 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16137 0)
+      store (Ptr.to 16141 0) true
+    node.Assert outside through (Ptr.to 16138 0)
     stop (.check "line 106")
   let t31 : Ptr ← alloc size_of_v8_Local_Object -- :107
   let t32 : Ptr ← alloc size_of_v8_Local_Object

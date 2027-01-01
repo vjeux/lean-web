@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::vector::vector`, __vector/vector.h:133 -/
 def std.vector_export_entry_allocator.vector_133 (this : Ptr) : M Unit := do
   Std.Vector.empty (Tp := element_lexer_export_entry) this

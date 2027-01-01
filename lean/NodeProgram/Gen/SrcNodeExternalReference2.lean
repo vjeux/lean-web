@@ -20,6 +20,7 @@ import NodeProgram.Gen.SrcHandleWrap
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcNodeI18n
+import NodeProgram.Gen.SrcInspectorJsApi
 import NodeProgram.Gen.SrcInternalOnlyV8
 import NodeProgram.Gen.SrcNodeIpcSerdes
 import NodeProgram.Gen.SrcNodeLocks
@@ -52,6 +53,7 @@ import NodeProgram.Gen.SrcNodeWasmWebApi
 import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.SrcNodeZlib
 import NodeProgram.Gen.SrcNodeUrl
+import NodeProgram.Gen.SrcInspectorProfiler
 import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.SrcNodeProcessObject
@@ -70,6 +72,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::ExternalReferenceRegistry::ExternalReferenceRegistry`, src/node_external_reference.cc:18 -/
 def node.ExternalReferenceRegistry.ExternalReferenceRegistry_18 (outside : Outside) (this : Ptr) : M Unit := do
@@ -133,8 +137,8 @@ def node.ExternalReferenceRegistry.ExternalReferenceRegistry_18 (outside : Outsi
   register_external_reference_zlib this
   register_external_reference_wasm_web_api this
   register_external_reference_worker this
-  outside.inspector.register_external_reference_inspector this
-  outside.inspector.register_external_reference_profiler this
+  register_external_reference_inspector this
+  register_external_reference_profiler this
   register_external_reference_icu this
   register_external_reference_crypto this
   register_external_reference_tls_wrap this

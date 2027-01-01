@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::get_string_view`, deps/merve/merve.h:136 -/
 def lexer.get_string_view (result : Ptr) (s : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_lexer_get_string_view -- :137

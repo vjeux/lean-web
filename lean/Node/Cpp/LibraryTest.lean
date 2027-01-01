@@ -5,6 +5,8 @@ import Node.Cpp.Library
 namespace Node.Cpp.LibraryTest
 open Node.Cpp Library
 
+local instance : Surroundings := alone
+
 /-- Something behind `...`: each has eight bytes. -/
 inductive Behind where
   | number (n : Int)
@@ -28,9 +30,9 @@ def shown (format : String) (behind : List Behind) : Option (Int × String) :=
     let to_ ← alloc 100
     let n ← snprintf to_ 100 (← textOf format) rest
     return (toInt n, String.fromUTF8! ⟨(← bytesAt to_).toArray⟩)
-  match program.run #[] with
+  match program.run default with
   | .ok all _ => some all
-  | .error _ => none
+  | .error _ _ => none
 
 /-- spec 021 FR25: `printf` as the manual says, with glibc's answer where C leaves it open. -/
 def printf_as_the_manual_says : Bool :=
@@ -52,7 +54,7 @@ def printf_as_the_manual_says : Bool :=
 #guard shown "%5.1f|%-7.2f|%07.2f|%+.1f" [.double (.ofFraction 314 100), .double (.ofFraction (-5) 2), .double (.ofFraction (-5) 2), .double (.ofFraction 0 1)] == some (26, "  3.1|-2.50  |-002.50|+0.0")
 
 /-- What a program gives, or why it stops. -/
-def after {α : Type} (program : M α) : Except Stop α := (program #[]).value
+def after {α : Type} (program : M α) : Except Stop α := (program default).value
 
 -- spec 021 FR25: `strcmp` reads up to the first byte that differs, and no further.
 #guard (after do strcmp (← textOf "one") (← textOf "ones")).toOption == some (-1)

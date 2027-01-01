@@ -19,7 +19,6 @@ import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMap
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
@@ -42,7 +41,6 @@ import NodeProgram.Gen.SrcEnvHeader2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader2
 import NodeProgram.Gen.SrcNodeBinding
-import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcNodeThreadsafeCowHeader2
 import NodeProgram.Gen.LibraryUnorderedMap2
@@ -57,6 +55,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::builtins::BuiltinLoader::LoadBuiltinSource`, src/node_builtins.cc:225 -/
 def builtins.BuiltinLoader.LoadBuiltinSource (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (id' : Ptr) : M Ptr := do
@@ -79,9 +79,9 @@ def builtins.BuiltinLoader.LoadBuiltinSource (outside : Outside) (through : Thro
     let t7 : Ptr ← load Ptr t6
     let t8 : Ptr ← alloc 8
     store t8 id'2
-    let t9 : Int32 ← outside.c.fprintf t7 (Ptr.to 11384 0) t8
+    let t9 : Int32 ← outside.c.fprintf t7 (Ptr.to 11560 0) t8
     let t10 : Ptr ← node.GetAbortHandler -- :232
-    through.byPointer_Ptr_Ptr_Unit t10 (Ptr.to 11385 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t10 (Ptr.to 11561 0) Ptr.null
     stop (.check "line 232")
   let t11 : Ptr ← std.map_const_iterator___tree_const_iterator.operatorMinusMore source_it -- :234
   let t12 : Ptr := (t11 +ₚ at_std_pair_string_BuiltinSource_second)
@@ -93,10 +93,10 @@ def builtins.BuiltinLoader.RecordResult (id' : Ptr) (result' : Int32) (realm : P
   let mut result'2 : Int32 := result'
   let mut realm' : Ptr := realm
   if (result'2 == BuiltinLoader.Result.kWithCache) then -- :716
-    let t1 : Ptr ← alloc size_of_std_pair_23 -- :717
+    let t1 : Ptr ← alloc size_of_std_pair_24 -- :717
     std.set_string_less_allocator.insert_745 t1 (realm' +ₚ at_node_Realm_builtins_with_cache) id'
   else
-    let t2 : Ptr ← alloc size_of_std_pair_23 -- :719
+    let t2 : Ptr ← alloc size_of_std_pair_24 -- :719
     std.set_string_less_allocator.insert_745 t2 (realm' +ₚ at_node_Realm_builtins_without_cache) id'
 
 /-- `node::builtins::BuiltinLoader::SaveCodeCache`, src/node_builtins.cc:452 -/
@@ -124,13 +124,13 @@ def builtins.BuiltinLoader.SaveCodeCache (outside : Outside) (through : Through)
     std.shared_ptr_CachedData.reset_611 through new_cached_data t8
   let t9 : Bool ← std.operatorIsIs_5 new_cached_data Ptr.null -- :462
   if (!(!t9)) then
-    let t10 : Bool ← load Bool (Ptr.to 11366 0)
+    let t10 : Bool ← load Bool (Ptr.to 11542 0)
     if !t10 then
-      store ((Ptr.to 11363 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11364 0)
-      store ((Ptr.to 11363 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11365 0)
-      store ((Ptr.to 11363 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11367 0)
-      store (Ptr.to 11366 0) true
-    node.Assert outside through (Ptr.to 11363 0)
+      store ((Ptr.to 11539 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11540 0)
+      store ((Ptr.to 11539 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11541 0)
+      store ((Ptr.to 11539 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11543 0)
+      store (Ptr.to 11542 0) true
+    node.Assert outside through (Ptr.to 11539 0)
     stop (.check "line 462")
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :465
   let t11 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_builtins_BuiltinLoader_code_cache)
@@ -154,11 +154,11 @@ def builtins.BuiltinLoader.LookupAndCompile_300.from_422 (outside : Outside) (th
     builtins.BuiltinLoader.RecordResult (builtin_source' +ₚ at_builtins_BuiltinSource_id) result' optional_realm' -- :426
   if has_cache then -- :429
     let t84 : Ptr ← alloc 8 -- :430
-    store t84 (if is_buffer_owned then (Ptr.to 11380 0) else (Ptr.to 11381 0))
-    node.per_process.Debug_5 outside through node.DebugCategory.CODE_CACHE (Ptr.to 11379 0) (builtin_source' +ₚ at_builtins_BuiltinSource_id) t84 (if is_cache_accepted then (Ptr.to 11382 0) else (Ptr.to 11383 0))
+    store t84 (if is_buffer_owned then (Ptr.to 11556 0) else (Ptr.to 11557 0))
+    node.per_process.Debug_5 outside through node.DebugCategory.CODE_CACHE (Ptr.to 11555 0) (builtin_source' +ₚ at_builtins_BuiltinSource_id) t84 (if is_cache_accepted then (Ptr.to 11558 0) else (Ptr.to 11559 0))
   let mut t88 : Bool := ((result' == BuiltinLoader.Result.kWithoutCache) && (optional_realm' != Ptr.null)) -- :437
   if t88 then
-    let t87 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 11298 0)
+    let t87 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 11475 0)
     t88 := t87
   let t89 : Bool := t88
   let mut t93 : Bool := t89
@@ -281,19 +281,19 @@ def builtins.BuiltinLoader.LookupAndCompile_300.part_386 (outside : Outside) (th
   ScriptCompiler.Source.Source_934 outside script_source' t59 origin' cached_data_ptr Ptr.null
   let parameters : Ptr ← alloc size_of_v8_LocalVector_String -- :389
   v8.LocalVector_String.LocalVector_626 parameters isolate
-  let params_it : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_4 -- :390
+  let params_it : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :390
   std.unordered_map.find_1394 params_it (Ptr.to 669 0) (builtin_source' +ₚ at_builtins_BuiltinSource_type)
-  let t60 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_4 -- :391
+  let t60 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :391
   std.unordered_map.end__1226 t60 (Ptr.to 669 0)
   let t61 : Bool ← std.hash_map_const_iterator___hash_const_iterator.operatorIsIs params_it t60
   if (!(!t61)) then
-    let t62 : Bool ← load Bool (Ptr.to 11377 0)
+    let t62 : Bool ← load Bool (Ptr.to 11553 0)
     if !t62 then
-      store ((Ptr.to 11374 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11375 0)
-      store ((Ptr.to 11374 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11376 0)
-      store ((Ptr.to 11374 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11378 0)
-      store (Ptr.to 11377 0) true
-    node.Assert outside through (Ptr.to 11374 0)
+      store ((Ptr.to 11550 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11551 0)
+      store ((Ptr.to 11550 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11552 0)
+      store ((Ptr.to 11550 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11554 0)
+      store (Ptr.to 11553 0) true
+    node.Assert outside through (Ptr.to 11550 0)
     stop (.check "line 391")
   let t63 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorMinusMore params_it -- :392
   let t64 : UInt64 ← std.vector_string_allocator.size_6 (t63 +ₚ at_std_pair_BuiltinSourceType_vector_second)
@@ -403,15 +403,15 @@ def builtins.BuiltinLoader.LookupAndCompile_300 (outside : Outside) (through : T
   else
     let t13 : Bool ← std.unordered_set.empty (this +ₚ at_builtins_BuiltinLoader_to_eager_compile) -- :327
     if (!t13) then
-      let t14 : Bool ← std.unordered_set.contains_873_2 (this +ₚ at_builtins_BuiltinLoader_to_eager_compile) (builtin_source' +ₚ at_builtins_BuiltinSource_id) -- :328
+      let t14 : Bool ← std.unordered_set.contains_873_3 (this +ₚ at_builtins_BuiltinLoader_to_eager_compile) (builtin_source' +ₚ at_builtins_BuiltinSource_id) -- :328
       if t14 then
         let t15 : UInt32 := v8.ScriptCompiler.kEagerCompile -- :329
         options := t15
   let t16 : Ptr ← alloc 8 -- :333
-  store t16 (if has_cache then (Ptr.to 11369 0) else (Ptr.to 11370 0))
+  store t16 (if has_cache then (Ptr.to 11545 0) else (Ptr.to 11546 0))
   let t18 : Ptr ← alloc 8
-  store t18 (if ((cast Int32 options) == (cast Int32 v8.ScriptCompiler.kEagerCompile)) then (Ptr.to 11371 0) else (Ptr.to 11372 0))
-  node.per_process.Debug_6 outside through node.DebugCategory.CODE_CACHE (Ptr.to 11368 0) (builtin_source' +ₚ at_builtins_BuiltinSource_id) t16 t18
+  store t18 (if ((cast Int32 options) == (cast Int32 v8.ScriptCompiler.kEagerCompile)) then (Ptr.to 11547 0) else (Ptr.to 11548 0))
+  node.per_process.Debug_6 outside through node.DebugCategory.CODE_CACHE (Ptr.to 11544 0) (builtin_source' +ₚ at_builtins_BuiltinSource_id) t16 t18
   let mut t22 : Ptr := Ptr.null -- :342
   let mut t20 : Ptr := (default : Ptr)
   if has_cache then
@@ -429,7 +429,7 @@ def builtins.BuiltinLoader.LookupAndCompile_300 (outside : Outside) (through : T
   let mut cached_data_ptr : Ptr := t25
   let filename_s : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :344
   let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t26 (Ptr.to 11373 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t26 (Ptr.to 11549 0)
   std.operatorPlus_2 filename_s t26 (builtin_source' +ₚ at_builtins_BuiltinSource_id)
   std.basic_string_char_char_traits_allocator.end_basic_string t26
   let filename : Ptr ← alloc size_of_v8_Local_String -- :345
@@ -451,7 +451,7 @@ def builtins.BuiltinLoader.LookupAndCompile_288 (outside : Outside) (through : T
   let mut builtin_source : Ptr := t3
   if (builtin_source == Ptr.null) then -- :293
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :294
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 11343 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 11519 0)
     node.THROW_ERR_MODULE_NOT_FOUND outside through isolate t4 at_id
     zero size_of_v8_MaybeLocal_Data result -- :295
     v8.MaybeLocal_Data.MaybeLocal_739 result
@@ -484,26 +484,26 @@ def builtins.BuiltinLoader.LookupAndCompileFunction (outside : Outside) (through
   let t5 : Ptr ← v8.Local_Data.operatorMinusMore data' -- :481
   let t6 : Bool ← outside.v8.v8_Data_IsValue t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 11358 0)
+    let t7 : Bool ← load Bool (Ptr.to 11534 0)
     if !t7 then
-      store ((Ptr.to 11356 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11357 0)
-      store ((Ptr.to 11356 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11346 0)
-      store ((Ptr.to 11356 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11359 0)
-      store (Ptr.to 11358 0) true
-    node.Assert outside through (Ptr.to 11356 0)
+      store ((Ptr.to 11532 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11533 0)
+      store ((Ptr.to 11532 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11522 0)
+      store ((Ptr.to 11532 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11535 0)
+      store (Ptr.to 11534 0) true
+    node.Assert outside through (Ptr.to 11532 0)
     stop (.check "line 481")
   let value : Ptr ← alloc size_of_v8_Local_Value -- :482
   v8.Local_Data.As value data'
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore value -- :483
   let t9 : Bool ← outside.v8.v8_Value_IsFunction t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 11362 0)
+    let t10 : Bool ← load Bool (Ptr.to 11538 0)
     if !t10 then
-      store ((Ptr.to 11360 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11361 0)
-      store ((Ptr.to 11360 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11351 0)
-      store ((Ptr.to 11360 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11359 0)
-      store (Ptr.to 11362 0) true
-    node.Assert outside through (Ptr.to 11360 0)
+      store ((Ptr.to 11536 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11537 0)
+      store ((Ptr.to 11536 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11527 0)
+      store ((Ptr.to 11536 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11535 0)
+      store (Ptr.to 11538 0) true
+    node.Assert outside through (Ptr.to 11536 0)
     stop (.check "line 483")
   let t11 : Ptr ← alloc size_of_v8_Local_Function -- :484
   v8.Local_Value.As t11 value
@@ -562,7 +562,7 @@ def builtins.BuiltinLoader.CompileAndCall.part_516 (outside : Outside) (through 
   let t25 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t25
   v8.Local_Signature.Local_371 t25
-  node.NewFunctionTemplate outside t24 isolate (Ptr.code 817) t25 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t24 isolate (Ptr.code 850) t25 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t26 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t24
   let t27 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t27 context
@@ -575,7 +575,7 @@ def builtins.BuiltinLoader.CompileAndCall.part_516 (outside : Outside) (through 
     let t31 : Ptr ← alloc size_of_v8_Local_Signature
     zero size_of_v8_Local_Signature t31
     v8.Local_Signature.Local_371 t31
-    node.NewFunctionTemplate outside t30 isolate (Ptr.code 818) t31 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+    node.NewFunctionTemplate outside t30 isolate (Ptr.code 851) t31 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
     let t32 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t30
     let t33 : Ptr ← alloc size_of_v8_Local_Context
     v8.Local_Context.Local_360 t33 context
@@ -633,13 +633,13 @@ def builtins.BuiltinLoader.CompileAndCall.part_534 (outside : Outside) (through 
     let part_534_2 : Unit ← builtins.BuiltinLoader.CompileAndCall.part_534_2 outside through result context realm' fn' receiver -- :534
     return some part_534_2
   else
-    let t49 : Bool ← load Bool (Ptr.to 11355 0) -- :545
+    let t49 : Bool ← load Bool (Ptr.to 11531 0) -- :545
     if !t49 then
-      store ((Ptr.to 11353 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11354 0)
-      store ((Ptr.to 11353 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 11353 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11348 0)
-      store (Ptr.to 11355 0) true
-    node.Assert outside through (Ptr.to 11353 0)
+      store ((Ptr.to 11529 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11530 0)
+      store ((Ptr.to 11529 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 11529 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11524 0)
+      store (Ptr.to 11531 0) true
+    node.Assert outside through (Ptr.to 11529 0)
     stop (.check "line 545")
   return none
 
@@ -675,7 +675,7 @@ def node.builtins.ResolveRequestForBuiltin (result : Ptr) (specifier : Ptr) : M 
   let t6 : Bool := t5
   if t6 then
     let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :744
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t7 (Ptr.to 11332 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t7 (Ptr.to 11508 0)
     let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t9 : UInt64 ← std.basic_string_char_char_traits_allocator.length specifier
     std.basic_string_char_char_traits_allocator.substr t8 specifier (cast UInt64 (2 : Int32)) (t9 - (cast UInt64 (6 : Int32)))
@@ -804,13 +804,13 @@ def builtins.BuiltinLoader.LoadBuiltinSourceTextModule (outside : Outside) (thro
   let t16 : Ptr ← v8.Local_Data.operatorMinusMore data' -- :764
   let t17 : Bool ← outside.v8.v8_Data_IsModule t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 11326 0)
+    let t18 : Bool ← load Bool (Ptr.to 11502 0)
     if !t18 then
-      store ((Ptr.to 11323 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11324 0)
-      store ((Ptr.to 11323 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11325 0)
-      store ((Ptr.to 11323 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11327 0)
-      store (Ptr.to 11326 0) true
-    node.Assert outside through (Ptr.to 11323 0)
+      store ((Ptr.to 11499 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11500 0)
+      store ((Ptr.to 11499 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11501 0)
+      store ((Ptr.to 11499 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11503 0)
+      store (Ptr.to 11502 0) true
+    node.Assert outside through (Ptr.to 11499 0)
     stop (.check "line 764")
   let mod : Ptr ← alloc size_of_v8_Local_Module -- :765
   v8.Local_Data.As_6 mod data'
@@ -823,13 +823,13 @@ def builtins.BuiltinLoader.LoadBuiltinSourceTextModule (outside : Outside) (thro
   v8.Global_Module.end_Global outside t19
   let t21 : Bool ← load Bool (pair' +ₚ at_std_pair___hash_map_iterator_bool_second) -- :768
   if (!t21) then
-    let t22 : Bool ← load Bool (Ptr.to 11331 0)
+    let t22 : Bool ← load Bool (Ptr.to 11507 0)
     if !t22 then
-      store ((Ptr.to 11328 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11329 0)
-      store ((Ptr.to 11328 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11330 0)
-      store ((Ptr.to 11328 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11327 0)
-      store (Ptr.to 11331 0) true
-    node.Assert outside through (Ptr.to 11328 0)
+      store ((Ptr.to 11504 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11505 0)
+      store ((Ptr.to 11504 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11506 0)
+      store ((Ptr.to 11504 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11503 0)
+      store (Ptr.to 11507 0) true
+    node.Assert outside through (Ptr.to 11504 0)
     stop (.check "line 768")
   let from_769 : Unit ← builtins.BuiltinLoader.LoadBuiltinSourceTextModule.from_769 outside through result this realm' isolate mod -- :769
   return from_769
@@ -861,7 +861,7 @@ def builtins.BuiltinLoader.ImportBuiltinSourceTextModule_787 (outside : Outside)
   let t5 : Ptr ← v8.Local_Module.operatorMinusMore mod
   let t6 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t6 context
-  outside.v8.v8_Module_InstantiateModule t4 t5 t6 (Ptr.code 904) Ptr.null
+  outside.v8.v8_Module_InstantiateModule t4 t5 t6 (Ptr.code 937) Ptr.null
   let t7 : Bool ← v8.Maybe_bool.IsEmpty t4
   if t7 then
     zero size_of_v8_MaybeLocal_Value result -- :797
@@ -886,11 +886,11 @@ def builtins.BuiltinLoader.ImportBuiltinSourceTextModule_787 (outside : Outside)
   let t13 : Ptr ← alloc (2 * size_of_v8_Local_Name)
   let t14 : Ptr ← alloc size_of_v8_Local_String
   let t15 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t14 isolate (Ptr.to 8367 0) t15 v8.NewStringType.kNormal
+  node.OneByteString outside t14 isolate (Ptr.to 8371 0) t15 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 t13 t14
   let t16 : Ptr ← alloc size_of_v8_Local_String
   let t17 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t16 isolate (Ptr.to 11322 0) t17 v8.NewStringType.kNormal
+  node.OneByteString outside t16 isolate (Ptr.to 11498 0) t17 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 (t13 +ₚ 8) t16
   store t12 t13
   store (t12 +ₚ 8) (2 : UInt64)
@@ -935,7 +935,7 @@ def builtins.BuiltinLoader.CompileAndCall (outside : Outside) (through : Through
   let mut builtin_source : Ptr := t3
   if (builtin_source == Ptr.null) then -- :492
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :493
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 11343 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 11519 0)
     node.THROW_ERR_MODULE_NOT_FOUND outside through isolate t4 at_id
     zero size_of_v8_MaybeLocal_Value result -- :494
     v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -970,26 +970,26 @@ def builtins.BuiltinLoader.CompileAndCall (outside : Outside) (through : Through
   let t13 : Ptr ← v8.Local_Data.operatorMinusMore data' -- :509
   let t14 : Bool ← outside.v8.v8_Data_IsValue t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 11347 0)
+    let t15 : Bool ← load Bool (Ptr.to 11523 0)
     if !t15 then
-      store ((Ptr.to 11344 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11345 0)
-      store ((Ptr.to 11344 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11346 0)
-      store ((Ptr.to 11344 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11348 0)
-      store (Ptr.to 11347 0) true
-    node.Assert outside through (Ptr.to 11344 0)
+      store ((Ptr.to 11520 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11521 0)
+      store ((Ptr.to 11520 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11522 0)
+      store ((Ptr.to 11520 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11524 0)
+      store (Ptr.to 11523 0) true
+    node.Assert outside through (Ptr.to 11520 0)
     stop (.check "line 509")
   let value' : Ptr ← alloc size_of_v8_Local_Value -- :510
   v8.Local_Data.As value' data'
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore value' -- :511
   let t17 : Bool ← outside.v8.v8_Value_IsFunction t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 11352 0)
+    let t18 : Bool ← load Bool (Ptr.to 11528 0)
     if !t18 then
-      store ((Ptr.to 11349 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11350 0)
-      store ((Ptr.to 11349 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11351 0)
-      store ((Ptr.to 11349 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11348 0)
-      store (Ptr.to 11352 0) true
-    node.Assert outside through (Ptr.to 11349 0)
+      store ((Ptr.to 11525 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11526 0)
+      store ((Ptr.to 11525 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11527 0)
+      store ((Ptr.to 11525 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11524 0)
+      store (Ptr.to 11528 0) true
+    node.Assert outside through (Ptr.to 11525 0)
     stop (.check "line 511")
   let from_512 : Unit ← builtins.BuiltinLoader.CompileAndCall.from_512 outside through result context realm' isolate builtin_source value' -- :512
   return from_512
@@ -1038,15 +1038,15 @@ def builtins.BuiltinLoader.RefreshCodeCache (outside : Outside) (through : Throu
 /-- `node::builtins::BuiltinLoader::RegisterExternalReferences`, src/node_builtins.cc:920 -/
 def builtins.BuiltinLoader.RegisterExternalReferences (outside : Outside) (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 895) -- :922
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 896) -- :923
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 897) -- :924
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 898) -- :925
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 899) -- :926
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 900) -- :927
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 901) -- :928
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 902) -- :929
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 903) -- :930
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 928) -- :922
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 929) -- :923
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 930) -- :924
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 931) -- :925
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 932) -- :926
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 933) -- :927
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 934) -- :928
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 935) -- :929
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 936) -- :930
   outside.nodesjavascript.node_builtins_RegisterExternalReferencesForInternalizedBuiltinCode registry' -- :932
 
 /-- `_register_external_reference_builtins`, src/node_builtins.cc:1012 -/
@@ -1054,98 +1054,14 @@ def register_external_reference_builtins (outside : Outside) (registry : Ptr) : 
   let mut registry' : Ptr := registry
   builtins.BuiltinLoader.RegisterExternalReferences outside registry' -- :1012
 
-/-- `node::builtins::BuiltinLoader::CreatePerIsolateProperties`, src/node_builtins.cc:869 -/
-def builtins.BuiltinLoader.CreatePerIsolateProperties (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
-  let mut isolate_data' : Ptr := isolate_data
-  let t1 : Ptr ← node.IsolateData.isolate isolate_data' -- :871
-  let mut isolate : Ptr := t1
-  let t2 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :873
-  let t3 : Ptr ← alloc size_of_v8_Local_Name
-  let t4 : Ptr ← alloc size_of_v8_Local_String
-  node.IsolateData.config_string t4 isolate_data'
-  v8.Local_Name.Local_380 t3 t4
-  let t5 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t5
-  v8.Local_Value.Local_371 t5
-  outside.v8.v8_Template_SetNativeDataProperty t2 t3 (Ptr.code 895) Ptr.null t5 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
-  let t6 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :880
-  let t7 : Ptr ← alloc size_of_v8_Local_Name
-  let t8 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t8 isolate (Ptr.to 11302 0)
-  v8.Local_Name.Local_380 t7 t8
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t9
-  v8.Local_Value.Local_371 t9
-  outside.v8.v8_Template_SetNativeDataProperty t6 t7 (Ptr.code 896) Ptr.null t9 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
-  let t10 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :887
-  let t11 : Ptr ← alloc size_of_v8_Local_Name
-  let t12 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t12 isolate (Ptr.to 11303 0)
-  v8.Local_Name.Local_380 t11 t12
-  let t13 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t13
-  v8.Local_Value.Local_371 t13
-  outside.v8.v8_Template_SetNativeDataProperty t10 t11 (Ptr.code 897) Ptr.null t13 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
-  let t14 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :895
-  let t15 : Ptr ← alloc size_of_v8_Local_Name
-  let t16 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t16 isolate (Ptr.to 11304 0)
-  v8.Local_Name.Local_380 t15 t16
-  let t17 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t17
-  v8.Local_Value.Local_371 t17
-  outside.v8.v8_Template_SetNativeDataProperty t14 t15 (Ptr.code 902) Ptr.null t17 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
-  let t18 : Ptr ← alloc size_of_v8_Local_Template -- :902
-  let t19 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-  v8.Local_ObjectTemplate.Local_360 t19 target
-  v8.Local_Template.Local_380 t18 t19
-  let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 11305 0)
-  node.SetMethod outside isolate t18 t20 (Ptr.code 898)
-  let t21 : Ptr ← alloc size_of_v8_Local_Template -- :903
-  let t22 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-  v8.Local_ObjectTemplate.Local_360 t22 target
-  v8.Local_Template.Local_380 t21 t22
-  let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 11306 0)
-  node.SetMethod outside isolate t21 t23 (Ptr.code 899)
-  let t24 : Ptr ← alloc size_of_v8_Local_Template -- :904
-  let t25 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-  v8.Local_ObjectTemplate.Local_360 t25 target
-  v8.Local_Template.Local_380 t24 t25
-  let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 11307 0)
-  node.SetMethod outside isolate t24 t26 (Ptr.code 900)
-  let t27 : Ptr ← alloc size_of_v8_Local_Template -- :905
-  let t28 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-  v8.Local_ObjectTemplate.Local_360 t28 target
-  v8.Local_Template.Local_380 t27 t28
-  let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 11308 0)
-  node.SetMethod outside isolate t27 t29 (Ptr.code 901)
-  let t30 : Ptr ← alloc size_of_v8_Local_Template -- :906
-  let t31 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-  v8.Local_ObjectTemplate.Local_360 t31 target
-  v8.Local_Template.Local_380 t30 t31
-  let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 11309 0)
-  node.SetMethod outside isolate t30 t32 (Ptr.code 903)
-
-/-- `_register_isolate_builtins`, src/node_builtins.cc:1008 -/
-def register_isolate_builtins (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
-  let mut isolate_data' : Ptr := isolate_data
-  let t1 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1008
-  v8.Local_ObjectTemplate.Local_360 t1 target
-  builtins.BuiltinLoader.CreatePerIsolateProperties outside through isolate_data' t1
-
 /-- `_register_builtins`, src/node_builtins.cc:1010 -/
 def register_builtins : M Unit := do
-  node.node_module_register (Ptr.to 11301 0) -- :1010
+  node.node_module_register (Ptr.to 11478 0) -- :1010
 
 /-- `node::builtins::BuiltinLoader::SetHarvestCodeCache`, src/node_builtins.cc:54 -/
 def builtins.BuiltinLoader.SetHarvestCodeCache (on : Bool) : M Unit := do
   let mut on' : Bool := on
-  let t1 : Bool ← std.atomic_bool.operatorIs_247 (Ptr.to 11298 0) on' -- :55
+  let t1 : Bool ← std.atomic_bool.operatorIs_247 (Ptr.to 11475 0) on' -- :55
 
 /-- `node::builtins::BuiltinLoader::CreatePerContextProperties`, src/node_builtins.cc:912 -/
 def builtins.BuiltinLoader.CreatePerContextProperties (outside : Outside) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
@@ -1166,26 +1082,26 @@ def node.builtins.SetInternalLoaders (outside : Outside) (through : Through) (ar
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsFunction t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 11312 0)
+    let t5 : Bool ← load Bool (Ptr.to 11489 0)
     if !t5 then
-      store ((Ptr.to 11310 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11311 0)
-      store ((Ptr.to 11310 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
-      store ((Ptr.to 11310 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11313 0)
-      store (Ptr.to 11312 0) true
-    node.Assert outside through (Ptr.to 11310 0)
+      store ((Ptr.to 11487 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11488 0)
+      store ((Ptr.to 11487 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7049 0)
+      store ((Ptr.to 11487 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11490 0)
+      store (Ptr.to 11489 0) true
+    node.Assert outside through (Ptr.to 11487 0)
     stop (.check "line 855")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :856
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (1 : Int32)
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsFunction t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 11317 0)
+    let t9 : Bool ← load Bool (Ptr.to 11493 0)
     if !t9 then
-      store ((Ptr.to 11314 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11315 0)
-      store ((Ptr.to 11314 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11316 0)
-      store ((Ptr.to 11314 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11313 0)
-      store (Ptr.to 11317 0) true
-    node.Assert outside through (Ptr.to 11314 0)
+      store ((Ptr.to 11491 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11492 0)
+      store ((Ptr.to 11491 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9927 0)
+      store ((Ptr.to 11491 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11490 0)
+      store (Ptr.to 11493 0) true
+    node.Assert outside through (Ptr.to 11491 0)
     stop (.check "line 856")
   let t10 : Ptr ← alloc size_of_v8_Local_Function -- :859
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -1216,6 +1132,48 @@ def builtins.BuiltinLoader.HasCachedBuiltins (outside : Outside) (args : Ptr) : 
   outside.v8.v8_ReturnValue_Set_10 t4 t5
   MutexBase.ScopedReadLock.end_ScopedReadLock outside lock
 
+/-- `node::builtins::BuiltinLoader::ImportBuiltinSourceTextModule`, src/node_builtins.cc:832 -/
+def builtins.BuiltinLoader.ImportBuiltinSourceTextModule_832 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Realm.GetCurrent_28 outside args -- :834
+  let mut realm : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :835
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+  let t4 : Bool ← outside.v8.v8_Value_IsString t3
+  if (!t4) then
+    let t5 : Bool ← load Bool (Ptr.to 11496 0)
+    if !t5 then
+      store ((Ptr.to 11494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11495 0)
+      store ((Ptr.to 11494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 11494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11497 0)
+      store (Ptr.to 11496 0) true
+    node.Assert outside through (Ptr.to 11494 0)
+    stop (.check "line 835")
+  let id' : Ptr ← alloc size_of_node_Utf8Value -- :836
+  let t6 : Ptr ← node.Realm.isolate realm
+  let t7 : Ptr ← alloc size_of_v8_Local_Value
+  let t8 : Ptr ← alloc size_of_v8_Local_String
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  v8.Local_Value.As_7 t8 t9
+  v8.Local_Value.Local_380_3 t7 t8
+  node.Utf8Value.Utf8Value_141 outside through id' t6 t7
+  let value : Ptr ← alloc size_of_v8_Local_Value -- :837
+  v8.Local_Value.Local_371 value
+  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :838
+  let t11 : Ptr ← node.Realm.env realm
+  let t12 : Ptr ← node.Environment.builtin_loader t11
+  let t13 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 id'
+  builtins.BuiltinLoader.ImportBuiltinSourceTextModule_787 outside through t10 t12 realm t13
+  let t14 : Bool ← v8.MaybeLocal_Value.ToLocal t10 value
+  if t14 then
+    let t15 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :842
+    v8.FunctionCallbackInfo_Value.GetReturnValue t15 args
+    let t16 : Ptr ← alloc size_of_v8_Local_Value
+    v8.Local_Value.Local_360_2 t16 value
+    outside.v8.v8_ReturnValue_Set_2 t15 t16
+  node.Utf8Value.end_Utf8Value id'
+
 /-- `node::builtins::BuiltinLoader::ResolveModuleCallback`, src/node_builtins.cc:819 -/
 def builtins.BuiltinLoader.ResolveModuleCallback (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (specifier : Ptr) (import_attributes : Ptr) (referrer : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_Local_Context -- :824
@@ -1242,6 +1200,51 @@ def builtins.BuiltinLoader.ResolveModuleCallback (outside : Outside) (through : 
   node.Utf8Value.end_Utf8Value specifier_v
   return ()
 
+/-- `node::builtins::BuiltinLoader::CompileFunction`, src/node_builtins.cc:723 -/
+def builtins.BuiltinLoader.CompileFunction (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Realm.GetCurrent_28 outside args -- :724
+  let mut realm : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :725
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+  let t4 : Bool ← outside.v8.v8_Value_IsString t3
+  if (!t4) then
+    let t5 : Bool ← load Bool (Ptr.to 11511 0)
+    if !t5 then
+      store ((Ptr.to 11509 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11510 0)
+      store ((Ptr.to 11509 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 11509 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11512 0)
+      store (Ptr.to 11511 0) true
+    node.Assert outside through (Ptr.to 11509 0)
+    stop (.check "line 725")
+  let id_v : Ptr ← alloc size_of_node_Utf8Value -- :726
+  let t6 : Ptr ← node.Realm.isolate realm
+  let t7 : Ptr ← alloc size_of_v8_Local_Value
+  let t8 : Ptr ← alloc size_of_v8_Local_String
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  v8.Local_Value.As_7 t8 t9
+  v8.Local_Value.Local_380_3 t7 t8
+  node.Utf8Value.Utf8Value_141 outside through id_v t6 t7
+  let t10 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 id_v -- :727
+  let mut id' : Ptr := t10
+  let fn' : Ptr ← alloc size_of_v8_Local_Function -- :728
+  v8.Local_Function.Local_371 fn'
+  let t11 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :729
+  let t12 : Ptr ← node.Realm.env realm
+  let t13 : Ptr ← node.Environment.builtin_loader t12
+  let t14 : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node5Realm7contextEv t14 realm
+  builtins.BuiltinLoader.LookupAndCompileFunction outside through t11 t13 t14 id' realm
+  let t15 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t11 fn'
+  if t15 then
+    let t16 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :733
+    v8.FunctionCallbackInfo_Value.GetReturnValue t16 args
+    let t17 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t17 fn'
+    outside.v8.v8_ReturnValue_Set_3_3 t16 t17
+  node.Utf8Value.end_Utf8Value id_v
+
 /-- `node::builtins::BuiltinLoader::GetConfigString`, src/node_builtins.cc:111 -/
 def builtins.BuiltinLoader.GetConfigString (outside : Outside) (result : Ptr) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -1253,7 +1256,7 @@ def builtins.BuiltinLoader.GetBuiltinIds (outside : Outside) (result : Ptr) (thi
   let t1 : Ptr ← alloc size_of_node_ThreadsafeCopyOnWrite_Read -- :76
   node.ThreadsafeCopyOnWrite_map.read_ outside t1 (this +ₚ at_builtins_BuiltinLoader_source)
   let t2 : Ptr ← ThreadsafeCopyOnWrite.Read.operatorStar t1
-  elements.fn_0.operatorCall result (Ptr.to 11403 0) t2
+  elements.fn_0.operatorCall result (Ptr.to 11579 0) t2
   ThreadsafeCopyOnWrite.Read.end_Read outside t1
   return ()
 

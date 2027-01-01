@@ -6,6 +6,8 @@ import Node.Cpp.Std.Element
 [tuple], [pair.astuple]. `Parts` says where each part of a tuple is, and what it is.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.TupleOf
 
 /-- The parts of a tuple: where each is in it. -/

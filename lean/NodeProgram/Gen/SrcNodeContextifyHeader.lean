@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::contextify::ContextifyContext::microtask_queue`, src/node_contextify.h:124 -/
 def contextify.ContextifyContext.microtask_queue (this : Ptr) : M Ptr := do
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_contextify_ContextifyContext_microtask_queue) -- :125
@@ -38,13 +40,13 @@ def contextify.ContextifyContext.sandbox (outside : Outside) (through : Through)
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore result' -- :120
   let t4 : Bool ← outside.v8.v8_Value_IsUndefined t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 11986 0)
+    let t5 : Bool ← load Bool (Ptr.to 12159 0)
     if !t5 then
-      store ((Ptr.to 11983 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11984 0)
-      store ((Ptr.to 11983 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11985 0)
-      store ((Ptr.to 11983 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11987 0)
-      store (Ptr.to 11986 0) true
-    node.Assert outside through (Ptr.to 11983 0)
+      store ((Ptr.to 12156 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12157 0)
+      store ((Ptr.to 12156 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12158 0)
+      store ((Ptr.to 12156 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12160 0)
+      store (Ptr.to 12159 0) true
+    node.Assert outside through (Ptr.to 12156 0)
     stop (.check "line 120")
   v8.Local_Value.As_3 result result' -- :121
   return ()
@@ -59,7 +61,7 @@ def contextify.ContextifyContext.global_proxy (outside : Outside) (result : Ptr)
 
 /-- `node::contextify::ContextOptions::~ContextOptions`, src/node_contextify.h:16 -/
 def contextify.ContextOptions.end_ContextOptions (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_146 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue) -- :16
+  std.unique_ptr.end_unique_ptr_149 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue) -- :16
 
 /-- `node::contextify::ContextOptions::ContextOptions`, src/node_contextify.h:16 -/
 def contextify.ContextOptions.ContextOptions_16 (through : Through) (this : Ptr) : M Unit := do
@@ -67,7 +69,7 @@ def contextify.ContextOptions.ContextOptions_16 (through : Through) (this : Ptr)
   v8.Local_String.Local_371 (this +ₚ at_contextify_ContextOptions_origin)
   v8.Local_Boolean.Local_371 (this +ₚ at_contextify_ContextOptions_allow_code_gen_strings)
   v8.Local_Boolean.Local_371 (this +ₚ at_contextify_ContextOptions_allow_code_gen_wasm)
-  std.unique_ptr.unique_ptr_196_32 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue)
+  std.unique_ptr.unique_ptr_196_33 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue)
   v8.Local_Symbol.Local_371 (this +ₚ at_contextify_ContextOptions_host_defined_options_id)
   store (this +ₚ at_contextify_ContextOptions_vanilla) false
 
@@ -77,11 +79,11 @@ def contextify.ContextifyScript.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit
 
 /-- `node::contextify::ContextifyScript::MemoryInfoName`, src/node_contextify.h:194 -/
 def contextify.ContextifyScript.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11927 0) -- :194
+  return (Ptr.to 12100 0) -- :194
 
 /-- `node::contextify::ContextifyScript::GetHumanReadableName`, src/node_contextify.h:194 -/
 def contextify.ContextifyScript.GetHumanReadableName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11982 0) -- :194
+  return (Ptr.to 12155 0) -- :194
 
 /-- `node::contextify::ContextifyContext::MemoryInfo`, src/node_contextify.h:80 -/
 def contextify.ContextifyContext.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -89,10 +91,10 @@ def contextify.ContextifyContext.MemoryInfo (this : Ptr) (tracker : Ptr) : M Uni
 
 /-- `node::contextify::ContextifyContext::MemoryInfoName`, src/node_contextify.h:78 -/
 def contextify.ContextifyContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11988 0) -- :78
+  return (Ptr.to 12161 0) -- :78
 
 /-- `node::contextify::ContextifyContext::GetHumanReadableName`, src/node_contextify.h:78 -/
 def contextify.ContextifyContext.GetHumanReadableName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11989 0) -- :78
+  return (Ptr.to 12162 0) -- :78
 
 end NodeProgram.Gen

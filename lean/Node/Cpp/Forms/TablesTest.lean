@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.TablesTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- How many bytes a `std::array` has. -/
 @[simp] abbrev size_of_std_array_int_4 : Nat := 16
 

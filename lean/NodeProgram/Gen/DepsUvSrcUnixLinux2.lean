@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `maybe_free_watcher_list`, deps/uv/src/unix/linux.c:2572 -/
 def maybe_free_watcher_list (outside : Outside) (through : Through) (w : Ptr) (loop : Ptr) : M Unit := do
   let mut w' : Ptr := w

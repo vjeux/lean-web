@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::::operator()`, deps/merve/merve.cpp:20 -/
 def lexer.operatorCall_7 (result : Ptr) (this : Ptr) : M Unit := do
   zero 256 (result +ₚ at_std_array_unsigned_char_256___elems) -- :21

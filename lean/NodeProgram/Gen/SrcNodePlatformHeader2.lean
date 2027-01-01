@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TaskQueue::Locked::~Locked`, src/node_platform.h:30 -/
 def TaskQueue.Locked.end_Locked_2 (outside : Outside) (this : Ptr) : M Unit := do
   MutexBase.ScopedLock.end_ScopedLock outside (this +ₚ at_TaskQueue_Locked_lock) -- :30
@@ -31,7 +33,7 @@ def TaskQueue.Item.Item_57_2 (through : Through) (this : Ptr) (unnamed' : Ptr) :
 
 /-- `node::TaskQueue::Item::~Item`, src/node_platform.h:57 -/
 def TaskQueue.Item.end_Item_2 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_180 through (this +ₚ at_TaskQueue_Item_task) -- :57
+  std.unique_ptr.end_unique_ptr_183 through (this +ₚ at_TaskQueue_Item_task) -- :57
 
 /-- `node::TaskQueue::Item::operator=`, src/node_platform.h:57 -/
 def TaskQueue.Item.operatorIs_57_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Ptr := do
@@ -56,7 +58,7 @@ def TaskQueue.Item.Item_57 (through : Through) (this : Ptr) (unnamed' : Ptr) : M
 
 /-- `node::TaskQueue::Item::~Item`, src/node_platform.h:57 -/
 def TaskQueue.Item.end_Item (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_179 through (this +ₚ at_TaskQueue_Item_task) -- :57
+  std.unique_ptr.end_unique_ptr_182 through (this +ₚ at_TaskQueue_Item_task) -- :57
 
 /-- `node::TaskQueue::Item::operator=`, src/node_platform.h:57 -/
 def TaskQueue.Item.operatorIs_57 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Ptr := do

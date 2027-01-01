@@ -30,6 +30,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Blob::Reader::Pull::::operator()`, src/node_blob.cc:373 :386 -/
 def Reader.Pull.operatorCall.part_386 (outside : Outside) (through : Through) (this : Ptr) (doneCb : Ptr) (status' : Int32) (vecs' : Ptr) (count'2 : UInt64) (dropMe : Ptr) (env : Ptr) (handleScope : Ptr) (fn' : Ptr) : M Unit := do
   let mut total : UInt64 := (cast UInt64 (0 : Int32)) -- :386
@@ -50,7 +52,7 @@ def Reader.Pull.operatorCall.part_386 (outside : Outside) (through : Through) (t
   let loop_394 : (Ptr × UInt64) ← Reader.Pull.operatorCall.loop_394 vecs' count'2 ptr n' -- :394
   ptr := loop_394.1
   n' := loop_394.2
-  std.function.operatorCall_8 through doneCb (cast UInt64 (0 : Int32)) -- :399
+  std.function.operatorCall_9 through doneCb (cast UInt64 (0 : Int32)) -- :399
   let argv : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :400
   let t33 : Ptr ← alloc size_of_v8_Local_Integer
   let t34 : Ptr ← node.Environment.isolate env
@@ -144,13 +146,13 @@ def Blob.Reader.Pull (outside : Outside) (through : Through) (args : Ptr) : M Un
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsFunction t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 10684 0)
+    let t12 : Bool ← load Bool (Ptr.to 10861 0)
     if !t12 then
-      store ((Ptr.to 10682 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10683 0)
-      store ((Ptr.to 10682 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
-      store ((Ptr.to 10682 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10685 0)
-      store (Ptr.to 10684 0) true
-    node.Assert outside through (Ptr.to 10682 0)
+      store ((Ptr.to 10859 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10860 0)
+      store ((Ptr.to 10859 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7049 0)
+      store ((Ptr.to 10859 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10862 0)
+      store (Ptr.to 10861 0) true
+    node.Assert outside through (Ptr.to 10859 0)
     stop (.check "line 350")
   let fn' : Ptr ← alloc size_of_v8_Local_Function -- :351
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -159,13 +161,13 @@ def Blob.Reader.Pull (outside : Outside) (through : Through) (args : Ptr) : M Un
   let t14 : Ptr ← v8.Local_Function.operatorMinusMore fn' -- :352
   let t15 : Bool ← outside.v8.v8_Object_IsConstructor t14
   if (!(!t15)) then
-    let t16 : Bool ← load Bool (Ptr.to 10689 0)
+    let t16 : Bool ← load Bool (Ptr.to 10866 0)
     if !t16 then
-      store ((Ptr.to 10686 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10687 0)
-      store ((Ptr.to 10686 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10688 0)
-      store ((Ptr.to 10686 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10685 0)
-      store (Ptr.to 10689 0) true
-    node.Assert outside through (Ptr.to 10686 0)
+      store ((Ptr.to 10863 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10864 0)
+      store ((Ptr.to 10863 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10865 0)
+      store ((Ptr.to 10863 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10862 0)
+      store (Ptr.to 10866 0) true
+    node.Assert outside through (Ptr.to 10863 0)
     stop (.check "line 352")
   let t17 : Ptr ← load Ptr reader -- :354
   let t18 : Bool ← load Bool (t17 +ₚ at_Blob_Reader_eos)
@@ -206,7 +208,7 @@ def Blob.Reader.Pull (outside : Outside) (through : Through) (args : Ptr) : M Un
   let t34 : Ptr ← alloc size_of_std_function_12
   let t35 : Ptr ← alloc size_of_node_Blob_Reader_Pull_type
   Reader.Pull.lambda_373 t35 next'
-  std.function.function_952_35 t34 t35
+  std.function.function_952_36 t34 t35
   let t36 : UInt64 ← node.bob.kMaxCountHint
   let t37 : Int32 ← through.virtual_ZN4node3bob6SourceINS_9DataQueue3VecEE4PullENSt3__18functionIFviPKS3_mNS6_IFvmEEEEEEiPS3_mm (if t33 == Ptr.null then Ptr.null else (t33 +ₚ 8)) t34 node.bob.OPTIONS_END Ptr.null (cast UInt64 (0 : Int32)) t36
   outside.v8.v8_ReturnValue_Set t31 t37
@@ -219,7 +221,7 @@ def Blob.Reader.Reader_303 (outside : Outside) (through : Through) (this : Ptr) 
   v8.Local_Object.Local_360 t1 obj
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_23
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_BLOBREADER t2
-  store this (Ptr.code 2750)
+  store this (Ptr.code 2789)
   let t3 : Ptr ← node.BaseObjectPtrImpl_Blob_0.operatorMinusMore strong_ptr
   let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t3 +ₚ at_node_Blob_data_queue)
   through.virtual_ZN4node9DataQueue10get_readerEv (this +ₚ at_Blob_Reader_inner) t4

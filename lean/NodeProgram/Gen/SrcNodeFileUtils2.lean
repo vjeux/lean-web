@@ -3,8 +3,8 @@ import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.DepsUvSrcUnixFs2
-import NodeProgram.Gen.DepsUvSrcUnixFs3
 import NodeProgram.Gen.SrcNodeFileUtils
+import NodeProgram.Gen.DepsUvSrcUnixFs3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -14,6 +14,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::WriteFileSync`, src/node_file_utils.cc:29 :46 -/
 def node.WriteFileSync.loop_46 (outside : Outside) (through : Through) (req : Ptr) (fd : Int32) (iovs : Ptr) (idx₀ : UInt64) : M (Option Int32 × UInt64) := do

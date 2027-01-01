@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::DSAAlg::RegisterExternalReferences`, src/crypto/crypto_dsa.cc:107 -/
 def crypto.DSAAlg.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -29,13 +31,13 @@ def crypto.DsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t4 : Bool ← outside.v8.v8_Value_IsUint32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4312 0)
+    let t5 : Bool ← load Bool (Ptr.to 4316 0)
     if !t5 then
-      store ((Ptr.to 4309 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4310 0)
-      store ((Ptr.to 4309 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4311 0)
-      store ((Ptr.to 4309 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4313 0)
-      store (Ptr.to 4312 0) true
-    node.Assert outside through (Ptr.to 4309 0)
+      store ((Ptr.to 4313 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4314 0)
+      store ((Ptr.to 4313 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4315 0)
+      store ((Ptr.to 4313 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4317 0)
+      store (Ptr.to 4316 0) true
+    node.Assert outside through (Ptr.to 4313 0)
     stop (.check "line 66")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :67
   let t7 : UInt32 ← load UInt32 offset'
@@ -43,13 +45,13 @@ def crypto.DsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t9 : Bool ← outside.v8.v8_Value_IsInt32 t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 4316 0)
+    let t10 : Bool ← load Bool (Ptr.to 4320 0)
     if !t10 then
-      store ((Ptr.to 4314 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4315 0)
-      store ((Ptr.to 4314 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4145 0)
-      store ((Ptr.to 4314 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4313 0)
-      store (Ptr.to 4316 0) true
-    node.Assert outside through (Ptr.to 4314 0)
+      store ((Ptr.to 4318 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4319 0)
+      store ((Ptr.to 4318 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4149 0)
+      store ((Ptr.to 4318 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4317 0)
+      store (Ptr.to 4320 0) true
+    node.Assert outside through (Ptr.to 4318 0)
     stop (.check "line 67")
   let t11 : Ptr ← alloc size_of_v8_Local_Uint32 -- :69
   let t12 : Ptr ← alloc size_of_v8_Local_Value
@@ -72,13 +74,13 @@ def crypto.DsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t23 : Int32 ← load Int32 ((params' +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_params) +ₚ at_crypto_DsaKeyPairParams_divisor_bits) -- :71
   let t24 : Int32 ← negate (1 : Int32)
   if (!(decide (t23 ≥ t24))) then
-    let t25 : Bool ← load Bool (Ptr.to 4320 0)
+    let t25 : Bool ← load Bool (Ptr.to 4324 0)
     if !t25 then
-      store ((Ptr.to 4317 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4318 0)
-      store ((Ptr.to 4317 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4319 0)
-      store ((Ptr.to 4317 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4313 0)
-      store (Ptr.to 4320 0) true
-    node.Assert outside through (Ptr.to 4317 0)
+      store ((Ptr.to 4321 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4322 0)
+      store ((Ptr.to 4321 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4323 0)
+      store ((Ptr.to 4321 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4317 0)
+      store (Ptr.to 4324 0) true
+    node.Assert outside through (Ptr.to 4321 0)
     stop (.check "line 71")
   let t26 : UInt32 ← load UInt32 offset' -- :73
   let t27 : UInt32 := (t26 + (cast UInt32 (2 : Int32)))

@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::regex_traits::length`, regex:1032 -/
 def std.regex_traits_char.length (p : Ptr) : M UInt64 := do
   let mut p' : Ptr := p

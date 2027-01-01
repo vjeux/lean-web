@@ -37,6 +37,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::cares_wrap::QueryWrap::Send`, src/cares_wrap.h:249 -/
 def cares_wrap.QueryWrap_TxtTraits.Send (outside : Outside) (through : Through) (this : Ptr) (name : Ptr) : M Int32 := do
   let mut name' : Ptr := name
@@ -125,13 +127,13 @@ def cares_wrap.QueryWrap_ReverseTraits.Send (outside : Outside) (through : Throu
 def cares_wrap.QueryWrap_TxtTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2221 0)
+    let t2 : Bool ← load Bool (Ptr.to 2225 0)
     if !t2 then
-      store ((Ptr.to 2218 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2218 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2218 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2222 0)
-      store (Ptr.to 2221 0) true
-    node.Assert outside through (Ptr.to 2218 0)
+      store ((Ptr.to 2222 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2222 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2222 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2226 0)
+      store (Ptr.to 2225 0) true
+    node.Assert outside through (Ptr.to 2222 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_response_data)
@@ -164,13 +166,13 @@ def QueryWrap.QueueResponseCallback.operatorCall (outside : Outside) (through : 
 def cares_wrap.QueryWrap_TlsaTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2245 0)
+    let t2 : Bool ← load Bool (Ptr.to 2249 0)
     if !t2 then
-      store ((Ptr.to 2244 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2244 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2244 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2246 0)
-      store (Ptr.to 2245 0) true
-    node.Assert outside through (Ptr.to 2244 0)
+      store ((Ptr.to 2248 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2248 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2248 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2250 0)
+      store (Ptr.to 2249 0) true
+    node.Assert outside through (Ptr.to 2248 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_response_data)
@@ -203,13 +205,13 @@ def QueryWrap.QueueResponseCallback.operatorCall_2 (outside : Outside) (through 
 def cares_wrap.QueryWrap_SoaTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2264 0)
+    let t2 : Bool ← load Bool (Ptr.to 2268 0)
     if !t2 then
-      store ((Ptr.to 2263 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2263 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2263 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2265 0)
-      store (Ptr.to 2264 0) true
-    node.Assert outside through (Ptr.to 2263 0)
+      store ((Ptr.to 2267 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2267 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2267 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2269 0)
+      store (Ptr.to 2268 0) true
+    node.Assert outside through (Ptr.to 2267 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_response_data)
@@ -242,13 +244,13 @@ def QueryWrap.QueueResponseCallback.operatorCall_3 (outside : Outside) (through 
 def cares_wrap.QueryWrap_SrvTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2283 0)
+    let t2 : Bool ← load Bool (Ptr.to 2287 0)
     if !t2 then
-      store ((Ptr.to 2282 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2282 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2282 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2284 0)
-      store (Ptr.to 2283 0) true
-    node.Assert outside through (Ptr.to 2282 0)
+      store ((Ptr.to 2286 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2286 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2286 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2288 0)
+      store (Ptr.to 2287 0) true
+    node.Assert outside through (Ptr.to 2286 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_response_data)
@@ -281,13 +283,13 @@ def QueryWrap.QueueResponseCallback.operatorCall_4 (outside : Outside) (through 
 def cares_wrap.QueryWrap_PtrTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2302 0)
+    let t2 : Bool ← load Bool (Ptr.to 2306 0)
     if !t2 then
-      store ((Ptr.to 2301 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2301 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2301 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2303 0)
-      store (Ptr.to 2302 0) true
-    node.Assert outside through (Ptr.to 2301 0)
+      store ((Ptr.to 2305 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2305 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2305 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2307 0)
+      store (Ptr.to 2306 0) true
+    node.Assert outside through (Ptr.to 2305 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_response_data)
@@ -320,13 +322,13 @@ def QueryWrap.QueueResponseCallback.operatorCall_5 (outside : Outside) (through 
 def cares_wrap.QueryWrap_NsTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_NsTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2321 0)
+    let t2 : Bool ← load Bool (Ptr.to 2325 0)
     if !t2 then
-      store ((Ptr.to 2320 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2320 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2320 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2322 0)
-      store (Ptr.to 2321 0) true
-    node.Assert outside through (Ptr.to 2320 0)
+      store ((Ptr.to 2324 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2324 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2324 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2326 0)
+      store (Ptr.to 2325 0) true
+    node.Assert outside through (Ptr.to 2324 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_NsTraits_response_data)
@@ -359,13 +361,13 @@ def QueryWrap.QueueResponseCallback.operatorCall_6 (outside : Outside) (through 
 def cares_wrap.QueryWrap_NaptrTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2340 0)
+    let t2 : Bool ← load Bool (Ptr.to 2344 0)
     if !t2 then
-      store ((Ptr.to 2339 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2339 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2339 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2341 0)
-      store (Ptr.to 2340 0) true
-    node.Assert outside through (Ptr.to 2339 0)
+      store ((Ptr.to 2343 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2343 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2343 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2345 0)
+      store (Ptr.to 2344 0) true
+    node.Assert outside through (Ptr.to 2343 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_response_data)
@@ -398,13 +400,13 @@ def QueryWrap.QueueResponseCallback.operatorCall_7 (outside : Outside) (through 
 def cares_wrap.QueryWrap_MxTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_MxTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2359 0)
+    let t2 : Bool ← load Bool (Ptr.to 2363 0)
     if !t2 then
-      store ((Ptr.to 2358 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2358 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2358 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2360 0)
-      store (Ptr.to 2359 0) true
-    node.Assert outside through (Ptr.to 2358 0)
+      store ((Ptr.to 2362 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2362 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2362 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2364 0)
+      store (Ptr.to 2363 0) true
+    node.Assert outside through (Ptr.to 2362 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_MxTraits_response_data)
@@ -439,13 +441,13 @@ def cares_wrap.QueryWrap_CnameTraits.ParseError (outside : Outside) (through : T
   store at_status status
   let t1 : Int32 ← load Int32 at_status -- :281
   if (!(t1 != (cast Int32 k.ARES_SUCCESS))) then
-    let t2 : Bool ← load Bool (Ptr.to 2381 0)
+    let t2 : Bool ← load Bool (Ptr.to 2385 0)
     if !t2 then
-      store ((Ptr.to 2380 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2224 0)
-      store ((Ptr.to 2380 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2225 0)
-      store ((Ptr.to 2380 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2382 0)
-      store (Ptr.to 2381 0) true
-    node.Assert outside through (Ptr.to 2380 0)
+      store ((Ptr.to 2384 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2228 0)
+      store ((Ptr.to 2384 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2229 0)
+      store ((Ptr.to 2384 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2386 0)
+      store (Ptr.to 2385 0) true
+    node.Assert outside through (Ptr.to 2384 0)
     stop (.check "line 281")
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :282
   let t3 : Ptr ← node.BaseObject.env this
@@ -466,22 +468,22 @@ def cares_wrap.QueryWrap_CnameTraits.ParseError (outside : Outside) (through : T
   let t12 : Int32 ← negate (1 : Int32)
   node.OneByteString outside t9 t11 code t12 v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 arg t9
-  let t13 : Bool ← load Bool (Ptr.to 2384 0) -- :286
+  let t13 : Bool ← load Bool (Ptr.to 2388 0) -- :286
   if !t13 then
-    std.atomic_long.atomic_241 (Ptr.to 2383 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2384 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2387 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2388 0) true
   let mut trace_event_unique_category_group_enabled288 : Ptr := (default : Ptr)
   let t14 : UInt32 ← std.memory_order_seq_cst_6
-  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2383 0) t14
+  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2387 0) t14
   let t16 : Ptr := (pointerOf (cast UInt64 t15))
   trace_event_unique_category_group_enabled288 := t16
   if (!(trace_event_unique_category_group_enabled288 != Ptr.null)) then
-    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t18 : Ptr := t17
     trace_event_unique_category_group_enabled288 := t18
     let t19 : UInt64 ← numberOf trace_event_unique_category_group_enabled288
     let t20 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2383 0) (cast Int64 t19) t20
+    std.atomic_base_long_0.store__57 (Ptr.to 2387 0) (cast Int64 t19) t20
   let t21 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled288
   if (isTrue ((cast Int32 t21) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -494,7 +496,7 @@ def cares_wrap.QueryWrap_CnameTraits.ParseError (outside : Outside) (through : T
     let t25 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t26 : UInt64 ← node.tracing.kNoId_3
     let t27 : UInt32 ← load UInt32 trace_event_flags
-    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2230 0) at_status
+    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2234 0) at_status
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :289
   let t30 : Ptr ← alloc size_of_v8_Local_String
   let t31 : Ptr ← node.BaseObject.env this
@@ -507,13 +509,13 @@ def cares_wrap.QueryWrap_CnameTraits.ParseError (outside : Outside) (through : T
 def cares_wrap.QueryWrap_CnameTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2378 0)
+    let t2 : Bool ← load Bool (Ptr.to 2382 0)
     if !t2 then
-      store ((Ptr.to 2377 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2377 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2377 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2379 0)
-      store (Ptr.to 2378 0) true
-    node.Assert outside through (Ptr.to 2377 0)
+      store ((Ptr.to 2381 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2381 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2381 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2383 0)
+      store (Ptr.to 2382 0) true
+    node.Assert outside through (Ptr.to 2381 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_response_data)
@@ -638,13 +640,13 @@ def cares_wrap.QueryWrap_CaaTraits.ParseError (outside : Outside) (through : Thr
   store at_status status
   let t1 : Int32 ← load Int32 at_status -- :281
   if (!(t1 != (cast Int32 k.ARES_SUCCESS))) then
-    let t2 : Bool ← load Bool (Ptr.to 2400 0)
+    let t2 : Bool ← load Bool (Ptr.to 2404 0)
     if !t2 then
-      store ((Ptr.to 2399 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2224 0)
-      store ((Ptr.to 2399 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2225 0)
-      store ((Ptr.to 2399 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2401 0)
-      store (Ptr.to 2400 0) true
-    node.Assert outside through (Ptr.to 2399 0)
+      store ((Ptr.to 2403 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2228 0)
+      store ((Ptr.to 2403 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2229 0)
+      store ((Ptr.to 2403 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2405 0)
+      store (Ptr.to 2404 0) true
+    node.Assert outside through (Ptr.to 2403 0)
     stop (.check "line 281")
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :282
   let t3 : Ptr ← node.BaseObject.env this
@@ -665,22 +667,22 @@ def cares_wrap.QueryWrap_CaaTraits.ParseError (outside : Outside) (through : Thr
   let t12 : Int32 ← negate (1 : Int32)
   node.OneByteString outside t9 t11 code t12 v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 arg t9
-  let t13 : Bool ← load Bool (Ptr.to 2403 0) -- :286
+  let t13 : Bool ← load Bool (Ptr.to 2407 0) -- :286
   if !t13 then
-    std.atomic_long.atomic_241 (Ptr.to 2402 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2403 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2406 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2407 0) true
   let mut trace_event_unique_category_group_enabled288 : Ptr := (default : Ptr)
   let t14 : UInt32 ← std.memory_order_seq_cst_6
-  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2402 0) t14
+  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2406 0) t14
   let t16 : Ptr := (pointerOf (cast UInt64 t15))
   trace_event_unique_category_group_enabled288 := t16
   if (!(trace_event_unique_category_group_enabled288 != Ptr.null)) then
-    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t18 : Ptr := t17
     trace_event_unique_category_group_enabled288 := t18
     let t19 : UInt64 ← numberOf trace_event_unique_category_group_enabled288
     let t20 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2402 0) (cast Int64 t19) t20
+    std.atomic_base_long_0.store__57 (Ptr.to 2406 0) (cast Int64 t19) t20
   let t21 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled288
   if (isTrue ((cast Int32 t21) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -693,7 +695,7 @@ def cares_wrap.QueryWrap_CaaTraits.ParseError (outside : Outside) (through : Thr
     let t25 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t26 : UInt64 ← node.tracing.kNoId_3
     let t27 : UInt32 ← load UInt32 trace_event_flags
-    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2230 0) at_status
+    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2234 0) at_status
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :289
   let t30 : Ptr ← alloc size_of_v8_Local_String
   let t31 : Ptr ← node.BaseObject.env this
@@ -706,13 +708,13 @@ def cares_wrap.QueryWrap_CaaTraits.ParseError (outside : Outside) (through : Thr
 def cares_wrap.QueryWrap_CaaTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2397 0)
+    let t2 : Bool ← load Bool (Ptr.to 2401 0)
     if !t2 then
-      store ((Ptr.to 2396 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2396 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2396 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2398 0)
-      store (Ptr.to 2397 0) true
-    node.Assert outside through (Ptr.to 2396 0)
+      store ((Ptr.to 2400 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2400 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2400 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2402 0)
+      store (Ptr.to 2401 0) true
+    node.Assert outside through (Ptr.to 2400 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_response_data)
@@ -837,13 +839,13 @@ def cares_wrap.QueryWrap_AaaaTraits.ParseError (outside : Outside) (through : Th
   store at_status status
   let t1 : Int32 ← load Int32 at_status -- :281
   if (!(t1 != (cast Int32 k.ARES_SUCCESS))) then
-    let t2 : Bool ← load Bool (Ptr.to 2419 0)
+    let t2 : Bool ← load Bool (Ptr.to 2423 0)
     if !t2 then
-      store ((Ptr.to 2418 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2224 0)
-      store ((Ptr.to 2418 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2225 0)
-      store ((Ptr.to 2418 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2420 0)
-      store (Ptr.to 2419 0) true
-    node.Assert outside through (Ptr.to 2418 0)
+      store ((Ptr.to 2422 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2228 0)
+      store ((Ptr.to 2422 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2229 0)
+      store ((Ptr.to 2422 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2424 0)
+      store (Ptr.to 2423 0) true
+    node.Assert outside through (Ptr.to 2422 0)
     stop (.check "line 281")
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :282
   let t3 : Ptr ← node.BaseObject.env this
@@ -864,22 +866,22 @@ def cares_wrap.QueryWrap_AaaaTraits.ParseError (outside : Outside) (through : Th
   let t12 : Int32 ← negate (1 : Int32)
   node.OneByteString outside t9 t11 code t12 v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 arg t9
-  let t13 : Bool ← load Bool (Ptr.to 2422 0) -- :286
+  let t13 : Bool ← load Bool (Ptr.to 2426 0) -- :286
   if !t13 then
-    std.atomic_long.atomic_241 (Ptr.to 2421 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2422 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2425 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2426 0) true
   let mut trace_event_unique_category_group_enabled288 : Ptr := (default : Ptr)
   let t14 : UInt32 ← std.memory_order_seq_cst_6
-  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2421 0) t14
+  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2425 0) t14
   let t16 : Ptr := (pointerOf (cast UInt64 t15))
   trace_event_unique_category_group_enabled288 := t16
   if (!(trace_event_unique_category_group_enabled288 != Ptr.null)) then
-    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t18 : Ptr := t17
     trace_event_unique_category_group_enabled288 := t18
     let t19 : UInt64 ← numberOf trace_event_unique_category_group_enabled288
     let t20 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2421 0) (cast Int64 t19) t20
+    std.atomic_base_long_0.store__57 (Ptr.to 2425 0) (cast Int64 t19) t20
   let t21 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled288
   if (isTrue ((cast Int32 t21) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -892,7 +894,7 @@ def cares_wrap.QueryWrap_AaaaTraits.ParseError (outside : Outside) (through : Th
     let t25 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t26 : UInt64 ← node.tracing.kNoId_3
     let t27 : UInt32 ← load UInt32 trace_event_flags
-    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2230 0) at_status
+    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2234 0) at_status
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :289
   let t30 : Ptr ← alloc size_of_v8_Local_String
   let t31 : Ptr ← node.BaseObject.env this
@@ -905,13 +907,13 @@ def cares_wrap.QueryWrap_AaaaTraits.ParseError (outside : Outside) (through : Th
 def cares_wrap.QueryWrap_AaaaTraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2416 0)
+    let t2 : Bool ← load Bool (Ptr.to 2420 0)
     if !t2 then
-      store ((Ptr.to 2415 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2415 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2415 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2417 0)
-      store (Ptr.to 2416 0) true
-    node.Assert outside through (Ptr.to 2415 0)
+      store ((Ptr.to 2419 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2419 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2419 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2421 0)
+      store (Ptr.to 2420 0) true
+    node.Assert outside through (Ptr.to 2419 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_response_data)
@@ -1036,13 +1038,13 @@ def cares_wrap.QueryWrap_AnyTraits.ParseError (outside : Outside) (through : Thr
   store at_status status
   let t1 : Int32 ← load Int32 at_status -- :281
   if (!(t1 != (cast Int32 k.ARES_SUCCESS))) then
-    let t2 : Bool ← load Bool (Ptr.to 2438 0)
+    let t2 : Bool ← load Bool (Ptr.to 2442 0)
     if !t2 then
-      store ((Ptr.to 2437 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2224 0)
-      store ((Ptr.to 2437 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2225 0)
-      store ((Ptr.to 2437 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2439 0)
-      store (Ptr.to 2438 0) true
-    node.Assert outside through (Ptr.to 2437 0)
+      store ((Ptr.to 2441 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2228 0)
+      store ((Ptr.to 2441 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2229 0)
+      store ((Ptr.to 2441 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2443 0)
+      store (Ptr.to 2442 0) true
+    node.Assert outside through (Ptr.to 2441 0)
     stop (.check "line 281")
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :282
   let t3 : Ptr ← node.BaseObject.env this
@@ -1063,22 +1065,22 @@ def cares_wrap.QueryWrap_AnyTraits.ParseError (outside : Outside) (through : Thr
   let t12 : Int32 ← negate (1 : Int32)
   node.OneByteString outside t9 t11 code t12 v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 arg t9
-  let t13 : Bool ← load Bool (Ptr.to 2441 0) -- :286
+  let t13 : Bool ← load Bool (Ptr.to 2445 0) -- :286
   if !t13 then
-    std.atomic_long.atomic_241 (Ptr.to 2440 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2441 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2444 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2445 0) true
   let mut trace_event_unique_category_group_enabled288 : Ptr := (default : Ptr)
   let t14 : UInt32 ← std.memory_order_seq_cst_6
-  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2440 0) t14
+  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2444 0) t14
   let t16 : Ptr := (pointerOf (cast UInt64 t15))
   trace_event_unique_category_group_enabled288 := t16
   if (!(trace_event_unique_category_group_enabled288 != Ptr.null)) then
-    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t18 : Ptr := t17
     trace_event_unique_category_group_enabled288 := t18
     let t19 : UInt64 ← numberOf trace_event_unique_category_group_enabled288
     let t20 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2440 0) (cast Int64 t19) t20
+    std.atomic_base_long_0.store__57 (Ptr.to 2444 0) (cast Int64 t19) t20
   let t21 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled288
   if (isTrue ((cast Int32 t21) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -1091,7 +1093,7 @@ def cares_wrap.QueryWrap_AnyTraits.ParseError (outside : Outside) (through : Thr
     let t25 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t26 : UInt64 ← node.tracing.kNoId_3
     let t27 : UInt32 ← load UInt32 trace_event_flags
-    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2230 0) at_status
+    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2234 0) at_status
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :289
   let t30 : Ptr ← alloc size_of_v8_Local_String
   let t31 : Ptr ← node.BaseObject.env this
@@ -1196,13 +1198,13 @@ def cares_wrap.QueryWrap_ATraits.ParseError (outside : Outside) (through : Throu
   store at_status status
   let t1 : Int32 ← load Int32 at_status -- :281
   if (!(t1 != (cast Int32 k.ARES_SUCCESS))) then
-    let t2 : Bool ← load Bool (Ptr.to 2457 0)
+    let t2 : Bool ← load Bool (Ptr.to 2461 0)
     if !t2 then
-      store ((Ptr.to 2456 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2224 0)
-      store ((Ptr.to 2456 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2225 0)
-      store ((Ptr.to 2456 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2458 0)
-      store (Ptr.to 2457 0) true
-    node.Assert outside through (Ptr.to 2456 0)
+      store ((Ptr.to 2460 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2228 0)
+      store ((Ptr.to 2460 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2229 0)
+      store ((Ptr.to 2460 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2462 0)
+      store (Ptr.to 2461 0) true
+    node.Assert outside through (Ptr.to 2460 0)
     stop (.check "line 281")
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :282
   let t3 : Ptr ← node.BaseObject.env this
@@ -1223,22 +1225,22 @@ def cares_wrap.QueryWrap_ATraits.ParseError (outside : Outside) (through : Throu
   let t12 : Int32 ← negate (1 : Int32)
   node.OneByteString outside t9 t11 code t12 v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 arg t9
-  let t13 : Bool ← load Bool (Ptr.to 2460 0) -- :286
+  let t13 : Bool ← load Bool (Ptr.to 2464 0) -- :286
   if !t13 then
-    std.atomic_long.atomic_241 (Ptr.to 2459 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2460 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2463 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2464 0) true
   let mut trace_event_unique_category_group_enabled288 : Ptr := (default : Ptr)
   let t14 : UInt32 ← std.memory_order_seq_cst_6
-  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2459 0) t14
+  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2463 0) t14
   let t16 : Ptr := (pointerOf (cast UInt64 t15))
   trace_event_unique_category_group_enabled288 := t16
   if (!(trace_event_unique_category_group_enabled288 != Ptr.null)) then
-    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t18 : Ptr := t17
     trace_event_unique_category_group_enabled288 := t18
     let t19 : UInt64 ← numberOf trace_event_unique_category_group_enabled288
     let t20 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2459 0) (cast Int64 t19) t20
+    std.atomic_base_long_0.store__57 (Ptr.to 2463 0) (cast Int64 t19) t20
   let t21 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled288
   if (isTrue ((cast Int32 t21) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -1251,7 +1253,7 @@ def cares_wrap.QueryWrap_ATraits.ParseError (outside : Outside) (through : Throu
     let t25 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t26 : UInt64 ← node.tracing.kNoId_3
     let t27 : UInt32 ← load UInt32 trace_event_flags
-    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2230 0) at_status
+    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2234 0) at_status
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :289
   let t30 : Ptr ← alloc size_of_v8_Local_String
   let t31 : Ptr ← node.BaseObject.env this
@@ -1264,13 +1266,13 @@ def cares_wrap.QueryWrap_ATraits.ParseError (outside : Outside) (through : Throu
 def cares_wrap.QueryWrap_ATraits.AfterResponse (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_ATraits_response_data) -- :295
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 2454 0)
+    let t2 : Bool ← load Bool (Ptr.to 2458 0)
     if !t2 then
-      store ((Ptr.to 2453 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2219 0)
-      store ((Ptr.to 2453 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2220 0)
-      store ((Ptr.to 2453 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2455 0)
-      store (Ptr.to 2454 0) true
-    node.Assert outside through (Ptr.to 2453 0)
+      store ((Ptr.to 2457 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2223 0)
+      store ((Ptr.to 2457 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2224 0)
+      store ((Ptr.to 2457 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2459 0)
+      store (Ptr.to 2458 0) true
+    node.Assert outside through (Ptr.to 2457 0)
     stop (.check "line 295")
   let status : Ptr ← alloc 4 -- :297
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_ATraits_response_data)

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::in_place_t::in_place_t`, __utility/in_place.h:25 -/
 def std.in_place_t.in_place_t_25 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   pure ()

@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::erase_if`, __vector/erase.h:38 -/
 def std.erase_if (outside : Outside) (a0 : Ptr) (a1 : Ptr) : M UInt64 := do
   return (← Std.Algorithm.eraseIf (Tp := element_v8_Global_Context outside) (Predicate := Std.called_137) a0 a1)

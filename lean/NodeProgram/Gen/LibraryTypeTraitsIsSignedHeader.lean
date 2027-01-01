@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::is_signed_v`, __type_traits/is_signed.h:30 -/
 def std.is_signed_v_2 : M Bool := do
   return false

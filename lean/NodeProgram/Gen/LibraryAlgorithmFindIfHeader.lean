@@ -11,12 +11,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::find_if`, __algorithm/find_if.h:23 -/
 def std.find_if (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Algorithm.findIf (Iterator := Std.DequeIterator.steps) (Predicate := Std.called_89) result a0 a1 a2
 
 /-- `std::find_if`, __algorithm/find_if.h:23 -/
 def std.find_if_2 (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Algorithm.findIf (Iterator := Std.Contiguous.steps 32) (Predicate := Std.called_214) result a0 a1 a2
+  Std.Algorithm.findIf (Iterator := Std.Contiguous.steps 32) (Predicate := Std.called_222) result a0 a1 a2
 
 end NodeProgram.Gen

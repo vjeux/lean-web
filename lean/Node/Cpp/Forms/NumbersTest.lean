@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.NumbersTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- How many bytes a `sample::Bits` has. -/
 @[simp] abbrev size_of_sample_Bits : Nat := 8
 
@@ -55,67 +57,176 @@ def variables : Store := #[
 /-- `sample::kHigh`, forms/numbers.cc:8 -/
 @[simp] abbrev sample.kHigh : UInt32 := (2147483648 : UInt32)
 
-/-- `sample::split_text`, forms/numbers.cc:87 -/
-def sample.split_text : M Int32 := do
-  return (cast Int32 (5 : UInt64)) -- :87
+/-- The calls that a pointer or an object decides. -/
+structure Through where
+  byPointer_Int32_Int32 : Ptr → Int32 → M Int32
 
-/-- `sample::text_unsigned`, forms/numbers.cc:86 -/
+/-- `sample::function_from_its_number`, forms/numbers.cc:76 -/
+def sample.function_from_its_number (through : Through) (x : Int32) : M Int32 := do
+  let mut x' : Int32 := x
+  let t1 : UInt64 ← numberOf (Ptr.code 0) -- :76
+  let mut n : UInt64 := t1
+  let t2 : Int32 ← through.byPointer_Int32_Int32 (pointerOf n) x'
+  return t2
+
+/-- `sample::pointer_from_bytes`, forms/numbers.cc:75 :75 -/
+def sample.pointer_from_bytes.loop_75 (p : Ptr) (q : Ptr) (k'₀ : Int32) : M Int32 := do
+  let mut k' : Int32 := k'₀
+  for _ in Rounds.mk do -- :75
+    if !(decide (k' < (8 : Int32))) then
+      break
+    let t1 : Ptr ← forward p (toInt k') 1
+    let t2 : UInt8 ← load UInt8 t1
+    let t3 : Ptr ← forward q (toInt k') 1
+    let t4 : UInt8 := t2
+    store t3 t4
+    let t5 : Int32 := k'
+    let t6 : Int32 ← add t5 (1 : Int32)
+    let t7 : Int32 := t6
+    k' := t7
+  return k'
+
+/-- `sample::pointer_from_bytes`, forms/numbers.cc:75 -/
+def sample.pointer_from_bytes : M Int32 := do
+  let a : Ptr ← alloc size_of_sample_Pair -- :75
+  store (a +ₚ at_sample_Pair_a) (1 : Int32)
+  store (a +ₚ at_sample_Pair_b) (2 : Int32)
+  let p : Ptr ← alloc 8
+  store p a
+  let q : Ptr ← alloc 8
+  store q Ptr.null
+  let mut k' : Int32 := (0 : Int32)
+  let loop_75 : Int32 ← sample.pointer_from_bytes.loop_75 p q k' -- :75
+  k' := loop_75
+  let t8 : Ptr ← load Ptr q
+  let t9 : Int32 ← load Int32 (t8 +ₚ at_sample_Pair_b)
+  return t9
+
+/-- `sample::number_in_bytes`, forms/numbers.cc:74 :74 -/
+def sample.number_in_bytes.loop_74 (p : Ptr) (b : Ptr) (k'₀ : Int32) : M Int32 := do
+  let mut k' : Int32 := k'₀
+  for _ in Rounds.mk do -- :74
+    if !(decide (k' < (8 : Int32))) then
+      break
+    let t1 : Ptr ← forward p (toInt k') 1
+    let t2 : UInt8 ← load UInt8 t1
+    let t3 : Ptr ← forward b (toInt k') 1
+    let t4 : UInt8 := t2
+    store t3 t4
+    let t5 : Int32 := k'
+    let t6 : Int32 ← add t5 (1 : Int32)
+    let t7 : Int32 := t6
+    k' := t7
+  return k'
+
+/-- `sample::number_in_bytes`, forms/numbers.cc:74 -/
+def sample.number_in_bytes (i : Int32) : M Int32 := do
+  let mut i' : Int32 := i
+  let a : Ptr ← alloc size_of_sample_Pair -- :74
+  store (a +ₚ at_sample_Pair_a) (1 : Int32)
+  store (a +ₚ at_sample_Pair_b) (2 : Int32)
+  let p : Ptr ← alloc 8
+  store p a
+  let b : Ptr ← alloc 8
+  let mut k' : Int32 := (0 : Int32)
+  let loop_74 : Int32 ← sample.number_in_bytes.loop_74 p b k' -- :74
+  k' := loop_74
+  let t8 : Ptr ← forward b (toInt i') 1
+  let t9 : UInt8 ← load UInt8 t8
+  let t10 : UInt64 ← numberOf a
+  let t11 : Int32 ← mul (8 : Int32) i'
+  let t12 : UInt64 ← shiftRight t10 t11
+  return (cast Int32 ((cast UInt64 t9) == (t12 &&& (cast UInt64 (255 : Int32)))))
+
+/-- `sample::aligned_number`, forms/numbers.cc:73 -/
+def sample.aligned_number : M Int32 := do
+  let a : Ptr ← alloc 8 -- :73
+  store a (cast Int64 (3 : Int32))
+  let t1 : UInt64 ← numberOf a
+  let t2 : UInt64 ← remainder t1 (cast UInt64 (8 : Int32))
+  return (cast Int32 t2)
+
+/-- `sample::number_of_a_place`, forms/numbers.cc:72 -/
+def sample.number_of_a_place : M Int32 := do
+  let a : Ptr ← alloc size_of_sample_Pair -- :72
+  store (a +ₚ at_sample_Pair_a) (1 : Int32)
+  store (a +ₚ at_sample_Pair_b) (2 : Int32)
+  let t1 : UInt64 ← numberOf a
+  let mut n : UInt64 := t1
+  let t2 : UInt64 ← numberOf (a +ₚ at_sample_Pair_b)
+  return (cast Int32 (t2 - n))
+
+/-- `sample::from_its_number`, forms/numbers.cc:71 -/
+def sample.from_its_number : M Int32 := do
+  let a : Ptr ← alloc size_of_sample_Pair -- :71
+  store (a +ₚ at_sample_Pair_a) (1 : Int32)
+  store (a +ₚ at_sample_Pair_b) (2 : Int32)
+  let t1 : UInt64 ← numberOf a
+  let mut n : UInt64 := t1
+  let t2 : Int32 ← load Int32 ((pointerOf n) +ₚ at_sample_Pair_b)
+  return t2
+
+/-- `sample::split_text`, forms/numbers.cc:93 -/
+def sample.split_text : M Int32 := do
+  return (cast Int32 (5 : UInt64)) -- :93
+
+/-- `sample::text_unsigned`, forms/numbers.cc:92 -/
 def sample.text_unsigned : M Int32 := do
-  let mut s : Ptr := (Ptr.to 0 0) -- :86
+  let mut s : Ptr := (Ptr.to 0 0) -- :92
   let t1 : Ptr ← forward s (toInt (0 : Int32)) 1
   let t2 : UInt8 ← load UInt8 t1
   return (cast Int32 t2)
 
-/-- `sample::text_escape`, forms/numbers.cc:85 -/
+/-- `sample::text_escape`, forms/numbers.cc:91 -/
 def sample.text_escape : M Int32 := do
-  return (cast Int32 (5 : UInt64)) -- :85
+  return (cast Int32 (5 : UInt64)) -- :91
 
-/-- `sample::text_sign`, forms/numbers.cc:84 -/
+/-- `sample::text_sign`, forms/numbers.cc:90 -/
 def sample.text_sign : M Int32 := do
-  let mut s : Ptr := (Ptr.to 1 0) -- :84
+  let mut s : Ptr := (Ptr.to 1 0) -- :90
   let t1 : Ptr ← forward s (toInt (0 : Int32)) 1
   let t2 : Int8 ← load Int8 t1
   return (cast Int32 t2)
 
-/-- `sample::statics`, forms/numbers.cc:80 -/
+/-- `sample::statics`, forms/numbers.cc:86 -/
 def sample.statics : M Int32 := do
-  let t1 : Int32 ← load Int32 (Ptr.to 2 0) -- :80
+  let t1 : Int32 ← load Int32 (Ptr.to 2 0) -- :86
   let t2 : Int32 ← add t1 (1 : Int32)
   let t3 : Int32 := t2
   store (Ptr.to 2 0) t3
   let t4 : Int32 ← load Int32 (Ptr.to 2 0)
   return t4
 
-/-- `sample::statics_twice`, forms/numbers.cc:81 -/
+/-- `sample::statics_twice`, forms/numbers.cc:87 -/
 def sample.statics_twice : M Int32 := do
-  let t1 : Int32 ← sample.statics -- :81
+  let t1 : Int32 ← sample.statics -- :87
   let t2 : Int32 ← sample.statics
   return t2
 
-/-- `sample::empty_case`, forms/numbers.cc:79 -/
+/-- `sample::empty_case`, forms/numbers.cc:85 -/
 def sample.empty_case (x : Int32) : M Int32 := do
   let mut x' : Int32 := x
-  let mut s : Int32 := (0 : Int32) -- :79
+  let mut s : Int32 := (0 : Int32) -- :85
   let t1 : Int32 := x'
   if t1 == (1 : Int32) || t1 == (2 : Int32) then
     let t2 : Int32 := (5 : Int32)
     s := t2
   return s
 
-/-- `sample::default_first`, forms/numbers.cc:78 -/
+/-- `sample::default_first`, forms/numbers.cc:84 -/
 def sample.default_first (x : Int32) : M Int32 := do
   let mut x' : Int32 := x
-  let t1 : Int32 := x' -- :78
+  let t1 : Int32 := x' -- :84
   if t1 == (4 : Int32) then
     return (2 : Int32)
   else
     return (1 : Int32)
 
-/-- `sample::early`, forms/numbers.cc:77 :77 -/
-def sample.early.loop_77 (x'₀ : Int32) : M (Option Int32 × Int32) := do
+/-- `sample::early`, forms/numbers.cc:83 :83 -/
+def sample.early.loop_83 (x'₀ : Int32) : M (Option Int32 × Int32) := do
   let mut x' : Int32 := x'₀
   let mut back : Option Int32 := none
-  for _ in Rounds.mk do -- :77
+  for _ in Rounds.mk do -- :83
     if (decide (x' > (3 : Int32))) then
       back := some x'
       break
@@ -125,20 +236,20 @@ def sample.early.loop_77 (x'₀ : Int32) : M (Option Int32 × Int32) := do
     x' := t3
   return (back, x')
 
-/-- `sample::early`, forms/numbers.cc:77 -/
+/-- `sample::early`, forms/numbers.cc:83 -/
 def sample.early (x : Int32) : M Int32 := do
   let mut x' : Int32 := x
-  let loop_77 : (Option Int32 × Int32) ← sample.early.loop_77 x' -- :77
-  x' := loop_77.2
-  if let some answer := loop_77.1 then
+  let loop_83 : (Option Int32 × Int32) ← sample.early.loop_83 x' -- :83
+  x' := loop_83.2
+  if let some answer := loop_83.1 then
     return answer
   stop .forever
 
-/-- `sample::nested`, forms/numbers.cc:76 :76 -/
-def sample.nested.loop_76_2 (s₀ : Int32) (i : Int32) (j₀ : Int32) : M (Int32 × Int32) := do
+/-- `sample::nested`, forms/numbers.cc:82 :82 -/
+def sample.nested.loop_82_2 (s₀ : Int32) (i : Int32) (j₀ : Int32) : M (Int32 × Int32) := do
   let mut s : Int32 := s₀
   let mut j : Int32 := j₀
-  for _ in Rounds.mk do -- :76
+  for _ in Rounds.mk do -- :82
     if !(decide (j < (3 : Int32))) then
       break
     if (j == (1 : Int32)) then
@@ -154,39 +265,39 @@ def sample.nested.loop_76_2 (s₀ : Int32) (i : Int32) (j₀ : Int32) : M (Int32
     j := t7
   return (s, j)
 
-/-- `sample::nested`, forms/numbers.cc:76 :76 -/
-def sample.nested.loop_76 (s₀ : Int32) (i₀ : Int32) : M (Int32 × Int32) := do
+/-- `sample::nested`, forms/numbers.cc:82 :82 -/
+def sample.nested.loop_82 (s₀ : Int32) (i₀ : Int32) : M (Int32 × Int32) := do
   let mut s : Int32 := s₀
   let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :76
+  for _ in Rounds.mk do -- :82
     if !(decide (i < (3 : Int32))) then
       break
     let mut j : Int32 := (0 : Int32)
-    let loop_76_2 : (Int32 × Int32) ← sample.nested.loop_76_2 s i j -- :76
-    s := loop_76_2.1
-    j := loop_76_2.2
+    let loop_82_2 : (Int32 × Int32) ← sample.nested.loop_82_2 s i j -- :82
+    s := loop_82_2.1
+    j := loop_82_2.2
     let t8 : Int32 := i
     let t9 : Int32 ← add t8 (1 : Int32)
     let t10 : Int32 := t9
     i := t10
   return (s, i)
 
-/-- `sample::nested`, forms/numbers.cc:76 -/
+/-- `sample::nested`, forms/numbers.cc:82 -/
 def sample.nested : M Int32 := do
-  let mut s : Int32 := (0 : Int32) -- :76
+  let mut s : Int32 := (0 : Int32) -- :82
   let mut i : Int32 := (0 : Int32)
-  let loop_76 : (Int32 × Int32) ← sample.nested.loop_76 s i -- :76
-  s := loop_76.1
-  i := loop_76.2
+  let loop_82 : (Int32 × Int32) ← sample.nested.loop_82 s i -- :82
+  s := loop_82.1
+  i := loop_82.2
   return s
 
-/-- `sample::go_in_behind`, forms/numbers.cc:75 :75 -/
-def sample.go_in_behind.loop_75 (i'₀ : Int32) (n' : Int32) (s₀ : Int32) (k'₀ : Int32) (enters₀ : Bool) : M (Int32 × Int32 × Int32 × Bool) := do
+/-- `sample::go_in_behind`, forms/numbers.cc:81 :81 -/
+def sample.go_in_behind.loop_81 (i'₀ : Int32) (n' : Int32) (s₀ : Int32) (k'₀ : Int32) (enters₀ : Bool) : M (Int32 × Int32 × Int32 × Bool) := do
   let mut i' : Int32 := i'₀
   let mut s : Int32 := s₀
   let mut k' : Int32 := k'₀
   let mut enters : Bool := enters₀
-  for _ in Rounds.mk do -- :75
+  for _ in Rounds.mk do -- :81
     if !enters then
       if !(decide (i' < n')) then
         break
@@ -212,28 +323,28 @@ def sample.go_in_behind.loop_75 (i'₀ : Int32) (n' : Int32) (s₀ : Int32) (k'�
     i' := t11
   return (i', s, k', enters)
 
-/-- `sample::go_in_behind`, forms/numbers.cc:75 -/
+/-- `sample::go_in_behind`, forms/numbers.cc:81 -/
 def sample.go_in_behind (i : Int32) (n : Int32) : M Int32 := do
   let mut i' : Int32 := i
   let mut n' : Int32 := n
-  let mut s : Int32 := (0 : Int32) -- :75
+  let mut s : Int32 := (0 : Int32) -- :81
   let mut k' : Int32 := (7 : Int32)
   let mut enters : Bool := true
-  let loop_75 : (Int32 × Int32 × Int32 × Bool) ← sample.go_in_behind.loop_75 i' n' s k' enters -- :75
-  i' := loop_75.1
-  s := loop_75.2.1
-  k' := loop_75.2.2.1
-  enters := loop_75.2.2.2
+  let loop_81 : (Int32 × Int32 × Int32 × Bool) ← sample.go_in_behind.loop_81 i' n' s k' enters -- :81
+  i' := loop_81.1
+  s := loop_81.2.1
+  k' := loop_81.2.2.1
+  enters := loop_81.2.2.2
   let t12 : Int32 ← mul s (100 : Int32)
   let t13 : Int32 ← add t12 i'
   return t13
 
-/-- `sample::go_in_while`, forms/numbers.cc:74 :74 -/
-def sample.go_in_while.loop_74 (n'₀ : Int32) (s₀ : Int32) (enters₀ : Bool) : M (Int32 × Int32 × Bool) := do
+/-- `sample::go_in_while`, forms/numbers.cc:80 :80 -/
+def sample.go_in_while.loop_80 (n'₀ : Int32) (s₀ : Int32) (enters₀ : Bool) : M (Int32 × Int32 × Bool) := do
   let mut n' : Int32 := n'₀
   let mut s : Int32 := s₀
   let mut enters : Bool := enters₀
-  for _ in Rounds.mk do -- :74
+  for _ in Rounds.mk do -- :80
     if !enters then
       if !(decide (n' > (0 : Int32))) then
         break
@@ -250,25 +361,25 @@ def sample.go_in_while.loop_74 (n'₀ : Int32) (s₀ : Int32) (enters₀ : Bool)
     n' := t6
   return (n', s, enters)
 
-/-- `sample::go_in_while`, forms/numbers.cc:74 -/
+/-- `sample::go_in_while`, forms/numbers.cc:80 -/
 def sample.go_in_while (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
-  let mut s : Int32 := (0 : Int32) -- :74
+  let mut s : Int32 := (0 : Int32) -- :80
   let mut enters : Bool := true
-  let loop_74 : (Int32 × Int32 × Bool) ← sample.go_in_while.loop_74 n' s enters -- :74
-  n' := loop_74.1
-  s := loop_74.2.1
-  enters := loop_74.2.2
+  let loop_80 : (Int32 × Int32 × Bool) ← sample.go_in_while.loop_80 n' s enters -- :80
+  n' := loop_80.1
+  s := loop_80.2.1
+  enters := loop_80.2.2
   let t7 : Int32 ← mul s (100 : Int32)
   let t8 : Int32 ← add t7 n'
   return t8
 
-/-- `sample::go_in`, forms/numbers.cc:73 :73 -/
-def sample.go_in.loop_73 (i'₀ : Int32) (n' : Int32) (s₀ : Int32) (enters₀ : Bool) : M (Int32 × Int32 × Bool) := do
+/-- `sample::go_in`, forms/numbers.cc:79 :79 -/
+def sample.go_in.loop_79 (i'₀ : Int32) (n' : Int32) (s₀ : Int32) (enters₀ : Bool) : M (Int32 × Int32 × Bool) := do
   let mut i' : Int32 := i'₀
   let mut s : Int32 := s₀
   let mut enters : Bool := enters₀
-  for _ in Rounds.mk do -- :73
+  for _ in Rounds.mk do -- :79
     if !enters then
       if !(decide (i' < n')) then
         break
@@ -292,24 +403,24 @@ def sample.go_in.loop_73 (i'₀ : Int32) (n' : Int32) (s₀ : Int32) (enters₀ 
     i' := t11
   return (i', s, enters)
 
-/-- `sample::go_in`, forms/numbers.cc:73 -/
+/-- `sample::go_in`, forms/numbers.cc:79 -/
 def sample.go_in (i : Int32) (n : Int32) : M Int32 := do
   let mut i' : Int32 := i
   let mut n' : Int32 := n
-  let mut s : Int32 := (0 : Int32) -- :73
+  let mut s : Int32 := (0 : Int32) -- :79
   let mut enters : Bool := true
-  let loop_73 : (Int32 × Int32 × Bool) ← sample.go_in.loop_73 i' n' s enters -- :73
-  i' := loop_73.1
-  s := loop_73.2.1
-  enters := loop_73.2.2
+  let loop_79 : (Int32 × Int32 × Bool) ← sample.go_in.loop_79 i' n' s enters -- :79
+  i' := loop_79.1
+  s := loop_79.2.1
+  enters := loop_79.2.2
   return s
 
-/-- `sample::beside_a_constant`, forms/numbers.cc:72 :72 -/
-def sample.beside_a_constant.loop_72 (s₀ : Int32) (k'3₀ : UInt32) : M (Option Int32 × Int32 × UInt32) := do
+/-- `sample::beside_a_constant`, forms/numbers.cc:78 :78 -/
+def sample.beside_a_constant.loop_78 (s₀ : Int32) (k'3₀ : UInt32) : M (Option Int32 × Int32 × UInt32) := do
   let mut s : Int32 := s₀
   let mut k'3 : UInt32 := k'3₀
   let mut back : Option Int32 := none
-  for _ in Rounds.mk do -- :72
+  for _ in Rounds.mk do -- :78
     if !(decide (k'3 < (cast UInt32 (3 : Int32)))) then
       break
     if (k'3 == (cast UInt32 (2 : Int32))) then
@@ -324,24 +435,24 @@ def sample.beside_a_constant.loop_72 (s₀ : Int32) (k'3₀ : UInt32) : M (Optio
     k'3 := t5
   return (back, s, k'3)
 
-/-- `sample::beside_a_constant`, forms/numbers.cc:72 -/
+/-- `sample::beside_a_constant`, forms/numbers.cc:78 -/
 def sample.beside_a_constant (k' : Int32) : M Int32 := do
   let mut k'2 : Int32 := k'
-  let mut s : Int32 := (cast Int32 k.PLAIN_TWO) -- :72
+  let mut s : Int32 := (cast Int32 k.PLAIN_TWO) -- :78
   let mut k'3 : UInt32 := (cast UInt32 (1 : Int32))
-  let loop_72 : (Option Int32 × Int32 × UInt32) ← sample.beside_a_constant.loop_72 s k'3 -- :72
-  s := loop_72.2.1
-  k'3 := loop_72.2.2
-  if let some answer := loop_72.1 then
+  let loop_78 : (Option Int32 × Int32 × UInt32) ← sample.beside_a_constant.loop_78 s k'3 -- :78
+  s := loop_78.2.1
+  k'3 := loop_78.2.2
+  if let some answer := loop_78.1 then
     return answer
   return k'2
 
-/-- `sample::go_back`, forms/numbers.cc:71 :71 -/
-def sample.go_back.loop_71 (i₀ : Int32) (go₀ : Nat) : M (Option Int32 × Int32 × Nat) := do
+/-- `sample::go_back`, forms/numbers.cc:77 :77 -/
+def sample.go_back.loop_77 (i₀ : Int32) (go₀ : Nat) : M (Option Int32 × Int32 × Nat) := do
   let mut i : Int32 := i₀
   let mut go : Nat := go₀
   let mut back : Option Int32 := none
-  for _ in Rounds.mk do -- :71
+  for _ in Rounds.mk do -- :77
     if go ≤ 0 then
       i := (0 : Int32)
     if go ≤ 1 then
@@ -357,14 +468,14 @@ def sample.go_back.loop_71 (i₀ : Int32) (go₀ : Nat) : M (Option Int32 × Int
     break
   return (back, i, go)
 
-/-- `sample::go_back`, forms/numbers.cc:71 -/
+/-- `sample::go_back`, forms/numbers.cc:77 -/
 def sample.go_back : M Int32 := do
-  let mut i : Int32 := (default : Int32) -- :71
+  let mut i : Int32 := (default : Int32) -- :77
   let mut go : Nat := 0
-  let loop_71 : (Option Int32 × Int32 × Nat) ← sample.go_back.loop_71 i go -- :71
-  i := loop_71.2.1
-  go := loop_71.2.2
-  if let some answer := loop_71.1 then
+  let loop_77 : (Option Int32 × Int32 × Nat) ← sample.go_back.loop_77 i go -- :77
+  i := loop_77.2.1
+  go := loop_77.2.2
+  if let some answer := loop_77.1 then
     return answer
   undefined "the end of a function that gives something"
 
@@ -658,9 +769,9 @@ def sample.compound_left (p : Ptr) : M Int32 := do
   let t11 : Int32 ← add t10 i
   return t11
 
-/-- `sample::c_compound_left`, forms/numbers.cc:98 -/
+/-- `sample::c_compound_left`, forms/numbers.cc:104 -/
 def sample.c_compound_left : M Int32 := do
-  let p : Ptr ← alloc 12 -- :98
+  let p : Ptr ← alloc 12 -- :104
   store p (1 : Int32)
   store (p +ₚ 4) (2 : Int32)
   store (p +ₚ 8) (3 : Int32)
@@ -695,9 +806,9 @@ def sample.post_in_index (p : Ptr) : M Int32 := do
   let t18 : Int32 ← add t17 i
   return t18
 
-/-- `sample::c_post_in_index`, forms/numbers.cc:97 -/
+/-- `sample::c_post_in_index`, forms/numbers.cc:103 -/
 def sample.c_post_in_index : M Int32 := do
-  let p : Ptr ← alloc 12 -- :97
+  let p : Ptr ← alloc 12 -- :103
   store p (1 : Int32)
   store (p +ₚ 4) (2 : Int32)
   store (p +ₚ 8) (3 : Int32)
@@ -734,9 +845,9 @@ def sample.and_then (n : Ptr) : M Int32 := do
   let t9 : Int32 := t5
   return t9
 
-/-- `sample::c_and_then`, forms/numbers.cc:96 -/
+/-- `sample::c_and_then`, forms/numbers.cc:102 -/
 def sample.c_and_then : M Int32 := do
-  let n : Ptr ← alloc 4 -- :96
+  let n : Ptr ← alloc 4 -- :102
   store n (1 : Int32)
   let t1 : Int32 ← sample.and_then n
   return t1
@@ -748,9 +859,9 @@ def sample.comma (n : Ptr) : M Int32 := do
   let t2 : Int32 ← sample.bump n'
   return t2
 
-/-- `sample::c_comma`, forms/numbers.cc:95 -/
+/-- `sample::c_comma`, forms/numbers.cc:101 -/
 def sample.c_comma : M Int32 := do
-  let n : Ptr ← alloc 4 -- :95
+  let n : Ptr ← alloc 4 -- :101
   store n (1 : Int32)
   let t1 : Int32 ← sample.comma n
   return t1
@@ -765,9 +876,9 @@ def sample.args_order (n : Ptr) : M Int32 := do
   let t4 : Int32 ← add t2 t3
   return t4
 
-/-- `sample::c_args_order`, forms/numbers.cc:94 -/
+/-- `sample::c_args_order`, forms/numbers.cc:100 -/
 def sample.c_args_order : M Int32 := do
-  let n : Ptr ← alloc 4 -- :94
+  let n : Ptr ← alloc 4 -- :100
   store n (1 : Int32)
   let t1 : Int32 ← sample.args_order n
   return t1
@@ -789,9 +900,9 @@ def sample.assign_order (p : Ptr) : M Int32 := do
   let t9 : Int32 ← add t6 t8
   return t9
 
-/-- `sample::c_assign_order`, forms/numbers.cc:93 -/
+/-- `sample::c_assign_order`, forms/numbers.cc:99 -/
 def sample.c_assign_order : M Int32 := do
-  let p : Ptr ← alloc 16 -- :93
+  let p : Ptr ← alloc 16 -- :99
   store p (5 : Int32)
   store (p +ₚ 4) (6 : Int32)
   store (p +ₚ 8) (7 : Int32)
@@ -980,9 +1091,9 @@ def sample.enum_from_memory (p : Ptr) : M Int32 := do
   let t1 : UInt8 ← load UInt8 s
   return (cast Int32 t1)
 
-/-- `sample::c_enum_from_memory`, forms/numbers.cc:92 -/
+/-- `sample::c_enum_from_memory`, forms/numbers.cc:98 -/
 def sample.c_enum_from_memory : M Int32 := do
-  let b : Ptr ← alloc 2 -- :92
+  let b : Ptr ← alloc 2 -- :98
   store b (cast UInt8 (200 : Int32))
   store (b +ₚ 1) (cast UInt8 (1 : Int32))
   let t1 : Int32 ← sample.enum_from_memory b
@@ -992,6 +1103,27 @@ def sample.c_enum_from_memory : M Int32 := do
 def sample.narrow_enum (x : Int32) : M Int32 := do
   let mut x' : Int32 := x
   return (cast Int32 (cast UInt8 x')) -- :14
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Int32_Int32 (f : Ptr) (a0 : Int32) : M Int32 := do
+  if f == Ptr.code 0 then
+    return (← sample.narrow_enum a0)
+  undefined "a call through a pointer that leads to no such function"
+
+/-- One that is too deep never ends. -/
+def never : Through where
+  byPointer_Int32_Int32 _ _ := stop .forever
+
+/-- What they do, with the same for the calls in them. -/
+def decided (through : Thunk Through) : Through where
+  byPointer_Int32_Int32 a0 a1 := called.byPointer_Int32_Int32 a0 a1
+
+/-- The calls with so many of them one in the other. -/
+def deep : Nat → Thunk Through
+  | 0 => Thunk.pure never
+  | n + 1 => Thunk.mk fun _ => decided (deep n)
+
+def through : Through := (deep 1099511627776).get
 
 /-- What is done before `main`. -/
 def begin : M Unit := do
@@ -1083,7 +1215,16 @@ def calls : List (String × M String × String) := [
   ("text_sign", do return shown (← sample.text_sign), "0 -1"),
   ("text_escape", do return shown (← sample.text_escape), "0 5"),
   ("text_unsigned", do return shown (← sample.text_unsigned), "0 254"),
-  ("split_text", do return shown (← sample.split_text), "0 5")]
+  ("split_text", do return shown (← sample.split_text), "0 5"),
+  ("from_its_number", do return shown (← sample.from_its_number), "0 2"),
+  ("number_of_a_place", do return shown (← sample.number_of_a_place), "0 4"),
+  ("aligned_number", do return shown (← sample.aligned_number), "0 0"),
+  ("number_in_bytes 0", do return shown (← sample.number_in_bytes (0 : Int32)), "0 1"),
+  ("number_in_bytes 3", do return shown (← sample.number_in_bytes (3 : Int32)), "0 1"),
+  ("number_in_bytes 7", do return shown (← sample.number_in_bytes (7 : Int32)), "0 1"),
+  ("pointer_from_bytes", do return shown (← sample.pointer_from_bytes), "0 2"),
+  ("function_from_its_number 1", do return shown (← sample.function_from_its_number through (1 : Int32)), "0 1"),
+  ("function_from_its_number 457", do return shown (← sample.function_from_its_number through (457 : Int32)), "0 201")]
 
 /-- spec 021 FR25: each call gives what the program gives that clang makes of the file. -/
 def are_as_compiled : Bool := calls.all fun (_, call, wanted) => given variables begin call == wanted

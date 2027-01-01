@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__poll_io_uring`, deps/uv/src/unix/linux.c:1162 :1181 -/
 def uv__poll_io_uring.loop_1181 (outside : Outside) (through : Through) (loop' : Ptr) (iou' : Ptr) (cqe : Ptr) (e₀ : Ptr) (req₀ : Ptr) (tail : UInt32) (mask : UInt32) (i₀ : UInt32) (nevents₀ : Int32) : M (Ptr × Ptr × UInt32 × Int32) := do
   let mut e : Ptr := e₀

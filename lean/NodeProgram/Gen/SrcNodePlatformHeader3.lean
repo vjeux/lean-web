@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TaskQueue::Lock`, src/node_platform.h:54 -/
 def node.TaskQueue_Task.Lock (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   TaskQueue.Locked.Locked_819_3 outside result this -- :54
@@ -43,7 +45,7 @@ def node.WorkerThreadsTaskRunner.end_WorkerThreadsTaskRunner (outside : Outside)
   node.ConditionVariableBase_LibuvMutexTraits.end_ConditionVariableBase outside (this +ₚ at_node_WorkerThreadsTaskRunner_worker_exited) -- :193
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_node_WorkerThreadsTaskRunner_running_workers_mutex)
   std.vector_unique_ptr_allocator.end_vector_14 (this +ₚ at_node_WorkerThreadsTaskRunner_threads)
-  std.unique_ptr.end_unique_ptr_183 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_delayed_task_scheduler)
+  std.unique_ptr.end_unique_ptr_186 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_delayed_task_scheduler)
   node.TaskQueue_TaskQueueEntry.end_TaskQueue outside through (this +ₚ at_node_WorkerThreadsTaskRunner_pending_worker_tasks)
 
 end NodeProgram.Gen

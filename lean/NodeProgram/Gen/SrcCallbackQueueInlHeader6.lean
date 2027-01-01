@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
 def CallbackQueue.CallbackImpl.Call (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
   let at_args : Ptr ← alloc 8
@@ -80,40 +82,40 @@ def CallbackQueue.CallbackImpl.Call_42 (outside : Outside) (through : Through) (
 def node.CallbackQueue.CreateCallback_49 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_118 -- :14
-  std.make_unique_110 through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_123 -- :14
+  std.make_unique_114 through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_166 through t1
+  std.unique_ptr.end_unique_ptr_169 through t1
   return ()
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
 def node.CallbackQueue.CreateCallback_48 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_117 -- :14
-  std.make_unique_109 through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_122 -- :14
+  std.make_unique_113 through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_165 through t1
+  std.unique_ptr.end_unique_ptr_168 through t1
   return ()
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
 def node.CallbackQueue.CreateCallback_51 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_127 -- :14
-  std.make_unique_116 through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_132 -- :14
+  std.make_unique_120 through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_178 through t1
+  std.unique_ptr.end_unique_ptr_181 through t1
   return ()
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
 def node.CallbackQueue.CreateCallback_53 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_144 -- :14
-  std.make_unique_130 through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_149 -- :14
+  std.make_unique_134 through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_195 through t1
+  std.unique_ptr.end_unique_ptr_198 through t1
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
@@ -128,10 +130,10 @@ def CallbackQueue.CallbackImpl.Call_53 (outside : Outside) (through : Through) (
 def node.CallbackQueue.CreateCallback_56 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_150 -- :14
-  std.make_unique_141 outside through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_155 -- :14
+  std.make_unique_145 outside through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_206 through t1
+  std.unique_ptr.end_unique_ptr_209 through t1
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/

@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::Permission::is_granted`, src/permission/permission.h:91 -/
 def permission.Permission.is_granted (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (permission' : Int32) (res : Ptr) : M Bool := do
   let mut env' : Ptr := env

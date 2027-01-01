@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::internal::CastCheck::Perform`, deps/v8/include/v8-internal.h:1480 -/
 def internal.CastCheck.Perform_16 (data' : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'

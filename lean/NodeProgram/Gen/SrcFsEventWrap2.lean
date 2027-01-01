@@ -24,9 +24,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_fs_event_wrap`, src/fs_event_wrap.cc:265 -/
 def register_fs_event_wrap : M Unit := do
-  node.node_module_register (Ptr.to 9435 0) -- :265
+  node.node_module_register (Ptr.to 9439 0) -- :265
 
 /-- `node::(anonymous namespace)::FSEventWrap::Start`, src/fs_event_wrap.cc:144 :158 -/
 def unnamed.FSEventWrap.Start.from_158 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (wrap : Ptr) (path' : Ptr) : M Unit := do

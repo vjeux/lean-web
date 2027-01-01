@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::NgRcBufPointer::External::New`, src/node_http_common.h:409 :414 -/
 def NgRcBufPointer.External.New.part_414 (outside : Outside) (through : Through) (result : Ptr) (ptr : Ptr) (env : Ptr) : M Unit := do
   let t3 : Ptr ← node.Environment.isolate_data env -- :414
@@ -83,7 +85,7 @@ def NgRcBufPointer.External.New (outside : Outside) (through : Through) (result 
   let t18 : Ptr ← node.NgRcBufPointer.get ptr -- :442
   through.virtual_ZN4node3mem18NgLibMemoryManagerINS_5http212Http2SessionE11nghttp2_memE18StopTrackingMemoryEPv (if allocator'2 == Ptr.null then Ptr.null else (allocator'2 +ₚ 96)) t18
   let h_str : Ptr ← alloc size_of_std_unique_ptr_External_default_delete -- :443
-  std.make_unique_104 outside through h_str ptr
+  std.make_unique_108 outside through h_str ptr
   let t19 : Ptr ← node.Environment.isolate env -- :444
   let t20 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get h_str
   outside.v8.v8_String_NewExternalOneByte result t19 t20
@@ -97,6 +99,6 @@ def NgRcBufPointer.External.New (outside : Outside) (through : Through) (result 
 def node.NgRcBufPointer.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : UInt64 ← node.NgRcBufPointer.len outside through this -- :379
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 14849 0) t1 (Ptr.to 14849 0)
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 15015 0) t1 (Ptr.to 15015 0)
 
 end NodeProgram.Gen

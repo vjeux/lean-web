@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::MakeGarbageCollectedTraitInternal::AllocationDispatcher::Invoke`, deps/v8/include/cppgc/allocation.h:91 -/
 def MakeGarbageCollectedTraitInternal.AllocationDispatcher_Wrappable_void_8.Invoke (outside : Outside) (handle' : Ptr) (size' : UInt64) : M Ptr := do
   let mut size'2 : UInt64 := size'

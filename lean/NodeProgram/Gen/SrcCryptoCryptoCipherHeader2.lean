@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::CipherJob::Initialize`, src/crypto/crypto_cipher.h:191 -/
 def crypto.CipherJob_AESCipherTraits.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -34,8 +36,8 @@ def crypto.CipherJob_AESCipherTraits.Initialize (outside : Outside) (through : T
 
 /-- `node::crypto::CipherJob::~CipherJob`, src/crypto/crypto_cipher.h:155 -/
 def crypto.CipherJob_AESCipherTraits.end_CipherJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2523)
-  store (this +ₚ 72) (Ptr.code 2524)
+  store this (Ptr.code 2556)
+  store (this +ₚ 72) (Ptr.code 2557)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_CipherJob_AESCipherTraits_out) -- :155
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_CipherJob_AESCipherTraits_in)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_CipherJob_AESCipherTraits_key)
@@ -44,8 +46,8 @@ def crypto.CipherJob_AESCipherTraits.end_CipherJob (outside : Outside) (through 
 /-- `node::crypto::CipherJob::MemoryInfo`, src/crypto/crypto_cipher.h:275 -/
 def crypto.CipherJob_AESCipherTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_AESCipherTraits_in) (Ptr.to 3003 0) -- :276
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_AESCipherTraits_out) (Ptr.to 3004 0) -- :277
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_AESCipherTraits_in) (Ptr.to 3007 0) -- :276
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_AESCipherTraits_out) (Ptr.to 3008 0) -- :277
   crypto.CryptoJob_AESCipherTraits.MemoryInfo outside through this tracker' -- :278
 
 /-- `node::crypto::CipherJob::ToResult`, src/crypto/crypto_cipher.h:252 -/
@@ -91,23 +93,23 @@ def crypto.CipherJob_AESCipherTraits.ToResult (outside : Outside) (through : Thr
       return ()
   let t19 : Bool ← api_internal.IndirectHandleBase.IsEmpty result'2 -- :269
   if (!(!t19)) then
-    let t20 : Bool ← load Bool (Ptr.to 3008 0)
+    let t20 : Bool ← load Bool (Ptr.to 3012 0)
     if !t20 then
-      store ((Ptr.to 3005 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3006 0)
-      store ((Ptr.to 3005 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3007 0)
-      store ((Ptr.to 3005 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3009 0)
-      store (Ptr.to 3008 0) true
-    node.Assert outside through (Ptr.to 3005 0)
+      store ((Ptr.to 3009 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3010 0)
+      store ((Ptr.to 3009 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3011 0)
+      store ((Ptr.to 3009 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3013 0)
+      store (Ptr.to 3012 0) true
+    node.Assert outside through (Ptr.to 3009 0)
     stop (.check "line 269")
   let t21 : Bool ← api_internal.IndirectHandleBase.IsEmpty err' -- :270
   if (!(!t21)) then
-    let t22 : Bool ← load Bool (Ptr.to 3013 0)
+    let t22 : Bool ← load Bool (Ptr.to 3017 0)
     if !t22 then
-      store ((Ptr.to 3010 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3011 0)
-      store ((Ptr.to 3010 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3012 0)
-      store ((Ptr.to 3010 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3009 0)
-      store (Ptr.to 3013 0) true
-    node.Assert outside through (Ptr.to 3010 0)
+      store ((Ptr.to 3014 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3015 0)
+      store ((Ptr.to 3014 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3016 0)
+      store ((Ptr.to 3014 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3013 0)
+      store (Ptr.to 3017 0) true
+    node.Assert outside through (Ptr.to 3014 0)
     stop (.check "line 270")
   v8.JustVoid result -- :271
   return ()
@@ -121,8 +123,8 @@ def crypto.CipherJob_AESCipherTraits.CipherJob_201 (outside : Outside) (through 
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   crypto.CryptoJob_AESCipherTraits.CryptoJob_340 outside through this env' t1 node.AsyncWrap.PROVIDER_CIPHERREQUEST mode' params
-  store this (Ptr.code 2523)
-  store (this +ₚ 72) (Ptr.code 2524)
+  store this (Ptr.code 2556)
+  store (this +ₚ 72) (Ptr.code 2557)
   let t2 : Ptr ← crypto.KeyObjectHandle.Data key'
   crypto.KeyObjectData.addRef through (this +ₚ at_crypto_CipherJob_AESCipherTraits_key) t2
   store (this +ₚ at_crypto_CipherJob_AESCipherTraits_cipher_mode) cipher_mode'
@@ -142,8 +144,8 @@ def crypto.CipherJob.Initialize (outside : Outside) (through : Through) (env : P
 
 /-- `node::crypto::CipherJob::~CipherJob`, src/crypto/crypto_cipher.h:155 -/
 def crypto.CipherJob.end_CipherJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2537)
-  store (this +ₚ 72) (Ptr.code 2538)
+  store this (Ptr.code 2570)
+  store (this +ₚ 72) (Ptr.code 2571)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_CipherJob_out) -- :155
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_CipherJob_in)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_CipherJob_key)
@@ -152,8 +154,8 @@ def crypto.CipherJob.end_CipherJob (outside : Outside) (through : Through) (this
 /-- `node::crypto::CipherJob::MemoryInfo`, src/crypto/crypto_cipher.h:275 -/
 def crypto.CipherJob.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_in) (Ptr.to 3003 0) -- :276
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_out) (Ptr.to 3004 0) -- :277
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_in) (Ptr.to 3007 0) -- :276
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_out) (Ptr.to 3008 0) -- :277
   crypto.CryptoJob.MemoryInfo outside through this tracker' -- :278
 
 /-- `node::crypto::CipherJob::ToResult`, src/crypto/crypto_cipher.h:252 -/
@@ -199,23 +201,23 @@ def crypto.CipherJob.ToResult (outside : Outside) (through : Through) (result : 
       return ()
   let t19 : Bool ← api_internal.IndirectHandleBase.IsEmpty result'2 -- :269
   if (!(!t19)) then
-    let t20 : Bool ← load Bool (Ptr.to 3326 0)
+    let t20 : Bool ← load Bool (Ptr.to 3330 0)
     if !t20 then
-      store ((Ptr.to 3325 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3006 0)
-      store ((Ptr.to 3325 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3007 0)
-      store ((Ptr.to 3325 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3327 0)
-      store (Ptr.to 3326 0) true
-    node.Assert outside through (Ptr.to 3325 0)
+      store ((Ptr.to 3329 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3010 0)
+      store ((Ptr.to 3329 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3011 0)
+      store ((Ptr.to 3329 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3331 0)
+      store (Ptr.to 3330 0) true
+    node.Assert outside through (Ptr.to 3329 0)
     stop (.check "line 269")
   let t21 : Bool ← api_internal.IndirectHandleBase.IsEmpty err' -- :270
   if (!(!t21)) then
-    let t22 : Bool ← load Bool (Ptr.to 3329 0)
+    let t22 : Bool ← load Bool (Ptr.to 3333 0)
     if !t22 then
-      store ((Ptr.to 3328 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3011 0)
-      store ((Ptr.to 3328 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3012 0)
-      store ((Ptr.to 3328 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3327 0)
-      store (Ptr.to 3329 0) true
-    node.Assert outside through (Ptr.to 3328 0)
+      store ((Ptr.to 3332 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3015 0)
+      store ((Ptr.to 3332 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3016 0)
+      store ((Ptr.to 3332 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3331 0)
+      store (Ptr.to 3333 0) true
+    node.Assert outside through (Ptr.to 3332 0)
     stop (.check "line 270")
   v8.JustVoid result -- :271
   return ()
@@ -229,8 +231,8 @@ def crypto.CipherJob.CipherJob_201 (outside : Outside) (through : Through) (this
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   crypto.CryptoJob.CryptoJob_340 outside through this env' t1 node.AsyncWrap.PROVIDER_CIPHERREQUEST mode' params
-  store this (Ptr.code 2537)
-  store (this +ₚ 72) (Ptr.code 2538)
+  store this (Ptr.code 2570)
+  store (this +ₚ 72) (Ptr.code 2571)
   let t2 : Ptr ← crypto.KeyObjectHandle.Data key'
   crypto.KeyObjectData.addRef through (this +ₚ at_crypto_CipherJob_key) t2
   store (this +ₚ at_crypto_CipherJob_cipher_mode) cipher_mode'
@@ -243,7 +245,7 @@ def crypto.CipherJob.CipherJob_201 (outside : Outside) (through : Through) (this
 
 /-- `node::crypto::CipherBase::~CipherBase`, src/crypto/crypto_cipher.h:18 -/
 def crypto.CipherBase.end_CipherBase (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2541)
+  store this (Ptr.code 2574)
   ncrypto.CipherCtxPointer.end_CipherCtxPointer through (this +ₚ at_crypto_CipherBase_ctx) -- :18
   node.BaseObject.end_BaseObject outside through this
 

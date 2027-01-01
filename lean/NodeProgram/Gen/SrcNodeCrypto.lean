@@ -35,6 +35,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::RegisterExternalReferences`, src/node_crypto.cc:115 -/
 def node.crypto.RegisterExternalReferences_6 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -76,6 +78,6 @@ def register_external_reference_crypto (registry : Ptr) : M Unit := do
 
 /-- `_register_crypto`, src/node_crypto.cc:123 -/
 def register_crypto : M Unit := do
-  node.node_module_register (Ptr.to 12168 0) -- :123
+  node.node_module_register (Ptr.to 12341 0) -- :123
 
 end NodeProgram.Gen

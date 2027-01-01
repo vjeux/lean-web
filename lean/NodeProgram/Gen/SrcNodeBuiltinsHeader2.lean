@@ -14,11 +14,13 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::builtins::BuiltinCodeCacheData::AsCachedData`, src/node_builtins.h:56 -/
 def builtins.BuiltinCodeCacheData.AsCachedData (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc 4 -- :57
   store t1 ScriptCompiler.CachedData.BufferNotOwned
-  std.make_unique_93 outside result (this +ₚ at_builtins_BuiltinCodeCacheData_data) (this +ₚ at_builtins_BuiltinCodeCacheData_length) t1
+  std.make_unique_97 outside result (this +ₚ at_builtins_BuiltinCodeCacheData_data) (this +ₚ at_builtins_BuiltinCodeCacheData_length) t1
   return ()
 
 /-- `node::builtins::BuiltinCodeCacheData::BuiltinCodeCacheData`, src/node_builtins.h:33 -/

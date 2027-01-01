@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sqlite::SQLitePermissionVFS::SQLitePermissionVFS`, src/node_sqlite_vfs.cc:413 -/
 def sqlite.SQLitePermissionVFS.SQLitePermissionVFS_413 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -50,38 +52,38 @@ def sqlite.SQLitePermissionVFS.SQLitePermissionVFS_413 (outside : Outside) (thro
   store ((this +ₚ at_sqlite_SQLitePermissionVFS_vfs) +ₚ at_sqlite3_vfs_xNextSystemCall) Ptr.null
   let t1 : Ptr ← outside.sqlite.sqlite3_vfs_find Ptr.null
   store (this +ₚ at_sqlite_SQLitePermissionVFS_parent) t1
-  let t2 : Ptr ← outside.sqlite.sqlite3_vfs_find (Ptr.to 18430 0)
+  let t2 : Ptr ← outside.sqlite.sqlite3_vfs_find (Ptr.to 18596 0)
   store (this +ₚ at_sqlite_SQLitePermissionVFS_memory_vfs) t2
   store (this +ₚ at_sqlite_SQLitePermissionVFS_env) env'
   let t3 : Ptr ← node.Environment.permission env'
   store (this +ₚ at_sqlite_SQLitePermissionVFS_permission) t3
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  let t5 : UInt64 ← std.atomic_base.operatorPlusPlus_188 (Ptr.to 18428 0)
+  let t5 : UInt64 ← std.atomic_base.operatorPlusPlus_188 (Ptr.to 18594 0)
   std.to_string_2 t4 t5
-  std.operatorPlus_4 (this +ₚ at_sqlite_SQLitePermissionVFS_name) (Ptr.to 18431 0) t4
+  std.operatorPlus_4 (this +ₚ at_sqlite_SQLitePermissionVFS_name) (Ptr.to 18597 0) t4
   std.basic_string_char_char_traits_allocator.end_basic_string t4
   store (this +ₚ at_sqlite_SQLitePermissionVFS_registered) false
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_sqlite_SQLitePermissionVFS_denied_mutex)
   std.optional_Denial.optional_670 (this +ₚ at_sqlite_SQLitePermissionVFS_denied)
   let t6 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_parent) -- :419
   if (!(t6 != Ptr.null)) then
-    let t7 : Bool ← load Bool (Ptr.to 18435 0)
+    let t7 : Bool ← load Bool (Ptr.to 18601 0)
     if !t7 then
-      store ((Ptr.to 18432 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18433 0)
-      store ((Ptr.to 18432 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18434 0)
-      store ((Ptr.to 18432 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18436 0)
-      store (Ptr.to 18435 0) true
-    node.Assert outside through (Ptr.to 18432 0)
+      store ((Ptr.to 18598 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18599 0)
+      store ((Ptr.to 18598 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18600 0)
+      store ((Ptr.to 18598 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18602 0)
+      store (Ptr.to 18601 0) true
+    node.Assert outside through (Ptr.to 18598 0)
     stop (.check "line 419")
   let t8 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_memory_vfs) -- :420
   if (!(t8 != Ptr.null)) then
-    let t9 : Bool ← load Bool (Ptr.to 18440 0)
+    let t9 : Bool ← load Bool (Ptr.to 18606 0)
     if !t9 then
-      store ((Ptr.to 18437 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18438 0)
-      store ((Ptr.to 18437 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18439 0)
-      store ((Ptr.to 18437 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18436 0)
-      store (Ptr.to 18440 0) true
-    node.Assert outside through (Ptr.to 18437 0)
+      store ((Ptr.to 18603 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18604 0)
+      store ((Ptr.to 18603 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18605 0)
+      store ((Ptr.to 18603 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18602 0)
+      store (Ptr.to 18606 0) true
+    node.Assert outside through (Ptr.to 18603 0)
     stop (.check "line 420")
   let t10 : Ptr ← load Ptr (this +ₚ at_sqlite_SQLitePermissionVFS_parent) -- :422
   let t11 : Int32 ← load Int32 (t10 +ₚ at_sqlite3_vfs_iVersion)

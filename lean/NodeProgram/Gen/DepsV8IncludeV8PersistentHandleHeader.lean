@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Eternal::Get`, deps/v8/include/v8-persistent-handle.h:59 -/
 def v8.Eternal_String.Get (result : Ptr) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `absl::crc32c_t::crc32c_t`, deps/v8/third_party/abseil-cpp/absl/crc/crc32c.h:52 -/
 def absl.crc32c_t.crc32c_t_52 (this : Ptr) (crc : UInt32) : M Unit := do
   let mut crc' : UInt32 := crc

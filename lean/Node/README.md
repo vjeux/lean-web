@@ -31,13 +31,15 @@ def count (path : String) : Option (Nat × Nat) :=
 -- none
 ```
 
-And there are the functions of HdrHistogram, each a Lean function under its name in C. The memory is a value: a function that writes into a structure gives back the memory with that in it. What C gives no meaning stops, with the reason:
+And there are the functions of HdrHistogram, each a Lean function under its name in C. The memory is a value: a function that writes into a structure gives back the memory with that in it. What C gives no meaning stops, with the reason. Around the memory there can be a world, which a function hands on without looking into it; here nothing is there (`alone`):
 
 ```lean
 import Node.Gen.Histogram.All
 import Node.Gen.Histogram.Variables
 
 open Node.Cpp Node.Gen.Histogram
+
+local instance : Surroundings := alone
 
 /-- What `hdr_init` asks of others: some logarithms, here to the base 2, of 1, 2 and 2,000; and 2 to the power of 11. -/
 def outside : Outside where
@@ -56,14 +58,14 @@ def about (numbers : List Int64) : Except Stop (Int64 × Int64) := do
     for n in numbers do
       let _ ← hdr_record_value own n
     return (← hdr_value_at_percentile own (.ofWhole (50 : Int32)), ← hdr_max own)
-  (program.run variables).value
+  (program.run ⟨variables, ()⟩).value
 
 #eval about [1, 2, 3, 4, 100]
 -- Except.ok (3, 100)
 #eval about [70000, 70001, 70002]
 -- Except.ok (70015, 70015)
 
-#eval ((hdr_max .null).run variables).value
+#eval ((hdr_max .null).run ⟨variables, ()⟩).value
 -- Except.error (Node.Cpp.Stop.undefined "a read of what is no object")
 
 /-- The places of a structure have names. -/
@@ -80,6 +82,8 @@ import NodeProgram.Gen.Variables
 
 open Node.Cpp NodeProgram.Gen
 
+local instance : Surroundings := alone
+
 /-- The bytes that `nbytes::HexDecode` makes of a text. C++ has it once for texts of two bytes for each character and once for those of one, which is `HexDecode_2`. -/
 def fromHex (hex : String) : Except Stop (List UInt8) :=
   let digits := hex.toUTF8
@@ -88,7 +92,7 @@ def fromHex (hex : String) : Except Stop (List UInt8) :=
     let buffer ← alloc (digits.size / 2)
     let count ← nbytes.HexDecode_2 buffer (digits.size / 2).toUInt64 text digits.size.toUInt64
     (List.range count.toNat).mapM fun i => load UInt8 (buffer +ₚ i)
-  (program.run variables).value
+  (program.run ⟨variables, ()⟩).value
 
 #eval fromHex "4c65616e"
 -- Except.ok [76, 101, 97, 110]

@@ -36,9 +36,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_block_list`, src/node_sockaddr.cc:1326 -/
 def register_block_list : M Unit := do
-  node.node_module_register (Ptr.to 17911 0) -- :1326
+  node.node_module_register (Ptr.to 18077 0) -- :1326
 
 /-- `node::SocketAddressBase::SocketAddressBase`, src/node_sockaddr.cc:1297 -/
 def node.SocketAddressBase.SocketAddressBase_1297 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (wrap : Ptr) (address : Ptr) : M Unit := do
@@ -46,7 +48,7 @@ def node.SocketAddressBase.SocketAddressBase_1297 (outside : Outside) (through :
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2904)
+  store this (Ptr.code 2943)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_node_SocketAddressBase_address) address
   node.BaseObject.MakeWeak outside through this -- :1301
 
@@ -58,12 +60,12 @@ def node.SocketAddressBase.GetConstructorTemplate.part_1193 (outside : Outside) 
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside t3 isolate (Ptr.code 1737) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t3 isolate (Ptr.code 1770) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 result t3
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1195
   let t7 : Ptr ← alloc size_of_v8_Local_String
   let t8 : Ptr ← node.Environment.isolate env'
-  node.FIXED_ONE_BYTE_STRING_18 outside through t7 t8 (Ptr.to 17932 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t7 t8 (Ptr.to 18098 0)
   outside.v8.v8_FunctionTemplate_SetClassName t6 t7
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1196
   let t10 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result
@@ -73,18 +75,18 @@ def node.SocketAddressBase.GetConstructorTemplate.part_1193 (outside : Outside) 
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1198
   v8.Local_FunctionTemplate.Local_360 t12 result
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17933 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 1738)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18099 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 1771)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1199
   v8.Local_FunctionTemplate.Local_360 t14 result
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 17934 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 1739)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18100 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 1772)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1200
   v8.Local_FunctionTemplate.Local_360 t16 result
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 8259 0)
-  node.SetProtoMethodNoSideEffect outside isolate t16 t17 (Ptr.code 1740)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 8263 0)
+  node.SetProtoMethodNoSideEffect outside isolate t16 t17 (Ptr.code 1773)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1201
   v8.Local_FunctionTemplate.Local_360 t18 result
   node.Environment.set_socketaddress_constructor_template outside through env' t18
@@ -133,13 +135,13 @@ def node.SocketAddress.ToSockAddr (outside : Outside) (through : Through) (famil
     let t3 : Int32 ← uv_ip6_addr outside host' (cast Int32 port') addr' -- :58
     return (t3 == (0 : Int32))
   else
-    let t4 : Bool ← load Bool (Ptr.to 18051 0) -- :61
+    let t4 : Bool ← load Bool (Ptr.to 18217 0) -- :61
     if !t4 then
-      store ((Ptr.to 18049 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18050 0)
-      store ((Ptr.to 18049 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 18049 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18052 0)
-      store (Ptr.to 18051 0) true
-    node.Assert outside through (Ptr.to 18049 0)
+      store ((Ptr.to 18215 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18216 0)
+      store ((Ptr.to 18215 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 18215 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18218 0)
+      store (Ptr.to 18217 0) true
+    node.Assert outside through (Ptr.to 18215 0)
     stop (.check "line 61")
   undefined "the end of a function that gives something"
 
@@ -162,7 +164,7 @@ def node.SocketAddressBase.Initialize (outside : Outside) (through : Through) (e
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   node.SocketAddressBase.GetConstructorTemplate outside through t3 env'
-  node.SetConstructorFunction_4 outside t1 t2 (Ptr.to 17932 0) t3 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_4 outside t1 t2 (Ptr.to 18098 0) t3 node.SetConstructorFunctionFlag.NONE
 
 /-- `node::SocketAddressBase::HasInstance`, src/node_sockaddr.cc:1185 -/
 def node.SocketAddressBase.HasInstance (outside : Outside) (through : Through) (env : Ptr) (value : Ptr) : M Bool := do
@@ -187,7 +189,7 @@ def node.SocketAddressBlockListWrap.SocketAddressBlockListWrap_807 (outside : Ou
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2905)
+  store this (Ptr.code 2944)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_node_SocketAddressBlockListWrap_blocklist) blocklist
   node.BaseObject.MakeWeak outside through this -- :812
 
@@ -199,12 +201,12 @@ def node.SocketAddressBlockListWrap.GetConstructorTemplate.part_1129 (outside : 
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside t3 isolate (Ptr.code 1741) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t3 isolate (Ptr.code 1774) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 result t3
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1131
   let t7 : Ptr ← alloc size_of_v8_Local_String
   let t8 : Ptr ← node.Environment.isolate env'
-  node.FIXED_ONE_BYTE_STRING outside through t7 t8 (Ptr.to 17935 0)
+  node.FIXED_ONE_BYTE_STRING outside through t7 t8 (Ptr.to 18101 0)
   outside.v8.v8_FunctionTemplate_SetClassName t6 t7
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1132
   let t10 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result
@@ -214,38 +216,38 @@ def node.SocketAddressBlockListWrap.GetConstructorTemplate.part_1129 (outside : 
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1133
   v8.Local_FunctionTemplate.Local_360 t12 result
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17936 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 1742)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18102 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 1775)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1134
   v8.Local_FunctionTemplate.Local_360 t14 result
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 17937 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 1743)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18103 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 1776)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1135
   v8.Local_FunctionTemplate.Local_360 t16 result
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17938 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 1744)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 18104 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 1777)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1136
   v8.Local_FunctionTemplate.Local_360 t18 result
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 17939 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 1745)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 18105 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 1778)
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1137
   v8.Local_FunctionTemplate.Local_360 t20 result
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 17940 0)
-  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 1746)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 18106 0)
+  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 1779)
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1138
   v8.Local_FunctionTemplate.Local_360 t22 result
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 17941 0)
-  node.SetProtoMethod outside isolate t22 t23 (Ptr.code 1747)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 18107 0)
+  node.SetProtoMethod outside isolate t22 t23 (Ptr.code 1780)
   let t24 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1139
   v8.Local_FunctionTemplate.Local_360 t24 result
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 17942 0)
-  node.SetProtoMethod outside isolate t24 t25 (Ptr.code 1748)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 18108 0)
+  node.SetProtoMethod outside isolate t24 t25 (Ptr.code 1781)
   let t26 : Ptr ← alloc size_of_v8_Local_Template -- :1140
   let t27 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   let t28 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result
@@ -253,30 +255,30 @@ def node.SocketAddressBlockListWrap.GetConstructorTemplate.part_1129 (outside : 
   v8.Local_Template.Local_380 t26 t27
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 653 0)
-  node.SetFastMethod_2 outside isolate t26 t29 (Ptr.code 1749) (Ptr.to 17909 0)
+  node.SetFastMethod_2 outside isolate t26 t29 (Ptr.code 1782) (Ptr.to 18075 0)
   let t30 : Ptr ← alloc size_of_v8_Local_Template -- :1142
   let t31 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   let t32 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result
   outside.v8.v8_FunctionTemplate_PrototypeTemplate t31 t32
   v8.Local_Template.Local_380 t30 t31
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 17943 0)
-  node.SetFastMethod_2 outside isolate t30 t33 (Ptr.code 1750) (Ptr.to 17910 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 18109 0)
+  node.SetFastMethod_2 outside isolate t30 t33 (Ptr.code 1783) (Ptr.to 18076 0)
   let t34 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1147
   v8.Local_FunctionTemplate.Local_360 t34 result
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 17944 0)
-  node.SetProtoMethod outside isolate t34 t35 (Ptr.code 1751)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 18110 0)
+  node.SetProtoMethod outside isolate t34 t35 (Ptr.code 1784)
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1148
   v8.Local_FunctionTemplate.Local_360 t36 result
   let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 17945 0)
-  node.SetProtoMethodNoSideEffect outside isolate t36 t37 (Ptr.code 1752)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 18111 0)
+  node.SetProtoMethodNoSideEffect outside isolate t36 t37 (Ptr.code 1785)
   let t38 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1149
   v8.Local_FunctionTemplate.Local_360 t38 result
   let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 17946 0)
-  node.SetProtoMethod outside isolate t38 t39 (Ptr.code 1753)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 18112 0)
+  node.SetProtoMethod outside isolate t38 t39 (Ptr.code 1786)
   let t40 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1150
   v8.Local_FunctionTemplate.Local_360 t40 result
   node.Environment.set_blocklist_constructor_template outside through env' t40
@@ -304,7 +306,7 @@ def node.SocketAddressBlockListWrap.Initialize (outside : Outside) (through : Th
   v8.Local_Object.Local_360 t4 target
   let t5 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   node.SocketAddressBlockListWrap.GetConstructorTemplate outside through t5 env
-  node.SetConstructorFunction_4 outside t3 t4 (Ptr.to 17935 0) t5 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_4 outside t3 t4 (Ptr.to 18101 0) t5 node.SetConstructorFunctionFlag.NONE
   let t6 : Ptr ← alloc size_of_v8_Local_Object -- :1167
   v8.Local_Object.Local_360 t6 target
   node.SocketAddressBase.Initialize outside through env t6
@@ -313,7 +315,7 @@ def node.SocketAddressBlockListWrap.Initialize (outside : Outside) (through : Th
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name isolate (Ptr.to 1821 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name isolate (Ptr.to 1825 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole (2 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -336,7 +338,7 @@ def node.SocketAddressBlockListWrap.Initialize (outside : Outside) (through : Th
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_7 outside constant_name' isolate' (Ptr.to 1822 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_7 outside constant_name' isolate' (Ptr.to 1826 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole (10 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -406,13 +408,13 @@ def SocketAddress.Hash.operatorCall (outside : Outside) (through : Through) (thi
     let t14 : UInt64 ← node.HashBytes buf' (22 : UInt64) -- :97
     return t14
   else
-    let t15 : Bool ← load Bool (Ptr.to 18047 0) -- :100
+    let t15 : Bool ← load Bool (Ptr.to 18213 0) -- :100
     if !t15 then
-      store ((Ptr.to 18045 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18046 0)
-      store ((Ptr.to 18045 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 18045 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18048 0)
-      store (Ptr.to 18047 0) true
-    node.Assert outside through (Ptr.to 18045 0)
+      store ((Ptr.to 18211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18212 0)
+      store ((Ptr.to 18211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 18211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18214 0)
+      store (Ptr.to 18213 0) true
+    node.Assert outside through (Ptr.to 18211 0)
     stop (.check "line 100")
   undefined "the end of a function that gives something"
 
@@ -597,13 +599,13 @@ def SocketAddress.IpEqual.operatorCall (outside : Outside) (through : Through) (
     let t10 : Int32 ← Library.memcmp (a6 +ₚ at_sockaddr_in6_sin6_addr) (b6 +ₚ at_sockaddr_in6_sin6_addr) (cast UInt64 (16 : Int32)) -- :159
     return (t10 == (0 : Int32))
   else
-    let t11 : Bool ← load Bool (Ptr.to 18039 0) -- :162
+    let t11 : Bool ← load Bool (Ptr.to 18205 0) -- :162
     if !t11 then
-      store ((Ptr.to 18037 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18038 0)
-      store ((Ptr.to 18037 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 18037 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18040 0)
-      store (Ptr.to 18039 0) true
-    node.Assert outside through (Ptr.to 18037 0)
+      store ((Ptr.to 18203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18204 0)
+      store ((Ptr.to 18203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 18203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18206 0)
+      store (Ptr.to 18205 0) true
+    node.Assert outside through (Ptr.to 18203 0)
     stop (.check "line 162")
   undefined "the end of a function that gives something"
 
@@ -622,13 +624,13 @@ def SocketAddress.IpHash.operatorCall (outside : Outside) (through : Through) (t
     let t6 : UInt64 ← node.HashBytes (ipv6 +ₚ at_sockaddr_in6_sin6_addr) (cast UInt64 (16 : Int32)) -- :140
     return t6
   else
-    let t7 : Bool ← load Bool (Ptr.to 18043 0) -- :143
+    let t7 : Bool ← load Bool (Ptr.to 18209 0) -- :143
     if !t7 then
-      store ((Ptr.to 18041 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18042 0)
-      store ((Ptr.to 18041 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 18041 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18044 0)
-      store (Ptr.to 18043 0) true
-    node.Assert outside through (Ptr.to 18041 0)
+      store ((Ptr.to 18207 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18208 0)
+      store ((Ptr.to 18207 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 18207 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18210 0)
+      store (Ptr.to 18209 0) true
+    node.Assert outside through (Ptr.to 18207 0)
     stop (.check "line 143")
   undefined "the end of a function that gives something"
 
@@ -721,25 +723,25 @@ def node.SocketAddressBlockListWrap.RemoveRange (outside : Outside) (through : T
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
   let t8 : Bool ← node.SocketAddressBase.HasInstance outside through env t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 17968 0)
+    let t9 : Bool ← load Bool (Ptr.to 18134 0)
     if !t9 then
-      store ((Ptr.to 17966 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17967 0)
-      store ((Ptr.to 17966 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17956 0)
-      store ((Ptr.to 17966 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17969 0)
-      store (Ptr.to 17968 0) true
-    node.Assert outside through (Ptr.to 17966 0)
+      store ((Ptr.to 18132 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18133 0)
+      store ((Ptr.to 18132 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18122 0)
+      store ((Ptr.to 18132 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18135 0)
+      store (Ptr.to 18134 0) true
+    node.Assert outside through (Ptr.to 18132 0)
     stop (.check "line 962")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :963
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
   let t11 : Bool ← node.SocketAddressBase.HasInstance outside through env t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 17973 0)
+    let t12 : Bool ← load Bool (Ptr.to 18139 0)
     if !t12 then
-      store ((Ptr.to 17970 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17971 0)
-      store ((Ptr.to 17970 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17972 0)
-      store ((Ptr.to 17970 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17969 0)
-      store (Ptr.to 17973 0) true
-    node.Assert outside through (Ptr.to 17970 0)
+      store ((Ptr.to 18136 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18137 0)
+      store ((Ptr.to 18136 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18138 0)
+      store ((Ptr.to 18136 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18135 0)
+      store (Ptr.to 18139 0) true
+    node.Assert outside through (Ptr.to 18136 0)
     stop (.check "line 963")
   let start_addr : Ptr ← alloc 8 -- :965
   let end_addr : Ptr ← alloc 8 -- :966
@@ -773,7 +775,7 @@ def node.SocketAddressBlockListWrap.RemoveRange (outside : Outside) (through : T
 def SocketAddressBlockList.SocketAddressMaskRule.SocketAddressMaskRule_716 (this : Ptr) (network_ : Ptr) (prefix_ : Int32) : M Unit := do
   let mut prefix_' : Int32 := prefix_
   SocketAddressBlockList.Rule.Rule_293 this
-  store this (Ptr.code 2906)
+  store this (Ptr.code 2945)
   node.SocketAddress.SocketAddress_69 (this +ₚ at_SocketAddressBlockList_SocketAddressMaskRule_network) network_
   store (this +ₚ at_SocketAddressBlockList_SocketAddressMaskRule_prefix) prefix_'
 
@@ -782,28 +784,28 @@ def node.SocketAddress.compare.part_391 (result : Ptr) (c : Ptr) : M (Option Uni
   let t10 : Ptr ← alloc size_of_std_partial_ordering -- :391
   std.partial_ordering.partial_ordering_54 t10 c
   let t11 : Ptr ← alloc size_of_std_partial_ordering
-  std.partial_ordering.partial_ordering_54 t11 (Ptr.to 18034 0)
+  std.partial_ordering.partial_ordering_54 t11 (Ptr.to 18200 0)
   let t12 : Bool ← std.partial_ordering.operatorIsIs t10 t11
   if t12 then
-    std.partial_ordering.partial_ordering_54 result (Ptr.to 18034 0) -- :392
+    std.partial_ordering.partial_ordering_54 result (Ptr.to 18200 0) -- :392
     return some ()
   else
     let t13 : Ptr ← alloc size_of_std_partial_ordering -- :393
     std.partial_ordering.partial_ordering_54 t13 c
     let t14 : Ptr ← alloc size_of_std_partial_ordering
-    std.partial_ordering.partial_ordering_54 t14 (Ptr.to 18035 0)
+    std.partial_ordering.partial_ordering_54 t14 (Ptr.to 18201 0)
     let t15 : Bool ← std.partial_ordering.operatorIsIs t13 t14
     if t15 then
-      std.partial_ordering.partial_ordering_54 result (Ptr.to 18036 0) -- :394
+      std.partial_ordering.partial_ordering_54 result (Ptr.to 18202 0) -- :394
       return some ()
     else
       let t16 : Ptr ← alloc size_of_std_partial_ordering -- :395
       std.partial_ordering.partial_ordering_54 t16 c
       let t17 : Ptr ← alloc size_of_std_partial_ordering
-      std.partial_ordering.partial_ordering_54 t17 (Ptr.to 18036 0)
+      std.partial_ordering.partial_ordering_54 t17 (Ptr.to 18202 0)
       let t18 : Bool ← std.partial_ordering.operatorIsIs t16 t17
       if t18 then
-        std.partial_ordering.partial_ordering_54 result (Ptr.to 18035 0) -- :396
+        std.partial_ordering.partial_ordering_54 result (Ptr.to 18201 0) -- :396
         return some ()
   return none
 
@@ -814,21 +816,21 @@ def node.unnamed.compare_ipv4_ipv6 (result : Ptr) (ipv4 : Ptr) (ipv6 : Ptr) : M 
   let t2 : Ptr ← node.SocketAddress.data ipv6 -- :245
   let mut ipv6_in : Ptr := t2
   let mut ptr : Ptr := (ipv6_in +ₚ at_sockaddr_in6_sin6_addr) -- :248
-  let t3 : Int32 ← Library.memcmp ptr (Ptr.to 17908 0) (12 : UInt64) -- :250
+  let t3 : Int32 ← Library.memcmp ptr (Ptr.to 18074 0) (12 : UInt64) -- :250
   if (t3 != (0 : Int32)) then
-    std.partial_ordering.partial_ordering_54 result (Ptr.to 18033 0) -- :251
+    std.partial_ordering.partial_ordering_54 result (Ptr.to 18199 0) -- :251
     return ()
   let t4 : Ptr ← forward ptr (toInt (12 : UInt64)) 1 -- :253
   let t5 : Int32 ← Library.memcmp (ipv4_in +ₚ at_sockaddr_in_sin_addr) t4 (4 : UInt64)
   let mut ret : Int32 := t5
   if (decide (ret < (0 : Int32))) then -- :255
-    std.partial_ordering.partial_ordering_54 result (Ptr.to 18035 0) -- :256
+    std.partial_ordering.partial_ordering_54 result (Ptr.to 18201 0) -- :256
     return ()
   else
     if (decide (ret > (0 : Int32))) then -- :257
-      std.partial_ordering.partial_ordering_54 result (Ptr.to 18036 0) -- :258
+      std.partial_ordering.partial_ordering_54 result (Ptr.to 18202 0) -- :258
       return ()
-  std.partial_ordering.partial_ordering_54 result (Ptr.to 18034 0) -- :259
+  std.partial_ordering.partial_ordering_54 result (Ptr.to 18200 0) -- :259
   return ()
 
 /-- `node::SocketAddress::compare`, src/node_sockaddr.cc:375 :387 -/
@@ -838,10 +840,10 @@ def node.SocketAddress.compare.part_387 (result : Ptr) (this : Ptr) (other : Ptr
   let t7 : Ptr ← alloc size_of_std_partial_ordering -- :389
   std.partial_ordering.partial_ordering_54 t7 c
   let t8 : Ptr ← alloc size_of_std_partial_ordering
-  std.partial_ordering.partial_ordering_54 t8 (Ptr.to 18033 0)
+  std.partial_ordering.partial_ordering_54 t8 (Ptr.to 18199 0)
   let t9 : Bool ← std.partial_ordering.operatorIsIs t7 t8
   if t9 then
-    std.partial_ordering.partial_ordering_54 result (Ptr.to 18033 0) -- :390
+    std.partial_ordering.partial_ordering_54 result (Ptr.to 18199 0) -- :390
     return some ()
   else
     let part_391 : (Option Unit) ← node.SocketAddress.compare.part_391 result c -- :391
@@ -858,13 +860,13 @@ def node.unnamed.compare_ipv6 (result : Ptr) (one : Ptr) (two' : Ptr) : M Unit :
   let t3 : Int32 ← Library.memcmp (one_in +ₚ at_sockaddr_in6_sin6_addr) (two_in +ₚ at_sockaddr_in6_sin6_addr) (cast UInt64 (16 : Int32)) -- :233
   let mut ret : Int32 := t3
   if (decide (ret < (0 : Int32))) then -- :234
-    std.partial_ordering.partial_ordering_54 result (Ptr.to 18035 0) -- :235
+    std.partial_ordering.partial_ordering_54 result (Ptr.to 18201 0) -- :235
     return ()
   else
     if (decide (ret > (0 : Int32))) then -- :236
-      std.partial_ordering.partial_ordering_54 result (Ptr.to 18036 0) -- :237
+      std.partial_ordering.partial_ordering_54 result (Ptr.to 18202 0) -- :237
       return ()
-  std.partial_ordering.partial_ordering_54 result (Ptr.to 18034 0) -- :238
+  std.partial_ordering.partial_ordering_54 result (Ptr.to 18200 0) -- :238
   return ()
 
 /-- `node::SocketAddress::compare`, src/node_sockaddr.cc:375 :386 -/
@@ -901,14 +903,14 @@ def node.unnamed.compare_ipv4 (result : Ptr) (one : Ptr) (two' : Ptr) : M Unit :
   let t6 : UInt32 ← Library.swapped32 t5
   let mut s_addr_two : UInt32 := t6
   if (decide (s_addr_one < s_addr_two)) then -- :219
-    std.partial_ordering.partial_ordering_54 result (Ptr.to 18035 0) -- :220
+    std.partial_ordering.partial_ordering_54 result (Ptr.to 18201 0) -- :220
     return ()
   else
     if (s_addr_one == s_addr_two) then -- :221
-      std.partial_ordering.partial_ordering_54 result (Ptr.to 18034 0) -- :222
+      std.partial_ordering.partial_ordering_54 result (Ptr.to 18200 0) -- :222
       return ()
     else
-      std.partial_ordering.partial_ordering_54 result (Ptr.to 18036 0) -- :224
+      std.partial_ordering.partial_ordering_54 result (Ptr.to 18202 0) -- :224
       return ()
 
 /-- `node::SocketAddress::compare`, src/node_sockaddr.cc:375 -/
@@ -928,26 +930,26 @@ def node.SocketAddress.compare (result : Ptr) (this : Ptr) (other : Ptr) : M Uni
     let part_386 : (Option Unit) ← node.SocketAddress.compare.part_386 result this other t2 -- :386
     if let some answer := part_386 then
       return answer
-  std.partial_ordering.partial_ordering_54 result (Ptr.to 18033 0) -- :405
+  std.partial_ordering.partial_ordering_54 result (Ptr.to 18199 0) -- :405
   return ()
 
 /-- `node::SocketAddressBlockList::SocketAddressRangeRule::SocketAddressRangeRule`, src/node_sockaddr.cc:712 -/
 def SocketAddressBlockList.SocketAddressRangeRule.SocketAddressRangeRule_712 (this : Ptr) (start_ : Ptr) (end_' : Ptr) : M Unit := do
   SocketAddressBlockList.Rule.Rule_293 this
-  store this (Ptr.code 2907)
+  store this (Ptr.code 2946)
   node.SocketAddress.SocketAddress_69 (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_start) start_
   node.SocketAddress.SocketAddress_69 (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_end) end_'
 
 /-- `node::SocketAddressBlockList::SocketAddressMaskRule::MemoryInfo`, src/node_sockaddr.cc:802 -/
 def SocketAddressBlockList.SocketAddressMaskRule.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18024 0) (this +ₚ at_SocketAddressBlockList_SocketAddressMaskRule_network) Ptr.null -- :804
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18190 0) (this +ₚ at_SocketAddressBlockList_SocketAddressMaskRule_network) Ptr.null -- :804
 
 /-- `node::SocketAddressBlockList::SocketAddressRangeRule::MemoryInfo`, src/node_sockaddr.cc:796 -/
 def SocketAddressBlockList.SocketAddressRangeRule.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 6235 0) (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_start) Ptr.null -- :798
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18025 0) (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_end) Ptr.null -- :799
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 6239 0) (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_start) Ptr.null -- :798
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18191 0) (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_end) Ptr.null -- :799
 
 /-- `node::(anonymous namespace)::in_network_ipv4`, src/node_sockaddr.cc:262 -/
 def node.unnamed.in_network_ipv4 (ip : Ptr) (net : Ptr) (prefix_ : Int32) : M Bool := do
@@ -973,7 +975,7 @@ def node.unnamed.in_network_ipv4_ipv6 (ip : Ptr) (net : Ptr) (prefix_ : Int32) :
     let t1 : Ptr ← alloc size_of_std_partial_ordering -- :304
     node.unnamed.compare_ipv4_ipv6 t1 ip net
     let t2 : Ptr ← alloc size_of_std_partial_ordering
-    std.partial_ordering.partial_ordering_54 t2 (Ptr.to 18034 0)
+    std.partial_ordering.partial_ordering_54 t2 (Ptr.to 18200 0)
     let t3 : Bool ← std.partial_ordering.operatorIsIs t1 t2
     return t3
   let t4 : Int32 ← remainder prefix_' (8 : Int32) -- :306
@@ -1030,7 +1032,7 @@ def node.unnamed.in_network_ipv6 (ip : Ptr) (net : Ptr) (prefix_ : Int32) : M Bo
     let t1 : Ptr ← alloc size_of_std_partial_ordering -- :280
     node.unnamed.compare_ipv6 t1 ip net
     let t2 : Ptr ← alloc size_of_std_partial_ordering
-    std.partial_ordering.partial_ordering_54 t2 (Ptr.to 18034 0)
+    std.partial_ordering.partial_ordering_54 t2 (Ptr.to 18200 0)
     let t3 : Bool ← std.partial_ordering.operatorIsIs t1 t2
     return t3
   let t4 : Int32 ← remainder prefix_' (8 : Int32) -- :282
@@ -1065,7 +1067,7 @@ def node.unnamed.in_network_ipv6_ipv4 (ip : Ptr) (net : Ptr) (prefix_ : Int32) :
     let t1 : Ptr ← alloc size_of_std_partial_ordering -- :331
     node.unnamed.compare_ipv4_ipv6 t1 net ip
     let t2 : Ptr ← alloc size_of_std_partial_ordering
-    std.partial_ordering.partial_ordering_54 t2 (Ptr.to 18034 0)
+    std.partial_ordering.partial_ordering_54 t2 (Ptr.to 18200 0)
     let t3 : Bool ← std.partial_ordering.operatorIsIs t1 t2
     return t3
   let t4 : UInt64 ← shiftLeft (1 : UInt64) prefix_' -- :333
@@ -1077,7 +1079,7 @@ def node.unnamed.in_network_ipv6_ipv4 (ip : Ptr) (net : Ptr) (prefix_ : Int32) :
   let t8 : Ptr ← node.SocketAddress.data net -- :336
   let mut net_in : Ptr := t8
   let mut ptr : Ptr := (ip_in +ₚ at_sockaddr_in6_sin6_addr) -- :338
-  let t9 : Int32 ← Library.memcmp ptr (Ptr.to 17908 0) (12 : UInt64) -- :340
+  let t9 : Int32 ← Library.memcmp ptr (Ptr.to 18074 0) (12 : UInt64) -- :340
   if (t9 != (0 : Int32)) then
     return false
   let t10 : Ptr ← forward ptr (toInt (12 : UInt64)) 1 -- :342
@@ -1132,13 +1134,13 @@ def node.unnamed.FromUVHandle (outside : Outside) (through : Through) (result : 
     let t3 : Int32 ← load Int32 len -- :43
     let t4 : UInt64 ← node.SocketAddress.length result
     if (!((cast UInt64 t3) == t4)) then
-      let t5 : Bool ← load Bool (Ptr.to 18056 0)
+      let t5 : Bool ← load Bool (Ptr.to 18222 0)
       if !t5 then
-        store ((Ptr.to 18053 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18054 0)
-        store ((Ptr.to 18053 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18055 0)
-        store ((Ptr.to 18053 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18057 0)
-        store (Ptr.to 18056 0) true
-      node.Assert outside through (Ptr.to 18053 0)
+        store ((Ptr.to 18219 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18220 0)
+        store ((Ptr.to 18219 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18221 0)
+        store ((Ptr.to 18219 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18223 0)
+        store (Ptr.to 18222 0) true
+      node.Assert outside through (Ptr.to 18219 0)
       stop (.check "line 43")
   else
     let t6 : Ptr ← node.SocketAddress.storage result -- :45
@@ -1148,7 +1150,7 @@ def node.unnamed.FromUVHandle (outside : Outside) (through : Through) (result : 
 
 /-- `node::SocketAddress::FromPeerName`, src/node_sockaddr.cc:178 -/
 def node.SocketAddress.FromPeerName_178 (outside : Outside) (through : Through) (result : Ptr) (handle' : Ptr) : M Unit := do
-  node.unnamed.FromUVHandle outside through result (Ptr.code 1755) handle' -- :179
+  node.unnamed.FromUVHandle outside through result (Ptr.code 1788) handle' -- :179
   return ()
 
 /-- `node::(anonymous namespace)::FromUVHandle`, src/node_sockaddr.cc:39 -/
@@ -1163,13 +1165,13 @@ def node.unnamed.FromUVHandle_2 (outside : Outside) (through : Through) (result 
     let t3 : Int32 ← load Int32 len -- :43
     let t4 : UInt64 ← node.SocketAddress.length result
     if (!((cast UInt64 t3) == t4)) then
-      let t5 : Bool ← load Bool (Ptr.to 18059 0)
+      let t5 : Bool ← load Bool (Ptr.to 18225 0)
       if !t5 then
-        store ((Ptr.to 18058 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18054 0)
-        store ((Ptr.to 18058 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18055 0)
-        store ((Ptr.to 18058 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18060 0)
-        store (Ptr.to 18059 0) true
-      node.Assert outside through (Ptr.to 18058 0)
+        store ((Ptr.to 18224 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18220 0)
+        store ((Ptr.to 18224 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18221 0)
+        store ((Ptr.to 18224 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18226 0)
+        store (Ptr.to 18225 0) true
+      node.Assert outside through (Ptr.to 18224 0)
       stop (.check "line 43")
   else
     let t6 : Ptr ← node.SocketAddress.storage result -- :45
@@ -1179,17 +1181,17 @@ def node.unnamed.FromUVHandle_2 (outside : Outside) (through : Through) (result 
 
 /-- `node::SocketAddress::FromPeerName`, src/node_sockaddr.cc:174 -/
 def node.SocketAddress.FromPeerName_174 (outside : Outside) (through : Through) (result : Ptr) (handle' : Ptr) : M Unit := do
-  node.unnamed.FromUVHandle_2 outside through result (Ptr.code 1756) handle' -- :175
+  node.unnamed.FromUVHandle_2 outside through result (Ptr.code 1789) handle' -- :175
   return ()
 
 /-- `node::SocketAddress::FromSockName`, src/node_sockaddr.cc:170 -/
 def node.SocketAddress.FromSockName_170 (outside : Outside) (through : Through) (result : Ptr) (handle' : Ptr) : M Unit := do
-  node.unnamed.FromUVHandle outside through result (Ptr.code 1757) handle' -- :171
+  node.unnamed.FromUVHandle outside through result (Ptr.code 1790) handle' -- :171
   return ()
 
 /-- `node::SocketAddress::FromSockName`, src/node_sockaddr.cc:166 -/
 def node.SocketAddress.FromSockName_166 (outside : Outside) (through : Through) (result : Ptr) (handle' : Ptr) : M Unit := do
-  node.unnamed.FromUVHandle_2 outside through result (Ptr.code 1758) handle' -- :167
+  node.unnamed.FromUVHandle_2 outside through result (Ptr.code 1791) handle' -- :167
   return ()
 
 end NodeProgram.Gen

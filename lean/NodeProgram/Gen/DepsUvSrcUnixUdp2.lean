@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__udp_close`, deps/uv/src/unix/udp.c:59 -/
 def uv__udp_close (outside : Outside) (handle : Ptr) : M Unit := do
   let mut handle' : Ptr := handle

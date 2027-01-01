@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_run`, deps/uv/src/unix/core.c:427 :445 -/
 def uv_run.loop_445 (outside : Outside) (through : Through) (loop' : Ptr) (mode' : UInt32) (timeout₀ : Int32) (r₀ : Int32) (can_sleep₀ : Int32) : M (Int32 × Int32 × Int32) := do
   let mut timeout : Int32 := timeout₀

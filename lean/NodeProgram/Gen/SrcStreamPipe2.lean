@@ -23,9 +23,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_stream_pipe`, src/stream_pipe.cc:337 -/
 def register_stream_pipe : M Unit := do
-  node.node_module_register (Ptr.to 21592 0) -- :337
+  node.node_module_register (Ptr.to 21756 0) -- :337
 
 /-- `node::StreamPipe::PendingWrites`, src/stream_pipe.cc:306 -/
 def node.StreamPipe.PendingWrites (outside : Outside) (args : Ptr) : M Unit := do

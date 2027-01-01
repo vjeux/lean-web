@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ClientHelloCallback::Invoke`, src/crypto/crypto_client_hello.h:93 -/
 def crypto.ClientHelloCallback.Invoke (through : Through) (ssl : Ptr) (alert : Ptr) (arg : Ptr) : M Int32 := do
   let mut ssl' : Ptr := ssl

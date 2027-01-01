@@ -13,9 +13,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ChaCha20Poly1305CipherConfig::~ChaCha20Poly1305CipherConfig`, src/crypto/crypto_chacha20_poly1305.h:15 -/
 def crypto.ChaCha20Poly1305CipherConfig.end_ChaCha20Poly1305CipherConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2536)
+  store this (Ptr.code 2569)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_additional_data) -- :15
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_iv)
   ncrypto.Cipher.end_Cipher through (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_cipher)
@@ -24,7 +26,7 @@ def crypto.ChaCha20Poly1305CipherConfig.end_ChaCha20Poly1305CipherConfig (outsid
 /-- `node::crypto::ChaCha20Poly1305CipherConfig::ChaCha20Poly1305CipherConfig`, src/crypto/crypto_chacha20_poly1305.h:20 -/
 def crypto.ChaCha20Poly1305CipherConfig.ChaCha20Poly1305CipherConfig_20 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2536)
+  store this (Ptr.code 2569)
   ncrypto.Cipher.Cipher_522 through (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_cipher)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_iv)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_additional_data)

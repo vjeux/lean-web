@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::StackFrame::GetColumn`, deps/v8/include/v8-debug.h:43 -/
 def v8.StackFrame.GetColumn (outside : Outside) (this : Ptr) : M Int32 := do
   let t1 : Ptr ← alloc size_of_v8_Location -- :43

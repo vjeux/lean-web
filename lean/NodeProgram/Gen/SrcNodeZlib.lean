@@ -19,60 +19,62 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::MakeClass::Make`, src/node_zlib.cc:2101 -/
 def unnamed.MakeClass_BrotliCompressionStream.Make_2101 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2277) -- :2102
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2278) -- :2103
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2279) -- :2104
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2280) -- :2105
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2281) -- :2106
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2282) -- :2107
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2283) -- :2108
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2310) -- :2102
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2311) -- :2103
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2312) -- :2104
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2313) -- :2105
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2314) -- :2106
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2315) -- :2107
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2316) -- :2108
 
 /-- `node::(anonymous namespace)::MakeClass::Make`, src/node_zlib.cc:2101 -/
 def unnamed.MakeClass_BrotliCompressionStream.Make_2101_2 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2284) -- :2102
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2285) -- :2103
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2286) -- :2104
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2287) -- :2105
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2288) -- :2106
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2289) -- :2107
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2290) -- :2108
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2317) -- :2102
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2318) -- :2103
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2319) -- :2104
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2320) -- :2105
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2321) -- :2106
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2322) -- :2107
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2323) -- :2108
 
 /-- `node::(anonymous namespace)::MakeClass::Make`, src/node_zlib.cc:2101 -/
 def unnamed.MakeClass_ZlibStream.Make_2101 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2291) -- :2102
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2292) -- :2103
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2293) -- :2104
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2294) -- :2105
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2295) -- :2106
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2296) -- :2107
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2297) -- :2108
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2324) -- :2102
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2325) -- :2103
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2326) -- :2104
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2327) -- :2105
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2328) -- :2106
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2329) -- :2107
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2330) -- :2108
 
 /-- `node::(anonymous namespace)::MakeClass::Make`, src/node_zlib.cc:2101 -/
 def unnamed.MakeClass_ZstdStream.Make_2101 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2263) -- :2102
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2264) -- :2103
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2265) -- :2104
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2266) -- :2105
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2267) -- :2106
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2268) -- :2107
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2269) -- :2108
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2296) -- :2102
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2297) -- :2103
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2298) -- :2104
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2299) -- :2105
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2300) -- :2106
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2301) -- :2107
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2302) -- :2108
 
 /-- `node::(anonymous namespace)::MakeClass::Make`, src/node_zlib.cc:2101 -/
 def unnamed.MakeClass_ZstdStream.Make_2101_2 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2270) -- :2102
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2271) -- :2103
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2272) -- :2104
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2273) -- :2105
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2274) -- :2106
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2275) -- :2107
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2276) -- :2108
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2303) -- :2102
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2304) -- :2103
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2305) -- :2104
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2306) -- :2105
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2307) -- :2106
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2308) -- :2107
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2309) -- :2108
 
 /-- `node::(anonymous namespace)::RegisterExternalReferences`, src/node_zlib.cc:2202 -/
 def node.unnamed.RegisterExternalReferences (registry : Ptr) : M Unit := do
@@ -82,10 +84,10 @@ def node.unnamed.RegisterExternalReferences (registry : Ptr) : M Unit := do
   unnamed.MakeClass_BrotliCompressionStream.Make_2101 registry' -- :2205
   unnamed.MakeClass_ZstdStream.Make_2101_2 registry' -- :2206
   unnamed.MakeClass_ZstdStream.Make_2101 registry' -- :2207
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2261) -- :2208
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 20316 0) -- :2209
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2262) -- :2210
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 20317 0) -- :2211
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2294) -- :2208
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 20481 0) -- :2209
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2295) -- :2210
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 20482 0) -- :2211
 
 /-- `_register_external_reference_zlib`, src/node_zlib.cc:2378 -/
 def register_external_reference_zlib (registry : Ptr) : M Unit := do
@@ -99,7 +101,7 @@ def node.DefineZlibConstants.from_2370 (outside : Outside) (target : Ptr) : M Un
   let context'169 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'169 isolate'169
   let constant_name'169 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'169 isolate'169 (Ptr.to 20488 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'169 isolate'169 (Ptr.to 20653 0) v8.NewStringType.kInternalized
   let constant_value'169 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'169 isolate'169 (Double.ofWhole k.ZSTD_error_dstBuffer_null)
   let mut constant_attributes'169 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -122,7 +124,7 @@ def node.DefineZlibConstants.from_2370 (outside : Outside) (target : Ptr) : M Un
   let context'170 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'170 isolate'170
   let constant_name'170 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_23 outside constant_name'170 isolate'170 (Ptr.to 20489 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_23 outside constant_name'170 isolate'170 (Ptr.to 20654 0) v8.NewStringType.kInternalized
   let constant_value'170 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'170 isolate'170 (Double.ofWhole k.ZSTD_error_noForwardProgress_destFull)
   let mut constant_attributes'170 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -145,7 +147,7 @@ def node.DefineZlibConstants.from_2370 (outside : Outside) (target : Ptr) : M Un
   let context'171 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'171 isolate'171
   let constant_name'171 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_22 outside constant_name'171 isolate'171 (Ptr.to 20490 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_22 outside constant_name'171 isolate'171 (Ptr.to 20655 0) v8.NewStringType.kInternalized
   let constant_value'171 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'171 isolate'171 (Double.ofWhole k.ZSTD_error_noForwardProgress_inputEmpty)
   let mut constant_attributes'171 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -172,7 +174,7 @@ def node.DefineZlibConstants.from_2367 (outside : Outside) (target : Ptr) : M Un
   let context'166 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'166 isolate'166
   let constant_name'166 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_21 outside constant_name'166 isolate'166 (Ptr.to 20485 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_21 outside constant_name'166 isolate'166 (Ptr.to 20650 0) v8.NewStringType.kInternalized
   let constant_value'166 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'166 isolate'166 (Double.ofWhole k.ZSTD_error_workSpace_tooSmall)
   let mut constant_attributes'166 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -195,7 +197,7 @@ def node.DefineZlibConstants.from_2367 (outside : Outside) (target : Ptr) : M Un
   let context'167 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'167 isolate'167
   let constant_name'167 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_32 outside constant_name'167 isolate'167 (Ptr.to 20486 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_32 outside constant_name'167 isolate'167 (Ptr.to 20651 0) v8.NewStringType.kInternalized
   let constant_value'167 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'167 isolate'167 (Double.ofWhole k.ZSTD_error_dstSize_tooSmall)
   let mut constant_attributes'167 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -218,7 +220,7 @@ def node.DefineZlibConstants.from_2367 (outside : Outside) (target : Ptr) : M Un
   let context'168 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'168 isolate'168
   let constant_name'168 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'168 isolate'168 (Ptr.to 20487 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'168 isolate'168 (Ptr.to 20652 0) v8.NewStringType.kInternalized
   let constant_value'168 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'168 isolate'168 (Double.ofWhole k.ZSTD_error_srcSize_wrong)
   let mut constant_attributes'168 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -246,7 +248,7 @@ def node.DefineZlibConstants.from_2364 (outside : Outside) (target : Ptr) : M Un
   let context'163 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'163 isolate'163
   let constant_name'163 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'163 isolate'163 (Ptr.to 20482 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'163 isolate'163 (Ptr.to 20647 0) v8.NewStringType.kInternalized
   let constant_value'163 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'163 isolate'163 (Double.ofWhole k.ZSTD_error_stage_wrong)
   let mut constant_attributes'163 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -269,7 +271,7 @@ def node.DefineZlibConstants.from_2364 (outside : Outside) (target : Ptr) : M Un
   let context'164 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'164 isolate'164
   let constant_name'164 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name'164 isolate'164 (Ptr.to 20483 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name'164 isolate'164 (Ptr.to 20648 0) v8.NewStringType.kInternalized
   let constant_value'164 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'164 isolate'164 (Double.ofWhole k.ZSTD_error_init_missing)
   let mut constant_attributes'164 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -292,7 +294,7 @@ def node.DefineZlibConstants.from_2364 (outside : Outside) (target : Ptr) : M Un
   let context'165 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'165 isolate'165
   let constant_name'165 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'165 isolate'165 (Ptr.to 20484 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'165 isolate'165 (Ptr.to 20649 0) v8.NewStringType.kInternalized
   let constant_value'165 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'165 isolate'165 (Double.ofWhole k.ZSTD_error_memory_allocation)
   let mut constant_attributes'165 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -320,7 +322,7 @@ def node.DefineZlibConstants.from_2361 (outside : Outside) (target : Ptr) : M Un
   let context'160 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'160 isolate'160
   let constant_name'160 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_31 outside constant_name'160 isolate'160 (Ptr.to 20479 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_31 outside constant_name'160 isolate'160 (Ptr.to 20644 0) v8.NewStringType.kInternalized
   let constant_value'160 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'160 isolate'160 (Double.ofWhole k.ZSTD_error_maxSymbolValue_tooLarge)
   let mut constant_attributes'160 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -343,7 +345,7 @@ def node.DefineZlibConstants.from_2361 (outside : Outside) (target : Ptr) : M Un
   let context'161 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'161 isolate'161
   let constant_name'161 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_31 outside constant_name'161 isolate'161 (Ptr.to 20480 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_31 outside constant_name'161 isolate'161 (Ptr.to 20645 0) v8.NewStringType.kInternalized
   let constant_value'161 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'161 isolate'161 (Double.ofWhole k.ZSTD_error_maxSymbolValue_tooSmall)
   let mut constant_attributes'161 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -366,7 +368,7 @@ def node.DefineZlibConstants.from_2361 (outside : Outside) (target : Ptr) : M Un
   let context'162 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'162 isolate'162
   let constant_name'162 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_46 outside constant_name'162 isolate'162 (Ptr.to 20481 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_46 outside constant_name'162 isolate'162 (Ptr.to 20646 0) v8.NewStringType.kInternalized
   let constant_value'162 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'162 isolate'162 (Double.ofWhole k.ZSTD_error_stabilityCondition_notRespected)
   let mut constant_attributes'162 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -394,7 +396,7 @@ def node.DefineZlibConstants.from_2358 (outside : Outside) (target : Ptr) : M Un
   let context'157 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'157 isolate'157
   let constant_name'157 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_45 outside constant_name'157 isolate'157 (Ptr.to 20476 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_45 outside constant_name'157 isolate'157 (Ptr.to 20641 0) v8.NewStringType.kInternalized
   let constant_value'157 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'157 isolate'157 (Double.ofWhole k.ZSTD_error_parameter_combination_unsupported)
   let mut constant_attributes'157 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -417,7 +419,7 @@ def node.DefineZlibConstants.from_2358 (outside : Outside) (target : Ptr) : M Un
   let context'158 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'158 isolate'158
   let constant_name'158 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'158 isolate'158 (Ptr.to 20477 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'158 isolate'158 (Ptr.to 20642 0) v8.NewStringType.kInternalized
   let constant_value'158 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'158 isolate'158 (Double.ofWhole k.ZSTD_error_parameter_outOfBound)
   let mut constant_attributes'158 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -440,7 +442,7 @@ def node.DefineZlibConstants.from_2358 (outside : Outside) (target : Ptr) : M Un
   let context'159 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'159 isolate'159
   let constant_name'159 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'159 isolate'159 (Ptr.to 20478 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'159 isolate'159 (Ptr.to 20643 0) v8.NewStringType.kInternalized
   let constant_value'159 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'159 isolate'159 (Double.ofWhole k.ZSTD_error_tableLog_tooLarge)
   let mut constant_attributes'159 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -468,7 +470,7 @@ def node.DefineZlibConstants.from_2355 (outside : Outside) (target : Ptr) : M Un
   let context'154 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'154 isolate'154
   let constant_name'154 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_32 outside constant_name'154 isolate'154 (Ptr.to 20473 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_32 outside constant_name'154 isolate'154 (Ptr.to 20638 0) v8.NewStringType.kInternalized
   let constant_value'154 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'154 isolate'154 (Double.ofWhole k.ZSTD_error_dictionary_wrong)
   let mut constant_attributes'154 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -491,7 +493,7 @@ def node.DefineZlibConstants.from_2355 (outside : Outside) (target : Ptr) : M Un
   let context'155 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'155 isolate'155
   let constant_name'155 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name'155 isolate'155 (Ptr.to 20474 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name'155 isolate'155 (Ptr.to 20639 0) v8.NewStringType.kInternalized
   let constant_value'155 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'155 isolate'155 (Double.ofWhole k.ZSTD_error_dictionaryCreation_failed)
   let mut constant_attributes'155 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -514,7 +516,7 @@ def node.DefineZlibConstants.from_2355 (outside : Outside) (target : Ptr) : M Un
   let context'156 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'156 isolate'156
   let constant_name'156 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_41 outside constant_name'156 isolate'156 (Ptr.to 20475 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_41 outside constant_name'156 isolate'156 (Ptr.to 20640 0) v8.NewStringType.kInternalized
   let constant_value'156 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'156 isolate'156 (Double.ofWhole k.ZSTD_error_parameter_unsupported)
   let mut constant_attributes'156 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -542,7 +544,7 @@ def node.DefineZlibConstants.from_2352 (outside : Outside) (target : Ptr) : M Un
   let context'151 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'151 isolate'151
   let constant_name'151 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'151 isolate'151 (Ptr.to 20470 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'151 isolate'151 (Ptr.to 20635 0) v8.NewStringType.kInternalized
   let constant_value'151 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'151 isolate'151 (Double.ofWhole k.ZSTD_error_checksum_wrong)
   let mut constant_attributes'151 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -565,7 +567,7 @@ def node.DefineZlibConstants.from_2352 (outside : Outside) (target : Ptr) : M Un
   let context'152 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'152 isolate'152
   let constant_name'152 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'152 isolate'152 (Ptr.to 20471 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'152 isolate'152 (Ptr.to 20636 0) v8.NewStringType.kInternalized
   let constant_value'152 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'152 isolate'152 (Double.ofWhole k.ZSTD_error_literals_headerWrong)
   let mut constant_attributes'152 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -588,7 +590,7 @@ def node.DefineZlibConstants.from_2352 (outside : Outside) (target : Ptr) : M Un
   let context'153 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'153 isolate'153
   let constant_name'153 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'153 isolate'153 (Ptr.to 20472 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'153 isolate'153 (Ptr.to 20637 0) v8.NewStringType.kInternalized
   let constant_value'153 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'153 isolate'153 (Double.ofWhole k.ZSTD_error_dictionary_corrupted)
   let mut constant_attributes'153 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -616,7 +618,7 @@ def node.DefineZlibConstants.from_2349 (outside : Outside) (target : Ptr) : M Un
   let context'148 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'148 isolate'148
   let constant_name'148 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_23 outside constant_name'148 isolate'148 (Ptr.to 20467 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_23 outside constant_name'148 isolate'148 (Ptr.to 20632 0) v8.NewStringType.kInternalized
   let constant_value'148 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'148 isolate'148 (Double.ofWhole k.ZSTD_error_frameParameter_unsupported)
   let mut constant_attributes'148 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -639,7 +641,7 @@ def node.DefineZlibConstants.from_2349 (outside : Outside) (target : Ptr) : M Un
   let context'149 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'149 isolate'149
   let constant_name'149 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_34 outside constant_name'149 isolate'149 (Ptr.to 20468 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_34 outside constant_name'149 isolate'149 (Ptr.to 20633 0) v8.NewStringType.kInternalized
   let constant_value'149 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'149 isolate'149 (Double.ofWhole k.ZSTD_error_frameParameter_windowTooLarge)
   let mut constant_attributes'149 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -662,7 +664,7 @@ def node.DefineZlibConstants.from_2349 (outside : Outside) (target : Ptr) : M Un
   let context'150 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'150 isolate'150
   let constant_name'150 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_39 outside constant_name'150 isolate'150 (Ptr.to 20469 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_39 outside constant_name'150 isolate'150 (Ptr.to 20634 0) v8.NewStringType.kInternalized
   let constant_value'150 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'150 isolate'150 (Double.ofWhole k.ZSTD_error_corruption_detected)
   let mut constant_attributes'150 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -690,7 +692,7 @@ def node.DefineZlibConstants.from_2346 (outside : Outside) (target : Ptr) : M Un
   let context'145 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'145 isolate'145
   let constant_name'145 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_2 outside constant_name'145 isolate'145 (Ptr.to 20464 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_2 outside constant_name'145 isolate'145 (Ptr.to 20629 0) v8.NewStringType.kInternalized
   let constant_value'145 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'145 isolate'145 (Double.ofWhole k.ZSTD_error_GENERIC)
   let mut constant_attributes'145 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -713,7 +715,7 @@ def node.DefineZlibConstants.from_2346 (outside : Outside) (target : Ptr) : M Un
   let context'146 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'146 isolate'146
   let constant_name'146 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'146 isolate'146 (Ptr.to 20465 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'146 isolate'146 (Ptr.to 20630 0) v8.NewStringType.kInternalized
   let constant_value'146 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'146 isolate'146 (Double.ofWhole k.ZSTD_error_prefix_unknown)
   let mut constant_attributes'146 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -736,7 +738,7 @@ def node.DefineZlibConstants.from_2346 (outside : Outside) (target : Ptr) : M Un
   let context'147 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'147 isolate'147
   let constant_name'147 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_39 outside constant_name'147 isolate'147 (Ptr.to 20466 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_39 outside constant_name'147 isolate'147 (Ptr.to 20631 0) v8.NewStringType.kInternalized
   let constant_value'147 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'147 isolate'147 (Double.ofWhole k.ZSTD_error_version_unsupported)
   let mut constant_attributes'147 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -764,7 +766,7 @@ def node.DefineZlibConstants.from_2342 (outside : Outside) (target : Ptr) : M Un
   let context'142 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'142 isolate'142
   let constant_name'142 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'142 isolate'142 (Ptr.to 20461 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'142 isolate'142 (Ptr.to 20626 0) v8.NewStringType.kInternalized
   let constant_value'142 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'142 isolate'142 (Double.ofWhole k.ZSTD_d_windowLogMax)
   let mut constant_attributes'142 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -787,7 +789,7 @@ def node.DefineZlibConstants.from_2342 (outside : Outside) (target : Ptr) : M Un
   let context'143 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'143 isolate'143
   let constant_name'143 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'143 isolate'143 (Ptr.to 20462 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'143 isolate'143 (Ptr.to 20627 0) v8.NewStringType.kInternalized
   let constant_value'143 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'143 isolate'143 (Double.ofWhole (3 : Int32))
   let mut constant_attributes'143 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -810,7 +812,7 @@ def node.DefineZlibConstants.from_2342 (outside : Outside) (target : Ptr) : M Un
   let context'144 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'144 isolate'144
   let constant_name'144 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'144 isolate'144 (Ptr.to 20463 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'144 isolate'144 (Ptr.to 20628 0) v8.NewStringType.kInternalized
   let constant_value'144 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'144 isolate'144 (Double.ofWhole k.ZSTD_error_no_error)
   let mut constant_attributes'144 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -838,7 +840,7 @@ def node.DefineZlibConstants.from_2339 (outside : Outside) (target : Ptr) : M Un
   let context'139 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'139 isolate'139
   let constant_name'139 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name'139 isolate'139 (Ptr.to 20458 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name'139 isolate'139 (Ptr.to 20623 0) v8.NewStringType.kInternalized
   let constant_value'139 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'139 isolate'139 (Double.ofWhole k.ZSTD_c_nbWorkers)
   let mut constant_attributes'139 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -861,7 +863,7 @@ def node.DefineZlibConstants.from_2339 (outside : Outside) (target : Ptr) : M Un
   let context'140 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'140 isolate'140
   let constant_name'140 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name'140 isolate'140 (Ptr.to 20459 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name'140 isolate'140 (Ptr.to 20624 0) v8.NewStringType.kInternalized
   let constant_value'140 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'140 isolate'140 (Double.ofWhole k.ZSTD_c_jobSize)
   let mut constant_attributes'140 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -884,7 +886,7 @@ def node.DefineZlibConstants.from_2339 (outside : Outside) (target : Ptr) : M Un
   let context'141 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'141 isolate'141
   let constant_name'141 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name'141 isolate'141 (Ptr.to 20460 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name'141 isolate'141 (Ptr.to 20625 0) v8.NewStringType.kInternalized
   let constant_value'141 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'141 isolate'141 (Double.ofWhole k.ZSTD_c_overlapLog)
   let mut constant_attributes'141 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -912,7 +914,7 @@ def node.DefineZlibConstants.from_2336 (outside : Outside) (target : Ptr) : M Un
   let context'136 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'136 isolate'136
   let constant_name'136 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'136 isolate'136 (Ptr.to 20455 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'136 isolate'136 (Ptr.to 20620 0) v8.NewStringType.kInternalized
   let constant_value'136 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'136 isolate'136 (Double.ofWhole k.ZSTD_c_contentSizeFlag)
   let mut constant_attributes'136 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -935,7 +937,7 @@ def node.DefineZlibConstants.from_2336 (outside : Outside) (target : Ptr) : M Un
   let context'137 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'137 isolate'137
   let constant_name'137 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'137 isolate'137 (Ptr.to 20456 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'137 isolate'137 (Ptr.to 20621 0) v8.NewStringType.kInternalized
   let constant_value'137 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'137 isolate'137 (Double.ofWhole k.ZSTD_c_checksumFlag)
   let mut constant_attributes'137 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -958,7 +960,7 @@ def node.DefineZlibConstants.from_2336 (outside : Outside) (target : Ptr) : M Un
   let context'138 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'138 isolate'138
   let constant_name'138 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name'138 isolate'138 (Ptr.to 20457 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name'138 isolate'138 (Ptr.to 20622 0) v8.NewStringType.kInternalized
   let constant_value'138 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'138 isolate'138 (Double.ofWhole k.ZSTD_c_dictIDFlag)
   let mut constant_attributes'138 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -1041,13 +1043,13 @@ def node.unnamed.FastCRC32 (outside : Outside) (through : Through) (receiver : P
     t6 := t5
   let t7 : Bool := t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 20515 0)
+    let t8 : Bool ← load Bool (Ptr.to 20680 0)
     if !t8 then
-      store ((Ptr.to 20513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20514 0)
-      store ((Ptr.to 20513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20502 0)
-      store ((Ptr.to 20513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20516 0)
-      store (Ptr.to 20515 0) true
-    node.Assert outside through (Ptr.to 20513 0)
+      store ((Ptr.to 20678 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20679 0)
+      store ((Ptr.to 20678 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20667 0)
+      store ((Ptr.to 20678 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20681 0)
+      store (Ptr.to 20680 0) true
+    node.Assert outside through (Ptr.to 20678 0)
     stop (.check "line 2147")
   let t9 : Ptr ← load Ptr (options +ₚ at_v8_FastApiCallbackOptions_isolate) -- :2148
   let t10 : Ptr ← alloc size_of_v8_Local_Value

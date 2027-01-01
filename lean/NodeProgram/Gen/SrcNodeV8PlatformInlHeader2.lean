@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::V8Platform::Dispose`, src/node_v8_platform-inl.h:35 -/
 def node.V8Platform.Dispose (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -31,18 +33,18 @@ def node.V8Platform.Dispose (outside : Outside) (through : Through) (this : Ptr)
 /-- `node::DisposePlatform`, src/node_v8_platform-inl.h:90 -/
 def node.DisposePlatform (outside : Outside) (through : Through) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
-  let t1 : Ptr ← (pure (Ptr.to 10313 0)) -- :91
+  let t1 : Ptr ← (pure (Ptr.to 10490 0)) -- :91
   node.V8Platform.Dispose outside through t1 isolate'
 
 /-- `node::V8Platform::~V8Platform`, src/node_v8_platform-inl.h:16 -/
 def node.V8Platform.end_V8Platform (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_142 through (this +ₚ at_node_V8Platform_platform) -- :16
+  std.unique_ptr.end_unique_ptr_146 through (this +ₚ at_node_V8Platform_platform) -- :16
   std.unique_ptr_Agent_Deleter.end_unique_ptr outside through (this +ₚ at_node_V8Platform_tracing_agent)
 
 /-- `node::V8Platform::V8Platform`, src/node_v8_platform-inl.h:16 -/
 def node.V8Platform.V8Platform_16 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store (this +ₚ at_node_V8Platform_initialized) false
   std.unique_ptr_Agent_Deleter.unique_ptr_196 outside through (this +ₚ at_node_V8Platform_tracing_agent)
-  std.unique_ptr.unique_ptr_196_31 through (this +ₚ at_node_V8Platform_platform)
+  std.unique_ptr.unique_ptr_196_32 through (this +ₚ at_node_V8Platform_platform)
 
 end NodeProgram.Gen

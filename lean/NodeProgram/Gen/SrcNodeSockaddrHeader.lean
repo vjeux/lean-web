@@ -15,28 +15,30 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SocketAddressBase::TransferData::TransferData`, src/node_sockaddr.h:199 -/
 def SocketAddressBase.TransferData.TransferData_199 (this : Ptr) (wrap : Ptr) : M Unit := do
   let mut wrap' : Ptr := wrap
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2912)
+  store this (Ptr.code 2951)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_SocketAddressBase_TransferData_address) (wrap' +ₚ at_node_SocketAddressBase_address)
 
 /-- `node::SocketAddress::~SocketAddress`, src/node_sockaddr.h:25 -/
 def node.SocketAddress.end_SocketAddress (this : Ptr) : M Unit := do
-  store this (Ptr.code 2909)
+  store this (Ptr.code 2948)
   node.MemoryRetainer.end_MemoryRetainer this -- :25
 
 /-- `node::SocketAddress::SocketAddress`, src/node_sockaddr.h:84 -/
 def node.SocketAddress.SocketAddress_84 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2909)
+  store this (Ptr.code 2948)
 
 /-- `node::SocketAddressBlockListWrap::TransferData::TransferData`, src/node_sockaddr.h:452 -/
 def SocketAddressBlockListWrap.TransferData.TransferData_452 (this : Ptr) (wrap : Ptr) : M Unit := do
   let mut wrap' : Ptr := wrap
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2910)
+  store this (Ptr.code 2949)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_SocketAddressBlockListWrap_TransferData_blocklist) (wrap' +ₚ at_node_SocketAddressBlockListWrap_blocklist)
 
 /-- `node::SocketAddressBlockList::SubnetTrie::Node::~Node`, src/node_sockaddr.h:360 -/
@@ -58,7 +60,7 @@ def node.SocketAddressBase.address (this : Ptr) : M Ptr := do
 /-- `node::SocketAddressBlockList::Rule::Rule`, src/node_sockaddr.h:293 -/
 def SocketAddressBlockList.Rule.Rule_293 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2911)
+  store this (Ptr.code 2950)
 
 /-- `node::SocketAddressBlockList::SubnetTrie::~SubnetTrie`, src/node_sockaddr.h:342 -/
 def SocketAddressBlockList.SubnetTrie.end_SubnetTrie (through : Through) (this : Ptr) : M Unit := do
@@ -66,13 +68,13 @@ def SocketAddressBlockList.SubnetTrie.end_SubnetTrie (through : Through) (this :
 
 /-- `node::SocketAddressBlockListWrap::~SocketAddressBlockListWrap`, src/node_sockaddr.h:396 -/
 def node.SocketAddressBlockListWrap.end_SocketAddressBlockListWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2905)
+  store this (Ptr.code 2944)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_SocketAddressBlockListWrap_blocklist) -- :396
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::SocketAddressBlockListWrap::TransferData::~TransferData`, src/node_sockaddr.h:450 -/
 def SocketAddressBlockListWrap.TransferData.end_TransferData (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2910)
+  store this (Ptr.code 2949)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_SocketAddressBlockListWrap_TransferData_blocklist) -- :450
   worker.TransferData.end_TransferData this
 
@@ -82,7 +84,7 @@ def SocketAddressBlockListWrap.TransferData.SelfSize (this : Ptr) : M UInt64 := 
 
 /-- `node::SocketAddressBlockListWrap::TransferData::MemoryInfoName`, src/node_sockaddr.h:465 -/
 def SocketAddressBlockListWrap.TransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18077 0) -- :465
+  return (Ptr.to 18243 0) -- :465
 
 /-- `node::SocketAddressBlockListWrap::GetTransferMode`, src/node_sockaddr.h:445 -/
 def node.SocketAddressBlockListWrap.GetTransferMode (this : Ptr) : M UInt32 := do
@@ -94,7 +96,7 @@ def node.SocketAddressBlockListWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SocketAddressBlockListWrap::MemoryInfoName`, src/node_sockaddr.h:442 -/
 def node.SocketAddressBlockListWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18078 0) -- :442
+  return (Ptr.to 18244 0) -- :442
 
 /-- `node::SocketAddressBlockList::SelfSize`, src/node_sockaddr.h:330 -/
 def node.SocketAddressBlockList.SelfSize (this : Ptr) : M UInt64 := do
@@ -102,16 +104,16 @@ def node.SocketAddressBlockList.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SocketAddressBlockList::MemoryInfoName`, src/node_sockaddr.h:329 -/
 def node.SocketAddressBlockList.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18079 0) -- :329
+  return (Ptr.to 18245 0) -- :329
 
 /-- `node::SocketAddressBlockList::Rule::~Rule`, src/node_sockaddr.h:293 -/
 def SocketAddressBlockList.Rule.end_Rule (this : Ptr) : M Unit := do
-  store this (Ptr.code 2911)
+  store this (Ptr.code 2950)
   node.MemoryRetainer.end_MemoryRetainer this -- :293
 
 /-- `node::SocketAddressBlockList::SocketAddressMaskRule::~SocketAddressMaskRule`, src/node_sockaddr.h:314 -/
 def SocketAddressBlockList.SocketAddressMaskRule.end_SocketAddressMaskRule (this : Ptr) : M Unit := do
-  store this (Ptr.code 2906)
+  store this (Ptr.code 2945)
   node.SocketAddress.end_SocketAddress (this +ₚ at_SocketAddressBlockList_SocketAddressMaskRule_network) -- :314
   SocketAddressBlockList.Rule.end_Rule this
 
@@ -121,11 +123,11 @@ def SocketAddressBlockList.SocketAddressMaskRule.SelfSize (this : Ptr) : M UInt6
 
 /-- `node::SocketAddressBlockList::SocketAddressMaskRule::MemoryInfoName`, src/node_sockaddr.h:324 -/
 def SocketAddressBlockList.SocketAddressMaskRule.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18080 0) -- :324
+  return (Ptr.to 18246 0) -- :324
 
 /-- `node::SocketAddressBlockList::SocketAddressRangeRule::~SocketAddressRangeRule`, src/node_sockaddr.h:299 -/
 def SocketAddressBlockList.SocketAddressRangeRule.end_SocketAddressRangeRule (this : Ptr) : M Unit := do
-  store this (Ptr.code 2907)
+  store this (Ptr.code 2946)
   node.SocketAddress.end_SocketAddress (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_end) -- :299
   node.SocketAddress.end_SocketAddress (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_start)
   SocketAddressBlockList.Rule.end_Rule this
@@ -136,17 +138,17 @@ def SocketAddressBlockList.SocketAddressRangeRule.SelfSize (this : Ptr) : M UInt
 
 /-- `node::SocketAddressBlockList::SocketAddressRangeRule::MemoryInfoName`, src/node_sockaddr.h:310 -/
 def SocketAddressBlockList.SocketAddressRangeRule.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18081 0) -- :310
+  return (Ptr.to 18247 0) -- :310
 
 /-- `node::SocketAddressBase::~SocketAddressBase`, src/node_sockaddr.h:166 -/
 def node.SocketAddressBase.end_SocketAddressBase (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2904)
+  store this (Ptr.code 2943)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_SocketAddressBase_address) -- :166
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::SocketAddressBase::TransferData::~TransferData`, src/node_sockaddr.h:197 -/
 def SocketAddressBase.TransferData.end_TransferData (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2912)
+  store this (Ptr.code 2951)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_SocketAddressBase_TransferData_address) -- :197
   worker.TransferData.end_TransferData this
 
@@ -156,7 +158,7 @@ def SocketAddressBase.TransferData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SocketAddressBase::TransferData::MemoryInfoName`, src/node_sockaddr.h:211 -/
 def SocketAddressBase.TransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18082 0) -- :211
+  return (Ptr.to 18248 0) -- :211
 
 /-- `node::SocketAddressBase::GetTransferMode`, src/node_sockaddr.h:192 -/
 def node.SocketAddressBase.GetTransferMode (this : Ptr) : M UInt32 := do
@@ -168,7 +170,7 @@ def node.SocketAddressBase.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SocketAddressBase::MemoryInfoName`, src/node_sockaddr.h:189 -/
 def node.SocketAddressBase.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18083 0) -- :189
+  return (Ptr.to 18249 0) -- :189
 
 /-- `node::SocketAddress::SelfSize`, src/node_sockaddr.h:148 -/
 def node.SocketAddress.SelfSize (this : Ptr) : M UInt64 := do
@@ -176,7 +178,7 @@ def node.SocketAddress.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SocketAddress::MemoryInfoName`, src/node_sockaddr.h:147 -/
 def node.SocketAddress.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17932 0) -- :147
+  return (Ptr.to 18098 0) -- :147
 
 /-- `node::SocketAddress::MemoryInfo`, src/node_sockaddr.h:146 -/
 def node.SocketAddress.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

@@ -10,18 +10,20 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::mem::NgLibMemoryManagerBase::NgLibMemoryManagerBase`, src/node_mem.h:16 -/
 def mem.NgLibMemoryManagerBase.NgLibMemoryManagerBase_16 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2835)
+  store this (Ptr.code 2874)
 
 /-- `node::mem::NgLibMemoryManager::NgLibMemoryManager`, src/node_mem.h:21 -/
 def mem.NgLibMemoryManager_Http2Session_nghttp2_mem.NgLibMemoryManager_21 (this : Ptr) : M Unit := do
   mem.NgLibMemoryManagerBase.NgLibMemoryManagerBase_16 this
-  store this (Ptr.code 2834)
+  store this (Ptr.code 2873)
 
 /-- `node::mem::NgLibMemoryManager::NgLibMemoryManager`, src/node_mem.h:21 -/
 def mem.NgLibMemoryManager_WASI_uvwasi_mem_s.NgLibMemoryManager_21 (this : Ptr) : M Unit := do
   mem.NgLibMemoryManagerBase.NgLibMemoryManagerBase_16 this
-  store this (Ptr.code 2935)
+  store this (Ptr.code 2974)
 
 end NodeProgram.Gen

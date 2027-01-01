@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::MemoryRetainer::WrappedObject`, src/memory_tracker.h:136 -/
 def node.MemoryRetainer.WrappedObject (result : Ptr) (this : Ptr) : M Unit := do
   zero size_of_v8_Local_Object result -- :137

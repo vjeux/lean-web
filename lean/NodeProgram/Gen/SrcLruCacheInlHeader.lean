@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `LRUCache::begin`, src/lru_cache-inl.h:15 -/
 def LRUCache_string_BaseObjectPtrImpl.begin (result : Ptr) (this : Ptr) : M Unit := do
   std.list_string_allocator.begin_764 result (this +ₚ at_LRUCache_string_BaseObjectPtrImpl_lru_list) -- :15

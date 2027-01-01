@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
 def std.vector_variant_allocator.end_vector (this : Ptr) : M Unit := do
   Std.Vector.finish (Tp := element_std_variant) this

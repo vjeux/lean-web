@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::PublicKeyCipher::Cipher`, src/crypto/crypto_cipher.cc:949 -/
 def crypto.PublicKeyCipher.Cipher_949_3 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :950
@@ -52,7 +54,7 @@ def crypto.PublicKeyCipher.Cipher_949_3 (outside : Outside) (through : Through) 
   let t7 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 buf -- :964
   if (!t7) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :965
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 3509 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 3513 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t8
     crypto.KeyObjectData.end_KeyObjectData through data'
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -113,7 +115,7 @@ def crypto.PublicKeyCipher.Cipher_949_4 (outside : Outside) (through : Through) 
   let t7 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 buf -- :964
   if (!t7) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :965
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 3509 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 3513 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t8
     crypto.KeyObjectData.end_KeyObjectData through data'
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return

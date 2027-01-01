@@ -34,10 +34,10 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader6
 import NodeProgram.Gen.LibraryUnorderedMap3
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcStreamBaseInlHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcNodeHttp23
 import NodeProgram.Gen.SrcEnvInlHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader12
+import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.LibraryVectorVectorHeader8
 import NodeProgram.Gen.SrcStreamBase3
 import NodeProgram.Gen.SrcNodeHttp25
@@ -45,7 +45,7 @@ import NodeProgram.Gen.SrcNodeHttp2Header2
 import NodeProgram.Gen.SrcNodeHttpCommonInlHeader2
 import NodeProgram.Gen.SrcNodeHttp26
 import NodeProgram.Gen.SrcNodeHttp2Header3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader19
+import NodeProgram.Gen.SrcDebugUtilsInlHeader21
 import NodeProgram.Gen.SrcEnvInlHeader10
 import NodeProgram.Gen.LibraryVectorVectorHeader9
 import NodeProgram.Gen.SrcNodeHttp212
@@ -58,6 +58,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::http2::Http2Session::Ping`, src/node_http2.cc:3510 -/
 def http2.Http2Session.Ping (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -86,26 +88,26 @@ def http2.Http2Session.Ping (outside : Outside) (through : Through) (args : Ptr)
     node.ArrayBufferViewContents_unsigned_char_8.Read outside payload t9
     let t11 : UInt64 ← node.ArrayBufferViewContents_unsigned_char_8.length payload -- :3519
     if (!(t11 == (cast UInt64 (8 : Int32)))) then
-      let t12 : Bool ← load Bool (Ptr.to 14867 0)
+      let t12 : Bool ← load Bool (Ptr.to 15033 0)
       if !t12 then
-        store ((Ptr.to 14864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14865 0)
-        store ((Ptr.to 14864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14866 0)
-        store ((Ptr.to 14864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14868 0)
-        store (Ptr.to 14867 0) true
-      node.Assert outside through (Ptr.to 14864 0)
+        store ((Ptr.to 15030 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15031 0)
+        store ((Ptr.to 15030 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15032 0)
+        store ((Ptr.to 15030 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15034 0)
+        store (Ptr.to 15033 0) true
+      node.Assert outside through (Ptr.to 15030 0)
       stop (.check "line 3519")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :3522
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (1 : Int32)
   let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
   let t15 : Bool ← outside.v8.v8_Value_IsFunction t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 14871 0)
+    let t16 : Bool ← load Bool (Ptr.to 15037 0)
     if !t16 then
-      store ((Ptr.to 14869 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14870 0)
-      store ((Ptr.to 14869 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11316 0)
-      store ((Ptr.to 14869 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14868 0)
-      store (Ptr.to 14871 0) true
-    node.Assert outside through (Ptr.to 14869 0)
+      store ((Ptr.to 15035 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15036 0)
+      store ((Ptr.to 15035 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9927 0)
+      store ((Ptr.to 15035 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15034 0)
+      store (Ptr.to 15037 0) true
+    node.Assert outside through (Ptr.to 15035 0)
     stop (.check "line 3522")
   let t17 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3523
   v8.FunctionCallbackInfo_Value.GetReturnValue t17 args
@@ -127,13 +129,13 @@ def http2.Http2Session.Origin_3449 (outside : Outside) (through : Through) (this
   let t3 : UInt64 ← http2.Origins.length origins
   let t4 : Int32 ← outside.nghttp2.nghttp2_submit_origin t1 (cast UInt8 k.NGHTTP2_FLAG_NONE) t2 t3
   if (!(t4 == (0 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 14884 0)
+    let t5 : Bool ← load Bool (Ptr.to 15050 0)
     if !t5 then
-      store ((Ptr.to 14881 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14882 0)
-      store ((Ptr.to 14881 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14883 0)
-      store ((Ptr.to 14881 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14885 0)
-      store (Ptr.to 14884 0) true
-    node.Assert outside through (Ptr.to 14881 0)
+      store ((Ptr.to 15047 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15048 0)
+      store ((Ptr.to 15047 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15049 0)
+      store ((Ptr.to 15047 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15051 0)
+      store (Ptr.to 15050 0) true
+    node.Assert outside through (Ptr.to 15047 0)
     stop (.check "line 3451")
   http2.Http2Scope.end_Http2Scope outside through h2scope
 
@@ -190,13 +192,13 @@ def http2.Http2Session.AltSvc_3439 (outside : Outside) (through : Through) (this
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_http2_Http2Session_session) -- :3445
   let t2 : Int32 ← outside.nghttp2.nghttp2_submit_altsvc t1 (cast UInt8 k.NGHTTP2_FLAG_NONE) id'2 origin' origin_len' value' value_len'
   if (!(t2 == (0 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 14889 0)
+    let t3 : Bool ← load Bool (Ptr.to 15055 0)
     if !t3 then
-      store ((Ptr.to 14886 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14887 0)
-      store ((Ptr.to 14886 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14888 0)
-      store ((Ptr.to 14886 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14890 0)
-      store (Ptr.to 14889 0) true
-    node.Assert outside through (Ptr.to 14886 0)
+      store ((Ptr.to 15052 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15053 0)
+      store ((Ptr.to 15052 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15054 0)
+      store ((Ptr.to 15052 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15056 0)
+      store (Ptr.to 15055 0) true
+    node.Assert outside through (Ptr.to 15052 0)
     stop (.check "line 3445")
   http2.Http2Scope.end_Http2Scope outside through h2scope
 
@@ -217,13 +219,13 @@ def http2.Http2Session.AltSvc_3459.from_3484 (outside : Outside) (through : Thro
     t36 := t35
   let t37 : Bool := t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 14880 0)
+    let t38 : Bool ← load Bool (Ptr.to 15046 0)
     if !t38 then
-      store ((Ptr.to 14877 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14878 0)
-      store ((Ptr.to 14877 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14879 0)
-      store ((Ptr.to 14877 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14876 0)
-      store (Ptr.to 14880 0) true
-    node.Assert outside through (Ptr.to 14877 0)
+      store ((Ptr.to 15043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15044 0)
+      store ((Ptr.to 15043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15045 0)
+      store ((Ptr.to 15043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15042 0)
+      store (Ptr.to 15046 0) true
+    node.Assert outside through (Ptr.to 15043 0)
     stop (.check "line 3484")
   let origin : Ptr ← alloc size_of_node_MaybeStackBuffer_unsigned_char_1024 -- :3486
   node.MaybeStackBuffer_unsigned_char_1024.MaybeStackBuffer_505 outside through origin (cast UInt64 origin_len)
@@ -306,13 +308,13 @@ def http2.Http2Session.AltSvc_3459 (outside : Outside) (through : Through) (args
   let mut value_len : Int32 := t27
   let t28 : Int32 ← add origin_len value_len -- :3481
   if (!(decide (t28 ≤ (16382 : Int32)))) then
-    let t29 : Bool ← load Bool (Ptr.to 14875 0)
+    let t29 : Bool ← load Bool (Ptr.to 15041 0)
     if !t29 then
-      store ((Ptr.to 14872 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14873 0)
-      store ((Ptr.to 14872 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14874 0)
-      store ((Ptr.to 14872 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14876 0)
-      store (Ptr.to 14875 0) true
-    node.Assert outside through (Ptr.to 14872 0)
+      store ((Ptr.to 15038 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15039 0)
+      store ((Ptr.to 15038 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15040 0)
+      store ((Ptr.to 15038 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15042 0)
+      store (Ptr.to 15041 0) true
+    node.Assert outside through (Ptr.to 15038 0)
     stop (.check "line 3481")
   let from_3484 : Unit ← http2.Http2Session.AltSvc_3459.from_3484 outside through env session id' origin_str value_str origin_len value_len -- :3484
   return from_3484
@@ -322,17 +324,17 @@ def http2.Http2Stream.SubmitPriority (outside : Outside) (through : Through) (th
   let mut silent' : Bool := silent
   let t1 : Bool ← http2.Http2Stream.is_destroyed this -- :2663
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 15001 0)
+    let t2 : Bool ← load Bool (Ptr.to 15167 0)
     if !t2 then
-      store ((Ptr.to 14999 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15000 0)
-      store ((Ptr.to 14999 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14947 0)
-      store ((Ptr.to 14999 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15002 0)
-      store (Ptr.to 15001 0) true
-    node.Assert outside through (Ptr.to 14999 0)
+      store ((Ptr.to 15165 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15166 0)
+      store ((Ptr.to 15165 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15113 0)
+      store ((Ptr.to 15165 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15168 0)
+      store (Ptr.to 15167 0) true
+    node.Assert outside through (Ptr.to 15165 0)
     stop (.check "line 2663")
   let h2scope : Ptr ← alloc size_of_node_http2_Http2Scope -- :2664
   http2.Http2Scope.Http2Scope_84 outside through h2scope this
-  node.Debug_3 outside through this (Ptr.to 15003 0) -- :2665
+  node.Debug_3 outside through this (Ptr.to 15169 0) -- :2665
   let mut t3 : Int32 := (default : Int32) -- :2666
   if silent' then
     let t4 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore (this +ₚ at_http2_Http2Stream_session)
@@ -349,13 +351,13 @@ def http2.Http2Stream.SubmitPriority (outside : Outside) (through : Through) (th
   let t12 : Int32 := t3
   let mut ret : Int32 := t12
   if (!(ret != k.NGHTTP2_ERR_NOMEM)) then -- :2675
-    let t13 : Bool ← load Bool (Ptr.to 15007 0)
+    let t13 : Bool ← load Bool (Ptr.to 15173 0)
     if !t13 then
-      store ((Ptr.to 15004 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15005 0)
-      store ((Ptr.to 15004 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15006 0)
-      store ((Ptr.to 15004 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15002 0)
-      store (Ptr.to 15007 0) true
-    node.Assert outside through (Ptr.to 15004 0)
+      store ((Ptr.to 15170 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15171 0)
+      store ((Ptr.to 15170 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15172 0)
+      store ((Ptr.to 15170 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15168 0)
+      store (Ptr.to 15173 0) true
+    node.Assert outside through (Ptr.to 15170 0)
     stop (.check "line 2675")
   let t14 : Int32 := ret -- :2676
   http2.Http2Scope.end_Http2Scope outside through h2scope
@@ -391,16 +393,16 @@ def http2.Http2Stream.Priority (outside : Outside) (through : Through) (args : P
   let t14 : Bool ← v8.Value.IsTrue outside t13
   let t15 : Int32 ← http2.Http2Stream.SubmitPriority outside through t7 t8 t14
   if (!(t15 == (0 : Int32))) then
-    let t16 : Bool ← load Bool (Ptr.to 14900 0)
+    let t16 : Bool ← load Bool (Ptr.to 15066 0)
     if !t16 then
-      store ((Ptr.to 14897 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14898 0)
-      store ((Ptr.to 14897 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14899 0)
-      store ((Ptr.to 14897 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14901 0)
-      store (Ptr.to 14900 0) true
-    node.Assert outside through (Ptr.to 14897 0)
+      store ((Ptr.to 15063 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15064 0)
+      store ((Ptr.to 15063 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15065 0)
+      store ((Ptr.to 15063 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15067 0)
+      store (Ptr.to 15066 0) true
+    node.Assert outside through (Ptr.to 15063 0)
     stop (.check "line 3394")
   let t17 : Ptr ← load Ptr stream -- :3397
-  node.Debug_3 outside through t17 (Ptr.to 14902 0)
+  node.Debug_3 outside through t17 (Ptr.to 15068 0)
 
 /-- `node::http2::Http2Stream::Http2Stream`, src/node_http2.cc:2390 -/
 def http2.Http2Stream.Http2Stream_2390 (outside : Outside) (through : Through) (this : Ptr) (session : Ptr) (obj : Ptr) (id' : Int32) (category : UInt32) (options : Int32) : M Unit := do
@@ -415,8 +417,8 @@ def http2.Http2Stream.Http2Stream_2390 (outside : Outside) (through : Through) (
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_HTTP2STREAM t3
   let t4 : Ptr ← node.BaseObject.env session'
   node.StreamBase.StreamBase_97 outside through (this +ₚ 72) t4
-  store this (Ptr.code 2822)
-  store (this +ₚ 72) (Ptr.code 2823)
+  store this (Ptr.code 2861)
+  store (this +ₚ 72) (Ptr.code 2862)
   store ((this +ₚ at_http2_Http2Stream_statistics) +ₚ at_Http2Stream_Statistics_start_time) (0 : UInt64)
   store ((this +ₚ at_http2_Http2Stream_statistics) +ₚ at_Http2Stream_Statistics_end_time) (0 : UInt64)
   store ((this +ₚ at_http2_Http2Stream_statistics) +ₚ at_Http2Stream_Statistics_first_header) (0 : UInt64)
@@ -522,17 +524,17 @@ def http2.Http2Stream.SubmitPushPromise (outside : Outside) (through : Through) 
   let mut options' : Int32 := options
   let t1 : Bool ← http2.Http2Stream.is_destroyed this -- :2751
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 14983 0)
+    let t2 : Bool ← load Bool (Ptr.to 15149 0)
     if !t2 then
-      store ((Ptr.to 14981 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14982 0)
-      store ((Ptr.to 14981 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14947 0)
-      store ((Ptr.to 14981 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14984 0)
-      store (Ptr.to 14983 0) true
-    node.Assert outside through (Ptr.to 14981 0)
+      store ((Ptr.to 15147 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15148 0)
+      store ((Ptr.to 15147 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15113 0)
+      store ((Ptr.to 15147 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15150 0)
+      store (Ptr.to 15149 0) true
+    node.Assert outside through (Ptr.to 15147 0)
     stop (.check "line 2751")
   let h2scope : Ptr ← alloc size_of_node_http2_Http2Scope -- :2752
   http2.Http2Scope.Http2Scope_84 outside through h2scope this
-  node.Debug_3 outside through this (Ptr.to 14985 0) -- :2753
+  node.Debug_3 outside through this (Ptr.to 15151 0) -- :2753
   let t3 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore (this +ₚ at_http2_Http2Stream_session) -- :2754
   let t4 : Ptr ← http2.Http2Session.session t3
   let t5 : Int32 ← load Int32 (this +ₚ at_http2_Http2Stream_id)
@@ -543,13 +545,13 @@ def http2.Http2Stream.SubmitPushPromise (outside : Outside) (through : Through) 
   store ret' t9
   let t10 : Int32 ← load Int32 ret' -- :2761
   if (!(t10 != k.NGHTTP2_ERR_NOMEM)) then
-    let t11 : Bool ← load Bool (Ptr.to 14989 0)
+    let t11 : Bool ← load Bool (Ptr.to 15155 0)
     if !t11 then
-      store ((Ptr.to 14986 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14987 0)
-      store ((Ptr.to 14986 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14988 0)
-      store ((Ptr.to 14986 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14984 0)
-      store (Ptr.to 14989 0) true
-    node.Assert outside through (Ptr.to 14986 0)
+      store ((Ptr.to 15152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15153 0)
+      store ((Ptr.to 15152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15154 0)
+      store ((Ptr.to 15152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15150 0)
+      store (Ptr.to 15155 0) true
+    node.Assert outside through (Ptr.to 15152 0)
     stop (.check "line 2761")
   let mut stream : Ptr := Ptr.null -- :2762
   let t12 : Int32 ← load Int32 ret' -- :2763
@@ -594,7 +596,7 @@ def http2.Http2Stream.PushPromise (outside : Outside) (through : Through) (args 
   if (!t12) then
     return () -- :3368
   let t13 : Ptr ← load Ptr parent -- :3371
-  node.Debug_3 outside through t13 (Ptr.to 14903 0)
+  node.Debug_3 outside through t13 (Ptr.to 15069 0)
   let ret : Ptr ← alloc 4 -- :3373
   store ret (0 : Int32)
   let t14 : Ptr ← load Ptr parent -- :3374
@@ -610,7 +612,7 @@ def http2.Http2Stream.PushPromise (outside : Outside) (through : Through) (args 
   let t20 : Int32 ← load Int32 ret -- :3380
   if ((decide (t20 ≤ (0 : Int32))) || (stream == Ptr.null)) then
     let t21 : Ptr ← load Ptr parent -- :3381
-    node.Debug_6 outside through t21 (Ptr.to 14904 0) ret
+    node.Debug_6 outside through t21 (Ptr.to 15070 0) ret
     let t22 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3382
     v8.FunctionCallbackInfo_Value.GetReturnValue t22 args
     let t23 : Int32 ← load Int32 ret
@@ -620,7 +622,7 @@ def http2.Http2Stream.PushPromise (outside : Outside) (through : Through) (args 
   let t25 : Ptr ← alloc 4
   let t26 : Int32 ← http2.Http2Stream.id stream
   store t25 t26
-  node.Debug_46 outside through t24 (Ptr.to 14905 0) t25
+  node.Debug_53 outside through t24 (Ptr.to 15071 0) t25
   let t27 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3385
   v8.FunctionCallbackInfo_Value.GetReturnValue t27 args
   let t28 : Ptr ← alloc size_of_v8_Local_Object
@@ -678,7 +680,7 @@ def http2.Http2Session.RemoveStream.part_958 (outside : Outside) (through : Thro
 def http2.Http2Session.RemoveStream (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (id' : Int32) : M Unit := do
   let at_id : Ptr ← alloc 4
   store at_id id'
-  node.Debug_6 outside through this (Ptr.to 15193 0) at_id -- :952
+  node.Debug_6 outside through this (Ptr.to 15359 0) at_id -- :952
   node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_188 result -- :953
   let t1 : Bool ← std.unordered_map.empty (this +ₚ at_http2_Http2Session_streams) -- :954
   if t1 then
@@ -698,13 +700,13 @@ def http2.Http2Session.RemoveStream (outside : Outside) (through : Through) (res
 def http2.Http2Stream.EmitStatistics (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← http2.Http2Stream.session_325 this -- :772
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 15216 0)
+    let t2 : Bool ← load Bool (Ptr.to 15382 0)
     if !t2 then
-      store ((Ptr.to 15213 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15214 0)
-      store ((Ptr.to 15213 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15215 0)
-      store ((Ptr.to 15213 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15217 0)
-      store (Ptr.to 15216 0) true
-    node.Assert outside through (Ptr.to 15213 0)
+      store ((Ptr.to 15379 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15380 0)
+      store ((Ptr.to 15379 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15381 0)
+      store ((Ptr.to 15379 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15383 0)
+      store (Ptr.to 15382 0) true
+    node.Assert outside through (Ptr.to 15379 0)
     stop (.check "line 772")
   let t3 : Ptr ← node.BaseObject.env this -- :773
   let t4 : Bool ← http2.unnamed.HasHttp2Observer t3
@@ -715,18 +717,18 @@ def http2.Http2Stream.EmitStatistics (outside : Outside) (through : Through) (th
   let duration' : Ptr ← alloc 8 -- :778
   let t6 : UInt64 ← uv_hrtime outside
   store duration' (Double.sub (Double.div (Double.ofWhole t6) (Double.ofFraction (10 * 10 ^ 5) 1)) start)
-  let entry : Ptr ← alloc size_of_std_unique_ptr_112 -- :780
+  let entry : Ptr ← alloc size_of_std_unique_ptr_117 -- :780
   let t7 : Ptr ← alloc 8
   let t8 : Ptr ← node.BaseObject.env this
   let t9 : UInt64 ← node.Environment.time_origin t8
   store t7 (Double.sub start (Double.div (Double.ofWhole t9) (Double.ofFraction (10 * 10 ^ 5) 1)))
-  std.make_unique_103 entry (Ptr.to 14411 0) t7 duration' (this +ₚ at_http2_Http2Stream_statistics)
+  std.make_unique_107 entry (Ptr.to 14577 0) t7 duration' (this +ₚ at_http2_Http2Stream_statistics)
   let t10 : Ptr ← node.BaseObject.env this -- :787
   let t11 : Ptr ← alloc size_of_node_http2_Http2Stream_EmitStatistics
   std.unique_ptr.unique_ptr_221_21 t11 entry
   node.Environment.SetImmediate_46 through t10 t11 node.CallbackFlags.kRefed
   Http2Stream.EmitStatistics.lambda t11
-  std.unique_ptr.end_unique_ptr_157 entry
+  std.unique_ptr.end_unique_ptr_160 entry
 
 /-- `node::http2::Http2Stream::FlushRstStream`, src/node_http2.cc:2735 -/
 def http2.Http2Stream.FlushRstStream (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -744,13 +746,13 @@ def http2.Http2Stream.FlushRstStream (outside : Outside) (through : Through) (th
   let t7 : Int32 ← load Int32 (this +ₚ at_http2_Http2Stream_code)
   let t8 : Int32 ← outside.nghttp2.nghttp2_submit_rst_stream t5 (cast UInt8 k.NGHTTP2_FLAG_NONE) t6 (cast UInt32 t7)
   if (!(t8 == (0 : Int32))) then
-    let t9 : Bool ← load Bool (Ptr.to 14993 0)
+    let t9 : Bool ← load Bool (Ptr.to 15159 0)
     if !t9 then
-      store ((Ptr.to 14990 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14991 0)
-      store ((Ptr.to 14990 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14992 0)
-      store ((Ptr.to 14990 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14994 0)
-      store (Ptr.to 14993 0) true
-    node.Assert outside through (Ptr.to 14990 0)
+      store ((Ptr.to 15156 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15157 0)
+      store ((Ptr.to 15156 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15158 0)
+      store ((Ptr.to 15156 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15160 0)
+      store (Ptr.to 15159 0) true
+    node.Assert outside through (Ptr.to 15156 0)
     stop (.check "line 2739")
   http2.Http2Scope.end_Http2Scope outside through h2scope
 
@@ -762,20 +764,20 @@ def http2.Http2Stream.CompleteDestroyCleanup (outside : Outside) (through : Thro
     return () -- :2535
   let t2 : Bool ← http2.Http2Stream.is_destroyed this -- :2539
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 15040 0)
+    let t3 : Bool ← load Bool (Ptr.to 15206 0)
     if !t3 then
-      store ((Ptr.to 15037 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15038 0)
-      store ((Ptr.to 15037 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15039 0)
-      store ((Ptr.to 15037 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15041 0)
-      store (Ptr.to 15040 0) true
-    node.Assert outside through (Ptr.to 15037 0)
+      store ((Ptr.to 15203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15204 0)
+      store ((Ptr.to 15203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15205 0)
+      store ((Ptr.to 15203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15207 0)
+      store (Ptr.to 15206 0) true
+    node.Assert outside through (Ptr.to 15203 0)
     stop (.check "line 2539")
   let t4 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore (this +ₚ at_http2_Http2Stream_session) -- :2541
   let t5 : Int32 ← load Int32 (this +ₚ at_http2_Http2Stream_id)
   let t6 : Bool ← http2.Http2Session.has_pending_rststream t4 t5
   if t6 then
     http2.Http2Stream.FlushRstStream outside through this
-  node.Debug_3 outside through this (Ptr.to 14906 0) -- :2543
+  node.Debug_3 outside through this (Ptr.to 15072 0) -- :2543
   let strong_ref : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Http2Stream_0 -- :2547
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore (this +ₚ at_http2_Http2Stream_session)
   let t8 : Int32 ← load Int32 (this +ₚ at_http2_Http2Stream_id)
@@ -847,7 +849,7 @@ def http2.Http2Stream.Destroy_3352 (outside : Outside) (through : Through) (args
   if (t5 == Ptr.null) then
     return ()
   let t6 : Ptr ← load Ptr stream -- :3355
-  node.Debug_3 outside through t6 (Ptr.to 14906 0)
+  node.Debug_3 outside through t6 (Ptr.to 15072 0)
   let t7 : Ptr ← load Ptr stream -- :3356
   http2.Http2Stream.Destroy_2497 outside through t7
 
@@ -855,20 +857,20 @@ def http2.Http2Stream.Destroy_3352 (outside : Outside) (through : Through) (args
 def http2.Http2Stream.SubmitTrailers (outside : Outside) (through : Through) (this : Ptr) (headers : Ptr) : M Int32 := do
   let t1 : Bool ← http2.Http2Stream.is_destroyed this -- :2635
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 15010 0)
+    let t2 : Bool ← load Bool (Ptr.to 15176 0)
     if !t2 then
-      store ((Ptr.to 15008 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15009 0)
-      store ((Ptr.to 15008 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14947 0)
-      store ((Ptr.to 15008 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15011 0)
-      store (Ptr.to 15010 0) true
-    node.Assert outside through (Ptr.to 15008 0)
+      store ((Ptr.to 15174 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15175 0)
+      store ((Ptr.to 15174 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15113 0)
+      store ((Ptr.to 15174 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15177 0)
+      store (Ptr.to 15176 0) true
+    node.Assert outside through (Ptr.to 15174 0)
     stop (.check "line 2635")
   let h2scope : Ptr ← alloc size_of_node_http2_Http2Scope -- :2636
   http2.Http2Scope.Http2Scope_84 outside through h2scope this
   let t3 : Ptr ← alloc 8 -- :2637
   let t4 : UInt64 ← node.NgHeaders_Http2HeadersTraits.length headers
   store t3 t4
-  node.Debug_49 outside through this (Ptr.to 15012 0) t3
+  node.Debug_56 outside through this (Ptr.to 15178 0) t3
   let mut ret : Int32 := (default : Int32) -- :2638
   let t5 : UInt64 ← node.NgHeaders_Http2HeadersTraits.length headers -- :2642
   if (t5 == (cast UInt64 (0 : Int32))) then
@@ -892,13 +894,13 @@ def http2.Http2Stream.SubmitTrailers (outside : Outside) (through : Through) (th
     let t18 : Int32 := t17
     ret := t18
   if (!(ret != k.NGHTTP2_ERR_NOMEM)) then -- :2656
-    let t19 : Bool ← load Bool (Ptr.to 15015 0)
+    let t19 : Bool ← load Bool (Ptr.to 15181 0)
     if !t19 then
-      store ((Ptr.to 15013 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15014 0)
-      store ((Ptr.to 15013 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15006 0)
-      store ((Ptr.to 15013 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15011 0)
-      store (Ptr.to 15015 0) true
-    node.Assert outside through (Ptr.to 15013 0)
+      store ((Ptr.to 15179 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15180 0)
+      store ((Ptr.to 15179 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15172 0)
+      store ((Ptr.to 15179 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15177 0)
+      store (Ptr.to 15181 0) true
+    node.Assert outside through (Ptr.to 15179 0)
     stop (.check "line 2656")
   let t20 : Int32 := ret -- :2657
   http2.Http2Scope.end_Http2Scope outside through h2scope
@@ -938,20 +940,20 @@ def http2.Http2Stream.Trailers (outside : Outside) (through : Through) (args : P
 def http2.Http2Stream.SubmitInfo (outside : Outside) (through : Through) (this : Ptr) (headers : Ptr) : M Int32 := do
   let t1 : Bool ← http2.Http2Stream.is_destroyed this -- :2607
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 15023 0)
+    let t2 : Bool ← load Bool (Ptr.to 15189 0)
     if !t2 then
-      store ((Ptr.to 15021 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15022 0)
-      store ((Ptr.to 15021 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14947 0)
-      store ((Ptr.to 15021 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15024 0)
-      store (Ptr.to 15023 0) true
-    node.Assert outside through (Ptr.to 15021 0)
+      store ((Ptr.to 15187 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15188 0)
+      store ((Ptr.to 15187 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15113 0)
+      store ((Ptr.to 15187 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15190 0)
+      store (Ptr.to 15189 0) true
+    node.Assert outside through (Ptr.to 15187 0)
     stop (.check "line 2607")
   let h2scope : Ptr ← alloc size_of_node_http2_Http2Scope -- :2608
   http2.Http2Scope.Http2Scope_84 outside through h2scope this
   let t3 : Ptr ← alloc 8 -- :2609
   let t4 : UInt64 ← node.NgHeaders_Http2HeadersTraits.length headers
   store t3 t4
-  node.Debug_49 outside through this (Ptr.to 15025 0) t3
+  node.Debug_56 outside through this (Ptr.to 15191 0) t3
   let t5 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore (this +ₚ at_http2_Http2Stream_session) -- :2610
   let t6 : Ptr ← http2.Http2Session.session t5
   let t7 : Int32 ← load Int32 (this +ₚ at_http2_Http2Stream_id)
@@ -960,13 +962,13 @@ def http2.Http2Stream.SubmitInfo (outside : Outside) (through : Through) (this :
   let t10 : Int32 ← outside.nghttp2.nghttp2_submit_headers t6 (cast UInt8 k.NGHTTP2_FLAG_NONE) t7 Ptr.null t8 t9 Ptr.null
   let mut ret : Int32 := t10
   if (!(ret != k.NGHTTP2_ERR_NOMEM)) then -- :2618
-    let t11 : Bool ← load Bool (Ptr.to 15028 0)
+    let t11 : Bool ← load Bool (Ptr.to 15194 0)
     if !t11 then
-      store ((Ptr.to 15026 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15027 0)
-      store ((Ptr.to 15026 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15006 0)
-      store ((Ptr.to 15026 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15024 0)
-      store (Ptr.to 15028 0) true
-    node.Assert outside through (Ptr.to 15026 0)
+      store ((Ptr.to 15192 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15193 0)
+      store ((Ptr.to 15192 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15172 0)
+      store ((Ptr.to 15192 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15190 0)
+      store (Ptr.to 15194 0) true
+    node.Assert outside through (Ptr.to 15192 0)
     stop (.check "line 2618")
   let t12 : Int32 := ret -- :2619
   http2.Http2Scope.end_Http2Scope outside through h2scope
@@ -1007,17 +1009,17 @@ def http2.Http2Stream.SubmitResponse (outside : Outside) (through : Through) (th
   let mut options' : Int32 := options
   let t1 : Bool ← http2.Http2Stream.is_destroyed this -- :2584
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 15031 0)
+    let t2 : Bool ← load Bool (Ptr.to 15197 0)
     if !t2 then
-      store ((Ptr.to 15029 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15030 0)
-      store ((Ptr.to 15029 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14947 0)
-      store ((Ptr.to 15029 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15032 0)
-      store (Ptr.to 15031 0) true
-    node.Assert outside through (Ptr.to 15029 0)
+      store ((Ptr.to 15195 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15196 0)
+      store ((Ptr.to 15195 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15113 0)
+      store ((Ptr.to 15195 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15198 0)
+      store (Ptr.to 15197 0) true
+    node.Assert outside through (Ptr.to 15195 0)
     stop (.check "line 2584")
   let h2scope : Ptr ← alloc size_of_node_http2_Http2Scope -- :2585
   http2.Http2Scope.Http2Scope_84 outside through h2scope this
-  node.Debug_3 outside through this (Ptr.to 15033 0) -- :2586
+  node.Debug_3 outside through this (Ptr.to 15199 0) -- :2586
   let t3 : Int32 ← node.http2.STREAM_OPTION_GET_TRAILERS -- :2587
   if (isTrue (options' &&& t3)) then
     http2.Http2Stream.set_has_trailers this true -- :2588
@@ -1037,13 +1039,13 @@ def http2.Http2Stream.SubmitResponse (outside : Outside) (through : Through) (th
   let t13 : Int32 ← outside.nghttp2.nghttp2_submit_response t8 t9 t10 t11 t12
   let mut ret : Int32 := t13
   if (!(ret != k.NGHTTP2_ERR_NOMEM)) then -- :2600
-    let t14 : Bool ← load Bool (Ptr.to 15036 0)
+    let t14 : Bool ← load Bool (Ptr.to 15202 0)
     if !t14 then
-      store ((Ptr.to 15034 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15035 0)
-      store ((Ptr.to 15034 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15006 0)
-      store ((Ptr.to 15034 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15032 0)
-      store (Ptr.to 15036 0) true
-    node.Assert outside through (Ptr.to 15034 0)
+      store ((Ptr.to 15200 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15201 0)
+      store ((Ptr.to 15200 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15172 0)
+      store ((Ptr.to 15200 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15198 0)
+      store (Ptr.to 15202 0) true
+    node.Assert outside through (Ptr.to 15200 0)
     stop (.check "line 2600")
   let t15 : Int32 := ret -- :2601
   Provider.Stream.end_Stream prov
@@ -1092,7 +1094,7 @@ def http2.Http2Stream.Respond (outside : Outside) (through : Through) (args : Pt
   outside.v8.v8_ReturnValue_Set t13 t18
   node.NgHeaders_Http2HeadersTraits.end_NgHeaders t15
   let t19 : Ptr ← load Ptr stream -- :3317
-  node.Debug_3 outside through t19 (Ptr.to 14907 0)
+  node.Debug_3 outside through t19 (Ptr.to 15073 0)
 
 /-- `node::http2::Http2Session::ClearOutgoing`, src/node_http2.cc:2025 :2031 -/
 def http2.Http2Session.ClearOutgoing.part_2031 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -1163,7 +1165,7 @@ def http2.Http2Session.SendPendingData.loop_2115 (outside : Outside) (through : 
     store src_length t9
     if !(decide (t9 > (cast Int64 (0 : Int32)))) then
       break
-    node.Debug_5 outside through this (Ptr.to 15106 0) src_length -- :2116
+    node.Debug_5 outside through this (Ptr.to 15272 0) src_length -- :2116
     let t10 : Ptr ← load Ptr src -- :2117
     let t11 : Int64 ← load Int64 src_length
     http2.Http2Session.CopyDataIntoOutgoing outside through this t10 (cast UInt64 t11)

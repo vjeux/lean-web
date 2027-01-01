@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::constants::DefinePriorityConstants`, src/node_constants.cc:840 -/
 def node.constants.DefinePriorityConstants (outside : Outside) (target : Ptr) : M Unit := do
   let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :843
@@ -20,7 +22,7 @@ def node.constants.DefinePriorityConstants (outside : Outside) (target : Ptr) : 
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name isolate (Ptr.to 11701 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name isolate (Ptr.to 11874 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole (19 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -43,7 +45,7 @@ def node.constants.DefinePriorityConstants (outside : Outside) (target : Ptr) : 
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name' isolate' (Ptr.to 11702 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name' isolate' (Ptr.to 11875 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole (10 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -66,7 +68,7 @@ def node.constants.DefinePriorityConstants (outside : Outside) (target : Ptr) : 
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name'2 isolate'2 (Ptr.to 11703 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name'2 isolate'2 (Ptr.to 11876 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole (0 : Int32))
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -94,7 +96,7 @@ def node.constants.DefineSignalConstants.from_816 (outside : Outside) (target : 
   let context'30 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'30 isolate'30
   let constant_name'30 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'30 isolate'30 (Ptr.to 11708 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'30 isolate'30 (Ptr.to 11881 0) v8.NewStringType.kInternalized
   let constant_value'30 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'30 isolate'30 (Double.ofWhole (29 : Int32))
   let mut constant_attributes'30 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -117,7 +119,7 @@ def node.constants.DefineSignalConstants.from_816 (outside : Outside) (target : 
   let context'31 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'31 isolate'31
   let constant_name'31 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'31 isolate'31 (Ptr.to 997 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'31 isolate'31 (Ptr.to 1001 0) v8.NewStringType.kInternalized
   let constant_value'31 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'31 isolate'31 (Double.ofWhole (30 : Int32))
   let mut constant_attributes'31 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -140,7 +142,7 @@ def node.constants.DefineSignalConstants.from_816 (outside : Outside) (target : 
   let context'32 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'32 isolate'32
   let constant_name'32 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'32 isolate'32 (Ptr.to 998 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'32 isolate'32 (Ptr.to 1002 0) v8.NewStringType.kInternalized
   let constant_value'32 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'32 isolate'32 (Double.ofWhole (31 : Int32))
   let mut constant_attributes'32 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -167,7 +169,7 @@ def node.constants.DefineSignalConstants.from_804 (outside : Outside) (target : 
   let context'27 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'27 isolate'27
   let constant_name'27 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'27 isolate'27 (Ptr.to 994 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'27 isolate'27 (Ptr.to 998 0) v8.NewStringType.kInternalized
   let constant_value'27 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'27 isolate'27 (Double.ofWhole (27 : Int32))
   let mut constant_attributes'27 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -190,7 +192,7 @@ def node.constants.DefineSignalConstants.from_804 (outside : Outside) (target : 
   let context'28 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'28 isolate'28
   let constant_name'28 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_7 outside constant_name'28 isolate'28 (Ptr.to 995 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_7 outside constant_name'28 isolate'28 (Ptr.to 999 0) v8.NewStringType.kInternalized
   let constant_value'28 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'28 isolate'28 (Double.ofWhole (28 : Int32))
   let mut constant_attributes'28 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -213,7 +215,7 @@ def node.constants.DefineSignalConstants.from_804 (outside : Outside) (target : 
   let context'29 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'29 isolate'29
   let constant_name'29 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_37 outside constant_name'29 isolate'29 (Ptr.to 996 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_37 outside constant_name'29 isolate'29 (Ptr.to 1000 0) v8.NewStringType.kInternalized
   let constant_value'29 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'29 isolate'29 (Double.ofWhole (29 : Int32))
   let mut constant_attributes'29 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -241,7 +243,7 @@ def node.constants.DefineSignalConstants.from_792 (outside : Outside) (target : 
   let context'24 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'24 isolate'24
   let constant_name'24 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'24 isolate'24 (Ptr.to 991 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'24 isolate'24 (Ptr.to 995 0) v8.NewStringType.kInternalized
   let constant_value'24 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'24 isolate'24 (Double.ofWhole (24 : Int32))
   let mut constant_attributes'24 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -264,7 +266,7 @@ def node.constants.DefineSignalConstants.from_792 (outside : Outside) (target : 
   let context'25 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'25 isolate'25
   let constant_name'25 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'25 isolate'25 (Ptr.to 992 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'25 isolate'25 (Ptr.to 996 0) v8.NewStringType.kInternalized
   let constant_value'25 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'25 isolate'25 (Double.ofWhole (25 : Int32))
   let mut constant_attributes'25 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -287,7 +289,7 @@ def node.constants.DefineSignalConstants.from_792 (outside : Outside) (target : 
   let context'26 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'26 isolate'26
   let constant_name'26 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_6 outside constant_name'26 isolate'26 (Ptr.to 993 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_6 outside constant_name'26 isolate'26 (Ptr.to 997 0) v8.NewStringType.kInternalized
   let constant_value'26 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'26 isolate'26 (Double.ofWhole (26 : Int32))
   let mut constant_attributes'26 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -315,7 +317,7 @@ def node.constants.DefineSignalConstants.from_780 (outside : Outside) (target : 
   let context'21 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'21 isolate'21
   let constant_name'21 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'21 isolate'21 (Ptr.to 988 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'21 isolate'21 (Ptr.to 992 0) v8.NewStringType.kInternalized
   let constant_value'21 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'21 isolate'21 (Double.ofWhole (21 : Int32))
   let mut constant_attributes'21 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -338,7 +340,7 @@ def node.constants.DefineSignalConstants.from_780 (outside : Outside) (target : 
   let context'22 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'22 isolate'22
   let constant_name'22 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'22 isolate'22 (Ptr.to 989 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'22 isolate'22 (Ptr.to 993 0) v8.NewStringType.kInternalized
   let constant_value'22 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'22 isolate'22 (Double.ofWhole (22 : Int32))
   let mut constant_attributes'22 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -361,7 +363,7 @@ def node.constants.DefineSignalConstants.from_780 (outside : Outside) (target : 
   let context'23 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'23 isolate'23
   let constant_name'23 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'23 isolate'23 (Ptr.to 990 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'23 isolate'23 (Ptr.to 994 0) v8.NewStringType.kInternalized
   let constant_value'23 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'23 isolate'23 (Double.ofWhole (23 : Int32))
   let mut constant_attributes'23 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -389,7 +391,7 @@ def node.constants.DefineSignalConstants.from_764 (outside : Outside) (target : 
   let context'18 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'18 isolate'18
   let constant_name'18 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'18 isolate'18 (Ptr.to 985 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'18 isolate'18 (Ptr.to 989 0) v8.NewStringType.kInternalized
   let constant_value'18 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'18 isolate'18 (Double.ofWhole (18 : Int32))
   let mut constant_attributes'18 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -412,7 +414,7 @@ def node.constants.DefineSignalConstants.from_764 (outside : Outside) (target : 
   let context'19 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'19 isolate'19
   let constant_name'19 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'19 isolate'19 (Ptr.to 986 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'19 isolate'19 (Ptr.to 990 0) v8.NewStringType.kInternalized
   let constant_value'19 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'19 isolate'19 (Double.ofWhole (19 : Int32))
   let mut constant_attributes'19 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -435,7 +437,7 @@ def node.constants.DefineSignalConstants.from_764 (outside : Outside) (target : 
   let context'20 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'20 isolate'20
   let constant_name'20 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'20 isolate'20 (Ptr.to 987 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'20 isolate'20 (Ptr.to 991 0) v8.NewStringType.kInternalized
   let constant_value'20 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'20 isolate'20 (Double.ofWhole (20 : Int32))
   let mut constant_attributes'20 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -463,7 +465,7 @@ def node.constants.DefineSignalConstants.from_752 (outside : Outside) (target : 
   let context'15 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'15 isolate'15
   let constant_name'15 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'15 isolate'15 (Ptr.to 982 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'15 isolate'15 (Ptr.to 986 0) v8.NewStringType.kInternalized
   let constant_value'15 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'15 isolate'15 (Double.ofWhole (15 : Int32))
   let mut constant_attributes'15 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -486,7 +488,7 @@ def node.constants.DefineSignalConstants.from_752 (outside : Outside) (target : 
   let context'16 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'16 isolate'16
   let constant_name'16 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'16 isolate'16 (Ptr.to 983 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'16 isolate'16 (Ptr.to 987 0) v8.NewStringType.kInternalized
   let constant_value'16 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'16 isolate'16 (Double.ofWhole (17 : Int32))
   let mut constant_attributes'16 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -509,7 +511,7 @@ def node.constants.DefineSignalConstants.from_752 (outside : Outside) (target : 
   let context'17 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'17 isolate'17
   let constant_name'17 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_6 outside constant_name'17 isolate'17 (Ptr.to 984 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_6 outside constant_name'17 isolate'17 (Ptr.to 988 0) v8.NewStringType.kInternalized
   let constant_value'17 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'17 isolate'17 (Double.ofWhole (16 : Int32))
   let mut constant_attributes'17 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -537,7 +539,7 @@ def node.constants.DefineSignalConstants.from_741 (outside : Outside) (target : 
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'12
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'12 isolate'12 (Ptr.to 979 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'12 isolate'12 (Ptr.to 983 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'12 isolate'12 (Double.ofWhole (12 : Int32))
   let mut constant_attributes'12 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -560,7 +562,7 @@ def node.constants.DefineSignalConstants.from_741 (outside : Outside) (target : 
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'13
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'13 isolate'13 (Ptr.to 980 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'13 isolate'13 (Ptr.to 984 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'13 isolate'13 (Double.ofWhole (13 : Int32))
   let mut constant_attributes'13 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -583,7 +585,7 @@ def node.constants.DefineSignalConstants.from_741 (outside : Outside) (target : 
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'14
   let constant_name'14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'14 isolate'14 (Ptr.to 981 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'14 isolate'14 (Ptr.to 985 0) v8.NewStringType.kInternalized
   let constant_value'14 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'14 isolate'14 (Double.ofWhole (14 : Int32))
   let mut constant_attributes'14 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -611,7 +613,7 @@ def node.constants.DefineSignalConstants.from_729 (outside : Outside) (target : 
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'9
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'9 isolate'9 (Ptr.to 976 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'9 isolate'9 (Ptr.to 980 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'9 isolate'9 (Double.ofWhole (9 : Int32))
   let mut constant_attributes'9 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -634,7 +636,7 @@ def node.constants.DefineSignalConstants.from_729 (outside : Outside) (target : 
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'10
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'10 isolate'10 (Ptr.to 977 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'10 isolate'10 (Ptr.to 981 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'10 isolate'10 (Double.ofWhole (10 : Int32))
   let mut constant_attributes'10 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -657,7 +659,7 @@ def node.constants.DefineSignalConstants.from_729 (outside : Outside) (target : 
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'11
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'11 isolate'11 (Ptr.to 978 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'11 isolate'11 (Ptr.to 982 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'11 isolate'11 (Double.ofWhole (11 : Int32))
   let mut constant_attributes'11 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -685,7 +687,7 @@ def node.constants.DefineSignalConstants.from_717 (outside : Outside) (target : 
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'6 isolate'6 (Ptr.to 11707 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'6 isolate'6 (Ptr.to 11880 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'6 isolate'6 (Double.ofWhole (6 : Int32))
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -708,7 +710,7 @@ def node.constants.DefineSignalConstants.from_717 (outside : Outside) (target : 
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'7
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'7 isolate'7 (Ptr.to 974 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'7 isolate'7 (Ptr.to 978 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'7 isolate'7 (Double.ofWhole (7 : Int32))
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -731,7 +733,7 @@ def node.constants.DefineSignalConstants.from_717 (outside : Outside) (target : 
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'8
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'8 isolate'8 (Ptr.to 975 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'8 isolate'8 (Ptr.to 979 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'8 isolate'8 (Double.ofWhole (8 : Int32))
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -759,7 +761,7 @@ def node.constants.DefineSignalConstants.from_705 (outside : Outside) (target : 
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'3 isolate'3 (Ptr.to 971 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'3 isolate'3 (Ptr.to 975 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole (4 : Int32))
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -782,7 +784,7 @@ def node.constants.DefineSignalConstants.from_705 (outside : Outside) (target : 
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'4 isolate'4 (Ptr.to 972 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'4 isolate'4 (Ptr.to 976 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole (5 : Int32))
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -805,7 +807,7 @@ def node.constants.DefineSignalConstants.from_705 (outside : Outside) (target : 
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'5 isolate'5 (Ptr.to 973 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'5 isolate'5 (Ptr.to 977 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'5 (Double.ofWhole (6 : Int32))
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -833,7 +835,7 @@ def node.constants.DefineSignalConstants (outside : Outside) (target : Ptr) : M 
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name isolate (Ptr.to 968 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name isolate (Ptr.to 972 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole (1 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -856,7 +858,7 @@ def node.constants.DefineSignalConstants (outside : Outside) (target : Ptr) : M 
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name' isolate' (Ptr.to 969 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name' isolate' (Ptr.to 973 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole (2 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -879,7 +881,7 @@ def node.constants.DefineSignalConstants (outside : Outside) (target : Ptr) : M 
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'2 isolate'2 (Ptr.to 970 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'2 isolate'2 (Ptr.to 974 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole (3 : Int32))
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -907,7 +909,7 @@ def node.constants.DefineTraceConstants.from_1359 (outside : Outside) (target : 
   let context'21 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'21 isolate'21
   let constant_name'21 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'21 isolate'21 (Ptr.to 11577 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'21 isolate'21 (Ptr.to 11750 0) v8.NewStringType.kInternalized
   let constant_value'21 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'21 isolate'21 (Double.ofWhole (82 : Int8))
   let mut constant_attributes'21 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -930,7 +932,7 @@ def node.constants.DefineTraceConstants.from_1359 (outside : Outside) (target : 
   let context'22 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'22 isolate'22
   let constant_name'22 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'22 isolate'22 (Ptr.to 11578 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'22 isolate'22 (Ptr.to 11751 0) v8.NewStringType.kInternalized
   let constant_value'22 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'22 isolate'22 (Double.ofWhole (99 : Int8))
   let mut constant_attributes'22 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -957,7 +959,7 @@ def node.constants.DefineTraceConstants.from_1356 (outside : Outside) (target : 
   let context'18 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'18 isolate'18
   let constant_name'18 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_28 outside constant_name'18 isolate'18 (Ptr.to 11574 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_28 outside constant_name'18 isolate'18 (Ptr.to 11747 0) v8.NewStringType.kInternalized
   let constant_value'18 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'18 isolate'18 (Double.ofWhole (79 : Int8))
   let mut constant_attributes'18 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -980,7 +982,7 @@ def node.constants.DefineTraceConstants.from_1356 (outside : Outside) (target : 
   let context'19 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'19 isolate'19
   let constant_name'19 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'19 isolate'19 (Ptr.to 11575 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'19 isolate'19 (Ptr.to 11748 0) v8.NewStringType.kInternalized
   let constant_value'19 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'19 isolate'19 (Double.ofWhole (68 : Int8))
   let mut constant_attributes'19 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -1003,7 +1005,7 @@ def node.constants.DefineTraceConstants.from_1356 (outside : Outside) (target : 
   let context'20 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'20 isolate'20
   let constant_name'20 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_21 outside constant_name'20 isolate'20 (Ptr.to 11576 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_21 outside constant_name'20 isolate'20 (Ptr.to 11749 0) v8.NewStringType.kInternalized
   let constant_value'20 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'20 isolate'20 (Double.ofWhole (118 : Int8))
   let mut constant_attributes'20 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

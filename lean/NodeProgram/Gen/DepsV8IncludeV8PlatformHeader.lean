@@ -10,17 +10,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Task::Task`, deps/v8/include/v8-platform.h:50 -/
 def v8.Task.Task_50 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2893)
+  store this (Ptr.code 2932)
 
 /-- `v8::ConvertableToTraceFormat::ConvertableToTraceFormat`, deps/v8/include/v8-platform.h:377 -/
 def v8.ConvertableToTraceFormat.ConvertableToTraceFormat_377 (this : Ptr) : M Unit := do
-  store this (Ptr.code 3031)
+  store this (Ptr.code 3070)
 
 /-- `v8::TracingController::TraceStateObserver::TraceStateObserver`, deps/v8/include/v8-platform.h:452 -/
 def TracingController.TraceStateObserver.TraceStateObserver_452 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2723)
+  store this (Ptr.code 2756)
 
 /-- `v8::TracingController::UpdateTraceEventDuration`, deps/v8/include/v8-platform.h:448 -/
 def v8.TracingController.UpdateTraceEventDuration (this : Ptr) (category_enabled_flag : Ptr) (name : Ptr) (handle' : UInt64) : M Unit := do
@@ -47,19 +49,19 @@ def v8.TracingController.AddTraceEvent (this : Ptr) (phase : Int8) (category_ena
 /-- `v8::TracingController::GetCategoryGroupEnabled`, deps/v8/include/v8-platform.h:412 -/
 def v8.TracingController.GetCategoryGroupEnabled (this : Ptr) (name : Ptr) : M Ptr := do
   let mut name' : Ptr := name
-  return (Ptr.to 967 0) -- :414
+  return (Ptr.to 971 0) -- :414
 
 /-- `v8::TracingController::TraceStateObserver::~TraceStateObserver`, deps/v8/include/v8-platform.h:454 -/
 def TracingController.TraceStateObserver.end_TraceStateObserver (this : Ptr) : M Unit := do
-  store this (Ptr.code 2723)
+  store this (Ptr.code 2756)
 
 /-- `v8::Platform::Platform`, deps/v8/include/v8-platform.h:1224 -/
 def v8.Platform.Platform_1224 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2889)
+  store this (Ptr.code 2928)
 
 /-- `v8::TracingController::TracingController`, deps/v8/include/v8-platform.h:397 -/
 def v8.TracingController.TracingController_397 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2891)
+  store this (Ptr.code 2930)
 
 /-- `v8::Platform::GetPageAllocator`, deps/v8/include/v8-platform.h:1232 -/
 def v8.Platform.GetPageAllocator (this : Ptr) : M Ptr := do
@@ -84,31 +86,31 @@ def v8.TracingController.AddTraceEventWithTimestamp (this : Ptr) (phase : Int8) 
 
 /-- `v8::TaskRunner::~TaskRunner`, deps/v8/include/v8-platform.h:178 -/
 def v8.TaskRunner.end_TaskRunner (this : Ptr) : M Unit := do
-  store this (Ptr.code 2892)
+  store this (Ptr.code 2931)
 
 /-- `v8::TaskRunner::TaskRunner`, deps/v8/include/v8-platform.h:177 -/
 def v8.TaskRunner.TaskRunner_177 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2892)
+  store this (Ptr.code 2931)
 
 /-- `v8::Platform::~Platform`, deps/v8/include/v8-platform.h:1226 -/
 def v8.Platform.end_Platform (this : Ptr) : M Unit := do
-  store this (Ptr.code 2889)
+  store this (Ptr.code 2928)
 
 /-- `v8::Task::~Task`, deps/v8/include/v8-platform.h:52 -/
 def v8.Task.end_Task (this : Ptr) : M Unit := do
-  store this (Ptr.code 2893)
+  store this (Ptr.code 2932)
 
 /-- `v8::HighAllocationThroughputObserver::HighAllocationThroughputObserver`, deps/v8/include/v8-platform.h:1212 -/
 def v8.HighAllocationThroughputObserver.HighAllocationThroughputObserver_1212 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2890)
+  store this (Ptr.code 2929)
 
 /-- `v8::Platform::GetHighAllocationThroughputObserver`, deps/v8/include/v8-platform.h:1514 -/
 def v8.Platform.GetHighAllocationThroughputObserver (this : Ptr) : M Ptr := do
-  let t1 : Bool ← load Bool (Ptr.to 17197 0) -- :1515
+  let t1 : Bool ← load Bool (Ptr.to 17363 0) -- :1515
   if !t1 then
-    v8.HighAllocationThroughputObserver.HighAllocationThroughputObserver_1212 (Ptr.to 17196 0)
-    store (Ptr.to 17197 0) true
-  return (Ptr.to 17196 0) -- :1516
+    v8.HighAllocationThroughputObserver.HighAllocationThroughputObserver_1212 (Ptr.to 17362 0)
+    store (Ptr.to 17363 0) true
+  return (Ptr.to 17362 0) -- :1516
 
 /-- `v8::Platform::DumpWithoutCrashing`, deps/v8/include/v8-platform.h:1507 -/
 def v8.Platform.DumpWithoutCrashing (this : Ptr) : M Unit := do
@@ -161,7 +163,7 @@ def v8.TracingController.AddTraceStateObserver (this : Ptr) (unnamed' : Ptr) : M
 
 /-- `v8::TracingController::~TracingController`, deps/v8/include/v8-platform.h:399 -/
 def v8.TracingController.end_TracingController (this : Ptr) : M Unit := do
-  store this (Ptr.code 2891)
+  store this (Ptr.code 2930)
 
 /-- `v8::TaskRunner::PostIdleTaskImpl`, deps/v8/include/v8-platform.h:197 -/
 def v8.TaskRunner.PostIdleTaskImpl (this : Ptr) (task : Ptr) (location : Ptr) : M Unit := do
@@ -193,6 +195,6 @@ def v8.TaskRunner.NonNestableTasksEnabled (this : Ptr) : M Bool := do
 
 /-- `v8::ConvertableToTraceFormat::~ConvertableToTraceFormat`, deps/v8/include/v8-platform.h:379 -/
 def v8.ConvertableToTraceFormat.end_ConvertableToTraceFormat (this : Ptr) : M Unit := do
-  store this (Ptr.code 3031)
+  store this (Ptr.code 3070)
 
 end NodeProgram.Gen

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer

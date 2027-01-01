@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::hash_detail::RapidRead32`, src/node_hash.h:105 -/
 def node.hash_detail.RapidRead32 (p : Ptr) : M UInt64 := do
   let mut p' : Ptr := p
@@ -87,7 +89,7 @@ def node.hash_detail.RapidMix (a : UInt64) (b : UInt64) : M UInt64 := do
 def node.HashBytes.part_159 (len' : UInt64) (p : Ptr) (seed₀ : UInt64) (a : Ptr) (b : Ptr) : M UInt64 := do
   let mut seed : UInt64 := seed₀
   let t31 : UInt64 ← node.hash_detail.RapidRead64 p -- :159
-  let t32 : Ptr ← forward (Ptr.to 17907 0) (toInt (2 : Int32)) 8
+  let t32 : Ptr ← forward (Ptr.to 18073 0) (toInt (2 : Int32)) 8
   let t33 : UInt64 ← load UInt64 t32
   let t34 : Ptr ← forward p (toInt (8 : Int32)) 1
   let t35 : UInt64 ← node.hash_detail.RapidRead64 t34
@@ -97,7 +99,7 @@ def node.HashBytes.part_159 (len' : UInt64) (p : Ptr) (seed₀ : UInt64) (a : Pt
   if (decide (len' > (cast UInt64 (32 : Int32)))) then -- :162
     let t38 : Ptr ← forward p (toInt (16 : Int32)) 1 -- :163
     let t39 : UInt64 ← node.hash_detail.RapidRead64 t38
-    let t40 : Ptr ← forward (Ptr.to 17907 0) (toInt (2 : Int32)) 8
+    let t40 : Ptr ← forward (Ptr.to 18073 0) (toInt (2 : Int32)) 8
     let t41 : UInt64 ← load UInt64 t40
     let t42 : Ptr ← forward p (toInt (24 : Int32)) 1
     let t43 : UInt64 ← node.hash_detail.RapidRead64 t42
@@ -125,7 +127,7 @@ def node.HashBytes.loop_173 (p₀ : Ptr) (seed₀ : UInt64) (i₀ : UInt64) (see
   let mut see2 : UInt64 := see2₀
   for _ in Rounds.mk do -- :173
     let t54 : UInt64 ← node.hash_detail.RapidRead64 p -- :174
-    let t55 : Ptr ← forward (Ptr.to 17907 0) (toInt (0 : Int32)) 8
+    let t55 : Ptr ← forward (Ptr.to 18073 0) (toInt (0 : Int32)) 8
     let t56 : UInt64 ← load UInt64 t55
     let t57 : Ptr ← forward p (toInt (8 : Int32)) 1
     let t58 : UInt64 ← node.hash_detail.RapidRead64 t57
@@ -134,7 +136,7 @@ def node.HashBytes.loop_173 (p₀ : Ptr) (seed₀ : UInt64) (i₀ : UInt64) (see
     seed := t60
     let t61 : Ptr ← forward p (toInt (16 : Int32)) 1 -- :177
     let t62 : UInt64 ← node.hash_detail.RapidRead64 t61
-    let t63 : Ptr ← forward (Ptr.to 17907 0) (toInt (1 : Int32)) 8
+    let t63 : Ptr ← forward (Ptr.to 18073 0) (toInt (1 : Int32)) 8
     let t64 : UInt64 ← load UInt64 t63
     let t65 : Ptr ← forward p (toInt (24 : Int32)) 1
     let t66 : UInt64 ← node.hash_detail.RapidRead64 t65
@@ -143,7 +145,7 @@ def node.HashBytes.loop_173 (p₀ : Ptr) (seed₀ : UInt64) (i₀ : UInt64) (see
     see1 := t68
     let t69 : Ptr ← forward p (toInt (32 : Int32)) 1 -- :180
     let t70 : UInt64 ← node.hash_detail.RapidRead64 t69
-    let t71 : Ptr ← forward (Ptr.to 17907 0) (toInt (2 : Int32)) 8
+    let t71 : Ptr ← forward (Ptr.to 18073 0) (toInt (2 : Int32)) 8
     let t72 : UInt64 ← load UInt64 t71
     let t73 : Ptr ← forward p (toInt (40 : Int32)) 1
     let t74 : UInt64 ← node.hash_detail.RapidRead64 t73
@@ -176,7 +178,7 @@ def node.HashBytes.part_169 (p₀ : Ptr) (seed₀ : UInt64) (a : Ptr) (b : Ptr) 
   seed := t80
   if (decide (i > (cast UInt64 (16 : Int32)))) then -- :188
     let t81 : UInt64 ← node.hash_detail.RapidRead64 p -- :189
-    let t82 : Ptr ← forward (Ptr.to 17907 0) (toInt (2 : Int32)) 8
+    let t82 : Ptr ← forward (Ptr.to 18073 0) (toInt (2 : Int32)) 8
     let t83 : UInt64 ← load UInt64 t82
     let t84 : Ptr ← forward p (toInt (8 : Int32)) 1
     let t85 : UInt64 ← node.hash_detail.RapidRead64 t84
@@ -186,7 +188,7 @@ def node.HashBytes.part_169 (p₀ : Ptr) (seed₀ : UInt64) (a : Ptr) (b : Ptr) 
     if (decide (i > (cast UInt64 (32 : Int32)))) then -- :192
       let t88 : Ptr ← forward p (toInt (16 : Int32)) 1 -- :193
       let t89 : UInt64 ← node.hash_detail.RapidRead64 t88
-      let t90 : Ptr ← forward (Ptr.to 17907 0) (toInt (2 : Int32)) 8
+      let t90 : Ptr ← forward (Ptr.to 18073 0) (toInt (2 : Int32)) 8
       let t91 : UInt64 ← load UInt64 t90
       let t92 : Ptr ← forward p (toInt (24 : Int32)) 1
       let t93 : UInt64 ← node.hash_detail.RapidRead64 t92
@@ -238,9 +240,9 @@ def node.HashBytes (data' : Ptr) (len : UInt64) : M UInt64 := do
   let mut data'2 : Ptr := data'
   let mut len' : UInt64 := len
   let mut p : Ptr := data'2 -- :127
-  let t1 : Ptr ← forward (Ptr.to 17907 0) (toInt (2 : Int32)) 8 -- :130
+  let t1 : Ptr ← forward (Ptr.to 18073 0) (toInt (2 : Int32)) 8 -- :130
   let t2 : UInt64 ← load UInt64 t1
-  let t3 : Ptr ← forward (Ptr.to 17907 0) (toInt (1 : Int32)) 8
+  let t3 : Ptr ← forward (Ptr.to 18073 0) (toInt (1 : Int32)) 8
   let t4 : UInt64 ← load UInt64 t3
   let t5 : UInt64 ← node.hash_detail.RapidMix ((cast UInt64 (0 : Int32)) ^^^ t2) t4
   let mut seed : UInt64 := t5
@@ -257,7 +259,7 @@ def node.HashBytes (data' : Ptr) (len : UInt64) : M UInt64 := do
     p := part_157.1
     seed := part_157.2.1
     i := part_157.2.2
-  let t104 : Ptr ← forward (Ptr.to 17907 0) (toInt (1 : Int32)) 8 -- :203
+  let t104 : Ptr ← forward (Ptr.to 18073 0) (toInt (1 : Int32)) 8 -- :203
   let t105 : UInt64 ← load UInt64 t104
   let t106 : UInt64 ← load UInt64 a
   let t107 : UInt64 := (t106 ^^^ t105)
@@ -267,10 +269,10 @@ def node.HashBytes (data' : Ptr) (len : UInt64) : M UInt64 := do
   store b t109
   node.hash_detail.RapidMum a b -- :205
   let t110 : UInt64 ← load UInt64 a -- :206
-  let t111 : Ptr ← forward (Ptr.to 17907 0) (toInt (7 : Int32)) 8
+  let t111 : Ptr ← forward (Ptr.to 18073 0) (toInt (7 : Int32)) 8
   let t112 : UInt64 ← load UInt64 t111
   let t113 : UInt64 ← load UInt64 b
-  let t114 : Ptr ← forward (Ptr.to 17907 0) (toInt (1 : Int32)) 8
+  let t114 : Ptr ← forward (Ptr.to 18073 0) (toInt (1 : Int32)) 8
   let t115 : UInt64 ← load UInt64 t114
   let t116 : UInt64 ← node.hash_detail.RapidMix (t110 ^^^ t112) ((t113 ^^^ t115) ^^^ len')
   return t116

@@ -23,15 +23,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::contextify::ContextifyContext::ContextifyContext`, src/node_contextify.cc:175 -/
 def contextify.ContextifyContext.ContextifyContext_175 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (wrapper' : Ptr) (v8_context : Ptr) (options : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let mut options' : Ptr := options
   Object.Wrappable.Wrappable_584 this
   node.CppgcMixin.CppgcMixin_55 (this +ₚ 8)
-  store this (Ptr.code 2757)
-  store (this +ₚ 8) (Ptr.code 2758)
-  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2759)
+  store this (Ptr.code 2796)
+  store (this +ₚ 8) (Ptr.code 2797)
+  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2798)
   v8.TracedReference_Context.TracedReference_174 (this +ₚ at_contextify_ContextifyContext_context)
   let t1 : Bool ← std.unique_ptr.operator_bool (options' +ₚ at_contextify_ContextOptions_own_microtask_queue)
   let mut t2 : Ptr := (default : Ptr)

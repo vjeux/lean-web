@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__stream_open`, deps/uv/src/unix/stream.c:402 :414 -/
 def uv__stream_open.part_414 (outside : Outside) (stream' : Ptr) (fd' : Int32) : M (Option Int32) := do
   let t9 : UInt32 ← load UInt32 (stream' +ₚ at_uv_stream_s_flags) -- :414

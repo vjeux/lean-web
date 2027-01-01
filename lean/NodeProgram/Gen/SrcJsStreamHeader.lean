@@ -11,10 +11,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::JSStream::~JSStream`, src/js_stream.h:13 -/
 def node.JSStream.end_JSStream (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2742)
-  store (this +ₚ 72) (Ptr.code 2743)
+  store this (Ptr.code 2781)
+  store (this +ₚ 72) (Ptr.code 2782)
   node.StreamBase.end_StreamBase outside through (this +ₚ 72) -- :13
   node.AsyncWrap.end_AsyncWrap outside through this
 
@@ -24,7 +26,7 @@ def node.JSStream.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::JSStream::MemoryInfoName`, src/js_stream.h:37 -/
 def node.JSStream.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9915 0) -- :37
+  return (Ptr.to 10093 0) -- :37
 
 /-- `node::JSStream::MemoryInfo`, src/js_stream.h:36 -/
 def node.JSStream.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

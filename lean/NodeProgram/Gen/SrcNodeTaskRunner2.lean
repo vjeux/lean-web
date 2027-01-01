@@ -37,6 +37,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::task_runner::FindPackageJson`, src/node_task_runner.cc:225 :231 -/
 def node.task_runner.FindPackageJson.loop_231 (outside : Outside) (through : Through) (package_json_path : Ptr) (raw_content : Ptr) (path_env_var : Ptr) (root_path : Ptr) (directory_path : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :231
@@ -46,10 +48,10 @@ def node.task_runner.FindPackageJson.loop_231 (outside : Outside) (through : Thr
     let node_modules_bin : Ptr ← alloc size_of_std_filesystem_path -- :235
     let t3 : Ptr ← alloc size_of_std_filesystem_path
     let t4 : Ptr ← alloc size_of_std_filesystem_path
-    filesystem.path.path_412_4 t4 (Ptr.to 16129 0) filesystem.path.auto_format
+    filesystem.path.path_412_4 t4 (Ptr.to 16295 0) filesystem.path.auto_format
     filesystem.path.operatorSlash t3 directory_path t4
     let t5 : Ptr ← alloc size_of_std_filesystem_path
-    filesystem.path.path_412_4 t5 (Ptr.to 18523 0) filesystem.path.auto_format
+    filesystem.path.path_412_4 t5 (Ptr.to 18689 0) filesystem.path.auto_format
     filesystem.path.operatorSlash node_modules_bin t3 t5
     filesystem.path.end_path t5
     filesystem.path.end_path t3
@@ -70,7 +72,7 @@ def node.task_runner.FindPackageJson.loop_231 (outside : Outside) (through : Thr
     if t11 then
       let t12 : Ptr ← alloc size_of_std_filesystem_path -- :243
       let t13 : Ptr ← alloc size_of_std_filesystem_path
-      filesystem.path.path_412_4 t13 (Ptr.to 16130 0) filesystem.path.auto_format
+      filesystem.path.path_412_4 t13 (Ptr.to 16296 0) filesystem.path.auto_format
       filesystem.path.operatorSlash t12 directory_path t13
       let t14 : Ptr ← filesystem.path.operatorIs_441 package_json_path t12
       filesystem.path.end_path t12
@@ -94,7 +96,7 @@ def node.task_runner.FindPackageJson.loop_231 (outside : Outside) (through : Thr
 def node.task_runner.FindPackageJson (outside : Outside) (through : Through) (result : Ptr) (cwd : Ptr) : M Unit := do
   let package_json_path : Ptr ← alloc size_of_std_filesystem_path -- :226
   let t1 : Ptr ← alloc size_of_std_filesystem_path
-  filesystem.path.path_412_4 t1 (Ptr.to 16130 0) filesystem.path.auto_format
+  filesystem.path.path_412_4 t1 (Ptr.to 16296 0) filesystem.path.auto_format
   filesystem.path.operatorSlash package_json_path cwd t1
   filesystem.path.end_path t1
   let raw_content : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :227
@@ -131,24 +133,24 @@ def node.task_runner.FindPackageJson (outside : Outside) (through : Through) (re
 def node.task_runner.EscapeShell (outside : Outside) (through : Through) (result : Ptr) (input : Ptr) : M Unit := do
   let t1 : Bool ← std.basic_string_view_char_char_traits.empty input -- :149
   if t1 then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18525 0) -- :153
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18691 0) -- :153
     return ()
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :162
-  std.basic_string_view_char_char_traits.basic_string_view_312 t2 (Ptr.to 18526 0)
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 (Ptr.to 18692 0)
   let t3 : UInt64 ← std.basic_string_view_char_char_traits.find_first_of_547 input t2 (cast UInt64 (0 : Int32))
-  let t4 : UInt64 ← load UInt64 (Ptr.to 5673 0)
+  let t4 : UInt64 ← load UInt64 (Ptr.to 5677 0)
   if (t3 == t4) then
     std.basic_string_char_char_traits_allocator.basic_string_1174 result input -- :163
     return ()
-  let t5 : Bool ← load Bool (Ptr.to 18528 0) -- :166
+  let t5 : Bool ← load Bool (Ptr.to 18694 0) -- :166
   if !t5 then
-    std.basic_regex_char_regex_traits.basic_regex_2316 outside through (Ptr.to 18527 0) (Ptr.to 18529 0) std.regex_constants.ECMAScript
-    store (Ptr.to 18528 0) true
+    std.basic_regex_char_regex_traits.basic_regex_2316 outside through (Ptr.to 18693 0) (Ptr.to 18695 0) std.regex_constants.ECMAScript
+    store (Ptr.to 18694 0) true
   let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :182
   std.basic_string_char_char_traits_allocator.basic_string_1174 t6 input
   let t7 : Ptr ← alloc size_of_std_basic_regex_char_regex_traits
   std.basic_regex_char_regex_traits.basic_regex_2316 outside through t7 (Ptr.to 944 0) std.regex_constants.ECMAScript
-  std.regex_replace result t6 t7 (Ptr.to 18530 0) std.regex_constants.match_default
+  std.regex_replace result t6 t7 (Ptr.to 18696 0) std.regex_constants.match_default
   std.basic_regex_char_regex_traits.end_basic_regex outside through t7
   std.basic_string_char_char_traits_allocator.end_basic_string t6
   let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :184
@@ -158,16 +160,16 @@ def node.task_runner.EscapeShell (outside : Outside) (through : Through) (result
   let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result t8
   std.basic_string_char_char_traits_allocator.end_basic_string t8
   std.basic_string_char_char_traits_allocator.end_basic_string t9
-  let t11 : Bool ← load Bool (Ptr.to 18532 0) -- :186
+  let t11 : Bool ← load Bool (Ptr.to 18698 0) -- :186
   if !t11 then
-    std.basic_regex_char_regex_traits.basic_regex_2316 outside through (Ptr.to 18531 0) (Ptr.to 18533 0) std.regex_constants.ECMAScript
-    store (Ptr.to 18532 0) true
+    std.basic_regex_char_regex_traits.basic_regex_2316 outside through (Ptr.to 18697 0) (Ptr.to 18699 0) std.regex_constants.ECMAScript
+    store (Ptr.to 18698 0) true
   let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :187
-  std.regex_replace t12 result (Ptr.to 18527 0) (Ptr.to 214 0) std.regex_constants.match_default
+  std.regex_replace t12 result (Ptr.to 18693 0) (Ptr.to 214 0) std.regex_constants.match_default
   let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result t12
   std.basic_string_char_char_traits_allocator.end_basic_string t12
   let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :188
-  std.regex_replace t14 result (Ptr.to 18531 0) (Ptr.to 18534 0) std.regex_constants.match_default
+  std.regex_replace t14 result (Ptr.to 18697 0) (Ptr.to 18700 0) std.regex_constants.match_default
   let t15 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result t14
   std.basic_string_char_char_traits_allocator.end_basic_string t14
   return () -- :191
@@ -185,7 +187,7 @@ def task_runner.ProcessRunner.ProcessRunner_15.loop_58 (outside : Outside) (thro
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_312 t26 arg
     node.task_runner.EscapeShell outside through t25 t26
-    std.operatorPlus_4 t24 (Ptr.to 6623 0) t25
+    std.operatorPlus_4 t24 (Ptr.to 6627 0) t25
     let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 command_str t24
     std.basic_string_char_char_traits_allocator.end_basic_string t24
     std.basic_string_char_char_traits_allocator.end_basic_string t25
@@ -209,7 +211,7 @@ def task_runner.ProcessRunner.ProcessRunner_15.from_34 (outside : Outside) (thro
   store ((t14 +ₚ at_uv_stdio_container_s_data) +ₚ at_uv_stdio_container_s_fd) t15
   let t16 : Ptr := (this +ₚ at_task_runner_ProcessRunner_child_stdio) -- :35
   store ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_stdio) t16
-  let t17 : Ptr := (Ptr.code 1906) -- :36
+  let t17 : Ptr := (Ptr.code 1939) -- :36
   store ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_exit_cb) t17
   let t18 : Ptr := this -- :46
   store ((this +ₚ at_task_runner_ProcessRunner_process) +ₚ at_uv_process_s_data) t18
@@ -226,7 +228,7 @@ def task_runner.ProcessRunner.ProcessRunner_15.from_34 (outside : Outside) (thro
   let t30 : Ptr ← alloc (3 * size_of_std_basic_string_char_char_traits_allocator)
   let t31 : Ptr ← load Ptr ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_file)
   std.basic_string_char_char_traits_allocator.basic_string_1082 t30 t31
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t30 +ₚ 32) (Ptr.to 16685 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t30 +ₚ 32) (Ptr.to 16851 0)
   std.basic_string_char_char_traits_allocator.basic_string_1022 (t30 +ₚ 64) command_str
   store t29 t30
   store (t29 +ₚ 8) (3 : UInt64)
@@ -237,20 +239,20 @@ def task_runner.ProcessRunner.ProcessRunner_15.from_34 (outside : Outside) (thro
   let t33 : UInt64 ← std.vector_string_allocator.size_12 (this +ₚ at_task_runner_ProcessRunner_command_args) -- :86
   let mut argc : UInt64 := t33
   if (!(decide (argc ≥ (cast UInt64 (1 : Int32))))) then -- :87
-    let t34 : Bool ← load Bool (Ptr.to 18547 0)
+    let t34 : Bool ← load Bool (Ptr.to 18713 0)
     if !t34 then
-      store ((Ptr.to 18545 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18546 0)
-      store ((Ptr.to 18545 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13747 0)
-      store ((Ptr.to 18545 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18548 0)
-      store (Ptr.to 18547 0) true
-    node.Assert outside through (Ptr.to 18545 0)
+      store ((Ptr.to 18711 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18712 0)
+      store ((Ptr.to 18711 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13913 0)
+      store ((Ptr.to 18711 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18714 0)
+      store (Ptr.to 18713 0) true
+    node.Assert outside through (Ptr.to 18711 0)
     stop (.check "line 87")
-  let t35 : Ptr ← alloc size_of_std_unique_ptr_145 -- :88
+  let t35 : Ptr ← alloc size_of_std_unique_ptr_150 -- :88
   let t36 : Nat := (toInt (argc + (cast UInt64 (1 : Int32)))).toNat
   let t37 : Ptr ← alloc (t36 * 8)
   std.unique_ptr.unique_ptr_495_3 t35 t37
   let t38 : Ptr ← std.unique_ptr.operatorIs_548_3 (this +ₚ at_task_runner_ProcessRunner_arg) t35
-  std.unique_ptr.end_unique_ptr_196 t35
+  std.unique_ptr.end_unique_ptr_199 t35
   let t39 : Ptr ← std.unique_ptr.get (this +ₚ at_task_runner_ProcessRunner_arg) -- :89
   let t40 : Ptr := t39
   store ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_args) t40
@@ -299,12 +301,12 @@ def task_runner.ProcessRunner.ProcessRunner_15 (outside : Outside) (through : Th
   store (((this +ₚ at_task_runner_ProcessRunner_child_stdio) +ₚ 32) +ₚ at_uv_stdio_container_s_flags) (0 : UInt32)
   zero size_of_uv_stdio_container_s_2 (((this +ₚ at_task_runner_ProcessRunner_child_stdio) +ₚ 32) +ₚ at_uv_stdio_container_s_data)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_task_runner_ProcessRunner_init_result) result'
-  std.vector_string_allocator.vector_133_114 (this +ₚ at_task_runner_ProcessRunner_command_args)
-  std.vector_string_allocator.vector_133_114 (this +ₚ at_task_runner_ProcessRunner_env_vars)
+  std.vector_string_allocator.vector_133_116 (this +ₚ at_task_runner_ProcessRunner_command_args)
+  std.vector_string_allocator.vector_133_116 (this +ₚ at_task_runner_ProcessRunner_env_vars)
   std.unique_ptr.unique_ptr_486_3 (this +ₚ at_task_runner_ProcessRunner_env)
   std.unique_ptr.unique_ptr_486_3 (this +ₚ at_task_runner_ProcessRunner_arg)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_task_runner_ProcessRunner_cwd)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_task_runner_ProcessRunner_file) (Ptr.to 18544 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_task_runner_ProcessRunner_file) (Ptr.to 18710 0)
   filesystem.path.path_406 (this +ₚ at_task_runner_ProcessRunner_package_json_path) package_json_path
   std.basic_string_char_char_traits_allocator.basic_string_1174 (this +ₚ at_task_runner_ProcessRunner_script_name) script_name
   std.basic_string_char_char_traits_allocator.basic_string_1174 (this +ₚ at_task_runner_ProcessRunner_path_env_var) path_env_var
@@ -350,7 +352,7 @@ def task_runner.ProcessRunner.Run (outside : Outside) (through : Through) (this 
     let t10 : Ptr ← uv_strerror through r
     let t11 : Ptr ← alloc 8
     store t11 t10
-    let t12 : Int32 ← outside.c.fprintf t9 (Ptr.to 18524 0) t11
+    let t12 : Int32 ← outside.c.fprintf t9 (Ptr.to 18690 0) t11
   let t13 : Ptr ← load Ptr (this +ₚ at_task_runner_ProcessRunner_loop) -- :221
   let t14 : Int32 ← uv_run outside through t13 k.UV_RUN_DEFAULT_2
 
@@ -364,7 +366,7 @@ def node.task_runner.RunTask.from_352 (outside : Outside) (through : Through) (r
   std.basic_string_view_char_char_traits.basic_string_view_312 t73 command_id
   outside.simdjson.simdjson_fallback_ondemand_object_operatorAt t72 scripts_object t73
   outside.simdjson.simdjson_simdjson_result_get_string_2 t71 t72 false
-  let t74 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_3 t71 command
+  let t74 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_4 t71 command
   let mut command_error : UInt32 := t74
   if (isTrue command_error) then
     let part_354 : Unit ← node.task_runner.RunTask.part_354 outside through result' command_id cwd package_json unnamed' path' json_parser scripts_object command_error -- :354
@@ -402,7 +404,7 @@ def node.task_runner.RunTask.from_319 (outside : Outside) (through : Through) (r
   let t50 : Ptr ← alloc size_of_simdjson_simdjson_result_object -- :333
   let t51 : Ptr ← alloc size_of_simdjson_simdjson_result_value
   let t52 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 16176 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 16342 0)
   outside.simdjson.simdjson_fallback_ondemand_object_operatorAt t51 main_object t52
   outside.simdjson.simdjson_simdjson_result_get_object t50 t51
   let t53 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_2 t50 scripts_object
@@ -414,7 +416,7 @@ def node.task_runner.RunTask.from_319 (outside : Outside) (through : Through) (r
     let t57 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t56
     let t58 : Ptr ← alloc 8
     store t58 t57
-    let t59 : Int32 ← outside.c.fprintf t55 (Ptr.to 18518 0) t58
+    let t59 : Int32 ← outside.c.fprintf t55 (Ptr.to 18684 0) t58
     std.basic_string_char_char_traits_allocator.end_basic_string t56
     let t60 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result' -- :337
     let t61 : Int32 := node.ExitCode.kGenericUserError
@@ -429,7 +431,7 @@ def node.task_runner.RunTask.from_319 (outside : Outside) (through : Through) (r
     let t63 : Ptr ← outside.c.place_of_stderr -- :345
     let t64 : Ptr ← load Ptr t63
     let t65 : Ptr ← alloc 0
-    let t66 : Int32 ← outside.c.fprintf t64 (Ptr.to 18519 0) t65
+    let t66 : Int32 ← outside.c.fprintf t64 (Ptr.to 18685 0) t65
     let t67 : Ptr ← outside.c.place_of_stderr -- :346
     let t68 : Ptr ← load Ptr t67
     node.task_runner.PrintScripts outside t68 scripts_object
@@ -459,7 +461,7 @@ def node.task_runner.RunTask (outside : Outside) (through : Through) (result' : 
     let t5 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t4
     let t6 : Ptr ← alloc 8
     store t6 t5
-    let t7 : Int32 ← outside.c.fprintf t3 (Ptr.to 18516 0) t6
+    let t7 : Int32 ← outside.c.fprintf t3 (Ptr.to 18682 0) t6
     std.basic_string_char_char_traits_allocator.end_basic_string t4
     let t8 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result' -- :290
     let t9 : Int32 := node.ExitCode.kGenericUserError
@@ -477,7 +479,7 @@ def node.task_runner.RunTask (outside : Outside) (through : Through) (result' : 
     let t14 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t13
     let t15 : Ptr ← alloc 8
     store t15 t14
-    let t16 : Int32 ← outside.c.fprintf t12 (Ptr.to 18517 0) t15
+    let t16 : Int32 ← outside.c.fprintf t12 (Ptr.to 18683 0) t15
     std.basic_string_char_char_traits_allocator.end_basic_string t13
     let t17 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result' -- :299
     let t18 : Int32 := node.ExitCode.kGenericUserError
@@ -495,14 +497,14 @@ def node.task_runner.RunTask (outside : Outside) (through : Through) (result' : 
   let t22 : Ptr ← std.get_23 unnamed'
   let path_env_var : Ptr := t22
   let json_parser : Ptr ← alloc size_of_simdjson_fallback_ondemand_parser -- :309
-  let t23 : UInt64 ← simdjson.SIMDJSON_MAXSIZE_BYTES_3
+  let t23 : UInt64 ← simdjson.SIMDJSON_MAXSIZE_BYTES_4
   outside.simdjson.simdjson_fallback_ondemand_parser_parser json_parser t23
   let document' : Ptr ← alloc size_of_simdjson_fallback_ondemand_document -- :310
   outside.simdjson.simdjson_fallback_ondemand_document_document document'
   let main_object : Ptr ← alloc size_of_simdjson_fallback_ondemand_object -- :311
   outside.simdjson.simdjson_fallback_ondemand_object_object main_object
   let t24 : Ptr ← alloc size_of_simdjson_simdjson_result_document -- :313
-  outside.simdjson.simdjson_fallback_ondemand_parser_iterate t24 json_parser raw_json
+  outside.simdjson.simdjson_fallback_ondemand_parser_iterate_2 t24 json_parser raw_json
   let t25 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get t24 document'
   if (isTrue t25) then
     let t26 : Ptr ← outside.c.place_of_stderr -- :314
@@ -512,7 +514,7 @@ def node.task_runner.RunTask (outside : Outside) (through : Through) (result' : 
     let t29 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t28
     let t30 : Ptr ← alloc 8
     store t30 t29
-    let t31 : Int32 ← outside.c.fprintf t27 (Ptr.to 11471 0) t30
+    let t31 : Int32 ← outside.c.fprintf t27 (Ptr.to 11644 0) t30
     std.basic_string_char_char_traits_allocator.end_basic_string t28
     let t32 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result' -- :315
     let t33 : Int32 := node.ExitCode.kGenericUserError

@@ -12,9 +12,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::modules::BindingData::~BindingData`, src/node_modules.h:24 -/
 def modules.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2864)
+  store this (Ptr.code 2903)
   ondemand.parser.end_parser outside through (this +ₚ at_modules_BindingData_json_parser) -- :24
   std.unordered_map.end_unordered_map_25 (this +ₚ at_modules_BindingData_package_configs)
   node.SnapshotableObject.end_SnapshotableObject outside through this

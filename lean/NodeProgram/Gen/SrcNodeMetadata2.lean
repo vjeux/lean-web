@@ -17,104 +17,106 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Metadata::Versions::pairs`, src/node_metadata.cc:184 :195 -/
 def Metadata.Versions.pairs.from_195 (result : Ptr) (slot₀ : Ptr) (t82 : Ptr) (t83 : Ptr) (t85 : Ptr) : M Unit := do
   let mut slot : Ptr := slot₀
   slot := t85
   let t86 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t83 t82
   let t87 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t87 (Ptr.to 16022 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ngtcp2)
+  std.pair_string_view_string_view.pair_158_3 t87 (Ptr.to 16188 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ngtcp2)
   let t88 : Ptr := slot
   let t89 : Ptr ← forward t88 1 32
   let t90 : Ptr := t89
   slot := t90
   let t91 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t88 t87
   let t92 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_4 t92 (Ptr.to 16023 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_nghttp3)
+  std.pair_string_view_string_view.pair_158_4 t92 (Ptr.to 16189 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_nghttp3)
   let t93 : Ptr := slot
   let t94 : Ptr ← forward t93 1 32
   let t95 : Ptr := t94
   slot := t95
   let t96 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t93 t92
   let t97 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_5 t97 (Ptr.to 16024 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_amaro)
+  std.pair_string_view_string_view.pair_158_5 t97 (Ptr.to 16190 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_amaro)
   let t98 : Ptr := slot
   let t99 : Ptr ← forward t98 1 32
   let t100 : Ptr := t99
   slot := t100
   let t101 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t98 t97
   let t102 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t102 (Ptr.to 16025 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_undici)
+  std.pair_string_view_string_view.pair_158_3 t102 (Ptr.to 16191 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_undici)
   let t103 : Ptr := slot
   let t104 : Ptr ← forward t103 1 32
   let t105 : Ptr := t104
   slot := t105
   let t106 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t103 t102
   let t107 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_5 t107 (Ptr.to 16026 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_merve)
+  std.pair_string_view_string_view.pair_158_5 t107 (Ptr.to 16192 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_merve)
   let t108 : Ptr := slot
   let t109 : Ptr ← forward t108 1 32
   let t110 : Ptr := t109
   slot := t110
   let t111 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t108 t107
   let t112 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_4 t112 (Ptr.to 16027 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_openssl)
+  std.pair_string_view_string_view.pair_158_4 t112 (Ptr.to 16193 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_openssl)
   let t113 : Ptr := slot
   let t114 : Ptr ← forward t113 1 32
   let t115 : Ptr := t114
   slot := t115
   let t116 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t113 t112
   let t117 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_4 t117 (Ptr.to 16028 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ncrypto)
+  std.pair_string_view_string_view.pair_158_4 t117 (Ptr.to 16194 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ncrypto)
   let t118 : Ptr := slot
   let t119 : Ptr ← forward t118 1 32
   let t120 : Ptr := t119
   slot := t120
   let t121 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t118 t117
   let t122 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158 t122 (Ptr.to 16029 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_cldr)
+  std.pair_string_view_string_view.pair_158 t122 (Ptr.to 16195 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_cldr)
   let t123 : Ptr := slot
   let t124 : Ptr ← forward t123 1 32
   let t125 : Ptr := t124
   slot := t125
   let t126 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t123 t122
   let t127 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_7 t127 (Ptr.to 10621 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_icu)
+  std.pair_string_view_string_view.pair_158_7 t127 (Ptr.to 10798 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_icu)
   let t128 : Ptr := slot
   let t129 : Ptr ← forward t128 1 32
   let t130 : Ptr := t129
   slot := t130
   let t131 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t128 t127
   let t132 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_2 t132 (Ptr.to 16030 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_tz)
+  std.pair_string_view_string_view.pair_158_2 t132 (Ptr.to 16196 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_tz)
   let t133 : Ptr := slot
   let t134 : Ptr ← forward t133 1 32
   let t135 : Ptr := t134
   slot := t135
   let t136 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t133 t132
   let t137 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_4 t137 (Ptr.to 16031 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_unicode)
+  std.pair_string_view_string_view.pair_158_4 t137 (Ptr.to 16197 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_unicode)
   let t138 : Ptr := slot
   let t139 : Ptr ← forward t138 1 32
   let t140 : Ptr := t139
   slot := t140
   let t141 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t138 t137
   let t142 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t142 (Ptr.to 11395 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_sqlite)
+  std.pair_string_view_string_view.pair_158_3 t142 (Ptr.to 11571 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_sqlite)
   let t143 : Ptr := slot
   let t144 : Ptr ← forward t143 1 32
   let t145 : Ptr := t144
   slot := t145
   let t146 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t143 t142
   let t147 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t147 (Ptr.to 16032 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_libffi)
+  std.pair_string_view_string_view.pair_158_3 t147 (Ptr.to 16198 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_libffi)
   let t148 : Ptr := slot
   let t149 : Ptr ← forward t148 1 32
   let t150 : Ptr := t149
   slot := t150
   let t151 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t148 t147
   let t152 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158 t152 (Ptr.to 16033 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_lief)
+  std.pair_string_view_string_view.pair_158 t152 (Ptr.to 16199 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_lief)
   let t153 : Ptr := slot
   let t154 : Ptr ← forward t153 1 32
   let t155 : Ptr := t154
@@ -122,7 +124,7 @@ def Metadata.Versions.pairs.from_195 (result : Ptr) (slot₀ : Ptr) (t82 : Ptr) 
   let t156 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t153 t152
   let t157 : Ptr ← alloc size_of_node_Metadata_Versions_pairs_Comp_ref -- :198
   let t158 : Ptr ← alloc size_of_std_identity
-  let t159 : Ptr ← ranges.sort.operatorCall_64_2 (Ptr.to 2614 0) result t157 t158
+  let t159 : Ptr ← ranges.sort.operatorCall_64_2 (Ptr.to 2618 0) result t157 t158
   return () -- :201
 
 /-- `node::Metadata::Versions::pairs`, src/node_metadata.cc:184 -/
@@ -131,119 +133,119 @@ def Metadata.Versions.pairs (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← std.array_OptionNamespaces_5.begin_213 result -- :188
   let mut slot : Ptr := t1
   let t2 : Ptr ← alloc size_of_std_pair_string_view_string_view -- :195
-  std.pair_string_view_string_view.pair_158 t2 (Ptr.to 8317 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_node)
+  std.pair_string_view_string_view.pair_158 t2 (Ptr.to 8321 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_node)
   let t3 : Ptr := slot
   let t4 : Ptr ← forward t3 1 32
   let t5 : Ptr := t4
   slot := t5
   let t6 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t3 t2
   let t7 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_2 t7 (Ptr.to 16010 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_v8)
+  std.pair_string_view_string_view.pair_158_2 t7 (Ptr.to 16176 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_v8)
   let t8 : Ptr := slot
   let t9 : Ptr ← forward t8 1 32
   let t10 : Ptr := t9
   slot := t10
   let t11 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t8 t7
   let t12 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_2 t12 (Ptr.to 16011 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_uv)
+  std.pair_string_view_string_view.pair_158_2 t12 (Ptr.to 16177 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_uv)
   let t13 : Ptr := slot
   let t14 : Ptr ← forward t13 1 32
   let t15 : Ptr := t14
   slot := t15
   let t16 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t13 t12
   let t17 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158 t17 (Ptr.to 8430 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_zlib)
+  std.pair_string_view_string_view.pair_158 t17 (Ptr.to 8434 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_zlib)
   let t18 : Ptr := slot
   let t19 : Ptr ← forward t18 1 32
   let t20 : Ptr := t19
   slot := t20
   let t21 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t18 t17
   let t22 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t22 (Ptr.to 8204 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_brotli)
+  std.pair_string_view_string_view.pair_158_3 t22 (Ptr.to 8208 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_brotli)
   let t23 : Ptr := slot
   let t24 : Ptr ← forward t23 1 32
   let t25 : Ptr := t24
   slot := t25
   let t26 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t23 t22
   let t27 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158 t27 (Ptr.to 8431 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_zstd)
+  std.pair_string_view_string_view.pair_158 t27 (Ptr.to 8435 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_zstd)
   let t28 : Ptr := slot
   let t29 : Ptr ← forward t28 1 32
   let t30 : Ptr := t29
   slot := t30
   let t31 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t28 t27
   let t32 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158 t32 (Ptr.to 16012 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ares)
+  std.pair_string_view_string_view.pair_158 t32 (Ptr.to 16178 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ares)
   let t33 : Ptr := slot
   let t34 : Ptr ← forward t33 1 32
   let t35 : Ptr := t34
   slot := t35
   let t36 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t33 t32
   let t37 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_4 t37 (Ptr.to 10616 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_modules)
+  std.pair_string_view_string_view.pair_158_4 t37 (Ptr.to 10793 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_modules)
   let t38 : Ptr := slot
   let t39 : Ptr ← forward t38 1 32
   let t40 : Ptr := t39
   slot := t40
   let t41 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t38 t37
   let t42 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_4 t42 (Ptr.to 16013 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_nghttp2)
+  std.pair_string_view_string_view.pair_158_4 t42 (Ptr.to 16179 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_nghttp2)
   let t43 : Ptr := slot
   let t44 : Ptr ← forward t43 1 32
   let t45 : Ptr := t44
   slot := t45
   let t46 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t43 t42
   let t47 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158 t47 (Ptr.to 16014 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_napi)
+  std.pair_string_view_string_view.pair_158 t47 (Ptr.to 16180 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_napi)
   let t48 : Ptr := slot
   let t49 : Ptr ← forward t48 1 32
   let t50 : Ptr := t49
   slot := t50
   let t51 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t48 t47
   let t52 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t52 (Ptr.to 16015 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_llhttp)
+  std.pair_string_view_string_view.pair_158_3 t52 (Ptr.to 16181 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_llhttp)
   let t53 : Ptr := slot
   let t54 : Ptr ← forward t53 1 32
   let t55 : Ptr := t54
   slot := t55
   let t56 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t53 t52
   let t57 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t57 (Ptr.to 16016 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_uvwasi)
+  std.pair_string_view_string_view.pair_158_3 t57 (Ptr.to 16182 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_uvwasi)
   let t58 : Ptr := slot
   let t59 : Ptr ← forward t58 1 32
   let t60 : Ptr := t59
   slot := t60
   let t61 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t58 t57
   let t62 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_5 t62 (Ptr.to 16017 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_acorn)
+  std.pair_string_view_string_view.pair_158_5 t62 (Ptr.to 16183 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_acorn)
   let t63 : Ptr := slot
   let t64 : Ptr ← forward t63 1 32
   let t65 : Ptr := t64
   slot := t65
   let t66 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t63 t62
   let t67 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_6 t67 (Ptr.to 16018 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_simdjson)
+  std.pair_string_view_string_view.pair_158_6 t67 (Ptr.to 16184 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_simdjson)
   let t68 : Ptr := slot
   let t69 : Ptr ← forward t68 1 32
   let t70 : Ptr := t69
   slot := t70
   let t71 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t68 t67
   let t72 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_4 t72 (Ptr.to 16019 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_simdutf)
+  std.pair_string_view_string_view.pair_158_4 t72 (Ptr.to 16185 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_simdutf)
   let t73 : Ptr := slot
   let t74 : Ptr ← forward t73 1 32
   let t75 : Ptr := t74
   slot := t75
   let t76 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t73 t72
   let t77 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_7 t77 (Ptr.to 16020 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ada)
+  std.pair_string_view_string_view.pair_158_7 t77 (Ptr.to 16186 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_ada)
   let t78 : Ptr := slot
   let t79 : Ptr ← forward t78 1 32
   let t80 : Ptr := t79
   slot := t80
   let t81 : Ptr ← std.pair_string_view_string_view.operatorIs_235 t78 t77
   let t82 : Ptr ← alloc size_of_std_pair_string_view_string_view
-  std.pair_string_view_string_view.pair_158_3 t82 (Ptr.to 16021 0) (((Ptr.to 16005 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_nbytes)
+  std.pair_string_view_string_view.pair_158_3 t82 (Ptr.to 16187 0) (((Ptr.to 16171 0) +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_nbytes)
   let t83 : Ptr := slot
   let t84 : Ptr ← forward t83 1 32
   let t85 : Ptr := t84
@@ -283,16 +285,16 @@ def Metadata.Versions.Versions_107 (outside : Outside) (this : Ptr) : M Unit := 
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_Metadata_Versions_sqlite)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_Metadata_Versions_libffi)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_Metadata_Versions_lief)
-  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_node) (Ptr.to 16034 0) -- :108
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_node) (Ptr.to 16200 0) -- :108
   let t2 : Ptr ← outside.v8.v8_V8_GetVersion -- :109
   let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_v8) t2
   let t4 : Ptr ← uv_version_string -- :110
   let t5 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_uv) t4
-  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_zlib) (Ptr.to 16035 0) -- :112
-  let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_ares) (Ptr.to 16036 0) -- :116
-  let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_modules) (Ptr.to 16037 0) -- :117
-  let t9 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_nghttp2) (Ptr.to 16038 0) -- :118
-  let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_napi) (Ptr.to 16039 0) -- :119
+  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_zlib) (Ptr.to 16201 0) -- :112
+  let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_ares) (Ptr.to 16202 0) -- :116
+  let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_modules) (Ptr.to 16203 0) -- :117
+  let t9 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_nghttp2) (Ptr.to 16204 0) -- :118
+  let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_Metadata_Versions_napi) (Ptr.to 16205 0) -- :119
   let t11 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :122
   let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t13 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
@@ -322,7 +324,7 @@ def Metadata.Versions.Versions_107 (outside : Outside) (this : Ptr) : M Unit := 
 def node.Metadata.Metadata_222 (outside : Outside) (this : Ptr) : M Unit := do
   Metadata.Versions.Versions_107 outside (this +ₚ at_node_Metadata_versions)
   Metadata.Release.Release_204 (this +ₚ at_node_Metadata_release)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_Metadata_arch) (Ptr.to 2671 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_Metadata_platform) (Ptr.to 16006 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_Metadata_arch) (Ptr.to 2675 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_Metadata_platform) (Ptr.to 16172 0)
 
 end NodeProgram.Gen

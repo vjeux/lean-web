@@ -37,6 +37,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SocketAddressBlockListWrap::AddSubnet`, src/node_sockaddr.cc:917 :935 -/
 def node.SocketAddressBlockListWrap.AddSubnet.from_935 (outside : Outside) (through : Through) (args : Ptr) (wrap : Ptr) (addr : Ptr) (prefix_ : Ptr) : M Unit := do
   let t31 : Ptr ← load Ptr addr -- :935
@@ -49,23 +51,23 @@ def node.SocketAddressBlockListWrap.AddSubnet.from_935 (outside : Outside) (thro
     t36 := (decide (t35 ≤ (128 : Int32)))
   let t37 : Bool := t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 17992 0)
+    let t38 : Bool ← load Bool (Ptr.to 18158 0)
     if !t38 then
-      store ((Ptr.to 17989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17990 0)
-      store ((Ptr.to 17989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17991 0)
-      store ((Ptr.to 17989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17981 0)
-      store (Ptr.to 17992 0) true
-    node.Assert outside through (Ptr.to 17989 0)
+      store ((Ptr.to 18155 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18156 0)
+      store ((Ptr.to 18155 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18157 0)
+      store ((Ptr.to 18155 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18147 0)
+      store (Ptr.to 18158 0) true
+    node.Assert outside through (Ptr.to 18155 0)
     stop (.check "line 935")
   let t39 : Int32 ← load Int32 prefix_ -- :936
   if (!(decide (t39 ≥ (0 : Int32)))) then
-    let t40 : Bool ← load Bool (Ptr.to 17996 0)
+    let t40 : Bool ← load Bool (Ptr.to 18162 0)
     if !t40 then
-      store ((Ptr.to 17993 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17994 0)
-      store ((Ptr.to 17993 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17995 0)
-      store ((Ptr.to 17993 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17981 0)
-      store (Ptr.to 17996 0) true
-    node.Assert outside through (Ptr.to 17993 0)
+      store ((Ptr.to 18159 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18160 0)
+      store ((Ptr.to 18159 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18161 0)
+      store ((Ptr.to 18159 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18147 0)
+      store (Ptr.to 18162 0) true
+    node.Assert outside through (Ptr.to 18159 0)
     stop (.check "line 936")
   let t41 : Ptr ← load Ptr wrap -- :938
   let t42 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t41 +ₚ at_node_SocketAddressBlockListWrap_blocklist)
@@ -98,26 +100,26 @@ def node.SocketAddressBlockListWrap.AddSubnet (outside : Outside) (through : Thr
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
   let t8 : Bool ← node.SocketAddressBase.HasInstance outside through env t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 17980 0)
+    let t9 : Bool ← load Bool (Ptr.to 18146 0)
     if !t9 then
-      store ((Ptr.to 17978 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17979 0)
-      store ((Ptr.to 17978 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17956 0)
-      store ((Ptr.to 17978 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17981 0)
-      store (Ptr.to 17980 0) true
-    node.Assert outside through (Ptr.to 17978 0)
+      store ((Ptr.to 18144 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18145 0)
+      store ((Ptr.to 18144 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18122 0)
+      store ((Ptr.to 18144 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18147 0)
+      store (Ptr.to 18146 0) true
+    node.Assert outside through (Ptr.to 18144 0)
     stop (.check "line 923")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :924
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsInt32 t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 17984 0)
+    let t13 : Bool ← load Bool (Ptr.to 18150 0)
     if !t13 then
-      store ((Ptr.to 17982 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17983 0)
-      store ((Ptr.to 17982 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 17982 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17981 0)
-      store (Ptr.to 17984 0) true
-    node.Assert outside through (Ptr.to 17982 0)
+      store ((Ptr.to 18148 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18149 0)
+      store ((Ptr.to 18148 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 18148 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18147 0)
+      store (Ptr.to 18150 0) true
+    node.Assert outside through (Ptr.to 18148 0)
     stop (.check "line 924")
   let addr : Ptr ← alloc 8 -- :926
   let t14 : Ptr ← alloc size_of_v8_Local_Value -- :927
@@ -149,13 +151,13 @@ def node.SocketAddressBlockListWrap.AddSubnet (outside : Outside) (through : Thr
     t28 := (decide (t27 ≤ (32 : Int32)))
   let t29 : Bool := t28
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 17988 0)
+    let t30 : Bool ← load Bool (Ptr.to 18154 0)
     if !t30 then
-      store ((Ptr.to 17985 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17986 0)
-      store ((Ptr.to 17985 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17987 0)
-      store ((Ptr.to 17985 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17981 0)
-      store (Ptr.to 17988 0) true
-    node.Assert outside through (Ptr.to 17985 0)
+      store ((Ptr.to 18151 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18152 0)
+      store ((Ptr.to 18151 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18153 0)
+      store ((Ptr.to 18151 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18147 0)
+      store (Ptr.to 18154 0) true
+    node.Assert outside through (Ptr.to 18151 0)
     stop (.check "line 934")
   let from_935 : Unit ← node.SocketAddressBlockListWrap.AddSubnet.from_935 outside through args wrap addr prefix_ -- :935
   return from_935
@@ -165,10 +167,10 @@ def node.SocketAddressBlockList.AddSocketAddressRange (outside : Outside) (throu
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :584
   MutexBase.ScopedLock.ScopedLock_297_2 outside lock (this +ₚ at_node_SocketAddressBlockList_mutex)
   let rule' : Ptr ← alloc size_of_std_unique_ptr_Rule_default_delete -- :585
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_141
-  std.make_unique_128 t1 start end_'
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_146
+  std.make_unique_132 t1 start end_'
   std.unique_ptr_Rule_default_delete.unique_ptr_229 through rule' t1
-  std.unique_ptr.end_unique_ptr_191 through t1
+  std.unique_ptr.end_unique_ptr_194 through t1
   let t2 : Ptr ← std.list_unique_ptr_allocator.emplace_front_2 through (this +ₚ at_node_SocketAddressBlockList_rules) rule' -- :587
   std.unique_ptr_Rule_default_delete.end_unique_ptr through rule'
   MutexBase.ScopedLock.end_ScopedLock_2 outside lock
@@ -192,25 +194,25 @@ def node.SocketAddressBlockListWrap.AddRange (outside : Outside) (through : Thro
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
   let t8 : Bool ← node.SocketAddressBase.HasInstance outside through env t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 17999 0)
+    let t9 : Bool ← load Bool (Ptr.to 18165 0)
     if !t9 then
-      store ((Ptr.to 17997 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17998 0)
-      store ((Ptr.to 17997 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17956 0)
-      store ((Ptr.to 17997 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18000 0)
-      store (Ptr.to 17999 0) true
-    node.Assert outside through (Ptr.to 17997 0)
+      store ((Ptr.to 18163 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18164 0)
+      store ((Ptr.to 18163 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18122 0)
+      store ((Ptr.to 18163 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18166 0)
+      store (Ptr.to 18165 0) true
+    node.Assert outside through (Ptr.to 18163 0)
     stop (.check "line 899")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :900
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
   let t11 : Bool ← node.SocketAddressBase.HasInstance outside through env t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 18003 0)
+    let t12 : Bool ← load Bool (Ptr.to 18169 0)
     if !t12 then
-      store ((Ptr.to 18001 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18002 0)
-      store ((Ptr.to 18001 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17972 0)
-      store ((Ptr.to 18001 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18000 0)
-      store (Ptr.to 18003 0) true
-    node.Assert outside through (Ptr.to 18001 0)
+      store ((Ptr.to 18167 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18168 0)
+      store ((Ptr.to 18167 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18138 0)
+      store ((Ptr.to 18167 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18166 0)
+      store (Ptr.to 18169 0) true
+    node.Assert outside through (Ptr.to 18167 0)
     stop (.check "line 900")
   let start_addr : Ptr ← alloc 8 -- :902
   let end_addr : Ptr ← alloc 8 -- :903
@@ -282,13 +284,13 @@ def node.SocketAddressBlockListWrap.AddAddresses.loop_880 (outside : Outside) (t
     v8.Local_Value.Local_360_2 t18 item
     let t19 : Bool ← node.SocketAddressBase.HasInstance outside through env t18
     if (!t19) then
-      let t20 : Bool ← load Bool (Ptr.to 18011 0)
+      let t20 : Bool ← load Bool (Ptr.to 18177 0)
       if !t20 then
-        store ((Ptr.to 18008 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18009 0)
-        store ((Ptr.to 18008 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18010 0)
-        store ((Ptr.to 18008 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18007 0)
-        store (Ptr.to 18011 0) true
-      node.Assert outside through (Ptr.to 18008 0)
+        store ((Ptr.to 18174 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18175 0)
+        store ((Ptr.to 18174 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18176 0)
+        store ((Ptr.to 18174 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18173 0)
+        store (Ptr.to 18177 0) true
+      node.Assert outside through (Ptr.to 18174 0)
       stop (.check "line 883")
     let addr : Ptr ← alloc 8 -- :884
     let t21 : Ptr ← alloc size_of_v8_Local_Value -- :885
@@ -372,7 +374,7 @@ def node.SocketAddressBlockList.AddSocketAddressImpl (outside : Outside) (throug
     let mapped : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :515
     let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.SocketAddress.address outside through t7 address
-    std.operatorPlus_4 mapped (Ptr.to 18032 0) t7
+    std.operatorPlus_4 mapped (Ptr.to 18198 0) t7
     std.basic_string_char_char_traits_allocator.end_basic_string t7
     let ipv6 : Ptr ← alloc size_of_node_SocketAddress -- :516
     node.SocketAddress.SocketAddress_84 ipv6
@@ -431,13 +433,13 @@ def node.SocketAddressBlockListWrap.AddAddresses (outside : Outside) (through : 
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsArray t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 18006 0)
+    let t10 : Bool ← load Bool (Ptr.to 18172 0)
     if !t10 then
-      store ((Ptr.to 18004 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18005 0)
-      store ((Ptr.to 18004 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1873 0)
-      store ((Ptr.to 18004 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18007 0)
-      store (Ptr.to 18006 0) true
-    node.Assert outside through (Ptr.to 18004 0)
+      store ((Ptr.to 18170 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18171 0)
+      store ((Ptr.to 18170 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1877 0)
+      store ((Ptr.to 18170 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18173 0)
+      store (Ptr.to 18172 0) true
+    node.Assert outside through (Ptr.to 18170 0)
     stop (.check "line 873")
   let arr : Ptr ← alloc size_of_v8_Local_Array -- :874
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -491,13 +493,13 @@ def node.SocketAddressBlockListWrap.AddAddress (outside : Outside) (through : Th
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
   let t8 : Bool ← node.SocketAddressBase.HasInstance outside through env t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 18014 0)
+    let t9 : Bool ← load Bool (Ptr.to 18180 0)
     if !t9 then
-      store ((Ptr.to 18012 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18013 0)
-      store ((Ptr.to 18012 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17956 0)
-      store ((Ptr.to 18012 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18015 0)
-      store (Ptr.to 18014 0) true
-    node.Assert outside through (Ptr.to 18012 0)
+      store ((Ptr.to 18178 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18179 0)
+      store ((Ptr.to 18178 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18122 0)
+      store ((Ptr.to 18178 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18181 0)
+      store (Ptr.to 18180 0) true
+    node.Assert outside through (Ptr.to 18178 0)
     stop (.check "line 858")
   let addr : Ptr ← alloc 8 -- :859
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :860
@@ -522,13 +524,13 @@ def node.SocketAddressBlockListWrap.AddAddress (outside : Outside) (through : Th
 def node.SocketAddressBlockListWrap.New_846 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :847
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 18018 0)
+    let t2 : Bool ← load Bool (Ptr.to 18184 0)
     if !t2 then
-      store ((Ptr.to 18016 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18017 0)
-      store ((Ptr.to 18016 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 18016 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18019 0)
-      store (Ptr.to 18018 0) true
-    node.Assert outside through (Ptr.to 18016 0)
+      store ((Ptr.to 18182 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18183 0)
+      store ((Ptr.to 18182 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 18182 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18185 0)
+      store (Ptr.to 18184 0) true
+    node.Assert outside through (Ptr.to 18182 0)
     stop (.check "line 847")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :848
   let mut env : Ptr := t3
@@ -543,17 +545,17 @@ def node.SocketAddressBlockListWrap.New_846 (outside : Outside) (through : Throu
 /-- `node::SocketAddressBlockList::MemoryInfo`, src/node_sockaddr.cc:789 -/
 def node.SocketAddressBlockList.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_26 outside through tracker' (Ptr.to 18026 0) (this +ₚ at_node_SocketAddressBlockList_rules) Ptr.null Ptr.null true -- :790
+  node.MemoryTracker.TrackField_169_26 outside through tracker' (Ptr.to 18192 0) (this +ₚ at_node_SocketAddressBlockList_rules) Ptr.null Ptr.null true -- :790
   let t1 : UInt64 ← std.unordered_map.size (this +ₚ at_node_SocketAddressBlockList_address_rules) -- :791
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 18027 0) (t1 * (136 : UInt64)) Ptr.null
-  node.MemoryTracker.TrackField_169_25 outside through tracker' (Ptr.to 18028 0) (this +ₚ at_node_SocketAddressBlockList_subnet_rules) Ptr.null Ptr.null true -- :793
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 18193 0) (t1 * (136 : UInt64)) Ptr.null
+  node.MemoryTracker.TrackField_169_25 outside through tracker' (Ptr.to 18194 0) (this +ₚ at_node_SocketAddressBlockList_subnet_rules) Ptr.null Ptr.null true -- :793
 
 /-- `node::SocketAddressBlockList::SocketAddressMaskRule::ToString`, src/node_sockaddr.cc:740 -/
 def SocketAddressBlockList.SocketAddressMaskRule.ToString (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18030 0) -- :741
+  std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18196 0) -- :741
   let t1 : Int32 ← node.SocketAddress.family (this +ₚ at_SocketAddressBlockList_SocketAddressMaskRule_network) -- :742
-  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (if (t1 == (2 : Int32)) then (Ptr.to 8283 0) else (Ptr.to 8284 0))
-  let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 6623 0) -- :743
+  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (if (t1 == (2 : Int32)) then (Ptr.to 8287 0) else (Ptr.to 8288 0))
+  let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 6627 0) -- :743
   let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :744
   node.SocketAddress.address outside through t5 (this +ₚ at_SocketAddressBlockList_SocketAddressMaskRule_network)
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t5
@@ -570,15 +572,15 @@ def SocketAddressBlockList.SocketAddressMaskRule.ToString (outside : Outside) (t
 
 /-- `node::SocketAddressBlockList::SocketAddressRangeRule::ToString`, src/node_sockaddr.cc:725 -/
 def SocketAddressBlockList.SocketAddressRangeRule.ToString (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18031 0) -- :726
+  std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18197 0) -- :726
   let t1 : Int32 ← node.SocketAddress.family (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_start) -- :727
-  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (if (t1 == (2 : Int32)) then (Ptr.to 8283 0) else (Ptr.to 8284 0))
-  let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 6623 0) -- :728
+  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (if (t1 == (2 : Int32)) then (Ptr.to 8287 0) else (Ptr.to 8288 0))
+  let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 6627 0) -- :728
   let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :729
   node.SocketAddress.address outside through t5 (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_start)
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t5
   std.basic_string_char_char_traits_allocator.end_basic_string t5
-  let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 7765 0) -- :730
+  let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 7769 0) -- :730
   let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :731
   node.SocketAddress.address outside through t8 (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_end)
   let t9 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t8

@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_fs_req_cleanup`, deps/uv/src/unix/fs.c:2239 -/
 def uv_fs_req_cleanup (outside : Outside) (through : Through) (req : Ptr) : M Unit := do
   let mut req' : Ptr := req

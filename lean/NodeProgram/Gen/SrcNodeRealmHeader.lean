@@ -14,15 +14,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcWrapperList::CppgcWrapperList`, src/node_realm.h:50 -/
 def node.CppgcWrapperList.CppgcWrapperList_50 (this : Ptr) : M Unit := do
   node.ListHead.ListHead_272_4 this
   node.MemoryRetainer.MemoryRetainer_123 (this +ₚ 16)
-  store (this +ₚ 16) (Ptr.code 2521)
+  store (this +ₚ 16) (Ptr.code 2554)
 
 /-- `node::CppgcWrapperList::~CppgcWrapperList`, src/node_realm.h:50 -/
 def node.CppgcWrapperList.end_CppgcWrapperList (this : Ptr) : M Unit := do
-  store (this +ₚ 16) (Ptr.code 2521)
+  store (this +ₚ 16) (Ptr.code 2554)
   node.MemoryRetainer.end_MemoryRetainer (this +ₚ 16) -- :50
   node.ListHead.end_ListHead_2 this
 
@@ -32,11 +34,11 @@ def node.CppgcWrapperList.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::CppgcWrapperList::MemoryInfoName`, src/node_realm.h:57 -/
 def node.CppgcWrapperList.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2907 0) -- :57
+  return (Ptr.to 2911 0) -- :57
 
 /-- `node::RealmSerializeInfo::RealmSerializeInfo`, src/node_realm.h:16 -/
 def node.RealmSerializeInfo.RealmSerializeInfo_16 (this : Ptr) : M Unit := do
-  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_RealmSerializeInfo_builtins)
+  std.vector_string_allocator.vector_133_65 (this +ₚ at_node_RealmSerializeInfo_builtins)
   std.vector_PropInfo_allocator.vector_133 (this +ₚ at_node_RealmSerializeInfo_persistent_values)
   std.vector_PropInfo_allocator.vector_133 (this +ₚ at_node_RealmSerializeInfo_native_objects)
 
@@ -44,7 +46,7 @@ def node.RealmSerializeInfo.RealmSerializeInfo_16 (this : Ptr) : M Unit := do
 def node.RealmSerializeInfo.end_RealmSerializeInfo (this : Ptr) : M Unit := do
   std.vector_PropInfo_allocator.end_vector (this +ₚ at_node_RealmSerializeInfo_native_objects) -- :16
   std.vector_PropInfo_allocator.end_vector (this +ₚ at_node_RealmSerializeInfo_persistent_values)
-  std.vector_string_allocator.end_vector_107 (this +ₚ at_node_RealmSerializeInfo_builtins)
+  std.vector_string_allocator.end_vector_109 (this +ₚ at_node_RealmSerializeInfo_builtins)
 
 /-- `node::PrincipalRealm::SelfSize`, src/node_realm.h:212 -/
 def node.PrincipalRealm.SelfSize (this : Ptr) : M UInt64 := do
@@ -52,6 +54,6 @@ def node.PrincipalRealm.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::PrincipalRealm::MemoryInfoName`, src/node_realm.h:211 -/
 def node.PrincipalRealm.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17622 0) -- :211
+  return (Ptr.to 17788 0) -- :211
 
 end NodeProgram.Gen

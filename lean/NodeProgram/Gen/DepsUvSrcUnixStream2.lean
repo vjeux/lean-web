@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__stream_close`, deps/uv/src/unix/stream.c:1515 :1560 -/
 def uv__stream_close.loop_1560 (outside : Outside) (i₀ : UInt32) (queued_fds : Ptr) : M UInt32 := do
   let mut i : UInt32 := i₀

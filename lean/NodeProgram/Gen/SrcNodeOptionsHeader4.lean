@@ -11,16 +11,18 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::options_parser::OptionsParser::~OptionsParser`, src/node_options.h:554 -/
 def options_parser.OptionsParser_EnvironmentOptions.end_OptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2877)
+  store this (Ptr.code 2916)
   std.unordered_multimap.end_unordered_multimap_5 through (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_implications) -- :554
   std.unordered_map.end_unordered_map_28 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_aliases)
   std.unordered_map.end_unordered_map_31 through (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options)
 
 /-- `node::options_parser::OptionsParser::~OptionsParser`, src/node_options.h:554 -/
 def options_parser.OptionsParser_DebugOptions.end_OptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2879)
+  store this (Ptr.code 2918)
   std.unordered_multimap.end_unordered_multimap_6 through (this +ₚ at_options_parser_OptionsParser_DebugOptions_implications) -- :554
   std.unordered_map.end_unordered_map_28 (this +ₚ at_options_parser_OptionsParser_DebugOptions_aliases)
   std.unordered_map.end_unordered_map_32 through (this +ₚ at_options_parser_OptionsParser_DebugOptions_options)

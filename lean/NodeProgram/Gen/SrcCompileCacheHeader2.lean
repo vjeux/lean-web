@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CompileCacheEnableResult::~CompileCacheEnableResult`, src/compile_cache.h:57 -/
 def node.CompileCacheEnableResult.end_CompileCacheEnableResult (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_CompileCacheEnableResult_message) -- :57

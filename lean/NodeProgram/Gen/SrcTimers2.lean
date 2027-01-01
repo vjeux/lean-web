@@ -15,9 +15,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_timers`, src/timers.cc:195 -/
 def register_timers : M Unit := do
-  node.node_module_register (Ptr.to 21929 0) -- :195
+  node.node_module_register (Ptr.to 22093 0) -- :195
 
 /-- `node::timers::BindingData::BindingData`, src/timers.cc:95 -/
 def timers.BindingData.BindingData_95 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (object : Ptr) : M Unit := do
@@ -26,7 +28,7 @@ def timers.BindingData.BindingData_95 (outside : Outside) (through : Through) (t
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt8 ← timers.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 3025)
+  store this (Ptr.code 3064)
 
 /-- `node::timers::BindingData::ScheduleTimerImpl`, src/timers.cc:61 -/
 def timers.BindingData.ScheduleTimerImpl (through : Through) (data' : Ptr) (duration' : Int64) : M Unit := do

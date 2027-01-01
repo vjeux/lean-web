@@ -8,7 +8,7 @@ use std::process::{Child, ChildStdout, Command, Output, Stdio};
 
 use anyhow::{Context, Result, ensure};
 
-use crate::config::{FFI, FOR_C, FOR_NODE, HEADERS, LIBRARIES, Library};
+use crate::config::{FFI, FOR_C, FOR_NODE, HEADERS, LIBRARIES, Library, PROTOCOL};
 
 /// The name of the package in `external.toml`.
 pub const PACKAGE: &str = "zig";
@@ -89,7 +89,9 @@ impl Clang {
         let from = self.source.join("deps/libffi/include/ffi.h.in");
         let text = std::fs::read_to_string(&from).with_context(|| format!("reading {}", from.display()))?;
         let text = FFI.iter().fold(text, |text, (name, value)| text.replace(name, value));
-        std::fs::create_dir_all(self.made())?;
+        let protocol = self.made().join(PROTOCOL.0);
+        std::fs::create_dir_all(protocol.parent().context("a directory")?)?;
+        std::fs::write(&protocol, PROTOCOL.1).context("writing Protocol.h")?;
         std::fs::write(self.made().join("ffi.h"), text).context("writing ffi.h")
     }
 

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::file_status::~file_status`, __filesystem/file_status.h:35 -/
 def filesystem.file_status.end_file_status (this : Ptr) : M Unit := do
   Std.PathOf.finishStatus this

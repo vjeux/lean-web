@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::DumpJavaScriptBacktrace`, src/debug_utils.cc:329 -/
 def node.DumpJavaScriptBacktrace (outside : Outside) (through : Through) (fp : Ptr) : M Unit := do
   let mut fp' : Ptr := fp
@@ -44,7 +46,7 @@ def node.DumpJavaScriptBacktrace (outside : Outside) (through : Through) (fp : P
   if t8 then
     return () -- :338
   let t9 : Ptr ← alloc 0 -- :341
-  let t10 : Int32 ← outside.c.fprintf fp' (Ptr.to 7296 0) t9
+  let t10 : Int32 ← outside.c.fprintf fp' (Ptr.to 7300 0) t9
   let t11 : Ptr ← alloc size_of_v8_Local_StackTrace -- :342
   v8.Local_StackTrace.Local_360 t11 stack'
   node.PrintStackTrace outside through isolate t11 node.StackTracePrefix.kNumber
@@ -70,7 +72,7 @@ def node.DumpNativeBacktrace.loop_322 (outside : Outside) (through : Through) (f
     store t11 i
     store (t11 +ₚ 8) frame
     store (t11 +ₚ 16) t10
-    let t12 : Int32 ← outside.c.fprintf fp' (Ptr.to 7298 0) t11
+    let t12 : Int32 ← outside.c.fprintf fp' (Ptr.to 7302 0) t11
     std.basic_string_char_char_traits_allocator.end_basic_string t9
     NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo s
     let t13 : Int32 ← add i (1 : Int32)
@@ -90,7 +92,7 @@ def node.NativeSymbolDebuggingContext.New (outside : Outside) (through : Through
 def node.DumpNativeBacktrace (outside : Outside) (through : Through) (fp : Ptr) : M Unit := do
   let mut fp' : Ptr := fp
   let t1 : Ptr ← alloc 0 -- :318
-  let t2 : Int32 ← outside.c.fprintf fp' (Ptr.to 7297 0) t1
+  let t2 : Int32 ← outside.c.fprintf fp' (Ptr.to 7301 0) t1
   let sym_ctx : Ptr ← alloc size_of_std_unique_ptr_78 -- :319
   node.NativeSymbolDebuggingContext.New outside through sym_ctx
   let frames : Ptr ← alloc 2048 -- :320
@@ -121,8 +123,8 @@ def node.PrintLibuvHandleInformation.operatorCall (outside : Outside) (through :
   let t9 : Ptr ← alloc 24
   store t9 handle'2
   store (t9 +ₚ 8) t6
-  store (t9 +ₚ 16) (if (isTrue t7) then (Ptr.to 7285 0) else (Ptr.to 214 0))
-  let t10 : Int32 ← outside.c.fprintf stream (Ptr.to 7284 0) t9
+  store (t9 +ₚ 16) (if (isTrue t7) then (Ptr.to 7289 0) else (Ptr.to 214 0))
+  let t10 : Int32 ← outside.c.fprintf stream (Ptr.to 7288 0) t9
   let t11 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_close_cb) -- :376
   let mut close_cb : Ptr := t11
   let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :377
@@ -133,7 +135,7 @@ def node.PrintLibuvHandleInformation.operatorCall (outside : Outside) (through :
   let t15 : Ptr ← alloc 16
   store t15 close_cb
   store (t15 +ₚ 8) t14
-  let t16 : Int32 ← outside.c.fprintf stream (Ptr.to 7286 0) t15
+  let t16 : Int32 ← outside.c.fprintf stream (Ptr.to 7290 0) t15
   std.basic_string_char_char_traits_allocator.end_basic_string t12
   NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo t13
   let t17 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data) -- :380
@@ -146,7 +148,7 @@ def node.PrintLibuvHandleInformation.operatorCall (outside : Outside) (through :
   let t22 : Ptr ← alloc 16
   store t22 t17
   store (t22 +ₚ 8) t21
-  let t23 : Int32 ← outside.c.fprintf stream (Ptr.to 7287 0) t22
+  let t23 : Int32 ← outside.c.fprintf stream (Ptr.to 7291 0) t22
   std.basic_string_char_char_traits_allocator.end_basic_string t18
   NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo t19
   let mut first_field : Ptr := Ptr.null -- :386
@@ -166,7 +168,7 @@ def node.PrintLibuvHandleInformation.operatorCall (outside : Outside) (through :
     let t32 : Ptr ← alloc 16
     store t32 first_field
     store (t32 +ₚ 8) t31
-    let t33 : Int32 ← outside.c.fprintf stream (Ptr.to 7288 0) t32
+    let t33 : Int32 ← outside.c.fprintf stream (Ptr.to 7292 0) t32
     std.basic_string_char_char_traits_allocator.end_basic_string t29
     NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo t30
 
@@ -185,7 +187,7 @@ def node.PrintLibuvHandleInformation (outside : Outside) (through : Through) (lo
   store (info +ₚ at_PrintLibuvHandleInformation_Info_num_handles) (cast UInt64 (0 : Int32))
   let t1 : Ptr ← alloc 8 -- :365
   store t1 loop'
-  let t2 : Int32 ← outside.c.fprintf stream' (Ptr.to 7289 0) t1
+  let t2 : Int32 ← outside.c.fprintf stream' (Ptr.to 7293 0) t1
   let t3 : Ptr ← alloc size_of_node_PrintLibuvHandleInformation -- :367
   let t4 : Ptr ← node.PrintLibuvHandleInformation.operator_void_CallStarCalluv_handle_s_Star__void_Star t3
   uv_walk through loop' t4 info
@@ -193,7 +195,7 @@ def node.PrintLibuvHandleInformation (outside : Outside) (through : Through) (lo
   let t6 : Ptr ← alloc 16
   store t6 loop'
   store (t6 +ₚ 8) t5
-  let t7 : Int32 ← outside.c.fprintf stream' (Ptr.to 7290 0) t6
+  let t7 : Int32 ← outside.c.fprintf stream' (Ptr.to 7294 0) t6
   PrintLibuvHandleInformation.Info.end_Info through info
 
 end NodeProgram.Gen

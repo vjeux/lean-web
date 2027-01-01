@@ -113,7 +113,7 @@ pub fn module(tree: impl Read, calls: &str, name: &str) -> Result<(String, BTree
     let functions: String =
         lean::modules(all, |_| String::new(), usize::MAX).into_iter().map(|(_, _, text)| text).collect();
     let mut out = format!(
-        "import Node.Cpp.Std.All\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace {name}\n\nopen Node.Cpp\n\n{sizes}{tables}{variables}{numbers}{before}{functions}{behind}"
+        "import Node.Cpp.Std.All\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace {name}\n\n{ALONE}{sizes}{tables}{variables}{numbers}{before}{functions}{behind}"
     );
     writeln!(out, "/-- What is done before `main`. -/\ndef begin : M Unit := do")?;
     begun.iter().for_each(|(_, f)| writeln!(out, "  {f}{}", asks.given(f)).unwrap());
@@ -128,6 +128,9 @@ pub fn module(tree: impl Read, calls: &str, name: &str) -> Result<(String, BTree
     writeln!(out, "\nend {name}")?;
     Ok((out, l.refused))
 }
+
+/// What a test opens: nothing is around its program.
+const ALONE: &str = "open Node.Cpp\n\nlocal instance : Surroundings := alone\n\n";
 
 /// The files of `tests/forms` that ask nothing of C++'s library but what every file has.
 const TESTS: &[&str] =
@@ -158,10 +161,11 @@ pub fn joined<T: Read>(programs: &Path, tree: impl Fn(&Path) -> Result<T> + Sync
         if let Some((of, why)) = parts.iter().flat_map(|part| &part.refused).next() {
             bail!("{name}: `{of}` is not read whole: {why}");
         }
-        let whole = super::linked::link(parts, |name| {
+        let owner = |name: &str| {
             ensure!(refused.contains(name), "`{name}` is in none of its files");
             Ok(Whose::Refused)
-        })?;
+        };
+        let whole = super::linked::link(parts, owner, &[], &[])?;
         // Only a call through a pointer can lead elsewhere, and there is nobody here that a pointer could be from.
         let mut others = Vec::new();
         for ((_, name), of) in &whole.outside {
@@ -175,7 +179,7 @@ pub fn joined<T: Read>(programs: &Path, tree: impl Fn(&Path) -> Result<T> + Sync
         let title = format!("Joined{}{}", name[..1].to_uppercase(), &name[1..]);
         let text = whole.in_one(&calls)?;
         let module = format!(
-            "import Node.Cpp.Std.All\n\n/-! `crates/node-source/tests/joined/{name}`, two files as one program, as `cargo run -p node-source -- forms` makes it: change these files or the calls, and run this. -/\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace Node.Cpp.Forms.{title}Test\n\nopen Node.Cpp\n\n{text}\n/-- What a call through a pointer does that leads to none of the program's own functions. -/\ndef others : Outside := {others}\n\n/-- spec 021 FR25: each call gives what the program gives that g++ makes of the two files. -/\ndef are_as_compiled : Bool := (calls others).all fun (_, call, wanted) => given variables (begin_ others) call == wanted\n\n#guard are_as_compiled\n\nend Node.Cpp.Forms.{title}Test\n"
+            "import Node.Cpp.Std.All\n\n/-! `crates/node-source/tests/joined/{name}`, two files as one program, as `cargo run -p node-source -- forms` makes it: change these files or the calls, and run this. -/\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace Node.Cpp.Forms.{title}Test\n\n{ALONE}{text}\n/-- What a call through a pointer does that leads to none of the program's own functions. -/\ndef others : Outside := {others}\n\n/-- spec 021 FR25: each call gives what the program gives that g++ makes of the two files. -/\ndef are_as_compiled : Bool := (calls others).all fun (_, call, wanted) => given variables (begin_ others) call == wanted\n\n#guard are_as_compiled\n\nend Node.Cpp.Forms.{title}Test\n"
         );
         Ok((format!("{title}Test.lean"), module))
     };

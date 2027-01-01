@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ProcessTitleSetter`, src/node_process_object.cc:41 -/
 def node.ProcessTitleSetter (outside : Outside) (through : Through) (property' : Ptr) (value : Ptr) (info : Ptr) : M Unit := do
   let title : Ptr ← alloc size_of_node_Utf8Value -- :44
@@ -27,28 +29,28 @@ def node.ProcessTitleSetter (outside : Outside) (through : Through) (property' :
   let t2 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t2 value
   node.Utf8Value.Utf8Value_141 outside through title t1 t2
-  let t3 : Bool ← load Bool (Ptr.to 17374 0) -- :45
+  let t3 : Bool ← load Bool (Ptr.to 17540 0) -- :45
   if !t3 then
-    std.atomic_long.atomic_241 (Ptr.to 17373 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17374 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17539 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17540 0) true
   let mut trace_event_unique_category_group_enabled46 : Ptr := (default : Ptr)
   let t4 : UInt32 ← std.memory_order_seq_cst_40
-  let t5 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17373 0) t4
+  let t5 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17539 0) t4
   let t6 : Ptr := (pointerOf (cast UInt64 t5))
   trace_event_unique_category_group_enabled46 := t6
   if (!(trace_event_unique_category_group_enabled46 != Ptr.null)) then
-    let t7 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17168 0)
+    let t7 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17334 0)
     let t8 : Ptr := t7
     trace_event_unique_category_group_enabled46 := t8
     let t9 : UInt64 ← numberOf trace_event_unique_category_group_enabled46
     let t10 : UInt32 ← std.memory_order_seq_cst_40
-    std.atomic_base_long_0.store__57 (Ptr.to 17373 0) (cast Int64 t9) t10
+    std.atomic_base_long_0.store__57 (Ptr.to 17539 0) (cast Int64 t9) t10
   let t11 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled46
   if (isTrue ((cast Int32 t11) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t12 : Ptr ← alloc size_of_node_tracing_TraceStringWithCopy
     let t13 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 title
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t12 t13
-    node.tracing.AddMetadataEvent_3 outside through trace_event_unique_category_group_enabled46 (Ptr.to 17375 0) (Ptr.to 2074 0) t12
+    node.tracing.AddMetadataEvent_3 outside through trace_event_unique_category_group_enabled46 (Ptr.to 17541 0) (Ptr.to 2078 0) t12
   let t14 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 title -- :47
   let t15 : Int32 ← uv_set_process_title outside t14
   node.Utf8Value.end_Utf8Value title

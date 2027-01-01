@@ -31,6 +31,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::DHBitsTraits::AdditionalConfig`, src/crypto/crypto_dh.cc:470 -/
 def crypto.DHBitsTraits.AdditionalConfig (outside : Outside) (through : Through) (result : Ptr) (mode : UInt32) (args : Ptr) (offset : UInt32) (params : Ptr) : M Unit := do
   let mut mode' : UInt32 := mode
@@ -79,13 +81,13 @@ def crypto.unnamed.SetPrivateKey (outside : Outside) (through : Through) (args :
   let dh : Ptr := t8
   let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :352
   if (!(t9 == (1 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 4151 0)
+    let t10 : Bool ← load Bool (Ptr.to 4155 0)
     if !t10 then
-      store ((Ptr.to 4149 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4150 0)
-      store ((Ptr.to 4149 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 4149 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4152 0)
-      store (Ptr.to 4151 0) true
-    node.Assert outside through (Ptr.to 4149 0)
+      store ((Ptr.to 4153 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4154 0)
+      store ((Ptr.to 4153 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 4153 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4156 0)
+      store (Ptr.to 4155 0) true
+    node.Assert outside through (Ptr.to 4153 0)
     stop (.check "line 352")
   let buf : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_unsigned_char -- :353
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -94,7 +96,7 @@ def crypto.unnamed.SetPrivateKey (outside : Outside) (through : Through) (args :
   let t12 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 buf -- :354
   if (!t12) then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 4153 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 4157 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t13
     return ()
   let num : Ptr ← alloc size_of_ncrypto_BignumPointer -- :356
@@ -109,7 +111,7 @@ def crypto.unnamed.SetPrivateKey (outside : Outside) (through : Through) (args :
   let t19 : Bool := t18
   if t19 then
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :358
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 4154 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 4158 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t20
     ncrypto.BignumPointer.end_BignumPointer through num
     return ()
@@ -135,13 +137,13 @@ def crypto.unnamed.SetPublicKey (outside : Outside) (through : Through) (args : 
   let dh : Ptr := t8
   let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :338
   if (!(t9 == (1 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 4157 0)
+    let t10 : Bool ← load Bool (Ptr.to 4161 0)
     if !t10 then
-      store ((Ptr.to 4155 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4156 0)
-      store ((Ptr.to 4155 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 4155 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4158 0)
-      store (Ptr.to 4157 0) true
-    node.Assert outside through (Ptr.to 4155 0)
+      store ((Ptr.to 4159 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4160 0)
+      store ((Ptr.to 4159 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 4159 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4162 0)
+      store (Ptr.to 4161 0) true
+    node.Assert outside through (Ptr.to 4159 0)
     stop (.check "line 338")
   let buf : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_unsigned_char -- :339
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -150,7 +152,7 @@ def crypto.unnamed.SetPublicKey (outside : Outside) (through : Through) (args : 
   let t12 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 buf -- :340
   if (!t12) then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 4153 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 4157 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t13
     return ()
   let num : Ptr ← alloc size_of_ncrypto_BignumPointer -- :342
@@ -165,7 +167,7 @@ def crypto.unnamed.SetPublicKey (outside : Outside) (through : Through) (args : 
   let t19 : Bool := t18
   if t19 then
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :344
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 4159 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 4163 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t20
     ncrypto.BignumPointer.end_BignumPointer through num
     return ()
@@ -194,7 +196,7 @@ def crypto.unnamed.GetPublicKey (outside : Outside) (through : Through) (args : 
   let t9 : Bool ← ncrypto.DataPointer.operator_bool dp -- :268
   if (!t9) then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :269
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 4171 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 4175 0)
     node.THROW_ERR_CRYPTO_INVALID_STATE_3 outside through env t10
     ncrypto.DataPointer.end_DataPointer outside dp
     return ()
@@ -223,7 +225,7 @@ def crypto.unnamed.New.part_173 (outside : Outside) (through : Through) (args : 
   if (decide (generator' < (2 : Int32))) then -- :174
     crypto.unnamed.PutDhError outside (101 : Int32) -- :175
     let t40 : UInt64 ← outside.openssl.ERR_get_error -- :176
-    node.crypto.ThrowCryptoError outside through env t40 (Ptr.to 4178 0)
+    node.crypto.ThrowCryptoError outside through env t40 (Ptr.to 4182 0)
     ncrypto.BignumPointer.end_BignumPointer through bn_g
     ncrypto.BignumPointer.end_BignumPointer through bn_p
     return some ()
@@ -235,7 +237,7 @@ def crypto.unnamed.New.part_173 (outside : Outside) (through : Through) (args : 
   if (!t43) then
     crypto.unnamed.PutDhError outside (101 : Int32) -- :180
     let t44 : UInt64 ← outside.openssl.ERR_get_error -- :181
-    node.crypto.ThrowCryptoError outside through env t44 (Ptr.to 4178 0)
+    node.crypto.ThrowCryptoError outside through env t44 (Ptr.to 4182 0)
     ncrypto.BignumPointer.end_BignumPointer through bn_g
     ncrypto.BignumPointer.end_BignumPointer through bn_p
     return some ()
@@ -250,7 +252,7 @@ def crypto.unnamed.New.part_183 (outside : Outside) (through : Through) (args : 
   let t46 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 arg1 -- :185
   if (!t46) then
     let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 4181 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 4185 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t47
     ncrypto.BignumPointer.end_BignumPointer through bn_g
     ncrypto.BignumPointer.end_BignumPointer through bn_p
@@ -265,7 +267,7 @@ def crypto.unnamed.New.part_183 (outside : Outside) (through : Through) (args : 
   if (!t52) then
     crypto.unnamed.PutDhError outside (101 : Int32) -- :189
     let t53 : UInt64 ← outside.openssl.ERR_get_error -- :190
-    node.crypto.ThrowCryptoError outside through env t53 (Ptr.to 4178 0)
+    node.crypto.ThrowCryptoError outside through env t53 (Ptr.to 4182 0)
     ncrypto.BignumPointer.end_BignumPointer through bn_g
     ncrypto.BignumPointer.end_BignumPointer through bn_p
     return some ()
@@ -283,7 +285,7 @@ def crypto.unnamed.New.part_183 (outside : Outside) (through : Through) (args : 
   if t60 then
     crypto.unnamed.PutDhError outside (101 : Int32) -- :193
     let t61 : UInt64 ← outside.openssl.ERR_get_error -- :194
-    node.crypto.ThrowCryptoError outside through env t61 (Ptr.to 4178 0)
+    node.crypto.ThrowCryptoError outside through env t61 (Ptr.to 4182 0)
     ncrypto.BignumPointer.end_BignumPointer through bn_g
     ncrypto.BignumPointer.end_BignumPointer through bn_p
     return some ()

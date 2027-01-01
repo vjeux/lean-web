@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::PersistentBase::Reset`, deps/v8/include/v8-persistent-handle.h:461 -/
 def v8.PersistentBase_ArrayBufferView.Reset_461 (outside : Outside) (this : Ptr) (isolate : Ptr) (other : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate

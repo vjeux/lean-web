@@ -14,61 +14,63 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::RegisterTypesExternalReferences`, src/node_types.cc:112 -/
 def node.RegisterTypesExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1917) -- :117
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18569 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1918)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18570 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1919)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18571 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1920)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18572 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1921)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18573 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1922)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18574 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1923)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18575 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1924)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18576 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1925)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18577 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1926)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18578 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1927)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18579 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1928)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18580 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1929)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18581 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1930)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18582 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1931)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18583 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1932)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18584 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1933)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18585 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1934)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18586 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1935)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18587 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1936)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18588 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1937)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18589 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1938)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18590 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1939)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18591 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1940)
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18592 0)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1941) -- :120
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18593 0) -- :121
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1942) -- :122
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18594 0) -- :123
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1950) -- :117
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18735 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1951)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18736 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1952)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18737 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1953)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18738 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1954)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18739 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1955)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18740 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1956)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18741 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1957)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18742 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1958)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18743 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1959)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18744 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1960)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18745 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1961)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18746 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1962)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18747 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1963)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18748 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1964)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18749 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1965)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18750 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1966)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18751 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1967)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18752 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1968)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18753 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1969)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18754 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1970)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18755 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1971)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18756 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1972)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18757 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1973)
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18758 0)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1974) -- :120
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18759 0) -- :121
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1975) -- :122
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 18760 0) -- :123
 
 /-- `_register_external_reference_types`, src/node_types.cc:128 -/
 def register_external_reference_types (registry : Ptr) : M Unit := do
@@ -82,64 +84,64 @@ def node.unnamed.InitializeTypes.from_95 (outside : Outside) (target : Ptr) (con
   let t53 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t53 target
   let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 18613 0)
-  node.SetFastMethodNoSideEffect_4 outside t52 t53 t54 (Ptr.code 1934) (Ptr.to 18586 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 18779 0)
+  node.SetFastMethodNoSideEffect_4 outside t52 t53 t54 (Ptr.code 1967) (Ptr.to 18752 0)
   let t55 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t55 context
   let t56 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t56 target
   let t57 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 18614 0)
-  node.SetFastMethodNoSideEffect_4 outside t55 t56 t57 (Ptr.code 1935) (Ptr.to 18587 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 18780 0)
+  node.SetFastMethodNoSideEffect_4 outside t55 t56 t57 (Ptr.code 1968) (Ptr.to 18753 0)
   let t58 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t58 context
   let t59 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t59 target
   let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 18615 0)
-  node.SetFastMethodNoSideEffect_4 outside t58 t59 t60 (Ptr.code 1936) (Ptr.to 18588 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 18781 0)
+  node.SetFastMethodNoSideEffect_4 outside t58 t59 t60 (Ptr.code 1969) (Ptr.to 18754 0)
   let t61 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t61 context
   let t62 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t62 target
   let t63 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 18616 0)
-  node.SetFastMethodNoSideEffect_4 outside t61 t62 t63 (Ptr.code 1937) (Ptr.to 18589 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 18782 0)
+  node.SetFastMethodNoSideEffect_4 outside t61 t62 t63 (Ptr.code 1970) (Ptr.to 18755 0)
   let t64 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t64 context
   let t65 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t65 target
   let t66 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 18617 0)
-  node.SetFastMethodNoSideEffect_4 outside t64 t65 t66 (Ptr.code 1938) (Ptr.to 18590 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 18783 0)
+  node.SetFastMethodNoSideEffect_4 outside t64 t65 t66 (Ptr.code 1971) (Ptr.to 18756 0)
   let t67 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t67 context
   let t68 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t68 target
   let t69 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 18618 0)
-  node.SetFastMethodNoSideEffect_4 outside t67 t68 t69 (Ptr.code 1939) (Ptr.to 18591 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 18784 0)
+  node.SetFastMethodNoSideEffect_4 outside t67 t68 t69 (Ptr.code 1972) (Ptr.to 18757 0)
   let t70 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t70 context
   let t71 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t71 target
   let t72 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 18619 0)
-  node.SetFastMethodNoSideEffect_4 outside t70 t71 t72 (Ptr.code 1940) (Ptr.to 18592 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 18785 0)
+  node.SetFastMethodNoSideEffect_4 outside t70 t71 t72 (Ptr.code 1973) (Ptr.to 18758 0)
   let t73 : Ptr ← alloc size_of_v8_Local_Context -- :98
   v8.Local_Context.Local_360 t73 context
   let t74 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t74 target
   let t75 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t75 (Ptr.to 18620 0)
-  node.SetFastMethodNoSideEffect_4 outside t73 t74 t75 (Ptr.code 1941) (Ptr.to 18593 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t75 (Ptr.to 18786 0)
+  node.SetFastMethodNoSideEffect_4 outside t73 t74 t75 (Ptr.code 1974) (Ptr.to 18759 0)
   let t76 : Ptr ← alloc size_of_v8_Local_Context -- :103
   v8.Local_Context.Local_360 t76 context
   let t77 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t77 target
   let t78 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t78 (Ptr.to 18621 0)
-  node.SetFastMethodNoSideEffect_4 outside t76 t77 t78 (Ptr.code 1942) (Ptr.to 18594 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t78 (Ptr.to 18787 0)
+  node.SetFastMethodNoSideEffect_4 outside t76 t77 t78 (Ptr.code 1975) (Ptr.to 18760 0)
   return ()
 
 /-- `node::(anonymous namespace)::InitializeTypes`, src/node_types.cc:87 -/
@@ -150,120 +152,120 @@ def node.unnamed.InitializeTypes (outside : Outside) (target : Ptr) (unused : Pt
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 18596 0)
-  node.SetFastMethodNoSideEffect_4 outside t1 t2 t3 (Ptr.code 1917) (Ptr.to 18569 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 18762 0)
+  node.SetFastMethodNoSideEffect_4 outside t1 t2 t3 (Ptr.code 1950) (Ptr.to 18735 0)
   let t4 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18597 0)
-  node.SetFastMethodNoSideEffect_4 outside t4 t5 t6 (Ptr.code 1918) (Ptr.to 18570 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18763 0)
+  node.SetFastMethodNoSideEffect_4 outside t4 t5 t6 (Ptr.code 1951) (Ptr.to 18736 0)
   let t7 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18598 0)
-  node.SetFastMethodNoSideEffect_4 outside t7 t8 t9 (Ptr.code 1919) (Ptr.to 18571 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18764 0)
+  node.SetFastMethodNoSideEffect_4 outside t7 t8 t9 (Ptr.code 1952) (Ptr.to 18737 0)
   let t10 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 18599 0)
-  node.SetFastMethodNoSideEffect_4 outside t10 t11 t12 (Ptr.code 1920) (Ptr.to 18572 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 18765 0)
+  node.SetFastMethodNoSideEffect_4 outside t10 t11 t12 (Ptr.code 1953) (Ptr.to 18738 0)
   let t13 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18600 0)
-  node.SetFastMethodNoSideEffect_4 outside t13 t14 t15 (Ptr.code 1921) (Ptr.to 18573 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18766 0)
+  node.SetFastMethodNoSideEffect_4 outside t13 t14 t15 (Ptr.code 1954) (Ptr.to 18739 0)
   let t16 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t16 context
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t17 target
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 18601 0)
-  node.SetFastMethodNoSideEffect_4 outside t16 t17 t18 (Ptr.code 1922) (Ptr.to 18574 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 18767 0)
+  node.SetFastMethodNoSideEffect_4 outside t16 t17 t18 (Ptr.code 1955) (Ptr.to 18740 0)
   let t19 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t19 context
   let t20 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t20 target
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 18602 0)
-  node.SetFastMethodNoSideEffect_4 outside t19 t20 t21 (Ptr.code 1923) (Ptr.to 18575 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 18768 0)
+  node.SetFastMethodNoSideEffect_4 outside t19 t20 t21 (Ptr.code 1956) (Ptr.to 18741 0)
   let t22 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t22 context
   let t23 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t23 target
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 18603 0)
-  node.SetFastMethodNoSideEffect_4 outside t22 t23 t24 (Ptr.code 1924) (Ptr.to 18576 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 18769 0)
+  node.SetFastMethodNoSideEffect_4 outside t22 t23 t24 (Ptr.code 1957) (Ptr.to 18742 0)
   let t25 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t25 context
   let t26 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t26 target
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 18604 0)
-  node.SetFastMethodNoSideEffect_4 outside t25 t26 t27 (Ptr.code 1925) (Ptr.to 18577 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 18770 0)
+  node.SetFastMethodNoSideEffect_4 outside t25 t26 t27 (Ptr.code 1958) (Ptr.to 18743 0)
   let t28 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t28 context
   let t29 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t29 target
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 18605 0)
-  node.SetFastMethodNoSideEffect_4 outside t28 t29 t30 (Ptr.code 1926) (Ptr.to 18578 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 18771 0)
+  node.SetFastMethodNoSideEffect_4 outside t28 t29 t30 (Ptr.code 1959) (Ptr.to 18744 0)
   let t31 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t31 context
   let t32 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t32 target
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 18606 0)
-  node.SetFastMethodNoSideEffect_4 outside t31 t32 t33 (Ptr.code 1927) (Ptr.to 18579 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 18772 0)
+  node.SetFastMethodNoSideEffect_4 outside t31 t32 t33 (Ptr.code 1960) (Ptr.to 18745 0)
   let t34 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t34 context
   let t35 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t35 target
   let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 18607 0)
-  node.SetFastMethodNoSideEffect_4 outside t34 t35 t36 (Ptr.code 1928) (Ptr.to 18580 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 18773 0)
+  node.SetFastMethodNoSideEffect_4 outside t34 t35 t36 (Ptr.code 1961) (Ptr.to 18746 0)
   let t37 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t37 context
   let t38 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t38 target
   let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 18608 0)
-  node.SetFastMethodNoSideEffect_4 outside t37 t38 t39 (Ptr.code 1929) (Ptr.to 18581 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 18774 0)
+  node.SetFastMethodNoSideEffect_4 outside t37 t38 t39 (Ptr.code 1962) (Ptr.to 18747 0)
   let t40 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t40 context
   let t41 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t41 target
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 18609 0)
-  node.SetFastMethodNoSideEffect_4 outside t40 t41 t42 (Ptr.code 1930) (Ptr.to 18582 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 18775 0)
+  node.SetFastMethodNoSideEffect_4 outside t40 t41 t42 (Ptr.code 1963) (Ptr.to 18748 0)
   let t43 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t43 context
   let t44 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t44 target
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 18610 0)
-  node.SetFastMethodNoSideEffect_4 outside t43 t44 t45 (Ptr.code 1931) (Ptr.to 18583 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 18776 0)
+  node.SetFastMethodNoSideEffect_4 outside t43 t44 t45 (Ptr.code 1964) (Ptr.to 18749 0)
   let t46 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t46 context
   let t47 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t47 target
   let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 18611 0)
-  node.SetFastMethodNoSideEffect_4 outside t46 t47 t48 (Ptr.code 1932) (Ptr.to 18584 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 18777 0)
+  node.SetFastMethodNoSideEffect_4 outside t46 t47 t48 (Ptr.code 1965) (Ptr.to 18750 0)
   let t49 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t49 context
   let t50 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t50 target
   let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 18612 0)
-  node.SetFastMethodNoSideEffect_4 outside t49 t50 t51 (Ptr.code 1933) (Ptr.to 18585 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 18778 0)
+  node.SetFastMethodNoSideEffect_4 outside t49 t50 t51 (Ptr.code 1966) (Ptr.to 18751 0)
   let from_95 : Unit ← node.unnamed.InitializeTypes.from_95 outside target context -- :95
   return from_95
 

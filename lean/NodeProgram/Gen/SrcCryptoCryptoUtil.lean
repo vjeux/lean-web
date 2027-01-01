@@ -40,6 +40,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Util::RegisterExternalReferences`, src/crypto/crypto_util.cc:1216 -/
 def crypto.Util.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -64,14 +66,14 @@ def crypto.ByteSource.Allocated_877 (result : Ptr) (data' : Ptr) (size' : UInt64
 def crypto.ByteSource.end_ByteSource (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_crypto_ByteSource_allocated_data) -- :735
   let t2 : UInt64 ← load UInt64 (this +ₚ at_crypto_ByteSource_size)
-  outside.openssl.CRYPTO_clear_free t1 t2 (Ptr.to 6894 0) (735 : Int32)
+  outside.openssl.CRYPTO_clear_free t1 t2 (Ptr.to 6898 0) (735 : Int32)
 
 /-- `node::crypto::ByteSource::operator=`, src/crypto/crypto_util.cc:738 -/
 def crypto.ByteSource.operatorIs_738 (outside : Outside) (this : Ptr) (other : Ptr) : M Ptr := do
   if (other != this) then -- :739
     let t1 : Ptr ← load Ptr (this +ₚ at_crypto_ByteSource_allocated_data) -- :740
     let t2 : UInt64 ← load UInt64 (this +ₚ at_crypto_ByteSource_size)
-    outside.openssl.CRYPTO_clear_free t1 t2 (Ptr.to 6894 0) (740 : Int32)
+    outside.openssl.CRYPTO_clear_free t1 t2 (Ptr.to 6898 0) (740 : Int32)
     let t3 : Ptr ← load Ptr (other +ₚ at_crypto_ByteSource_data) -- :741
     let t4 : Ptr := t3
     store (this +ₚ at_crypto_ByteSource_data) t4
@@ -103,7 +105,7 @@ def node.MemoryRetainerTraits_ByteSource_void.SelfSize (value : Ptr) : M UInt64 
 
 /-- `node::MemoryRetainerTraits::MemoryInfoName`, src/crypto/crypto_util.cc:80 -/
 def node.MemoryRetainerTraits_ByteSource_void.MemoryInfoName (value : Ptr) : M Ptr := do
-  return (Ptr.to 6983 0) -- :82
+  return (Ptr.to 6987 0) -- :82
 
 /-- `node::crypto::ByteSource::ByteSource`, src/crypto/crypto_util.cc:727 -/
 def crypto.ByteSource.ByteSource_727 (this : Ptr) (other : Ptr) : M Unit := do
@@ -130,13 +132,13 @@ def crypto.ByteSource.ReleaseToBackingStore (outside : Outside) (through : Throu
     t3 := (t2 != Ptr.null)
   let t4 : Bool := t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 6898 0)
+    let t5 : Bool ← load Bool (Ptr.to 6902 0)
     if !t5 then
-      store ((Ptr.to 6895 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6896 0)
-      store ((Ptr.to 6895 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6897 0)
-      store ((Ptr.to 6895 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6899 0)
-      store (Ptr.to 6898 0) true
-    node.Assert outside through (Ptr.to 6895 0)
+      store ((Ptr.to 6899 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6900 0)
+      store ((Ptr.to 6899 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6901 0)
+      store ((Ptr.to 6899 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6903 0)
+      store (Ptr.to 6902 0) true
+    node.Assert outside through (Ptr.to 6899 0)
     stop (.check "line 777")
   let t6 : Ptr ← node.Environment.isolate env' -- :778
   let t7 : Ptr ← load Ptr (this +ₚ at_crypto_ByteSource_allocated_data)
@@ -212,7 +214,7 @@ def crypto.error.Decorate.from_988 (outside : Outside) (result : Ptr) (obj : Ptr
   let mut prefix_ : Ptr := prefix_₀
   let mut t79 : Bool := (lib != Ptr.null) -- :988
   if t79 then
-    let t78 : Int32 ← Library.strcmp lib (Ptr.to 6852 0)
+    let t78 : Int32 ← Library.strcmp lib (Ptr.to 6856 0)
     t79 := (t78 == (0 : Int32))
   let t80 : Bool := t79
   if t80 then
@@ -224,7 +226,7 @@ def crypto.error.Decorate.from_988 (outside : Outside) (result : Ptr) (obj : Ptr
   store t83 prefix_
   store (t83 +ₚ 8) lib
   store (t83 +ₚ 16) t82
-  let t84 : Int32 ← Library.snprintf code (128 : UInt64) (Ptr.to 6875 0) t83
+  let t84 : Int32 ← Library.snprintf code (128 : UInt64) (Ptr.to 6879 0) t83
   let t85 : Ptr ← alloc size_of_v8_Maybe_bool -- :997
   let t86 : Ptr ← v8.Local_Object.operatorMinusMore obj
   let t87 : Ptr ← alloc size_of_v8_Local_Context
@@ -298,119 +300,119 @@ def crypto.error.Decorate.part_915 (outside : Outside) (result : Ptr) (obj : Ptr
   std.basic_string_char_char_traits_allocator.end__1273 end3 range3
   crypto.error.Decorate.loop_925 begin3 end3 -- :925
   let mut lib : Ptr := (Ptr.to 214 0) -- :979
-  let mut prefix_ : Ptr := (Ptr.to 6837 0) -- :980
+  let mut prefix_ : Ptr := (Ptr.to 6841 0) -- :980
   let t39 : Int32 ← outside.openssl.ERR_GET_LIB err' -- :981
   let t40 : Int32 := t39
   if t40 == (2 : Int32) then
-    let t41 : Ptr := (Ptr.to 6838 0) -- :982
+    let t41 : Ptr := (Ptr.to 6842 0) -- :982
     lib := t41
   else if t40 == (3 : Int32) then
-    let t42 : Ptr := (Ptr.to 6839 0)
+    let t42 : Ptr := (Ptr.to 6843 0)
     lib := t42
   else if t40 == (4 : Int32) then
-    let t43 : Ptr := (Ptr.to 6840 0)
+    let t43 : Ptr := (Ptr.to 6844 0)
     lib := t43
   else if t40 == (5 : Int32) then
-    let t44 : Ptr := (Ptr.to 6841 0)
+    let t44 : Ptr := (Ptr.to 6845 0)
     lib := t44
   else if t40 == (6 : Int32) then
-    let t45 : Ptr := (Ptr.to 6842 0)
+    let t45 : Ptr := (Ptr.to 6846 0)
     lib := t45
   else if t40 == (7 : Int32) then
-    let t46 : Ptr := (Ptr.to 6843 0)
+    let t46 : Ptr := (Ptr.to 6847 0)
     lib := t46
   else if t40 == (8 : Int32) then
-    let t47 : Ptr := (Ptr.to 6844 0)
+    let t47 : Ptr := (Ptr.to 6848 0)
     lib := t47
   else if t40 == (9 : Int32) then
-    let t48 : Ptr := (Ptr.to 6845 0)
+    let t48 : Ptr := (Ptr.to 6849 0)
     lib := t48
   else if t40 == (10 : Int32) then
-    let t49 : Ptr := (Ptr.to 6846 0)
+    let t49 : Ptr := (Ptr.to 6850 0)
     lib := t49
   else if t40 == (11 : Int32) then
-    let t50 : Ptr := (Ptr.to 6847 0)
+    let t50 : Ptr := (Ptr.to 6851 0)
     lib := t50
   else if t40 == (13 : Int32) then
-    let t51 : Ptr := (Ptr.to 6848 0)
+    let t51 : Ptr := (Ptr.to 6852 0)
     lib := t51
   else if t40 == (14 : Int32) then
-    let t52 : Ptr := (Ptr.to 6849 0)
+    let t52 : Ptr := (Ptr.to 6853 0)
     lib := t52
   else if t40 == (15 : Int32) then
-    let t53 : Ptr := (Ptr.to 6850 0)
+    let t53 : Ptr := (Ptr.to 6854 0)
     lib := t53
   else if t40 == (16 : Int32) then
-    let t54 : Ptr := (Ptr.to 6851 0)
+    let t54 : Ptr := (Ptr.to 6855 0)
     lib := t54
   else if t40 == (20 : Int32) then
-    let t55 : Ptr := (Ptr.to 6852 0)
+    let t55 : Ptr := (Ptr.to 6856 0)
     lib := t55
   else if t40 == (32 : Int32) then
-    let t56 : Ptr := (Ptr.to 6853 0)
+    let t56 : Ptr := (Ptr.to 6857 0)
     lib := t56
   else if t40 == (33 : Int32) then
-    let t57 : Ptr := (Ptr.to 6854 0)
+    let t57 : Ptr := (Ptr.to 6858 0)
     lib := t57
   else if t40 == (34 : Int32) then
-    let t58 : Ptr := (Ptr.to 6855 0)
+    let t58 : Ptr := (Ptr.to 6859 0)
     lib := t58
   else if t40 == (36 : Int32) then
-    let t59 : Ptr := (Ptr.to 6856 0)
+    let t59 : Ptr := (Ptr.to 6860 0)
     lib := t59
   else if t40 == (38 : Int32) then
-    let t60 : Ptr := (Ptr.to 6857 0)
+    let t60 : Ptr := (Ptr.to 6861 0)
     lib := t60
   else if t40 == (39 : Int32) then
-    let t61 : Ptr := (Ptr.to 6858 0)
+    let t61 : Ptr := (Ptr.to 6862 0)
     lib := t61
   else if t40 == (40 : Int32) then
-    let t62 : Ptr := (Ptr.to 6859 0)
+    let t62 : Ptr := (Ptr.to 6863 0)
     lib := t62
   else if t40 == (41 : Int32) then
-    let t63 : Ptr := (Ptr.to 6860 0)
+    let t63 : Ptr := (Ptr.to 6864 0)
     lib := t63
   else if t40 == (42 : Int32) then
-    let t64 : Ptr := (Ptr.to 6861 0)
+    let t64 : Ptr := (Ptr.to 6865 0)
     lib := t64
   else if t40 == (43 : Int32) then
-    let t65 : Ptr := (Ptr.to 6862 0)
+    let t65 : Ptr := (Ptr.to 6866 0)
     lib := t65
   else if t40 == (46 : Int32) then
-    let t66 : Ptr := (Ptr.to 6863 0)
+    let t66 : Ptr := (Ptr.to 6867 0)
     lib := t66
   else if t40 == (48 : Int32) then
-    let t67 : Ptr := (Ptr.to 6864 0)
+    let t67 : Ptr := (Ptr.to 6868 0)
     lib := t67
   else if t40 == (128 : Int32) then
-    let t68 : Ptr := (Ptr.to 6865 0)
+    let t68 : Ptr := (Ptr.to 6869 0)
     lib := t68
   else if t40 == (35 : Int32) then
-    let t69 : Ptr := (Ptr.to 6866 0)
+    let t69 : Ptr := (Ptr.to 6870 0)
     lib := t69
   else if t40 == (37 : Int32) then
-    let t70 : Ptr := (Ptr.to 6867 0)
+    let t70 : Ptr := (Ptr.to 6871 0)
     lib := t70
   else if t40 == (44 : Int32) then
-    let t71 : Ptr := (Ptr.to 6868 0)
+    let t71 : Ptr := (Ptr.to 6872 0)
     lib := t71
   else if t40 == (45 : Int32) then
-    let t72 : Ptr := (Ptr.to 6869 0)
+    let t72 : Ptr := (Ptr.to 6873 0)
     lib := t72
   else if t40 == (47 : Int32) then
-    let t73 : Ptr := (Ptr.to 6870 0)
+    let t73 : Ptr := (Ptr.to 6874 0)
     lib := t73
   else if t40 == (50 : Int32) then
-    let t74 : Ptr := (Ptr.to 6871 0)
+    let t74 : Ptr := (Ptr.to 6875 0)
     lib := t74
   else if t40 == (51 : Int32) then
-    let t75 : Ptr := (Ptr.to 6872 0)
+    let t75 : Ptr := (Ptr.to 6876 0)
     lib := t75
   else if t40 == (52 : Int32) then
-    let t76 : Ptr := (Ptr.to 6873 0)
+    let t76 : Ptr := (Ptr.to 6877 0)
     lib := t76
   else if t40 == (53 : Int32) then
-    let t77 : Ptr := (Ptr.to 6874 0)
+    let t77 : Ptr := (Ptr.to 6878 0)
     lib := t77
   let from_988 : (Option Unit) ← crypto.error.Decorate.from_988 outside result obj env' reason lib prefix_ -- :988
   if let some answer := from_988 then
@@ -499,13 +501,13 @@ def node.crypto.GetCryptoJobMode (outside : Outside) (through : Through) (args :
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore args -- :1087
   let t2 : Bool ← outside.v8.v8_Value_IsUint32 t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 6816 0)
+    let t3 : Bool ← load Bool (Ptr.to 6820 0)
     if !t3 then
-      store ((Ptr.to 6813 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6814 0)
-      store ((Ptr.to 6813 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6815 0)
-      store ((Ptr.to 6813 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6817 0)
-      store (Ptr.to 6816 0) true
-    node.Assert outside through (Ptr.to 6813 0)
+      store ((Ptr.to 6817 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6818 0)
+      store ((Ptr.to 6817 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6819 0)
+      store ((Ptr.to 6817 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6821 0)
+      store (Ptr.to 6820 0) true
+    node.Assert outside through (Ptr.to 6817 0)
     stop (.check "line 1087")
   let t4 : Ptr ← alloc size_of_v8_Local_Uint32 -- :1088
   v8.Local_Value.As_2 t4 args
@@ -513,13 +515,13 @@ def node.crypto.GetCryptoJobMode (outside : Outside) (through : Through) (args :
   let t6 : UInt32 ← outside.v8.v8_Uint32_Value t5
   let mut mode : UInt32 := t6
   if (!(decide (mode ≤ node.crypto.kCryptoJobWebCrypto))) then -- :1089
-    let t7 : Bool ← load Bool (Ptr.to 6821 0)
+    let t7 : Bool ← load Bool (Ptr.to 6825 0)
     if !t7 then
-      store ((Ptr.to 6818 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6819 0)
-      store ((Ptr.to 6818 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6820 0)
-      store ((Ptr.to 6818 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6817 0)
-      store (Ptr.to 6821 0) true
-    node.Assert outside through (Ptr.to 6818 0)
+      store ((Ptr.to 6822 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6823 0)
+      store ((Ptr.to 6822 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6824 0)
+      store ((Ptr.to 6822 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6821 0)
+      store (Ptr.to 6825 0) true
+    node.Assert outside through (Ptr.to 6822 0)
     stop (.check "line 1089")
   return mode -- :1090
 
@@ -565,13 +567,13 @@ def node.crypto.ToWebCryptoJobResult (outside : Outside) (through : Through) (re
     t21 := t20
   let t22 : Bool := t21
   if (!t22) then
-    let t23 : Bool ← load Bool (Ptr.to 6804 0)
+    let t23 : Bool ← load Bool (Ptr.to 6808 0)
     if !t23 then
-      store ((Ptr.to 6801 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6802 0)
-      store ((Ptr.to 6801 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6803 0)
-      store ((Ptr.to 6801 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6805 0)
-      store (Ptr.to 6804 0) true
-    node.Assert outside through (Ptr.to 6801 0)
+      store ((Ptr.to 6805 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6806 0)
+      store ((Ptr.to 6805 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6807 0)
+      store ((Ptr.to 6805 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6809 0)
+      store (Ptr.to 6808 0) true
+    node.Assert outside through (Ptr.to 6805 0)
     stop (.check "line 1138")
   let t24 : Ptr ← alloc size_of_v8_Local_Value -- :1140
   v8.Local_Value.Local_360 t24 value
@@ -581,7 +583,7 @@ def node.crypto.ToWebCryptoJobResult (outside : Outside) (through : Through) (re
 /-- `node::crypto::CShakeOptions::CShakeOptions`, src/crypto/crypto_util.cc:92 -/
 def crypto.CShakeOptions.CShakeOptions_92 (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2574)
+  store this (Ptr.code 2607)
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_crypto_CShakeOptions_function_name) (other +ₚ at_crypto_CShakeOptions_function_name)
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_crypto_CShakeOptions_customization) (other +ₚ at_crypto_CShakeOptions_customization)
   let t1 : UInt8 ← load UInt8 (other +ₚ at_crypto_CShakeOptions_flags)
@@ -611,13 +613,13 @@ def crypto.unnamed.GetDigestStringOption (outside : Outside) (through : Through)
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (cast Int32 offset')
   let t5 : Bool ← node.crypto.IsAnyBufferSource outside t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 6978 0)
+    let t6 : Bool ← load Bool (Ptr.to 6982 0)
     if !t6 then
-      store ((Ptr.to 6976 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6977 0)
-      store ((Ptr.to 6976 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5731 0)
-      store ((Ptr.to 6976 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6979 0)
-      store (Ptr.to 6978 0) true
-    node.Assert outside through (Ptr.to 6976 0)
+      store ((Ptr.to 6980 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6981 0)
+      store ((Ptr.to 6980 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5735 0)
+      store ((Ptr.to 6980 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6983 0)
+      store (Ptr.to 6982 0) true
+    node.Assert outside through (Ptr.to 6980 0)
     stop (.check "line 152")
   let value : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_char -- :153
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -626,7 +628,7 @@ def crypto.unnamed.GetDigestStringOption (outside : Outside) (through : Through)
   let t8 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 value -- :154
   if (!t8) then
     let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :155
-    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6980 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6984 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env' t9
     v8.Nothing_3 result -- :156
     return ()
@@ -638,7 +640,7 @@ def crypto.unnamed.GetDigestStringOption (outside : Outside) (through : Through)
   let t14 : Bool ← crypto.unnamed.ContainsNullByte t13
   if t14 then
     let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :160
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 6981 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 6985 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env' t15
     v8.Nothing_3 result -- :162
     return ()
@@ -689,7 +691,7 @@ def crypto.Util.Initialize.from_1207 (outside : Outside) (target : Ptr) (context
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name' isolate' (Ptr.to 6791 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name' isolate' (Ptr.to 6795 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole node.crypto.kCryptoJobSync)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -712,7 +714,7 @@ def crypto.Util.Initialize.from_1207 (outside : Outside) (target : Ptr) (context
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'2 isolate'2 (Ptr.to 6792 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'2 isolate'2 (Ptr.to 6796 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole node.crypto.kCryptoJobWebCrypto)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -735,21 +737,21 @@ def crypto.Util.Initialize.from_1207 (outside : Outside) (target : Ptr) (context
   let t44 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t44 target
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 6793 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 6797 0)
   node.SetMethod_2 outside t43 t44 t45 (Ptr.code 502)
   let t46 : Ptr ← alloc size_of_v8_Local_Context -- :1211
   v8.Local_Context.Local_360 t46 context
   let t47 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t47 target
   let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 6794 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 6798 0)
   node.SetMethodNoSideEffect_2 outside t46 t47 t48 (Ptr.code 503)
   let t49 : Ptr ← alloc size_of_v8_Local_Context -- :1213
   v8.Local_Context.Local_360 t49 context
   let t50 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t50 target
   let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 6795 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 6799 0)
   node.SetMethodNoSideEffect_2 outside t49 t50 t51 (Ptr.code 504)
   return ()
 
@@ -763,49 +765,49 @@ def crypto.Util.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 6784 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 6788 0)
   node.SetMethod_2 outside t1 t2 t3 (Ptr.code 496)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :1198
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6785 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6789 0)
   node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 497)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :1199
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6786 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6790 0)
   node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 498)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :1201
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 6787 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 6791 0)
   node.SetMethod_2 outside t10 t11 t12 (Ptr.code 499)
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :1203
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 6788 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 6792 0)
   node.SetMethod_2 outside t13 t14 t15 (Ptr.code 500)
   let t16 : Ptr ← alloc size_of_v8_Local_Context -- :1204
   v8.Local_Context.Local_360 t16 context
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t17 target
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 6789 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 6793 0)
   node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 501)
   let t19 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :1206
   let mut isolate : Ptr := t19
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name isolate (Ptr.to 6790 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name isolate (Ptr.to 6794 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole node.crypto.kCryptoJobAsync)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -852,7 +854,7 @@ def ByteSource.ReleaseToBackingStore.operatorCall (outside : Outside) (this : Pt
   let mut data'2 : Ptr := data'
   let mut length' : UInt64 := length
   let mut unnamed'2 : Ptr := unnamed'
-  outside.openssl.CRYPTO_clear_free data'2 length' (Ptr.to 6894 0) (783 : Int32) -- :783
+  outside.openssl.CRYPTO_clear_free data'2 length' (Ptr.to 6898 0) (783 : Int32) -- :783
 
 /-- `node::crypto::ByteSource::ReleaseToBackingStore::::__invoke`, src/crypto/crypto_util.cc:782 -/
 def ByteSource.ReleaseToBackingStore.invoke (outside : Outside) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
@@ -868,7 +870,7 @@ def node.crypto.InitCryptoOnce.loop_544 (outside : Outside) (comp_methods : Ptr)
       break
     let t36 : Ptr ← outside.openssl.ossl_check_SSL_COMP_sk_type comp_methods -- :545
     let t37 : Ptr ← outside.openssl.OPENSSL_sk_pop t36
-    outside.openssl.CRYPTO_free t37 (Ptr.to 6894 0) (545 : Int32)
+    outside.openssl.CRYPTO_free t37 (Ptr.to 6898 0) (545 : Int32)
   return ()
 
 /-- `node::crypto::(anonymous namespace)::FipsIndicatorState::FipsIndicatorState`, src/crypto/crypto_util.cc:247 -/
@@ -887,11 +889,11 @@ def unnamed.FipsIndicatorState.FipsIndicatorState_247 (outside : Outside) (throu
 
 /-- `node::crypto::(anonymous namespace)::FipsIndicatorState::Get`, src/crypto/crypto_util.cc:249 -/
 def unnamed.FipsIndicatorState.Get (outside : Outside) (through : Through) : M Ptr := do
-  let t1 : Bool ← load Bool (Ptr.to 6974 0) -- :250
+  let t1 : Bool ← load Bool (Ptr.to 6978 0) -- :250
   if !t1 then
-    unnamed.FipsIndicatorState.FipsIndicatorState_247 outside through (Ptr.to 6973 0)
-    store (Ptr.to 6974 0) true
-  return (Ptr.to 6973 0) -- :251
+    unnamed.FipsIndicatorState.FipsIndicatorState_247 outside through (Ptr.to 6977 0)
+    store (Ptr.to 6978 0) true
+  return (Ptr.to 6977 0) -- :251
 
 /-- `node::crypto::(anonymous namespace)::FipsIndicatorState::Install::::operator()`, src/crypto/crypto_util.cc:259 -/
 def FipsIndicatorState.Install.operatorCall (outside : Outside) (this : Ptr) : M Unit := do
@@ -904,7 +906,7 @@ def node.crypto.InitCryptoOnce_2 (outside : Outside) (isolate : Ptr) : M Bool :=
   let mut isolate' : Ptr := isolate
   let try_catch : Ptr ← alloc size_of_v8_TryCatch -- :470
   outside.v8.v8_TryCatch_TryCatch try_catch isolate'
-  uv_once outside (Ptr.to 6954 0) (Ptr.code 508) -- :471
+  uv_once outside (Ptr.to 6958 0) (Ptr.code 508) -- :471
   let t1 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :472
   let mut t3 : Bool := t1
   if t3 then

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AliasedStruct::GetArrayBuffer`, src/aliased_struct.h:37 -/
 def node.AliasedStruct_SessionJSFields.GetArrayBuffer (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_AliasedStruct_SessionJSFields_isolate) -- :38

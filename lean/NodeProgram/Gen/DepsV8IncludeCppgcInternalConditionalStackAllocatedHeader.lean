@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::ConditionalStackAllocatedBase::operator=`, deps/v8/include/cppgc/internal/conditional-stack-allocated.h:36 -/
 def internal.ConditionalStackAllocatedBase_unsigned_int.operatorIs_36 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   return this -- :36

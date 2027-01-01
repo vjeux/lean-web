@@ -20,9 +20,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_wasm_web_api`, src/node_wasm_web_api.cc:211 -/
 def register_wasm_web_api : M Unit := do
-  node.node_module_register (Ptr.to 19807 0) -- :211
+  node.node_module_register (Ptr.to 19973 0) -- :211
 
 /-- `node::wasm_web_api::WasmStreamingObject::Create`, src/node_wasm_web_api.cc:60 -/
 def wasm_web_api.WasmStreamingObject.Create (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (streaming : Ptr) : M Unit := do
@@ -43,13 +45,13 @@ def wasm_web_api.WasmStreamingObject.Create (outside : Outside) (through : Throu
     return ()
   let t5 : Bool ← std.shared_ptr_Data.operator_bool streaming -- :68
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 19862 0)
+    let t6 : Bool ← load Bool (Ptr.to 20027 0)
     if !t6 then
-      store ((Ptr.to 19859 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19860 0)
-      store ((Ptr.to 19859 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19861 0)
-      store ((Ptr.to 19859 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19863 0)
-      store (Ptr.to 19862 0) true
-    node.Assert outside through (Ptr.to 19859 0)
+      store ((Ptr.to 20024 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20025 0)
+      store ((Ptr.to 20024 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20026 0)
+      store ((Ptr.to 20024 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20028 0)
+      store (Ptr.to 20027 0) true
+    node.Assert outside through (Ptr.to 20024 0)
     stop (.check "line 68")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :70
   let t8 : Ptr ← alloc size_of_v8_Local_Object
@@ -58,13 +60,13 @@ def wasm_web_api.WasmStreamingObject.Create (outside : Outside) (through : Throu
   let t9 : Ptr ← node.BaseObject.Unwrap_14 outside t7
   let mut ptr : Ptr := t9
   if (!(ptr != Ptr.null)) then -- :71
-    let t10 : Bool ← load Bool (Ptr.to 19866 0)
+    let t10 : Bool ← load Bool (Ptr.to 20031 0)
     if !t10 then
-      store ((Ptr.to 19864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19865 0)
-      store ((Ptr.to 19864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 712 0)
-      store ((Ptr.to 19864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19863 0)
-      store (Ptr.to 19866 0) true
-    node.Assert outside through (Ptr.to 19864 0)
+      store ((Ptr.to 20029 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20030 0)
+      store ((Ptr.to 20029 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 712 0)
+      store ((Ptr.to 20029 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20028 0)
+      store (Ptr.to 20031 0) true
+    node.Assert outside through (Ptr.to 20029 0)
     stop (.check "line 71")
   let t11 : Ptr ← std.shared_ptr_Data.operatorIs_561 through (ptr +ₚ at_wasm_web_api_WasmStreamingObject_streaming) streaming -- :72
   let t12 : UInt64 := (cast UInt64 (0 : Int32)) -- :73
@@ -97,25 +99,25 @@ def node.wasm_web_api.StartStreamingCompilation (outside : Outside) (through : T
     return ()
   let t8 : Int32 ← v8.FunctionCallbackInfo_Value.Length info -- :169
   if (!(t8 == (1 : Int32))) then
-    let t9 : Bool ← load Bool (Ptr.to 19812 0)
+    let t9 : Bool ← load Bool (Ptr.to 19977 0)
     if !t9 then
-      store ((Ptr.to 19809 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19810 0)
-      store ((Ptr.to 19809 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19811 0)
-      store ((Ptr.to 19809 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19813 0)
-      store (Ptr.to 19812 0) true
-    node.Assert outside through (Ptr.to 19809 0)
+      store ((Ptr.to 19975 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19976 0)
+      store ((Ptr.to 19975 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9944 0)
+      store ((Ptr.to 19975 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19978 0)
+      store (Ptr.to 19977 0) true
+    node.Assert outside through (Ptr.to 19975 0)
     stop (.check "line 169")
   let impl' : Ptr ← alloc size_of_v8_Local_Function -- :175
   node.Environment.wasm_streaming_compilation_impl through impl' env
   let t10 : Bool ← api_internal.IndirectHandleBase.IsEmpty impl' -- :176
   if (!(!t10)) then
-    let t11 : Bool ← load Bool (Ptr.to 19817 0)
+    let t11 : Bool ← load Bool (Ptr.to 19982 0)
     if !t11 then
-      store ((Ptr.to 19814 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19815 0)
-      store ((Ptr.to 19814 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19816 0)
-      store ((Ptr.to 19814 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19813 0)
-      store (Ptr.to 19817 0) true
-    node.Assert outside through (Ptr.to 19814 0)
+      store ((Ptr.to 19979 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19980 0)
+      store ((Ptr.to 19979 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19981 0)
+      store ((Ptr.to 19979 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19978 0)
+      store (Ptr.to 19982 0) true
+    node.Assert outside through (Ptr.to 19979 0)
     stop (.check "line 176")
   let args : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :177
   let t12 : Ptr ← alloc size_of_v8_Local_Object
@@ -141,13 +143,13 @@ def node.wasm_web_api.StartStreamingCompilation (outside : Outside) (through : T
     t20 := t19
   let t21 : Bool := t20
   if (!t21) then
-    let t22 : Bool ← load Bool (Ptr.to 19821 0)
+    let t22 : Bool ← load Bool (Ptr.to 19986 0)
     if !t22 then
-      store ((Ptr.to 19818 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19819 0)
-      store ((Ptr.to 19818 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19820 0)
-      store ((Ptr.to 19818 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19813 0)
-      store (Ptr.to 19821 0) true
-    node.Assert outside through (Ptr.to 19818 0)
+      store ((Ptr.to 19983 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19984 0)
+      store ((Ptr.to 19983 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19985 0)
+      store ((Ptr.to 19983 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19978 0)
+      store (Ptr.to 19986 0) true
+    node.Assert outside through (Ptr.to 19983 0)
     stop (.check "line 186")
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through streaming
 
@@ -155,6 +157,6 @@ def node.wasm_web_api.StartStreamingCompilation (outside : Outside) (through : T
 def wasm_web_api.WasmStreamingObject.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : UInt64 ← load UInt64 (this +ₚ at_wasm_web_api_WasmStreamingObject_wasm_size) -- :57
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 19861 0) t1 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20026 0) t1 Ptr.null
 
 end NodeProgram.Gen

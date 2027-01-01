@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::distance`, __iterator/distance.h:46 -/
 def std.distance__2 (a0 : Ptr) (a1 : Ptr) : M Int64 := do
   return (← Std.Algorithm.distance_ (Iterator := Std.Contiguous.steps 1) a0 a1)

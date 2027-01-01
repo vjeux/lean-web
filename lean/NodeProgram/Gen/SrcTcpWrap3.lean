@@ -30,6 +30,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TCPWrap::Connect`, src/tcp_wrap.cc:560 :586 -/
 def node.TCPWrap.Connect_560.part_586 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (wrap : Ptr) (req_wrap_obj : Ptr) (ip_address : Ptr) (addr : Ptr) (err₀ : Int32) : M (Option Unit × Int32) := do
   let mut err : Int32 := err₀
@@ -42,7 +44,7 @@ def node.TCPWrap.Connect_560.part_586 (outside : Outside) (through : Through) (a
   node.ConnectWrap.ConnectWrap_11 outside through t39 env t40 node.AsyncWrap.PROVIDER_TCPCONNECTWRAP
   let mut req_wrap : Ptr := t39
   let t41 : Ptr ← load Ptr wrap -- :589
-  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2405) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2406)
+  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2438) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2439)
   let t43 : Int32 := t42
   err := t43
   if (isTrue err) then -- :593
@@ -131,26 +133,26 @@ def node.TCPWrap.Connect_560 (outside : Outside) (through : Through) (args : Ptr
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 21890 0)
+    let t11 : Bool ← load Bool (Ptr.to 22054 0)
     if !t11 then
-      store ((Ptr.to 21888 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21889 0)
-      store ((Ptr.to 21888 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 21888 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21891 0)
-      store (Ptr.to 21890 0) true
-    node.Assert outside through (Ptr.to 21888 0)
+      store ((Ptr.to 22052 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22053 0)
+      store ((Ptr.to 22052 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 22052 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22055 0)
+      store (Ptr.to 22054 0) true
+    node.Assert outside through (Ptr.to 22052 0)
     stop (.check "line 570")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :571
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 21894 0)
+    let t15 : Bool ← load Bool (Ptr.to 22058 0)
     if !t15 then
-      store ((Ptr.to 21892 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21893 0)
-      store ((Ptr.to 21892 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 21892 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21891 0)
-      store (Ptr.to 21894 0) true
-    node.Assert outside through (Ptr.to 21892 0)
+      store ((Ptr.to 22056 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22057 0)
+      store ((Ptr.to 22056 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 22056 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22055 0)
+      store (Ptr.to 22058 0) true
+    node.Assert outside through (Ptr.to 22056 0)
     stop (.check "line 571")
   let port : Ptr ← alloc 4 -- :573
   let t16 : Ptr ← alloc size_of_v8_Maybe_int -- :574
@@ -177,7 +179,7 @@ def node.TCPWrap.Connect_560 (outside : Outside) (through : Through) (args : Ptr
 
 /-- `node::TCPWrap::Connect6`, src/tcp_wrap.cc:555 -/
 def node.TCPWrap.Connect6 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  node.TCPWrap.Connect_560 outside through args (Ptr.code 2388) -- :556
+  node.TCPWrap.Connect_560 outside through args (Ptr.code 2421) -- :556
 
 /-- `node::TCPWrap::Connect`, src/tcp_wrap.cc:560 :586 -/
 def node.TCPWrap.Connect_560_2.part_586 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (wrap : Ptr) (req_wrap_obj : Ptr) (ip_address : Ptr) (addr : Ptr) (err₀ : Int32) : M (Option Unit × Int32) := do
@@ -191,7 +193,7 @@ def node.TCPWrap.Connect_560_2.part_586 (outside : Outside) (through : Through) 
   node.ConnectWrap.ConnectWrap_11 outside through t39 env t40 node.AsyncWrap.PROVIDER_TCPCONNECTWRAP
   let mut req_wrap : Ptr := t39
   let t41 : Ptr ← load Ptr wrap -- :589
-  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2405) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2406)
+  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2438) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2439)
   let t43 : Int32 := t42
   err := t43
   if (isTrue err) then -- :593
@@ -280,26 +282,26 @@ def node.TCPWrap.Connect_560_2 (outside : Outside) (through : Through) (args : P
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 21902 0)
+    let t11 : Bool ← load Bool (Ptr.to 22066 0)
     if !t11 then
-      store ((Ptr.to 21901 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21889 0)
-      store ((Ptr.to 21901 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 21901 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21903 0)
-      store (Ptr.to 21902 0) true
-    node.Assert outside through (Ptr.to 21901 0)
+      store ((Ptr.to 22065 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22053 0)
+      store ((Ptr.to 22065 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 22065 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22067 0)
+      store (Ptr.to 22066 0) true
+    node.Assert outside through (Ptr.to 22065 0)
     stop (.check "line 570")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :571
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 21905 0)
+    let t15 : Bool ← load Bool (Ptr.to 22069 0)
     if !t15 then
-      store ((Ptr.to 21904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21893 0)
-      store ((Ptr.to 21904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 21904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21903 0)
-      store (Ptr.to 21905 0) true
-    node.Assert outside through (Ptr.to 21904 0)
+      store ((Ptr.to 22068 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22057 0)
+      store ((Ptr.to 22068 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 22068 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22067 0)
+      store (Ptr.to 22069 0) true
+    node.Assert outside through (Ptr.to 22068 0)
     stop (.check "line 571")
   let port : Ptr ← alloc 4 -- :573
   let t16 : Ptr ← alloc size_of_v8_Maybe_int -- :574
@@ -326,7 +328,7 @@ def node.TCPWrap.Connect_560_2 (outside : Outside) (through : Through) (args : P
 
 /-- `node::TCPWrap::Connect`, src/tcp_wrap.cc:551 -/
 def node.TCPWrap.Connect_551 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  node.TCPWrap.Connect_560_2 outside through args (Ptr.code 2389) -- :552
+  node.TCPWrap.Connect_560_2 outside through args (Ptr.code 2422) -- :552
 
 /-- `node::TCPWrap::Listen`, src/tcp_wrap.cc:536 -/
 def node.TCPWrap.Listen (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -375,7 +377,7 @@ def node.TCPWrap.Listen (outside : Outside) (through : Through) (args : Ptr) : M
       return ()
   let t20 : Ptr ← load Ptr wrap -- :546
   let t21 : Int32 ← load Int32 backlog
-  let t22 : Int32 ← uv_listen outside through (t20 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) t21 (Ptr.code 2390)
+  let t22 : Int32 ← uv_listen outside through (t20 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) t21 (Ptr.code 2423)
   let mut err : Int32 := t22
   let t23 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :548
   v8.FunctionCallbackInfo_Value.GetReturnValue t23 args
@@ -388,45 +390,45 @@ def node.TCPWrap.TCPWrap_195 (outside : Outside) (through : Through) (this : Ptr
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.ConnectionWrap_TCPWrap_uv_tcp_s.ConnectionWrap_23 outside through this env' t1 provider'
-  store this (Ptr.code 3023)
-  store (this +ₚ 104) (Ptr.code 3024)
+  store this (Ptr.code 3062)
+  store (this +ₚ 104) (Ptr.code 3063)
   let t2 : Ptr ← node.Environment.event_loop env' -- :197
   let t3 : Int32 ← uv_tcp_init outside t2 (this +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle)
   let mut r : Int32 := t3
   if (!(r == (0 : Int32))) then -- :198
-    let t4 : Bool ← load Bool (Ptr.to 21858 0)
+    let t4 : Bool ← load Bool (Ptr.to 22022 0)
     if !t4 then
-      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21857 0)
-      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19920 0)
-      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21859 0)
-      store (Ptr.to 21858 0) true
-    node.Assert outside through (Ptr.to 21856 0)
+      store ((Ptr.to 22020 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22021 0)
+      store ((Ptr.to 22020 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20085 0)
+      store ((Ptr.to 22020 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22023 0)
+      store (Ptr.to 22022 0) true
+    node.Assert outside through (Ptr.to 22020 0)
     stop (.check "line 198")
 
 /-- `node::TCPWrap::New`, src/tcp_wrap.cc:169 -/
 def node.TCPWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :173
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21862 0)
+    let t2 : Bool ← load Bool (Ptr.to 22026 0)
     if !t2 then
-      store ((Ptr.to 21860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21861 0)
-      store ((Ptr.to 21860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 21860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21863 0)
-      store (Ptr.to 21862 0) true
-    node.Assert outside through (Ptr.to 21860 0)
+      store ((Ptr.to 22024 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22025 0)
+      store ((Ptr.to 22024 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 22024 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22027 0)
+      store (Ptr.to 22026 0) true
+    node.Assert outside through (Ptr.to 22024 0)
     stop (.check "line 173")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :174
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsInt32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21866 0)
+    let t6 : Bool ← load Bool (Ptr.to 22030 0)
     if !t6 then
-      store ((Ptr.to 21864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21865 0)
-      store ((Ptr.to 21864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 21864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21863 0)
-      store (Ptr.to 21866 0) true
-    node.Assert outside through (Ptr.to 21864 0)
+      store ((Ptr.to 22028 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22029 0)
+      store ((Ptr.to 22028 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 22028 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22027 0)
+      store (Ptr.to 22030 0) true
+    node.Assert outside through (Ptr.to 22028 0)
     stop (.check "line 174")
   let t7 : Ptr ← node.Environment.GetCurrent_203 outside args -- :175
   let mut env : Ptr := t7
@@ -447,13 +449,13 @@ def node.TCPWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Un
     let t14 : UInt32 := node.AsyncWrap.PROVIDER_TCPSERVERWRAP -- :186
     provider := t14
   else
-    let t15 : Bool ← load Bool (Ptr.to 21869 0) -- :189
+    let t15 : Bool ← load Bool (Ptr.to 22033 0) -- :189
     if !t15 then
-      store ((Ptr.to 21867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21868 0)
-      store ((Ptr.to 21867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 21867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21863 0)
-      store (Ptr.to 21869 0) true
-    node.Assert outside through (Ptr.to 21867 0)
+      store ((Ptr.to 22031 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22032 0)
+      store ((Ptr.to 22031 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 22031 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22027 0)
+      store (Ptr.to 22033 0) true
+    node.Assert outside through (Ptr.to 22031 0)
     stop (.check "line 189")
   let t16 : Ptr ← alloc size_of_node_TCPWrap -- :192
   let t17 : Ptr ← alloc size_of_v8_Local_Object

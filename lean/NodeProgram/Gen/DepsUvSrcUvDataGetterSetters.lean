@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_process_get_pid`, deps/uv/src/uv-data-getter-setters.c:89 -/
 def uv_process_get_pid (proc : Ptr) : M Int32 := do
   let mut proc' : Ptr := proc

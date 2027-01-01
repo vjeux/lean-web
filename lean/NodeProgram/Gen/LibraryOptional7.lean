@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::optional::emplace`, optional:765 -/
 def std.optional_Ec.emplace_765 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Optional.emplace (Tp := element_ncrypto_Ec through) (make := fun p => discard (std.construct_at_25 outside through p a0)) this)
@@ -95,7 +97,7 @@ def std.optional_move_assign_base_Watchdog_0.optional_destruct_base (outside : O
 /-- `std::optional::optional`, optional:679 -/
 def std.optional_Watchdog.optional_679 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_move_assign_base_Watchdog_0.optional_destruct_base outside through this t1 args args' args'2
 
 /-- `std::__optional_destruct_base::__optional_destruct_base`, optional:306 -/
@@ -128,7 +130,7 @@ def std.optional_move_assign_base_SigintWatchdog_0.optional_destruct_base (outsi
 /-- `std::optional::optional`, optional:679 -/
 def std.optional_SigintWatchdog.optional_679 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_move_assign_base_SigintWatchdog_0.optional_destruct_base outside through this t1 args args'
 
 /-- `std::__optional_destruct_base::__optional_destruct_base`, optional:306 -/
@@ -162,7 +164,7 @@ def std.optional_move_assign_base_Watchdog_0.optional_destruct_base_2 (outside :
 /-- `std::optional::optional`, optional:679 -/
 def std.optional_Watchdog.optional_679_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_move_assign_base_Watchdog_0.optional_destruct_base_2 outside through this t1 args args' args'2
 
 /-- `std::__optional_destruct_base::__optional_destruct_base`, optional:306 -/
@@ -195,7 +197,7 @@ def std.optional_move_assign_base_SigintWatchdog_0.optional_destruct_base_2 (out
 /-- `std::optional::optional`, optional:679 -/
 def std.optional_SigintWatchdog.optional_679_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_move_assign_base_SigintWatchdog_0.optional_destruct_base_2 outside through this t1 args args'
 
 /-- `std::optional::operator=`, optional:726 -/

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__getnameinfo_done`, deps/uv/src/unix/getnameinfo.c:55 -/
 def uv__getnameinfo_done (through : Through) (w : Ptr) (status : Int32) : M Unit := do
   let mut w' : Ptr := w

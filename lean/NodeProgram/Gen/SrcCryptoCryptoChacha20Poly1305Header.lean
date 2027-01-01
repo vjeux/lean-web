@@ -10,9 +10,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ChaCha20Poly1305CipherTraits::JobName`, src/crypto/crypto_chacha20_poly1305.h:33 -/
 def crypto.ChaCha20Poly1305CipherTraits.JobName : M Ptr := do
-  return (Ptr.to 3345 0)
+  return (Ptr.to 3349 0)
 
 /-- `node::crypto::ChaCha20Poly1305CipherConfig::SelfSize`, src/crypto/crypto_chacha20_poly1305.h:29 -/
 def crypto.ChaCha20Poly1305CipherConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -20,6 +22,6 @@ def crypto.ChaCha20Poly1305CipherConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::ChaCha20Poly1305CipherConfig::MemoryInfoName`, src/crypto/crypto_chacha20_poly1305.h:28 -/
 def crypto.ChaCha20Poly1305CipherConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3324 0) -- :28
+  return (Ptr.to 3328 0) -- :28
 
 end NodeProgram.Gen

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ClientHelloContext::kContinueResult`, src/crypto/crypto_client_hello.h:41 -/
 def crypto.ClientHelloContext.kContinueResult : M Int32 := do
   return (1 : Int32)

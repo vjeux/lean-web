@@ -27,6 +27,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StreamBase::AddMethods`, src/stream_base.cc:601 -/
 def node.StreamBase.AddMethods_601 (outside : Outside) (through : Through) (isolate_data : Ptr) (t' : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
@@ -45,53 +47,53 @@ def node.StreamBase.AddMethods_601 (outside : Outside) (through : Through) (isol
   v8.Local_FunctionTemplate.Local_360 t4 t'
   let t5 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.fd_string t5 isolate_data'
-  node.StreamBase.AddMethod outside isolate t3 attributes t4 (Ptr.code 2350) t5
+  node.StreamBase.AddMethod outside isolate t3 attributes t4 (Ptr.code 2383) t5
   let t6 : Ptr ← alloc size_of_v8_Local_Signature -- :611
   v8.Local_Signature.Local_360 t6 sig
   let t7 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t7 t'
   let t8 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.external_stream_string t8 isolate_data'
-  node.StreamBase.AddMethod outside isolate t6 attributes t7 (Ptr.code 2351) t8
+  node.StreamBase.AddMethod outside isolate t6 attributes t7 (Ptr.code 2384) t8
   let t9 : Ptr ← alloc size_of_v8_Local_Signature -- :617
   v8.Local_Signature.Local_360 t9 sig
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t10 t'
   let t11 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.bytes_read_string t11 isolate_data'
-  node.StreamBase.AddMethod outside isolate t9 attributes t10 (Ptr.code 2352) t11
+  node.StreamBase.AddMethod outside isolate t9 attributes t10 (Ptr.code 2385) t11
   let t12 : Ptr ← alloc size_of_v8_Local_Signature -- :623
   v8.Local_Signature.Local_360 t12 sig
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t13 t'
   let t14 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.bytes_written_string t14 isolate_data'
-  node.StreamBase.AddMethod outside isolate t12 attributes t13 (Ptr.code 2353) t14
+  node.StreamBase.AddMethod outside isolate t12 attributes t13 (Ptr.code 2386) t14
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :629
   v8.Local_FunctionTemplate.Local_360 t15 t'
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 21502 0)
-  node.SetProtoMethod outside isolate t15 t16 (Ptr.code 2354)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 21666 0)
+  node.SetProtoMethod outside isolate t15 t16 (Ptr.code 2387)
   let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :630
   v8.Local_FunctionTemplate.Local_360 t17 t'
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 21503 0)
-  node.SetProtoMethod outside isolate t17 t18 (Ptr.code 2355)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 21667 0)
+  node.SetProtoMethod outside isolate t17 t18 (Ptr.code 2388)
   let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :631
   v8.Local_FunctionTemplate.Local_360 t19 t'
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 21504 0)
-  node.SetProtoMethod outside isolate t19 t20 (Ptr.code 2356)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 21668 0)
+  node.SetProtoMethod outside isolate t19 t20 (Ptr.code 2389)
   let t21 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :632
   v8.Local_FunctionTemplate.Local_360 t21 t'
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 21505 0)
-  node.SetProtoMethod outside isolate t21 t22 (Ptr.code 2357)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 21669 0)
+  node.SetProtoMethod outside isolate t21 t22 (Ptr.code 2390)
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :634
   v8.Local_FunctionTemplate.Local_360 t23 t'
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 21506 0)
-  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2358)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 21670 0)
+  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2391)
   let from_635 : Unit ← node.StreamBase.AddMethods_601.from_635 outside through t' isolate scope sig -- :635
   return from_635
 
@@ -288,13 +290,13 @@ def node.CustomBufferJSListener.OnStreamRead.from_873 (outside : Outside) (throu
     v8.Local_Value.Local_360_2 t24 next_buf_v
     let t25 : Bool ← node.Buffer.HasInstance outside t24
     if (!t25) then
-      let t26 : Bool ← load Bool (Ptr.to 21481 0)
+      let t26 : Bool ← load Bool (Ptr.to 21645 0)
       if !t26 then
-        store ((Ptr.to 21478 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21479 0)
-        store ((Ptr.to 21478 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21480 0)
-        store ((Ptr.to 21478 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21473 0)
-        store (Ptr.to 21481 0) true
-      node.Assert outside through (Ptr.to 21478 0)
+        store ((Ptr.to 21642 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21643 0)
+        store ((Ptr.to 21642 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21644 0)
+        store ((Ptr.to 21642 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21637 0)
+        store (Ptr.to 21645 0) true
+      node.Assert outside through (Ptr.to 21642 0)
       stop (.check "line 875")
     let t27 : Ptr ← alloc size_of_v8_Local_Object -- :876
     let t28 : Ptr ← through.virtual_ZN4node10StreamBase12GetAsyncWrapEv stream

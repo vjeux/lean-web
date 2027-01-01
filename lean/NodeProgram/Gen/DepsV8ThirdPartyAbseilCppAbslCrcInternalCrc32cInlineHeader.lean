@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `absl::crc_internal::ExtendCrc32cInline`, deps/v8/third_party/abseil-cpp/absl/crc/internal/crc32c_inline.h:31 -/
 def absl.crc_internal.ExtendCrc32cInline (crc : Ptr) (p : Ptr) (n : UInt64) : M Bool := do
   let mut crc' : Ptr := crc

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::copy`, __algorithm/copy.h:114 -/
 def std.copy_ (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Ptr := do
   return (← Std.Algorithm.copy_ (Iterator := Std.Pointers.steps 1) (written := 1) (assign_element := Std.Element.assign ((Std.Element.plain 1 "UInt8"))) a0 a1 a2)

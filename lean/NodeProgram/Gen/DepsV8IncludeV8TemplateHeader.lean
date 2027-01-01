@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Template::Set`, deps/v8/include/v8-template.h:1059 -/
 def v8.Template.Set_1059 (outside : Outside) (this : Ptr) (isolate : Ptr) (name : Ptr) (value : Ptr) (attributes : UInt32) : M Unit := do
   let mut isolate' : Ptr := isolate

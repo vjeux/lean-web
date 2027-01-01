@@ -12,9 +12,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HandleWrap::~HandleWrap`, src/handle_wrap.h:57 -/
 def node.HandleWrap.end_HandleWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2520)
+  store this (Ptr.code 2553)
   node.ListNode_HandleWrap.end_ListNode (this +ₚ at_node_HandleWrap_handle_wrap_queue) -- :57
   node.AsyncWrap.end_AsyncWrap outside through this
 

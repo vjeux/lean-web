@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::all_of`, __algorithm/all_of.h:35 -/
 def std.all_of (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Bool := do
   return (← Std.Algorithm.allOf (Iterator := Std.Pointers.steps 1) (Predicate := Std.called_3) a0 a1 a2)

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ThreadsafeCopyOnWrite::Read::operator->`, src/node_threadsafe_cow-inl.h:26 -/
 def ThreadsafeCopyOnWrite.Read.operatorMinusMore (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_ThreadsafeCopyOnWrite_Read_cow) -- :27

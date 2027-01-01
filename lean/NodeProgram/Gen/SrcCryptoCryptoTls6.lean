@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::(anonymous namespace)::TLSExtStatusCallback`, src/crypto/crypto_tls.cc:326 -/
 def crypto.unnamed.TLSExtStatusCallback (outside : Outside) (through : Through) (s : Ptr) (arg : Ptr) : M Int32 := do
   let mut s' : Ptr := s
@@ -67,7 +69,7 @@ def crypto.unnamed.TLSExtStatusCallback (outside : Outside) (through : Through) 
   let t18 : UInt64 ← outside.v8.v8_ArrayBufferView_CopyContents t17 data' len
   let t19 : Int64 ← outside.openssl.SSL_ctrl s' (71 : Int32) (cast Int64 len) data' -- :356
   if (!(isTrue t19)) then
-    outside.openssl.CRYPTO_free data' (Ptr.to 6560 0) (357 : Int32) -- :357
+    outside.openssl.CRYPTO_free data' (Ptr.to 6564 0) (357 : Int32) -- :357
   crypto.TLSWrap.ClearOcspResponse outside w -- :359
   let t20 : Int32 := (0 : Int32) -- :361
   outside.v8.v8_HandleScope_end_HandleScope handle_scope

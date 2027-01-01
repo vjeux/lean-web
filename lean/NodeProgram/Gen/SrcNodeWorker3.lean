@@ -33,9 +33,9 @@ import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
+import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LockerHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeWorker
@@ -45,14 +45,14 @@ import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.LibraryOptional5
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader9
+import NodeProgram.Gen.SrcDebugUtilsInlHeader10
 import NodeProgram.Gen.SrcAsyncWrap7
 import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.DepsUvSrcUnixCore4
 import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcUtilInlHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.SrcNode3
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
@@ -69,6 +69,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::Worker::Exit`, src/node_worker.cc:1303 -/
 def worker.Worker.Exit_ (outside : Outside) (through : Through) (this : Ptr) (code : Int32) (error_code' : Ptr) (error_message : Ptr) : M Unit := do
   let mut code' : Int32 := code
@@ -80,7 +82,7 @@ def worker.Worker.Exit_ (outside : Outside) (through : Through) (this : Ptr) (co
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_worker_Worker_mutex)
   let t1 : Ptr ← alloc 4 -- :1307
   store t1 code'
-  node.Debug_123 outside through this (Ptr.to 20166 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) t1 at_error_code at_error_message
+  node.Debug_129 outside through this (Ptr.to 20331 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) t1 at_error_code at_error_message
   let t2 : Ptr ← load Ptr at_error_code -- :1314
   if (t2 != Ptr.null) then
     let t3 : Ptr ← load Ptr at_error_code -- :1315
@@ -107,13 +109,13 @@ def worker.Worker.JoinThread (outside : Outside) (through : Through) (this : Ptr
   let t2 : Ptr ← std.optional_unsigned_long.value_838 (this +ₚ at_worker_Worker_tid) -- :477
   let t3 : Int32 ← uv_thread_join outside t2
   if (!(t3 == (0 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 20226 0)
+    let t4 : Bool ← load Bool (Ptr.to 20391 0)
     if !t4 then
-      store ((Ptr.to 20223 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20224 0)
-      store ((Ptr.to 20223 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20225 0)
-      store ((Ptr.to 20223 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20227 0)
-      store (Ptr.to 20226 0) true
-    node.Assert outside through (Ptr.to 20223 0)
+      store ((Ptr.to 20388 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20389 0)
+      store ((Ptr.to 20388 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20390 0)
+      store ((Ptr.to 20388 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20392 0)
+      store (Ptr.to 20391 0) true
+    node.Assert outside through (Ptr.to 20388 0)
     stop (.check "line 477")
   std.optional_destruct_base.reset_3 (this +ₚ at_worker_Worker_tid) -- :478
   let t5 : Ptr ← node.BaseObject.env this -- :480
@@ -210,7 +212,7 @@ def worker.unnamed.CreateWorkerPerIsolateProperties.from_1584 (outside : Outside
   node.AsyncWrap.GetConstructorTemplate_380 outside through t77 isolate_data'
   outside.v8.v8_FunctionTemplate_Inherit t76 t77
   let wst_string'3 : Ptr ← alloc size_of_v8_Local_String -- :1588
-  node.FIXED_ONE_BYTE_STRING_25 outside through wst_string'3 isolate' (Ptr.to 20144 0)
+  node.FIXED_ONE_BYTE_STRING_25 outside through wst_string'3 isolate' (Ptr.to 20309 0)
   let t78 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore wst'3 -- :1590
   let t79 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t79 wst_string'3
@@ -234,7 +236,7 @@ def worker.unnamed.CreateWorkerPerIsolateProperties.from_1584 (outside : Outside
   node.AsyncWrap.GetConstructorTemplate_380 outside through t87 isolate_data'
   outside.v8.v8_FunctionTemplate_Inherit t86 t87
   let wst_string'4 : Ptr ← alloc size_of_v8_Local_String -- :1602
-  node.FIXED_ONE_BYTE_STRING_20 outside through wst_string'4 isolate' (Ptr.to 20145 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through wst_string'4 isolate' (Ptr.to 20310 0)
   let t88 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore wst'4 -- :1604
   let t89 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t89 wst_string'4
@@ -248,14 +250,14 @@ def worker.unnamed.CreateWorkerPerIsolateProperties.from_1584 (outside : Outside
   v8.Local_ObjectTemplate.Local_360 t93 target
   v8.Local_Template.Local_380 t92 t93
   let t94 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t94 (Ptr.to 20146 0)
-  node.SetMethod outside isolate' t92 t94 (Ptr.code 2223)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t94 (Ptr.to 20311 0)
+  node.SetMethod outside isolate' t92 t94 (Ptr.code 2256)
   return ()
 
 /-- `node::worker::(anonymous namespace)::CreateWorkerPerIsolateProperties`, src/node_worker.cc:1497 :1547 -/
 def worker.unnamed.CreateWorkerPerIsolateProperties.from_1547 (outside : Outside) (through : Through) (target : Ptr) (isolate_data' : Ptr) (isolate' : Ptr) (wst : Ptr) : M Unit := do
   let wst_string : Ptr ← alloc size_of_v8_Local_String -- :1547
-  node.FIXED_ONE_BYTE_STRING_41 outside through wst_string isolate' (Ptr.to 20141 0)
+  node.FIXED_ONE_BYTE_STRING_41 outside through wst_string isolate' (Ptr.to 20306 0)
   let t48 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore wst -- :1549
   let t49 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t49 wst_string
@@ -279,7 +281,7 @@ def worker.unnamed.CreateWorkerPerIsolateProperties.from_1547 (outside : Outside
   node.AsyncWrap.GetConstructorTemplate_380 outside through t57 isolate_data'
   outside.v8.v8_FunctionTemplate_Inherit t56 t57
   let wst_string' : Ptr ← alloc size_of_v8_Local_String -- :1561
-  node.FIXED_ONE_BYTE_STRING_21 outside through wst_string' isolate' (Ptr.to 20142 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through wst_string' isolate' (Ptr.to 20307 0)
   let t58 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore wst' -- :1563
   let t59 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t59 wst_string'
@@ -303,7 +305,7 @@ def worker.unnamed.CreateWorkerPerIsolateProperties.from_1547 (outside : Outside
   node.AsyncWrap.GetConstructorTemplate_380 outside through t67 isolate_data'
   outside.v8.v8_FunctionTemplate_Inherit t66 t67
   let wst_string'2 : Ptr ← alloc size_of_v8_Local_String -- :1575
-  node.FIXED_ONE_BYTE_STRING_19 outside through wst_string'2 isolate' (Ptr.to 20143 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through wst_string'2 isolate' (Ptr.to 20308 0)
   let t68 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore wst'2 -- :1577
   let t69 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t69 wst_string'2
@@ -325,50 +327,50 @@ def worker.unnamed.CreateWorkerPerIsolateProperties.from_1528 (outside : Outside
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1528
   v8.Local_FunctionTemplate.Local_360 t23 w
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 17009 0)
-  node.SetProtoMethod outside isolate' t23 t24 (Ptr.code 2238)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 17175 0)
+  node.SetProtoMethod outside isolate' t23 t24 (Ptr.code 2271)
   let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1529
   v8.Local_FunctionTemplate.Local_360 t25 w
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 20139 0)
-  node.SetProtoMethod outside isolate' t25 t26 (Ptr.code 2239)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 20304 0)
+  node.SetProtoMethod outside isolate' t25 t26 (Ptr.code 2272)
   let t27 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1530
   v8.Local_FunctionTemplate.Local_360 t27 w
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 20140 0)
-  node.SetProtoMethod outside isolate' t27 t28 (Ptr.code 2240)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 20305 0)
+  node.SetProtoMethod outside isolate' t27 t28 (Ptr.code 2273)
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1531
   v8.Local_FunctionTemplate.Local_360 t29 w
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 17235 0)
-  node.SetProtoMethod outside isolate' t29 t30 (Ptr.code 2241)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 17401 0)
+  node.SetProtoMethod outside isolate' t29 t30 (Ptr.code 2274)
   let t31 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1532
   v8.Local_FunctionTemplate.Local_360 t31 w
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 18982 0)
-  node.SetProtoMethod outside isolate' t31 t32 (Ptr.code 2242)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 19148 0)
+  node.SetProtoMethod outside isolate' t31 t32 (Ptr.code 2275)
   let t33 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1533
   v8.Local_FunctionTemplate.Local_360 t33 w
   let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 18983 0)
-  node.SetProtoMethod outside isolate' t33 t34 (Ptr.code 2243)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 19149 0)
+  node.SetProtoMethod outside isolate' t33 t34 (Ptr.code 2276)
   let t35 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1534
   v8.Local_FunctionTemplate.Local_360 t35 w
   let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 18984 0)
-  node.SetProtoMethod outside isolate' t35 t36 (Ptr.code 2244)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 19150 0)
+  node.SetProtoMethod outside isolate' t35 t36 (Ptr.code 2277)
   let t37 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1535
   v8.Local_FunctionTemplate.Local_360 t37 w
   let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 18985 0)
-  node.SetProtoMethod outside isolate' t37 t38 (Ptr.code 2245)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 19151 0)
+  node.SetProtoMethod outside isolate' t37 t38 (Ptr.code 2278)
   let t39 : Ptr ← alloc size_of_v8_Local_Template -- :1537
   let t40 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t40 target
   v8.Local_Template.Local_380 t39 t40
   let t41 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t41 w
-  node.SetConstructorFunction_2 outside isolate' t39 (Ptr.to 19963 0) t41 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_2 outside isolate' t39 (Ptr.to 20128 0) t41 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let wst : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1541
   let t42 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t42
@@ -395,19 +397,19 @@ def worker.unnamed.CreateWorkerPerIsolateProperties (outside : Outside) (through
   let lazy : Ptr ← alloc size_of_node_worker_unnamed_CreateWorkerPerIsolateProperties -- :1501
   store lazy target
   store (lazy +ₚ 8) isolate
-  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 8407 0) (Ptr.code 2224) -- :1504
-  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 8408 0) (Ptr.code 2225) -- :1505
-  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20131 0) (Ptr.code 2226) -- :1506
-  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20132 0) (Ptr.code 2227) -- :1507
-  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20133 0) (Ptr.code 2228) -- :1508
-  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20134 0) (Ptr.code 2229) -- :1509
+  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 8411 0) (Ptr.code 2257) -- :1504
+  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 8412 0) (Ptr.code 2258) -- :1505
+  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20296 0) (Ptr.code 2259) -- :1506
+  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20297 0) (Ptr.code 2260) -- :1507
+  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20298 0) (Ptr.code 2261) -- :1508
+  unnamed.CreateWorkerPerIsolateProperties.operatorCall outside lazy (Ptr.to 20299 0) (Ptr.code 2262) -- :1509
   let t2 : Ptr ← node.IsolateData.isolate isolate_data' -- :1512
   let mut isolate' : Ptr := t2
   let w : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1515
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  node.NewFunctionTemplate outside w isolate' (Ptr.code 2230) t3 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside w isolate' (Ptr.code 2263) t3 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t4 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1517
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore w
   outside.v8.v8_FunctionTemplate_InstanceTemplate t4 t5
@@ -420,38 +422,38 @@ def worker.unnamed.CreateWorkerPerIsolateProperties (outside : Outside) (through
   let t9 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1521
   v8.Local_FunctionTemplate.Local_360 t9 w
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 20135 0)
-  node.SetProtoMethod outside isolate' t9 t10 (Ptr.code 2231)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 20300 0)
+  node.SetProtoMethod outside isolate' t9 t10 (Ptr.code 2264)
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1522
   v8.Local_FunctionTemplate.Local_360 t11 w
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 20136 0)
-  node.SetProtoMethod outside isolate' t11 t12 (Ptr.code 2232)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 20301 0)
+  node.SetProtoMethod outside isolate' t11 t12 (Ptr.code 2265)
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1523
   v8.Local_FunctionTemplate.Local_360 t13 w
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9475 0)
-  node.SetProtoMethod outside isolate' t13 t14 (Ptr.code 2233)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9479 0)
+  node.SetProtoMethod outside isolate' t13 t14 (Ptr.code 2266)
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1524
   v8.Local_FunctionTemplate.Local_360 t15 w
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 9476 0)
-  node.SetProtoMethod outside isolate' t15 t16 (Ptr.code 2234)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 9480 0)
+  node.SetProtoMethod outside isolate' t15 t16 (Ptr.code 2267)
   let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1525
   v8.Local_FunctionTemplate.Local_360 t17 w
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9477 0)
-  node.SetProtoMethod outside isolate' t17 t18 (Ptr.code 2235)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9481 0)
+  node.SetProtoMethod outside isolate' t17 t18 (Ptr.code 2268)
   let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1526
   v8.Local_FunctionTemplate.Local_360 t19 w
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 20137 0)
-  node.SetProtoMethod outside isolate' t19 t20 (Ptr.code 2236)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 20302 0)
+  node.SetProtoMethod outside isolate' t19 t20 (Ptr.code 2269)
   let t21 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1527
   v8.Local_FunctionTemplate.Local_360 t21 w
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 20138 0)
-  node.SetProtoMethod outside isolate' t21 t22 (Ptr.code 2237)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 20303 0)
+  node.SetProtoMethod outside isolate' t21 t22 (Ptr.code 2270)
   let from_1528 : Unit ← worker.unnamed.CreateWorkerPerIsolateProperties.from_1528 outside through target isolate_data' isolate' w -- :1528
   return from_1528
 
@@ -464,7 +466,7 @@ def register_isolate_worker (outside : Outside) (through : Through) (isolate_dat
 
 /-- `_register_worker`, src/node_worker.cc:1656 -/
 def register_worker : M Unit := do
-  node.node_module_register (Ptr.to 20125 0) -- :1656
+  node.node_module_register (Ptr.to 20290 0) -- :1656
 
 /-- `node::worker::(anonymous namespace)::ResourceLimitsGetter`, src/node_worker.cc:1488 -/
 def worker.unnamed.ResourceLimitsGetter (outside : Outside) (unnamed' : Ptr) (info : Ptr) : M Unit := do
@@ -546,7 +548,7 @@ def worker.unnamed.ThreadIdGetter (outside : Outside) (unnamed' : Ptr) (info : P
 /-- `node::worker::Worker::TakeHeapSnapshot::::operator()::::~(lambda at ../src/node_worker.cc:1377:9)`, src/node_worker.cc:1377 -/
 def TakeHeapSnapshot.operatorCall.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr.end_unique_ptr_136 through (this +ₚ 8) -- :1377
-  std.unique_ptr.end_unique_ptr_199 outside through this
+  std.unique_ptr.end_unique_ptr_202 outside through this
 
 /-- `node::worker::WorkerHeapSnapshotTaker::WorkerHeapSnapshotTaker`, src/node_worker.cc:1335 -/
 def worker.WorkerHeapSnapshotTaker.WorkerHeapSnapshotTaker_1335 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
@@ -555,31 +557,31 @@ def worker.WorkerHeapSnapshotTaker.WorkerHeapSnapshotTaker_1335 (outside : Outsi
   v8.Local_Object.Local_360 t1 obj
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_30
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKERHEAPSNAPSHOT t2
-  store this (Ptr.code 2943)
+  store this (Ptr.code 2982)
 
 /-- `node::worker::WorkerHeapSnapshotTaker::~WorkerHeapSnapshotTaker`, src/node_worker.cc:1333 -/
 def worker.WorkerHeapSnapshotTaker.end_WorkerHeapSnapshotTaker (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2943)
+  store this (Ptr.code 2982)
   node.AsyncWrap.end_AsyncWrap outside through this -- :1333
 
 /-- `node::worker::Worker::GetHeapStatistics::::operator()::::operator()`, src/node_worker.cc:1217 :1227 -/
 def GetHeapStatistics.operatorCall.operatorCall.part_1227 (outside : Outside) (through : Through) (env' : Ptr) (isolate : Ptr) (tmpl : Ptr) : M Unit := do
   let heap_stats_names : Ptr ← alloc (15 * size_of_std_basic_string_view_char_char_traits) -- :1227
-  std.basic_string_view_char_char_traits.basic_string_view_351 heap_stats_names (Ptr.to 20167 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 16) (Ptr.to 20168 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 32) (Ptr.to 20169 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 48) (Ptr.to 20170 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 64) (Ptr.to 20171 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 80) (Ptr.to 20172 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 96) (Ptr.to 20173 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 112) (Ptr.to 20174 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 128) (Ptr.to 20175 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 144) (Ptr.to 20176 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 160) (Ptr.to 20177 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 176) (Ptr.to 20178 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 192) (Ptr.to 20179 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 208) (Ptr.to 20180 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 224) (Ptr.to 20181 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 heap_stats_names (Ptr.to 20332 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 16) (Ptr.to 20333 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 32) (Ptr.to 20334 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 48) (Ptr.to 20335 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 64) (Ptr.to 20336 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 80) (Ptr.to 20337 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 96) (Ptr.to 20338 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 112) (Ptr.to 20339 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 128) (Ptr.to 20340 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 144) (Ptr.to 20341 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 160) (Ptr.to 20342 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 176) (Ptr.to 20343 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 192) (Ptr.to 20344 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 208) (Ptr.to 20345 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (heap_stats_names +ₚ 224) (Ptr.to 20346 0)
   let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1244
   let t7 : Ptr ← alloc size_of_v8_MemorySpan_string_view
   v8.MemorySpan_string_view.MemorySpan_117_10 t7 heap_stats_names
@@ -730,11 +732,11 @@ def worker.WorkerHeapStatisticsTaker.WorkerHeapStatisticsTaker_1177 (outside : O
   v8.Local_Object.Local_360 t1 obj
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_30
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKERHEAPSTATISTICS t2
-  store this (Ptr.code 2944)
+  store this (Ptr.code 2983)
 
 /-- `node::worker::WorkerHeapStatisticsTaker::~WorkerHeapStatisticsTaker`, src/node_worker.cc:1175 -/
 def worker.WorkerHeapStatisticsTaker.end_WorkerHeapStatisticsTaker (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2944)
+  store this (Ptr.code 2983)
   node.AsyncWrap.end_AsyncWrap outside through this -- :1175
 
 /-- `node::worker::Worker::StopHeapProfile::::operator()`, src/node_worker.cc:1137 -/
@@ -765,7 +767,7 @@ def worker.WorkerHeapProfileTaker.WorkerHeapProfileTaker_1067 (outside : Outside
   v8.Local_Object.Local_360 t1 obj
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_30
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKERHEAPPROFILE t2
-  store this (Ptr.code 2945)
+  store this (Ptr.code 2984)
 
 /-- `node::worker::Worker::StartHeapProfile::::operator()`, src/node_worker.cc:1092 -/
 def Worker.StartHeapProfile.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
@@ -787,15 +789,15 @@ def Worker.StartHeapProfile.operatorCall (outside : Outside) (through : Through)
 
 /-- `node::worker::WorkerHeapProfileTaker::~WorkerHeapProfileTaker`, src/node_worker.cc:1065 -/
 def worker.WorkerHeapProfileTaker.end_WorkerHeapProfileTaker (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2945)
+  store this (Ptr.code 2984)
   node.AsyncWrap.end_AsyncWrap outside through this -- :1065
 
 /-- `node::worker::Worker::StopCpuProfile::::operator()`, src/node_worker.cc:1018 -/
 def Worker.StopCpuProfile.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
   let mut worker_env' : Ptr := worker_env
   let mut found : Bool := false -- :1021
-  let json_out_stream : Ptr ← alloc size_of_std_unique_ptr_146 -- :1022
-  std.make_unique_136 json_out_stream
+  let json_out_stream : Ptr ← alloc size_of_std_unique_ptr_151 -- :1022
+  std.make_unique_140 json_out_stream
   let t1 : UInt32 ← load UInt32 (this +ₚ 8) -- :1023
   let t2 : Ptr ← node.Environment.StopCpuProfile outside worker_env' t1
   let mut profile : Ptr := t2
@@ -812,7 +814,7 @@ def Worker.StopCpuProfile.operatorCall (outside : Outside) (through : Through) (
   store (t6 +ₚ 16) found
   node.Environment.SetImmediateThreadsafe_9 outside through t5 t6 node.CallbackFlags.kUnrefed
   StopCpuProfile.operatorCall.lambda outside through t6
-  std.unique_ptr.end_unique_ptr_197 through json_out_stream
+  std.unique_ptr.end_unique_ptr_200 through json_out_stream
 
 /-- `node::worker::WorkerCpuProfileTaker::WorkerCpuProfileTaker`, src/node_worker.cc:945 -/
 def worker.WorkerCpuProfileTaker.WorkerCpuProfileTaker_945 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
@@ -821,7 +823,7 @@ def worker.WorkerCpuProfileTaker.WorkerCpuProfileTaker_945 (outside : Outside) (
   v8.Local_Object.Local_360 t1 obj
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_30
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKERCPUPROFILE t2
-  store this (Ptr.code 2946)
+  store this (Ptr.code 2985)
 
 /-- `node::worker::Worker::StartCpuProfile::::operator()`, src/node_worker.cc:970 -/
 def Worker.StartCpuProfile.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
@@ -837,7 +839,7 @@ def Worker.StartCpuProfile.operatorCall (outside : Outside) (through : Through) 
 
 /-- `node::worker::WorkerCpuProfileTaker::~WorkerCpuProfileTaker`, src/node_worker.cc:943 -/
 def worker.WorkerCpuProfileTaker.end_WorkerCpuProfileTaker (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2946)
+  store this (Ptr.code 2985)
   node.AsyncWrap.end_AsyncWrap outside through this -- :943
 
 /-- `node::worker::Worker::CpuUsage::::operator()::::operator()`, src/node_worker.cc:892 :908 -/
@@ -848,7 +850,7 @@ def CpuUsage.operatorCall.operatorCall.part_908 (outside : Outside) (through : T
   if t11 then
     let t12 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :915
     let t13 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t13 (Ptr.to 20187 0)
+    v8.MemorySpan_string_view.MemorySpan_117_5 t13 (Ptr.to 20352 0)
     outside.v8.v8_DictionaryTemplate_New t12 isolate t13
     let t14 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t12
     let t15 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :916
@@ -911,7 +913,7 @@ def CpuUsage.operatorCall.operatorCall (outside : Outside) (through : Through) (
   if (isTrue t6) then
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :906
     let t8 : Int32 ← load Int32 (this +ₚ 16)
-    node.UVException outside through t7 isolate t8 (Ptr.to 17314 0) Ptr.null Ptr.null Ptr.null
+    node.UVException outside through t7 isolate t8 (Ptr.to 17480 0) Ptr.null Ptr.null Ptr.null
     let t9 : Ptr ← forward argv (toInt (0 : Int32)) 8
     let t10 : Ptr ← v8.Local_Value.operatorIs_360_2 t9 t7
   else
@@ -931,8 +933,8 @@ def CpuUsage.operatorCall.operatorCall (outside : Outside) (through : Through) (
 /-- `node::worker::Worker::CpuUsage::::operator()`, src/node_worker.cc:886 -/
 def Worker.CpuUsage.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
   let mut worker_env' : Ptr := worker_env
-  let cpu_usage_stats : Ptr ← alloc size_of_std_unique_ptr_167 -- :888
-  std.make_unique_137 cpu_usage_stats
+  let cpu_usage_stats : Ptr ← alloc size_of_std_unique_ptr_172 -- :888
+  std.make_unique_141 cpu_usage_stats
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get cpu_usage_stats -- :889
   let t2 : Int32 ← uv_getrusage_thread outside t1
   let mut err : Int32 := t2
@@ -943,7 +945,7 @@ def Worker.CpuUsage.operatorCall (outside : Outside) (through : Through) (this :
   store (t4 +ₚ 16) err
   node.Environment.SetImmediateThreadsafe_11 outside through t3 t4 node.CallbackFlags.kUnrefed
   CpuUsage.operatorCall.lambda outside through t4
-  std.unique_ptr.end_unique_ptr_202 cpu_usage_stats
+  std.unique_ptr.end_unique_ptr_205 cpu_usage_stats
 
 /-- `node::worker::WorkerCpuUsageTaker::WorkerCpuUsageTaker`, src/node_worker.cc:862 -/
 def worker.WorkerCpuUsageTaker.WorkerCpuUsageTaker_862 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
@@ -952,11 +954,11 @@ def worker.WorkerCpuUsageTaker.WorkerCpuUsageTaker_862 (outside : Outside) (thro
   v8.Local_Object.Local_360 t1 obj
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_30
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKERCPUUSAGE t2
-  store this (Ptr.code 2947)
+  store this (Ptr.code 2986)
 
 /-- `node::worker::WorkerCpuUsageTaker::~WorkerCpuUsageTaker`, src/node_worker.cc:860 -/
 def worker.WorkerCpuUsageTaker.end_WorkerCpuUsageTaker (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2947)
+  store this (Ptr.code 2986)
   node.AsyncWrap.end_AsyncWrap outside through this -- :860
 
 /-- `node::worker::Worker::StopThread`, src/node_worker.cc:828 -/
@@ -974,7 +976,7 @@ def worker.Worker.StopThread (outside : Outside) (through : Through) (args : Ptr
     return ()
   let t6 : Ptr ← load Ptr w -- :832
   let t7 : Ptr ← load Ptr w
-  node.Debug_9 outside through t6 (Ptr.to 20188 0) ((t7 +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id)
+  node.Debug_9 outside through t6 (Ptr.to 20353 0) ((t7 +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id)
   let t8 : Ptr ← load Ptr w -- :833
   worker.Worker.Exit_ outside through t8 node.ExitCode.kGenericUserError Ptr.null Ptr.null
 
@@ -991,13 +993,13 @@ def worker.WorkerThreadData.end_WorkerThreadData.loop_253 (outside : Outside) (t
 def worker.WorkerThreadData.end_WorkerThreadData.part_235 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) : M Unit := do
   let t9 : Bool ← load Bool (this +ₚ at_worker_WorkerThreadData_loop_init_failed) -- :235
   if (!(!t9)) then
-    let t10 : Bool ← load Bool (Ptr.to 20263 0)
+    let t10 : Bool ← load Bool (Ptr.to 20428 0)
     if !t10 then
-      store ((Ptr.to 20260 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20261 0)
-      store ((Ptr.to 20260 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20262 0)
-      store ((Ptr.to 20260 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20264 0)
-      store (Ptr.to 20263 0) true
-    node.Assert outside through (Ptr.to 20260 0)
+      store ((Ptr.to 20425 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20426 0)
+      store ((Ptr.to 20425 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20427 0)
+      store ((Ptr.to 20425 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20429 0)
+      store (Ptr.to 20428 0) true
+    node.Assert outside through (Ptr.to 20425 0)
     stop (.check "line 235")
   let platform_finished : Ptr ← alloc 1 -- :236
   store platform_finished false
@@ -1023,7 +1025,7 @@ def worker.WorkerThreadData.end_WorkerThreadData.part_235 (outside : Outside) (t
 def worker.WorkerThreadData.end_WorkerThreadData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w) -- :226
   let t2 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w)
-  node.Debug_9 outside through t1 (Ptr.to 20259 0) ((t2 +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id)
+  node.Debug_9 outside through t1 (Ptr.to 20424 0) ((t2 +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id)
   let mut isolate : Ptr := (default : Ptr) -- :227
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :229
   let t3 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w)
@@ -1041,7 +1043,7 @@ def worker.WorkerThreadData.end_WorkerThreadData (outside : Outside) (through : 
   let t19 : Bool ← load Bool (this +ₚ at_worker_WorkerThreadData_loop_init_failed) -- :257
   if (!t19) then
     node.CheckedUvLoopClose outside through (this +ₚ at_worker_WorkerThreadData_loop) -- :258
-  std.unique_ptr.end_unique_ptr_204 through (this +ₚ at_worker_WorkerThreadData_isolate_data)
+  std.unique_ptr.end_unique_ptr_207 through (this +ₚ at_worker_WorkerThreadData_isolate_data)
 
 /-- `node::worker::Worker::StartThread::::operator()::::operator()`, src/node_worker.cc:797 -/
 def StartThread.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
@@ -1061,8 +1063,8 @@ def Worker.New.operatorCall (through : Through) (result : Ptr) (this : Ptr) (nam
   let t2 : Ptr ← alloc size_of_std_optional_string -- :583
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t1
   through.virtual_ZNK4node7KVStore3GetEPKc t2 t3 name'
-  std.optional_string.value_or_864 result t2 (Ptr.to 214 0)
-  std.optional_string.end_optional_19 t2
+  std.optional_string.value_or_864_2 result t2 (Ptr.to 214 0)
+  std.optional_string.end_optional_20 t2
   return ()
 
 /-- `node::worker::Worker::New`, src/node_worker.cc:523 :632 -/
@@ -1075,12 +1077,12 @@ def worker.Worker.New.part_632 (outside : Outside) (through : Through) (args : P
   node.ToV8Value outside through t100 t101 errors' Ptr.null
   let t102 : Bool ← v8.MaybeLocal_Value.ToLocal t100 error
   if (!t102) then
-    std.optional_string.end_optional_19 parent_node_options
-    std.vector_string_allocator.end_vector_125 invalid_args
-    std.vector_string_allocator.end_vector_125 env_argv
-    std.vector_string_allocator.end_vector_125 errors'
-    std.optional_string.end_optional_19 node_options
-    std.vector_string_allocator.end_vector_125 exec_argv_out
+    std.optional_string.end_optional_20 parent_node_options
+    std.vector_string_allocator.end_vector_127 invalid_args
+    std.vector_string_allocator.end_vector_127 env_argv
+    std.vector_string_allocator.end_vector_127 errors'
+    std.optional_string.end_optional_20 node_options
+    std.vector_string_allocator.end_vector_127 exec_argv_out
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
     std.basic_string_char_char_traits_allocator.end_basic_string name
@@ -1088,7 +1090,7 @@ def worker.Worker.New.part_632 (outside : Outside) (through : Through) (args : P
     return ()
   let key : Ptr ← alloc size_of_v8_Local_String -- :634
   let t103 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_17 outside through key t103 (Ptr.to 20197 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through key t103 (Ptr.to 20362 0)
   let t104 : Ptr ← alloc size_of_v8_Maybe_bool -- :638
   let t105 : Ptr ← alloc size_of_v8_Local_Object
   v8.FunctionCallbackInfo_Value.This t105 args
@@ -1103,12 +1105,12 @@ def worker.Worker.New.part_632 (outside : Outside) (through : Through) (args : P
   v8.Local_Value.Local_360_2 t110 error
   outside.v8.v8_Object_Set t104 t106 t107 t108 t110
   node.USE t104
-  std.optional_string.end_optional_19 parent_node_options -- :639
-  std.vector_string_allocator.end_vector_125 invalid_args
-  std.vector_string_allocator.end_vector_125 env_argv
-  std.vector_string_allocator.end_vector_125 errors'
-  std.optional_string.end_optional_19 node_options
-  std.vector_string_allocator.end_vector_125 exec_argv_out
+  std.optional_string.end_optional_20 parent_node_options -- :639
+  std.vector_string_allocator.end_vector_127 invalid_args
+  std.vector_string_allocator.end_vector_127 env_argv
+  std.vector_string_allocator.end_vector_127 errors'
+  std.optional_string.end_optional_20 node_options
+  std.vector_string_allocator.end_vector_127 exec_argv_out
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
   std.basic_string_char_char_traits_allocator.end_basic_string name
@@ -1131,9 +1133,9 @@ def worker.Worker.New.loop_650 (outside : Outside) (through : Through) (args : P
     outside.v8.v8_Object_Get_2 t119 t120 t121 i
     let t122 : Bool ← v8.MaybeLocal_Value.ToLocal t119 arg
     if (!t122) then
-      std.vector_string_allocator.end_vector_125 exec_argv -- :653
-      std.optional_string.end_optional_19 node_options
-      std.vector_string_allocator.end_vector_125 exec_argv_out
+      std.vector_string_allocator.end_vector_127 exec_argv -- :653
+      std.optional_string.end_optional_20 node_options
+      std.vector_string_allocator.end_vector_127 exec_argv_out
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
       std.basic_string_char_char_traits_allocator.end_basic_string name
@@ -1149,9 +1151,9 @@ def worker.Worker.New.loop_650 (outside : Outside) (through : Through) (args : P
     outside.v8.v8_Value_ToString t123 t124 t125
     let t126 : Bool ← v8.MaybeLocal_String.ToLocal_2 t123 arg_v8
     if (!t126) then
-      std.vector_string_allocator.end_vector_125 exec_argv -- :657
-      std.optional_string.end_optional_19 node_options
-      std.vector_string_allocator.end_vector_125 exec_argv_out
+      std.vector_string_allocator.end_vector_127 exec_argv -- :657
+      std.optional_string.end_optional_20 node_options
+      std.vector_string_allocator.end_vector_127 exec_argv_out
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
       std.basic_string_char_char_traits_allocator.end_basic_string name
@@ -1204,11 +1206,11 @@ def worker.Worker.New.part_689 (outside : Outside) (through : Through) (args : P
   node.ToV8Value outside through t156 t157 (if (decide (t158 > (cast UInt64 (0 : Int32)))) then errors'2 else invalid_args') Ptr.null
   let t160 : Bool ← v8.MaybeLocal_Value.ToLocal t156 error'
   if (!t160) then
-    std.vector_string_allocator.end_vector_125 errors'2 -- :692
-    std.vector_string_allocator.end_vector_125 invalid_args'
-    std.vector_string_allocator.end_vector_125 exec_argv
-    std.optional_string.end_optional_19 node_options
-    std.vector_string_allocator.end_vector_125 exec_argv_out
+    std.vector_string_allocator.end_vector_127 errors'2 -- :692
+    std.vector_string_allocator.end_vector_127 invalid_args'
+    std.vector_string_allocator.end_vector_127 exec_argv
+    std.optional_string.end_optional_20 node_options
+    std.vector_string_allocator.end_vector_127 exec_argv_out
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
     std.basic_string_char_char_traits_allocator.end_basic_string name
@@ -1216,7 +1218,7 @@ def worker.Worker.New.part_689 (outside : Outside) (through : Through) (args : P
     return ()
   let key' : Ptr ← alloc size_of_v8_Local_String -- :694
   let t161 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_3 outside through key' t161 (Ptr.to 20198 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through key' t161 (Ptr.to 20363 0)
   let t162 : Ptr ← alloc size_of_v8_Maybe_bool -- :698
   let t163 : Ptr ← alloc size_of_v8_Local_Object
   v8.FunctionCallbackInfo_Value.This t163 args
@@ -1231,11 +1233,11 @@ def worker.Worker.New.part_689 (outside : Outside) (through : Through) (args : P
   v8.Local_Value.Local_360_2 t168 error'
   outside.v8.v8_Object_Set t162 t164 t165 t166 t168
   node.USE t162
-  std.vector_string_allocator.end_vector_125 errors'2 -- :699
-  std.vector_string_allocator.end_vector_125 invalid_args'
-  std.vector_string_allocator.end_vector_125 exec_argv
-  std.optional_string.end_optional_19 node_options
-  std.vector_string_allocator.end_vector_125 exec_argv_out
+  std.vector_string_allocator.end_vector_127 errors'2 -- :699
+  std.vector_string_allocator.end_vector_127 invalid_args'
+  std.vector_string_allocator.end_vector_127 exec_argv
+  std.optional_string.end_optional_20 node_options
+  std.vector_string_allocator.end_vector_127 exec_argv_out
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
   std.basic_string_char_char_traits_allocator.end_basic_string name

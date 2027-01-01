@@ -25,19 +25,21 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::wasm_web_api::WasmStreamingObject::RegisterExternalReferences`, src/node_wasm_web_api.cc:44 -/
 def wasm_web_api.WasmStreamingObject.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2184) -- :46
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2185) -- :47
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2186) -- :48
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2187) -- :49
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2188) -- :50
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2217) -- :46
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2218) -- :47
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2219) -- :48
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2220) -- :49
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2221) -- :50
 
 /-- `node::wasm_web_api::RegisterExternalReferences`, src/node_wasm_web_api.cc:202 -/
 def node.wasm_web_api.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2183) -- :203
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2216) -- :203
   node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 109) -- :204
   wasm_web_api.WasmStreamingObject.RegisterExternalReferences registry' -- :205
 
@@ -54,8 +56,8 @@ def node.wasm_web_api.Initialize (outside : Outside) (target : Ptr) (unnamed' : 
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 19808 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 2183)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 19974 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 2216)
 
 /-- `node::wasm_web_api::SetImplementation`, src/node_wasm_web_api.cc:190 -/
 def node.wasm_web_api.SetImplementation (outside : Outside) (through : Through) (info : Ptr) : M Unit := do
@@ -82,7 +84,7 @@ def wasm_web_api.WasmStreamingObject.Initialize (outside : Outside) (through : T
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 2184) t3 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 2217) t3 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t4 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :31
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t4 t5
@@ -91,23 +93,23 @@ def wasm_web_api.WasmStreamingObject.Initialize (outside : Outside) (through : T
   let t7 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :34
   v8.Local_FunctionTemplate.Local_360 t7 t'
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 19867 0)
-  node.SetProtoMethod outside isolate t7 t8 (Ptr.code 2185)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20032 0)
+  node.SetProtoMethod outside isolate t7 t8 (Ptr.code 2218)
   let t9 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :35
   v8.Local_FunctionTemplate.Local_360 t9 t'
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 19868 0)
-  node.SetProtoMethod outside isolate t9 t10 (Ptr.code 2186)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 20033 0)
+  node.SetProtoMethod outside isolate t9 t10 (Ptr.code 2219)
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :36
   v8.Local_FunctionTemplate.Local_360 t11 t'
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 15557 0)
-  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 2187)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 15723 0)
+  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 2220)
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :37
   v8.Local_FunctionTemplate.Local_360 t13 t'
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 17227 0)
-  node.SetProtoMethod outside isolate t13 t14 (Ptr.code 2188)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 17393 0)
+  node.SetProtoMethod outside isolate t13 t14 (Ptr.code 2221)
   let t15 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :39
   let t16 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   let t17 : Ptr ← alloc size_of_v8_Local_Context
@@ -135,23 +137,23 @@ def wasm_web_api.WasmStreamingObject.Abort (outside : Outside) (through : Throug
   let t6 : Ptr ← load Ptr obj -- :142
   let t7 : Bool ← std.shared_ptr_Data.operator_bool (t6 +ₚ at_wasm_web_api_WasmStreamingObject_streaming)
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 19825 0)
+    let t8 : Bool ← load Bool (Ptr.to 19990 0)
     if !t8 then
-      store ((Ptr.to 19822 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19823 0)
-      store ((Ptr.to 19822 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19824 0)
-      store ((Ptr.to 19822 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19826 0)
-      store (Ptr.to 19825 0) true
-    node.Assert outside through (Ptr.to 19822 0)
+      store ((Ptr.to 19987 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19988 0)
+      store ((Ptr.to 19987 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19989 0)
+      store ((Ptr.to 19987 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19991 0)
+      store (Ptr.to 19990 0) true
+    node.Assert outside through (Ptr.to 19987 0)
     stop (.check "line 142")
   let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :144
   if (!(t9 == (1 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 19829 0)
+    let t10 : Bool ← load Bool (Ptr.to 19994 0)
     if !t10 then
-      store ((Ptr.to 19827 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19828 0)
-      store ((Ptr.to 19827 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 19827 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19826 0)
-      store (Ptr.to 19829 0) true
-    node.Assert outside through (Ptr.to 19827 0)
+      store ((Ptr.to 19992 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19993 0)
+      store ((Ptr.to 19992 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 19992 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19991 0)
+      store (Ptr.to 19994 0) true
+    node.Assert outside through (Ptr.to 19992 0)
     stop (.check "line 144")
   let t11 : Ptr ← load Ptr obj -- :145
   let t12 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t11 +ₚ at_wasm_web_api_WasmStreamingObject_streaming)
@@ -177,27 +179,27 @@ def wasm_web_api.WasmStreamingObject.Finish (outside : Outside) (through : Throu
   let t6 : Ptr ← load Ptr obj -- :133
   let t7 : Bool ← std.shared_ptr_Data.operator_bool (t6 +ₚ at_wasm_web_api_WasmStreamingObject_streaming)
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 19832 0)
+    let t8 : Bool ← load Bool (Ptr.to 19997 0)
     if !t8 then
-      store ((Ptr.to 19830 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19831 0)
-      store ((Ptr.to 19830 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19824 0)
-      store ((Ptr.to 19830 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19833 0)
-      store (Ptr.to 19832 0) true
-    node.Assert outside through (Ptr.to 19830 0)
+      store ((Ptr.to 19995 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19996 0)
+      store ((Ptr.to 19995 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19989 0)
+      store ((Ptr.to 19995 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19998 0)
+      store (Ptr.to 19997 0) true
+    node.Assert outside through (Ptr.to 19995 0)
     stop (.check "line 133")
   let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :135
   if (!(t9 == (0 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 19836 0)
+    let t10 : Bool ← load Bool (Ptr.to 20001 0)
     if !t10 then
-      store ((Ptr.to 19834 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19835 0)
-      store ((Ptr.to 19834 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3700 0)
-      store ((Ptr.to 19834 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19833 0)
-      store (Ptr.to 19836 0) true
-    node.Assert outside through (Ptr.to 19834 0)
+      store ((Ptr.to 19999 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20000 0)
+      store ((Ptr.to 19999 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3704 0)
+      store ((Ptr.to 19999 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19998 0)
+      store (Ptr.to 20001 0) true
+    node.Assert outside through (Ptr.to 19999 0)
     stop (.check "line 135")
   let t11 : Ptr ← load Ptr obj -- :136
   let t12 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t11 +ₚ at_wasm_web_api_WasmStreamingObject_streaming)
-  let t13 : Ptr ← alloc size_of_std_function_17
+  let t13 : Ptr ← alloc size_of_std_function_18
   std.function.function_861 t13
   outside.v8.v8_WasmStreaming_Finish t12 t13
   std.function.end_function through t13
@@ -225,7 +227,7 @@ def wasm_web_api.WasmStreamingObject.Push.part_113 (outside : Outside) (through 
   else
     let t33 : Ptr ← node.Environment.GetCurrent_203 outside args -- :119
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 19844 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 20009 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through t33 t34
     return (some (), bytes, offset, size')
   return (none, bytes, offset, size')
@@ -246,23 +248,23 @@ def wasm_web_api.WasmStreamingObject.Push (outside : Outside) (through : Through
   let t6 : Ptr ← load Ptr obj -- :97
   let t7 : Bool ← std.shared_ptr_Data.operator_bool (t6 +ₚ at_wasm_web_api_WasmStreamingObject_streaming)
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 19839 0)
+    let t8 : Bool ← load Bool (Ptr.to 20004 0)
     if !t8 then
-      store ((Ptr.to 19837 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19838 0)
-      store ((Ptr.to 19837 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19824 0)
-      store ((Ptr.to 19837 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19840 0)
-      store (Ptr.to 19839 0) true
-    node.Assert outside through (Ptr.to 19837 0)
+      store ((Ptr.to 20002 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20003 0)
+      store ((Ptr.to 20002 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19989 0)
+      store ((Ptr.to 20002 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20005 0)
+      store (Ptr.to 20004 0) true
+    node.Assert outside through (Ptr.to 20002 0)
     stop (.check "line 97")
   let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :99
   if (!(t9 == (1 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 19843 0)
+    let t10 : Bool ← load Bool (Ptr.to 20008 0)
     if !t10 then
-      store ((Ptr.to 19841 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19842 0)
-      store ((Ptr.to 19841 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 19841 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19840 0)
-      store (Ptr.to 19843 0) true
-    node.Assert outside through (Ptr.to 19841 0)
+      store ((Ptr.to 20006 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20007 0)
+      store ((Ptr.to 20006 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 20006 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20005 0)
+      store (Ptr.to 20008 0) true
+    node.Assert outside through (Ptr.to 20006 0)
     stop (.check "line 99")
   let chunk : Ptr ← alloc size_of_v8_Local_Value -- :100
   outside.v8.v8_FunctionCallbackInfo_operatorAt chunk args (0 : Int32)
@@ -321,36 +323,36 @@ def wasm_web_api.WasmStreamingObject.SetURL (outside : Outside) (through : Throu
   let t6 : Ptr ← load Ptr obj -- :86
   let t7 : Bool ← std.shared_ptr_Data.operator_bool (t6 +ₚ at_wasm_web_api_WasmStreamingObject_streaming)
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 19847 0)
+    let t8 : Bool ← load Bool (Ptr.to 20012 0)
     if !t8 then
-      store ((Ptr.to 19845 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19846 0)
-      store ((Ptr.to 19845 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19824 0)
-      store ((Ptr.to 19845 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19848 0)
-      store (Ptr.to 19847 0) true
-    node.Assert outside through (Ptr.to 19845 0)
+      store ((Ptr.to 20010 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20011 0)
+      store ((Ptr.to 20010 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19989 0)
+      store ((Ptr.to 20010 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20013 0)
+      store (Ptr.to 20012 0) true
+    node.Assert outside through (Ptr.to 20010 0)
     stop (.check "line 86")
   let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :88
   if (!(t9 == (1 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 19851 0)
+    let t10 : Bool ← load Bool (Ptr.to 20016 0)
     if !t10 then
-      store ((Ptr.to 19849 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19850 0)
-      store ((Ptr.to 19849 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 19849 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19848 0)
-      store (Ptr.to 19851 0) true
-    node.Assert outside through (Ptr.to 19849 0)
+      store ((Ptr.to 20014 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20015 0)
+      store ((Ptr.to 20014 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 20014 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20013 0)
+      store (Ptr.to 20016 0) true
+    node.Assert outside through (Ptr.to 20014 0)
     stop (.check "line 88")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :89
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (0 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsString t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 19854 0)
+    let t14 : Bool ← load Bool (Ptr.to 20019 0)
     if !t14 then
-      store ((Ptr.to 19852 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19853 0)
-      store ((Ptr.to 19852 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 19852 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19848 0)
-      store (Ptr.to 19854 0) true
-    node.Assert outside through (Ptr.to 19852 0)
+      store ((Ptr.to 20017 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20018 0)
+      store ((Ptr.to 20017 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 20017 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20013 0)
+      store (Ptr.to 20019 0) true
+    node.Assert outside through (Ptr.to 20017 0)
     stop (.check "line 89")
   let url : Ptr ← alloc size_of_node_Utf8Value -- :90
   let t15 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args

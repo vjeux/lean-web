@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Exit`, src/api/environment.cc:1181 -/
 def node.Exit_ (outside : Outside) (exit_code : Int32) : M Unit := do
   let mut exit_code' : Int32 := exit_code

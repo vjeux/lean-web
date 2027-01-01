@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::char_traits::length`, __string/char_traits.h:129 -/
 def std.char_traits_char.length (s : Ptr) : M UInt64 := do
   let mut s' : Ptr := s

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::InternalCallbackScope::MarkAsFailed`, src/node_internals.h:271 -/
 def node.InternalCallbackScope.MarkAsFailed (this : Ptr) : M Unit := do
   let t1 : Bool := true -- :271
@@ -28,6 +30,10 @@ def node.InternalCallbackScope.Failed (this : Ptr) : M Bool := do
 def node.DebugSealHandleScope.DebugSealHandleScope_304 (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
 
+/-- `node::DiagnosticFilename::~DiagnosticFilename`, src/node_internals.h:426 -/
+def node.DiagnosticFilename.end_DiagnosticFilename (this : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_DiagnosticFilename_filename) -- :426
+
 /-- `node::NodeArrayBufferAllocator::GetImpl`, src/node_internals.h:139 -/
 def node.NodeArrayBufferAllocator.GetImpl (this : Ptr) : M Ptr := do
   return this -- :139
@@ -39,11 +45,7 @@ def node.InternalCallbackScope.lazy_depth (this : Ptr) : M UInt32 := do
 
 /-- `node::ThreadPoolWork::~ThreadPoolWork`, src/node_internals.h:322 -/
 def node.ThreadPoolWork.end_ThreadPoolWork (this : Ptr) : M Unit := do
-  store this (Ptr.code 2529)
-
-/-- `node::DiagnosticFilename::~DiagnosticFilename`, src/node_internals.h:426 -/
-def node.DiagnosticFilename.end_DiagnosticFilename (this : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_DiagnosticFilename_filename) -- :426
+  store this (Ptr.code 2562)
 
 /-- `node::kMaxFrameCountForLogging`, src/node_internals.h:87 -/
 def node.kMaxFrameCountForLogging_2 : M Int32 := do

@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::TracedReferenceBase::TracedReferenceBase`, deps/v8/include/v8-traced-handle.h:80 -/
 def v8.TracedReferenceBase.TracedReferenceBase_80 (this : Ptr) : M Unit := do
   api_internal.IndirectHandleBase.IndirectHandleBase_69 this

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ParseEncoding`, src/api/encoding.cc:15 :33 -/
 def node.ParseEncoding_3.part_33 (encoding'2 : Ptr) : M (Option UInt32) := do
   let t21 : Ptr ← forward encoding'2 (toInt (1 : Int32)) 1 -- :33

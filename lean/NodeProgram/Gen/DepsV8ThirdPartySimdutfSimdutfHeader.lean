@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `simdutf::result::operator=`, deps/v8/third_party/simdutf/simdutf.h:708 -/
 def simdutf.result.operatorIs_708 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_simdutf_result_error) -- :708

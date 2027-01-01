@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::deque::erase`, deque:2429 -/
 def std.deque_unique_ptr_allocator.erase_2429 (outside : Outside) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Deque.erase (Tp := element_std_unique_ptr_5 outside) result this a0

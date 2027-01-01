@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__to_address_helper::__call`, __memory/pointer_traits.h:226 -/
 def std.to_address_helper_WrappedIterator_void.call (p : Ptr) : M Ptr := do
   let t1 : Ptr ← internal.WrappedIterator___wrap_iter_Local.operatorMinusMore p -- :227

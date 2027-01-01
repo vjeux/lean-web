@@ -32,6 +32,7 @@ import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcNodeBuffer2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.DepsUvSrcTimer2
 import NodeProgram.Gen.SrcEnvInlHeader2
@@ -40,7 +41,6 @@ import NodeProgram.Gen.SrcNodeErrors3
 import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.LibraryArray2
-import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -50,6 +50,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::Environment::Exit`, src/env.cc:2154 :2156 -/
 def node.Environment.Exit_.part_2156 (outside : Outside) (through : Through) (this : Ptr) (exit_code' : Int32) : M Unit := do
@@ -66,7 +68,7 @@ def node.Environment.Exit_.part_2156 (outside : Outside) (through : Through) (th
     let t10 : Int32 ← uv_os_getpid outside
     let t11 : Ptr ← alloc 8
     store t11 t10
-    let t12 : Int32 ← outside.c.fprintf t9 (Ptr.to 7659 0) t11
+    let t12 : Int32 ← outside.c.fprintf t9 (Ptr.to 7663 0) t11
   else
     let t13 : Ptr ← outside.c.place_of_stderr -- :2163
     let t14 : Ptr ← load Ptr t13
@@ -75,12 +77,12 @@ def node.Environment.Exit_.part_2156 (outside : Outside) (through : Through) (th
     let t17 : Ptr ← alloc 16
     store t17 t15
     store (t17 +ₚ 8) t16
-    let t18 : Int32 ← outside.c.fprintf t14 (Ptr.to 7660 0) t17
+    let t18 : Int32 ← outside.c.fprintf t14 (Ptr.to 7664 0) t17
   let t19 : Ptr ← outside.c.place_of_stderr -- :2167
   let t20 : Ptr ← load Ptr t19
   let t21 : Ptr ← alloc 8
   store t21 exit_code'
-  let t22 : Int32 ← outside.c.fprintf t20 (Ptr.to 7661 0) t21
+  let t22 : Int32 ← outside.c.fprintf t20 (Ptr.to 7665 0) t21
   let t23 : Ptr ← node.Environment.isolate this -- :2170
   let t24 : Ptr ← alloc size_of_v8_Local_StackTrace
   let t25 : Ptr ← node.Environment.isolate this
@@ -183,24 +185,24 @@ def node.AsyncHooks.push_async_context.part_140 (outside : Outside) (through : T
   let t4 : Double ← load Double at_async_id -- :140
   let t5 : Int32 ← negate (1 : Int32)
   if (!(Double.le (Double.ofWhole t5) t4)) then
-    let t6 : Bool ← load Bool (Ptr.to 9001 0)
+    let t6 : Bool ← load Bool (Ptr.to 9005 0)
     if !t6 then
-      store ((Ptr.to 8998 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8999 0)
-      store ((Ptr.to 8998 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9000 0)
-      store ((Ptr.to 8998 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9002 0)
-      store (Ptr.to 9001 0) true
-    node.Assert outside through (Ptr.to 8998 0)
+      store ((Ptr.to 9002 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9003 0)
+      store ((Ptr.to 9002 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9004 0)
+      store ((Ptr.to 9002 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9006 0)
+      store (Ptr.to 9005 0) true
+    node.Assert outside through (Ptr.to 9002 0)
     stop (.check "line 140")
   let t7 : Double ← load Double at_trigger_async_id -- :141
   let t8 : Int32 ← negate (1 : Int32)
   if (!(Double.le (Double.ofWhole t8) t7)) then
-    let t9 : Bool ← load Bool (Ptr.to 9006 0)
+    let t9 : Bool ← load Bool (Ptr.to 9010 0)
     if !t9 then
-      store ((Ptr.to 9003 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9004 0)
-      store ((Ptr.to 9003 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9005 0)
-      store ((Ptr.to 9003 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9002 0)
-      store (Ptr.to 9006 0) true
-    node.Assert outside through (Ptr.to 9003 0)
+      store ((Ptr.to 9007 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9008 0)
+      store ((Ptr.to 9007 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9009 0)
+      store ((Ptr.to 9007 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9006 0)
+      store (Ptr.to 9010 0) true
+    node.Assert outside through (Ptr.to 9007 0)
     stop (.check "line 141")
   return ()
 
@@ -389,7 +391,7 @@ def node.Environment.Environment_974.part_1080 (through : Through) (this : Ptr) 
   let t75 : Ptr ← alloc size_of_std_shared_ptr_KVStore
   node.Environment.env_vars t75 this
   let t76 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t75
-  through.virtual_ZNK4node7KVStore3GetEPKc channel_fd t76 (Ptr.to 7758 0)
+  through.virtual_ZNK4node7KVStore3GetEPKc channel_fd t76 (Ptr.to 7762 0)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t75
   let t77 : Bool ← std.optional_storage_base_string_0.has_value_4 channel_fd -- :1081
   if t77 then
@@ -440,7 +442,7 @@ def node.ImmediateInfo.ImmediateInfo_1967 (outside : Outside) (through : Through
   let mut isolate' : Ptr := isolate
   let mut info' : Ptr := info
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2708)
+  store this (Ptr.code 2741)
   node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 outside through (this +ₚ at_node_ImmediateInfo_fields) isolate' (cast UInt64 node.ImmediateInfo.kFieldsCount) (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_ImmediateInfo_SerializeInfo_fields))
 
 /-- `node::TickInfo::TickInfo`, src/env.cc:2008 -/
@@ -448,7 +450,7 @@ def node.TickInfo.TickInfo_2008 (outside : Outside) (through : Through) (this : 
   let mut isolate' : Ptr := isolate
   let mut info' : Ptr := info
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2707)
+  store this (Ptr.code 2740)
   node.AliasedBufferBase_unsigned_char_Uint8Array.AliasedBufferBase_16 outside through (this +ₚ at_node_TickInfo_fields) isolate' (cast UInt64 node.TickInfo.kFieldsCount) (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_TickInfo_SerializeInfo_fields))
 
 /-- `node::Environment::RequestInterruptFromV8`, src/env.cc:1730 -/
@@ -602,13 +604,13 @@ def AsyncHooks.DefaultTriggerAsyncIdScope.DefaultTriggerAsyncIdScope_301 (outsid
   if (decide (t5 > (cast UInt32 (0 : Int32)))) then
     let t6 : Double ← load Double at_default_trigger_async_id -- :305
     if (!(Double.le (Double.ofWhole (0 : Int32)) t6)) then
-      let t7 : Bool ← load Bool (Ptr.to 8988 0)
+      let t7 : Bool ← load Bool (Ptr.to 8992 0)
       if !t7 then
-        store ((Ptr.to 8985 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8986 0)
-        store ((Ptr.to 8985 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8987 0)
-        store ((Ptr.to 8985 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 8989 0)
-        store (Ptr.to 8988 0) true
-      node.Assert outside through (Ptr.to 8985 0)
+        store ((Ptr.to 8989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8990 0)
+        store ((Ptr.to 8989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8991 0)
+        store ((Ptr.to 8989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 8993 0)
+        store (Ptr.to 8992 0) true
+      node.Assert outside through (Ptr.to 8989 0)
       stop (.check "line 305")
   let t8 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :308
   let t9 : Ptr ← load Ptr (this +ₚ at_AsyncHooks_DefaultTriggerAsyncIdScope_async_hooks)
@@ -644,7 +646,7 @@ def node.Environment.PrintSyncTrace (outside : Outside) (through : Through) (thi
   let t5 : Int32 ← uv_os_getpid outside
   let t6 : Ptr ← alloc 8
   store t6 t5
-  let t7 : Int32 ← outside.c.fprintf t4 (Ptr.to 7705 0) t6
+  let t7 : Int32 ← outside.c.fprintf t4 (Ptr.to 7709 0) t6
   let t8 : Ptr ← node.Environment.isolate this -- :1540
   let t9 : Ptr ← alloc size_of_v8_Local_StackTrace
   let t10 : Ptr ← node.Environment.isolate this
@@ -664,11 +666,11 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback.loop_2406 (outside : Outs
     let t7 : Ptr ← node.Environment.isolate env -- :2407
     let t8 : Bool ← outside.v8.v8_Isolate_GetHeapSpaceStatistics t7 stats i
     let t9 : Ptr ← v8.HeapSpaceStatistics.space_name stats -- :2408
-    let t10 : Int32 ← Library.strcmp t9 (Ptr.to 7636 0)
+    let t10 : Int32 ← Library.strcmp t9 (Ptr.to 7640 0)
     let mut t13 : Bool := (t10 == (0 : Int32))
     if !t13 then
       let t11 : Ptr ← v8.HeapSpaceStatistics.space_name stats
-      let t12 : Int32 ← Library.strcmp t11 (Ptr.to 7637 0)
+      let t12 : Int32 ← Library.strcmp t11 (Ptr.to 7641 0)
       t13 := (t12 == (0 : Int32))
     let t14 : Bool := t13
     if t14 then

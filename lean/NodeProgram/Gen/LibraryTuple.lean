@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__tuple_leaf::__tuple_leaf`, tuple:346 -/
 def std.tuple_leaf.tuple_leaf_346 (this : Ptr) (t' : Ptr) : M Unit := do
   store (this +ₚ at_std_tuple_leaf___value) t'
@@ -76,34 +78,34 @@ def std.tuple.operatorIs_889 (this : Ptr) (a0 : Ptr) : M Ptr := do
 
 /-- `std::tuple::~tuple`, tuple:538 -/
 def std.tuple_path_string_string.end_tuple (this : Ptr) : M Unit := do
-  Std.TupleOf.finish (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_115), (72, element_std_basic_string_char_char_traits_allocator_115)]) this
+  Std.TupleOf.finish (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_117), (72, element_std_basic_string_char_char_traits_allocator_117)]) this
 
 /-- `std::tuple::tuple`, tuple:645 -/
 def std.tuple_path_string_string.tuple_645 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.TupleOf.ofTuple (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_115), (72, element_std_basic_string_char_char_traits_allocator_115)]) this a0
+  Std.TupleOf.ofTuple (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_117), (72, element_std_basic_string_char_char_traits_allocator_117)]) this a0
 
 /-- `std::tuple::tuple`, tuple:646 -/
 def std.tuple_path_string_string.tuple_646 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.TupleOf.ofMoved (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_115), (72, element_std_basic_string_char_char_traits_allocator_115)]) this a0
+  Std.TupleOf.ofMoved (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_117), (72, element_std_basic_string_char_char_traits_allocator_117)]) this a0
 
 /-- `std::tuple::tuple`, tuple:623 -/
 def std.tuple_path_string_string.tuple_623 (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.TupleOf.ofEach (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_115), (72, element_std_basic_string_char_char_traits_allocator_115)]) (make_each := [(fun p => Std.made_316 p a0), (fun p => Std.made_317 p a1), (fun p => Std.made_318 p a2)]) this
+  Std.TupleOf.ofEach (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_117), (72, element_std_basic_string_char_char_traits_allocator_117)]) (make_each := [(fun p => Std.made_324 p a0), (fun p => Std.made_325 p a1), (fun p => Std.made_326 p a2)]) this
 
 /-- `std::get`, tuple:1086 -/
 def std.get_21 (a0 : Ptr) : M Ptr := do
-  return (← Std.TupleOf.get (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_115), (72, element_std_basic_string_char_char_traits_allocator_115)]) (Ip := 0) (references := [false, false, false]) a0)
+  return (← Std.TupleOf.get (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_117), (72, element_std_basic_string_char_char_traits_allocator_117)]) (Ip := 0) (references := [false, false, false]) a0)
 
 /-- `std::get`, tuple:1086 -/
 def std.get_22 (a0 : Ptr) : M Ptr := do
-  return (← Std.TupleOf.get (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_115), (72, element_std_basic_string_char_char_traits_allocator_115)]) (Ip := 1) (references := [false, false, false]) a0)
+  return (← Std.TupleOf.get (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_117), (72, element_std_basic_string_char_char_traits_allocator_117)]) (Ip := 1) (references := [false, false, false]) a0)
 
 /-- `std::get`, tuple:1086 -/
 def std.get_23 (a0 : Ptr) : M Ptr := do
-  return (← Std.TupleOf.get (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_115), (72, element_std_basic_string_char_char_traits_allocator_115)]) (Ip := 2) (references := [false, false, false]) a0)
+  return (← Std.TupleOf.get (Tp := [(0, element_std_filesystem_path), (40, element_std_basic_string_char_char_traits_allocator_117), (72, element_std_basic_string_char_char_traits_allocator_117)]) (Ip := 2) (references := [false, false, false]) a0)
 
 /-- `std::tuple::tuple`, tuple:623 -/
 def std.tuple.tuple_623 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.TupleOf.ofEach (Tp := [(0, (Std.Element.plain 4 "Int32")), (8, (Std.Element.plain 8 "Ptr"))]) (make_each := [(fun p => Std.made_296 p a0), (fun p => Std.made_297 p a1)]) this
+  Std.TupleOf.ofEach (Tp := [(0, (Std.Element.plain 4 "Int32")), (8, (Std.Element.plain 8 "Ptr"))]) (make_each := [(fun p => Std.made_304 p a0), (fun p => Std.made_305 p a1)]) this
 
 end NodeProgram.Gen

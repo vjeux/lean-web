@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::to_chars`, __charconv/to_chars_floating_point.h:47 -/
 def std.to_chars (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Double) (a3 : Int32) (a4 : Int32) : M Unit := do
   Std.Digits.toCharsOf result a0 a1 a2 a3 a4

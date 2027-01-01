@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::modules::BindingData::binding_type_int`, src/node_modules.h:52 -/
 def modules.BindingData.binding_type_int : M UInt8 := do
   return node.BindingDataType.k_modules_binding_data
@@ -20,7 +22,7 @@ def modules.BindingData.type_int : M UInt8 := do
 
 /-- `node::modules::BindingData::MemoryInfoName`, src/node_modules.h:56 -/
 def modules.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :56
+  return (Ptr.to 7587 0) -- :56
 
 /-- `node::modules::BindingData::SelfSize`, src/node_modules.h:55 -/
 def modules.BindingData.SelfSize (this : Ptr) : M UInt64 := do

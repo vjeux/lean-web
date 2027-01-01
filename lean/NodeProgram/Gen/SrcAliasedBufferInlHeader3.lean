@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AliasedBufferBase::Deserialize`, src/aliased_buffer-inl.h:91 -/
 def node.AliasedBufferBase_int_Int32Array.Deserialize (outside : Outside) (this : Ptr) (context : Ptr) : M Unit := do
   let arr : Ptr ← alloc size_of_v8_Local_Int32Array -- :94
@@ -138,32 +140,32 @@ def node.AliasedBufferBase.Deserialize (outside : Outside) (this : Ptr) (context
 /-- `node::AliasedBufferBase::MemoryInfo`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_unsigned_int_Uint32Array.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_3 outside through tracker' (Ptr.to 7581 0) (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_js_array) Ptr.null -- :257
+  node.MemoryTracker.TrackField_244_3 outside through tracker' (Ptr.to 7585 0) (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_js_array) Ptr.null -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfo`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_double_Float64Array.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_5 outside through tracker' (Ptr.to 7581 0) (this +ₚ at_node_AliasedBufferBase_double_Float64Array_js_array) Ptr.null -- :257
+  node.MemoryTracker.TrackField_244_5 outside through tracker' (Ptr.to 7585 0) (this +ₚ at_node_AliasedBufferBase_double_Float64Array_js_array) Ptr.null -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfo`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_int_Int32Array.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_6 outside through tracker' (Ptr.to 7581 0) (this +ₚ at_node_AliasedBufferBase_int_Int32Array_js_array) Ptr.null -- :257
+  node.MemoryTracker.TrackField_244_6 outside through tracker' (Ptr.to 7585 0) (this +ₚ at_node_AliasedBufferBase_int_Int32Array_js_array) Ptr.null -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfo`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_unsigned_char_Uint8Array.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_7 outside through tracker' (Ptr.to 7581 0) (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_js_array) Ptr.null -- :257
+  node.MemoryTracker.TrackField_244_7 outside through tracker' (Ptr.to 7585 0) (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_js_array) Ptr.null -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfo`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_8 outside through tracker' (Ptr.to 7581 0) (this +ₚ at_node_AliasedBufferBase_js_array) Ptr.null -- :257
+  node.MemoryTracker.TrackField_244_8 outside through tracker' (Ptr.to 7585 0) (this +ₚ at_node_AliasedBufferBase_js_array) Ptr.null -- :257
 
 /-- `node::AliasedBufferBase::MemoryInfo`, src/aliased_buffer-inl.h:257 -/
 def node.AliasedBufferBase_long_BigInt64Array.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_9 outside through tracker' (Ptr.to 7581 0) (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_js_array) Ptr.null -- :257
+  node.MemoryTracker.TrackField_244_9 outside through tracker' (Ptr.to 7585 0) (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_js_array) Ptr.null -- :257
 
 /-- `node::AliasedBufferBase::Deserialize`, src/aliased_buffer-inl.h:91 -/
 def node.AliasedBufferBase_long_BigInt64Array.Deserialize (outside : Outside) (this : Ptr) (context : Ptr) : M Unit := do

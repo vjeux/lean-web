@@ -11,22 +11,24 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::DhKeyPairParams::DhKeyPairParams`, src/crypto/crypto_dh.h:35 -/
 def crypto.DhKeyPairParams.DhKeyPairParams_35 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2545)
+  store this (Ptr.code 2578)
   std.variant_BignumPointer_int.variant_1181 through (this +ₚ at_crypto_DhKeyPairParams_prime)
 
 /-- `node::crypto::DhKeyPairParams::~DhKeyPairParams`, src/crypto/crypto_dh.h:35 -/
 def crypto.DhKeyPairParams.end_DhKeyPairParams (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2545)
+  store this (Ptr.code 2578)
   std.variant_BignumPointer_int.end_variant through (this +ₚ at_crypto_DhKeyPairParams_prime) -- :35
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::crypto::DhKeyPairParams::DhKeyPairParams`, src/crypto/crypto_dh.h:35 -/
 def crypto.DhKeyPairParams.DhKeyPairParams_35_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2545)
+  store this (Ptr.code 2578)
   std.variant_BignumPointer_int.variant_1185 through (this +ₚ at_crypto_DhKeyPairParams_prime) (unnamed' +ₚ at_crypto_DhKeyPairParams_prime)
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_crypto_DhKeyPairParams_generator)
   store (this +ₚ at_crypto_DhKeyPairParams_generator) t1

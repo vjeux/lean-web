@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `abs`, stdlib.h:119 -/
 def abs (lcpp_x : Double) : M Double := do
   let mut lcpp_x' : Double := lcpp_x

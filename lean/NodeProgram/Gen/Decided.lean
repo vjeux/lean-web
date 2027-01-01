@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `what `std::begin` calls`, made here -/
 def Std.called_11 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
@@ -25,7 +27,7 @@ def element_std_variant_2 : Std.Element :=
   Std.Element.mk size_of_std_variant_2 true (fun _ => Std.noSuch "`variant` without a value") (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_367 (p : Ptr) : M Unit := do
+def Std.made_375 (p : Ptr) : M Unit := do
   pure ()
 
 /-- `v8::Isolate::AllowJavascriptExecutionScope`, as an element -/
@@ -63,7 +65,7 @@ def Std.made_36 (p : Ptr) (args : Ptr) : M Unit := do
   store p t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_173 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_181 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Bool ← load Bool args
   store p t1
 
@@ -80,7 +82,7 @@ def element_node_NodePlatform_Shutdown_type : Std.Element :=
   Std.Element.mk size_of_node_NodePlatform_Shutdown_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_NodePlatform_Shutdown_type p q) (fun p q => copy size_of_node_NodePlatform_Shutdown_type p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_192 (outside : Outside) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+def Std.made_200 (outside : Outside) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args
   let t2 : UInt64 ← load UInt64 args'
   let t3 : UInt32 ← load UInt32 args'2
@@ -92,7 +94,7 @@ def Std.equal_9 (a : Ptr) (b : Ptr) : M Bool := do
   return t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_195 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_203 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 u2
   store p t1
 
@@ -103,6 +105,22 @@ def element_node_Environment_ExitCallback : Std.Element :=
 /-- `node::CleanupQueue::CleanupHookCallback`, as an element -/
 def element_node_CleanupQueue_CleanupHookCallback_2 : Std.Element :=
   Std.Element.mk size_of_node_CleanupQueue_CleanupHookCallback true (fun _ => Std.noSuch "`CleanupHookCallback` without a value") (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun _ => pure ())
+
+/-- `std::default_delete`, as an element -/
+def element_std_default_delete_V8CoverageConnection : Std.Element :=
+  Std.Element.mk size_of_std_default_delete_V8CoverageConnection true (fun _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ => pure ())
+
+/-- `std::default_delete`, as an element -/
+def element_std_default_delete_V8HeapProfilerConnection : Std.Element :=
+  Std.Element.mk size_of_std_default_delete_V8HeapProfilerConnection true (fun _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ => pure ())
+
+/-- `std::default_delete`, as an element -/
+def element_std_default_delete_V8CpuProfilerConnection : Std.Element :=
+  Std.Element.mk size_of_std_default_delete_V8CpuProfilerConnection true (fun _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ => pure ())
+
+/-- `node::profiler::ReplacePlaceholders::type`, as an element -/
+def element_node_profiler_ReplacePlaceholders_type : Std.Element :=
+  Std.Element.mk size_of_node_profiler_ReplacePlaceholders_type true (fun _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ _ => pure ()) (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_19 (result : Ptr) (c : Ptr) : M Unit := do
@@ -955,7 +973,7 @@ def element_node_binding_global_handle_map_t_Entry : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_2_6 : Std.Element :=
-  Std.Element.mk size_of_std_pair_22 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := element_node_binding_global_handle_map_t_Entry) (second := 8) p) (fun p q => copy size_of_std_pair_22 p q) (fun p q => copy size_of_std_pair_22 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_23 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := element_node_binding_global_handle_map_t_Entry) (second := 8) p) (fun p q => copy size_of_std_pair_23 p q) (fun p q => copy size_of_std_pair_23 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::CleanupQueue::CleanupHookCallback`, as an element -/
 def element_node_CleanupQueue_CleanupHookCallback_5 : Std.Element :=
@@ -995,7 +1013,7 @@ def Std.called_150 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `kNodeContextTagPtr`, made here -/
 def begin_kNodeContextTagPtr : M Unit := do
-  store (Ptr.to 726 0) (Ptr.to 7610 0)
+  store (Ptr.to 726 0) (Ptr.to 7614 0)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_154 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -1075,6 +1093,31 @@ def Std.made_171 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
 def element_std_pair_27 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
+/-- `the target of a function`, made here -/
+def Std.targetCopied_35 (p : Ptr) : M Ptr := do
+  let q : Ptr ← alloc (Std.Element.size (element_node_profiler_ReplacePlaceholders_type))
+  Std.Element.copy (element_node_profiler_ReplacePlaceholders_type) q p
+  return q
+
+/-- `the target of a function`, made here -/
+def Std.targetEnded_35 (p : Ptr) : M Unit := do
+  Std.Element.finish (element_node_profiler_ReplacePlaceholders_type) p
+  free p
+
+/-- `v8::ScriptOrigin`, as an element -/
+def element_v8_ScriptOrigin : Std.Element :=
+  Std.Element.mk size_of_v8_ScriptOrigin true (fun _ => Std.noSuch "`ScriptOrigin` without a value") (fun p q => copy size_of_v8_ScriptOrigin p q) (fun p q => copy size_of_v8_ScriptOrigin p q) (fun _ _ => Std.noSuch "`ScriptOrigin` has none for `assign`") (fun _ _ => Std.noSuch "`ScriptOrigin` has none for `moveAssign`") (fun _ => pure ())
+
+/-- `what `std::begin` calls`, made here -/
+def Std.called_160 (result : Ptr) (c : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
+  return ()
+
+/-- `what `std::end` calls`, made here -/
+def Std.called_162 (result : Ptr) (c : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
+  return ()
+
 /-- `how the library compares an element with a value`, made here -/
 def Std.equal_18 (a : Ptr) (b : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr a
@@ -1086,7 +1129,7 @@ def Std.assigned_20 (p : Ptr) (v : Ptr) : M Unit := do
   store p Ptr.null
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_172 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_180 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args
   store p t1
 
@@ -1095,27 +1138,27 @@ def element_std_pair_3_4 : Std.Element :=
   Std.Element.mk size_of_std_pair_10 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_10 p q) (fun p q => copy size_of_std_pair_10 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_174 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_182 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 u1
   store p t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_175 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_183 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr u2
   store p t1
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_162 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_170 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_164 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_172 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_178 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_186 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
@@ -1167,26 +1210,26 @@ def Std.equal_17 (a : Ptr) (b : Ptr) : M Bool := do
   return t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_229 (outside : Outside) (p : Ptr) : M Unit := do
+def Std.made_237 (outside : Outside) (p : Ptr) : M Unit := do
   outside.v8.v8_Isolate_CreateParams_CreateParams p
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_296 (p : Ptr) (t' : Ptr) : M Unit := do
+def Std.made_304 (p : Ptr) (t' : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 t'
   store p t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_297 (p : Ptr) (t' : Ptr) : M Unit := do
+def Std.made_305 (p : Ptr) (t' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr t'
   store p t1
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_172 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_180 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_174 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_182 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
@@ -1203,12 +1246,12 @@ def begin_none_of : M Unit := do
   pure ()
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_183 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_191 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_184 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_192 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
@@ -1217,18 +1260,18 @@ def element_node_Blob_Reader_Pull_type : Std.Element :=
   Std.Element.mk size_of_node_Blob_Reader_Pull_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_Blob_Reader_Pull_type p q) (fun p q => copy size_of_node_Blob_Reader_Pull_type p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `the target of a function`, made here -/
-def Std.targetCopied_35 (p : Ptr) : M Ptr := do
+def Std.targetCopied_36 (p : Ptr) : M Ptr := do
   let q : Ptr ← alloc (Std.Element.size (element_node_Blob_Reader_Pull_type))
   Std.Element.copy (element_node_Blob_Reader_Pull_type) q p
   return q
 
 /-- `the target of a function`, made here -/
-def Std.targetEnded_35 (p : Ptr) : M Unit := do
+def Std.targetEnded_36 (p : Ptr) : M Unit := do
   Std.Element.finish (element_node_Blob_Reader_Pull_type) p
   free p
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_186 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_194 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : UInt64 ← load UInt64 args
   store p t1
 
@@ -1237,7 +1280,7 @@ def element_std_pair_30 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_187 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_195 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
@@ -1247,12 +1290,12 @@ def Std.ended_34 (outside : Outside) (p : Ptr) : M Unit := do
   free p
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_184 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_192 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_186 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_194 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
@@ -1273,12 +1316,12 @@ def Std.ended_38 (through : Through) (p : Ptr) : M Unit := do
   free t1
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_195 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_203 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_197 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_205 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
@@ -1287,12 +1330,12 @@ def element_v8_internal_LocalUnchecked_Object (outside : Outside) : Std.Element 
   Std.Element.mk size_of_v8_internal_LocalUnchecked_Object true (fun p => outside.v8.v8_internal_LocalUnchecked_LocalUnchecked_2_3 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_Object p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Object p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Object p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Object p q) (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_205 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_213 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_207 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_215 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
@@ -1301,7 +1344,7 @@ def begin_kSentinelPointer : M Unit := do
   pure ()
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_193 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_201 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
@@ -1336,12 +1379,12 @@ def begin_find_if : M Unit := do
   pure ()
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_220 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_228 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_222 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_230 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
@@ -1354,13 +1397,13 @@ def element_node_fs_unnamed_CopyDirRecursive_type : Std.Element :=
   Std.Element.mk size_of_node_fs_unnamed_CopyDirRecursive_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy 18 p q) (fun p q => copy 18 p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `the target of a function`, made here -/
-def Std.targetCopied_36 (p : Ptr) : M Ptr := do
+def Std.targetCopied_37 (p : Ptr) : M Ptr := do
   let q : Ptr ← alloc (Std.Element.size (element_node_fs_unnamed_CopyDirRecursive_type))
   Std.Element.copy (element_node_fs_unnamed_CopyDirRecursive_type) q p
   return q
 
 /-- `the target of a function`, made here -/
-def Std.targetEnded_36 (p : Ptr) : M Unit := do
+def Std.targetEnded_37 (p : Ptr) : M Unit := do
   Std.Element.finish (element_node_fs_unnamed_CopyDirRecursive_type) p
   free p
 
@@ -1369,7 +1412,7 @@ def element_node_fs_unnamed_ReadDirEntry : Std.Element :=
   Std.Element.mk size_of_node_fs_unnamed_ReadDirEntry true (fun _ => Std.noSuch "`node::fs::(anonymous namespace)::ReadDirEntry::ReadDirEntry`, which nobody uses") (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_215 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_223 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int64 ← load Int64 args
   store p t1
 
@@ -1378,17 +1421,17 @@ def element_std_pair_34 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_228 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_236 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_230 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_238 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_217 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_225 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
@@ -1409,12 +1452,12 @@ def element_std_pair_35 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_237 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_245 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_239 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_247 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
@@ -1457,17 +1500,17 @@ def element_std_pair_3_6 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_249 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_257 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_251 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_259 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_245 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_253 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
@@ -1476,7 +1519,7 @@ def Std.assigned_34 (p : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_char_char_traits_allocator.operatorIs_1243 p v)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_251 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_259 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Bool ← load Bool args
   store p t1
 
@@ -1486,28 +1529,28 @@ def Std.other_10 (v : Ptr) : M Bool := do
   return t1
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_258 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_266 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_260 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_268 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_254 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_262 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
 /-- `the target of a function`, made here -/
-def Std.targetCopied_37 (p : Ptr) : M Ptr := do
+def Std.targetCopied_38 (p : Ptr) : M Ptr := do
   let q : Ptr ← alloc (Std.Element.size (element_node_HandleEnvOptions_value_type))
   Std.Element.copy (element_node_HandleEnvOptions_value_type) q p
   return q
 
 /-- `the target of a function`, made here -/
-def Std.targetEnded_37 (p : Ptr) : M Unit := do
+def Std.targetEnded_38 (p : Ptr) : M Unit := do
   Std.Element.finish (element_node_HandleEnvOptions_value_type) p
   free p
 
@@ -1564,13 +1607,13 @@ def element_node_CleanupQueue_CleanupHookCallback_7 : Std.Element :=
   Std.Element.mk size_of_node_CleanupQueue_CleanupHookCallback true (fun _ => Std.noSuch "`CleanupHookCallback` without a value") (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun _ => pure ())
 
 /-- `the target of a function`, made here -/
-def Std.targetCopied_38 (p : Ptr) : M Ptr := do
+def Std.targetCopied_39 (p : Ptr) : M Ptr := do
   let q : Ptr ← alloc (Std.Element.size (element_node_NodePlatform_Shutdown_type))
   Std.Element.copy (element_node_NodePlatform_Shutdown_type) q p
   return q
 
 /-- `the target of a function`, made here -/
-def Std.targetEnded_38 (p : Ptr) : M Unit := do
+def Std.targetEnded_39 (p : Ptr) : M Unit := do
   Std.Element.finish (element_node_NodePlatform_Shutdown_type) p
   free p
 
@@ -1579,12 +1622,12 @@ def element_node_PerIsolatePlatformData_ShutdownCallback : Std.Element :=
   Std.Element.mk size_of_node_PerIsolatePlatformData_ShutdownCallback true (fun p => zero size_of_node_PerIsolatePlatformData_ShutdownCallback p) (fun p q => copy size_of_node_PerIsolatePlatformData_ShutdownCallback p q) (fun p q => copy size_of_node_PerIsolatePlatformData_ShutdownCallback p q) (fun p q => copy size_of_node_PerIsolatePlatformData_ShutdownCallback p q) (fun p q => copy size_of_node_PerIsolatePlatformData_ShutdownCallback p q) (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_286 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_294 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr u1
   store p t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_288 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_296 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr u1
   store p t1
 
@@ -1597,12 +1640,12 @@ def element_std_pair_38 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_272 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_280 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_274 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_282 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
@@ -1611,13 +1654,13 @@ def element_std_pair_39 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `the target of a function`, made here -/
-def Std.targetCopied_39 (p : Ptr) : M Ptr := do
+def Std.targetCopied_40 (p : Ptr) : M Ptr := do
   let q : Ptr ← alloc (Std.Element.size ((Std.Element.plain 8 "Ptr")))
   Std.Element.copy ((Std.Element.plain 8 "Ptr")) q p
   return q
 
 /-- `the target of a function`, made here -/
-def Std.targetEnded_39 (p : Ptr) : M Unit := do
+def Std.targetEnded_40 (p : Ptr) : M Unit := do
   Std.Element.finish ((Std.Element.plain 8 "Ptr")) p
   free p
 
@@ -1634,17 +1677,17 @@ def element_std_pair_40 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
-def Std.called_280 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_288 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
-def Std.called_282 (result : Ptr) (c : Ptr) : M Unit := do
+def Std.called_290 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_300 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_308 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
 
@@ -1672,82 +1715,17 @@ def element_node_sqlite_Database_ApplyChangeset_type : Std.Element :=
   Std.Element.mk size_of_node_sqlite_Database_ApplyChangeset_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_sqlite_Database_ApplyChangeset_type p q) (fun p q => copy size_of_node_sqlite_Database_ApplyChangeset_type p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `the target of a function`, made here -/
-def Std.targetCopied_41 (p : Ptr) : M Ptr := do
-  let q : Ptr ← alloc (Std.Element.size (element_node_sqlite_Database_ApplyChangeset_type))
-  Std.Element.copy (element_node_sqlite_Database_ApplyChangeset_type) q p
-  return q
-
-/-- `the target of a function`, made here -/
-def Std.targetEnded_41 (p : Ptr) : M Unit := do
+def Std.targetEnded_42 (p : Ptr) : M Unit := do
   Std.Element.finish (element_node_sqlite_Database_ApplyChangeset_type) p
   free p
-
-/-- `node::sqlite::Database::ApplyChangeset::type`, as an element -/
-def element_node_sqlite_Database_ApplyChangeset_type_2 : Std.Element :=
-  Std.Element.mk size_of_node_sqlite_Database_ApplyChangeset_type_2 true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_sqlite_Database_ApplyChangeset_type_2 p q) (fun p q => copy size_of_node_sqlite_Database_ApplyChangeset_type_2 p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `the target of a function`, made here -/
-def Std.targetCopied_42 (p : Ptr) : M Ptr := do
-  let q : Ptr ← alloc (Std.Element.size (element_node_sqlite_Database_ApplyChangeset_type_2))
-  Std.Element.copy (element_node_sqlite_Database_ApplyChangeset_type_2) q p
-  return q
-
-/-- `the target of a function`, made here -/
-def Std.targetEnded_42 (p : Ptr) : M Unit := do
-  Std.Element.finish (element_node_sqlite_Database_ApplyChangeset_type_2) p
-  free p
-
-/-- `how the library compares an element with a value`, made here -/
-def Std.equal_15 (a : Ptr) (b : Ptr) : M Bool := do
-  let t1 : UInt8 ← load UInt8 a
-  let t2 : Int32 ← load Int32 b
-  return ((cast Int32 t1) == t2)
 
 /-- `the other value`, made here -/
 def Std.other_11 (v : Ptr) : M Bool := do
   let t1 : Bool ← load Bool v
   return t1
 
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_309 (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool args
-  store p t1
-
-/-- `node::sqlite::LimitInfo`, as an element -/
-def element_node_sqlite_LimitInfo : Std.Element :=
-  Std.Element.mk size_of_node_sqlite_LimitInfo true (fun _ => Std.noSuch "`LimitInfo` without a value") (fun p q => copy 20 p q) (fun p q => copy 20 p q) (fun p q => copy 20 p q) (fun p q => copy 20 p q) (fun _ => pure ())
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_311 (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Int32 ← load Int32 args
-  store p t1
-
-/-- `what `std::begin` calls`, made here -/
-def Std.called_289 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
-  return ()
-
-/-- `what `std::end` calls`, made here -/
-def Std.called_291 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
-  return ()
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_312 (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Int8 ← load Int8 args
-  store p t1
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_314 (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args
-  store p t1
-
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_46 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
   store p Ptr.null
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_338 (p : Ptr) : M Unit := do
-  zero size_of_type p
 
 end NodeProgram.Gen

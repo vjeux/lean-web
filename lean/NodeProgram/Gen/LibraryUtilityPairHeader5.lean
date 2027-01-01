@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::pair::~pair`, __utility/pair.h:63 -/
 def std.pair.end_pair_11 (through : Through) (this : Ptr) : M Unit := do
   Std.Pair.finish (T1 := Std.Element.plain 8 "Ptr") (T2 := element_std_pair_37 through) (second := 8) this
@@ -28,7 +30,7 @@ def std.pair.pair_80_10 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := 
 
 /-- `std::pair::pair`, __utility/pair.h:158 -/
 def std.pair.pair_158_6 (through : Through) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Pair.ofBoth (second := 8) (make_first := fun p => Std.made_288 p a0 a1) (make_second := fun p => Std.made_289 through p a0 a1) this
+  Std.Pair.ofBoth (second := 8) (make_first := fun p => Std.made_296 p a0 a1) (make_second := fun p => Std.made_297 through p a0 a1) this
 
 /-- `std::pair::pair`, __utility/pair.h:144 -/
 def std.pair_string_BaseObjectPtrImpl.pair_144 (outside : Outside) (through : Through) (this : Ptr) (t1' : Ptr) (t2' : Ptr) : M Unit := do
@@ -37,26 +39,26 @@ def std.pair_string_BaseObjectPtrImpl.pair_144 (outside : Outside) (through : Th
 
 /-- `std::pair::~pair`, __utility/pair.h:63 -/
 def std.pair_string___list_iterator.end_pair (this : Ptr) : M Unit := do
-  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_110) (T2 := element_std_list_iterator) (second := 32) this
+  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_112) (T2 := element_std_list_iterator) (second := 32) this
 
 /-- `std::pair::pair`, __utility/pair.h:79 -/
 def std.pair_string___list_iterator.pair_79 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_110) (T2 := element_std_list_iterator) (second := 32) this a0
+  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_112) (T2 := element_std_list_iterator) (second := 32) this a0
 
 /-- `std::pair::pair`, __utility/pair.h:80 -/
 def std.pair_string___list_iterator.pair_80 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_110) (T2 := element_std_list_iterator) (second := 32) this a0
+  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_112) (T2 := element_std_list_iterator) (second := 32) this a0
 
 /-- `std::pair::~pair`, __utility/pair.h:63 -/
 def std.pair_string_optional.end_pair_2 (this : Ptr) : M Unit := do
-  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_119) (T2 := element_std_optional_string) (second := 32) this
+  Std.Pair.finish (T1 := element_std_basic_string_char_char_traits_allocator_121) (T2 := element_std_optional_string) (second := 32) this
 
 /-- `std::pair::pair`, __utility/pair.h:79 -/
 def std.pair_string_optional.pair_79_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_119) (T2 := element_std_optional_string) (second := 32) this a0
+  Std.Pair.ofPair (T1 := element_std_basic_string_char_char_traits_allocator_121) (T2 := element_std_optional_string) (second := 32) this a0
 
 /-- `std::pair::pair`, __utility/pair.h:80 -/
 def std.pair_string_optional.pair_80_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_119) (T2 := element_std_optional_string) (second := 32) this a0
+  Std.Pair.ofMoved (T1 := element_std_basic_string_char_char_traits_allocator_121) (T2 := element_std_optional_string) (second := 32) this a0
 
 end NodeProgram.Gen

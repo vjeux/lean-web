@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::RegisterExternalReferences`, src/crypto/crypto_turboshake.cc:655 -/
 def node.crypto.RegisterExternalReferences_5 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -354,7 +356,7 @@ def crypto.unnamed.KT256 (through : Through) (message : Ptr) (msg_len : UInt64) 
 /-- `node::crypto::KangarooTwelveConfig::KangarooTwelveConfig`, src/crypto/crypto_turboshake.cc:517 -/
 def crypto.KangarooTwelveConfig.KangarooTwelveConfig_517 (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2662)
+  store this (Ptr.code 2695)
   let t1 : Int32 ← load Int32 (other +ₚ at_crypto_KangarooTwelveConfig_variant)
   store (this +ₚ at_crypto_KangarooTwelveConfig_variant) t1
   let t2 : UInt32 ← load UInt32 (other +ₚ at_crypto_KangarooTwelveConfig_output_length)
@@ -466,7 +468,7 @@ def crypto.unnamed.KeccakP1600_12.loop_99 (A' : Ptr) (y' : UInt64) (x'3₀ : UIn
     let t41 : Ptr ← forward A' (toInt y') 40 -- :100
     let t42 : Ptr ← forward t41 (toInt x'3) 8
     let t43 : UInt64 ← load UInt64 t42
-    let t44 : Ptr ← forward (Ptr.to 6652 0) (toInt y') 5
+    let t44 : Ptr ← forward (Ptr.to 6656 0) (toInt y') 5
     let t45 : Ptr ← forward t44 (toInt x'3) 1
     let t46 : UInt8 ← load UInt8 t45
     let t47 : UInt64 ← crypto.unnamed.ROL64 t43 (cast Int32 t46)
@@ -507,7 +509,7 @@ def crypto.unnamed.KeccakP1600_12.from_98 (A' : Ptr) (round_₀ : UInt64) : M UI
   let mut y'3 : UInt64 := (cast UInt64 (0 : Int32)) -- :114
   let loop_114 : UInt64 ← crypto.unnamed.KeccakP1600_12.loop_114 A' y'3 -- :114
   y'3 := loop_114
-  let t86 : Ptr ← forward (Ptr.to 6653 0) (toInt round_) 8 -- :123
+  let t86 : Ptr ← forward (Ptr.to 6657 0) (toInt round_) 8 -- :123
   let t87 : UInt64 ← load UInt64 t86
   let t88 : Ptr ← forward A' (toInt (0 : Int32)) 40
   let t89 : Ptr ← forward t88 (toInt (0 : Int32)) 8
@@ -1052,7 +1054,7 @@ def crypto.unnamed.TurboSHAKE256 (input : Ptr) (input_len : UInt64) (domain_sep 
 /-- `node::crypto::TurboShakeConfig::TurboShakeConfig`, src/crypto/crypto_turboshake.cc:407 -/
 def crypto.TurboShakeConfig.TurboShakeConfig_407 (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2663)
+  store this (Ptr.code 2696)
   let t1 : Int32 ← load Int32 (other +ₚ at_crypto_TurboShakeConfig_variant)
   store (this +ₚ at_crypto_TurboShakeConfig_variant) t1
   let t2 : UInt32 ← load UInt32 (other +ₚ at_crypto_TurboShakeConfig_output_length)

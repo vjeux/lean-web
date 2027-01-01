@@ -12,8 +12,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_151.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_154.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -228,7 +230,7 @@ def node.SPrintFImpl_19.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_73.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_76.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -252,7 +254,7 @@ def node.SPrintFImpl_73.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_74.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_77.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -276,7 +278,7 @@ def node.SPrintFImpl_74.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_45.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_49.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -324,7 +326,7 @@ def node.SPrintFImpl_21.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_75.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_78.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -348,7 +350,7 @@ def node.SPrintFImpl_75.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_76.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_79.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -372,7 +374,7 @@ def node.SPrintFImpl_76.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_69.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_73.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -398,7 +400,7 @@ def node.SPrintFImpl_69.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
 /-- `node::ToStringHelper::Convert`, src/debug_utils-inl.h:56 -/
 def node.ToStringHelper.Convert_56 (result : Ptr) (value : Ptr) : M Unit := do
   let mut value' : Ptr := value
-  std.basic_string_view_char_char_traits.basic_string_view_351 result (if (value' != Ptr.null) then value' else (Ptr.to 2840 0)) -- :57
+  std.basic_string_view_char_char_traits.basic_string_view_351 result (if (value' != Ptr.null) then value' else (Ptr.to 2844 0)) -- :57
   return ()
 
 /-- `node::ToStringHelper::BaseConvert`, src/debug_utils-inl.h:96 -/
@@ -451,7 +453,7 @@ def node.SPrintFImpl_27.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_72.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_75.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -475,7 +477,7 @@ def node.SPrintFImpl_72.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_71.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_47.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -535,7 +537,7 @@ def node.ToStringOrStringView_10 (result : Ptr) (value : Ptr) : M Unit := do
   return ()
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_64.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_68.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -559,7 +561,7 @@ def node.SPrintFImpl_64.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_70.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_74.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -583,7 +585,7 @@ def node.SPrintFImpl_70.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_144.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_147.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -659,7 +661,7 @@ def node.ToStringOrStringView_4 (result : Ptr) (value : Ptr) : M Unit := do
   return ()
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_68.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_72.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -683,7 +685,7 @@ def node.SPrintFImpl_68.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_145.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_148.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -820,7 +822,7 @@ def node.ToStringOrStringView (result : Ptr) (value : Ptr) : M Unit := do
   return ()
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_51.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_55.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -869,7 +871,7 @@ def node.ToStringOrStringView_13 (result : Ptr) (value : Ptr) : M Unit := do
   return ()
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_52.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_56.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -893,7 +895,7 @@ def node.SPrintFImpl_52.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_53.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_57.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -941,7 +943,7 @@ def node.SPrintFImpl_20.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_54.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_58.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -965,7 +967,7 @@ def node.SPrintFImpl_54.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
   return offset
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
-def node.SPrintFImpl_55.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+def node.SPrintFImpl_59.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
   let mut offset : UInt64 := offset₀
   for _ in Rounds.mk do -- :137
     let t5 : UInt64 := offset
@@ -1636,7 +1638,7 @@ def node.SPrintFImpl_28.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
 /-- `node::ToStringHelper::Convert`, src/debug_utils-inl.h:61 -/
 def node.ToStringHelper.Convert_61 (result : Ptr) (value : Bool) : M Unit := do
   let mut value' : Bool := value
-  std.basic_string_char_char_traits_allocator.basic_string_1082 result (if value' then (Ptr.to 3989 0) else (Ptr.to 3990 0)) -- :61
+  std.basic_string_char_char_traits_allocator.basic_string_1082 result (if value' then (Ptr.to 3993 0) else (Ptr.to 3994 0)) -- :61
   return ()
 
 /-- `node::ToStringHelper::BaseConvert`, src/debug_utils-inl.h:96 -/

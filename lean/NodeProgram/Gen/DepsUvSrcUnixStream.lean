@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__stream_close`, deps/uv/src/unix/stream.c:1515 :1542 -/
 def uv__stream_close.loop_1542 (handle' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :1542

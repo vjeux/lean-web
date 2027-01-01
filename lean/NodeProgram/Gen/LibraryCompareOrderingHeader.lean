@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::_CmpUnspecifiedParam::_CmpUnspecifiedParam`, __compare/ordering.h:44 -/
 def std.CmpUnspecifiedParam.CmpUnspecifiedParam_44 (this : Ptr) (a0 : Int32) : M Unit := do
   Std.Order.zeroOnly this a0

@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sqlite::SQLitePermissionVFS::TakeDenied`, src/node_sqlite_vfs.cc:528 -/
 def sqlite.SQLitePermissionVFS.TakeDenied (outside : Outside) (result : Ptr) (this : Ptr) (errcode : Int32) : M Unit := do
   let mut errcode' : Int32 := errcode
@@ -73,9 +75,9 @@ def sqlite.SQLitePermissionVFS.DlOpen (through : Through) (this : Ptr) (name : P
 def sqlite.unnamed.IsSidecarPath.part_36 (outside : Outside) (path' : Ptr) (database_path' : Ptr) (kSuperJournalSuffixLength : UInt64) : M (Option Bool) := do
   let suffix' : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :36
   let t16 : UInt64 ← std.basic_string_view_char_char_traits.size path'
-  let t17 : UInt64 ← std.basic_string_view.npos_66
+  let t17 : UInt64 ← std.basic_string_view.npos_67
   std.basic_string_view_char_char_traits.substr suffix' path' (t16 - kSuperJournalSuffixLength) t17
-  let t18 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 suffix' (Ptr.to 18446 0) -- :38
+  let t18 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 suffix' (Ptr.to 18612 0) -- :38
   let mut t21 : Bool := t18
   if t21 then
     let t19 : Ptr ← std.basic_string_view_char_char_traits.operatorAt suffix' (cast UInt64 (9 : Int32))
@@ -104,9 +106,9 @@ def sqlite.unnamed.IsSidecarPath.part_36 (outside : Outside) (path' : Ptr) (data
 def sqlite.unnamed.IsSidecarPath (outside : Outside) (path' : Ptr) (database_path : Ptr) : M Bool := do
   let mut database_path' : Ptr := database_path
   let suffixes : Ptr ← alloc (3 * size_of_std_basic_string_view_char_char_traits) -- :23
-  std.basic_string_view_char_char_traits.basic_string_view_351 suffixes (Ptr.to 18443 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (suffixes +ₚ 16) (Ptr.to 18444 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (suffixes +ₚ 32) (Ptr.to 18445 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 suffixes (Ptr.to 18609 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (suffixes +ₚ 16) (Ptr.to 18610 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (suffixes +ₚ 32) (Ptr.to 18611 0)
   let range2 : Ptr := suffixes -- :24
   let mut begin2 : Ptr := range2
   let t1 : Ptr ← forward range2 (toInt (3 : Int64)) 16
@@ -282,7 +284,7 @@ def sqlite.unnamed.PermissionFileControl (outside : Outside) (through : Through)
     return (3 : Int32) -- :222
   if ((operation' == (3 : Int32)) && (argument' != Ptr.null)) then -- :225
     let mut proxy_path : Ptr := argument' -- :226
-    let t6 : Int32 ← Library.strcmp proxy_path (Ptr.to 18441 0) -- :227
+    let t6 : Int32 ← Library.strcmp proxy_path (Ptr.to 18607 0) -- :227
     let mut t7 : Bool := (default : Bool)
     if (t6 == (0 : Int32)) then
       let t8 : Ptr ← load Ptr (permission_file +ₚ at_unnamed_PermissionFile_vfs)

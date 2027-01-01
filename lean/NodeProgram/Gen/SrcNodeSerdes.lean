@@ -26,28 +26,30 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::serdes::RegisterExternalReferences`, src/node_serdes.cc:525 -/
 def node.serdes.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1698) -- :526
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1699) -- :528
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1700) -- :529
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1701) -- :530
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1702) -- :531
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1703) -- :532
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1704) -- :533
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1705) -- :534
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1706) -- :535
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1707) -- :536
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1708) -- :538
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1709) -- :539
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1710) -- :540
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1711) -- :541
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1712) -- :542
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1713) -- :543
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1714) -- :544
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1715) -- :545
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1716) -- :546
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1731) -- :526
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1732) -- :528
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1733) -- :529
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1734) -- :530
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1735) -- :531
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1736) -- :532
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1737) -- :533
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1738) -- :534
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1739) -- :535
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1740) -- :536
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1741) -- :538
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1742) -- :539
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1743) -- :540
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1744) -- :541
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1745) -- :542
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1746) -- :543
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1747) -- :544
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1748) -- :545
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1749) -- :546
 
 /-- `_register_external_reference_serdes`, src/node_serdes.cc:553 -/
 def register_external_reference_serdes (registry : Ptr) : M Unit := do
@@ -64,12 +66,12 @@ def node.serdes.Initialize.from_495 (outside : Outside) (target : Ptr) (context 
   v8.Local_Object.Local_360 t28 target
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t29 ser
-  node.SetConstructorFunction_4 outside t27 t28 (Ptr.to 17651 0) t29 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t27 t28 (Ptr.to 17817 0) t29 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let des : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :498
   let t30 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t30
   v8.Local_Signature.Local_371 t30
-  node.NewFunctionTemplate outside des isolate (Ptr.code 1708) t30 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside des isolate (Ptr.code 1741) t30 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t31 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :501
   let t32 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore des
   outside.v8.v8_FunctionTemplate_InstanceTemplate t31 t32
@@ -78,43 +80,43 @@ def node.serdes.Initialize.from_495 (outside : Outside) (target : Ptr) (context 
   let t34 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :504
   v8.Local_FunctionTemplate.Local_360 t34 des
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 17652 0)
-  node.SetProtoMethod outside isolate t34 t35 (Ptr.code 1709)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 17818 0)
+  node.SetProtoMethod outside isolate t34 t35 (Ptr.code 1742)
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :505
   v8.Local_FunctionTemplate.Local_360 t36 des
   let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 17653 0)
-  node.SetProtoMethod outside isolate t36 t37 (Ptr.code 1710)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 17819 0)
+  node.SetProtoMethod outside isolate t36 t37 (Ptr.code 1743)
   let t38 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :506
   v8.Local_FunctionTemplate.Local_360 t38 des
   let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 17654 0)
-  node.SetProtoMethod outside isolate t38 t39 (Ptr.code 1711)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 17820 0)
+  node.SetProtoMethod outside isolate t38 t39 (Ptr.code 1744)
   let t40 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :510
   v8.Local_FunctionTemplate.Local_360 t40 des
   let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 17645 0)
-  node.SetProtoMethod outside isolate t40 t41 (Ptr.code 1712)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 17811 0)
+  node.SetProtoMethod outside isolate t40 t41 (Ptr.code 1745)
   let t42 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :514
   v8.Local_FunctionTemplate.Local_360 t42 des
   let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 17655 0)
-  node.SetProtoMethod outside isolate t42 t43 (Ptr.code 1713)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 17821 0)
+  node.SetProtoMethod outside isolate t42 t43 (Ptr.code 1746)
   let t44 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :515
   v8.Local_FunctionTemplate.Local_360 t44 des
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 17656 0)
-  node.SetProtoMethod outside isolate t44 t45 (Ptr.code 1714)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 17822 0)
+  node.SetProtoMethod outside isolate t44 t45 (Ptr.code 1747)
   let t46 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :516
   v8.Local_FunctionTemplate.Local_360 t46 des
   let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 17657 0)
-  node.SetProtoMethod outside isolate t46 t47 (Ptr.code 1715)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 17823 0)
+  node.SetProtoMethod outside isolate t46 t47 (Ptr.code 1748)
   let t48 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :517
   v8.Local_FunctionTemplate.Local_360 t48 des
   let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 17658 0)
-  node.SetProtoMethod outside isolate t48 t49 (Ptr.code 1716)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 17824 0)
+  node.SetProtoMethod outside isolate t48 t49 (Ptr.code 1749)
   let t50 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore des -- :520
   outside.v8.v8_FunctionTemplate_SetLength t50 (1 : Int32)
   let t51 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore des -- :521
@@ -125,7 +127,7 @@ def node.serdes.Initialize.from_495 (outside : Outside) (target : Ptr) (context 
   v8.Local_Object.Local_360 t53 target
   let t54 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t54 des
-  node.SetConstructorFunction_4 outside t52 t53 (Ptr.to 17659 0) t54 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t52 t53 (Ptr.to 17825 0) t54 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   return ()
 
 /-- `node::serdes::Initialize`, src/node_serdes.cc:464 -/
@@ -141,7 +143,7 @@ def node.serdes.Initialize (outside : Outside) (target : Ptr) (unused : Ptr) (co
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside ser isolate (Ptr.code 1698) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside ser isolate (Ptr.code 1731) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :474
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ser
   outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
@@ -150,48 +152,48 @@ def node.serdes.Initialize (outside : Outside) (target : Ptr) (unused : Ptr) (co
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :477
   v8.Local_FunctionTemplate.Local_360 t8 ser
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 17642 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 1699)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 17808 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 1732)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :478
   v8.Local_FunctionTemplate.Local_360 t10 ser
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 17643 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 1700)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 17809 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 1733)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :479
   v8.Local_FunctionTemplate.Local_360 t12 ser
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17644 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 1701)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17810 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 1734)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :481
   v8.Local_FunctionTemplate.Local_360 t14 ser
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 17645 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 1702)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 17811 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 1735)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :485
   v8.Local_FunctionTemplate.Local_360 t16 ser
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17646 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 1703)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17812 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 1736)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :486
   v8.Local_FunctionTemplate.Local_360 t18 ser
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 17647 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 1704)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 17813 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 1737)
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :487
   v8.Local_FunctionTemplate.Local_360 t20 ser
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 17648 0)
-  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 1705)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 17814 0)
+  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 1738)
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :488
   v8.Local_FunctionTemplate.Local_360 t22 ser
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 17649 0)
-  node.SetProtoMethod outside isolate t22 t23 (Ptr.code 1706)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 17815 0)
+  node.SetProtoMethod outside isolate t22 t23 (Ptr.code 1739)
   let t24 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :490
   v8.Local_FunctionTemplate.Local_360 t24 ser
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 17650 0)
-  node.SetProtoMethod outside isolate t24 t25 (Ptr.code 1707)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 17816 0)
+  node.SetProtoMethod outside isolate t24 t25 (Ptr.code 1740)
   let from_495 : Unit ← node.serdes.Initialize.from_495 outside target context isolate ser -- :495
   return from_495
 
@@ -230,20 +232,20 @@ def serdes.DeserializerContext.ReadRawBytes (outside : Outside) (through : Throu
   if (!ok) then -- :452
     let t16 : Ptr ← load Ptr ctx
     let t17 : Ptr ← node.BaseObject.env t16
-    node.Environment.ThrowError_785 outside through t17 (Ptr.to 17660 0)
+    node.Environment.ThrowError_785 outside through t17 (Ptr.to 17826 0)
     return ()
   let t18 : Ptr ← load Ptr data' -- :454
   let mut position : Ptr := t18
   let t19 : Ptr ← load Ptr ctx -- :455
   let t20 : Ptr ← load Ptr (t19 +ₚ at_serdes_DeserializerContext_data)
   if (!(!before position t20)) then
-    let t21 : Bool ← load Bool (Ptr.to 17664 0)
+    let t21 : Bool ← load Bool (Ptr.to 17830 0)
     if !t21 then
-      store ((Ptr.to 17661 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17662 0)
-      store ((Ptr.to 17661 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17663 0)
-      store ((Ptr.to 17661 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17665 0)
-      store (Ptr.to 17664 0) true
-    node.Assert outside through (Ptr.to 17661 0)
+      store ((Ptr.to 17827 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17828 0)
+      store ((Ptr.to 17827 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17829 0)
+      store ((Ptr.to 17827 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17831 0)
+      store (Ptr.to 17830 0) true
+    node.Assert outside through (Ptr.to 17827 0)
     stop (.check "line 455")
   let t22 : Ptr ← forward position (toInt length) 1 -- :456
   let t23 : Ptr ← load Ptr ctx
@@ -252,13 +254,13 @@ def serdes.DeserializerContext.ReadRawBytes (outside : Outside) (through : Throu
   let t26 : UInt64 ← load UInt64 (t25 +ₚ at_serdes_DeserializerContext_length)
   let t27 : Ptr ← forward t24 (toInt t26) 1
   if (!(!before t27 t22)) then
-    let t28 : Bool ← load Bool (Ptr.to 17669 0)
+    let t28 : Bool ← load Bool (Ptr.to 17835 0)
     if !t28 then
-      store ((Ptr.to 17666 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17667 0)
-      store ((Ptr.to 17666 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17668 0)
-      store ((Ptr.to 17666 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17665 0)
-      store (Ptr.to 17669 0) true
-    node.Assert outside through (Ptr.to 17666 0)
+      store ((Ptr.to 17832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17833 0)
+      store ((Ptr.to 17832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17834 0)
+      store ((Ptr.to 17832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17831 0)
+      store (Ptr.to 17835 0) true
+    node.Assert outside through (Ptr.to 17832 0)
     stop (.check "line 456")
   let t29 : Ptr ← load Ptr ctx -- :458
   let t30 : Ptr ← load Ptr (t29 +ₚ at_serdes_DeserializerContext_data)
@@ -268,13 +270,13 @@ def serdes.DeserializerContext.ReadRawBytes (outside : Outside) (through : Throu
   let t33 : Ptr ← load Ptr (t32 +ₚ at_serdes_DeserializerContext_data)
   let t34 : Ptr ← forward t33 (toInt offset) 1
   if (!(t34 == position)) then
-    let t35 : Bool ← load Bool (Ptr.to 17673 0)
+    let t35 : Bool ← load Bool (Ptr.to 17839 0)
     if !t35 then
-      store ((Ptr.to 17670 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17671 0)
-      store ((Ptr.to 17670 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17672 0)
-      store ((Ptr.to 17670 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17665 0)
-      store (Ptr.to 17673 0) true
-    node.Assert outside through (Ptr.to 17670 0)
+      store ((Ptr.to 17836 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17837 0)
+      store ((Ptr.to 17836 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17838 0)
+      store ((Ptr.to 17836 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17831 0)
+      store (Ptr.to 17839 0) true
+    node.Assert outside through (Ptr.to 17836 0)
     stop (.check "line 459")
   let t36 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :461
   v8.FunctionCallbackInfo_Value.GetReturnValue t36 args
@@ -300,7 +302,7 @@ def serdes.DeserializerContext.ReadDouble (outside : Outside) (through : Through
   if (!ok) then -- :435
     let t8 : Ptr ← load Ptr ctx
     let t9 : Ptr ← node.BaseObject.env t8
-    node.Environment.ThrowError_785 outside through t9 (Ptr.to 17674 0)
+    node.Environment.ThrowError_785 outside through t9 (Ptr.to 17840 0)
     return ()
   let t10 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :436
   v8.FunctionCallbackInfo_Value.GetReturnValue t10 args
@@ -328,7 +330,7 @@ def serdes.DeserializerContext.ReadUint64 (outside : Outside) (through : Through
   if (!ok) then -- :415
     let t8 : Ptr ← load Ptr ctx
     let t9 : Ptr ← node.BaseObject.env t8
-    node.Environment.ThrowError_785 outside through t9 (Ptr.to 17675 0)
+    node.Environment.ThrowError_785 outside through t9 (Ptr.to 17841 0)
     return ()
   let t10 : UInt64 ← load UInt64 value -- :417
   let t11 : UInt64 ← shiftRight t10 (32 : Int32)
@@ -374,7 +376,7 @@ def serdes.DeserializerContext.ReadUint32 (outside : Outside) (through : Through
   if (!ok) then -- :405
     let t8 : Ptr ← load Ptr ctx
     let t9 : Ptr ← node.BaseObject.env t8
-    node.Environment.ThrowError_785 outside through t9 (Ptr.to 17676 0)
+    node.Environment.ThrowError_785 outside through t9 (Ptr.to 17842 0)
     return ()
   let t10 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :406
   v8.FunctionCallbackInfo_Value.GetReturnValue t10 args
@@ -460,7 +462,7 @@ def serdes.DeserializerContext.TransferArrayBuffer (outside : Outside) (through 
   let t27 : Ptr ← load Ptr ctx -- :387
   let t28 : Ptr ← node.BaseObject.env t27
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 17677 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 17843 0)
   node.THROW_ERR_INVALID_ARG_TYPE outside through t28 t29
   return ()
 
@@ -543,7 +545,7 @@ def serdes.SerializerContext.WriteRawBytes (outside : Outside) (through : Throug
     let t9 : Ptr ← load Ptr ctx -- :282
     let t10 : Ptr ← node.BaseObject.env t9
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 17681 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 17847 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through t10 t11
     return ()
   let bytes : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :286
@@ -696,7 +698,7 @@ def serdes.SerializerContext.TransferArrayBuffer (outside : Outside) (through : 
     let t16 : Ptr ← load Ptr ctx -- :232
     let t17 : Ptr ← node.BaseObject.env t16
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 17682 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 17848 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through t17 t18
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :236
@@ -722,7 +724,7 @@ def serdes.SerializerContext.ReleaseBuffer (outside : Outside) (through : Throug
   let t5 : Ptr ← load Ptr ctx
   if (t5 == Ptr.null) then
     return ()
-  let ret : Ptr ← alloc size_of_std_pair_27 -- :213
+  let ret : Ptr ← alloc size_of_std_pair_28 -- :213
   let t6 : Ptr ← load Ptr ctx
   outside.v8.v8_ValueSerializer_Release ret (t6 +ₚ at_serdes_SerializerContext_serializer)
   let buf : Ptr ← alloc size_of_v8_Local_Object -- :214
@@ -818,8 +820,8 @@ def serdes.SerializerContext.SerializerContext_98 (outside : Outside) (through :
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
   ValueSerializer.Delegate.Delegate_67 (this +ₚ 48)
-  store this (Ptr.code 2899)
-  store (this +ₚ 48) (Ptr.code 2900)
+  store this (Ptr.code 2938)
+  store (this +ₚ 48) (Ptr.code 2939)
   let t2 : Ptr ← node.Environment.isolate env'
   outside.v8.v8_ValueSerializer_ValueSerializer (this +ₚ at_serdes_SerializerContext_serializer) t2 (this +ₚ 48)
   node.BaseObject.MakeWeak outside through this -- :101
@@ -830,7 +832,7 @@ def serdes.DeserializerContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::serdes::DeserializerContext::MemoryInfoName`, src/node_serdes.cc:88 -/
 def serdes.DeserializerContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17689 0) -- :88
+  return (Ptr.to 17855 0) -- :88
 
 /-- `node::serdes::DeserializerContext::MemoryInfo`, src/node_serdes.cc:87 -/
 def serdes.DeserializerContext.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -842,7 +844,7 @@ def serdes.SerializerContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::serdes::SerializerContext::MemoryInfoName`, src/node_serdes.cc:59 -/
 def serdes.SerializerContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17690 0) -- :59
+  return (Ptr.to 17856 0) -- :59
 
 /-- `node::serdes::SerializerContext::MemoryInfo`, src/node_serdes.cc:58 -/
 def serdes.SerializerContext.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

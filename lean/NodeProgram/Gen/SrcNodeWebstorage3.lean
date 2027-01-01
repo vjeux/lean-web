@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::webstorage::Storage::New`, src/node_webstorage.cc:239 -/
 def webstorage.Storage.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :240
@@ -45,26 +47,26 @@ def webstorage.Storage.New (outside : Outside) (through : Through) (args : Ptr) 
     return () -- :245
   let t9 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :248
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 20087 0)
+    let t10 : Bool ← load Bool (Ptr.to 20252 0)
     if !t10 then
-      store ((Ptr.to 20085 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20086 0)
-      store ((Ptr.to 20085 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 20085 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20088 0)
-      store (Ptr.to 20087 0) true
-    node.Assert outside through (Ptr.to 20085 0)
+      store ((Ptr.to 20250 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20251 0)
+      store ((Ptr.to 20250 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 20250 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20253 0)
+      store (Ptr.to 20252 0) true
+    node.Assert outside through (Ptr.to 20250 0)
     stop (.check "line 248")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :249
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsString t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 20091 0)
+    let t14 : Bool ← load Bool (Ptr.to 20256 0)
     if !t14 then
-      store ((Ptr.to 20089 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20090 0)
-      store ((Ptr.to 20089 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 20089 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20088 0)
-      store (Ptr.to 20091 0) true
-    node.Assert outside through (Ptr.to 20089 0)
+      store ((Ptr.to 20254 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20255 0)
+      store ((Ptr.to 20254 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 20254 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20253 0)
+      store (Ptr.to 20256 0) true
+    node.Assert outside through (Ptr.to 20254 0)
     stop (.check "line 249")
   let location : Ptr ← alloc size_of_node_BufferValue -- :251
   let t15 : Ptr ← node.Environment.isolate env
@@ -73,18 +75,18 @@ def webstorage.Storage.New (outside : Outside) (through : Through) (args : Ptr) 
   node.BufferValue.BufferValue_164 outside through location t15 t16
   let t17 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 location -- :252
   if (!(t17 != Ptr.null)) then
-    let t18 : Bool ← load Bool (Ptr.to 20095 0)
+    let t18 : Bool ← load Bool (Ptr.to 20260 0)
     if !t18 then
-      store ((Ptr.to 20092 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20093 0)
-      store ((Ptr.to 20092 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20094 0)
-      store ((Ptr.to 20092 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20088 0)
-      store (Ptr.to 20095 0) true
-    node.Assert outside through (Ptr.to 20092 0)
+      store ((Ptr.to 20257 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20258 0)
+      store ((Ptr.to 20257 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20259 0)
+      store ((Ptr.to 20257 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20253 0)
+      store (Ptr.to 20260 0) true
+    node.Assert outside through (Ptr.to 20257 0)
     stop (.check "line 252")
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :254
   node.MaybeStackBuffer_char_1024.ToStringView t19 location
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t20 (Ptr.to 20060 0)
+  std.basic_string_view_char_char_traits.basic_string_view_312 t20 (Ptr.to 20225 0)
   let t21 : Bool ← std.operatorIsIs t19 t20
   if (!t21) then
     node.ToNamespacedPath env location -- :255
@@ -99,7 +101,7 @@ def webstorage.Storage.New (outside : Outside) (through : Through) (args : Ptr) 
 /-- `node::webstorage::Storage::MemoryInfo`, src/node_webstorage.cc:115 -/
 def webstorage.Storage.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_14 outside through tracker' (Ptr.to 18473 0) (this +ₚ at_webstorage_Storage_symbols) Ptr.null -- :116
-  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 14562 0) (this +ₚ at_webstorage_Storage_location) Ptr.null -- :117
+  node.MemoryTracker.TrackField_244_14 outside through tracker' (Ptr.to 18639 0) (this +ₚ at_webstorage_Storage_symbols) Ptr.null -- :116
+  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 14728 0) (this +ₚ at_webstorage_Storage_location) Ptr.null -- :117
 
 end NodeProgram.Gen

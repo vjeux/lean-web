@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KeyPairGenTraits::DoKeyGen`, src/crypto/crypto_keygen.h:252 -/
 def crypto.KeyPairGenTraits_DhKeyGenTraits.DoKeyGen (outside : Outside) (through : Through) (env : Ptr) (params : Ptr) : M Int32 := do
   let mut env' : Ptr := env

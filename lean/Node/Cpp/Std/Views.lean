@@ -8,6 +8,8 @@ import Node.Cpp.Std.Sorted
 In memory a view of a container is where that is; a `subrange` is its two iterators, of 8 bytes each.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Subrange
 
 /-! ## `subrange` ([range.subrange]) -/

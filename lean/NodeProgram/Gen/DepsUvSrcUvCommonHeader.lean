@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__isinf`, deps/uv/src/uv-common.h:456 -/
 def uv__isinf (d : Double) : M Int32 := do
   let at_d : Ptr ← alloc 8

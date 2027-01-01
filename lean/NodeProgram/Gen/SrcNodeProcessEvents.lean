@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ProcessEmitWarningGeneric`, src/node_process_events.cc:64 :94 -/
 def node.ProcessEmitWarningGeneric.part_94 (outside : Outside) (through : Through) (result : Ptr) (type' : Ptr) (code : Ptr) (env' : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (argc₀ : Int32) (args : Ptr) : M (Option Unit × Int32) := do
   let mut argc : Int32 := argc₀
@@ -193,13 +195,13 @@ def node.ProcessEmitWarningSync (outside : Outside) (through : Through) (result 
   node.Environment.process_emit_warning_sync through emit_function env'
   let t7 : Bool ← api_internal.IndirectHandleBase.IsEmpty emit_function -- :39
   if (!(!t7)) then
-    let t8 : Bool ← load Bool (Ptr.to 17220 0)
+    let t8 : Bool ← load Bool (Ptr.to 17386 0)
     if !t8 then
-      store ((Ptr.to 17217 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17218 0)
-      store ((Ptr.to 17217 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17219 0)
-      store ((Ptr.to 17217 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17221 0)
-      store (Ptr.to 17220 0) true
-    node.Assert outside through (Ptr.to 17217 0)
+      store ((Ptr.to 17383 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17384 0)
+      store ((Ptr.to 17383 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17385 0)
+      store ((Ptr.to 17383 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17387 0)
+      store (Ptr.to 17386 0) true
+    node.Assert outside through (Ptr.to 17383 0)
     stop (.check "line 39")
   let t9 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :40
   let t10 : Ptr ← alloc size_of_v8_Local_Function
@@ -226,7 +228,7 @@ def node.ProcessEmitDeprecationWarning (outside : Outside) (through : Through) (
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :128
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t1 warning
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 17216 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 17382 0)
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t3 deprecation_code
   node.ProcessEmitWarningGeneric outside through result env' t1 t2 t3

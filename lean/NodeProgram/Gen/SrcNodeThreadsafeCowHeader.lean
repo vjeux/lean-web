@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ThreadsafeCopyOnWrite::Read::~Read`, src/node_threadsafe_cow.h:69 -/
 def ThreadsafeCopyOnWrite.Read.end_Read (outside : Outside) (this : Ptr) : M Unit := do
   MutexBase.ScopedReadLock.end_ScopedReadLock outside (this +ₚ at_ThreadsafeCopyOnWrite_Read_lock) -- :69

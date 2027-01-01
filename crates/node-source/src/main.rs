@@ -261,6 +261,27 @@ mod tests {
         }
     }
 
+    /// spec 021 FR25: a function that is said to keep what nobody has written does nothing with it but put it back.
+    #[test]
+    fn what_is_kept_is_put_back() {
+        go_to_the_root();
+        let set = Versions::load(Path::new(".")).unwrap();
+        let Some(source) = set.set("latest").unwrap().if_there(units::TEXT).unwrap() else {
+            eprintln!("not run: `node-source` has not been fetched");
+            return;
+        };
+        for config::PutBack { name, file, begins, saved, steps, .. } in config::PUT_BACK {
+            let text = std::fs::read_to_string(source.join(file)).unwrap();
+            let (_, body) = text.split_once(begins).unwrap();
+            let mut body = body.split_once("\n}\n").unwrap().0.to_string();
+            for step in *steps {
+                assert_eq!(body.matches(step).count(), 1, "{name}");
+                body = body.replace(step, "");
+            }
+            assert_eq!(body.matches(saved).count(), 1, "{name}: only its declaration is left");
+        }
+    }
+
     /// spec 021 FR1, FR24: the functions that take only objects of their class as `this` are those of the pinned program that refuse any other.
     #[test]
     fn receivers_are_the_programs() {

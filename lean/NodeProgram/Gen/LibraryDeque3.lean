@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::deque::pop_front`, deque:2288 -/
 def std.deque_PendingPull_allocator.pop_front (through : Through) (this : Ptr) : M Unit := do
   Std.Deque.popFront (Tp := element_node_unnamed_FdEntry_ReaderImpl_PendingPull through) this

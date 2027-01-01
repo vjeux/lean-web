@@ -13,9 +13,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ada::url_pattern_result::~url_pattern_result`, deps/ada/ada.h:6017 -/
 def ada.url_pattern_result.end_url_pattern_result (this : Ptr) : M Unit := do
-  std.vector_string_allocator.end_vector_118 (this +ₚ at_ada_url_pattern_result_owned_strings) -- :6017
+  std.vector_string_allocator.end_vector_120 (this +ₚ at_ada_url_pattern_result_owned_strings) -- :6017
   ada.url_pattern_component_result.end_url_pattern_component_result (this +ₚ at_ada_url_pattern_result_hash)
   ada.url_pattern_component_result.end_url_pattern_component_result (this +ₚ at_ada_url_pattern_result_search)
   ada.url_pattern_component_result.end_url_pattern_component_result (this +ₚ at_ada_url_pattern_result_pathname)
@@ -37,6 +39,6 @@ def ada.url_pattern_result.url_pattern_result_6012 (this : Ptr) : M Unit := do
   ada.url_pattern_component_result.url_pattern_component_result_5908 (this +ₚ at_ada_url_pattern_result_pathname)
   ada.url_pattern_component_result.url_pattern_component_result_5908 (this +ₚ at_ada_url_pattern_result_search)
   ada.url_pattern_component_result.url_pattern_component_result_5908 (this +ₚ at_ada_url_pattern_result_hash)
-  std.vector_string_allocator.vector_133_118 (this +ₚ at_ada_url_pattern_result_owned_strings)
+  std.vector_string_allocator.vector_133_120 (this +ₚ at_ada_url_pattern_result_owned_strings)
 
 end NodeProgram.Gen

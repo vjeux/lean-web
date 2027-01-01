@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__poll_stop`, deps/uv/src/unix/poll.c:102 :106 -/
 def uv__poll_stop.loop_106 (handle' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :106

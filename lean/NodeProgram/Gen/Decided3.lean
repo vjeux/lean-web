@@ -6,8 +6,10 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.LibraryIteratorAccessHeader2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader
+import NodeProgram.Gen.SrcNodePlatform
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -17,6 +19,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `v8::internal::LocalUnchecked`, as an element -/
 def element_v8_internal_LocalUnchecked_Value : Std.Element :=
@@ -44,22 +48,22 @@ def element_std_basic_string_char_char_traits_allocator_6 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_4_4 : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_131 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_29 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_33 p q)) (fun p => std.unique_ptr.end_unique_ptr_182 p)
+  Std.Element.mk size_of_std_unique_ptr_136 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_29 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_33 p q)) (fun p => std.unique_ptr.end_unique_ptr_185 p)
 
 /-- `std::shared_ptr`, as an element -/
 def element_std_shared_ptr_PerIsolatePlatformData (through : Through) : Std.Element :=
   Std.Element.mk size_of_std_shared_ptr_PerIsolatePlatformData false (fun p => std.shared_ptr_Data.shared_ptr_326 p) (fun p q => std.shared_ptr_EnvironmentOptions.shared_ptr_473 p q) (fun p q => std.shared_ptr_Data.shared_ptr_484 p q) (fun p q => discard (std.shared_ptr_Data.operatorIs_561 through p q)) (fun p q => discard (std.shared_ptr_Data.operatorIs_572 through p q)) (fun p => std.shared_ptr_EnvironmentOptions.end_shared_ptr through p)
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_75 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_77 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_69 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_71 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_190 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_198 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1022 p u1
 
 /-- `std::basic_string`, as an element -/
@@ -79,27 +83,27 @@ def element_std_basic_string_char_char_traits_allocator_7 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_84 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_86 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_118 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_120 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_319 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_327 (p : Ptr) (args : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 p args
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_128 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_130 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_77 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_79 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_194 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_202 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1022 p u1
 
 /-- `std::shared_ptr`, as an element -/
@@ -107,11 +111,11 @@ def element_std_shared_ptr_PermissionBase_2 (through : Through) : Std.Element :=
   Std.Element.mk size_of_std_shared_ptr_PermissionBase false (fun p => std.shared_ptr_Data.shared_ptr_326 p) (fun p q => std.shared_ptr_EnvironmentOptions.shared_ptr_473 p q) (fun p q => std.shared_ptr_Data.shared_ptr_484 p q) (fun p q => discard (std.shared_ptr_Data.operatorIs_561 through p q)) (fun p q => discard (std.shared_ptr_Data.operatorIs_572 through p q)) (fun p => std.shared_ptr_EnvironmentOptions.end_shared_ptr through p)
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_79 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_81 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_188 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_196 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr u1
   std.basic_string_char_char_traits_allocator.basic_string_1082 p t1
 
@@ -146,15 +150,15 @@ def element_v8_Local_Value : Std.Element :=
   Std.Element.mk size_of_v8_Local_Value true (element_v8_Local_Value.fresh) (fun p q => copy size_of_v8_Local_Value p q) (fun p q => copy size_of_v8_Local_Value p q) (fun p q => copy size_of_v8_Local_Value p q) (fun p q => copy size_of_v8_Local_Value p q) (fun _ => pure ())
 
 /-- `v8::internal::LocalUnchecked`, as an element -/
-def element_v8_internal_LocalUnchecked_Value_16 : Std.Element :=
+def element_v8_internal_LocalUnchecked_Value_17 : Std.Element :=
   Std.Element.mk size_of_v8_internal_LocalUnchecked_Value true (fun p => internal.LocalUnchecked_Value.LocalUnchecked_549 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun _ => pure ())
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_64 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_66 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_180 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_188 (p : Ptr) (args : Ptr) : M Unit := do
   v8.Local_Object.Local_360_2 p args
 
 /-- `a part of an object, from its arguments`, made here -/
@@ -162,27 +166,27 @@ def Std.made_138 (p : Ptr) (args : Ptr) : M Unit := do
   v8.Local_Object.Local_360 p args
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_101 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_62 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_232 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
+def Std.made_176 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.basic_string_1082 p u1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_234 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
+def Std.made_172 (p : Ptr) (v : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.basic_string_1042 p v
 
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_236 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_238 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
+/-- `std::basic_string`, as an element -/
+def element_std_basic_string_char_char_traits_allocator_103 : Std.Element :=
+  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_240 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_242 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
 
 /-- `a part of an object, from its arguments`, made here -/
@@ -190,7 +194,19 @@ def Std.made_244 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_242 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_246 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_248 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_252 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_250 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.operator_basic_string_view p u2
 
 /-- `how the library calls what it is given`, made here -/
@@ -199,11 +215,11 @@ def Std.called_137 (f : Ptr) (a0 : Ptr) : M Bool := do
   return t1
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_144 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_146 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_130 : Std.Element :=
+def element_std_basic_string_char_char_traits_allocator_132 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `std::unique_ptr`, as an element -/
@@ -349,7 +365,7 @@ def element_v8_internal_LocalUnchecked_Value_4 : Std.Element :=
 
 /-- `extra_root_certs_file`, made here -/
 def begin_extra_root_certs_file : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1006 (Ptr.to 3606 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1006 (Ptr.to 3610 0)
 
 /-- `ncrypto::DataPointer`, made here -/
 def element_ncrypto_DataPointer.fresh_2 (p : Ptr) : M Unit := do
@@ -576,7 +592,7 @@ def element_std_basic_string_char_char_traits_allocator_44 : Std.Element :=
 
 /-- `fast_timing_safe_equal`, made here -/
 def begin_fast_timing_safe_equal (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405 outside (Ptr.to 6200 0) (Ptr.code 422) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405 outside (Ptr.to 6204 0) (Ptr.code 422) CFunctionInfo.Int64Representation.kNumber
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_82 (c : Ptr) : M Ptr := do
@@ -750,91 +766,91 @@ def element_std_basic_string_char_char_traits_allocator_60 : Std.Element :=
 
 /-- `fast_reset_`, made here -/
 def begin_fast_reset_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9551 0) (Ptr.code 751) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9555 0) (Ptr.code 751) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_count_`, made here -/
 def begin_fast_get_count_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9552 0) (Ptr.code 752) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9556 0) (Ptr.code 752) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_min_`, made here -/
 def begin_fast_get_min_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9553 0) (Ptr.code 753) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9557 0) (Ptr.code 753) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_max_`, made here -/
 def begin_fast_get_max_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9554 0) (Ptr.code 754) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9558 0) (Ptr.code 754) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_mean_`, made here -/
 def begin_fast_get_mean_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9555 0) (Ptr.code 755) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9559 0) (Ptr.code 755) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_exceeds_`, made here -/
 def begin_fast_get_exceeds_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9556 0) (Ptr.code 756) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9560 0) (Ptr.code 756) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_stddev_`, made here -/
 def begin_fast_get_stddev_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9557 0) (Ptr.code 757) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9561 0) (Ptr.code 757) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_percentile_`, made here -/
 def begin_fast_get_percentile_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_6 outside (Ptr.to 9558 0) (Ptr.code 758) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_6 outside (Ptr.to 9562 0) (Ptr.code 758) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_skewness_`, made here -/
 def begin_fast_get_skewness_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9559 0) (Ptr.code 759) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9563 0) (Ptr.code 759) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_kurtosis_`, made here -/
 def begin_fast_get_kurtosis_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9560 0) (Ptr.code 760) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9564 0) (Ptr.code 760) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_cdf_`, made here -/
 def begin_fast_get_cdf_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_5 outside (Ptr.to 9561 0) (Ptr.code 761) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_5 outside (Ptr.to 9565 0) (Ptr.code 761) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_count_at_`, made here -/
 def begin_fast_get_count_at_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_5 outside (Ptr.to 9562 0) (Ptr.code 762) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_5 outside (Ptr.to 9566 0) (Ptr.code 762) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_ewma_mean_`, made here -/
 def begin_fast_get_ewma_mean_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9563 0) (Ptr.code 763) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9567 0) (Ptr.code 763) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_ewma_stddev_`, made here -/
 def begin_fast_get_ewma_stddev_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9564 0) (Ptr.code 764) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9568 0) (Ptr.code 764) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_ewma_error_rate_`, made here -/
 def begin_fast_get_ewma_error_rate_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9565 0) (Ptr.code 765) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9569 0) (Ptr.code 765) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_record_`, made here -/
 def begin_fast_record_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_4 outside (Ptr.to 9566 0) (Ptr.code 766) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_4 outside (Ptr.to 9570 0) (Ptr.code 766) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_record_delta_`, made here -/
 def begin_fast_record_delta_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9567 0) (Ptr.code 767) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9571 0) (Ptr.code 767) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_record_`, made here -/
 def begin_fast_record__2 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_3 outside (Ptr.to 9568 0) (Ptr.code 768) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_3 outside (Ptr.to 9572 0) (Ptr.code 768) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_start_`, made here -/
 def begin_fast_start_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_2 outside (Ptr.to 9569 0) (Ptr.code 769) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_2 outside (Ptr.to 9573 0) (Ptr.code 769) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_stop_`, made here -/
 def begin_fast_stop_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9570 0) (Ptr.code 770) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9574 0) (Ptr.code 770) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_start_`, made here -/
 def begin_fast_start__2 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_2 outside (Ptr.to 9571 0) (Ptr.code 771) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_2 outside (Ptr.to 9575 0) (Ptr.code 771) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_stop_`, made here -/
 def begin_fast_stop__2 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9572 0) (Ptr.code 772) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9576 0) (Ptr.code 772) CFunctionInfo.Int64Representation.kNumber
 
 /-- `v8::internal::LocalUnchecked`, as an element -/
 def element_v8_internal_LocalUnchecked_Value_13 : Std.Element :=
@@ -844,20 +860,45 @@ def element_v8_internal_LocalUnchecked_Value_13 : Std.Element :=
 def element_std_basic_string_char_char_traits_allocator_61 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_157 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_43 c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_159 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end__43 c -- :64
+  return t1
+
 /-- `v8::internal::LocalUnchecked`, as an element -/
 def element_v8_internal_LocalUnchecked_Value_14 : Std.Element :=
   Std.Element.mk size_of_v8_internal_LocalUnchecked_Value true (fun p => internal.LocalUnchecked_Value.LocalUnchecked_549 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun _ => pure ())
 
-/-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_62 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
-
-/-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_63 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_184 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.basic_string_1042 p u1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_176 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1042 p u1
+def Std.made_185 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.basic_string_1042 p u2
+
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_167 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_45 c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_169 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end__45 c -- :64
+  return t1
+
+/-- `how the library calls what it is given`, made here -/
+def Std.called_175 (f : Ptr) (a0 : Ptr) : M Bool := do
+  let t1 : Bool ← node.ProcessGlobalArgsInternal.operatorCall f a0
+  return t1
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_301 (p : Ptr) (args : Ptr) : M Unit := do
+  unnamed.PlatformWorkerData.PlatformWorkerData_20 p args
 
 end NodeProgram.Gen

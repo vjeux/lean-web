@@ -42,6 +42,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::GetMultiIsolatePlatform`, src/api/environment.cc:795 -/
 def node.GetMultiIsolatePlatform (env : Ptr) : M Ptr := do
   let mut env' : Ptr := env
@@ -81,7 +83,7 @@ def node.AllocateEnvironmentThreadId (result : Ptr) : M Unit := do
 
 /-- `node::InitializeContextRuntime`, src/api/environment.cc:855 :911 -/
 def node.InitializeContextRuntime.part_911 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (handle_scope : Ptr) (prototype : Ptr) (proto_string : Ptr) : M (Option Unit) := do
-  let t37 : Ptr ← (pure (Ptr.to 16215 0)) -- :911
+  let t37 : Ptr ← (pure (Ptr.to 16381 0)) -- :911
   let t38 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t37
   let t39 : Bool ← std_char_char_traits_allocator.operatorIsIs (t38 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 849 0)
   if t39 then
@@ -89,7 +91,7 @@ def node.InitializeContextRuntime.part_911 (outside : Outside) (through : Throug
     if let some answer := part_912 then
       return some answer
   else
-    let t52 : Ptr ← (pure (Ptr.to 16215 0)) -- :926
+    let t52 : Ptr ← (pure (Ptr.to 16381 0)) -- :926
     let t53 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t52
     let t54 : Bool ← std_char_char_traits_allocator.operatorIsIs (t53 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 214 0)
     if (!t54) then
@@ -110,7 +112,7 @@ def node.InitializeContextRuntime.from_899 (outside : Outside) (through : Throug
   let t27 : Ptr ← v8.Local_Object.operatorIs_360_2 prototype t26
   let proto_string : Ptr ← alloc size_of_v8_Local_String -- :902
   node.FIXED_ONE_BYTE_STRING outside through proto_string isolate (Ptr.to 847 0)
-  let t28 : Ptr ← (pure (Ptr.to 16215 0)) -- :905
+  let t28 : Ptr ← (pure (Ptr.to 16381 0)) -- :905
   let t29 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t28
   let t30 : Bool ← std_char_char_traits_allocator.operatorIsIs (t29 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 848 0)
   if t30 then
@@ -153,7 +155,7 @@ def node.InitializeContextRuntime (outside : Outside) (through : Through) (resul
   outside.v8.v8_Boolean_New t7 isolate is_code_generation_from_strings_allowed
   v8.Local_Value.Local_380_6 t6 t7
   outside.v8.v8_Context_SetEmbedderData t5 (cast Int32 node.kAllowCodeGenerationFromStrings) t6
-  let t8 : Ptr ← (pure (Ptr.to 16215 0)) -- :872
+  let t8 : Ptr ← (pure (Ptr.to 16381 0)) -- :872
   let t9 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t8
   let t10 : Bool ← std_char_char_traits_allocator.operatorIsIs (t9 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 214 0)
   if t10 then
@@ -801,12 +803,12 @@ def node.StartExecutionCallbackInfoWithModule.StartExecutionCallbackInfoWithModu
 /-- `node::InspectorParentHandleImpl::InspectorParentHandleImpl`, src/api/environment.cc:432 -/
 def node.InspectorParentHandleImpl.InspectorParentHandleImpl_432 (outside : Outside) (this : Ptr) (impl' : Ptr) : M Unit := do
   node.InspectorParentHandle.InspectorParentHandle_691 this
-  store this (Ptr.code 2465)
+  store this (Ptr.code 2498)
   std.unique_ptr.unique_ptr_221_7 outside (this +ₚ at_node_InspectorParentHandleImpl_impl) impl'
 
 /-- `node::InspectorParentHandleImpl::~InspectorParentHandleImpl`, src/api/environment.cc:429 -/
 def node.InspectorParentHandleImpl.end_InspectorParentHandleImpl (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2465)
+  store this (Ptr.code 2498)
   std.unique_ptr.end_unique_ptr_37 outside (this +ₚ at_node_InspectorParentHandleImpl_impl) -- :429
   node.InspectorParentHandle.end_InspectorParentHandle this
 
@@ -836,9 +838,9 @@ def node.SetIsolateMiscHandlers (outside : Outside) (isolate : Ptr) (s : Ptr) : 
   if ((t9 &&& (cast UInt64 node.SHOULD_NOT_SET_WASM_STREAMING_CALLBACK)) == (cast UInt64 (0 : Int32))) then
     outside.v8.v8_Isolate_SetWasmStreamingCallback isolate' (Ptr.code 109) -- :273
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :276
-  let t10 : Ptr ← (pure (Ptr.to 16214 0))
+  let t10 : Ptr ← (pure (Ptr.to 16380 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t10
-  let t11 : Ptr ← (pure (Ptr.to 16215 0)) -- :277
+  let t11 : Ptr ← (pure (Ptr.to 16381 0)) -- :277
   let t12 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t11
   let t13 : Ptr ← node.PerProcessOptions.get_per_isolate_options t12
   let t14 : Bool ← loadBits Bool 3 1 (t13 +ₚ at_node_PerIsolateOptions_experimental_shadow_realm)
@@ -1059,7 +1061,7 @@ def node.DebuggingArrayBufferAllocator.Allocate (outside : Outside) (through : T
 
 /-- `node::DebuggingArrayBufferAllocator::~DebuggingArrayBufferAllocator`, src/api/environment.cc:139 -/
 def node.DebuggingArrayBufferAllocator.end_DebuggingArrayBufferAllocator (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2466)
+  store this (Ptr.code 2499)
   let t1 : Bool ← std.unordered_map.empty (this +ₚ at_node_DebuggingArrayBufferAllocator_allocations) -- :140
   if (!t1) then
     let t2 : Bool ← load Bool (Ptr.to 899 0)

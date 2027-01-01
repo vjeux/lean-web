@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::operator!=`, __iterator/reverse_iterator.h:232 -/
 def std.operatorNotIs (a0 : Ptr) (a1 : Ptr) : M Bool := do
   return (← Std.Reverse.differ a0 a1)

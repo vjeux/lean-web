@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::operator|`, __filesystem/copy_options.h:41 -/
 def std.filesystem.operatorOr (lhs : UInt16) (rhs : UInt16) : M UInt16 := do
   let mut lhs' : UInt16 := lhs

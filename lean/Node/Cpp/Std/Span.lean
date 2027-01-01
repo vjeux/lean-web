@@ -7,6 +7,8 @@ import Node.Cpp.Std.Vector
 [views.span]: where the first of some elements is, and how many there are, in 16 bytes. [reverse.iterators]: an iterator that goes the other way: it keeps the one behind its element.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.SpanOf
 
 variable (Tp : Element)

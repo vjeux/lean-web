@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::InitializePrimordials`, src/api/environment.cc:1025 :1074 -/
 def node.InitializePrimordials.loop_1074 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (context_scope : Ptr) (exports : Ptr) (primordials : Ptr) (private_symbols : Ptr) (per_isolate_symbols : Ptr) (builtin_loader : Ptr) (module_₀ : Ptr) : M (Option Unit × Ptr) := do
   let mut module_ : Ptr := module_₀

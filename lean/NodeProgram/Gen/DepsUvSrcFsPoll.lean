@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `statbuf_eq`, deps/uv/src/fs-poll.c:261 -/
 def statbuf_eq (a : Ptr) (b : Ptr) : M Int32 := do
   let mut a' : Ptr := a

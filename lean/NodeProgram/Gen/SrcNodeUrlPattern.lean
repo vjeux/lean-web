@@ -16,21 +16,23 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::url_pattern::RegisterExternalReferences`, src/node_url_pattern.cc:665 -/
 def node.url_pattern.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1981) -- :666
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1982) -- :669
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1983)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1984)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1985)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1986)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1987)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1988)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1989)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1990) -- :671
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1991) -- :672
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1992) -- :673
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2014) -- :666
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2015) -- :669
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2016)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2017)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2018)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2019)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2020)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2021)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2022)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2023) -- :671
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2024) -- :672
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2025) -- :673
 
 /-- `_register_external_reference_url_pattern`, src/node_url_pattern.cc:727 -/
 def register_external_reference_url_pattern (registry : Ptr) : M Unit := do
@@ -71,11 +73,11 @@ def node.MemoryRetainerTraits.SelfSize (value : Ptr) : M UInt64 := do
 
 /-- `node::MemoryRetainerTraits::MemoryInfoName`, src/node_url_pattern.cc:44 -/
 def node.MemoryRetainerTraits.MemoryInfoName (value : Ptr) : M Ptr := do
-  return (Ptr.to 18775 0) -- :45
+  return (Ptr.to 18941 0) -- :45
 
 /-- `node::MemoryRetainerTraits::MemoryInfoName`, src/node_url_pattern.cc:28 -/
 def node.MemoryRetainerTraits_url_pattern_void.MemoryInfoName (value : Ptr) : M Ptr := do
-  return (Ptr.to 18778 0) -- :29
+  return (Ptr.to 18944 0) -- :29
 
 /-- `node::url_pattern::URLPatternRegexProvider::regex_match`, src/node_url_pattern.cc:101 -/
 def url_pattern.URLPatternRegexProvider.regex_match (outside : Outside) (through : Through) (input : Ptr) (pattern' : Ptr) : M Bool := do

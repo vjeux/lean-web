@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__atomic_ref_base::load`, __atomic/atomic_ref.h:139 -/
 def std.atomic_ref_base_unsigned_short.load_ (this : Ptr) (a0 : UInt32) : M UInt16 := do
   return (← Std.AtomicRef.load_ (α := UInt16) this a0)

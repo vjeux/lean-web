@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::equivalent`, __filesystem/operations.h:143 -/
 def std.filesystem.equivalent_2 (outside : Outside) (p1 : Ptr) (p2 : Ptr) : M Bool := do
   let t1 : Bool ← outside.cpp.std_filesystem_equivalent p1 p2 Ptr.null -- :143

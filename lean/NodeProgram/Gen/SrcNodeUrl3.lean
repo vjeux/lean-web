@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::url::BindingData::CreatePerContextProperties`, src/node_url.cc:591 -/
 def url.BindingData.CreatePerContextProperties (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
   let mut priv' : Ptr := priv

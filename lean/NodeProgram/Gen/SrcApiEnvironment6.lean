@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::DefaultProcessExitHandlerInternal`, src/api/environment.cc:1185 -/
 def node.DefaultProcessExitHandlerInternal (outside : Outside) (through : Through) (env : Ptr) (exit_code : Int32) : M Unit := do
   let mut env' : Ptr := env
@@ -26,7 +28,7 @@ def node.DefaultProcessExitHandlerInternal (outside : Outside) (through : Throug
   node.Environment.stop_sub_worker_contexts outside through env' -- :1188
   let t1 : Ptr ← node.Environment.isolate env' -- :1189
   outside.v8.v8_Isolate_DumpAndResetStats t1
-  let t2 : Ptr ← (pure (Ptr.to 10313 0)) -- :1193
+  let t2 : Ptr ← (pure (Ptr.to 10490 0)) -- :1193
   node.V8Platform.StopTracingAgent through t2
   uv_library_shutdown outside through -- :1199
   let t3 : Ptr ← node.Environment.isolate env' -- :1201

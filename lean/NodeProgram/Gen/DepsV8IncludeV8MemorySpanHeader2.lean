@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::MemorySpan::to_address`, deps/v8/include/v8-memory-span.h:86 -/
 def v8.MemorySpan_Local.to_address_86 (it : Ptr) : M Ptr := do
   let t1 : Ptr ← std.to_address it -- :87

@@ -23,9 +23,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Watchdog::Watchdog::::operator void (*)(uv_async_s *)`, src/node_watchdog.cc:60 -/
 def Watchdog.Watchdog.operator_void_CallStarCalluv_async_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2200) -- :60
+  return (Ptr.code 2233) -- :60
 
 /-- `node::SigintWatchdogHelper::Register`, src/node_watchdog.cc:870 -/
 def node.SigintWatchdogHelper.Register (outside : Outside) (this : Ptr) (wd : Ptr) : M Unit := do
@@ -41,13 +43,13 @@ def SigintWatchdogHelper.Start.operatorCall (outside : Outside) (through : Throu
   let t1 : Ptr ← load Ptr this
   let t2 : Int32 ← outside.c.pthread_sigmask (2 : Int32) t1 Ptr.null -- :797
   if (!((0 : Int32) == t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19901 0)
+    let t3 : Bool ← load Bool (Ptr.to 20066 0)
     if !t3 then
-      store ((Ptr.to 19898 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19899 0)
-      store ((Ptr.to 19898 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19900 0)
-      store ((Ptr.to 19898 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19902 0)
-      store (Ptr.to 19901 0) true
-    node.Assert outside through (Ptr.to 19898 0)
+      store ((Ptr.to 20063 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20064 0)
+      store ((Ptr.to 20063 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20065 0)
+      store ((Ptr.to 20063 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20067 0)
+      store (Ptr.to 20066 0) true
+    node.Assert outside through (Ptr.to 20063 0)
     stop (.check "line 797")
 
 /-- `node::SigintWatchdogHelper::Start::::(lambda at ../src/node_watchdog.cc:797:7)`, src/node_watchdog.cc:797 -/
@@ -60,15 +62,15 @@ def node.ProcessTimeoutWatchdog.ProcessTimeoutWatchdog_432 (outside : Outside) (
   let mut env' : Ptr := env
   store (this +ₚ at_node_ProcessTimeoutWatchdog_env) env'
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_node_ProcessTimeoutWatchdog_state) state
-  let t1 : Int32 ← uv_thread_create outside (this +ₚ at_node_ProcessTimeoutWatchdog_thread) (Ptr.code 2197) this -- :435
+  let t1 : Int32 ← uv_thread_create outside (this +ₚ at_node_ProcessTimeoutWatchdog_thread) (Ptr.code 2230) this -- :435
   if (!(t1 == (0 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 19945 0)
+    let t2 : Bool ← load Bool (Ptr.to 20110 0)
     if !t2 then
-      store ((Ptr.to 19942 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19943 0)
-      store ((Ptr.to 19942 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19944 0)
-      store ((Ptr.to 19942 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19946 0)
-      store (Ptr.to 19945 0) true
-    node.Assert outside through (Ptr.to 19942 0)
+      store ((Ptr.to 20107 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20108 0)
+      store ((Ptr.to 20107 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20109 0)
+      store ((Ptr.to 20107 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20111 0)
+      store (Ptr.to 20110 0) true
+    node.Assert outside through (Ptr.to 20107 0)
     stop (.check "line 435")
 
 /-- `node::kNanosecondsPerMillisecond`, src/node_watchdog.cc:113 -/
@@ -86,23 +88,23 @@ def ProcessTimeoutWatchdog.State.State_367 (outside : Outside) (through : Throug
   store (this +ₚ at_ProcessTimeoutWatchdog_State_report) report'
   let t1 : Int32 ← uv_mutex_init outside (this +ₚ at_ProcessTimeoutWatchdog_State_mutex) -- :369
   if (!(t1 == (0 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 19954 0)
+    let t2 : Bool ← load Bool (Ptr.to 20119 0)
     if !t2 then
-      store ((Ptr.to 19951 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19952 0)
-      store ((Ptr.to 19951 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19953 0)
-      store ((Ptr.to 19951 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19955 0)
-      store (Ptr.to 19954 0) true
-    node.Assert outside through (Ptr.to 19951 0)
+      store ((Ptr.to 20116 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20117 0)
+      store ((Ptr.to 20116 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20118 0)
+      store ((Ptr.to 20116 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20120 0)
+      store (Ptr.to 20119 0) true
+    node.Assert outside through (Ptr.to 20116 0)
     stop (.check "line 369")
   let t3 : Int32 ← uv_cond_init outside (this +ₚ at_ProcessTimeoutWatchdog_State_cond) -- :370
   if (!(t3 == (0 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 19959 0)
+    let t4 : Bool ← load Bool (Ptr.to 20124 0)
     if !t4 then
-      store ((Ptr.to 19956 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19957 0)
-      store ((Ptr.to 19956 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19958 0)
-      store ((Ptr.to 19956 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19955 0)
-      store (Ptr.to 19959 0) true
-    node.Assert outside through (Ptr.to 19956 0)
+      store ((Ptr.to 20121 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20122 0)
+      store ((Ptr.to 20121 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20123 0)
+      store ((Ptr.to 20121 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20120 0)
+      store (Ptr.to 20124 0) true
+    node.Assert outside through (Ptr.to 20121 0)
     stop (.check "line 370")
 
 /-- `node::ProcessTimeoutWatchdog::~ProcessTimeoutWatchdog`, src/node_watchdog.cc:438 -/
@@ -118,13 +120,13 @@ def node.ProcessTimeoutWatchdog.end_ProcessTimeoutWatchdog (outside : Outside) (
   uv_mutex_unlock outside (t5 +ₚ at_ProcessTimeoutWatchdog_State_mutex)
   let t6 : Int32 ← uv_thread_join outside (this +ₚ at_node_ProcessTimeoutWatchdog_thread) -- :443
   if (!(t6 == (0 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 19940 0)
+    let t7 : Bool ← load Bool (Ptr.to 20105 0)
     if !t7 then
-      store ((Ptr.to 19937 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19938 0)
-      store ((Ptr.to 19937 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19939 0)
-      store ((Ptr.to 19937 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19941 0)
-      store (Ptr.to 19940 0) true
-    node.Assert outside through (Ptr.to 19937 0)
+      store ((Ptr.to 20102 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20103 0)
+      store ((Ptr.to 20102 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20104 0)
+      store ((Ptr.to 20102 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20106 0)
+      store (Ptr.to 20105 0) true
+    node.Assert outside through (Ptr.to 20102 0)
     stop (.check "line 443")
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_ProcessTimeoutWatchdog_state)
 
@@ -171,13 +173,13 @@ def node.SigintWatchdogHelper.SigintWatchdogHelper_886 (outside : Outside) (thro
   store (this +ₚ at_node_SigintWatchdogHelper_stopping) t2
   let t3 : Int32 ← uv_sem_init outside through (this +ₚ at_node_SigintWatchdogHelper_sem) (cast UInt32 (0 : Int32)) -- :892
   if (!((0 : Int32) == t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 19886 0)
+    let t4 : Bool ← load Bool (Ptr.to 20051 0)
     if !t4 then
-      store ((Ptr.to 19883 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19884 0)
-      store ((Ptr.to 19883 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19885 0)
-      store ((Ptr.to 19883 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19887 0)
-      store (Ptr.to 19886 0) true
-    node.Assert outside through (Ptr.to 19883 0)
+      store ((Ptr.to 20048 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20049 0)
+      store ((Ptr.to 20048 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20050 0)
+      store ((Ptr.to 20048 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20052 0)
+      store (Ptr.to 20051 0) true
+    node.Assert outside through (Ptr.to 20048 0)
     stop (.check "line 892")
 
 /-- `node::SigintWatchdogHelper::HandleSignal`, src/node_watchdog.cc:727 -/
@@ -185,15 +187,15 @@ def node.SigintWatchdogHelper.HandleSignal (outside : Outside) (signum : Int32) 
   let mut signum' : Int32 := signum
   let mut info' : Ptr := info
   let mut ucontext' : Ptr := ucontext
-  uv_sem_post outside ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_sem) -- :730
+  uv_sem_post outside ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_sem) -- :730
 
 /-- `node::TraceSigintWatchdog::HandleSigint::::operator void (*)(v8::Isolate *, void *)`, src/node_watchdog.cc:673 -/
 def TraceSigintWatchdog.HandleSigint.operator_void_CallStarCallv8__Isolate_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2192) -- :673
+  return (Ptr.code 2225) -- :673
 
 /-- `node::TraceSigintWatchdog::TraceSigintWatchdog::::operator void (*)(uv_async_s *)`, src/node_watchdog.cc:656 -/
 def TraceSigintWatchdog.TraceSigintWatchdog.operator_void_CallStarCalluv_async_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2193) -- :656
+  return (Ptr.code 2226) -- :656
 
 /-- `node::SigintWatchdog::HandleSigint`, src/node_watchdog.cc:603 -/
 def node.SigintWatchdog.HandleSigint (outside : Outside) (this : Ptr) : M Int32 := do
@@ -242,7 +244,7 @@ def unnamed.ResourceList.Add.loop_222 (name : Ptr) (details : Ptr) (count'2 : UI
 
 /-- `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics::::operator void (*)(uv_handle_s *, void *)`, src/node_watchdog.cc:326 -/
 def unnamed.FormatProcessTimeoutDiagnostics.operator_void_CallStarCalluv_handle_s_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2199) -- :326
+  return (Ptr.code 2232) -- :326
 
 /-- `node::(anonymous namespace)::ResourceList::empty`, src/node_watchdog.cc:242 -/
 def unnamed.ResourceList.empty (this : Ptr) : M Bool := do

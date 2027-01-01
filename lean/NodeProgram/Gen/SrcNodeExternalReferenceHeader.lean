@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ExternalReferenceRegistry::RegisterT`, src/node_external_reference.h:56 -/
 def node.ExternalReferenceRegistry.RegisterT (this : Ptr) (address : Ptr) : M Unit := do
   let mut address' : Ptr := address

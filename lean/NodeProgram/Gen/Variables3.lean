@@ -10,8 +10,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- The places from 8400 on. -/
-def cells_42 : List (Option (Array Byte)) := [
+def cells_42 : List Object := [
+  Node.Cpp.text 1 "sql",
+  Node.Cpp.text 1 "stack",
+  Node.Cpp.text 1 "state",
+  Node.Cpp.text 1 "stats",
   Node.Cpp.text 1 "stdio",
   Node.Cpp.text 1 "step",
   Node.Cpp.text 1 "streamAverageDuration",
@@ -207,14 +213,14 @@ def cells_42 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "Failed to deserialize handle_string\n",
   Node.Cpp.text 1 "Failed to deserialize hash_algorithm_string\n",
   Node.Cpp.text 1 "Failed to deserialize help_text_string\n",
-  Node.Cpp.text 1 "Failed to deserialize homedir_string\n",
+  Node.Cpp.text 1 "Failed to deserialize homedir_string\n"]
+
+/-- The places from 8600 on. -/
+def cells_43 : List Object := [
   Node.Cpp.text 1 "Failed to deserialize host_string\n",
   Node.Cpp.text 1 "Failed to deserialize hostname_string\n",
   Node.Cpp.text 1 "Failed to deserialize href_string\n",
-  Node.Cpp.text 1 "Failed to deserialize http_1_1_string\n"]
-
-/-- The places from 8600 on. -/
-def cells_43 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "Failed to deserialize http_1_1_string\n",
   Node.Cpp.text 1 "Failed to deserialize id_string\n",
   Node.Cpp.text 1 "Failed to deserialize identity_string\n",
   Node.Cpp.text 1 "Failed to deserialize ignore_case_string\n",
@@ -410,20 +416,17 @@ def cells_43 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "Failed to deserialize zlib_string\n",
   Node.Cpp.text 1 "Failed to deserialize zstd_string\n",
   Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_after_function\n",
-  Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_before_function\n",
+  Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_before_function\n"]
+
+/--  -/
+def data_8998 : Object := Node.Cpp.text 1 "auto node::AsyncHooks::push_async_context(double, double, const std::variant<Local<Object> *, Global<Object> *> &)::(anonymous class)::operator()(auto *) const [ptr:auto = v8::Global<v8::Object>]"
+
+/-- The places from 8800 on. -/
+def cells_44 : List Object := [
   Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_callback_trampoline\n",
   Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_binding\n",
   Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_destroy_function\n",
-  Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_init_function\n"]
-
-/--  -/
-def data_8994 : Option (Array Byte) := Node.Cpp.text 1 "auto node::AsyncHooks::push_async_context(double, double, const std::variant<Local<Object> *, Global<Object> *> &)::(anonymous class)::operator()(auto *) const [ptr:auto = v8::Global<v8::Object>]"
-
-/--  -/
-def data_8997 : Option (Array Byte) := Node.Cpp.text 1 "auto node::AsyncHooks::push_async_context(double, double, const std::variant<Local<Object> *, Global<Object> *> &)::(anonymous class)::operator()(auto *) const [ptr:auto = v8::Local<v8::Object>]"
-
-/-- The places from 8800 on. -/
-def cells_44 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_init_function\n",
   Node.Cpp.text 1 "Failed to deserialize per_realm_async_hooks_promise_resolve_function\n",
   Node.Cpp.text 1 "Failed to deserialize per_realm_buffer_prototype_object\n",
   Node.Cpp.text 1 "Failed to deserialize per_realm_crypto_internal_cryptokey_constructor\n",
@@ -618,15 +621,18 @@ def cells_44 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/env.cc:136",
   Node.Cpp.text 1 "!(ptr != nullptr) || (!ptr->IsEmpty())",
   Node.Cpp.zeros 1,
-  data_8994,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_8997,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/env.cc:140"]
+  data_8998,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/--  -/
+def data_9001 : Object := Node.Cpp.text 1 "auto node::AsyncHooks::push_async_context(double, double, const std::variant<Local<Object> *, Global<Object> *> &)::(anonymous class)::operator()(auto *) const [ptr:auto = v8::Local<v8::Object>]"
 
 /-- The places from 9000 on. -/
-def cells_45 : List (Option (Array Byte)) := [
+def cells_45 : List Object := [
+  Node.Cpp.zeros 1,
+  data_9001,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/env.cc:140",
   Node.Cpp.text 1 "(async_id) >= (-1)",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::AsyncHooks::push_async_context(double, double, const std::variant<Local<Object> *, Global<Object> *> &)",
@@ -822,14 +828,14 @@ def cells_45 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "void node::IsolateData::set_sqlite_session_constructor_template(v8::Local<v8::FunctionTemplate>)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "sqlite_statement_sync_iterator_constructor_template_.IsEmpty()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::IsolateData::set_sqlite_statement_sync_iterator_constructor_template(v8::Local<v8::FunctionTemplate>)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "sqlite_statement_sync_constructor_template_.IsEmpty()",
   Node.Cpp.zeros 1]
 
 /-- The places from 9200 on. -/
-def cells_46 : List (Option (Array Byte)) := [
+def cells_46 : List Object := [
+  Node.Cpp.text 1 "void node::IsolateData::set_sqlite_statement_sync_iterator_constructor_template(v8::Local<v8::FunctionTemplate>)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "sqlite_statement_sync_constructor_template_.IsEmpty()",
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::IsolateData::set_sqlite_statement_sync_constructor_template(v8::Local<v8::FunctionTemplate>)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "sqlite_run_result_template_.IsEmpty()",
@@ -1025,17 +1031,17 @@ def cells_46 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "void node::IsolateData::set_compiled_function_template(v8::Local<v8::DictionaryTemplate>)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "compiled_function_cjs_template_.IsEmpty()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::IsolateData::set_compiled_function_cjs_template(v8::Local<v8::DictionaryTemplate>)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "callsite_template_.IsEmpty()",
   Node.Cpp.zeros 1]
 
 /--  -/
-def data_9546 : Option (Array Byte) := Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::heap::(anonymous namespace)::HeapSnapshotStream, false>::BaseObjectPtrImpl(T *) [T = node::heap::(anonymous namespace)::HeapSnapshotStream, kIsWeak = false]"
+def data_9550 : Object := Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::heap::(anonymous namespace)::HeapSnapshotStream, false>::BaseObjectPtrImpl(T *) [T = node::heap::(anonymous namespace)::HeapSnapshotStream, kIsWeak = false]"
 
 /-- The places from 9400 on. -/
-def cells_47 : List (Option (Array Byte)) := [
+def cells_47 : List Object := [
+  Node.Cpp.text 1 "void node::IsolateData::set_compiled_function_cjs_template(v8::Local<v8::DictionaryTemplate>)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "callsite_template_.IsEmpty()",
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::IsolateData::set_callsite_template(v8::Local<v8::DictionaryTemplate>)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "blocklist_constructor_template_.IsEmpty()",
@@ -1071,7 +1077,7 @@ def cells_47 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::AliasedBufferBase<unsigned char, v8::Uint8Array>::AliasedBufferBase(v8::Isolate *, const size_t, const AliasedBufferIndex *) [NativeT = unsigned char, V8T = v8::Uint8Array]",
   Node.Cpp.text 1 "AliasedBigUint64Array",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 9472 0)), (32, bytesOf (Ptr.code 681)), (40, bytesOf (Ptr.to 9473 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 9476 0)), (32, bytesOf (Ptr.code 681)), (40, bytesOf (Ptr.to 9477 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/fs_event_wrap.cc:196",
   Node.Cpp.zeros 1,
@@ -1130,7 +1136,7 @@ def cells_47 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::HandleWrap, false>::BaseObjectPtrImpl(T *) [T = node::HandleWrap, kIsWeak = false]",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 9547 0)), (32, bytesOf (Ptr.code 691)), (40, bytesOf (Ptr.to 9548 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 9551 0)), (32, bytesOf (Ptr.code 691)), (40, bytesOf (Ptr.to 9552 0))],
   Node.Cpp.text 1 "buildEmbedderGraph",
   Node.Cpp.text 1 "triggerHeapSnapshot",
   Node.Cpp.text 1 "createHeapSnapshotStream",
@@ -1182,7 +1188,7 @@ def cells_47 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "<JS Node>",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_9546,
+  data_9550,
   Node.Cpp.text 1 "../src/heap_utils.cc",
   Node.Cpp.text 1 "heap_utils",
   Node.Cpp.zeros 8,
@@ -1231,14 +1237,14 @@ def cells_47 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/histogram.cc:3276",
   Node.Cpp.text 1 "args[0]->IsMap()",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 9600 on. -/
+def cells_48 : List Object := [
   Node.Cpp.text 1 "static void node::HistogramImpl::GetPercentilesAt(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/histogram.cc:3278",
-  Node.Cpp.text 1 "args[1]->IsFloat64Array()"]
-
-/-- The places from 9600 on. -/
-def cells_48 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "args[1]->IsFloat64Array()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "other must have the same configuration as the histogram",
   Node.Cpp.text 1 "Values were removed from the histogram after other was taken",
@@ -1434,14 +1440,20 @@ def cells_48 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "percentilesBigInt",
   Node.Cpp.text 1 "exceeds",
   Node.Cpp.text 1 "min",
-  Node.Cpp.text 1 "mean",
+  Node.Cpp.text 1 "mean"]
+
+def data_9963_0 : List Nat := [9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 9, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 17, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 17, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 0, 9, 9, 9, 9, 9, 9, 9, 17, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]
+
+def data_9964_0 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 255]
+
+def data_9965_0 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2]
+
+/-- The places from 9800 on. -/
+def cells_49 : List Object := [
   Node.Cpp.text 1 "stddev",
   Node.Cpp.text 1 "percentile",
   Node.Cpp.text 1 "skewness",
-  Node.Cpp.text 1 "kurtosis"]
-
-/-- The places from 9800 on. -/
-def cells_49 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "kurtosis",
   Node.Cpp.text 1 "cdf",
   Node.Cpp.text 1 "countAt",
   Node.Cpp.text 1 "ksTest",
@@ -1544,7 +1556,184 @@ def cells_49 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::HistogramBase, false>::BaseObjectPtrImpl(T *) [T = node::HistogramBase, kIsWeak = false]",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 9908 0)), (32, bytesOf (Ptr.code 774)), (40, bytesOf (Ptr.to 9909 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 9961 0)), (32, bytesOf (Ptr.code 794)), (40, bytesOf (Ptr.to 9962 0))],
+  Node.Cpp.text 1 "consoleCall",
+  Node.Cpp.text 1 "setConsoleExtensionInstaller",
+  Node.Cpp.text 1 "callAndPauseOnStart",
+  Node.Cpp.text 1 "waitForDebugger",
+  Node.Cpp.text 1 "asyncTaskScheduled",
+  Node.Cpp.text 1 "asyncTaskCanceled",
+  Node.Cpp.text 1 "asyncTaskStarted",
+  Node.Cpp.text 1 "asyncTaskFinished",
+  Node.Cpp.text 1 "registerAsyncHook",
+  Node.Cpp.text 1 "isEnabled",
+  Node.Cpp.text 1 "emitProtocolEvent",
+  Node.Cpp.text 1 "setupNetworkTracking",
+  Node.Cpp.text 1 "putNetworkResource",
+  Node.Cpp.text 1 "console",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_js_api.cc:264",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::inspector::(anonymous namespace)::RegisterAsyncHookWrapper(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_js_api.cc:266",
+  Node.Cpp.text 1 "args[1]->IsFunction()",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_js_api.cc:197",
+  Node.Cpp.text 1 "(info.Length()) >= (2)",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::inspector::(anonymous namespace)::InspectorConsoleCall(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_js_api.cc:201",
+  Node.Cpp.text 1 "inspector_method->IsFunction()",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_js_api.cc:213",
+  Node.Cpp.text 1 "node_method->IsFunction()",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_js_api.cc:169",
+  Node.Cpp.text 1 "(info.Length()) == (1)",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::inspector::(anonymous namespace)::SetConsoleExtensionInstaller(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_js_api.cc:170",
+  Node.Cpp.text 1 "info[0]->IsFunction()",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "dispatch",
+  Node.Cpp.text 1 "disconnect",
+  Node.Cpp.text 1 "MainThreadConnection",
+  Node.Cpp.text 1 "Connection",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::MaybeStackBuffer<v8::Value>::AllocateSufficientStorage(size_t) [T = v8::Value, kStackStorageSize = 1024]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "V &node::MaybeStackBuffer<v8::Value>::operator[](size_t) [T = v8::Value, kStackStorageSize = 1024]",
+  Node.Cpp.text 1 "../src/inspector_js_api.cc",
+  Node.Cpp.text 1 "inspector",
+  Node.Cpp.numbers 256 1 (data_9963_0),
+  Node.Cpp.numbers 256 1 (data_9964_0),
+  Node.Cpp.numbers 256 1 (data_9965_0),
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 10078 0)), (32, bytesOf (Ptr.code 805)), (40, bytesOf (Ptr.to 10079 0))],
+  Node.Cpp.text 1 "setCoverageDirectory",
+  Node.Cpp.text 1 "setSourceMapCacheGetter",
+  Node.Cpp.text 1 "startCoverage",
+  Node.Cpp.text 1 "takeCoverage",
+  Node.Cpp.text 1 "stopCoverage",
+  Node.Cpp.text 1 "endCoverage",
+  Node.Cpp.text 1 "NODE_V8_COVERAGE",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_profiler.cc:482",
+  Node.Cpp.text 1 "(env->coverage_connection()) == nullptr",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::profiler::StartProfilers(Environment *)",
+  Node.Cpp.text 1 "CPU",
+  Node.Cpp.text 1 "cpuprofile",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_profiler.cc:499",
+  Node.Cpp.text 1 "(env->cpu_profiler_connection()) == nullptr",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_unordered_map_4,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "${pid}",
+  Node.Cpp.text 1 "EndStartedProfilers\n",
+  Node.Cpp.text 1 "V8HeapProfilerConnection::End(), ending = %d\n",
+  Node.Cpp.text 1 "HeapProfiler.stopSampling",
+  Node.Cpp.text 1 "HeapProfiler.enable",
+  Node.Cpp.text 1 "{ \"samplingInterval\": ",
+  Node.Cpp.text 1 "HeapProfiler.startSampling",
+  Node.Cpp.text 1 "V8CpuProfilerConnection::End(), ending = %d\n",
+  Node.Cpp.text 1 "Profiler.stop",
+  Node.Cpp.text 1 "Profiler.enable",
+  Node.Cpp.text 1 "{ \"interval\": ",
+  Node.Cpp.text 1 "Profiler.setSamplingInterval",
+  Node.Cpp.text 1 "Profiler.start"]
+
+/-- The places from 10000 on. -/
+def cells_50 : List Object := [
+  Node.Cpp.text 1 "V8CoverageConnection::End(), ending = %d\n",
+  Node.Cpp.text 1 "Profiler.takePreciseCoverage",
+  Node.Cpp.text 1 "Profiler.startPreciseCoverage",
+  Node.Cpp.text 1 "{ \"callCount\": true, \"detailed\": true }",
+  Node.Cpp.text 1 "Failed to re-parse %s profile as UTF8\n",
+  Node.Cpp.text 1 "Failed to re-parse %s profile from JSON\n",
+  Node.Cpp.text 1 "source-map-cache",
+  Node.Cpp.text 1 "Failed to insert source map cache into %s profile\n",
+  Node.Cpp.text 1 "Failed to stringify %s profile result\n",
+  Node.Cpp.text 1 "coverage-%s-%s-%s.json",
+  Node.Cpp.text 1 "%s: Failed to create %s profile directory %s\n",
+  Node.Cpp.text 1 "Received %s profile message\n",
+  Node.Cpp.text 1 "Failed to convert %s profile message to UTF8 string\n",
+  Node.Cpp.text 1 "Failed to parse %s profile result as JSON object:\n",
+  Node.Cpp.text 1 "%.*s\n",
+  Node.Cpp.text 1 "Cannot retrieve id from %s profile response:\n",
+  Node.Cpp.text 1 "%s\n",
+  Node.Cpp.text 1 "Writing profile response (id = %lu)\n",
+  Node.Cpp.text 1 "Failed to get 'result' from %s profile response:\n",
+  Node.Cpp.text 1 "'%s' from %s profile result is not an Object\n",
+  Node.Cpp.text 1 "Cannot get raw string of the 'profile' field from %s profile\n",
+  Node.Cpp.text 1 "%s: Failed to write file %s\n",
+  Node.Cpp.text 1 "Written result to %s\n",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/inspector_profiler.cc:53",
+  Node.Cpp.text 1 "(id) < (static_cast<uint64_t>(std::numeric_limits<int32_t>::max()))",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "uint64_t node::profiler::V8ProfilerConnection::DispatchMessage(const char *, const char *, bool)",
+  Node.Cpp.text 1 "{ \"id\": ",
+  Node.Cpp.text 1 ", \"method\": \"",
+  Node.Cpp.text 1 ", \"params\": ",
+  Node.Cpp.text 1 "Dispatching message %s\n",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = bool &, Args = <>]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned long &, Args = <unsigned long>]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = int, Args = <unsigned long &, unsigned long>]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = std::string_view, Args = <>]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/env-inl.h:545",
+  Node.Cpp.text 1 "(heap_profiler_connection_) == nullptr",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::Environment::set_heap_profiler_connection(std::unique_ptr<profiler::V8HeapProfilerConnection>)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/env-inl.h:510",
+  Node.Cpp.text 1 "(cpu_profiler_connection_) == nullptr",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::Environment::set_cpu_profiler_connection(std::unique_ptr<profiler::V8CpuProfilerConnection>)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/env-inl.h:496",
+  Node.Cpp.text 1 "(coverage_connection_) == nullptr",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::Environment::set_coverage_connection(std::unique_ptr<profiler::V8CoverageConnection>)",
+  Node.Cpp.text 1 "heap",
+  Node.Cpp.text 1 "coverage",
+  Node.Cpp.text 1 "profile",
+  Node.Cpp.text 1 "../src/inspector_profiler.cc",
+  Node.Cpp.text 1 "profiler",
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 10086 0)), (32, bytesOf (Ptr.code 807)), (40, bytesOf (Ptr.to 10087 0))],
   Node.Cpp.text 1 "queryObjects",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/internal_only_v8.cc:49",
@@ -1552,7 +1741,7 @@ def cells_49 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "void node::internal_only_v8::QueryObjects(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.text 1 "../src/internal_only_v8.cc",
   Node.Cpp.text 1 "internal_only_v8",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 9936 0)), (32, bytesOf (Ptr.code 780)), (40, bytesOf (Ptr.to 9937 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 10114 0)), (32, bytesOf (Ptr.code 813)), (40, bytesOf (Ptr.to 10115 0))],
   Node.Cpp.text 1 "finishWrite",
   Node.Cpp.text 1 "finishShutdown",
   Node.Cpp.text 1 "readBuffer",
@@ -1613,7 +1802,7 @@ def cells_49 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "\\u001d",
   Node.Cpp.text 1 "\\u001e",
   Node.Cpp.text 1 "\\u001f",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 10307 0)), (32, bytesOf (Ptr.code 809)), (40, bytesOf (Ptr.to 10308 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 10484 0)), (32, bytesOf (Ptr.code 842)), (40, bytesOf (Ptr.to 10485 0))],
   Node.Cpp.text 1 "kUninstantiated",
   Node.Cpp.text 1 "kInstantiating",
   Node.Cpp.text 1 "kInstantiated",
@@ -1641,10 +1830,7 @@ def cells_49 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "setInitializeImportMetaObjectCallback",
   Node.Cpp.text 1 "setImportMetaResolveInitializer",
   Node.Cpp.text 1 "createRequiredModuleFacade",
-  Node.Cpp.text 1 "throwIfPromiseRejected"]
-
-/-- The places from 10000 on. -/
-def cells_50 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "throwIfPromiseRejected",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/module_wrap.cc:1560",
   Node.Cpp.zeros 1,
@@ -1666,7 +1852,10 @@ def cells_50 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "(evaluated.As<Promise>()->State()) == (Promise::PromiseState::kFulfilled)",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/module_wrap.cc:1547",
+  Node.Cpp.text 1 "../src/module_wrap.cc:1547"]
+
+/-- The places from 10200 on. -/
+def cells_51 : List Object := [
   Node.Cpp.text 1 "specifier->Equals(context, env->original_string()).ToChecked()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "MaybeLocal<Module> node::loader::LinkRequireFacadeWithOriginal(Local<Context>, Local<String>, Local<FixedArray>, Local<Module>)",
@@ -1844,10 +2033,7 @@ def cells_50 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/module_wrap.cc:260",
   Node.Cpp.text 1 "(args.Length()) >= (3)",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/-- The places from 10200 on. -/
-def cells_51 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/module_wrap.cc:267",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1869,7 +2055,10 @@ def cells_51 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/module_wrap.cc:300",
   Node.Cpp.text 1 "args[3]->IsNumber()",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- The places from 10400 on. -/
+def cells_52 : List Object := [
   Node.Cpp.text 1 "../src/module_wrap.cc:302",
   Node.Cpp.text 1 "args[4]->IsNumber()",
   Node.Cpp.zeros 1,
@@ -1905,7 +2094,6 @@ def cells_51 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "!module_.IsEmpty()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Warning: Detected unsettled top-level await at ",
-  Node.Cpp.text 1 "%s\n",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/module_wrap.cc:183",
   Node.Cpp.text 1 "obj->IsObject()",
@@ -1962,7 +2150,7 @@ def cells_51 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros 8,
   Node.Cpp.zeros size_of_node_V8Platform,
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 10344 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 10521 0))],
   Node.Cpp.zeros size_of_std_atomic_bool,
   Node.Cpp.zeros size_of_std_atomic,
   Node.Cpp.zeros (3 * size_of_node),
@@ -2047,10 +2235,7 @@ def cells_51 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_std_ranges_find,
   Node.Cpp.text 1 "--no-harmony-import-attributes",
   Node.Cpp.text 1 "--harmony-import-attributes",
-  Node.Cpp.text 1 "--max_old_space_size="]
-
-/-- The places from 10400 on. -/
-def cells_52 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "--max_old_space_size=",
   Node.Cpp.text 1 "--abort-on-uncaught-exception",
   Node.Cpp.text 1 "--abort_on_uncaught_exception",
   Node.Cpp.text 1 "--no-js-source-phase-imports",
@@ -2073,7 +2258,10 @@ def cells_52 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "(err) != (-1)",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node.cc:715",
+  Node.Cpp.text 1 "../src/node.cc:715"]
+
+/-- The places from 10600 on. -/
+def cells_53 : List Object := [
   Node.Cpp.text 1 "(0) == (pthread_sigmask(0, &sa, nullptr))",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2250,10 +2438,7 @@ def cells_52 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "No such binding: %s",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_binding.cc:1013",
-  Node.Cpp.text 1 "(mod->nm_register_func) == nullptr"]
-
-/-- The places from 10600 on. -/
-def cells_53 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "(mod->nm_register_func) == nullptr",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Local<Object> node::binding::InitInternalBinding(Realm *, node_module *)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2276,7 +2461,13 @@ def cells_53 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "timers",
   Node.Cpp.text 1 "worker",
   Node.Cpp.text 1 "icu",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/--  -/
+def data_10988 : Object := Node.Cpp.text 1 "uint32_t node::Buffer::(anonymous namespace)::FastWriteString(Local<Value>, Local<Value>, const FastOneByteString &, uint32_t, uint32_t, FastApiCallbackOptions &) [encoding = node::UTF8]"
+
+/-- The places from 10800 on. -/
+def cells_54 : List Object := [
   Node.Cpp.text 1 "../src/node_binding.cc:971",
   Node.Cpp.text 1 "mp == nullptr || (mp->nm_flags & flag) != 0",
   Node.Cpp.zeros 1,
@@ -2296,7 +2487,7 @@ def cells_53 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "gnu_get_libc_version",
   Node.Cpp.text 1 "ERR_INVALID_MODULE",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 10749 0)), (32, bytesOf (Ptr.code 833)), (40, bytesOf (Ptr.to 10606 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 10926 0)), (32, bytesOf (Ptr.code 866)), (40, bytesOf (Ptr.to 10783 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_blob.cc:572",
   Node.Cpp.text 1 "!data_objects_.contains(uuid)",
@@ -2420,7 +2611,7 @@ def cells_53 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11297 0)), (32, bytesOf (Ptr.code 894)), (40, bytesOf (Ptr.to 765 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11474 0)), (32, bytesOf (Ptr.code 927)), (40, bytesOf (Ptr.to 765 0))],
   Node.Cpp.text 1 "atob",
   Node.Cpp.text 1 "btoa",
   Node.Cpp.text 1 "setBufferPrototype",
@@ -2453,19 +2644,7 @@ def cells_53 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "hexSlice",
   Node.Cpp.text 1 "ucs2Slice",
   Node.Cpp.text 1 "utf8Slice",
-  Node.Cpp.text 1 "base64Write"]
-
-/--  -/
-def data_10811 : Option (Array Byte) := Node.Cpp.text 1 "uint32_t node::Buffer::(anonymous namespace)::FastWriteString(Local<Value>, Local<Value>, const FastOneByteString &, uint32_t, uint32_t, FastApiCallbackOptions &) [encoding = node::UTF8]"
-
-/--  -/
-def data_10825 : Option (Array Byte) := Node.Cpp.text 1 "uint32_t node::Buffer::(anonymous namespace)::FastWriteString(Local<Value>, Local<Value>, const FastOneByteString &, uint32_t, uint32_t, FastApiCallbackOptions &) [encoding = node::BINARY]"
-
-/--  -/
-def data_10834 : Option (Array Byte) := Node.Cpp.text 1 "uint32_t node::Buffer::(anonymous namespace)::FastWriteString(Local<Value>, Local<Value>, const FastOneByteString &, uint32_t, uint32_t, FastApiCallbackOptions &) [encoding = node::ASCII]"
-
-/-- The places from 10800 on. -/
-def cells_54 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "base64Write",
   Node.Cpp.text 1 "base64urlWrite",
   Node.Cpp.text 1 "hexWrite",
   Node.Cpp.text 1 "ucs2Write",
@@ -2477,7 +2656,7 @@ def cells_54 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_buffer.cc:2002",
   Node.Cpp.text 1 "(dst_obj)->IsArrayBufferView()",
   Node.Cpp.zeros 1,
-  data_10811,
+  data_10988,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "(dst_data) != (nullptr)",
   Node.Cpp.zeros 1,
@@ -2488,19 +2667,28 @@ def cells_54 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_buffer.cc:2004",
   Node.Cpp.text 1 "dst_length - offset <= std::numeric_limits<uint32_t>::max()",
+  Node.Cpp.zeros 1]
+
+/--  -/
+def data_11002 : Object := Node.Cpp.text 1 "uint32_t node::Buffer::(anonymous namespace)::FastWriteString(Local<Value>, Local<Value>, const FastOneByteString &, uint32_t, uint32_t, FastApiCallbackOptions &) [encoding = node::BINARY]"
+
+/--  -/
+def data_11011 : Object := Node.Cpp.text 1 "uint32_t node::Buffer::(anonymous namespace)::FastWriteString(Local<Value>, Local<Value>, const FastOneByteString &, uint32_t, uint32_t, FastApiCallbackOptions &) [encoding = node::ASCII]"
+
+/-- The places from 11000 on. -/
+def cells_55 : List Object := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_11002,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_10825,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_10834,
+  data_11011,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2665,10 +2853,7 @@ def cells_54 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_buffer.cc:1520",
-  Node.Cpp.text 1 "(length) <= (source_length)"]
-
-/-- The places from 11000 on. -/
-def cells_55 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "(length) <= (source_length)",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_buffer.cc:1434",
@@ -2691,7 +2876,10 @@ def cells_55 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_buffer.cc:1375",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 11200 on. -/
+def cells_56 : List Object := [
   Node.Cpp.text 1 "void node::Buffer::(anonymous namespace)::IsUtf8(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_buffer.cc:1377",
@@ -2868,10 +3056,7 @@ def cells_55 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_buffer.cc:700"]
-
-/-- The places from 11200 on. -/
-def cells_56 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "../src/node_buffer.cc:700",
   Node.Cpp.text 1 "(args[1])->IsArrayBufferView()",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2894,7 +3079,10 @@ def cells_56 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_buffer.cc:277",
   Node.Cpp.text 1 "obj->IsArrayBufferView()",
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "size_t node::Buffer::Length(Local<Object>)",
+  Node.Cpp.text 1 "size_t node::Buffer::Length(Local<Object>)"]
+
+/-- The places from 11400 on. -/
+def cells_57 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_buffer.cc:270",
   Node.Cpp.zeros 1,
@@ -2972,8 +3160,8 @@ def cells_56 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_buffer.cc",
   Node.Cpp.zeros size_of_std_atomic_bool,
   Node.Cpp.zeros size_of_node_MutexBase_LibuvMutexTraits,
-  Node.Cpp.zeros size_of_std_unordered_map_5,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11440 0)), (32, bytesOf (Ptr.code 908)), (40, bytesOf (Ptr.to 10607 0))],
+  Node.Cpp.zeros size_of_std_unordered_map_6,
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11616 0)), (32, bytesOf (Ptr.code 941)), (40, bytesOf (Ptr.to 10784 0))],
   Node.Cpp.text 1 "builtinIds",
   Node.Cpp.text 1 "builtinCategories",
   Node.Cpp.text 1 "natives",
@@ -2988,7 +3176,6 @@ def cells_56 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "void node::builtins::SetInternalLoaders(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_builtins.cc:856",
-  Node.Cpp.text 1 "args[1]->IsFunction()",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_builtins.cc:835",
@@ -3071,19 +3258,7 @@ def cells_56 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "stream/iter",
   Node.Cpp.text 1 "sys",
   Node.Cpp.text 1 "vfs",
-  Node.Cpp.text 1 "wasi"]
-
-def data_11462_0 : List Nat := [9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 9, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 17, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 17, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 0, 9, 9, 9, 9, 9, 9, 9, 17, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 9, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]
-
-def data_11463_0 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 255]
-
-def data_11464_0 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2]
-
-/--  -/
-def data_11535 : Option (Array Byte) := Node.Cpp.text 1 "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA256:ECDHE-RSA-AES256-SHA384:DHE-RSA-AES256-SHA384:ECDHE-RSA-AES256-SHA256:DHE-RSA-AES256-SHA256:HIGH:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!SRP:!CAMELLIA"
-
-/-- The places from 11400 on. -/
-def cells_57 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "wasi",
   Node.Cpp.text 1 "zlib/iter",
   Node.Cpp.text 1 "internal/test/binding",
   Node.Cpp.text 1 "internal/v8_prof_polyfill",
@@ -3107,7 +3282,13 @@ def cells_57 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = const std::string &, Args = <const char *, const char (&)[12]>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/--  -/
+def data_11708 : Object := Node.Cpp.text 1 "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA256:ECDHE-RSA-AES256-SHA384:DHE-RSA-AES256-SHA384:ECDHE-RSA-AES256-SHA256:DHE-RSA-AES256-SHA256:HIGH:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!SRP:!CAMELLIA"
+
+/-- The places from 11600 on. -/
+def cells_58 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3126,7 +3307,7 @@ def cells_57 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "../src/node_builtins.cc",
   Node.Cpp.zeros size_of_std_ranges_views_elements_fn_0,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11448 0)), (32, bytesOf (Ptr.code 910)), (40, bytesOf (Ptr.to 11449 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11624 0)), (32, bytesOf (Ptr.code 943)), (40, bytesOf (Ptr.to 11625 0))],
   Node.Cpp.text 1 "parse",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_cjs_lexer.cc:55",
@@ -3134,7 +3315,7 @@ def cells_57 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "void node::cjs_lexer::Parse(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.text 1 "../src/node_cjs_lexer.cc",
   Node.Cpp.text 1 "cjs_lexer",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11461 0)), (32, bytesOf (Ptr.code 912)), (40, bytesOf (Ptr.to 8218 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11637 0)), (32, bytesOf (Ptr.code 945)), (40, bytesOf (Ptr.to 8222 0))],
   Node.Cpp.text 1 "isDebugBuild",
   Node.Cpp.text 1 "openSSLIsBoringSSL",
   Node.Cpp.text 1 "hasOpenSSL",
@@ -3146,9 +3327,6 @@ def cells_57 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "noBrowserGlobals",
   Node.Cpp.text 1 "getDefaultLocale",
   Node.Cpp.text 1 "../src/node_config.cc",
-  Node.Cpp.numbers 256 1 (data_11462_0),
-  Node.Cpp.numbers 256 1 (data_11463_0),
-  Node.Cpp.numbers 256 1 (data_11464_0),
   Node.Cpp.zeros size_of_std_basic_string_view_char_char_traits,
   Node.Cpp.zeros size_of_std_basic_string_view_char_char_traits,
   Node.Cpp.zeros size_of_std_basic_string_view_char_char_traits,
@@ -3219,7 +3397,7 @@ def cells_57 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "test",
   Node.Cpp.text 1 "watch",
   Node.Cpp.text 1 "node_trace.${rotation}.log",
-  data_11535,
+  data_11708,
   Node.Cpp.text 1 "off",
   Node.Cpp.text 1 "provider",
   Node.Cpp.text 1 "stderr,http",
@@ -3228,7 +3406,7 @@ def cells_57 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "--experimental-config-file",
   Node.Cpp.text 1 "--experimental-default-config-file",
   Node.Cpp.text 1 "node.config.json",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11727 0)), (32, bytesOf (Ptr.code 916)), (40, bytesOf (Ptr.to 1267 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 11900 0)), (32, bytesOf (Ptr.code 949)), (40, bytesOf (Ptr.to 1271 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_constants.cc:1370",
   Node.Cpp.text 1 "target->SetPrototypeV2(env->context(), Null(isolate)).FromJust()",
@@ -3283,13 +3461,7 @@ def cells_57 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "UV_DIRENT_SOCKET",
   Node.Cpp.text 1 "UV_DIRENT_CHAR",
   Node.Cpp.text 1 "UV_DIRENT_BLOCK",
-  Node.Cpp.text 1 "S_IFMT"]
-
-/--  -/
-def data_11791 : Option (Array Byte) := Node.Cpp.text 1 "static MaybeLocal<Object> node::contextify::ContextifyFunction::CompileFunctionAndCacheResult(Environment *, Local<Context>, ScriptCompiler::Source *, LocalVector<String>, LocalVector<Object>, ScriptCompiler::CompileOptions, bool, Local<Symbol>, const TryCatchScope &)"
-
-/-- The places from 11600 on. -/
-def cells_58 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "S_IFMT",
   Node.Cpp.text 1 "S_IFREG",
   Node.Cpp.text 1 "S_IFDIR",
   Node.Cpp.text 1 "S_IFCHR",
@@ -3316,7 +3488,13 @@ def cells_58 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "O_NONBLOCK",
   Node.Cpp.text 1 "S_IRWXU",
   Node.Cpp.text 1 "S_IRUSR",
-  Node.Cpp.text 1 "S_IWUSR",
+  Node.Cpp.text 1 "S_IWUSR"]
+
+/--  -/
+def data_11964 : Object := Node.Cpp.text 1 "static MaybeLocal<Object> node::contextify::ContextifyFunction::CompileFunctionAndCacheResult(Environment *, Local<Context>, ScriptCompiler::Source *, LocalVector<String>, LocalVector<Object>, ScriptCompiler::CompileOptions, bool, Local<Symbol>, const TryCatchScope &)"
+
+/-- The places from 11800 on. -/
+def cells_59 : List Object := [
   Node.Cpp.text 1 "S_IXUSR",
   Node.Cpp.text 1 "S_IRWXG",
   Node.Cpp.text 1 "S_IRGRP",
@@ -3423,7 +3601,7 @@ def cells_58 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_std_array_string_view_6,
   Node.Cpp.zeros size_of_std_array_string_view_2,
   Node.Cpp.zeros 1,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12050 0)), (32, bytesOf (Ptr.code 947)), (40, bytesOf (Ptr.to 10608 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12223 0)), (32, bytesOf (Ptr.code 980)), (40, bytesOf (Ptr.to 10785 0))],
   Node.Cpp.text 1 "SUMMARY",
   Node.Cpp.text 1 "DETAILED",
   Node.Cpp.text 1 "DEFAULT",
@@ -3481,7 +3659,7 @@ def cells_58 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_contextify.cc:1545",
   Node.Cpp.zeros 1,
-  data_11791,
+  data_11964,
   Node.Cpp.zeros (6 * size_of_std_basic_string_view_char_char_traits),
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_contextify.cc:1380",
@@ -3489,10 +3667,7 @@ def cells_58 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "static void node::contextify::ContextifyFunction::CompileFunction(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_contextify.cc:1384",
-  Node.Cpp.zeros 1]
-
-/-- The places from 11800 on. -/
-def cells_59 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_contextify.cc:1388",
   Node.Cpp.zeros 1,
@@ -3519,7 +3694,10 @@ def cells_59 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_contextify.cc:1422",
   Node.Cpp.text 1 "args[7]->IsArray()",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- The places from 12000 on. -/
+def cells_60 : List Object := [
   Node.Cpp.text 1 "../src/node_contextify.cc:1429",
   Node.Cpp.text 1 "args[8]->IsArray()",
   Node.Cpp.zeros 1,
@@ -3692,16 +3870,7 @@ def cells_59 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = v8::Local<v8::Value> &, Args = <bool>]"]
-
-/--  -/
-def data_12171 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::ScryptTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::ScryptTraits]"
-
-/--  -/
-def data_12180 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::PBKDF2Traits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::PBKDF2Traits]"
-
-/-- The places from 12000 on. -/
-def cells_60 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = v8::Local<v8::Value> &, Args = <bool>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3728,7 +3897,16 @@ def cells_60 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "\"%s\"",
-  Node.Cpp.text 1 "<Unable to stringify v8::Value>",
+  Node.Cpp.text 1 "<Unable to stringify v8::Value>"]
+
+/--  -/
+def data_12344 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::ScryptTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::ScryptTraits]"
+
+/--  -/
+def data_12353 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::PBKDF2Traits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::PBKDF2Traits]"
+
+/-- The places from 12200 on. -/
+def cells_61 : List Object := [
   Node.Cpp.text 1 "source_location",
   Node.Cpp.text 1 "node::CppgcWrapperListNode::CppgcWrapperListNode",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3754,7 +3932,7 @@ def cells_60 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "SyntaxError: Unexpected",
   Node.Cpp.text 1 "../src/node_contextify.cc",
   Node.Cpp.text 1 "canParseAsESM",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12166 0)), (32, bytesOf (Ptr.code 961)), (40, bytesOf (Ptr.to 12167 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12339 0)), (32, bytesOf (Ptr.code 994)), (40, bytesOf (Ptr.to 12340 0))],
   Node.Cpp.text 1 "safeGetenv",
   Node.Cpp.text 1 "getTempDir",
   Node.Cpp.text 1 "implementsPosixCredentials",
@@ -3870,19 +4048,19 @@ def cells_60 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "T *node::Realloc(T *, size_t) [T = unsigned int]",
   Node.Cpp.text 1 "../src/node_credentials.cc",
   Node.Cpp.text 1 "credentials",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12289 0)), (32, bytesOf (Ptr.code 968)), (40, bytesOf (Ptr.to 3101 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12462 0)), (32, bytesOf (Ptr.code 1001)), (40, bytesOf (Ptr.to 3105 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_12171,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
+  data_12344,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_12180,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_12353,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3901,13 +4079,7 @@ def cells_60 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "ScryptJob",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::ScryptTraits>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::ScryptTraits]"]
-
-/--  -/
-def data_12316 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::diagnostics_channel::BindingData, Args = <node::diagnostics_channel::BindingData::InternalFieldInfo *>]"
-
-/-- The places from 12200 on. -/
-def cells_61 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::ScryptTraits>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::ScryptTraits]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3934,179 +4106,6 @@ def cells_61 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "PBKDF2Job",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::PBKDF2Traits>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::PBKDF2Traits]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::PBKDF2Traits>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::PBKDF2Traits]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "HKDFJob",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::HKDFTraits>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::HKDFTraits]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::HKDFTraits>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::HKDFTraits]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "../src/node_crypto.cc",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12327 0)), (32, bytesOf (Ptr.code 972)), (40, bytesOf (Ptr.to 10609 0))],
-  Node.Cpp.text 1 "publish",
-  Node.Cpp.text 1 "js_channel",
-  Node.Cpp.text 1 "publish_fn",
-  Node.Cpp.text 1 "linkNativeChannel",
-  Node.Cpp.text 1 "notifyChannelActive",
-  Node.Cpp.text 1 "notifyChannelInactive",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:160",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::diagnostics_channel::BindingData::NotifyChannelInactive(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:149",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::diagnostics_channel::BindingData::NotifyChannelActive(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:88",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::diagnostics_channel::BindingData::LinkNativeChannel(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:90",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "subscribers",
-  Node.Cpp.numbers 8 8 [1024],
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_12316,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::diagnostics_channel::BindingData, Args = <node::diagnostics_channel::BindingData::InternalFieldInfo *>]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::diagnostics_channel::BindingData, Args = <>]",
-  Node.Cpp.text 1 "Channel",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::diagnostics_channel::BindingData, true>::BaseObjectPtrImpl(T *) [T = node::diagnostics_channel::BindingData, kIsWeak = true]",
-  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12495 0)), (32, bytesOf (Ptr.code 986)), (40, bytesOf (Ptr.to 10611 0))],
-  Node.Cpp.text 1 "opendir",
-  Node.Cpp.text 1 "opendirSync",
-  Node.Cpp.text 1 "read",
-  Node.Cpp.text 1 "DirHandle",
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node,node.fs_dir,node.fs_dir.sync",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:391",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::fs_dir::OpenDirSync(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:394",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "fs_dir.sync.opendir",
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:345",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::fs_dir::OpenDir(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:348",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:355",
-  Node.Cpp.text 1 "(req_wrap_async) != nullptr",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node,node.fs_dir,node.fs_dir.async",
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:265",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::fs_dir::DirHandle::Read(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:272",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:283",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "readdir",
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "fs_dir.sync.readdir",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:304",
-  Node.Cpp.text 1 "(req_wrap_sync.req.result) >= (0)",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:314",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_dir.cc:224",
-  Node.Cpp.text 1 "(j) == (num * 2)",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "MaybeLocal<Array> node::fs_dir::DirentListToArray(Environment *, uv_dirent_t *, int, enum encoding)",
-  Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1]
 
 end NodeProgram.Gen

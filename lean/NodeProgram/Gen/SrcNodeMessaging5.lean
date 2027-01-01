@@ -47,13 +47,13 @@ import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcNodeProcessInlHeader
 import NodeProgram.Gen.LibraryAlgorithmCopyHeader2
 import NodeProgram.Gen.SrcAsyncWrap9
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.LibraryDeque2
 import NodeProgram.Gen.SrcHandleWrap2
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader2
 import NodeProgram.Gen.SrcHandleWrapHeader
 import NodeProgram.Gen.SrcNodeMessaging2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader12
+import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcNodeMessagingHeader2
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
 import NodeProgram.Gen.SrcNodeContextify2
@@ -68,6 +68,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::worker::SiblingGroup::Disentangle`, src/node_messaging.cc:1579 -/
 def worker.SiblingGroup.Disentangle (outside : Outside) (through : Through) (this : Ptr) (data' : Ptr) : M Unit := do
@@ -162,7 +164,7 @@ def worker.JSTransferable.TransferOrClone_2.from_1367 (outside : Outside) (throu
   let t54 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t54 data'
   v8.Global_Value.Global_363 outside t51 t53 t54
-  std.make_unique_114 outside t49 t50 t51
+  std.make_unique_118 outside t49 t50 t51
   std.unique_ptr.unique_ptr_229_3 through result t49
   std.unique_ptr_Data_default_delete.end_unique_ptr through t49
   v8.Global_Value.end_Global outside t51
@@ -264,7 +266,7 @@ def worker.MessagePort.MoveToContext (outside : Outside) (through : Through) (ar
   let t10 : Bool := t9
   if t10 then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1184
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 15865 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 16031 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t11
     return ()
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1187
@@ -301,31 +303,31 @@ def worker.MessagePort.MoveToContext (outside : Outside) (through : Through) (ar
   let t26 : Bool := t25
   if t26 then
     let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1199
-    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 15866 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 16032 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t27
     return ()
-  let data' : Ptr ← alloc size_of_std_unique_ptr_124 -- :1202
-  std.unique_ptr.unique_ptr_196_42 through data'
+  let data' : Ptr ← alloc size_of_std_unique_ptr_129 -- :1202
+  std.unique_ptr.unique_ptr_196_43 through data'
   let t28 : Bool ← worker.MessagePort.IsDetached port -- :1203
   if (!t28) then
-    let t29 : Ptr ← alloc size_of_std_unique_ptr_124 -- :1204
+    let t29 : Ptr ← alloc size_of_std_unique_ptr_129 -- :1204
     worker.MessagePort.Detach outside through t29 port
     let t30 : Ptr ← std.unique_ptr.operatorIs_239_28 through data' t29
-    std.unique_ptr.end_unique_ptr_175 through t29
+    std.unique_ptr.end_unique_ptr_178 through t29
   let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :1206
   let t31 : Ptr ← alloc size_of_v8_Local_Context
   contextify.ContextifyContext.context outside t31 context_wrapper
   Context.Scope.Scope_423 outside context_scope t31
   let t32 : Ptr ← alloc size_of_v8_Local_Context -- :1207
   contextify.ContextifyContext.context outside t32 context_wrapper
-  let t33 : Ptr ← alloc size_of_std_unique_ptr_124
+  let t33 : Ptr ← alloc size_of_std_unique_ptr_129
   std.unique_ptr.unique_ptr_221_23 through t33 data'
   let t34 : Ptr ← alloc size_of_std_shared_ptr_SiblingGroup
   std.shared_ptr_Data.shared_ptr_326 t34
   let t35 : Ptr ← worker.MessagePort.New_738 outside through env t32 t33 t34
   let t36 : Ptr := t35
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t34
-  std.unique_ptr.end_unique_ptr_175 through t33
+  std.unique_ptr.end_unique_ptr_178 through t33
   let mut target : Ptr := t36
   if (target != Ptr.null) then -- :1209
     let t37 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1210
@@ -334,7 +336,7 @@ def worker.MessagePort.MoveToContext (outside : Outside) (through : Through) (ar
     node.BaseObject.object_51 outside t38 target
     outside.v8.v8_ReturnValue_Set_3 t37 t38
   Context.Scope.end_Scope outside context_scope
-  std.unique_ptr.end_unique_ptr_175 through data'
+  std.unique_ptr.end_unique_ptr_178 through data'
 
 /-- `node::worker::MessagePort::ReceiveMessage`, src/node_messaging.cc:778 -/
 def worker.MessagePort.ReceiveMessage_778 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (context : Ptr) (mode : Int32) (port_list : Ptr) : M Unit := do
@@ -345,7 +347,7 @@ def worker.MessagePort.ReceiveMessage_778 (outside : Outside) (through : Through
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :784
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_worker_MessagePort_data)
   MutexBase.ScopedLock.ScopedLock_297 outside lock (t1 +ₚ at_worker_MessagePortData_mutex)
-  node.Debug_3 outside through this (Ptr.to 15884 0) -- :786
+  node.Debug_3 outside through this (Ptr.to 16050 0) -- :786
   let t2 : Bool ← load Bool (this +ₚ at_worker_MessagePort_receiving_messages) -- :788
   let mut wants_message : Bool := (t2 || (mode' == MessagePort.MessageProcessingMode.kForceReadMessages))
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_worker_MessagePort_data) -- :795
@@ -424,7 +426,7 @@ def worker.MessagePort.ReceiveMessage_1155 (outside : Outside) (through : Throug
   let t10 : Bool := t9
   if t10 then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1159
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 15865 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 16031 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t11
     return ()
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1162
@@ -647,7 +649,7 @@ def worker.MessagePort.OnMessage.loop_841 (outside : Outside) (through : Through
     let t58 : Ptr ← node.BaseObject.env this -- :875
     let t59 : Bool ← node.Environment.can_call_into_js t58
     if (!t59) then
-      node.Debug_3 outside through this (Ptr.to 15883 0) -- :876
+      node.Debug_3 outside through this (Ptr.to 16049 0) -- :876
       Context.Scope.end_Scope outside context_scope -- :878
       outside.v8.v8_HandleScope_end_HandleScope handle_scope'
       continue
@@ -660,7 +662,7 @@ def worker.MessagePort.OnMessage.loop_841 (outside : Outside) (through : Through
 /-- `node::worker::MessagePort::OnMessage`, src/node_messaging.cc:815 -/
 def worker.MessagePort.OnMessage (outside : Outside) (through : Through) (this : Ptr) (mode : Int32) : M Unit := do
   let mut mode' : Int32 := mode
-  node.Debug_3 outside through this (Ptr.to 15882 0) -- :816
+  node.Debug_3 outside through this (Ptr.to 16048 0) -- :816
   let t1 : Bool ← worker.MessagePort.IsDetached this -- :822
   if t1 then
     return ()
@@ -728,13 +730,13 @@ def worker.MessagePort.Stop__1139 (outside : Outside) (through : Through) (args 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsObject t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 15869 0)
+    let t4 : Bool ← load Bool (Ptr.to 16035 0)
     if !t4 then
-      store ((Ptr.to 15867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15868 0)
-      store ((Ptr.to 15867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 15867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15870 0)
-      store (Ptr.to 15869 0) true
-    node.Assert outside through (Ptr.to 15867 0)
+      store ((Ptr.to 16033 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16034 0)
+      store ((Ptr.to 16033 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 16033 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16036 0)
+      store (Ptr.to 16035 0) true
+    node.Assert outside through (Ptr.to 16033 0)
     stop (.check "line 1141")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :1142
   let t6 : Ptr ← alloc size_of_v8_Local_Object
@@ -757,7 +759,7 @@ def worker.MessagePort.Stop__1139 (outside : Outside) (through : Through) (args 
 
 /-- `node::worker::MessagePort::Start`, src/node_messaging.cc:1117 -/
 def worker.MessagePort.Start_1117 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  node.Debug_3 outside through this (Ptr.to 15872 0) -- :1118
+  node.Debug_3 outside through this (Ptr.to 16038 0) -- :1118
   let t1 : Bool := true -- :1119
   store (this +ₚ at_worker_MessagePort_receiving_messages) t1
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :1120
@@ -1031,7 +1033,7 @@ def node.worker.GetTransferList.part_1064 (outside : Outside) (through : Through
     let t24 : Bool ← load Bool was_iterable -- :1073
     if (!t24) then
       let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1074
-      std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 15875 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 16041 0)
       node.THROW_ERR_INVALID_ARG_TYPE outside through env' t25
       return some false -- :1076
   return none
@@ -1048,7 +1050,7 @@ def node.worker.GetTransferList (outside : Outside) (through : Through) (env : P
   let t4 : Bool ← outside.v8.v8_Value_IsObject t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1054
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 15874 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16040 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env' t5
     return false -- :1056
   let was_iterable : Ptr ← alloc 1 -- :1059
@@ -1074,7 +1076,7 @@ def worker.MessagePortData.Dispatch (outside : Outside) (through : Through) (res
   let t1 : Bool ← std.shared_ptr_Data.operator_bool (this +ₚ at_worker_MessagePortData_group) -- :975
   if (!t1) then
     if (error' != Ptr.null) then -- :976
-      let t2 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 error' (Ptr.to 15876 0) -- :977
+      let t2 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 error' (Ptr.to 16042 0) -- :977
     v8.Nothing_2 result -- :978
     return ()
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_worker_MessagePortData_group) -- :980
@@ -1165,7 +1167,7 @@ def worker.MessagePort.PostMessage_1084 (outside : Outside) (through : Through) 
   let t5 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1092
   if (t5 == (0 : Int32)) then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1093
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 15873 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 16039 0)
     node.THROW_ERR_MISSING_ARGS outside through env t6
     return ()
   let transfer_list : Ptr ← alloc size_of_node_MaybeStackBuffer_Value_8 -- :1097
@@ -1229,7 +1231,7 @@ def worker.MessagePortData.Deserialize (outside : Outside) (through : Through) (
   let t1 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_MessagePort_0 -- :931
   let t2 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t2 context
-  let t3 : Ptr ← alloc size_of_std_unique_ptr_124
+  let t3 : Ptr ← alloc size_of_std_unique_ptr_129
   node.static_unique_pointer_cast through t3 self
   let t4 : Ptr ← alloc size_of_std_shared_ptr_SiblingGroup
   std.shared_ptr_Data.shared_ptr_326 t4
@@ -1238,7 +1240,7 @@ def worker.MessagePortData.Deserialize (outside : Outside) (through : Through) (
   node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_209_3 outside through result t1
   node.BaseObjectPtrImpl_MessagePort_0.end_BaseObjectPtrImpl outside through t1
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t4
-  std.unique_ptr.end_unique_ptr_175 through t3
+  std.unique_ptr.end_unique_ptr_178 through t3
   return ()
 
 /-- `node::worker::MessagePort::GetTransferMode`, src/node_messaging.cc:917 -/
@@ -1257,21 +1259,21 @@ def worker.MessagePortData.Disentangle (outside : Outside) (through : Through) (
 
 /-- `node::worker::MessagePort::OnClose`, src/node_messaging.cc:902 -/
 def worker.MessagePort.OnClose (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  node.Debug_3 outside through this (Ptr.to 15881 0) -- :903
+  node.Debug_3 outside through this (Ptr.to 16047 0) -- :903
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_worker_MessagePort_data) -- :904
   if t1 then
-    let t2 : Ptr ← alloc size_of_std_unique_ptr_124 -- :906
+    let t2 : Ptr ← alloc size_of_std_unique_ptr_129 -- :906
     worker.MessagePort.Detach outside through t2 this
     let t3 : Ptr ← std.unique_ptr.operatorMinusMore t2
     worker.MessagePortData.Disentangle outside through t3
-    std.unique_ptr.end_unique_ptr_175 through t2
+    std.unique_ptr.end_unique_ptr_178 through t2
 
 /-- `node::worker::MessagePort::Close`, src/node_messaging.cc:717 -/
 def worker.MessagePort.Close (outside : Outside) (through : Through) (this : Ptr) (close_callback : Ptr) : M Unit := do
   let t1 : Ptr ← alloc 4 -- :718
   let t2 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_worker_MessagePort_data)
   store t1 (cast Int32 (!(!t2)))
-  node.Debug_46 outside through this (Ptr.to 15894 0) t1
+  node.Debug_53 outside through this (Ptr.to 16060 0) t1
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_worker_MessagePort_data) -- :720
   if t3 then
     let sibling_lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :723
@@ -1302,14 +1304,14 @@ def MessagePort.MessagePort.invoke (outside : Outside) (through : Through) (a0 :
 
 /-- `node::worker::MessagePort::~MessagePort`, src/node_messaging.cc:663 -/
 def worker.MessagePort.end_MessagePort (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2859)
+  store this (Ptr.code 2898)
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_worker_MessagePort_data) -- :664
   if t1 then
-    let t2 : Ptr ← alloc size_of_std_unique_ptr_124
+    let t2 : Ptr ← alloc size_of_std_unique_ptr_129
     worker.MessagePort.Detach outside through t2 this
-    std.unique_ptr.end_unique_ptr_175 through t2
+    std.unique_ptr.end_unique_ptr_178 through t2
   v8.Global_Function.end_Global outside (this +ₚ at_worker_MessagePort_emit_message_fn)
-  std.unique_ptr.end_unique_ptr_175 through (this +ₚ at_worker_MessagePort_data)
+  std.unique_ptr.end_unique_ptr_178 through (this +ₚ at_worker_MessagePort_data)
   node.HandleWrap.end_HandleWrap outside through this
 
 /-- `node::worker::MessagePortData::MemoryInfo`, src/node_messaging.cc:636 -/
@@ -1317,21 +1319,21 @@ def worker.MessagePortData.MemoryInfo (outside : Outside) (through : Through) (t
   let mut tracker' : Ptr := tracker
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :637
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_worker_MessagePortData_mutex)
-  node.MemoryTracker.TrackField_169_21 outside through tracker' (Ptr.to 15907 0) (this +ₚ at_worker_MessagePortData_incoming_messages) Ptr.null Ptr.null true -- :638
+  node.MemoryTracker.TrackField_169_21 outside through tracker' (Ptr.to 16073 0) (this +ₚ at_worker_MessagePortData_incoming_messages) Ptr.null Ptr.null true -- :638
   MutexBase.ScopedLock.end_ScopedLock outside lock
 
 /-- `node::worker::MessagePortData::~MessagePortData`, src/node_messaging.cc:631 -/
 def worker.MessagePortData.end_MessagePortData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2860)
+  store this (Ptr.code 2899)
   let t1 : Ptr ← load Ptr (this +ₚ at_worker_MessagePortData_owner) -- :632
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 15911 0)
+    let t2 : Bool ← load Bool (Ptr.to 16077 0)
     if !t2 then
-      store ((Ptr.to 15908 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15909 0)
-      store ((Ptr.to 15908 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15910 0)
-      store ((Ptr.to 15908 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15912 0)
-      store (Ptr.to 15911 0) true
-    node.Assert outside through (Ptr.to 15908 0)
+      store ((Ptr.to 16074 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16075 0)
+      store ((Ptr.to 16074 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16076 0)
+      store ((Ptr.to 16074 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16078 0)
+      store (Ptr.to 16077 0) true
+    node.Assert outside through (Ptr.to 16074 0)
     stop (.check "line 632")
   worker.MessagePortData.Disentangle outside through this -- :633
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_worker_MessagePortData_group)
@@ -1342,9 +1344,9 @@ def worker.MessagePortData.end_MessagePortData (outside : Outside) (through : Th
 /-- `node::worker::Message::MemoryInfo`, src/node_messaging.cc:621 -/
 def worker.Message.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_23 outside through tracker' (Ptr.to 15913 0) (this +ₚ at_worker_Message_array_buffers) Ptr.null Ptr.null true -- :622
-  node.MemoryTracker.TrackField_169_23 outside through tracker' (Ptr.to 15914 0) (this +ₚ at_worker_Message_shared_array_buffers) Ptr.null Ptr.null true -- :623
-  node.MemoryTracker.TrackField_169_22 outside through tracker' (Ptr.to 15915 0) (this +ₚ at_worker_Message_transferables) Ptr.null Ptr.null true -- :624
+  node.MemoryTracker.TrackField_169_23 outside through tracker' (Ptr.to 16079 0) (this +ₚ at_worker_Message_array_buffers) Ptr.null Ptr.null true -- :622
+  node.MemoryTracker.TrackField_169_23 outside through tracker' (Ptr.to 16080 0) (this +ₚ at_worker_Message_shared_array_buffers) Ptr.null Ptr.null true -- :623
+  node.MemoryTracker.TrackField_169_22 outside through tracker' (Ptr.to 16081 0) (this +ₚ at_worker_Message_transferables) Ptr.null Ptr.null true -- :624
 
 /-- `node::worker::(anonymous namespace)::SerializerDelegate::WriteHostObject`, src/node_messaging.cc:436 :444 -/
 def unnamed.SerializerDelegate.WriteHostObject_436.loop_444 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (host_object : Ptr) (i₀ : UInt32) : M (Option Unit × UInt32) := do

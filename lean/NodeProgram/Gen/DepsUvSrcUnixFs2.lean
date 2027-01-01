@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 mutual
 /-- `uv_fs_unlink`, deps/uv/src/unix/fs.c:2181 -/
 def uv_fs_unlink (outside : Outside) (through : Through) (loop : Ptr) (req : Ptr) (path : Ptr) (cb : Ptr) : M Int32 := do

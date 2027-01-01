@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::(anonymous namespace)::SerializerDelegate::WriteHostObject`, src/node_messaging.cc:323 -/
 def unnamed.SerializerDelegate.WriteHostObject_323 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (isolate : Ptr) (object : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate

@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::vector::vector`, __vector/vector.h:133 -/
 def std.vector.vector_133 (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.empty (Tp := element_ncrypto_Rsa_OtherPrimeInfoPointer through) this

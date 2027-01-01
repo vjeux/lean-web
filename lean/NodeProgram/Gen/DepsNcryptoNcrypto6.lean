@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::Ec::Ec`, deps/ncrypto/ncrypto.cc:7752 -/
 def ncrypto.Ec.Ec_7752 (outside : Outside) (through : Through) (this : Ptr) (pkey : Ptr) : M Unit := do
   let mut pkey' : Ptr := pkey

@@ -38,6 +38,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::X509Certificate::RegisterExternalReferences`, src/crypto/crypto_x509.cc:1808 -/
 def crypto.X509Certificate.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -234,7 +236,7 @@ def crypto.unnamed.Set_3 (outside : Outside) (through : Through) (env : Ptr) (ta
 /-- `node::crypto::X509CertificateSnapshot::X509CertificateSnapshot`, src/crypto/crypto_x509.cc:106 -/
 def crypto.X509CertificateSnapshot.X509CertificateSnapshot_106 (this : Ptr) (certificates : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2674)
+  store this (Ptr.code 2707)
   std.vector_vector_allocator.vector_965 (this +ₚ at_crypto_X509CertificateSnapshot_certificates) certificates
 
 /-- `node::crypto::X509Certificate::Initialize`, src/crypto/crypto_x509.cc:1788 :1805 -/
@@ -244,7 +246,7 @@ def crypto.X509Certificate.Initialize.from_1805 (outside : Outside) (target : Pt
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_22 outside constant_name'5 isolate'5 (Ptr.to 7014 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_22 outside constant_name'5 isolate'5 (Ptr.to 7018 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'5 (Double.ofWhole (16 : Int32))
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -271,7 +273,7 @@ def crypto.X509Certificate.Initialize.from_1802 (outside : Outside) (target : Pt
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'2 isolate'2 (Ptr.to 7011 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'2 isolate'2 (Ptr.to 7015 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -294,7 +296,7 @@ def crypto.X509Certificate.Initialize.from_1802 (outside : Outside) (target : Pt
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name'3 isolate'3 (Ptr.to 7012 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name'3 isolate'3 (Ptr.to 7016 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole (4 : Int32))
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -317,7 +319,7 @@ def crypto.X509Certificate.Initialize.from_1802 (outside : Outside) (target : Pt
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_23 outside constant_name'4 isolate'4 (Ptr.to 7013 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_23 outside constant_name'4 isolate'4 (Ptr.to 7017 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole (8 : Int32))
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -346,42 +348,42 @@ def crypto.X509Certificate.Initialize (outside : Outside) (through : Through) (e
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 7004 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 7008 0)
   node.SetMethod_2 outside t1 t2 t3 (Ptr.code 514)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :1793
   node.Environment.context through t4 env'
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 7005 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 7009 0)
   node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 515)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :1795
   node.Environment.context through t7 env'
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 7006 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 7010 0)
   node.SetMethod_2 outside t7 t8 t9 (Ptr.code 517)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :1796
   node.Environment.context through t10 env'
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 7007 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 7011 0)
   node.SetMethod_2 outside t10 t11 t12 (Ptr.code 518)
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :1797
   node.Environment.context through t13 env'
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 7008 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 7012 0)
   node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 519)
   let t16 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :1800
   let mut isolate : Ptr := t16
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name isolate (Ptr.to 7009 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name isolate (Ptr.to 7013 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole (1 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -404,7 +406,7 @@ def crypto.X509Certificate.Initialize (outside : Outside) (through : Through) (e
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_25 outside constant_name' isolate' (Ptr.to 7010 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_25 outside constant_name' isolate' (Ptr.to 7014 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole (32 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -450,7 +452,7 @@ def crypto.X509Certificate.ParseSnapshot.loop_1479 (outside : Outside) (through 
     let t19 : Bool ← outside.v8.v8_Value_IsArrayBufferView t18
     if (!t19) then
       let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1483
-      std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 7066 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 7070 0)
       node.THROW_ERR_INVALID_ARG_TYPE outside through env t20
       std.vector_vector_allocator.end_vector certificates -- :1485
       back := some ()
@@ -588,7 +590,7 @@ def crypto.unnamed.CheckX509Subject.from_991 (outside : Outside) (through : Thro
     pure ()
   else if t24 == (2 : Int32) then
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1004
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7116 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7120 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t34
     ncrypto.DataPointer.end_DataPointer outside matched_subject
     node.Utf8Value.end_Utf8Value subject
@@ -635,7 +637,7 @@ def crypto.unnamed.CheckX509Subject_2.from_991 (outside : Outside) (through : Th
     pure ()
   else if t24 == (2 : Int32) then
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1004
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7116 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7120 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t34
     ncrypto.DataPointer.end_DataPointer outside matched_subject
     node.Utf8Value.end_Utf8Value subject
@@ -682,7 +684,7 @@ def crypto.unnamed.CheckX509Subject_3.from_991 (outside : Outside) (through : Th
     pure ()
   else if t24 == (2 : Int32) then
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1004
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7116 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7120 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t34
     ncrypto.DataPointer.end_DataPointer outside matched_subject
     node.Utf8Value.end_Utf8Value subject

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::span::span`, span:444 -/
 def std.span.span_444 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.SpanOf.ofSpan this a0
@@ -28,7 +30,7 @@ def std.span.begin (result : Ptr) (this : Ptr) : M Unit := do
 
 /-- `std::span::end`, span:557 -/
 def std.span.end__3 (result : Ptr) (this : Ptr) : M Unit := do
-  Std.SpanOf.end_ (Tp := element_std_basic_string_char_char_traits_allocator_144) result this
+  Std.SpanOf.end_ (Tp := element_std_basic_string_char_char_traits_allocator_146) result this
 
 /-- `std::span::span`, span:474 -/
 def std.span.span_474 (this : Ptr) (a0 : Ptr) : M Unit := do

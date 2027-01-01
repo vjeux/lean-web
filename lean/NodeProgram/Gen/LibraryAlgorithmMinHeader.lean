@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::min`, __algorithm/min.h:35 -/
 def std.min (a0 : Ptr) (a1 : Ptr) : M Ptr := do
   return (← Std.Choice.least (Less := fun a b => do return decide (toInt (← load UInt64 a) < toInt (← load UInt64 b))) a0 a1)

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Dotenv::env_file_data::~env_file_data`, src/node_dotenv.h:16 -/
 def Dotenv.env_file_data.end_env_file_data (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_Dotenv_env_file_data_path) -- :16

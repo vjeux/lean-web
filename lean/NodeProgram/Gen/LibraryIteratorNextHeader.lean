@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::next`, __iterator/next.h:29 -/
 def std.next (result : Ptr) (a0 : Ptr) (a1 : Int64) : M Unit := do
   Std.Algorithm.next (Iterator := Std.Contiguous.steps 32) result a0 a1

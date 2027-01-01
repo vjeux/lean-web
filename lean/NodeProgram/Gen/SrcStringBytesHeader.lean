@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StringBytes::InlineDecoder::Decode`, src/string_bytes.h:40 -/
 def StringBytes.InlineDecoder.Decode (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (string : Ptr) (enc : UInt32) : M Unit := do
   let mut env' : Ptr := env

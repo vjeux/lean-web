@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::NgHeader::GetValue`, src/node_http_common-inl.h:172 -/
 def node.NgHeader_Http2HeaderTraits.GetValue (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (allocator' : Ptr) : M Unit := do
   let mut allocator'2 : Ptr := allocator'

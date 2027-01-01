@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StringFromPath`, src/api/exceptions.cc:25 -/
 def node.StringFromPath (outside : Outside) (result : Ptr) (isolate : Ptr) (path' : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate

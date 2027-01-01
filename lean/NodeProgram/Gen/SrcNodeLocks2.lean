@@ -36,6 +36,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::locks::CreatePerIsolateProperties`, src/node_locks.cc:818 -/
 def worker.locks.CreatePerIsolateProperties (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
@@ -46,20 +48,20 @@ def worker.locks.CreatePerIsolateProperties (outside : Outside) (through : Throu
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 14419 0)
-  node.SetMethod outside isolate t2 t4 (Ptr.code 1233)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 14585 0)
+  node.SetMethod outside isolate t2 t4 (Ptr.code 1266)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :822
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t6 target
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12525 0)
-  node.SetMethod outside isolate t5 t7 (Ptr.code 1234)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12698 0)
+  node.SetMethod outside isolate t5 t7 (Ptr.code 1267)
   let mut read_only : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete))) -- :824
   let t8 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :826
   let t9 : Ptr ← alloc size_of_v8_Local_Name
   let t10 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_4 outside through t10 isolate (Ptr.to 15759 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t10 isolate (Ptr.to 15925 0)
   v8.Local_Name.Local_380 t9 t10
   let t11 : Ptr ← alloc size_of_v8_Local_Data
   let t12 : Ptr ← alloc size_of_v8_Local_String
@@ -69,7 +71,7 @@ def worker.locks.CreatePerIsolateProperties (outside : Outside) (through : Throu
   let t13 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :829
   let t14 : Ptr ← alloc size_of_v8_Local_Name
   let t15 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_19 outside through t15 isolate (Ptr.to 15760 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t15 isolate (Ptr.to 15926 0)
   v8.Local_Name.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_v8_Local_Data
   let t17 : Ptr ← alloc size_of_v8_Local_String
@@ -79,11 +81,11 @@ def worker.locks.CreatePerIsolateProperties (outside : Outside) (through : Throu
   let t18 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :832
   let t19 : Ptr ← alloc size_of_v8_Local_Name
   let t20 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t20 isolate (Ptr.to 15761 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t20 isolate (Ptr.to 15927 0)
   v8.Local_Name.Local_380 t19 t20
   let t21 : Ptr ← alloc size_of_v8_Local_Data
   let t22 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t22 isolate (Ptr.to 15762 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t22 isolate (Ptr.to 15928 0)
   v8.Local_Data.Local_380_13 t21 t22
   outside.v8.v8_Template_Set t18 t19 t21 read_only
 
@@ -96,7 +98,7 @@ def register_isolate_locks (outside : Outside) (through : Through) (isolate_data
 
 /-- `_register_locks`, src/node_locks.cc:885 -/
 def register_locks : M Unit := do
-  node.node_module_register (Ptr.to 15756 0) -- :885
+  node.node_module_register (Ptr.to 15922 0) -- :885
 
 /-- `node::worker::locks::LockHolder::GetConstructorTemplate`, src/node_locks.cc:868 :873 -/
 def locks.LockHolder.GetConstructorTemplate.part_873 (outside : Outside) (through : Through) (result : Ptr) (isolate_data : Ptr) : M Unit := do
@@ -110,7 +112,7 @@ def locks.LockHolder.GetConstructorTemplate.part_873 (outside : Outside) (throug
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 result t4
   let t7 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :875
   let t8 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t8 isolate (Ptr.to 15757 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t8 isolate (Ptr.to 15923 0)
   outside.v8.v8_FunctionTemplate_SetClassName t7 t8
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :876
   let t10 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result
@@ -190,7 +192,7 @@ def worker.locks.GetLockInfoTemplate (outside : Outside) (through : Through) (re
     let t2 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :88
     let t3 : Ptr ← node.Environment.isolate env'
     let t4 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_6 t4 (Ptr.to 15796 0)
+    v8.MemorySpan_string_view.MemorySpan_117_6 t4 (Ptr.to 15962 0)
     outside.v8.v8_DictionaryTemplate_New t2 t3 t4
     let t5 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 result t2
     let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :89
@@ -255,10 +257,10 @@ def locks.LockManager.IsGrantable (this : Ptr) (request : Ptr) : M Bool := do
   let t1 : Bool ← locks.LockRequest.steal request' -- :110
   if t1 then
     return true
-  let held_locks_iter : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_7 -- :112
+  let held_locks_iter : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8 -- :112
   let t2 : Ptr ← locks.LockRequest.name request'
   std.unordered_map.find_1394_3 held_locks_iter (this +ₚ at_locks_LockManager_held_locks) t2
-  let t3 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_7 -- :114
+  let t3 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8 -- :114
   std.unordered_map.end__1226 t3 (this +ₚ at_locks_LockManager_held_locks)
   let t4 : Bool ← std.hash_map_const_iterator___hash_const_iterator.operatorIsIs held_locks_iter t3
   if t4 then
@@ -443,7 +445,7 @@ def locks.LockManager.Query.from_674 (outside : Outside) (through : Through) (en
   if t33 then
     let t34 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :691
     let t35 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t35 (Ptr.to 15763 0)
+    v8.MemorySpan_string_view.MemorySpan_117_5 t35 (Ptr.to 15929 0)
     outside.v8.v8_DictionaryTemplate_New t34 isolate t35
     let t36 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t34
     let t37 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :692

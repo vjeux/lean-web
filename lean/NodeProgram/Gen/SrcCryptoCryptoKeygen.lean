@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Keygen::RegisterExternalReferences`, src/crypto/crypto_keygen.cc:118 -/
 def crypto.Keygen.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry

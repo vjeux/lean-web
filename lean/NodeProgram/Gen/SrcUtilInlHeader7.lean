@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ToV8Value`, src/util-inl.h:391 :398 -/
 def node.ToV8Value.loop_398 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (vec : Ptr) (isolate' : Ptr) (handle_scope : Ptr) (arr : Ptr) (i₀ : UInt64) : M (Option Unit × UInt64) := do
   let mut i : UInt64 := i₀
@@ -322,9 +324,9 @@ def node.ToV8Value_7 (outside : Outside) (through : Through) (result : Ptr) (con
   let ret : Ptr ← alloc size_of_v8_Local_Map -- :450
   outside.v8.v8_Map_New ret isolate'
   let range2 : Ptr := map' -- :451
-  let begin0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
+  let begin0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_12
   std.unordered_map.begin_1225 begin0 range2
-  let end0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
+  let end0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_12
   std.unordered_map.end__1226 end0 range2
   let loop_451 : (Option Unit) ← node.ToV8Value_7.loop_451 outside through result context isolate' handle_scope ret begin0 end0 -- :451
   if let some answer := loop_451 then

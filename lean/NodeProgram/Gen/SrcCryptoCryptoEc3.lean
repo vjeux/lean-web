@@ -29,6 +29,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ImportJWKEcKey`, src/crypto/crypto_ec.cc:550 :600 -/
 def node.crypto.ImportJWKEcKey.from_600 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (curve : Ptr) (d_value : Ptr) (type' : UInt32) (ec : Ptr) (x : Ptr) (y : Ptr) : M Unit := do
   if ((cast Int32 type') == (cast Int32 node.crypto.kKeyTypePrivate)) then -- :600
@@ -49,7 +51,7 @@ def node.crypto.ImportJWKEcKey.from_600 (outside : Outside) (through : Through) 
   let t74 : Bool ← ncrypto.EVPKeyPointer.set outside through pkey ec -- :615
   if (!t74) then
     let t75 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :616
-    std.basic_string_view_char_char_traits.basic_string_view_351 t75 (Ptr.to 4375 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t75 (Ptr.to 4379 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t75
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :617
     ncrypto.EVPKeyPointer.end_EVPKeyPointer through pkey
@@ -90,7 +92,7 @@ def node.crypto.ImportJWKEcKey.from_575 (outside : Outside) (through : Through) 
   let t52 : Bool := t51
   if t52 then
     let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :578
-    std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 4375 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 4379 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t53
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :579
     node.Utf8Value.end_Utf8Value curve
@@ -103,7 +105,7 @@ def node.crypto.ImportJWKEcKey.from_575 (outside : Outside) (through : Through) 
   let t57 : Bool ← ncrypto.ECKeyPointer.operator_bool ec -- :585
   if (!t57) then
     let t58 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :586
-    std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 4375 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 4379 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t58
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :587
     ncrypto.ECKeyPointer.end_ECKeyPointer through ec
@@ -127,7 +129,7 @@ def node.crypto.ImportJWKEcKey.from_575 (outside : Outside) (through : Through) 
   ncrypto.BignumPointer.end_BignumPointer through t61
   if t64 then
     let t65 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :596
-    std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 4375 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 4379 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t65
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :597
     crypto.ByteSource.end_ByteSource outside y
@@ -161,7 +163,7 @@ def node.crypto.ImportJWKEcKey (outside : Outside) (through : Through) (result :
   let t10 : Bool := t9
   if t10 then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :554
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 4375 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 4379 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t11
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :555
     return ()

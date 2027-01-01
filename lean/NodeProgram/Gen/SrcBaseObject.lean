@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObject::MakeWeak::::operator void (*)(const v8::WeakCallbackInfo<node::BaseObject> &)`, src/base_object.cc:61 -/
 def BaseObject.MakeWeak.operator_void_CallStarCallconst_v8__WeakCallbackInfoLessnode__BaseObjectMore_And (this : Ptr) : M Ptr := do
   return (Ptr.code 139) -- :61

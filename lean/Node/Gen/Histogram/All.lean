@@ -12,6 +12,8 @@ namespace Node.Gen.Histogram
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- What is done first. -/
 def begin : M Unit := do
   pure ()

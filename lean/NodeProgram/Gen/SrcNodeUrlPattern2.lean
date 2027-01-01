@@ -37,9 +37,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_url_pattern`, src/node_url_pattern.cc:726 -/
 def register_url_pattern : M Unit := do
-  node.node_module_register (Ptr.to 18732 0) -- :726
+  node.node_module_register (Ptr.to 18898 0) -- :726
 
 /-- `node::url_pattern::Initialize`, src/node_url_pattern.cc:676 :708 -/
 def node.url_pattern.Initialize.from_708 (outside : Outside) (target : Ptr) (context : Ptr) (env : Ptr) (isolate : Ptr) (attributes : UInt32) (ctor_tmpl : Ptr) (prototype_template : Ptr) (signature : Ptr) (t44 : Ptr) (t45 : Ptr) (t47 : Ptr) (t50 : Ptr) : M Unit := do
@@ -55,7 +57,7 @@ def node.url_pattern.Initialize.from_708 (outside : Outside) (target : Ptr) (con
   v8.Local_Value.Local_371 t55
   let t56 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t56 signature
-  outside.v8.v8_FunctionTemplate_New t54 isolate (Ptr.code 1987) t55 t56 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t54 isolate (Ptr.code 2020) t55 t56 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t57 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t57
   v8.Local_FunctionTemplate.Local_371 t57
@@ -71,7 +73,7 @@ def node.url_pattern.Initialize.from_708 (outside : Outside) (target : Ptr) (con
   v8.Local_Value.Local_371 t62
   let t63 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t63 signature
-  outside.v8.v8_FunctionTemplate_New t61 isolate (Ptr.code 1988) t62 t63 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t61 isolate (Ptr.code 2021) t62 t63 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t64 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t64
   v8.Local_FunctionTemplate.Local_371 t64
@@ -87,7 +89,7 @@ def node.url_pattern.Initialize.from_708 (outside : Outside) (target : Ptr) (con
   v8.Local_Value.Local_371 t69
   let t70 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t70 signature
-  outside.v8.v8_FunctionTemplate_New t68 isolate (Ptr.code 1989) t69 t70 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t68 isolate (Ptr.code 2022) t69 t70 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t71 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t71
   v8.Local_FunctionTemplate.Local_371 t71
@@ -103,7 +105,7 @@ def node.url_pattern.Initialize.from_708 (outside : Outside) (target : Ptr) (con
   v8.Local_Value.Local_371 t76
   let t77 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t77 signature
-  outside.v8.v8_FunctionTemplate_New t75 isolate (Ptr.code 1990) t76 t77 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t75 isolate (Ptr.code 2023) t76 t77 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t78 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t78
   v8.Local_FunctionTemplate.Local_371 t78
@@ -111,20 +113,20 @@ def node.url_pattern.Initialize.from_708 (outside : Outside) (target : Ptr) (con
   let t79 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :719
   v8.Local_FunctionTemplate.Local_360 t79 ctor_tmpl
   let t80 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t80 (Ptr.to 18105 0)
-  node.SetProtoMethodNoSideEffect outside isolate t79 t80 (Ptr.code 1991)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t80 (Ptr.to 18271 0)
+  node.SetProtoMethodNoSideEffect outside isolate t79 t80 (Ptr.code 2024)
   let t81 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :720
   v8.Local_FunctionTemplate.Local_360 t81 ctor_tmpl
   let t82 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t82 (Ptr.to 11532 0)
-  node.SetProtoMethodNoSideEffect outside isolate t81 t82 (Ptr.code 1992)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t82 (Ptr.to 11705 0)
+  node.SetProtoMethodNoSideEffect outside isolate t81 t82 (Ptr.code 2025)
   let t83 : Ptr ← alloc size_of_v8_Local_Context -- :721
   v8.Local_Context.Local_360 t83 context
   let t84 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t84 target
   let t85 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t85 ctor_tmpl
-  node.SetConstructorFunction_4 outside t83 t84 (Ptr.to 18733 0) t85 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t83 t84 (Ptr.to 18899 0) t85 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   return ()
 
 /-- `node::url_pattern::Initialize`, src/node_url_pattern.cc:676 -/
@@ -141,7 +143,7 @@ def node.url_pattern.Initialize (outside : Outside) (through : Through) (target 
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside ctor_tmpl isolate (Ptr.code 1981) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside ctor_tmpl isolate (Ptr.code 2014) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let instance_template : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :684
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl
   outside.v8.v8_FunctionTemplate_InstanceTemplate instance_template t5
@@ -149,7 +151,7 @@ def node.url_pattern.Initialize (outside : Outside) (through : Through) (target 
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl
   outside.v8.v8_FunctionTemplate_PrototypeTemplate prototype_template t6
   let url_pattern_string : Ptr ← alloc size_of_v8_Local_String -- :686
-  node.FIXED_ONE_BYTE_STRING_12 outside through url_pattern_string isolate (Ptr.to 18733 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through url_pattern_string isolate (Ptr.to 18899 0)
   let t7 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl -- :688
   let t8 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t8 url_pattern_string
@@ -181,7 +183,7 @@ def node.url_pattern.Initialize (outside : Outside) (through : Through) (target 
   v8.Local_Value.Local_371 t20
   let t21 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t21 signature
-  outside.v8.v8_FunctionTemplate_New t19 isolate (Ptr.code 1982) t20 t21 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t19 isolate (Ptr.code 2015) t20 t21 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t22
   v8.Local_FunctionTemplate.Local_371 t22
@@ -197,7 +199,7 @@ def node.url_pattern.Initialize (outside : Outside) (through : Through) (target 
   v8.Local_Value.Local_371 t27
   let t28 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t28 signature
-  outside.v8.v8_FunctionTemplate_New t26 isolate (Ptr.code 1983) t27 t28 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t26 isolate (Ptr.code 2016) t27 t28 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t29
   v8.Local_FunctionTemplate.Local_371 t29
@@ -213,7 +215,7 @@ def node.url_pattern.Initialize (outside : Outside) (through : Through) (target 
   v8.Local_Value.Local_371 t34
   let t35 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t35 signature
-  outside.v8.v8_FunctionTemplate_New t33 isolate (Ptr.code 1984) t34 t35 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t33 isolate (Ptr.code 2017) t34 t35 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t36
   v8.Local_FunctionTemplate.Local_371 t36
@@ -229,7 +231,7 @@ def node.url_pattern.Initialize (outside : Outside) (through : Through) (target 
   v8.Local_Value.Local_371 t41
   let t42 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t42 signature
-  outside.v8.v8_FunctionTemplate_New t40 isolate (Ptr.code 1985) t41 t42 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t40 isolate (Ptr.code 2018) t41 t42 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t43 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t43
   v8.Local_FunctionTemplate.Local_371 t43
@@ -245,7 +247,7 @@ def node.url_pattern.Initialize (outside : Outside) (through : Through) (target 
   v8.Local_Value.Local_371 t48
   let t49 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t49 signature
-  outside.v8.v8_FunctionTemplate_New t47 isolate (Ptr.code 1986) t48 t49 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t47 isolate (Ptr.code 2019) t48 t49 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t50 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   zero size_of_v8_Local_FunctionTemplate t50
   v8.Local_FunctionTemplate.Local_371 t50
@@ -713,16 +715,16 @@ def unnamed.URLPatternMatchArgs.base_url_view (result : Ptr) (this : Ptr) : M Un
   let t1 : Bool ← std.optional_string.operator_bool_4 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url) -- :573
   if t1 then
     let t2 : Ptr ← std.optional_string.operatorStar_807_3 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url)
-    std.optional_string_view.optional_690_6 result t2
+    std.optional_string_view.optional_690_7 result t2
   else
     let t3 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t3 (Ptr.to 9 0)
-    std.optional_string_view.optional_673_4 result t3
+    std.optional_string_view.optional_673_5 result t3
   return ()
 
 /-- `node::url_pattern::(anonymous namespace)::URLPatternMatchArgs::~URLPatternMatchArgs`, src/node_url_pattern.cc:567 -/
 def unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs (this : Ptr) : M Unit := do
-  std.optional_string.end_optional_18 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url) -- :567
+  std.optional_string.end_optional_19 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url) -- :567
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_URLPatternMatchArgs_input_storage)
   std.variant.end_variant (this +ₚ at_unnamed_URLPatternMatchArgs_input)
 
@@ -733,7 +735,7 @@ def url_pattern.URLPattern.Test_551 (outside : Outside) (through : Through) (thi
   let t1 : Bool ← std.optional_string_view.operator_bool_5 baseURL
   let mut t2 : Ptr := (default : Ptr)
   if t1 then
-    let t3 : Ptr ← std.optional_string_view.operatorStar_812_4 baseURL
+    let t3 : Ptr ← std.optional_string_view.operatorStar_812_5 baseURL
     t2 := t3
   else
     t2 := Ptr.null
@@ -745,7 +747,7 @@ def url_pattern.URLPattern.Test_551 (outside : Outside) (through : Through) (thi
     let t7 : Bool ← load Bool t6
     return t7
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :557
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 18738 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 18904 0)
   node.THROW_ERR_OPERATION_FAILED outside through env' t8
   return false -- :558
 
@@ -771,7 +773,7 @@ def url_pattern.unnamed.ParseURLPatternMatchArgs.part_606 (outside : Outside) (t
     node.Utf8Value.end_Utf8Value base_url_value
   else
     let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :610
-    std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 18737 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 18903 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env' t50
     return some false -- :611
   return none
@@ -784,7 +786,7 @@ def url_pattern.unnamed.ParseURLPatternMatchArgs.part_604 (outside : Outside) (t
   let t38 : Bool ← outside.v8.v8_Value_IsNull t37
   if t38 then
     let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :605
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 18736 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 18902 0)
     let t40 : Ptr ← std.optional_string.operatorIs_741_6 (out' +ₚ at_unnamed_URLPatternMatchArgs_base_url) t39
     std.basic_string_char_char_traits_allocator.end_basic_string t39
   else
@@ -815,7 +817,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_377 (key : Ptr) (value : Ptr) 
   let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :377
   std.basic_string_view_char_char_traits.basic_string_view_312 t37 key
   let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 8269 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 8273 0)
   let t39 : Bool ← std.operatorIsIs t37 t38
   if t39 then
     let t40 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :378
@@ -826,7 +828,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_377 (key : Ptr) (value : Ptr) 
     let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :379
     std.basic_string_view_char_char_traits.basic_string_view_312 t42 key
     let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 8203 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 8207 0)
     let t44 : Bool ← std.operatorIsIs t42 t43
     if t44 then
       let t45 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :380
@@ -840,7 +842,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_375 (key : Ptr) (value : Ptr) 
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :375
   std.basic_string_view_char_char_traits.basic_string_view_312 t32 key
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 8385 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 8389 0)
   let t34 : Bool ← std.operatorIsIs t32 t33
   if t34 then
     let t35 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :376
@@ -856,7 +858,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_373 (key : Ptr) (value : Ptr) 
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :373
   std.basic_string_view_char_char_traits.basic_string_view_312 t27 key
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 8355 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 8359 0)
   let t29 : Bool ← std.operatorIsIs t27 t28
   if t29 then
     let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :374
@@ -872,7 +874,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_371 (key : Ptr) (value : Ptr) 
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :371
   std.basic_string_view_char_char_traits.basic_string_view_312 t22 key
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 1924 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 1928 0)
   let t24 : Bool ← std.operatorIsIs t22 t23
   if t24 then
     let t25 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :372
@@ -888,7 +890,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_369 (key : Ptr) (value : Ptr) 
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :369
   std.basic_string_view_char_char_traits.basic_string_view_312 t17 key
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 1947 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 1951 0)
   let t19 : Bool ← std.operatorIsIs t17 t18
   if t19 then
     let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :370
@@ -904,7 +906,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_367 (key : Ptr) (value : Ptr) 
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :367
   std.basic_string_view_char_char_traits.basic_string_view_312 t12 key
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 8353 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 8357 0)
   let t14 : Bool ← std.operatorIsIs t12 t13
   if t14 then
     let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :368
@@ -920,7 +922,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_365 (key : Ptr) (value : Ptr) 
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :365
   std.basic_string_view_char_char_traits.basic_string_view_312 t7 key
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 8423 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 8427 0)
   let t9 : Bool ← std.operatorIsIs t7 t8
   if t9 then
     let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :366
@@ -937,7 +939,7 @@ def URLPatternInit.FromJsObject.operatorCall (this : Ptr) (key : Ptr) (value : P
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :363
   std.basic_string_view_char_char_traits.basic_string_view_312 t2 key
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 8368 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 8372 0)
   let t4 : Bool ← std.operatorIsIs t2 t3
   if t4 then
     let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :364
@@ -980,7 +982,7 @@ def URLPattern.URLPatternComponentResult.ToJSObject.from_424 (outside : Outside)
   if t32 then
     let t33 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :441
     let t34 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t34 (Ptr.to 18740 0)
+    v8.MemorySpan_string_view.MemorySpan_117_5 t34 (Ptr.to 18906 0)
     outside.v8.v8_DictionaryTemplate_New t33 isolate t34
     let t35 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t33
     let t36 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :442
@@ -1081,9 +1083,9 @@ def URLPattern.URLPatternComponentResult.ToJSObject (outside : Outside) (through
   let t3 : UInt64 ← std.unordered_map.size (result' +ₚ at_ada_url_pattern_component_result_groups) -- :407
   v8.LocalVector_Value.reserve group_values t3
   let range2 : Ptr := (result' +ₚ at_ada_url_pattern_component_result_groups) -- :408
-  let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_18
+  let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_19
   std.unordered_map.begin_1225 begin2 range2
-  let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_18
+  let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_19
   std.unordered_map.end__1226 end2 range2
   let loop_408 : (Option Unit) ← URLPattern.URLPatternComponentResult.ToJSObject.loop_408 outside through result env' isolate context group_names group_values begin2 end2 -- :408
   if let some answer := loop_408 then
@@ -1166,7 +1168,7 @@ def URLPattern.URLPatternInit.ToJsObject (outside : Outside) (through : Through)
   if t2 then
     let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :320
     let t4 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_9 t4 (Ptr.to 18741 0)
+    v8.MemorySpan_string_view.MemorySpan_117_9 t4 (Ptr.to 18907 0)
     outside.v8.v8_DictionaryTemplate_New t3 isolate t4
     let t5 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
     let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :321
@@ -1255,13 +1257,13 @@ def url_pattern.URLPattern.New.part_210 (outside : Outside) (through : Through) 
   node.BufferValue.BufferValue_164 outside through input_buffer t18 t19
   let t20 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 input_buffer -- :211
   if (!(t20 != Ptr.null)) then
-    let t21 : Bool ← load Bool (Ptr.to 18750 0)
+    let t21 : Bool ← load Bool (Ptr.to 18916 0)
     if !t21 then
-      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18748 0)
-      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18749 0)
-      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
-      store (Ptr.to 18750 0) true
-    node.Assert outside through (Ptr.to 18747 0)
+      store ((Ptr.to 18913 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18914 0)
+      store ((Ptr.to 18913 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18915 0)
+      store ((Ptr.to 18913 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18912 0)
+      store (Ptr.to 18916 0) true
+    node.Assert outside through (Ptr.to 18913 0)
     stop (.check "line 211")
   let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :212
   node.MaybeStackBuffer_char_1024.ToString t22 input_buffer
@@ -1279,13 +1281,13 @@ def url_pattern.URLPattern.New.part_233 (outside : Outside) (through : Through) 
   node.BufferValue.BufferValue_164 outside through base_url_buffer t37 t38
   let t39 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 base_url_buffer -- :234
   if (!(t39 != Ptr.null)) then
-    let t40 : Bool ← load Bool (Ptr.to 18755 0)
+    let t40 : Bool ← load Bool (Ptr.to 18921 0)
     if !t40 then
-      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18753 0)
-      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18754 0)
-      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
-      store (Ptr.to 18755 0) true
-    node.Assert outside through (Ptr.to 18752 0)
+      store ((Ptr.to 18918 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18919 0)
+      store ((Ptr.to 18918 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18920 0)
+      store ((Ptr.to 18918 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18912 0)
+      store (Ptr.to 18921 0) true
+    node.Assert outside through (Ptr.to 18918 0)
     stop (.check "line 234")
   let t41 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :235
   node.MaybeStackBuffer_char_1024.ToString t41 base_url_buffer
@@ -1297,7 +1299,7 @@ def url_pattern.URLPattern.New.part_233 (outside : Outside) (through : Through) 
 /-- `node::MemoryRetainerTraits::MemoryInfo`, src/node_url_pattern.cc:39 -/
 def node.MemoryRetainerTraits.MemoryInfo (through : Through) (tracker : Ptr) (value : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 18776 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_pattern) Ptr.null -- :40
-  node.MemoryTracker.TrackField_169_4 through tracker' (Ptr.to 18777 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list) Ptr.null Ptr.null true -- :41
+  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 18942 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_pattern) Ptr.null -- :40
+  node.MemoryTracker.TrackField_169_4 through tracker' (Ptr.to 18943 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list) Ptr.null Ptr.null true -- :41
 
 end NodeProgram.Gen

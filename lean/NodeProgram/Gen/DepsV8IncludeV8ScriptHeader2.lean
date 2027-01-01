@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::ScriptCompiler::Source::Source`, deps/v8/include/v8-script.h:934 -/
 def ScriptCompiler.Source.Source_934 (outside : Outside) (this : Ptr) (string : Ptr) (origin : Ptr) (data' : Ptr) (consume_cache_task : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'

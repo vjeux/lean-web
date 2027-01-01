@@ -8,8 +8,8 @@ import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PlatformHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.SrcDebugUtils3
 import NodeProgram.Gen.SrcNodePlatformHeader2
@@ -23,6 +23,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::TaskQueue::Locked::Stop`, src/node_platform.cc:874 -/
 def TaskQueue.Locked.Stop_ (outside : Outside) (this : Ptr) : M Unit := do
@@ -42,7 +44,7 @@ def TaskQueue.Locked.Locked_819_3 (outside : Outside) (this : Ptr) (queue' : Ptr
 def DelayedTaskScheduler.StopTask.StopTask_179 (this : Ptr) (scheduler : Ptr) : M Unit := do
   let mut scheduler' : Ptr := scheduler
   v8.Task.Task_50 this
-  store this (Ptr.code 2886)
+  store this (Ptr.code 2925)
   store (this +ₚ at_DelayedTaskScheduler_StopTask_scheduler) scheduler'
 
 /-- `node::TaskQueue::Locked::Locked`, src/node_platform.cc:819 -/
@@ -61,7 +63,7 @@ def node.WorkerThreadsTaskRunner.Shutdown.loop_325 (outside : Outside) (through 
     if (t7 == k.UV_ETIMEDOUT) then
       let unlock : Ptr ← alloc size_of_node_MutexBase_ScopedUnlock -- :327
       MutexBase.ScopedUnlock.ScopedUnlock_323 outside unlock lock
-      std.function.operatorCall_12 through on_stalled -- :328
+      std.function.operatorCall_13 through on_stalled -- :328
       MutexBase.ScopedUnlock.end_ScopedUnlock outside unlock
   return ()
 
@@ -76,13 +78,13 @@ def node.WorkerThreadsTaskRunner.Shutdown.loop_332 (outside : Outside) (through 
     let t10 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t9
     let t11 : Int32 ← uv_thread_join outside t10
     if (!((0 : Int32) == t11)) then
-      let t12 : Bool ← load Bool (Ptr.to 17155 0)
+      let t12 : Bool ← load Bool (Ptr.to 17321 0)
       if !t12 then
-        store ((Ptr.to 17152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17153 0)
-        store ((Ptr.to 17152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17154 0)
-        store ((Ptr.to 17152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17156 0)
-        store (Ptr.to 17155 0) true
-      node.Assert outside through (Ptr.to 17152 0)
+        store ((Ptr.to 17318 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17319 0)
+        store ((Ptr.to 17318 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17320 0)
+        store ((Ptr.to 17318 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17322 0)
+        store (Ptr.to 17321 0) true
+      node.Assert outside through (Ptr.to 17318 0)
       stop (.check "line 333")
     let t13 : UInt64 := i
     let t14 : UInt64 := (t13 + (1 : UInt64))
@@ -91,7 +93,7 @@ def node.WorkerThreadsTaskRunner.Shutdown.loop_332 (outside : Outside) (through 
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Start::::operator void (*)(void *)`, src/node_platform.cc:111 -/
 def DelayedTaskScheduler.Start.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1627) -- :111
+  return (Ptr.code 1660) -- :111
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Start`, src/node_platform.cc:110 -/
 def WorkerThreadsTaskRunner.DelayedTaskScheduler.Start (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
@@ -104,13 +106,13 @@ def WorkerThreadsTaskRunner.DelayedTaskScheduler.Start (outside : Outside) (thro
   let t4 : Ptr ← DelayedTaskScheduler.Start.operator_void_CallStarCallvoid_Star start_thread
   let t5 : Int32 ← uv_thread_create outside t3 t4 this
   if (!((0 : Int32) == t5)) then
-    let t6 : Bool ← load Bool (Ptr.to 17184 0)
+    let t6 : Bool ← load Bool (Ptr.to 17350 0)
     if !t6 then
-      store ((Ptr.to 17181 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17182 0)
-      store ((Ptr.to 17181 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17183 0)
-      store ((Ptr.to 17181 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17185 0)
-      store (Ptr.to 17184 0) true
-    node.Assert outside through (Ptr.to 17181 0)
+      store ((Ptr.to 17347 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17348 0)
+      store ((Ptr.to 17347 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17349 0)
+      store ((Ptr.to 17347 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17351 0)
+      store (Ptr.to 17350 0) true
+    node.Assert outside through (Ptr.to 17347 0)
     stop (.check "line 117")
   uv_sem_wait outside (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_ready) -- :118
   uv_sem_destroy outside through (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_ready) -- :119
@@ -122,7 +124,7 @@ def node.WorkerThreadsTaskRunner.WorkerThreadsTaskRunner_253.loop_266 (outside :
   for _ in Rounds.mk do -- :266
     if !(decide (i < thread_pool_size')) then
       break
-    let worker_data : Ptr ← alloc size_of_std_unique_ptr_133 -- :267
+    let worker_data : Ptr ← alloc size_of_std_unique_ptr_138 -- :267
     let t6 : Ptr ← alloc size_of_node_unnamed_PlatformWorkerData
     store (t6 +ₚ at_unnamed_PlatformWorkerData_task_queue) (this +ₚ at_node_WorkerThreadsTaskRunner_pending_worker_tasks)
     store (t6 +ₚ at_unnamed_PlatformWorkerData_platform_workers_mutex) platform_workers_mutex
@@ -134,17 +136,17 @@ def node.WorkerThreadsTaskRunner.WorkerThreadsTaskRunner_253.loop_266 (outside :
     store (t6 +ₚ at_unnamed_PlatformWorkerData_id) i
     let t7 : Int32 ← load Int32 (this +ₚ at_node_WorkerThreadsTaskRunner_debug_log_level)
     store (t6 +ₚ at_unnamed_PlatformWorkerData_debug_log_level) t7
-    std.make_unique_120 worker_data t6
-    let t' : Ptr ← alloc size_of_std_unique_ptr_131 -- :277
+    std.make_unique_124 worker_data t6
+    let t' : Ptr ← alloc size_of_std_unique_ptr_136 -- :277
     let t8 : Ptr ← alloc 8
     store t8 (0 : UInt64)
     std.unique_ptr.unique_ptr_202_66 t' t8
     let t9 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t' -- :278
     let t10 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get worker_data
-    let t11 : Int32 ← uv_thread_create outside t9 (Ptr.code 1622) t10
+    let t11 : Int32 ← uv_thread_create outside t9 (Ptr.code 1655) t10
     if (t11 != (0 : Int32)) then
-      std.unique_ptr.end_unique_ptr_182 t' -- :280
-      std.unique_ptr.end_unique_ptr_184 worker_data
+      std.unique_ptr.end_unique_ptr_185 t' -- :280
+      std.unique_ptr.end_unique_ptr_187 worker_data
       break
     let t12 : Ptr ← std.unique_ptr.release worker_data -- :282
     std.vector_unique_ptr_allocator.push_back_454_8 (this +ₚ at_node_WorkerThreadsTaskRunner_threads) t' -- :283
@@ -155,8 +157,8 @@ def node.WorkerThreadsTaskRunner.WorkerThreadsTaskRunner_253.loop_266 (outside :
     let t15 : Int32 := t14
     store (this +ₚ at_node_WorkerThreadsTaskRunner_running_workers) t15
     MutexBase.ScopedLock.end_ScopedLock outside running_lock
-    std.unique_ptr.end_unique_ptr_182 t'
-    std.unique_ptr.end_unique_ptr_184 worker_data
+    std.unique_ptr.end_unique_ptr_185 t'
+    std.unique_ptr.end_unique_ptr_187 worker_data
     let t16 : Int32 := i
     let t17 : Int32 ← add t16 (1 : Int32)
     let t18 : Int32 := t17
@@ -207,7 +209,7 @@ def node.NodePlatform.CreateJobImpl (outside : Outside) (through : Through) (res
     let t6 : Ptr ← alloc 16
     store t6 t4
     store (t6 +ₚ 8) t5
-    let t7 : Int32 ← outside.c.fprintf t3 (Ptr.to 17096 0) t6
+    let t7 : Int32 ← outside.c.fprintf t3 (Ptr.to 17262 0) t6
     node.unnamed.PrintSourceLocation outside location -- :764
     let t8 : Int32 ← load Int32 (this +ₚ at_node_NodePlatform_debug_log_level) -- :765
     if (t8 == node.PlatformDebugLogLevel.kVerbose) then

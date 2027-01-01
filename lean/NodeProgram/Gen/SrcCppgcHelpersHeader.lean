@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcMixin::object`, src/cppgc_helpers.h:72 -/
 def node.CppgcMixin.object_72 (outside : Outside) (result : Ptr) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate

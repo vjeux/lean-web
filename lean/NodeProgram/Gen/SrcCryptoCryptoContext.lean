@@ -47,6 +47,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::LoadCertsFromDir::::operator()`, src/crypto/crypto_context.cc:807 -/
 def crypto.LoadCertsFromDir.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
@@ -102,7 +104,7 @@ def crypto.SecureContext.RegisterExternalReferences (registry : Ptr) : M Unit :=
 
 /-- `node::crypto::UseExtraCaCerts`, src/crypto/crypto_context.cc:3037 -/
 def node.crypto.UseExtraCaCerts (file : Ptr) : M Unit := do
-  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 (Ptr.to 3606 0) file -- :3038
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 (Ptr.to 3610 0) file -- :3038
 
 /-- `node::crypto::SecureContext::MemoryInfo`, src/crypto/crypto_context.cc:3030 -/
 def crypto.SecureContext.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -115,7 +117,7 @@ def crypto.SecureContext.MemoryInfo (through : Through) (this : Ptr) (tracker : 
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3512 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3516 0) t4 Ptr.null
   let t5 : Bool ← ncrypto.X509Pointer.operator_bool (this +ₚ at_crypto_SecureContext_cert) -- :3032
   let mut t6 : UInt64 := (default : UInt64)
   if t5 then
@@ -124,7 +126,7 @@ def crypto.SecureContext.MemoryInfo (through : Through) (this : Ptr) (tracker : 
   else
     t6 := (cast UInt64 (0 : Int32))
   let t8 : UInt64 := t6
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3620 0) t8 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3624 0) t8 Ptr.null
   let t9 : Bool ← ncrypto.X509Pointer.operator_bool (this +ₚ at_crypto_SecureContext_issuer) -- :3033
   let mut t10 : UInt64 := (default : UInt64)
   if t9 then
@@ -133,7 +135,7 @@ def crypto.SecureContext.MemoryInfo (through : Through) (this : Ptr) (tracker : 
   else
     t10 := (cast UInt64 (0 : Int32))
   let t12 : UInt64 := t10
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3621 0) t12 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3625 0) t12 Ptr.null
 
 /-- `node::crypto::SecureContext::CtxGetter`, src/crypto/crypto_context.cc:2997 -/
 def crypto.SecureContext.CtxGetter (outside : Outside) (info : Ptr) : M Unit := do
@@ -205,7 +207,7 @@ def crypto.SecureContext.TicketKeyCallback.part_2927 (outside : Outside) (throug
     let t82 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t82 name_val
     let t83 : UInt64 ← node.Buffer.Length_2 outside through t82
-    let t84 : Int32 ← load Int32 (Ptr.to 3622 0)
+    let t84 : Int32 ← load Int32 (Ptr.to 3626 0)
     t85 := (t83 != (cast UInt64 t84))
   let t86 : Bool := t85
   let mut t90 : Bool := t86
@@ -213,7 +215,7 @@ def crypto.SecureContext.TicketKeyCallback.part_2927 (outside : Outside) (throug
     let t87 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t87 iv_val
     let t88 : UInt64 ← node.Buffer.Length_2 outside through t87
-    let t89 : Int32 ← load Int32 (Ptr.to 3622 0)
+    let t89 : Int32 ← load Int32 (Ptr.to 3626 0)
     t90 := (t88 != (cast UInt64 t89))
   let t91 : Bool := t90
   if t91 then
@@ -225,12 +227,12 @@ def crypto.SecureContext.TicketKeyCallback.part_2927 (outside : Outside) (throug
   let t94 : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :2936
   v8.Local_Value.As_10 t94 name_val
   let t95 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore t94
-  let t96 : Int32 ← load Int32 (Ptr.to 3622 0)
+  let t96 : Int32 ← load Int32 (Ptr.to 3626 0)
   let t97 : UInt64 ← outside.v8.v8_ArrayBufferView_CopyContents t95 name' (cast UInt64 t96)
   let t98 : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :2937
   v8.Local_Value.As_10 t98 iv_val
   let t99 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore t98
-  let t100 : Int32 ← load Int32 (Ptr.to 3622 0)
+  let t100 : Int32 ← load Int32 (Ptr.to 3626 0)
   let t101 : UInt64 ← outside.v8.v8_ArrayBufferView_CopyContents t99 iv' (cast UInt64 t100)
   return none
 
@@ -266,26 +268,26 @@ def crypto.SecureContext.SetTicketKeys (outside : Outside) (through : Through) (
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2812
   if (!(decide (t6 ≥ (1 : Int32)))) then
-    let t7 : Bool ← load Bool (Ptr.to 3626 0)
+    let t7 : Bool ← load Bool (Ptr.to 3630 0)
     if !t7 then
-      store ((Ptr.to 3623 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3624 0)
-      store ((Ptr.to 3623 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 3623 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3627 0)
-      store (Ptr.to 3626 0) true
-    node.Assert outside through (Ptr.to 3623 0)
+      store ((Ptr.to 3627 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3628 0)
+      store ((Ptr.to 3627 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 3627 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3631 0)
+      store (Ptr.to 3630 0) true
+    node.Assert outside through (Ptr.to 3627 0)
     stop (.check "line 2812")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2813
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsArrayBufferView t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 3631 0)
+    let t11 : Bool ← load Bool (Ptr.to 3635 0)
     if !t11 then
-      store ((Ptr.to 3628 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3629 0)
-      store ((Ptr.to 3628 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3630 0)
-      store ((Ptr.to 3628 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3627 0)
-      store (Ptr.to 3631 0) true
-    node.Assert outside through (Ptr.to 3628 0)
+      store ((Ptr.to 3632 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3633 0)
+      store ((Ptr.to 3632 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3634 0)
+      store ((Ptr.to 3632 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3631 0)
+      store (Ptr.to 3635 0) true
+    node.Assert outside through (Ptr.to 3632 0)
     stop (.check "line 2813")
   let buf : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :2814
   let t12 : Ptr ← alloc size_of_v8_Local_ArrayBufferView
@@ -295,13 +297,13 @@ def crypto.SecureContext.SetTicketKeys (outside : Outside) (through : Through) (
   node.ArrayBufferViewContents_char_64.ArrayBufferViewContents_593 outside buf t12
   let t14 : UInt64 ← node.ArrayBufferViewContents_char_64.length buf -- :2816
   if (!(t14 == (cast UInt64 (48 : Int32)))) then
-    let t15 : Bool ← load Bool (Ptr.to 3635 0)
+    let t15 : Bool ← load Bool (Ptr.to 3639 0)
     if !t15 then
-      store ((Ptr.to 3632 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3633 0)
-      store ((Ptr.to 3632 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3634 0)
-      store ((Ptr.to 3632 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3627 0)
-      store (Ptr.to 3635 0) true
-    node.Assert outside through (Ptr.to 3632 0)
+      store ((Ptr.to 3636 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3637 0)
+      store ((Ptr.to 3636 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 3636 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3631 0)
+      store (Ptr.to 3639 0) true
+    node.Assert outside through (Ptr.to 3636 0)
     stop (.check "line 2816")
   let t16 : Ptr ← load Ptr wrap -- :2818
   let t17 : Ptr ← node.ArrayBufferViewContents_char_64.data buf
@@ -374,13 +376,13 @@ def node.crypto.NewRootCertStore.loop_1106 (outside : Outside) (through : Throug
     let t42 : Ptr ← ncrypto.X509Pointer.get cert' -- :1107
     let t43 : Int32 ← outside.openssl.X509_STORE_add_cert store_ t42
     if (!((1 : Int32) == t43)) then
-      let t44 : Bool ← load Bool (Ptr.to 3918 0)
+      let t44 : Bool ← load Bool (Ptr.to 3922 0)
       if !t44 then
-        store ((Ptr.to 3916 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3917 0)
-        store ((Ptr.to 3916 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3910 0)
-        store ((Ptr.to 3916 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3907 0)
-        store (Ptr.to 3918 0) true
-      node.Assert outside through (Ptr.to 3916 0)
+        store ((Ptr.to 3920 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3921 0)
+        store ((Ptr.to 3920 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3914 0)
+        store ((Ptr.to 3920 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3911 0)
+        store (Ptr.to 3922 0) true
+      node.Assert outside through (Ptr.to 3920 0)
       stop (.check "line 1107")
     let t45 : Ptr ← std.wrap_iter.operatorPlusPlus_64_5 begin3'
   return ()
@@ -396,13 +398,13 @@ def node.crypto.NewRootCertStore.loop_1110 (outside : Outside) (through : Throug
     let t49 : Ptr ← ncrypto.X509Pointer.get cert'2 -- :1111
     let t50 : Int32 ← outside.openssl.X509_STORE_add_cert store_ t49
     if (!((1 : Int32) == t50)) then
-      let t51 : Bool ← load Bool (Ptr.to 3921 0)
+      let t51 : Bool ← load Bool (Ptr.to 3925 0)
       if !t51 then
-        store ((Ptr.to 3919 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3920 0)
-        store ((Ptr.to 3919 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3910 0)
-        store ((Ptr.to 3919 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3907 0)
-        store (Ptr.to 3921 0) true
-      node.Assert outside through (Ptr.to 3919 0)
+        store ((Ptr.to 3923 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3924 0)
+        store ((Ptr.to 3923 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3914 0)
+        store ((Ptr.to 3923 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3911 0)
+        store (Ptr.to 3925 0) true
+      node.Assert outside through (Ptr.to 3923 0)
       stop (.check "line 1111")
     let t52 : Ptr ← std.wrap_iter.operatorPlusPlus_64_5 begin4
   return ()
@@ -418,13 +420,13 @@ def node.crypto.NewRootCertStore.loop_1117 (outside : Outside) (through : Throug
     let t57 : Ptr ← ncrypto.X509Pointer.get cert'3 -- :1118
     let t58 : Int32 ← outside.openssl.X509_STORE_add_cert store_ t57
     if (!((1 : Int32) == t58)) then
-      let t59 : Bool ← load Bool (Ptr.to 3924 0)
+      let t59 : Bool ← load Bool (Ptr.to 3928 0)
       if !t59 then
-        store ((Ptr.to 3922 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3923 0)
-        store ((Ptr.to 3922 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3910 0)
-        store ((Ptr.to 3922 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3907 0)
-        store (Ptr.to 3924 0) true
-      node.Assert outside through (Ptr.to 3922 0)
+        store ((Ptr.to 3926 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3927 0)
+        store ((Ptr.to 3926 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3914 0)
+        store ((Ptr.to 3926 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3911 0)
+        store (Ptr.to 3928 0) true
+      node.Assert outside through (Ptr.to 3926 0)
       stop (.check "line 1118")
     let t60 : Ptr ← std.wrap_iter.operatorPlusPlus_64_5 begin3'2
   return ()
@@ -440,13 +442,13 @@ def node.crypto.NewRootCertStore.loop_1076 (outside : Outside) (through : Throug
     let t9 : Ptr ← ncrypto.X509Pointer.get cert -- :1077
     let t10 : Int32 ← outside.openssl.X509_STORE_add_cert store_ t9
     if (!((1 : Int32) == t10)) then
-      let t11 : Bool ← load Bool (Ptr.to 3911 0)
+      let t11 : Bool ← load Bool (Ptr.to 3915 0)
       if !t11 then
-        store ((Ptr.to 3908 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3909 0)
-        store ((Ptr.to 3908 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3910 0)
-        store ((Ptr.to 3908 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3907 0)
-        store (Ptr.to 3911 0) true
-      node.Assert outside through (Ptr.to 3908 0)
+        store ((Ptr.to 3912 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3913 0)
+        store ((Ptr.to 3912 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3914 0)
+        store ((Ptr.to 3912 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3911 0)
+        store (Ptr.to 3915 0) true
+      node.Assert outside through (Ptr.to 3912 0)
       stop (.check "line 1077")
     let t12 : Ptr ← std.tree_const_iterator.operatorPlusPlus_827 begin3
   return ()
@@ -521,12 +523,12 @@ def crypto.unnamed.ThrowPFXError (outside : Outside) (through : Through) (env : 
   let t2 : Int32 ← shiftLeft (2 : Int32) (18 : Int64)
   if (t1 == ((268 : Int32) ||| t2)) then
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2657
-    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 3659 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 3663 0)
     node.THROW_ERR_CRYPTO_UNSUPPORTED_OPERATION outside through env' t3
     return ()
   let t4 : Ptr ← outside.openssl.ERR_reason_error_string err' -- :2662
   let mut str : Ptr := t4
-  let t6 : Ptr := (if (str != Ptr.null) then str else (Ptr.to 3660 0)) -- :2663
+  let t6 : Ptr := (if (str != Ptr.null) then str else (Ptr.to 3664 0)) -- :2663
   str := t6
   node.Environment.ThrowError_785 outside through env' str -- :2664
 
@@ -547,7 +549,7 @@ def crypto.SecureContext.Reset (outside : Outside) (through : Through) (this : P
   store (this +ₚ at_crypto_SecureContext_has_own_ca) t7
   let t8 : Bool := false -- :1784
   store (this +ₚ at_crypto_SecureContext_has_own_crl) t8
-  let t9 : UInt64 ← std.atomic_base.operatorPlusPlus_188 (Ptr.to 3610 0) -- :1788
+  let t9 : UInt64 ← std.atomic_base.operatorPlusPlus_188 (Ptr.to 3614 0) -- :1788
   let t10 : UInt64 := t9
   store (this +ₚ at_crypto_SecureContext_cert_store_generation) t10
   std.unique_ptr.reset_18 through (this +ₚ at_crypto_SecureContext_crl_store) Ptr.null -- :1789
@@ -637,26 +639,26 @@ def crypto.SecureContext.SetSessionTimeout (outside : Outside) (through : Throug
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2543
   if (!(decide (t6 ≥ (1 : Int32)))) then
-    let t7 : Bool ← load Bool (Ptr.to 3674 0)
+    let t7 : Bool ← load Bool (Ptr.to 3678 0)
     if !t7 then
-      store ((Ptr.to 3672 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3673 0)
-      store ((Ptr.to 3672 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 3672 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3675 0)
-      store (Ptr.to 3674 0) true
-    node.Assert outside through (Ptr.to 3672 0)
+      store ((Ptr.to 3676 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3677 0)
+      store ((Ptr.to 3676 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 3676 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3679 0)
+      store (Ptr.to 3678 0) true
+    node.Assert outside through (Ptr.to 3676 0)
     stop (.check "line 2543")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2544
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 3678 0)
+    let t11 : Bool ← load Bool (Ptr.to 3682 0)
     if !t11 then
-      store ((Ptr.to 3676 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3677 0)
-      store ((Ptr.to 3676 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 3676 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3675 0)
-      store (Ptr.to 3678 0) true
-    node.Assert outside through (Ptr.to 3676 0)
+      store ((Ptr.to 3680 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3681 0)
+      store ((Ptr.to 3680 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 3680 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3679 0)
+      store (Ptr.to 3682 0) true
+    node.Assert outside through (Ptr.to 3680 0)
     stop (.check "line 2544")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :2546
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -666,13 +668,13 @@ def crypto.SecureContext.SetSessionTimeout (outside : Outside) (through : Throug
   let t15 : Int32 ← outside.v8.v8_Int32_Value t14
   let mut sessionTimeout : Int32 := t15
   if (!(decide (sessionTimeout ≥ (0 : Int32)))) then -- :2547
-    let t16 : Bool ← load Bool (Ptr.to 3682 0)
+    let t16 : Bool ← load Bool (Ptr.to 3686 0)
     if !t16 then
-      store ((Ptr.to 3679 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3680 0)
-      store ((Ptr.to 3679 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3681 0)
-      store ((Ptr.to 3679 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3675 0)
-      store (Ptr.to 3682 0) true
-    node.Assert outside through (Ptr.to 3679 0)
+      store ((Ptr.to 3683 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3684 0)
+      store ((Ptr.to 3683 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3685 0)
+      store ((Ptr.to 3683 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3679 0)
+      store (Ptr.to 3686 0) true
+    node.Assert outside through (Ptr.to 3683 0)
     stop (.check "line 2547")
   let t17 : Ptr ← load Ptr sc -- :2548
   let t18 : Ptr ← ncrypto.SSLCtxPointer.get (t17 +ₚ at_crypto_SecureContext_ctx)
@@ -696,26 +698,26 @@ def crypto.SecureContext.SetSessionIdContext (outside : Outside) (through : Thro
   let mut env : Ptr := t7
   let t8 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2510
   if (!(decide (t8 ≥ (1 : Int32)))) then
-    let t9 : Bool ← load Bool (Ptr.to 3685 0)
+    let t9 : Bool ← load Bool (Ptr.to 3689 0)
     if !t9 then
-      store ((Ptr.to 3683 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3684 0)
-      store ((Ptr.to 3683 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 3683 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3686 0)
-      store (Ptr.to 3685 0) true
-    node.Assert outside through (Ptr.to 3683 0)
+      store ((Ptr.to 3687 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3688 0)
+      store ((Ptr.to 3687 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 3687 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3690 0)
+      store (Ptr.to 3689 0) true
+    node.Assert outside through (Ptr.to 3687 0)
     stop (.check "line 2510")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :2511
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsString t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 3689 0)
+    let t13 : Bool ← load Bool (Ptr.to 3693 0)
     if !t13 then
-      store ((Ptr.to 3687 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3688 0)
-      store ((Ptr.to 3687 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 3687 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3686 0)
-      store (Ptr.to 3689 0) true
-    node.Assert outside through (Ptr.to 3687 0)
+      store ((Ptr.to 3691 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3692 0)
+      store ((Ptr.to 3691 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 3691 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3690 0)
+      store (Ptr.to 3693 0) true
+    node.Assert outside through (Ptr.to 3691 0)
     stop (.check "line 2511")
   let sessionIdContext : Ptr ← alloc size_of_node_Utf8Value -- :2513
   let t14 : Ptr ← node.Environment.isolate env
@@ -744,7 +746,7 @@ def crypto.SecureContext.SetSessionIdContext (outside : Outside) (through : Thro
   if (!t24) then
     let t25 : Ptr ← alloc size_of_v8_Local_String -- :2528
     let t26 : Ptr ← node.Environment.isolate env
-    node.FIXED_ONE_BYTE_STRING_10 outside through t25 t26 (Ptr.to 3690 0)
+    node.FIXED_ONE_BYTE_STRING_10 outside through t25 t26 (Ptr.to 3694 0)
     let t27 : Ptr ← v8.Local_String.operatorIs_360 message t25
   else
     let t28 : Ptr ← ncrypto.BIOPointer.get bio -- :2531
@@ -787,26 +789,26 @@ def crypto.SecureContext.SetOptions (outside : Outside) (through : Through) (arg
     return ()
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2495
   if (!(decide (t7 ≥ (1 : Int32)))) then
-    let t8 : Bool ← load Bool (Ptr.to 3693 0)
+    let t8 : Bool ← load Bool (Ptr.to 3697 0)
     if !t8 then
-      store ((Ptr.to 3691 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3692 0)
-      store ((Ptr.to 3691 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 3691 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3694 0)
-      store (Ptr.to 3693 0) true
-    node.Assert outside through (Ptr.to 3691 0)
+      store ((Ptr.to 3695 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3696 0)
+      store ((Ptr.to 3695 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 3695 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3698 0)
+      store (Ptr.to 3697 0) true
+    node.Assert outside through (Ptr.to 3695 0)
     stop (.check "line 2495")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :2496
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsNumber t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 3697 0)
+    let t12 : Bool ← load Bool (Ptr.to 3701 0)
     if !t12 then
-      store ((Ptr.to 3695 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3696 0)
-      store ((Ptr.to 3695 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 3695 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3694 0)
-      store (Ptr.to 3697 0) true
-    node.Assert outside through (Ptr.to 3695 0)
+      store ((Ptr.to 3699 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3700 0)
+      store ((Ptr.to 3699 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 3699 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3698 0)
+      store (Ptr.to 3701 0) true
+    node.Assert outside through (Ptr.to 3699 0)
     stop (.check "line 2496")
   let t13 : Ptr ← alloc size_of_v8_Maybe_long -- :2498
   let t14 : Ptr ← alloc size_of_v8_Local_Value
@@ -838,13 +840,13 @@ def crypto.SecureContext.GetMaxProto (outside : Outside) (through : Through) (ar
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2483
   if (!(t6 == (0 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 3701 0)
+    let t7 : Bool ← load Bool (Ptr.to 3705 0)
     if !t7 then
-      store ((Ptr.to 3698 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3699 0)
-      store ((Ptr.to 3698 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3700 0)
-      store ((Ptr.to 3698 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3702 0)
-      store (Ptr.to 3701 0) true
-    node.Assert outside through (Ptr.to 3698 0)
+      store ((Ptr.to 3702 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3703 0)
+      store ((Ptr.to 3702 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3704 0)
+      store ((Ptr.to 3702 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3706 0)
+      store (Ptr.to 3705 0) true
+    node.Assert outside through (Ptr.to 3702 0)
     stop (.check "line 2483")
   let t8 : Ptr ← load Ptr sc -- :2485
   let t9 : Ptr ← ncrypto.SSLCtxPointer.get (t8 +ₚ at_crypto_SecureContext_ctx)
@@ -869,13 +871,13 @@ def crypto.SecureContext.GetMinProto (outside : Outside) (through : Through) (ar
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2472
   if (!(t6 == (0 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 3705 0)
+    let t7 : Bool ← load Bool (Ptr.to 3709 0)
     if !t7 then
-      store ((Ptr.to 3703 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3704 0)
-      store ((Ptr.to 3703 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3700 0)
-      store ((Ptr.to 3703 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3706 0)
-      store (Ptr.to 3705 0) true
-    node.Assert outside through (Ptr.to 3703 0)
+      store ((Ptr.to 3707 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3708 0)
+      store ((Ptr.to 3707 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3704 0)
+      store ((Ptr.to 3707 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3710 0)
+      store (Ptr.to 3709 0) true
+    node.Assert outside through (Ptr.to 3707 0)
     stop (.check "line 2472")
   let t8 : Ptr ← load Ptr sc -- :2474
   let t9 : Ptr ← ncrypto.SSLCtxPointer.get (t8 +ₚ at_crypto_SecureContext_ctx)
@@ -900,26 +902,26 @@ def crypto.SecureContext.SetMaxProto (outside : Outside) (through : Through) (ar
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2460
   if (!(t6 == (1 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 3709 0)
+    let t7 : Bool ← load Bool (Ptr.to 3713 0)
     if !t7 then
-      store ((Ptr.to 3707 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3708 0)
-      store ((Ptr.to 3707 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 3707 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3710 0)
-      store (Ptr.to 3709 0) true
-    node.Assert outside through (Ptr.to 3707 0)
+      store ((Ptr.to 3711 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3712 0)
+      store ((Ptr.to 3711 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 3711 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3714 0)
+      store (Ptr.to 3713 0) true
+    node.Assert outside through (Ptr.to 3711 0)
     stop (.check "line 2460")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2461
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 3713 0)
+    let t11 : Bool ← load Bool (Ptr.to 3717 0)
     if !t11 then
-      store ((Ptr.to 3711 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3712 0)
-      store ((Ptr.to 3711 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 3711 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3710 0)
-      store (Ptr.to 3713 0) true
-    node.Assert outside through (Ptr.to 3711 0)
+      store ((Ptr.to 3715 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3716 0)
+      store ((Ptr.to 3715 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 3715 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3714 0)
+      store (Ptr.to 3717 0) true
+    node.Assert outside through (Ptr.to 3715 0)
     stop (.check "line 2461")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :2463
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -932,13 +934,13 @@ def crypto.SecureContext.SetMaxProto (outside : Outside) (through : Through) (ar
   let t17 : Ptr ← ncrypto.SSLCtxPointer.get (t16 +ₚ at_crypto_SecureContext_ctx)
   let t18 : Int64 ← outside.openssl.SSL_CTX_ctrl t17 (124 : Int32) (cast Int64 version) Ptr.null
   if (!(isTrue t18)) then
-    let t19 : Bool ← load Bool (Ptr.to 3717 0)
+    let t19 : Bool ← load Bool (Ptr.to 3721 0)
     if !t19 then
-      store ((Ptr.to 3714 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3715 0)
-      store ((Ptr.to 3714 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3716 0)
-      store ((Ptr.to 3714 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3710 0)
-      store (Ptr.to 3717 0) true
-    node.Assert outside through (Ptr.to 3714 0)
+      store ((Ptr.to 3718 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3719 0)
+      store ((Ptr.to 3718 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3720 0)
+      store ((Ptr.to 3718 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3714 0)
+      store (Ptr.to 3721 0) true
+    node.Assert outside through (Ptr.to 3718 0)
     stop (.check "line 2465")
 
 /-- `node::crypto::SecureContext::SetMinProto`, src/crypto/crypto_context.cc:2444 -/
@@ -956,26 +958,26 @@ def crypto.SecureContext.SetMinProto (outside : Outside) (through : Through) (ar
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2448
   if (!(t6 == (1 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 3720 0)
+    let t7 : Bool ← load Bool (Ptr.to 3724 0)
     if !t7 then
-      store ((Ptr.to 3718 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3719 0)
-      store ((Ptr.to 3718 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 3718 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3721 0)
-      store (Ptr.to 3720 0) true
-    node.Assert outside through (Ptr.to 3718 0)
+      store ((Ptr.to 3722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3723 0)
+      store ((Ptr.to 3722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 3722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3725 0)
+      store (Ptr.to 3724 0) true
+    node.Assert outside through (Ptr.to 3722 0)
     stop (.check "line 2448")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2449
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 3724 0)
+    let t11 : Bool ← load Bool (Ptr.to 3728 0)
     if !t11 then
-      store ((Ptr.to 3722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3723 0)
-      store ((Ptr.to 3722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 3722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3721 0)
-      store (Ptr.to 3724 0) true
-    node.Assert outside through (Ptr.to 3722 0)
+      store ((Ptr.to 3726 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3727 0)
+      store ((Ptr.to 3726 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 3726 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3725 0)
+      store (Ptr.to 3728 0) true
+    node.Assert outside through (Ptr.to 3726 0)
     stop (.check "line 2449")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :2451
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -988,13 +990,13 @@ def crypto.SecureContext.SetMinProto (outside : Outside) (through : Through) (ar
   let t17 : Ptr ← ncrypto.SSLCtxPointer.get (t16 +ₚ at_crypto_SecureContext_ctx)
   let t18 : Int64 ← outside.openssl.SSL_CTX_ctrl t17 (123 : Int32) (cast Int64 version) Ptr.null
   if (!(isTrue t18)) then
-    let t19 : Bool ← load Bool (Ptr.to 3728 0)
+    let t19 : Bool ← load Bool (Ptr.to 3732 0)
     if !t19 then
-      store ((Ptr.to 3725 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3726 0)
-      store ((Ptr.to 3725 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3727 0)
-      store ((Ptr.to 3725 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3721 0)
-      store (Ptr.to 3728 0) true
-    node.Assert outside through (Ptr.to 3725 0)
+      store ((Ptr.to 3729 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3730 0)
+      store ((Ptr.to 3729 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3731 0)
+      store ((Ptr.to 3729 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3725 0)
+      store (Ptr.to 3732 0) true
+    node.Assert outside through (Ptr.to 3729 0)
     stop (.check "line 2453")
 
 /-- `node::crypto::SecureContext::SetECDHCurve`, src/crypto/crypto_context.cc:2364 -/
@@ -1015,33 +1017,33 @@ def crypto.SecureContext.SetECDHCurve (outside : Outside) (through : Through) (a
   let mut env : Ptr := t7
   let t8 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2369
   if (!(decide (t8 ≥ (1 : Int32)))) then
-    let t9 : Bool ← load Bool (Ptr.to 3742 0)
+    let t9 : Bool ← load Bool (Ptr.to 3746 0)
     if !t9 then
-      store ((Ptr.to 3740 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3741 0)
-      store ((Ptr.to 3740 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 3740 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3743 0)
-      store (Ptr.to 3742 0) true
-    node.Assert outside through (Ptr.to 3740 0)
+      store ((Ptr.to 3744 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3745 0)
+      store ((Ptr.to 3744 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 3744 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3747 0)
+      store (Ptr.to 3746 0) true
+    node.Assert outside through (Ptr.to 3744 0)
     stop (.check "line 2369")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :2370
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsString t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 3746 0)
+    let t13 : Bool ← load Bool (Ptr.to 3750 0)
     if !t13 then
-      store ((Ptr.to 3744 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3745 0)
-      store ((Ptr.to 3744 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 3744 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3743 0)
-      store (Ptr.to 3746 0) true
-    node.Assert outside through (Ptr.to 3744 0)
+      store ((Ptr.to 3748 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3749 0)
+      store ((Ptr.to 3748 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 3748 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3747 0)
+      store (Ptr.to 3750 0) true
+    node.Assert outside through (Ptr.to 3748 0)
     stop (.check "line 2370")
   let curve : Ptr ← alloc size_of_node_Utf8Value -- :2372
   let t14 : Ptr ← node.Environment.isolate env
   let t15 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (0 : Int32)
   node.Utf8Value.Utf8Value_141 outside through curve t14 t15
-  let t16 : Bool ← node.Utf8Value.operatorNotIs curve (Ptr.to 3747 0) -- :2374
+  let t16 : Bool ← node.Utf8Value.operatorNotIs curve (Ptr.to 3751 0) -- :2374
   let mut t21 : Bool := t16
   if t21 then
     let t17 : Ptr ← load Ptr sc
@@ -1052,7 +1054,7 @@ def crypto.SecureContext.SetECDHCurve (outside : Outside) (through : Through) (a
   let t22 : Bool := t21
   if t22 then
     let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2375
-    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3748 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3752 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t23
     node.Utf8Value.end_Utf8Value curve
     return ()
@@ -1194,7 +1196,7 @@ def crypto.SecureContext.Init.part_1882 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t105 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3833 0) -- :1882
+  let t105 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3837 0) -- :1882
   if t105 then
     let t106 : Int32 := (771 : Int32) -- :1883
     min_version := t106
@@ -1204,7 +1206,7 @@ def crypto.SecureContext.Init.part_1882 (outside : Outside) (through : Through) 
     let t109 : Ptr := t108
     method := t109
   else
-    let t110 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3834 0) -- :1886
+    let t110 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3838 0) -- :1886
     if t110 then
       let t111 : Int32 := (771 : Int32) -- :1887
       min_version := t111
@@ -1215,7 +1217,7 @@ def crypto.SecureContext.Init.part_1882 (outside : Outside) (through : Through) 
       method := t114
     else
       let t115 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1891
-      std.basic_string_view_char_char_traits.basic_string_view_351 t115 (Ptr.to 3835 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t115 (Ptr.to 3839 0)
       node.THROW_ERR_TLS_INVALID_PROTOCOL_METHOD outside through env t115 sslmethod
       node.Utf8Value.end_Utf8Value sslmethod -- :1893
       return (some (), min_version, max_version, method)
@@ -1226,7 +1228,7 @@ def crypto.SecureContext.Init.part_1879 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t102 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3832 0) -- :1879
+  let t102 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3836 0) -- :1879
   if t102 then
     let t103 : Int32 := (771 : Int32) -- :1880
     min_version := t103
@@ -1246,7 +1248,7 @@ def crypto.SecureContext.Init.part_1875 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t97 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3831 0) -- :1875
+  let t97 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3835 0) -- :1875
   if t97 then
     let t98 : Int32 := (770 : Int32) -- :1876
     min_version := t98
@@ -1269,7 +1271,7 @@ def crypto.SecureContext.Init.part_1871 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t92 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3830 0) -- :1871
+  let t92 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3834 0) -- :1871
   if t92 then
     let t93 : Int32 := (770 : Int32) -- :1872
     min_version := t93
@@ -1292,7 +1294,7 @@ def crypto.SecureContext.Init.part_1868 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t89 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3829 0) -- :1868
+  let t89 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3833 0) -- :1868
   if t89 then
     let t90 : Int32 := (770 : Int32) -- :1869
     min_version := t90
@@ -1312,7 +1314,7 @@ def crypto.SecureContext.Init.part_1864 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t84 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3828 0) -- :1864
+  let t84 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3832 0) -- :1864
   if t84 then
     let t85 : Int32 := (769 : Int32) -- :1865
     min_version := t85
@@ -1335,7 +1337,7 @@ def crypto.SecureContext.Init.part_1860 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t79 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3827 0) -- :1860
+  let t79 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3831 0) -- :1860
   if t79 then
     let t80 : Int32 := (769 : Int32) -- :1861
     min_version := t80
@@ -1358,7 +1360,7 @@ def crypto.SecureContext.Init.part_1857 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t76 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3826 0) -- :1857
+  let t76 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3830 0) -- :1857
   if t76 then
     let t77 : Int32 := (769 : Int32) -- :1858
     min_version := t77
@@ -1378,7 +1380,7 @@ def crypto.SecureContext.Init.part_1853 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t70 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3825 0) -- :1853
+  let t70 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3829 0) -- :1853
   if t70 then
     let t71 : Int32 := (0 : Int32) -- :1854
     min_version := t71
@@ -1402,7 +1404,7 @@ def crypto.SecureContext.Init.part_1849 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t64 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3824 0) -- :1849
+  let t64 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3828 0) -- :1849
   if t64 then
     let t65 : Int32 := (0 : Int32) -- :1850
     min_version := t65
@@ -1426,7 +1428,7 @@ def crypto.SecureContext.Init.part_1846 (outside : Outside) (through : Through) 
   let mut min_version : Int32 := min_version₀
   let mut max_version : Int32 := max_version₀
   let mut method : Ptr := method₀
-  let t60 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3823 0) -- :1846
+  let t60 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3827 0) -- :1846
   if t60 then
     let t61 : Int32 := (0 : Int32) -- :1847
     min_version := t61

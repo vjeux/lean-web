@@ -33,6 +33,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::DiffieHellman::Initialize::::operator()`, src/crypto/crypto_dh.cc:521 :539 -/
 def DiffieHellman.Initialize.operatorCall.from_539 (outside : Outside) (name : Ptr) (t1 : Ptr) (t2 : Ptr) (t3 : Ptr) (t4 : Ptr) (t' : Ptr) (attributes : UInt32) : M Unit := do
   let verify_error_getter_templ : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :539
@@ -96,49 +98,49 @@ def DiffieHellman.Initialize.operatorCall (outside : Outside) (this : Ptr) (name
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t11 t'
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 4121 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 4125 0)
   node.SetProtoMethod outside t10 t11 t12 (Ptr.code 290)
   let t13 : Ptr ← load Ptr t1 -- :531
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t14 t'
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 4122 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 4126 0)
   node.SetProtoMethod outside t13 t14 t15 (Ptr.code 291)
   let t16 : Ptr ← load Ptr t1 -- :532
   let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t17 t'
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 4123 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 4127 0)
   node.SetProtoMethodNoSideEffect outside t16 t17 t18 (Ptr.code 292)
   let t19 : Ptr ← load Ptr t1 -- :533
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t20 t'
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 4124 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 4128 0)
   node.SetProtoMethodNoSideEffect outside t19 t20 t21 (Ptr.code 293)
   let t22 : Ptr ← load Ptr t1 -- :534
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t23 t'
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 4125 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 4129 0)
   node.SetProtoMethodNoSideEffect outside t22 t23 t24 (Ptr.code 294)
   let t25 : Ptr ← load Ptr t1 -- :535
   let t26 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t26 t'
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 4126 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 4130 0)
   node.SetProtoMethodNoSideEffect outside t25 t26 t27 (Ptr.code 295)
   let t28 : Ptr ← load Ptr t1 -- :536
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t29 t'
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 4127 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 4131 0)
   node.SetProtoMethod outside t28 t29 t30 (Ptr.code 296)
   let t31 : Ptr ← load Ptr t1 -- :537
   let t32 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t32 t'
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 4128 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 4132 0)
   node.SetProtoMethod outside t31 t32 t33 (Ptr.code 297)
   let from_539 : Unit ← DiffieHellman.Initialize.operatorCall.from_539 outside name t1 t2 t3 t4 t' attributes -- :539
   return from_539
@@ -176,13 +178,13 @@ def crypto.DhKeyGenTraits.Setup.part_450 (outside : Outside) (through : Through)
     if let some answer := part_451 then
       return some answer
   else
-    let t22 : Bool ← load Bool (Ptr.to 4138 0) -- :459
+    let t22 : Bool ← load Bool (Ptr.to 4142 0) -- :459
     if !t22 then
-      store ((Ptr.to 4136 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4137 0)
-      store ((Ptr.to 4136 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 4136 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4139 0)
-      store (Ptr.to 4138 0) true
-    node.Assert outside through (Ptr.to 4136 0)
+      store ((Ptr.to 4140 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4141 0)
+      store ((Ptr.to 4140 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 4140 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4143 0)
+      store (Ptr.to 4142 0) true
+    node.Assert outside through (Ptr.to 4140 0)
     stop (.check "line 459")
   return none
 
@@ -206,7 +208,7 @@ def crypto.DhKeyGenTraits.AdditionalConfig.part_400 (outside : Outside) (through
     node.Utf8Value.end_Utf8Value group_name
     return some ()
   let t11 : Ptr ← std.variant_BignumPointer_int.operatorIs_1248 through ((params' +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_params) +ₚ at_crypto_DhKeyPairParams_prime) group -- :409
-  let t12 : Int32 ← load Int32 (Ptr.to 4140 0) -- :410
+  let t12 : Int32 ← load Int32 (Ptr.to 4144 0) -- :410
   let t13 : UInt32 := (cast UInt32 t12)
   store ((params' +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_params) +ₚ at_crypto_DhKeyPairParams_generator) t13
   let t14 : UInt32 ← load UInt32 offset' -- :411
@@ -236,7 +238,7 @@ def crypto.DhKeyGenTraits.AdditionalConfig.part_412 (outside : Outside) (through
     let t25 : Int32 ← load Int32 size' -- :415
     if (decide (t25 < (0 : Int32))) then
       let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :416
-      std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 4141 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 4145 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t26
       v8.Nothing_3 result -- :417
       return some ()
@@ -250,7 +252,7 @@ def crypto.DhKeyGenTraits.AdditionalConfig.part_412 (outside : Outside) (through
     let t30 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 input -- :422
     if (!t30) then
       let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :423
-      std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4142 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4146 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t31
       v8.Nothing_3 result -- :424
       return some ()
@@ -266,13 +268,13 @@ def crypto.DhKeyGenTraits.AdditionalConfig.part_412 (outside : Outside) (through
   let t38 : Ptr ← v8.Local_Value.operatorMinusMore t36
   let t39 : Bool ← outside.v8.v8_Value_IsInt32 t38
   if (!t39) then
-    let t40 : Bool ← load Bool (Ptr.to 4146 0)
+    let t40 : Bool ← load Bool (Ptr.to 4150 0)
     if !t40 then
-      store ((Ptr.to 4143 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4144 0)
-      store ((Ptr.to 4143 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4145 0)
-      store ((Ptr.to 4143 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4147 0)
-      store (Ptr.to 4146 0) true
-    node.Assert outside through (Ptr.to 4143 0)
+      store ((Ptr.to 4147 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4148 0)
+      store ((Ptr.to 4147 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4149 0)
+      store ((Ptr.to 4147 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4151 0)
+      store (Ptr.to 4150 0) true
+    node.Assert outside through (Ptr.to 4147 0)
     stop (.check "line 429")
   let t41 : Ptr ← alloc size_of_v8_Local_Int32 -- :430
   let t42 : Ptr ← alloc size_of_v8_Local_Value

@@ -46,6 +46,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::IterationHistogram::OnStop`, src/histogram.cc:2790 -/
 def node.IterationHistogram.OnStop (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool ((this +ₚ 120) +ₚ at_node_HandleHistogramMixin_IterationHistogram_enabled) -- :2791
@@ -190,7 +192,7 @@ def node.IterationHistogram.GetConstructorTemplate.part_2692 (outside : Outside)
   outside.v8.v8_FunctionTemplate_Inherit t6 t7
   let t8 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :2695
   let t9 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t9 isolate (Ptr.to 9669 0)
+  node.FIXED_ONE_BYTE_STRING outside through t9 isolate (Ptr.to 9673 0)
   outside.v8.v8_FunctionTemplate_SetClassName t8 t9
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2696
   v8.Local_FunctionTemplate.Local_360 t10 result
@@ -277,26 +279,26 @@ def node.SlidingWindowHistogram.CreateSnapshot.loop_2443 (outside : Outside) (th
     let t17 : Ptr ← std.vector_shared_ptr_allocator.operatorAt_406 through (this +ₚ at_node_SlidingWindowHistogram_chunks) i -- :2449
     let t18 : Bool ← std.shared_ptr_Data.operator_bool t17
     if (!t18) then
-      let t19 : Bool ← load Bool (Ptr.to 9718 0)
+      let t19 : Bool ← load Bool (Ptr.to 9722 0)
       if !t19 then
-        store ((Ptr.to 9715 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9716 0)
-        store ((Ptr.to 9715 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9717 0)
-        store ((Ptr.to 9715 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9719 0)
-        store (Ptr.to 9718 0) true
-      node.Assert outside through (Ptr.to 9715 0)
+        store ((Ptr.to 9719 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9720 0)
+        store ((Ptr.to 9719 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9721 0)
+        store ((Ptr.to 9719 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9723 0)
+        store (Ptr.to 9722 0) true
+      node.Assert outside through (Ptr.to 9719 0)
       stop (.check "line 2449")
     let t20 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore snapshot -- :2450
     let t21 : Ptr ← std.vector_shared_ptr_allocator.operatorAt_406 through (this +ₚ at_node_SlidingWindowHistogram_chunks) i
     let t22 : Ptr ← std.shared_ptr_ManagedX509.operatorStar t21
     let t23 : Double ← node.Histogram.Add outside through t20 t22
     if (!(Double.eq t23 (Double.ofWhole (0 : Int32)))) then
-      let t24 : Bool ← load Bool (Ptr.to 9723 0)
+      let t24 : Bool ← load Bool (Ptr.to 9727 0)
       if !t24 then
-        store ((Ptr.to 9720 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9721 0)
-        store ((Ptr.to 9720 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9722 0)
-        store ((Ptr.to 9720 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9719 0)
-        store (Ptr.to 9723 0) true
-      node.Assert outside through (Ptr.to 9720 0)
+        store ((Ptr.to 9724 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9725 0)
+        store ((Ptr.to 9724 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9726 0)
+        store ((Ptr.to 9724 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9723 0)
+        store (Ptr.to 9727 0) true
+      node.Assert outside through (Ptr.to 9724 0)
       stop (.check "line 2450")
     let t25 : UInt64 := i
     let t26 : UInt64 := (t25 + (1 : UInt64))
@@ -383,13 +385,13 @@ def node.SlidingWindowHistogram.GetChunk (outside : Outside) (through : Through)
     let t5 : Ptr ← std.vector_shared_ptr_allocator.operatorAt_402 through (this +ₚ at_node_SlidingWindowHistogram_chunks) index -- :2385
     let t6 : Bool ← std.shared_ptr_Data.operator_bool t5
     if (!t6) then
-      let t7 : Bool ← load Bool (Ptr.to 9732 0)
+      let t7 : Bool ← load Bool (Ptr.to 9736 0)
       if !t7 then
-        store ((Ptr.to 9729 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9730 0)
-        store ((Ptr.to 9729 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9731 0)
-        store ((Ptr.to 9729 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9733 0)
-        store (Ptr.to 9732 0) true
-      node.Assert outside through (Ptr.to 9729 0)
+        store ((Ptr.to 9733 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9734 0)
+        store ((Ptr.to 9733 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9735 0)
+        store ((Ptr.to 9733 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9737 0)
+        store (Ptr.to 9736 0) true
+      node.Assert outside through (Ptr.to 9733 0)
       stop (.check "line 2385")
     let t8 : Ptr ← std.vector_shared_ptr_allocator.operatorAt_402 through (this +ₚ at_node_SlidingWindowHistogram_chunks) index -- :2386
     let t9 : Ptr ← std.shared_ptr_PerIsolateOptions.get t8
@@ -447,13 +449,13 @@ def node.SlidingWindowHistogram.RecordValue (outside : Outside) (through : Throu
 def node.SlidingWindowHistogram.FastRecord (outside : Outside) (through : Through) (receiver : Ptr) (value : Int64) (options : Ptr) : M Unit := do
   let mut value' : Int64 := value
   if (!(decide (value' ≥ (cast Int64 (0 : Int32))))) then -- :2537
-    let t1 : Bool ← load Bool (Ptr.to 9676 0)
+    let t1 : Bool ← load Bool (Ptr.to 9680 0)
     if !t1 then
-      store ((Ptr.to 9673 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9674 0)
-      store ((Ptr.to 9673 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9675 0)
-      store ((Ptr.to 9673 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9677 0)
-      store (Ptr.to 9676 0) true
-    node.Assert outside through (Ptr.to 9673 0)
+      store ((Ptr.to 9677 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9678 0)
+      store ((Ptr.to 9677 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9679 0)
+      store ((Ptr.to 9677 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9681 0)
+      store (Ptr.to 9680 0) true
+    node.Assert outside through (Ptr.to 9677 0)
     stop (.check "line 2537")
   let histogram : Ptr ← alloc 8 -- :2539
   let t2 : Ptr ← alloc size_of_v8_Local_Value -- :2540
@@ -492,13 +494,13 @@ def node.SlidingWindowHistogram.Record (outside : Outside) (through : Through) (
     t8 := t7
   let t9 : Bool := t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 9681 0)
+    let t10 : Bool ← load Bool (Ptr.to 9685 0)
     if !t10 then
-      store ((Ptr.to 9678 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9679 0)
-      store ((Ptr.to 9678 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9680 0)
-      store ((Ptr.to 9678 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9682 0)
-      store (Ptr.to 9681 0) true
-    node.Assert outside through (Ptr.to 9678 0)
+      store ((Ptr.to 9682 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9683 0)
+      store ((Ptr.to 9682 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9684 0)
+      store ((Ptr.to 9682 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9686 0)
+      store (Ptr.to 9685 0) true
+    node.Assert outside through (Ptr.to 9682 0)
     stop (.check "line 2520")
   let lossless : Ptr ← alloc 1 -- :2521
   store lossless true
@@ -529,7 +531,7 @@ def node.SlidingWindowHistogram.Record (outside : Outside) (through : Through) (
   let t25 : Bool ← load Bool lossless -- :2525
   if ((!t25) || (decide (value < (cast Int64 (0 : Int32))))) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2526
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 9683 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 9687 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let histogram : Ptr ← alloc 8 -- :2528
@@ -557,10 +559,10 @@ def node.SlidingWindowHistogram.SlidingWindowHistogram_2344 (outside : Outside) 
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2735)
+  store this (Ptr.code 2768)
   Histogram.Options.Options_30 (this +ₚ at_node_SlidingWindowHistogram_options) options
   std.vector_shared_ptr_allocator.vector_144 through (this +ₚ at_node_SlidingWindowHistogram_chunks) chunk_count'
-  std.vector_unsigned_long_allocator.vector_165 (this +ₚ at_node_SlidingWindowHistogram_generations) chunk_count' (Ptr.to 9549 0)
+  std.vector_unsigned_long_allocator.vector_165 (this +ₚ at_node_SlidingWindowHistogram_generations) chunk_count' (Ptr.to 9553 0)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_node_SlidingWindowHistogram_spare) spare
   store (this +ₚ at_node_SlidingWindowHistogram_time_based) time_based'
   store (this +ₚ at_node_SlidingWindowHistogram_rotate_at) rotate_at'
@@ -608,7 +610,7 @@ def node.SlidingWindowHistogram.New.from_2485 (outside : Outside) (through : Thr
     let t67 : Bool ← load Bool lossless -- :2489
     if (!t67) then
       let t68 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2490
-      std.basic_string_view_char_char_traits.basic_string_view_351 t68 (Ptr.to 9711 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t68 (Ptr.to 9715 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t68
       return ()
   let t69 : Ptr ← alloc size_of_v8_Local_Uint32 -- :2493
@@ -627,7 +629,7 @@ def node.SlidingWindowHistogram.New.from_2485 (outside : Outside) (through : Thr
   let mut chunk_count : UInt32 := t76
   if (chunk_count == (cast UInt32 (0 : Int32))) then -- :2495
     let t77 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2496
-    std.basic_string_view_char_char_traits.basic_string_view_351 t77 (Ptr.to 9712 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t77 (Ptr.to 9716 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t77
     return ()
   let t78 : Bool := true -- :2498
@@ -642,7 +644,7 @@ def node.SlidingWindowHistogram.New.from_2485 (outside : Outside) (through : Thr
   let t83 : Bool ← load Bool lossless -- :2500
   if ((!t83) || (rotate_at == (cast UInt64 (0 : Int32)))) then
     let t84 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2501
-    std.basic_string_view_char_char_traits.basic_string_view_351 t84 (Ptr.to 9713 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t84 (Ptr.to 9717 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t84
     return ()
   let options : Ptr ← alloc size_of_node_Histogram_Options -- :2504
@@ -656,7 +658,7 @@ def node.SlidingWindowHistogram.New.from_2485 (outside : Outside) (through : Thr
   let t85 : Bool ← std.shared_ptr_Data.operator_bool spare -- :2506
   if (!t85) then
     let t86 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2507
-    std.basic_string_view_char_char_traits.basic_string_view_351 t86 (Ptr.to 9714 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t86 (Ptr.to 9718 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t86
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through spare
     return ()
@@ -681,39 +683,39 @@ def node.SlidingWindowHistogram.New.from_2468 (outside : Outside) (through : Thr
   let t26 : Ptr ← v8.Local_Value.operatorMinusMore t25
   let t27 : Bool ← outside.v8.v8_Value_IsUint32 t26
   if (!t27) then
-    let t28 : Bool ← load Bool (Ptr.to 9701 0)
+    let t28 : Bool ← load Bool (Ptr.to 9705 0)
     if !t28 then
-      store ((Ptr.to 9698 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9699 0)
-      store ((Ptr.to 9698 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9700 0)
-      store ((Ptr.to 9698 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9687 0)
-      store (Ptr.to 9701 0) true
-    node.Assert outside through (Ptr.to 9698 0)
+      store ((Ptr.to 9702 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9703 0)
+      store ((Ptr.to 9702 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9704 0)
+      store ((Ptr.to 9702 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9691 0)
+      store (Ptr.to 9705 0) true
+    node.Assert outside through (Ptr.to 9702 0)
     stop (.check "line 2468")
   let t29 : Ptr ← alloc size_of_v8_Local_Value -- :2469
   outside.v8.v8_FunctionCallbackInfo_operatorAt t29 args (4 : Int32)
   let t30 : Ptr ← v8.Local_Value.operatorMinusMore t29
   let t31 : Bool ← outside.v8.v8_Value_IsBoolean t30
   if (!t31) then
-    let t32 : Bool ← load Bool (Ptr.to 9705 0)
+    let t32 : Bool ← load Bool (Ptr.to 9709 0)
     if !t32 then
-      store ((Ptr.to 9702 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9703 0)
-      store ((Ptr.to 9702 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9704 0)
-      store ((Ptr.to 9702 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9687 0)
-      store (Ptr.to 9705 0) true
-    node.Assert outside through (Ptr.to 9702 0)
+      store ((Ptr.to 9706 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9707 0)
+      store ((Ptr.to 9706 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9708 0)
+      store ((Ptr.to 9706 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9691 0)
+      store (Ptr.to 9709 0) true
+    node.Assert outside through (Ptr.to 9706 0)
     stop (.check "line 2469")
   let t33 : Ptr ← alloc size_of_v8_Local_Value -- :2470
   outside.v8.v8_FunctionCallbackInfo_operatorAt t33 args (5 : Int32)
   let t34 : Ptr ← v8.Local_Value.operatorMinusMore t33
   let t35 : Bool ← outside.v8.v8_Value_IsBigInt t34
   if (!t35) then
-    let t36 : Bool ← load Bool (Ptr.to 9709 0)
+    let t36 : Bool ← load Bool (Ptr.to 9713 0)
     if !t36 then
-      store ((Ptr.to 9706 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9707 0)
-      store ((Ptr.to 9706 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9708 0)
-      store ((Ptr.to 9706 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9687 0)
-      store (Ptr.to 9709 0) true
-    node.Assert outside through (Ptr.to 9706 0)
+      store ((Ptr.to 9710 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9711 0)
+      store ((Ptr.to 9710 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9712 0)
+      store ((Ptr.to 9710 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9691 0)
+      store (Ptr.to 9713 0) true
+    node.Assert outside through (Ptr.to 9710 0)
     stop (.check "line 2470")
   let t37 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2472
   let mut env : Ptr := t37
@@ -747,7 +749,7 @@ def node.SlidingWindowHistogram.New.from_2468 (outside : Outside) (through : Thr
     let t52 : Bool ← load Bool lossless -- :2481
     if (!t52) then
       let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2482
-      std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 9710 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 9714 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t53
       return ()
   let from_2485 : Unit ← node.SlidingWindowHistogram.New.from_2485 outside through args env lossless lowest highest -- :2485
@@ -757,13 +759,13 @@ def node.SlidingWindowHistogram.New.from_2468 (outside : Outside) (through : Thr
 def node.SlidingWindowHistogram.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :2464
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 9686 0)
+    let t2 : Bool ← load Bool (Ptr.to 9690 0)
     if !t2 then
-      store ((Ptr.to 9684 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9685 0)
-      store ((Ptr.to 9684 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 9684 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9687 0)
-      store (Ptr.to 9686 0) true
-    node.Assert outside through (Ptr.to 9684 0)
+      store ((Ptr.to 9688 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9689 0)
+      store ((Ptr.to 9688 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 9688 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9691 0)
+      store (Ptr.to 9690 0) true
+    node.Assert outside through (Ptr.to 9688 0)
     stop (.check "line 2464")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :2465
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
@@ -778,13 +780,13 @@ def node.SlidingWindowHistogram.New (outside : Outside) (through : Through) (arg
     t9 := t8
   let t10 : Bool := t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 9690 0)
+    let t11 : Bool ← load Bool (Ptr.to 9694 0)
     if !t11 then
-      store ((Ptr.to 9688 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9689 0)
-      store ((Ptr.to 9688 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9680 0)
-      store ((Ptr.to 9688 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9687 0)
-      store (Ptr.to 9690 0) true
-    node.Assert outside through (Ptr.to 9688 0)
+      store ((Ptr.to 9692 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9693 0)
+      store ((Ptr.to 9692 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9684 0)
+      store ((Ptr.to 9692 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9691 0)
+      store (Ptr.to 9694 0) true
+    node.Assert outside through (Ptr.to 9692 0)
     stop (.check "line 2465")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :2466
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
@@ -799,26 +801,26 @@ def node.SlidingWindowHistogram.New (outside : Outside) (through : Through) (arg
     t18 := t17
   let t19 : Bool := t18
   if (!t19) then
-    let t20 : Bool ← load Bool (Ptr.to 9694 0)
+    let t20 : Bool ← load Bool (Ptr.to 9698 0)
     if !t20 then
-      store ((Ptr.to 9691 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9692 0)
-      store ((Ptr.to 9691 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9693 0)
-      store ((Ptr.to 9691 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9687 0)
-      store (Ptr.to 9694 0) true
-    node.Assert outside through (Ptr.to 9691 0)
+      store ((Ptr.to 9695 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9696 0)
+      store ((Ptr.to 9695 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9697 0)
+      store ((Ptr.to 9695 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9691 0)
+      store (Ptr.to 9698 0) true
+    node.Assert outside through (Ptr.to 9695 0)
     stop (.check "line 2466")
   let t21 : Ptr ← alloc size_of_v8_Local_Value -- :2467
   outside.v8.v8_FunctionCallbackInfo_operatorAt t21 args (2 : Int32)
   let t22 : Ptr ← v8.Local_Value.operatorMinusMore t21
   let t23 : Bool ← outside.v8.v8_Value_IsUint32 t22
   if (!t23) then
-    let t24 : Bool ← load Bool (Ptr.to 9697 0)
+    let t24 : Bool ← load Bool (Ptr.to 9701 0)
     if !t24 then
-      store ((Ptr.to 9695 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9696 0)
-      store ((Ptr.to 9695 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1914 0)
-      store ((Ptr.to 9695 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9687 0)
-      store (Ptr.to 9697 0) true
-    node.Assert outside through (Ptr.to 9695 0)
+      store ((Ptr.to 9699 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9700 0)
+      store ((Ptr.to 9699 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1918 0)
+      store ((Ptr.to 9699 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9691 0)
+      store (Ptr.to 9701 0) true
+    node.Assert outside through (Ptr.to 9699 0)
     stop (.check "line 2467")
   let from_2468 : Unit ← node.SlidingWindowHistogram.New.from_2468 outside through args -- :2468
   return from_2468
@@ -882,7 +884,7 @@ def node.HistogramBase.New.from_2266 (outside : Outside) (through : Through) (ar
   let t91 : Bool ← std.shared_ptr_Data.operator_bool histogram -- :2277
   if (!t91) then
     let t92 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2278
-    std.basic_string_view_char_char_traits.basic_string_view_351 t92 (Ptr.to 9714 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t92 (Ptr.to 9718 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t92
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
     return ()
@@ -933,7 +935,7 @@ def node.HistogramBase.New.from_2245 (outside : Outside) (through : Through) (ar
       let t43 : Bool ← load Bool lossless -- :2254
       if (!t43) then
         let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2255
-        std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 9710 0)
+        std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 9714 0)
         node.THROW_ERR_OUT_OF_RANGE outside through env t44
         return ()
   let t45 : Ptr ← alloc size_of_v8_Local_Value -- :2258
@@ -966,7 +968,7 @@ def node.HistogramBase.New.from_2245 (outside : Outside) (through : Through) (ar
       let t61 : Bool ← load Bool lossless -- :2262
       if (!t61) then
         let t62 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2263
-        std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 9711 0)
+        std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 9715 0)
         node.THROW_ERR_OUT_OF_RANGE outside through env t62
         return ()
   let from_2266 : Unit ← node.HistogramBase.New.from_2266 outside through args env lowest highest -- :2266
@@ -976,13 +978,13 @@ def node.HistogramBase.New.from_2245 (outside : Outside) (through : Through) (ar
 def node.HistogramBase.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :2238
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 9749 0)
+    let t2 : Bool ← load Bool (Ptr.to 9753 0)
     if !t2 then
-      store ((Ptr.to 9747 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9748 0)
-      store ((Ptr.to 9747 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 9747 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9750 0)
-      store (Ptr.to 9749 0) true
-    node.Assert outside through (Ptr.to 9747 0)
+      store ((Ptr.to 9751 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9752 0)
+      store ((Ptr.to 9751 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 9751 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9754 0)
+      store (Ptr.to 9753 0) true
+    node.Assert outside through (Ptr.to 9751 0)
     stop (.check "line 2238")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2239
   let mut env : Ptr := t3
@@ -999,13 +1001,13 @@ def node.HistogramBase.New (outside : Outside) (through : Through) (args : Ptr) 
     t10 := t9
   let t11 : Bool := t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9753 0)
+    let t12 : Bool ← load Bool (Ptr.to 9757 0)
     if !t12 then
-      store ((Ptr.to 9751 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9752 0)
-      store ((Ptr.to 9751 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9680 0)
-      store ((Ptr.to 9751 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9750 0)
-      store (Ptr.to 9753 0) true
-    node.Assert outside through (Ptr.to 9751 0)
+      store ((Ptr.to 9755 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9756 0)
+      store ((Ptr.to 9755 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9684 0)
+      store ((Ptr.to 9755 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9754 0)
+      store (Ptr.to 9757 0) true
+    node.Assert outside through (Ptr.to 9755 0)
     stop (.check "line 2241")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :2242
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (1 : Int32)
@@ -1020,26 +1022,26 @@ def node.HistogramBase.New (outside : Outside) (through : Through) (args : Ptr) 
     t19 := t18
   let t20 : Bool := t19
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 9756 0)
+    let t21 : Bool ← load Bool (Ptr.to 9760 0)
     if !t21 then
-      store ((Ptr.to 9754 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9755 0)
-      store ((Ptr.to 9754 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9693 0)
-      store ((Ptr.to 9754 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9750 0)
-      store (Ptr.to 9756 0) true
-    node.Assert outside through (Ptr.to 9754 0)
+      store ((Ptr.to 9758 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9759 0)
+      store ((Ptr.to 9758 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9697 0)
+      store ((Ptr.to 9758 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9754 0)
+      store (Ptr.to 9760 0) true
+    node.Assert outside through (Ptr.to 9758 0)
     stop (.check "line 2242")
   let t22 : Ptr ← alloc size_of_v8_Local_Value -- :2243
   outside.v8.v8_FunctionCallbackInfo_operatorAt t22 args (2 : Int32)
   let t23 : Ptr ← v8.Local_Value.operatorMinusMore t22
   let t24 : Bool ← outside.v8.v8_Value_IsUint32 t23
   if (!t24) then
-    let t25 : Bool ← load Bool (Ptr.to 9759 0)
+    let t25 : Bool ← load Bool (Ptr.to 9763 0)
     if !t25 then
-      store ((Ptr.to 9757 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9758 0)
-      store ((Ptr.to 9757 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1914 0)
-      store ((Ptr.to 9757 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9750 0)
-      store (Ptr.to 9759 0) true
-    node.Assert outside through (Ptr.to 9757 0)
+      store ((Ptr.to 9761 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9762 0)
+      store ((Ptr.to 9761 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1918 0)
+      store ((Ptr.to 9761 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9754 0)
+      store (Ptr.to 9763 0) true
+    node.Assert outside through (Ptr.to 9761 0)
     stop (.check "line 2243")
   let from_2245 : Unit ← node.HistogramBase.New.from_2245 outside through args env -- :2245
   return from_2245
@@ -1049,7 +1051,7 @@ def node.HistogramBase.RecordCorrected.from_2200 (outside : Outside) (through : 
   let t34 : Bool ← load Bool lossless -- :2200
   if ((!t34) || (decide (value < (cast Int64 (0 : Int32))))) then
     let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2201
-    std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 9683 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 9687 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t35
     return ()
   let t36 : Ptr ← alloc size_of_v8_Local_Value -- :2202
@@ -1079,7 +1081,7 @@ def node.HistogramBase.RecordCorrected.from_2200 (outside : Outside) (through : 
   let t50 : Bool ← load Bool lossless -- :2205
   if ((!t50) || (decide (expected_interval < (cast Int64 (1 : Int32))))) then
     let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2206
-    std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 9767 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 9771 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t51
     return ()
   let histogram : Ptr ← alloc 8 -- :2207
@@ -1115,13 +1117,13 @@ def node.HistogramBase.RecordCorrected (outside : Outside) (through : Through) (
     t8 := t7
   let t9 : Bool := t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 9762 0)
+    let t10 : Bool ← load Bool (Ptr.to 9766 0)
     if !t10 then
-      store ((Ptr.to 9760 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9761 0)
-      store ((Ptr.to 9760 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9680 0)
-      store ((Ptr.to 9760 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9763 0)
-      store (Ptr.to 9762 0) true
-    node.Assert outside through (Ptr.to 9760 0)
+      store ((Ptr.to 9764 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9765 0)
+      store ((Ptr.to 9764 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9684 0)
+      store ((Ptr.to 9764 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9767 0)
+      store (Ptr.to 9766 0) true
+    node.Assert outside through (Ptr.to 9764 0)
     stop (.check "line 2194")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :2195
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
@@ -1136,13 +1138,13 @@ def node.HistogramBase.RecordCorrected (outside : Outside) (through : Through) (
     t17 := t16
   let t18 : Bool := t17
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 9766 0)
+    let t19 : Bool ← load Bool (Ptr.to 9770 0)
     if !t19 then
-      store ((Ptr.to 9764 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9765 0)
-      store ((Ptr.to 9764 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9693 0)
-      store ((Ptr.to 9764 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9763 0)
-      store (Ptr.to 9766 0) true
-    node.Assert outside through (Ptr.to 9764 0)
+      store ((Ptr.to 9768 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9769 0)
+      store ((Ptr.to 9768 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9697 0)
+      store ((Ptr.to 9768 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9767 0)
+      store (Ptr.to 9770 0) true
+    node.Assert outside through (Ptr.to 9768 0)
     stop (.check "line 2195")
   let lossless : Ptr ← alloc 1 -- :2196
   store lossless true
@@ -1262,13 +1264,13 @@ def node.HistogramBase.Subtract (outside : Outside) (through : Through) (args : 
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
   let t11 : Bool ← outside.v8.v8_FunctionTemplate_HasInstance t9 t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9771 0)
+    let t12 : Bool ← load Bool (Ptr.to 9775 0)
     if !t12 then
-      store ((Ptr.to 9768 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9769 0)
-      store ((Ptr.to 9768 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9770 0)
-      store ((Ptr.to 9768 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9772 0)
-      store (Ptr.to 9771 0) true
-    node.Assert outside through (Ptr.to 9768 0)
+      store ((Ptr.to 9772 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9773 0)
+      store ((Ptr.to 9772 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9774 0)
+      store ((Ptr.to 9772 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9776 0)
+      store (Ptr.to 9775 0) true
+    node.Assert outside through (Ptr.to 9772 0)
     stop (.check "line 2184")
   let other : Ptr ← alloc 8 -- :2185
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :2186
@@ -1294,13 +1296,13 @@ def node.HistogramBase.Subtract (outside : Outside) (through : Through) (args : 
 def node.HistogramBase.FastRecord (outside : Outside) (through : Through) (receiver : Ptr) (value : Int64) : M Unit := do
   let mut value' : Int64 := value
   if (!(decide (value' ≥ (cast Int64 (0 : Int32))))) then -- :2159
-    let t1 : Bool ← load Bool (Ptr.to 9779 0)
+    let t1 : Bool ← load Bool (Ptr.to 9783 0)
     if !t1 then
-      store ((Ptr.to 9777 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9778 0)
-      store ((Ptr.to 9777 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9675 0)
-      store ((Ptr.to 9777 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9780 0)
-      store (Ptr.to 9779 0) true
-    node.Assert outside through (Ptr.to 9777 0)
+      store ((Ptr.to 9781 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9782 0)
+      store ((Ptr.to 9781 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9679 0)
+      store ((Ptr.to 9781 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9784 0)
+      store (Ptr.to 9783 0) true
+    node.Assert outside through (Ptr.to 9781 0)
     stop (.check "line 2159")
   let histogram : Ptr ← alloc 8 -- :2161
   let t2 : Ptr ← alloc size_of_v8_Local_Value -- :2162

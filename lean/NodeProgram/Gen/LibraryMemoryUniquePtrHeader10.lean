@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
 def std.make_unique_77 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_PrincipalRealm) (make := fun p => Std.made_140 outside through p a0 a1 a2) result
@@ -45,16 +47,16 @@ def std.unique_ptr.unique_ptr_196_21 (through : Through) (this : Ptr) : M Unit :
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do std.default_delete_DigestCache.operatorCall through f a0)⟩) this
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_124 (outside : Outside) (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_ExternalReferenceRegistry) (make := fun p => Std.made_299 outside p) result
+def std.make_unique_128 (outside : Outside) (result : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_ExternalReferenceRegistry) (make := fun p => Std.made_307 outside p) result
 
 /-- `std::unique_ptr::reset`, __memory/unique_ptr.h:296 -/
 def std.unique_ptr.reset_24 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do std.default_delete_DigestCache.operatorCall through f a0)⟩) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_90 (through : Through) (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_SnapshotData) (make := fun p => Std.made_179 through p) result
+def std.make_unique_94 (through : Through) (result : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_SnapshotData) (make := fun p => Std.made_187 through p) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_SnapshotData.operatorCall (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -65,39 +67,39 @@ def std.default_delete_SnapshotData.operatorCall (outside : Outside) (through : 
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_141 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_145 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_SnapshotData.operatorCall outside through f a0)⟩) this
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_100 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_fs_FileHandle_TransferData) (make := fun p => Std.made_214 p a0) result
+def std.make_unique_104 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_fs_FileHandle_TransferData) (make := fun p => Std.made_222 p a0) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_110 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_23) (make := fun p => Std.made_226 through p a0 a1) result
+def std.make_unique_114 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_23) (make := fun p => Std.made_234 through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_109 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_22) (make := fun p => Std.made_225 through p a0 a1) result
+def std.make_unique_113 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_22) (make := fun p => Std.made_233 through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_116 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_25) (make := fun p => Std.made_284 through p a0 a1) result
+def std.make_unique_120 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_25) (make := fun p => Std.made_292 through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_127 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_SocketAddressBlockList_SocketAddressMaskRule) (make := fun p => Std.made_303 p a0 a1) result
+def std.make_unique_131 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_SocketAddressBlockList_SocketAddressMaskRule) (make := fun p => Std.made_311 p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_128 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_SocketAddressBlockList_SocketAddressRangeRule) (make := fun p => Std.made_304 p a0 a1) result
+def std.make_unique_132 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_SocketAddressBlockList_SocketAddressRangeRule) (make := fun p => Std.made_312 p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_130 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_27) (make := fun p => Std.made_313 through p a0 a1) result
+def std.make_unique_134 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_27) (make := fun p => Std.made_321 through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_141 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_36) (make := fun p => Std.made_343 outside through p a0 a1) result
+def std.make_unique_145 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_36) (make := fun p => Std.made_351 outside through p a0 a1) result
 
 end NodeProgram.Gen

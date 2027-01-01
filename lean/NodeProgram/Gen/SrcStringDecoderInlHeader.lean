@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StringDecoder::BufferedBytes`, src/string_decoder-inl.h:14 -/
 def node.StringDecoder.BufferedBytes (this : Ptr) : M UInt32 := do
   let t1 : Ptr ← forward (this +ₚ at_node_StringDecoder_state) (toInt node.StringDecoder.kBufferedBytes) 1 -- :15

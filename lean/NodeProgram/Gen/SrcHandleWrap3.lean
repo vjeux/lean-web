@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HandleWrap::HandleWrap`, src/handle_wrap.cc:121 -/
 def node.HandleWrap.HandleWrap_121 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (handle' : Ptr) (provider : UInt32) : M Unit := do
   let mut env' : Ptr := env
@@ -25,7 +27,7 @@ def node.HandleWrap.HandleWrap_121 (outside : Outside) (through : Through) (this
   v8.Local_Object.Local_360 t1 object
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_20
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
-  store this (Ptr.code 2520)
+  store this (Ptr.code 2553)
   store (this +ₚ at_node_HandleWrap_state) node.HandleWrap.kInitialized
   node.ListNode_HandleWrap.ListNode_50 (this +ₚ at_node_HandleWrap_handle_wrap_queue)
   store (this +ₚ at_node_HandleWrap_handle) handle'2
@@ -37,13 +39,13 @@ def node.HandleWrap.HandleWrap_121 (outside : Outside) (through : Through) (this
   outside.v8.v8_HandleScope_HandleScope scope t5
   let t6 : Bool ← node.Environment.has_run_bootstrapping_code env' -- :130
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 9489 0)
+    let t7 : Bool ← load Bool (Ptr.to 9493 0)
     if !t7 then
-      store ((Ptr.to 9487 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9488 0)
-      store ((Ptr.to 9487 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
-      store ((Ptr.to 9487 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9490 0)
-      store (Ptr.to 9489 0) true
-    node.Assert outside through (Ptr.to 9487 0)
+      store ((Ptr.to 9491 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9492 0)
+      store ((Ptr.to 9491 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2159 0)
+      store ((Ptr.to 9491 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9494 0)
+      store (Ptr.to 9493 0) true
+    node.Assert outside through (Ptr.to 9491 0)
     stop (.check "line 130")
   let t8 : Ptr ← node.Environment.handle_wrap_queue env' -- :131
   node.ListHead.PushBack_3 t8 this

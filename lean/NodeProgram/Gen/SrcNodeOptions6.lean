@@ -31,6 +31,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::options_parser::GetNamespaceOptionsInputType`, src/node_options.cc:2288 :2312 -/
 def node.options_parser.GetNamespaceOptionsInputType.loop_2312 (outside : Outside) (through : Through) (isolate : Ptr) (context : Ptr) (lock : Ptr) (namespace_options : Ptr) (options_metadata : Ptr) (begin3 : Ptr) (end3 : Ptr) : M (Option Unit) := do
   let mut back : Option Unit := none
@@ -69,9 +71,9 @@ def node.options_parser.GetNamespaceOptionsInputType.loop_2306 (outside : Outsid
     let options_metadata : Ptr ← alloc size_of_v8_Local_Object -- :2310
     outside.v8.v8_Object_New_2 options_metadata isolate
     let range3 : Ptr := options_map -- :2312
-    let begin3 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_10
+    let begin3 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
     std.unordered_map.begin_1225 begin3 range3
-    let end3 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_10
+    let end3 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
     std.unordered_map.end__1226 end3 range3
     let loop_2312 : (Option Unit) ← node.options_parser.GetNamespaceOptionsInputType.loop_2312 outside through isolate context lock namespace_options options_metadata begin3 end3 -- :2312
     if let some answer := loop_2312 then
@@ -119,7 +121,7 @@ def node.options_parser.MapNamespaceOptionsAssociations.loop_1993 (result : Ptr)
       break
     let t2 : Ptr ← std.wrap_iter.operatorStar begin2
     let available_namespace : Ptr := t2
-    let t3 : Ptr ← alloc size_of_std_unordered_map_6 -- :1994
+    let t3 : Ptr ← alloc size_of_std_unordered_map_7 -- :1994
     let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     std.basic_string_char_char_traits_allocator.basic_string_1022 t4 available_namespace
     node.options_parser.MapOptionsByNamespace t3 t4
@@ -141,7 +143,7 @@ def node.options_parser.MapNamespaceOptionsAssociations (result : Ptr) : M Unit 
   let end2 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 end2 range2
   node.options_parser.MapNamespaceOptionsAssociations.loop_1993 result begin2 end2 -- :1993
-  std.vector_string_allocator.end_vector_92 available_namespaces -- :1997
+  std.vector_string_allocator.end_vector_94 available_namespaces -- :1997
   return ()
 
 /-- `node::options_parser::GetNamespaceOptionsInputType`, src/node_options.cc:2288 -/
@@ -157,13 +159,13 @@ def node.options_parser.GetNamespaceOptionsInputType (outside : Outside) (throug
   let t4 : Bool ← node.Environment.has_run_bootstrapping_code env -- :2293
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2295
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16248 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16414 0)
     node.THROW_ERR_OPTIONS_BEFORE_BOOTSTRAPPING outside through isolate t5
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :2299
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 16214 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 16380 0)
   let namespaces_metadata : Ptr ← alloc size_of_v8_Local_Map -- :2301
   outside.v8.v8_Map_New namespaces_metadata isolate
-  let namespace_options : Ptr ← alloc size_of_std_unordered_map_9 -- :2304
+  let namespace_options : Ptr ← alloc size_of_std_unordered_map_10 -- :2304
   node.options_parser.MapNamespaceOptionsAssociations namespace_options
   let range2 : Ptr := namespace_options -- :2306
   let begin2 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_20
@@ -208,7 +210,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_17 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1756 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_9 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1299) -- :1756
+  return (Ptr.code 1332) -- :1756
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1756 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_18 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -224,7 +226,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_18 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1756 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_9 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1300) -- :1756
+  return (Ptr.code 1333) -- :1756
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1748 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_19 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -240,7 +242,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_19 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1748 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_10 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1301) -- :1748
+  return (Ptr.code 1334) -- :1748
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1748 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_20 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -256,7 +258,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_20 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1748 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_10 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1302) -- :1748
+  return (Ptr.code 1335) -- :1748
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1719 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_21 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -272,7 +274,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_21 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1719 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_11 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1303) -- :1719
+  return (Ptr.code 1336) -- :1719
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1719 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_22 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -288,7 +290,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_22 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1719 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_11 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1304) -- :1719
+  return (Ptr.code 1337) -- :1719
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1715 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_23 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -304,7 +306,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_23 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1715 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_12 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1305) -- :1715
+  return (Ptr.code 1338) -- :1715
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1715 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_24 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -320,7 +322,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_24 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1715 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_12 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1306) -- :1715
+  return (Ptr.code 1339) -- :1715
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1700 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_25 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -336,7 +338,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_25 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1700 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_13 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1307) -- :1700
+  return (Ptr.code 1340) -- :1700
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1700 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_26 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -352,7 +354,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_26 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1700 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_13 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1308) -- :1700
+  return (Ptr.code 1341) -- :1700
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1697 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_27 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -368,7 +370,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_27 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1697 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_14 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1309) -- :1697
+  return (Ptr.code 1342) -- :1697
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1697 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_28 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -384,7 +386,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_28 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1697 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_14 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1310) -- :1697
+  return (Ptr.code 1343) -- :1697
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1693 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_29 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -400,7 +402,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_29 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1693 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_15 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1311) -- :1693
+  return (Ptr.code 1344) -- :1693
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1693 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_30 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -416,7 +418,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_30 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1693 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_15 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1312) -- :1693
+  return (Ptr.code 1345) -- :1693
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1691 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_31 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -432,7 +434,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_31 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1691 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_16 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1313) -- :1691
+  return (Ptr.code 1346) -- :1691
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1691 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_32 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -448,7 +450,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_32 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1691 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_16 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1314) -- :1691
+  return (Ptr.code 1347) -- :1691
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1689 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_33 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -464,7 +466,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_33 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1689 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_17 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1315) -- :1689
+  return (Ptr.code 1348) -- :1689
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1689 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_34 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -480,7 +482,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_34 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1689 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_17 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1316) -- :1689
+  return (Ptr.code 1349) -- :1689
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1673 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_35 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -496,7 +498,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_35 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1673 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_18 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1317) -- :1673
+  return (Ptr.code 1350) -- :1673
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1673 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_36 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -512,7 +514,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_36 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1673 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_18 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1318) -- :1673
+  return (Ptr.code 1351) -- :1673
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1665 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_37 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -528,7 +530,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_37 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1665 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_19 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1319) -- :1665
+  return (Ptr.code 1352) -- :1665
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1665 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_38 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -544,7 +546,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_38 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1665 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_19 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1320) -- :1665
+  return (Ptr.code 1353) -- :1665
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1661 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_39 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -560,7 +562,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_39 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator void (*)(node::PerProcessOptions *, bool)`, src/node_options.cc:1661 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_20 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1321) -- :1661
+  return (Ptr.code 1354) -- :1661
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator()`, src/node_options.cc:1661 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operatorCall_40 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -576,7 +578,7 @@ def PerProcessOptionsParser.PerProcessOptionsParser.invoke_40 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser::::operator bool (*)(node::PerProcessOptions *)`, src/node_options.cc:1661 -/
 def PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_20 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1322) -- :1661
+  return (Ptr.code 1355) -- :1661
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser`, src/node_options.cc:1638 :1794 -/
 def options_parser.PerProcessOptionsParser.PerProcessOptionsParser_1638.from_1794 (outside : Outside) (through : Through) (this : Ptr) (iop : Ptr) : M Unit := do
@@ -584,165 +586,165 @@ def options_parser.PerProcessOptionsParser.PerProcessOptionsParser_1638.from_179
   let t70 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_4 t69
   let t71 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t72 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_4 t71
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16334 0) (Ptr.to 16335 0) t70 t72 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16500 0) (Ptr.to 16501 0) t70 t72 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t73 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1798
   let t74 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_3 t73
   let t75 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t76 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_3 t75
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16336 0) (Ptr.to 16337 0) t74 t76 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16338 0) (Ptr.to 16339 0) (440 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1804
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16502 0) (Ptr.to 16503 0) t74 t76 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16504 0) (Ptr.to 16505 0) (440 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1804
   let t77 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1811
   let t78 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_2 t77
   let t79 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t80 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_2 t79
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16340 0) (Ptr.to 16341 0) t78 t80 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16342 0) (Ptr.to 16343 0) (472 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1816
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16506 0) (Ptr.to 16507 0) t78 t80 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16508 0) (Ptr.to 16509 0) (472 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1816
   let t81 : Ptr ← alloc 16 -- :1821
-  store t81 (Ptr.code 1323)
+  store t81 (Ptr.code 1356)
   store (t81 +ₚ 8) (0 : Int64)
   options_parser.OptionsParser_PerProcessOptions.Insert through this iop t81
   let t82 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :1823
-  options_parser.OptionsParser_PerProcessOptions.AddOption_135 through this (Ptr.to 16344 0) (Ptr.to 16345 0) t82 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.Implies outside through this (Ptr.to 16344 0) (Ptr.to 16284 0) -- :1827
-  options_parser.OptionsParser_PerProcessOptions.Implies outside through this (Ptr.to 16344 0) (Ptr.to 16346 0) -- :1828
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16347 0) (Ptr.to 16348 0) (184 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1830
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16349 0) (Ptr.to 16350 0) (216 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1835
+  options_parser.OptionsParser_PerProcessOptions.AddOption_135 through this (Ptr.to 16510 0) (Ptr.to 16511 0) t82 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.Implies outside through this (Ptr.to 16510 0) (Ptr.to 16450 0) -- :1827
+  options_parser.OptionsParser_PerProcessOptions.Implies outside through this (Ptr.to 16510 0) (Ptr.to 16512 0) -- :1828
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16513 0) (Ptr.to 16514 0) (184 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1830
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16515 0) (Ptr.to 16516 0) (216 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1835
   let t83 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1838
   let t84 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star t83
   let t85 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t86 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool t85
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16351 0) (Ptr.to 16352 0) t84 t86 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16353 0) (Ptr.to 16354 0) (248 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1846
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16517 0) (Ptr.to 16518 0) t84 t86 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16519 0) (Ptr.to 16520 0) (248 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1846
   return ()
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser`, src/node_options.cc:1638 :1702 -/
 def options_parser.PerProcessOptionsParser.PerProcessOptionsParser_1638.from_1702 (outside : Outside) (through : Through) (this : Ptr) (iop : Ptr) : M Unit := do
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16303 0) (Ptr.to 16304 0) (376 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1702
-  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16305 0) (Ptr.to 16303 0) -- :1707
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16306 0) (Ptr.to 16307 0) (408 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1708
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16469 0) (Ptr.to 16470 0) (376 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1702
+  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16471 0) (Ptr.to 16469 0) -- :1707
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16472 0) (Ptr.to 16473 0) (408 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1708
   let t35 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1713
   let t36 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_12 t35
   let t37 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t38 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_12 t37
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16308 0) (Ptr.to 16309 0) t36 t38 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16474 0) (Ptr.to 16475 0) t36 t38 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t39 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1717
   let t40 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_11 t39
   let t41 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t42 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_11 t41
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16310 0) (Ptr.to 16311 0) t40 t42 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16312 0) (Ptr.to 16313 0) (280 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1722
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16314 0) (Ptr.to 16315 0) (312 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1733
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16316 0) (Ptr.to 16317 0) (344 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1738
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16476 0) (Ptr.to 16477 0) t40 t42 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16478 0) (Ptr.to 16479 0) (280 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1722
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16480 0) (Ptr.to 16481 0) (312 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1733
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16482 0) (Ptr.to 16483 0) (344 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1738
   let t43 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1742
   let t44 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_10 t43
   let t45 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t46 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_10 t45
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16318 0) (Ptr.to 16319 0) t44 t46 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16484 0) (Ptr.to 16485 0) t44 t46 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t47 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1750
   let t48 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_9 t47
   let t49 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t50 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_9 t49
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16320 0) (Ptr.to 16321 0) t48 t50 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16486 0) (Ptr.to 16487 0) t48 t50 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t51 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1761
   let t52 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_8 t51
   let t53 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t54 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_8 t53
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16322 0) (Ptr.to 214 0) t52 t54 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.Implies outside through this (Ptr.to 16318 0) (Ptr.to 16322 0) -- :1762
-  options_parser.OptionsParser_PerProcessOptions.ImpliesNot outside through this (Ptr.to 16320 0) (Ptr.to 16322 0) -- :1763
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16488 0) (Ptr.to 214 0) t52 t54 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.Implies outside through this (Ptr.to 16484 0) (Ptr.to 16488 0) -- :1762
+  options_parser.OptionsParser_PerProcessOptions.ImpliesNot outside through this (Ptr.to 16486 0) (Ptr.to 16488 0) -- :1763
   let t55 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1764
   let t56 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_7 t55
   let t57 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t58 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_7 t57
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16323 0) (Ptr.to 16324 0) t56 t58 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16489 0) (Ptr.to 16490 0) t56 t58 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t59 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1768
   let t60 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_6 t59
   let t61 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t62 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_6 t61
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16325 0) (Ptr.to 16326 0) t60 t62 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16491 0) (Ptr.to 16492 0) t60 t62 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t63 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1773
   let t64 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_5 t63
   let t65 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t66 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_5 t65
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16249 0) (Ptr.to 16327 0) t64 t66 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16328 0) (Ptr.to 214 0) (592 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1777
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16415 0) (Ptr.to 16493 0) t64 t66 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16494 0) (Ptr.to 214 0) (592 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1777
   let t67 : Ptr ← alloc size_of_std_initializer_list_string -- :1781
   let t68 : Ptr ← alloc (2 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t68 (Ptr.to 16328 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t68 +ₚ 32) (Ptr.to 16249 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t68 (Ptr.to 16494 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t68 +ₚ 32) (Ptr.to 16415 0)
   store t67 t68
   store (t67 +ₚ 8) (2 : UInt64)
-  options_parser.OptionsParser_PerProcessOptions.AddAlias_177 this (Ptr.to 16329 0) t67
+  options_parser.OptionsParser_PerProcessOptions.AddAlias_177 this (Ptr.to 16495 0) t67
   std.basic_string_char_char_traits_allocator.end_basic_string (t68 +ₚ 32)
   std.basic_string_char_char_traits_allocator.end_basic_string t68
-  options_parser.OptionsParser_PerProcessOptions.AddOption_70 through this (Ptr.to 16330 0) (Ptr.to 16331 0) (568 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1783
-  options_parser.OptionsParser_PerProcessOptions.AddOption_70 through this (Ptr.to 16332 0) (Ptr.to 16333 0) (576 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1787
+  options_parser.OptionsParser_PerProcessOptions.AddOption_70 through this (Ptr.to 16496 0) (Ptr.to 16497 0) (568 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1783
+  options_parser.OptionsParser_PerProcessOptions.AddOption_70 through this (Ptr.to 16498 0) (Ptr.to 16499 0) (576 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1787
   let from_1794 : Unit ← options_parser.PerProcessOptionsParser.PerProcessOptionsParser_1638.from_1794 outside through this iop -- :1794
   return from_1794
 
 /-- `node::options_parser::PerProcessOptionsParser::PerProcessOptionsParser`, src/node_options.cc:1638 -/
 def options_parser.PerProcessOptionsParser.PerProcessOptionsParser_1638 (outside : Outside) (through : Through) (this : Ptr) (iop : Ptr) : M Unit := do
   options_parser.OptionsParser_PerProcessOptions.OptionsParser_552 this
-  store this (Ptr.code 2865)
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16272 0) (Ptr.to 16273 0) (24 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1640
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16274 0) (Ptr.to 16275 0) (56 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1644
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16276 0) (Ptr.to 16277 0) (88 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1648
+  store this (Ptr.code 2904)
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16438 0) (Ptr.to 16439 0) (24 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1640
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16440 0) (Ptr.to 16441 0) (56 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1644
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16442 0) (Ptr.to 16443 0) (88 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1648
   let t1 : Ptr ← alloc size_of_std_initializer_list_string -- :1653
   let t2 : Ptr ← alloc (2 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t2 (Ptr.to 16274 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ 32) (Ptr.to 16279 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t2 (Ptr.to 16440 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ 32) (Ptr.to 16445 0)
   store t1 t2
   store (t1 +ₚ 8) (2 : UInt64)
-  options_parser.OptionsParser_PerProcessOptions.AddAlias_177 this (Ptr.to 16278 0) t1
+  options_parser.OptionsParser_PerProcessOptions.AddAlias_177 this (Ptr.to 16444 0) t1
   std.basic_string_char_char_traits_allocator.end_basic_string (t2 +ₚ 32)
   std.basic_string_char_char_traits_allocator.end_basic_string t2
-  options_parser.OptionsParser_PerProcessOptions.AddOption_70 through this (Ptr.to 16280 0) (Ptr.to 16281 0) (560 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1655
+  options_parser.OptionsParser_PerProcessOptions.AddOption_70 through this (Ptr.to 16446 0) (Ptr.to 16447 0) (560 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1655
   let t3 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1659
   let t4 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_20 t3
   let t5 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t6 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_20 t5
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16282 0) (Ptr.to 16283 0) t4 t6 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16448 0) (Ptr.to 16449 0) t4 t6 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t7 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1663
   let t8 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_19 t7
   let t9 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t10 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_19 t9
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16284 0) (Ptr.to 214 0) t8 t10 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16285 0) (Ptr.to 16286 0) (120 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1667
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16450 0) (Ptr.to 214 0) t8 t10 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16451 0) (Ptr.to 16452 0) (120 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1667
   let t11 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1671
   let t12 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_18 t11
   let t13 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t14 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_18 t13
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16287 0) (Ptr.to 214 0) t12 t14 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16288 0) (Ptr.to 16289 0) (152 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1675
-  options_parser.OptionsParser_PerProcessOptions.AddOption_102 through this (Ptr.to 16290 0) (Ptr.to 214 0) (512 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1685
-  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16291 0) (Ptr.to 16290 0) -- :1686
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16453 0) (Ptr.to 214 0) t12 t14 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_86 through this (Ptr.to 16454 0) (Ptr.to 16455 0) (152 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1675
+  options_parser.OptionsParser_PerProcessOptions.AddOption_102 through this (Ptr.to 16456 0) (Ptr.to 214 0) (512 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1685
+  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16457 0) (Ptr.to 16456 0) -- :1686
   let t15 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1687
   let t16 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_17 t15
   let t17 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t18 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_17 t17
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16292 0) (Ptr.to 16293 0) t16 t18 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16458 0) (Ptr.to 16459 0) t16 t18 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t19 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1690
   let t20 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_16 t19
   let t21 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t22 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_16 t21
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 10337 0) (Ptr.to 16294 0) t20 t22 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16295 0) (Ptr.to 10337 0) -- :1692
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 10514 0) (Ptr.to 16460 0) t20 t22 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16461 0) (Ptr.to 10514 0) -- :1692
   let t23 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1693
   let t24 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_15 t23
   let t25 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t26 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_15 t25
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16296 0) (Ptr.to 16297 0) t24 t26 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16298 0) (Ptr.to 16296 0) -- :1694
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16462 0) (Ptr.to 16463 0) t24 t26 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddAlias_165 this (Ptr.to 16464 0) (Ptr.to 16462 0) -- :1694
   let t27 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1695
   let t28 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_14 t27
   let t29 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t30 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_14 t29
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16299 0) (Ptr.to 16300 0) t28 t30 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16465 0) (Ptr.to 16466 0) t28 t30 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t31 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser -- :1698
   let t32 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_bool_CallStarCallnode__PerProcessOptions_Star_13 t31
   let t33 : Ptr ← alloc size_of_node_options_parser_PerProcessOptionsParser_PerProcessOptionsParser
   let t34 : Ptr ← PerProcessOptionsParser.PerProcessOptionsParser.operator_void_CallStarCallnode__PerProcessOptions_Star__bool_13 t33
-  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16301 0) (Ptr.to 16302 0) t32 t34 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerProcessOptions.AddOption_34 through this (Ptr.to 16467 0) (Ptr.to 16468 0) t32 t34 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let from_1702 : Unit ← options_parser.PerProcessOptionsParser.PerProcessOptionsParser_1638.from_1702 outside through this iop -- :1702
   return from_1702
 
@@ -760,7 +762,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke (a0 : Ptr) (a1 : Bool
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator void (*)(node::PerIsolateOptions *, bool)`, src/node_options.cc:1626 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool (this : Ptr) : M Ptr := do
-  return (Ptr.code 1324) -- :1626
+  return (Ptr.code 1357) -- :1626
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1626 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_2 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -776,7 +778,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_2 (a0 : Ptr) : M Bool
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator bool (*)(node::PerIsolateOptions *)`, src/node_options.cc:1626 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1325) -- :1626
+  return (Ptr.code 1358) -- :1626
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1618 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_3 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -792,7 +794,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_3 (a0 : Ptr) (a1 : Bo
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator void (*)(node::PerIsolateOptions *, bool)`, src/node_options.cc:1618 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1326) -- :1618
+  return (Ptr.code 1359) -- :1618
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1618 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_4 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -808,7 +810,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_4 (a0 : Ptr) : M Bool
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator bool (*)(node::PerIsolateOptions *)`, src/node_options.cc:1618 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1327) -- :1618
+  return (Ptr.code 1360) -- :1618
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1601 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_5 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -824,7 +826,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_5 (a0 : Ptr) (a1 : Bo
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator void (*)(node::PerIsolateOptions *, bool)`, src/node_options.cc:1601 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1328) -- :1601
+  return (Ptr.code 1361) -- :1601
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1601 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_6 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -840,7 +842,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_6 (a0 : Ptr) : M Bool
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator bool (*)(node::PerIsolateOptions *)`, src/node_options.cc:1601 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1329) -- :1601
+  return (Ptr.code 1362) -- :1601
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1597 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_7 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -856,7 +858,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_7 (a0 : Ptr) (a1 : Bo
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator void (*)(node::PerIsolateOptions *, bool)`, src/node_options.cc:1597 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_4 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1330) -- :1597
+  return (Ptr.code 1363) -- :1597
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1597 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_8 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -872,7 +874,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_8 (a0 : Ptr) : M Bool
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator bool (*)(node::PerIsolateOptions *)`, src/node_options.cc:1597 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_4 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1331) -- :1597
+  return (Ptr.code 1364) -- :1597
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1557 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_9 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -888,7 +890,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_9 (a0 : Ptr) (a1 : Bo
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator void (*)(node::PerIsolateOptions *, bool)`, src/node_options.cc:1557 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_5 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1332) -- :1557
+  return (Ptr.code 1365) -- :1557
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1557 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_10 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -904,7 +906,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_10 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator bool (*)(node::PerIsolateOptions *)`, src/node_options.cc:1557 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_5 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1333) -- :1557
+  return (Ptr.code 1366) -- :1557
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1552 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_11 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -920,7 +922,7 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_11 (a0 : Ptr) (a1 : B
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator void (*)(node::PerIsolateOptions *, bool)`, src/node_options.cc:1552 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_6 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1334) -- :1552
+  return (Ptr.code 1367) -- :1552
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator()`, src/node_options.cc:1552 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operatorCall_12 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -936,81 +938,81 @@ def PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_12 (a0 : Ptr) : M Boo
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser::::operator bool (*)(node::PerIsolateOptions *)`, src/node_options.cc:1552 -/
 def PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_6 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1335) -- :1552
+  return (Ptr.code 1368) -- :1552
 
 /-- `node::options_parser::PerIsolateOptionsParser::PerIsolateOptionsParser`, src/node_options.cc:1547 -/
 def options_parser.PerIsolateOptionsParser.PerIsolateOptionsParser_1547 (outside : Outside) (through : Through) (this : Ptr) (eop : Ptr) : M Unit := do
   options_parser.OptionsParser_PerIsolateOptions.OptionsParser_552 this
-  store this (Ptr.code 2866)
+  store this (Ptr.code 2905)
   let t1 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser -- :1549
   let t2 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_6 t1
   let t3 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser
   let t4 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_6 t3
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16355 0) (Ptr.to 16356 0) t2 t4 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16521 0) (Ptr.to 16522 0) t2 t4 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
   let t5 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser -- :1555
   let t6 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_5 t5
   let t7 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser
   let t8 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_5 t7
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16357 0) (Ptr.to 16358 0) t6 t8 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16523 0) (Ptr.to 16524 0) t6 t8 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t9 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1561
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 10400 0) (Ptr.to 16359 0) t9 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 10577 0) (Ptr.to 16525 0) t9 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t10 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1566
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16360 0) (Ptr.to 16361 0) t10 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16526 0) (Ptr.to 16527 0) t10 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t11 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1570
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16362 0) (Ptr.to 214 0) t11 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16528 0) (Ptr.to 214 0) t11 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t12 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1571
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16363 0) (Ptr.to 214 0) t12 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_86 through this (Ptr.to 16364 0) (Ptr.to 16365 0) (32 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1572
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16529 0) (Ptr.to 214 0) t12 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_86 through this (Ptr.to 16530 0) (Ptr.to 16531 0) (32 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1572
   let t13 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1577
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16366 0) (Ptr.to 214 0) t13 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16532 0) (Ptr.to 214 0) t13 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t14 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1578
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16367 0) (Ptr.to 214 0) t14 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16533 0) (Ptr.to 214 0) t14 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t15 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1579
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16368 0) (Ptr.to 214 0) t15 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16534 0) (Ptr.to 214 0) t15 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t16 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1581
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16369 0) (Ptr.to 214 0) t16 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16535 0) (Ptr.to 214 0) t16 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t17 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1582
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16370 0) (Ptr.to 214 0) t17 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_70 through this (Ptr.to 16259 0) (Ptr.to 214 0) (160 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1583
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16536 0) (Ptr.to 214 0) t17 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_70 through this (Ptr.to 16425 0) (Ptr.to 214 0) (160 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1583
   let t18 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1587
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16371 0) (Ptr.to 16372 0) t18 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16537 0) (Ptr.to 16538 0) t18 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t19 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1591
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16373 0) (Ptr.to 16374 0) t19 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16539 0) (Ptr.to 16540 0) t19 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t20 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser -- :1595
   let t21 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_4 t20
   let t22 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser
   let t23 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_4 t22
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16375 0) (Ptr.to 16376 0) t21 t23 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16541 0) (Ptr.to 16542 0) t21 t23 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t24 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser -- :1599
   let t25 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_3 t24
   let t26 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser
   let t27 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_3 t26
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16377 0) (Ptr.to 16378 0) t25 t27 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_86 through this (Ptr.to 16379 0) (Ptr.to 16380 0) (96 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1603
-  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16379 0) (Ptr.to 16377 0) -- :1608
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16543 0) (Ptr.to 16544 0) t25 t27 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_86 through this (Ptr.to 16545 0) (Ptr.to 16546 0) (96 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1603
+  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16545 0) (Ptr.to 16543 0) -- :1608
   let t28 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1609
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16381 0) (Ptr.to 16382 0) t28 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16547 0) (Ptr.to 16548 0) t28 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t29 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :1614
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_135 through this (Ptr.to 16383 0) (Ptr.to 214 0) t29 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_135 through this (Ptr.to 16549 0) (Ptr.to 214 0) t29 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t30 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser -- :1616
   let t31 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star_2 t30
   let t32 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser
   let t33 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_2 t32
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16384 0) (Ptr.to 214 0) t31 t33 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16550 0) (Ptr.to 214 0) t31 t33 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t34 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1620
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16385 0) (Ptr.to 214 0) t34 node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16384 0) (Ptr.to 16385 0) -- :1621
-  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16385 0) (Ptr.to 16384 0) -- :1622
-  options_parser.OptionsParser_PerIsolateOptions.ImpliesNot outside through this (Ptr.to 16386 0) (Ptr.to 16384 0) -- :1623
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16551 0) (Ptr.to 214 0) t34 node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16550 0) (Ptr.to 16551 0) -- :1621
+  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16551 0) (Ptr.to 16550 0) -- :1622
+  options_parser.OptionsParser_PerIsolateOptions.ImpliesNot outside through this (Ptr.to 16552 0) (Ptr.to 16550 0) -- :1623
   let t35 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser -- :1624
   let t36 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_bool_CallStarCallnode__PerIsolateOptions_Star t35
   let t37 : Ptr ← alloc size_of_node_options_parser_PerIsolateOptionsParser_PerIsolateOptionsParser
   let t38 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool t37
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16387 0) (Ptr.to 16388 0) t36 t38 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_86 through this (Ptr.to 16389 0) (Ptr.to 16390 0) (128 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1628
-  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16389 0) (Ptr.to 16387 0) -- :1633
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16553 0) (Ptr.to 16554 0) t36 t38 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_86 through this (Ptr.to 16555 0) (Ptr.to 16556 0) (128 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :1628
+  options_parser.OptionsParser_PerIsolateOptions.Implies outside through this (Ptr.to 16555 0) (Ptr.to 16553 0) -- :1633
   let t39 : Ptr ← alloc 16 -- :1635
-  store t39 (Ptr.code 1336)
+  store t39 (Ptr.code 1369)
   store (t39 +ₚ 8) (0 : Int64)
   options_parser.OptionsParser_PerIsolateOptions.Insert through this eop t39
 
@@ -1028,7 +1030,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke (a0 : Ptr) (a1 : Bo
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1543 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool (this : Ptr) : M Ptr := do
-  return (Ptr.code 1337) -- :1543
+  return (Ptr.code 1370) -- :1543
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1543 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_2 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1044,7 +1046,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_2 (a0 : Ptr) : M Bo
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1543 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1338) -- :1543
+  return (Ptr.code 1371) -- :1543
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1538 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_3 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1060,7 +1062,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_3 (a0 : Ptr) (a1 : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1538 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1339) -- :1538
+  return (Ptr.code 1372) -- :1538
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1538 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_4 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1076,7 +1078,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_4 (a0 : Ptr) : M Bo
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1538 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1340) -- :1538
+  return (Ptr.code 1373) -- :1538
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1532 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_5 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1092,7 +1094,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_5 (a0 : Ptr) (a1 : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1532 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1341) -- :1532
+  return (Ptr.code 1374) -- :1532
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1532 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_6 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1108,7 +1110,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_6 (a0 : Ptr) : M Bo
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1532 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1342) -- :1532
+  return (Ptr.code 1375) -- :1532
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1524 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_7 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1124,7 +1126,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_7 (a0 : Ptr) (a1 : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1524 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_4 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1343) -- :1524
+  return (Ptr.code 1376) -- :1524
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1524 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_8 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1140,7 +1142,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_8 (a0 : Ptr) : M Bo
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1524 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_4 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1344) -- :1524
+  return (Ptr.code 1377) -- :1524
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1520 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_9 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1156,7 +1158,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_9 (a0 : Ptr) (a1 : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1520 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_5 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1345) -- :1520
+  return (Ptr.code 1378) -- :1520
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1520 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_10 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1172,7 +1174,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_10 (a0 : Ptr) : M B
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1520 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_5 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1346) -- :1520
+  return (Ptr.code 1379) -- :1520
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1516 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_11 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1188,7 +1190,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_11 (a0 : Ptr) (a1 :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1516 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_6 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1347) -- :1516
+  return (Ptr.code 1380) -- :1516
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1516 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_12 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1204,7 +1206,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_12 (a0 : Ptr) : M B
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1516 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_6 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1348) -- :1516
+  return (Ptr.code 1381) -- :1516
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1512 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_13 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1220,7 +1222,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_13 (a0 : Ptr) (a1 :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1512 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_7 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1349) -- :1512
+  return (Ptr.code 1382) -- :1512
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1512 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_14 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1236,7 +1238,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_14 (a0 : Ptr) : M B
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1512 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_7 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1350) -- :1512
+  return (Ptr.code 1383) -- :1512
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1508 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_15 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1252,7 +1254,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_15 (a0 : Ptr) (a1 :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1508 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_8 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1351) -- :1508
+  return (Ptr.code 1384) -- :1508
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1508 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_16 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1268,7 +1270,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_16 (a0 : Ptr) : M B
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1508 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_8 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1352) -- :1508
+  return (Ptr.code 1385) -- :1508
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1496 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_17 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1284,7 +1286,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_17 (a0 : Ptr) (a1 :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1496 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_9 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1353) -- :1496
+  return (Ptr.code 1386) -- :1496
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1496 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_18 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1300,7 +1302,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_18 (a0 : Ptr) : M B
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1496 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_9 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1354) -- :1496
+  return (Ptr.code 1387) -- :1496
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1491 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_19 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1316,7 +1318,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_19 (a0 : Ptr) (a1 :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1491 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_10 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1355) -- :1491
+  return (Ptr.code 1388) -- :1491
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1491 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_20 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1332,7 +1334,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_20 (a0 : Ptr) : M B
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1491 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_10 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1356) -- :1491
+  return (Ptr.code 1389) -- :1491
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1484 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_21 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1348,7 +1350,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_21 (a0 : Ptr) (a1 :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1484 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_11 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1357) -- :1484
+  return (Ptr.code 1390) -- :1484
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1484 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_22 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1364,7 +1366,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_22 (a0 : Ptr) : M B
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1484 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_11 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1358) -- :1484
+  return (Ptr.code 1391) -- :1484
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1468 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_23 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1380,7 +1382,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_23 (a0 : Ptr) (a1 :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1468 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_12 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1359) -- :1468
+  return (Ptr.code 1392) -- :1468
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1468 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_24 (this : Ptr) (opts : Ptr) : M Bool := do

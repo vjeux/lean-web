@@ -12,14 +12,15 @@ import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeHttp2StateHeader2
 import NodeProgram.Gen.SrcNodeLocksHeader
-import NodeProgram.Gen.SrcNodeSqlite
+import NodeProgram.Gen.SrcNodeSqlite2
 import NodeProgram.Gen.SrcNodeBlob2
 import NodeProgram.Gen.SrcNodeSockaddr
 import NodeProgram.Gen.SrcNodeModules2
-import NodeProgram.Gen.SrcNodeSqlite2
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcTimers2
 import NodeProgram.Gen.SrcNodeSnapshotable2
 import NodeProgram.Gen.SrcNodeFile6
+import NodeProgram.Gen.SrcNodeV83
 import NodeProgram.Gen.SrcNodeWorker3
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel4
 import NodeProgram.Gen.SrcEncodingBinding3
@@ -29,7 +30,6 @@ import NodeProgram.Gen.SrcNodeBlob3
 import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeProcessMethods3
 import NodeProgram.Gen.SrcNodeSqlite4
-import NodeProgram.Gen.SrcNodeV83
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -39,6 +39,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::MakeWeakBaseObject`, src/base_object-inl.h:316 -/
 def node.MakeWeakBaseObject (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
@@ -346,11 +348,11 @@ def node.MakeBaseObject_17 (outside : Outside) (through : Through) (result : Ptr
   v8.Local_Object.Local_360 t3 args'
   let t4 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Database_0
   node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_235 t4 args'2
-  let t5 : Ptr ← alloc size_of_std_unique_ptr_142
+  let t5 : Ptr ← alloc size_of_std_unique_ptr_147
   std.unique_ptr.unique_ptr_221_32 through t5 args'3
   sqlite.Statement.Statement_3514 outside through t1 t2 t3 t4 t5
   node.BaseObjectPtrImpl_Statement_0.BaseObjectPtrImpl_193 outside through result t1
-  std.unique_ptr.end_unique_ptr_193 through t5
+  std.unique_ptr.end_unique_ptr_196 through t5
   node.BaseObjectPtrImpl_Database_0.end_BaseObjectPtrImpl outside through t4
   return ()
 

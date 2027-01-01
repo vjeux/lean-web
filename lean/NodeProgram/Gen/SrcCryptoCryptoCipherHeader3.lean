@@ -34,6 +34,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::CipherJob::Initialize`, src/crypto/crypto_cipher.h:191 -/
 def crypto.CipherJob_RSACipherTraits.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -43,8 +45,8 @@ def crypto.CipherJob_RSACipherTraits.Initialize (outside : Outside) (through : T
 
 /-- `node::crypto::CipherJob::~CipherJob`, src/crypto/crypto_cipher.h:155 -/
 def crypto.CipherJob_RSACipherTraits.end_CipherJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2636)
-  store (this +ₚ 72) (Ptr.code 2637)
+  store this (Ptr.code 2669)
+  store (this +ₚ 72) (Ptr.code 2670)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_CipherJob_RSACipherTraits_out) -- :155
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_CipherJob_RSACipherTraits_in)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_CipherJob_RSACipherTraits_key)
@@ -53,8 +55,8 @@ def crypto.CipherJob_RSACipherTraits.end_CipherJob (outside : Outside) (through 
 /-- `node::crypto::CipherJob::MemoryInfo`, src/crypto/crypto_cipher.h:275 -/
 def crypto.CipherJob_RSACipherTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_RSACipherTraits_in) (Ptr.to 3003 0) -- :276
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_RSACipherTraits_out) (Ptr.to 3004 0) -- :277
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_RSACipherTraits_in) (Ptr.to 3007 0) -- :276
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_CipherJob_RSACipherTraits_out) (Ptr.to 3008 0) -- :277
   crypto.CryptoJob_RSACipherTraits.MemoryInfo outside through this tracker' -- :278
 
 /-- `node::crypto::CipherJob::ToResult`, src/crypto/crypto_cipher.h:252 -/
@@ -100,23 +102,23 @@ def crypto.CipherJob_RSACipherTraits.ToResult (outside : Outside) (through : Thr
       return ()
   let t19 : Bool ← api_internal.IndirectHandleBase.IsEmpty result'2 -- :269
   if (!(!t19)) then
-    let t20 : Bool ← load Bool (Ptr.to 5964 0)
+    let t20 : Bool ← load Bool (Ptr.to 5968 0)
     if !t20 then
-      store ((Ptr.to 5963 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3006 0)
-      store ((Ptr.to 5963 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3007 0)
-      store ((Ptr.to 5963 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5965 0)
-      store (Ptr.to 5964 0) true
-    node.Assert outside through (Ptr.to 5963 0)
+      store ((Ptr.to 5967 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3010 0)
+      store ((Ptr.to 5967 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3011 0)
+      store ((Ptr.to 5967 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5969 0)
+      store (Ptr.to 5968 0) true
+    node.Assert outside through (Ptr.to 5967 0)
     stop (.check "line 269")
   let t21 : Bool ← api_internal.IndirectHandleBase.IsEmpty err' -- :270
   if (!(!t21)) then
-    let t22 : Bool ← load Bool (Ptr.to 5967 0)
+    let t22 : Bool ← load Bool (Ptr.to 5971 0)
     if !t22 then
-      store ((Ptr.to 5966 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3011 0)
-      store ((Ptr.to 5966 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3012 0)
-      store ((Ptr.to 5966 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5965 0)
-      store (Ptr.to 5967 0) true
-    node.Assert outside through (Ptr.to 5966 0)
+      store ((Ptr.to 5970 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3015 0)
+      store ((Ptr.to 5970 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3016 0)
+      store ((Ptr.to 5970 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5969 0)
+      store (Ptr.to 5971 0) true
+    node.Assert outside through (Ptr.to 5970 0)
     stop (.check "line 270")
   v8.JustVoid result -- :271
   return ()
@@ -141,13 +143,13 @@ def crypto.CipherJob_RSACipherTraits.DoThreadPoolWork (outside : Outside) (throu
   if t7 then
     let t8 : Int32 := status -- :238
     if t8 == (0 : Int32) then
-      let t9 : Bool ← load Bool (Ptr.to 5969 0) -- :240
+      let t9 : Bool ← load Bool (Ptr.to 5973 0) -- :240
       if !t9 then
-        store ((Ptr.to 5968 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3015 0)
-        store ((Ptr.to 5968 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-        store ((Ptr.to 5968 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5970 0)
-        store (Ptr.to 5969 0) true
-      node.Assert outside through (Ptr.to 5968 0)
+        store ((Ptr.to 5972 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3019 0)
+        store ((Ptr.to 5972 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+        store ((Ptr.to 5972 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5974 0)
+        store (Ptr.to 5973 0) true
+      node.Assert outside through (Ptr.to 5972 0)
       stop (.check "line 240")
     else if t8 == (1 : Int32) then
       crypto.CryptoErrorStore.Insert outside through errors' crypto.NodeCryptoError.INVALID_KEY_TYPE -- :243
@@ -164,8 +166,8 @@ def crypto.CipherJob_RSACipherTraits.CipherJob_201 (outside : Outside) (through 
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   crypto.CryptoJob_RSACipherTraits.CryptoJob_340 outside through this env' t1 node.AsyncWrap.PROVIDER_CIPHERREQUEST mode' params
-  store this (Ptr.code 2636)
-  store (this +ₚ 72) (Ptr.code 2637)
+  store this (Ptr.code 2669)
+  store (this +ₚ 72) (Ptr.code 2670)
   let t2 : Ptr ← crypto.KeyObjectHandle.Data key'
   crypto.KeyObjectData.addRef through (this +ₚ at_crypto_CipherJob_RSACipherTraits_key) t2
   store (this +ₚ at_crypto_CipherJob_RSACipherTraits_cipher_mode) cipher_mode'
@@ -185,7 +187,7 @@ def crypto.CipherJob_RSACipherTraits.New.from_174 (outside : Outside) (through :
   let t25 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 data' -- :175
   if (!t25) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :176
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 3034 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 3038 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let params : Ptr ← alloc size_of_node_crypto_RSACipherConfig -- :178
@@ -210,13 +212,13 @@ def crypto.CipherJob_RSACipherTraits.New (outside : Outside) (through : Through)
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :161
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 5972 0)
+    let t3 : Bool ← load Bool (Ptr.to 5976 0)
     if !t3 then
-      store ((Ptr.to 5971 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3019 0)
-      store ((Ptr.to 5971 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 5971 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5973 0)
-      store (Ptr.to 5972 0) true
-    node.Assert outside through (Ptr.to 5971 0)
+      store ((Ptr.to 5975 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3023 0)
+      store ((Ptr.to 5975 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 5975 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5977 0)
+      store (Ptr.to 5976 0) true
+    node.Assert outside through (Ptr.to 5975 0)
     stop (.check "line 161")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :163
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -227,13 +229,13 @@ def crypto.CipherJob_RSACipherTraits.New (outside : Outside) (through : Through)
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsUint32 t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 5975 0)
+    let t9 : Bool ← load Bool (Ptr.to 5979 0)
     if !t9 then
-      store ((Ptr.to 5974 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3023 0)
-      store ((Ptr.to 5974 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
-      store ((Ptr.to 5974 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5973 0)
-      store (Ptr.to 5975 0) true
-    node.Assert outside through (Ptr.to 5974 0)
+      store ((Ptr.to 5978 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3027 0)
+      store ((Ptr.to 5978 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
+      store ((Ptr.to 5978 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5977 0)
+      store (Ptr.to 5979 0) true
+    node.Assert outside through (Ptr.to 5978 0)
     stop (.check "line 165")
   let t10 : Ptr ← alloc size_of_v8_Local_Uint32 -- :166
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -247,13 +249,13 @@ def crypto.CipherJob_RSACipherTraits.New (outside : Outside) (through : Through)
   let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
   let t16 : Bool ← outside.v8.v8_Value_IsObject t15
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 5977 0)
+    let t17 : Bool ← load Bool (Ptr.to 5981 0)
     if !t17 then
-      store ((Ptr.to 5976 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3027 0)
-      store ((Ptr.to 5976 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
-      store ((Ptr.to 5976 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5973 0)
-      store (Ptr.to 5977 0) true
-    node.Assert outside through (Ptr.to 5976 0)
+      store ((Ptr.to 5980 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3031 0)
+      store ((Ptr.to 5980 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3032 0)
+      store ((Ptr.to 5980 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5977 0)
+      store (Ptr.to 5981 0) true
+    node.Assert outside through (Ptr.to 5980 0)
     stop (.check "line 169")
   let key : Ptr ← alloc 8 -- :170
   let t18 : Ptr ← alloc size_of_v8_Local_Value -- :171
@@ -266,13 +268,13 @@ def crypto.CipherJob_RSACipherTraits.New (outside : Outside) (through : Through)
     return ()
   let t22 : Ptr ← load Ptr key -- :172
   if (!(t22 != Ptr.null)) then
-    let t23 : Bool ← load Bool (Ptr.to 5979 0)
+    let t23 : Bool ← load Bool (Ptr.to 5983 0)
     if !t23 then
-      store ((Ptr.to 5978 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3031 0)
-      store ((Ptr.to 5978 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3032 0)
-      store ((Ptr.to 5978 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5973 0)
-      store (Ptr.to 5979 0) true
-    node.Assert outside through (Ptr.to 5978 0)
+      store ((Ptr.to 5982 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3035 0)
+      store ((Ptr.to 5982 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3036 0)
+      store ((Ptr.to 5982 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5977 0)
+      store (Ptr.to 5983 0) true
+    node.Assert outside through (Ptr.to 5982 0)
     stop (.check "line 172")
   let from_174 : Unit ← crypto.CipherJob_RSACipherTraits.New.from_174 outside through args env mode cipher_mode key -- :174
   return from_174

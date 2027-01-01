@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KmacTraits::AdditionalConfig`, src/crypto/crypto_kmac.cc:52 :95 -/
 def crypto.KmacTraits.AdditionalConfig.from_95 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (mode' : UInt32) (offset' : UInt32) (params' : Ptr) (env : Ptr) (algorithm_name : Ptr) : M Unit := do
   let t51 : Ptr ← alloc size_of_v8_Local_Uint32 -- :95
@@ -45,7 +47,7 @@ def crypto.KmacTraits.AdditionalConfig.from_95 (outside : Outside) (through : Th
   let t57 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 data' -- :98
   if (!t57) then
     let t58 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :99
-    std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 4541 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 4545 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t58
     v8.Nothing_3 result -- :100
     node.Utf8Value.end_Utf8Value algorithm_name
@@ -70,7 +72,7 @@ def crypto.KmacTraits.AdditionalConfig.from_95 (outside : Outside) (through : Th
     let t66 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 signature -- :106
     if (!t66) then
       let t67 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :107
-      std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 4714 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 4718 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t67
       v8.Nothing_3 result -- :108
       node.Utf8Value.end_Utf8Value algorithm_name
@@ -99,7 +101,7 @@ def crypto.KmacTraits.AdditionalConfig.from_69 (outside : Outside) (through : Th
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :73
   std.basic_string_view_char_char_traits.basic_string_view_312 t29 algorithm_str
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 5495 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 5499 0)
   let t31 : Bool ← std.operatorIsIs t29 t30
   if t31 then
     let t32 : Int32 := crypto.KmacVariant.KMAC128 -- :74
@@ -108,19 +110,19 @@ def crypto.KmacTraits.AdditionalConfig.from_69 (outside : Outside) (through : Th
     let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :75
     std.basic_string_view_char_char_traits.basic_string_view_312 t33 algorithm_str
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 5496 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 5500 0)
     let t35 : Bool ← std.operatorIsIs t33 t34
     if t35 then
       let t36 : Int32 := crypto.KmacVariant.KMAC256 -- :76
       store (params' +ₚ at_crypto_KmacConfig_variant) t36
     else
-      let t37 : Bool ← load Bool (Ptr.to 5511 0) -- :78
+      let t37 : Bool ← load Bool (Ptr.to 5515 0) -- :78
       if !t37 then
-        store ((Ptr.to 5509 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5510 0)
-        store ((Ptr.to 5509 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-        store ((Ptr.to 5509 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5501 0)
-        store (Ptr.to 5511 0) true
-      node.Assert outside through (Ptr.to 5509 0)
+        store ((Ptr.to 5513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5514 0)
+        store ((Ptr.to 5513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+        store ((Ptr.to 5513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5505 0)
+        store (Ptr.to 5515 0) true
+      node.Assert outside through (Ptr.to 5513 0)
       stop (.check "line 78")
   let t38 : Ptr ← alloc size_of_v8_Local_Value -- :82
   outside.v8.v8_FunctionCallbackInfo_operatorAt t38 args (cast Int32 (offset' + (cast UInt32 (3 : Int32))))
@@ -134,7 +136,7 @@ def crypto.KmacTraits.AdditionalConfig.from_69 (outside : Outside) (through : Th
     let t42 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 customization -- :84
     if (!t42) then
       let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :85
-      std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 5512 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 5516 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t43
       v8.Nothing_3 result -- :86
       node.Utf8Value.end_Utf8Value algorithm_name
@@ -152,13 +154,13 @@ def crypto.KmacTraits.AdditionalConfig.from_69 (outside : Outside) (through : Th
   let t48 : Ptr ← v8.Local_Value.operatorMinusMore t47
   let t49 : Bool ← outside.v8.v8_Value_IsUint32 t48
   if (!t49) then
-    let t50 : Bool ← load Bool (Ptr.to 5515 0)
+    let t50 : Bool ← load Bool (Ptr.to 5519 0)
     if !t50 then
-      store ((Ptr.to 5513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5514 0)
-      store ((Ptr.to 5513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3173 0)
-      store ((Ptr.to 5513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5501 0)
-      store (Ptr.to 5515 0) true
-    node.Assert outside through (Ptr.to 5513 0)
+      store ((Ptr.to 5517 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5518 0)
+      store ((Ptr.to 5517 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3177 0)
+      store ((Ptr.to 5517 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5505 0)
+      store (Ptr.to 5519 0) true
+    node.Assert outside through (Ptr.to 5517 0)
     stop (.check "line 94")
   let from_95 : Unit ← crypto.KmacTraits.AdditionalConfig.from_95 outside through result args mode' offset' params' env algorithm_name -- :95
   return from_95
@@ -175,13 +177,13 @@ def crypto.KmacTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsUint32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 5500 0)
+    let t5 : Bool ← load Bool (Ptr.to 5504 0)
     if !t5 then
-      store ((Ptr.to 5498 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5499 0)
-      store ((Ptr.to 5498 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2953 0)
-      store ((Ptr.to 5498 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5501 0)
-      store (Ptr.to 5500 0) true
-    node.Assert outside through (Ptr.to 5498 0)
+      store ((Ptr.to 5502 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5503 0)
+      store ((Ptr.to 5502 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2957 0)
+      store ((Ptr.to 5502 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5505 0)
+      store (Ptr.to 5504 0) true
+    node.Assert outside through (Ptr.to 5502 0)
     stop (.check "line 59")
   let t6 : Ptr ← alloc size_of_v8_Local_Uint32 -- :60
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -196,13 +198,13 @@ def crypto.KmacTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsObject t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 5505 0)
+    let t14 : Bool ← load Bool (Ptr.to 5509 0)
     if !t14 then
-      store ((Ptr.to 5502 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5503 0)
-      store ((Ptr.to 5502 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5504 0)
-      store ((Ptr.to 5502 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5501 0)
-      store (Ptr.to 5505 0) true
-    node.Assert outside through (Ptr.to 5502 0)
+      store ((Ptr.to 5506 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5507 0)
+      store ((Ptr.to 5506 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5508 0)
+      store ((Ptr.to 5506 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5505 0)
+      store (Ptr.to 5509 0) true
+    node.Assert outside through (Ptr.to 5506 0)
     stop (.check "line 63")
   let key : Ptr ← alloc 8 -- :64
   let t15 : Ptr ← alloc size_of_v8_Local_Value -- :65
@@ -225,13 +227,13 @@ def crypto.KmacTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t24 : Ptr ← v8.Local_Value.operatorMinusMore t23
   let t25 : Bool ← outside.v8.v8_Value_IsString t24
   if (!t25) then
-    let t26 : Bool ← load Bool (Ptr.to 5508 0)
+    let t26 : Bool ← load Bool (Ptr.to 5512 0)
     if !t26 then
-      store ((Ptr.to 5506 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5507 0)
-      store ((Ptr.to 5506 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5349 0)
-      store ((Ptr.to 5506 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5501 0)
-      store (Ptr.to 5508 0) true
-    node.Assert outside through (Ptr.to 5506 0)
+      store ((Ptr.to 5510 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5511 0)
+      store ((Ptr.to 5510 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5353 0)
+      store ((Ptr.to 5510 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5505 0)
+      store (Ptr.to 5512 0) true
+    node.Assert outside through (Ptr.to 5510 0)
     stop (.check "line 68")
   let from_69 : Unit ← crypto.KmacTraits.AdditionalConfig.from_69 outside through result args mode' offset' params' env -- :69
   return from_69
@@ -240,8 +242,8 @@ def crypto.KmacTraits.AdditionalConfig (outside : Outside) (through : Through) (
 def crypto.KmacConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_KmacConfig_key) Ptr.null -- :46
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KmacConfig_data) (Ptr.to 1693 0) -- :47
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KmacConfig_signature) (Ptr.to 4715 0) -- :48
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KmacConfig_customization) (Ptr.to 5516 0) -- :49
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KmacConfig_data) (Ptr.to 1697 0) -- :47
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KmacConfig_signature) (Ptr.to 4719 0) -- :48
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KmacConfig_customization) (Ptr.to 5520 0) -- :49
 
 end NodeProgram.Gen

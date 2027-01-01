@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::optional::optional`, optional:673 -/
 def std.optional_Entry.optional_673 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Optional.ofNone (Tp := element_ncrypto_X509Name_Entry) this a0
@@ -53,7 +55,7 @@ def std.optional_vector.optional_690_2 (this : Ptr) (a0 : Ptr) : M Unit := do
 
 /-- `std::optional::optional`, optional:690 -/
 def std.optional.optional_690_4 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_node_StartExecutionCallbackInfoWithModule) (make := fun p => Std.made_181 p a0) this a0
+  Std.Optional.ofValue (Tp := element_node_StartExecutionCallbackInfoWithModule) (make := fun p => Std.made_189 p a0) this a0
 
 /-- `std::optional::optional`, optional:673 -/
 def std.optional.optional_673_2 (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -281,7 +283,7 @@ def std.optional_PackageConfig.operator_bool (this : Ptr) : M Bool := do
 
 /-- `std::optional::optional`, optional:690 -/
 def std.optional_PackageConfig.optional_690 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_node_modules_BindingData_PackageConfig) (make := fun p => Std.made_249 p a0) this a0
+  Std.Optional.ofValue (Tp := element_node_modules_BindingData_PackageConfig) (make := fun p => Std.made_257 p a0) this a0
 
 /-- `std::optional::optional`, optional:673 -/
 def std.optional_url_pattern_init.optional_673 (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -289,7 +291,7 @@ def std.optional_url_pattern_init.optional_673 (this : Ptr) (a0 : Ptr) : M Unit 
 
 /-- `std::optional::optional`, optional:690 -/
 def std.optional_url_pattern_init.optional_690 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_ada_url_pattern_init) (make := fun p => Std.made_325 p a0) this a0
+  Std.Optional.ofValue (Tp := element_ada_url_pattern_init) (make := fun p => Std.made_333 p a0) this a0
 
 /-- `std::__optional_storage_base::has_value`, optional:360 -/
 def std.optional_storage_base_url_pattern_init_0.has_value (this : Ptr) : M Bool := do
@@ -325,6 +327,6 @@ def std.optional_vector.optional_673_4 (this : Ptr) (a0 : Ptr) : M Unit := do
 
 /-- `std::optional::optional`, optional:690 -/
 def std.optional_vector.optional_690_4 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_std_vector_optional_allocator) (make := fun p => Std.made_328 p a0) this a0
+  Std.Optional.ofValue (Tp := element_std_vector_optional_allocator) (make := fun p => Std.made_336 p a0) this a0
 
 end NodeProgram.Gen

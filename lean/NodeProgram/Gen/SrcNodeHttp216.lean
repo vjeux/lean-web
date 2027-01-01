@@ -15,6 +15,7 @@ import NodeProgram.Gen.SrcNodeHttp22
 import NodeProgram.Gen.SrcAsyncWrap9
 import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeHttp215
+import NodeProgram.Gen.SrcDebugUtilsInlHeader23
 import NodeProgram.Gen.SrcDebugUtilsInlHeader24
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -25,6 +26,22 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
+
+/-- `node::http2::Http2Session::OnNghttpError`, src/node_http2.cc:1572 -/
+def http2.Http2Session.OnNghttpError (outside : Outside) (through : Through) (handle' : Ptr) (lib_error_code : Int32) (message : Ptr) (len : UInt64) (user_data : Ptr) : M Int32 := do
+  let mut handle'2 : Ptr := handle'
+  let mut lib_error_code' : Int32 := lib_error_code
+  let at_message : Ptr ← alloc 8
+  store at_message message
+  let mut len' : UInt64 := len
+  let mut user_data' : Ptr := user_data
+  let mut session : Ptr := user_data' -- :1579
+  node.Debug_58 outside through session (Ptr.to 15321 0) at_message -- :1580
+  if (lib_error_code' == k.NGHTTP2_ERR_SETTINGS_EXPECTED) then -- :1581
+    http2.Http2Session.OnNghttpError.part_1582 outside through session -- :1582
+  return (0 : Int32) -- :1590
 
 /-- `node::http2::Http2Session::OnDataChunkReceived`, src/node_http2.cc:1454 -/
 def http2.Http2Session.OnDataChunkReceived (outside : Outside) (through : Through) (handle' : Ptr) (flags : UInt8) (id' : Int32) (data' : Ptr) (len : UInt64) (user_data : Ptr) : M Int32 := do
@@ -38,7 +55,7 @@ def http2.Http2Session.OnDataChunkReceived (outside : Outside) (through : Throug
   store at_len len
   let mut user_data' : Ptr := user_data
   let mut session : Ptr := user_data' -- :1460
-  node.Debug_52 outside through session (Ptr.to 15156 0) at_id at_len at_flags -- :1461
+  node.Debug_59 outside through session (Ptr.to 15322 0) at_id at_len at_flags -- :1461
   let t1 : Ptr ← node.BaseObject.env session -- :1463
   let mut env : Ptr := t1
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :1464
@@ -52,13 +69,13 @@ def http2.Http2Session.OnDataChunkReceived (outside : Outside) (through : Throug
   let t5 : UInt64 ← load UInt64 at_len -- :1474
   let t6 : Int32 ← outside.nghttp2.nghttp2_session_consume_connection handle'2 t5
   if (!(t6 == (0 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 15160 0)
+    let t7 : Bool ← load Bool (Ptr.to 15326 0)
     if !t7 then
-      store ((Ptr.to 15157 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15158 0)
-      store ((Ptr.to 15157 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15159 0)
-      store ((Ptr.to 15157 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15161 0)
-      store (Ptr.to 15160 0) true
-    node.Assert outside through (Ptr.to 15157 0)
+      store ((Ptr.to 15323 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15324 0)
+      store ((Ptr.to 15323 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15325 0)
+      store ((Ptr.to 15323 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15327 0)
+      store (Ptr.to 15326 0) true
+    node.Assert outside through (Ptr.to 15323 0)
     stop (.check "line 1474")
   let stream : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Http2Stream_0 -- :1475
   let t8 : Int32 ← load Int32 at_id
@@ -108,7 +125,7 @@ def http2.Http2Session.OnStreamClose (outside : Outside) (through : Through) (ha
   let t3 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t3 context
   Context.Scope.Scope_423 outside context_scope t3
-  node.Debug_53 outside through session (Ptr.to 15163 0) at_id at_code -- :1406
+  node.Debug_60 outside through session (Ptr.to 15329 0) at_id at_code -- :1406
   let stream : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Http2Stream_0 -- :1407
   let t4 : Int32 ← load Int32 at_id
   http2.Http2Session.FindStream outside through stream session t4
@@ -147,7 +164,7 @@ def http2.Http2Session.OnFrameNotSent (outside : Outside) (through : Through) (h
   let mut session : Ptr := user_data' -- :1325
   let t1 : Ptr ← node.BaseObject.env session -- :1326
   let mut env : Ptr := t1
-  node.Debug_54 outside through session (Ptr.to 15165 0) ((frame' +ₚ at_nghttp2_frame_hd) +ₚ at_nghttp2_frame_hd_type) at_error_code -- :1327
+  node.Debug_61 outside through session (Ptr.to 15331 0) ((frame' +ₚ at_nghttp2_frame_hd) +ₚ at_nghttp2_frame_hd_type) at_error_code -- :1327
   let t2 : Int32 ← load Int32 at_error_code -- :1330
   let mut t4 : Bool := (t2 == k.NGHTTP2_ERR_SESSION_CLOSING)
   if !t4 then
@@ -210,13 +227,13 @@ def http2.Http2Session.OnInvalidFrame (outside : Outside) (through : Through) (h
   let t1 : Ptr ← node.AliasedStruct_SessionJSFields.operatorMinusMore_51 (session +ₚ at_http2_Http2Session_js_fields)
   let t2 : UInt32 ← load UInt32 (t1 +ₚ at_http2_SessionJSFields_max_invalid_frames)
   store max_invalid_frames t2
-  node.Debug_55 outside through session (Ptr.to 15171 0) (session +ₚ at_http2_Http2Session_invalid_frame_count) max_invalid_frames at_lib_error_code -- :1237
+  node.Debug_62 outside through session (Ptr.to 15337 0) (session +ₚ at_http2_Http2Session_invalid_frame_count) max_invalid_frames at_lib_error_code -- :1237
   let t3 : UInt32 ← load UInt32 (session +ₚ at_http2_Http2Session_invalid_frame_count) -- :1242
   let t4 : UInt32 := (t3 + (1 : UInt32))
   store (session +ₚ at_http2_Http2Session_invalid_frame_count) t4
   let t5 : UInt32 ← load UInt32 max_invalid_frames
   if (decide (t3 > t5)) then
-    let t6 : Ptr := (Ptr.to 15137 0) -- :1243
+    let t6 : Ptr := (Ptr.to 15303 0) -- :1243
     store (session +ₚ at_http2_Http2Session_custom_recv_error_code) t6
     return (1 : Int32) -- :1244
   let t7 : Int32 ← load Int32 at_lib_error_code -- :1264
@@ -249,7 +266,7 @@ def http2.Http2Session.OnFrameReceive (outside : Outside) (through : Through) (h
   let t1 : UInt32 ← load UInt32 ((session +ₚ at_http2_Http2Session_statistics) +ₚ at_Http2Session_Statistics_frame_count) -- :1188
   let t2 : UInt32 := (t1 + (1 : UInt32))
   store ((session +ₚ at_http2_Http2Session_statistics) +ₚ at_Http2Session_Statistics_frame_count) t2
-  node.Debug_56 outside through session (Ptr.to 15172 0) ((frame' +ₚ at_nghttp2_frame_hd) +ₚ at_nghttp2_frame_hd_type) -- :1189
+  node.Debug_63 outside through session (Ptr.to 15338 0) ((frame' +ₚ at_nghttp2_frame_hd) +ₚ at_nghttp2_frame_hd_type) -- :1189
   let t3 : UInt8 ← load UInt8 ((frame' +ₚ at_nghttp2_frame_hd) +ₚ at_nghttp2_frame_hd_type) -- :1191
   let t4 : Int32 := (cast Int32 t3)
   if t4 == (0 : Int32) then

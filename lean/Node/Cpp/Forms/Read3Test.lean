@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.Read3Test
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- How many bytes a `sample::Sg` has. -/
 @[simp] abbrev size_of_sample_Sg : Nat := 4
 

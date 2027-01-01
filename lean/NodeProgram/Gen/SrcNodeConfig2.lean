@@ -14,9 +14,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_config`, src/node_config.cc:111 -/
 def register_config : M Unit := do
-  node.node_module_register (Ptr.to 11450 0) -- :111
+  node.node_module_register (Ptr.to 11626 0) -- :111
 
 /-- `node::GetDefaultLocale`, src/node_config.cc:24 -/
 def node.GetDefaultLocale (outside : Outside) (through : Through) (args : Ptr) : M Unit := do

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::kExternalPointerTypeTagDefault`, deps/v8/include/v8-external.h:23 -/
 def v8.kExternalPointerTypeTagDefault : M UInt16 := do
   return (cast UInt16 (0 : Int32))

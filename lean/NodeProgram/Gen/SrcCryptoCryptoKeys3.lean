@@ -47,11 +47,13 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KeyObjectData::KeyObjectData`, src/crypto/crypto_keys.cc:1056 -/
 def crypto.KeyObjectData.KeyObjectData_1056 (through : Through) (this : Ptr) (type' : UInt32) (pkey : Ptr) : M Unit := do
   let mut type'2 : UInt32 := type'
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2525)
+  store this (Ptr.code 2558)
   store (this +ₚ at_crypto_KeyObjectData_key_type) type'2
   std.make_shared through (this +ₚ at_crypto_KeyObjectData_data) pkey
 
@@ -60,13 +62,13 @@ def crypto.KeyObjectData.CreateAsymmetric (outside : Outside) (through : Through
   let mut key_type' : UInt32 := key_type
   let t1 : Bool ← ncrypto.EVPKeyPointer.operator_bool pkey -- :1080
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 5294 0)
+    let t2 : Bool ← load Bool (Ptr.to 5298 0)
     if !t2 then
-      store ((Ptr.to 5291 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5292 0)
-      store ((Ptr.to 5291 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5293 0)
-      store ((Ptr.to 5291 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5295 0)
-      store (Ptr.to 5294 0) true
-    node.Assert outside through (Ptr.to 5291 0)
+      store ((Ptr.to 5295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5296 0)
+      store ((Ptr.to 5295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5297 0)
+      store ((Ptr.to 5295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5299 0)
+      store (Ptr.to 5298 0) true
+    node.Assert outside through (Ptr.to 5295 0)
     stop (.check "line 1080")
   crypto.KeyObjectData.KeyObjectData_1056 through result key_type' pkey -- :1081
   return ()
@@ -80,7 +82,7 @@ def crypto.unnamed.ValidateRawKeyImportFormat (outside : Outside) (through : Thr
   let mut format'2 : Int32 := format'
   if (algorithm' == Ptr.null) then -- :381
     let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :382
-    std.basic_string_view_char_char_traits.basic_string_view_351 t1 (Ptr.to 5392 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t1 (Ptr.to 5396 0)
     node.THROW_ERR_INVALID_ARG_VALUE_7 outside through env' t1 at_key_type_name
     return () -- :384
   let t2 : Bool ← ncrypto.KeyAlgorithm.isPqc algorithm' -- :386
@@ -91,7 +93,7 @@ def crypto.unnamed.ValidateRawKeyImportFormat (outside : Outside) (through : Thr
   let t5 : Bool := t4
   if t5 then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :387
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5393 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5397 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env' t6
     return () -- :388
   let t7 : UInt64 ← ncrypto.KeyAlgorithm.seedSize algorithm' -- :391
@@ -226,7 +228,7 @@ def node.crypto.ImportRawKeyFromArgs (outside : Outside) (through : Through) (re
   let t8 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 key_data -- :723
   if (!t8) then
     let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :724
-    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 5303 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 5307 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t9
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :725
     return ()
@@ -235,13 +237,13 @@ def node.crypto.ImportRawKeyFromArgs (outside : Outside) (through : Through) (re
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsString t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 5350 0)
+    let t13 : Bool ← load Bool (Ptr.to 5354 0)
     if !t13 then
-      store ((Ptr.to 5347 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5348 0)
-      store ((Ptr.to 5347 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5349 0)
-      store ((Ptr.to 5347 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5351 0)
-      store (Ptr.to 5350 0) true
-    node.Assert outside through (Ptr.to 5347 0)
+      store ((Ptr.to 5351 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5352 0)
+      store ((Ptr.to 5351 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5353 0)
+      store ((Ptr.to 5351 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5355 0)
+      store (Ptr.to 5354 0) true
+    node.Assert outside through (Ptr.to 5351 0)
     stop (.check "line 728")
   let key_type_name : Ptr ← alloc size_of_node_Utf8Value -- :729
   let t14 : Ptr ← node.Environment.isolate env
@@ -303,26 +305,26 @@ def crypto.NativeCryptoKey.CreateCryptoKeyClass (outside : Outside) (through : T
   let mut isolate : Ptr := t2
   let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1914
   if (!(t3 == (1 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 5044 0)
+    let t4 : Bool ← load Bool (Ptr.to 5048 0)
     if !t4 then
-      store ((Ptr.to 5042 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5043 0)
-      store ((Ptr.to 5042 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 5042 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5045 0)
-      store (Ptr.to 5044 0) true
-    node.Assert outside through (Ptr.to 5042 0)
+      store ((Ptr.to 5046 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5047 0)
+      store ((Ptr.to 5046 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 5046 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5049 0)
+      store (Ptr.to 5048 0) true
+    node.Assert outside through (Ptr.to 5046 0)
     stop (.check "line 1914")
   let callback : Ptr ← alloc size_of_v8_Local_Value -- :1915
   outside.v8.v8_FunctionCallbackInfo_operatorAt callback args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore callback -- :1916
   let t6 : Bool ← outside.v8.v8_Value_IsFunction t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 5049 0)
+    let t7 : Bool ← load Bool (Ptr.to 5053 0)
     if !t7 then
-      store ((Ptr.to 5046 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5047 0)
-      store ((Ptr.to 5046 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5048 0)
-      store ((Ptr.to 5046 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5045 0)
-      store (Ptr.to 5049 0) true
-    node.Assert outside through (Ptr.to 5046 0)
+      store ((Ptr.to 5050 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5051 0)
+      store ((Ptr.to 5050 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5052 0)
+      store ((Ptr.to 5050 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5049 0)
+      store (Ptr.to 5053 0) true
+    node.Assert outside through (Ptr.to 5050 0)
     stop (.check "line 1916")
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1918
   node.Environment.crypto_cryptokey_constructor_template t' env
@@ -366,13 +368,13 @@ def crypto.NativeCryptoKey.IsCryptoKey (outside : Outside) (through : Through) (
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1820
   if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 5103 0)
+    let t3 : Bool ← load Bool (Ptr.to 5107 0)
     if !t3 then
-      store ((Ptr.to 5101 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5102 0)
-      store ((Ptr.to 5101 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 5101 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5104 0)
-      store (Ptr.to 5103 0) true
-    node.Assert outside through (Ptr.to 5101 0)
+      store ((Ptr.to 5105 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5106 0)
+      store ((Ptr.to 5105 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 5105 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5108 0)
+      store (Ptr.to 5107 0) true
+    node.Assert outside through (Ptr.to 5105 0)
     stop (.check "line 1820")
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1821
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
@@ -436,13 +438,13 @@ def NativeKeyObject.KeyObjectTransferData.Deserialize (outside : Outside) (throu
     node.Environment.crypto_key_object_private_constructor through t20 env'
     let t21 : Ptr ← v8.Local_Function.operatorIs_360_2 key_ctor t20
   else
-    let t22 : Bool ← load Bool (Ptr.to 5110 0) -- :1767
+    let t22 : Bool ← load Bool (Ptr.to 5114 0) -- :1767
     if !t22 then
-      store ((Ptr.to 5108 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5109 0)
-      store ((Ptr.to 5108 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 5108 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5111 0)
-      store (Ptr.to 5110 0) true
-    node.Assert outside through (Ptr.to 5108 0)
+      store ((Ptr.to 5112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5113 0)
+      store ((Ptr.to 5112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 5112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5115 0)
+      store (Ptr.to 5114 0) true
+    node.Assert outside through (Ptr.to 5112 0)
     stop (.check "line 1767")
   let key : Ptr ← alloc size_of_v8_Local_Value -- :1770
   v8.Local_Value.Local_371 key
@@ -485,20 +487,20 @@ def crypto.NativeKeyObject.GetSlots (outside : Outside) (through : Through) (arg
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1714
   if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 5114 0)
+    let t3 : Bool ← load Bool (Ptr.to 5118 0)
     if !t3 then
-      store ((Ptr.to 5112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5113 0)
-      store ((Ptr.to 5112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 5112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5115 0)
-      store (Ptr.to 5114 0) true
-    node.Assert outside through (Ptr.to 5112 0)
+      store ((Ptr.to 5116 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5117 0)
+      store ((Ptr.to 5116 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 5116 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5119 0)
+      store (Ptr.to 5118 0) true
+    node.Assert outside through (Ptr.to 5116 0)
     stop (.check "line 1714")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :1715
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Bool ← crypto.NativeKeyObject.HasInstance outside env t4
   if (!t5) then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1716
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5116 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5120 0)
     node.THROW_ERR_INVALID_THIS outside through env t6
     return () -- :1717
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :1720
@@ -510,13 +512,13 @@ def crypto.NativeKeyObject.GetSlots (outside : Outside) (through : Through) (arg
   let t10 : Ptr ← node.BaseObject.Unwrap_2 outside t7
   let mut native : Ptr := t10
   if (!(native != Ptr.null)) then -- :1721
-    let t11 : Bool ← load Bool (Ptr.to 5119 0)
+    let t11 : Bool ← load Bool (Ptr.to 5123 0)
     if !t11 then
-      store ((Ptr.to 5117 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5118 0)
-      store ((Ptr.to 5117 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5036 0)
-      store ((Ptr.to 5117 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5115 0)
-      store (Ptr.to 5119 0) true
-    node.Assert outside through (Ptr.to 5117 0)
+      store ((Ptr.to 5121 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5122 0)
+      store ((Ptr.to 5121 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5040 0)
+      store ((Ptr.to 5121 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5119 0)
+      store (Ptr.to 5123 0) true
+    node.Assert outside through (Ptr.to 5121 0)
     stop (.check "line 1721")
   let handle' : Ptr ← alloc size_of_v8_Local_Object -- :1723
   v8.Local_Object.Local_371 handle'
@@ -608,26 +610,26 @@ def crypto.NativeKeyObject.CreateNativeKeyObjectClass (outside : Outside) (throu
   let mut isolate : Ptr := t2
   let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1676
   if (!(t3 == (1 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 5122 0)
+    let t4 : Bool ← load Bool (Ptr.to 5126 0)
     if !t4 then
-      store ((Ptr.to 5120 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5121 0)
-      store ((Ptr.to 5120 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 5120 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5123 0)
-      store (Ptr.to 5122 0) true
-    node.Assert outside through (Ptr.to 5120 0)
+      store ((Ptr.to 5124 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5125 0)
+      store ((Ptr.to 5124 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 5124 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5127 0)
+      store (Ptr.to 5126 0) true
+    node.Assert outside through (Ptr.to 5124 0)
     stop (.check "line 1676")
   let callback : Ptr ← alloc size_of_v8_Local_Value -- :1677
   outside.v8.v8_FunctionCallbackInfo_operatorAt callback args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore callback -- :1678
   let t6 : Bool ← outside.v8.v8_Value_IsFunction t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 5126 0)
+    let t7 : Bool ← load Bool (Ptr.to 5130 0)
     if !t7 then
-      store ((Ptr.to 5124 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5125 0)
-      store ((Ptr.to 5124 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5048 0)
-      store ((Ptr.to 5124 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5123 0)
-      store (Ptr.to 5126 0) true
-    node.Assert outside through (Ptr.to 5124 0)
+      store ((Ptr.to 5128 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5129 0)
+      store ((Ptr.to 5128 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5052 0)
+      store ((Ptr.to 5128 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5127 0)
+      store (Ptr.to 5130 0) true
+    node.Assert outside through (Ptr.to 5128 0)
     stop (.check "line 1678")
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1680
   node.Environment.crypto_key_object_constructor_template t' env
@@ -671,25 +673,25 @@ def crypto.NativeKeyObject.New (outside : Outside) (through : Through) (args : P
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1664
   if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 5129 0)
+    let t3 : Bool ← load Bool (Ptr.to 5133 0)
     if !t3 then
-      store ((Ptr.to 5127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5128 0)
-      store ((Ptr.to 5127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 5127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5130 0)
-      store (Ptr.to 5129 0) true
-    node.Assert outside through (Ptr.to 5127 0)
+      store ((Ptr.to 5131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5132 0)
+      store ((Ptr.to 5131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 5131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5134 0)
+      store (Ptr.to 5133 0) true
+    node.Assert outside through (Ptr.to 5131 0)
     stop (.check "line 1664")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :1665
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Bool ← crypto.KeyObjectHandle.HasInstance outside env t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 5133 0)
+    let t6 : Bool ← load Bool (Ptr.to 5137 0)
     if !t6 then
-      store ((Ptr.to 5131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5132 0)
-      store ((Ptr.to 5131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5065 0)
-      store ((Ptr.to 5131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5130 0)
-      store (Ptr.to 5133 0) true
-    node.Assert outside through (Ptr.to 5131 0)
+      store ((Ptr.to 5135 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5136 0)
+      store ((Ptr.to 5135 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5069 0)
+      store ((Ptr.to 5135 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5134 0)
+      store (Ptr.to 5137 0) true
+    node.Assert outside through (Ptr.to 5135 0)
     stop (.check "line 1665")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :1666
   let t8 : Ptr ← alloc size_of_v8_Local_Object
@@ -700,13 +702,13 @@ def crypto.NativeKeyObject.New (outside : Outside) (through : Through) (args : P
   let t10 : Ptr ← node.BaseObject.Unwrap_3 outside t7
   let mut handle' : Ptr := t10
   if (!(handle' != Ptr.null)) then -- :1667
-    let t11 : Bool ← load Bool (Ptr.to 5136 0)
+    let t11 : Bool ← load Bool (Ptr.to 5140 0)
     if !t11 then
-      store ((Ptr.to 5134 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5135 0)
-      store ((Ptr.to 5134 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5069 0)
-      store ((Ptr.to 5134 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5130 0)
-      store (Ptr.to 5136 0) true
-    node.Assert outside through (Ptr.to 5134 0)
+      store ((Ptr.to 5138 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5139 0)
+      store ((Ptr.to 5138 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5073 0)
+      store ((Ptr.to 5138 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5134 0)
+      store (Ptr.to 5140 0) true
+    node.Assert outside through (Ptr.to 5138 0)
     stop (.check "line 1667")
   let t12 : Ptr ← alloc size_of_node_crypto_NativeKeyObject -- :1668
   let t13 : Ptr ← alloc size_of_v8_Local_Object
@@ -720,13 +722,13 @@ def crypto.NativeKeyObject.IsKeyObject (outside : Outside) (through : Through) (
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1658
   if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 5139 0)
+    let t3 : Bool ← load Bool (Ptr.to 5143 0)
     if !t3 then
-      store ((Ptr.to 5137 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5138 0)
-      store ((Ptr.to 5137 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 5137 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5140 0)
-      store (Ptr.to 5139 0) true
-    node.Assert outside through (Ptr.to 5137 0)
+      store ((Ptr.to 5141 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5142 0)
+      store ((Ptr.to 5141 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 5141 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5144 0)
+      store (Ptr.to 5143 0) true
+    node.Assert outside through (Ptr.to 5141 0)
     stop (.check "line 1658")
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1659
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
@@ -755,13 +757,13 @@ def crypto.KeyObjectHandle.ExportECPrivatePkcs8 (outside : Outside) (through : T
   let data' : Ptr := t8
   let t9 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through data' -- :1582
   if (!((cast Int32 t9) == (cast Int32 node.crypto.kKeyTypePrivate))) then
-    let t10 : Bool ← load Bool (Ptr.to 5161 0)
+    let t10 : Bool ← load Bool (Ptr.to 5165 0)
     if !t10 then
-      store ((Ptr.to 5159 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5160 0)
-      store ((Ptr.to 5159 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5155 0)
-      store ((Ptr.to 5159 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5162 0)
-      store (Ptr.to 5161 0) true
-    node.Assert outside through (Ptr.to 5159 0)
+      store ((Ptr.to 5163 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5164 0)
+      store ((Ptr.to 5163 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5159 0)
+      store ((Ptr.to 5163 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5166 0)
+      store (Ptr.to 5165 0) true
+    node.Assert outside through (Ptr.to 5163 0)
     stop (.check "line 1582")
   let encoded : Ptr ← alloc size_of_ncrypto_BIOPointer -- :1583
   let t11 : Ptr ← crypto.KeyObjectData.GetAsymmetricKey outside through data'
@@ -769,7 +771,7 @@ def crypto.KeyObjectHandle.ExportECPrivatePkcs8 (outside : Outside) (through : T
   let t12 : Bool ← ncrypto.BIOPointer.operator_bool encoded -- :1584
   if (!t12) then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1585
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 5163 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 5167 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t13
     ncrypto.BIOPointer.end_BIOPointer through encoded
     return ()
@@ -808,13 +810,13 @@ def crypto.KeyObjectHandle.ExportECPrivateRaw (outside : Outside) (through : Thr
   let data' : Ptr := t8
   let t9 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through data' -- :1559
   if (!((cast Int32 t9) == (cast Int32 node.crypto.kKeyTypePrivate))) then
-    let t10 : Bool ← load Bool (Ptr.to 5166 0)
+    let t10 : Bool ← load Bool (Ptr.to 5170 0)
     if !t10 then
-      store ((Ptr.to 5164 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5165 0)
-      store ((Ptr.to 5164 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5155 0)
-      store ((Ptr.to 5164 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5167 0)
-      store (Ptr.to 5166 0) true
-    node.Assert outside through (Ptr.to 5164 0)
+      store ((Ptr.to 5168 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5169 0)
+      store ((Ptr.to 5168 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5159 0)
+      store ((Ptr.to 5168 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5171 0)
+      store (Ptr.to 5170 0) true
+    node.Assert outside through (Ptr.to 5168 0)
     stop (.check "line 1559")
   let t11 : Ptr ← crypto.KeyObjectData.GetAsymmetricKey outside through data' -- :1561
   let m_pkey : Ptr := t11
@@ -827,7 +829,7 @@ def crypto.KeyObjectHandle.ExportECPrivateRaw (outside : Outside) (through : Thr
   let t13 : Bool ← ncrypto.DataPointer.operator_bool buf -- :1567
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1568
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 5163 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 5167 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t14
     ncrypto.DataPointer.end_DataPointer outside buf
     return ()
@@ -865,13 +867,13 @@ def crypto.KeyObjectHandle.RawPrivateKey (outside : Outside) (through : Through)
   let data' : Ptr := t8
   let t9 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through data' -- :1494
   if (!((cast Int32 t9) == (cast Int32 node.crypto.kKeyTypePrivate))) then
-    let t10 : Bool ← load Bool (Ptr.to 5179 0)
+    let t10 : Bool ← load Bool (Ptr.to 5183 0)
     if !t10 then
-      store ((Ptr.to 5177 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5178 0)
-      store ((Ptr.to 5177 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5155 0)
-      store ((Ptr.to 5177 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5180 0)
-      store (Ptr.to 5179 0) true
-    node.Assert outside through (Ptr.to 5177 0)
+      store ((Ptr.to 5181 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5182 0)
+      store ((Ptr.to 5181 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5159 0)
+      store ((Ptr.to 5181 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5184 0)
+      store (Ptr.to 5183 0) true
+    node.Assert outside through (Ptr.to 5181 0)
     stop (.check "line 1494")
   let t11 : Ptr ← crypto.KeyObjectData.GetAsymmetricKey outside through data' -- :1496
   let pkey : Ptr := t11
@@ -885,7 +887,7 @@ def crypto.KeyObjectHandle.RawPrivateKey (outside : Outside) (through : Through)
   let t13 : Bool ← ncrypto.DataPointer.operator_bool raw_data -- :1504
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1505
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 5181 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 5185 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t14
     ncrypto.DataPointer.end_DataPointer outside raw_data
     return ()
@@ -933,13 +935,13 @@ def crypto.KeyObjectHandle.CheckEcKeyData_1375 (outside : Outside) (through : Th
   ncrypto.EVPKeyPointer.newCtx outside through ctx key
   let t2 : Bool ← ncrypto.EVPKeyCtxPointer.operator_bool ctx -- :1380
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 5201 0)
+    let t3 : Bool ← load Bool (Ptr.to 5205 0)
     if !t3 then
-      store ((Ptr.to 5199 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5200 0)
-      store ((Ptr.to 5199 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3512 0)
-      store ((Ptr.to 5199 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5202 0)
-      store (Ptr.to 5201 0) true
-    node.Assert outside through (Ptr.to 5199 0)
+      store ((Ptr.to 5203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5204 0)
+      store ((Ptr.to 5203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3516 0)
+      store ((Ptr.to 5203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5206 0)
+      store (Ptr.to 5205 0) true
+    node.Assert outside through (Ptr.to 5203 0)
     stop (.check "line 1380")
   let t4 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through (this +ₚ at_crypto_KeyObjectHandle_data) -- :1383
   let mut t5 : Bool := (default : Bool)
@@ -1069,13 +1071,13 @@ def crypto.KeyObjectHandle.Equals.part_1316 (outside : Outside) (through : Throu
     if let some answer := part_1316_2.1 then
       return (some answer, ret)
   else
-    let t35 : Bool ← load Bool (Ptr.to 5215 0) -- :1333
+    let t35 : Bool ← load Bool (Ptr.to 5219 0) -- :1333
     if !t35 then
-      store ((Ptr.to 5212 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5213 0)
-      store ((Ptr.to 5212 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5214 0)
-      store ((Ptr.to 5212 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5211 0)
-      store (Ptr.to 5215 0) true
-    node.Assert outside through (Ptr.to 5212 0)
+      store ((Ptr.to 5216 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5217 0)
+      store ((Ptr.to 5216 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5218 0)
+      store ((Ptr.to 5216 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5215 0)
+      store (Ptr.to 5219 0) true
+    node.Assert outside through (Ptr.to 5216 0)
     stop (.check "line 1333")
   return (none, ret)
 
@@ -1115,13 +1117,13 @@ def crypto.KeyObjectHandle.Equals (outside : Outside) (through : Through) (args 
   let mut key_type : UInt32 := t16
   let t17 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through key2 -- :1300
   if (!((cast Int32 key_type) == (cast Int32 t17))) then
-    let t18 : Bool ← load Bool (Ptr.to 5210 0)
+    let t18 : Bool ← load Bool (Ptr.to 5214 0)
     if !t18 then
-      store ((Ptr.to 5207 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5208 0)
-      store ((Ptr.to 5207 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5209 0)
-      store ((Ptr.to 5207 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5211 0)
-      store (Ptr.to 5210 0) true
-    node.Assert outside through (Ptr.to 5207 0)
+      store ((Ptr.to 5211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5212 0)
+      store ((Ptr.to 5211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5213 0)
+      store ((Ptr.to 5211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5215 0)
+      store (Ptr.to 5214 0) true
+    node.Assert outside through (Ptr.to 5211 0)
     stop (.check "line 1300")
   let mut ret : Bool := (default : Bool) -- :1302
   let t19 : Int32 := (cast Int32 key_type) -- :1303
@@ -1174,13 +1176,13 @@ def crypto.KeyObjectHandle.GetKeyType (outside : Outside) (through : Through) (a
 def crypto.KeyObjectHandle.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :1187
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 5239 0)
+    let t2 : Bool ← load Bool (Ptr.to 5243 0)
     if !t2 then
-      store ((Ptr.to 5237 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5238 0)
-      store ((Ptr.to 5237 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 5237 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5240 0)
-      store (Ptr.to 5239 0) true
-    node.Assert outside through (Ptr.to 5237 0)
+      store ((Ptr.to 5241 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5242 0)
+      store ((Ptr.to 5241 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 5241 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5244 0)
+      store (Ptr.to 5243 0) true
+    node.Assert outside through (Ptr.to 5241 0)
     stop (.check "line 1187")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1188
   let mut env : Ptr := t3
@@ -1192,7 +1194,7 @@ def crypto.KeyObjectHandle.New (outside : Outside) (through : Through) (args : P
 /-- `node::crypto::KeyObjectData::MemoryInfo`, src/crypto/crypto_keys.cc:1070 -/
 def crypto.KeyObjectData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151 outside through tracker' (Ptr.to 1693 0) (this +ₚ at_crypto_KeyObjectData_data) Ptr.null -- :1071
+  node.MemoryTracker.TrackField_151 outside through tracker' (Ptr.to 1697 0) (this +ₚ at_crypto_KeyObjectData_data) Ptr.null -- :1071
 
 /-- `node::crypto::(anonymous namespace)::IsKeyAlgorithmAvailable`, src/crypto/crypto_keys.cc:54 -/
 def crypto.unnamed.IsKeyAlgorithmAvailable (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -1201,13 +1203,13 @@ def crypto.unnamed.IsKeyAlgorithmAvailable (outside : Outside) (through : Throug
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 5440 0)
+    let t4 : Bool ← load Bool (Ptr.to 5444 0)
     if !t4 then
-      store ((Ptr.to 5438 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5439 0)
-      store ((Ptr.to 5438 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 5438 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5441 0)
-      store (Ptr.to 5440 0) true
-    node.Assert outside through (Ptr.to 5438 0)
+      store ((Ptr.to 5442 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5443 0)
+      store ((Ptr.to 5442 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 5442 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5445 0)
+      store (Ptr.to 5444 0) true
+    node.Assert outside through (Ptr.to 5442 0)
     stop (.check "line 55")
   let name : Ptr ← alloc size_of_node_Utf8Value -- :56
   let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args

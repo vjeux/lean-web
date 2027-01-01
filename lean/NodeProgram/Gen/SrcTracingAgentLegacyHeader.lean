@@ -13,11 +13,13 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::NodeTraceStateObserver::NodeTraceStateObserver`, src/tracing/agent_legacy.h:60 -/
 def tracing.NodeTraceStateObserver.NodeTraceStateObserver_60 (this : Ptr) (controller : Ptr) : M Unit := do
   let mut controller' : Ptr := controller
   TracingController.TraceStateObserver.TraceStateObserver_452 this
-  store this (Ptr.code 3027)
+  store this (Ptr.code 3066)
   store (this +ₚ at_tracing_NodeTraceStateObserver_controller) controller'
 
 /-- `node::tracing::LegacyTracingAgent::kDefaultHandleId`, src/tracing/agent_legacy.h:107 -/
@@ -28,20 +30,20 @@ def tracing.LegacyTracingAgent.kDefaultHandleId : M Int32 := do
 /-- `node::tracing::TracingController::TracingController`, src/tracing/agent_legacy.h:40 -/
 def tracing.TracingController.TracingController_40 (outside : Outside) (this : Ptr) : M Unit := do
   outside.v8.v8_platform_tracing_TracingController_TracingController this
-  store this (Ptr.code 3028)
+  store this (Ptr.code 3067)
 
 /-- `node::tracing::LegacyTracingAgent::GetTracingController`, src/tracing/agent_legacy.h:78 -/
 def tracing.LegacyTracingAgent.GetTracingController (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller) -- :79
   let mut controller : Ptr := t1
   if (!(controller != Ptr.null)) then -- :80
-    let t2 : Bool ← load Bool (Ptr.to 21976 0)
+    let t2 : Bool ← load Bool (Ptr.to 22140 0)
     if !t2 then
-      store ((Ptr.to 21973 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21974 0)
-      store ((Ptr.to 21973 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21975 0)
-      store ((Ptr.to 21973 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21977 0)
-      store (Ptr.to 21976 0) true
-    node.Assert outside through (Ptr.to 21973 0)
+      store ((Ptr.to 22137 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22138 0)
+      store ((Ptr.to 22137 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22139 0)
+      store ((Ptr.to 22137 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22141 0)
+      store (Ptr.to 22140 0) true
+    node.Assert outside through (Ptr.to 22137 0)
     stop (.check "line 80")
   return controller -- :81
 
@@ -63,23 +65,23 @@ def tracing.LegacyTracingAgent.AddTraceStateObserver (through : Through) (this :
 
 /-- `node::tracing::NodeTraceStateObserver::~NodeTraceStateObserver`, src/tracing/agent_legacy.h:62 -/
 def tracing.NodeTraceStateObserver.end_NodeTraceStateObserver (this : Ptr) : M Unit := do
-  store this (Ptr.code 3027)
+  store this (Ptr.code 3066)
   TracingController.TraceStateObserver.end_TraceStateObserver this -- :62
 
 /-- `node::tracing::NodeTraceStateObserver::OnTraceDisabled`, src/tracing/agent_legacy.h:58 -/
 def tracing.NodeTraceStateObserver.OnTraceDisabled (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 22003 0) -- :58
+  let t1 : Bool ← load Bool (Ptr.to 22167 0) -- :58
   if !t1 then
-    store ((Ptr.to 22001 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22002 0)
-    store ((Ptr.to 22001 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 22001 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22004 0)
-    store (Ptr.to 22003 0) true
-  node.Assert outside through (Ptr.to 22001 0)
+    store ((Ptr.to 22165 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22166 0)
+    store ((Ptr.to 22165 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 22165 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22168 0)
+    store (Ptr.to 22167 0) true
+  node.Assert outside through (Ptr.to 22165 0)
   stop (.check "line 58")
 
 /-- `node::tracing::TracingController::~TracingController`, src/tracing/agent_legacy.h:38 -/
 def tracing.TracingController.end_TracingController (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3028)
+  store this (Ptr.code 3067)
   outside.v8.v8_platform_tracing_TracingController_end_TracingController this -- :38
 
 /-- `node::tracing::TracingController::CurrentTimestampMicroseconds`, src/tracing/agent_legacy.h:42 -/

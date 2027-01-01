@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_pipe_pending_type`, deps/uv/src/unix/pipe.c:437 -/
 def uv_pipe_pending_type (outside : Outside) (handle : Ptr) : M UInt32 := do
   let mut handle' : Ptr := handle

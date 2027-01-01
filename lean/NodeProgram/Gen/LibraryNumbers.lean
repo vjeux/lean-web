@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::numbers::pi_v`, numbers:122 -/
 def std.numbers.pi_v : M Double := do
   return (Double.ofFraction 31415926535897931 (10 ^ 16))

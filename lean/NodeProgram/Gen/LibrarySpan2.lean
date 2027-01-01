@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::span::end`, span:557 -/
 def std.span.end__2 (result : Ptr) (this : Ptr) : M Unit := do
-  Std.SpanOf.end_ (Tp := element_std_basic_string_char_char_traits_allocator_129) result this
+  Std.SpanOf.end_ (Tp := element_std_basic_string_char_char_traits_allocator_131) result this
 
 end NodeProgram.Gen

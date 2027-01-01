@@ -32,6 +32,8 @@ pub struct Outside {
     /// The linker's name of it.
     pub of: String,
     pub whole: String,
+    /// Its type in C++, as clang writes it, with the class of its object before it: what a parameter of `types` is there.
+    pub declared: String,
     pub types: Vec<&'static str>,
     pub ret: &'static str,
 }
@@ -56,6 +58,8 @@ type Arm = (usize, String, usize, Vec<usize>, Id);
 pub struct ArmOf {
     pub of: String,
     pub whole: String,
+    /// Its type in C++, with its class.
+    pub declared: String,
     pub params: Vec<(String, &'static str)>,
     pub ret: &'static str,
     pub at: String,
@@ -598,6 +602,7 @@ impl<'t> Lowering<'t> {
                 is_variadic: super::object::is_variadic(n),
                 of: of.to_string(),
                 whole,
+                declared: declared(self, f),
                 types,
                 ret,
             },
@@ -622,6 +627,7 @@ impl<'t> Lowering<'t> {
             is_variadic: false,
             of: if n.mangled.is_empty() { n.name.to_string() } else { n.mangled.to_string() },
             whole: n.name.to_string(),
+            declared: String::new(),
             types: vec![],
             ret: "Ptr",
         });
@@ -665,7 +671,7 @@ impl<'t> Lowering<'t> {
 
     /// What calls a function by its address, with arguments of these types.
     pub fn through(&mut self, types: Vec<&'static str>, ret: &'static str) -> String {
-        let name = format!("byPointer_{}_{ret}", types.join("_"));
+        let name = super::linked::by_pointer_named(&types, ret);
         self.by_pointer.insert(name.clone(), (types, ret));
         self.decided(name)
     }
@@ -893,9 +899,11 @@ impl<'t> Lowering<'t> {
             let (params, ret, at) = self.head_of(f, class)?;
             let of = self.p.node(f).mangled.to_string();
             let whole = self.p.qualified.get(&f).cloned().unwrap_or_default();
+            let declared = declared(self, f);
             let head = |table| ArmOf {
                 of: of.clone(),
                 whole: whole.clone(),
+                declared: declared.clone(),
                 params: params.clone(),
                 ret,
                 at: at.clone(),
@@ -1043,6 +1051,7 @@ impl<'t> Lowering<'t> {
                         is_variadic: false,
                         of: String::new(),
                         whole: "a function that others gave".to_string(),
+                        declared: String::new(),
                         types,
                         ret,
                     },
@@ -1560,6 +1569,18 @@ pub fn signature(l: &mut Lowering, id: Id) -> (Vec<(String, &'static str)>, &'st
         params.push(("rest".to_string(), "Ptr"));
     }
     (params, if is_object { "Unit" } else { ret.lean() })
+}
+
+/// The type of a function in C++, without names that only stand for others, and the class of its object before it.
+fn declared(l: &Lowering, id: Id) -> String {
+    let n = l.p.node(id);
+    let class = has_this(&l.p, n).then(|| l.p.parent_class(id).ok()).flatten();
+    let class = class.map_or(String::new(), |class| {
+        let args = super::program::arguments(&l.p, l.p.node(class)).join(", ");
+        let args = if args.is_empty() { args } else { format!("<{args}>") };
+        format!("{}{args}::", l.p.name_of_class(class))
+    });
+    format!("{class} {}", n.whole_type())
 }
 
 /// Whether a function is asked of an object. `static` stands only where a member is declared, and not where it's defined outside of its class.

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Maybe::FromMaybe`, deps/v8/include/v8-maybe.h:108 -/
 def v8.Maybe_bool.FromMaybe (this : Ptr) (default_value : Ptr) : M Bool := do
   let t1 : Bool ← load Bool (this +ₚ at_v8_Maybe_bool_has_value) -- :109

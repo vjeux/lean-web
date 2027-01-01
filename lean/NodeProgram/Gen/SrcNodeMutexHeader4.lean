@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ExclusiveAccess::~ExclusiveAccess`, src/node_mutex.h:24 -/
 def node.ExclusiveAccess.end_ExclusiveAccess (outside : Outside) (this : Ptr) : M Unit := do
   std.unordered_multimap.end_unordered_multimap (this +ₚ at_node_ExclusiveAccess_item) -- :24

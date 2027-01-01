@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_ffi`, src/node_ffi.cc:1652 -/
 def register_ffi : M Unit := do
-  node.node_module_register (Ptr.to 12820 0) -- :1652
+  node.node_module_register (Ptr.to 12986 0) -- :1652
 
 end NodeProgram.Gen

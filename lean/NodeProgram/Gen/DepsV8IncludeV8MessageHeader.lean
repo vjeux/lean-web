@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Message::kNoScriptIdInfo`, deps/v8/include/v8-message.h:195 -/
 def v8.Message.kNoScriptIdInfo : M Int32 := do
   return (0 : Int32)

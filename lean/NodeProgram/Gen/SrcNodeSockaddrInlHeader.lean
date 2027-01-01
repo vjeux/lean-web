@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SocketAddress::data`, src/node_sockaddr-inl.h:99 -/
 def node.SocketAddress.data (this : Ptr) : M Ptr := do
   return (this +ₚ at_node_SocketAddress_address) -- :100
@@ -40,13 +42,13 @@ def node.SocketAddress.GetPort_29 (outside : Outside) (through : Through) (addr 
     t3 := ((cast Int32 t2) == (10 : Int32))
   let t4 : Bool := t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 18073 0)
+    let t5 : Bool ← load Bool (Ptr.to 18239 0)
     if !t5 then
-      store ((Ptr.to 18071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18072 0)
-      store ((Ptr.to 18071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18068 0)
-      store ((Ptr.to 18071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18074 0)
-      store (Ptr.to 18073 0) true
-    node.Assert outside through (Ptr.to 18071 0)
+      store ((Ptr.to 18237 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18238 0)
+      store ((Ptr.to 18237 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18234 0)
+      store ((Ptr.to 18237 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18240 0)
+      store (Ptr.to 18239 0) true
+    node.Assert outside through (Ptr.to 18237 0)
     stop (.check "line 30")
   let t6 : UInt16 ← load UInt16 (addr' +ₚ at_sockaddr_sa_family) -- :31
   let t8 : UInt16 ← load UInt16 (if ((cast Int32 t6) == (2 : Int32)) then (addr' +ₚ at_sockaddr_in_sin_port) else (addr' +ₚ at_sockaddr_in6_sin6_port))
@@ -80,13 +82,13 @@ def node.SocketAddress.set_flow_label (outside : Outside) (through : Through) (t
     return () -- :132
   let t2 : UInt32 ← node.kLabelMask -- :133
   if (!(decide (label' ≤ t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 18064 0)
+    let t3 : Bool ← load Bool (Ptr.to 18230 0)
     if !t3 then
-      store ((Ptr.to 18061 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18062 0)
-      store ((Ptr.to 18061 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18063 0)
-      store ((Ptr.to 18061 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18065 0)
-      store (Ptr.to 18064 0) true
-    node.Assert outside through (Ptr.to 18061 0)
+      store ((Ptr.to 18227 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18228 0)
+      store ((Ptr.to 18227 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18229 0)
+      store ((Ptr.to 18227 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18231 0)
+      store (Ptr.to 18230 0) true
+    node.Assert outside through (Ptr.to 18227 0)
     stop (.check "line 133")
   let mut in_ : Ptr := (this +ₚ at_node_SocketAddress_address) -- :134
   let t4 : UInt32 := label' -- :135
@@ -112,7 +114,7 @@ def node.SocketAddress.length (this : Ptr) : M UInt64 := do
 /-- `node::SocketAddress::SocketAddress`, src/node_sockaddr-inl.h:69 -/
 def node.SocketAddress.SocketAddress_69 (this : Ptr) (addr : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2909)
+  store this (Ptr.code 2948)
   let t1 : UInt64 ← node.SocketAddress.length addr -- :70
   let t2 : Ptr ← Library.memcpy (this +ₚ at_node_SocketAddress_address) (addr +ₚ at_node_SocketAddress_address) t1
 
@@ -143,7 +145,7 @@ def node.SocketAddress.operatorIsIs (this : Ptr) (other : Ptr) : M Bool := do
 def node.SocketAddress.SocketAddress_65 (this : Ptr) (addr : Ptr) : M Unit := do
   let mut addr' : Ptr := addr
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2909)
+  store this (Ptr.code 2948)
   let t1 : UInt64 ← node.SocketAddress.GetLength_56 addr' -- :66
   let t2 : Ptr ← Library.memcpy (this +ₚ at_node_SocketAddress_address) addr' t1
 

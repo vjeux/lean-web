@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::encoding_binding::BindingData::CreatePerContextProperties`, src/encoding_binding.cc:519 -/
 def encoding_binding.BindingData.CreatePerContextProperties (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
   let mut priv' : Ptr := priv

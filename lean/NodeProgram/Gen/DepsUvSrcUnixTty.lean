@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__tcsetattr`, deps/uv/src/unix/tty.c:69 :72 -/
 def uv__tcsetattr.loop_72 (outside : Outside) (fd' : Int32) (how' : Int32) (term' : Ptr) (rc₀ : Int32) : M Int32 := do
   let mut rc : Int32 := rc₀

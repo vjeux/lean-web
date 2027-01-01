@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::UDPWrap::OnRecv`, src/udp_wrap.cc:769 :802 -/
 def node.UDPWrap.OnRecv_769.from_802 (outside : Outside) (through : Through) (this : Ptr) (addr' : Ptr) (env : Ptr) (isolate : Ptr) (bs : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (argv : Ptr) : M Unit := do
   let address : Ptr ← alloc size_of_v8_Local_Object -- :802

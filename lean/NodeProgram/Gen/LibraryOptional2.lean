@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__optional_destruct_base::reset`, optional:347 -/
 def std.optional_destruct_base.reset (this : Ptr) : M Unit := do
   Std.Optional.reset (Tp := Std.Element.plain 4 "UInt32") this
@@ -308,7 +310,7 @@ def std.optional_bool.operatorIs_732 (this : Ptr) (a0 : Ptr) : M Ptr := do
 
 /-- `std::optional::optional`, optional:690 -/
 def std.optional_bool.optional_690_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := Std.Element.plain 1 "Bool") (make := fun p => Std.made_173 p a0) this a0
+  Std.Optional.ofValue (Tp := Std.Element.plain 1 "Bool") (make := fun p => Std.made_181 p a0) this a0
 
 /-- `std::optional::value`, optional:838 -/
 def std.optional_bool.value_838 (this : Ptr) : M Ptr := do
@@ -328,15 +330,15 @@ def std.optional_unsigned_long.value_838 (this : Ptr) : M Ptr := do
 
 /-- `std::__optional_storage_base::has_value`, optional:360 -/
 def std.optional_storage_base_string_0.has_value_6 (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_75) this)
+  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_77) this)
 
 /-- `std::optional::~optional`, optional:582 -/
-def std.optional_string.end_optional_10 (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_75) this
+def std.optional_string.end_optional_11 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_77) this
 
 /-- `std::optional::value`, optional:838 -/
 def std.optional_string.value_838_5 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_75) this)
+  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_77) this)
 
 /-- `std::optional::operator=`, optional:741 -/
 def std.optional_DataPointer.operatorIs_741_2 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Ptr := do
@@ -466,29 +468,41 @@ def std.optional_DataPointer.optional_673_7 (outside : Outside) (this : Ptr) (a0
 def std.optional_unsigned_int.operatorIs_741 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Optional.assignValue (Tp := Std.Element.plain 4 "UInt32") (make := fun p => discard (std.construct_at_89 p a0)) (assign_value := fun p => Std.assigned_18 p a0) this a0)
 
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_string_0.has_value_5 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_65) this)
+
+/-- `std::optional::value`, optional:838 -/
+def std.optional_string.value_838_4 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_65) this)
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_string.end_optional_7 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_65) this
+
 /-- `std::optional::operator=`, optional:741 -/
 def std.optional.operatorIs_741 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Optional.assignValue (Tp := Std.Element.plain 8 "Ptr") (make := fun p => discard (std.construct_at_117 p a0)) (assign_value := fun p => Std.assigned_20 p a0) this a0)
 
 /-- `std::optional::operator=`, optional:741 -/
 def std.optional_string_view.operatorIs_741_4 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignValue (Tp := element_std_basic_string_view_char_char_traits_14) (make := fun p => discard (std.construct_at_159 p a0)) (assign_value := fun p => Std.assigned_24 p a0) this a0)
+  return (← Std.Optional.assignValue (Tp := element_std_basic_string_view_char_char_traits_15) (make := fun p => discard (std.construct_at_159 p a0)) (assign_value := fun p => Std.assigned_24 p a0) this a0)
 
 /-- `std::optional::operator=`, optional:741 -/
 def std.optional_string_view.operatorIs_741_3 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignValue (Tp := element_std_basic_string_view_char_char_traits_14) (make := fun p => discard (std.construct_at_161 p a0)) (assign_value := fun p => Std.assigned_23 p a0) this a0)
+  return (← Std.Optional.assignValue (Tp := element_std_basic_string_view_char_char_traits_15) (make := fun p => discard (std.construct_at_161 p a0)) (assign_value := fun p => Std.assigned_23 p a0) this a0)
 
 /-- `std::optional::~optional`, optional:582 -/
-def std.optional_string.end_optional_8 (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_68) this
+def std.optional_string.end_optional_9 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_70) this
 
 /-- `std::optional::operator=`, optional:731 -/
 def std.optional_string.operatorIs_731_3 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assign (Tp := element_std_basic_string_char_char_traits_allocator_68) this a0)
+  return (← Std.Optional.assign (Tp := element_std_basic_string_char_char_traits_allocator_70) this a0)
 
 /-- `std::optional::optional`, optional:671 -/
 def std.optional_string.optional_671_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofOptional (Tp := element_std_basic_string_char_char_traits_allocator_68) this a0
+  Std.Optional.ofOptional (Tp := element_std_basic_string_char_char_traits_allocator_70) this a0
 
 /-- `std::optional::emplace`, optional:765 -/
 def std.optional_SharedValueConveyor.emplace_765 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Ptr := do
@@ -496,23 +510,23 @@ def std.optional_SharedValueConveyor.emplace_765 (outside : Outside) (this : Ptr
 
 /-- `std::optional::optional`, optional:672 -/
 def std.optional_string.optional_672_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0
+  Std.Optional.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_110) this a0
 
 /-- `std::optional::~optional`, optional:582 -/
-def std.optional_string.end_optional_15 (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_108) this
+def std.optional_string.end_optional_16 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_110) this
 
 /-- `std::optional::operator=`, optional:731 -/
 def std.optional_string.operatorIs_731_5 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assign (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0)
+  return (← Std.Optional.assign (Tp := element_std_basic_string_char_char_traits_allocator_110) this a0)
 
 /-- `std::optional::optional`, optional:671 -/
 def std.optional_string.optional_671_5 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofOptional (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0
+  Std.Optional.ofOptional (Tp := element_std_basic_string_char_char_traits_allocator_110) this a0
 
 /-- `std::optional::optional`, optional:670 -/
 def std.optional_string.optional_670_5 (this : Ptr) : M Unit := do
-  Std.Optional.empty (Tp := element_std_basic_string_char_char_traits_allocator_108) this
+  Std.Optional.empty (Tp := element_std_basic_string_char_char_traits_allocator_110) this
 
 /-- `std::optional::emplace`, optional:765 -/
 def std.optional_unsigned_long.emplace_765 (this : Ptr) : M Ptr := do

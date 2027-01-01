@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `timer_heap`, deps/uv/src/timer.c:28 -/
 def timer_heap (loop : Ptr) : M Ptr := do
   let mut loop' : Ptr := loop

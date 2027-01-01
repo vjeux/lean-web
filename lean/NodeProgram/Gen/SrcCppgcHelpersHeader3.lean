@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcMixin::Trace`, src/cppgc_helpers.h:81 -/
 def node.CppgcMixin.Trace (through : Through) (this : Ptr) (visitor : Ptr) : M Unit := do
   let mut visitor' : Ptr := visitor

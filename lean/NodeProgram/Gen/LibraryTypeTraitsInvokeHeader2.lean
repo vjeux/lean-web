@@ -2,10 +2,10 @@
 import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcNodeWorker3
-import NodeProgram.Gen.SrcNodeFile9
 import NodeProgram.Gen.SrcNodeBlob3
 import NodeProgram.Gen.SrcCryptoCryptoX5093
 import NodeProgram.Gen.SrcNodeOptions4
+import NodeProgram.Gen.SrcNodeFile10
 import NodeProgram.Gen.SrcNodeUrlPattern3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -16,6 +16,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
 def std.invoke_7 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) : M Bool := do
@@ -48,7 +50,7 @@ def std.invoke_r_8 (outside : Outside) (through : Through) (args : Ptr) (args' :
   return t1
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_35 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
+def std.invoke_36 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 args -- :179
   let t2 : Ptr ← load Ptr args'
   let t3 : UInt64 ← load UInt64 args'2
@@ -60,15 +62,15 @@ def std.invoke_35 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr)
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:250 -/
 def std.invoke_void_return_wrapper.call_31 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
-  std.invoke_35 outside through args args' args'2 args'3 args'4 -- :251
+  std.invoke_36 outside through args args' args'2 args'3 args'4 -- :251
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_35 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
+def std.invoke_r_36 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
   std.invoke_void_return_wrapper.call_31 outside through args args' args'2 args'3 args'4 -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_36 (outside : Outside) (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def std.invoke_37 (outside : Outside) (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_filesystem_path -- :179
   filesystem.path.path_407 t1 args
   let t2 : Ptr ← alloc size_of_std_filesystem_path
@@ -80,63 +82,63 @@ def std.invoke_36 (outside : Outside) (through : Through) (result : Ptr) (f : Pt
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
 def std.invoke_void_return_wrapper_CpError_0.call (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  std.invoke_36 outside through result args args' args'2 -- :243
+  std.invoke_37 outside through result args args' args'2 -- :243
   return ()
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_36 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+def std.invoke_r_37 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   std.invoke_void_return_wrapper_CpError_0.call outside through result args args' args'2 -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_37 (outside : Outside) (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) : M Unit := do
+def std.invoke_38 (outside : Outside) (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args -- :179
   node.HandleEnvOptions.operatorCall outside through result f t1
   return ()
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
-def std.invoke_void_return_wrapper_string_0.call (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_37 outside through result args args' -- :243
+def std.invoke_void_return_wrapper_string_0.call_2 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  std.invoke_38 outside through result args args' -- :243
   return ()
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_37 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_void_return_wrapper_string_0.call outside through result args args' -- :273
+def std.invoke_r_38 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  std.invoke_void_return_wrapper_string_0.call_2 outside through result args args' -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_43 (outside : Outside) (through : Through) (result : Ptr) (f : Ptr) : M Unit := do
+def std.invoke_44 (outside : Outside) (through : Through) (result : Ptr) (f : Ptr) : M Unit := do
   URLPatternResult.ToJSValue.operatorCall outside through result f -- :179
   return ()
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
 def std.invoke_void_return_wrapper_MaybeLocal_0.call_2 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) : M Unit := do
-  std.invoke_43 outside through result args -- :243
+  std.invoke_44 outside through result args -- :243
   return ()
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_43 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) : M Unit := do
+def std.invoke_r_44 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) : M Unit := do
   std.invoke_void_return_wrapper_MaybeLocal_0.call_2 outside through result args -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_44 (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) : M Unit := do
+def std.invoke_45 (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args -- :179
   Worker.New.operatorCall through result f t1
   return ()
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
-def std.invoke_void_return_wrapper_string_0.call_2 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_44 through result args args' -- :243
+def std.invoke_void_return_wrapper_string_0.call_3 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  std.invoke_45 through result args args' -- :243
   return ()
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_44 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_void_return_wrapper_string_0.call_2 through result args args' -- :273
+def std.invoke_r_45 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  std.invoke_void_return_wrapper_string_0.call_3 through result args args' -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_45 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def std.invoke_46 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args -- :179
   let t2 : Int32 ← load Int32 args'
   Worker.Run.operatorCall outside through f t1 t2
@@ -144,10 +146,10 @@ def std.invoke_45 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr)
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:250 -/
 def std.invoke_void_return_wrapper.call_34 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  std.invoke_45 outside through args args' args'2 -- :251
+  std.invoke_46 outside through args args' args'2 -- :251
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_45 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+def std.invoke_r_46 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   std.invoke_void_return_wrapper.call_34 outside through args args' args'2 -- :273
   return ()
 

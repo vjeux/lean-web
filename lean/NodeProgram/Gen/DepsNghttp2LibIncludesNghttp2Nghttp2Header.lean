@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `operator=`, deps/nghttp2/lib/includes/nghttp2/nghttp2.h:1251 -/
 def operatorIs (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   let t1 : Int32 ← load Int32 (unnamed' +ₚ at_nghttp2_settings_entry_settings_id) -- :1251

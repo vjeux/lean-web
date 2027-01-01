@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SetProcessExitHandler`, src/api/environment.cc:1219 -/
 def node.SetProcessExitHandler (through : Through) (env : Ptr) (handler : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -135,7 +137,7 @@ def node.ArrayBufferAllocator.Create (outside : Outside) (through : Through) (re
   let mut debug'2 : Bool := debug'
   let mut t4 : Bool := debug'2 -- :196
   if !t4 then
-    let t1 : Ptr ← (pure (Ptr.to 16215 0))
+    let t1 : Ptr ← (pure (Ptr.to 16381 0))
     let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t1
     let t3 : Bool ← loadBits Bool 1 1 (t2 +ₚ at_node_PerProcessOptions_debug_arraybuffer_allocations)
     t4 := t3

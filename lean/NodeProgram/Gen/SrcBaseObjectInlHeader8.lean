@@ -8,7 +8,7 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcHistogram5
-import NodeProgram.Gen.SrcNodeFile12
+import NodeProgram.Gen.SrcNodeFile13
 import NodeProgram.Gen.SrcNodeHttp26
 import NodeProgram.Gen.SrcNodeSqlite5
 
@@ -20,6 +20,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
 def node.MakeBaseObject_4 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
@@ -78,11 +80,11 @@ def node.MakeBaseObject_15 (outside : Outside) (through : Through) (result : Ptr
   v8.Local_Object.Local_360 t3 args'
   let t4 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Database_0
   node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_235 t4 args'2
-  let t5 : Ptr ← alloc size_of_std_unique_ptr_143
+  let t5 : Ptr ← alloc size_of_std_unique_ptr_148
   std.unique_ptr.unique_ptr_221_31 through t5 args'3
   sqlite.Session.Session_4917 outside through t1 t2 t3 t4 t5
   node.BaseObjectPtrImpl_Session_0.BaseObjectPtrImpl_193 outside through result t1
-  std.unique_ptr.end_unique_ptr_192 through t5
+  std.unique_ptr.end_unique_ptr_195 through t5
   node.BaseObjectPtrImpl_Database_0.end_BaseObjectPtrImpl outside through t4
   return ()
 

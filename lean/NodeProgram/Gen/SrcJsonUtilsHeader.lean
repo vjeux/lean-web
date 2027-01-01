@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::JSONWriter::write`, src/json_utils.h:34 -/
 def node.JSONWriter.write__34 (this : Ptr) (ch : Int8) : M Unit := do
   let mut ch' : Int8 := ch
@@ -434,7 +436,7 @@ def node.JSONWriter.JSONWriter_30 (this : Ptr) (out : Ptr) (compact : Bool) : M 
 def node.JSONWriter.write_value_151 (this : Ptr) (number : Bool) : M Unit := do
   let mut number' : Bool := number
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :153
-  std.basic_string_view_char_char_traits.basic_string_view_351 t1 (if number' then (Ptr.to 3989 0) else (Ptr.to 3990 0))
+  std.basic_string_view_char_char_traits.basic_string_view_351 t1 (if number' then (Ptr.to 3993 0) else (Ptr.to 3994 0))
   node.JSONWriter.write__40 this t1
 
 /-- `node::JSONWriter::json_keyvalue`, src/json_utils.h:123 -/

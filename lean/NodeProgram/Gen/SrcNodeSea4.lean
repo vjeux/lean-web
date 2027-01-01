@@ -15,19 +15,21 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sea::MaybeLoadSingleExecutableApplication`, src/node_sea.cc:1014 :1026 -/
 def node.sea.MaybeLoadSingleExecutableApplication.part_1026 (outside : Outside) (through : Through) (env' : Ptr) : M Bool := do
   let t4 : Ptr ← alloc size_of_v8_Local_Function -- :1026
   node.Environment.snapshot_deserialize_main through t4 env'
   let t5 : Bool ← api_internal.IndirectHandleBase.IsEmpty t4
   if (!(!t5)) then
-    let t6 : Bool ← load Bool (Ptr.to 17630 0)
+    let t6 : Bool ← load Bool (Ptr.to 17796 0)
     if !t6 then
-      store ((Ptr.to 17627 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17628 0)
-      store ((Ptr.to 17627 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17629 0)
-      store ((Ptr.to 17627 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17631 0)
-      store (Ptr.to 17630 0) true
-    node.Assert outside through (Ptr.to 17627 0)
+      store ((Ptr.to 17793 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17794 0)
+      store ((Ptr.to 17793 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17795 0)
+      store ((Ptr.to 17793 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17797 0)
+      store (Ptr.to 17796 0) true
+    node.Assert outside through (Ptr.to 17793 0)
     stop (.check "line 1026")
   let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1027
   let t8 : Ptr ← alloc size_of_std_function_4
@@ -53,7 +55,7 @@ def node.sea.MaybeLoadSingleExecutableApplication (outside : Outside) (through :
     return part_1026
   let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1031
   let t11 : Ptr ← alloc size_of_std_function_4
-  std.function.function_952_38 t11 (Ptr.code 1696)
+  std.function.function_952_39 t11 (Ptr.code 1729)
   let t12 : Ptr ← alloc size_of_std_function_3
   std.function.function_862 t12 Ptr.null
   node.LoadEnvironment outside through t10 env' t11 t12

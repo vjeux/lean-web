@@ -27,6 +27,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::diagnostics_channel::Channel::CachePublishFn`, src/node_diagnostics_channel.cc:281 -/
 def diagnostics_channel.Channel.CachePublishFn (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (js_channel : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -40,7 +42,7 @@ def diagnostics_channel.Channel.CachePublishFn (outside : Outside) (through : Th
   v8.Local_Context.Local_360 t3 context
   let t4 : Ptr ← alloc size_of_v8_Local_Value
   let t5 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t5 isolate' (Ptr.to 12291 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t5 isolate' (Ptr.to 12464 0)
   v8.Local_Value.Local_380_3 t4 t5
   outside.v8.v8_Object_Get t1 t2 t3 t4
   let t6 : Bool ← v8.MaybeLocal_Value.ToLocal t1 publish_val
@@ -70,7 +72,7 @@ def diagnostics_channel.BindingData.GetOrCreateChannelIndex.part_72 (outside : O
   let t14 : Ptr ← alloc size_of_v8_Local_String
   let t15 : Ptr ← node.BaseObject.realm this
   let t16 : Ptr ← node.Realm.isolate t15
-  node.FIXED_ONE_BYTE_STRING_13 outside through t14 t16 (Ptr.to 12312 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t14 t16 (Ptr.to 12485 0)
   v8.Local_Value.Local_380_3 t13 t14
   let t17 : Ptr ← alloc size_of_v8_Local_Value
   let t18 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -89,7 +91,7 @@ def diagnostics_channel.Channel.Channel_190 (outside : Outside) (through : Throu
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2777)
+  store this (Ptr.code 2816)
   store (this +ₚ at_diagnostics_channel_Channel_binding_data) binding_data'
   store (this +ₚ at_diagnostics_channel_Channel_index) index'
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_diagnostics_channel_Channel_name) name
@@ -100,9 +102,9 @@ def diagnostics_channel.Channel.Channel_190 (outside : Outside) (through : Throu
 /-- `node::diagnostics_channel::BindingData::RegisterExternalReferences`, src/node_diagnostics_channel.cc:183 -/
 def diagnostics_channel.BindingData.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 969) -- :185
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 970) -- :186
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 971) -- :187
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1002) -- :185
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1003) -- :186
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1004) -- :187
 
 /-- `_register_external_reference_diagnostics_channel`, src/node_diagnostics_channel.cc:328 -/
 def register_external_reference_diagnostics_channel (registry : Ptr) : M Unit := do
@@ -119,22 +121,22 @@ def diagnostics_channel.BindingData.CreatePerIsolateProperties (outside : Outsid
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 12294 0)
-  node.SetMethod outside isolate t2 t4 (Ptr.code 969)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 12467 0)
+  node.SetMethod outside isolate t2 t4 (Ptr.code 1002)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :170
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t6 target
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12295 0)
-  node.SetMethod outside isolate t5 t7 (Ptr.code 970)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12468 0)
+  node.SetMethod outside isolate t5 t7 (Ptr.code 1003)
   let t8 : Ptr ← alloc size_of_v8_Local_Template -- :171
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t9 target
   v8.Local_Template.Local_380 t8 t9
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12296 0)
-  node.SetMethod outside isolate t8 t10 (Ptr.code 971)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12469 0)
+  node.SetMethod outside isolate t8 t10 (Ptr.code 1004)
 
 /-- `_register_isolate_diagnostics_channel`, src/node_diagnostics_channel.cc:325 -/
 def register_isolate_diagnostics_channel (outside : Outside) (isolate_data : Ptr) (target : Ptr) : M Unit := do

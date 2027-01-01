@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::V8Platform::StopTracingAgent`, src/node_v8_platform-inl.h:57 -/
 def node.V8Platform.StopTracingAgent (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_node_V8Platform_initialized) -- :58
@@ -25,7 +27,7 @@ def node.V8Platform.StartTracingAgent (through : Through) (this : Ptr) : M Unit 
   if (!t1) then
     return ()
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_V8Platform_tracing_agent) -- :53
-  let t3 : Ptr ← (pure (Ptr.to 16215 0))
+  let t3 : Ptr ← (pure (Ptr.to 16381 0))
   let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t3
   through.virtual_ZN4node7tracing5Agent12StartTracingERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE t2 (t4 +ₚ at_node_PerProcessOptions_trace_event_categories)
 

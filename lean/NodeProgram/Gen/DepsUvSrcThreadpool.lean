@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `post`, deps/uv/src/threadpool.c:143 -/
 def post (outside : Outside) (q : Ptr) (kind : UInt32) : M Unit := do
   let mut q' : Ptr := q

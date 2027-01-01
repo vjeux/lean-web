@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SocketAddress::ToJS`, src/node_sockaddr-inl.h:156 -/
 def node.SocketAddress.ToJS (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (info : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -38,13 +40,13 @@ def node.SocketAddress.GetAddress_40 (outside : Outside) (through : Through) (re
     t3 := ((cast Int32 t2) == (10 : Int32))
   let t4 : Bool := t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 18069 0)
+    let t5 : Bool ← load Bool (Ptr.to 18235 0)
     if !t5 then
-      store ((Ptr.to 18066 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18067 0)
-      store ((Ptr.to 18066 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18068 0)
-      store ((Ptr.to 18066 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18070 0)
-      store (Ptr.to 18069 0) true
-    node.Assert outside through (Ptr.to 18066 0)
+      store ((Ptr.to 18232 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18233 0)
+      store ((Ptr.to 18232 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18234 0)
+      store ((Ptr.to 18232 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18236 0)
+      store (Ptr.to 18235 0) true
+    node.Assert outside through (Ptr.to 18232 0)
     stop (.check "line 41")
   let host : Ptr ← alloc 46 -- :42
   let t6 : UInt16 ← load UInt16 (addr' +ₚ at_sockaddr_sa_family) -- :43
@@ -103,19 +105,19 @@ def node.SocketAddress.ToString (outside : Outside) (through : Through) (result 
   if (t6 == (10 : Int32)) then
     let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t8 (Ptr.to 20002 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t8 (Ptr.to 20167 0)
     t9 := t8
     let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.SocketAddress.address outside through t10 this
     t11 := t10
     std.operatorPlus t7 t8 t10
     t12 := t7
-    std.operatorPlus_3 t5 t7 (Ptr.to 20003 0)
+    std.operatorPlus_3 t5 t7 (Ptr.to 20168 0)
   else
     let t13 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.SocketAddress.address outside through t13 this
     t14 := t13
-    std.operatorPlus_3 t5 t13 (Ptr.to 16250 0)
+    std.operatorPlus_3 t5 t13 (Ptr.to 16416 0)
   let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t16 : Int32 ← node.SocketAddress.port outside through this
   std.to_string_3 t15 t16

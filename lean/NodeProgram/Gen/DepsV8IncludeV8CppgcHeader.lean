@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::CppHeapCreateParams::CppHeapCreateParams`, deps/v8/include/v8-cppgc.h:36 -/
 def v8.CppHeapCreateParams.CppHeapCreateParams_36 (through : Through) (this : Ptr) (custom_spaces : Ptr) : M Unit := do
   std.vector_unique_ptr_allocator.vector_965 through (this +ₚ at_v8_CppHeapCreateParams_custom_spaces) custom_spaces

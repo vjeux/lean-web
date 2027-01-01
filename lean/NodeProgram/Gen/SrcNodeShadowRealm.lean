@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::shadow_realm::ShadowRealm::WeakCallback::::(lambda at ../src/node_shadow_realm.cc:63:30)`, src/node_shadow_realm.cc:63 -/
 def ShadowRealm.WeakCallback.lambda_63 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr unnamed'

@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unordered_map::clear`, unordered_map:1340 -/
 def std.unordered_map.clear (this : Ptr) : M Unit := do
   Std.Table.clear (value_type := element_std_pair_string_int) this
@@ -138,7 +140,7 @@ def std.unordered_map.erase_1336_7 (this : Ptr) (a0 : Ptr) : M UInt64 := do
 
 /-- `std::unordered_map::operator[]`, unordered_map:1741 -/
 def std.unordered_map.operatorAt_1741_55 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Table.index (value_type := element_std_pair_string___list_iterator) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) (Key := element_std_basic_string_char_char_traits_allocator_110) (Tp := element_std_list_iterator) (second := 32) this a0)
+  return (← Std.Table.index (value_type := element_std_pair_string___list_iterator) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) (Key := element_std_basic_string_char_char_traits_allocator_112) (Tp := element_std_list_iterator) (second := 32) this a0)
 
 /-- `std::unordered_map::clear`, unordered_map:1340 -/
 def std.unordered_map.clear_7 (this : Ptr) : M Unit := do

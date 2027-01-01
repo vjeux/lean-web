@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcMixin::realm`, src/cppgc_helpers-inl.h:58 -/
 def node.CppgcMixin.realm (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_CppgcMixin_list_node) -- :59

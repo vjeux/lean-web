@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__fstat`, deps/uv/src/unix/internal.h:483 -/
 def uv__fstat (outside : Outside) (fd : Int32) (s : Ptr) : M Int32 := do
   let mut fd' : Int32 := fd

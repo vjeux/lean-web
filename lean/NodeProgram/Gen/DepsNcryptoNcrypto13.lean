@@ -41,6 +41,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::KEM::Encapsulate`, deps/ncrypto/ncrypto.cc:9047 :9077 -/
 def ncrypto.KEM.Encapsulate.from_9077 (outside : Outside) (through : Through) (result : Ptr) (clear_error_on_return : Ptr) (ctx : Ptr) (ciphertext_len : Ptr) (shared_key_len : Ptr) (ciphertext : Ptr) (shared_key : Ptr) : M Unit := do
   let t19 : Ptr ← ncrypto.EVPKeyCtxPointer.get ctx -- :9077

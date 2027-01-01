@@ -29,6 +29,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs::(anonymous namespace)::ScannedDirectory::~ScannedDirectory`, src/node_file.cc:2438 -/
 def unnamed.ScannedDirectory.end_ScannedDirectory (this : Ptr) : M Unit := do
   std.vector_unsigned_int_allocator.end_vector (this +ₚ at_unnamed_ScannedDirectory_subdirs) -- :2438
@@ -168,7 +170,7 @@ def unnamed.RecursiveReadDir.BreadthFirstOrder.loop_2483 (result : Ptr) (begin4 
 
 /-- `node::fs::(anonymous namespace)::RecursiveReadDir::MaybeStartHelper::::operator void (*)(void *)`, src/node_file.cc:2572 -/
 def RecursiveReadDir.MaybeStartHelper.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1095) -- :2572
+  return (Ptr.code 1128) -- :2572
 
 /-- `node::fs::(anonymous namespace)::RecursiveReadDir::kHelperThreshold`, src/node_file.cc:2500 -/
 def unnamed.RecursiveReadDir.kHelperThreshold : M UInt64 := do
@@ -241,13 +243,13 @@ def unnamed.RecursiveReadDir.RunWithHelpers.loop_2521 (outside : Outside) (throu
     let helper : Ptr := t3
     let t4 : Int32 ← uv_thread_join outside helper
     if (!(t4 == (0 : Int32))) then
-      let t5 : Bool ← load Bool (Ptr.to 13666 0)
+      let t5 : Bool ← load Bool (Ptr.to 13832 0)
       if !t5 then
-        store ((Ptr.to 13663 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13664 0)
-        store ((Ptr.to 13663 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13665 0)
-        store ((Ptr.to 13663 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13667 0)
-        store (Ptr.to 13666 0) true
-      node.Assert outside through (Ptr.to 13663 0)
+        store ((Ptr.to 13829 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13830 0)
+        store ((Ptr.to 13829 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13831 0)
+        store ((Ptr.to 13829 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13833 0)
+        store (Ptr.to 13832 0) true
+      node.Assert outside through (Ptr.to 13829 0)
       stop (.check "line 2521")
     let t6 : Ptr ← std.wrap_iter.operatorPlusPlus_64_5 begin2
   return ()
@@ -263,7 +265,7 @@ def unnamed.RecursiveReadDir.error_path (this : Ptr) : M Ptr := do
 
 /-- `node::fs::(anonymous namespace)::ReadDirRecursiveWork::~ReadDirRecursiveWork`, src/node_file.cc:2767 -/
 def unnamed.ReadDirRecursiveWork.end_ReadDirRecursiveWork (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2802)
+  store this (Ptr.code 2841)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_ReadDirRecursiveWork_request) -- :2767
   node.ThreadPoolWork.end_ThreadPoolWork this
 
@@ -273,11 +275,11 @@ def unnamed.ReadDirRecursiveRequest.walk (this : Ptr) : M Ptr := do
 
 /-- `node::fs::MKDirpAsync::::operator()::::operator void (*)(uv_fs_s *)`, src/node_file.cc:2119 -/
 def MKDirpAsync.operatorCall.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1104) -- :2119
+  return (Ptr.code 1137) -- :2119
 
 /-- `node::fs::MKDirpAsync::::operator void (*)(uv_fs_s *)`, src/node_file.cc:2058 -/
 def fs.MKDirpAsync.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1103) -- :2058
+  return (Ptr.code 1136) -- :2058
 
 /-- `node::fs::RmSync::::operator()`, src/node_file.cc:1877 -/
 def fs.RmSync.operatorCall (this : Ptr) (error : Ptr) : M Bool := do
@@ -404,7 +406,7 @@ def fs.FSReqCallback.SetReturnValue (outside : Outside) (this : Ptr) (args : Ptr
 
 /-- `node::fs::FileHandle::DoShutdown::::operator void (*)(uv_fs_s *)`, src/node_file.cc:751 -/
 def FileHandle.DoShutdown.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1124) -- :751
+  return (Ptr.code 1157) -- :751
 
 /-- `node::fs::FileHandle::ReadStop`, src/node_file.cc:730 -/
 def fs.FileHandle.ReadStop (this : Ptr) : M Int32 := do
@@ -441,11 +443,11 @@ def FileHandle.ReadStart.operatorCall.part_706 (handle' : Ptr) (result'₀ : Int
 
 /-- `node::fs::FileHandle::ReadStart::::operator void (*)(uv_fs_s *)`, src/node_file.cc:669 -/
 def FileHandle.ReadStart.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1125) -- :669
+  return (Ptr.code 1158) -- :669
 
 /-- `node::fs::FileHandle::ClosePromise::::operator void (*)(uv_fs_s *)`, src/node_file.cc:524 -/
 def FileHandle.ClosePromise.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1126) -- :524
+  return (Ptr.code 1159) -- :524
 
 /-- `node::fs::FileHandle::Close::err_detail::err_detail`, src/node_file.cc:390 -/
 def Close.err_detail.err_detail_390 (this : Ptr) (unnamed' : Ptr) : M Unit := do

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::PromiseRejectMessage::GetValue`, deps/v8/include/v8-promise.h:173 -/
 def v8.PromiseRejectMessage.GetValue (result : Ptr) (this : Ptr) : M Unit := do
   v8.Local_Value.Local_360_2 result (this +ₚ at_v8_PromiseRejectMessage_value) -- :173

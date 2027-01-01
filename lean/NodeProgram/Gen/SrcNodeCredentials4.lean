@@ -27,6 +27,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::credentials::ThrowIfUvMightBeUsingIoUring`, src/node_credentials.cc:252 -/
 def node.credentials.ThrowIfUvMightBeUsingIoUring (outside : Outside) (through : Through) (env : Ptr) (fn' : Ptr) : M Bool := do
   let mut env' : Ptr := env
@@ -35,7 +37,7 @@ def node.credentials.ThrowIfUvMightBeUsingIoUring (outside : Outside) (through :
   let t1 : Bool ← node.credentials.UvMightBeUsingIoUring -- :253
   if t1 then
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :254
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 12146 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 12319 0)
     node.THROW_ERR_INVALID_STATE_3 outside through env' t2 at_fn
     return true -- :256
   return false -- :258
@@ -46,13 +48,13 @@ def node.credentials.InitGroups (outside : Outside) (through : Through) (args : 
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :434
   if (!(t2 == (2 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 12069 0)
+    let t3 : Bool ← load Bool (Ptr.to 12242 0)
     if !t3 then
-      store ((Ptr.to 12067 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12068 0)
-      store ((Ptr.to 12067 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
-      store ((Ptr.to 12067 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12070 0)
-      store (Ptr.to 12069 0) true
-    node.Assert outside through (Ptr.to 12067 0)
+      store ((Ptr.to 12240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12241 0)
+      store ((Ptr.to 12240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1861 0)
+      store ((Ptr.to 12240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12243 0)
+      store (Ptr.to 12242 0) true
+    node.Assert outside through (Ptr.to 12240 0)
     stop (.check "line 434")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :435
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -67,13 +69,13 @@ def node.credentials.InitGroups (outside : Outside) (through : Through) (args : 
     t10 := t9
   let t11 : Bool := t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 12074 0)
+    let t12 : Bool ← load Bool (Ptr.to 12247 0)
     if !t12 then
-      store ((Ptr.to 12071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12072 0)
-      store ((Ptr.to 12071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12073 0)
-      store ((Ptr.to 12071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12070 0)
-      store (Ptr.to 12074 0) true
-    node.Assert outside through (Ptr.to 12071 0)
+      store ((Ptr.to 12244 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12245 0)
+      store ((Ptr.to 12244 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12246 0)
+      store ((Ptr.to 12244 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12243 0)
+      store (Ptr.to 12247 0) true
+    node.Assert outside through (Ptr.to 12244 0)
     stop (.check "line 435")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :436
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (1 : Int32)
@@ -88,15 +90,15 @@ def node.credentials.InitGroups (outside : Outside) (through : Through) (args : 
     t19 := t18
   let t20 : Bool := t19
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 12078 0)
+    let t21 : Bool ← load Bool (Ptr.to 12251 0)
     if !t21 then
-      store ((Ptr.to 12075 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12076 0)
-      store ((Ptr.to 12075 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12077 0)
-      store ((Ptr.to 12075 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12070 0)
-      store (Ptr.to 12078 0) true
-    node.Assert outside through (Ptr.to 12075 0)
+      store ((Ptr.to 12248 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12249 0)
+      store ((Ptr.to 12248 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12250 0)
+      store ((Ptr.to 12248 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12243 0)
+      store (Ptr.to 12251 0) true
+    node.Assert outside through (Ptr.to 12248 0)
     stop (.check "line 436")
-  let t22 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12061 0) -- :438
+  let t22 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12234 0) -- :438
   if t22 then
     return ()
   let arg0 : Ptr ← alloc size_of_node_Utf8Value -- :440
@@ -113,28 +115,28 @@ def node.credentials.SetGroups (outside : Outside) (through : Through) (args : P
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :398
   if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 12081 0)
+    let t3 : Bool ← load Bool (Ptr.to 12254 0)
     if !t3 then
-      store ((Ptr.to 12079 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12080 0)
-      store ((Ptr.to 12079 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 12079 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12082 0)
-      store (Ptr.to 12081 0) true
-    node.Assert outside through (Ptr.to 12079 0)
+      store ((Ptr.to 12252 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12253 0)
+      store ((Ptr.to 12252 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 12252 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12255 0)
+      store (Ptr.to 12254 0) true
+    node.Assert outside through (Ptr.to 12252 0)
     stop (.check "line 398")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :399
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsArray t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 12085 0)
+    let t7 : Bool ← load Bool (Ptr.to 12258 0)
     if !t7 then
-      store ((Ptr.to 12083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12084 0)
-      store ((Ptr.to 12083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1873 0)
-      store ((Ptr.to 12083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12082 0)
-      store (Ptr.to 12085 0) true
-    node.Assert outside through (Ptr.to 12083 0)
+      store ((Ptr.to 12256 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12257 0)
+      store ((Ptr.to 12256 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1877 0)
+      store ((Ptr.to 12256 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12255 0)
+      store (Ptr.to 12258 0) true
+    node.Assert outside through (Ptr.to 12256 0)
     stop (.check "line 399")
-  let t8 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12066 0) -- :401
+  let t8 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12239 0) -- :401
   if t8 then
     return ()
   let groups_list : Ptr ← alloc size_of_v8_Local_Array -- :403
@@ -158,7 +160,7 @@ def node.credentials.SetGroups (outside : Outside) (through : Through) (args : P
   if (rc == t27) then
     let t28 : Ptr ← outside.c.errno_location
     let t29 : Int32 ← load Int32 t28
-    node.Environment.ThrowErrnoException outside through env t29 (Ptr.to 12066 0) Ptr.null Ptr.null
+    node.Environment.ThrowErrnoException outside through env t29 (Ptr.to 12239 0) Ptr.null Ptr.null
     node.MaybeStackBuffer_unsigned_int_64.end_MaybeStackBuffer groups
     return ()
   let t30 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :428
@@ -172,13 +174,13 @@ def node.credentials.GetGroups (outside : Outside) (through : Through) (args : P
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :375
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12088 0)
+    let t3 : Bool ← load Bool (Ptr.to 12261 0)
     if !t3 then
-      store ((Ptr.to 12086 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12087 0)
-      store ((Ptr.to 12086 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
-      store ((Ptr.to 12086 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12089 0)
-      store (Ptr.to 12088 0) true
-    node.Assert outside through (Ptr.to 12086 0)
+      store ((Ptr.to 12259 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12260 0)
+      store ((Ptr.to 12259 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2159 0)
+      store ((Ptr.to 12259 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12262 0)
+      store (Ptr.to 12261 0) true
+    node.Assert outside through (Ptr.to 12259 0)
     stop (.check "line 375")
   let t4 : Int32 ← outside.c.getgroups (0 : Int32) Ptr.null -- :377
   let mut ngroups : Int32 := t4
@@ -186,7 +188,7 @@ def node.credentials.GetGroups (outside : Outside) (through : Through) (args : P
   if (ngroups == t5) then
     let t6 : Ptr ← outside.c.errno_location
     let t7 : Int32 ← load Int32 t6
-    node.Environment.ThrowErrnoException outside through env t7 (Ptr.to 12060 0) Ptr.null Ptr.null
+    node.Environment.ThrowErrnoException outside through env t7 (Ptr.to 12233 0) Ptr.null Ptr.null
     return ()
   let groups : Ptr ← alloc size_of_std_vector_unsigned_int_allocator -- :380
   std.vector_unsigned_int_allocator.vector_144 groups (cast UInt64 ngroups)
@@ -198,7 +200,7 @@ def node.credentials.GetGroups (outside : Outside) (through : Through) (args : P
   if (ngroups == t11) then
     let t12 : Ptr ← outside.c.errno_location -- :384
     let t13 : Int32 ← load Int32 t12
-    node.Environment.ThrowErrnoException outside through env t13 (Ptr.to 12060 0) Ptr.null Ptr.null
+    node.Environment.ThrowErrnoException outside through env t13 (Ptr.to 12233 0) Ptr.null Ptr.null
     std.vector_unsigned_int_allocator.end_vector groups
     return ()
   std.vector_unsigned_int_allocator.resize_1352 groups (cast UInt64 ngroups) -- :386
@@ -207,7 +209,7 @@ def node.credentials.GetGroups (outside : Outside) (through : Through) (args : P
   store egid t14
   let t15 : Ptr ← alloc size_of_std_wrap_iter_24 -- :388
   let t16 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_5 t15 (Ptr.to 10396 0) groups egid t16
+  ranges.find.operatorCall_62_5 t15 (Ptr.to 10573 0) groups egid t16
   let t17 : Ptr ← alloc size_of_std_wrap_iter_24
   std.vector_export_entry_allocator.end__354 t17 groups
   let t18 : Bool ← std.operatorIsIs_2 t15 t17
@@ -234,23 +236,23 @@ def node.credentials.SetEUid (outside : Outside) (through : Through) (args : Ptr
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.owns_process_state env -- :354
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12092 0)
+    let t3 : Bool ← load Bool (Ptr.to 12265 0)
     if !t3 then
-      store ((Ptr.to 12090 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12091 0)
-      store ((Ptr.to 12090 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6943 0)
-      store ((Ptr.to 12090 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12093 0)
-      store (Ptr.to 12092 0) true
-    node.Assert outside through (Ptr.to 12090 0)
+      store ((Ptr.to 12263 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12264 0)
+      store ((Ptr.to 12263 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
+      store ((Ptr.to 12263 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12266 0)
+      store (Ptr.to 12265 0) true
+    node.Assert outside through (Ptr.to 12263 0)
     stop (.check "line 354")
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :356
   if (!(t4 == (1 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 12096 0)
+    let t5 : Bool ← load Bool (Ptr.to 12269 0)
     if !t5 then
-      store ((Ptr.to 12094 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12095 0)
-      store ((Ptr.to 12094 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 12094 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12093 0)
-      store (Ptr.to 12096 0) true
-    node.Assert outside through (Ptr.to 12094 0)
+      store ((Ptr.to 12267 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12268 0)
+      store ((Ptr.to 12267 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 12267 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12266 0)
+      store (Ptr.to 12269 0) true
+    node.Assert outside through (Ptr.to 12267 0)
     stop (.check "line 356")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :357
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
@@ -265,15 +267,15 @@ def node.credentials.SetEUid (outside : Outside) (through : Through) (args : Ptr
     t12 := t11
   let t13 : Bool := t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 12099 0)
+    let t14 : Bool ← load Bool (Ptr.to 12272 0)
     if !t14 then
-      store ((Ptr.to 12097 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12098 0)
-      store ((Ptr.to 12097 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12073 0)
-      store ((Ptr.to 12097 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12093 0)
-      store (Ptr.to 12099 0) true
-    node.Assert outside through (Ptr.to 12097 0)
+      store ((Ptr.to 12270 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12271 0)
+      store ((Ptr.to 12270 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12246 0)
+      store ((Ptr.to 12270 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12266 0)
+      store (Ptr.to 12272 0) true
+    node.Assert outside through (Ptr.to 12270 0)
     stop (.check "line 357")
-  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12063 0) -- :359
+  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12236 0) -- :359
   if t15 then
     return ()
   let t16 : Ptr ← node.Environment.isolate env -- :361
@@ -291,7 +293,7 @@ def node.credentials.SetEUid (outside : Outside) (through : Through) (args : Ptr
     if (isTrue t21) then
       let t22 : Ptr ← outside.c.errno_location -- :367
       let t23 : Int32 ← load Int32 t22
-      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12063 0) Ptr.null Ptr.null
+      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12236 0) Ptr.null Ptr.null
     else
       let t24 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :369
       v8.FunctionCallbackInfo_Value.GetReturnValue t24 args
@@ -303,23 +305,23 @@ def node.credentials.SetUid (outside : Outside) (through : Through) (args : Ptr)
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.owns_process_state env -- :333
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12102 0)
+    let t3 : Bool ← load Bool (Ptr.to 12275 0)
     if !t3 then
-      store ((Ptr.to 12100 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12101 0)
-      store ((Ptr.to 12100 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6943 0)
-      store ((Ptr.to 12100 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12103 0)
-      store (Ptr.to 12102 0) true
-    node.Assert outside through (Ptr.to 12100 0)
+      store ((Ptr.to 12273 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12274 0)
+      store ((Ptr.to 12273 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
+      store ((Ptr.to 12273 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12276 0)
+      store (Ptr.to 12275 0) true
+    node.Assert outside through (Ptr.to 12273 0)
     stop (.check "line 333")
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :335
   if (!(t4 == (1 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 12106 0)
+    let t5 : Bool ← load Bool (Ptr.to 12279 0)
     if !t5 then
-      store ((Ptr.to 12104 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12105 0)
-      store ((Ptr.to 12104 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 12104 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12103 0)
-      store (Ptr.to 12106 0) true
-    node.Assert outside through (Ptr.to 12104 0)
+      store ((Ptr.to 12277 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12278 0)
+      store ((Ptr.to 12277 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 12277 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12276 0)
+      store (Ptr.to 12279 0) true
+    node.Assert outside through (Ptr.to 12277 0)
     stop (.check "line 335")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :336
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
@@ -334,15 +336,15 @@ def node.credentials.SetUid (outside : Outside) (through : Through) (args : Ptr)
     t12 := t11
   let t13 : Bool := t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 12109 0)
+    let t14 : Bool ← load Bool (Ptr.to 12282 0)
     if !t14 then
-      store ((Ptr.to 12107 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12108 0)
-      store ((Ptr.to 12107 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12073 0)
-      store ((Ptr.to 12107 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12103 0)
-      store (Ptr.to 12109 0) true
-    node.Assert outside through (Ptr.to 12107 0)
+      store ((Ptr.to 12280 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12281 0)
+      store ((Ptr.to 12280 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12246 0)
+      store ((Ptr.to 12280 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12276 0)
+      store (Ptr.to 12282 0) true
+    node.Assert outside through (Ptr.to 12280 0)
     stop (.check "line 336")
-  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12065 0) -- :338
+  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12238 0) -- :338
   if t15 then
     return ()
   let t16 : Ptr ← node.Environment.isolate env -- :340
@@ -360,7 +362,7 @@ def node.credentials.SetUid (outside : Outside) (through : Through) (args : Ptr)
     if (isTrue t21) then
       let t22 : Ptr ← outside.c.errno_location -- :346
       let t23 : Int32 ← load Int32 t22
-      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12065 0) Ptr.null Ptr.null
+      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12238 0) Ptr.null Ptr.null
     else
       let t24 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :348
       v8.FunctionCallbackInfo_Value.GetReturnValue t24 args
@@ -372,23 +374,23 @@ def node.credentials.SetEGid (outside : Outside) (through : Through) (args : Ptr
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.owns_process_state env -- :312
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12112 0)
+    let t3 : Bool ← load Bool (Ptr.to 12285 0)
     if !t3 then
-      store ((Ptr.to 12110 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12111 0)
-      store ((Ptr.to 12110 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6943 0)
-      store ((Ptr.to 12110 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12113 0)
-      store (Ptr.to 12112 0) true
-    node.Assert outside through (Ptr.to 12110 0)
+      store ((Ptr.to 12283 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12284 0)
+      store ((Ptr.to 12283 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
+      store ((Ptr.to 12283 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12286 0)
+      store (Ptr.to 12285 0) true
+    node.Assert outside through (Ptr.to 12283 0)
     stop (.check "line 312")
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :314
   if (!(t4 == (1 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 12116 0)
+    let t5 : Bool ← load Bool (Ptr.to 12289 0)
     if !t5 then
-      store ((Ptr.to 12114 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12115 0)
-      store ((Ptr.to 12114 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 12114 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12113 0)
-      store (Ptr.to 12116 0) true
-    node.Assert outside through (Ptr.to 12114 0)
+      store ((Ptr.to 12287 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12288 0)
+      store ((Ptr.to 12287 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 12287 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12286 0)
+      store (Ptr.to 12289 0) true
+    node.Assert outside through (Ptr.to 12287 0)
     stop (.check "line 314")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :315
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
@@ -403,15 +405,15 @@ def node.credentials.SetEGid (outside : Outside) (through : Through) (args : Ptr
     t12 := t11
   let t13 : Bool := t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 12119 0)
+    let t14 : Bool ← load Bool (Ptr.to 12292 0)
     if !t14 then
-      store ((Ptr.to 12117 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12118 0)
-      store ((Ptr.to 12117 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12073 0)
-      store ((Ptr.to 12117 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12113 0)
-      store (Ptr.to 12119 0) true
-    node.Assert outside through (Ptr.to 12117 0)
+      store ((Ptr.to 12290 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12291 0)
+      store ((Ptr.to 12290 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12246 0)
+      store ((Ptr.to 12290 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12286 0)
+      store (Ptr.to 12292 0) true
+    node.Assert outside through (Ptr.to 12290 0)
     stop (.check "line 315")
-  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12062 0) -- :317
+  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12235 0) -- :317
   if t15 then
     return ()
   let t16 : Ptr ← node.Environment.isolate env -- :319
@@ -429,7 +431,7 @@ def node.credentials.SetEGid (outside : Outside) (through : Through) (args : Ptr
     if (isTrue t21) then
       let t22 : Ptr ← outside.c.errno_location -- :325
       let t23 : Int32 ← load Int32 t22
-      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12062 0) Ptr.null Ptr.null
+      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12235 0) Ptr.null Ptr.null
     else
       let t24 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :327
       v8.FunctionCallbackInfo_Value.GetReturnValue t24 args
@@ -441,23 +443,23 @@ def node.credentials.SetGid (outside : Outside) (through : Through) (args : Ptr)
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.owns_process_state env -- :291
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12122 0)
+    let t3 : Bool ← load Bool (Ptr.to 12295 0)
     if !t3 then
-      store ((Ptr.to 12120 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12121 0)
-      store ((Ptr.to 12120 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6943 0)
-      store ((Ptr.to 12120 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12123 0)
-      store (Ptr.to 12122 0) true
-    node.Assert outside through (Ptr.to 12120 0)
+      store ((Ptr.to 12293 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12294 0)
+      store ((Ptr.to 12293 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
+      store ((Ptr.to 12293 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12296 0)
+      store (Ptr.to 12295 0) true
+    node.Assert outside through (Ptr.to 12293 0)
     stop (.check "line 291")
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :293
   if (!(t4 == (1 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 12126 0)
+    let t5 : Bool ← load Bool (Ptr.to 12299 0)
     if !t5 then
-      store ((Ptr.to 12124 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12125 0)
-      store ((Ptr.to 12124 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 12124 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12123 0)
-      store (Ptr.to 12126 0) true
-    node.Assert outside through (Ptr.to 12124 0)
+      store ((Ptr.to 12297 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12298 0)
+      store ((Ptr.to 12297 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 12297 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12296 0)
+      store (Ptr.to 12299 0) true
+    node.Assert outside through (Ptr.to 12297 0)
     stop (.check "line 293")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :294
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
@@ -472,15 +474,15 @@ def node.credentials.SetGid (outside : Outside) (through : Through) (args : Ptr)
     t12 := t11
   let t13 : Bool := t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 12129 0)
+    let t14 : Bool ← load Bool (Ptr.to 12302 0)
     if !t14 then
-      store ((Ptr.to 12127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12128 0)
-      store ((Ptr.to 12127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12073 0)
-      store ((Ptr.to 12127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12123 0)
-      store (Ptr.to 12129 0) true
-    node.Assert outside through (Ptr.to 12127 0)
+      store ((Ptr.to 12300 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12301 0)
+      store ((Ptr.to 12300 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12246 0)
+      store ((Ptr.to 12300 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12296 0)
+      store (Ptr.to 12302 0) true
+    node.Assert outside through (Ptr.to 12300 0)
     stop (.check "line 294")
-  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12064 0) -- :296
+  let t15 : Bool ← node.credentials.ThrowIfUvMightBeUsingIoUring outside through env (Ptr.to 12237 0) -- :296
   if t15 then
     return ()
   let t16 : Ptr ← node.Environment.isolate env -- :298
@@ -498,7 +500,7 @@ def node.credentials.SetGid (outside : Outside) (through : Through) (args : Ptr)
     if (isTrue t21) then
       let t22 : Ptr ← outside.c.errno_location -- :304
       let t23 : Int32 ← load Int32 t22
-      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12064 0) Ptr.null Ptr.null
+      node.Environment.ThrowErrnoException outside through env t23 (Ptr.to 12237 0) Ptr.null Ptr.null
     else
       let t24 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :306
       v8.FunctionCallbackInfo_Value.GetReturnValue t24 args

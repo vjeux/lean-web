@@ -12,12 +12,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::contextify::ContextifyContext::~ContextifyContext`, src/node_contextify.h:93 -/
 def contextify.ContextifyContext.end_ContextifyContext (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2757)
-  store (this +ₚ 8) (Ptr.code 2758)
-  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2759)
-  std.unique_ptr.end_unique_ptr_146 through (this +ₚ at_contextify_ContextifyContext_microtask_queue) -- :93
+  store this (Ptr.code 2796)
+  store (this +ₚ 8) (Ptr.code 2797)
+  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2798)
+  std.unique_ptr.end_unique_ptr_149 through (this +ₚ at_contextify_ContextifyContext_microtask_queue) -- :93
   node.CppgcMixin.end_CppgcMixin outside (this +ₚ 8)
   Object.Wrappable.end_Wrappable this
 

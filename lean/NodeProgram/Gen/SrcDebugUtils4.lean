@@ -15,12 +15,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::EnabledDebugList::Parse`, src/debug_utils.cc:65 -/
 def node.EnabledDebugList.Parse_65 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let cats : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :66
   std.basic_string_char_char_traits_allocator.basic_string_1006 cats
-  let t1 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7502 0) cats env' -- :67
+  let t1 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7506 0) cats env' -- :67
   node.EnabledDebugList.Parse_71 this cats -- :68
   std.basic_string_char_char_traits_allocator.end_basic_string cats
 
@@ -36,13 +38,13 @@ def node.CheckedUvLoopClose (outside : Outside) (through : Through) (loop : Ptr)
   let t4 : Ptr ← outside.c.place_of_stderr -- :351
   let t5 : Ptr ← load Ptr t4
   let t6 : Int32 ← outside.c.fflush t5
-  let t7 : Bool ← load Bool (Ptr.to 7294 0) -- :353
+  let t7 : Bool ← load Bool (Ptr.to 7298 0) -- :353
   if !t7 then
-    store ((Ptr.to 7291 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7292 0)
-    store ((Ptr.to 7291 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7293 0)
-    store ((Ptr.to 7291 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7295 0)
-    store (Ptr.to 7294 0) true
-  node.Assert outside through (Ptr.to 7291 0)
+    store ((Ptr.to 7295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7296 0)
+    store ((Ptr.to 7295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7297 0)
+    store ((Ptr.to 7295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7299 0)
+    store (Ptr.to 7298 0) true
+  node.Assert outside through (Ptr.to 7295 0)
   stop (.check "line 353")
 
 end NodeProgram.Gen

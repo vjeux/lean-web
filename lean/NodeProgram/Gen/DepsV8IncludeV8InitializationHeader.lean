@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::V8::Initialize`, deps/v8/include/v8-initialization.h:108 -/
 def v8.V8.Initialize_108 (outside : Outside) : M Bool := do
   let mut kV8TargetOsIsAndroid : Bool := false -- :112

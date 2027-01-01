@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::PersistentRegion::AllocateNode`, deps/v8/include/cppgc/internal/persistent-node.h:151 -/
 def internal.PersistentRegion.AllocateNode (outside : Outside) (this : Ptr) (owner : Ptr) (trace : Ptr) : M Ptr := do
   let mut owner' : Ptr := owner
@@ -26,13 +28,13 @@ def internal.PersistentRegion.AllocateNode (outside : Outside) (this : Ptr) (own
     let t4 : Ptr ← alloc size_of_v8_SourceLocation
     let t5 : Ptr ← alloc size_of_std_source_location
     let t6 : Ptr ← alloc 24
-    store t6 (Ptr.to 12027 0)
-    store (t6 +ₚ 8) (Ptr.to 12038 0)
+    store t6 (Ptr.to 12200 0)
+    store (t6 +ₚ 8) (Ptr.to 12211 0)
     store (t6 +ₚ 16) (63 : UInt32)
     store (t6 +ₚ 20) (0 : UInt32)
     std.source_location.current t5 t6
     v8.SourceLocation.Current t4 t5
-    outside.v8.cppgc_internal_FatalImpl (Ptr.to 12037 0) t4
+    outside.v8.cppgc_internal_FatalImpl (Ptr.to 12210 0) t4
   let t7 : Ptr ← outside.v8.cppgc_internal_PersistentRegionBase_RefillFreeListAndAllocateNode this owner' trace' -- :158
   return t7
 

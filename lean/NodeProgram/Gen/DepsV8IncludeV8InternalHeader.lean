@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::internal::ValueHelper::SlotAsValue`, deps/v8/include/v8-internal.h:1774 -/
 def internal.ValueHelper.SlotAsValue (slot : Ptr) : M Ptr := do
   let mut slot' : Ptr := slot

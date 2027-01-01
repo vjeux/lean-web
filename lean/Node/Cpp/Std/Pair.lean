@@ -6,6 +6,8 @@ import Node.Cpp.Std.Element
 [pairs], [array], [alg.min.max] and [alg.clamp]. The parts of a pair stand one behind the other, the second one at `second`; the elements of an array too, and it has at least one byte.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Pair
 
 variable (T1 T2 : Element) (second : Nat)

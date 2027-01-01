@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::(anonymous namespace)::InitializeMacContext`, src/crypto/crypto_mac.cc:219 -/
 def crypto.unnamed.InitializeMacContext (outside : Outside) (through : Through) (env : Ptr) (args : Ptr) (output : Ptr) : M Bool := do
   let at_env : Ptr ← alloc 8
@@ -37,52 +39,52 @@ def crypto.unnamed.InitializeMacContext (outside : Outside) (through : Through) 
     t3 := (t2 == (10 : Int32))
   let t4 : Bool := t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 5575 0)
+    let t5 : Bool ← load Bool (Ptr.to 5579 0)
     if !t5 then
-      store ((Ptr.to 5573 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5574 0)
-      store ((Ptr.to 5573 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5565 0)
-      store ((Ptr.to 5573 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
-      store (Ptr.to 5575 0) true
-    node.Assert outside through (Ptr.to 5573 0)
+      store ((Ptr.to 5577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5578 0)
+      store ((Ptr.to 5577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5569 0)
+      store ((Ptr.to 5577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5580 0)
+      store (Ptr.to 5579 0) true
+    node.Assert outside through (Ptr.to 5577 0)
     stop (.check "line 222")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :223
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsString t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 5579 0)
+    let t9 : Bool ← load Bool (Ptr.to 5583 0)
     if !t9 then
-      store ((Ptr.to 5577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5578 0)
-      store ((Ptr.to 5577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 5577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
-      store (Ptr.to 5579 0) true
-    node.Assert outside through (Ptr.to 5577 0)
+      store ((Ptr.to 5581 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5582 0)
+      store ((Ptr.to 5581 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 5581 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5580 0)
+      store (Ptr.to 5583 0) true
+    node.Assert outside through (Ptr.to 5581 0)
     stop (.check "line 223")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :224
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsInt32 t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 5582 0)
+    let t13 : Bool ← load Bool (Ptr.to 5586 0)
     if !t13 then
-      store ((Ptr.to 5580 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5581 0)
-      store ((Ptr.to 5580 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 5580 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
-      store (Ptr.to 5582 0) true
-    node.Assert outside through (Ptr.to 5580 0)
+      store ((Ptr.to 5584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5585 0)
+      store ((Ptr.to 5584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 5584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5580 0)
+      store (Ptr.to 5586 0) true
+    node.Assert outside through (Ptr.to 5584 0)
     stop (.check "line 224")
   let t14 : Ptr ← alloc size_of_v8_Local_Value -- :225
   outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (2 : Int32)
   let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
   let t16 : Bool ← outside.v8.v8_Value_IsObject t15
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 5585 0)
+    let t17 : Bool ← load Bool (Ptr.to 5589 0)
     if !t17 then
-      store ((Ptr.to 5583 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5584 0)
-      store ((Ptr.to 5583 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
-      store ((Ptr.to 5583 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
-      store (Ptr.to 5585 0) true
-    node.Assert outside through (Ptr.to 5583 0)
+      store ((Ptr.to 5587 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5588 0)
+      store ((Ptr.to 5587 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3032 0)
+      store ((Ptr.to 5587 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5580 0)
+      store (Ptr.to 5589 0) true
+    node.Assert outside through (Ptr.to 5587 0)
     stop (.check "line 225")
   let isolate : Ptr ← alloc 8 -- :227
   let t18 : Ptr ← load Ptr at_env
@@ -105,13 +107,13 @@ def unnamed.InitializedMac.end_InitializedMac (through : Through) (this : Ptr) :
 def crypto.Mac.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :562
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 5561 0)
+    let t2 : Bool ← load Bool (Ptr.to 5565 0)
     if !t2 then
-      store ((Ptr.to 5559 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5560 0)
-      store ((Ptr.to 5559 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 5559 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5562 0)
-      store (Ptr.to 5561 0) true
-    node.Assert outside through (Ptr.to 5559 0)
+      store ((Ptr.to 5563 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5564 0)
+      store ((Ptr.to 5563 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 5563 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5566 0)
+      store (Ptr.to 5565 0) true
+    node.Assert outside through (Ptr.to 5563 0)
     stop (.check "line 562")
   let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :564
   let mut t5 : Bool := (t3 == (5 : Int32))
@@ -120,13 +122,13 @@ def crypto.Mac.New (outside : Outside) (through : Through) (args : Ptr) : M Unit
     t5 := (t4 == (10 : Int32))
   let t6 : Bool := t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 5566 0)
+    let t7 : Bool ← load Bool (Ptr.to 5570 0)
     if !t7 then
-      store ((Ptr.to 5563 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5564 0)
-      store ((Ptr.to 5563 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5565 0)
-      store ((Ptr.to 5563 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5562 0)
-      store (Ptr.to 5566 0) true
-    node.Assert outside through (Ptr.to 5563 0)
+      store ((Ptr.to 5567 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5568 0)
+      store ((Ptr.to 5567 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5569 0)
+      store ((Ptr.to 5567 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5566 0)
+      store (Ptr.to 5570 0) true
+    node.Assert outside through (Ptr.to 5567 0)
     stop (.check "line 564")
   let t8 : Ptr ← node.Environment.GetCurrent_203 outside args -- :565
   let mut env : Ptr := t8
@@ -155,7 +157,7 @@ def crypto.Mac.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M U
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3500 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3504 0) t4 Ptr.null
 
 /-- `node::crypto::(anonymous namespace)::SaveSupportedProviderMac`, src/crypto/crypto_mac.cc:461 -/
 def crypto.unnamed.SaveSupportedProviderMac (outside : Outside) (through : Through) (enumerated : Ptr) (arg : Ptr) : M Unit := do

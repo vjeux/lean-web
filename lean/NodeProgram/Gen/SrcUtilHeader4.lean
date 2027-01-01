@@ -6,7 +6,6 @@ import NodeProgram.Gen.SrcEnv2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsUvIncludeUvUnixHeader
 import NodeProgram.Gen.SrcNodeWatchdog
-import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcUtilInlHeader6
@@ -17,7 +16,6 @@ import NodeProgram.Gen.SrcNodeI18n
 import NodeProgram.Gen.SrcNodeMessaging
 import NodeProgram.Gen.SrcNodeOs
 import NodeProgram.Gen.SrcApiCallback2
-import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcCompileCache
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -28,6 +26,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
 def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl (outside : Outside) (this : Ptr) : M Unit := do
@@ -444,6 +444,345 @@ def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_17 (outside : Outside) (this : Pt
   if t1 then
     Environment.HeapProfileNearHeapLimitCallback.operatorCall_2 outside (this +ₚ at_node_OnScopeLeaveImpl_fn_17)
 
+/-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
+def node.MaybeStackBuffer_Value_1024.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
+  std.optional_LocalVector.end_optional_7 outside (this +ₚ at_node_MaybeStackBuffer_Value_1024_local_vector) -- :597
+
+/-- `node::SlicedArguments::~SlicedArguments`, src/util.h:880 -/
+def node.SlicedArguments.end_SlicedArguments (outside : Outside) (this : Ptr) : M Unit := do
+  node.MaybeStackBuffer_Value_1024.end_MaybeStackBuffer outside this -- :880
+
+/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 :0 -/
+def node.MaybeStackBuffer_Value_1024.MaybeStackBuffer_582.from_0_8 (outside : Outside) (this : Ptr) : M Unit := do
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7632)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7640)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7648)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7656)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7664)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7672)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7680)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7688)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7696)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7704)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7712)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7720)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7728)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7736)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7744)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7752)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7760)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7768)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7776)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7784)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7792)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7800)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7808)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7816)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7824)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7832)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7840)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7848)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7856)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7864)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7872)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7880)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7888)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7896)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7904)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7912)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7920)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7928)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7936)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7944)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7952)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7960)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7968)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7976)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7984)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7992)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8000)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8008)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8016)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8024)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8032)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8040)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8048)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8056)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8064)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8072)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8080)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8088)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8096)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8104)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8112)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8120)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8128)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8136)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8144)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8152)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8160)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8168)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8176)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 8184)
+  std.optional_LocalVector.optional_670_7 outside (this +ₚ at_node_MaybeStackBuffer_Value_1024_local_vector)
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :588
+  zero size_of_v8_Local_Value t2
+  v8.Local_Value.Local_371 t2
+  let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_1024_buf)
+  let t4 : Ptr ← forward t3 (toInt (0 : Int32)) 8
+  let t5 : Ptr ← v8.Local_Value.operatorIs_360_2 t4 t2
+  return ()
+
+/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 :0 -/
+def node.MaybeStackBuffer_Value_1024.MaybeStackBuffer_582.from_0_7 (outside : Outside) (this : Ptr) : M Unit := do
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6672)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6680)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6688)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6696)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6704)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6712)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6720)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6728)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6736)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6744)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6752)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6760)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6768)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6776)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6784)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6792)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6800)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6808)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6816)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6824)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6832)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6840)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6848)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6856)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6864)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6872)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6880)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6888)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6896)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6904)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6912)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6920)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6928)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6936)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6944)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6952)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6960)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6968)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6976)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6984)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6992)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7000)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7008)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7016)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7024)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7032)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7040)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7048)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7056)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7064)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7072)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7080)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7088)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7096)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7104)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7112)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7120)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7128)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7136)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7144)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7152)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7160)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7168)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7176)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7184)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7192)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7200)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7208)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7216)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7224)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7232)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7240)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7248)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7256)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7264)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7272)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7280)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7288)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7296)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7304)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7312)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7320)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7328)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7336)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7344)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7352)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7360)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7368)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7376)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7384)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7392)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7400)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7408)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7416)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7424)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7432)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7440)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7448)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7456)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7464)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7472)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7480)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7488)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7496)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7504)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7512)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7520)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7528)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7536)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7544)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7552)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7560)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7568)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7576)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7584)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7592)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7600)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7608)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7616)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 7624)
+  let from_0_8 : Unit ← node.MaybeStackBuffer_Value_1024.MaybeStackBuffer_582.from_0_8 outside this -- :0
+  return from_0_8
+
+/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 :0 -/
+def node.MaybeStackBuffer_Value_1024.MaybeStackBuffer_582.from_0_6 (outside : Outside) (this : Ptr) : M Unit := do
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5712)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5720)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5728)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5736)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5744)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5752)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5760)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5768)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5776)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5784)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5792)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5800)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5808)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5816)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5824)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5832)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5840)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5848)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5856)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5864)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5872)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5880)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5888)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5896)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5904)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5912)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5920)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5928)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5936)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5944)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5952)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5960)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5968)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5976)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5984)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 5992)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6000)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6008)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6016)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6024)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6032)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6040)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6048)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6056)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6064)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6072)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6080)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6088)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6096)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6104)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6112)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6120)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6128)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6136)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6144)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6152)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6160)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6168)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6176)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6184)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6192)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6200)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6208)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6216)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6224)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6232)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6240)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6248)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6256)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6264)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6272)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6280)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6288)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6296)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6304)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6312)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6320)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6328)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6336)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6344)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6352)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6360)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6368)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6376)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6384)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6392)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6400)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6408)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6416)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6424)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6432)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6440)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6448)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6456)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6464)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6472)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6480)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6488)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6496)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6504)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6512)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6520)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6528)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6536)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6544)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6552)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6560)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6568)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6576)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6584)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6592)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6600)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6608)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6616)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6624)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6632)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6640)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6648)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6656)
+  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) +ₚ 6664)
+  let from_0_7 : Unit ← node.MaybeStackBuffer_Value_1024.MaybeStackBuffer_582.from_0_7 outside this -- :0
+  return from_0_7
+
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
 def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_48 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_47) -- :711
@@ -490,100 +829,13 @@ def node.OnScopeLeave_21 (result : Ptr) (fn' : Ptr) : M Unit := do
   node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_21 result fn' -- :727
   return ()
 
-/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 -/
-def node.MaybeStackBuffer_Value_64.MaybeStackBuffer_582 (outside : Outside) (this : Ptr) (isolate : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  store (this +ₚ at_node_MaybeStackBuffer_Value_64_isolate) isolate'
-  store (this +ₚ at_node_MaybeStackBuffer_Value_64_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_20 (this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st)
-  store (this +ₚ at_node_MaybeStackBuffer_Value_64_capacity) t1
-  store (this +ₚ at_node_MaybeStackBuffer_Value_64_buf) (this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st)
-  v8.Local_Value.Local_371 (this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 8)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 16)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 24)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 32)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 40)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 48)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 56)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 64)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 72)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 80)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 88)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 96)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 104)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 112)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 120)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 128)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 136)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 144)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 152)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 160)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 168)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 176)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 184)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 192)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 200)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 208)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 216)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 224)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 232)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 240)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 248)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 256)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 264)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 272)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 280)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 288)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 296)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 304)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 312)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 320)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 328)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 336)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 344)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 352)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 360)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 368)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 376)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 384)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 392)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 400)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 408)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 416)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 424)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 432)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 440)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 448)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 456)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 464)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 472)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 480)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 488)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 496)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 504)
-  std.optional_LocalVector.optional_670_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector)
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :588
-  zero size_of_v8_Local_Value t2
-  v8.Local_Value.Local_371 t2
-  let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_64_buf)
-  let t4 : Ptr ← forward t3 (toInt (0 : Int32)) 8
-  let t5 : Ptr ← v8.Local_Value.operatorIs_360_2 t4 t2
-
-/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:591 -/
-def node.MaybeStackBuffer_Value_64.MaybeStackBuffer_591 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (storage : UInt64) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let mut storage' : UInt64 := storage
-  node.MaybeStackBuffer_Value_64.MaybeStackBuffer_582 outside this isolate'
-  node.MaybeStackBuffer_Value_64.AllocateSufficientStorage outside through this storage' -- :593
-
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_64.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :597
+  std.optional_LocalVector.end_optional_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :597
 
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_256.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :597
+  std.optional_LocalVector.end_optional_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :597
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 :0 -/
 def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0_2 (outside : Outside) (this : Ptr) : M Unit := do
@@ -609,7 +861,7 @@ def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0_2 (outside : Out
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 2024)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 2032)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 2040)
-  std.optional_LocalVector.optional_670_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector)
+  std.optional_LocalVector.optional_670_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector)
   let t2 : Ptr ← alloc size_of_v8_Local_Value -- :588
   zero size_of_v8_Local_Value t2
   v8.Local_Value.Local_371 t2
@@ -618,267 +870,10 @@ def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0_2 (outside : Out
   let t5 : Ptr ← v8.Local_Value.operatorIs_360_2 t4 t2
   return ()
 
-/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 :0 -/
-def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0 (outside : Outside) (this : Ptr) : M Unit := do
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 912)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 920)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 928)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 936)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 944)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 952)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 960)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 968)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 976)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 984)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 992)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1000)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1008)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1016)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1024)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1032)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1040)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1048)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1056)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1064)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1072)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1080)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1088)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1096)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1104)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1112)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1120)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1128)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1136)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1144)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1152)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1160)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1168)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1176)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1184)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1192)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1200)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1208)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1216)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1224)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1232)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1240)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1248)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1256)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1264)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1272)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1280)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1288)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1296)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1304)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1312)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1320)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1328)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1336)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1344)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1352)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1360)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1368)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1376)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1384)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1392)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1400)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1408)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1416)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1424)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1432)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1440)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1448)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1456)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1464)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1472)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1480)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1488)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1496)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1504)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1512)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1520)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1528)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1536)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1544)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1552)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1560)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1568)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1576)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1584)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1592)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1600)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1608)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1616)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1624)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1632)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1640)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1648)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1656)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1664)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1672)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1680)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1688)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1696)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1704)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1712)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1720)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1728)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1736)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1744)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1752)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1760)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1768)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1776)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1784)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1792)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1800)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1808)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1816)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1824)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1832)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1840)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1848)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1856)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 1864)
-  let from_0_2 : Unit ← node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0_2 outside this -- :0
-  return from_0_2
-
-/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 -/
-def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582 (outside : Outside) (this : Ptr) (isolate : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  store (this +ₚ at_node_MaybeStackBuffer_Value_256_isolate) isolate'
-  store (this +ₚ at_node_MaybeStackBuffer_Value_256_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_22 (this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st)
-  store (this +ₚ at_node_MaybeStackBuffer_Value_256_capacity) t1
-  store (this +ₚ at_node_MaybeStackBuffer_Value_256_buf) (this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st)
-  v8.Local_Value.Local_371 (this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 8)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 16)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 24)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 32)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 40)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 48)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 56)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 64)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 72)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 80)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 88)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 96)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 104)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 112)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 120)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 128)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 136)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 144)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 152)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 160)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 168)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 176)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 184)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 192)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 200)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 208)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 216)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 224)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 232)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 240)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 248)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 256)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 264)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 272)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 280)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 288)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 296)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 304)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 312)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 320)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 328)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 336)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 344)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 352)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 360)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 368)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 376)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 384)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 392)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 400)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 408)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 416)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 424)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 432)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 440)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 448)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 456)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 464)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 472)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 480)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 488)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 496)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 504)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 512)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 520)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 528)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 536)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 544)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 552)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 560)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 568)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 576)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 584)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 592)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 600)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 608)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 616)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 624)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 632)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 640)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 648)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 656)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 664)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 672)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 680)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 688)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 696)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 704)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 712)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 720)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 728)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 736)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 744)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 752)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 760)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 768)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 776)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 784)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 792)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 800)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 808)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 816)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 824)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 832)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 840)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 848)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 856)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 864)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 872)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 880)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 888)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 896)
-  v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 904)
-  let from_0 : Unit ← node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0 outside this -- :0
-  return from_0
-
-/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:591 -/
-def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_591 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (storage : UInt64) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let mut storage' : UInt64 := storage
-  node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582 outside this isolate'
-  node.MaybeStackBuffer_Value_256.AllocateSufficientStorage outside through this storage' -- :593
-
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_uv_buf_t_1024.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_25 (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_buf_st)
+  let t1 : UInt64 ← node.arraysize_26 (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_buf) (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_buf_st)
   let t2 : Ptr ← alloc size_of_uv_buf_t -- :502
@@ -906,7 +901,7 @@ def node.OnScopeLeave_34 (result : Ptr) (fn' : Ptr) : M Unit := do
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_uv_buf_t_32.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_32_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_27 (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_32_buf_st)
+  let t1 : UInt64 ← node.arraysize_28 (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_32_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_32_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_32_buf) (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_32_buf_st)
   let t2 : Ptr ← alloc size_of_uv_buf_t -- :502
@@ -917,7 +912,7 @@ def node.MaybeStackBuffer_uv_buf_t_32.MaybeStackBuffer_499 (this : Ptr) : M Unit
 
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_32.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :597
+  std.optional_LocalVector.end_optional_13 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :597
 
 /-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
 def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_35 (this : Ptr) (fn' : Ptr) : M Unit := do
@@ -1003,26 +998,5 @@ def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_40 (outside : Outside) (through :
   let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_40) -- :711
   if t1 then
     os.GetInterfaceAddresses.operatorCall outside through (this +ₚ at_node_OnScopeLeaveImpl_fn_40)
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_40 (this : Ptr) (fn' : Ptr) : M Unit := do
-  os.GetInterfaceAddresses.lambda_217 (this +ₚ at_node_OnScopeLeaveImpl_fn_40) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_40) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_40 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_40 result fn' -- :727
-  return ()
-
-/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:505 -/
-def node.MaybeStackBuffer_bool_32.MaybeStackBuffer_505 (outside : Outside) (through : Through) (this : Ptr) (storage : UInt64) : M Unit := do
-  let mut storage' : UInt64 := storage
-  node.MaybeStackBuffer_bool_32.MaybeStackBuffer_499 this
-  node.MaybeStackBuffer_bool_32.AllocateSufficientStorage outside through this storage' -- :506
-
-/-- `node::PersistentToLocal::Strong`, src/util.h:913 -/
-def node.PersistentToLocal.Strong_10 (result : Ptr) (persistent : Ptr) : M Unit := do
-  v8.Local_WasmMemoryObject.Local_360 result persistent -- :916
-  return ()
 
 end NodeProgram.Gen

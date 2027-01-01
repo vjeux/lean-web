@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ContextEmbedderTag::IsNodeContext`, src/node_context_data.h:143 -/
 def node.ContextEmbedderTag.IsNodeContext (outside : Outside) (context : Ptr) : M Bool := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty context -- :144

@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_139 : M Bool := do
+def std.is_pointer_v_145 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -23,15 +25,15 @@ def std.is_pointer_v_7 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_76 : M Bool := do
+def std.is_pointer_v_82 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_77 : M Bool := do
+def std.is_pointer_v_83 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_44 : M Bool := do
+def std.is_pointer_v_50 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -39,11 +41,11 @@ def std.is_pointer_v_3 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_70 : M Bool := do
+def std.is_pointer_v_76 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_74 : M Bool := do
+def std.is_pointer_v_80 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -51,19 +53,19 @@ def std.is_pointer_v_12 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_71 : M Bool := do
+def std.is_pointer_v_77 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_75 : M Bool := do
+def std.is_pointer_v_45 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_68 : M Bool := do
+def std.is_pointer_v_74 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_131 : M Bool := do
+def std.is_pointer_v_137 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -71,23 +73,23 @@ def std.is_pointer_v_2 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_73 : M Bool := do
+def std.is_pointer_v_79 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_132 : M Bool := do
+def std.is_pointer_v_138 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_52 : M Bool := do
+def std.is_pointer_v_58 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_53 : M Bool := do
+def std.is_pointer_v_59 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_54 : M Bool := do
+def std.is_pointer_v_60 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -243,36 +245,16 @@ def std.is_pointer_v_43 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_45 : M Bool := do
+def std.is_pointer_v_44 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_46 : M Bool := do
-  return true
+  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_47 : M Bool := do
   return true
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_61 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_50 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_58 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_59 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_55 : M Bool := do
-  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_48 : M Bool := do
@@ -280,10 +262,22 @@ def std.is_pointer_v_48 : M Bool := do
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_49 : M Bool := do
-  return true
+  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_51 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_52 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_53 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_67 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -291,15 +285,7 @@ def std.is_pointer_v_56 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_57 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_60 : M Bool := do
-  return true
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_62 : M Bool := do
+def std.is_pointer_v_64 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -307,43 +293,63 @@ def std.is_pointer_v_65 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_61 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_54 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_55 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_57 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_62 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_63 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_64 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_66 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_68 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_67 : M Bool := do
-  return true
+def std.is_pointer_v_71 : M Bool := do
+  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_69 : M Bool := do
-  return true
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_70 : M Bool := do
+  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_72 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_73 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_75 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_78 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_138 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_79 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_141 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -351,19 +357,27 @@ def std.is_pointer_v_81 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_82 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_83 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_80 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_84 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_144 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_85 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_147 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_87 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_88 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -375,23 +389,11 @@ def std.is_pointer_v_86 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_87 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_85 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_88 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_90 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_91 : M Bool := do
+def std.is_pointer_v_95 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -400,42 +402,34 @@ def std.is_pointer_v_92 : M Bool := do
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_93 : M Bool := do
-  return true
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_91 : M Bool := do
+  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_94 : M Bool := do
-  return true
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_95 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_96 : M Bool := do
-  return true
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_98 : M Bool := do
-  return true
+  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_97 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_99 : M Bool := do
+def std.is_pointer_v_98 : M Bool := do
   return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_99 : M Bool := do
+  return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_100 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_104 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_102 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -443,11 +437,15 @@ def std.is_pointer_v_101 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_103 : M Bool := do
-  return false
+def std.is_pointer_v_102 : M Bool := do
+  return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_107 : M Bool := do
+def std.is_pointer_v_104 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_103 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -459,19 +457,19 @@ def std.is_pointer_v_106 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_108 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_109 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_110 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_114 : M Bool := do
+def std.is_pointer_v_108 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_107 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_109 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -487,23 +485,15 @@ def std.is_pointer_v_112 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_114 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_115 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_116 : M Bool := do
-  return true
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_117 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_119 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_118 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -511,31 +501,27 @@ def std.is_pointer_v_120 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_119 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_117 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_118 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_121 : M Bool := do
-  return true
+  return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_122 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_127 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_126 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_129 : M Bool := do
-  return false
+  return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_123 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_124 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -543,19 +529,19 @@ def std.is_pointer_v_125 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_128 : M Bool := do
+def std.is_pointer_v_124 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_130 : M Bool := do
+def std.is_pointer_v_126 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_127 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_134 : M Bool := do
-  return false
-
-/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_136 : M Bool := do
+def std.is_pointer_v_128 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
@@ -563,15 +549,55 @@ def std.is_pointer_v_133 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_132 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_135 : M Bool := do
   return false
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
-def std.is_pointer_v_137 : M Bool := do
+def std.is_pointer_v_129 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_130 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_131 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_134 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_136 : M Bool := do
   return true
 
 /-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
 def std.is_pointer_v_140 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_142 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_139 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_141 : M Bool := do
+  return false
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_143 : M Bool := do
+  return true
+
+/-- `std::is_pointer_v`, __type_traits/is_pointer.h:29 -/
+def std.is_pointer_v_146 : M Bool := do
   return true
 
 end NodeProgram.Gen

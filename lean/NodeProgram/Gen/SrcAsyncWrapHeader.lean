@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncWrap::kInvalidAsyncId`, src/async_wrap.h:147 -/
 def node.AsyncWrap.kInvalidAsyncId : M Double := do
   let t1 : Int32 ← negate (1 : Int32)

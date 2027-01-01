@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ConnectWrap::ConnectWrap`, src/connect_wrap.cc:11 -/
 def node.ConnectWrap.ConnectWrap_11 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (req_wrap_obj : Ptr) (provider : UInt32) : M Unit := do
   let mut env' : Ptr := env
@@ -18,7 +20,7 @@ def node.ConnectWrap.ConnectWrap_11 (outside : Outside) (through : Through) (thi
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.ReqWrap_uv_connect_s.ReqWrap_18 outside through this env' t1 provider'
-  store this (Ptr.code 2507)
-  store (this +ₚ 72) (Ptr.code 2508)
+  store this (Ptr.code 2540)
+  store (this +ₚ 72) (Ptr.code 2541)
 
 end NodeProgram.Gen

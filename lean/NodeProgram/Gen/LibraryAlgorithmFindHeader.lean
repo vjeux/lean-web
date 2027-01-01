@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::find`, __algorithm/find.h:174 -/
 def std.find_3 (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Algorithm.find (Iterator := Std.Contiguous.steps 32) (Equal := Std.equal_9) result a0 a1 a2

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::credentials::HasOnly`, src/node_credentials.cc:50 -/
 def node.credentials.HasOnly (outside : Outside) (capability : Int32) : M Bool := do
   let mut capability' : Int32 := capability
@@ -46,12 +48,12 @@ def node.credentials.HasOnly (outside : Outside) (capability : Int32) : M Bool :
 
 /-- `node::linux_at_secure`, src/node_credentials.cc:33 -/
 def node.linux_at_secure (outside : Outside) : M Bool := do
-  let t1 : Bool ← load Bool (Ptr.to 12155 0) -- :39
+  let t1 : Bool ← load Bool (Ptr.to 12328 0) -- :39
   if !t1 then
     let t2 : UInt64 ← outside.c.getauxval (cast UInt64 (23 : Int32))
-    store (Ptr.to 12154 0) (isTrue t2)
-    store (Ptr.to 12155 0) true
-  let t3 : Bool ← load Bool (Ptr.to 12154 0) -- :40
+    store (Ptr.to 12327 0) (isTrue t2)
+    store (Ptr.to 12328 0) true
+  let t3 : Bool ← load Bool (Ptr.to 12327 0) -- :40
   return t3
 
 /-- `node::credentials::gid_not_found`, src/node_credentials.cc:149 -/

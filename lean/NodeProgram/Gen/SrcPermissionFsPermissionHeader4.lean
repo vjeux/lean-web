@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::FSPermission::RadixTree::Node::SetChild`, src/permission/fs_permission.h:46 -/
 def RadixTree.Node.SetChild (through : Through) (this : Ptr) (label : Int8) (node' : Ptr) : M Unit := do
   let at_label : Ptr ← alloc 1
@@ -41,11 +43,11 @@ def RadixTree.Node.CreateChild.part_79 (outside : Outside) (through : Through) (
   let parent_prefix : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :79
   std.basic_string_char_char_traits_allocator.substr parent_prefix (child +ₚ at_RadixTree_Node_prefix) (cast UInt64 (0 : Int32)) i
   let child_prefix : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :80
-  let t25 : UInt64 ← load UInt64 (Ptr.to 5673 0)
+  let t25 : UInt64 ← load UInt64 (Ptr.to 5677 0)
   std.basic_string_char_char_traits_allocator.substr child_prefix (child +ₚ at_RadixTree_Node_prefix) i t25
   let t26 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 (child +ₚ at_RadixTree_Node_prefix) child_prefix -- :82
   let split_child : Ptr ← alloc size_of_std_unique_ptr_Node_default_delete_3 -- :83
-  std.make_unique_158 through split_child parent_prefix
+  std.make_unique_162 through split_child parent_prefix
   let t27 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get split_child -- :84
   let mut split_raw : Ptr := t27
   let detached : Ptr ← alloc size_of_std_unique_ptr_Node_default_delete_3 -- :85
@@ -66,7 +68,7 @@ def RadixTree.Node.CreateChild.part_79 (outside : Outside) (through : Through) (
   RadixTree.Node.SetChild through this t40 t41
   std.unique_ptr_Node_default_delete.end_unique_ptr_3 through t41
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :96
-  let t43 : UInt64 ← std.basic_string_view.npos_77
+  let t43 : UInt64 ← std.basic_string_view.npos_78
   std.basic_string_view_char_char_traits.substr t42 path_prefix i t43
   let t44 : Ptr ← RadixTree.Node.CreateChild outside through split_raw t42
   let t45 : Ptr := t44
@@ -117,13 +119,13 @@ def RadixTree.Node.CreateChild (outside : Outside) (through : Through) (this : P
     return this -- :59
   let t6 : Bool ← std.basic_string_view_char_char_traits.empty path_prefix -- :62
   if (!(!t6)) then
-    let t7 : Bool ← load Bool (Ptr.to 21093 0)
+    let t7 : Bool ← load Bool (Ptr.to 21258 0)
     if !t7 then
-      store ((Ptr.to 21090 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21091 0)
-      store ((Ptr.to 21090 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21092 0)
-      store ((Ptr.to 21090 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21094 0)
-      store (Ptr.to 21093 0) true
-    node.Assert outside through (Ptr.to 21090 0)
+      store ((Ptr.to 21255 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21256 0)
+      store ((Ptr.to 21255 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21257 0)
+      store ((Ptr.to 21255 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21259 0)
+      store (Ptr.to 21258 0) true
+    node.Assert outside through (Ptr.to 21255 0)
     stop (.check "line 62")
   let label : Ptr ← alloc 1 -- :63
   let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt path_prefix (cast UInt64 (0 : Int32))
@@ -134,7 +136,7 @@ def RadixTree.Node.CreateChild (outside : Outside) (through : Through) (this : P
   let mut child : Ptr := t11
   if (child == Ptr.null) then -- :66
     let new_child : Ptr ← alloc size_of_std_unique_ptr_Node_default_delete_3 -- :67
-    std.make_unique_157 through new_child path_prefix
+    std.make_unique_161 through new_child path_prefix
     let t12 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get new_child -- :68
     let t13 : Ptr := t12
     child := t13
@@ -155,7 +157,7 @@ def RadixTree.Node.CreateChild (outside : Outside) (through : Through) (this : P
     let t48 : Bool := true -- :100
     store (child +ₚ at_RadixTree_Node_is_leaf) t48
   let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :102
-  let t50 : UInt64 ← std.basic_string_view.npos_77
+  let t50 : UInt64 ← std.basic_string_view.npos_78
   std.basic_string_view_char_char_traits.substr t49 path_prefix i t50
   let t51 : Ptr ← RadixTree.Node.CreateChild outside through child t49
   return t51

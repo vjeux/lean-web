@@ -11,6 +11,8 @@ namespace Node.Gen.Histogram
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `hdr_iter_next`, deps/histogram/src/hdr_histogram.c:1259 -/
 def hdr_iter_next (outside : Outside) (iter : Ptr) : M Bool := do
   let mut iter' : Ptr := iter

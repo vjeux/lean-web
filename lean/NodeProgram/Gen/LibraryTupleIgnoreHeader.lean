@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__ignore_type::operator=`, __tuple/ignore.h:24 -/
 def std.ignore_type.operatorIs_24 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Utility.ignored this a0)

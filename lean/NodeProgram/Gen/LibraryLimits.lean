@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::numeric_limits::max`, limits:472 -/
 def std.numeric_limits_unsigned_short.max : M UInt16 := do
   return (← Std.Choice.largest (α := UInt16))

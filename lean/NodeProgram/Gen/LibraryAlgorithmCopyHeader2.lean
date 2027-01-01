@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::copy`, __algorithm/copy.h:114 -/
 def std.copy__2 (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Ptr := do
   return (← Std.Algorithm.copy_ (Iterator := Std.Contiguous.steps 8) (written := 8) (assign_element := Std.Element.assign (element_v8_Local_Value_2)) a0 a1 a2)

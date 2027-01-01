@@ -24,15 +24,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::FSPermission::FSPermission`, src/permission/fs_permission.h:14 -/
 def permission.FSPermission.FSPermission_14 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   permission.PermissionBase.PermissionBase_60 this
-  store this (Ptr.code 2991)
+  store this (Ptr.code 3030)
   node.MutexBase_LibuvRwlockTraits.MutexBase_267 outside through (this +ₚ at_permission_FSPermission_lock)
   FSPermission.RadixTree.RadixTree_268 through (this +ₚ at_permission_FSPermission_granted_in_fs)
   FSPermission.RadixTree.RadixTree_268 through (this +ₚ at_permission_FSPermission_granted_out_fs)
-  std.vector_string_allocator.vector_133_129 (this +ₚ at_permission_FSPermission_granted_paths_in)
-  std.vector_string_allocator.vector_133_129 (this +ₚ at_permission_FSPermission_granted_paths_out)
+  std.vector_string_allocator.vector_133_131 (this +ₚ at_permission_FSPermission_granted_paths_in)
+  std.vector_string_allocator.vector_133_131 (this +ₚ at_permission_FSPermission_granted_paths_out)
   storeBits 0 1 (this +ₚ at_permission_FSPermission_deny_all_in) true
   storeBits 1 1 (this +ₚ at_permission_FSPermission_deny_all_out) true
   storeBits 2 1 (this +ₚ at_permission_FSPermission_allow_all_in) false
@@ -121,7 +123,7 @@ def RadixTree.Node.CreateWildcardChild (through : Through) (this : Ptr) : M Ptr 
     let t2 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_RadixTree_Node_wildcard_child) -- :107
     return t2
   let t3 : Ptr ← alloc size_of_std_unique_ptr_Node_default_delete_3 -- :109
-  std.make_unique_156 through t3
+  std.make_unique_160 through t3
   let t4 : Ptr ← std.unique_ptr_Node_default_delete.operatorIs_239_3 through (this +ₚ at_RadixTree_Node_wildcard_child) t3
   std.unique_ptr_Node_default_delete.end_unique_ptr_3 through t3
   let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_RadixTree_Node_wildcard_child) -- :110
@@ -157,9 +159,9 @@ def RadixTree.Node.NextNode (through : Through) (this : Ptr) (path' : Ptr) (idx 
 
 /-- `node::permission::FSPermission::~FSPermission`, src/permission/fs_permission.h:14 -/
 def permission.FSPermission.end_FSPermission (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2991)
-  std.vector_string_allocator.end_vector_128 (this +ₚ at_permission_FSPermission_granted_paths_out) -- :14
-  std.vector_string_allocator.end_vector_128 (this +ₚ at_permission_FSPermission_granted_paths_in)
+  store this (Ptr.code 3030)
+  std.vector_string_allocator.end_vector_130 (this +ₚ at_permission_FSPermission_granted_paths_out) -- :14
+  std.vector_string_allocator.end_vector_130 (this +ₚ at_permission_FSPermission_granted_paths_in)
   FSPermission.RadixTree.end_RadixTree through (this +ₚ at_permission_FSPermission_granted_out_fs)
   FSPermission.RadixTree.end_RadixTree through (this +ₚ at_permission_FSPermission_granted_in_fs)
   node.MutexBase_LibuvRwlockTraits.end_MutexBase outside (this +ₚ at_permission_FSPermission_lock)

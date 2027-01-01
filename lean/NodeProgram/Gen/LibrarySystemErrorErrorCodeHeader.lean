@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::error_code::error_code`, __system_error/error_code.h:47 -/
 def std.error_code.error_code_47 (this : Ptr) : M Unit := do
   Std.ErrorCode.empty this

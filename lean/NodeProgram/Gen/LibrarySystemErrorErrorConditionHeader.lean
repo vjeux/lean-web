@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::error_condition::error_condition`, __system_error/error_condition.h:61 -/
 def std.error_condition.error_condition_61 (this : Ptr) (a0 : Int32) : M Unit := do
   Std.ErrorCode.ofErrc this a0

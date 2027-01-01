@@ -7,6 +7,8 @@ import Node.Cpp.Std.Text
 the system), so the only separator is `/`. In memory it is a string, with 8 bytes behind it as in GNU's library.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.ErrorCode
 
 /-! ## Numbers of errors: 16 bytes, the number and which category it is of -/

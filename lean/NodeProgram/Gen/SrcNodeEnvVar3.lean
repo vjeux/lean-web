@@ -32,6 +32,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TraceEnvVarImpl`, src/node_env_var.cc:432 -/
 def node.TraceEnvVarImpl_2 (outside : Outside) (through : Through) (env : Ptr) (options : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -66,7 +68,7 @@ def node.TraceEnvVar_2 (outside : Outside) (through : Through) (env : Ptr) (mess
   store at_key key
   let t1 : Ptr ← alloc size_of_node_TraceEnvVarOptions -- :470
   node.GetTraceEnvVarOptions through t1 env'
-  node.TraceEnvVarImpl_2 outside through env' t1 (Ptr.to 12541 0) at_message at_key
+  node.TraceEnvVarImpl_2 outside through env' t1 (Ptr.to 12714 0) at_message at_key
 
 /-- `node::TraceEnvVarImpl`, src/node_env_var.cc:432 -/
 def node.TraceEnvVarImpl (outside : Outside) (through : Through) (env : Ptr) (options : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
@@ -119,7 +121,7 @@ def node.TraceEnvVar (outside : Outside) (through : Through) (env : Ptr) (messag
     let t8 : Ptr ← alloc 8
     let t9 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 key_utf8
     store t8 t9
-    node.TraceEnvVarImpl outside through env' t5 (Ptr.to 12540 0) at_message t6 t8
+    node.TraceEnvVarImpl outside through env' t5 (Ptr.to 12713 0) at_message t6 t8
     node.Utf8Value.end_Utf8Value key_utf8
 
 /-- `node::EnvQuery`, src/node_env_var.cc:550 :555 -/
@@ -138,7 +140,7 @@ def node.EnvQuery.part_555 (outside : Outside) (through : Through) (property' : 
   let mut has_env : Bool := (rc != t12)
   let t13 : Ptr ← alloc size_of_v8_Local_String -- :557
   v8.Local_Name.As t13 property'
-  node.TraceEnvVar outside through env (Ptr.to 12525 0) t13
+  node.TraceEnvVar outside through env (Ptr.to 12698 0) t13
   if has_env then -- :558
     let t14 : Ptr ← alloc size_of_v8_ReturnValue_Integer -- :560
     v8.PropertyCallbackInfo_Integer.GetReturnValue t14 info
@@ -176,11 +178,11 @@ def node.TraceEnvVar_3 (outside : Outside) (through : Through) (env : Ptr) (mess
   store at_message message
   let t1 : Ptr ← alloc size_of_node_TraceEnvVarOptions -- :465
   node.GetTraceEnvVarOptions through t1 env'
-  node.TraceEnvVarImpl_3 outside through env' t1 (Ptr.to 12542 0) at_message
+  node.TraceEnvVarImpl_3 outside through env' t1 (Ptr.to 12715 0) at_message
 
 /-- `node::MapKVStore::~MapKVStore`, src/node_env_var.cc:54 -/
 def node.MapKVStore.end_MapKVStore (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2791)
+  store this (Ptr.code 2830)
   std.unordered_map.end_unordered_map_21 (this +ₚ at_node_MapKVStore_map) -- :54
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_node_MapKVStore_mutex)
   node.KVStore.end_KVStore this
@@ -189,7 +191,7 @@ def node.MapKVStore.end_MapKVStore (outside : Outside) (this : Ptr) : M Unit := 
 def node.MapKVStore.MapKVStore_67 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   zero size_of_node_KVStore this
   node.KVStore.KVStore_308 this
-  store this (Ptr.code 2791)
+  store this (Ptr.code 2830)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_MapKVStore_mutex)
   std.unordered_map.unordered_map_1659 (this +ₚ at_node_MapKVStore_map) (other +ₚ at_node_MapKVStore_map)
 
@@ -232,9 +234,9 @@ def node.MapKVStore.Enumerate (outside : Outside) (through : Through) (result : 
   let t1 : UInt64 ← std.unordered_map.size (this +ₚ at_node_MapKVStore_map) -- :358
   v8.LocalVector_Value.reserve values t1
   let range1 : Ptr := (this +ₚ at_node_MapKVStore_map) -- :359
-  let begin1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5
+  let begin1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_6
   std.unordered_map.begin_1225 begin1 range1
-  let end1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5
+  let end1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_6
   std.unordered_map.end__1226 end1 range1
   let loop_359 : (Option Unit) ← node.MapKVStore.Enumerate.loop_359 outside through result isolate' lock values begin1 end1 -- :359
   if let some answer := loop_359 then
@@ -329,7 +331,7 @@ def node.MapKVStore.Get_316 (outside : Outside) (through : Through) (result : Pt
   if (!t4) then
     zero size_of_v8_MaybeLocal_String result
     v8.MaybeLocal_String.MaybeLocal_739 result
-    std.optional_string.end_optional_12 value
+    std.optional_string.end_optional_13 value
     node.Utf8Value.end_Utf8Value str
     return ()
   let val : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :320
@@ -348,14 +350,14 @@ def node.MapKVStore.Get_316 (outside : Outside) (through : Through) (result : Pt
     zero size_of_v8_MaybeLocal_String result -- :323
     v8.MaybeLocal_String.MaybeLocal_739 result
     std.basic_string_char_char_traits_allocator.end_basic_string val
-    std.optional_string.end_optional_12 value
+    std.optional_string.end_optional_13 value
     node.Utf8Value.end_Utf8Value str
     return ()
   let t10 : Ptr ← alloc size_of_v8_Local_String -- :326
   v8.Local_Value.As_7 t10 ret
   v8.MaybeLocal_String.MaybeLocal_745 result t10
   std.basic_string_char_char_traits_allocator.end_basic_string val
-  std.optional_string.end_optional_12 value
+  std.optional_string.end_optional_13 value
   node.Utf8Value.end_Utf8Value str
   return ()
 
@@ -399,7 +401,7 @@ def node.KVStore.Pairs.loop_266 (outside : Outside) (through : Through) (result 
     through.virtual_ZNK4node7KVStore3GetEPKc value this t14
     let t15 : Bool ← std.optional_storage_base_string_0.has_value_8 value -- :274
     if (!t15) then
-      std.optional_string.end_optional_12 value
+      std.optional_string.end_optional_13 value
       node.Utf8Value.end_Utf8Value key_utf8
       let t16 : UInt32 := i
       let t17 : UInt32 := (t16 + (1 : UInt32))
@@ -423,7 +425,7 @@ def node.KVStore.Pairs.loop_266 (outside : Outside) (through : Through) (result 
     if (!t27) then
       zero size_of_v8_MaybeLocal_Array result
       v8.MaybeLocal_Array.MaybeLocal_739 result
-      std.optional_string.end_optional_12 value
+      std.optional_string.end_optional_13 value
       node.Utf8Value.end_Utf8Value key_utf8
       std.basic_string_char_char_traits_allocator.end_basic_string pair'
       node.MaybeStackBuffer_Local_256.end_MaybeStackBuffer pairs
@@ -435,7 +437,7 @@ def node.KVStore.Pairs.loop_266 (outside : Outside) (through : Through) (result 
     pairs_index := t29
     let t30 : Ptr ← node.MaybeStackBuffer_Local_256.operatorAt_428 outside through pairs (cast UInt64 t28)
     let t31 : Ptr ← v8.Local_Value.operatorIs_360 t30 str
-    std.optional_string.end_optional_12 value
+    std.optional_string.end_optional_13 value
     node.Utf8Value.end_Utf8Value key_utf8
     let t32 : UInt32 := i
     let t33 : UInt32 := (t32 + (1 : UInt32))
@@ -536,7 +538,7 @@ def node.RealEnvStore.Pairs.loop_238 (outside : Outside) (through : Through) (re
 def node.RealEnvStore.Pairs (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :228
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12508 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12681 0)
   let items : Ptr ← alloc 8 -- :229
   let count' : Ptr ← alloc 4 -- :230
   let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_24 -- :232
@@ -546,13 +548,13 @@ def node.RealEnvStore.Pairs (outside : Outside) (through : Through) (result : Pt
   node.OnScopeLeave_24 cleanup t1
   let t2 : Int32 ← uv_os_environ outside through items count' -- :233
   if (!(t2 == (0 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 12551 0)
+    let t3 : Bool ← load Bool (Ptr.to 12724 0)
     if !t3 then
-      store ((Ptr.to 12548 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12549 0)
-      store ((Ptr.to 12548 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12550 0)
-      store ((Ptr.to 12548 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12552 0)
-      store (Ptr.to 12551 0) true
-    node.Assert outside through (Ptr.to 12548 0)
+      store ((Ptr.to 12721 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12722 0)
+      store ((Ptr.to 12721 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12723 0)
+      store ((Ptr.to 12721 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12725 0)
+      store (Ptr.to 12724 0) true
+    node.Assert outside through (Ptr.to 12721 0)
     stop (.check "line 233")
   let pairs_v : Ptr ← alloc size_of_node_MaybeStackBuffer_Local_256 -- :235
   let t4 : Int32 ← load Int32 count'
@@ -594,14 +596,14 @@ def node.RealEnvStore.Get_130.part_136 (outside : Outside) (through : Through) (
     zero size_of_v8_MaybeLocal_String result -- :139
     v8.MaybeLocal_String.MaybeLocal_739 result
     std.basic_string_char_char_traits_allocator.end_basic_string val
-    std.optional_string.end_optional_12 value
+    std.optional_string.end_optional_13 value
     node.Utf8Value.end_Utf8Value key
     return ()
   let t10 : Ptr ← alloc size_of_v8_Local_String -- :142
   v8.Local_Value.As_7 t10 ret
   v8.MaybeLocal_String.MaybeLocal_745 result t10
   std.basic_string_char_char_traits_allocator.end_basic_string val
-  std.optional_string.end_optional_12 value
+  std.optional_string.end_optional_13 value
   node.Utf8Value.end_Utf8Value key
   return ()
 
@@ -623,7 +625,7 @@ def node.RealEnvStore.Get_130 (outside : Outside) (through : Through) (result : 
     return part_136
   zero size_of_v8_MaybeLocal_String result -- :145
   v8.MaybeLocal_String.MaybeLocal_739 result
-  std.optional_string.end_optional_12 value
+  std.optional_string.end_optional_13 value
   node.Utf8Value.end_Utf8Value key
   return ()
 

@@ -16,34 +16,51 @@ import NodeProgram.Gen.SrcReqWrapInlHeader
 import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.DepsUvSrcUnixFs3
+import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.SrcModuleWrap2
 import NodeProgram.Gen.SrcUdpWrap2
+import NodeProgram.Gen.SrcNodeV82
+import NodeProgram.Gen.SrcNodeWasi2
+import NodeProgram.Gen.SrcNodeWebstorage
+import NodeProgram.Gen.SrcCryptoCryptoBio2
 import NodeProgram.Gen.SrcThreadpoolworkInlHeader
 import NodeProgram.Gen.SrcNodeFile7
 import NodeProgram.Gen.SrcStreamWrap2
 import NodeProgram.Gen.SrcCryptoCryptoCipher2
 import NodeProgram.Gen.SrcCryptoCryptoSig2
+import NodeProgram.Gen.SrcNodeEnvVar4
+import NodeProgram.Gen.SrcNodeSqlite4
+import NodeProgram.Gen.SrcEnv7
 import NodeProgram.Gen.SrcConnectionWrap
 import NodeProgram.Gen.SrcNodeProcessObject3
+import NodeProgram.Gen.SrcNodeSqliteVfs3
 import NodeProgram.Gen.SrcSignalWrap3
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader3
+import NodeProgram.Gen.SrcNodeContextify4
 import NodeProgram.Gen.SrcApiEnvironment6
 import NodeProgram.Gen.SrcConnectionWrap2
 import NodeProgram.Gen.SrcCryptoCryptoMac2
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader4
 import NodeProgram.Gen.SrcEncodingBinding4
 import NodeProgram.Gen.SrcNodeBlob4
+import NodeProgram.Gen.SrcNodeContextify5
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel5
+import NodeProgram.Gen.SrcNodeEnvVar5
 import NodeProgram.Gen.SrcNodeFile15
 import NodeProgram.Gen.SrcNodeModules4
+import NodeProgram.Gen.SrcNodePerf4
 import NodeProgram.Gen.SrcNodeProcessMethods4
 import NodeProgram.Gen.SrcNodeProcessObject4
 import NodeProgram.Gen.SrcNodeSnapshotable4
 import NodeProgram.Gen.SrcNodeSockaddr3
+import NodeProgram.Gen.SrcNodeSqlite11
+import NodeProgram.Gen.SrcNodeSqlite12
 import NodeProgram.Gen.SrcNodeSqliteVfs4
 import NodeProgram.Gen.SrcNodeUrl3
 import NodeProgram.Gen.SrcNodeV84
 import NodeProgram.Gen.SrcNodeWasi5
+import NodeProgram.Gen.SrcNodeWasi7
+import NodeProgram.Gen.SrcNodeWorker5
 import NodeProgram.Gen.SrcTimers3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -54,6 +71,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Int32_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Int32) : M Unit := do
@@ -71,33 +90,33 @@ def called.byPointer_Ptr_Int32_Unit (outside : Outside) (through : Through) (f :
     return (← ThreadPoolWork.ScheduleWork.invoke outside through a0 a1)
   if f == Ptr.code 670 then
     return (← node.DefaultProcessExitHandlerInternal outside through a0 a1)
-  if f == Ptr.code 2318 then
+  if f == Ptr.code 2351 then
     return (← node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect outside through a0 a1)
-  if f == Ptr.code 2319 then
+  if f == Ptr.code 2352 then
     return (← node.ConnectionWrap_PipeWrap_uv_pipe_s.OnConnection outside through a0 a1)
-  if f == Ptr.code 2326 then
+  if f == Ptr.code 2359 then
     return (← node.MakeLibuvRequestCallback.Wrapper_4 outside through a0 a1)
-  if f == Ptr.code 2334 then
+  if f == Ptr.code 2367 then
     return (← SignalWrap.Start.invoke outside through a0 a1)
-  if f == Ptr.code 2344 then
+  if f == Ptr.code 2377 then
     return (← node.SyncProcessStdioPipe.WriteCallback outside through a0 a1)
-  if f == Ptr.code 2345 then
+  if f == Ptr.code 2378 then
     return (← node.SyncProcessStdioPipe.ShutdownCallback outside through a0 a1)
-  if f == Ptr.code 2373 then
-    return (← node.LibuvStreamWrap.AfterUvWrite outside through a0 a1)
-  if f == Ptr.code 2375 then
-    return (← node.LibuvStreamWrap.AfterUvShutdown outside through a0 a1)
-  if f == Ptr.code 2382 then
-    return (← node.MakeLibuvRequestCallback.Wrapper_5 outside through a0 a1)
-  if f == Ptr.code 2383 then
-    return (← node.MakeLibuvRequestCallback.Wrapper_6 outside through a0 a1)
-  if f == Ptr.code 2390 then
-    return (← node.ConnectionWrap_TCPWrap_uv_tcp_s.OnConnection outside through a0 a1)
   if f == Ptr.code 2406 then
+    return (← node.LibuvStreamWrap.AfterUvWrite outside through a0 a1)
+  if f == Ptr.code 2408 then
+    return (← node.LibuvStreamWrap.AfterUvShutdown outside through a0 a1)
+  if f == Ptr.code 2415 then
+    return (← node.MakeLibuvRequestCallback.Wrapper_5 outside through a0 a1)
+  if f == Ptr.code 2416 then
+    return (← node.MakeLibuvRequestCallback.Wrapper_6 outside through a0 a1)
+  if f == Ptr.code 2423 then
+    return (← node.ConnectionWrap_TCPWrap_uv_tcp_s.OnConnection outside through a0 a1)
+  if f == Ptr.code 2439 then
     return (← node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect outside through a0 a1)
-  if f == Ptr.code 2427 then
+  if f == Ptr.code 2460 then
     return (← UDPWrap.Send.invoke outside through a0 a1)
-  if f == Ptr.code 2459 then
+  if f == Ptr.code 2492 then
     return (← node.MakeLibuvRequestCallback.Wrapper_7 outside through a0 a1)
   if f == Ptr.null then
     undefined "a call of null"
@@ -113,91 +132,107 @@ def called.byPointer_Ptr_Ptr_Bool (outside : Outside) (through : Through) (f : P
     return (← function.alloc_func.operatorCall_8 outside through a0 a1)
   if f == Ptr.code 558 then
     return (← function.alloc_func.operatorCall_7 outside through a0 a1)
-  if f == Ptr.code 887 then
+  if f == Ptr.code 920 then
     return (← Buffer.unnamed.FastIsLatin1 outside through a0 a1)
-  if f == Ptr.code 1759 then
+  if f == Ptr.code 1792 then
     return (← node.SocketAddressBlockListWrap.FastCheck outside through a0 a1)
-  if f == Ptr.code 1825 then
-    return (← function.alloc_func.operatorCall_41 outside through a0 a1)
-  if f == Ptr.code 1943 then
+  if f == Ptr.code 1858 then
+    return (← function.alloc_func.operatorCall_42 outside through a0 a1)
+  if f == Ptr.code 1976 then
     return (← node.unnamed.IsArgumentsObjectFastApi outside a0 a1)
-  if f == Ptr.code 1944 then
+  if f == Ptr.code 1977 then
     return (← node.unnamed.IsArrayBufferFastApi outside a0 a1)
-  if f == Ptr.code 1945 then
+  if f == Ptr.code 1978 then
     return (← node.unnamed.IsAsyncFunctionFastApi outside a0 a1)
-  if f == Ptr.code 1946 then
+  if f == Ptr.code 1979 then
     return (← node.unnamed.IsBigIntObjectFastApi outside a0 a1)
-  if f == Ptr.code 1947 then
+  if f == Ptr.code 1980 then
     return (← node.unnamed.IsBooleanObjectFastApi outside a0 a1)
-  if f == Ptr.code 1948 then
+  if f == Ptr.code 1981 then
     return (← node.unnamed.IsDateFastApi outside a0 a1)
-  if f == Ptr.code 1949 then
+  if f == Ptr.code 1982 then
     return (← node.unnamed.IsExternalFastApi outside a0 a1)
-  if f == Ptr.code 1950 then
+  if f == Ptr.code 1983 then
     return (← node.unnamed.IsGeneratorFunctionFastApi outside a0 a1)
-  if f == Ptr.code 1951 then
+  if f == Ptr.code 1984 then
     return (← node.unnamed.IsGeneratorObjectFastApi outside a0 a1)
-  if f == Ptr.code 1952 then
+  if f == Ptr.code 1985 then
     return (← node.unnamed.IsMapFastApi outside a0 a1)
-  if f == Ptr.code 1953 then
+  if f == Ptr.code 1986 then
     return (← node.unnamed.IsMapIteratorFastApi outside a0 a1)
-  if f == Ptr.code 1954 then
+  if f == Ptr.code 1987 then
     return (← node.unnamed.IsModuleNamespaceObjectFastApi outside a0 a1)
-  if f == Ptr.code 1955 then
+  if f == Ptr.code 1988 then
     return (← node.unnamed.IsNativeErrorFastApi outside a0 a1)
-  if f == Ptr.code 1956 then
+  if f == Ptr.code 1989 then
     return (← node.unnamed.IsNumberObjectFastApi outside a0 a1)
-  if f == Ptr.code 1957 then
+  if f == Ptr.code 1990 then
     return (← node.unnamed.IsPromiseFastApi outside a0 a1)
-  if f == Ptr.code 1958 then
+  if f == Ptr.code 1991 then
     return (← node.unnamed.IsProxyFastApi outside a0 a1)
-  if f == Ptr.code 1959 then
+  if f == Ptr.code 1992 then
     return (← node.unnamed.IsRegExpFastApi outside a0 a1)
-  if f == Ptr.code 1960 then
+  if f == Ptr.code 1993 then
     return (← node.unnamed.IsSetFastApi outside a0 a1)
-  if f == Ptr.code 1961 then
+  if f == Ptr.code 1994 then
     return (← node.unnamed.IsSetIteratorFastApi outside a0 a1)
-  if f == Ptr.code 1962 then
+  if f == Ptr.code 1995 then
     return (← node.unnamed.IsSharedArrayBufferFastApi outside a0 a1)
-  if f == Ptr.code 1963 then
+  if f == Ptr.code 1996 then
     return (← node.unnamed.IsStringObjectFastApi outside a0 a1)
-  if f == Ptr.code 1964 then
+  if f == Ptr.code 1997 then
     return (← node.unnamed.IsSymbolObjectFastApi outside a0 a1)
-  if f == Ptr.code 1965 then
+  if f == Ptr.code 1998 then
     return (← node.unnamed.IsWeakMapFastApi outside a0 a1)
-  if f == Ptr.code 1966 then
+  if f == Ptr.code 1999 then
     return (← node.unnamed.IsWeakSetFastApi outside a0 a1)
-  if f == Ptr.code 1967 then
+  if f == Ptr.code 2000 then
     return (← node.unnamed.IsAnyArrayBufferFastApi outside a0 a1)
-  if f == Ptr.code 1968 then
+  if f == Ptr.code 2001 then
     return (← node.unnamed.IsBoxedPrimitiveFastApi outside a0 a1)
-  if f == Ptr.code 2036 then
+  if f == Ptr.code 2069 then
     return (← node.v8_utils.FastIsStringOneByteRepresentation outside through a0 a1)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_Bool f a0 a1)
 
 /-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Int32_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Int32) : M Int32 := do
+  if f == Ptr.code 202 then
+    return (← crypto.NodeBIO.Write_133 outside through a0 a1 a2)
+  if f == Ptr.code 203 then
+    return (← crypto.NodeBIO.Read_83 outside through a0 a1 a2)
+  if f == Ptr.code 205 then
+    return (← crypto.NodeBIO.Gets outside through a0 a1 a2)
+  if f == Ptr.code 1881 then
+    return (← sqlite.VirtualTableModule.xColumn outside through a0 a1 a2)
+  if f == Ptr.code 1896 then
+    return (← sqlite.unnamed.PermissionVfsDelete outside through a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Int32_Int32 f a0 a1 a2)
+
+/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Int32_Ptr_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Int32) (a3 : Ptr) : M Unit := do
-  if f == Ptr.code 1725 then
+  if f == Ptr.code 1758 then
     return (← diagnostics_channel.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1726 then
+  if f == Ptr.code 1759 then
     return (← encoding_binding.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1727 then
+  if f == Ptr.code 1760 then
     return (← fs.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1728 then
+  if f == Ptr.code 1761 then
     return (← mksnapshot.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1729 then
+  if f == Ptr.code 1762 then
     return (← v8_utils.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1730 then
+  if f == Ptr.code 1763 then
     return (← node.BlobBindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1731 then
+  if f == Ptr.code 1764 then
     return (← process.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1732 then
+  if f == Ptr.code 1765 then
     return (← timers.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1733 then
+  if f == Ptr.code 1766 then
     return (← url.BindingData.Deserialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 1734 then
+  if f == Ptr.code 1767 then
     return (← modules.BindingData.Deserialize outside through a0 a1 a2 a3)
   if f == Ptr.null then
     undefined "a call of null"
@@ -205,17 +240,17 @@ def called.byPointer_Ptr_Ptr_Int32_Ptr_Unit (outside : Outside) (through : Throu
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Ptr_Int32_Ptr_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Int32) (a4 : Ptr) : M Int32 := do
-  if f == Ptr.code 1086 then
+  if f == Ptr.code 1119 then
     return (← uv_fs_chmod outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 1097 then
+  if f == Ptr.code 1130 then
     return (← uv_fs_scandir outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 1101 then
+  if f == Ptr.code 1134 then
     return (← node.fs.MKDirpAsync outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 1102 then
+  if f == Ptr.code 1135 then
     return (← uv_fs_mkdir outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 1123 then
+  if f == Ptr.code 1156 then
     return (← uv_fs_access outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 1862 then
+  if f == Ptr.code 1895 then
     return (← sqlite.unnamed.PermissionVfsOpen outside through a0 a1 a2 a3 a4)
   if f == Ptr.null then
     undefined "a call of null"
@@ -227,15 +262,35 @@ def called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit (outside : Outside) (through : Thr
     return (← function.alloc_func.operatorCall_23 outside through a0 a1 a2 a3 a4)
   if f == Ptr.code 649 then
     return (← function.alloc_func.operatorCall_30 outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 800 then
+  if f == Ptr.code 833 then
     return (← node.loader.LinkRequireFacadeWithOriginal outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 832 then
-    return (← function.alloc_func.operatorCall_35 outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 904 then
+  if f == Ptr.code 865 then
+    return (← function.alloc_func.operatorCall_36 outside through a0 a1 a2 a3 a4)
+  if f == Ptr.code 937 then
     return (← builtins.BuiltinLoader.ResolveModuleCallback outside through a0 a1 a2 a3 a4)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit f a0 a1 a2 a3 a4)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Ptr_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M UInt32 := do
+  if f == Ptr.code 963 then
+    return (← contextify.ContextifyContext.PropertySetterCallback outside through a0 a1 a2)
+  if f == Ptr.code 967 then
+    return (← contextify.ContextifyContext.PropertyDefinerCallback outside through a0 a1 a2)
+  if f == Ptr.code 1021 then
+    return (← node.EnvSetter outside through a0 a1 a2)
+  if f == Ptr.code 1025 then
+    return (← node.EnvDefiner outside through a0 a1 a2)
+  if f == Ptr.code 1884 then
+    return (← sqlite.DatabaseLimits.LimitsSetter outside through a0 a1 a2)
+  if f == Ptr.code 2239 then
+    return (← node.webstorage.StorageSetter outside through a0 a1 a2)
+  if f == Ptr.code 2243 then
+    return (← node.webstorage.StorageDefiner outside through a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Ptr_UInt32 f a0 a1 a2)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Ptr_UInt64_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do
@@ -267,37 +322,71 @@ def called.byPointer_Ptr_Ptr_Ptr_Unit (outside : Outside) (through : Through) (f
     return (← node.Environment.BuildEmbedderGraph outside through a0 a1 a2)
   if f == Ptr.code 669 then
     return (← function.alloc_func.operatorCall_34 through a0 a1 a2)
-  if f == Ptr.code 801 then
+  if f == Ptr.code 834 then
     return (← loader.ModuleWrap.HostInitializeImportMetaObjectCallback outside through a0 a1 a2)
-  if f == Ptr.code 808 then
+  if f == Ptr.code 841 then
     return (← loader.ModuleWrap.SyntheticModuleEvaluationStepsCallback outside through a0 a1 a2)
-  if f == Ptr.code 877 then
+  if f == Ptr.code 910 then
     return (← outside.v8.v8_Exception_RangeError a0 a1 a2)
-  if f == Ptr.code 882 then
+  if f == Ptr.code 915 then
     return (← Buffer.unnamed.FastSwap16 outside through a0 a1 a2)
-  if f == Ptr.code 883 then
+  if f == Ptr.code 916 then
     return (← Buffer.unnamed.FastSwap32 outside through a0 a1 a2)
-  if f == Ptr.code 884 then
+  if f == Ptr.code 917 then
     return (← Buffer.unnamed.FastSwap64 outside through a0 a1 a2)
-  if f == Ptr.code 1275 then
-    return (← function.alloc_func.operatorCall_37 outside through a0 a1 a2)
-  if f == Ptr.code 1661 then
+  if f == Ptr.code 1308 then
+    return (← function.alloc_func.operatorCall_38 outside through a0 a1 a2)
+  if f == Ptr.code 1694 then
     return (← node.DebugPortSetter outside through a0 a1 a2)
-  if f == Ptr.code 1663 then
+  if f == Ptr.code 1696 then
     return (← node.ProcessTitleSetter outside through a0 a1 a2)
-  if f == Ptr.code 1695 then
-    return (← function.alloc_func.operatorCall_39 through a0 a1 a2)
-  if f == Ptr.code 2250 then
-    return (← function.alloc_func.operatorCall_44 through a0 a1 a2)
-  if f == Ptr.code 2253 then
-    return (← function.alloc_func.operatorCall_45 outside through a0 a1 a2)
+  if f == Ptr.code 1728 then
+    return (← function.alloc_func.operatorCall_40 through a0 a1 a2)
+  if f == Ptr.code 2283 then
+    return (← function.alloc_func.operatorCall_45 through a0 a1 a2)
+  if f == Ptr.code 2286 then
+    return (← function.alloc_func.operatorCall_46 outside through a0 a1 a2)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_Ptr_Unit f a0 a1 a2)
 
 /-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M UInt32 := do
+  if f == Ptr.code 961 then
+    return (← contextify.ContextifyContext.PropertyQueryCallback outside through a0 a1)
+  if f == Ptr.code 962 then
+    return (← contextify.ContextifyContext.PropertyGetterCallback outside through a0 a1)
+  if f == Ptr.code 964 then
+    return (← contextify.ContextifyContext.PropertyDescriptorCallback outside through a0 a1)
+  if f == Ptr.code 965 then
+    return (← contextify.ContextifyContext.PropertyDeleterCallback outside through a0 a1)
+  if f == Ptr.code 1020 then
+    return (← node.EnvGetter outside through a0 a1)
+  if f == Ptr.code 1022 then
+    return (← node.EnvQuery outside through a0 a1)
+  if f == Ptr.code 1023 then
+    return (← node.EnvDeleter outside through a0 a1)
+  if f == Ptr.code 1883 then
+    return (← sqlite.DatabaseLimits.LimitsGetter outside through a0 a1)
+  if f == Ptr.code 1885 then
+    return (← sqlite.DatabaseLimits.LimitsQuery outside through a0 a1)
+  if f == Ptr.code 2113 then
+    return (← wasi.WASI.SchedYield outside through a0 a1)
+  if f == Ptr.code 2127 then
+    return (← WASI.WasiFunction.FastCallback_5 outside through a0 a1)
+  if f == Ptr.code 2238 then
+    return (← node.webstorage.StorageGetter outside through a0 a1)
+  if f == Ptr.code 2240 then
+    return (← node.webstorage.StorageQuery outside through a0 a1)
+  if f == Ptr.code 2241 then
+    return (← node.webstorage.StorageDeleter outside through a0 a1)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32 f a0 a1)
+
+/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_Int64_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : Int64) (a4 : UInt32) (a5 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2062 then
+  if f == Ptr.code 2095 then
     return (← wasi.WASI.FdSeek outside through a0 a1 a2 a3 a4 a5)
   if f == Ptr.null then
     undefined "a call of null"
@@ -305,105 +394,33 @@ def called.byPointer_Ptr_Ptr_UInt32_Int64_UInt32_UInt32_UInt32 (outside : Outsid
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2047 then
+  if f == Ptr.code 2080 then
     return (← wasi.WASI.FdClose outside through a0 a1 a2)
-  if f == Ptr.code 2048 then
+  if f == Ptr.code 2081 then
     return (← wasi.WASI.FdDatasync outside through a0 a1 a2)
-  if f == Ptr.code 2063 then
+  if f == Ptr.code 2096 then
     return (← wasi.WASI.FdSync outside through a0 a1 a2)
-  if f == Ptr.code 2078 then
+  if f == Ptr.code 2111 then
     return (← wasi.WASI.ProcRaise outside through a0 a1 a2)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32 f a0 a1 a2)
 
 /-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2057 then
-    return (← wasi.WASI.FdPrestatDirName outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 2066 then
-    return (← wasi.WASI.PathCreateDirectory outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 2072 then
-    return (← wasi.WASI.PathRemoveDirectory outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 2075 then
-    return (← wasi.WASI.PathUnlinkFile outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 2081 then
-    return (← wasi.WASI.SockAccept outside through a0 a1 a2 a3 a4)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2067 then
-    return (← wasi.WASI.PathFilestatGet outside through a0 a1 a2 a3 a4 a5 a6)
-  if f == Ptr.code 2074 then
-    return (← wasi.WASI.PathSymlink outside through a0 a1 a2 a3 a4 a5 a6)
-  if f == Ptr.code 2083 then
-    return (← wasi.WASI.SockSend outside through a0 a1 a2 a3 a4 a5 a6)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) (a7 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2071 then
-    return (← wasi.WASI.PathReadlink outside through a0 a1 a2 a3 a4 a5 a6 a7)
-  if f == Ptr.code 2073 then
-    return (← wasi.WASI.PathRename outside through a0 a1 a2 a3 a4 a5 a6 a7)
-  if f == Ptr.code 2082 then
-    return (← wasi.WASI.SockRecv outside through a0 a1 a2 a3 a4 a5 a6 a7)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) (a7 : UInt32) (a8 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2069 then
-    return (← wasi.WASI.PathLink outside through a0 a1 a2 a3 a4 a5 a6 a7 a8)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7 a8)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) (a7 : UInt64) (a8 : UInt64) (a9 : UInt32) (a10 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2070 then
-    return (← wasi.WASI.PathOpen outside through a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt64) (a7 : UInt64) (a8 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2068 then
-    return (← wasi.WASI.PathFilestatSetTimes outside through a0 a1 a2 a3 a4 a5 a6 a7 a8)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt64_UInt64_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7 a8)
-
-/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt64_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt64) (a6 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2055 then
+  if f == Ptr.code 2088 then
     return (← wasi.WASI.FdPread outside through a0 a1 a2 a3 a4 a5 a6)
-  if f == Ptr.code 2058 then
+  if f == Ptr.code 2091 then
     return (← wasi.WASI.FdPwrite outside through a0 a1 a2 a3 a4 a5 a6)
-  if f == Ptr.code 2060 then
+  if f == Ptr.code 2093 then
     return (← wasi.WASI.FdReaddir outside through a0 a1 a2 a3 a4 a5 a6)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt64_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6)
 
 /-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt64) : M UInt32 := do
-  if f == Ptr.code 2053 then
-    return (← wasi.WASI.FdFilestatSetSize outside through a0 a1 a2 a3)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt64_UInt32 f a0 a1 a2 a3)
-
-/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt64) (a4 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2042 then
+  if f == Ptr.code 2075 then
     return (← wasi.WASI.ClockTimeGet outside through a0 a1 a2 a3 a4)
   if f == Ptr.null then
     undefined "a call of null"
@@ -411,30 +428,62 @@ def called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt32_UInt32 (outside : Outside) (th
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt64) (a4 : UInt64) : M UInt32 := do
-  if f == Ptr.code 2046 then
+  if f == Ptr.code 2079 then
     return (← wasi.WASI.FdAllocate outside through a0 a1 a2 a3 a4)
-  if f == Ptr.code 2051 then
+  if f == Ptr.code 2084 then
     return (← wasi.WASI.FdFdstatSetRights outside through a0 a1 a2 a3 a4)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 f a0 a1 a2 a3 a4)
 
 /-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt64) (a4 : UInt64) (a5 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2045 then
-    return (← wasi.WASI.FdAdvise outside through a0 a1 a2 a3 a4 a5)
-  if f == Ptr.code 2054 then
-    return (← wasi.WASI.FdFilestatSetTimes outside through a0 a1 a2 a3 a4 a5)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 f a0 a1 a2 a3 a4 a5)
-
-/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) : M Unit := do
-  if f == Ptr.code 2077 then
+  if f == Ptr.code 2110 then
     return (← wasi.WASI.ProcExit outside through a0 a1 a2)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_UInt32_Unit f a0 a1 a2)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_UInt32_UInt32_Ptr_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : UInt32) (a2 : UInt32) (a3 : Ptr) : M Unit := do
+  if f == Ptr.code 1639 then
+    return (← node.performance.MarkGarbageCollectionStart outside a0 a1 a2 a3)
+  if f == Ptr.code 1640 then
+    return (← node.performance.MarkGarbageCollectionEnd outside through a0 a1 a2 a3)
+  if f == Ptr.code 2067 then
+    return (← node.v8_utils.BeforeGCCallback outside a0 a1 a2 a3)
+  if f == Ptr.code 2068 then
+    return (← node.v8_utils.AfterGCCallback outside a0 a1 a2 a3)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_UInt32_UInt32_Ptr_Unit f a0 a1 a2 a3)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_UInt64_UInt64_UInt64 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : UInt64) (a2 : UInt64) : M UInt64 := do
+  if f == Ptr.code 675 then
+    return (← node.Environment.NearHeapLimitCallback outside through a0 a1 a2)
+  if f == Ptr.code 2289 then
+    return (← worker.Worker.NearHeapLimit outside through a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_UInt64_UInt64_UInt64 f a0 a1 a2)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_UInt32_Ptr_Ptr_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : UInt32) (a1 : Ptr) (a2 : Ptr) : M UInt32 := do
+  if f == Ptr.code 970 then
+    return (← contextify.ContextifyContext.IndexedPropertySetterCallback outside through a0 a1 a2)
+  if f == Ptr.code 973 then
+    return (← contextify.ContextifyContext.IndexedPropertyDefinerCallback outside through a0 a1 a2)
+  if f == Ptr.code 1027 then
+    return (← node.EnvSetterIndexed outside through a0 a1 a2)
+  if f == Ptr.code 1030 then
+    return (← node.EnvDefinerIndexed outside through a0 a1 a2)
+  if f == Ptr.code 2245 then
+    return (← node.webstorage.IndexedSetter outside through a0 a1 a2)
+  if f == Ptr.code 2248 then
+    return (← node.webstorage.IndexedDefiner outside through a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_UInt32_Ptr_Ptr_UInt32 f a0 a1 a2)
 
 end NodeProgram.Gen

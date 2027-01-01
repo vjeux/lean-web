@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TaskQueue::TaskQueue`, src/node_platform.cc:810 -/
 def node.TaskQueue_Task.TaskQueue_810 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_TaskQueue_Task_lock)
@@ -94,13 +96,13 @@ def node.TaskQueue_Task.PopTask (through : Through) (result : Ptr) (this : Ptr) 
 def node.NodePlatform.GetTracingController (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_NodePlatform_tracing_controller) -- :793
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 17094 0)
+    let t2 : Bool ← load Bool (Ptr.to 17260 0)
     if !t2 then
-      store ((Ptr.to 17091 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17092 0)
-      store ((Ptr.to 17091 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17093 0)
-      store ((Ptr.to 17091 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17095 0)
-      store (Ptr.to 17094 0) true
-    node.Assert outside through (Ptr.to 17091 0)
+      store ((Ptr.to 17257 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17258 0)
+      store ((Ptr.to 17257 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17259 0)
+      store ((Ptr.to 17257 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17261 0)
+      store (Ptr.to 17260 0) true
+    node.Assert outside through (Ptr.to 17257 0)
     stop (.check "line 793")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_NodePlatform_tracing_controller) -- :794
   return t3
@@ -115,7 +117,7 @@ def DelayedTaskScheduler.ScheduleTask.ScheduleTask_197 (through : Through) (this
   let mut scheduler' : Ptr := scheduler
   let mut delay_in_seconds' : Double := delay_in_seconds
   v8.Task.Task_50 this
-  store this (Ptr.code 2885)
+  store this (Ptr.code 2924)
   store (this +ₚ at_DelayedTaskScheduler_ScheduleTask_scheduler) scheduler'
   std.unique_ptr.unique_ptr_221_27 through (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) task
   store (this +ₚ at_DelayedTaskScheduler_ScheduleTask_delay_in_seconds) delay_in_seconds'
@@ -124,13 +126,13 @@ def DelayedTaskScheduler.ScheduleTask.ScheduleTask_197 (through : Through) (this
 def node.PerIsolatePlatformData.DecreaseHandleCount (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_node_PerIsolatePlatformData_uv_handle_count) -- :465
   if (!(decide (t1 ≥ (cast UInt32 (1 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 17134 0)
+    let t2 : Bool ← load Bool (Ptr.to 17300 0)
     if !t2 then
-      store ((Ptr.to 17131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17132 0)
-      store ((Ptr.to 17131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17133 0)
-      store ((Ptr.to 17131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17135 0)
-      store (Ptr.to 17134 0) true
-    node.Assert outside through (Ptr.to 17131 0)
+      store ((Ptr.to 17297 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17298 0)
+      store ((Ptr.to 17297 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17299 0)
+      store ((Ptr.to 17297 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17301 0)
+      store (Ptr.to 17300 0) true
+    node.Assert outside through (Ptr.to 17297 0)
     stop (.check "line 465")
   let t3 : UInt32 ← load UInt32 (this +ₚ at_node_PerIsolatePlatformData_uv_handle_count) -- :466
   let t4 : UInt32 := (t3 - (1 : UInt32))
@@ -146,13 +148,13 @@ def node.PerIsolatePlatformData.DecreaseHandleCount (outside : Outside) (through
 /-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::operator()::::operator()`, src/node_platform.cc:677 -/
 def FlushForegroundTasksInternal.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
-  let task : Ptr ← alloc size_of_std_unique_ptr_128 -- :678
+  let task : Ptr ← alloc size_of_std_unique_ptr_133 -- :678
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
   std.unique_ptr.unique_ptr_202_65 through task t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore task -- :680
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t2 +ₚ at_node_DelayedTask_platform_data)
   node.PerIsolatePlatformData.DecreaseHandleCount outside through t3
-  std.unique_ptr.end_unique_ptr_179 through task
+  std.unique_ptr.end_unique_ptr_182 through task
 
 /-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::operator()::::__invoke`, src/node_platform.cc:677 -/
 def FlushForegroundTasksInternal.operatorCall.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
@@ -189,24 +191,24 @@ def PerIsolatePlatformData.Shutdown.invoke (outside : Outside) (through : Throug
 
 /-- `node::PerIsolatePlatformData::PostIdleTaskImpl`, src/node_platform.cc:360 -/
 def node.PerIsolatePlatformData.PostIdleTaskImpl (outside : Outside) (through : Through) (this : Ptr) (task : Ptr) (location : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 17145 0) -- :362
+  let t1 : Bool ← load Bool (Ptr.to 17311 0) -- :362
   if !t1 then
-    store ((Ptr.to 17143 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17144 0)
-    store ((Ptr.to 17143 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 17143 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17146 0)
-    store (Ptr.to 17145 0) true
-  node.Assert outside through (Ptr.to 17143 0)
+    store ((Ptr.to 17309 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17310 0)
+    store ((Ptr.to 17309 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 17309 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17312 0)
+    store (Ptr.to 17311 0) true
+  node.Assert outside through (Ptr.to 17309 0)
   stop (.check "line 362")
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask::~ScheduleTask`, src/node_platform.cc:195 -/
 def DelayedTaskScheduler.ScheduleTask.end_ScheduleTask (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2885)
-  std.unique_ptr.end_unique_ptr_180 through (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) -- :195
+  store this (Ptr.code 2924)
+  std.unique_ptr.end_unique_ptr_183 through (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) -- :195
   v8.Task.end_Task this
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::~StopTask`, src/node_platform.cc:177 -/
 def DelayedTaskScheduler.StopTask.end_StopTask (this : Ptr) : M Unit := do
-  store this (Ptr.code 2886)
+  store this (Ptr.code 2925)
   v8.Task.end_Task this -- :177
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run`, src/node_platform.cc:181 :183 -/

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_os_getpid`, deps/uv/src/unix/core.c:1666 -/
 def uv_os_getpid (outside : Outside) : M Int32 := do
   let t1 : Int32 ← outside.c.getpid -- :1667

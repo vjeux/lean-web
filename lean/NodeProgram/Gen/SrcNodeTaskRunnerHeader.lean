@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::task_runner::ProcessRunner::~ProcessRunner`, src/node_task_runner.h:23 -/
 def task_runner.ProcessRunner.end_ProcessRunner (through : Through) (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_task_runner_ProcessRunner_path_env_var) -- :23
@@ -21,10 +23,10 @@ def task_runner.ProcessRunner.end_ProcessRunner (through : Through) (this : Ptr)
   filesystem.path.end_path (this +ₚ at_task_runner_ProcessRunner_package_json_path)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_task_runner_ProcessRunner_file)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_task_runner_ProcessRunner_cwd)
-  std.unique_ptr.end_unique_ptr_196 (this +ₚ at_task_runner_ProcessRunner_arg)
-  std.unique_ptr.end_unique_ptr_196 (this +ₚ at_task_runner_ProcessRunner_env)
-  std.vector_string_allocator.end_vector_114 (this +ₚ at_task_runner_ProcessRunner_env_vars)
-  std.vector_string_allocator.end_vector_114 (this +ₚ at_task_runner_ProcessRunner_command_args)
+  std.unique_ptr.end_unique_ptr_199 (this +ₚ at_task_runner_ProcessRunner_arg)
+  std.unique_ptr.end_unique_ptr_199 (this +ₚ at_task_runner_ProcessRunner_env)
+  std.vector_string_allocator.end_vector_116 (this +ₚ at_task_runner_ProcessRunner_env_vars)
+  std.vector_string_allocator.end_vector_116 (this +ₚ at_task_runner_ProcessRunner_command_args)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_task_runner_ProcessRunner_init_result)
 
 end NodeProgram.Gen

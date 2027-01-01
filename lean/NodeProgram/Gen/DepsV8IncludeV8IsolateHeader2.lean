@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Isolate::GetDataFromSnapshotOnce`, deps/v8/include/v8-isolate.h:1914 -/
 def v8.Isolate.GetDataFromSnapshotOnce_1914 (outside : Outside) (result : Ptr) (this : Ptr) (index : UInt64) : M Unit := do
   let mut index' : UInt64 := index

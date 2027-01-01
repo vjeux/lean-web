@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::array::array`, array:175 -/
 def std.array_pair_31.array_175 (this : Ptr) : M Unit := do
   Std.Array.empty (Tp := element_std_pair_string_view_string_view) (N := 31) this

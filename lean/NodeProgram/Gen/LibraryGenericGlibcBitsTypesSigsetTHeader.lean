@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `operator=`, generic-glibc/bits/types/__sigset_t.h:5 -/
 def operatorIs_2 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   let t1 : Ptr ← Library.memcpy (this +ₚ at_sigset_t___val) (unnamed' +ₚ at_sigset_t___val) (128 : UInt64) -- :5

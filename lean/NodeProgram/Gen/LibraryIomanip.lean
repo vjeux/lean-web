@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::operator<<`, iomanip:211 -/
 def std.operatorLessLess_5 (os : Ptr) (x : Ptr) : M Ptr := do
   let t1 : Int32 ← load Int32 (x +ₚ at_std_iom_t6___n) -- :212

@@ -24,10 +24,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::http2::Http2StreamListener::Http2StreamListener`, src/node_http2.h:289 -/
 def http2.Http2StreamListener.Http2StreamListener_289 (this : Ptr) : M Unit := do
   node.StreamListener.StreamListener_119 this
-  store this (Ptr.code 2828)
+  store this (Ptr.code 2867)
 
 /-- `node::http2::Http2Session::has_pending_rststream`, src/node_http2.h:756 -/
 def http2.Http2Session.has_pending_rststream (this : Ptr) (stream_id : Int32) : M Bool := do
@@ -37,7 +39,7 @@ def http2.Http2Session.has_pending_rststream (this : Ptr) (stream_id : Int32) : 
   std.vector_export_entry_allocator.end__354 t1 (this +ₚ at_http2_Http2Session_pending_rst_streams)
   let t2 : Ptr ← alloc size_of_std_wrap_iter_57
   let t3 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_6 t2 (Ptr.to 10396 0) (this +ₚ at_http2_Http2Session_pending_rst_streams) at_stream_id t3
+  ranges.find.operatorCall_62_6 t2 (Ptr.to 10573 0) (this +ₚ at_http2_Http2Session_pending_rst_streams) at_stream_id t3
   let t4 : Bool ← std.operatorIsIs_2 t1 t2
   return (!t4)
 
@@ -49,7 +51,7 @@ def http2.Http2Session.RemovePendingRstStream (this : Ptr) (stream_id : Int32) :
 
 /-- `node::http2::Http2Stream::Provider::Stream::~Stream`, src/node_http2.h:586 -/
 def Provider.Stream.end_Stream (this : Ptr) : M Unit := do
-  store this (Ptr.code 2820)
+  store this (Ptr.code 2859)
   Http2Stream.Provider.end_Provider this -- :586
 
 /-- `node::http2::Http2Session::AddPendingRstStream`, src/node_http2.h:752 -/
@@ -60,7 +62,7 @@ def http2.Http2Session.AddPendingRstStream (this : Ptr) (stream_id : Int32) : M 
 
 /-- `node::http2::NgHttp2StreamWrite::~NgHttp2StreamWrite`, src/node_http2.h:161 -/
 def http2.NgHttp2StreamWrite.end_NgHttp2StreamWrite (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2829)
+  store this (Ptr.code 2868)
   node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through (this +ₚ at_http2_NgHttp2StreamWrite_stream) -- :161
   node.BaseObjectPtrImpl_AsyncWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ at_http2_NgHttp2StreamWrite_buffer_owner)
   node.BaseObjectPtrImpl_AsyncWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ at_http2_NgHttp2StreamWrite_req_wrap)
@@ -68,11 +70,11 @@ def http2.NgHttp2StreamWrite.end_NgHttp2StreamWrite (outside : Outside) (through
 
 /-- `node::http2::Http2Options::~Http2Options`, src/node_http2.h:220 -/
 def http2.Http2Options.end_Http2Options (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_160 through (this +ₚ at_http2_Http2Options_options) -- :220
+  std.unique_ptr.end_unique_ptr_163 through (this +ₚ at_http2_Http2Options_options) -- :220
 
 /-- `node::http2::Http2StreamListener::~Http2StreamListener`, src/node_http2.h:289 -/
 def http2.Http2StreamListener.end_Http2StreamListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2828)
+  store this (Ptr.code 2867)
   node.StreamListener.end_StreamListener outside through this -- :289
 
 /-- `node::http2::Http2Stream::TransferHeaders`, src/node_http2.h:450 :452 -/
@@ -93,20 +95,20 @@ def http2.Http2Stream.TransferHeaders.loop_452 (outside : Outside) (through : Th
 
 /-- `node::http2::Http2Settings::~Http2Settings`, src/node_http2.h:1145 -/
 def http2.Http2Settings.end_Http2Settings (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2827)
+  store this (Ptr.code 2866)
   v8.Global_Function.end_Global outside (this +ₚ at_http2_Http2Settings_callback) -- :1145
   node.BaseObjectPtrImpl.end_BaseObjectPtrImpl_8 (this +ₚ at_http2_Http2Settings_session)
   node.AsyncWrap.end_AsyncWrap outside through this
 
 /-- `node::http2::Http2Ping::~Http2Ping`, src/node_http2.h:1119 -/
 def http2.Http2Ping.end_Http2Ping (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2819)
+  store this (Ptr.code 2858)
   v8.Global_Function.end_Global outside (this +ₚ at_http2_Http2Ping_callback) -- :1119
   node.BaseObjectPtrImpl.end_BaseObjectPtrImpl_8 (this +ₚ at_http2_Http2Ping_session)
   node.AsyncWrap.end_AsyncWrap outside through this
 
 /-- `node::http2::Http2Session::Callbacks::~Callbacks`, src/node_http2.h:985 -/
 def Http2Session.Callbacks.end_Callbacks (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_159 through (this +ₚ at_Http2Session_Callbacks_callbacks) -- :985
+  std.unique_ptr.end_unique_ptr_162 through (this +ₚ at_Http2Session_Callbacks_callbacks) -- :985
 
 end NodeProgram.Gen

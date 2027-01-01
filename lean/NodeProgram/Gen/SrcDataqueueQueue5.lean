@@ -24,6 +24,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::Create`, src/dataqueue/queue.cc:959 -/
 def FdEntry.ReaderImpl.Create (outside : Outside) (through : Through) (result : Ptr) (entry : Ptr) : M Unit := do
   let at_entry : Ptr ← alloc 8

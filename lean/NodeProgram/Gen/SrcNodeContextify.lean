@@ -38,36 +38,38 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::contextify::ContextifyContext::RegisterExternalReferences`, src/node_contextify.cc:393 -/
 def contextify.ContextifyContext.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 927) -- :395
-  node.ExternalReferenceRegistry.Register_39_9 registry' (Ptr.code 928) -- :396
-  node.ExternalReferenceRegistry.Register_39_13 registry' (Ptr.code 929) -- :397
-  node.ExternalReferenceRegistry.Register_39_8 registry' (Ptr.code 930) -- :398
-  node.ExternalReferenceRegistry.Register_39_13 registry' (Ptr.code 931) -- :399
-  node.ExternalReferenceRegistry.Register_39_11 registry' (Ptr.code 932) -- :400
-  node.ExternalReferenceRegistry.Register_39_10 registry' (Ptr.code 933) -- :401
-  node.ExternalReferenceRegistry.Register_39_12 registry' (Ptr.code 934) -- :402
-  node.ExternalReferenceRegistry.Register_39_3 registry' (Ptr.code 935) -- :403
-  node.ExternalReferenceRegistry.Register_39_7 registry' (Ptr.code 936) -- :404
-  node.ExternalReferenceRegistry.Register_39_6 registry' (Ptr.code 937) -- :405
-  node.ExternalReferenceRegistry.Register_39_7 registry' (Ptr.code 938) -- :406
-  node.ExternalReferenceRegistry.Register_39_4 registry' (Ptr.code 939) -- :407
-  node.ExternalReferenceRegistry.Register_39_5 registry' (Ptr.code 940) -- :408
-  node.ExternalReferenceRegistry.Register_39_10 registry' (Ptr.code 941) -- :409
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 960) -- :395
+  node.ExternalReferenceRegistry.Register_39_9 registry' (Ptr.code 961) -- :396
+  node.ExternalReferenceRegistry.Register_39_13 registry' (Ptr.code 962) -- :397
+  node.ExternalReferenceRegistry.Register_39_8 registry' (Ptr.code 963) -- :398
+  node.ExternalReferenceRegistry.Register_39_13 registry' (Ptr.code 964) -- :399
+  node.ExternalReferenceRegistry.Register_39_11 registry' (Ptr.code 965) -- :400
+  node.ExternalReferenceRegistry.Register_39_10 registry' (Ptr.code 966) -- :401
+  node.ExternalReferenceRegistry.Register_39_12 registry' (Ptr.code 967) -- :402
+  node.ExternalReferenceRegistry.Register_39_3 registry' (Ptr.code 968) -- :403
+  node.ExternalReferenceRegistry.Register_39_7 registry' (Ptr.code 969) -- :404
+  node.ExternalReferenceRegistry.Register_39_6 registry' (Ptr.code 970) -- :405
+  node.ExternalReferenceRegistry.Register_39_7 registry' (Ptr.code 971) -- :406
+  node.ExternalReferenceRegistry.Register_39_4 registry' (Ptr.code 972) -- :407
+  node.ExternalReferenceRegistry.Register_39_5 registry' (Ptr.code 973) -- :408
+  node.ExternalReferenceRegistry.Register_39_10 registry' (Ptr.code 974) -- :409
 
 /-- `node::contextify::ContextifyFunction::RegisterExternalReferences`, src/node_contextify.cc:1361 -/
 def contextify.ContextifyFunction.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 923) -- :1363
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 956) -- :1363
 
 /-- `node::contextify::ContextifyScript::RegisterExternalReferences`, src/node_contextify.cc:953 -/
 def contextify.ContextifyScript.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 924) -- :955
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 925) -- :956
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 926) -- :957
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 957) -- :955
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 958) -- :956
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 959) -- :957
 
 /-- `node::contextify::RegisterExternalReferences`, src/node_contextify.cc:2072 -/
 def node.contextify.RegisterExternalReferences (registry : Ptr) : M Unit := do
@@ -75,12 +77,12 @@ def node.contextify.RegisterExternalReferences (registry : Ptr) : M Unit := do
   contextify.ContextifyContext.RegisterExternalReferences registry' -- :2073
   contextify.ContextifyScript.RegisterExternalReferences registry' -- :2074
   contextify.ContextifyFunction.RegisterExternalReferences registry' -- :2075
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 917) -- :2077
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 918) -- :2078
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 919) -- :2079
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 920) -- :2080
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 921) -- :2081
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 922) -- :2082
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 950) -- :2077
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 951) -- :2078
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 952) -- :2079
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 953) -- :2080
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 954) -- :2081
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 955) -- :2082
 
 /-- `_register_external_reference_contextify`, src/node_contextify.cc:2091 -/
 def register_external_reference_contextify (registry : Ptr) : M Unit := do
@@ -97,8 +99,8 @@ def contextify.ContextifyContext.CreatePerIsolateProperties (outside : Outside) 
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 11967 0)
-  node.SetMethod outside isolate t2 t4 (Ptr.code 927)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 12140 0)
+  node.SetMethod outside isolate t2 t4 (Ptr.code 960)
 
 /-- `node::contextify::ContextifyFunction::CreatePerIsolateProperties`, src/node_contextify.cc:1366 -/
 def contextify.ContextifyFunction.CreatePerIsolateProperties (outside : Outside) (isolate_data : Ptr) (target : Ptr) : M Unit := do
@@ -110,8 +112,8 @@ def contextify.ContextifyFunction.CreatePerIsolateProperties (outside : Outside)
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 11306 0)
-  node.SetMethod outside isolate t2 t4 (Ptr.code 923)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 11483 0)
+  node.SetMethod outside isolate t2 t4 (Ptr.code 956)
 
 /-- `node::contextify::MeasureMemory`, src/node_contextify.cc:1993 -/
 def node.contextify.MeasureMemory (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -120,26 +122,26 @@ def node.contextify.MeasureMemory (outside : Outside) (through : Through) (args 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsInt32 t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11747 0)
+    let t4 : Bool ← load Bool (Ptr.to 11920 0)
     if !t4 then
-      store ((Ptr.to 11745 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11746 0)
-      store ((Ptr.to 11745 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 11745 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11748 0)
-      store (Ptr.to 11747 0) true
-    node.Assert outside through (Ptr.to 11745 0)
+      store ((Ptr.to 11918 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11919 0)
+      store ((Ptr.to 11918 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 11918 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11921 0)
+      store (Ptr.to 11920 0) true
+    node.Assert outside through (Ptr.to 11918 0)
     stop (.check "line 1994")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :1995
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsInt32 t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 11751 0)
+    let t8 : Bool ← load Bool (Ptr.to 11924 0)
     if !t8 then
-      store ((Ptr.to 11749 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11750 0)
-      store ((Ptr.to 11749 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 11749 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11748 0)
-      store (Ptr.to 11751 0) true
-    node.Assert outside through (Ptr.to 11749 0)
+      store ((Ptr.to 11922 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11923 0)
+      store ((Ptr.to 11922 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 11922 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11921 0)
+      store (Ptr.to 11924 0) true
+    node.Assert outside through (Ptr.to 11922 0)
     stop (.check "line 1995")
   let t9 : Ptr ← alloc size_of_v8_Local_Int32 -- :1996
   let t10 : Ptr ← alloc size_of_v8_Local_Value
@@ -168,16 +170,16 @@ def node.contextify.MeasureMemory (outside : Outside) (through : Through) (args 
   let t20 : Bool ← v8.MaybeLocal_Resolver.ToLocal t18 resolver
   if (!t20) then
     return ()
-  let delegate : Ptr ← alloc size_of_std_unique_ptr_99 -- :2003
+  let delegate : Ptr ← alloc size_of_std_unique_ptr_104 -- :2003
   let t21 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t21 current_context
   let t22 : Ptr ← alloc size_of_v8_Local_Resolver
   v8.Local_Resolver.Local_360 t22 resolver
   outside.v8.v8_MeasureMemoryDelegate_Default delegate isolate t21 t22 mode
-  let t23 : Ptr ← alloc size_of_std_unique_ptr_99 -- :2009
+  let t23 : Ptr ← alloc size_of_std_unique_ptr_104 -- :2009
   std.unique_ptr.unique_ptr_221_18 through t23 delegate
   let t24 : Bool ← outside.v8.v8_Isolate_MeasureMemory isolate t23 execution
-  std.unique_ptr.end_unique_ptr_145 through t23
+  std.unique_ptr.end_unique_ptr_148 through t23
   let promise : Ptr ← alloc size_of_v8_Local_Promise -- :2011
   let t25 : Ptr ← v8.Local_Resolver.operatorMinusMore resolver
   outside.v8.v8_Promise_Resolver_GetPromise promise t25
@@ -186,7 +188,7 @@ def node.contextify.MeasureMemory (outside : Outside) (through : Through) (args 
   let t27 : Ptr ← alloc size_of_v8_Local_Promise
   v8.Local_Promise.Local_360 t27 promise
   outside.v8.v8_ReturnValue_Set_7 t26 t27
-  std.unique_ptr.end_unique_ptr_145 through delegate
+  std.unique_ptr.end_unique_ptr_148 through delegate
 
 /-- `node::contextify::WatchdogHasPendingSigint`, src/node_contextify.cc:1988 -/
 def node.contextify.WatchdogHasPendingSigint (outside : Outside) (args : Ptr) : M Unit := do
@@ -208,7 +210,7 @@ def node.contextify.ShouldRetryAsESM.loop_1882 (message_value : Ptr) (message_vi
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1883
     std.basic_string_view_char_char_traits.basic_string_view_312 t6 error_message
     let t7 : UInt64 ← std.basic_string_view_char_char_traits.find_498 message_view t6 (cast UInt64 (0 : Int32))
-    let t8 : UInt64 ← std.basic_string_view.npos_45
+    let t8 : UInt64 ← std.basic_string_view.npos_46
     if (t7 != t8) then
       let t9 : Bool := true -- :1884
       node.Utf8Value.end_Utf8Value message_value
@@ -231,7 +233,7 @@ def node.contextify.ShouldRetryAsESM.loop_1891 (message_view : Ptr) (maybe_valid
     let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1892
     std.basic_string_view_char_char_traits.basic_string_view_312 t15 error_message'
     let t16 : UInt64 ← std.basic_string_view_char_char_traits.find_498 message_view t15 (cast UInt64 (0 : Int32))
-    let t17 : UInt64 ← std.basic_string_view.npos_45
+    let t17 : UInt64 ← std.basic_string_view.npos_46
     if (t16 != t17) then
       let t18 : Bool := true -- :1893
       maybe_valid_in_esm := t18
@@ -253,7 +255,7 @@ def node.contextify.ShouldRetryAsESM.loop_1898 (message_view : Ptr) (maybe_valid
     let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1899
     std.basic_string_view_char_char_traits.basic_string_view_312 t24 error_message'2
     let t25 : UInt64 ← std.basic_string_view_char_char_traits.find_498 message_view t24 (cast UInt64 (0 : Int32))
-    let t26 : UInt64 ← std.basic_string_view.npos_45
+    let t26 : UInt64 ← std.basic_string_view.npos_46
     if (t25 != t26) then
       let t27 : Bool := true -- :1902
       maybe_valid_in_esm := t27
@@ -277,8 +279,8 @@ def node.contextify.GetRequireEsmWarning (outside : Outside) (through : Through)
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1725
   let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.MaybeStackBuffer_char_1024.ToString t5 filename_utf8
-  std.operatorPlus_4 t4 (Ptr.to 11786 0) t5
-  std.operatorPlus_3 result t4 (Ptr.to 11787 0)
+  std.operatorPlus_4 t4 (Ptr.to 11959 0) t5
+  std.operatorPlus_3 result t4 (Ptr.to 11960 0)
   std.basic_string_char_char_traits_allocator.end_basic_string t4
   std.basic_string_char_char_traits_allocator.end_basic_string t5
   node.Utf8Value.end_Utf8Value filename_utf8 -- :1730
@@ -310,13 +312,13 @@ def contextify.ContextifyFunction.CompileFunction.loop_1472 (outside : Outside) 
     let t116 : Ptr ← v8.Local_Value.operatorMinusMore val -- :1475
     let t117 : Bool ← outside.v8.v8_Value_IsObject t116
     if (!t117) then
-      let t118 : Bool ← load Bool (Ptr.to 11837 0)
+      let t118 : Bool ← load Bool (Ptr.to 12010 0)
       if !t118 then
-        store ((Ptr.to 11834 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11835 0)
-        store ((Ptr.to 11834 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11836 0)
-        store ((Ptr.to 11834 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11796 0)
-        store (Ptr.to 11837 0) true
-      node.Assert outside through (Ptr.to 11834 0)
+        store ((Ptr.to 12007 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12008 0)
+        store ((Ptr.to 12007 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12009 0)
+        store ((Ptr.to 12007 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11969 0)
+        store (Ptr.to 12010 0) true
+      node.Assert outside through (Ptr.to 12007 0)
       stop (.check "line 1475")
     let t119 : Ptr ← alloc size_of_v8_Local_Object -- :1476
     v8.Local_Value.As_3 t119 val
@@ -362,13 +364,13 @@ def contextify.ContextifyFunction.CompileFunction.loop_1483 (outside : Outside) 
     let t129 : Ptr ← v8.Local_Value.operatorMinusMore val' -- :1486
     let t130 : Bool ← outside.v8.v8_Value_IsString t129
     if (!t130) then
-      let t131 : Bool ← load Bool (Ptr.to 11841 0)
+      let t131 : Bool ← load Bool (Ptr.to 12014 0)
       if !t131 then
-        store ((Ptr.to 11838 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11839 0)
-        store ((Ptr.to 11838 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11840 0)
-        store ((Ptr.to 11838 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11796 0)
-        store (Ptr.to 11841 0) true
-      node.Assert outside through (Ptr.to 11838 0)
+        store ((Ptr.to 12011 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12012 0)
+        store ((Ptr.to 12011 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12013 0)
+        store ((Ptr.to 12011 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11969 0)
+        store (Ptr.to 12014 0) true
+      node.Assert outside through (Ptr.to 12011 0)
       stop (.check "line 1486")
     let t132 : Ptr ← alloc size_of_v8_Local_String -- :1487
     v8.Local_Value.As_7 t132 val'
@@ -456,22 +458,22 @@ def contextify.ContextifyScript.CreateCachedData (outside : Outside) (through : 
 /-- `node::contextify::ContextifyScript::New::::operator()`, src/node_contextify.cc:1019 -/
 def ContextifyScript.New.operatorCall (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :1019
-  let t1 : Bool ← load Bool (Ptr.to 11879 0)
+  let t1 : Bool ← load Bool (Ptr.to 12052 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 11878 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 11879 0) true
+    std.atomic_long.atomic_241 (Ptr.to 12051 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 12052 0) true
   let mut trace_event_unique_category_group_enabled1019 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_28
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 11878 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12051 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled1019 := t4
   if (!(trace_event_unique_category_group_enabled1019 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 11864 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12037 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled1019 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1019
     let t8 : UInt32 ← std.memory_order_seq_cst_28
-    std.atomic_base_long_0.store__57 (Ptr.to 11878 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 12051 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1019
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -490,22 +492,22 @@ def contextify.ContextifyScript.New_967.part_1020 (outside : Outside) (through :
   v8.Local_String.Local_360 t79 filename
   v8.Local_Value.Local_380_3 t78 t79
   node.Utf8Value.Utf8Value_141 outside through fn' isolate t78
-  let t80 : Bool ← load Bool (Ptr.to 11921 0) -- :1021
+  let t80 : Bool ← load Bool (Ptr.to 12094 0) -- :1021
   if !t80 then
-    std.atomic_long.atomic_241 (Ptr.to 11920 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 11921 0) true
+    std.atomic_long.atomic_241 (Ptr.to 12093 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 12094 0) true
   let mut trace_event_unique_category_group_enabled1024 : Ptr := (default : Ptr)
   let t81 : UInt32 ← std.memory_order_seq_cst_28
-  let t82 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 11920 0) t81
+  let t82 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 12093 0) t81
   let t83 : Ptr := (pointerOf (cast UInt64 t82))
   trace_event_unique_category_group_enabled1024 := t83
   if (!(trace_event_unique_category_group_enabled1024 != Ptr.null)) then
-    let t84 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 11864 0)
+    let t84 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12037 0)
     let t85 : Ptr := t84
     trace_event_unique_category_group_enabled1024 := t85
     let t86 : UInt64 ← numberOf trace_event_unique_category_group_enabled1024
     let t87 : UInt32 ← std.memory_order_seq_cst_28
-    std.atomic_base_long_0.store__57 (Ptr.to 11920 0) (cast Int64 t86) t87
+    std.atomic_base_long_0.store__57 (Ptr.to 12093 0) (cast Int64 t86) t87
   let t88 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1024
   if (isTrue ((cast Int32 t88) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t89 : UInt64 ← node.tracing.kNoId_22
@@ -513,7 +515,7 @@ def contextify.ContextifyScript.New_967.part_1020 (outside : Outside) (through :
     let t91 : Ptr ← alloc size_of_node_tracing_TraceStringWithCopy
     let t92 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 fn'
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t91 t92
-    let t93 : UInt64 ← node.tracing.AddTraceEvent_9 through (66 : Int8) trace_event_unique_category_group_enabled1024 (Ptr.to 11922 0) Ptr.null t89 t90 (cast UInt32 (0 : Int32)) (Ptr.to 8257 0) t91
+    let t93 : UInt64 ← node.tracing.AddTraceEvent_9 through (66 : Int8) trace_event_unique_category_group_enabled1024 (Ptr.to 12095 0) Ptr.null t89 t90 (cast UInt32 (0 : Int32)) (Ptr.to 8261 0) t91
   node.Utf8Value.end_Utf8Value fn'
   return ()
 

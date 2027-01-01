@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_getaddrinfo`, deps/uv/src/unix/getaddrinfo.c:138 :188 -/
 def uv_getaddrinfo.from_188 (outside : Outside) (through : Through) (loop' : Ptr) (req' : Ptr) (cb' : Ptr) (hostname' : Ptr) (service' : Ptr) (hints' : Ptr) (hostname_len : UInt64) (service_len : UInt64) (len₀ : UInt64) (buf : Ptr) : M Int32 := do
   let mut len : UInt64 := len₀

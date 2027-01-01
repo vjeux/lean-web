@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::source_location::current`, source_location:63 -/
 def std.source_location.current (result : Ptr) (a0 : Ptr) : M Unit := do
   Std.SourceLocation.current result a0

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::advance`, __iterator/advance.h:65 -/
 def std.advance (a0 : Ptr) (a1 : Int32) : M Unit := do
   Std.Elements.advance (steps := Std.SortedIterator.next) a0 a1

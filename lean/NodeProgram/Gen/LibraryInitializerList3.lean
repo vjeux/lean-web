@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::initializer_list::end`, initializer_list:85 -/
 def std.initializer_list_Local.end__6 (this : Ptr) : M Ptr := do
   return (← Std.InitializerList.end_ (Ep := element_v8_Local_Value_4) this)

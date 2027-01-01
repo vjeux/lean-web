@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::EnvironmentArgs::Cast`, src/tracing/traced_value.cc:222 :225 -/
 def tracing.EnvironmentArgs.Cast.loop_225 (traced_value : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :225
@@ -42,10 +44,10 @@ def tracing.EnvironmentArgs.Cast.loop_228 (traced_value : Ptr) (begin2' : Ptr) (
 
 /-- `node::tracing::EnvironmentArgs::Cast`, src/tracing/traced_value.cc:222 -/
 def tracing.EnvironmentArgs.Cast (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  let traced_value : Ptr ← alloc size_of_std_unique_ptr_175 -- :223
+  let traced_value : Ptr ← alloc size_of_std_unique_ptr_180 -- :223
   tracing.TracedValue.Create through traced_value
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore traced_value -- :224
-  tracing.TracedValue.BeginArray_148 t1 (Ptr.to 7761 0)
+  tracing.TracedValue.BeginArray_148 t1 (Ptr.to 7765 0)
   let range2 : Ptr := (this +ₚ at_tracing_EnvironmentArgs_args) -- :225
   let begin2 : Ptr ← alloc size_of_std_wrap_iter_12
   std.span.begin begin2 range2
@@ -55,7 +57,7 @@ def tracing.EnvironmentArgs.Cast (through : Through) (result : Ptr) (this : Ptr)
   let t6 : Ptr ← std.unique_ptr.operatorMinusMore traced_value -- :226
   tracing.TracedValue.EndArray t6
   let t7 : Ptr ← std.unique_ptr.operatorMinusMore traced_value -- :227
-  tracing.TracedValue.BeginArray_148 t7 (Ptr.to 22008 0)
+  tracing.TracedValue.BeginArray_148 t7 (Ptr.to 22172 0)
   let range2' : Ptr := (this +ₚ at_tracing_EnvironmentArgs_exec_args) -- :228
   let begin2' : Ptr ← alloc size_of_std_wrap_iter_12
   std.span.begin begin2' range2'
@@ -64,8 +66,8 @@ def tracing.EnvironmentArgs.Cast (through : Through) (result : Ptr) (this : Ptr)
   tracing.EnvironmentArgs.Cast.loop_228 traced_value begin2' end2' -- :228
   let t12 : Ptr ← std.unique_ptr.operatorMinusMore traced_value -- :229
   tracing.TracedValue.EndArray t12
-  std.unique_ptr.unique_ptr_229_5 through result traced_value -- :230
-  std.unique_ptr.end_unique_ptr_233 through traced_value
+  std.unique_ptr.unique_ptr_229_6 through result traced_value -- :230
+  std.unique_ptr.end_unique_ptr_236 through traced_value
   return ()
 
 end NodeProgram.Gen

@@ -36,6 +36,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::PipeWrap::Instantiate`, src/pipe_wrap.cc:50 -/
 def node.PipeWrap.Instantiate (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (parent : Ptr) (type' : UInt32) : M Unit := do
   let mut env' : Ptr := env
@@ -50,13 +52,13 @@ def node.PipeWrap.Instantiate (outside : Outside) (through : Through) (result : 
   node.Environment.pipe_constructor_template t2 env'
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty t2
   if (!((cast Int32 false) == (cast Int32 t3))) then
-    let t4 : Bool ← load Bool (Ptr.to 21199 0)
+    let t4 : Bool ← load Bool (Ptr.to 21363 0)
     if !t4 then
-      store ((Ptr.to 21196 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21197 0)
-      store ((Ptr.to 21196 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21198 0)
-      store ((Ptr.to 21196 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21200 0)
-      store (Ptr.to 21199 0) true
-    node.Assert outside through (Ptr.to 21196 0)
+      store ((Ptr.to 21360 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21361 0)
+      store ((Ptr.to 21360 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21362 0)
+      store ((Ptr.to 21360 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21364 0)
+      store (Ptr.to 21363 0) true
+    node.Assert outside through (Ptr.to 21360 0)
     stop (.check "line 55")
   let constructor : Ptr ← alloc size_of_v8_Local_Function -- :56
   v8.Local_Function.Local_371 constructor
@@ -91,7 +93,7 @@ def node.PipeWrap.Instantiate (outside : Outside) (through : Through) (result : 
 
 /-- `_register_pipe_wrap`, src/pipe_wrap.cc:276 -/
 def register_pipe_wrap : M Unit := do
-  node.node_module_register (Ptr.to 21156 0) -- :276
+  node.node_module_register (Ptr.to 21320 0) -- :276
 
 /-- `node::PipeWrap::Open`, src/pipe_wrap.cc:211 -/
 def node.PipeWrap.Open (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -170,13 +172,13 @@ def node.PipeWrap.Fchmod (outside : Outside) (through : Through) (args : Ptr) : 
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 21171 0)
+    let t11 : Bool ← load Bool (Ptr.to 21335 0)
     if !t11 then
-      store ((Ptr.to 21169 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21170 0)
-      store ((Ptr.to 21169 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
-      store ((Ptr.to 21169 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21172 0)
-      store (Ptr.to 21171 0) true
-    node.Assert outside through (Ptr.to 21169 0)
+      store ((Ptr.to 21333 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21334 0)
+      store ((Ptr.to 21333 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 21333 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21336 0)
+      store (Ptr.to 21335 0) true
+    node.Assert outside through (Ptr.to 21333 0)
     stop (.check "line 192")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :193
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -261,7 +263,7 @@ def node.PipeWrap.Initialize.part_76 (outside : Outside) (through : Through) (en
   let t6 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t6
   v8.Local_Signature.Local_371 t6
-  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2320) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2353) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t7 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 t' t5
   let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :77
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
@@ -275,31 +277,31 @@ def node.PipeWrap.Initialize.part_76 (outside : Outside) (through : Through) (en
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :81
   v8.Local_FunctionTemplate.Local_360 t13 t'
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 21187 0)
-  node.SetProtoMethod outside isolate t13 t14 (Ptr.code 2321)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 21351 0)
+  node.SetProtoMethod outside isolate t13 t14 (Ptr.code 2354)
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :82
   v8.Local_FunctionTemplate.Local_360 t15 t'
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 21188 0)
-  node.SetProtoMethod outside isolate t15 t16 (Ptr.code 2322)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 21352 0)
+  node.SetProtoMethod outside isolate t15 t16 (Ptr.code 2355)
   let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :83
   v8.Local_FunctionTemplate.Local_360 t17 t'
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 2871 0)
-  node.SetProtoMethod outside isolate t17 t18 (Ptr.code 2323)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 2875 0)
+  node.SetProtoMethod outside isolate t17 t18 (Ptr.code 2356)
   let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :84
   v8.Local_FunctionTemplate.Local_360 t19 t'
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 9518 0)
-  node.SetProtoMethod outside isolate t19 t20 (Ptr.code 2324)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 9522 0)
+  node.SetProtoMethod outside isolate t19 t20 (Ptr.code 2357)
   let t21 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :90
   v8.Local_FunctionTemplate.Local_360 t21 t'
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 12854 0)
-  node.SetProtoMethod outside isolate t21 t22 (Ptr.code 2325)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 13020 0)
+  node.SetProtoMethod outside isolate t21 t22 (Ptr.code 2358)
   let t23 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :91
   let t24 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t24 isolate (Ptr.to 21189 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t24 isolate (Ptr.to 21353 0)
   outside.v8.v8_FunctionTemplate_SetClassName t23 t24
   let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :92
   v8.Local_FunctionTemplate.Local_360 t25 t'
@@ -313,7 +315,7 @@ def node.PipeWrap.Initialize.from_106 (outside : Outside) (target : Ptr) (contex
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'3 isolate'4 (Ptr.to 21194 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'3 isolate'4 (Ptr.to 21358 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole k.UV_READABLE_2)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -336,7 +338,7 @@ def node.PipeWrap.Initialize.from_106 (outside : Outside) (target : Ptr) (contex
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'4 isolate'5 (Ptr.to 21195 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'4 isolate'5 (Ptr.to 21359 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole k.UV_WRITABLE_2)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -380,7 +382,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   v8.Local_Object.Local_360 t30 target
   let t31 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t31 cwt
-  node.SetConstructorFunction_4 outside t29 t30 (Ptr.to 21190 0) t31 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t29 t30 (Ptr.to 21354 0) t31 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let constants : Ptr ← alloc size_of_v8_Local_Object -- :102
   let t32 : Ptr ← node.Environment.isolate env
   outside.v8.v8_Object_New_2 constants t32
@@ -389,7 +391,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name isolate' (Ptr.to 21191 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name isolate' (Ptr.to 21355 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole node.PipeWrap.SOCKET)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -412,7 +414,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name' isolate'2 (Ptr.to 21192 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name' isolate'2 (Ptr.to 21356 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole node.PipeWrap.SERVER)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -435,7 +437,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_35 outside constant_name'2 isolate'3 (Ptr.to 21193 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_35 outside constant_name'2 isolate'3 (Ptr.to 21357 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole node.PipeWrap.IPC)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -476,7 +478,7 @@ def node.PipeWrap.Initialize (outside : Outside) (through : Through) (target : P
   v8.Local_Object.Local_360 t27 target
   let t28 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t28 t'
-  node.SetConstructorFunction_4 outside t26 t27 (Ptr.to 21189 0) t28 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_4 outside t26 t27 (Ptr.to 21353 0) t28 node.SetConstructorFunctionFlag.NONE
   let from_98 : Unit ← node.PipeWrap.Initialize.from_98 outside through target context env -- :98
   return from_98
 

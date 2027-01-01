@@ -30,6 +30,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::process::CreatePerContextProperties`, src/node_process_methods.cc:816 -/
 def node.process.CreatePerContextProperties (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
   let mut priv' : Ptr := priv
@@ -58,7 +60,7 @@ def node.LoadEnvFile (outside : Outside) (through : Through) (args : Ptr) : M Un
   let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :621
   let mut env : Ptr := t1
   let path' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :622
-  std.basic_string_char_char_traits_allocator.basic_string_1082 path' (Ptr.to 17259 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 path' (Ptr.to 17425 0)
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :623
   if (t2 == (1 : Int32)) then
     let path_value : Ptr ← alloc size_of_node_BufferValue -- :624
@@ -104,19 +106,19 @@ def node.LoadEnvFile (outside : Outside) (through : Through) (args : Ptr) : M Un
     node.USE_19 t16
   else if t15 == (2 : Int32) then
     let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :640
-    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17260 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17426 0)
     node.THROW_ERR_INVALID_ARG_TYPE_3 outside through env t17 path'
   else if t15 == (1 : Int32) then
     let t18 : Ptr ← std.basic_string_char_char_traits_allocator.c_str path' -- :645
-    node.Environment.ThrowUVException outside through env k.UV_ENOENT (Ptr.to 9518 0) Ptr.null t18 Ptr.null
+    node.Environment.ThrowUVException outside through env k.UV_ENOENT (Ptr.to 9522 0) Ptr.null t18 Ptr.null
   else
-    let t19 : Bool ← load Bool (Ptr.to 17263 0) -- :649
+    let t19 : Bool ← load Bool (Ptr.to 17429 0) -- :649
     if !t19 then
-      store ((Ptr.to 17261 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17262 0)
-      store ((Ptr.to 17261 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 17261 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17264 0)
-      store (Ptr.to 17263 0) true
-    node.Assert outside through (Ptr.to 17261 0)
+      store ((Ptr.to 17427 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17428 0)
+      store ((Ptr.to 17427 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 17427 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17430 0)
+      store (Ptr.to 17429 0) true
+    node.Assert outside through (Ptr.to 17427 0)
     stop (.check "line 649")
   node.Dotenv.end_Dotenv dotenv
   std.basic_string_char_char_traits_allocator.end_basic_string path'

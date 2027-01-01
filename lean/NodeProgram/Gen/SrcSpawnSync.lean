@@ -34,10 +34,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SyncProcessRunner::RegisterExternalReferences`, src/spawn_sync.cc:375 -/
 def node.SyncProcessRunner.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2342) -- :377
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2375) -- :377
 
 /-- `_register_external_reference_spawn_sync`, src/spawn_sync.cc:1239 -/
 def register_external_reference_spawn_sync (registry : Ptr) : M Unit := do
@@ -52,13 +54,13 @@ def node.SyncProcessRunner.KillTimerCloseCallback (handle' : Ptr) : M Unit := do
 def node.SyncProcessStdioPipe.uv_pipe (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessStdioPipe_lifecycle) -- :225
   if (!(decide ((cast Int32 t1) < (cast Int32 node.SyncProcessStdioPipe.kClosing)))) then
-    let t2 : Bool ← load Bool (Ptr.to 21412 0)
+    let t2 : Bool ← load Bool (Ptr.to 21576 0)
     if !t2 then
-      store ((Ptr.to 21409 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21410 0)
-      store ((Ptr.to 21409 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21411 0)
-      store ((Ptr.to 21409 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21413 0)
-      store (Ptr.to 21412 0) true
-    node.Assert outside through (Ptr.to 21409 0)
+      store ((Ptr.to 21573 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21574 0)
+      store ((Ptr.to 21573 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21575 0)
+      store ((Ptr.to 21573 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21577 0)
+      store (Ptr.to 21576 0) true
+    node.Assert outside through (Ptr.to 21573 0)
     stop (.check "line 225")
   return (this +ₚ at_node_SyncProcessStdioPipe_uv_pipe) -- :226
 
@@ -368,13 +370,13 @@ def node.SyncProcessStdioPipe.end_SyncProcessStdioPipe (outside : Outside) (thro
     t3 := ((cast Int32 t2) == (cast Int32 node.SyncProcessStdioPipe.kClosed))
   let t4 : Bool := t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 21435 0)
+    let t5 : Bool ← load Bool (Ptr.to 21599 0)
     if !t5 then
-      store ((Ptr.to 21432 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21433 0)
-      store ((Ptr.to 21432 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21434 0)
-      store ((Ptr.to 21432 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21436 0)
-      store (Ptr.to 21435 0) true
-    node.Assert outside through (Ptr.to 21432 0)
+      store ((Ptr.to 21596 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21597 0)
+      store ((Ptr.to 21596 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21598 0)
+      store ((Ptr.to 21596 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21600 0)
+      store (Ptr.to 21599 0) true
+    node.Assert outside through (Ptr.to 21596 0)
     stop (.check "line 121")
   let mut buf : Ptr := (default : Ptr) -- :123
   let mut next' : Ptr := (default : Ptr) -- :124
@@ -401,13 +403,13 @@ def node.SyncProcessStdioPipe.SyncProcessStdioPipe_99 (outside : Outside) (throu
   zero size_of_uv_shutdown_s (this +ₚ at_node_SyncProcessStdioPipe_shutdown_req)
   store (this +ₚ at_node_SyncProcessStdioPipe_lifecycle) node.SyncProcessStdioPipe.kUninitialized
   if (!(readable' || writable')) then -- :116
-    let t1 : Bool ← load Bool (Ptr.to 21440 0)
+    let t1 : Bool ← load Bool (Ptr.to 21604 0)
     if !t1 then
-      store ((Ptr.to 21437 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21438 0)
-      store ((Ptr.to 21437 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21439 0)
-      store ((Ptr.to 21437 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21441 0)
-      store (Ptr.to 21440 0) true
-    node.Assert outside through (Ptr.to 21437 0)
+      store ((Ptr.to 21601 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21602 0)
+      store ((Ptr.to 21601 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21603 0)
+      store ((Ptr.to 21601 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21605 0)
+      store (Ptr.to 21604 0) true
+    node.Assert outside through (Ptr.to 21601 0)
     stop (.check "line 116")
 
 /-- `node::SyncProcessStdioPipe::readable`, src/spawn_sync.cc:201 -/
@@ -453,14 +455,14 @@ def node.SyncProcessRunner.ParseStdioOption.from_1068 (outside : Outside) (throu
   let t99 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 stdio_type
   let t100 : Ptr ← alloc 8
   store t100 t99
-  let t101 : Int32 ← outside.c.fprintf t98 (Ptr.to 21330 0) t100
-  let t102 : Bool ← load Bool (Ptr.to 21333 0) -- :1071
+  let t101 : Int32 ← outside.c.fprintf t98 (Ptr.to 21494 0) t100
+  let t102 : Bool ← load Bool (Ptr.to 21497 0) -- :1071
   if !t102 then
-    store ((Ptr.to 21331 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21332 0)
-    store ((Ptr.to 21331 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 21331 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21334 0)
-    store (Ptr.to 21333 0) true
-  node.Assert outside through (Ptr.to 21331 0)
+    store ((Ptr.to 21495 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21496 0)
+    store ((Ptr.to 21495 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 21495 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21498 0)
+    store (Ptr.to 21497 0) true
+  node.Assert outside through (Ptr.to 21495 0)
   stop (.check "line 1071")
   node.Utf8Value.end_Utf8Value stdio_type
   return ()
@@ -520,7 +522,7 @@ def node.SyncProcessRunner.ParseOptions.part_859 (outside : Outside) (through : 
   if (!t81) then
     let t82 : Ptr ← node.SyncProcessRunner.env this -- :860
     let t83 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t83 (Ptr.to 21335 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t83 (Ptr.to 21499 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through t82 t83
     v8.Nothing_4 result -- :862
     outside.v8.v8_HandleScope_end_HandleScope scope
@@ -544,7 +546,7 @@ def node.SyncProcessRunner.ParseOptions.part_874 (outside : Outside) (through : 
   if (!t100) then
     let t101 : Ptr ← node.SyncProcessRunner.env this -- :875
     let t102 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t102 (Ptr.to 21336 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t102 (Ptr.to 21500 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through t101 t102
     v8.Nothing_4 result -- :877
     outside.v8.v8_HandleScope_end_HandleScope scope
@@ -568,7 +570,7 @@ def node.SyncProcessRunner.ParseOptions.part_921 (outside : Outside) (through : 
   if (!t156) then
     let t157 : Ptr ← node.SyncProcessRunner.env this -- :922
     let t158 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t158 (Ptr.to 21337 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t158 (Ptr.to 21501 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through t157 t158
     v8.Nothing_4 result -- :923
     outside.v8.v8_HandleScope_end_HandleScope scope
@@ -596,7 +598,7 @@ def node.SyncProcessRunner.ParseOptions.part_938 (outside : Outside) (through : 
   if (!t175) then
     let t176 : Ptr ← node.SyncProcessRunner.env this -- :939
     let t177 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t177 (Ptr.to 21338 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t177 (Ptr.to 21502 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through t176 t177
     v8.Nothing_4 result -- :940
     outside.v8.v8_HandleScope_end_HandleScope scope
@@ -727,23 +729,23 @@ def node.SyncProcessRunner.SetPipeError (this : Ptr) (pipe_error : Int32) : M Un
 def node.SyncProcessRunner.CloseHandlesAndDeleteLoop.part_571 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t15 : Bool ← load Bool (this +ₚ at_node_SyncProcessRunner_stdio_pipes_initialized) -- :573
   if (!((cast Int32 false) == (cast Int32 t15))) then
-    let t16 : Bool ← load Bool (Ptr.to 21380 0)
+    let t16 : Bool ← load Bool (Ptr.to 21544 0)
     if !t16 then
-      store ((Ptr.to 21377 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21378 0)
-      store ((Ptr.to 21377 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21379 0)
-      store ((Ptr.to 21377 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21375 0)
-      store (Ptr.to 21380 0) true
-    node.Assert outside through (Ptr.to 21377 0)
+      store ((Ptr.to 21541 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21542 0)
+      store ((Ptr.to 21541 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21543 0)
+      store ((Ptr.to 21541 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21539 0)
+      store (Ptr.to 21544 0) true
+    node.Assert outside through (Ptr.to 21541 0)
     stop (.check "line 573")
   let t17 : Bool ← load Bool (this +ₚ at_node_SyncProcessRunner_kill_timer_initialized) -- :574
   if (!((cast Int32 false) == (cast Int32 t17))) then
-    let t18 : Bool ← load Bool (Ptr.to 21384 0)
+    let t18 : Bool ← load Bool (Ptr.to 21548 0)
     if !t18 then
-      store ((Ptr.to 21381 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21382 0)
-      store ((Ptr.to 21381 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21383 0)
-      store ((Ptr.to 21381 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21375 0)
-      store (Ptr.to 21384 0) true
-    node.Assert outside through (Ptr.to 21381 0)
+      store ((Ptr.to 21545 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21546 0)
+      store ((Ptr.to 21545 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21547 0)
+      store ((Ptr.to 21545 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21539 0)
+      store (Ptr.to 21548 0) true
+    node.Assert outside through (Ptr.to 21545 0)
     stop (.check "line 574")
   return ()
 
@@ -765,7 +767,7 @@ def node.SyncProcessRunner.TryInitializeAndRunLoop.part_494 (through : Through) 
   let t27 : Bool := true -- :503
   store (this +ₚ at_node_SyncProcessRunner_kill_timer_initialized) t27
   let t28 : UInt64 ← load UInt64 (this +ₚ at_node_SyncProcessRunner_timeout) -- :509
-  let t29 : Int32 ← uv_timer_start through (this +ₚ at_node_SyncProcessRunner_uv_timer) (Ptr.code 2340) t28 (cast UInt64 (0 : Int32))
+  let t29 : Int32 ← uv_timer_start through (this +ₚ at_node_SyncProcessRunner_uv_timer) (Ptr.code 2373) t28 (cast UInt64 (0 : Int32))
   let t30 : Int32 := t29
   store r t30
   let t31 : Int32 ← load Int32 r -- :510
@@ -782,21 +784,21 @@ def node.SyncProcessStdioPipe.Start.part_155 (outside : Outside) (through : Thro
   if (decide (t5 > (cast UInt64 (0 : Int32)))) then
     let t6 : Ptr ← load Ptr ((this +ₚ at_node_SyncProcessStdioPipe_input_buffer) +ₚ at_uv_buf_t_base) -- :156
     if (!(t6 != Ptr.null)) then
-      let t7 : Bool ← load Bool (Ptr.to 21427 0)
+      let t7 : Bool ← load Bool (Ptr.to 21591 0)
       if !t7 then
-        store ((Ptr.to 21424 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21425 0)
-        store ((Ptr.to 21424 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21426 0)
-        store ((Ptr.to 21424 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21423 0)
-        store (Ptr.to 21427 0) true
-      node.Assert outside through (Ptr.to 21424 0)
+        store ((Ptr.to 21588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21589 0)
+        store ((Ptr.to 21588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21590 0)
+        store ((Ptr.to 21588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21587 0)
+        store (Ptr.to 21591 0) true
+      node.Assert outside through (Ptr.to 21588 0)
       stop (.check "line 156")
     let t8 : Ptr ← node.SyncProcessStdioPipe.uv_stream outside through this -- :158
-    let t9 : Int32 ← uv_write outside through (this +ₚ at_node_SyncProcessStdioPipe_write_req) t8 (this +ₚ at_node_SyncProcessStdioPipe_input_buffer) (cast UInt32 (1 : Int32)) (Ptr.code 2344)
+    let t9 : Int32 ← uv_write outside through (this +ₚ at_node_SyncProcessStdioPipe_write_req) t8 (this +ₚ at_node_SyncProcessStdioPipe_input_buffer) (cast UInt32 (1 : Int32)) (Ptr.code 2377)
     let mut r : Int32 := t9
     if (decide (r < (0 : Int32))) then -- :163
       return some r -- :164
   let t10 : Ptr ← node.SyncProcessStdioPipe.uv_stream outside through this -- :167
-  let t11 : Int32 ← uv_shutdown (this +ₚ at_node_SyncProcessStdioPipe_shutdown_req) t10 (Ptr.code 2345)
+  let t11 : Int32 ← uv_shutdown (this +ₚ at_node_SyncProcessStdioPipe_shutdown_req) t10 (Ptr.code 2378)
   let mut r' : Int32 := t11
   if (decide (r' < (0 : Int32))) then -- :168
     return some r' -- :169
@@ -806,13 +808,13 @@ def node.SyncProcessStdioPipe.Start.part_155 (outside : Outside) (through : Thro
 def node.SyncProcessStdioPipe.Start (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessStdioPipe_lifecycle) -- :148
   if (!((cast Int32 t1) == (cast Int32 node.SyncProcessStdioPipe.kInitialized))) then
-    let t2 : Bool ← load Bool (Ptr.to 21422 0)
+    let t2 : Bool ← load Bool (Ptr.to 21586 0)
     if !t2 then
-      store ((Ptr.to 21419 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21420 0)
-      store ((Ptr.to 21419 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21421 0)
-      store ((Ptr.to 21419 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21423 0)
-      store (Ptr.to 21422 0) true
-    node.Assert outside through (Ptr.to 21419 0)
+      store ((Ptr.to 21583 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21584 0)
+      store ((Ptr.to 21583 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21585 0)
+      store ((Ptr.to 21583 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21587 0)
+      store (Ptr.to 21586 0) true
+    node.Assert outside through (Ptr.to 21583 0)
     stop (.check "line 148")
   let t3 : UInt32 := node.SyncProcessStdioPipe.kStarted -- :152
   store (this +ₚ at_node_SyncProcessStdioPipe_lifecycle) t3
@@ -824,7 +826,7 @@ def node.SyncProcessStdioPipe.Start (outside : Outside) (through : Through) (thi
   let t12 : Bool ← node.SyncProcessStdioPipe.writable this -- :172
   if t12 then
     let t13 : Ptr ← node.SyncProcessStdioPipe.uv_stream outside through this -- :173
-    let t14 : Int32 ← uv_read_start outside through t13 (Ptr.code 2346) (Ptr.code 2347)
+    let t14 : Int32 ← uv_read_start outside through t13 (Ptr.code 2379) (Ptr.code 2380)
     let mut r'2 : Int32 := t14
     if (decide (r'2 < (0 : Int32))) then -- :174
       return r'2 -- :175
@@ -863,8 +865,8 @@ def node.SyncProcessRunner.Initialize (outside : Outside) (target : Ptr) (unused
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21267 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 2342)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21431 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 2375)
 
 /-- `node::SyncProcessStdioPipe::OnClose`, src/spawn_sync.cc:310 -/
 def node.SyncProcessStdioPipe.OnClose (this : Ptr) : M Unit := do
@@ -882,13 +884,13 @@ def node.SyncProcessStdioPipe.CloseCallback (handle' : Ptr) : M Unit := do
 def node.SyncProcessStdioPipe.SetError (outside : Outside) (through : Through) (this : Ptr) (error : Int32) : M Unit := do
   let mut error' : Int32 := error
   if (!(error' != (0 : Int32))) then -- :316
-    let t1 : Bool ← load Bool (Ptr.to 21407 0)
+    let t1 : Bool ← load Bool (Ptr.to 21571 0)
     if !t1 then
-      store ((Ptr.to 21404 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21405 0)
-      store ((Ptr.to 21404 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21406 0)
-      store ((Ptr.to 21404 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21408 0)
-      store (Ptr.to 21407 0) true
-    node.Assert outside through (Ptr.to 21404 0)
+      store ((Ptr.to 21568 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21569 0)
+      store ((Ptr.to 21568 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21570 0)
+      store ((Ptr.to 21568 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21572 0)
+      store (Ptr.to 21571 0) true
+    node.Assert outside through (Ptr.to 21568 0)
     stop (.check "line 316")
   let t2 : Ptr ← load Ptr (this +ₚ at_node_SyncProcessStdioPipe_process_handler) -- :317
   node.SyncProcessRunner.SetPipeError t2 error'
@@ -934,13 +936,13 @@ def node.SyncProcessOutputBuffer.OnRead (outside : Outside) (through : Through) 
   let t2 : UInt32 ← node.SyncProcessOutputBuffer.used this
   let t3 : Ptr ← forward (this +ₚ at_node_SyncProcessOutputBuffer_data) (toInt t2) 1
   if (!(t1 == t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 21445 0)
+    let t4 : Bool ← load Bool (Ptr.to 21609 0)
     if !t4 then
-      store ((Ptr.to 21442 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21443 0)
-      store ((Ptr.to 21442 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21444 0)
-      store ((Ptr.to 21442 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21446 0)
-      store (Ptr.to 21445 0) true
-    node.Assert outside through (Ptr.to 21442 0)
+      store ((Ptr.to 21606 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21607 0)
+      store ((Ptr.to 21606 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21608 0)
+      store ((Ptr.to 21606 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21610 0)
+      store (Ptr.to 21609 0) true
+    node.Assert outside through (Ptr.to 21606 0)
     stop (.check "line 68")
   let t5 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessOutputBuffer_used) -- :69
   let t6 : UInt32 := (t5 + (cast UInt32 nread'))

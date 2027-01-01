@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::back_insert_iterator::back_insert_iterator`, __iterator/back_insert_iterator.h:53 -/
 def std.back_insert_iterator_string.back_insert_iterator_53 (this : Ptr) (x : Ptr) : M Unit := do
   store (this +ₚ at_std_back_insert_iterator_string_container) x

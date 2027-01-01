@@ -29,6 +29,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::task_runner::GetPositionalArgs`, src/node_task_runner.cc:383 :389 -/
 def node.task_runner.GetPositionalArgs.loop_389 (result : Ptr) (args : Ptr) (it : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :389
@@ -66,7 +68,7 @@ def node.task_runner.GetPositionalArgs.part_387 (result : Ptr) (args : Ptr) (das
 def node.task_runner.GetPositionalArgs (result : Ptr) (args : Ptr) : M Unit := do
   let dash_dash : Ptr ← alloc size_of_std_wrap_iter_12 -- :386
   let t1 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_9 dash_dash (Ptr.to 10396 0) args (Ptr.to 11484 0) t1
+  ranges.find.operatorCall_62_9 dash_dash (Ptr.to 10573 0) args (Ptr.to 11657 0) t1
   let t2 : Ptr ← alloc size_of_std_wrap_iter_12
   std.vector_OtherPrimeInfo_allocator.end__357 t2 args
   let t3 : Bool ← std.operatorIsIs_2 dash_dash t2
@@ -78,7 +80,7 @@ def node.task_runner.GetPositionalArgs (result : Ptr) (args : Ptr) : M Unit := d
 
 /-- `node::task_runner::env_var_separator`, src/node_task_runner.cc:12 -/
 def node.task_runner.env_var_separator : M Ptr := do
-  return (Ptr.to 16250 0)
+  return (Ptr.to 16416 0)
 
 /-- `node::task_runner::PrintScripts`, src/node_task_runner.cc:261 :266 -/
 def node.task_runner.PrintScripts.loop_266 (outside : Outside) (out' : Ptr) (value' : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -94,19 +96,19 @@ def node.task_runner.PrintScripts.loop_266 (outside : Outside) (out' : Ptr) (val
     std.basic_string_view_char_char_traits.basic_string_view_310 value_str
     let t3 : Ptr ← alloc size_of_simdjson_simdjson_result_string_view -- :269
     outside.simdjson.simdjson_simdjson_result_unescaped_key t3 field' false
-    let t4 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_3 t3 key_str
+    let t4 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_4 t3 key_str
     let mut t7 : Bool := (!(isTrue t4))
     if t7 then
       let t5 : Ptr ← alloc size_of_simdjson_simdjson_result_value
       outside.simdjson.simdjson_simdjson_result_value t5 field'
-      let t6 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_4 t5 value'
+      let t6 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_4_2 t5 value'
       t7 := (!(isTrue t6))
     let t8 : Bool := t7
     let mut t11 : Bool := t8
     if t11 then
       let t9 : Ptr ← alloc size_of_simdjson_simdjson_result_string_view
       outside.simdjson.simdjson_fallback_ondemand_value_get_string_2_2 t9 value' false
-      let t10 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_3 t9 value_str
+      let t10 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_4 t9 value_str
       t11 := (!(isTrue t10))
     let t12 : Bool := t11
     if t12 then
@@ -119,7 +121,7 @@ def node.task_runner.PrintScripts.loop_266 (outside : Outside) (out' : Ptr) (val
       store (t17 +ₚ 8) t14
       store (t17 +ₚ 16) (cast Int32 t15)
       store (t17 +ₚ 24) t16
-      let t18 : Int32 ← outside.c.fprintf out' (Ptr.to 18522 0) t17
+      let t18 : Int32 ← outside.c.fprintf out' (Ptr.to 18688 0) t17
     let t19 : Ptr ← outside.simdjson.simdjson_simdjson_result_operatorPlusPlus begin2
   return ()
 
@@ -150,12 +152,12 @@ def node.task_runner.RunTask.part_361 (outside : Outside) (command_id : Ptr) (pa
   store t89 (cast Int32 t85)
   store (t89 +ₚ 8) t86
   store (t89 +ₚ 16) t88
-  let t90 : Int32 ← outside.c.fprintf t84 (Ptr.to 18521 0) t89
+  let t90 : Int32 ← outside.c.fprintf t84 (Ptr.to 18687 0) t89
   std.basic_string_char_char_traits_allocator.end_basic_string t87
   let t91 : Ptr ← outside.c.place_of_stderr -- :367
   let t92 : Ptr ← load Ptr t91
   let t93 : Ptr ← alloc 0
-  let t94 : Int32 ← outside.c.fprintf t92 (Ptr.to 18519 0) t93
+  let t94 : Int32 ← outside.c.fprintf t92 (Ptr.to 18685 0) t93
   let t95 : Ptr ← outside.c.place_of_stderr -- :368
   let t96 : Ptr ← load Ptr t95
   node.task_runner.PrintScripts outside t96 scripts_object
@@ -175,7 +177,7 @@ def node.task_runner.RunTask.part_354 (outside : Outside) (through : Through) (r
     store t81 (cast Int32 t77)
     store (t81 +ₚ 8) t78
     store (t81 +ₚ 16) t80
-    let t82 : Int32 ← outside.c.fprintf t76 (Ptr.to 18520 0) t81
+    let t82 : Int32 ← outside.c.fprintf t76 (Ptr.to 18686 0) t81
     std.basic_string_char_char_traits_allocator.end_basic_string t79
   else
     node.task_runner.RunTask.part_361 outside command_id path' scripts_object -- :361
@@ -223,7 +225,7 @@ def task_runner.ProcessRunner.SetEnvironmentVariables.loop_103 (this : Ptr) (env
     let t9 : Ptr ← load Ptr (t8 +ₚ at_uv_env_item_s_value)
     std.basic_string_char_char_traits_allocator.basic_string_1082 value' t9
     let t10 : Ptr ← std.basic_string_char_char_traits_allocator.c_str name -- :116
-    let t11 : Bool ← node.StringEqualNoCase t10 (Ptr.to 8354 0)
+    let t11 : Bool ← node.StringEqualNoCase t10 (Ptr.to 8358 0)
     if t11 then
       let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :118
       std.basic_string_char_char_traits_allocator.operatorPlus_4 t12 (this +ₚ at_task_runner_ProcessRunner_path_env_var) value'
@@ -231,7 +233,7 @@ def task_runner.ProcessRunner.SetEnvironmentVariables.loop_103 (this : Ptr) (env
       std.basic_string_char_char_traits_allocator.end_basic_string t12
     let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :120
     let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.operatorPlus_3 t15 name (Ptr.to 11497 0)
+    std.basic_string_char_char_traits_allocator.operatorPlus_3 t15 name (Ptr.to 11670 0)
     std.operatorPlus_2 t14 t15 value'
     std.vector_string_allocator.push_back_454_7 (this +ₚ at_task_runner_ProcessRunner_env_vars) t14
     std.basic_string_char_char_traits_allocator.end_basic_string t14
@@ -268,13 +270,13 @@ def task_runner.ProcessRunner.SetEnvironmentVariables (outside : Outside) (throu
   let env_count : Ptr ← alloc 4 -- :98
   let t1 : Int32 ← uv_os_environ outside through env_items env_count -- :99
   if (!((0 : Int32) == t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 18540 0)
+    let t2 : Bool ← load Bool (Ptr.to 18706 0)
     if !t2 then
-      store ((Ptr.to 18537 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18538 0)
-      store ((Ptr.to 18537 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18539 0)
-      store ((Ptr.to 18537 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18541 0)
-      store (Ptr.to 18540 0) true
-    node.Assert outside through (Ptr.to 18537 0)
+      store ((Ptr.to 18703 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18704 0)
+      store ((Ptr.to 18703 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18705 0)
+      store ((Ptr.to 18703 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18707 0)
+      store (Ptr.to 18706 0) true
+    node.Assert outside through (Ptr.to 18703 0)
     stop (.check "line 99")
   let mut i : Int32 := (0 : Int32) -- :103
   let loop_103 : Int32 ← task_runner.ProcessRunner.SetEnvironmentVariables.loop_103 this env_items env_count i -- :103
@@ -283,23 +285,23 @@ def task_runner.ProcessRunner.SetEnvironmentVariables (outside : Outside) (throu
   let t20 : Int32 ← load Int32 env_count
   uv_os_free_environ outside through t19 t20
   let t21 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :126
-  std.basic_string_char_char_traits_allocator.operatorPlus_2 t21 (Ptr.to 18542 0) (this +ₚ at_task_runner_ProcessRunner_script_name)
+  std.basic_string_char_char_traits_allocator.operatorPlus_2 t21 (Ptr.to 18708 0) (this +ₚ at_task_runner_ProcessRunner_script_name)
   std.vector_string_allocator.push_back_454_7 (this +ₚ at_task_runner_ProcessRunner_env_vars) t21
   std.basic_string_char_char_traits_allocator.end_basic_string t21
   let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :130
   let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.ConvertPathToUTF8 t23 (this +ₚ at_task_runner_ProcessRunner_package_json_path)
-  std.operatorPlus_4 t22 (Ptr.to 18543 0) t23
+  std.operatorPlus_4 t22 (Ptr.to 18709 0) t23
   std.vector_string_allocator.push_back_454_7 (this +ₚ at_task_runner_ProcessRunner_env_vars) t22
   std.basic_string_char_char_traits_allocator.end_basic_string t22
   std.basic_string_char_char_traits_allocator.end_basic_string t23
-  let t24 : Ptr ← alloc size_of_std_unique_ptr_145 -- :133
+  let t24 : Ptr ← alloc size_of_std_unique_ptr_150 -- :133
   let t25 : UInt64 ← std.vector_string_allocator.size_12 (this +ₚ at_task_runner_ProcessRunner_env_vars)
   let t26 : Nat := (toInt (t25 + (cast UInt64 (1 : Int32)))).toNat
   let t27 : Ptr ← alloc (t26 * 8)
   std.unique_ptr.unique_ptr_495_3 t24 t27
   let t28 : Ptr ← std.unique_ptr.operatorIs_548_3 (this +ₚ at_task_runner_ProcessRunner_env) t24
-  std.unique_ptr.end_unique_ptr_196 t24
+  std.unique_ptr.end_unique_ptr_199 t24
   let t29 : Ptr ← std.unique_ptr.get (this +ₚ at_task_runner_ProcessRunner_env) -- :134
   let t30 : Ptr := t29
   store ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_env) t30
@@ -322,7 +324,7 @@ def node.task_runner.RunTask.part_320 (outside : Outside) (through : Through) (r
     let t39 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t38
     let t40 : Ptr ← alloc 8
     store t40 t39
-    let t41 : Int32 ← outside.c.fprintf t37 (Ptr.to 11472 0) t40
+    let t41 : Int32 ← outside.c.fprintf t37 (Ptr.to 11645 0) t40
     std.basic_string_char_char_traits_allocator.end_basic_string t38
   else
     let t42 : Ptr ← outside.c.place_of_stderr -- :325
@@ -332,7 +334,7 @@ def node.task_runner.RunTask.part_320 (outside : Outside) (through : Through) (r
     let t45 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t44
     let t46 : Ptr ← alloc 8
     store t46 t45
-    let t47 : Int32 ← outside.c.fprintf t43 (Ptr.to 11471 0) t46
+    let t47 : Int32 ← outside.c.fprintf t43 (Ptr.to 11644 0) t46
     std.basic_string_char_char_traits_allocator.end_basic_string t44
   let t48 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result' -- :327
   let t49 : Int32 := node.ExitCode.kGenericUserError

@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::swap`, __vector/swap.h:23 -/
-def std.swap_2 (a0 : Ptr) (a1 : Ptr) : M Unit := do
+def std.swap_9 (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Vector.swapped a0 a1
 
 end NodeProgram.Gen

@@ -18,19 +18,21 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::V8Platform::Initialize`, src/node_v8_platform-inl.h:20 -/
 def node.V8Platform.Initialize (outside : Outside) (through : Through) (this : Ptr) (thread_pool_size : Int32) : M Unit := do
   let at_thread_pool_size : Ptr ← alloc 4
   store at_thread_pool_size thread_pool_size
   let t1 : Bool ← load Bool (this +ₚ at_node_V8Platform_initialized) -- :21
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 10543 0)
+    let t2 : Bool ← load Bool (Ptr.to 10720 0)
     if !t2 then
-      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10541 0)
-      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10542 0)
-      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10544 0)
-      store (Ptr.to 10543 0) true
-    node.Assert outside through (Ptr.to 10540 0)
+      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10718 0)
+      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10719 0)
+      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10721 0)
+      store (Ptr.to 10720 0) true
+    node.Assert outside through (Ptr.to 10717 0)
     stop (.check "line 21")
   let t3 : Bool := true -- :22
   store (this +ₚ at_node_V8Platform_initialized) t3
@@ -38,19 +40,19 @@ def node.V8Platform.Initialize (outside : Outside) (through : Through) (this : P
   tracing.Agent.CreateDefault outside through t4
   let t5 : Ptr ← std.unique_ptr_Agent_Deleter.operatorIs_239 outside through (this +ₚ at_node_V8Platform_tracing_agent) t4
   std.unique_ptr_Agent_Deleter.end_unique_ptr outside through t4
-  let t6 : Ptr ← (pure (Ptr.to 16215 0)) -- :25
+  let t6 : Ptr ← (pure (Ptr.to 16381 0)) -- :25
   let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t6
   let t8 : Bool ← std.basic_string_char_char_traits_allocator.empty (t7 +ₚ at_node_PerProcessOptions_trace_event_categories)
   if (!t8) then
     node.V8Platform.StartTracingAgent through this -- :26
-  let t9 : Ptr ← alloc size_of_std_unique_ptr_97 -- :29
+  let t9 : Ptr ← alloc size_of_std_unique_ptr_102 -- :29
   let t10 : Ptr ← alloc 8
   let t11 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_V8Platform_tracing_agent)
   let t12 : Ptr ← through.virtual_ZN4node7tracing5Agent20GetTracingControllerEv t11
   store t10 t12
-  std.make_unique_91 outside through t9 at_thread_pool_size t10
+  std.make_unique_95 outside through t9 at_thread_pool_size t10
   let t13 : Ptr ← std.unique_ptr.operatorIs_239_22 through (this +ₚ at_node_V8Platform_platform) t9
-  std.unique_ptr.end_unique_ptr_142 through t9
+  std.unique_ptr.end_unique_ptr_146 through t9
   let t14 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_V8Platform_platform) -- :31
   outside.v8.v8_V8_InitializePlatform t14
 

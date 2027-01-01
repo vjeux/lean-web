@@ -3,13 +3,14 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcCryptoCryptoCipher
 import NodeProgram.Gen.SrcCryptoCryptoX509
+import NodeProgram.Gen.SrcInspectorProfiler
 import NodeProgram.Gen.SrcCryptoCryptoEc
 import NodeProgram.Gen.SrcCryptoCryptoRandom
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcDataqueueQueue
-import NodeProgram.Gen.SrcNodeSqlite
-import NodeProgram.Gen.SrcNodePlatform6
 import NodeProgram.Gen.SrcNodeSqlite2
+import NodeProgram.Gen.SrcNodePlatform6
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -20,6 +21,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
 def std.invoke (through : Through) (f : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
@@ -526,52 +529,67 @@ def std.invoke_r_34 (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_38 (outside : Outside) (through : Through) (f : Ptr) : M Unit := do
+def std.invoke_35 (outside : Outside) (result : Ptr) (f : Ptr) : M Unit := do
+  profiler.ReplacePlaceholders.operatorCall outside result f -- :179
+  return ()
+
+/-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
+def std.invoke_void_return_wrapper_string_0.call (outside : Outside) (result : Ptr) (args : Ptr) : M Unit := do
+  std.invoke_35 outside result args -- :243
+  return ()
+
+/-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
+def std.invoke_r_35 (outside : Outside) (result : Ptr) (args : Ptr) : M Unit := do
+  std.invoke_void_return_wrapper_string_0.call outside result args -- :273
+  return ()
+
+/-- `std::__invoke`, __type_traits/invoke.h:177 -/
+def std.invoke_39 (outside : Outside) (through : Through) (f : Ptr) : M Unit := do
   NodePlatform.Shutdown.operatorCall outside through f -- :179
   return ()
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:250 -/
 def std.invoke_void_return_wrapper.call_32 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  std.invoke_38 outside through args -- :251
+  std.invoke_39 outside through args -- :251
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_38 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+def std.invoke_r_39 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   std.invoke_void_return_wrapper.call_32 outside through args -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_39 (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) : M Unit := do
+def std.invoke_40 (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr f -- :179
   through.byPointer_Ptr_Ptr_Unit t1 result args
   return ()
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
 def std.invoke_void_return_wrapper_MaybeLocal_0.call (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_39 through result args args' -- :243
+  std.invoke_40 through result args args' -- :243
   return ()
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_39 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def std.invoke_r_40 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   std.invoke_void_return_wrapper_MaybeLocal_0.call through result args args' -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_40 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) : M Unit := do
+def std.invoke_41 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) : M Unit := do
   let t1 : Bool ← load Bool args -- :179
   sqlite.Initialize.operatorCall outside through f t1
   return ()
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:250 -/
 def std.invoke_void_return_wrapper.call_33 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_40 outside through args args' -- :251
+  std.invoke_41 outside through args args' -- :251
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_40 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Unit := do
+def std.invoke_r_41 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Unit := do
   std.invoke_void_return_wrapper.call_33 outside through args args' -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_41 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) : M Bool := do
+def std.invoke_42 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) : M Bool := do
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :179
   std.basic_string_view_char_char_traits.basic_string_view_312 t1 args
   let t2 : Bool ← Database.ApplyChangeset.operatorCall outside through f t1
@@ -579,27 +597,27 @@ def std.invoke_41 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr)
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
 def std.invoke_void_return_wrapper_bool_0.call_5 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Bool := do
-  let t1 : Bool ← std.invoke_41 outside through args args' -- :243
+  let t1 : Bool ← std.invoke_42 outside through args args' -- :243
   return t1
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_41 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Bool := do
+def std.invoke_r_42 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Bool := do
   let t1 : Bool ← std.invoke_void_return_wrapper_bool_0.call_5 outside through args args' -- :273
   return t1
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_42 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) : M Int32 := do
+def std.invoke_43 (outside : Outside) (through : Through) (f : Ptr) (args : Ptr) : M Int32 := do
   let t1 : Int32 ← load Int32 args -- :179
   let t2 : Int32 ← Database.ApplyChangeset.operatorCall_2 outside through f t1
   return t2
 
 /-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
 def std.invoke_void_return_wrapper_int_0.call (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Int32 := do
-  let t1 : Int32 ← std.invoke_42 outside through args args' -- :243
+  let t1 : Int32 ← std.invoke_43 outside through args args' -- :243
   return t1
 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_42 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Int32 := do
+def std.invoke_r_43 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Int32 := do
   let t1 : Int32 ← std.invoke_void_return_wrapper_int_0.call outside through args args' -- :273
   return t1
 

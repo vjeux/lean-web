@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::construct_at`, __memory/construct_at.h:38 -/
 def std.construct_at_2 (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
@@ -460,7 +462,7 @@ def std.construct_at_283 (location : Ptr) (args : Ptr) : M Ptr := do
 def std.construct_at_290 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr := location' -- :40
-  blankOut size_of_std_pair_34 t1
+  blankOut size_of_std_pair_35 t1
   std.pair.pair_158_6 through t1 args args'
   return t1
 

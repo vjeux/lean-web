@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__signal_loop_cleanup`, deps/uv/src/unix/signal.c:313 -/
 def uv__signal_loop_cleanup (outside : Outside) (loop : Ptr) : M Unit := do
   let mut loop' : Ptr := loop

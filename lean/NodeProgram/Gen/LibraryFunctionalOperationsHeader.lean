@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
 def std.equal_to_BuiltinSourceType.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Int32 ← load Int32 x -- :299
@@ -92,6 +94,12 @@ def std.equal_to.operatorCall_7 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
 def std.equal_to_unique_ptr.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Bool ← std.operatorIsIs_9 x y -- :299
   return t1
+
+/-- `std::equal_to::operator()`, __functional/operations.h:298 -/
+def std.equal_to_unsigned_long.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
+  let t1 : UInt64 ← load UInt64 x -- :299
+  let t2 : UInt64 ← load UInt64 y
+  return (t1 == t2)
 
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
 def std.equal_to.operatorCall_8 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do

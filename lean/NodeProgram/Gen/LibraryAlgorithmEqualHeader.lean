@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::equal`, __algorithm/equal.h:65 -/
 def std.equal (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Bool := do
   return (← Std.Algorithm.equal (Iterator := Std.Contiguous.steps 32) (Same := Std.StringOf.equal 1) a0 a1 a2)

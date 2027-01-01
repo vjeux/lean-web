@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TCPWrap::Bind`, src/tcp_wrap.cc:494 -/
 def node.TCPWrap.Bind_494 (outside : Outside) (through : Through) (args : Ptr) (family : Int32) (uv_ip_addr : Ptr) : M Unit := do
   let mut family' : Int32 := family
@@ -120,7 +122,7 @@ def node.TCPWrap.Bind_494 (outside : Outside) (through : Through) (args : Ptr) (
 
 /-- `node::TCPWrap::Bind6`, src/tcp_wrap.cc:532 -/
 def node.TCPWrap.Bind6 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  node.TCPWrap.Bind_494 outside through args (10 : Int32) (Ptr.code 2388) -- :533
+  node.TCPWrap.Bind_494 outside through args (10 : Int32) (Ptr.code 2421) -- :533
 
 /-- `node::TCPWrap::Bind`, src/tcp_wrap.cc:494 -/
 def node.TCPWrap.Bind_494_2 (outside : Outside) (through : Through) (args : Ptr) (family : Int32) (uv_ip_addr : Ptr) : M Unit := do
@@ -221,6 +223,6 @@ def node.TCPWrap.Bind_494_2 (outside : Outside) (through : Through) (args : Ptr)
 
 /-- `node::TCPWrap::Bind`, src/tcp_wrap.cc:528 -/
 def node.TCPWrap.Bind_528 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  node.TCPWrap.Bind_494_2 outside through args (2 : Int32) (Ptr.code 2389) -- :529
+  node.TCPWrap.Bind_494_2 outside through args (2 : Int32) (Ptr.code 2422) -- :529
 
 end NodeProgram.Gen

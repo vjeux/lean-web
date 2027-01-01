@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::basic_string_view::basic_string_view`, string_view:312 -/
 def std.basic_string_view_char_char_traits.basic_string_view_312 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.StringView.ofView this a0
@@ -85,7 +87,7 @@ def std.basic_string_view.npos_2 : M UInt64 := do
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_84 : M UInt64 := do
+def std.basic_string_view.npos_85 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -109,7 +111,12 @@ def std.basic_string_view.npos_5 : M UInt64 := do
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_51 : M UInt64 := do
+def std.basic_string_view.npos_52 : M UInt64 := do
+  let t1 : Int32 ← negate (1 : Int32)
+  return (cast UInt64 t1)
+
+/-- `std::basic_string_view::npos`, string_view:301 -/
+def std.basic_string_view.npos_39 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -119,17 +126,17 @@ def std.basic_string_view.npos_38 : M UInt64 := do
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_45 : M UInt64 := do
+def std.basic_string_view.npos_46 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_75 : M UInt64 := do
+def std.basic_string_view.npos_76 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_43 : M UInt64 := do
+def std.basic_string_view.npos_44 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -318,7 +325,7 @@ def std.basic_string_view_char_char_traits.rfind_528 (this : Ptr) (a0 : Int8) (a
   return (← Std.StringView.rfindUnit (unit := 1) this a0 a1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_39 : M UInt64 := do
+def std.basic_string_view.npos_40 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -327,12 +334,12 @@ def std.basic_string_view_char_char_traits.starts_with_652 (this : Ptr) (a0 : Pt
   return (← Std.StringView.startsWith (unit := 1) this a0)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_44 : M UInt64 := do
+def std.basic_string_view.npos_45 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_49 : M UInt64 := do
+def std.basic_string_view.npos_50 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -357,11 +364,6 @@ def std.basic_string_view_char_char_traits.find_first_of_547 (this : Ptr) (a0 : 
   return (← Std.StringView.findFirstOf (unit := 1) this a0 a1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_40 : M UInt64 := do
-  let t1 : Int32 ← negate (1 : Int32)
-  return (cast UInt64 t1)
-
-/-- `std::basic_string_view::npos`, string_view:301 -/
 def std.basic_string_view.npos_41 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
@@ -371,17 +373,17 @@ def std.basic_string_view.npos_42 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
+/-- `std::basic_string_view::npos`, string_view:301 -/
+def std.basic_string_view.npos_43 : M UInt64 := do
+  let t1 : Int32 ← negate (1 : Int32)
+  return (cast UInt64 t1)
+
 /-- `std::basic_string_view::find`, string_view:498 -/
 def std.basic_string_view_char_char_traits.find_498 (this : Ptr) (a0 : Ptr) (a1 : UInt64) : M UInt64 := do
   return (← Std.StringView.find (unit := 1) this a0 a1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_67 : M UInt64 := do
-  let t1 : Int32 ← negate (1 : Int32)
-  return (cast UInt64 t1)
-
-/-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_46 : M UInt64 := do
+def std.basic_string_view.npos_68 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -396,12 +398,12 @@ def std.basic_string_view.npos_48 : M UInt64 := do
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_50 : M UInt64 := do
+def std.basic_string_view.npos_49 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_52 : M UInt64 := do
+def std.basic_string_view.npos_51 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -425,12 +427,17 @@ def std.basic_string_view.npos_56 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
+/-- `std::basic_string_view::npos`, string_view:301 -/
+def std.basic_string_view.npos_57 : M UInt64 := do
+  let t1 : Int32 ← negate (1 : Int32)
+  return (cast UInt64 t1)
+
 /-- `std::basic_string_view::ends_with`, string_view:668 -/
 def std.basic_string_view_char_char_traits.ends_with_668 (this : Ptr) (a0 : Int8) : M Bool := do
   return (← Std.StringView.endsWithUnit (unit := 1) this a0)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_57 : M UInt64 := do
+def std.basic_string_view.npos_58 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -439,18 +446,13 @@ def std.basic_string_view_char_char_traits.ends_with_664 (this : Ptr) (a0 : Ptr)
   return (← Std.StringView.endsWith (unit := 1) this a0)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_58 : M UInt64 := do
+def std.basic_string_view.npos_59 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
 /-- `std::operator""sv`, string_view:912 -/
 def std.operator__sv (result : Ptr) (a0 : Ptr) (a1 : UInt64) : M Unit := do
   Std.Literals.view result a0 a1
-
-/-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_59 : M UInt64 := do
-  let t1 : Int32 ← negate (1 : Int32)
-  return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
 def std.basic_string_view.npos_60 : M UInt64 := do
@@ -488,18 +490,18 @@ def std.basic_string_view.npos_66 : M UInt64 := do
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_68 : M UInt64 := do
+def std.basic_string_view.npos_67 : M UInt64 := do
+  let t1 : Int32 ← negate (1 : Int32)
+  return (cast UInt64 t1)
+
+/-- `std::basic_string_view::npos`, string_view:301 -/
+def std.basic_string_view.npos_69 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::find`, string_view:514 -/
 def std.basic_string_view_char_char_traits.find_514 (this : Ptr) (a0 : Ptr) (a1 : UInt64) : M UInt64 := do
   return (← Std.StringView.findText (unit := 1) this a0 a1)
-
-/-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_69 : M UInt64 := do
-  let t1 : Int32 ← negate (1 : Int32)
-  return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
 def std.basic_string_view.npos_70 : M UInt64 := do
@@ -527,7 +529,7 @@ def std.basic_string_view.npos_74 : M UInt64 := do
   return (cast UInt64 t1)
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
-def std.basic_string_view.npos_76 : M UInt64 := do
+def std.basic_string_view.npos_75 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 
@@ -563,6 +565,11 @@ def std.basic_string_view.npos_82 : M UInt64 := do
 
 /-- `std::basic_string_view::npos`, string_view:301 -/
 def std.basic_string_view.npos_83 : M UInt64 := do
+  let t1 : Int32 ← negate (1 : Int32)
+  return (cast UInt64 t1)
+
+/-- `std::basic_string_view::npos`, string_view:301 -/
+def std.basic_string_view.npos_84 : M UInt64 := do
   let t1 : Int32 ← negate (1 : Int32)
   return (cast UInt64 t1)
 

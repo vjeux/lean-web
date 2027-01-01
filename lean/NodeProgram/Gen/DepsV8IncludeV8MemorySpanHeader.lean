@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::MemorySpan::MemorySpan`, deps/v8/include/v8-memory-span.h:117 -/
 def v8.MemorySpan_string_view.MemorySpan_117_6 (this : Ptr) (a : Ptr) : M Unit := do
   store (this +ₚ at_v8_MemorySpan_string_view_data) a

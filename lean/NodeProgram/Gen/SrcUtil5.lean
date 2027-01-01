@@ -12,7 +12,7 @@ import NodeProgram.Gen.LibraryMathTraitsHeader
 import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.SrcNodeErrorsHeader4
 import NodeProgram.Gen.SrcUtil4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader12
+import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcNodeErrorsHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -23,6 +23,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::DetermineSpecificErrorType`, src/util.cc:729 :776 -/
 def node.DetermineSpecificErrorType.part_776 (outside : Outside) (through : Through) (result : Ptr) (input : Ptr) (env' : Ptr) (utf8_value : Ptr) : M Unit := do
@@ -36,14 +38,14 @@ def node.DetermineSpecificErrorType.part_776 (outside : Outside) (through : Thro
   v8.Local_Value.Local_380_3 t80 t81
   node.Utf8Value.Utf8Value_141 outside through type' t79 t80
   let t84 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :777
-  std.basic_string_view_char_char_traits.basic_string_view_351 t84 (Ptr.to 22224 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t84 (Ptr.to 22387 0)
   let t85 : Ptr ← alloc 8
   let t86 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 type'
   store t85 t86
   let t87 : Ptr ← alloc 8
   let t88 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 utf8_value
   store t87 t88
-  node.SPrintF_110 outside through result t84 t85 t87
+  node.SPrintF_112 outside through result t84 t85 t87
   node.Utf8Value.end_Utf8Value type'
   node.Utf8Value.end_Utf8Value utf8_value
   return ()
@@ -114,7 +116,7 @@ def node.DetermineSpecificErrorType (outside : Outside) (through : Through) (res
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore input -- :731
   let t2 : Bool ← outside.v8.v8_Value_IsFunction t1
   if t2 then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 8262 0) -- :732
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 8266 0) -- :732
     return ()
   else
     let part_733 : (Option Unit) ← node.DetermineSpecificErrorType.part_733 outside through result input env' -- :733
@@ -150,7 +152,7 @@ def node.GetValidatedFd.part_799 (outside : Outside) (through : Through) (result
   let t27 : Bool := t26
   if t27 then
     let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :805
-    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 22214 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 22377 0)
     let t29 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     std.to_string_3 t29 (2147483647 : Int32)
     let t30 : Ptr ← alloc 8
@@ -160,7 +162,7 @@ def node.GetValidatedFd.part_799 (outside : Outside) (through : Through) (result
     std.basic_string_char_char_traits_allocator.end_basic_string t29
   else
     let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :811
-    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 22215 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 22378 0)
     let t33 : Ptr ← alloc 8
     let t34 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 utf8_value
     store t33 t34
@@ -186,7 +188,7 @@ def node.GetValidatedFd (outside : Outside) (through : Through) (result : Ptr) (
     v8.Local_Value.Local_360_2 t7 input
     node.DetermineSpecificErrorType outside through error_type env' t7
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :788
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 22213 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 22376 0)
     let t9 : Ptr ← alloc 8
     let t10 : Ptr ← std.basic_string_char_char_traits_allocator.c_str error_type
     store t9 t10

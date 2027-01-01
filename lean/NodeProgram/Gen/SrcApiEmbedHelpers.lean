@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SpinEventLoopInternal::::operator()`, src/api/embed_helpers.cc:76 -/
 def node.SpinEventLoopInternal.operatorCall (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) : M Unit := do
   let mut realm' : Ptr := realm

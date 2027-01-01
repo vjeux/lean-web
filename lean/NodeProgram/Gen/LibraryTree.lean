@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__tree_const_iterator::operator!=`, __tree:854 -/
 def std.tree_const_iterator.operatorNotIs (a0 : Ptr) (a1 : Ptr) : M Bool := do
   return (← Std.SortedIterator.differ a0 a1)

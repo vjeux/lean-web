@@ -10,6 +10,8 @@ characters it has written and what becomes of them: null for a text that it keep
 The locale is always that of C: Node sets no other one for a stream.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Stream
 
 /-! ## The state ([ios.base], [basic.ios.members]) -/

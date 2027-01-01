@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::CompiledWasmModule::CompiledWasmModule`, deps/v8/include/v8-wasm.h:43 -/
 def v8.CompiledWasmModule.CompiledWasmModule_43 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_v8_CompiledWasmModule_native_module) (unnamed' +ₚ at_v8_CompiledWasmModule_native_module)

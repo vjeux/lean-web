@@ -11,9 +11,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::HeapStatistics::~HeapStatistics`, deps/v8/include/cppgc/heap-statistics.h:19 -/
 def cppgc.HeapStatistics.end_HeapStatistics (this : Ptr) : M Unit := do
-  std.vector_string_allocator.end_vector_120 (this +ₚ at_cppgc_HeapStatistics_type_names) -- :19
+  std.vector_string_allocator.end_vector_122 (this +ₚ at_cppgc_HeapStatistics_type_names) -- :19
   std.vector_SpaceStatistics_allocator.end_vector (this +ₚ at_cppgc_HeapStatistics_space_stats)
 
 end NodeProgram.Gen

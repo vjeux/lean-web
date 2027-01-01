@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::lexer_analysis::lexer_analysis`, deps/merve/merve.h:101 -/
 def lexer.lexer_analysis.lexer_analysis_101 (this : Ptr) : M Unit := do
   std.vector_export_entry_allocator.vector_133 (this +ₚ at_lexer_lexer_analysis_exports)

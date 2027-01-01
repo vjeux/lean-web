@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__udp_is_connected`, deps/uv/src/uv-common.c:442 -/
 def uv__udp_is_connected (outside : Outside) (through : Through) (handle : Ptr) : M Int32 := do
   let mut handle' : Ptr := handle

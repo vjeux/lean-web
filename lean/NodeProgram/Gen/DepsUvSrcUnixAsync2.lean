@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__async_stop`, deps/uv/src/unix/async.c:332 -/
 def uv__async_stop (outside : Outside) (loop : Ptr) : M Unit := do
   let mut loop' : Ptr := loop

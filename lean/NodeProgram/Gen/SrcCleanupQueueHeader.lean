@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CleanupQueue::CleanupHookCallback::CleanupHookCallback`, src/cleanup_queue.h:37 -/
 def CleanupQueue.CleanupHookCallback.CleanupHookCallback_37 (this : Ptr) (fn' : Ptr) (arg : Ptr) (insertion_order_counter : UInt64) : M Unit := do
   let mut fn'2 : Ptr := fn'
@@ -25,6 +27,6 @@ def node.CleanupQueue.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
 
 /-- `node::CleanupQueue::MemoryInfoName`, src/cleanup_queue.h:24 -/
 def node.CleanupQueue.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9424 0) -- :24
+  return (Ptr.to 9428 0) -- :24
 
 end NodeProgram.Gen

@@ -10,12 +10,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::PermissionBase::PermissionBase`, src/permission/permission_base.h:60 -/
 def permission.PermissionBase.PermissionBase_60 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2992)
+  store this (Ptr.code 3031)
 
 /-- `node::permission::PermissionBase::~PermissionBase`, src/permission/permission_base.h:62 -/
 def permission.PermissionBase.end_PermissionBase (this : Ptr) : M Unit := do
-  store this (Ptr.code 2992)
+  store this (Ptr.code 3031)
 
 end NodeProgram.Gen

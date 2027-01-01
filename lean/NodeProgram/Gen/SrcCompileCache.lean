@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CompileCacheHandler::Debug`, src/compile_cache.cc:78 -/
 def node.CompileCacheHandler.Debug_2 (outside : Outside) (through : Through) (this : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   let mut format'2 : Ptr := format'
@@ -86,10 +88,10 @@ def node.unnamed.GetCacheVersionTag (outside : Outside) (result : Ptr) (option :
   let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t3 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t4 (Ptr.to 2670 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t4 (Ptr.to 2674 0)
   std.operatorPlus_5 t3 t4 (45 : Int8)
   let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 2671 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 2675 0)
   std.operatorPlus t2 t3 t5
   std.operatorPlus_5 t1 t2 (45 : Int8)
   let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
@@ -156,19 +158,19 @@ def node.CompileCacheEntry.type_name (outside : Outside) (through : Through) (th
   let t1 : UInt8 ← load UInt8 (this +ₚ at_node_CompileCacheEntry_type) -- :99
   let t2 : UInt8 := t1
   if t2 == (0 : UInt8) then
-    return (Ptr.to 2663 0) -- :101
+    return (Ptr.to 2667 0) -- :101
   else if t2 == (1 : UInt8) then
-    return (Ptr.to 2664 0) -- :103
+    return (Ptr.to 2668 0) -- :103
   else if t2 == (2 : UInt8) then
-    return (Ptr.to 2665 0) -- :105
+    return (Ptr.to 2669 0) -- :105
   else
-    let t3 : Bool ← load Bool (Ptr.to 2668 0) -- :107
+    let t3 : Bool ← load Bool (Ptr.to 2672 0) -- :107
     if !t3 then
-      store ((Ptr.to 2666 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2667 0)
-      store ((Ptr.to 2666 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 2666 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2669 0)
-      store (Ptr.to 2668 0) true
-    node.Assert outside through (Ptr.to 2666 0)
+      store ((Ptr.to 2670 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2671 0)
+      store ((Ptr.to 2670 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 2670 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2673 0)
+      store (Ptr.to 2672 0) true
+    node.Assert outside through (Ptr.to 2670 0)
     stop (.check "line 107")
   undefined "the end of a function that gives something"
 

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::LibuvMutexTraits::mutex_lock`, src/node_mutex.h:190 -/
 def node.LibuvMutexTraits.mutex_lock (outside : Outside) (mutex' : Ptr) : M Unit := do
   let mut mutex'2 : Ptr := mutex'

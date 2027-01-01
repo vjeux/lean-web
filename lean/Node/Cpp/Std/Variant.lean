@@ -7,6 +7,8 @@ import Node.Cpp.Std.Element
 `Types` is what each of them is, `alternative` which one a function is about, and `indexAt` where the number is.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.VariantOf
 
 variable (Types : List Element) (indexAt alternative : Nat)

@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::CJSLexer::syntaxError`, deps/merve/merve.cpp:524 -/
 def lexer.CJSLexer.syntaxError (this : Ptr) (code : UInt32) (at_ : Ptr) : M Unit := do
   let at_code : Ptr ← alloc 4

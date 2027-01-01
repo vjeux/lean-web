@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_if_indextoname`, deps/uv/src/unix/getaddrinfo.c:231 -/
 def uv_if_indextoname (outside : Outside) (ifindex : UInt32) (buffer : Ptr) (size : Ptr) : M Int32 := do
   let mut ifindex' : UInt32 := ifindex

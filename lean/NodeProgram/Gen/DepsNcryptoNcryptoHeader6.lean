@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::DigestCache::DigestCache`, deps/ncrypto/ncrypto.h:428 -/
 def ncrypto.DigestCache.DigestCache_428 (through : Through) (this : Ptr) : M Unit := do
   store (this +ₚ at_ncrypto_DigestCache_generation) (cast UInt64 (0 : Int32))

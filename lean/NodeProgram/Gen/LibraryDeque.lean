@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::deque::clear`, deque:2522 -/
 def std.deque_variant_allocator.clear (this : Ptr) : M Unit := do
   Std.Deque.clear (Tp := element_std_variant_2) this

@@ -33,6 +33,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::LibuvStreamWrap::LibuvStreamWrap`, src/stream_wrap.cc:144 -/
 def node.LibuvStreamWrap.LibuvStreamWrap_144 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (stream : Ptr) (provider : UInt32) : M Unit := do
   let mut env' : Ptr := env
@@ -42,8 +44,8 @@ def node.LibuvStreamWrap.LibuvStreamWrap_144 (outside : Outside) (through : Thro
   v8.Local_Object.Local_360 t1 object
   node.HandleWrap.HandleWrap_121 outside through this env' t1 stream' provider'
   node.StreamBase.StreamBase_97 outside through (this +ₚ 104) env'
-  store this (Ptr.code 2515)
-  store (this +ₚ 104) (Ptr.code 2516)
+  store this (Ptr.code 2548)
+  store (this +ₚ 104) (Ptr.code 2549)
   store (this +ₚ at_node_LibuvStreamWrap_stream) stream'
   let t2 : Ptr ← alloc size_of_v8_Local_Object -- :154
   v8.Local_Object.Local_360 t2 object
@@ -61,7 +63,7 @@ def node.LibuvStreamWrap.GetConstructorTemplate.part_162 (outside : Outside) (th
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 result t3
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :164
   let t7 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t7 isolate (Ptr.to 21702 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t7 isolate (Ptr.to 21866 0)
   outside.v8.v8_FunctionTemplate_SetClassName t6 t7
   let t8 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :165
   let t9 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
@@ -80,7 +82,7 @@ def node.LibuvStreamWrap.GetConstructorTemplate.part_162 (outside : Outside) (th
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t15 result
   outside.v8.v8_Signature_New t14 isolate t15
-  outside.v8.v8_FunctionTemplate_New get_write_queue_size isolate (Ptr.code 2378) t13 t14 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New get_write_queue_size isolate (Ptr.code 2411) t13 t14 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t16 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :173
   let t17 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result
   outside.v8.v8_FunctionTemplate_PrototypeTemplate t16 t17
@@ -98,13 +100,13 @@ def node.LibuvStreamWrap.GetConstructorTemplate.part_162 (outside : Outside) (th
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :178
   v8.Local_FunctionTemplate.Local_360 t23 result
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 21703 0)
-  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2379)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 21867 0)
+  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2412)
   let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :179
   v8.Local_FunctionTemplate.Local_360 t25 result
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 21704 0)
-  node.SetProtoMethod outside isolate t25 t26 (Ptr.code 2380)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 21868 0)
+  node.SetProtoMethod outside isolate t25 t26 (Ptr.code 2413)
   let t27 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :180
   v8.Local_FunctionTemplate.Local_360 t27 result
   node.StreamBase.AddMethods_597 outside through env' t27
@@ -139,13 +141,13 @@ def node.LibuvStreamWrap.From (outside : Outside) (through : Through) (env : Ptr
     t6 := t5
   let t7 : Bool := t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 21700 0)
+    let t8 : Bool ← load Bool (Ptr.to 21864 0)
     if !t8 then
-      store ((Ptr.to 21697 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21698 0)
-      store ((Ptr.to 21697 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21699 0)
-      store ((Ptr.to 21697 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21701 0)
-      store (Ptr.to 21700 0) true
-    node.Assert outside through (Ptr.to 21697 0)
+      store ((Ptr.to 21861 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21862 0)
+      store ((Ptr.to 21861 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21863 0)
+      store ((Ptr.to 21861 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21865 0)
+      store (Ptr.to 21864 0) true
+    node.Assert outside through (Ptr.to 21861 0)
     stop (.check "line 189")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :190
   let t10 : Ptr ← alloc size_of_v8_Local_Object
@@ -161,13 +163,13 @@ def node.LibuvStreamWrap.AfterUvWrite (outside : Outside) (through : Through) (r
   let t1 : Ptr ← node.ReqWrap_uv_write_s.from_req req' -- :503
   let mut req_wrap : Ptr := (if t1 == Ptr.null then Ptr.null else (t1 -ₚ 24))
   if (!(req_wrap != Ptr.null)) then -- :505
-    let t2 : Bool ← load Bool (Ptr.to 21659 0)
+    let t2 : Bool ← load Bool (Ptr.to 21823 0)
     if !t2 then
-      store ((Ptr.to 21657 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21658 0)
-      store ((Ptr.to 21657 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12451 0)
-      store ((Ptr.to 21657 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21660 0)
-      store (Ptr.to 21659 0) true
-    node.Assert outside through (Ptr.to 21657 0)
+      store ((Ptr.to 21821 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21822 0)
+      store ((Ptr.to 21821 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12624 0)
+      store ((Ptr.to 21821 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21824 0)
+      store (Ptr.to 21823 0) true
+    node.Assert outside through (Ptr.to 21821 0)
     stop (.check "line 505")
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :506
   let t3 : Ptr ← node.BaseObject.env (if req_wrap == Ptr.null then Ptr.null else (req_wrap +ₚ 24))
@@ -189,13 +191,13 @@ def node.LibuvStreamWrap.AfterUvShutdown (outside : Outside) (through : Through)
   let t1 : Ptr ← node.ReqWrap_uv_shutdown_s.from_req req' -- :438
   let mut req_wrap : Ptr := (if t1 == Ptr.null then Ptr.null else (t1 -ₚ 16))
   if (!(req_wrap != Ptr.null)) then -- :440
-    let t2 : Bool ← load Bool (Ptr.to 21663 0)
+    let t2 : Bool ← load Bool (Ptr.to 21827 0)
     if !t2 then
-      store ((Ptr.to 21661 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21662 0)
-      store ((Ptr.to 21661 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12451 0)
-      store ((Ptr.to 21661 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21664 0)
-      store (Ptr.to 21663 0) true
-    node.Assert outside through (Ptr.to 21661 0)
+      store ((Ptr.to 21825 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21826 0)
+      store ((Ptr.to 21825 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12624 0)
+      store ((Ptr.to 21825 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21828 0)
+      store (Ptr.to 21827 0) true
+    node.Assert outside through (Ptr.to 21825 0)
     stop (.check "line 440")
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :441
   let t3 : Ptr ← node.BaseObject.env (if req_wrap == Ptr.null then Ptr.null else (req_wrap +ₚ 16))
@@ -221,7 +223,7 @@ def node.LibuvStreamWrap.Initialize.part_76 (outside : Outside) (through : Throu
   let t6 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t6
   v8.Local_Signature.Local_371 t6
-  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2381) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2414) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t7 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 sw t5
   let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :77
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore sw
@@ -247,7 +249,7 @@ def node.LibuvStreamWrap.Initialize.part_76 (outside : Outside) (through : Throu
   let t20 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t18
   let t21 : Ptr ← alloc size_of_v8_Local_Name
   let t22 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t22 isolate (Ptr.to 14859 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t22 isolate (Ptr.to 15025 0)
   v8.Local_Name.Local_380 t21 t22
   let t23 : Ptr ← alloc size_of_v8_Local_Data
   let t24 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -273,7 +275,7 @@ def node.LibuvStreamWrap.Initialize.part_76 (outside : Outside) (through : Throu
   outside.v8.v8_FunctionTemplate_Inherit t32 t33
   let t34 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore sw -- :93
   let t35 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t35 isolate (Ptr.to 21705 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t35 isolate (Ptr.to 21869 0)
   outside.v8.v8_FunctionTemplate_SetClassName t34 t35
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :94
   v8.Local_FunctionTemplate.Local_360 t36 sw
@@ -308,7 +310,7 @@ def node.LibuvStreamWrap.Initialize.from_112 (outside : Outside) (through : Thro
   outside.v8.v8_FunctionTemplate_Inherit t82 t83
   let t84 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ww -- :117
   let t85 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t85 isolate (Ptr.to 21707 0)
+  node.FIXED_ONE_BYTE_STRING outside through t85 isolate (Ptr.to 21871 0)
   outside.v8.v8_FunctionTemplate_SetClassName t84 t85
   let t86 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :118
   v8.Local_FunctionTemplate.Local_360 t86 ww
@@ -324,7 +326,7 @@ def node.LibuvStreamWrap.Initialize.part_101 (outside : Outside) (through : Thro
   let t43 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t43
   v8.Local_Signature.Local_371 t43
-  outside.v8.v8_FunctionTemplate_New t41 isolate (Ptr.code 2381) t42 t43 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t41 isolate (Ptr.code 2414) t42 t43 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t44 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 ww t41
   let wwt : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :102
   let t45 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ww
@@ -344,7 +346,7 @@ def node.LibuvStreamWrap.Initialize.part_101 (outside : Outside) (through : Thro
   let t52 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore wwt -- :107
   let t53 : Ptr ← alloc size_of_v8_Local_Name
   let t54 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t54 isolate (Ptr.to 14859 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t54 isolate (Ptr.to 15025 0)
   v8.Local_Name.Local_380 t53 t54
   let t55 : Ptr ← alloc size_of_v8_Local_Data
   let t56 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -374,7 +376,7 @@ def node.LibuvStreamWrap.Initialize.part_101 (outside : Outside) (through : Thro
   let t67 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore wwt -- :110
   let t68 : Ptr ← alloc size_of_v8_Local_Name
   let t69 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t69 isolate (Ptr.to 21706 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t69 isolate (Ptr.to 21870 0)
   v8.Local_Name.Local_380 t68 t69
   let t70 : Ptr ← alloc size_of_v8_Local_Data
   let t71 : Ptr ← alloc size_of_v8_Local_Integer
@@ -392,7 +394,7 @@ def node.LibuvStreamWrap.Initialize.from_96 (outside : Outside) (through : Throu
   v8.Local_Object.Local_360 t38 target
   let t39 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t39 sw
-  node.SetConstructorFunction_4 outside t37 t38 (Ptr.to 21705 0) t39 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_4 outside t37 t38 (Ptr.to 21869 0) t39 node.SetConstructorFunctionFlag.NONE
   let ww : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :99
   node.Environment.write_wrap_template ww env
   let t40 : Bool ← api_internal.IndirectHandleBase.IsEmpty ww -- :100

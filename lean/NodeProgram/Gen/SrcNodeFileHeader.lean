@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs::FSReqWrapSync::FSReqWrapSync`, src/node_file.h:481 -/
 def fs.FSReqWrapSync.FSReqWrapSync_481 (through : Through) (this : Ptr) (syscall : Ptr) (path' : Ptr) (dest : Ptr) : M Unit := do
   let mut syscall' : Ptr := syscall
@@ -79,7 +81,7 @@ def fs.FSReqPromise_AliasedBufferBase.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FSReqPromise::MemoryInfoName`, src/node_file.h:259 -/
 def fs.FSReqPromise_AliasedBufferBase.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12457 0) -- :259
+  return (Ptr.to 12630 0) -- :259
 
 /-- `node::fs::FSReqPromise::SelfSize`, src/node_file.h:260 -/
 def fs.FSReqPromise_AliasedBufferBase.SelfSize_2 (this : Ptr) : M UInt64 := do
@@ -87,7 +89,7 @@ def fs.FSReqPromise_AliasedBufferBase.SelfSize_2 (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FSReqPromise::MemoryInfoName`, src/node_file.h:259 -/
 def fs.FSReqPromise_AliasedBufferBase.MemoryInfoName_2 (this : Ptr) : M Ptr := do
-  return (Ptr.to 12457 0) -- :259
+  return (Ptr.to 12630 0) -- :259
 
 /-- `node::fs::BindingData::binding_type_int`, src/node_file.h:87 -/
 def fs.BindingData.binding_type_int_2 : M UInt8 := do
@@ -160,7 +162,7 @@ def FileHandle.CloseReq.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FileHandle::CloseReq::MemoryInfoName`, src/node_file.h:436 -/
 def FileHandle.CloseReq.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14321 0) -- :436
+  return (Ptr.to 14487 0) -- :436
 
 /-- `node::fs::FileHandle::TransferData::SelfSize`, src/node_file.h:409 -/
 def FileHandle.TransferData.SelfSize (this : Ptr) : M UInt64 := do
@@ -168,7 +170,7 @@ def FileHandle.TransferData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FileHandle::TransferData::MemoryInfoName`, src/node_file.h:408 -/
 def FileHandle.TransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14322 0) -- :408
+  return (Ptr.to 14488 0) -- :408
 
 /-- `node::fs::FileHandle::TransferData::MemoryInfo`, src/node_file.h:407 -/
 def FileHandle.TransferData.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -180,7 +182,7 @@ def fs.FileHandle.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FileHandle::MemoryInfoName`, src/node_file.h:385 -/
 def fs.FileHandle.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12874 0) -- :385
+  return (Ptr.to 13040 0) -- :385
 
 /-- `node::fs::FileHandle::GetAsyncWrap`, src/node_file.h:372 -/
 def fs.FileHandle.GetAsyncWrap (this : Ptr) : M Ptr := do
@@ -197,7 +199,7 @@ def fs.FileHandleReadWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FileHandleReadWrap::MemoryInfoName`, src/node_file.h:316 -/
 def fs.FileHandleReadWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14323 0) -- :316
+  return (Ptr.to 14489 0) -- :316
 
 /-- `node::fs::FSReqCallback::SelfSize`, src/node_file.h:221 -/
 def fs.FSReqCallback.SelfSize (this : Ptr) : M UInt64 := do
@@ -205,14 +207,14 @@ def fs.FSReqCallback.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FSReqCallback::MemoryInfoName`, src/node_file.h:220 -/
 def fs.FSReqCallback.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12870 0) -- :220
+  return (Ptr.to 13036 0) -- :220
 
 /-- `node::fs::FSContinuationData::~FSContinuationData`, src/node_file.h:108 -/
 def fs.FSContinuationData.end_FSContinuationData (this : Ptr) : M Unit := do
-  store this (Ptr.code 2814)
+  store this (Ptr.code 2853)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_fs_FSContinuationData_first_path) -- :108
-  std.vector_string_allocator.end_vector_83 (this +ₚ at_fs_FSContinuationData_enoent_paths)
-  std.vector_string_allocator.end_vector_83 (this +ₚ at_fs_FSContinuationData_paths)
+  std.vector_string_allocator.end_vector_85 (this +ₚ at_fs_FSContinuationData_enoent_paths)
+  std.vector_string_allocator.end_vector_85 (this +ₚ at_fs_FSContinuationData_paths)
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::fs::FSContinuationData::SelfSize`, src/node_file.h:128 -/
@@ -221,11 +223,11 @@ def fs.FSContinuationData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs::FSContinuationData::MemoryInfoName`, src/node_file.h:127 -/
 def fs.FSContinuationData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14324 0) -- :127
+  return (Ptr.to 14490 0) -- :127
 
 /-- `node::fs::BindingData::MemoryInfoName`, src/node_file.h:98 -/
 def fs.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :98
+  return (Ptr.to 7587 0) -- :98
 
 /-- `node::fs::BindingData::SelfSize`, src/node_file.h:97 -/
 def fs.BindingData.SelfSize (this : Ptr) : M UInt64 := do

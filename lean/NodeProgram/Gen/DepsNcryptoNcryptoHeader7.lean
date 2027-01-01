@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::MacCache::lookup`, deps/ncrypto/ncrypto.h:2078 -/
 def ncrypto.MacCache.lookup_2078 (through : Through) (result : Ptr) (this : Ptr) (id' : Int32) (generation : UInt64) : M Unit := do
   let mut id'2 : Int32 := id'

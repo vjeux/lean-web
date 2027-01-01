@@ -10,10 +10,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TCPWrap::~TCPWrap`, src/tcp_wrap.h:36 -/
 def node.TCPWrap.end_TCPWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3023)
-  store (this +ₚ 104) (Ptr.code 3024)
+  store this (Ptr.code 3062)
+  store (this +ₚ 104) (Ptr.code 3063)
   node.ConnectionWrap_TCPWrap_uv_tcp_s.end_ConnectionWrap outside through this -- :36
 
 end NodeProgram.Gen

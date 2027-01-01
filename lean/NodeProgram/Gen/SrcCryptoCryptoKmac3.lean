@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Initialize`, src/crypto/crypto_kmac.cc:202 -/
 def node.crypto.Initialize_4 (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -82,7 +84,7 @@ def crypto.KmacTraits.DeriveBits (outside : Outside) (through : Through) (env : 
   let mut key_size : UInt64 := t6
   let mac : Ptr ← alloc size_of_ncrypto_EVPMacPointer -- :130
   let t7 : Int32 ← load Int32 (params +ₚ at_crypto_KmacConfig_variant)
-  ncrypto.EVPMacPointer.Fetch outside through mac (if (t7 == crypto.KmacVariant.KMAC128) then (Ptr.to 5495 0) else (Ptr.to 5496 0))
+  ncrypto.EVPMacPointer.Fetch outside through mac (if (t7 == crypto.KmacVariant.KMAC128) then (Ptr.to 5499 0) else (Ptr.to 5500 0))
   let t9 : Bool ← ncrypto.EVPMacPointer.operator_bool mac -- :133
   if (!t9) then
     let t10 : Bool := false -- :134
@@ -102,7 +104,7 @@ def crypto.KmacTraits.DeriveBits (outside : Outside) (through : Through) (env : 
   let outlen : Ptr ← alloc 8 -- :148
   store outlen length_bytes
   let t14 : Ptr ← alloc size_of_ossl_param_st -- :149
-  outside.openssl.OSSL_PARAM_construct_size_t t14 (Ptr.to 3602 0) outlen
+  outside.openssl.OSSL_PARAM_construct_size_t t14 (Ptr.to 3606 0) outlen
   let t15 : UInt64 := params_count
   let t16 : UInt64 := (t15 + (1 : UInt64))
   params_count := t16
@@ -113,7 +115,7 @@ def crypto.KmacTraits.DeriveBits (outside : Outside) (through : Through) (env : 
     let t20 : Ptr ← alloc size_of_ossl_param_st -- :154
     let t21 : Ptr ← crypto.ByteSource.data_4 (params +ₚ at_crypto_KmacConfig_customization)
     let t22 : UInt64 ← crypto.ByteSource.size (params +ₚ at_crypto_KmacConfig_customization)
-    outside.openssl.OSSL_PARAM_construct_octet_string t20 (Ptr.to 5497 0) t21 t22
+    outside.openssl.OSSL_PARAM_construct_octet_string t20 (Ptr.to 5501 0) t21 t22
     let t23 : UInt64 := params_count
     let t24 : UInt64 := (t23 + (1 : UInt64))
     params_count := t24

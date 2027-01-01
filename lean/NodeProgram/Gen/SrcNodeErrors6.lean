@@ -29,6 +29,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::errors::TriggerUncaughtException`, src/node_errors.cc:1298 :1403 -/
 def node.errors.TriggerUncaughtException_2.from_1403 (outside : Outside) (through : Through) (error : Ptr) (message : Ptr) (scope : Ptr) (env : Ptr) (uncaught_exception_guard : Ptr) (maybe_handled : Ptr) : M Unit := do
   let handled : Ptr ← alloc size_of_v8_Local_Value -- :1403
@@ -114,13 +116,13 @@ def node.errors.TriggerUncaughtException_2 (outside : Outside) (through : Throug
   let mut from_promise' : Bool := from_promise
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty error -- :1302
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 12606 0)
+    let t2 : Bool ← load Bool (Ptr.to 12779 0)
     if !t2 then
-      store ((Ptr.to 12603 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12604 0)
-      store ((Ptr.to 12603 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12605 0)
-      store ((Ptr.to 12603 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12607 0)
-      store (Ptr.to 12606 0) true
-    node.Assert outside through (Ptr.to 12603 0)
+      store ((Ptr.to 12776 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12777 0)
+      store ((Ptr.to 12776 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12778 0)
+      store ((Ptr.to 12776 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12780 0)
+      store (Ptr.to 12779 0) true
+    node.Assert outside through (Ptr.to 12776 0)
     stop (.check "line 1302")
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :1303
   outside.v8.v8_HandleScope_HandleScope scope isolate'
@@ -133,13 +135,13 @@ def node.errors.TriggerUncaughtException_2 (outside : Outside) (through : Throug
     let t6 : Ptr ← v8.Local_Message.operatorIs_360 message t4
   let t7 : Bool ← outside.v8.v8_Isolate_InContext isolate' -- :1307
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 12611 0)
+    let t8 : Bool ← load Bool (Ptr.to 12784 0)
     if !t8 then
-      store ((Ptr.to 12608 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12609 0)
-      store ((Ptr.to 12608 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12610 0)
-      store ((Ptr.to 12608 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12607 0)
-      store (Ptr.to 12611 0) true
-    node.Assert outside through (Ptr.to 12608 0)
+      store ((Ptr.to 12781 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12782 0)
+      store ((Ptr.to 12781 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12783 0)
+      store ((Ptr.to 12781 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12780 0)
+      store (Ptr.to 12784 0) true
+    node.Assert outside through (Ptr.to 12781 0)
     stop (.check "line 1307")
   let context : Ptr ← alloc size_of_v8_Local_Context -- :1308
   outside.v8.v8_Isolate_GetCurrentContext context isolate'
@@ -148,7 +150,7 @@ def node.errors.TriggerUncaughtException_2 (outside : Outside) (through : Throug
   v8.Local_Context.Local_360 t9 context
   let t10 : Ptr ← node.Environment.GetCurrent_195 outside t9
   store env t10
-  let t11 : Bool ← load Bool (Ptr.to 12593 0) -- :1314
+  let t11 : Bool ← load Bool (Ptr.to 12766 0) -- :1314
   if t11 then
     let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1315
     let t13 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
@@ -159,12 +161,12 @@ def node.errors.TriggerUncaughtException_2 (outside : Outside) (through : Throug
     let t16 : Ptr ← alloc size_of_v8_Local_Message
     v8.Local_Message.Local_360 t16 message
     node.FormatCaughtException_2 outside through t13 isolate' t14 t15 t16 true
-    std.operatorPlus_4 t12 (Ptr.to 12612 0) t13
+    std.operatorPlus_4 t12 (Ptr.to 12785 0) t13
     node.PrintToStderrAndFlush outside through t12
     std.basic_string_char_char_traits_allocator.end_basic_string t12
     std.basic_string_char_char_traits_allocator.end_basic_string t13
     let t17 : Ptr ← node.GetAbortHandler -- :1321
-    through.byPointer_Ptr_Ptr_Unit t17 (Ptr.to 12613 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t17 (Ptr.to 12786 0) Ptr.null
     stop (.check "line 1321")
   let uncaught_exception_guard : Ptr ← alloc size_of_node_errors_TriggerUncaughtException_UncaughtExceptionGuard -- :1326
   TriggerUncaughtException.UncaughtExceptionGuard.UncaughtExceptionGuard_1327 uncaught_exception_guard
@@ -181,7 +183,7 @@ def node.errors.TriggerUncaughtException_2 (outside : Outside) (through : Throug
     node.PrintToStderrAndFlush outside through t19
     std.basic_string_char_char_traits_allocator.end_basic_string t19
     let t23 : Ptr ← node.GetAbortHandler -- :1339
-    through.byPointer_Ptr_Ptr_Unit t23 (Ptr.to 12614 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t23 (Ptr.to 12787 0) Ptr.null
     stop (.check "line 1339")
   let from_1345 : Unit ← node.errors.TriggerUncaughtException_2.from_1345 outside through error message from_promise' scope env uncaught_exception_guard -- :1345
   return from_1345
@@ -194,23 +196,23 @@ def node.errors.TriggerUncaughtException (outside : Outside) (through : Through)
     return () -- :1432
   let t2 : Bool ← outside.v8.v8_TryCatch_HasTerminated try_catch -- :1439
   if (!(!t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 12598 0)
+    let t3 : Bool ← load Bool (Ptr.to 12771 0)
     if !t3 then
-      store ((Ptr.to 12596 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12597 0)
-      store ((Ptr.to 12596 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11783 0)
-      store ((Ptr.to 12596 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12599 0)
-      store (Ptr.to 12598 0) true
-    node.Assert outside through (Ptr.to 12596 0)
+      store ((Ptr.to 12769 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12770 0)
+      store ((Ptr.to 12769 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11956 0)
+      store ((Ptr.to 12769 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12772 0)
+      store (Ptr.to 12771 0) true
+    node.Assert outside through (Ptr.to 12769 0)
     stop (.check "line 1439")
   let t4 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :1440
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 12602 0)
+    let t5 : Bool ← load Bool (Ptr.to 12775 0)
     if !t5 then
-      store ((Ptr.to 12600 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12601 0)
-      store ((Ptr.to 12600 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
-      store ((Ptr.to 12600 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12599 0)
-      store (Ptr.to 12602 0) true
-    node.Assert outside through (Ptr.to 12600 0)
+      store ((Ptr.to 12773 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12774 0)
+      store ((Ptr.to 12773 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 12773 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12772 0)
+      store (Ptr.to 12775 0) true
+    node.Assert outside through (Ptr.to 12773 0)
     stop (.check "line 1440")
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :1441
   outside.v8.v8_HandleScope_HandleScope scope isolate'
@@ -245,7 +247,7 @@ def node.errors.TriggerUncaughtException_3 (outside : Outside) (through : Throug
     v8.Local_Message.Local_360 t8 message
     node.ReportFatalException outside through env t7 t8 node.EnhanceFatalException.kEnhance
     let t9 : Ptr ← node.GetAbortHandler -- :1201
-    through.byPointer_Ptr_Ptr_Unit t9 (Ptr.to 12638 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t9 (Ptr.to 12811 0) Ptr.null
     stop (.check "line 1201")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :1203
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
@@ -267,26 +269,26 @@ def node.errors.SetEnhanceStackForFatalException (outside : Outside) (through : 
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsFunction t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 12641 0)
+    let t5 : Bool ← load Bool (Ptr.to 12814 0)
     if !t5 then
-      store ((Ptr.to 12639 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12640 0)
-      store ((Ptr.to 12639 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
-      store ((Ptr.to 12639 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12642 0)
-      store (Ptr.to 12641 0) true
-    node.Assert outside through (Ptr.to 12639 0)
+      store ((Ptr.to 12812 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12813 0)
+      store ((Ptr.to 12812 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7049 0)
+      store ((Ptr.to 12812 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12815 0)
+      store (Ptr.to 12814 0) true
+    node.Assert outside through (Ptr.to 12812 0)
     stop (.check "line 1179")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :1180
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (1 : Int32)
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsFunction t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 12645 0)
+    let t9 : Bool ← load Bool (Ptr.to 12818 0)
     if !t9 then
-      store ((Ptr.to 12643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12644 0)
-      store ((Ptr.to 12643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11316 0)
-      store ((Ptr.to 12643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12642 0)
-      store (Ptr.to 12645 0) true
-    node.Assert outside through (Ptr.to 12643 0)
+      store ((Ptr.to 12816 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12817 0)
+      store ((Ptr.to 12816 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9927 0)
+      store ((Ptr.to 12816 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12815 0)
+      store (Ptr.to 12818 0) true
+    node.Assert outside through (Ptr.to 12816 0)
     stop (.check "line 1180")
   let t10 : Ptr ← alloc size_of_v8_Local_Function -- :1181
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -308,13 +310,13 @@ def node.errors.SetPrepareStackTraceCallback (outside : Outside) (through : Thro
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsFunction t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 12660 0)
+    let t5 : Bool ← load Bool (Ptr.to 12833 0)
     if !t5 then
-      store ((Ptr.to 12658 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12659 0)
-      store ((Ptr.to 12658 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
-      store ((Ptr.to 12658 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12661 0)
-      store (Ptr.to 12660 0) true
-    node.Assert outside through (Ptr.to 12658 0)
+      store ((Ptr.to 12831 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12832 0)
+      store ((Ptr.to 12831 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7049 0)
+      store ((Ptr.to 12831 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12834 0)
+      store (Ptr.to 12833 0) true
+    node.Assert outside through (Ptr.to 12831 0)
     stop (.check "line 1152")
   let t6 : Ptr ← alloc size_of_v8_Local_Function -- :1153
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -337,13 +339,13 @@ def node.errors.GetErrorSourcePositions (outside : Outside) (through : Through) 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsObject t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 12664 0)
+    let t6 : Bool ← load Bool (Ptr.to 12837 0)
     if !t6 then
-      store ((Ptr.to 12662 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12663 0)
-      store ((Ptr.to 12662 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 12662 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12665 0)
-      store (Ptr.to 12664 0) true
-    node.Assert outside through (Ptr.to 12662 0)
+      store ((Ptr.to 12835 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12836 0)
+      store ((Ptr.to 12835 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 12835 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12838 0)
+      store (Ptr.to 12837 0) true
+    node.Assert outside through (Ptr.to 12835 0)
     stop (.check "line 1116")
   let msg : Ptr ← alloc size_of_v8_Local_Message -- :1118
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -352,19 +354,19 @@ def node.errors.GetErrorSourcePositions (outside : Outside) (through : Through) 
   let names : Ptr ← alloc (4 * size_of_v8_Local_Name) -- :1122
   let t8 : Ptr ← alloc size_of_v8_Local_String
   let t9 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t8 isolate (Ptr.to 12666 0) t9 v8.NewStringType.kNormal
+  node.OneByteString outside t8 isolate (Ptr.to 12839 0) t9 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 names t8
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t10 isolate (Ptr.to 12667 0) t11 v8.NewStringType.kNormal
+  node.OneByteString outside t10 isolate (Ptr.to 12840 0) t11 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 (names +ₚ 8) t10
   let t12 : Ptr ← alloc size_of_v8_Local_String
   let t13 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t12 isolate (Ptr.to 12668 0) t13 v8.NewStringType.kNormal
+  node.OneByteString outside t12 isolate (Ptr.to 12841 0) t13 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 (names +ₚ 16) t12
   let t14 : Ptr ← alloc size_of_v8_Local_String
   let t15 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t14 isolate (Ptr.to 12669 0) t15 v8.NewStringType.kNormal
+  node.OneByteString outside t14 isolate (Ptr.to 12842 0) t15 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 (names +ₚ 24) t14
   let source_line : Ptr ← alloc size_of_v8_Local_String -- :1129
   v8.Local_String.Local_371 source_line
@@ -397,7 +399,7 @@ def errors.PerIsolateMessageListener.operatorCall (outside : Outside) (through :
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t2 this
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 12670 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 12843 0)
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 214 0)
   node.ProcessEmitWarningGeneric outside through t1 env' t2 t3 t4

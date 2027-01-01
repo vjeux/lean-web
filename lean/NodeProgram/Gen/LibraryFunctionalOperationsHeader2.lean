@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
 def std.equal_to_ModuleCacheKey.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Bool ← loader.ModuleCacheKey.operatorIsIs x y -- :299

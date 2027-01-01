@@ -17,9 +17,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_symbols`, src/node_symbols.cc:32 -/
 def register_symbols : M Unit := do
-  node.node_module_register (Ptr.to 18471 0) -- :32
+  node.node_module_register (Ptr.to 18637 0) -- :32
 
 /-- `node::symbols::Initialize`, src/node_symbols.cc:14 :0 -/
 def node.symbols.Initialize.from_0_2 (outside : Outside) (through : Through) (target : Ptr) (env : Ptr) (t201 : Ptr) (t202 : Ptr) (t203 : Ptr) : M Unit := do

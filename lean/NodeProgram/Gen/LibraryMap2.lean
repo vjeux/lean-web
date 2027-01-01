@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::map::~map`, map:1141 -/
 def std.map.end_map_2 (this : Ptr) : M Unit := do
   Std.Sorted.finish (value_type := element_std_pair_string_BuiltinSource) this

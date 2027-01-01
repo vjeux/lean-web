@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
 def std.make_unique_8 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_cares_wrap_GetNameInfoReqWrap) (make := fun p => Std.made_44 outside through p a0 a1) result
@@ -76,11 +78,11 @@ def std.make_unique_23 (outside : Outside) (through : Through) (result : Ptr) (a
   Std.Owner.made (bytes := size_of_node_cares_wrap_QueryWrap_ReverseTraits) (make := fun p => Std.made_59 outside through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_91 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_NodePlatform) (make := fun p => Std.made_182 outside through p a0 a1) result
+def std.make_unique_95 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_NodePlatform) (make := fun p => Std.made_190 outside through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_129 (through : Through) (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_SocketAddressBlockList_SubnetTrie_Node) (make := fun p => Std.made_305 through p) result
+def std.make_unique_133 (through : Through) (result : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_SocketAddressBlockList_SubnetTrie_Node) (make := fun p => Std.made_313 through p) result
 
 end NodeProgram.Gen

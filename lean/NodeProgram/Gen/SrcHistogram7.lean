@@ -34,6 +34,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::IntervalHistogram::CloneForMessaging`, src/histogram.cc:3352 -/
 def node.IntervalHistogram.CloneForMessaging (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_unique_ptr_94 -- :3354
@@ -88,39 +90,39 @@ def node.HistogramImpl.GetLogBuckets (outside : Outside) (through : Through) (ar
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9575 0)
+    let t8 : Bool ← load Bool (Ptr.to 9579 0)
     if !t8 then
-      store ((Ptr.to 9573 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9574 0)
-      store ((Ptr.to 9573 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9573 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9576 0)
-      store (Ptr.to 9575 0) true
-    node.Assert outside through (Ptr.to 9573 0)
+      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9578 0)
+      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9580 0)
+      store (Ptr.to 9579 0) true
+    node.Assert outside through (Ptr.to 9577 0)
     stop (.check "line 3319")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :3320
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (1 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsNumber t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9579 0)
+    let t12 : Bool ← load Bool (Ptr.to 9583 0)
     if !t12 then
-      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9578 0)
-      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
-      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9576 0)
-      store (Ptr.to 9579 0) true
-    node.Assert outside through (Ptr.to 9577 0)
+      store ((Ptr.to 9581 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9582 0)
+      store ((Ptr.to 9581 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1305 0)
+      store ((Ptr.to 9581 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9580 0)
+      store (Ptr.to 9583 0) true
+    node.Assert outside through (Ptr.to 9581 0)
     stop (.check "line 3320")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :3321
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (2 : Int32)
   let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
   let t15 : Bool ← outside.v8.v8_Value_IsMap t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 9583 0)
+    let t16 : Bool ← load Bool (Ptr.to 9587 0)
     if !t16 then
-      store ((Ptr.to 9580 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9581 0)
-      store ((Ptr.to 9580 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9582 0)
-      store ((Ptr.to 9580 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9576 0)
-      store (Ptr.to 9583 0) true
-    node.Assert outside through (Ptr.to 9580 0)
+      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9585 0)
+      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9586 0)
+      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9580 0)
+      store (Ptr.to 9587 0) true
+    node.Assert outside through (Ptr.to 9584 0)
     stop (.check "line 3321")
   let t17 : Ptr ← alloc size_of_v8_Local_Number -- :3322
   let t18 : Ptr ← alloc size_of_v8_Local_Value
@@ -155,26 +157,26 @@ def node.HistogramImpl.GetLinearBuckets (outside : Outside) (through : Through) 
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9586 0)
+    let t8 : Bool ← load Bool (Ptr.to 9590 0)
     if !t8 then
-      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9585 0)
-      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9587 0)
-      store (Ptr.to 9586 0) true
-    node.Assert outside through (Ptr.to 9584 0)
+      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9589 0)
+      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9591 0)
+      store (Ptr.to 9590 0) true
+    node.Assert outside through (Ptr.to 9588 0)
     stop (.check "line 3298")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :3299
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (1 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsMap t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9591 0)
+    let t12 : Bool ← load Bool (Ptr.to 9595 0)
     if !t12 then
-      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9589 0)
-      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9590 0)
-      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9587 0)
-      store (Ptr.to 9591 0) true
-    node.Assert outside through (Ptr.to 9588 0)
+      store ((Ptr.to 9592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9593 0)
+      store ((Ptr.to 9592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9594 0)
+      store ((Ptr.to 9592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9591 0)
+      store (Ptr.to 9595 0) true
+    node.Assert outside through (Ptr.to 9592 0)
     stop (.check "line 3299")
   let t13 : Ptr ← alloc size_of_v8_Local_Number -- :3300
   let t14 : Ptr ← alloc size_of_v8_Local_Value
@@ -619,13 +621,13 @@ def node.HistogramImpl.GetWelchTest (outside : Outside) (through : Through) (arg
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsNumber t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 9638 0)
+    let t10 : Bool ← load Bool (Ptr.to 9642 0)
     if !t10 then
-      store ((Ptr.to 9636 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9637 0)
-      store ((Ptr.to 9636 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
-      store ((Ptr.to 9636 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9639 0)
-      store (Ptr.to 9638 0) true
-    node.Assert outside through (Ptr.to 9636 0)
+      store ((Ptr.to 9640 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9641 0)
+      store ((Ptr.to 9640 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1305 0)
+      store ((Ptr.to 9640 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9643 0)
+      store (Ptr.to 9642 0) true
+    node.Assert outside through (Ptr.to 9640 0)
     stop (.check "line 3056")
   let t11 : Ptr ← alloc size_of_v8_Local_Number -- :3057
   let t12 : Ptr ← alloc size_of_v8_Local_Value
@@ -734,13 +736,13 @@ def node.HistogramImpl.GetMeanCI (outside : Outside) (through : Through) (args :
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9642 0)
+    let t8 : Bool ← load Bool (Ptr.to 9646 0)
     if !t8 then
-      store ((Ptr.to 9640 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9641 0)
-      store ((Ptr.to 9640 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9640 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9643 0)
-      store (Ptr.to 9642 0) true
-    node.Assert outside through (Ptr.to 9640 0)
+      store ((Ptr.to 9644 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9645 0)
+      store ((Ptr.to 9644 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 9644 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9647 0)
+      store (Ptr.to 9646 0) true
+    node.Assert outside through (Ptr.to 9644 0)
     stop (.check "line 3040")
   let t9 : Ptr ← alloc size_of_v8_Local_Number -- :3041
   let t10 : Ptr ← alloc size_of_v8_Local_Value
@@ -915,13 +917,13 @@ def node.HistogramImpl.GetCountAt (outside : Outside) (through : Through) (args 
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsNumber t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 9646 0)
+    let t7 : Bool ← load Bool (Ptr.to 9650 0)
     if !t7 then
-      store ((Ptr.to 9644 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9645 0)
-      store ((Ptr.to 9644 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9644 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9647 0)
-      store (Ptr.to 9646 0) true
-    node.Assert outside through (Ptr.to 9644 0)
+      store ((Ptr.to 9648 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9649 0)
+      store ((Ptr.to 9648 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 9648 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9651 0)
+      store (Ptr.to 9650 0) true
+    node.Assert outside through (Ptr.to 9648 0)
     stop (.check "line 3018")
   let t8 : Ptr ← alloc size_of_v8_Local_Number -- :3019
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -984,13 +986,13 @@ def node.HistogramImpl.GetCdf (outside : Outside) (through : Through) (args : Pt
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsNumber t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 9650 0)
+    let t7 : Bool ← load Bool (Ptr.to 9654 0)
     if !t7 then
-      store ((Ptr.to 9648 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9649 0)
-      store ((Ptr.to 9648 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9648 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9651 0)
-      store (Ptr.to 9650 0) true
-    node.Assert outside through (Ptr.to 9648 0)
+      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9653 0)
+      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9655 0)
+      store (Ptr.to 9654 0) true
+    node.Assert outside through (Ptr.to 9652 0)
     stop (.check "line 3005")
   let t8 : Ptr ← alloc size_of_v8_Local_Number -- :3006
   let t9 : Ptr ← alloc size_of_v8_Local_Value

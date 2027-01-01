@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::InternalCallbackScope::Close::::operator()`, src/api/callback.cc:173 -/
 def InternalCallbackScope.Close.operatorCall_3 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this

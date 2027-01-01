@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::encoding_binding::BindingData::binding_type_int`, src/encoding_binding.h:25 -/
 def encoding_binding.BindingData.binding_type_int : M UInt8 := do
   return node.BindingDataType.k_encoding_binding_data
@@ -24,7 +26,7 @@ def encoding_binding.BindingData.type_int : M UInt8 := do
 
 /-- `node::encoding_binding::BindingData::MemoryInfoName`, src/encoding_binding.h:29 -/
 def encoding_binding.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :29
+  return (Ptr.to 7587 0) -- :29
 
 /-- `node::encoding_binding::BindingData::SelfSize`, src/encoding_binding.h:28 -/
 def encoding_binding.BindingData.SelfSize (this : Ptr) : M UInt64 := do

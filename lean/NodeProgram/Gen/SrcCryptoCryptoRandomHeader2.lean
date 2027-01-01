@@ -12,23 +12,25 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::CheckPrimeConfig::CheckPrimeConfig`, src/crypto/crypto_random.h:84 -/
 def crypto.CheckPrimeConfig.CheckPrimeConfig_84 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2616)
+  store this (Ptr.code 2649)
   ncrypto.BignumPointer.BignumPointer_980 through (this +ₚ at_crypto_CheckPrimeConfig_candidate)
   store (this +ₚ at_crypto_CheckPrimeConfig_checks) (1 : Int32)
 
 /-- `node::crypto::CheckPrimeConfig::~CheckPrimeConfig`, src/crypto/crypto_random.h:84 -/
 def crypto.CheckPrimeConfig.end_CheckPrimeConfig (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2616)
+  store this (Ptr.code 2649)
   ncrypto.BignumPointer.end_BignumPointer through (this +ₚ at_crypto_CheckPrimeConfig_candidate) -- :84
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::crypto::CheckPrimeConfig::CheckPrimeConfig`, src/crypto/crypto_random.h:84 -/
 def crypto.CheckPrimeConfig.CheckPrimeConfig_84_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2616)
+  store this (Ptr.code 2649)
   ncrypto.BignumPointer.BignumPointer_598 through (this +ₚ at_crypto_CheckPrimeConfig_candidate) (unnamed' +ₚ at_crypto_CheckPrimeConfig_candidate)
   let t1 : Int32 ← load Int32 (unnamed' +ₚ at_crypto_CheckPrimeConfig_checks)
   store (this +ₚ at_crypto_CheckPrimeConfig_checks) t1
@@ -36,14 +38,14 @@ def crypto.CheckPrimeConfig.CheckPrimeConfig_84_2 (through : Through) (this : Pt
 /-- `node::crypto::RandomPrimeConfig::RandomPrimeConfig`, src/crypto/crypto_random.h:48 -/
 def crypto.RandomPrimeConfig.RandomPrimeConfig_48 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2617)
+  store this (Ptr.code 2650)
   ncrypto.BignumPointer.BignumPointer_980 through (this +ₚ at_crypto_RandomPrimeConfig_prime)
   ncrypto.BignumPointer.BignumPointer_980 through (this +ₚ at_crypto_RandomPrimeConfig_rem)
   ncrypto.BignumPointer.BignumPointer_980 through (this +ₚ at_crypto_RandomPrimeConfig_add)
 
 /-- `node::crypto::RandomPrimeConfig::~RandomPrimeConfig`, src/crypto/crypto_random.h:48 -/
 def crypto.RandomPrimeConfig.end_RandomPrimeConfig (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2617)
+  store this (Ptr.code 2650)
   ncrypto.BignumPointer.end_BignumPointer through (this +ₚ at_crypto_RandomPrimeConfig_add) -- :48
   ncrypto.BignumPointer.end_BignumPointer through (this +ₚ at_crypto_RandomPrimeConfig_rem)
   ncrypto.BignumPointer.end_BignumPointer through (this +ₚ at_crypto_RandomPrimeConfig_prime)
@@ -52,7 +54,7 @@ def crypto.RandomPrimeConfig.end_RandomPrimeConfig (through : Through) (this : P
 /-- `node::crypto::RandomPrimeConfig::RandomPrimeConfig`, src/crypto/crypto_random.h:48 -/
 def crypto.RandomPrimeConfig.RandomPrimeConfig_48_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2617)
+  store this (Ptr.code 2650)
   ncrypto.BignumPointer.BignumPointer_598 through (this +ₚ at_crypto_RandomPrimeConfig_prime) (unnamed' +ₚ at_crypto_RandomPrimeConfig_prime)
   ncrypto.BignumPointer.BignumPointer_598 through (this +ₚ at_crypto_RandomPrimeConfig_rem) (unnamed' +ₚ at_crypto_RandomPrimeConfig_rem)
   ncrypto.BignumPointer.BignumPointer_598 through (this +ₚ at_crypto_RandomPrimeConfig_add) (unnamed' +ₚ at_crypto_RandomPrimeConfig_add)

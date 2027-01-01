@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `nbytes::ReadUint32BE`, deps/nbytes/include/nbytes.h:162 -/
 def nbytes.ReadUint32BE (p : Ptr) : M UInt32 := do
   let mut p' : Ptr := p

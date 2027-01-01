@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::api_internal::IndirectHandleBase::value`, deps/v8/include/v8-handle-base.h:89 -/
 def api_internal.IndirectHandleBase.value (this : Ptr) : M Ptr := do
   let t1 : Ptr ← api_internal.IndirectHandleBase.slot_83 this -- :90

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CompileCacheEntry::~CompileCacheEntry`, src/compile_cache.h:27 -/
 def node.CompileCacheEntry.end_CompileCacheEntry (outside : Outside) (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_CompileCacheEntry_source_filename) -- :27

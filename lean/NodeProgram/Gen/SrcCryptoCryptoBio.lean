@@ -11,34 +11,36 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::NodeBIO::FromBIO`, src/crypto/crypto_bio.cc:498 -/
 def crypto.NodeBIO.FromBIO (outside : Outside) (through : Through) (bio : Ptr) : M Ptr := do
   let mut bio' : Ptr := bio
   let t1 : Ptr ← outside.openssl.BIO_get_data bio' -- :499
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 3234 0)
+    let t2 : Bool ← load Bool (Ptr.to 3238 0)
     if !t2 then
-      store ((Ptr.to 3231 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3232 0)
-      store ((Ptr.to 3231 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3233 0)
-      store ((Ptr.to 3231 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3235 0)
-      store (Ptr.to 3234 0) true
-    node.Assert outside through (Ptr.to 3231 0)
+      store ((Ptr.to 3235 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3236 0)
+      store ((Ptr.to 3235 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3237 0)
+      store ((Ptr.to 3235 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3239 0)
+      store (Ptr.to 3238 0) true
+    node.Assert outside through (Ptr.to 3235 0)
     stop (.check "line 499")
   let t3 : Ptr ← outside.openssl.BIO_get_data bio' -- :500
   return t3
 
 /-- `node::crypto::NodeBIO::GetMethod::::operator()`, src/crypto/crypto_bio.cc:227 -/
 def NodeBIO.GetMethod.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← outside.openssl.BIO_meth_new ((1 : Int32) ||| (1024 : Int32)) (Ptr.to 3293 0) -- :228
+  let t1 : Ptr ← outside.openssl.BIO_meth_new ((1 : Int32) ||| (1024 : Int32)) (Ptr.to 3297 0) -- :228
   let mut method : Ptr := t1
   if (!(method != Ptr.null)) then -- :229
-    let t2 : Bool ← load Bool (Ptr.to 3297 0)
+    let t2 : Bool ← load Bool (Ptr.to 3301 0)
     if !t2 then
-      store ((Ptr.to 3294 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3295 0)
-      store ((Ptr.to 3294 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3296 0)
-      store ((Ptr.to 3294 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3298 0)
-      store (Ptr.to 3297 0) true
-    node.Assert outside through (Ptr.to 3294 0)
+      store ((Ptr.to 3298 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3299 0)
+      store ((Ptr.to 3298 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3300 0)
+      store ((Ptr.to 3298 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3302 0)
+      store (Ptr.to 3301 0) true
+    node.Assert outside through (Ptr.to 3298 0)
     stop (.check "line 229")
   let t3 : Int32 ← outside.openssl.BIO_meth_set_write method (Ptr.code 202) -- :230
   let t4 : Int32 ← outside.openssl.BIO_meth_set_read method (Ptr.code 203) -- :231
@@ -51,13 +53,13 @@ def NodeBIO.GetMethod.operatorCall (outside : Outside) (through : Through) (this
 
 /-- `node::crypto::NodeBIO::GetMethod`, src/crypto/crypto_bio.cc:225 -/
 def crypto.NodeBIO.GetMethod (outside : Outside) (through : Through) : M Ptr := do
-  let t1 : Bool ← load Bool (Ptr.to 3300 0) -- :227
+  let t1 : Bool ← load Bool (Ptr.to 3304 0) -- :227
   if !t1 then
     let t2 : Ptr ← alloc size_of_node_crypto_NodeBIO_GetMethod
     let t3 : Ptr ← NodeBIO.GetMethod.operatorCall outside through t2
-    store (Ptr.to 3299 0) t3
-    store (Ptr.to 3300 0) true
-  let t4 : Ptr ← load Ptr (Ptr.to 3299 0) -- :240
+    store (Ptr.to 3303 0) t3
+    store (Ptr.to 3304 0) true
+  let t4 : Ptr ← load Ptr (Ptr.to 3303 0) -- :240
   return t4
 
 /-- `node::crypto::NodeBIO::Reset`, src/crypto/crypto_bio.cc:464 :468 -/
@@ -74,13 +76,13 @@ def crypto.NodeBIO.Reset.loop_468 (outside : Outside) (through : Through) (this 
     let t8 : Ptr ← load Ptr (this +ₚ at_crypto_NodeBIO_read_head)
     let t9 : UInt64 ← load UInt64 (t8 +ₚ at_NodeBIO_Buffer_read_pos)
     if (!(decide (t7 > t9))) then
-      let t10 : Bool ← load Bool (Ptr.to 3239 0)
+      let t10 : Bool ← load Bool (Ptr.to 3243 0)
       if !t10 then
-        store ((Ptr.to 3236 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3237 0)
-        store ((Ptr.to 3236 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3238 0)
-        store ((Ptr.to 3236 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3240 0)
-        store (Ptr.to 3239 0) true
-      node.Assert outside through (Ptr.to 3236 0)
+        store ((Ptr.to 3240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3241 0)
+        store ((Ptr.to 3240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3242 0)
+        store ((Ptr.to 3240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3244 0)
+        store (Ptr.to 3243 0) true
+      node.Assert outside through (Ptr.to 3240 0)
       stop (.check "line 469")
     let t11 : Ptr ← load Ptr (this +ₚ at_crypto_NodeBIO_read_head) -- :471
     let t12 : UInt64 ← load UInt64 (t11 +ₚ at_NodeBIO_Buffer_write_pos)
@@ -112,13 +114,13 @@ def crypto.NodeBIO.Reset (outside : Outside) (through : Through) (this : Ptr) : 
   store (this +ₚ at_crypto_NodeBIO_write_head) t25
   let t26 : UInt64 ← load UInt64 (this +ₚ at_crypto_NodeBIO_length) -- :478
   if (!(t26 == (cast UInt64 (0 : Int32)))) then
-    let t27 : Bool ← load Bool (Ptr.to 3244 0)
+    let t27 : Bool ← load Bool (Ptr.to 3248 0)
     if !t27 then
-      store ((Ptr.to 3241 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3242 0)
-      store ((Ptr.to 3241 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3243 0)
-      store ((Ptr.to 3241 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3240 0)
-      store (Ptr.to 3244 0) true
-    node.Assert outside through (Ptr.to 3241 0)
+      store ((Ptr.to 3245 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3246 0)
+      store ((Ptr.to 3245 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3247 0)
+      store ((Ptr.to 3245 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3244 0)
+      store (Ptr.to 3248 0) true
+    node.Assert outside through (Ptr.to 3245 0)
     stop (.check "line 478")
 
 /-- `node::crypto::NodeBIO::TryMoveReadHead`, src/crypto/crypto_bio.cc:244 :249 -/
@@ -188,13 +190,13 @@ def crypto.NodeBIO.IndexOf.loop_327 (outside : Outside) (through : Through) (del
     let t6 : UInt64 ← load UInt64 (current +ₚ at_NodeBIO_Buffer_read_pos) -- :328
     let t7 : UInt64 ← load UInt64 (current +ₚ at_NodeBIO_Buffer_write_pos)
     if (!(decide (t6 ≤ t7))) then
-      let t8 : Bool ← load Bool (Ptr.to 3269 0)
+      let t8 : Bool ← load Bool (Ptr.to 3273 0)
       if !t8 then
-        store ((Ptr.to 3266 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3267 0)
-        store ((Ptr.to 3266 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3268 0)
-        store ((Ptr.to 3266 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3270 0)
-        store (Ptr.to 3269 0) true
-      node.Assert outside through (Ptr.to 3266 0)
+        store ((Ptr.to 3270 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3271 0)
+        store ((Ptr.to 3270 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3272 0)
+        store ((Ptr.to 3270 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3274 0)
+        store (Ptr.to 3273 0) true
+      node.Assert outside through (Ptr.to 3270 0)
       stop (.check "line 328")
     let t9 : UInt64 ← load UInt64 (current +ₚ at_NodeBIO_Buffer_write_pos) -- :329
     let t10 : UInt64 ← load UInt64 (current +ₚ at_NodeBIO_Buffer_read_pos)
@@ -238,13 +240,13 @@ def crypto.NodeBIO.Read_263.loop_269 (outside : Outside) (through : Through) (th
     let t7 : Ptr ← load Ptr (this +ₚ at_crypto_NodeBIO_read_head)
     let t8 : UInt64 ← load UInt64 (t7 +ₚ at_NodeBIO_Buffer_write_pos)
     if (!(decide (t6 ≤ t8))) then
-      let t9 : Bool ← load Bool (Ptr.to 3287 0)
+      let t9 : Bool ← load Bool (Ptr.to 3291 0)
       if !t9 then
-        store ((Ptr.to 3284 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3285 0)
-        store ((Ptr.to 3284 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3286 0)
-        store ((Ptr.to 3284 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3288 0)
-        store (Ptr.to 3287 0) true
-      node.Assert outside through (Ptr.to 3284 0)
+        store ((Ptr.to 3288 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3289 0)
+        store ((Ptr.to 3288 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3290 0)
+        store ((Ptr.to 3288 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3292 0)
+        store (Ptr.to 3291 0) true
+      node.Assert outside through (Ptr.to 3288 0)
       stop (.check "line 270")
     let t10 : Ptr ← load Ptr (this +ₚ at_crypto_NodeBIO_read_head) -- :271
     let t11 : UInt64 ← load UInt64 (t10 +ₚ at_NodeBIO_Buffer_write_pos)

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CompileCacheHandler::~CompileCacheHandler`, src/compile_cache.h:80 -/
 def node.CompileCacheHandler.end_CompileCacheHandler (outside : Outside) (this : Ptr) : M Unit := do
   std.unordered_map.end_unordered_map_10 outside (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) -- :80

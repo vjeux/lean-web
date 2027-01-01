@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ios_base::width`, ios:499 -/
 def std.ios_base.width_499 (this : Ptr) (a0 : Int64) : M Int64 := do
   return (← Std.Stream.setWidth this a0)

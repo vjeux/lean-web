@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::RegisterExternalReferences`, src/crypto/crypto_kmac.cc:206 -/
 def node.crypto.RegisterExternalReferences_4 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -66,19 +68,19 @@ def crypto.KmacTraits.EncodeOutput (outside : Outside) (through : Through) (resu
     let part_192 : (Option Unit) ← crypto.KmacTraits.EncodeOutput.part_192 outside result params env' out' t2 -- :192
     if let some answer := part_192 then
       return answer
-  let t17 : Bool ← load Bool (Ptr.to 5493 0) -- :199
+  let t17 : Bool ← load Bool (Ptr.to 5497 0) -- :199
   if !t17 then
-    store ((Ptr.to 5491 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5492 0)
-    store ((Ptr.to 5491 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 5491 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5494 0)
-    store (Ptr.to 5493 0) true
-  node.Assert outside through (Ptr.to 5491 0)
+    store ((Ptr.to 5495 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5496 0)
+    store ((Ptr.to 5495 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 5495 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5498 0)
+    store (Ptr.to 5497 0) true
+  node.Assert outside through (Ptr.to 5495 0)
   stop (.check "line 199")
 
 /-- `node::crypto::KmacConfig::KmacConfig`, src/crypto/crypto_kmac.cc:30 -/
 def crypto.KmacConfig.KmacConfig_30 (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2609)
+  store this (Ptr.code 2642)
   let t1 : Int32 ← load Int32 (other +ₚ at_crypto_KmacConfig_mode)
   store (this +ₚ at_crypto_KmacConfig_mode) t1
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_KmacConfig_key) (other +ₚ at_crypto_KmacConfig_key)

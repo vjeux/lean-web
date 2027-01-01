@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ConnectionWrap::OnConnection`, src/connection_wrap.cc:33 :51 -/
 def node.ConnectionWrap_TCPWrap_uv_tcp_s.OnConnection.part_51 (outside : Outside) (through : Through) (handle'2 : Ptr) (wrap_data : Ptr) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (client_handle : Ptr) : M (Option Unit) := do
   let client_obj : Ptr ← alloc size_of_v8_Local_Object -- :51
@@ -67,22 +69,22 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.OnConnection (outside : Outside) (throu
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_stream_s_data) -- :35
   let mut wrap_data : Ptr := t1
   if (!(wrap_data != Ptr.null)) then -- :36
-    let t2 : Bool ← load Bool (Ptr.to 2876 0)
+    let t2 : Bool ← load Bool (Ptr.to 2880 0)
     if !t2 then
-      store ((Ptr.to 2873 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2874 0)
-      store ((Ptr.to 2873 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2875 0)
-      store ((Ptr.to 2873 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2877 0)
-      store (Ptr.to 2876 0) true
-    node.Assert outside through (Ptr.to 2873 0)
+      store ((Ptr.to 2877 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2878 0)
+      store ((Ptr.to 2877 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2879 0)
+      store ((Ptr.to 2877 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2881 0)
+      store (Ptr.to 2880 0) true
+    node.Assert outside through (Ptr.to 2877 0)
     stop (.check "line 36")
   if (!((wrap_data +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) == handle'2)) then -- :37
-    let t3 : Bool ← load Bool (Ptr.to 2881 0)
+    let t3 : Bool ← load Bool (Ptr.to 2885 0)
     if !t3 then
-      store ((Ptr.to 2878 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2879 0)
-      store ((Ptr.to 2878 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2880 0)
-      store ((Ptr.to 2878 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2877 0)
-      store (Ptr.to 2881 0) true
-    node.Assert outside through (Ptr.to 2878 0)
+      store ((Ptr.to 2882 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2883 0)
+      store ((Ptr.to 2882 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2884 0)
+      store ((Ptr.to 2882 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2881 0)
+      store (Ptr.to 2885 0) true
+    node.Assert outside through (Ptr.to 2882 0)
     stop (.check "line 37")
   let t4 : Ptr ← node.BaseObject.env wrap_data -- :39
   let mut env : Ptr := t4
@@ -96,13 +98,13 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.OnConnection (outside : Outside) (throu
   let t7 : Ptr ← node.BaseObject.persistent wrap_data -- :45
   let t8 : Bool ← api_internal.IndirectHandleBase.IsEmpty t7
   if (!((cast Int32 t8) == (cast Int32 false))) then
-    let t9 : Bool ← load Bool (Ptr.to 2885 0)
+    let t9 : Bool ← load Bool (Ptr.to 2889 0)
     if !t9 then
-      store ((Ptr.to 2882 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2883 0)
-      store ((Ptr.to 2882 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2884 0)
-      store ((Ptr.to 2882 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2877 0)
-      store (Ptr.to 2885 0) true
-    node.Assert outside through (Ptr.to 2882 0)
+      store ((Ptr.to 2886 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2887 0)
+      store ((Ptr.to 2886 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2888 0)
+      store ((Ptr.to 2886 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2881 0)
+      store (Ptr.to 2889 0) true
+    node.Assert outside through (Ptr.to 2886 0)
     stop (.check "line 45")
   let client_handle : Ptr ← alloc size_of_v8_Local_Value -- :47
   v8.Local_Value.Local_371 client_handle
@@ -177,22 +179,22 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.OnConnection (outside : Outside) (thr
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_stream_s_data) -- :35
   let mut wrap_data : Ptr := t1
   if (!(wrap_data != Ptr.null)) then -- :36
-    let t2 : Bool ← load Bool (Ptr.to 2898 0)
+    let t2 : Bool ← load Bool (Ptr.to 2902 0)
     if !t2 then
-      store ((Ptr.to 2897 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2874 0)
-      store ((Ptr.to 2897 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2875 0)
-      store ((Ptr.to 2897 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2899 0)
-      store (Ptr.to 2898 0) true
-    node.Assert outside through (Ptr.to 2897 0)
+      store ((Ptr.to 2901 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2878 0)
+      store ((Ptr.to 2901 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2879 0)
+      store ((Ptr.to 2901 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2903 0)
+      store (Ptr.to 2902 0) true
+    node.Assert outside through (Ptr.to 2901 0)
     stop (.check "line 36")
   if (!((wrap_data +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) == handle'2)) then -- :37
-    let t3 : Bool ← load Bool (Ptr.to 2901 0)
+    let t3 : Bool ← load Bool (Ptr.to 2905 0)
     if !t3 then
-      store ((Ptr.to 2900 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2879 0)
-      store ((Ptr.to 2900 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2880 0)
-      store ((Ptr.to 2900 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2899 0)
-      store (Ptr.to 2901 0) true
-    node.Assert outside through (Ptr.to 2900 0)
+      store ((Ptr.to 2904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2883 0)
+      store ((Ptr.to 2904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2884 0)
+      store ((Ptr.to 2904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2903 0)
+      store (Ptr.to 2905 0) true
+    node.Assert outside through (Ptr.to 2904 0)
     stop (.check "line 37")
   let t4 : Ptr ← node.BaseObject.env wrap_data -- :39
   let mut env : Ptr := t4
@@ -206,13 +208,13 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.OnConnection (outside : Outside) (thr
   let t7 : Ptr ← node.BaseObject.persistent wrap_data -- :45
   let t8 : Bool ← api_internal.IndirectHandleBase.IsEmpty t7
   if (!((cast Int32 t8) == (cast Int32 false))) then
-    let t9 : Bool ← load Bool (Ptr.to 2903 0)
+    let t9 : Bool ← load Bool (Ptr.to 2907 0)
     if !t9 then
-      store ((Ptr.to 2902 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2883 0)
-      store ((Ptr.to 2902 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2884 0)
-      store ((Ptr.to 2902 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2899 0)
-      store (Ptr.to 2903 0) true
-    node.Assert outside through (Ptr.to 2902 0)
+      store ((Ptr.to 2906 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2887 0)
+      store ((Ptr.to 2906 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2888 0)
+      store ((Ptr.to 2906 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2903 0)
+      store (Ptr.to 2907 0) true
+    node.Assert outside through (Ptr.to 2906 0)
     stop (.check "line 45")
   let client_handle : Ptr ← alloc size_of_v8_Local_Value -- :47
   v8.Local_Value.Local_371 client_handle

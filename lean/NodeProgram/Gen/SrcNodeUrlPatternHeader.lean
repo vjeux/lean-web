@@ -12,9 +12,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::url_pattern::URLPattern::~URLPattern`, src/node_url_pattern.h:43 -/
 def url_pattern.URLPattern.end_URLPattern (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2929)
+  store this (Ptr.code 2968)
   v8.Global_Value.end_Global outside (this +ₚ at_url_pattern_URLPattern_hash) -- :43
   v8.Global_Value.end_Global outside (this +ₚ at_url_pattern_URLPattern_search)
   v8.Global_Value.end_Global outside (this +ₚ at_url_pattern_URLPattern_pathname)
@@ -32,6 +34,6 @@ def url_pattern.URLPattern.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::url_pattern::URLPattern::MemoryInfoName`, src/node_url_pattern.h:64 -/
 def url_pattern.URLPattern.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18733 0) -- :64
+  return (Ptr.to 18899 0) -- :64
 
 end NodeProgram.Gen

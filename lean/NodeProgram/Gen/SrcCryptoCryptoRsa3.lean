@@ -34,6 +34,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ImportJWKRsaKey`, src/crypto/crypto_rsa.cc:372 :387 -/
 def node.crypto.ImportJWKRsaKey.from_387 (outside : Outside) (through : Through) (result : Ptr) (jwk : Ptr) (env' : Ptr) (n_value : Ptr) (e_value : Ptr) (d_value : Ptr) (oth_value : Ptr) : M Unit := do
   let t40 : Ptr ← v8.Local_Value.operatorMinusMore d_value -- :387
@@ -46,7 +48,7 @@ def node.crypto.ImportJWKRsaKey.from_387 (outside : Outside) (through : Through)
   let t45 : Bool := t44
   if t45 then
     let t46 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :388
-    std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t46
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :389
     return ()
@@ -61,7 +63,7 @@ def node.crypto.ImportJWKRsaKey.from_387 (outside : Outside) (through : Through)
   let t53 : Bool := t52
   if t53 then
     let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :394
-    std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t54
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :395
     return ()
@@ -85,7 +87,7 @@ def node.crypto.ImportJWKRsaKey.from_387 (outside : Outside) (through : Through)
   ncrypto.BignumPointer.end_BignumPointer through t57
   if t60 then
     let t61 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :414
-    std.basic_string_view_char_char_traits.basic_string_view_351 t61 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t61 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t61
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :415
     crypto.ByteSource.end_ByteSource outside e
@@ -101,7 +103,7 @@ def node.crypto.ImportJWKRsaKey.from_387 (outside : Outside) (through : Through)
   let t204 : Bool ← ncrypto.EVPKeyPointer.operator_bool pkey -- :517
   if (!t204) then
     let t205 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :518
-    std.basic_string_view_char_char_traits.basic_string_view_351 t205 (Ptr.to 5878 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t205 (Ptr.to 5882 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t205
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :519
     ncrypto.EVPKeyPointer.end_EVPKeyPointer through pkey
@@ -193,7 +195,7 @@ def node.crypto.ImportJWKRsaKey (outside : Outside) (through : Through) (result 
   let t38 : Bool := t37
   if t38 then
     let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :383
-    std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t39
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :384
     return ()
@@ -272,13 +274,13 @@ def node.crypto.GetRsaKeyDetail (outside : Outside) (through : Through) (env : P
   let t25 : Ptr ← std.unique_ptr.operatorMinusMore public_exponent
   let t26 : UInt64 ← outside.v8.v8_BackingStore_ByteLength t25
   if (!(t24 == t26)) then
-    let t27 : Bool ← load Bool (Ptr.to 5875 0)
+    let t27 : Bool ← load Bool (Ptr.to 5879 0)
     if !t27 then
-      store ((Ptr.to 5872 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5873 0)
-      store ((Ptr.to 5872 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5874 0)
-      store ((Ptr.to 5872 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5876 0)
-      store (Ptr.to 5875 0) true
-    node.Assert outside through (Ptr.to 5872 0)
+      store ((Ptr.to 5876 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5877 0)
+      store ((Ptr.to 5876 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5878 0)
+      store ((Ptr.to 5876 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5880 0)
+      store (Ptr.to 5879 0) true
+    node.Assert outside through (Ptr.to 5876 0)
     stop (.check "line 549")
   let t28 : Ptr ← alloc size_of_v8_Maybe_bool -- :555
   let t29 : Ptr ← v8.Local_Object.operatorMinusMore target

@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::EscapeJsonChars`, src/json_utils.cc:5 :20 -/
 def node.EscapeJsonChars.loop_20 (result : Ptr) (str : Ptr) (last_pos₀ : UInt64) (pos₀ : UInt64) : M (UInt64 × UInt64) := do
   let mut last_pos : UInt64 := last_pos₀
@@ -33,7 +35,7 @@ def node.EscapeJsonChars.loop_20 (result : Ptr) (str : Ptr) (last_pos₀ : UInt6
       else
         let mut num : UInt64 := (cast UInt64 ch) -- :28
         if (decide (num < (cast UInt64 (32 : Int32)))) then -- :29
-          let t6 : Ptr ← forward (Ptr.to 9938 0) (toInt num) 16
+          let t6 : Ptr ← forward (Ptr.to 10116 0) (toInt num) 16
           let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 replace' t6
     let t8 : Bool ← std.basic_string_char_char_traits_allocator.empty replace' -- :31
     if (!t8) then

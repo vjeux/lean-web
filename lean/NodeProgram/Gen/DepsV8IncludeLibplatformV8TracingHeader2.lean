@@ -10,10 +10,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::platform::tracing::TraceConfig::TraceConfig`, deps/v8/include/libplatform/v8-tracing.h:204 -/
 def tracing.TraceConfig.TraceConfig_204 (this : Ptr) : M Unit := do
   storeBits 0 1 (this +ₚ at_tracing_TraceConfig_enable_systrace) false
   storeBits 1 1 (this +ₚ at_tracing_TraceConfig_enable_argument_filter) false
-  std.vector_string_allocator.vector_133_142 (this +ₚ at_tracing_TraceConfig_included_categories)
+  std.vector_string_allocator.vector_133_144 (this +ₚ at_tracing_TraceConfig_included_categories)
 
 end NodeProgram.Gen

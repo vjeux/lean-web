@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ProcessEmit`, src/node_process_events.cc:48 -/
 def node.ProcessEmit (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (event' : Ptr) (message : Ptr) : M Unit := do
   let mut env' : Ptr := env

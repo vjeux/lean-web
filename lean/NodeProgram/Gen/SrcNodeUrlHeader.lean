@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::url::BindingData::kURLComponentsLength`, src/node_url.h:79 -/
 def url.BindingData.kURLComponentsLength : M UInt64 := do
   return (cast UInt64 (9 : Int32))
@@ -24,7 +26,7 @@ def url.BindingData.binding_type_int : M UInt8 := do
 
 /-- `node::url::BindingData::MemoryInfoName`, src/node_url.h:47 -/
 def url.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :47
+  return (Ptr.to 7587 0) -- :47
 
 /-- `node::url::BindingData::SelfSize`, src/node_url.h:46 -/
 def url.BindingData.SelfSize (this : Ptr) : M UInt64 := do

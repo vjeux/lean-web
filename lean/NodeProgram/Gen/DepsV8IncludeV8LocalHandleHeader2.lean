@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::LocalVector::~LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
 def v8.LocalVector_Value.end_LocalVector (this : Ptr) : M Unit := do
   std.vector_LocalUnchecked_allocator.end_vector (this +ₚ at_v8_LocalVector_Value_backing) -- :594
@@ -49,11 +51,11 @@ def v8.LocalVector_Message.LocalVector_594 (outside : Outside) (this : Ptr) (unn
 
 /-- `v8::LocalVector::~LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
 def v8.LocalVector_Message.end_LocalVector (outside : Outside) (this : Ptr) : M Unit := do
-  std.vector_LocalUnchecked_allocator.end_vector_20 outside (this +ₚ at_v8_LocalVector_Message_backing) -- :594
+  std.vector_LocalUnchecked_allocator.end_vector_21 outside (this +ₚ at_v8_LocalVector_Message_backing) -- :594
 
 /-- `v8::LocalVector::~LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
 def v8.LocalVector_Module.end_LocalVector (outside : Outside) (this : Ptr) : M Unit := do
-  std.vector_LocalUnchecked_allocator.end_vector_21 outside (this +ₚ at_v8_LocalVector_Module_backing) -- :594
+  std.vector_LocalUnchecked_allocator.end_vector_22 outside (this +ₚ at_v8_LocalVector_Module_backing) -- :594
 
 /-- `v8::LocalVector::empty`, deps/v8/include/v8-local-handle.h:644 -/
 def v8.LocalVector_Message.empty (this : Ptr) : M Bool := do
@@ -80,7 +82,7 @@ def v8.LocalVector_String.data_659 (this : Ptr) : M Ptr := do
 
 /-- `v8::LocalVector::~LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
 def v8.LocalVector_String.end_LocalVector (this : Ptr) : M Unit := do
-  std.vector_LocalUnchecked_allocator.end_vector_18 (this +ₚ at_v8_LocalVector_String_backing) -- :594
+  std.vector_LocalUnchecked_allocator.end_vector_19 (this +ₚ at_v8_LocalVector_String_backing) -- :594
 
 /-- `v8::LocalVector::reserve`, deps/v8/include/v8-local-handle.h:645 -/
 def v8.LocalVector_String.reserve (this : Ptr) (n : UInt64) : M Unit := do
@@ -1267,7 +1269,7 @@ def v8.Local_Value.As_17 (result : Ptr) (this : Ptr) : M Unit := do
 /-- `v8::LocalVector::operator[]`, deps/v8/include/v8-local-handle.h:648 -/
 def v8.LocalVector_String.operatorAt_648 (this : Ptr) (n : UInt64) : M Ptr := do
   let mut n' : UInt64 := n
-  let t1 : Ptr ← std.vector_LocalUnchecked_allocator.operatorAt_402_11 (this +ₚ at_v8_LocalVector_String_backing) n' -- :648
+  let t1 : Ptr ← std.vector_LocalUnchecked_allocator.operatorAt_402_12 (this +ₚ at_v8_LocalVector_String_backing) n' -- :648
   return t1
 
 /-- `v8::LocalVector::LocalVector`, deps/v8/include/v8-local-handle.h:627 -/
@@ -1276,7 +1278,7 @@ def v8.LocalVector_String.LocalVector_627 (this : Ptr) (isolate : Ptr) (n : UInt
   let mut n' : UInt64 := n
   let t1 : Ptr ← alloc size_of_std_allocator_LocalUnchecked_4
   v8.LocalVector_String.make_allocator t1 isolate'
-  std.vector_LocalUnchecked_allocator.vector_154_10 (this +ₚ at_v8_LocalVector_String_backing) n' t1
+  std.vector_LocalUnchecked_allocator.vector_154_11 (this +ₚ at_v8_LocalVector_String_backing) n' t1
 
 /-- `v8::LocalBase::operator=`, deps/v8/include/v8-local-handle.h:291 -/
 def v8.LocalBase_Module.operatorIs_291_2 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
@@ -1556,7 +1558,7 @@ def v8.LocalVector_Object.size (outside : Outside) (this : Ptr) : M UInt64 := do
 
 /-- `v8::LocalVector::~LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
 def v8.LocalVector_Object.end_LocalVector (outside : Outside) (this : Ptr) : M Unit := do
-  std.vector_LocalUnchecked_allocator.end_vector_28 outside (this +ₚ at_v8_LocalVector_Object_backing) -- :594
+  std.vector_LocalUnchecked_allocator.end_vector_29 outside (this +ₚ at_v8_LocalVector_Object_backing) -- :594
 
 /-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:506 -/
 def v8.Local_Object.Local_506 (this : Ptr) (other : Ptr) (do_not_check : Ptr) : M Unit := do
@@ -2191,7 +2193,7 @@ def v8.LocalVector_SharedArrayBuffer.LocalVector_626 (outside : Outside) (this :
 
 /-- `v8::LocalVector::~LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
 def v8.LocalVector_SharedArrayBuffer.end_LocalVector (outside : Outside) (this : Ptr) : M Unit := do
-  std.vector_LocalUnchecked_allocator.end_vector_39 outside (this +ₚ at_v8_LocalVector_SharedArrayBuffer_backing) -- :594
+  std.vector_LocalUnchecked_allocator.end_vector_40 outside (this +ₚ at_v8_LocalVector_SharedArrayBuffer_backing) -- :594
 
 /-- `v8::LocalVector::reserve`, deps/v8/include/v8-local-handle.h:645 -/
 def v8.LocalVector_SharedArrayBuffer.reserve (outside : Outside) (this : Ptr) (n : UInt64) : M Unit := do
@@ -2232,7 +2234,7 @@ def v8.LocalVector_ArrayBuffer.LocalVector_626 (outside : Outside) (this : Ptr) 
 
 /-- `v8::LocalVector::~LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
 def v8.LocalVector_ArrayBuffer.end_LocalVector (outside : Outside) (this : Ptr) : M Unit := do
-  std.vector_LocalUnchecked_allocator.end_vector_38 outside (this +ₚ at_v8_LocalVector_ArrayBuffer_backing) -- :594
+  std.vector_LocalUnchecked_allocator.end_vector_39 outside (this +ₚ at_v8_LocalVector_ArrayBuffer_backing) -- :594
 
 /-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:506 -/
 def v8.Local_ArrayBuffer.Local_506 (this : Ptr) (other : Ptr) (do_not_check : Ptr) : M Unit := do

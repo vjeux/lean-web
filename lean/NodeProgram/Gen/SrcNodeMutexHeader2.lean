@@ -12,17 +12,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::MutexBase::MutexBase`, src/node_mutex.h:267 -/
 def node.MutexBase_LibuvRwlockTraits.MutexBase_267 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Int32 ← node.LibuvRwlockTraits.mutex_init outside (this +ₚ at_node_MutexBase_LibuvRwlockTraits_mutex) -- :268
   if (!((0 : Int32) == t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 9891 0)
+    let t2 : Bool ← load Bool (Ptr.to 9895 0)
     if !t2 then
-      store ((Ptr.to 9890 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 914 0)
-      store ((Ptr.to 9890 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 915 0)
-      store ((Ptr.to 9890 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9892 0)
-      store (Ptr.to 9891 0) true
-    node.Assert outside through (Ptr.to 9890 0)
+      store ((Ptr.to 9894 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 914 0)
+      store ((Ptr.to 9894 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 915 0)
+      store ((Ptr.to 9894 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9896 0)
+      store (Ptr.to 9895 0) true
+    node.Assert outside through (Ptr.to 9894 0)
     stop (.check "line 268")
 
 /-- `node::MutexBase::MutexBase`, src/node_mutex.h:267 -/
@@ -47,13 +49,13 @@ def node.ExclusiveAccess.ExclusiveAccess_26 (outside : Outside) (through : Throu
 def node.ConditionVariableBase_LibuvMutexTraits.ConditionVariableBase_236 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Int32 ← node.LibuvMutexTraits.cond_init outside (this +ₚ at_node_ConditionVariableBase_LibuvMutexTraits_cond) -- :237
   if (!((0 : Int32) == t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 14338 0)
+    let t2 : Bool ← load Bool (Ptr.to 14504 0)
     if !t2 then
-      store ((Ptr.to 14335 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14336 0)
-      store ((Ptr.to 14335 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14337 0)
-      store ((Ptr.to 14335 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14339 0)
-      store (Ptr.to 14338 0) true
-    node.Assert outside through (Ptr.to 14335 0)
+      store ((Ptr.to 14501 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14502 0)
+      store ((Ptr.to 14501 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14503 0)
+      store ((Ptr.to 14501 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14505 0)
+      store (Ptr.to 14504 0) true
+    node.Assert outside through (Ptr.to 14501 0)
     stop (.check "line 237")
 
 end NodeProgram.Gen

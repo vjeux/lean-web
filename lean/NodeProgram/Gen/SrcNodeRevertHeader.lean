@@ -11,11 +11,13 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Revert`, src/node_revert.h:56 -/
 def node.Revert (cve : Ptr) (error : Ptr) : M Unit := do
   let mut cve' : Ptr := cve
   let mut error' : Ptr := error
-  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 error' (Ptr.to 10580 0) -- :61
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 error' (Ptr.to 10757 0) -- :61
   let t2 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 error' cve' -- :62
   let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1381 error' (93 : Int8) -- :63
 

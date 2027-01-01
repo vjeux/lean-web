@@ -58,67 +58,69 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3503 :3505 -/
 def fs.ReadFileUtf8.operatorCall_7.part_3505 (outside : Outside) (through : Through) (this : Ptr) (t1 : Ptr) : M Unit := do
   let t3 : Ptr ← alloc size_of_node_fs_ReadFileUtf8_operatorCall -- :3505
   let t4 : Bool ← ReadFileUtf8.operatorCall.operatorCall_2 through t3
   if t4 then
-    let t5 : Bool ← load Bool (Ptr.to 13348 0)
+    let t5 : Bool ← load Bool (Ptr.to 13514 0)
     if !t5 then
-      std.atomic_long.atomic_241 (Ptr.to 13347 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13348 0) true
+      std.atomic_long.atomic_241 (Ptr.to 13513 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13514 0) true
     let mut trace_event_unique_category_group_enabled3505 : Ptr := (default : Ptr)
     let t6 : UInt32 ← std.memory_order_seq_cst_33
-    let t7 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13347 0) t6
+    let t7 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13513 0) t6
     let t8 : Ptr := (pointerOf (cast UInt64 t7))
     trace_event_unique_category_group_enabled3505 := t8
     if (!(trace_event_unique_category_group_enabled3505 != Ptr.null)) then
-      let t9 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t9 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
       let t10 : Ptr := t9
       trace_event_unique_category_group_enabled3505 := t10
       let t11 : UInt64 ← numberOf trace_event_unique_category_group_enabled3505
       let t12 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13347 0) (cast Int64 t11) t12
+      std.atomic_base_long_0.store__57 (Ptr.to 13513 0) (cast Int64 t11) t12
     let t13 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3505
     if (isTrue ((cast Int32 t13) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let t14 : UInt64 ← node.tracing.kNoId_25
       let t15 : UInt64 ← node.tracing.kNoId_25
-      let t16 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled3505 (Ptr.to 13003 0) Ptr.null t14 t15 (cast UInt32 (0 : Int32))
+      let t16 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled3505 (Ptr.to 13169 0) Ptr.null t14 t15 (cast UInt32 (0 : Int32))
   let t17 : Int32 ← load Int32 this -- :3506
   let t18 : Int32 ← uv_fs_close outside through Ptr.null t1 t17 Ptr.null
   if (!((0 : Int32) == t18)) then
-    let t19 : Bool ← load Bool (Ptr.to 13351 0)
+    let t19 : Bool ← load Bool (Ptr.to 13517 0)
     if !t19 then
-      store ((Ptr.to 13349 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13350 0)
-      store ((Ptr.to 13349 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13006 0)
-      store ((Ptr.to 13349 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13352 0)
-      store (Ptr.to 13351 0) true
-    node.Assert outside through (Ptr.to 13349 0)
+      store ((Ptr.to 13515 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13516 0)
+      store ((Ptr.to 13515 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13172 0)
+      store ((Ptr.to 13515 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13518 0)
+      store (Ptr.to 13517 0) true
+    node.Assert outside through (Ptr.to 13515 0)
     stop (.check "line 3506")
   let t20 : Ptr ← alloc size_of_node_fs_ReadFileUtf8_operatorCall -- :3507
   let t21 : Bool ← ReadFileUtf8.operatorCall.operatorCall through t20
   if t21 then
-    let t22 : Bool ← load Bool (Ptr.to 13354 0)
+    let t22 : Bool ← load Bool (Ptr.to 13520 0)
     if !t22 then
-      std.atomic_long.atomic_241 (Ptr.to 13353 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13354 0) true
+      std.atomic_long.atomic_241 (Ptr.to 13519 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13520 0) true
     let mut trace_event_unique_category_group_enabled3507 : Ptr := (default : Ptr)
     let t23 : UInt32 ← std.memory_order_seq_cst_33
-    let t24 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13353 0) t23
+    let t24 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13519 0) t23
     let t25 : Ptr := (pointerOf (cast UInt64 t24))
     trace_event_unique_category_group_enabled3507 := t25
     if (!(trace_event_unique_category_group_enabled3507 != Ptr.null)) then
-      let t26 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t26 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
       let t27 : Ptr := t26
       trace_event_unique_category_group_enabled3507 := t27
       let t28 : UInt64 ← numberOf trace_event_unique_category_group_enabled3507
       let t29 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13353 0) (cast Int64 t28) t29
+      std.atomic_base_long_0.store__57 (Ptr.to 13519 0) (cast Int64 t28) t29
     let t30 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3507
     if (isTrue ((cast Int32 t30) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let t31 : UInt64 ← node.tracing.kNoId_25
       let t32 : UInt64 ← node.tracing.kNoId_25
-      let t33 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3507 (Ptr.to 13003 0) Ptr.null t31 t32 (cast UInt32 (0 : Int32))
+      let t33 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3507 (Ptr.to 13169 0) Ptr.null t31 t32 (cast UInt32 (0 : Int32))
   return ()
 
 /-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3503 -/
@@ -167,22 +169,22 @@ def node.fs.AfterInteger (outside : Outside) (through : Through) (req : Ptr) : M
   let mut req_wrap : Ptr := t1
   let after : Ptr ← alloc size_of_node_fs_FSReqAfterScope -- :904
   fs.FSReqAfterScope.FSReqAfterScope_802 outside through after req_wrap req'
-  let t2 : Bool ← load Bool (Ptr.to 14068 0) -- :905
+  let t2 : Bool ← load Bool (Ptr.to 14234 0) -- :905
   if !t2 then
-    std.atomic_long.atomic_241 (Ptr.to 14067 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 14068 0) true
+    std.atomic_long.atomic_241 (Ptr.to 14233 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 14234 0) true
   let mut trace_event_unique_category_group_enabled906 : Ptr := (default : Ptr)
   let t3 : UInt32 ← std.memory_order_seq_cst_33
-  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 14067 0) t3
+  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 14233 0) t3
   let t5 : Ptr := (pointerOf (cast UInt64 t4))
   trace_event_unique_category_group_enabled906 := t5
   if (!(trace_event_unique_category_group_enabled906 != Ptr.null)) then
-    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13041 0)
+    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13207 0)
     let t7 : Ptr := t6
     trace_event_unique_category_group_enabled906 := t7
     let t8 : UInt64 ← numberOf trace_event_unique_category_group_enabled906
     let t9 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 14067 0) (cast Int64 t8) t9
+    std.atomic_base_long_0.store__57 (Ptr.to 14233 0) (cast Int64 t8) t9
   let t10 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled906
   if (isTrue ((cast Int32 t10) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -199,7 +201,7 @@ def node.fs.AfterInteger (outside : Outside) (through : Through) (req : Ptr) : M
     let t18 : Ptr ← alloc 4
     let t19 : Int64 ← load Int64 (req' +ₚ at_uv_fs_s_result)
     store t18 (cast Int32 t19)
-    let t20 : UInt64 ← node.tracing.AddTraceEvent_10 through (101 : Int8) trace_event_unique_category_group_enabled906 t13 t14 t15 t16 t17 (Ptr.to 2989 0) t18
+    let t20 : UInt64 ← node.tracing.AddTraceEvent_10 through (101 : Int8) trace_event_unique_category_group_enabled906 t13 t14 t15 t16 t17 (Ptr.to 2993 0) t18
   let t21 : Int64 ← load Int64 (req' +ₚ at_uv_fs_s_result) -- :907
   let mut result' : Int32 := (cast Int32 t21)
   let mut t23 : Bool := (decide (result' ≥ (0 : Int32))) -- :908
@@ -224,13 +226,13 @@ def node.fs.AfterInteger (outside : Outside) (through : Through) (req : Ptr) : M
 /-- `node::fs::WriteString`, src/node_file.cc:3218 :3263 -/
 def node.fs.WriteString.part_3263 (outside : Outside) (through : Through) (args : Ptr) (isolate : Ptr) (fd : Ptr) (pos : Int64) (enc : UInt32) (value : Ptr) (len : Ptr) (req_wrap_async : Ptr) : M (Option Unit) := do
   if (!(req_wrap_async != Ptr.null)) then -- :3263
-    let t37 : Bool ← load Bool (Ptr.to 13478 0)
+    let t37 : Bool ← load Bool (Ptr.to 13644 0)
     if !t37 then
-      store ((Ptr.to 13476 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13477 0)
-      store ((Ptr.to 13476 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12357 0)
-      store ((Ptr.to 13476 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13475 0)
-      store (Ptr.to 13478 0) true
-    node.Assert outside through (Ptr.to 13476 0)
+      store ((Ptr.to 13642 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13643 0)
+      store ((Ptr.to 13642 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12530 0)
+      store ((Ptr.to 13642 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13641 0)
+      store (Ptr.to 13644 0) true
+    node.Assert outside through (Ptr.to 13642 0)
     stop (.check "line 3263")
   let t38 : Ptr ← alloc size_of_v8_Maybe_unsigned_long -- :3264
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -240,7 +242,7 @@ def node.fs.WriteString.part_3263 (outside : Outside) (through : Through) (args 
   if (!t40) then
     return some ()
   let t41 : UInt64 ← load UInt64 len -- :3265
-  let t42 : Ptr ← fs.FSReqBase.Init_79 outside through req_wrap_async (Ptr.to 9519 0) t41 enc
+  let t42 : Ptr ← fs.FSReqBase.Init_79 outside through req_wrap_async (Ptr.to 9523 0) t41 enc
   let stack_buffer : Ptr := t42
   let t43 : Ptr ← node.MaybeStackBuffer_char_64.operatorStar_420 stack_buffer -- :3269
   let t44 : UInt64 ← load UInt64 len
@@ -255,22 +257,22 @@ def node.fs.WriteString.part_3263 (outside : Outside) (through : Through) (args 
   let t49 : Ptr ← node.MaybeStackBuffer_char_64.operatorStar_420 stack_buffer
   let t50 : UInt64 ← load UInt64 len
   uv_buf_init uvbuf t49 (cast UInt32 t50)
-  let t51 : Bool ← load Bool (Ptr.to 13480 0) -- :3272
+  let t51 : Bool ← load Bool (Ptr.to 13646 0) -- :3272
   if !t51 then
-    std.atomic_long.atomic_241 (Ptr.to 13479 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13480 0) true
+    std.atomic_long.atomic_241 (Ptr.to 13645 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13646 0) true
   let mut trace_event_unique_category_group_enabled3272 : Ptr := (default : Ptr)
   let t52 : UInt32 ← std.memory_order_seq_cst_33
-  let t53 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13479 0) t52
+  let t53 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13645 0) t52
   let t54 : Ptr := (pointerOf (cast UInt64 t53))
   trace_event_unique_category_group_enabled3272 := t54
   if (!(trace_event_unique_category_group_enabled3272 != Ptr.null)) then
-    let t55 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13041 0)
+    let t55 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13207 0)
     let t56 : Ptr := t55
     trace_event_unique_category_group_enabled3272 := t56
     let t57 : UInt64 ← numberOf trace_event_unique_category_group_enabled3272
     let t58 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13479 0) (cast Int64 t57) t58
+    std.atomic_base_long_0.store__57 (Ptr.to 13645 0) (cast Int64 t57) t58
   let t59 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3272
   if (isTrue ((cast Int32 t59) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -285,7 +287,7 @@ def node.fs.WriteString.part_3263 (outside : Outside) (through : Through) (args 
     let t65 : UInt32 ← load UInt32 trace_event_flags
     let t66 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled3272 t61 t62 t63 t64 t65
   let t67 : Int32 ← load Int32 fd -- :3273
-  let t68 : Int32 ← node.ReqWrap_uv_fs_s.Dispatch_14 outside through req_wrap_async (Ptr.code 1090) t67 uvbuf (1 : Int32) pos (Ptr.code 1087)
+  let t68 : Int32 ← node.ReqWrap_uv_fs_s.Dispatch_14 outside through req_wrap_async (Ptr.code 1123) t67 uvbuf (1 : Int32) pos (Ptr.code 1120)
   let mut err : Int32 := t68
   if (decide (err < (0 : Int32))) then -- :3275
     let t69 : Ptr ← node.ReqWrap_uv_fs_s.req req_wrap_async -- :3276
@@ -361,10 +363,10 @@ def unnamed.RecursiveReadDir.RecursiveReadDir_2458 (outside : Outside) (through 
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_unnamed_RecursiveReadDir_error_path)
   store (this +ₚ at_unnamed_RecursiveReadDir_max_helpers) (cast UInt64 (0 : Int32))
   std.vector_unsigned_long_allocator.vector_133 (this +ₚ at_unnamed_RecursiveReadDir_helpers)
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_107 -- :2459
-  std.make_unique_98 t1 (Ptr.to 214 0)
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_112 -- :2459
+  std.make_unique_102 t1 (Ptr.to 214 0)
   std.vector_unique_ptr_allocator.push_back_454_4 (this +ₚ at_unnamed_RecursiveReadDir_dirs) t1
-  std.unique_ptr.end_unique_ptr_153 t1
+  std.unique_ptr.end_unique_ptr_156 t1
 
 /-- `node::fs::(anonymous namespace)::ReadDirRecursiveRequest::ReadDirRecursiveRequest`, src/node_file.cc:2712 -/
 def unnamed.ReadDirRecursiveRequest.ReadDirRecursiveRequest_2712 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (req_wrap : Ptr) (path' : Ptr) (encoding' : UInt32) (with_types : Bool) (workers : Int32) : M Unit := do
@@ -637,10 +639,10 @@ def unnamed.RecursiveReadDir.Scan.loop_2603 (outside : Outside) (through : Throu
       let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2627
       std.basic_string_view_char_char_traits.basic_string_view_312 t35 name
       fs.unnamed.AppendPathComponent relative t35
-      let t36 : Ptr ← alloc size_of_std_unique_ptr_107 -- :2628
-      std.make_unique_97 t36 relative
+      let t36 : Ptr ← alloc size_of_std_unique_ptr_112 -- :2628
+      std.make_unique_101 t36 relative
       std.vector_unique_ptr_allocator.push_back_454_4 subdirs' t36
-      std.unique_ptr.end_unique_ptr_153 t36
+      std.unique_ptr.end_unique_ptr_156 t36
       std.basic_string_char_char_traits_allocator.end_basic_string relative
     let t37 : Ptr ← std.wrap_iter.operatorPlusPlus_64_12 begin2
   return ()
@@ -770,27 +772,27 @@ def node.fs.ReadDirRecursive.part_2823 (outside : Outside) (through : Through) (
   let t51 : Ptr ← alloc size_of_node_fs_ReadDirRecursive -- :2825
   let t52 : Bool ← fs.ReadDirRecursive.operatorCall_2 through t51
   if t52 then
-    let t53 : Bool ← load Bool (Ptr.to 13652 0)
+    let t53 : Bool ← load Bool (Ptr.to 13818 0)
     if !t53 then
-      std.atomic_long.atomic_241 (Ptr.to 13651 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13652 0) true
+      std.atomic_long.atomic_241 (Ptr.to 13817 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13818 0) true
     let mut trace_event_unique_category_group_enabled2825 : Ptr := (default : Ptr)
     let t54 : UInt32 ← std.memory_order_seq_cst_33
-    let t55 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13651 0) t54
+    let t55 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13817 0) t54
     let t56 : Ptr := (pointerOf (cast UInt64 t55))
     trace_event_unique_category_group_enabled2825 := t56
     if (!(trace_event_unique_category_group_enabled2825 != Ptr.null)) then
-      let t57 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t57 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
       let t58 : Ptr := t57
       trace_event_unique_category_group_enabled2825 := t58
       let t59 : UInt64 ← numberOf trace_event_unique_category_group_enabled2825
       let t60 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13651 0) (cast Int64 t59) t60
+      std.atomic_base_long_0.store__57 (Ptr.to 13817 0) (cast Int64 t59) t60
     let t61 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled2825
     if (isTrue ((cast Int32 t61) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let t62 : UInt64 ← node.tracing.kNoId_25
       let t63 : UInt64 ← node.tracing.kNoId_25
-      let t64 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled2825 (Ptr.to 13653 0) Ptr.null t62 t63 (cast UInt32 (0 : Int32))
+      let t64 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled2825 (Ptr.to 13819 0) Ptr.null t62 t63 (cast UInt32 (0 : Int32))
   let walk : Ptr ← alloc size_of_node_fs_unnamed_RecursiveReadDir -- :2826
   let t65 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.MaybeStackBuffer_char_1024.ToString t65 path'
@@ -801,34 +803,34 @@ def node.fs.ReadDirRecursive.part_2823 (outside : Outside) (through : Through) (
   let t67 : Ptr ← alloc size_of_node_fs_ReadDirRecursive -- :2828
   let t68 : Bool ← fs.ReadDirRecursive.operatorCall through t67
   if t68 then
-    let t69 : Bool ← load Bool (Ptr.to 13655 0)
+    let t69 : Bool ← load Bool (Ptr.to 13821 0)
     if !t69 then
-      std.atomic_long.atomic_241 (Ptr.to 13654 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13655 0) true
+      std.atomic_long.atomic_241 (Ptr.to 13820 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13821 0) true
     let mut trace_event_unique_category_group_enabled2828 : Ptr := (default : Ptr)
     let t70 : UInt32 ← std.memory_order_seq_cst_33
-    let t71 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13654 0) t70
+    let t71 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13820 0) t70
     let t72 : Ptr := (pointerOf (cast UInt64 t71))
     trace_event_unique_category_group_enabled2828 := t72
     if (!(trace_event_unique_category_group_enabled2828 != Ptr.null)) then
-      let t73 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t73 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
       let t74 : Ptr := t73
       trace_event_unique_category_group_enabled2828 := t74
       let t75 : UInt64 ← numberOf trace_event_unique_category_group_enabled2828
       let t76 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13654 0) (cast Int64 t75) t76
+      std.atomic_base_long_0.store__57 (Ptr.to 13820 0) (cast Int64 t75) t76
     let t77 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled2828
     if (isTrue ((cast Int32 t77) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let t78 : UInt64 ← node.tracing.kNoId_25
       let t79 : UInt64 ← node.tracing.kNoId_25
-      let t80 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled2828 (Ptr.to 13653 0) Ptr.null t78 t79 (cast UInt32 (0 : Int32))
+      let t80 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled2828 (Ptr.to 13819 0) Ptr.null t78 t79 (cast UInt32 (0 : Int32))
   let t81 : Int32 ← unnamed.RecursiveReadDir.error walk -- :2830
   if (t81 != (0 : Int32)) then
     let t82 : Ptr ← load Ptr env -- :2831
     let t83 : Int32 ← unnamed.RecursiveReadDir.error walk
     let t84 : Ptr ← unnamed.RecursiveReadDir.error_path walk
     let t85 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t84
-    node.Environment.ThrowUVException outside through t82 t83 (Ptr.to 13648 0) Ptr.null t85 Ptr.null
+    node.Environment.ThrowUVException outside through t82 t83 (Ptr.to 13814 0) Ptr.null t85 Ptr.null
     unnamed.RecursiveReadDir.end_RecursiveReadDir outside walk
     node.BufferValue.end_BufferValue path'
     return some ()
@@ -877,22 +879,22 @@ def RecursiveReadDir.MaybeStartHelper.invoke (outside : Outside) (through : Thro
 /-- `node::fs::RealPath::::operator()`, src/node_file.cc:2249 -/
 def fs.RealPath.operatorCall_2 (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :2249
-  let t1 : Bool ← load Bool (Ptr.to 13688 0)
+  let t1 : Bool ← load Bool (Ptr.to 13854 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13687 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13688 0) true
+    std.atomic_long.atomic_241 (Ptr.to 13853 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13854 0) true
   let mut trace_event_unique_category_group_enabled2249 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13687 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13853 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled2249 := t4
   if (!(trace_event_unique_category_group_enabled2249 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled2249 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled2249
     let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13687 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 13853 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled2249
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -906,22 +908,22 @@ def fs.RealPath.operatorCall_2 (through : Through) (this : Ptr) : M Bool := do
 /-- `node::fs::MKDir::::operator()`, src/node_file.cc:2213 -/
 def fs.MKDir.operatorCall (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :2213
-  let t1 : Bool ← load Bool (Ptr.to 13704 0)
+  let t1 : Bool ← load Bool (Ptr.to 13870 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13703 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13704 0) true
+    std.atomic_long.atomic_241 (Ptr.to 13869 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13870 0) true
   let mut trace_event_unique_category_group_enabled2213 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13703 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13869 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled2213 := t4
   if (!(trace_event_unique_category_group_enabled2213 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled2213 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled2213
     let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13703 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 13869 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled2213
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -935,22 +937,22 @@ def fs.MKDir.operatorCall (through : Through) (this : Ptr) : M Bool := do
 /-- `node::fs::MKDir::::operator()`, src/node_file.cc:2193 -/
 def fs.MKDir.operatorCall_2 (through : Through) (this : Ptr) : M Bool := do
   let enabled : Ptr ← alloc 1 -- :2193
-  let t1 : Bool ← load Bool (Ptr.to 13706 0)
+  let t1 : Bool ← load Bool (Ptr.to 13872 0)
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13705 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13706 0) true
+    std.atomic_long.atomic_241 (Ptr.to 13871 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13872 0) true
   let mut trace_event_unique_category_group_enabled2193 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13705 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13871 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled2193 := t4
   if (!(trace_event_unique_category_group_enabled2193 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled2193 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled2193
     let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13705 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 13871 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled2193
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : Bool := true
@@ -975,7 +977,7 @@ def node.fs.MKDir.part_2195 (outside : Outside) (through : Through) (args : Ptr)
   let t78 : Bool ← node.fs.is_uv_error err -- :2198
   if t78 then
     let t79 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :2199
-    node.Environment.ThrowUVException outside through env err (Ptr.to 12838 0) Ptr.null t79 Ptr.null
+    node.Environment.ThrowUVException outside through env err (Ptr.to 13004 0) Ptr.null t79 Ptr.null
     fs.FSReqWrapSync.end_FSReqWrapSync outside through req_wrap_sync -- :2200
     node.BufferValue.end_BufferValue path'
     return some ()
@@ -1008,27 +1010,27 @@ def node.fs.MKDir.from_2213 (outside : Outside) (through : Through) (req_wrap_sy
   let t93 : Ptr ← alloc size_of_node_fs_MKDir -- :2213
   let t94 : Bool ← fs.MKDir.operatorCall through t93
   if t94 then
-    let t95 : Bool ← load Bool (Ptr.to 13726 0)
+    let t95 : Bool ← load Bool (Ptr.to 13892 0)
     if !t95 then
-      std.atomic_long.atomic_241 (Ptr.to 13725 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13726 0) true
+      std.atomic_long.atomic_241 (Ptr.to 13891 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13892 0) true
     let mut trace_event_unique_category_group_enabled2213 : Ptr := (default : Ptr)
     let t96 : UInt32 ← std.memory_order_seq_cst_33
-    let t97 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13725 0) t96
+    let t97 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13891 0) t96
     let t98 : Ptr := (pointerOf (cast UInt64 t97))
     trace_event_unique_category_group_enabled2213 := t98
     if (!(trace_event_unique_category_group_enabled2213 != Ptr.null)) then
-      let t99 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t99 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 13164 0)
       let t100 : Ptr := t99
       trace_event_unique_category_group_enabled2213 := t100
       let t101 : UInt64 ← numberOf trace_event_unique_category_group_enabled2213
       let t102 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13725 0) (cast Int64 t101) t102
+      std.atomic_base_long_0.store__57 (Ptr.to 13891 0) (cast Int64 t101) t102
     let t103 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled2213
     if (isTrue ((cast Int32 t103) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let t104 : UInt64 ← node.tracing.kNoId_25
       let t105 : UInt64 ← node.tracing.kNoId_25
-      let t106 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled2213 (Ptr.to 13724 0) Ptr.null t104 t105 (cast UInt32 (0 : Int32))
+      let t106 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled2213 (Ptr.to 13890 0) Ptr.null t104 t105 (cast UInt32 (0 : Int32))
   fs.FSReqWrapSync.end_FSReqWrapSync outside through req_wrap_sync
   return ()
 
@@ -1048,8 +1050,8 @@ def node.fs.MKDirpAsync (outside : Outside) (through : Through) (loop : Ptr) (re
   let mut req_wrap : Ptr := t2
   let t3 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2049
   if (t3 == Ptr.null) then
-    let t4 : Ptr ← alloc size_of_std_unique_ptr_108 -- :2050
-    std.make_unique_99 t4 at_req at_mode at_cb
+    let t4 : Ptr ← alloc size_of_std_unique_ptr_113 -- :2050
+    std.make_unique_103 t4 at_req at_mode at_cb
     fs.FSReqBase.set_continuation_data through req_wrap t4
     std.unique_ptr.end_unique_ptr_96 through t4
     let t5 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2052
@@ -1107,7 +1109,7 @@ def fs.MKDirpAsync.operatorCall.loop_2066 (outside : Outside) (through : Through
       on := true
       let dirname : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2093
       let t18 : Int8 ← node.fs.kPathSeparator
-      let t19 : UInt64 ← load UInt64 (Ptr.to 5673 0)
+      let t19 : UInt64 ← load UInt64 (Ptr.to 5677 0)
       let t20 : UInt64 ← std.basic_string_char_char_traits_allocator.find_last_of_3636 path' t18 t19
       std.basic_string_char_char_traits_allocator.substr dirname path' (cast UInt64 (0 : Int32)) t20
       let t21 : Bool ← std.operatorIsIs_8 dirname path' -- :2095

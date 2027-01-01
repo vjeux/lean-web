@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Initialize`, src/crypto/crypto_turboshake.cc:650 -/
 def node.crypto.Initialize_5 (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -46,13 +48,13 @@ def crypto.KangarooTwelveTraits.DeriveBits (outside : Outside) (through : Throug
   let mut errors'2 : Ptr := errors'
   let t1 : UInt32 ← load UInt32 (params +ₚ at_crypto_KangarooTwelveConfig_output_length) -- :593
   if (!(decide (t1 > (cast UInt32 (0 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 6657 0)
+    let t2 : Bool ← load Bool (Ptr.to 6661 0)
     if !t2 then
-      store ((Ptr.to 6654 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6655 0)
-      store ((Ptr.to 6654 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6656 0)
-      store ((Ptr.to 6654 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6658 0)
-      store (Ptr.to 6657 0) true
-    node.Assert outside through (Ptr.to 6654 0)
+      store ((Ptr.to 6658 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6659 0)
+      store ((Ptr.to 6658 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6660 0)
+      store ((Ptr.to 6658 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6662 0)
+      store (Ptr.to 6661 0) true
+    node.Assert outside through (Ptr.to 6658 0)
     stop (.check "line 593")
   let t3 : Ptr ← crypto.ByteSource.data_4 (params +ₚ at_crypto_KangarooTwelveConfig_data) -- :595
   let mut input : Ptr := t3
@@ -64,14 +66,14 @@ def crypto.KangarooTwelveTraits.DeriveBits (outside : Outside) (through : Throug
   let mut custom_len : UInt64 := t6
   let mut t8 : Bool := (decide (input_len > ((18446744073709551615 : UInt64) - custom_len))) -- :606
   if !t8 then
-    let t7 : UInt64 ← load UInt64 (Ptr.to 6659 0)
+    let t7 : UInt64 ← load UInt64 (Ptr.to 6663 0)
     t8 := (decide ((input_len + custom_len) > ((18446744073709551615 : UInt64) - t7)))
   let t9 : Bool := t8
   if t9 then
     crypto.CryptoErrorStore.Insert outside through errors'2 crypto.NodeCryptoError.DERIVING_BITS_FAILED -- :608
     return false -- :609
   let t10 : UInt32 ← load UInt32 (params +ₚ at_crypto_KangarooTwelveConfig_output_length) -- :612
-  let t11 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 t10) (Ptr.to 6660 0) (612 : Int32)
+  let t11 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 t10) (Ptr.to 6664 0) (612 : Int32)
   let mut buf : Ptr := t11
   if (buf == Ptr.null) then -- :613
     crypto.CryptoErrorStore.Insert outside through errors'2 crypto.NodeCryptoError.ALLOCATION_FAILED -- :614
@@ -98,13 +100,13 @@ def crypto.KangarooTwelveTraits.AdditionalConfig.from_574 (outside : Outside) (t
   let t28 : Ptr ← v8.Local_Value.operatorMinusMore t27
   let t29 : Bool ← outside.v8.v8_Value_IsUint32 t28
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 6672 0)
+    let t30 : Bool ← load Bool (Ptr.to 6676 0)
     if !t30 then
-      store ((Ptr.to 6670 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6671 0)
-      store ((Ptr.to 6670 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3165 0)
-      store ((Ptr.to 6670 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6664 0)
-      store (Ptr.to 6672 0) true
-    node.Assert outside through (Ptr.to 6670 0)
+      store ((Ptr.to 6674 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6675 0)
+      store ((Ptr.to 6674 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3169 0)
+      store ((Ptr.to 6674 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6668 0)
+      store (Ptr.to 6676 0) true
+    node.Assert outside through (Ptr.to 6674 0)
     stop (.check "line 574")
   let t31 : Ptr ← alloc size_of_v8_Local_Uint32 -- :575
   let t32 : Ptr ← alloc size_of_v8_Local_Value
@@ -121,7 +123,7 @@ def crypto.KangarooTwelveTraits.AdditionalConfig.from_574 (outside : Outside) (t
   let t37 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 data' -- :579
   if (!t37) then
     let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :580
-    std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 4541 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 4545 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t38
     v8.Nothing_3 result -- :581
     node.Utf8Value.end_Utf8Value algorithm_name
@@ -155,13 +157,13 @@ def crypto.KangarooTwelveTraits.AdditionalConfig (outside : Outside) (through : 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 6663 0)
+    let t6 : Bool ← load Bool (Ptr.to 6667 0)
     if !t6 then
-      store ((Ptr.to 6661 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6662 0)
-      store ((Ptr.to 6661 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4537 0)
-      store ((Ptr.to 6661 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6664 0)
-      store (Ptr.to 6663 0) true
-    node.Assert outside through (Ptr.to 6661 0)
+      store ((Ptr.to 6665 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6666 0)
+      store ((Ptr.to 6665 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4541 0)
+      store ((Ptr.to 6665 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6668 0)
+      store (Ptr.to 6667 0) true
+    node.Assert outside through (Ptr.to 6665 0)
     stop (.check "line 549")
   let algorithm_name : Ptr ← alloc size_of_node_Utf8Value -- :550
   let t7 : Ptr ← node.Environment.isolate env
@@ -173,7 +175,7 @@ def crypto.KangarooTwelveTraits.AdditionalConfig (outside : Outside) (through : 
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :553
   std.basic_string_view_char_char_traits.basic_string_view_312 t9 alg
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6665 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6669 0)
   let t11 : Bool ← std.operatorIsIs t9 t10
   if t11 then
     let t12 : Int32 := crypto.KangarooTwelveVariant.KT128 -- :554
@@ -182,19 +184,19 @@ def crypto.KangarooTwelveTraits.AdditionalConfig (outside : Outside) (through : 
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :555
     std.basic_string_view_char_char_traits.basic_string_view_312 t13 alg
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 6666 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 6670 0)
     let t15 : Bool ← std.operatorIsIs t13 t14
     if t15 then
       let t16 : Int32 := crypto.KangarooTwelveVariant.KT256 -- :556
       store (params' +ₚ at_crypto_KangarooTwelveConfig_variant) t16
     else
-      let t17 : Bool ← load Bool (Ptr.to 6669 0) -- :558
+      let t17 : Bool ← load Bool (Ptr.to 6673 0) -- :558
       if !t17 then
-        store ((Ptr.to 6667 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6668 0)
-        store ((Ptr.to 6667 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-        store ((Ptr.to 6667 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6664 0)
-        store (Ptr.to 6669 0) true
-      node.Assert outside through (Ptr.to 6667 0)
+        store ((Ptr.to 6671 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6672 0)
+        store ((Ptr.to 6671 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+        store ((Ptr.to 6671 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6668 0)
+        store (Ptr.to 6673 0) true
+      node.Assert outside through (Ptr.to 6671 0)
       stop (.check "line 558")
   let t18 : Ptr ← alloc size_of_v8_Local_Value -- :562
   outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (cast Int32 (offset' + (cast UInt32 (1 : Int32))))
@@ -208,7 +210,7 @@ def crypto.KangarooTwelveTraits.AdditionalConfig (outside : Outside) (through : 
     let t22 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 customization -- :564
     if (!t22) then
       let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :565
-      std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 5512 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 5516 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t23
       v8.Nothing_3 result -- :566
       node.Utf8Value.end_Utf8Value algorithm_name
@@ -227,8 +229,8 @@ def crypto.KangarooTwelveTraits.AdditionalConfig (outside : Outside) (through : 
 /-- `node::crypto::KangarooTwelveConfig::MemoryInfo`, src/crypto/crypto_turboshake.cc:531 -/
 def crypto.KangarooTwelveConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KangarooTwelveConfig_data) (Ptr.to 1693 0) -- :532
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KangarooTwelveConfig_customization) (Ptr.to 5516 0) -- :533
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KangarooTwelveConfig_data) (Ptr.to 1697 0) -- :532
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KangarooTwelveConfig_customization) (Ptr.to 5520 0) -- :533
 
 /-- `node::crypto::TurboShakeTraits::DeriveBits`, src/crypto/crypto_turboshake.cc:471 -/
 def crypto.TurboShakeTraits.DeriveBits (outside : Outside) (through : Through) (env : Ptr) (params : Ptr) (out : Ptr) (mode : UInt32) (errors' : Ptr) : M Bool := do
@@ -238,16 +240,16 @@ def crypto.TurboShakeTraits.DeriveBits (outside : Outside) (through : Through) (
   let mut errors'2 : Ptr := errors'
   let t1 : UInt32 ← load UInt32 (params +ₚ at_crypto_TurboShakeConfig_output_length) -- :476
   if (!(decide (t1 > (cast UInt32 (0 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 6675 0)
+    let t2 : Bool ← load Bool (Ptr.to 6679 0)
     if !t2 then
-      store ((Ptr.to 6673 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6674 0)
-      store ((Ptr.to 6673 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6656 0)
-      store ((Ptr.to 6673 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6676 0)
-      store (Ptr.to 6675 0) true
-    node.Assert outside through (Ptr.to 6673 0)
+      store ((Ptr.to 6677 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6678 0)
+      store ((Ptr.to 6677 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6660 0)
+      store ((Ptr.to 6677 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6680 0)
+      store (Ptr.to 6679 0) true
+    node.Assert outside through (Ptr.to 6677 0)
     stop (.check "line 476")
   let t3 : UInt32 ← load UInt32 (params +ₚ at_crypto_TurboShakeConfig_output_length) -- :477
-  let t4 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 t3) (Ptr.to 6660 0) (477 : Int32)
+  let t4 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 t3) (Ptr.to 6664 0) (477 : Int32)
   let mut buf : Ptr := t4
   if (buf == Ptr.null) then -- :478
     crypto.CryptoErrorStore.Insert outside through errors'2 crypto.NodeCryptoError.ALLOCATION_FAILED -- :479
@@ -283,22 +285,22 @@ def crypto.TurboShakeTraits.AdditionalConfig.from_451 (outside : Outside) (throu
   let t25 : UInt32 ← outside.v8.v8_Uint32_Value t24
   let mut domain_separation_u32 : UInt32 := t25
   if (!(decide (domain_separation_u32 ≥ (cast UInt32 (1 : Int32))))) then -- :452
-    let t26 : Bool ← load Bool (Ptr.to 6692 0)
+    let t26 : Bool ← load Bool (Ptr.to 6696 0)
     if !t26 then
-      store ((Ptr.to 6689 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6690 0)
-      store ((Ptr.to 6689 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6691 0)
-      store ((Ptr.to 6689 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6680 0)
-      store (Ptr.to 6692 0) true
-    node.Assert outside through (Ptr.to 6689 0)
-    stop (.check "line 452")
-  if (!(decide (domain_separation_u32 ≤ (cast UInt32 (127 : Int32))))) then -- :453
-    let t27 : Bool ← load Bool (Ptr.to 6696 0)
-    if !t27 then
       store ((Ptr.to 6693 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6694 0)
       store ((Ptr.to 6693 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6695 0)
-      store ((Ptr.to 6693 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6680 0)
+      store ((Ptr.to 6693 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6684 0)
       store (Ptr.to 6696 0) true
     node.Assert outside through (Ptr.to 6693 0)
+    stop (.check "line 452")
+  if (!(decide (domain_separation_u32 ≤ (cast UInt32 (127 : Int32))))) then -- :453
+    let t27 : Bool ← load Bool (Ptr.to 6700 0)
+    if !t27 then
+      store ((Ptr.to 6697 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6698 0)
+      store ((Ptr.to 6697 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6699 0)
+      store ((Ptr.to 6697 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6684 0)
+      store (Ptr.to 6700 0) true
+    node.Assert outside through (Ptr.to 6697 0)
     stop (.check "line 453")
   let t28 : UInt8 := (cast UInt8 domain_separation_u32) -- :454
   store (params' +ₚ at_crypto_TurboShakeConfig_domain_separation) t28
@@ -307,13 +309,13 @@ def crypto.TurboShakeTraits.AdditionalConfig.from_451 (outside : Outside) (throu
   let t30 : Ptr ← v8.Local_Value.operatorMinusMore t29
   let t31 : Bool ← outside.v8.v8_Value_IsUint32 t30
   if (!t31) then
-    let t32 : Bool ← load Bool (Ptr.to 6699 0)
+    let t32 : Bool ← load Bool (Ptr.to 6703 0)
     if !t32 then
-      store ((Ptr.to 6697 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6698 0)
-      store ((Ptr.to 6697 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3165 0)
-      store ((Ptr.to 6697 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6680 0)
-      store (Ptr.to 6699 0) true
-    node.Assert outside through (Ptr.to 6697 0)
+      store ((Ptr.to 6701 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6702 0)
+      store ((Ptr.to 6701 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3169 0)
+      store ((Ptr.to 6701 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6684 0)
+      store (Ptr.to 6703 0) true
+    node.Assert outside through (Ptr.to 6701 0)
     stop (.check "line 457")
   let t33 : Ptr ← alloc size_of_v8_Local_Uint32 -- :458
   let t34 : Ptr ← alloc size_of_v8_Local_Value
@@ -330,7 +332,7 @@ def crypto.TurboShakeTraits.AdditionalConfig.from_451 (outside : Outside) (throu
   let t39 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 data' -- :462
   if (!t39) then
     let t40 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :463
-    std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 4541 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 4545 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t40
     v8.Nothing_3 result -- :464
     node.Utf8Value.end_Utf8Value algorithm_name
@@ -364,13 +366,13 @@ def crypto.TurboShakeTraits.AdditionalConfig (outside : Outside) (through : Thro
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 6679 0)
+    let t6 : Bool ← load Bool (Ptr.to 6683 0)
     if !t6 then
-      store ((Ptr.to 6677 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6678 0)
-      store ((Ptr.to 6677 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4537 0)
-      store ((Ptr.to 6677 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6680 0)
-      store (Ptr.to 6679 0) true
-    node.Assert outside through (Ptr.to 6677 0)
+      store ((Ptr.to 6681 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6682 0)
+      store ((Ptr.to 6681 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4541 0)
+      store ((Ptr.to 6681 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6684 0)
+      store (Ptr.to 6683 0) true
+    node.Assert outside through (Ptr.to 6681 0)
     stop (.check "line 437")
   let algorithm_name : Ptr ← alloc size_of_node_Utf8Value -- :438
   let t7 : Ptr ← node.Environment.isolate env
@@ -382,7 +384,7 @@ def crypto.TurboShakeTraits.AdditionalConfig (outside : Outside) (through : Thro
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :441
   std.basic_string_view_char_char_traits.basic_string_view_312 t9 alg
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6681 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6685 0)
   let t11 : Bool ← std.operatorIsIs t9 t10
   if t11 then
     let t12 : Int32 := crypto.TurboShakeVariant.TurboSHAKE128 -- :442
@@ -391,32 +393,32 @@ def crypto.TurboShakeTraits.AdditionalConfig (outside : Outside) (through : Thro
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :443
     std.basic_string_view_char_char_traits.basic_string_view_312 t13 alg
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 6682 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 6686 0)
     let t15 : Bool ← std.operatorIsIs t13 t14
     if t15 then
       let t16 : Int32 := crypto.TurboShakeVariant.TurboSHAKE256 -- :444
       store (params' +ₚ at_crypto_TurboShakeConfig_variant) t16
     else
-      let t17 : Bool ← load Bool (Ptr.to 6685 0) -- :446
+      let t17 : Bool ← load Bool (Ptr.to 6689 0) -- :446
       if !t17 then
-        store ((Ptr.to 6683 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6684 0)
-        store ((Ptr.to 6683 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-        store ((Ptr.to 6683 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6680 0)
-        store (Ptr.to 6685 0) true
-      node.Assert outside through (Ptr.to 6683 0)
+        store ((Ptr.to 6687 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6688 0)
+        store ((Ptr.to 6687 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+        store ((Ptr.to 6687 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6684 0)
+        store (Ptr.to 6689 0) true
+      node.Assert outside through (Ptr.to 6687 0)
       stop (.check "line 446")
   let t18 : Ptr ← alloc size_of_v8_Local_Value -- :450
   outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (cast Int32 (offset' + (cast UInt32 (1 : Int32))))
   let t19 : Ptr ← v8.Local_Value.operatorMinusMore t18
   let t20 : Bool ← outside.v8.v8_Value_IsUint32 t19
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 6688 0)
+    let t21 : Bool ← load Bool (Ptr.to 6692 0)
     if !t21 then
-      store ((Ptr.to 6686 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6687 0)
-      store ((Ptr.to 6686 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4221 0)
-      store ((Ptr.to 6686 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6680 0)
-      store (Ptr.to 6688 0) true
-    node.Assert outside through (Ptr.to 6686 0)
+      store ((Ptr.to 6690 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6691 0)
+      store ((Ptr.to 6690 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4225 0)
+      store ((Ptr.to 6690 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6684 0)
+      store (Ptr.to 6692 0) true
+    node.Assert outside through (Ptr.to 6690 0)
     stop (.check "line 450")
   let from_451 : Unit ← crypto.TurboShakeTraits.AdditionalConfig.from_451 outside through result args mode' offset' params' env algorithm_name -- :451
   return from_451
@@ -424,6 +426,6 @@ def crypto.TurboShakeTraits.AdditionalConfig (outside : Outside) (through : Thro
 /-- `node::crypto::TurboShakeConfig::MemoryInfo`, src/crypto/crypto_turboshake.cc:420 -/
 def crypto.TurboShakeConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_TurboShakeConfig_data) (Ptr.to 1693 0) -- :421
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_TurboShakeConfig_data) (Ptr.to 1697 0) -- :421
 
 end NodeProgram.Gen

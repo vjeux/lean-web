@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
 def function.alloc_func.operatorCall_7 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) : M Bool := do
   let t1 : Bool ← std.invoke_r_7 outside through (this +ₚ at_function_alloc_func___func_7) arg -- :167
@@ -21,33 +23,33 @@ def function.alloc_func.operatorCall_8 (outside : Outside) (through : Through) (
   return t1
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_35 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) (arg' : Ptr) (arg'2 : Ptr) (arg'3 : Ptr) : M Unit := do
-  std.invoke_r_35 outside through (this +ₚ at_function_alloc_func___func_35) arg arg' arg'2 arg'3 -- :167
+def function.alloc_func.operatorCall_36 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) (arg' : Ptr) (arg'2 : Ptr) (arg'3 : Ptr) : M Unit := do
+  std.invoke_r_36 outside through (this +ₚ at_function_alloc_func___func_36) arg arg' arg'2 arg'3 -- :167
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_36 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) (arg' : Ptr) : M Unit := do
-  std.invoke_r_36 outside through result (this +ₚ at_function_alloc_func___func_36) arg arg' -- :167
+def function.alloc_func.operatorCall_37 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) (arg' : Ptr) : M Unit := do
+  std.invoke_r_37 outside through result (this +ₚ at_function_alloc_func___func_37) arg arg' -- :167
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_37 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) : M Unit := do
-  std.invoke_r_37 outside through result (this +ₚ at_function_alloc_func___func_37) arg -- :167
+def function.alloc_func.operatorCall_38 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) : M Unit := do
+  std.invoke_r_38 outside through result (this +ₚ at_function_alloc_func___func_38) arg -- :167
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_43 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  std.invoke_r_43 outside through result (this +ₚ at_function_alloc_func___func_43) -- :167
+def function.alloc_func.operatorCall_44 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  std.invoke_r_44 outside through result (this +ₚ at_function_alloc_func___func_44) -- :167
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_44 (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) : M Unit := do
-  std.invoke_r_44 through result (this +ₚ at_function_alloc_func___func_44) arg -- :167
+def function.alloc_func.operatorCall_45 (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) : M Unit := do
+  std.invoke_r_45 through result (this +ₚ at_function_alloc_func___func_45) arg -- :167
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
-def function.alloc_func.operatorCall_45 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) (arg' : Ptr) : M Unit := do
-  std.invoke_r_45 outside through (this +ₚ at_function_alloc_func___func_45) arg arg' -- :167
+def function.alloc_func.operatorCall_46 (outside : Outside) (through : Through) (this : Ptr) (arg : Ptr) (arg' : Ptr) : M Unit := do
+  std.invoke_r_46 outside through (this +ₚ at_function_alloc_func___func_46) arg arg' -- :167
   return ()
 
 end NodeProgram.Gen

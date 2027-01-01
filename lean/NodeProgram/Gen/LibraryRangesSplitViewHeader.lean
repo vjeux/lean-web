@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::views::__split_view::__fn::operator()`, __ranges/split_view.h:204 -/
 def split_view.fn.operatorCall_204 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Split.of result this a0 a1

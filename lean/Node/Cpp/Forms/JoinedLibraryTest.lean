@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.JoinedLibraryTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- The place of `std::array::__elems_` of <std::pair<int, long>, 2>. -/
 @[simp] abbrev at_std_array_pair_2___elems : Nat := 0
 
@@ -121,7 +123,7 @@ structure Outside where
 structure Through where
 
 /-- The places from 0 on. -/
-def cells_0 : List (Option (Array Byte)) := [
+def cells_0 : List Object := [
   Node.Cpp.text 1 "ab",
   Node.Cpp.text 1 "cde",
   Node.Cpp.text 1 "four",

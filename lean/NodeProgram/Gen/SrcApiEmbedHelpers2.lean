@@ -24,6 +24,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SpinEventLoopInternal`, src/api/embed_helpers.cc:23 :40 -/
 def node.SpinEventLoopInternal.loop_40 (outside : Outside) (through : Through) (env' : Ptr) (platform' : Ptr) (isolate : Ptr) (more₀ : Bool) : M Bool := do
   let mut more : Bool := more₀

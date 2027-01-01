@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::performance::PerformanceState::~PerformanceState`, src/node_perf_common.h:59 -/
 def performance.PerformanceState.end_PerformanceState (outside : Outside) (this : Ptr) : M Unit := do
   node.AliasedBufferBase.end_AliasedBufferBase outside (this +ₚ at_performance_PerformanceState_uv_metrics_bigint) -- :59

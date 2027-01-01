@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 :561 -/
 def node.MaybeStackBuffer_Value_16.AllocateSufficientStorage.loop_561 (outside : Outside) (this : Ptr) (i₀ : UInt64) : M UInt64 := do
   let mut i : UInt64 := i₀
@@ -118,13 +120,13 @@ def node.MaybeStackBuffer_Value_8.AllocateSufficientStorage (outside : Outside) 
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_8.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 2506 0)
+    let t2 : Bool ← load Bool (Ptr.to 2510 0)
     if !t2 then
-      store ((Ptr.to 2505 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
-      store ((Ptr.to 2505 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
-      store ((Ptr.to 2505 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2507 0)
-      store (Ptr.to 2506 0) true
-    node.Assert outside through (Ptr.to 2505 0)
+      store ((Ptr.to 2509 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 2509 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 2509 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2511 0)
+      store (Ptr.to 2510 0) true
+    node.Assert outside through (Ptr.to 2509 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_8.capacity this
@@ -177,13 +179,13 @@ def node.MaybeStackBuffer_Value_128.AllocateSufficientStorage (outside : Outside
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_128.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 4670 0)
+    let t2 : Bool ← load Bool (Ptr.to 4674 0)
     if !t2 then
-      store ((Ptr.to 4669 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
-      store ((Ptr.to 4669 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
-      store ((Ptr.to 4669 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4671 0)
-      store (Ptr.to 4670 0) true
-    node.Assert outside through (Ptr.to 4669 0)
+      store ((Ptr.to 4673 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 4673 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 4673 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4675 0)
+      store (Ptr.to 4674 0) true
+    node.Assert outside through (Ptr.to 4673 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_128.capacity this
@@ -227,6 +229,65 @@ def node.PushItemToVector (outside : Outside) (index : UInt32) (element : Ptr) (
   return Array.CallbackResult.kContinue -- :332
 
 /-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 :561 -/
+def node.MaybeStackBuffer_Value_1024.AllocateSufficientStorage.loop_561 (outside : Outside) (this : Ptr) (i₀ : UInt64) : M UInt64 := do
+  let mut i : UInt64 := i₀
+  for _ in Rounds.mk do -- :561
+    let t7 : UInt64 ← load UInt64 (this +ₚ at_node_MaybeStackBuffer_Value_1024_length)
+    if !(decide (i < t7)) then
+      break
+    let t8 : Ptr ← forward (this +ₚ at_node_MaybeStackBuffer_Value_1024_buf_st) (toInt i) 8 -- :562
+    let t9 : Ptr ← std.optional_LocalVector.operatorStar_812_7 outside (this +ₚ at_node_MaybeStackBuffer_Value_1024_local_vector)
+    let t10 : Ptr ← v8.LocalVector_Value.operatorAt_648 t9 i
+    let t11 : Ptr ← v8.Local_Value.operatorIs_360 t10 t8
+    let t12 : UInt64 := i
+    let t13 : UInt64 := (t12 + (1 : UInt64))
+    i := t13
+  return i
+
+/-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 :558 -/
+def node.MaybeStackBuffer_Value_1024.AllocateSufficientStorage.part_558 (outside : Outside) (this : Ptr) (at_storage : Ptr) : M Unit := do
+  let t5 : Bool ← std.optional_storage_base_LocalVector_0.has_value_7 outside (this +ₚ at_node_MaybeStackBuffer_Value_1024_local_vector) -- :558
+  if (!t5) then
+    let t6 : Ptr ← std.optional_LocalVector.emplace_765_7 outside (this +ₚ at_node_MaybeStackBuffer_Value_1024_local_vector) (this +ₚ at_node_MaybeStackBuffer_Value_1024_isolate) at_storage -- :559
+    let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :561
+    let loop_561 : UInt64 ← node.MaybeStackBuffer_Value_1024.AllocateSufficientStorage.loop_561 outside this i -- :561
+    i := loop_561
+  else
+    let t14 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_7 outside (this +ₚ at_node_MaybeStackBuffer_Value_1024_local_vector) -- :565
+    let t15 : UInt64 ← load UInt64 at_storage
+    v8.LocalVector_Value.resize t14 t15
+  let t16 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_7 outside (this +ₚ at_node_MaybeStackBuffer_Value_1024_local_vector) -- :567
+  let t17 : Ptr ← v8.LocalVector_Value.data_659 t16
+  let t18 : Ptr := t17
+  store (this +ₚ at_node_MaybeStackBuffer_Value_1024_buf) t18
+  let t19 : UInt64 ← load UInt64 at_storage -- :568
+  let t20 : UInt64 := t19
+  store (this +ₚ at_node_MaybeStackBuffer_Value_1024_capacity) t20
+  return ()
+
+/-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 -/
+def node.MaybeStackBuffer_Value_1024.AllocateSufficientStorage (outside : Outside) (through : Through) (this : Ptr) (storage : UInt64) : M Unit := do
+  let at_storage : Ptr ← alloc 8
+  store at_storage storage
+  let t1 : Bool ← node.MaybeStackBuffer_Value_1024.IsInvalidated this -- :556
+  if (!(!t1)) then
+    let t2 : Bool ← load Bool (Ptr.to 9956 0)
+    if !t2 then
+      store ((Ptr.to 9955 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 9955 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 9955 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9957 0)
+      store (Ptr.to 9956 0) true
+    node.Assert outside through (Ptr.to 9955 0)
+    stop (.check "line 556")
+  let t3 : UInt64 ← load UInt64 at_storage -- :557
+  let t4 : UInt64 ← node.MaybeStackBuffer_Value_1024.capacity this
+  if (decide (t3 > t4)) then
+    node.MaybeStackBuffer_Value_1024.AllocateSufficientStorage.part_558 outside this at_storage -- :558
+  let t21 : UInt64 ← load UInt64 at_storage -- :571
+  let t22 : UInt64 := t21
+  store (this +ₚ at_node_MaybeStackBuffer_Value_1024_length) t22
+
+/-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 :561 -/
 def node.MaybeStackBuffer_Value_64.AllocateSufficientStorage.loop_561 (outside : Outside) (this : Ptr) (i₀ : UInt64) : M UInt64 := do
   let mut i : UInt64 := i₀
   for _ in Rounds.mk do -- :561
@@ -234,7 +295,7 @@ def node.MaybeStackBuffer_Value_64.AllocateSufficientStorage.loop_561 (outside :
     if !(decide (i < t7)) then
       break
     let t8 : Ptr ← forward (this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) (toInt i) 8 -- :562
-    let t9 : Ptr ← std.optional_LocalVector.operatorStar_812_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector)
+    let t9 : Ptr ← std.optional_LocalVector.operatorStar_812_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector)
     let t10 : Ptr ← v8.LocalVector_Value.operatorAt_648 t9 i
     let t11 : Ptr ← v8.Local_Value.operatorIs_360 t10 t8
     let t12 : UInt64 := i
@@ -244,17 +305,17 @@ def node.MaybeStackBuffer_Value_64.AllocateSufficientStorage.loop_561 (outside :
 
 /-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 :558 -/
 def node.MaybeStackBuffer_Value_64.AllocateSufficientStorage.part_558 (outside : Outside) (this : Ptr) (at_storage : Ptr) : M Unit := do
-  let t5 : Bool ← std.optional_storage_base_LocalVector_0.has_value_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :558
+  let t5 : Bool ← std.optional_storage_base_LocalVector_0.has_value_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :558
   if (!t5) then
-    let t6 : Ptr ← std.optional_LocalVector.emplace_765_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) (this +ₚ at_node_MaybeStackBuffer_Value_64_isolate) at_storage -- :559
+    let t6 : Ptr ← std.optional_LocalVector.emplace_765_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) (this +ₚ at_node_MaybeStackBuffer_Value_64_isolate) at_storage -- :559
     let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :561
     let loop_561 : UInt64 ← node.MaybeStackBuffer_Value_64.AllocateSufficientStorage.loop_561 outside this i -- :561
     i := loop_561
   else
-    let t14 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :565
+    let t14 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :565
     let t15 : UInt64 ← load UInt64 at_storage
     v8.LocalVector_Value.resize t14 t15
-  let t16 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :567
+  let t16 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :567
   let t17 : Ptr ← v8.LocalVector_Value.data_659 t16
   let t18 : Ptr := t17
   store (this +ₚ at_node_MaybeStackBuffer_Value_64_buf) t18
@@ -269,13 +330,13 @@ def node.MaybeStackBuffer_Value_64.AllocateSufficientStorage (outside : Outside)
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_64.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 12469 0)
+    let t2 : Bool ← load Bool (Ptr.to 12642 0)
     if !t2 then
-      store ((Ptr.to 12468 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
-      store ((Ptr.to 12468 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
-      store ((Ptr.to 12468 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12470 0)
-      store (Ptr.to 12469 0) true
-    node.Assert outside through (Ptr.to 12468 0)
+      store ((Ptr.to 12641 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 12641 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 12641 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12643 0)
+      store (Ptr.to 12642 0) true
+    node.Assert outside through (Ptr.to 12641 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_64.capacity this
@@ -293,7 +354,7 @@ def node.MaybeStackBuffer_Value_256.AllocateSufficientStorage.loop_561 (outside 
     if !(decide (i < t7)) then
       break
     let t8 : Ptr ← forward (this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) (toInt i) 8 -- :562
-    let t9 : Ptr ← std.optional_LocalVector.operatorStar_812_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector)
+    let t9 : Ptr ← std.optional_LocalVector.operatorStar_812_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector)
     let t10 : Ptr ← v8.LocalVector_Value.operatorAt_648 t9 i
     let t11 : Ptr ← v8.Local_Value.operatorIs_360 t10 t8
     let t12 : UInt64 := i
@@ -303,17 +364,17 @@ def node.MaybeStackBuffer_Value_256.AllocateSufficientStorage.loop_561 (outside 
 
 /-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 :558 -/
 def node.MaybeStackBuffer_Value_256.AllocateSufficientStorage.part_558 (outside : Outside) (this : Ptr) (at_storage : Ptr) : M Unit := do
-  let t5 : Bool ← std.optional_storage_base_LocalVector_0.has_value_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :558
+  let t5 : Bool ← std.optional_storage_base_LocalVector_0.has_value_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :558
   if (!t5) then
-    let t6 : Ptr ← std.optional_LocalVector.emplace_765_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) (this +ₚ at_node_MaybeStackBuffer_Value_256_isolate) at_storage -- :559
+    let t6 : Ptr ← std.optional_LocalVector.emplace_765_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) (this +ₚ at_node_MaybeStackBuffer_Value_256_isolate) at_storage -- :559
     let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :561
     let loop_561 : UInt64 ← node.MaybeStackBuffer_Value_256.AllocateSufficientStorage.loop_561 outside this i -- :561
     i := loop_561
   else
-    let t14 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :565
+    let t14 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :565
     let t15 : UInt64 ← load UInt64 at_storage
     v8.LocalVector_Value.resize t14 t15
-  let t16 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :567
+  let t16 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :567
   let t17 : Ptr ← v8.LocalVector_Value.data_659 t16
   let t18 : Ptr := t17
   store (this +ₚ at_node_MaybeStackBuffer_Value_256_buf) t18
@@ -328,13 +389,13 @@ def node.MaybeStackBuffer_Value_256.AllocateSufficientStorage (outside : Outside
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_256.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 12575 0)
+    let t2 : Bool ← load Bool (Ptr.to 12748 0)
     if !t2 then
-      store ((Ptr.to 12574 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
-      store ((Ptr.to 12574 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
-      store ((Ptr.to 12574 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12576 0)
-      store (Ptr.to 12575 0) true
-    node.Assert outside through (Ptr.to 12574 0)
+      store ((Ptr.to 12747 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 12747 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 12747 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12749 0)
+      store (Ptr.to 12748 0) true
+    node.Assert outside through (Ptr.to 12747 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_256.capacity this
@@ -352,7 +413,7 @@ def node.MaybeStackBuffer_Value_32.AllocateSufficientStorage.loop_561 (outside :
     if !(decide (i < t7)) then
       break
     let t8 : Ptr ← forward (this +ₚ at_node_MaybeStackBuffer_Value_32_buf_st) (toInt i) 8 -- :562
-    let t9 : Ptr ← std.optional_LocalVector.operatorStar_812_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector)
+    let t9 : Ptr ← std.optional_LocalVector.operatorStar_812_13 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector)
     let t10 : Ptr ← v8.LocalVector_Value.operatorAt_648 t9 i
     let t11 : Ptr ← v8.Local_Value.operatorIs_360 t10 t8
     let t12 : UInt64 := i
@@ -362,17 +423,17 @@ def node.MaybeStackBuffer_Value_32.AllocateSufficientStorage.loop_561 (outside :
 
 /-- `node::MaybeStackBuffer::AllocateSufficientStorage`, src/util-inl.h:554 :558 -/
 def node.MaybeStackBuffer_Value_32.AllocateSufficientStorage.part_558 (outside : Outside) (this : Ptr) (at_storage : Ptr) : M Unit := do
-  let t5 : Bool ← std.optional_storage_base_LocalVector_0.has_value_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :558
+  let t5 : Bool ← std.optional_storage_base_LocalVector_0.has_value_13 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :558
   if (!t5) then
-    let t6 : Ptr ← std.optional_LocalVector.emplace_765_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) (this +ₚ at_node_MaybeStackBuffer_Value_32_isolate) at_storage -- :559
+    let t6 : Ptr ← std.optional_LocalVector.emplace_765_13 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) (this +ₚ at_node_MaybeStackBuffer_Value_32_isolate) at_storage -- :559
     let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :561
     let loop_561 : UInt64 ← node.MaybeStackBuffer_Value_32.AllocateSufficientStorage.loop_561 outside this i -- :561
     i := loop_561
   else
-    let t14 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :565
+    let t14 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_13 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :565
     let t15 : UInt64 ← load UInt64 at_storage
     v8.LocalVector_Value.resize t14 t15
-  let t16 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :567
+  let t16 : Ptr ← std.optional_LocalVector.operatorMinusMore_802_13 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :567
   let t17 : Ptr ← v8.LocalVector_Value.data_659 t16
   let t18 : Ptr := t17
   store (this +ₚ at_node_MaybeStackBuffer_Value_32_buf) t18
@@ -387,13 +448,13 @@ def node.MaybeStackBuffer_Value_32.AllocateSufficientStorage (outside : Outside)
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_32.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 15465 0)
+    let t2 : Bool ← load Bool (Ptr.to 15631 0)
     if !t2 then
-      store ((Ptr.to 15464 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
-      store ((Ptr.to 15464 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
-      store ((Ptr.to 15464 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15466 0)
-      store (Ptr.to 15465 0) true
-    node.Assert outside through (Ptr.to 15464 0)
+      store ((Ptr.to 15630 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 15630 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 15630 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15632 0)
+      store (Ptr.to 15631 0) true
+    node.Assert outside through (Ptr.to 15630 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_32.capacity this

@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ada::url_pattern_component_result::~url_pattern_component_result`, deps/ada/ada.h:5908 -/
 def ada.url_pattern_component_result.end_url_pattern_component_result (this : Ptr) : M Unit := do
   std.unordered_map.end_unordered_map_37 (this +ₚ at_ada_url_pattern_component_result_groups) -- :5908
@@ -22,7 +24,7 @@ def ada.url_pattern_component_result.end_url_pattern_component_result (this : Pt
 def ada.url_pattern_component_URLPatternRegexProvider.url_pattern_component_5927 (outside : Outside) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   v8.Global_RegExp.Global_532 outside (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_regexp) (unnamed' +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_regexp)
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_pattern) (unnamed' +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_pattern)
-  std.vector_string_allocator.vector_965_23 (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list) (unnamed' +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list)
+  std.vector_string_allocator.vector_965_24 (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list) (unnamed' +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list)
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_exact_match_value) (unnamed' +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_exact_match_value)
   let t1 : Bool ← load Bool (unnamed' +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_has_regexp_groups)
   store (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_has_regexp_groups) t1
@@ -45,7 +47,7 @@ def ada.url_pattern_URLPatternRegexProvider.url_pattern_6072 (outside : Outside)
 /-- `ada::url_pattern_component::~url_pattern_component`, deps/ada/ada.h:5927 -/
 def ada.url_pattern_component_URLPatternRegexProvider.end_url_pattern_component (outside : Outside) (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_exact_match_value) -- :5927
-  std.vector_string_allocator.end_vector_118 (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list)
+  std.vector_string_allocator.end_vector_120 (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_pattern)
   v8.Global_RegExp.end_Global outside (this +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_regexp)
 

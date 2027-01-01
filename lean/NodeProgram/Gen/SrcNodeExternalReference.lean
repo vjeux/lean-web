@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ExternalReferenceRegistry::external_references`, src/node_external_reference.cc:9 -/
 def node.ExternalReferenceRegistry.external_references (this : Ptr) : M Ptr := do
   let t1 : Bool ← load Bool (this +ₚ at_node_ExternalReferenceRegistry_is_finalized) -- :10

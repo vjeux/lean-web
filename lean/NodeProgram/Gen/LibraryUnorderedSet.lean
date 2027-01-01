@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unordered_set::erase`, unordered_set:794 -/
 def std.unordered_set.erase_794_6 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_6 Ptr.null a0 a1) this a0)
@@ -28,7 +30,7 @@ def std.unordered_set.empty (this : Ptr) : M Bool := do
   return (← Std.Table.isEmpty this)
 
 /-- `std::unordered_set::contains`, unordered_set:873 -/
-def std.unordered_set.contains_873_2 (this : Ptr) (a0 : Ptr) : M Bool := do
+def std.unordered_set.contains_873_3 (this : Ptr) (a0 : Ptr) : M Bool := do
   return (← Std.Table.contains (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::~unordered_set`, unordered_set:732 -/
@@ -139,20 +141,36 @@ def std.unordered_set.end_unordered_set_5 (through : Through) (this : Ptr) : M U
 def std.unordered_set.emplace_4 (through : Through) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.emplace (value_type := element_std_unique_ptr_Node_default_delete through) (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to_unique_ptr.operatorCall Ptr.null a0 a1) (make := fun p => discard (std.construct_at_101 through p a0)) result this
 
-/-- `std::unordered_set::~unordered_set`, unordered_set:732 -/
-def std.unordered_set.end_unordered_set_6 (this : Ptr) : M Unit := do
-  Std.Table.finish (value_type := element_std_basic_string_char_char_traits_allocator_72) this
-
 /-- `std::unordered_set::insert`, unordered_set:778 -/
 def std.unordered_set.insert_778_4 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Table.insert (value_type := element_std_basic_string_char_char_traits_allocator_72) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) result this a0
+  Std.Table.insert (value_type := Std.Element.plain 8 "UInt64") (Hash := Std.Hash.whole UInt64) (Pred := fun a0 a1 => do std.equal_to_unsigned_long.operatorCall Ptr.null a0 a1) result this a0
 
-/-- `std::unordered_set::unordered_set`, unordered_set:1043 -/
-def std.unordered_set.unordered_set_1043 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Table.ofRange (value_type := element_std_basic_string_char_char_traits_allocator_72) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) (InputIterator := Std.Range.same (Std.Contiguous.steps 32).places (element_std_basic_string_char_char_traits_allocator_72)) this a0 a1
+/-- `std::unordered_set::contains`, unordered_set:873 -/
+def std.unordered_set.contains_873_2 (this : Ptr) (a0 : Ptr) : M Bool := do
+  return (← Std.Table.contains (Hash := Std.Hash.whole UInt64) (Pred := fun a0 a1 => do std.equal_to_unsigned_long.operatorCall Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
 def std.unordered_set.erase_794_7 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+  return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "UInt64") (Hash := Std.Hash.whole UInt64) (Pred := fun a0 a1 => do std.equal_to_unsigned_long.operatorCall Ptr.null a0 a1) this a0)
+
+/-- `std::unordered_set::~unordered_set`, unordered_set:732 -/
+def std.unordered_set.end_unordered_set_6 (this : Ptr) : M Unit := do
+  Std.Table.finish (value_type := Std.Element.plain 8 "UInt64") this
+
+/-- `std::unordered_set::~unordered_set`, unordered_set:732 -/
+def std.unordered_set.end_unordered_set_7 (this : Ptr) : M Unit := do
+  Std.Table.finish (value_type := element_std_basic_string_char_char_traits_allocator_74) this
+
+/-- `std::unordered_set::insert`, unordered_set:778 -/
+def std.unordered_set.insert_778_5 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Table.insert (value_type := element_std_basic_string_char_char_traits_allocator_74) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) result this a0
+
+/-- `std::unordered_set::unordered_set`, unordered_set:1043 -/
+def std.unordered_set.unordered_set_1043 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Table.ofRange (value_type := element_std_basic_string_char_char_traits_allocator_74) (Hash := Std.Hash.text 1) (Pred := fun a0 a1 => do std.equal_to_string.operatorCall Ptr.null a0 a1) (InputIterator := Std.Range.same (Std.Contiguous.steps 32).places (element_std_basic_string_char_char_traits_allocator_74)) this a0 a1
+
+/-- `std::unordered_set::erase`, unordered_set:794 -/
+def std.unordered_set.erase_794_8 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_9 Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::insert`, unordered_set:771 -/
@@ -160,7 +178,7 @@ def std.unordered_set.insert_771 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit
   Std.Table.insertMoved (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_9 Ptr.null a0 a1) result this a0
 
 /-- `std::unordered_set::insert`, unordered_set:778 -/
-def std.unordered_set.insert_778_5 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_set.insert_778_6 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.insert (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_9 Ptr.null a0 a1) result this a0
 
 /-- `std::unordered_set::emplace`, unordered_set:763 -/
@@ -168,7 +186,7 @@ def std.unordered_set.emplace_5 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr
   Std.Table.emplace (value_type := element_node_CleanupQueue_CleanupHookCallback_6) (Hash := fun a0 => do CleanupHookCallback.Hash.operatorCall Ptr.null a0) (Pred := fun a0 a1 => do CleanupHookCallback.Equal.operatorCall Ptr.null a0 a1) (make := fun p => discard (std.construct_at_39 p a0 a1 a2)) result this
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
-def std.unordered_set.erase_794_8 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+def std.unordered_set.erase_794_9 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := element_node_CleanupQueue_CleanupHookCallback_7) (Hash := fun a0 => do CleanupHookCallback.Hash.operatorCall Ptr.null a0) (Pred := fun a0 a1 => do CleanupHookCallback.Equal.operatorCall Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::emplace`, unordered_set:763 -/
@@ -176,7 +194,7 @@ def std.unordered_set.emplace_6 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr
   Std.Table.emplace (value_type := element_node_CleanupQueue_CleanupHookCallback_7) (Hash := fun a0 => do CleanupHookCallback.Hash.operatorCall Ptr.null a0) (Pred := fun a0 a1 => do CleanupHookCallback.Equal.operatorCall Ptr.null a0 a1) (make := fun p => discard (std.construct_at_39 p a0 a1 a2)) result this
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
-def std.unordered_set.erase_794_9 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+def std.unordered_set.erase_794_10 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_11 Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::insert`, unordered_set:771 -/
@@ -184,7 +202,7 @@ def std.unordered_set.insert_771_2 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Un
   Std.Table.insertMoved (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_11 Ptr.null a0 a1) result this a0
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
-def std.unordered_set.erase_794_10 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+def std.unordered_set.erase_794_11 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := element_node_CleanupQueue_CleanupHookCallback_8) (Hash := fun a0 => do CleanupHookCallback.Hash.operatorCall Ptr.null a0) (Pred := fun a0 a1 => do CleanupHookCallback.Equal.operatorCall Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::emplace`, unordered_set:763 -/
@@ -192,7 +210,7 @@ def std.unordered_set.emplace_7 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr
   Std.Table.emplace (value_type := element_node_CleanupQueue_CleanupHookCallback_8) (Hash := fun a0 => do CleanupHookCallback.Hash.operatorCall Ptr.null a0) (Pred := fun a0 a1 => do CleanupHookCallback.Equal.operatorCall Ptr.null a0 a1) (make := fun p => discard (std.construct_at_39 p a0 a1 a2)) result this
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
-def std.unordered_set.erase_794_11 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+def std.unordered_set.erase_794_12 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_12 Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::insert`, unordered_set:771 -/
@@ -200,11 +218,11 @@ def std.unordered_set.insert_771_3 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Un
   Std.Table.insertMoved (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_12 Ptr.null a0 a1) result this a0
 
 /-- `std::unordered_set::insert`, unordered_set:778 -/
-def std.unordered_set.insert_778_6 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_set.insert_778_7 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.insert (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_13 Ptr.null a0 a1) result this a0
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
-def std.unordered_set.erase_794_12 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+def std.unordered_set.erase_794_13 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_13 Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::insert`, unordered_set:771 -/
@@ -220,23 +238,23 @@ def std.unordered_set.insert_771_4 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Un
   Std.Table.insertMoved (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_14 Ptr.null a0 a1) result this a0
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
-def std.unordered_set.erase_794_13 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+def std.unordered_set.erase_794_14 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_14 Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::erase`, unordered_set:794 -/
-def std.unordered_set.erase_794_14 (this : Ptr) (a0 : Ptr) : M UInt64 := do
+def std.unordered_set.erase_794_15 (this : Ptr) (a0 : Ptr) : M UInt64 := do
   return (← Std.Table.eraseKey (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_15 Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::insert`, unordered_set:778 -/
-def std.unordered_set.insert_778_7 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_set.insert_778_8 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.insert (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_16 Ptr.null a0 a1) result this a0
 
 /-- `std::unordered_set::contains`, unordered_set:873 -/
-def std.unordered_set.contains_873_3 (this : Ptr) (a0 : Ptr) : M Bool := do
+def std.unordered_set.contains_873_4 (this : Ptr) (a0 : Ptr) : M Bool := do
   return (← Std.Table.contains (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_16 Ptr.null a0 a1) this a0)
 
 /-- `std::unordered_set::insert`, unordered_set:778 -/
-def std.unordered_set.insert_778_8 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unordered_set.insert_778_9 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.insert (value_type := Std.Element.plain 8 "Ptr") (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_6 Ptr.null a0 a1) result this a0
 
 end NodeProgram.Gen

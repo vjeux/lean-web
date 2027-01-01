@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KeyGenJob::Initialize`, src/crypto/crypto_keygen.h:90 -/
 def crypto.KeyGenJob_KeyPairGenTraits.Initialize_5 (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env

@@ -15,15 +15,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::PipeWrap::RegisterExternalReferences`, src/pipe_wrap.cc:111 -/
 def node.PipeWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2320) -- :112
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2321) -- :113
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2322) -- :114
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2323) -- :115
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2324) -- :116
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2325) -- :120
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2353) -- :112
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2354) -- :113
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2355) -- :114
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2356) -- :115
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2357) -- :116
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2358) -- :120
 
 /-- `_register_external_reference_pipe_wrap`, src/pipe_wrap.cc:277 -/
 def register_external_reference_pipe_wrap (registry : Ptr) : M Unit := do
@@ -36,7 +38,7 @@ def node.PipeWrap.Connect.part_259 (through : Through) (name : Ptr) (req_wrap : 
   let t37 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name
   let t38 : Ptr ← forward t37 (toInt (0 : Int32)) 1
   let t39 : Int8 ← load Int8 t38
-  store path_type (if ((cast Int32 t39) == (cast Int32 (0 : Int8))) then (Ptr.to 21164 0) else (Ptr.to 667 0))
+  store path_type (if ((cast Int32 t39) == (cast Int32 (0 : Int8))) then (Ptr.to 21328 0) else (Ptr.to 667 0))
   let t41 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name -- :261
   let t42 : Ptr ← forward t41 (toInt (0 : Int32)) 1
   let t43 : Int8 ← load Int8 t42
@@ -50,22 +52,22 @@ def node.PipeWrap.Connect.part_259 (through : Through) (name : Ptr) (req_wrap : 
     t44 := t47
   let t48 : Ptr := t44
   let mut pipe_path : Ptr := t48
-  let t49 : Bool ← load Bool (Ptr.to 21166 0) -- :262
+  let t49 : Bool ← load Bool (Ptr.to 21330 0) -- :262
   if !t49 then
-    std.atomic_long.atomic_241 (Ptr.to 21165 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 21166 0) true
+    std.atomic_long.atomic_241 (Ptr.to 21329 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 21330 0) true
   let mut trace_event_unique_category_group_enabled268 : Ptr := (default : Ptr)
   let t50 : UInt32 ← std.memory_order_seq_cst_47
-  let t51 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 21165 0) t50
+  let t51 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 21329 0) t50
   let t52 : Ptr := (pointerOf (cast UInt64 t51))
   trace_event_unique_category_group_enabled268 := t52
   if (!(trace_event_unique_category_group_enabled268 != Ptr.null)) then
-    let t53 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2870 0)
+    let t53 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2874 0)
     let t54 : Ptr := t53
     trace_event_unique_category_group_enabled268 := t54
     let t55 : UInt64 ← numberOf trace_event_unique_category_group_enabled268
     let t56 : UInt32 ← std.memory_order_seq_cst_47
-    std.atomic_base_long_0.store__57 (Ptr.to 21165 0) (cast Int64 t55) t56
+    std.atomic_base_long_0.store__57 (Ptr.to 21329 0) (cast Int64 t55) t56
   let t57 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled268
   if (isTrue ((cast Int32 t57) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -79,7 +81,7 @@ def node.PipeWrap.Connect.part_259 (through : Through) (name : Ptr) (req_wrap : 
     let t62 : UInt32 ← load UInt32 trace_event_flags
     let t63 : Ptr ← alloc size_of_node_tracing_TraceStringWithCopy
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t63 pipe_path
-    let t64 : UInt64 ← node.tracing.AddTraceEvent_13 through (98 : Int8) trace_event_unique_category_group_enabled268 (Ptr.to 2871 0) t59 t60 t61 t62 (Ptr.to 21167 0) path_type (Ptr.to 21168 0) t63
+    let t64 : UInt64 ← node.tracing.AddTraceEvent_13 through (98 : Int8) trace_event_unique_category_group_enabled268 (Ptr.to 2875 0) t59 t60 t61 t62 (Ptr.to 21331 0) path_type (Ptr.to 21332 0) t63
   return ()
 
 end NodeProgram.Gen

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::v8_utils::BindingData::type_int`, src/node_v8.h:32 -/
 def v8_utils.BindingData.type_int : M UInt8 := do
   return node.EmbedderObjectType.k_v8_binding_data
@@ -24,7 +26,7 @@ def v8_utils.GCProfiler.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::v8_utils::GCProfiler::MemoryInfoName`, src/node_v8.h:60 -/
 def v8_utils.GCProfiler.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18992 0) -- :60
+  return (Ptr.to 19158 0) -- :60
 
 /-- `node::v8_utils::GCProfiler::MemoryInfo`, src/node_v8.h:59 -/
 def v8_utils.GCProfiler.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -32,7 +34,7 @@ def v8_utils.GCProfiler.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
 
 /-- `node::v8_utils::BindingData::MemoryInfoName`, src/node_v8.h:40 -/
 def v8_utils.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :40
+  return (Ptr.to 7587 0) -- :40
 
 /-- `node::v8_utils::BindingData::SelfSize`, src/node_v8.h:39 -/
 def v8_utils.BindingData.SelfSize (this : Ptr) : M UInt64 := do

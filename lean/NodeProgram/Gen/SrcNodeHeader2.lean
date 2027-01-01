@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SnapshotConfig::SnapshotConfig`, src/node.h:673 -/
 def node.SnapshotConfig.SnapshotConfig_673 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_node_SnapshotConfig_flags)
@@ -32,7 +34,7 @@ def node.SnapshotConfig.operatorIs_673 (this : Ptr) (unnamed' : Ptr) : M Ptr := 
 /-- `node::MultiIsolatePlatform::MultiIsolatePlatform`, src/node.h:381 -/
 def node.MultiIsolatePlatform.MultiIsolatePlatform_381 (this : Ptr) : M Unit := do
   v8.Platform.Platform_1224 this
-  store this (Ptr.code 2887)
+  store this (Ptr.code 2926)
 
 /-- `node::SnapshotConfig::SnapshotConfig`, src/node.h:673 -/
 def node.SnapshotConfig.SnapshotConfig_673_2 (this : Ptr) : M Unit := do
@@ -49,7 +51,7 @@ def node.SnapshotConfig.operatorIs_673_2 (this : Ptr) (unnamed' : Ptr) : M Ptr :
 
 /-- `node::MultiIsolatePlatform::~MultiIsolatePlatform`, src/node.h:383 -/
 def node.MultiIsolatePlatform.end_MultiIsolatePlatform (this : Ptr) : M Unit := do
-  store this (Ptr.code 2887)
+  store this (Ptr.code 2926)
   v8.Platform.end_Platform this -- :383
 
 end NodeProgram.Gen

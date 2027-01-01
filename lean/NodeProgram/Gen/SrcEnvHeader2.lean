@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::IsolateData::is_building_snapshot`, src/env.h:162 -/
 def node.IsolateData.is_building_snapshot (this : Ptr) : M Bool := do
   let t1 : Bool ← std.optional_storage_base_SnapshotConfig_0.has_value (this +ₚ at_node_IsolateData_snapshot_config) -- :162

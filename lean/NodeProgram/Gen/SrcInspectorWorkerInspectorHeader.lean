@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::inspector::ParentInspectorHandle::url`, src/inspector/worker_inspector.h:76 -/
 def inspector.ParentInspectorHandle.url (this : Ptr) : M Ptr := do
   return (this +ₚ at_inspector_ParentInspectorHandle_url) -- :76

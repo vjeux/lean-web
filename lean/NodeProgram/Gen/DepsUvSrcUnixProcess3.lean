@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__process_init`, deps/uv/src/unix/process.c:81 -/
 def uv__process_init (outside : Outside) (through : Through) (loop : Ptr) : M Int32 := do
   let mut loop' : Ptr := loop

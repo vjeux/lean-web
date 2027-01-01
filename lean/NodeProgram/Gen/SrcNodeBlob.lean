@@ -26,19 +26,21 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Blob::RegisterExternalReferences`, src/node_blob.cc:603 -/
 def node.Blob.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 819) -- :604
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 820) -- :605
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 821) -- :606
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 822) -- :607
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 823) -- :608
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 824) -- :609
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 825) -- :610
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 826) -- :611
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 827) -- :612
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 828) -- :613
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 852) -- :604
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 853) -- :605
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 854) -- :606
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 855) -- :607
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 856) -- :608
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 857) -- :609
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 858) -- :610
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 859) -- :611
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 860) -- :612
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 861) -- :613
 
 /-- `_register_external_reference_blob`, src/node_blob.cc:621 -/
 def register_external_reference_blob (registry : Ptr) : M Unit := do
@@ -55,43 +57,43 @@ def node.Blob.CreatePerIsolateProperties (outside : Outside) (isolate_data : Ptr
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 10711 0)
-  node.SetMethod outside isolate t2 t4 (Ptr.code 819)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 10888 0)
+  node.SetMethod outside isolate t2 t4 (Ptr.code 852)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :142
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t6 target
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 10712 0)
-  node.SetMethod outside isolate t5 t7 (Ptr.code 822)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 10889 0)
+  node.SetMethod outside isolate t5 t7 (Ptr.code 855)
   let t8 : Ptr ← alloc size_of_v8_Local_Template -- :143
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t9 target
   v8.Local_Template.Local_380 t8 t9
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 10713 0)
-  node.SetMethod outside isolate t8 t10 (Ptr.code 823)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 10890 0)
+  node.SetMethod outside isolate t8 t10 (Ptr.code 856)
   let t11 : Ptr ← alloc size_of_v8_Local_Template -- :144
   let t12 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t12 target
   v8.Local_Template.Local_380 t11 t12
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 10714 0)
-  node.SetMethod outside isolate t11 t13 (Ptr.code 824)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 10891 0)
+  node.SetMethod outside isolate t11 t13 (Ptr.code 857)
   let t14 : Ptr ← alloc size_of_v8_Local_Template -- :145
   let t15 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t15 target
   v8.Local_Template.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 10715 0)
-  node.SetMethod outside isolate t14 t16 (Ptr.code 827)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 10892 0)
+  node.SetMethod outside isolate t14 t16 (Ptr.code 860)
   let t17 : Ptr ← alloc size_of_v8_Local_Template -- :146
   let t18 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t18 target
   v8.Local_Template.Local_380 t17 t18
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 10716 0)
-  node.SetMethod outside isolate t17 t19 (Ptr.code 828)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 10893 0)
+  node.SetMethod outside isolate t17 t19 (Ptr.code 861)
 
 /-- `_register_isolate_blob`, src/node_blob.cc:620 -/
 def register_isolate_blob (outside : Outside) (isolate_data : Ptr) (target : Ptr) : M Unit := do
@@ -116,7 +118,7 @@ def node.BlobBindingData.PrepareForSerialization (this : Ptr) (context : Ptr) (c
 def BlobBindingData.StoredDataObject.StoredDataObject_545 (outside : Outside) (through : Through) (this : Ptr) (blob_ : Ptr) (length_ : UInt64) (type_ : Ptr) : M Unit := do
   let mut length_' : UInt64 := length_
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2749)
+  store this (Ptr.code 2788)
   node.BaseObjectPtrImpl_Blob_0.BaseObjectPtrImpl_214 outside through (this +ₚ at_BlobBindingData_StoredDataObject_blob) blob_
   store (this +ₚ at_BlobBindingData_StoredDataObject_length) length_'
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_BlobBindingData_StoredDataObject_type) type_
@@ -131,7 +133,7 @@ def node.Blob.Blob_296 (outside : Outside) (through : Through) (this : Ptr) (env
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 obj
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2751)
+  store this (Ptr.code 2790)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_node_Blob_data_queue) data_queue
   node.BaseObject.MakeWeak outside through this -- :300
 
@@ -161,13 +163,13 @@ def Blob.Reader.SetWakeup (outside : Outside) (through : Through) (args : Ptr) :
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsFunction t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 10680 0)
+    let t13 : Bool ← load Bool (Ptr.to 10857 0)
     if !t13 then
-      store ((Ptr.to 10678 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10679 0)
-      store ((Ptr.to 10678 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
-      store ((Ptr.to 10678 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10681 0)
-      store (Ptr.to 10680 0) true
-    node.Assert outside through (Ptr.to 10678 0)
+      store ((Ptr.to 10855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10856 0)
+      store ((Ptr.to 10855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7049 0)
+      store ((Ptr.to 10855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10858 0)
+      store (Ptr.to 10857 0) true
+    node.Assert outside through (Ptr.to 10855 0)
     stop (.check "line 424")
   let t14 : Ptr ← load Ptr reader -- :425
   let t15 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args

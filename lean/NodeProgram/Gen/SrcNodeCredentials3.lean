@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::credentials::SafeGetenv`, src/node_credentials.cc:74 -/
 def node.credentials.SafeGetenv_2 (outside : Outside) (through : Through) (key : Ptr) (text : Ptr) (env : Ptr) : M Bool := do
   let mut key' : Ptr := key
@@ -56,7 +58,7 @@ def node.credentials.SafeGetenv_2 (outside : Outside) (through : Through) (key :
   let env_vars : Ptr ← alloc size_of_std_shared_ptr_KVStore -- :87
   std.shared_ptr_Data.shared_ptr_326 env_vars
   if (env' == Ptr.null) then -- :88
-    let t13 : Ptr ← (pure (Ptr.to 12509 0)) -- :89
+    let t13 : Ptr ← (pure (Ptr.to 12682 0)) -- :89
     let t14 : Ptr ← std.shared_ptr_Data.operatorIs_561 through env_vars t13
   else
     let t15 : Ptr ← alloc size_of_std_shared_ptr_KVStore -- :91
@@ -73,13 +75,13 @@ def node.credentials.SafeGetenv_2 (outside : Outside) (through : Through) (key :
     let t20 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 text' t19
   node.TraceEnvVar_2 outside through env' (Ptr.to 40 0) key' -- :101
   let t21 : Bool := has_env -- :103
-  std.optional_string.end_optional_10 value
+  std.optional_string.end_optional_11 value
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
   return t21
 
 /-- `_register_credentials`, src/node_credentials.cc:529 -/
 def register_credentials : M Unit := do
-  node.node_module_register (Ptr.to 12052 0) -- :529
+  node.node_module_register (Ptr.to 12225 0) -- :529
 
 /-- `node::credentials::InitGroups`, src/node_credentials.cc:431 :441 -/
 def node.credentials.InitGroups.from_441 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (arg0 : Ptr) : M Unit := do
@@ -136,7 +138,7 @@ def node.credentials.InitGroups.from_441 (outside : Outside) (through : Through)
   if (isTrue rc) then -- :470
     let t46 : Ptr ← outside.c.errno_location
     let t47 : Int32 ← load Int32 t46
-    node.Environment.ThrowErrnoException outside through env t47 (Ptr.to 12061 0) Ptr.null Ptr.null
+    node.Environment.ThrowErrnoException outside through env t47 (Ptr.to 12234 0) Ptr.null Ptr.null
     node.Utf8Value.end_Utf8Value arg0
     return ()
   let t48 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :472
@@ -172,19 +174,19 @@ def node.credentials.GetTempDir (outside : Outside) (through : Through) (args : 
   store get_env dir
   store (get_env +ₚ 8) env
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :132
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 12147 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 12320 0)
   let t5 : Bool ← credentials.GetTempDir.operatorCall outside through get_env t4
   let mut t8 : Bool := (!t5)
   if t8 then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 12148 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 12321 0)
     let t7 : Bool ← credentials.GetTempDir.operatorCall outside through get_env t6
     t8 := (!t7)
   let t9 : Bool := t8
   let mut t12 : Bool := t9
   if t12 then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12149 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12322 0)
     let t11 : Bool ← credentials.GetTempDir.operatorCall outside through get_env t10
     t12 := (!t11)
   let t13 : Bool := t12
@@ -223,13 +225,13 @@ def node.credentials.SafeGetenv (outside : Outside) (through : Through) (args : 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 12152 0)
+    let t4 : Bool ← load Bool (Ptr.to 12325 0)
     if !t4 then
-      store ((Ptr.to 12150 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12151 0)
-      store ((Ptr.to 12150 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 12150 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12153 0)
-      store (Ptr.to 12152 0) true
-    node.Assert outside through (Ptr.to 12150 0)
+      store ((Ptr.to 12323 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12324 0)
+      store ((Ptr.to 12323 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 12323 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12326 0)
+      store (Ptr.to 12325 0) true
+    node.Assert outside through (Ptr.to 12323 0)
     stop (.check "line 107")
   let t5 : Ptr ← node.Environment.GetCurrent_203 outside args -- :108
   let mut env : Ptr := t5

@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_trace_events`, src/node_trace_events.cc:222 -/
 def register_trace_events : M Unit := do
-  node.node_module_register (Ptr.to 18550 0) -- :222
+  node.node_module_register (Ptr.to 18716 0) -- :222
 
 end NodeProgram.Gen

@@ -15,15 +15,17 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BlobBindingData::~BlobBindingData`, src/node_blob.h:116 -/
 def node.BlobBindingData.end_BlobBindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2748)
+  store this (Ptr.code 2787)
   std.unordered_map.end_unordered_map_16 outside through (this +ₚ at_node_BlobBindingData_data_objects) -- :116
   node.SnapshotableObject.end_SnapshotableObject outside through this
 
 /-- `node::Blob::Reader::~Reader`, src/node_blob.h:76 -/
 def Blob.Reader.end_Reader (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2750)
+  store this (Ptr.code 2789)
   v8.Global_Function.end_Global outside (this +ₚ at_Blob_Reader_wakeup) -- :76
   node.BaseObjectPtrImpl_Blob_0.end_BaseObjectPtrImpl outside through (this +ₚ at_Blob_Reader_strong_ptr)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Blob_Reader_inner)

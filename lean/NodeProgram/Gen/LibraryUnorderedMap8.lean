@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unordered_map::unordered_map`, unordered_map:1690 -/
 def std.unordered_map.unordered_map_1690 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0

@@ -15,10 +15,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SocketAddressBlockList::SocketAddressBlockList`, src/node_sockaddr.cc:432 -/
 def node.SocketAddressBlockList.SocketAddressBlockList_432 (outside : Outside) (through : Through) (this : Ptr) (parent : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2908)
+  store this (Ptr.code 2947)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_node_SocketAddressBlockList_parent) parent
   std.list_string_allocator.list_695 (this +ₚ at_node_SocketAddressBlockList_rules)
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_SocketAddressBlockList_address_rules)

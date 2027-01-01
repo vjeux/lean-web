@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SetupHooks`, src/async_wrap.cc:170 :195 -/
 def node.SetupHooks.from_195 (outside : Outside) (through : Through) (env : Ptr) (fn_obj : Ptr) : M Unit := do
   let v'2 : Ptr ← alloc size_of_v8_Local_Value -- :195
@@ -25,20 +27,20 @@ def node.SetupHooks.from_195 (outside : Outside) (through : Through) (env : Ptr)
   let t33 : Ptr ← alloc size_of_v8_Local_Value
   let t34 : Ptr ← alloc size_of_v8_Local_String
   let t35 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_7 outside through t34 t35 (Ptr.to 1324 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t34 t35 (Ptr.to 1328 0)
   v8.Local_Value.Local_380_3 t33 t34
   outside.v8.v8_Object_Get t30 t31 t32 t33
   v8.MaybeLocal_Value.ToLocalChecked outside v'2 t30
   let t36 : Ptr ← v8.Local_Value.operatorMinusMore v'2
   let t37 : Bool ← outside.v8.v8_Value_IsFunction t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 1327 0)
+    let t38 : Bool ← load Bool (Ptr.to 1331 0)
     if !t38 then
-      store ((Ptr.to 1325 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1326 0)
-      store ((Ptr.to 1325 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1318 0)
-      store ((Ptr.to 1325 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1310 0)
-      store (Ptr.to 1327 0) true
-    node.Assert outside through (Ptr.to 1325 0)
+      store ((Ptr.to 1329 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1330 0)
+      store ((Ptr.to 1329 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1322 0)
+      store ((Ptr.to 1329 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1314 0)
+      store (Ptr.to 1331 0) true
+    node.Assert outside through (Ptr.to 1329 0)
     stop (.check "line 195")
   let t39 : Ptr ← alloc size_of_v8_Local_Function
   v8.Local_Value.As t39 v'2
@@ -51,20 +53,20 @@ def node.SetupHooks.from_195 (outside : Outside) (through : Through) (env : Ptr)
   let t43 : Ptr ← alloc size_of_v8_Local_Value
   let t44 : Ptr ← alloc size_of_v8_Local_String
   let t45 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_16 outside through t44 t45 (Ptr.to 1328 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t44 t45 (Ptr.to 1332 0)
   v8.Local_Value.Local_380_3 t43 t44
   outside.v8.v8_Object_Get t40 t41 t42 t43
   v8.MaybeLocal_Value.ToLocalChecked outside v'3 t40
   let t46 : Ptr ← v8.Local_Value.operatorMinusMore v'3
   let t47 : Bool ← outside.v8.v8_Value_IsFunction t46
   if (!t47) then
-    let t48 : Bool ← load Bool (Ptr.to 1331 0)
+    let t48 : Bool ← load Bool (Ptr.to 1335 0)
     if !t48 then
-      store ((Ptr.to 1329 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1330 0)
-      store ((Ptr.to 1329 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1318 0)
-      store ((Ptr.to 1329 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1310 0)
-      store (Ptr.to 1331 0) true
-    node.Assert outside through (Ptr.to 1329 0)
+      store ((Ptr.to 1333 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1334 0)
+      store ((Ptr.to 1333 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1322 0)
+      store ((Ptr.to 1333 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1314 0)
+      store (Ptr.to 1335 0) true
+    node.Assert outside through (Ptr.to 1333 0)
     stop (.check "line 196")
   let t49 : Ptr ← alloc size_of_v8_Local_Function
   v8.Local_Value.As t49 v'3
@@ -77,20 +79,20 @@ def node.SetupHooks.from_195 (outside : Outside) (through : Through) (env : Ptr)
   let t53 : Ptr ← alloc size_of_v8_Local_Value
   let t54 : Ptr ← alloc size_of_v8_Local_String
   let t55 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_3 outside through t54 t55 (Ptr.to 1332 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t54 t55 (Ptr.to 1336 0)
   v8.Local_Value.Local_380_3 t53 t54
   outside.v8.v8_Object_Get t50 t51 t52 t53
   v8.MaybeLocal_Value.ToLocalChecked outside v'4 t50
   let t56 : Ptr ← v8.Local_Value.operatorMinusMore v'4
   let t57 : Bool ← outside.v8.v8_Value_IsFunction t56
   if (!t57) then
-    let t58 : Bool ← load Bool (Ptr.to 1335 0)
+    let t58 : Bool ← load Bool (Ptr.to 1339 0)
     if !t58 then
-      store ((Ptr.to 1333 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1334 0)
-      store ((Ptr.to 1333 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1318 0)
-      store ((Ptr.to 1333 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1310 0)
-      store (Ptr.to 1335 0) true
-    node.Assert outside through (Ptr.to 1333 0)
+      store ((Ptr.to 1337 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1338 0)
+      store ((Ptr.to 1337 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1322 0)
+      store ((Ptr.to 1337 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1314 0)
+      store (Ptr.to 1339 0) true
+    node.Assert outside through (Ptr.to 1337 0)
     stop (.check "line 197")
   let t59 : Ptr ← alloc size_of_v8_Local_Function
   v8.Local_Value.As t59 v'4
@@ -106,25 +108,25 @@ def node.SetupHooks (outside : Outside) (through : Through) (args : Ptr) : M Uni
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsObject t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 1309 0)
+    let t5 : Bool ← load Bool (Ptr.to 1313 0)
     if !t5 then
-      store ((Ptr.to 1307 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1308 0)
-      store ((Ptr.to 1307 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 1307 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1310 0)
-      store (Ptr.to 1309 0) true
-    node.Assert outside through (Ptr.to 1307 0)
+      store ((Ptr.to 1311 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1312 0)
+      store ((Ptr.to 1311 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 1311 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1314 0)
+      store (Ptr.to 1313 0) true
+    node.Assert outside through (Ptr.to 1311 0)
     stop (.check "line 173")
   let t6 : Ptr ← alloc size_of_v8_Local_Function -- :179
   node.Environment.async_hooks_init_function through t6 env
   let t7 : Bool ← api_internal.IndirectHandleBase.IsEmpty t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 1314 0)
+    let t8 : Bool ← load Bool (Ptr.to 1318 0)
     if !t8 then
-      store ((Ptr.to 1311 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1312 0)
-      store ((Ptr.to 1311 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1313 0)
-      store ((Ptr.to 1311 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1310 0)
-      store (Ptr.to 1314 0) true
-    node.Assert outside through (Ptr.to 1311 0)
+      store ((Ptr.to 1315 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1316 0)
+      store ((Ptr.to 1315 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1317 0)
+      store ((Ptr.to 1315 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1314 0)
+      store (Ptr.to 1318 0) true
+    node.Assert outside through (Ptr.to 1315 0)
     stop (.check "line 179")
   let fn_obj : Ptr ← alloc size_of_v8_Local_Object -- :181
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -138,20 +140,20 @@ def node.SetupHooks (outside : Outside) (through : Through) (args : Ptr) : M Uni
   let t13 : Ptr ← alloc size_of_v8_Local_Value
   let t14 : Ptr ← alloc size_of_v8_Local_String
   let t15 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_6 outside through t14 t15 (Ptr.to 1315 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t14 t15 (Ptr.to 1319 0)
   v8.Local_Value.Local_380_3 t13 t14
   outside.v8.v8_Object_Get t10 t11 t12 t13
   v8.MaybeLocal_Value.ToLocalChecked outside v t10
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore v
   let t17 : Bool ← outside.v8.v8_Value_IsFunction t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 1319 0)
+    let t18 : Bool ← load Bool (Ptr.to 1323 0)
     if !t18 then
-      store ((Ptr.to 1316 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1317 0)
-      store ((Ptr.to 1316 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1318 0)
-      store ((Ptr.to 1316 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1310 0)
-      store (Ptr.to 1319 0) true
-    node.Assert outside through (Ptr.to 1316 0)
+      store ((Ptr.to 1320 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1321 0)
+      store ((Ptr.to 1320 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1322 0)
+      store ((Ptr.to 1320 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1314 0)
+      store (Ptr.to 1323 0) true
+    node.Assert outside through (Ptr.to 1320 0)
     stop (.check "line 193")
   let t19 : Ptr ← alloc size_of_v8_Local_Function
   v8.Local_Value.As t19 v
@@ -164,20 +166,20 @@ def node.SetupHooks (outside : Outside) (through : Through) (args : Ptr) : M Uni
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   let t24 : Ptr ← alloc size_of_v8_Local_String
   let t25 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_2 outside through t24 t25 (Ptr.to 1320 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t24 t25 (Ptr.to 1324 0)
   v8.Local_Value.Local_380_3 t23 t24
   outside.v8.v8_Object_Get t20 t21 t22 t23
   v8.MaybeLocal_Value.ToLocalChecked outside v' t20
   let t26 : Ptr ← v8.Local_Value.operatorMinusMore v'
   let t27 : Bool ← outside.v8.v8_Value_IsFunction t26
   if (!t27) then
-    let t28 : Bool ← load Bool (Ptr.to 1323 0)
+    let t28 : Bool ← load Bool (Ptr.to 1327 0)
     if !t28 then
-      store ((Ptr.to 1321 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1322 0)
-      store ((Ptr.to 1321 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1318 0)
-      store ((Ptr.to 1321 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1310 0)
-      store (Ptr.to 1323 0) true
-    node.Assert outside through (Ptr.to 1321 0)
+      store ((Ptr.to 1325 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1326 0)
+      store ((Ptr.to 1325 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1322 0)
+      store ((Ptr.to 1325 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1314 0)
+      store (Ptr.to 1327 0) true
+    node.Assert outside through (Ptr.to 1325 0)
     stop (.check "line 194")
   let t29 : Ptr ← alloc size_of_v8_Local_Function
   v8.Local_Value.As t29 v'

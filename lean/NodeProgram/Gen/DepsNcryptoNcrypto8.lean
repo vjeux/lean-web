@@ -30,6 +30,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::Digest::Ref`, deps/ncrypto/ncrypto.cc:9012 -/
 def ncrypto.Digest.Ref (outside : Outside) (through : Through) (result : Ptr) (md : Ptr) : M Unit := do
   let mut md' : Ptr := md

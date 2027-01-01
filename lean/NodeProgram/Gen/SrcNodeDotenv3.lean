@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Dotenv::GetDataFromArgs`, src/node_dotenv.cc:21 :35 -/
 def node.Dotenv.GetDataFromArgs.loop_35 (result : Ptr) (args : Ptr) (optional_env_file_flag : Ptr) (find_match : Ptr) (matched_arg : Ptr) : M (Option Unit) := do
   let mut back : Option Unit := none
@@ -36,21 +38,21 @@ def node.Dotenv.GetDataFromArgs.loop_35 (result : Ptr) (args : Ptr) (optional_en
     if !(!t4) then
       break
     let t5 : Ptr ← std.wrap_iter.operatorStar matched_arg -- :36
-    let t6 : Bool ← std_char_char_traits_allocator.operatorIsIs t5 (Ptr.to 11484 0)
+    let t6 : Bool ← std_char_char_traits_allocator.operatorIsIs t5 (Ptr.to 11657 0)
     if t6 then
       back := some () -- :37
       break
     let t7 : Ptr ← std.wrap_iter.operatorMinusMore matched_arg -- :40
     let t8 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3518 t7 (61 : Int8) (cast UInt64 (0 : Int32))
     let mut equal_char_index : UInt64 := t8
-    let t9 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :42
+    let t9 : UInt64 ← load UInt64 (Ptr.to 5677 0) -- :42
     if (equal_char_index != t9) then
       let flag : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :44
       let t10 : Ptr ← std.wrap_iter.operatorMinusMore matched_arg
       std.basic_string_char_char_traits_allocator.substr flag t10 (cast UInt64 (0 : Int32)) equal_char_index
       let file_path : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :45
       let t11 : Ptr ← std.wrap_iter.operatorMinusMore matched_arg
-      let t12 : UInt64 ← load UInt64 (Ptr.to 5673 0)
+      let t12 : UInt64 ← load UInt64 (Ptr.to 5677 0)
       std.basic_string_char_char_traits_allocator.substr file_path t11 (equal_char_index + (cast UInt64 (1 : Int32))) t12
       let env_file_data' : Ptr ← alloc size_of_node_Dotenv_env_file_data -- :47
       std.basic_string_char_char_traits_allocator.basic_string_1022 (env_file_data' +ₚ at_Dotenv_env_file_data_path) file_path
@@ -98,14 +100,14 @@ def node.Dotenv.GetDataFromArgs.loop_35 (result : Ptr) (args : Ptr) (optional_en
 /-- `node::Dotenv::GetDataFromArgs`, src/node_dotenv.cc:21 -/
 def node.Dotenv.GetDataFromArgs (result : Ptr) (args : Ptr) : M Unit := do
   let optional_env_file_flag : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :23
-  std.basic_string_view_char_char_traits.basic_string_view_351 optional_env_file_flag (Ptr.to 12505 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 optional_env_file_flag (Ptr.to 12678 0)
   let find_match : Ptr ← alloc size_of_node_Dotenv_GetDataFromArgs -- :25
   std.vector_env_file_data_allocator.vector_133 result -- :31
   let matched_arg : Ptr ← alloc size_of_std_wrap_iter_12 -- :33
   let t1 : Ptr ← alloc size_of_node_Dotenv_GetDataFromArgs
   Dotenv.GetDataFromArgs.lambda_25 t1 find_match
   let t2 : Ptr ← alloc size_of_std_identity
-  ranges.find_if.operatorCall_57 matched_arg (Ptr.to 12507 0) args t1 t2
+  ranges.find_if.operatorCall_57 matched_arg (Ptr.to 12680 0) args t1 t2
   let loop_35 : (Option Unit) ← node.Dotenv.GetDataFromArgs.loop_35 result args optional_env_file_flag find_match matched_arg -- :35
   if let some answer := loop_35 then
     return answer

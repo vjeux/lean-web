@@ -24,6 +24,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::DHPointer::FindGroup`, deps/ncrypto/ncrypto.cc:2414 -/
 def ncrypto.DHPointer.FindGroup (outside : Outside) (through : Through) (result : Ptr) (name : Ptr) (option : Int32) : M Unit := do
   let mut option' : Int32 := option

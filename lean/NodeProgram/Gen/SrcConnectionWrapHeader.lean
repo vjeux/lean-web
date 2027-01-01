@@ -10,16 +10,18 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ConnectionWrap::~ConnectionWrap`, src/connection_wrap.h:13 -/
 def node.ConnectionWrap_TCPWrap_uv_tcp_s.end_ConnectionWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2511)
-  store (this +ₚ 104) (Ptr.code 2512)
+  store this (Ptr.code 2544)
+  store (this +ₚ 104) (Ptr.code 2545)
   node.LibuvStreamWrap.end_LibuvStreamWrap outside through this -- :13
 
 /-- `node::ConnectionWrap::~ConnectionWrap`, src/connection_wrap.h:13 -/
 def node.ConnectionWrap_PipeWrap_uv_pipe_s.end_ConnectionWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2513)
-  store (this +ₚ 104) (Ptr.code 2514)
+  store this (Ptr.code 2546)
+  store (this +ₚ 104) (Ptr.code 2547)
   node.LibuvStreamWrap.end_LibuvStreamWrap outside through this -- :13
 
 end NodeProgram.Gen

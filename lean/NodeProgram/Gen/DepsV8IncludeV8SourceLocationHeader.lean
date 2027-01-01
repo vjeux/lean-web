@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::SourceLocation::SourceLocation`, deps/v8/include/v8-source-location.h:83 -/
 def v8.SourceLocation.SourceLocation_83 (this : Ptr) (loc : Ptr) : M Unit := do
   std.source_location.source_location_43 (this +ₚ at_v8_SourceLocation_loc) loc

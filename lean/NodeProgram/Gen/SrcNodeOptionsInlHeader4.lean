@@ -20,6 +20,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:135 -/
 def options_parser.OptionsParser_EnvironmentOptions.AddOption_135 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (no_op_tag : Ptr) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
   let at_name : Ptr ← alloc 8
@@ -128,13 +130,13 @@ def options_parser.OptionsParser_EnvironmentOptions.Implies (outside : Outside) 
   std.unordered_map.end__1224 t2 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options)
   let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
   if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 16873 0)
+    let t4 : Bool ← load Bool (Ptr.to 17039 0)
     if !t4 then
-      store ((Ptr.to 16872 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16846 0)
-      store ((Ptr.to 16872 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16838 0)
-      store ((Ptr.to 16872 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16874 0)
-      store (Ptr.to 16873 0) true
-    node.Assert outside through (Ptr.to 16872 0)
+      store ((Ptr.to 17038 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17012 0)
+      store ((Ptr.to 17038 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17004 0)
+      store ((Ptr.to 17038 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17040 0)
+      store (Ptr.to 17039 0) true
+    node.Assert outside through (Ptr.to 17038 0)
     stop (.check "line 187")
   let t5 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :188
   let t6 : UInt32 ← load UInt32 ((t5 +ₚ at_std_pair_string_OptionInfo_second_3) +ₚ at_OptionsParser_OptionInfo_type)
@@ -145,13 +147,13 @@ def options_parser.OptionsParser_EnvironmentOptions.Implies (outside : Outside) 
     t9 := ((cast Int32 t8) == (cast Int32 node.options_parser.kV8Option))
   let t10 : Bool := t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 16876 0)
+    let t11 : Bool ← load Bool (Ptr.to 17042 0)
     if !t11 then
-      store ((Ptr.to 16875 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16850 0)
-      store ((Ptr.to 16875 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16851 0)
-      store ((Ptr.to 16875 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16874 0)
-      store (Ptr.to 16876 0) true
-    node.Assert outside through (Ptr.to 16875 0)
+      store ((Ptr.to 17041 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17016 0)
+      store ((Ptr.to 17041 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17017 0)
+      store ((Ptr.to 17041 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17040 0)
+      store (Ptr.to 17042 0) true
+    node.Assert outside through (Ptr.to 17041 0)
     stop (.check "line 188")
   let t12 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_25 -- :189
   let t13 : Ptr ← alloc size_of_node_options_parser_OptionsParser_Implication
@@ -322,13 +324,13 @@ def options_parser.OptionsParser_DebugOptions.Implies (outside : Outside) (throu
   std.unordered_map.end__1224 t2 (this +ₚ at_options_parser_OptionsParser_DebugOptions_options)
   let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
   if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 16881 0)
+    let t4 : Bool ← load Bool (Ptr.to 17047 0)
     if !t4 then
-      store ((Ptr.to 16880 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16846 0)
-      store ((Ptr.to 16880 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16838 0)
-      store ((Ptr.to 16880 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16882 0)
-      store (Ptr.to 16881 0) true
-    node.Assert outside through (Ptr.to 16880 0)
+      store ((Ptr.to 17046 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17012 0)
+      store ((Ptr.to 17046 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17004 0)
+      store ((Ptr.to 17046 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17048 0)
+      store (Ptr.to 17047 0) true
+    node.Assert outside through (Ptr.to 17046 0)
     stop (.check "line 187")
   let t5 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :188
   let t6 : UInt32 ← load UInt32 ((t5 +ₚ at_std_pair_string_OptionInfo_second_4) +ₚ at_OptionsParser_OptionInfo_type)
@@ -339,13 +341,13 @@ def options_parser.OptionsParser_DebugOptions.Implies (outside : Outside) (throu
     t9 := ((cast Int32 t8) == (cast Int32 node.options_parser.kV8Option))
   let t10 : Bool := t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 16884 0)
+    let t11 : Bool ← load Bool (Ptr.to 17050 0)
     if !t11 then
-      store ((Ptr.to 16883 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16850 0)
-      store ((Ptr.to 16883 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16851 0)
-      store ((Ptr.to 16883 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16882 0)
-      store (Ptr.to 16884 0) true
-    node.Assert outside through (Ptr.to 16883 0)
+      store ((Ptr.to 17049 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17016 0)
+      store ((Ptr.to 17049 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17017 0)
+      store ((Ptr.to 17049 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17048 0)
+      store (Ptr.to 17050 0) true
+    node.Assert outside through (Ptr.to 17049 0)
     stop (.check "line 188")
   let t12 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_28 -- :189
   let t13 : Ptr ← alloc size_of_node_options_parser_OptionsParser_Implication
@@ -403,21 +405,21 @@ def options_parser.OptionsParser_EnvironmentOptions.Insert.loop_273 (through : T
 
 /-- `node::options_parser::OptionsParser::Insert`, src/node_options-inl.h:264 -/
 def options_parser.OptionsParser_EnvironmentOptions.Insert (through : Through) (this : Ptr) (child_options_parser : Ptr) (get_child : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11 -- :267
-  std.begin_66 t1 (child_options_parser +ₚ at_options_parser_OptionsParser_DebugOptions_aliases)
-  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
-  std.end__66 t2 (child_options_parser +ₚ at_options_parser_OptionsParser_DebugOptions_aliases)
+  let t1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_12 -- :267
+  std.begin_68 t1 (child_options_parser +ₚ at_options_parser_OptionsParser_DebugOptions_aliases)
+  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_12
+  std.end__68 t2 (child_options_parser +ₚ at_options_parser_OptionsParser_DebugOptions_aliases)
   std.unordered_map.insert_1733 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_aliases) t1 t2
   let range3 : Ptr := (child_options_parser +ₚ at_options_parser_OptionsParser_DebugOptions_options) -- :270
-  let begin0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_17
+  let begin0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_18
   std.unordered_map.begin_1225 begin0 range3
-  let end0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_17
+  let end0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_18
   std.unordered_map.end__1226 end0 range3
   options_parser.OptionsParser_EnvironmentOptions.Insert.loop_270 through this get_child begin0 end0 -- :270
   let range3' : Ptr := (child_options_parser +ₚ at_options_parser_OptionsParser_DebugOptions_implications) -- :273
-  let begin0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_9
+  let begin0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_10
   std.unordered_multimap.begin_2034 begin0' range3'
-  let end0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_9
+  let end0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_10
   std.unordered_multimap.end__2035 end0' range3'
   options_parser.OptionsParser_EnvironmentOptions.Insert.loop_273 through this get_child begin0' end0' -- :273
 

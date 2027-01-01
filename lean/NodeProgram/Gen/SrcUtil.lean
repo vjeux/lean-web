@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::GetProcessTitle`, src/util.cc:196 :199 -/
 def node.GetProcessTitle.loop_199 (outside : Outside) (result : Ptr) (default_title' : Ptr) (buf : Ptr) : M (Option Unit) := do
   let mut back : Option Unit := none
@@ -53,13 +55,20 @@ def node.GetProcessTitle (outside : Outside) (result : Ptr) (default_title : Ptr
 
 /-- `node::LowMemoryNotification`, src/util.cc:187 -/
 def node.LowMemoryNotification (outside : Outside) : M Unit := do
-  let t1 : Ptr ← (pure (Ptr.to 10311 0)) -- :188
+  let t1 : Ptr ← (pure (Ptr.to 10488 0)) -- :188
   let t2 : Bool ← load Bool t1
   if t2 then
     let t3 : Ptr ← outside.v8.v8_Isolate_TryGetCurrent -- :189
     let mut isolate : Ptr := t3
     if (isolate != Ptr.null) then -- :190
       outside.v8.v8_Isolate_LowMemoryNotification isolate -- :191
+
+/-- `node::DiagnosticFilename::LocalTime`, src/util.cc:236 -/
+def node.DiagnosticFilename.LocalTime (outside : Outside) (tm_struct : Ptr) : M Unit := do
+  let mut tm_struct' : Ptr := tm_struct
+  let time_val : Ptr ← alloc size_of_timeval -- :240
+  let t1 : Int32 ← outside.c.gettimeofday time_val Ptr.null -- :241
+  let t2 : Ptr ← outside.c.localtime_r (time_val +ₚ at_timeval_tv_sec) tm_struct' -- :242
 
 /-- `node::AdoptIntoBackingStore`, src/util.cc:681 -/
 def node.AdoptIntoBackingStore (outside : Outside) (result : Ptr) (isolate : Ptr) (data' : Ptr) (byte_length : UInt64) (deleter : Ptr) (deleter_data : Ptr) : M Unit := do
@@ -70,13 +79,6 @@ def node.AdoptIntoBackingStore (outside : Outside) (result : Ptr) (isolate : Ptr
   let mut deleter_data' : Ptr := deleter_data
   outside.v8.v8_ArrayBuffer_NewBackingStore_2 result data'2 byte_length' deleter' deleter_data' -- :697
   return ()
-
-/-- `node::DiagnosticFilename::LocalTime`, src/util.cc:236 -/
-def node.DiagnosticFilename.LocalTime (outside : Outside) (tm_struct : Ptr) : M Unit := do
-  let mut tm_struct' : Ptr := tm_struct
-  let time_val : Ptr ← alloc size_of_timeval -- :240
-  let t1 : Int32 ← outside.c.gettimeofday time_val Ptr.null -- :241
-  let t2 : Ptr ← outside.c.localtime_r (time_val +ₚ at_timeval_tv_sec) tm_struct' -- :242
 
 /-- `kMaximumAccessMode`, src/util.cc:71 -/
 def k.kMaximumAccessMode : M Int32 := do

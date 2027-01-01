@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_HMACCtxPointer.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
@@ -54,8 +56,8 @@ def std.unique_ptr_Agent_Deleter.reset (outside : Outside) (through : Through) (
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do Agent.Deleter.operatorCall outside through f a0)⟩) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_155 (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_360 through p a0) result
+def std.make_unique_159 (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_368 through p a0) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_ResponseData.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -134,7 +136,7 @@ def std.default_delete_ScannedDirectory.operatorCall (this : Ptr) (ptr : Ptr) : 
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_153 (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_156 (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_ScannedDirectory.operatorCall f a0)⟩) this
 
 /-- `std::unique_ptr::operator=`, __memory/unique_ptr.h:239 -/
@@ -146,12 +148,12 @@ def std.unique_ptr.unique_ptr_221_19 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_ScannedDirectory.operatorCall f a0)⟩) (up := 0) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_98 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_fs_unnamed_ScannedDirectory) (make := fun p => Std.made_212 p a0) result
+def std.make_unique_102 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_fs_unnamed_ScannedDirectory) (make := fun p => Std.made_220 p a0) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_97 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_fs_unnamed_ScannedDirectory) (make := fun p => Std.made_211 p a0) result
+def std.make_unique_101 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_fs_unnamed_ScannedDirectory) (make := fun p => Std.made_219 p a0) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_PerformanceEntry.operatorCall_2 (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -162,7 +164,7 @@ def std.default_delete_PerformanceEntry.operatorCall_2 (this : Ptr) (ptr : Ptr) 
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_157 (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_160 (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_PerformanceEntry.operatorCall_2 f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:221 -/
@@ -178,7 +180,7 @@ def std.default_delete_PerformanceEntry.operatorCall (this : Ptr) (ptr : Ptr) : 
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_156 (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_159 (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_PerformanceEntry.operatorCall f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:221 -/
@@ -186,8 +188,8 @@ def std.unique_ptr.unique_ptr_221_20 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_PerformanceEntry.operatorCall f a0)⟩) (up := 0) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_104 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_NgRcBufPointer_External) (make := fun p => Std.made_220 outside through p a0) result
+def std.make_unique_108 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_NgRcBufPointer_External) (make := fun p => Std.made_228 outside through p a0) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_PerformanceEntry.operatorCall_3 (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -202,16 +204,16 @@ def std.unique_ptr.unique_ptr_221_25 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_PerformanceEntry.operatorCall_3 f a0)⟩) (up := 0) this a0
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_177 (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_180 (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_PerformanceEntry.operatorCall_3 f a0)⟩) this
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_122 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_WorkerThreadsTaskRunner_DelayedTaskScheduler_ScheduleTask) (make := fun p => Std.made_295 through p a0 a1 a2) result
+def std.make_unique_126 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_WorkerThreadsTaskRunner_DelayedTaskScheduler_ScheduleTask) (make := fun p => Std.made_303 through p a0 a1 a2) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_131 (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_JSONOutputStream) (make := fun p => Std.made_332 p) result
+def std.make_unique_135 (result : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_JSONOutputStream) (make := fun p => Std.made_340 p) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_BaseObjectPtrImpl.operatorCall (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -222,7 +224,7 @@ def std.default_delete_BaseObjectPtrImpl.operatorCall (outside : Outside) (throu
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_199 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_202 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_BaseObjectPtrImpl.operatorCall outside through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:221 -/
@@ -230,8 +232,8 @@ def std.unique_ptr.unique_ptr_221_33 (outside : Outside) (through : Through) (th
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_BaseObjectPtrImpl.operatorCall outside through f a0)⟩) (up := 0) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_133 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0) (make := fun p => Std.made_334 p a0) result
+def std.make_unique_137 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0) (make := fun p => Std.made_342 p a0) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_BaseObjectPtrImpl.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -242,7 +244,7 @@ def std.default_delete_BaseObjectPtrImpl.operatorCall_2 (outside : Outside) (thr
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_201 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_204 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_BaseObjectPtrImpl.operatorCall_2 outside through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:221 -/
@@ -250,24 +252,24 @@ def std.unique_ptr.unique_ptr_221_34 (outside : Outside) (through : Through) (th
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_BaseObjectPtrImpl.operatorCall_2 outside through f a0)⟩) (up := 0) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_135 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_BaseObjectPtrImpl_19) (make := fun p => Std.made_336 p a0) result
+def std.make_unique_139 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_BaseObjectPtrImpl_19) (make := fun p => Std.made_344 p a0) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_136 (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_JSONOutputStream) (make := fun p => Std.made_337 p) result
+def std.make_unique_140 (result : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_JSONOutputStream) (make := fun p => Std.made_345 p) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_158 (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_363 through p a0) result
+def std.make_unique_162 (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_371 through p a0) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_157 (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_362 through p a0) result
+def std.make_unique_161 (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_370 through p a0) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_156 (through : Through) (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_361 through p) result
+def std.make_unique_160 (through : Through) (result : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_permission_FSPermission_RadixTree_Node) (make := fun p => Std.made_369 through p) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_SyncProcessStdioPipe.operatorCall (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -286,7 +288,7 @@ def std.unique_ptr.operatorIs_239_37 (outside : Outside) (through : Through) (th
   return (← Std.Owner.assign (Dp := ⟨0, (fun f a0 => do std.default_delete_SyncProcessStdioPipe.operatorCall outside through f a0)⟩) (up := 0) this a0)
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_225 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_228 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_SyncProcessStdioPipe.operatorCall outside through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/

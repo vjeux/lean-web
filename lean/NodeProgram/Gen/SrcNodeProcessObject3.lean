@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::PatchProcessObject`, src/node_process_object.cc:160 :188 -/
 def node.PatchProcessObject.from_188 (outside : Outside) (through : Through) (isolate : Ptr) (context : Ptr) (env : Ptr) (process' : Ptr) (val : Ptr) : M Unit := do
   let t32 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :188
@@ -42,7 +44,7 @@ def node.PatchProcessObject.from_188 (outside : Outside) (through : Through) (is
     v8.Local_Context.Local_360 t38 context
     let t39 : Ptr ← alloc size_of_v8_Local_Value
     let t40 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_15 outside through t40 isolate (Ptr.to 17362 0)
+    node.FIXED_ONE_BYTE_STRING_15 outside through t40 isolate (Ptr.to 17528 0)
     v8.Local_Value.Local_380_3 t39 t40
     let t41 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t41 val
@@ -58,7 +60,7 @@ def node.PatchProcessObject.from_188 (outside : Outside) (through : Through) (is
   v8.Local_Context.Local_360 t47 context
   let t48 : Ptr ← alloc size_of_v8_Local_Name
   let t49 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_34 outside through t49 isolate (Ptr.to 8359 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through t49 isolate (Ptr.to 8363 0)
   v8.Local_Name.Local_380 t48 t49
   let t50 : Ptr ← alloc size_of_v8_Local_Value
   let t51 : Ptr ← alloc size_of_v8_Local_Integer
@@ -73,12 +75,12 @@ def node.PatchProcessObject.from_188 (outside : Outside) (through : Through) (is
   v8.Local_Context.Local_360 t55 context
   let t56 : Ptr ← alloc size_of_v8_Local_Name
   let t57 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t57 isolate (Ptr.to 17363 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t57 isolate (Ptr.to 17529 0)
   v8.Local_Name.Local_380 t56 t57
   let t58 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t58
   v8.Local_Value.Local_371 t58
-  outside.v8.v8_Object_SetNativeDataProperty t53 t54 t55 t56 (Ptr.code 1660) Ptr.null t58 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Object_SetNativeDataProperty t53 t54 t55 t56 (Ptr.code 1693) Ptr.null t58 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
   let t59 : Bool ← v8.Maybe_bool.IsJust t53
   if (!t59) then
     return () -- :206
@@ -98,7 +100,7 @@ def node.PatchProcessObject.from_188 (outside : Outside) (through : Through) (is
     v8.Local_Context.Local_360 t67 context
     let t68 : Ptr ← alloc size_of_v8_Local_Value
     let t69 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_15 outside through t69 isolate (Ptr.to 17364 0)
+    node.FIXED_ONE_BYTE_STRING_15 outside through t69 isolate (Ptr.to 17530 0)
     v8.Local_Value.Local_380_3 t68 t69
     let t70 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t70 val
@@ -126,13 +128,13 @@ def node.PatchProcessObject (outside : Outside) (through : Through) (args : Ptr)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsObject t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 17354 0)
+    let t7 : Bool ← load Bool (Ptr.to 17520 0)
     if !t7 then
-      store ((Ptr.to 17352 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17353 0)
-      store ((Ptr.to 17352 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 17352 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17355 0)
-      store (Ptr.to 17354 0) true
-    node.Assert outside through (Ptr.to 17352 0)
+      store ((Ptr.to 17518 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17519 0)
+      store ((Ptr.to 17518 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 17518 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17520 0) true
+    node.Assert outside through (Ptr.to 17518 0)
     stop (.check "line 164")
   let process' : Ptr ← alloc size_of_v8_Local_Object -- :165
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -144,22 +146,22 @@ def node.PatchProcessObject (outside : Outside) (through : Through) (args : Ptr)
   v8.Local_Context.Local_360 t11 context
   let t12 : Ptr ← alloc size_of_v8_Local_Name
   let t13 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t13 isolate (Ptr.to 17356 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t13 isolate (Ptr.to 17522 0)
   v8.Local_Name.Local_380 t12 t13
   let t14 : Bool ← node.Environment.owns_process_state env
   let t16 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t16
   v8.Local_Value.Local_371 t16
-  outside.v8.v8_Object_SetNativeDataProperty t9 t10 t11 t12 (Ptr.code 1664) (if t14 then (Ptr.code 1663) else Ptr.null) t16 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Object_SetNativeDataProperty t9 t10 t11 t12 (Ptr.code 1697) (if t14 then (Ptr.code 1696) else Ptr.null) t16 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
   let t17 : Bool ← v8.Maybe_bool.FromJust_99 outside t9
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 17360 0)
+    let t18 : Bool ← load Bool (Ptr.to 17526 0)
     if !t18 then
-      store ((Ptr.to 17357 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17358 0)
-      store ((Ptr.to 17357 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17359 0)
-      store ((Ptr.to 17357 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17355 0)
-      store (Ptr.to 17360 0) true
-    node.Assert outside through (Ptr.to 17357 0)
+      store ((Ptr.to 17523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17524 0)
+      store ((Ptr.to 17523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17525 0)
+      store ((Ptr.to 17523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17526 0) true
+    node.Assert outside through (Ptr.to 17523 0)
     stop (.check "line 168")
   let val : Ptr ← alloc size_of_v8_Local_Value -- :180
   v8.Local_Value.Local_371 val
@@ -177,7 +179,7 @@ def node.PatchProcessObject (outside : Outside) (through : Through) (args : Ptr)
     v8.Local_Context.Local_360 t25 context
     let t26 : Ptr ← alloc size_of_v8_Local_Value
     let t27 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_6 outside through t27 isolate (Ptr.to 17361 0)
+    node.FIXED_ONE_BYTE_STRING_6 outside through t27 isolate (Ptr.to 17527 0)
     v8.Local_Value.Local_380_3 t26 t27
     let t28 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t28 val
@@ -205,7 +207,7 @@ def node.DebugPortSetter (outside : Outside) (through : Through) (property' : Pt
   let mut port : Int32 := t6
   if (((port != (0 : Int32)) && (decide (port < (1024 : Int32)))) || (decide (port > (65535 : Int32)))) then -- :64
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :65
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 17372 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 17538 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t7
     return ()
   let host_port : Ptr ← alloc size_of_node_ExclusiveAccess_Scoped -- :70

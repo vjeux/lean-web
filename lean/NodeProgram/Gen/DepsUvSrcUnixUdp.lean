@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__udp_close`, deps/uv/src/unix/udp.c:59 :61 -/
 def uv__udp_close.loop_61 (handle' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :61

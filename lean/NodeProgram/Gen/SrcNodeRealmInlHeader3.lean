@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Realm::GetBindingData`, src/node_realm-inl.h:83 -/
 def node.Realm.GetBindingData_83 (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : UInt8 ← diagnostics_channel.BindingData.binding_type_int -- :84

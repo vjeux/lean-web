@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::path::iterator::operator++`, __filesystem/path_iterator.h:59 -/
 def path.iterator.operatorPlusPlus_59 (this : Ptr) : M Ptr := do
   return (← Std.PathOf.next this)

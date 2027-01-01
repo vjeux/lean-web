@@ -2,6 +2,7 @@
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel2
+import NodeProgram.Gen.SrcInspectorProfiler
 import NodeProgram.Gen.SrcAsyncWrap2
 import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcNodeBuiltins
@@ -17,6 +18,7 @@ import NodeProgram.Gen.SrcCryptoCryptoTls2
 import NodeProgram.Gen.SrcEncodingBinding2
 import NodeProgram.Gen.SrcNodeLocks2
 import NodeProgram.Gen.SrcFsEventWrap2
+import NodeProgram.Gen.SrcInspectorJsApi2
 import NodeProgram.Gen.SrcInternalOnlyV82
 import NodeProgram.Gen.SrcJsStream
 import NodeProgram.Gen.SrcNodeWatchdog2
@@ -38,7 +40,7 @@ import NodeProgram.Gen.SrcNodeSea3
 import NodeProgram.Gen.SrcNodeSerdes2
 import NodeProgram.Gen.SrcSignalWrap2
 import NodeProgram.Gen.SrcSpawnSync2
-import NodeProgram.Gen.SrcNodeSqlite2
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcStreamPipe2
 import NodeProgram.Gen.SrcStringDecoder2
 import NodeProgram.Gen.SrcNodeSymbols
@@ -77,8 +79,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::binding::RegisterBuiltinBindings`, src/node_binding.cc:1105 -/
-def node.binding.RegisterBuiltinBindings (outside : Outside) : M Unit := do
+def node.binding.RegisterBuiltinBindings : M Unit := do
   register_async_context_frame -- :1107
   register_async_wrap
   register_blob
@@ -100,7 +104,7 @@ def node.binding.RegisterBuiltinBindings (outside : Outside) : M Unit := do
   register_heap_utils
   register_http2
   register_http_parser
-  outside.inspector.register_inspector
+  register_inspector
   register_internal_only_v8
   register_ipc_serdes
   register_js_stream
@@ -145,7 +149,7 @@ def node.binding.RegisterBuiltinBindings (outside : Outside) : M Unit := do
   register_crypto
   register_tls_wrap
   register_icu
-  outside.inspector.register_profiler
+  register_profiler
   register_sqlite
   register_webstorage
   register_ffi

@@ -42,6 +42,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::process::BindingData::BindingData`, src/node_process_methods.cc:655 -/
 def process.BindingData.BindingData_655 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (object : Ptr) (info : Ptr) : M Unit := do
   let mut realm' : Ptr := realm
@@ -50,7 +52,7 @@ def process.BindingData.BindingData_655 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt8 ← process.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2894)
+  store this (Ptr.code 2933)
   let t3 : Ptr ← node.Realm.isolate realm'
   let t4 : UInt64 ← process.BindingData.kHrTimeBufferLength
   node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 outside through (this +ₚ at_process_BindingData_hrtime_buffer) t3 t4 (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_BindingData_InternalFieldInfo_hrtime_buffer))
@@ -66,7 +68,7 @@ def process.BindingData.BindingData_655 (outside : Outside) (through : Through) 
     v8.Local_Context.Local_360 t9 context
     let t10 : Ptr ← alloc size_of_v8_Local_Value
     let t11 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_14 outside through t11 isolate (Ptr.to 17258 0)
+    node.FIXED_ONE_BYTE_STRING_14 outside through t11 isolate (Ptr.to 17424 0)
     v8.Local_Value.Local_380_3 t10 t11
     let t12 : Ptr ← alloc size_of_v8_Local_Value
     let t13 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -99,39 +101,39 @@ def node.Execve (outside : Outside) (through : Through) (args : Ptr) : M Unit :=
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 17267 0)
+    let t6 : Bool ← load Bool (Ptr.to 17433 0)
     if !t6 then
-      store ((Ptr.to 17265 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17266 0)
-      store ((Ptr.to 17265 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 17265 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17268 0)
-      store (Ptr.to 17267 0) true
-    node.Assert outside through (Ptr.to 17265 0)
+      store ((Ptr.to 17431 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17432 0)
+      store ((Ptr.to 17431 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 17431 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17434 0)
+      store (Ptr.to 17433 0) true
+    node.Assert outside through (Ptr.to 17431 0)
     stop (.check "line 537")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :538
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (1 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsArray t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 17271 0)
+    let t10 : Bool ← load Bool (Ptr.to 17437 0)
     if !t10 then
-      store ((Ptr.to 17269 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17270 0)
-      store ((Ptr.to 17269 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13258 0)
-      store ((Ptr.to 17269 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17268 0)
-      store (Ptr.to 17271 0) true
-    node.Assert outside through (Ptr.to 17269 0)
+      store ((Ptr.to 17435 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17436 0)
+      store ((Ptr.to 17435 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13424 0)
+      store ((Ptr.to 17435 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17434 0)
+      store (Ptr.to 17437 0) true
+    node.Assert outside through (Ptr.to 17435 0)
     stop (.check "line 538")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :539
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (2 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsArray t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 17274 0)
+    let t14 : Bool ← load Bool (Ptr.to 17440 0)
     if !t14 then
-      store ((Ptr.to 17272 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17273 0)
-      store ((Ptr.to 17272 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10227 0)
-      store ((Ptr.to 17272 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17268 0)
-      store (Ptr.to 17274 0) true
-    node.Assert outside through (Ptr.to 17272 0)
+      store ((Ptr.to 17438 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17439 0)
+      store ((Ptr.to 17438 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10405 0)
+      store ((Ptr.to 17438 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17434 0)
+      store (Ptr.to 17440 0) true
+    node.Assert outside through (Ptr.to 17438 0)
     stop (.check "line 539")
   let argv_array : Ptr ← alloc size_of_v8_Local_Array -- :541
   let t15 : Ptr ← alloc size_of_v8_Local_Value
@@ -264,36 +266,36 @@ def node.Chdir (outside : Outside) (through : Through) (args : Ptr) : M Unit := 
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.owns_process_state env -- :85
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 17330 0)
+    let t3 : Bool ← load Bool (Ptr.to 17496 0)
     if !t3 then
-      store ((Ptr.to 17328 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17329 0)
-      store ((Ptr.to 17328 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6943 0)
-      store ((Ptr.to 17328 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17331 0)
-      store (Ptr.to 17330 0) true
-    node.Assert outside through (Ptr.to 17328 0)
+      store ((Ptr.to 17494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17495 0)
+      store ((Ptr.to 17494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
+      store ((Ptr.to 17494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17497 0)
+      store (Ptr.to 17496 0) true
+    node.Assert outside through (Ptr.to 17494 0)
     stop (.check "line 85")
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :87
   if (!(t4 == (1 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 17334 0)
+    let t5 : Bool ← load Bool (Ptr.to 17500 0)
     if !t5 then
-      store ((Ptr.to 17332 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17333 0)
-      store ((Ptr.to 17332 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 17332 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17331 0)
-      store (Ptr.to 17334 0) true
-    node.Assert outside through (Ptr.to 17332 0)
+      store ((Ptr.to 17498 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17499 0)
+      store ((Ptr.to 17498 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 17498 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17497 0)
+      store (Ptr.to 17500 0) true
+    node.Assert outside through (Ptr.to 17498 0)
     stop (.check "line 87")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :88
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsString t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 17337 0)
+    let t9 : Bool ← load Bool (Ptr.to 17503 0)
     if !t9 then
-      store ((Ptr.to 17335 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17336 0)
-      store ((Ptr.to 17335 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 17335 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17331 0)
-      store (Ptr.to 17337 0) true
-    node.Assert outside through (Ptr.to 17335 0)
+      store ((Ptr.to 17501 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17502 0)
+      store ((Ptr.to 17501 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 17501 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17497 0)
+      store (Ptr.to 17503 0) true
+    node.Assert outside through (Ptr.to 17501 0)
     stop (.check "line 88")
   let path' : Ptr ← alloc size_of_node_Utf8Value -- :89
   let t10 : Ptr ← node.Environment.isolate env
@@ -326,7 +328,7 @@ def node.Chdir (outside : Outside) (through : Through) (args : Ptr) : M Unit := 
     store cwd_len (4096 : UInt64)
     let t20 : Int32 ← uv_cwd outside buf cwd_len -- :98
     let t21 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :99
-    node.Environment.ThrowUVException outside through env err (Ptr.to 17229 0) Ptr.null buf t21
+    node.Environment.ThrowUVException outside through env err (Ptr.to 17395 0) Ptr.null buf t21
     node.Utf8Value.end_Utf8Value path'
     return ()
   node.Utf8Value.end_Utf8Value path'

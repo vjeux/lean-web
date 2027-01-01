@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HandleHistogramMixin::Stop`, src/histogram.h:466 -/
 def node.HandleHistogramMixin_IterationHistogram.Stop_ (outside : Outside) (args : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_Local_Value -- :467

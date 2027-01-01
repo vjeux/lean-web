@@ -7,6 +7,8 @@ import Node.Cpp.Std.Element
 comes between two steps, and `memory_order` says nothing more. In memory it is the value. `α` is its type.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Atomic
 
 variable (α : Type) [Scalar α] [BEq α]

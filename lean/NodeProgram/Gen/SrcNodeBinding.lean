@@ -15,11 +15,13 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::binding::RegisterExternalReferences`, src/node_binding.cc:1111 -/
 def node.binding.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 817) -- :1112
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 818) -- :1113
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 850) -- :1112
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 851) -- :1113
 
 /-- `_register_external_reference_binding`, src/node_binding.cc:1119 -/
 def register_external_reference_binding (registry : Ptr) : M Unit := do
@@ -32,24 +34,24 @@ def node.node_module_register (m : Ptr) : M Unit := do
   let mut mp : Ptr := m' -- :295
   let t1 : UInt32 ← load UInt32 (mp +ₚ at_node_node_module_nm_flags) -- :297
   if (isTrue (t1 &&& k.NM_F_INTERNAL)) then
-    let t2 : Ptr ← load Ptr (Ptr.to 10581 0) -- :298
+    let t2 : Ptr ← load Ptr (Ptr.to 10758 0) -- :298
     let t3 : Ptr := t2
     store (mp +ₚ at_node_node_module_nm_link) t3
     let t4 : Ptr := mp -- :299
-    store (Ptr.to 10581 0) t4
+    store (Ptr.to 10758 0) t4
   else
-    let t5 : Bool ← load Bool (Ptr.to 10584 0) -- :300
+    let t5 : Bool ← load Bool (Ptr.to 10761 0) -- :300
     if (!t5) then
       let t6 : UInt32 := k.NM_F_LINKED -- :303
       store (mp +ₚ at_node_node_module_nm_flags) t6
-      let t7 : Ptr ← load Ptr (Ptr.to 10582 0) -- :304
+      let t7 : Ptr ← load Ptr (Ptr.to 10759 0) -- :304
       let t8 : Ptr := t7
       store (mp +ₚ at_node_node_module_nm_link) t8
       let t9 : Ptr := mp -- :305
-      store (Ptr.to 10582 0) t9
+      store (Ptr.to 10759 0) t9
     else
       let t10 : Ptr := mp -- :307
-      store (Ptr.to 10583 0) t10
+      store (Ptr.to 10760 0) t10
 
 /-- `node::binding::global_handle_map_t::erase`, src/node_binding.cc:340 -/
 def binding.global_handle_map_t.erase (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) : M Unit := do
@@ -57,13 +59,13 @@ def binding.global_handle_map_t.erase (outside : Outside) (through : Through) (t
   store at_handle handle'
   let t1 : Ptr ← load Ptr at_handle -- :341
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 10630 0)
+    let t2 : Bool ← load Bool (Ptr.to 10807 0)
     if !t2 then
-      store ((Ptr.to 10627 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10628 0)
-      store ((Ptr.to 10627 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10629 0)
-      store ((Ptr.to 10627 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10631 0)
-      store (Ptr.to 10630 0) true
-    node.Assert outside through (Ptr.to 10627 0)
+      store ((Ptr.to 10804 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10805 0)
+      store ((Ptr.to 10804 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10806 0)
+      store ((Ptr.to 10804 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10808 0)
+      store (Ptr.to 10807 0) true
+    node.Assert outside through (Ptr.to 10804 0)
     stop (.check "line 341")
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :342
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_binding_global_handle_map_t_mutex)
@@ -78,13 +80,13 @@ def binding.global_handle_map_t.erase (outside : Outside) (through : Through) (t
   let t5 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :346
   let t6 : UInt32 ← load UInt32 ((t5 +ₚ at_std_pair_second_11) +ₚ at_global_handle_map_t_Entry_refcount)
   if (!(decide (t6 ≥ (cast UInt32 (1 : Int32))))) then
-    let t7 : Bool ← load Bool (Ptr.to 10635 0)
+    let t7 : Bool ← load Bool (Ptr.to 10812 0)
     if !t7 then
-      store ((Ptr.to 10632 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10633 0)
-      store ((Ptr.to 10632 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10634 0)
-      store ((Ptr.to 10632 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10631 0)
-      store (Ptr.to 10635 0) true
-    node.Assert outside through (Ptr.to 10632 0)
+      store ((Ptr.to 10809 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10810 0)
+      store ((Ptr.to 10809 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10811 0)
+      store ((Ptr.to 10809 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10808 0)
+      store (Ptr.to 10812 0) true
+    node.Assert outside through (Ptr.to 10809 0)
     stop (.check "line 346")
   let t8 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :347
   let t9 : UInt32 ← load UInt32 ((t8 +ₚ at_std_pair_second_11) +ₚ at_global_handle_map_t_Entry_refcount)
@@ -104,22 +106,22 @@ def binding.global_handle_map_t.erase (outside : Outside) (through : Through) (t
 
 /-- `libc_may_be_musl`, src/node_binding.cc:259 -/
 def libc_may_be_musl (outside : Outside) : M Bool := do
-  let t1 : Bool ← load Bool (Ptr.to 10637 0) -- :260
+  let t1 : Bool ← load Bool (Ptr.to 10814 0) -- :260
   if !t1 then
-    std.atomic_bool.atomic_236 (Ptr.to 10636 0)
-    store (Ptr.to 10637 0) true
-  let t2 : Bool ← load Bool (Ptr.to 10639 0) -- :261
+    std.atomic_bool.atomic_236 (Ptr.to 10813 0)
+    store (Ptr.to 10814 0) true
+  let t2 : Bool ← load Bool (Ptr.to 10816 0) -- :261
   if !t2 then
-    std.atomic_bool.atomic_241 (Ptr.to 10638 0) false
-    store (Ptr.to 10639 0) true
-  let t3 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 10638 0) -- :262
+    std.atomic_bool.atomic_241 (Ptr.to 10815 0) false
+    store (Ptr.to 10816 0) true
+  let t3 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 10815 0) -- :262
   if t3 then
-    let t4 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 10636 0)
+    let t4 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 10813 0)
     return t4
-  let t5 : Ptr ← outside.c.dlsym Ptr.null (Ptr.to 10640 0) -- :263
-  let t6 : Bool ← std.atomic_bool.operatorIs_247 (Ptr.to 10636 0) (t5 == Ptr.null)
-  let t7 : Bool ← std.atomic_bool.operatorIs_247 (Ptr.to 10638 0) true -- :264
-  let t8 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 10636 0) -- :265
+  let t5 : Ptr ← outside.c.dlsym Ptr.null (Ptr.to 10817 0) -- :263
+  let t6 : Bool ← std.atomic_bool.operatorIs_247 (Ptr.to 10813 0) (t5 == Ptr.null)
+  let t7 : Bool ← std.atomic_bool.operatorIs_247 (Ptr.to 10815 0) true -- :264
+  let t8 : Bool ← std.atomic_base_bool_0.operator_bool_70 (Ptr.to 10813 0) -- :265
   return t8
 
 /-- `node::binding::DLib::Close`, src/node_binding.cc:375 -/
@@ -137,7 +139,7 @@ def binding.DLib.Close (outside : Outside) (through : Through) (this : Ptr) : M 
     let t5 : Bool ← load Bool (this +ₚ at_binding_DLib_has_entry_in_global_handle_map) -- :389
     if t5 then
       let t6 : Ptr ← load Ptr (this +ₚ at_binding_DLib_handle) -- :390
-      binding.global_handle_map_t.erase outside through (Ptr.to 10585 0) t6
+      binding.global_handle_map_t.erase outside through (Ptr.to 10762 0) t6
   let t7 : Ptr := Ptr.null -- :392
   store (this +ₚ at_binding_DLib_handle) t7
 
@@ -172,13 +174,13 @@ def node.binding.FindModule (outside : Outside) (through : Through) (list' : Ptr
     t7 := ((t6 &&& (cast UInt32 flag')) != (cast UInt32 (0 : Int32)))
   let t8 : Bool := t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 10625 0)
+    let t9 : Bool ← load Bool (Ptr.to 10802 0)
     if !t9 then
-      store ((Ptr.to 10622 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10623 0)
-      store ((Ptr.to 10622 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10624 0)
-      store ((Ptr.to 10622 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10626 0)
-      store (Ptr.to 10625 0) true
-    node.Assert outside through (Ptr.to 10622 0)
+      store ((Ptr.to 10799 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10800 0)
+      store ((Ptr.to 10799 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10801 0)
+      store ((Ptr.to 10799 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10803 0)
+      store (Ptr.to 10802 0) true
+    node.Assert outside through (Ptr.to 10799 0)
     stop (.check "line 971")
   return mp -- :972
 

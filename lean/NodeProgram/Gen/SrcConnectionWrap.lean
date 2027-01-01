@@ -26,6 +26,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ConnectionWrap::ConnectionWrap`, src/connection_wrap.cc:23 -/
 def node.ConnectionWrap_TCPWrap_uv_tcp_s.ConnectionWrap_23 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (provider : UInt32) : M Unit := do
   let mut env' : Ptr := env
@@ -33,8 +35,8 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.ConnectionWrap_23 (outside : Outside) (
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.LibuvStreamWrap.LibuvStreamWrap_144 outside through this env' t1 (this +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) provider'
-  store this (Ptr.code 2511)
-  store (this +ₚ 104) (Ptr.code 2512)
+  store this (Ptr.code 2544)
+  store (this +ₚ 104) (Ptr.code 2545)
 
 /-- `node::ConnectionWrap::AfterConnect`, src/connection_wrap.cc:78 :93 -/
 def node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect.from_93 (outside : Outside) (through : Through) (req' : Ptr) (at_status : Ptr) (req_wrap : Ptr) (wrap : Ptr) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) : M Unit := do
@@ -76,22 +78,22 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect.from_93 (outside : Outside
   let t38 : Ptr ← node.Environment.isolate env
   outside.v8.v8_Boolean_New t37 t38 writable
   v8.Local_Value.Local_380_6 (argv +ₚ 32) t37
-  let t39 : Bool ← load Bool (Ptr.to 2869 0) -- :110
+  let t39 : Bool ← load Bool (Ptr.to 2873 0) -- :110
   if !t39 then
-    std.atomic_long.atomic_241 (Ptr.to 2868 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2869 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2872 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2873 0) true
   let mut trace_event_unique_category_group_enabled114 : Ptr := (default : Ptr)
   let t40 : UInt32 ← std.memory_order_seq_cst_7
-  let t41 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2868 0) t40
+  let t41 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2872 0) t40
   let t42 : Ptr := (pointerOf (cast UInt64 t41))
   trace_event_unique_category_group_enabled114 := t42
   if (!(trace_event_unique_category_group_enabled114 != Ptr.null)) then
-    let t43 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2870 0)
+    let t43 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2874 0)
     let t44 : Ptr := t43
     trace_event_unique_category_group_enabled114 := t44
     let t45 : UInt64 ← numberOf trace_event_unique_category_group_enabled114
     let t46 : UInt32 ← std.memory_order_seq_cst_7
-    std.atomic_base_long_0.store__57 (Ptr.to 2868 0) (cast Int64 t45) t46
+    std.atomic_base_long_0.store__57 (Ptr.to 2872 0) (cast Int64 t45) t46
   let t47 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled114
   if (isTrue ((cast Int32 t47) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -104,7 +106,7 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect.from_93 (outside : Outside
     let t51 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t52 : UInt64 ← node.tracing.kNoId_4
     let t53 : UInt32 ← load UInt32 trace_event_flags
-    let t54 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled114 (Ptr.to 2871 0) t50 t51 t52 t53 (Ptr.to 2872 0) at_status
+    let t54 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled114 (Ptr.to 2875 0) t50 t51 t52 t53 (Ptr.to 2876 0) at_status
   let t55 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :116
   let t56 : Ptr ← node.BaseObjectPtrImpl_ConnectWrap_0.operatorMinusMore req_wrap
   let t57 : Ptr ← alloc size_of_v8_Local_String
@@ -126,13 +128,13 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect (outside : Outside) (throu
   node.BaseObjectPtrImpl_ConnectWrap_0.BaseObjectPtrImpl_193 outside through req_wrap t1
   let t2 : Bool ← node.BaseObjectPtrImpl_ConnectWrap_0.operator_bool req_wrap -- :81
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 2854 0)
+    let t3 : Bool ← load Bool (Ptr.to 2858 0)
     if !t3 then
-      store ((Ptr.to 2851 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2852 0)
-      store ((Ptr.to 2851 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2853 0)
-      store ((Ptr.to 2851 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2855 0)
-      store (Ptr.to 2854 0) true
-    node.Assert outside through (Ptr.to 2851 0)
+      store ((Ptr.to 2855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2856 0)
+      store ((Ptr.to 2855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2857 0)
+      store ((Ptr.to 2855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2859 0)
+      store (Ptr.to 2858 0) true
+    node.Assert outside through (Ptr.to 2855 0)
     stop (.check "line 81")
   let t4 : Ptr ← load Ptr (req' +ₚ at_uv_connect_s_handle) -- :82
   let t5 : Ptr ← load Ptr (t4 +ₚ at_uv_stream_s_data)
@@ -141,13 +143,13 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect (outside : Outside) (throu
   let t7 : Ptr ← node.BaseObject.env t6
   let t8 : Ptr ← node.BaseObject.env wrap
   if (!(t7 == t8)) then
-    let t9 : Bool ← load Bool (Ptr.to 2859 0)
+    let t9 : Bool ← load Bool (Ptr.to 2863 0)
     if !t9 then
-      store ((Ptr.to 2856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2857 0)
-      store ((Ptr.to 2856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2858 0)
-      store ((Ptr.to 2856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2855 0)
-      store (Ptr.to 2859 0) true
-    node.Assert outside through (Ptr.to 2856 0)
+      store ((Ptr.to 2860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2861 0)
+      store ((Ptr.to 2860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2862 0)
+      store ((Ptr.to 2860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2859 0)
+      store (Ptr.to 2863 0) true
+    node.Assert outside through (Ptr.to 2860 0)
     stop (.check "line 83")
   let t10 : Ptr ← node.BaseObject.env wrap -- :84
   let mut env : Ptr := t10
@@ -162,24 +164,24 @@ def node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect (outside : Outside) (throu
   let t14 : Ptr ← node.BaseObject.persistent t13
   let t15 : Bool ← api_internal.IndirectHandleBase.IsEmpty t14
   if (!((cast Int32 t15) == (cast Int32 false))) then
-    let t16 : Bool ← load Bool (Ptr.to 2863 0)
+    let t16 : Bool ← load Bool (Ptr.to 2867 0)
     if !t16 then
-      store ((Ptr.to 2860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2861 0)
-      store ((Ptr.to 2860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2862 0)
-      store ((Ptr.to 2860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2855 0)
-      store (Ptr.to 2863 0) true
-    node.Assert outside through (Ptr.to 2860 0)
+      store ((Ptr.to 2864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2865 0)
+      store ((Ptr.to 2864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2866 0)
+      store ((Ptr.to 2864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2859 0)
+      store (Ptr.to 2867 0) true
+    node.Assert outside through (Ptr.to 2864 0)
     stop (.check "line 90")
   let t17 : Ptr ← node.BaseObject.persistent wrap -- :91
   let t18 : Bool ← api_internal.IndirectHandleBase.IsEmpty t17
   if (!((cast Int32 t18) == (cast Int32 false))) then
-    let t19 : Bool ← load Bool (Ptr.to 2867 0)
+    let t19 : Bool ← load Bool (Ptr.to 2871 0)
     if !t19 then
-      store ((Ptr.to 2864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2865 0)
-      store ((Ptr.to 2864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2866 0)
-      store ((Ptr.to 2864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2855 0)
-      store (Ptr.to 2867 0) true
-    node.Assert outside through (Ptr.to 2864 0)
+      store ((Ptr.to 2868 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2869 0)
+      store ((Ptr.to 2868 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2870 0)
+      store ((Ptr.to 2868 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2859 0)
+      store (Ptr.to 2871 0) true
+    node.Assert outside through (Ptr.to 2868 0)
     stop (.check "line 91")
   let from_93 : Unit ← node.ConnectionWrap_TCPWrap_uv_tcp_s.AfterConnect.from_93 outside through req' at_status req_wrap wrap env handle_scope context_scope -- :93
   return from_93
@@ -191,8 +193,8 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.ConnectionWrap_23 (outside : Outside)
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.LibuvStreamWrap.LibuvStreamWrap_144 outside through this env' t1 (this +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) provider'
-  store this (Ptr.code 2513)
-  store (this +ₚ 104) (Ptr.code 2514)
+  store this (Ptr.code 2546)
+  store (this +ₚ 104) (Ptr.code 2547)
 
 /-- `node::ConnectionWrap::AfterConnect`, src/connection_wrap.cc:78 :93 -/
 def node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect.from_93 (outside : Outside) (through : Through) (req' : Ptr) (at_status : Ptr) (req_wrap : Ptr) (wrap : Ptr) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) : M Unit := do
@@ -234,22 +236,22 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect.from_93 (outside : Outsi
   let t38 : Ptr ← node.Environment.isolate env
   outside.v8.v8_Boolean_New t37 t38 writable
   v8.Local_Value.Local_380_6 (argv +ₚ 32) t37
-  let t39 : Bool ← load Bool (Ptr.to 2896 0) -- :110
+  let t39 : Bool ← load Bool (Ptr.to 2900 0) -- :110
   if !t39 then
-    std.atomic_long.atomic_241 (Ptr.to 2895 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2896 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2899 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2900 0) true
   let mut trace_event_unique_category_group_enabled114 : Ptr := (default : Ptr)
   let t40 : UInt32 ← std.memory_order_seq_cst_7
-  let t41 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2895 0) t40
+  let t41 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2899 0) t40
   let t42 : Ptr := (pointerOf (cast UInt64 t41))
   trace_event_unique_category_group_enabled114 := t42
   if (!(trace_event_unique_category_group_enabled114 != Ptr.null)) then
-    let t43 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2870 0)
+    let t43 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 2874 0)
     let t44 : Ptr := t43
     trace_event_unique_category_group_enabled114 := t44
     let t45 : UInt64 ← numberOf trace_event_unique_category_group_enabled114
     let t46 : UInt32 ← std.memory_order_seq_cst_7
-    std.atomic_base_long_0.store__57 (Ptr.to 2895 0) (cast Int64 t45) t46
+    std.atomic_base_long_0.store__57 (Ptr.to 2899 0) (cast Int64 t45) t46
   let t47 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled114
   if (isTrue ((cast Int32 t47) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -262,7 +264,7 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect.from_93 (outside : Outsi
     let t51 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t52 : UInt64 ← node.tracing.kNoId_4
     let t53 : UInt32 ← load UInt32 trace_event_flags
-    let t54 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled114 (Ptr.to 2871 0) t50 t51 t52 t53 (Ptr.to 2872 0) at_status
+    let t54 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled114 (Ptr.to 2875 0) t50 t51 t52 t53 (Ptr.to 2876 0) at_status
   let t55 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :116
   let t56 : Ptr ← node.BaseObjectPtrImpl_ConnectWrap_0.operatorMinusMore req_wrap
   let t57 : Ptr ← alloc size_of_v8_Local_String
@@ -284,13 +286,13 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect (outside : Outside) (thr
   node.BaseObjectPtrImpl_ConnectWrap_0.BaseObjectPtrImpl_193 outside through req_wrap t1
   let t2 : Bool ← node.BaseObjectPtrImpl_ConnectWrap_0.operator_bool req_wrap -- :81
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 2887 0)
+    let t3 : Bool ← load Bool (Ptr.to 2891 0)
     if !t3 then
-      store ((Ptr.to 2886 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2852 0)
-      store ((Ptr.to 2886 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2853 0)
-      store ((Ptr.to 2886 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2888 0)
-      store (Ptr.to 2887 0) true
-    node.Assert outside through (Ptr.to 2886 0)
+      store ((Ptr.to 2890 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2856 0)
+      store ((Ptr.to 2890 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2857 0)
+      store ((Ptr.to 2890 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2892 0)
+      store (Ptr.to 2891 0) true
+    node.Assert outside through (Ptr.to 2890 0)
     stop (.check "line 81")
   let t4 : Ptr ← load Ptr (req' +ₚ at_uv_connect_s_handle) -- :82
   let t5 : Ptr ← load Ptr (t4 +ₚ at_uv_stream_s_data)
@@ -299,13 +301,13 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect (outside : Outside) (thr
   let t7 : Ptr ← node.BaseObject.env t6
   let t8 : Ptr ← node.BaseObject.env wrap
   if (!(t7 == t8)) then
-    let t9 : Bool ← load Bool (Ptr.to 2890 0)
+    let t9 : Bool ← load Bool (Ptr.to 2894 0)
     if !t9 then
-      store ((Ptr.to 2889 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2857 0)
-      store ((Ptr.to 2889 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2858 0)
-      store ((Ptr.to 2889 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2888 0)
-      store (Ptr.to 2890 0) true
-    node.Assert outside through (Ptr.to 2889 0)
+      store ((Ptr.to 2893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2861 0)
+      store ((Ptr.to 2893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2862 0)
+      store ((Ptr.to 2893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2892 0)
+      store (Ptr.to 2894 0) true
+    node.Assert outside through (Ptr.to 2893 0)
     stop (.check "line 83")
   let t10 : Ptr ← node.BaseObject.env wrap -- :84
   let mut env : Ptr := t10
@@ -320,24 +322,24 @@ def node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect (outside : Outside) (thr
   let t14 : Ptr ← node.BaseObject.persistent t13
   let t15 : Bool ← api_internal.IndirectHandleBase.IsEmpty t14
   if (!((cast Int32 t15) == (cast Int32 false))) then
-    let t16 : Bool ← load Bool (Ptr.to 2892 0)
+    let t16 : Bool ← load Bool (Ptr.to 2896 0)
     if !t16 then
-      store ((Ptr.to 2891 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2861 0)
-      store ((Ptr.to 2891 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2862 0)
-      store ((Ptr.to 2891 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2888 0)
-      store (Ptr.to 2892 0) true
-    node.Assert outside through (Ptr.to 2891 0)
+      store ((Ptr.to 2895 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2865 0)
+      store ((Ptr.to 2895 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2866 0)
+      store ((Ptr.to 2895 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2892 0)
+      store (Ptr.to 2896 0) true
+    node.Assert outside through (Ptr.to 2895 0)
     stop (.check "line 90")
   let t17 : Ptr ← node.BaseObject.persistent wrap -- :91
   let t18 : Bool ← api_internal.IndirectHandleBase.IsEmpty t17
   if (!((cast Int32 t18) == (cast Int32 false))) then
-    let t19 : Bool ← load Bool (Ptr.to 2894 0)
+    let t19 : Bool ← load Bool (Ptr.to 2898 0)
     if !t19 then
-      store ((Ptr.to 2893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2865 0)
-      store ((Ptr.to 2893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2866 0)
-      store ((Ptr.to 2893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2888 0)
-      store (Ptr.to 2894 0) true
-    node.Assert outside through (Ptr.to 2893 0)
+      store ((Ptr.to 2897 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2869 0)
+      store ((Ptr.to 2897 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2870 0)
+      store ((Ptr.to 2897 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2892 0)
+      store (Ptr.to 2898 0) true
+    node.Assert outside through (Ptr.to 2897 0)
     stop (.check "line 91")
   let from_93 : Unit ← node.ConnectionWrap_PipeWrap_uv_pipe_s.AfterConnect.from_93 outside through req' at_status req_wrap wrap env handle_scope context_scope -- :93
   return from_93

@@ -6,6 +6,8 @@ import Node.Cpp.Std.Element
 [unique.ptr]: a pointer, and what is called with it in the end. The pointer stands first; behind it is the deleter, when that has something in it.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Owner
 
 variable (Dp : Deleter)

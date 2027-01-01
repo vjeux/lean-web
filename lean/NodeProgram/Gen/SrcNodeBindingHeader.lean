@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::binding::DLib::~DLib`, src/node_binding.h:134 -/
 def binding.DLib.end_DLib (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_binding_DLib_errmsg) -- :134

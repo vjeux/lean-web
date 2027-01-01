@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::FSEventWrap::RegisterExternalReferences`, src/fs_event_wrap.cc:130 -/
 def unnamed.FSEventWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -69,7 +71,7 @@ def unnamed.FSEventWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::FSEventWrap::MemoryInfoName`, src/fs_event_wrap.cc:66 -/
 def unnamed.FSEventWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9471 0) -- :66
+  return (Ptr.to 9475 0) -- :66
 
 /-- `node::(anonymous namespace)::FSEventWrap::MemoryInfo`, src/fs_event_wrap.cc:65 -/
 def unnamed.FSEventWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

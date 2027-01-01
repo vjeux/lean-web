@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__loop_close`, deps/uv/src/unix/loop.c:168 -/
 def uv__loop_close (outside : Outside) (through : Through) (loop : Ptr) : M Unit := do
   let mut loop' : Ptr := loop
@@ -71,7 +73,7 @@ def uv_loop_init.loop_30 (outside : Outside) (through : Through) (loop' : Ptr) (
   let mut back : Option Int32 := none
   for _ in Rounds.mk do -- :30
     if go ≤ 0 then
-      let t1 : Ptr ← load Ptr (loop' +ₚ at_uv_loop_s_data) -- :35
+      let t1 : Ptr ← loadKept (loop' +ₚ at_uv_loop_s_data) -- :35
       let t2 : Ptr := t1
       saved_data := t2
       let t3 : Ptr ← Library.memset loop' (0 : Int32) (848 : UInt64) -- :36

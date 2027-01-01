@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__platform_invalidate_fd`, deps/uv/src/unix/linux.c:699 :710 -/
 def uv__platform_invalidate_fd.loop_710 (fd' : Int32) (inv : Ptr) (i₀ : Int32) : M Int32 := do
   let mut i : Int32 := i₀

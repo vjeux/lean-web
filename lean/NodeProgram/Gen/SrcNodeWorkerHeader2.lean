@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::Worker::RequestInterrupt`, src/node_worker.h:154 -/
 def worker.Worker.RequestInterrupt (outside : Outside) (through : Through) (this : Ptr) (cb : Ptr) : M Bool := do
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :155

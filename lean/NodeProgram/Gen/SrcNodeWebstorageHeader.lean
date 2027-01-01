@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::webstorage::stmt_deleter::operator()`, src/node_webstorage.h:24 -/
 def webstorage.stmt_deleter.operatorCall (outside : Outside) (this : Ptr) (stmt : Ptr) : M Unit := do
   let mut stmt' : Ptr := stmt
@@ -20,13 +22,13 @@ def webstorage.conn_deleter.operatorCall (outside : Outside) (through : Through)
   let mut conn' : Ptr := conn
   let t1 : Int32 ← outside.sqlite.sqlite3_close conn' -- :18
   if (!(t1 == (0 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 20112 0)
+    let t2 : Bool ← load Bool (Ptr.to 20277 0)
     if !t2 then
-      store ((Ptr.to 20109 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20110 0)
-      store ((Ptr.to 20109 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20111 0)
-      store ((Ptr.to 20109 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20113 0)
-      store (Ptr.to 20112 0) true
-    node.Assert outside through (Ptr.to 20109 0)
+      store ((Ptr.to 20274 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20275 0)
+      store ((Ptr.to 20274 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20276 0)
+      store ((Ptr.to 20274 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20278 0)
+      store (Ptr.to 20277 0) true
+    node.Assert outside through (Ptr.to 20274 0)
     stop (.check "line 18")
 
 /-- `node::webstorage::Storage::SelfSize`, src/node_webstorage.h:53 -/
@@ -35,6 +37,6 @@ def webstorage.Storage.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::webstorage::Storage::MemoryInfoName`, src/node_webstorage.h:52 -/
 def webstorage.Storage.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20065 0) -- :52
+  return (Ptr.to 20230 0) -- :52
 
 end NodeProgram.Gen

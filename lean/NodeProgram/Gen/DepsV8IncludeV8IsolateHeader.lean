@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Isolate::Scope::~Scope`, deps/v8/include/v8-isolate.h:383 -/
 def Isolate.Scope.end_Scope (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_Isolate_Scope_v8_isolate) -- :383

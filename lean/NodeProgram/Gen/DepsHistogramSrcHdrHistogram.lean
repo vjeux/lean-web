@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `hdr_iter_init`, deps/histogram/src/hdr_histogram.c:1243 -/
 def hdr_iter_init (iter : Ptr) (h : Ptr) : M Unit := do
   let mut iter' : Ptr := iter

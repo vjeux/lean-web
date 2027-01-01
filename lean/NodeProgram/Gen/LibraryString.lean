@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::basic_string::begin`, string:1270 -/
 def std.basic_string_char_char_traits_allocator.begin_1270 (result : Ptr) (this : Ptr) : M Unit := do
   Std.StringOf.begin_ result this
@@ -121,6 +123,10 @@ def std.basic_string_char_char_traits_allocator.operatorAt_1344 (this : Ptr) (a0
 /-- `std::basic_string::find`, string:3496 -/
 def std.basic_string_char_char_traits_allocator.find_3496 (this : Ptr) (a0 : Ptr) (a1 : UInt64) : M UInt64 := do
   return (← Std.StringOf.find (unit := 1) this a0 a1)
+
+/-- `std::basic_string::replace`, string:1621 -/
+def std.basic_string_char_char_traits_allocator.replace_1621 (this : Ptr) (a0 : UInt64) (a1 : UInt64) (a2 : Ptr) : M Ptr := do
+  return (← Std.StringOf.replaceWith (unit := 1) this a0 a1 a2)
 
 /-- `std::basic_string::find`, string:3518 -/
 def std.basic_string_char_char_traits_allocator.find_3518 (this : Ptr) (a0 : Int8) (a1 : UInt64) : M UInt64 := do

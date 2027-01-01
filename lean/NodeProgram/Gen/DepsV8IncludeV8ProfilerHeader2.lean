@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::CpuProfilingOptions::CpuProfilingOptions`, deps/v8/include/v8-profiler.h:404 -/
 def v8.CpuProfilingOptions.CpuProfilingOptions_404 (outside : Outside) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_v8_CpuProfilingOptions_mode)

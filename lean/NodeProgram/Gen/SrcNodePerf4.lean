@@ -33,17 +33,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::performance::CreateELDHistogram`, src/node_perf.cc:320 :329 -/
 def node.performance.CreateELDHistogram.from_329 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (interval : Int64) (lossless : Ptr) (lowest : Int64) : M Unit := do
   let t23 : Bool ← load Bool lossless -- :329
   if (!t23) then
-    let t24 : Bool ← load Bool (Ptr.to 17049 0)
+    let t24 : Bool ← load Bool (Ptr.to 17215 0)
     if !t24 then
-      store ((Ptr.to 17046 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17047 0)
-      store ((Ptr.to 17046 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17048 0)
-      store ((Ptr.to 17046 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17034 0)
-      store (Ptr.to 17049 0) true
-    node.Assert outside through (Ptr.to 17046 0)
+      store ((Ptr.to 17212 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17213 0)
+      store ((Ptr.to 17212 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17214 0)
+      store ((Ptr.to 17212 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17200 0)
+      store (Ptr.to 17215 0) true
+    node.Assert outside through (Ptr.to 17212 0)
     stop (.check "line 329")
   let t25 : Ptr ← alloc size_of_v8_Local_BigInt -- :330
   let t26 : Ptr ← alloc size_of_v8_Local_Value
@@ -54,13 +56,13 @@ def node.performance.CreateELDHistogram.from_329 (outside : Outside) (through : 
   let mut highest : Int64 := t28
   let t29 : Bool ← load Bool lossless -- :331
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 17052 0)
+    let t30 : Bool ← load Bool (Ptr.to 17218 0)
     if !t30 then
-      store ((Ptr.to 17050 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17051 0)
-      store ((Ptr.to 17050 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17048 0)
-      store ((Ptr.to 17050 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17034 0)
-      store (Ptr.to 17052 0) true
-    node.Assert outside through (Ptr.to 17050 0)
+      store ((Ptr.to 17216 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17217 0)
+      store ((Ptr.to 17216 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17214 0)
+      store ((Ptr.to 17216 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17200 0)
+      store (Ptr.to 17218 0) true
+    node.Assert outside through (Ptr.to 17216 0)
     stop (.check "line 331")
   let t31 : Ptr ← alloc size_of_v8_Local_Uint32 -- :332
   let t32 : Ptr ← alloc size_of_v8_Local_Value
@@ -80,7 +82,7 @@ def node.performance.CreateELDHistogram.from_329 (outside : Outside) (through : 
   let t36 : Bool ← std.shared_ptr_Data.operator_bool histogram -- :338
   if (!t36) then
     let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :339
-    std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 9714 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 9718 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t37
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
     return ()
@@ -136,52 +138,52 @@ def node.performance.CreateELDHistogram (outside : Outside) (through : Through) 
   let t5 : Int64 ← outside.v8.v8_Integer_Value t4
   let mut interval : Int64 := t5
   if (!(decide (interval > (cast Int64 (0 : Int32))))) then -- :323
-    let t6 : Bool ← load Bool (Ptr.to 17033 0)
+    let t6 : Bool ← load Bool (Ptr.to 17199 0)
     if !t6 then
-      store ((Ptr.to 17030 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17031 0)
-      store ((Ptr.to 17030 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17032 0)
-      store ((Ptr.to 17030 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17034 0)
-      store (Ptr.to 17033 0) true
-    node.Assert outside through (Ptr.to 17030 0)
+      store ((Ptr.to 17196 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17197 0)
+      store ((Ptr.to 17196 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17198 0)
+      store ((Ptr.to 17196 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17200 0)
+      store (Ptr.to 17199 0) true
+    node.Assert outside through (Ptr.to 17196 0)
     stop (.check "line 323")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :324
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (2 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsBigInt t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 17038 0)
+    let t10 : Bool ← load Bool (Ptr.to 17204 0)
     if !t10 then
-      store ((Ptr.to 17035 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17036 0)
-      store ((Ptr.to 17035 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17037 0)
-      store ((Ptr.to 17035 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17034 0)
-      store (Ptr.to 17038 0) true
-    node.Assert outside through (Ptr.to 17035 0)
+      store ((Ptr.to 17201 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17202 0)
+      store ((Ptr.to 17201 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17203 0)
+      store ((Ptr.to 17201 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17200 0)
+      store (Ptr.to 17204 0) true
+    node.Assert outside through (Ptr.to 17201 0)
     stop (.check "line 324")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :325
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (3 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsBigInt t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 17042 0)
+    let t14 : Bool ← load Bool (Ptr.to 17208 0)
     if !t14 then
-      store ((Ptr.to 17039 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17040 0)
-      store ((Ptr.to 17039 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17041 0)
-      store ((Ptr.to 17039 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17034 0)
-      store (Ptr.to 17042 0) true
-    node.Assert outside through (Ptr.to 17039 0)
+      store ((Ptr.to 17205 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17206 0)
+      store ((Ptr.to 17205 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17207 0)
+      store ((Ptr.to 17205 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17200 0)
+      store (Ptr.to 17208 0) true
+    node.Assert outside through (Ptr.to 17205 0)
     stop (.check "line 325")
   let t15 : Ptr ← alloc size_of_v8_Local_Value -- :326
   outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (4 : Int32)
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
   let t17 : Bool ← outside.v8.v8_Value_IsUint32 t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 17045 0)
+    let t18 : Bool ← load Bool (Ptr.to 17211 0)
     if !t18 then
-      store ((Ptr.to 17043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17044 0)
-      store ((Ptr.to 17043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1938 0)
-      store ((Ptr.to 17043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17034 0)
-      store (Ptr.to 17045 0) true
-    node.Assert outside through (Ptr.to 17043 0)
+      store ((Ptr.to 17209 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17210 0)
+      store ((Ptr.to 17209 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1942 0)
+      store ((Ptr.to 17209 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17200 0)
+      store (Ptr.to 17211 0) true
+    node.Assert outside through (Ptr.to 17209 0)
     stop (.check "line 326")
   let lossless : Ptr ← alloc 1 -- :327
   store lossless true
@@ -223,14 +225,14 @@ def node.performance.MarkGarbageCollectionEnd (outside : Outside) (through : Thr
   let t9 : UInt64 ← uv_hrtime outside
   let t10 : UInt64 ← load UInt64 (state +ₚ at_performance_PerformanceState_performance_last_gc_start_mark)
   store duration' (Double.sub (Double.div (Double.ofWhole t9) (Double.ofFraction (10 * 10 ^ 5) 1)) (Double.div (Double.ofWhole t10) (Double.ofFraction (10 * 10 ^ 5) 1)))
-  let entry : Ptr ← alloc size_of_std_unique_ptr_126 -- :230
+  let entry : Ptr ← alloc size_of_std_unique_ptr_131 -- :230
   let t11 : Ptr ← alloc size_of_node_performance_GCPerformanceEntryTraits_Details
   GCPerformanceEntryTraits.Details.Details_151 t11 type'2 flags'
-  std.make_unique_115 entry (Ptr.to 15403 0) start_time duration' t11
+  std.make_unique_119 entry (Ptr.to 15569 0) start_time duration' t11
   let t12 : Ptr ← alloc size_of_node_performance_MarkGarbageCollectionEnd -- :238
   std.unique_ptr.unique_ptr_221_25 t12 entry
   node.Environment.SetImmediate_47 through env t12 node.CallbackFlags.kUnrefed
   performance.MarkGarbageCollectionEnd.lambda t12
-  std.unique_ptr.end_unique_ptr_177 entry
+  std.unique_ptr.end_unique_ptr_180 entry
 
 end NodeProgram.Gen

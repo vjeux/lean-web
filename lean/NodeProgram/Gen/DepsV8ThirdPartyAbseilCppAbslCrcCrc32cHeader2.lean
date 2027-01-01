@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `absl::ExtendCrc32c`, deps/v8/third_party/abseil-cpp/absl/crc/crc32c.h:97 -/
 def absl.ExtendCrc32c (outside : Outside) (result : Ptr) (initial_crc : Ptr) (buf_to_add : Ptr) : M Unit := do
   let t1 : UInt64 ← std.basic_string_view_char_char_traits.size buf_to_add -- :100

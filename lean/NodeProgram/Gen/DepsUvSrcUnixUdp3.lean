@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_udp_open_ex`, deps/uv/src/unix/udp.c:977 -/
 def uv_udp_open_ex (outside : Outside) (through : Through) (handle : Ptr) (sock : Int32) (flags : UInt32) : M Int32 := do
   let mut handle' : Ptr := handle

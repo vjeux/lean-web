@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_cjs_lexer`, src/node_cjs_lexer.cc:113 -/
 def register_cjs_lexer : M Unit := do
-  node.node_module_register (Ptr.to 11442 0) -- :113
+  node.node_module_register (Ptr.to 11618 0) -- :113
 
 end NodeProgram.Gen

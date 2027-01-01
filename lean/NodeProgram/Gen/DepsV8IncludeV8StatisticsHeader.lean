@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::HeapSpaceStatistics::space_name`, deps/v8/include/v8-statistics.h:194 -/
 def v8.HeapSpaceStatistics.space_name (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_v8_HeapSpaceStatistics_space_name) -- :194

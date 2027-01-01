@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_getnameinfo`, deps/uv/src/unix/getnameinfo.c:81 -/
 def uv_getnameinfo (outside : Outside) (through : Through) (loop : Ptr) (req : Ptr) (getnameinfo_cb : Ptr) (addr : Ptr) (flags : Int32) : M Int32 := do
   let mut loop' : Ptr := loop

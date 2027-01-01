@@ -11,9 +11,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ECDH::~ECDH`, src/crypto/crypto_ec.h:23 -/
 def crypto.ECDH.end_ECDH (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2561)
+  store this (Ptr.code 2594)
   ncrypto.ECKeyPointer.end_ECKeyPointer through (this +ₚ at_crypto_ECDH_key) -- :23
   node.BaseObject.end_BaseObject outside through this
 

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::EnginePointer::initEnginesOnce`, deps/ncrypto/engine.cc:95 -/
 def ncrypto.EnginePointer.initEnginesOnce (outside : Outside) : M Unit := do
   let t1 : Bool ← load Bool (Ptr.to 60 0) -- :97

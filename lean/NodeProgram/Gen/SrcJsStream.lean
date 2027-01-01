@@ -23,9 +23,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_js_stream`, src/js_stream.cc:223 -/
 def register_js_stream : M Unit := do
-  node.node_module_register (Ptr.to 9910 0) -- :223
+  node.node_module_register (Ptr.to 10088 0) -- :223
 
 /-- `node::JSStream::EmitEOF`, src/js_stream.cc:193 -/
 def node.JSStream.EmitEOF (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -150,13 +152,13 @@ def node.JSStream.Finish (outside : Outside) (through : Through) (args : Ptr) : 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsObject t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 9926 0)
+    let t4 : Bool ← load Bool (Ptr.to 10104 0)
     if !t4 then
-      store ((Ptr.to 9924 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9925 0)
-      store ((Ptr.to 9924 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 9924 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9927 0)
-      store (Ptr.to 9926 0) true
-    node.Assert outside through (Ptr.to 9924 0)
+      store ((Ptr.to 10102 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10103 0)
+      store ((Ptr.to 10102 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 10102 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10105 0)
+      store (Ptr.to 10104 0) true
+    node.Assert outside through (Ptr.to 10102 0)
     stop (.check "line 155")
   let t5 : Ptr ← alloc size_of_v8_Local_Object -- :156
   let t6 : Ptr ← alloc size_of_v8_Local_Value
@@ -169,13 +171,13 @@ def node.JSStream.Finish (outside : Outside) (through : Through) (args : Ptr) : 
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 9930 0)
+    let t11 : Bool ← load Bool (Ptr.to 10108 0)
     if !t11 then
-      store ((Ptr.to 9928 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9929 0)
-      store ((Ptr.to 9928 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 9928 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9927 0)
-      store (Ptr.to 9930 0) true
-    node.Assert outside through (Ptr.to 9928 0)
+      store ((Ptr.to 10106 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10107 0)
+      store ((Ptr.to 10106 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 10106 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10105 0)
+      store (Ptr.to 10108 0) true
+    node.Assert outside through (Ptr.to 10106 0)
     stop (.check "line 158")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :159
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -192,13 +194,13 @@ def node.JSStream.Finish_2 (outside : Outside) (through : Through) (args : Ptr) 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsObject t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 9932 0)
+    let t4 : Bool ← load Bool (Ptr.to 10110 0)
     if !t4 then
-      store ((Ptr.to 9931 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9925 0)
-      store ((Ptr.to 9931 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 9931 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9933 0)
-      store (Ptr.to 9932 0) true
-    node.Assert outside through (Ptr.to 9931 0)
+      store ((Ptr.to 10109 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10103 0)
+      store ((Ptr.to 10109 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 10109 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10111 0)
+      store (Ptr.to 10110 0) true
+    node.Assert outside through (Ptr.to 10109 0)
     stop (.check "line 155")
   let t5 : Ptr ← alloc size_of_v8_Local_Object -- :156
   let t6 : Ptr ← alloc size_of_v8_Local_Value
@@ -211,13 +213,13 @@ def node.JSStream.Finish_2 (outside : Outside) (through : Through) (args : Ptr) 
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 9935 0)
+    let t11 : Bool ← load Bool (Ptr.to 10113 0)
     if !t11 then
-      store ((Ptr.to 9934 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9929 0)
-      store ((Ptr.to 9934 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
-      store ((Ptr.to 9934 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9933 0)
-      store (Ptr.to 9935 0) true
-    node.Assert outside through (Ptr.to 9934 0)
+      store ((Ptr.to 10112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10107 0)
+      store ((Ptr.to 10112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2123 0)
+      store ((Ptr.to 10112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10111 0)
+      store (Ptr.to 10113 0) true
+    node.Assert outside through (Ptr.to 10112 0)
     stop (.check "line 158")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :159
   let t13 : Ptr ← alloc size_of_v8_Local_Value

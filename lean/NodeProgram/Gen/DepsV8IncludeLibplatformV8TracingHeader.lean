@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::platform::tracing::TraceObject::TraceObject`, deps/v8/include/libplatform/v8-tracing.h:49 -/
 def tracing.TraceObject.TraceObject_49 (through : Through) (this : Ptr) : M Unit := do
   store (this +ₚ at_tracing_TraceObject_num_args) (0 : Int32)

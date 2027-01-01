@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::internal::WrappedIterator::operator==`, deps/v8/include/v8-internal.h:1619 -/
 def internal.WrappedIterator___wrap_iter_Local.operatorIsIs (this : Ptr) (other : Ptr) : M Bool := do
   let t1 : Ptr ← internal.WrappedIterator___wrap_iter_Local.base other -- :1622

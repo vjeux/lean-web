@@ -10,17 +10,186 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/--  -/
-def data_12453 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, void (*)(uv_fs_s *)), Args = <char *>]"
+variable [Surroundings]
 
 /--  -/
-def data_12456 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, uv_dir_s *, void (*)(uv_fs_s *)), Args = <uv_dir_s *>]"
-
-/--  -/
-def data_12530 : Option (Array Byte) := Node.Cpp.text 1 "Assigning any value other than a string, number, or boolean to a process.env property is deprecated. Please make sure to convert the value to a string before setting process.env with it."
+def data_12489 : Object := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::diagnostics_channel::BindingData, Args = <node::diagnostics_channel::BindingData::InternalFieldInfo *>]"
 
 /-- The places from 12400 on. -/
-def cells_62 : List (Option (Array Byte)) := [
+def cells_62 : List Object := [
+  Node.Cpp.text 1 "PBKDF2Job",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::PBKDF2Traits>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::PBKDF2Traits]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::PBKDF2Traits>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::PBKDF2Traits]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "HKDFJob",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::HKDFTraits>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::HKDFTraits]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::HKDFTraits>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::HKDFTraits]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "../src/node_crypto.cc",
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12500 0)), (32, bytesOf (Ptr.code 1005)), (40, bytesOf (Ptr.to 10786 0))],
+  Node.Cpp.text 1 "publish",
+  Node.Cpp.text 1 "js_channel",
+  Node.Cpp.text 1 "publish_fn",
+  Node.Cpp.text 1 "linkNativeChannel",
+  Node.Cpp.text 1 "notifyChannelActive",
+  Node.Cpp.text 1 "notifyChannelInactive",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:160",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "static void node::diagnostics_channel::BindingData::NotifyChannelInactive(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:149",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "static void node::diagnostics_channel::BindingData::NotifyChannelActive(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:88",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "static void node::diagnostics_channel::BindingData::LinkNativeChannel(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc:90",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "subscribers",
+  Node.Cpp.numbers 8 8 [1024],
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_12489,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::diagnostics_channel::BindingData, Args = <node::diagnostics_channel::BindingData::InternalFieldInfo *>]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::diagnostics_channel::BindingData, Args = <>]",
+  Node.Cpp.text 1 "Channel",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::diagnostics_channel::BindingData, true>::BaseObjectPtrImpl(T *) [T = node::diagnostics_channel::BindingData, kIsWeak = true]",
+  Node.Cpp.text 1 "../src/node_diagnostics_channel.cc",
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12668 0)), (32, bytesOf (Ptr.code 1019)), (40, bytesOf (Ptr.to 10788 0))],
+  Node.Cpp.text 1 "opendir",
+  Node.Cpp.text 1 "opendirSync",
+  Node.Cpp.text 1 "read",
+  Node.Cpp.text 1 "DirHandle",
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "node,node.fs_dir,node.fs_dir.sync",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:391",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::fs_dir::OpenDirSync(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:394",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "fs_dir.sync.opendir",
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:345",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::fs_dir::OpenDir(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:348",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:355",
+  Node.Cpp.text 1 "(req_wrap_async) != nullptr",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "node,node.fs_dir,node.fs_dir.async",
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:265",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "static void node::fs_dir::DirHandle::Read(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:272",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:283",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "readdir",
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "fs_dir.sync.readdir",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:304",
+  Node.Cpp.text 1 "(req_wrap_sync.req.result) >= (0)",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:314",
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.text 1 "../src/node_dir.cc:224",
+  Node.Cpp.text 1 "(j) == (num * 2)",
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "MaybeLocal<Array> node::fs_dir::DirentListToArray(Environment *, uv_dirent_t *, int, enum encoding)",
+  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_dir.cc:183",
   Node.Cpp.text 1 "(args.Length()) >= (0)",
@@ -47,7 +216,22 @@ def cells_62 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_dir.cc:118",
   Node.Cpp.text 1 "!closing_",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/--  -/
+def data_12626 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, void (*)(uv_fs_s *)), Args = <char *>]"
+
+/--  -/
+def data_12629 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, uv_dir_s *, void (*)(uv_fs_s *)), Args = <uv_dir_s *>]"
+
+/--  -/
+def data_12703 : Object := Node.Cpp.text 1 "Assigning any value other than a string, number, or boolean to a process.env property is deprecated. Please make sure to convert the value to a string before setting process.env with it."
+
+/--  -/
+def data_12785 : Object := Node.Cpp.text 1 "FATAL ERROR: Re-entrant uncaught exception detected.\nThe exception handler threw an error while processing a\nprevious uncaught exception, likely due to an inspector\nprotocol issue. Aborting to prevent infinite recursion.\n"
+
+/-- The places from 12600 on. -/
+def cells_63 : List Object := [
   Node.Cpp.text 1 "virtual node::fs_dir::DirHandle::~DirHandle()",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_dir.cc:120",
@@ -74,10 +258,10 @@ def cells_62 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_file-inl.h:340",
   Node.Cpp.text 1 "(req_wrap) != nullptr",
   Node.Cpp.zeros 1,
-  data_12453,
+  data_12626,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_12456,
+  data_12629,
   Node.Cpp.text 1 "FSReqPromise",
   Node.Cpp.text 1 "stats_field_array",
   Node.Cpp.text 1 "statfs_field_array",
@@ -151,7 +335,7 @@ def cells_62 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_env_var.cc:518",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Intercepted node::EnvSetter(Local<Name>, Local<Value>, const PropertyCallbackInfo<void> &)",
-  data_12530,
+  data_12703,
   Node.Cpp.text 1 "DEP0104",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_env_var.cc:495",
@@ -215,18 +399,12 @@ def cells_62 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_std_atomic_bool,
   Node.Cpp.zeros size_of_std_atomic_bool,
   Node.Cpp.zeros 1,
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.code 1008))],
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12819 0)), (32, bytesOf (Ptr.code 1009)), (40, bytesOf (Ptr.to 3058 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.code 1041))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12985 0)), (32, bytesOf (Ptr.code 1042)), (40, bytesOf (Ptr.to 3062 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_errors.cc:1439",
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::errors::TriggerUncaughtException(Isolate *, const v8::TryCatch &)"]
-
-/--  -/
-def data_12612 : Option (Array Byte) := Node.Cpp.text 1 "FATAL ERROR: Re-entrant uncaught exception detected.\nThe exception handler threw an error while processing a\nprevious uncaught exception, likely due to an inspector\nprotocol issue. Aborting to prevent infinite recursion.\n"
-
-/-- The places from 12600 on. -/
-def cells_63 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "void node::errors::TriggerUncaughtException(Isolate *, const v8::TryCatch &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_errors.cc:1440",
   Node.Cpp.zeros 1,
@@ -239,7 +417,7 @@ def cells_63 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_errors.cc:1307",
   Node.Cpp.text 1 "isolate->InContext()",
   Node.Cpp.zeros 1,
-  data_12612,
+  data_12785,
   Node.Cpp.text 1 "../src/node_errors.cc:1321",
   Node.Cpp.text 1 "../src/node_errors.cc:1339",
   Node.Cpp.text 1 "setPrepareStackTraceCallback",
@@ -253,7 +431,10 @@ def cells_63 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "exitCodes",
   Node.Cpp.text 1 "kNoFailure",
   Node.Cpp.text 1 "kGenericUserError",
-  Node.Cpp.text 1 "kInternalJSParseError",
+  Node.Cpp.text 1 "kInternalJSParseError"]
+
+/-- The places from 12800 on. -/
+def cells_64 : List Object := [
   Node.Cpp.text 1 "kInternalJSEvaluationFailure",
   Node.Cpp.text 1 "kV8FatalError",
   Node.Cpp.text 1 "kInvalidFatalExceptionMonkeyPatching",
@@ -406,13 +587,6 @@ def cells_63 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = std::string_view, Args = <>]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = node::Utf8Value &, Args = <node::Utf8Value &>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -426,10 +600,7 @@ def cells_63 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1]
-
-/-- The places from 12800 on. -/
-def cells_64 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = std::string &, Args = <const int &, const int &>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -450,20 +621,23 @@ def cells_64 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "../src/node_errors.cc",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12821 0)), (32, bytesOf (Ptr.code 1010)), (40, bytesOf (Ptr.to 11393 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 12987 0)), (32, bytesOf (Ptr.code 1043)), (40, bytesOf (Ptr.to 11569 0))],
   Node.Cpp.text 1 "../src/node_ffi.cc",
   Node.Cpp.numbers 4 4 [4],
   Node.Cpp.numbers 8 8 [268435456],
   Node.Cpp.numbers 8 8 [268435456],
   Node.Cpp.zeros size_of_std_array_string_view_10,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 14363 0)), (32, bytesOf (Ptr.code 1127)), (40, bytesOf (Ptr.to 10610 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 14529 0)), (32, bytesOf (Ptr.code 1160)), (40, bytesOf (Ptr.to 10787 0))],
   Node.Cpp.text 1 "getFormatOfExtensionlessFile",
   Node.Cpp.text 1 "access",
   Node.Cpp.text 1 "existsSync",
   Node.Cpp.text 1 "openFileHandle",
   Node.Cpp.text 1 "readFileUtf8",
   Node.Cpp.text 1 "readBuffers",
-  Node.Cpp.text 1 "fdatasync",
+  Node.Cpp.text 1 "fdatasync"]
+
+/-- The places from 13000 on. -/
+def cells_65 : List Object := [
   Node.Cpp.text 1 "fsync",
   Node.Cpp.text 1 "ftruncate",
   Node.Cpp.text 1 "rmdir",
@@ -610,29 +784,26 @@ def cells_64 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:4636",
   Node.Cpp.zeros 1,
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12981 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13147 0))],
   Node.Cpp.text 1 "src and dest cannot be the same %s",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12983 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13149 0))],
   Node.Cpp.text 1 "Cannot overwrite non-directory %s with directory %s",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12985 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13151 0))],
   Node.Cpp.text 1 "Cannot overwrite directory %s with non-directory %s",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12961 0))],
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12961 0))],
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12989 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13127 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13127 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13155 0))],
   Node.Cpp.text 1 "Recursive option not enabled, cannot copy a directory: %s",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12991 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13157 0))],
   Node.Cpp.text 1 "Cannot copy a socket file: %s",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12993 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13159 0))],
   Node.Cpp.text 1 "Cannot copy a FIFO pipe: %s",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 12995 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 13161 0))],
   Node.Cpp.text 1 "Cannot copy an unknown file type: %s",
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node,node.fs,node.fs.sync",
-  Node.Cpp.zeros size_of_std_atomic_long]
-
-/-- The places from 13000 on. -/
-def cells_65 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
@@ -666,7 +837,10 @@ def cells_65 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:4526",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 13200 on. -/
+def cells_66 : List Object := [
   Node.Cpp.text 1 "void node::fs::Mkstemp(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:4530",
@@ -832,10 +1006,7 @@ def cells_65 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:4207",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/-- The places from 13200 on. -/
-def cells_66 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:4210",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
@@ -869,7 +1040,10 @@ def cells_66 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:4118",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 13400 on. -/
+def cells_67 : List Object := [
   Node.Cpp.text 1 "void node::fs::Chmod(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:4121",
@@ -1035,10 +1209,7 @@ def cells_66 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:3423",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/-- The places from 13400 on. -/
-def cells_67 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:3425",
   Node.Cpp.text 1 "(off_64) >= (0)",
   Node.Cpp.zeros 1,
@@ -1072,7 +1243,10 @@ def cells_67 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 13600 on. -/
+def cells_68 : List Object := [
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1238,10 +1412,7 @@ def cells_67 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:2967",
-  Node.Cpp.zeros 1]
-
-/-- The places from 13600 on. -/
-def cells_68 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1275,7 +1446,10 @@ def cells_68 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros size_of_std_atomic_long]
+
+/-- The places from 13800 on. -/
+def cells_69 : List Object := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
@@ -1441,10 +1615,7 @@ def cells_68 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:1683",
-  Node.Cpp.zeros 1]
-
-/-- The places from 13800 on. -/
-def cells_69 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::fs::Fdatasync(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
@@ -1478,7 +1649,10 @@ def cells_69 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:1591",
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::fs::Rename(const FunctionCallbackInfo<Value> &)",
+  Node.Cpp.text 1 "void node::fs::Rename(const FunctionCallbackInfo<Value> &)"]
+
+/-- The places from 14000 on. -/
+def cells_70 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:1594",
   Node.Cpp.text 1 "(*old_path) != nullptr",
@@ -1644,13 +1818,7 @@ def cells_69 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_file.cc:1167",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_file.cc:1169"]
-
-/--  -/
-def data_14147 : Option (Array Byte) := Node.Cpp.text 1 "A FileHandle object was closed during garbage collection. This used to be allowed with a deprecation warning but is now considered an error. Please close FileHandle objects explicitly. File descriptor: %d (%s)"
-
-/-- The places from 14000 on. -/
-def cells_70 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "../src/node_file.cc:1169",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
@@ -1684,7 +1852,13 @@ def cells_70 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_atomic_long,
+  Node.Cpp.zeros size_of_std_atomic_long]
+
+/--  -/
+def data_14313 : Object := Node.Cpp.text 1 "A FileHandle object was closed during garbage collection. This used to be allowed with a deprecation warning but is now considered an error. Please close FileHandle objects explicitly. File descriptor: %d (%s)"
+
+/-- The places from 14200 on. -/
+def cells_71 : List Object := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:1062",
@@ -1798,7 +1972,7 @@ def cells_70 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_basic_string_view_char_char_traits,
   Node.Cpp.text 1 "Closing file descriptor %d on garbage collection failed (%s)",
-  data_14147,
+  data_14313,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
@@ -1850,52 +2024,7 @@ def cells_70 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "continuation_data",
   Node.Cpp.text 1 "paths",
-  Node.Cpp.text 1 "enoent_paths"]
-
-/--  -/
-def data_14284 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, double, double, void (*)(uv_fs_s *)), Args = <int, double, double>]"
-
-/--  -/
-def data_14287 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, double, double, void (*)(uv_fs_s *)), Args = <char *, double, double>]"
-
-/--  -/
-def data_14290 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, unsigned int, unsigned int, void (*)(uv_fs_s *)), Args = <int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_14293 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, unsigned int, unsigned int, void (*)(uv_fs_s *)), Args = <char *, unsigned int, unsigned int>]"
-
-/--  -/
-def data_14296 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, int, void (*)(uv_fs_s *)), Args = <int, int>]"
-
-/--  -/
-def data_14299 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, const uv_buf_t *, unsigned int, long, void (*)(uv_fs_s *)), Args = <int, uv_buf_t *, unsigned long, long>]"
-
-/--  -/
-def data_14302 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, const uv_buf_t *, unsigned int, long, void (*)(uv_fs_s *)), Args = <int, uv_buf_t *, int, long>]"
-
-/--  -/
-def data_14305 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, int, int, void (*)(uv_fs_s *)), Args = <char *, int, int>]"
-
-/--  -/
-def data_14308 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, long, void (*)(uv_fs_s *)), Args = <int, long>]"
-
-/--  -/
-def data_14311 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, void (*)(uv_fs_s *)), Args = <int>]"
-
-/--  -/
-def data_14314 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, int, void (*)(uv_fs_s *)), Args = <char *, int>]"
-
-/--  -/
-def data_14317 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, const char *, void (*)(uv_fs_s *)), Args = <char *, char *>]"
-
-/--  -/
-def data_14320 : Option (Array Byte) := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, const char *, int, void (*)(uv_fs_s *)), Args = <char *, char *, int>]"
-
-/--  -/
-def data_14328 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::fs::BindingData, Args = <node::fs::BindingData::InternalFieldInfo *>]"
-
-/-- The places from 14200 on. -/
-def cells_71 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "enoent_paths",
   Node.Cpp.text 1 "sendfile",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_file.cc:114",
@@ -1929,7 +2058,52 @@ def cells_71 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "ERR_FS_CP_SOCKET",
   Node.Cpp.text 1 "ERR_FS_CP_EEXIST",
   Node.Cpp.text 1 "ERR_FS_EISDIR",
-  Node.Cpp.text 1 "ERR_FS_CP_SYMLINK_TO_SUBDIRECTORY",
+  Node.Cpp.text 1 "ERR_FS_CP_SYMLINK_TO_SUBDIRECTORY"]
+
+/--  -/
+def data_14450 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, double, double, void (*)(uv_fs_s *)), Args = <int, double, double>]"
+
+/--  -/
+def data_14453 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, double, double, void (*)(uv_fs_s *)), Args = <char *, double, double>]"
+
+/--  -/
+def data_14456 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, unsigned int, unsigned int, void (*)(uv_fs_s *)), Args = <int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_14459 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, unsigned int, unsigned int, void (*)(uv_fs_s *)), Args = <char *, unsigned int, unsigned int>]"
+
+/--  -/
+def data_14462 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, int, void (*)(uv_fs_s *)), Args = <int, int>]"
+
+/--  -/
+def data_14465 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, const uv_buf_t *, unsigned int, long, void (*)(uv_fs_s *)), Args = <int, uv_buf_t *, unsigned long, long>]"
+
+/--  -/
+def data_14468 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, const uv_buf_t *, unsigned int, long, void (*)(uv_fs_s *)), Args = <int, uv_buf_t *, int, long>]"
+
+/--  -/
+def data_14471 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, int, int, void (*)(uv_fs_s *)), Args = <char *, int, int>]"
+
+/--  -/
+def data_14474 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, long, void (*)(uv_fs_s *)), Args = <int, long>]"
+
+/--  -/
+def data_14477 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, int, void (*)(uv_fs_s *)), Args = <int>]"
+
+/--  -/
+def data_14480 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, int, void (*)(uv_fs_s *)), Args = <char *, int>]"
+
+/--  -/
+def data_14483 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, const char *, void (*)(uv_fs_s *)), Args = <char *, char *>]"
+
+/--  -/
+def data_14486 : Object := Node.Cpp.text 1 "FSReqBase *node::fs::AsyncDestCall(Environment *, FSReqBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, const char *, size_t, enum encoding, uv_fs_cb, Func, Args...) [Func = int (*)(uv_loop_s *, uv_fs_s *, const char *, const char *, int, void (*)(uv_fs_s *)), Args = <char *, char *, int>]"
+
+/--  -/
+def data_14494 : Object := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::fs::BindingData, Args = <node::fs::BindingData::InternalFieldInfo *>]"
+
+/-- The places from 14400 on. -/
+def cells_72 : List Object := [
   Node.Cpp.text 1 "ERR_FS_CP_NON_DIR_TO_DIR",
   Node.Cpp.text 1 "ERR_FS_CP_DIR_TO_NON_DIR",
   Node.Cpp.text 1 "ERR_FS_CP_EINVAL",
@@ -1980,43 +2154,43 @@ def cells_71 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14284,
+  data_14450,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14287,
+  data_14453,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14290,
+  data_14456,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14293,
+  data_14459,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14296,
+  data_14462,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14299,
+  data_14465,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14302,
+  data_14468,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14305,
+  data_14471,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14308,
+  data_14474,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14311,
+  data_14477,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14314,
+  data_14480,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14317,
+  data_14483,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14320,
+  data_14486,
   Node.Cpp.text 1 "CloseReq",
   Node.Cpp.text 1 "FileHandleTransferData",
   Node.Cpp.text 1 "FileHandleReadWrap",
@@ -2024,7 +2198,7 @@ def cells_71 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "SimpleShutdownWrap",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_14328,
+  data_14494,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::fs::BindingData, Args = <node::fs::BindingData::InternalFieldInfo *>]",
@@ -2072,7 +2246,7 @@ def cells_71 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 4,
   Node.Cpp.zeros 256,
   Node.Cpp.zeros (2 * size_of_node_http2_Http2Session_Callbacks),
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15508 0)), (32, bytesOf (Ptr.code 1186)), (40, bytesOf (Ptr.to 15405 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15674 0)), (32, bytesOf (Ptr.code 1219)), (40, bytesOf (Ptr.to 15571 0))],
   Node.Cpp.text 1 "Notifying JS after write in graceful close mode",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_http2.cc:3893",
@@ -2095,10 +2269,7 @@ def cells_71 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "kSessionHasRemoteSettingsListeners",
   Node.Cpp.text 1 "kSessionRemoteSettingsIsUpToDate",
   Node.Cpp.text 1 "kSessionHasPingListeners",
-  Node.Cpp.text 1 "kSessionHasAltsvcListeners"]
-
-/-- The places from 14400 on. -/
-def cells_72 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "kSessionHasAltsvcListeners",
   Node.Cpp.text 1 "nghttp2ErrorString",
   Node.Cpp.text 1 "refreshDefaultSettings",
   Node.Cpp.text 1 "packSettings",
@@ -2132,7 +2303,10 @@ def cells_72 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "NGHTTP2_FLOW_CONTROL_ERROR",
   Node.Cpp.text 1 "NGHTTP2_SETTINGS_TIMEOUT",
   Node.Cpp.text 1 "NGHTTP2_STREAM_CLOSED",
-  Node.Cpp.text 1 "NGHTTP2_FRAME_SIZE_ERROR",
+  Node.Cpp.text 1 "NGHTTP2_FRAME_SIZE_ERROR"]
+
+/-- The places from 14600 on. -/
+def cells_73 : List Object := [
   Node.Cpp.text 1 "NGHTTP2_REFUSED_STREAM",
   Node.Cpp.text 1 "NGHTTP2_CANCEL",
   Node.Cpp.text 1 "NGHTTP2_COMPRESSION_ERROR",
@@ -2298,10 +2472,7 @@ def cells_72 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "alt-svc",
   Node.Cpp.text 1 "HTTP2_HEADER_CONTENT_SECURITY_POLICY",
   Node.Cpp.text 1 "content-security-policy",
-  Node.Cpp.text 1 "HTTP2_HEADER_EARLY_DATA"]
-
-/-- The places from 14600 on. -/
-def cells_73 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "HTTP2_HEADER_EARLY_DATA",
   Node.Cpp.text 1 "early-data",
   Node.Cpp.text 1 "HTTP2_HEADER_EXPECT_CT",
   Node.Cpp.text 1 "expect-ct",
@@ -2335,7 +2506,10 @@ def cells_73 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "expires",
   Node.Cpp.text 1 "HTTP2_HEADER_FROM",
   Node.Cpp.text 1 "from",
-  Node.Cpp.text 1 "HTTP2_HEADER_IF_MATCH",
+  Node.Cpp.text 1 "HTTP2_HEADER_IF_MATCH"]
+
+/-- The places from 14800 on. -/
+def cells_74 : List Object := [
   Node.Cpp.text 1 "if-match",
   Node.Cpp.text 1 "HTTP2_HEADER_IF_UNMODIFIED_SINCE",
   Node.Cpp.text 1 "if-unmodified-since",
@@ -2501,10 +2675,7 @@ def cells_73 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "HTTP_STATUS_INSUFFICIENT_STORAGE",
   Node.Cpp.text 1 "HTTP_STATUS_LOOP_DETECTED",
   Node.Cpp.text 1 "HTTP_STATUS_BANDWIDTH_LIMIT_EXCEEDED",
-  Node.Cpp.text 1 "HTTP_STATUS_NOT_EXTENDED"]
-
-/-- The places from 14800 on. -/
-def cells_74 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "HTTP_STATUS_NOT_EXTENDED",
   Node.Cpp.text 1 "HTTP_STATUS_NETWORK_AUTHENTICATION_REQUIRED",
   Node.Cpp.text 1 "root_buffer",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2538,7 +2709,10 @@ def cells_74 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "args[6]->IsFunction()",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_http2.cc:3688",
+  Node.Cpp.text 1 "../src/node_http2.cc:3688"]
+
+/-- The places from 15000 on. -/
+def cells_75 : List Object := [
   Node.Cpp.text 1 "args[7]->IsFunction()",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2704,10 +2878,7 @@ def cells_74 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_http2.cc:2682",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::http2::Http2Stream::SubmitRstStream(const uint32_t)",
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/-- The places from 15000 on. -/
-def cells_75 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_http2.cc:2663",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "int node::http2::Http2Stream::SubmitPriority(const Http2Priority &, bool)",
@@ -2741,7 +2912,10 @@ def cells_75 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_http2.cc:2584",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "int node::http2::Http2Stream::SubmitResponse(const Http2Headers &, int)",
-  Node.Cpp.text 1 "submitting response",
+  Node.Cpp.text 1 "submitting response"]
+
+/-- The places from 15200 on. -/
+def cells_76 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_http2.cc:2600",
   Node.Cpp.zeros 1,
@@ -2907,10 +3081,7 @@ def cells_75 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_http2.cc:942",
   Node.Cpp.text 1 "(++statistics_.stream_count) >= (0)",
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::http2::Http2Session::AddStream(Http2Stream *)"]
-
-/-- The places from 15200 on. -/
-def cells_76 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "void node::http2::Http2Session::AddStream(Http2Stream *)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_http2.cc:864",
   Node.Cpp.text 1 "is_closing()",
@@ -2944,7 +3115,10 @@ def cells_76 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "!is_in_scope()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "virtual node::http2::Http2Session::~Http2Session()",
-  Node.Cpp.text 1 "freeing nghttp2 session",
+  Node.Cpp.text 1 "freeing nghttp2 session"]
+
+/-- The places from 15400 on. -/
+def cells_77 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_http2.cc:656",
   Node.Cpp.text 1 "(current_nghttp2_memory_) == (0)",
@@ -3110,19 +3284,7 @@ def cells_76 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_http2.h:143",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::http2::Http2RcBufferPointerTraits::dec(rcbuf_t *)",
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/--  -/
-def data_15477 : Option (Array Byte) := Node.Cpp.text 1 "node::AliasedBufferBase<double, v8::Float64Array>::AliasedBufferBase(v8::Isolate *, const size_t, const size_t, const AliasedBufferBase<uint8_t, v8::Uint8Array> &, const AliasedBufferIndex *) [NativeT = double, V8T = v8::Float64Array]"
-
-/--  -/
-def data_15484 : Option (Array Byte) := Node.Cpp.text 1 "node::AliasedBufferBase<unsigned int, v8::Uint32Array>::AliasedBufferBase(v8::Isolate *, const size_t, const size_t, const AliasedBufferBase<uint8_t, v8::Uint8Array> &, const AliasedBufferIndex *) [NativeT = unsigned int, V8T = v8::Uint32Array]"
-
-/-- `settings`, src/node_http_parser.cc:1393 -/
-def data_15509 : Option (Array Byte) := Node.Cpp.made size_of_llhttp_settings_s [(0, bytesOf (Ptr.code 1204)), (16, bytesOf (Ptr.code 1205)), (24, bytesOf (Ptr.code 1206)), (48, bytesOf (Ptr.code 1207)), (56, bytesOf (Ptr.code 1208)), (64, bytesOf (Ptr.code 1209)), (72, bytesOf (Ptr.code 1209)), (80, bytesOf (Ptr.code 1210)), (88, bytesOf (Ptr.code 1211)), (96, bytesOf (Ptr.code 1212)), (176, bytesOf (Ptr.code 1213)), (184, bytesOf (Ptr.code 1214))]
-
-/-- The places from 15400 on. -/
-def cells_77 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_http2.h:139",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::http2::Http2RcBufferPointerTraits::inc(rcbuf_t *)",
@@ -3156,7 +3318,19 @@ def cells_77 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_http_common-inl.h:24",
   Node.Cpp.text 1 "header_string->IsString()",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/--  -/
+def data_15643 : Object := Node.Cpp.text 1 "node::AliasedBufferBase<double, v8::Float64Array>::AliasedBufferBase(v8::Isolate *, const size_t, const size_t, const AliasedBufferBase<uint8_t, v8::Uint8Array> &, const AliasedBufferIndex *) [NativeT = double, V8T = v8::Float64Array]"
+
+/--  -/
+def data_15650 : Object := Node.Cpp.text 1 "node::AliasedBufferBase<unsigned int, v8::Uint32Array>::AliasedBufferBase(v8::Isolate *, const size_t, const size_t, const AliasedBufferBase<uint8_t, v8::Uint8Array> &, const AliasedBufferIndex *) [NativeT = unsigned int, V8T = v8::Uint32Array]"
+
+/-- `settings`, src/node_http_parser.cc:1393 -/
+def data_15675 : Object := Node.Cpp.made size_of_llhttp_settings_s [(0, bytesOf (Ptr.code 1237)), (16, bytesOf (Ptr.code 1238)), (24, bytesOf (Ptr.code 1239)), (48, bytesOf (Ptr.code 1240)), (56, bytesOf (Ptr.code 1241)), (64, bytesOf (Ptr.code 1242)), (72, bytesOf (Ptr.code 1242)), (80, bytesOf (Ptr.code 1243)), (88, bytesOf (Ptr.code 1244)), (96, bytesOf (Ptr.code 1245)), (176, bytesOf (Ptr.code 1246)), (184, bytesOf (Ptr.code 1247))]
+
+/-- The places from 15600 on. -/
+def cells_78 : List Object := [
   Node.Cpp.text 1 "../src/node_http_common-inl.h:29",
   Node.Cpp.text 1 "(header_string_len) == (0)",
   Node.Cpp.zeros 1,
@@ -3200,14 +3374,14 @@ def cells_77 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/aliased_buffer-inl.h:57",
   Node.Cpp.text 1 "(byte_offset & (sizeof(NativeT) - 1)) == (0)",
   Node.Cpp.zeros 1,
-  data_15477,
+  data_15643,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/aliased_buffer-inl.h:60",
   Node.Cpp.text 1 "(MultiplyWithOverflowCheck(sizeof(NativeT), count)) <= (ab->ByteLength() - byte_offset)",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_15484,
+  data_15650,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3232,8 +3406,8 @@ def cells_77 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::http2::Http2Stream, false>::BaseObjectPtrImpl(T *) [T = node::http2::Http2Stream, kIsWeak = false]",
   Node.Cpp.text 1 "../src/node_http2.cc",
-  data_15509,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15656 0)), (32, bytesOf (Ptr.code 1215)), (40, bytesOf (Ptr.to 10612 0))],
+  data_15675,
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15822 0)), (32, bytesOf (Ptr.code 1248)), (40, bytesOf (Ptr.to 10789 0))],
   Node.Cpp.text 1 "M-SEARCH",
   Node.Cpp.text 1 "NOTIFY",
   Node.Cpp.text 1 "SUBSCRIBE",
@@ -3322,10 +3496,7 @@ def cells_77 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::http_parser::Parser::Pause(const FunctionCallbackInfo<Value> &) [should_pause = true]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_http_parser.cc:725"]
-
-/-- The places from 15600 on. -/
-def cells_78 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "../src/node_http_parser.cc:725",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::http_parser::Parser::Initialize(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3359,7 +3530,10 @@ def cells_78 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_http_parser.cc:423",
   Node.Cpp.text 1 "(num_values_) == (num_fields_)",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- The places from 15800 on. -/
+def cells_79 : List Object := [
   Node.Cpp.text 1 "../src/node_http_parser.cc:401",
   Node.Cpp.text 1 "(num_fields_) < (kMaxHeaderFieldsCount)",
   Node.Cpp.zeros 1,
@@ -3383,7 +3557,7 @@ def cells_78 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "v8::Local<v8::String> node::FIXED_ONE_BYTE_STRING(v8::Isolate *, const char (&)[N]) [N = 31UL]",
   Node.Cpp.text 1 "../src/node_http_parser.cc",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15735 0)), (32, bytesOf (Ptr.code 1228)), (40, bytesOf (Ptr.to 10621 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15901 0)), (32, bytesOf (Ptr.code 1261)), (40, bytesOf (Ptr.to 10798 0))],
   Node.Cpp.text 1 "getStringWidth",
   Node.Cpp.text 1 "icuErrName",
   Node.Cpp.text 1 "transcode",
@@ -3462,7 +3636,7 @@ def cells_78 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "T &node::MaybeStackBuffer<char>::operator[](size_t) [T = char, kStackStorageSize = 1024]",
   Node.Cpp.text 1 "../src/node_i18n.cc",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15753 0)), (32, bytesOf (Ptr.code 1232)), (40, bytesOf (Ptr.to 15754 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15919 0)), (32, bytesOf (Ptr.code 1265)), (40, bytesOf (Ptr.to 15920 0))],
   Node.Cpp.text 1 "serialize",
   Node.Cpp.text 1 "deserialize",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3482,7 +3656,7 @@ def cells_78 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_ipc_serdes.cc",
   Node.Cpp.text 1 "ipc_serdes",
   Node.Cpp.zeros size_of_node_worker_locks_LockManager,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15804 0)), (32, bytesOf (Ptr.code 1241)), (40, bytesOf (Ptr.to 10613 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15970 0)), (32, bytesOf (Ptr.code 1274)), (40, bytesOf (Ptr.to 10790 0))],
   Node.Cpp.text 1 "LockHolder",
   Node.Cpp.text 1 "lock",
   Node.Cpp.text 1 "LOCK_MODE_SHARED",
@@ -3525,10 +3699,7 @@ def cells_78 : List (Option (Array Byte)) := [
   Node.Cpp.zeros (3 * size_of_std_basic_string_view_char_char_traits),
   Node.Cpp.text 1 "client_id",
   Node.Cpp.text 1 "waiting_promise",
-  Node.Cpp.text 1 "released_promise"]
-
-/-- The places from 15800 on. -/
-def cells_79 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "released_promise",
   Node.Cpp.text 1 "Lock",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -3550,9 +3721,9 @@ def cells_79 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "(isolate_) != nullptr",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::NodeMainInstance::NodeMainInstance(const SnapshotData *, uv_loop_t *, MultiIsolatePlatform *, const std::vector<std::string> &, const std::vector<std::string> &)",
-  Node.Cpp.zeros size_of_std_unordered_map_8,
+  Node.Cpp.zeros size_of_std_unordered_map_9,
   Node.Cpp.zeros size_of_node_MutexBase_LibuvMutexTraits,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16004 0)), (32, bytesOf (Ptr.code 1259)), (40, bytesOf (Ptr.to 10614 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16170 0)), (32, bytesOf (Ptr.code 1292)), (40, bytesOf (Ptr.to 10791 0))],
   Node.Cpp.text 1 "QuotaExceededError",
   Node.Cpp.text 1 "MessageChannel",
   Node.Cpp.text 1 "JSTransferable",
@@ -3562,7 +3733,10 @@ def cells_79 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "receiveMessageOnPort",
   Node.Cpp.text 1 "moveMessagePortToContext",
   Node.Cpp.text 1 "setDeserializerCreateObjectFunction",
-  Node.Cpp.text 1 "broadcastChannel",
+  Node.Cpp.text 1 "broadcastChannel"]
+
+/-- The places from 16000 on. -/
+def cells_80 : List Object := [
   Node.Cpp.text 1 "structuredClone",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_messaging.cc:1696",
@@ -3728,10 +3902,7 @@ def cells_79 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "v8::Local<v8::String> node::FIXED_ONE_BYTE_STRING(v8::Isolate *, const char (&)[N]) [N = 24UL]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1]
-
-/-- The places from 16000 on. -/
-def cells_80 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::worker::MessagePort, false>::BaseObjectPtrImpl(T *) [T = node::worker::MessagePort, kIsWeak = false]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -3765,7 +3936,10 @@ def cells_80 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "tz",
   Node.Cpp.text 1 "unicode",
   Node.Cpp.text 1 "libffi",
-  Node.Cpp.text 1 "lief",
+  Node.Cpp.text 1 "lief"]
+
+/-- The places from 16200 on. -/
+def cells_81 : List Object := [
   Node.Cpp.text 1 "26.15.1",
   Node.Cpp.text 1 "1.4-02826db",
   Node.Cpp.text 1 "1.34.9",
@@ -3789,7 +3963,7 @@ def cells_80 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "4.1.1",
   Node.Cpp.text 1 "0.1.5",
   Node.Cpp.text 1 "0.0.0",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16213 0)), (32, bytesOf (Ptr.code 1272)), (40, bytesOf (Ptr.to 10616 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16379 0)), (32, bytesOf (Ptr.code 1305)), (40, bytesOf (Ptr.to 10793 0))],
   Node.Cpp.text 1 "FAILED",
   Node.Cpp.text 1 "ENABLED",
   Node.Cpp.text 1 "ALREADY_ENABLED",
@@ -3931,16 +4105,7 @@ def cells_80 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_modules.cc:558",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "./package.json",
-  Node.Cpp.text 1 "/node_modules/package.json"]
-
-/--  -/
-def data_16270 : Option (Array Byte) := Node.Cpp.text 1 "' -- \"${cur_word}\") )\n    return 0\n  else\n    COMPREPLY=( $(compgen -f \"${cur_word}\") )\n    return 0\n  fi\n}\ncomplete -o filenames -o nospace -o bashdefault -F _node_complete node node_g"
-
-/--  -/
-def data_16397 : Option (Array Byte) := Node.Cpp.text 1 "Print pending top-level await. If --require-module is true, evaluate asynchronous graphs loaded by `require()` but do not run the microtasks, in order to find and print top-level await in the graph"
-
-/-- The places from 16200 on. -/
-def cells_81 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "/node_modules/package.json",
   Node.Cpp.text 1 "../package.json",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -3961,7 +4126,7 @@ def cells_81 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_options_parser_EnvironmentOptionsParser,
   Node.Cpp.zeros size_of_node_options_parser_PerIsolateOptionsParser,
   Node.Cpp.zeros size_of_node_options_parser_PerProcessOptionsParser,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16885 0)), (32, bytesOf (Ptr.code 1579)), (40, bytesOf (Ptr.to 4543 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17051 0)), (32, bytesOf (Ptr.code 1612)), (40, bytesOf (Ptr.to 4547 0))],
   Node.Cpp.text 1 "invalid value for NODE_OPTIONS (invalid escape)\n",
   Node.Cpp.text 1 "invalid value for NODE_OPTIONS (unterminated string)\n",
   Node.Cpp.text 1 "NODE_PENDING_DEPRECATION",
@@ -3974,7 +4139,19 @@ def cells_81 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "getCLIOptionsInfo",
   Node.Cpp.text 1 "getOptionsAsFlags",
   Node.Cpp.text 1 "getEmbedderOptions",
-  Node.Cpp.text 1 "getEnvOptionsInputType",
+  Node.Cpp.text 1 "getEnvOptionsInputType"]
+
+/--  -/
+def data_16436 : Object := Node.Cpp.text 1 "' -- \"${cur_word}\") )\n    return 0\n  else\n    COMPREPLY=( $(compgen -f \"${cur_word}\") )\n    return 0\n  fi\n}\ncomplete -o filenames -o nospace -o bashdefault -F _node_complete node node_g"
+
+/--  -/
+def data_16563 : Object := Node.Cpp.text 1 "Print pending top-level await. If --require-module is true, evaluate asynchronous graphs loaded by `require()` but do not run the microtasks, in order to find and print top-level await in the graph"
+
+/--  -/
+def data_16573 : Object := Node.Cpp.text 1 "set default value of verbatim in dns.lookup. Options are 'ipv4first' (IPv4 addresses are placed before IPv6 addresses) 'ipv6first' (IPv6 addresses are placed before IPv4 addresses) 'verbatim' (addresses are in the order the DNS resolver returned)"
+
+/-- The places from 16400 on. -/
+def cells_82 : List Object := [
   Node.Cpp.text 1 "getNamespaceOptionsInputType",
   Node.Cpp.text 1 "parseNodeOptionsEnvVar",
   Node.Cpp.text 1 "kAllowedInEnvvar",
@@ -4011,7 +4188,7 @@ def cells_81 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "!value.IsEmpty()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "_node_complete() {\n  local cur_word options\n  cur_word=\"${COMP_WORDS[COMP_CWORD]}\"\n  if [[ \"${cur_word}\" == -* ]] ; then\n    COMPREPLY=( $(compgen -W '",
-  data_16270,
+  data_16436,
   Node.Cpp.text 1 "must be 0 or in range 1024 to 65535.",
   Node.Cpp.text 1 "--title",
   Node.Cpp.text 1 "the process title to use on startup",
@@ -4138,18 +4315,9 @@ def cells_81 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "--experimental-detect-module",
   Node.Cpp.text 1 "when ambiguous modules fail to evaluate because they contain ES module syntax, try again to evaluate them as ES modules",
   Node.Cpp.text 1 "--experimental-print-required-tla",
-  data_16397,
+  data_16563,
   Node.Cpp.text 1 "--require-module",
-  Node.Cpp.text 1 "Allow loading synchronous ES Modules in require()."]
-
-/--  -/
-def data_16407 : Option (Array Byte) := Node.Cpp.text 1 "set default value of verbatim in dns.lookup. Options are 'ipv4first' (IPv4 addresses are placed before IPv6 addresses) 'ipv6first' (IPv6 addresses are placed before IPv4 addresses) 'verbatim' (addresses are in the order the DNS resolver returned)"
-
-/--  -/
-def data_16439 : Option (Array Byte) := Node.Cpp.text 1 "mount a directory or archive as a virtual file system and run the entry point and module resolution against it instead of the real file system (may be given once; requires --experimental-vfs)"
-
-/-- The places from 16400 on. -/
-def cells_82 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "Allow loading synchronous ES Modules in require().",
   Node.Cpp.text 1 "--experimental-require-module",
   Node.Cpp.text 1 "Legacy alias for --require-module",
   Node.Cpp.text 1 "--diagnostic-dir",
@@ -4157,7 +4325,7 @@ def cells_82 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "--disable-sigusr1",
   Node.Cpp.text 1 "Disable inspector thread to be listening for SIGUSR1 signal",
   Node.Cpp.text 1 "--dns-result-order",
-  data_16407,
+  data_16573,
   Node.Cpp.text 1 "--network-family-autoselection",
   Node.Cpp.text 1 "Disable network address family autodetection algorithm",
   Node.Cpp.text 1 "--network-family-autoselection-attempt-timeout",
@@ -4183,13 +4351,19 @@ def cells_82 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "experimental WebSocket API",
   Node.Cpp.text 1 "--experimental-global-customevent",
   Node.Cpp.text 1 "--experimental-sqlite",
-  Node.Cpp.text 1 "experimental node:sqlite module",
+  Node.Cpp.text 1 "experimental node:sqlite module"]
+
+/--  -/
+def data_16605 : Object := Node.Cpp.text 1 "mount a directory or archive as a virtual file system and run the entry point and module resolution against it instead of the real file system (may be given once; requires --experimental-vfs)"
+
+/-- The places from 16600 on. -/
+def cells_83 : List Object := [
   Node.Cpp.text 1 "--experimental-stream-iter",
   Node.Cpp.text 1 "experimental iterable streams API (node:stream/iter)",
   Node.Cpp.text 1 "--experimental-dtls",
   Node.Cpp.text 1 "--experimental-vfs",
   Node.Cpp.text 1 "experimental node:vfs module",
-  data_16439,
+  data_16605,
   Node.Cpp.text 1 "[vfs_load_set]",
   Node.Cpp.text 1 "[sea_vfs_archive]",
   Node.Cpp.text 1 "--experimental-quic",
@@ -4349,6 +4523,40 @@ def cells_82 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "specify test runner timeout",
   Node.Cpp.text 1 "--test-update-snapshots",
   Node.Cpp.text 1 "regenerate test snapshots",
-  Node.Cpp.text 1 "--experimental-test-coverage"]
+  Node.Cpp.text 1 "--experimental-test-coverage",
+  Node.Cpp.text 1 "enable code coverage in the test runner",
+  Node.Cpp.text 1 "--test-coverage-branches",
+  Node.Cpp.text 1 "the branch coverage minimum threshold",
+  Node.Cpp.text 1 "--test-coverage-functions",
+  Node.Cpp.text 1 "the function coverage minimum threshold",
+  Node.Cpp.text 1 "--test-coverage-lines",
+  Node.Cpp.text 1 "the line coverage minimum threshold",
+  Node.Cpp.text 1 "--test-isolation",
+  Node.Cpp.text 1 "configures the type of test isolation used in the test runner",
+  Node.Cpp.text 1 "--experimental-test-isolation",
+  Node.Cpp.text 1 "--experimental-test-module-mocks",
+  Node.Cpp.text 1 "enable module mocking in the test runner",
+  Node.Cpp.text 1 "--experimental-test-snapshots",
+  Node.Cpp.text 1 "--test-name-pattern",
+  Node.Cpp.text 1 "run tests whose name matches this regular expression",
+  Node.Cpp.text 1 "--test-reporter",
+  Node.Cpp.text 1 "report test output using the given reporter",
+  Node.Cpp.text 1 "--test-reporter-destination",
+  Node.Cpp.text 1 "report given reporter to the given destination",
+  Node.Cpp.text 1 "--test-only",
+  Node.Cpp.text 1 "run tests with 'only' option set",
+  Node.Cpp.text 1 "--test-forbid-only",
+  Node.Cpp.text 1 "fail tests that use the 'only' option",
+  Node.Cpp.text 1 "--test-shard",
+  Node.Cpp.text 1 "run test at specific shard",
+  Node.Cpp.text 1 "--test-skip-pattern",
+  Node.Cpp.text 1 "run tests whose name do not match this regular expression",
+  Node.Cpp.text 1 "--experimental-test-tag-filter",
+  Node.Cpp.text 1 "run tests matching the given tag filter expression",
+  Node.Cpp.text 1 "--test-coverage-include",
+  Node.Cpp.text 1 "include files in coverage report that match this glob pattern",
+  Node.Cpp.text 1 "--test-coverage-include-all",
+  Node.Cpp.text 1 "include source files that were never loaded in the coverage report",
+  Node.Cpp.text 1 "--test-coverage-exclude"]
 
 end NodeProgram.Gen

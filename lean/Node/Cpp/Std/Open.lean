@@ -71,11 +71,7 @@ where
       else if l.length < 8 then (h ^^^ number l) * m
       else go m left (l.drop 8) ((h ^^^ (mixed (number (l.take 8) * m) * m)) * m)
 
-/-- The hash of a pointer. A release takes the address, which is another one in each run; here it is a number of its own for each place. -/
-def ofPointer : Ptr → UInt64
-  | .address n => n.toUInt64
-  | .to o k => (o.toUInt64 + 1) * 0x10000 + k.toUInt64
-  | .code n => 0x4000000000000000 + n.toUInt64
-  | .handle n => 0x8000000000000000 + n.toUInt64
+/-- The hash of a pointer: its number. A release has other addresses in each run. -/
+def ofPointer (p : Ptr) : UInt64 := p.number.toUInt64
 
 end Node.Cpp.Std.Open

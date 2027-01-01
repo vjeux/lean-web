@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Environment::SetImmediate`, src/env-inl.h:590 -/
 def node.Environment.SetImmediate_13 (through : Through) (this : Ptr) (cb : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
@@ -539,7 +541,7 @@ def Environment.CloseHandle.operatorCall (this : Ptr) (handle' : Ptr) : M Unit :
   let t6 : Int32 := t5
   store (t3 +ₚ at_node_Environment_handle_cleanup_waiting) t6
   let t7 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :265
-  let t8 : Ptr ← load Ptr (t7 +ₚ at_CloseHandle_CloseData_original_data)
+  let t8 : Ptr ← loadKept (t7 +ₚ at_CloseHandle_CloseData_original_data)
   let t9 : Ptr := t8
   store (handle'2 +ₚ at_uv_handle_s_data) t9
   let t10 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :266

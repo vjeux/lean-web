@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::to_chars_result::operator=`, __charconv/to_chars_result.h:24 -/
 def std.to_chars_result.operatorIs_24 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Digits.assign this a0)

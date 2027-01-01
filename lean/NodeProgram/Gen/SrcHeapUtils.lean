@@ -29,6 +29,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::heap::RegisterExternalReferences`, src/heap_utils.cc:495 -/
 def node.heap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -59,14 +61,14 @@ def unnamed.FileOutputStream.FileOutputStream_228 (this : Ptr) (fd : Int32) (req
   let mut fd' : Int32 := fd
   let mut req' : Ptr := req
   v8.OutputStream.OutputStream_201 this
-  store this (Ptr.code 2728)
+  store this (Ptr.code 2761)
   store (this +ₚ at_unnamed_FileOutputStream_fd) fd'
   store (this +ₚ at_unnamed_FileOutputStream_req) req'
   store (this +ₚ at_unnamed_FileOutputStream_status) (0 : Int32)
 
 /-- `node::heap::(anonymous namespace)::FileOutputStream::~FileOutputStream`, src/heap_utils.cc:226 -/
 def unnamed.FileOutputStream.end_FileOutputStream (this : Ptr) : M Unit := do
-  store this (Ptr.code 2728)
+  store this (Ptr.code 2761)
   v8.OutputStream.end_OutputStream this -- :226
 
 /-- `node::heap::(anonymous namespace)::FileOutputStream::status`, src/heap_utils.cc:260 -/
@@ -82,21 +84,21 @@ def node.heap.Initialize (outside : Outside) (target : Ptr) (unused : Ptr) (cont
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 9495 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 9499 0)
   node.SetMethod_2 outside t1 t2 t3 (Ptr.code 687)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :490
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 9496 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 9500 0)
   node.SetMethod_2 outside t4 t5 t6 (Ptr.code 688)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :491
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9497 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9501 0)
   node.SetMethod_2 outside t7 t8 t9 (Ptr.code 689)
 
 /-- `node::heap::GetHeapSnapshotOptions`, src/heap_utils.cc:427 -/
@@ -104,13 +106,13 @@ def node.heap.GetHeapSnapshotOptions (outside : Outside) (through : Through) (re
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore options_value -- :429
   let t2 : Bool ← outside.v8.v8_Value_IsUint8Array t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 9515 0)
+    let t3 : Bool ← load Bool (Ptr.to 9519 0)
     if !t3 then
-      store ((Ptr.to 9512 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9513 0)
-      store ((Ptr.to 9512 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9514 0)
-      store ((Ptr.to 9512 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9516 0)
-      store (Ptr.to 9515 0) true
-    node.Assert outside through (Ptr.to 9512 0)
+      store ((Ptr.to 9516 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9517 0)
+      store ((Ptr.to 9516 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9518 0)
+      store ((Ptr.to 9516 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9520 0)
+      store (Ptr.to 9519 0) true
+    node.Assert outside through (Ptr.to 9516 0)
     stop (.check "line 429")
   let arr : Ptr ← alloc size_of_v8_Local_Uint8Array -- :430
   v8.Local_Value.As_11 arr options_value
@@ -145,7 +147,7 @@ def unnamed.HeapSnapshotStream.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::heap::(anonymous namespace)::HeapSnapshotStream::MemoryInfoName`, src/heap_utils.cc:346 -/
 def unnamed.HeapSnapshotStream.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9517 0) -- :346
+  return (Ptr.to 9521 0) -- :346
 
 /-- `node::heap::(anonymous namespace)::HeapSnapshotStream::GetAsyncWrap`, src/heap_utils.cc:337 -/
 def unnamed.HeapSnapshotStream.GetAsyncWrap (this : Ptr) : M Ptr := do
@@ -167,26 +169,26 @@ def unnamed.HeapSnapshotStream.DoWrite (outside : Outside) (through : Through) (
   let mut bufs' : Ptr := bufs
   let mut count'2 : UInt64 := count'
   let mut send_handle' : Ptr := send_handle
-  let t1 : Bool ← load Bool (Ptr.to 9523 0) -- :332
+  let t1 : Bool ← load Bool (Ptr.to 9527 0) -- :332
   if !t1 then
-    store ((Ptr.to 9521 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9522 0)
-    store ((Ptr.to 9521 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 9521 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9524 0)
-    store (Ptr.to 9523 0) true
-  node.Assert outside through (Ptr.to 9521 0)
+    store ((Ptr.to 9525 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9526 0)
+    store ((Ptr.to 9525 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 9525 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9528 0)
+    store (Ptr.to 9527 0) true
+  node.Assert outside through (Ptr.to 9525 0)
   stop (.check "line 332")
   undefined "the end of a function that gives something"
 
 /-- `node::heap::(anonymous namespace)::HeapSnapshotStream::DoShutdown`, src/heap_utils.cc:324 -/
 def unnamed.HeapSnapshotStream.DoShutdown (outside : Outside) (through : Through) (this : Ptr) (req_wrap : Ptr) : M Int32 := do
   let mut req_wrap' : Ptr := req_wrap
-  let t1 : Bool ← load Bool (Ptr.to 9527 0) -- :325
+  let t1 : Bool ← load Bool (Ptr.to 9531 0) -- :325
   if !t1 then
-    store ((Ptr.to 9525 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9526 0)
-    store ((Ptr.to 9525 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 9525 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9528 0)
-    store (Ptr.to 9527 0) true
-  node.Assert outside through (Ptr.to 9525 0)
+    store ((Ptr.to 9529 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9530 0)
+    store ((Ptr.to 9529 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 9529 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9532 0)
+    store (Ptr.to 9531 0) true
+  node.Assert outside through (Ptr.to 9529 0)
   stop (.check "line 325")
   undefined "the end of a function that gives something"
 
@@ -198,13 +200,13 @@ def unnamed.HeapSnapshotStream.ReadStop (this : Ptr) : M Int32 := do
 def unnamed.HeapSnapshotStream.ReadStart (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
   let t1 : Bool ← std.operatorIsIs_3 (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) Ptr.null -- :315
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 9532 0)
+    let t2 : Bool ← load Bool (Ptr.to 9536 0)
     if !t2 then
-      store ((Ptr.to 9529 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9530 0)
-      store ((Ptr.to 9529 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9531 0)
-      store ((Ptr.to 9529 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9533 0)
-      store (Ptr.to 9532 0) true
-    node.Assert outside through (Ptr.to 9529 0)
+      store ((Ptr.to 9533 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9534 0)
+      store ((Ptr.to 9533 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9535 0)
+      store ((Ptr.to 9533 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9537 0)
+      store (Ptr.to 9536 0) true
+    node.Assert outside through (Ptr.to 9533 0)
     stop (.check "line 315")
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) -- :316
   outside.v8.v8_HeapSnapshot_Serialize t3 (this +ₚ 136) v8.HeapSnapshot.kJSON
@@ -290,7 +292,7 @@ def heap.JSGraphJSNode.V8Value (result : Ptr) (this : Ptr) : M Unit := do
 def heap.JSGraph.JSGraph_74 (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   v8.EmbedderGraph.EmbedderGraph_869 this
-  store this (Ptr.code 2729)
+  store this (Ptr.code 2762)
   store (this +ₚ at_heap_JSGraph_isolate) isolate'
   std.unordered_set.unordered_set_637 (this +ₚ at_heap_JSGraph_nodes)
   std.vector.vector_133_9 (this +ₚ at_heap_JSGraph_engine_nodes)
@@ -317,19 +319,19 @@ def heap.JSGraph.V8Node_88 (through : Through) (this : Ptr) (value : Ptr) : M Pt
 def heap.JSGraphJSNode.JSGraphJSNode_56 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (val : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   EmbedderGraph.Node.Node_886 this
-  store this (Ptr.code 2730)
+  store this (Ptr.code 2763)
   let t1 : Ptr ← alloc size_of_v8_Local_Data
   v8.Local_Data.Local_360 t1 val
   v8.Global_Data.Global_363 outside (this +ₚ at_heap_JSGraphJSNode_persistent) isolate' t1
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty val -- :57
   if (!(!t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 9541 0)
+    let t3 : Bool ← load Bool (Ptr.to 9545 0)
     if !t3 then
-      store ((Ptr.to 9538 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9539 0)
-      store ((Ptr.to 9538 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9540 0)
-      store ((Ptr.to 9538 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9542 0)
-      store (Ptr.to 9541 0) true
-    node.Assert outside through (Ptr.to 9538 0)
+      store ((Ptr.to 9542 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9543 0)
+      store ((Ptr.to 9542 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9544 0)
+      store ((Ptr.to 9542 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9546 0)
+      store (Ptr.to 9545 0) true
+    node.Assert outside through (Ptr.to 9542 0)
     stop (.check "line 57")
 
 /-- `node::heap::JSGraphJSNode::IsSame`, src/heap_utils.cc:60 -/
@@ -376,7 +378,7 @@ def heap.JSGraph.V8Node_76.loop_77 (outside : Outside) (value : Ptr) (begin2 : P
 
 /-- `node::heap::JSGraphJSNode::~JSGraphJSNode`, src/heap_utils.cc:49 -/
 def heap.JSGraphJSNode.end_JSGraphJSNode (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2730)
+  store this (Ptr.code 2763)
   v8.Global_Data.end_Global outside (this +ₚ at_heap_JSGraphJSNode_persistent) -- :49
   EmbedderGraph.Node.end_Node this
 
@@ -390,6 +392,6 @@ def heap.JSGraphJSNode.SizeInBytes (this : Ptr) : M UInt64 := do
 
 /-- `node::heap::JSGraphJSNode::Name`, src/heap_utils.cc:51 -/
 def heap.JSGraphJSNode.Name (this : Ptr) : M Ptr := do
-  return (Ptr.to 9543 0) -- :51
+  return (Ptr.to 9547 0) -- :51
 
 end NodeProgram.Gen

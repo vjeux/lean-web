@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::subrange::subrange`, __ranges/subrange.h:95 -/
 def ranges.subrange.subrange_95 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Subrange.ofBoth this a0 a1

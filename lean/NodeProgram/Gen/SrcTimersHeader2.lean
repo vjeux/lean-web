@@ -10,9 +10,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::timers::BindingData::~BindingData`, src/timers.h:13 -/
 def timers.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3025)
+  store this (Ptr.code 3064)
   node.SnapshotableObject.end_SnapshotableObject outside through this -- :13
 
 end NodeProgram.Gen

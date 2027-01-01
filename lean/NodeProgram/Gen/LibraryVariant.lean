@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::variant::~variant`, variant:1237 -/
 def std.variant_string_string_view.end_variant (this : Ptr) : M Unit := do
   Std.VariantOf.finish (Types := [element_std_basic_string_char_char_traits_allocator, element_std_basic_string_view_char_char_traits]) (indexAt := 32) this
@@ -100,7 +102,7 @@ def std.variant.variant_1194_2 (this : Ptr) (a0 : Ptr) : M Unit := do
 
 /-- `std::variant::variant`, variant:1194 -/
 def std.variant.variant_1194_5 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.VariantOf.ofValue (indexAt := 8) (made_at := 0) (make := fun p => Std.made_180 p a0) this a0
+  Std.VariantOf.ofValue (indexAt := 8) (made_at := 0) (make := fun p => Std.made_188 p a0) this a0
 
 /-- `std::variant::variant`, variant:1194 -/
 def std.variant.variant_1194_3 (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -124,19 +126,15 @@ def std.variant.variant_1194_4 (this : Ptr) (a0 : Ptr) : M Unit := do
 
 /-- `std::variant::~variant`, variant:1237 -/
 def std.variant_string_string_view.end_variant_2 (this : Ptr) : M Unit := do
-  Std.VariantOf.finish (Types := [element_std_basic_string_char_char_traits_allocator_70, element_std_basic_string_view_char_char_traits_13]) (indexAt := 32) this
+  Std.VariantOf.finish (Types := [element_std_basic_string_char_char_traits_allocator_72, element_std_basic_string_view_char_char_traits_14]) (indexAt := 32) this
 
 /-- `std::variant::variant`, variant:1194 -/
 def std.variant.variant_1194_6 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.VariantOf.ofValue (indexAt := 8) (made_at := 0) (make := fun p => Std.made_285 p a0) this a0
-
-/-- `std::variant::variant`, variant:1194 -/
-def std.variant.variant_1194_7 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.VariantOf.ofValue (indexAt := 8) (made_at := 0) (make := fun p => Std.made_310 p a0) this a0
+  Std.VariantOf.ofValue (indexAt := 8) (made_at := 0) (make := fun p => Std.made_293 p a0) this a0
 
 /-- `std::variant::variant`, variant:1194 -/
 def std.variant.variant_1194_8 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.VariantOf.ofValue (indexAt := 8) (made_at := 0) (make := fun p => Std.made_314 p a0) this a0
+  Std.VariantOf.ofValue (indexAt := 8) (made_at := 0) (make := fun p => Std.made_322 p a0) this a0
 
 /-- `std::holds_alternative`, variant:1336 -/
 def std.holds_alternative_3 (a0 : Ptr) : M Bool := do

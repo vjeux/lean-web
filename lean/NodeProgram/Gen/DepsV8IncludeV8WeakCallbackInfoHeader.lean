@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::WeakCallbackInfo::GetIsolate`, deps/v8/include/v8-weak-callback-info.h:38 -/
 def v8.WeakCallbackInfo_DestroyParam.GetIsolate (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_v8_WeakCallbackInfo_DestroyParam_isolate) -- :38

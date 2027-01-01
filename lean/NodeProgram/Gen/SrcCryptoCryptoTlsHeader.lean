@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::TLSWrap::SSLLibraryCallScope::SSLLibraryCallScope`, src/crypto/crypto_tls.h:63 -/
 def TLSWrap.SSLLibraryCallScope.SSLLibraryCallScope_63 (this : Ptr) (wrap : Ptr) : M Unit := do
   let mut wrap' : Ptr := wrap
@@ -130,6 +132,6 @@ def crypto.TLSWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::TLSWrap::MemoryInfoName`, src/crypto/crypto_tls.h:150 -/
 def crypto.TLSWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 6214 0) -- :150
+  return (Ptr.to 6218 0) -- :150
 
 end NodeProgram.Gen

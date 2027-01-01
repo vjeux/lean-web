@@ -39,18 +39,20 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::Permission::GetOrCreateChannel`, src/permission/permission.cc:366 -/
 def permission.Permission.GetOrCreateChannel (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (scope : Int32) : M Unit := do
   let mut env' : Ptr := env
   let mut scope' : Int32 := scope
   if (!((scope' != permission.PermissionScope.kPermissionsRoot) && (scope' != permission.PermissionScope.kPermissionsCount))) then -- :368
-    let t1 : Bool ← load Bool (Ptr.to 21106 0)
+    let t1 : Bool ← load Bool (Ptr.to 21271 0)
     if !t1 then
-      store ((Ptr.to 21104 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21105 0)
-      store ((Ptr.to 21104 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21101 0)
-      store ((Ptr.to 21104 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21107 0)
-      store (Ptr.to 21106 0) true
-    node.Assert outside through (Ptr.to 21104 0)
+      store ((Ptr.to 21269 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21270 0)
+      store ((Ptr.to 21269 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21266 0)
+      store ((Ptr.to 21269 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21272 0)
+      store (Ptr.to 21271 0) true
+    node.Assert outside through (Ptr.to 21269 0)
     stop (.check "line 368")
   let t2 : Ptr ← std.array_BaseObjectPtrImpl_11.operatorAt_268 (this +ₚ at_permission_Permission_channels) (cast UInt64 scope') -- :370
   let weak_ch : Ptr := t2
@@ -118,13 +120,13 @@ def permission.Permission.PermissionToString (outside : Outside) (through : Thro
   if (perm' == permission.PermissionScope.kOpenSSLStore) then
     node.Environment.OpenSSLStore_permission_string result env'
     return ()
-  let t1 : Bool ← load Bool (Ptr.to 21133 0) -- :214
+  let t1 : Bool ← load Bool (Ptr.to 21297 0) -- :214
   if !t1 then
-    store ((Ptr.to 21131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21132 0)
-    store ((Ptr.to 21131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 21131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21134 0)
-    store (Ptr.to 21133 0) true
-  node.Assert outside through (Ptr.to 21131 0)
+    store ((Ptr.to 21295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21296 0)
+    store ((Ptr.to 21295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 21295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21298 0)
+    store (Ptr.to 21297 0) true
+  node.Assert outside through (Ptr.to 21295 0)
   stop (.check "line 214")
 
 /-- `node::permission::(anonymous namespace)::GetPermissionDiagnosticsTemplate`, src/permission/permission.cc:66 -/
@@ -136,7 +138,7 @@ def permission.unnamed.GetPermissionDiagnosticsTemplate (outside : Outside) (thr
     let t2 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :74
     let t3 : Ptr ← node.Environment.isolate env'
     let t4 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_6 t4 (Ptr.to 21144 0)
+    v8.MemorySpan_string_view.MemorySpan_117_6 t4 (Ptr.to 21308 0)
     outside.v8.v8_DictionaryTemplate_New t2 t3 t4
     let t5 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 result t2
     let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :75
@@ -217,13 +219,13 @@ def permission.Permission.is_granted_quiet (outside : Outside) (through : Throug
   if (!t1) then
     return true -- :321
   if (!((permission'2 != permission.PermissionScope.kPermissionsRoot) && (permission'2 != permission.PermissionScope.kPermissionsCount))) then -- :323
-    let t2 : Bool ← load Bool (Ptr.to 21111 0)
+    let t2 : Bool ← load Bool (Ptr.to 21276 0)
     if !t2 then
-      store ((Ptr.to 21108 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21109 0)
-      store ((Ptr.to 21108 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21110 0)
-      store ((Ptr.to 21108 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21112 0)
-      store (Ptr.to 21111 0) true
-    node.Assert outside through (Ptr.to 21108 0)
+      store ((Ptr.to 21273 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21274 0)
+      store ((Ptr.to 21273 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21275 0)
+      store ((Ptr.to 21273 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21277 0)
+      store (Ptr.to 21276 0) true
+    node.Assert outside through (Ptr.to 21273 0)
     stop (.check "line 323")
   let t3 : Ptr ← std.array_shared_ptr_11.operatorAt_272 through (this +ₚ at_permission_Permission_nodes) (cast UInt64 permission'2) -- :325
   let perm_node : Ptr := t3
@@ -282,14 +284,14 @@ def node.permission.RegisterExternalReferences.loop_418 (registry' : Ptr) (begin
 /-- `node::permission::RegisterExternalReferences`, src/permission/permission.cc:416 -/
 def node.permission.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2309) -- :417
-  let range2 : Ptr := (Ptr.to 21095 0) -- :418
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2342) -- :417
+  let range2 : Ptr := (Ptr.to 21260 0) -- :418
   let mut begin2 : Ptr := range2
   let t1 : Ptr ← forward range2 (toInt (2 : Int64)) 16
   let mut end2 : Ptr := t1
   let loop_418 : Ptr ← node.permission.RegisterExternalReferences.loop_418 registry' begin2 end2 -- :418
   begin2 := loop_418
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2310) -- :421
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2343) -- :421
 
 /-- `_register_external_reference_permission`, src/permission/permission.cc:428 -/
 def register_external_reference_permission (registry : Ptr) : M Unit := do
@@ -306,7 +308,7 @@ def node.permission.CreateAccessDeniedError (outside : Outside) (through : Throu
   let err : Ptr ← alloc size_of_v8_Local_Object -- :266
   let t2 : Ptr ← node.Environment.isolate env'
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21113 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21278 0)
   node.ERR_ACCESS_DENIED outside through err t2 t3 suggestion
   let resource_string : Ptr ← alloc size_of_v8_Local_Value -- :269
   v8.Local_Value.Local_371 resource_string
@@ -383,7 +385,7 @@ def permission.Permission.ThrowAccessDenied (outside : Outside) (through : Throu
 
 /-- `_register_permission`, src/permission/permission.cc:427 -/
 def register_permission : M Unit := do
-  node.node_module_register (Ptr.to 21096 0) -- :427
+  node.node_module_register (Ptr.to 21261 0) -- :427
 
 /-- `node::permission::Permission::AsyncThrowAccessDenied`, src/permission/permission.cc:293 -/
 def permission.Permission.AsyncThrowAccessDenied (outside : Outside) (through : Through) (env : Ptr) (req_wrap : Ptr) (perm : Int32) (res : Ptr) : M Unit := do
@@ -419,17 +421,17 @@ def node.permission.Initialize (outside : Outside) (target : Ptr) (unused : Ptr)
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21097 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21262 0)
   let t4 : Ptr ← alloc size_of_v8_MemorySpan_CFunction
-  v8.MemorySpan_CFunction.MemorySpan_102 t4 (Ptr.to 21095 0) (cast UInt64 (2 : Int32))
-  node.SetFastMethodNoSideEffect outside t1 t2 t3 (Ptr.code 2309) t4
+  v8.MemorySpan_CFunction.MemorySpan_102 t4 (Ptr.to 21260 0) (cast UInt64 (2 : Int32))
+  node.SetFastMethodNoSideEffect outside t1 t2 t3 (Ptr.code 2342) t4
   let t5 : Ptr ← alloc size_of_v8_Local_Context -- :411
   v8.Local_Context.Local_360 t5 context
   let t6 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t6 target
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 21098 0)
-  node.SetMethod_2 outside t5 t6 t7 (Ptr.code 2310)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 21263 0)
+  node.SetMethod_2 outside t5 t6 t7 (Ptr.code 2343)
   let t8 : Ptr ← alloc size_of_v8_Maybe_bool -- :413
   let t9 : Ptr ← v8.Local_Object.operatorMinusMore target
   let t10 : Ptr ← alloc size_of_v8_Local_Context
@@ -442,13 +444,13 @@ def permission.Permission.Drop (outside : Outside) (through : Through) (this : P
   let mut env' : Ptr := env
   let mut scope' : Int32 := scope
   if (!((scope' != permission.PermissionScope.kPermissionsRoot) && (scope' != permission.PermissionScope.kPermissionsCount))) then -- :394
-    let t1 : Bool ← load Bool (Ptr.to 21102 0)
+    let t1 : Bool ← load Bool (Ptr.to 21267 0)
     if !t1 then
-      store ((Ptr.to 21099 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21100 0)
-      store ((Ptr.to 21099 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21101 0)
-      store ((Ptr.to 21099 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21103 0)
-      store (Ptr.to 21102 0) true
-    node.Assert outside through (Ptr.to 21099 0)
+      store ((Ptr.to 21264 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21265 0)
+      store ((Ptr.to 21264 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21266 0)
+      store ((Ptr.to 21264 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21268 0)
+      store (Ptr.to 21267 0) true
+    node.Assert outside through (Ptr.to 21264 0)
     stop (.check "line 394")
   let t2 : Ptr ← std.array_shared_ptr_11.operatorAt_268 through (this +ₚ at_permission_Permission_nodes) (cast UInt64 scope') -- :396
   let perm_node : Ptr := t2
@@ -472,7 +474,7 @@ def permission.unnamed.Drop.part_96 (outside : Outside) (through : Through) (arg
   let t19 : UInt64 ← node.MaybeStackBuffer_char_1024.length resource -- :97
   if (t19 == (cast UInt64 (0 : Int32))) then
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :99
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 21143 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 21307 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t20
     node.BufferValue.end_BufferValue resource
     std.basic_string_char_char_traits_allocator.end_basic_string deny_scope
@@ -494,13 +496,13 @@ def permission.unnamed.Drop (outside : Outside) (through : Through) (args : Ptr)
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsString t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 21141 0)
+    let t5 : Bool ← load Bool (Ptr.to 21305 0)
     if !t5 then
-      store ((Ptr.to 21139 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21140 0)
-      store ((Ptr.to 21139 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 21139 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21142 0)
-      store (Ptr.to 21141 0) true
-    node.Assert outside through (Ptr.to 21139 0)
+      store ((Ptr.to 21303 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21304 0)
+      store ((Ptr.to 21303 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 21303 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21306 0)
+      store (Ptr.to 21305 0) true
+    node.Assert outside through (Ptr.to 21303 0)
     stop (.check "line 84")
   let deny_scope : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :86
   let t6 : Ptr ← alloc size_of_node_Utf8Value

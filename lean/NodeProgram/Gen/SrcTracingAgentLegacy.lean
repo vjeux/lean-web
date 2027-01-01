@@ -18,9 +18,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::LegacyTracingAgent::LegacyTracingAgent::::operator void (*)(uv_async_s *)`, src/tracing/agent_legacy.cc:89 -/
 def LegacyTracingAgent.LegacyTracingAgent.operator_void_CallStarCalluv_async_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2418) -- :89
+  return (Ptr.code 2451) -- :89
 
 /-- `node::tracing::LegacyTracingAgent::GetDefaultWriterHandle`, src/tracing/agent_legacy.cc:285 -/
 def tracing.LegacyTracingAgent.GetDefaultWriterHandle (this : Ptr) : M Ptr := do
@@ -65,13 +67,13 @@ def LegacyTracingAgent.ScopedSuspendTracing.ScopedSuspendTracing_20 (outside : O
     let t2 : Ptr ← load Ptr (this +ₚ at_LegacyTracingAgent_ScopedSuspendTracing_agent) -- :25
     let t3 : Bool ← load Bool (t2 +ₚ at_tracing_LegacyTracingAgent_started)
     if (!t3) then
-      let t4 : Bool ← load Bool (Ptr.to 21999 0)
+      let t4 : Bool ← load Bool (Ptr.to 22163 0)
       if !t4 then
-        store ((Ptr.to 21996 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21997 0)
-        store ((Ptr.to 21996 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21998 0)
-        store ((Ptr.to 21996 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22000 0)
-        store (Ptr.to 21999 0) true
-      node.Assert outside through (Ptr.to 21996 0)
+        store ((Ptr.to 22160 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22161 0)
+        store ((Ptr.to 22160 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22162 0)
+        store ((Ptr.to 22160 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22164 0)
+        store (Ptr.to 22163 0) true
+      node.Assert outside through (Ptr.to 22160 0)
       stop (.check "line 25")
     outside.v8.v8_platform_tracing_TracingController_StopTracing controller' -- :26
 

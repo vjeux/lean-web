@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__process_open_stream`, deps/uv/src/unix/process.c:238 -/
 def uv__process_open_stream (outside : Outside) (container : Ptr) (pipefds : Ptr) : M Int32 := do
   let mut container' : Ptr := container

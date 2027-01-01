@@ -12,12 +12,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcMixin::CppgcMixin`, src/cppgc_helpers.h:55 -/
 def node.CppgcMixin.CppgcMixin_55 (this : Ptr) : M Unit := do
   cppgc.GarbageCollectedMixin.GarbageCollectedMixin_93 this
   node.MemoryRetainer.MemoryRetainer_123 (this +ₚ 8)
-  store this (Ptr.code 2760)
-  store (this +ₚ 8) (Ptr.code 2761)
+  store this (Ptr.code 2799)
+  store (this +ₚ 8) (Ptr.code 2800)
   store (this +ₚ at_node_CppgcMixin_list_node) Ptr.null
   v8.TracedReference_Object.TracedReference_174 (this +ₚ at_node_CppgcMixin_traced_reference)
 

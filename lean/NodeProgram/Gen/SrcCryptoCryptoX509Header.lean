@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::X509CertificateSnapshot::size`, src/crypto/crypto_x509.h:62 -/
 def crypto.X509CertificateSnapshot.size (this : Ptr) : M UInt64 := do
   let t1 : UInt64 ← std.vector_vector_allocator.size (this +ₚ at_crypto_X509CertificateSnapshot_certificates) -- :62
@@ -33,7 +35,7 @@ def node.crypto.operatorAnd (lhs : Int32) (rhs : Int32) : M Int32 := do
 def X509Certificate.X509CertificateTransferData.X509CertificateTransferData_145 (this : Ptr) (snapshot : Ptr) (snapshot_index : UInt64) : M Unit := do
   let mut snapshot_index' : UInt64 := snapshot_index
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2676)
+  store this (Ptr.code 2709)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_X509Certificate_X509CertificateTransferData_snapshot) snapshot
   store (this +ₚ at_X509Certificate_X509CertificateTransferData_snapshot_index) snapshot_index'
 
@@ -79,7 +81,7 @@ def crypto.X509Certificate.get (this : Ptr) : M Ptr := do
 
 /-- `node::crypto::X509Certificate::~X509Certificate`, src/crypto/crypto_x509.h:76 -/
 def crypto.X509Certificate.end_X509Certificate (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2673)
+  store this (Ptr.code 2706)
   node.BaseObjectPtrImpl_X509Certificate_0.end_BaseObjectPtrImpl outside through (this +ₚ at_crypto_X509Certificate_issuer_cert) -- :76
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_crypto_X509Certificate_snapshot)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_crypto_X509Certificate_cert)
@@ -87,7 +89,7 @@ def crypto.X509Certificate.end_X509Certificate (outside : Outside) (through : Th
 
 /-- `node::crypto::X509Certificate::X509CertificateTransferData::~X509CertificateTransferData`, src/crypto/crypto_x509.h:143 -/
 def X509Certificate.X509CertificateTransferData.end_X509CertificateTransferData (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2676)
+  store this (Ptr.code 2709)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_X509Certificate_X509CertificateTransferData_snapshot) -- :143
   worker.TransferData.end_TransferData this
 
@@ -97,7 +99,7 @@ def X509Certificate.X509CertificateTransferData.SelfSize (this : Ptr) : M UInt64
 
 /-- `node::crypto::X509Certificate::X509CertificateTransferData::MemoryInfoName`, src/crypto/crypto_x509.h:156 -/
 def X509Certificate.X509CertificateTransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7151 0) -- :156
+  return (Ptr.to 7155 0) -- :156
 
 /-- `node::crypto::X509Certificate::SelfSize`, src/crypto/crypto_x509.h:141 -/
 def crypto.X509Certificate.SelfSize (this : Ptr) : M UInt64 := do
@@ -105,11 +107,11 @@ def crypto.X509Certificate.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::X509Certificate::MemoryInfoName`, src/crypto/crypto_x509.h:140 -/
 def crypto.X509Certificate.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7073 0) -- :140
+  return (Ptr.to 7077 0) -- :140
 
 /-- `node::crypto::X509CertificateSnapshot::~X509CertificateSnapshot`, src/crypto/crypto_x509.h:49 -/
 def crypto.X509CertificateSnapshot.end_X509CertificateSnapshot (this : Ptr) : M Unit := do
-  store this (Ptr.code 2674)
+  store this (Ptr.code 2707)
   std.vector_vector_allocator.end_vector (this +ₚ at_crypto_X509CertificateSnapshot_certificates) -- :49
   node.MemoryRetainer.end_MemoryRetainer this
 
@@ -119,7 +121,7 @@ def crypto.X509CertificateSnapshot.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::X509CertificateSnapshot::MemoryInfoName`, src/crypto/crypto_x509.h:67 -/
 def crypto.X509CertificateSnapshot.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7152 0) -- :67
+  return (Ptr.to 7156 0) -- :67
 
 /-- `node::crypto::ManagedX509::SelfSize`, src/crypto/crypto_x509.h:37 -/
 def crypto.ManagedX509.SelfSize (this : Ptr) : M UInt64 := do
@@ -127,11 +129,11 @@ def crypto.ManagedX509.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::ManagedX509::MemoryInfoName`, src/crypto/crypto_x509.h:36 -/
 def crypto.ManagedX509.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7153 0) -- :36
+  return (Ptr.to 7157 0) -- :36
 
 /-- `node::crypto::ManagedX509::~ManagedX509`, src/crypto/crypto_x509.h:23 -/
 def crypto.ManagedX509.end_ManagedX509 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2675)
+  store this (Ptr.code 2708)
   ncrypto.X509Pointer.end_X509Pointer through (this +ₚ at_crypto_ManagedX509_cert) -- :23
   node.MemoryRetainer.end_MemoryRetainer this
 

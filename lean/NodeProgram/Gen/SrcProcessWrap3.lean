@@ -42,9 +42,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::ProcessWrap::~ProcessWrap`, src/process_wrap.cc:64 -/
 def unnamed.ProcessWrap.end_ProcessWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2997)
+  store this (Ptr.code 3036)
   node.HandleWrap.end_HandleWrap outside through this -- :64
 
 /-- `node::(anonymous namespace)::ProcessWrap::OnExit`, src/process_wrap.cc:387 -/
@@ -57,13 +59,13 @@ def unnamed.ProcessWrap.OnExit (outside : Outside) (through : Through) (handle' 
   let t2 : Ptr ← operator_node.unnamed_uv_process_s_ProcessWrap.ProcessWrap_Star t1
   let mut wrap : Ptr := t2
   if (!((wrap +ₚ at_unnamed_ProcessWrap_process) == handle'2)) then -- :391
-    let t3 : Bool ← load Bool (Ptr.to 21214 0)
+    let t3 : Bool ← load Bool (Ptr.to 21378 0)
     if !t3 then
-      store ((Ptr.to 21211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21212 0)
-      store ((Ptr.to 21211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21213 0)
-      store ((Ptr.to 21211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21215 0)
-      store (Ptr.to 21214 0) true
-    node.Assert outside through (Ptr.to 21211 0)
+      store ((Ptr.to 21375 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21376 0)
+      store ((Ptr.to 21375 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21377 0)
+      store ((Ptr.to 21375 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21379 0)
+      store (Ptr.to 21378 0) true
+    node.Assert outside through (Ptr.to 21375 0)
     stop (.check "line 391")
   let t4 : Ptr ← node.BaseObject.env wrap -- :393
   let mut env : Ptr := t4
@@ -123,13 +125,13 @@ def unnamed.ProcessWrap.StreamForWrap (outside : Outside) (through : Through) (r
   store stream t9
   let t10 : Ptr ← load Ptr stream -- :132
   if (!(t10 != Ptr.null)) then
-    let t11 : Bool ← load Bool (Ptr.to 21260 0)
+    let t11 : Bool ← load Bool (Ptr.to 21424 0)
     if !t11 then
-      store ((Ptr.to 21258 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21259 0)
-      store ((Ptr.to 21258 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6542 0)
-      store ((Ptr.to 21258 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21261 0)
-      store (Ptr.to 21260 0) true
-    node.Assert outside through (Ptr.to 21258 0)
+      store ((Ptr.to 21422 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21423 0)
+      store ((Ptr.to 21422 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6546 0)
+      store ((Ptr.to 21422 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21425 0)
+      store (Ptr.to 21424 0) true
+    node.Assert outside through (Ptr.to 21422 0)
     stop (.check "line 132")
   v8.Just_13 result stream -- :133
   return ()
@@ -282,7 +284,7 @@ def unnamed.ProcessWrap.ParseStdioOptions (outside : Outside) (through : Through
   let t2 : Bool ← outside.v8.v8_Value_IsArray t1
   if (!t2) then
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :142
-    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21252 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 21416 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env' t3
     v8.Nothing_3 result -- :143
     return ()
@@ -312,10 +314,10 @@ def unnamed.ProcessWrap.Spawn.from_301 (outside : Outside) (through : Through) (
   let t129 : Bool ← v8.Maybe_void.IsNothing t127
   if t129 then
     std.vector.end_vector_22 options_stdio -- :303
-    std.vector_string_allocator.end_vector_131 env_vals
+    std.vector_string_allocator.end_vector_133 env_vals
     std.vector.end_vector_12 options_env
     node.Utf8Value.end_Utf8Value cwd
-    std.vector_string_allocator.end_vector_131 args_vals
+    std.vector_string_allocator.end_vector_133 args_vals
     std.vector.end_vector_12 options_args
     node.Utf8Value.end_Utf8Value file
     return ()
@@ -330,13 +332,13 @@ def unnamed.ProcessWrap.Spawn.from_301 (outside : Outside) (through : Through) (
   let t135 : Ptr ← v8.Local_Value.operatorMinusMore t134
   let t136 : Bool ← outside.v8.v8_Value_IsUint32 t135
   if (!t136) then
-    let t137 : Bool ← load Bool (Ptr.to 21247 0)
+    let t137 : Bool ← load Bool (Ptr.to 21411 0)
     if !t137 then
-      store ((Ptr.to 21244 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21245 0)
-      store ((Ptr.to 21244 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21246 0)
-      store ((Ptr.to 21244 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21219 0)
-      store (Ptr.to 21247 0) true
-    node.Assert outside through (Ptr.to 21244 0)
+      store ((Ptr.to 21408 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21409 0)
+      store ((Ptr.to 21408 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21410 0)
+      store ((Ptr.to 21408 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21383 0)
+      store (Ptr.to 21411 0) true
+    node.Assert outside through (Ptr.to 21408 0)
     stop (.check "line 309")
   let t138 : Ptr ← alloc size_of_v8_Local_Uint32 -- :310
   let t139 : Ptr ← alloc size_of_v8_Local_Value
@@ -397,7 +399,7 @@ def unnamed.ProcessWrap.Spawn.from_269 (outside : Outside) (through : Through) (
   let options_env : Ptr ← alloc size_of_std_vector_10 -- :276
   std.vector.vector_133_9 options_env
   let env_vals : Ptr ← alloc size_of_std_vector_string_allocator -- :277
-  std.vector_string_allocator.vector_133_131 env_vals
+  std.vector_string_allocator.vector_133_133 env_vals
   let t94 : Ptr ← alloc size_of_v8_Local_Value -- :278
   outside.v8.v8_FunctionCallbackInfo_operatorAt t94 args (3 : Int32)
   let t95 : Ptr ← v8.Local_Value.operatorMinusMore t94
@@ -415,7 +417,7 @@ def unnamed.ProcessWrap.Spawn.from_244 (outside : Outside) (through : Through) (
   let options_args : Ptr ← alloc size_of_std_vector_10 -- :244
   std.vector.vector_133_9 options_args
   let args_vals : Ptr ← alloc size_of_std_vector_string_allocator -- :245
-  std.vector_string_allocator.vector_133_131 args_vals
+  std.vector_string_allocator.vector_133_133 args_vals
   let t53 : Ptr ← alloc size_of_v8_Local_Value -- :246
   outside.v8.v8_FunctionCallbackInfo_operatorAt t53 args (1 : Int32)
   let t54 : Ptr ← v8.Local_Value.operatorMinusMore t53
@@ -475,20 +477,20 @@ def unnamed.ProcessWrap.Spawn (outside : Outside) (through : Through) (args : Pt
   let mut err : Int32 := (0 : Int32) -- :201
   let options : Ptr ← alloc size_of_uv_process_options_s -- :203
   let t7 : Ptr ← Library.memset options (0 : Int32) (64 : UInt64) -- :204
-  let t8 : Ptr := (Ptr.code 2328) -- :206
+  let t8 : Ptr := (Ptr.code 2361) -- :206
   store (options +ₚ at_uv_process_options_s_exit_cb) t8
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :209
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsString t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 21218 0)
+    let t12 : Bool ← load Bool (Ptr.to 21382 0)
     if !t12 then
-      store ((Ptr.to 21216 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21217 0)
-      store ((Ptr.to 21216 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 21216 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21219 0)
-      store (Ptr.to 21218 0) true
-    node.Assert outside through (Ptr.to 21216 0)
+      store ((Ptr.to 21380 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21381 0)
+      store ((Ptr.to 21380 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 21380 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21383 0)
+      store (Ptr.to 21382 0) true
+    node.Assert outside through (Ptr.to 21380 0)
     stop (.check "line 209")
   let file : Ptr ← alloc size_of_node_Utf8Value -- :210
   let t13 : Ptr ← node.Environment.isolate env
@@ -526,7 +528,7 @@ def unnamed.ProcessWrap.ProcessWrap_112 (outside : Outside) (through : Through) 
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.HandleWrap.HandleWrap_121 outside through this env' t1 (this +ₚ at_unnamed_ProcessWrap_process) node.AsyncWrap.PROVIDER_PROCESSWRAP
-  store this (Ptr.code 2997)
+  store this (Ptr.code 3036)
   let t2 : Int32 := (0 : Int32) -- :117
   store ((this +ₚ at_unnamed_ProcessWrap_process) +ₚ at_uv_process_s_pid) t2
   node.HandleWrap.MarkAsUninitialized this -- :118
@@ -535,13 +537,13 @@ def unnamed.ProcessWrap.ProcessWrap_112 (outside : Outside) (through : Through) 
 def unnamed.ProcessWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :107
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21264 0)
+    let t2 : Bool ← load Bool (Ptr.to 21428 0)
     if !t2 then
-      store ((Ptr.to 21262 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21263 0)
-      store ((Ptr.to 21262 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 21262 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21265 0)
-      store (Ptr.to 21264 0) true
-    node.Assert outside through (Ptr.to 21262 0)
+      store ((Ptr.to 21426 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21427 0)
+      store ((Ptr.to 21426 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 21426 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21429 0)
+      store (Ptr.to 21428 0) true
+    node.Assert outside through (Ptr.to 21426 0)
     stop (.check "line 107")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :108
   let mut env : Ptr := t3
@@ -563,7 +565,7 @@ def unnamed.ProcessWrap.Initialize (outside : Outside) (through : Through) (targ
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside constructor isolate (Ptr.code 2329) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside constructor isolate (Ptr.code 2362) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :73
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore constructor
   outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
@@ -576,27 +578,27 @@ def unnamed.ProcessWrap.Initialize (outside : Outside) (through : Through) (targ
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :78
   v8.Local_FunctionTemplate.Local_360 t10 constructor
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 21267 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2330)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 21431 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2363)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :79
   v8.Local_FunctionTemplate.Local_360 t12 constructor
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17283 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2331)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17449 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2364)
   let t14 : Ptr ← alloc size_of_v8_Local_Context -- :81
   v8.Local_Context.Local_360 t14 context
   let t15 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t15 target
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t16 constructor
-  node.SetConstructorFunction_4 outside t14 t15 (Ptr.to 21268 0) t16 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t14 t15 (Ptr.to 21432 0) t16 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t17 : Ptr ← alloc size_of_v8_Local_Context -- :82
   v8.Local_Context.Local_360 t17 context
   let t18 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t18 target
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 21269 0)
-  node.SetMethodNoSideEffect_2 outside t17 t18 t19 (Ptr.code 2332)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 21433 0)
+  node.SetMethodNoSideEffect_2 outside t17 t18 t19 (Ptr.code 2365)
   let constants : Ptr ← alloc size_of_v8_Local_Object -- :84
   outside.v8.v8_Object_New_2 constants isolate
   let t20 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :85
@@ -604,7 +606,7 @@ def unnamed.ProcessWrap.Initialize (outside : Outside) (through : Through) (targ
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474 outside constant_name isolate' (Ptr.to 21270 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474 outside constant_name isolate' (Ptr.to 21434 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole node.unnamed.kProcessFlagDetached)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

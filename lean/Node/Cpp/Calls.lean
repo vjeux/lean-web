@@ -11,6 +11,9 @@ the program says what the function gave, which functions of others it called, an
 
 namespace Node.Cpp.Calls
 
+/-- A library stands by itself here. -/
+local instance : Surroundings := alone
+
 /-- An argument, or what a function gives. -/
 inductive Arg where
   | none
@@ -50,9 +53,9 @@ def Arg.bytes : Arg → List Byte
 
 /-- What the answer `n` writes: at the place that is one of the arguments, at most so many bytes, or as many as another argument says. The list has six numbers and
 the bytes for each: of which answer, which argument, whether an argument says how many, how many at most, and how many there are. -/
-def writes (all : Array Byte) (n : Nat) (args : Array Arg) : Store → Store := go 0 all.size
+def writes (all : Array Byte) (n : Nat) (args : Array Arg) : Cpp.State → Cpp.State := go 0 all.size
 where
-  go (k : Nat) : Nat → Store → Store
+  go (k : Nat) : Nat → Cpp.State → Cpp.State
     | 0, σ => σ
     | left + 1, σ => match numberAt all k 8, numberAt all (k + 8) 8, numberAt all (k + 16) 8, numberAt all (k + 24) 8, numberAt all (k + 32) 8 with
       | .ok of, .ok i, .ok by_, .ok most, .ok size =>
@@ -63,17 +66,17 @@ where
         let bytes := (all.extract (k + 40) (k + 40 + min size most)).toList
         go (k + 40 + size) left <| if of ≠ n ∨ bytes.isEmpty then σ else match args.getD (i + 1) .none with
           | .pointer p => match writeBytes p bytes σ with
-            | .ok _ σ => σ
-            | .error _ => σ
+            | .ok _ σ | .error _ σ => σ
           | _ => σ
       | _, _, _, _, _ => σ
 
 /-- A function that others have given is called: it writes down with what, does what the script says, and gives the next answer. The object `log` has the calls,
 the next one the answers, the third one as many bytes as there were calls, and the fourth one what the answers write. -/
-def asked (log : Nat) (fills : List (Nat × Nat)) (args : Array Arg) : M Arg := fun σ => match σ[log]?, σ[log + 1]?, σ[log + 2]?, σ[log + 3]? with
-  | some (some said), some (some answers), some (some count), some (some more) =>
+def asked (log : Nat) (fills : List (Nat × Nat)) (args : Array Arg) : M Arg := fun σ => match σ.store[log]?, σ.store[log + 1]?, σ.store[log + 2]?, σ.store[log + 3]? with
+  | some (.bytes said), some (.bytes answers), some (.bytes count), some (.bytes more) =>
     let n := count.size
-    let σ := (σ.setIfInBounds log (some (said ++ (digits args.size 8 ++ args.toList.flatMap Arg.bytes)))).setIfInBounds (log + 2) (some (count.push .blank))
+    let noted := σ.store.setIfInBounds log (.bytes (said ++ (digits args.size 8 ++ args.toList.flatMap Arg.bytes)))
+    let σ := { σ with store := noted.setIfInBounds (log + 2) (.bytes (count.push .blank)) }
     -- One that gets a place for bytes writes zeros there, when the script says nothing.
     let zeros : List Byte := match args.getD 0 .none with
       | .pointer (.code f) => match fills.find? (·.1 = f) with
@@ -85,15 +88,14 @@ def asked (log : Nat) (fills : List (Nat × Nat)) (args : Array Arg) : M Arg := 
     let place (k : Nat) : Ptr := match args.getD (k + 1) .none with | .pointer p => p | _ => .null
     let own := match args.getD 0 .none with | .pointer (.code f) => ((fills.find? (·.1 = f)).map (·.2)).getD 0 | _ => 0
     let σ := if zeros.isEmpty then σ else match writeBytes (place own) zeros σ with
-      | .ok _ σ => σ
-      | .error _ => σ
+      | .ok _ σ | .error _ σ => σ
     let σ := writes more n args σ
     if 8 * n + 8 ≤ answers.size then match pointerAt answers (8 * n) with
       | .ok (.address a) => .ok (.number a) σ
       | .ok p => .ok (.pointer p) σ
-      | .error why => .error why
+      | .error why => .error why σ
     else .ok (.number 0) σ
-  | _, _, _, _ => .error (.missing "the log")
+  | _, _, _, _ => .error (.missing "the log") σ
 
 /-- The place of a variable of others, that has a pointer to something that nobody knows. -/
 def ofOthers (n : Nat) : M Ptr := allocWith (bytesOf (.code (1000000 + n))).toArray
@@ -129,7 +131,7 @@ def label (known : Known) (o : Nat) : String × Known := match known.labels[o]? 
 def nameOf (codes : Array Nat) (known : Known) (p : Ptr) : String × Known × Option Nat := match p with
   | .address n => (toString n, known, none)
   | .code n => (nameOfCode codes n, known, none)
-  | .handle n => (s!"h{n}", known, none)
+  | .unwritten => ("blank", known, none)
   | .to o k => let (l, known) := label known o; (s!"{l}+{k}", known, some o)
 
 def hex (n : UInt8) : String := let d (n : Nat) : Char := Nat.digitChar n; String.ofList [d (n.toNat / 16), d (n.toNat % 16)]
@@ -186,16 +188,16 @@ partial def changes (codes : Array Nat) (σ : Store) (known : Known) (left : Lis
     if seen.contains o then changes codes σ known left seen out else
     let seen := seen.insert o
     match σ[o]? with
-    | some (some b) =>
+    | some (.bytes b) =>
       let (name, known) := label known o
       let (known, next, out) := changesOf codes known name known.shown[o]? b out
       changes codes σ { known with shown := known.shown.insert o b } (left ++ next) seen out
-    | some none =>
+    | some .ended =>
       if known.shown.contains o then
         let (name, known) := label known o
         changes codes σ { known with shown := known.shown.erase o } left seen (out.push s!"  {name} gone")
       else changes codes σ known left seen out
-    | none => changes codes σ known left seen out
+    | _ => changes codes σ known left seen out
 
 /-! ## The script -/
 
@@ -212,10 +214,13 @@ structure State where
   /-- A function has stopped, and the rest of the script is not done. -/
   isOver : Bool := false
 
+/-- The state with these objects. -/
+def among (σ : Store) : Cpp.State := ⟨σ, ()⟩
+
 /-- The pointer at a place; null when there is none. -/
-def pointer (σ : Store) (p : Ptr) : Ptr := match load Ptr p σ with
+def pointer (σ : Store) (p : Ptr) : Ptr := match load Ptr p (among σ) with
   | .ok q _ => q
-  | .error _ => .null
+  | .error _ _ => .null
 
 def behind (p : Ptr) (n : Nat) : Ptr := match p with
   | .null => .null
@@ -248,7 +253,7 @@ def bytesOfHex (s : String) : Array Byte :=
 
 /-- A new object of the script. -/
 def State.with (s : State) (b : Array Byte) : State :=
-  { s with store := s.store.push (some b), objects := s.objects.push (some s.store.size), known := { s.known with labels := s.known.labels.insert s.store.size s!"o{s.objects.size}" } }
+  { s with store := s.store.push (.bytes b), objects := s.objects.push (some s.store.size), known := { s.known with labels := s.known.labels.insert s.store.size s!"o{s.objects.size}" } }
 
 /-- The calls of others that were written down: each with its arguments. -/
 def said (b : Array Byte) : List (List Ptr) := go 0 b.size
@@ -275,9 +280,9 @@ def step (p : Program) (s : State) (line : String) : IO State := do
     | .pointer q =>
       -- The script changes only what it made itself, or what a call made.
       if let .to o _ := q then if o < p.variables.size + 4 then return s
-      match writeBytes q ((argument s value).bytes.take size) s.store with
-      | .ok _ σ => return { s with store := σ }
-      | .error _ => return s
+      match writeBytes q ((argument s value).bytes.take size) (among s.store) with
+      | .ok _ σ => return { s with store := σ.store }
+      | .error _ _ => return s
     | _ => return s
   | "call" :: f :: rest =>
     let (given, answers) := (rest.takeWhile (· ≠ ":"), (rest.dropWhile (· ≠ ":")).drop 1)
@@ -292,17 +297,17 @@ def step (p : Program) (s : State) (line : String) : IO State := do
           digits i 8 ++ digits (number at_) 8 ++ digits (if isArgument then 1 else 0) 8 ++ digits (number (if isArgument then (most.drop 1).toString else most)) 8 ++ digits all.size 8 ++ all.toList
         | _ => []
       | _ => []).toArray
-    let σ := ((s.store.setIfInBounds log (some #[])).setIfInBounds (log + 1) (some (answers.flatMap fun w => (argument s (w.headD "0")).bytes).toArray)).setIfInBounds (log + 2) (some #[])
-    let σ := σ.setIfInBounds (log + 3) (some more)
+    let σ := ((s.store.setIfInBounds log (.bytes #[])).setIfInBounds (log + 1) (.bytes (answers.flatMap fun w => (argument s (w.headD "0")).bytes).toArray)).setIfInBounds (log + 2) (.bytes #[])
+    let σ := σ.setIfInBounds (log + 3) (.bytes more)
     IO.println s!"call {s.steps}"
-    match p.calls.getD (number f) (fun _ => missing "a function") args σ with
-    | .error why =>
+    match p.calls.getD (number f) (fun _ => missing "a function") args (among σ) with
+    | .error why _ =>
       IO.println s!"stop {(reprStr why).replace "\n" " "}"
       return { s with isOver := true }
-    | .ok r σ =>
+    | .ok r { store := σ, .. } =>
       let mut known := s.known
       let mut next : List Nat := []
-      for call in said ((σ[log]?.bind id).getD #[]) do
+      for call in said (match σ[log]? with | some (.bytes b) => b | _ => #[]) do
         let mut text := "  asked"
         for a in call do
           let (t, more, o) := nameOf s.codes known a
@@ -336,10 +341,10 @@ def step (p : Program) (s : State) (line : String) : IO State := do
 /-- Reads scripts, each up to an empty line, and does them, each in a state of its own. -/
 partial def run (p : Program) : IO Unit := do
   let input ← IO.getStdin
-  let first := (((p.variables.push (some #[])).push (some #[])).push (some #[])).push (some #[])
-  let first : Store := match p.begin first with
-    | .ok _ σ => σ
-    | .error _ => first
+  let first := (((p.variables.push (.bytes #[])).push (.bytes #[])).push (.bytes #[])).push (.bytes #[])
+  let first : Store := match p.begin (among first) with
+    | .ok _ σ => σ.store
+    | .error _ _ => first
   let rec go (s : State) : IO Unit := do
     let line ← input.getLine
     if line.isEmpty then return

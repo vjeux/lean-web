@@ -30,43 +30,45 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::operator<<`, src/node_snapshotable.cc:128 -/
 def node.operatorLessLess_6 (output : Ptr) (i : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7666 0) -- :129
-  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 17745 0)
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7670 0) -- :129
+  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 17911 0)
   let t3 : Ptr ← node.operatorLessLess t2 (i +ₚ at_node_EnvSerializeInfo_async_hooks)
-  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 8981 0)
-  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 17746 0)
+  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 8985 0)
+  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 17912 0)
   let t6 : Ptr ← node.operatorLessLess_2 t5 (i +ₚ at_node_EnvSerializeInfo_tick_info)
-  let t7 : Ptr ← std.operatorLessLess_2 t6 (Ptr.to 17747 0)
+  let t7 : Ptr ← std.operatorLessLess_2 t6 (Ptr.to 17913 0)
   let t8 : Ptr ← node.operatorLessLess_3 t7 (i +ₚ at_node_EnvSerializeInfo_immediate_info)
-  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 17748 0)
+  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 17914 0)
   let t10 : UInt64 ← load UInt64 (i +ₚ at_node_EnvSerializeInfo_timeout_info)
   let t11 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t9 t10
-  let t12 : Ptr ← std.operatorLessLess_2 t11 (Ptr.to 17749 0)
-  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 17750 0)
+  let t12 : Ptr ← std.operatorLessLess_2 t11 (Ptr.to 17915 0)
+  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 17916 0)
   let t14 : Ptr ← node.performance.operatorLessLess t13 (i +ₚ at_node_EnvSerializeInfo_performance_state)
-  let t15 : Ptr ← std.operatorLessLess_2 t14 (Ptr.to 8981 0)
-  let t16 : Ptr ← std.operatorLessLess_2 t15 (Ptr.to 17751 0)
+  let t15 : Ptr ← std.operatorLessLess_2 t14 (Ptr.to 8985 0)
+  let t16 : Ptr ← std.operatorLessLess_2 t15 (Ptr.to 17917 0)
   let t17 : UInt64 ← load UInt64 (i +ₚ at_node_EnvSerializeInfo_exit_info)
   let t18 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t16 t17
-  let t19 : Ptr ← std.operatorLessLess_2 t18 (Ptr.to 17752 0)
+  let t19 : Ptr ← std.operatorLessLess_2 t18 (Ptr.to 17918 0)
   let t20 : UInt64 ← load UInt64 (i +ₚ at_node_EnvSerializeInfo_stream_base_state)
   let t21 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t19 t20
-  let t22 : Ptr ← std.operatorLessLess_2 t21 (Ptr.to 17753 0)
+  let t22 : Ptr ← std.operatorLessLess_2 t21 (Ptr.to 17919 0)
   let t23 : UInt64 ← load UInt64 (i +ₚ at_node_EnvSerializeInfo_should_abort_on_uncaught_toggle)
   let t24 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t22 t23
-  let t25 : Ptr ← std.operatorLessLess_2 t24 (Ptr.to 17754 0)
-  let t26 : Ptr ← std.operatorLessLess_2 t25 (Ptr.to 17755 0)
+  let t25 : Ptr ← std.operatorLessLess_2 t24 (Ptr.to 17920 0)
+  let t26 : Ptr ← std.operatorLessLess_2 t25 (Ptr.to 17921 0)
   let t27 : Ptr ← node.operatorLessLess_7 t26 (i +ₚ at_node_EnvSerializeInfo_principal_realm)
-  let t28 : Ptr ← std.operatorLessLess_2 t27 (Ptr.to 8981 0)
-  let t29 : Ptr ← std.operatorLessLess_2 t28 (Ptr.to 17756 0)
-  let t30 : Ptr ← std.operatorLessLess_2 t29 (Ptr.to 7673 0)
+  let t28 : Ptr ← std.operatorLessLess_2 t27 (Ptr.to 8985 0)
+  let t29 : Ptr ← std.operatorLessLess_2 t28 (Ptr.to 17922 0)
+  let t30 : Ptr ← std.operatorLessLess_2 t29 (Ptr.to 7677 0)
   return output -- :147
 
 /-- `_register_mksnapshot`, src/node_snapshotable.cc:1754 -/
 def register_mksnapshot : M Unit := do
-  node.node_module_register (Ptr.to 17695 0) -- :1754
+  node.node_module_register (Ptr.to 17861 0) -- :1754
 
 /-- `node::SnapshotData::~SnapshotData`, src/node_snapshotable.cc:730 -/
 def node.SnapshotData.end_SnapshotData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -105,7 +107,7 @@ def mksnapshot.BindingData.BindingData_1665 (outside : Outside) (through : Throu
   v8.Local_Object.Local_360 t1 object'
   let t2 : UInt8 ← mksnapshot.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2903)
+  store this (Ptr.code 2942)
   let t3 : Ptr ← node.Realm.isolate realm'
   node.AliasedBufferBase_unsigned_char_Uint8Array.AliasedBufferBase_16 outside through (this +ₚ at_mksnapshot_BindingData_is_building_snapshot_buffer) t3 (cast UInt64 (1 : Int32)) (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_BindingData_InternalFieldInfo_is_building_snapshot_buffer))
   store (this +ₚ at_mksnapshot_BindingData_internal_field_info) Ptr.null
@@ -117,7 +119,7 @@ def mksnapshot.BindingData.BindingData_1665 (outside : Outside) (through : Throu
     let t8 : Ptr ← alloc size_of_v8_Local_Value
     let t9 : Ptr ← alloc size_of_v8_Local_String
     let t10 : Ptr ← node.Realm.isolate realm'
-    node.FIXED_ONE_BYTE_STRING_28 outside through t9 t10 (Ptr.to 17704 0)
+    node.FIXED_ONE_BYTE_STRING_28 outside through t9 t10 (Ptr.to 17870 0)
     v8.Local_Value.Local_380_3 t8 t9
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Uint8Array
@@ -142,6 +144,6 @@ def mksnapshot.BindingData.BindingData_1665 (outside : Outside) (through : Throu
 /-- `node::mksnapshot::BindingData::MemoryInfo`, src/node_snapshotable.cc:1715 -/
 def mksnapshot.BindingData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 17703 0) (this +ₚ at_mksnapshot_BindingData_is_building_snapshot_buffer) Ptr.null -- :1716
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 17869 0) (this +ₚ at_mksnapshot_BindingData_is_building_snapshot_buffer) Ptr.null -- :1716
 
 end NodeProgram.Gen

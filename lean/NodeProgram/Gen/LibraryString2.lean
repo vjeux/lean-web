@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::basic_string::basic_string`, string:1006 -/
 def std.basic_string_char_char_traits_allocator.basic_string_1006 (this : Ptr) : M Unit := do
   Std.StringOf.empty (unit := 1) this

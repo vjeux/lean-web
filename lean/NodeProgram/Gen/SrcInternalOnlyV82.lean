@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_internal_only_v8`, src/internal_only_v8.cc:83 -/
 def register_internal_only_v8 : M Unit := do
-  node.node_module_register (Ptr.to 9902 0) -- :83
+  node.node_module_register (Ptr.to 10080 0) -- :83
 
 end NodeProgram.Gen

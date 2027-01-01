@@ -26,18 +26,20 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HandleWrap::OnClose`, src/handle_wrap.cc:135 -/
 def node.HandleWrap.OnClose_135 (outside : Outside) (through : Through) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data) -- :136
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 9481 0)
+    let t2 : Bool ← load Bool (Ptr.to 9485 0)
     if !t2 then
-      store ((Ptr.to 9478 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9479 0)
-      store ((Ptr.to 9478 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9480 0)
-      store ((Ptr.to 9478 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9482 0)
-      store (Ptr.to 9481 0) true
-    node.Assert outside through (Ptr.to 9478 0)
+      store ((Ptr.to 9482 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9483 0)
+      store ((Ptr.to 9482 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9484 0)
+      store ((Ptr.to 9482 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9486 0)
+      store (Ptr.to 9485 0) true
+    node.Assert outside through (Ptr.to 9482 0)
     stop (.check "line 136")
   let wrap : Ptr ← alloc size_of_node_BaseObjectPtrImpl_HandleWrap_0 -- :137
   let t3 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
@@ -57,13 +59,13 @@ def node.HandleWrap.OnClose_135 (outside : Outside) (through : Through) (handle'
   let t9 : Ptr ← node.BaseObjectPtrImpl_HandleWrap_0.operatorMinusMore wrap -- :144
   let t10 : UInt32 ← load UInt32 (t9 +ₚ at_node_HandleWrap_state)
   if (!((cast Int32 t10) == (cast Int32 node.HandleWrap.kClosing))) then
-    let t11 : Bool ← load Bool (Ptr.to 9486 0)
+    let t11 : Bool ← load Bool (Ptr.to 9490 0)
     if !t11 then
-      store ((Ptr.to 9483 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9484 0)
-      store ((Ptr.to 9483 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9485 0)
-      store ((Ptr.to 9483 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9482 0)
-      store (Ptr.to 9486 0) true
-    node.Assert outside through (Ptr.to 9483 0)
+      store ((Ptr.to 9487 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9488 0)
+      store ((Ptr.to 9487 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9489 0)
+      store ((Ptr.to 9487 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9486 0)
+      store (Ptr.to 9490 0) true
+    node.Assert outside through (Ptr.to 9487 0)
     stop (.check "line 144")
   let t12 : Ptr ← node.BaseObjectPtrImpl_HandleWrap_0.operatorMinusMore wrap -- :146
   let t13 : UInt32 := node.HandleWrap.kClosed

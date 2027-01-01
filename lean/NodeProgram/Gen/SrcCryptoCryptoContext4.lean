@@ -27,7 +27,7 @@ import NodeProgram.Gen.SrcUtilInlHeader6
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.LibraryVectorVectorHeader5
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcCryptoCryptoContext2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
@@ -43,6 +43,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::crypto::X509sToArrayOfStrings`, src/crypto/crypto_context.cc:1206 :1215 -/
 def node.crypto.X509sToArrayOfStrings.loop_1215 (outside : Outside) (through : Through) (result : Ptr) (last : Ptr) (env' : Ptr) (clear_error_on_return : Ptr) (scope : Ptr) (result' : Ptr) (i₀ : UInt64) (cur : Ptr) : M (Option Unit × UInt64) := do
@@ -61,7 +63,7 @@ def node.crypto.X509sToArrayOfStrings.loop_1215 (outside : Outside) (through : T
     let t6 : Bool ← ncrypto.BIOPointer.operator_bool pem_bio -- :1218
     if (!t6) then
       let t7 : UInt64 ← outside.openssl.ERR_get_error -- :1219
-      node.crypto.ThrowCryptoError outside through env' t7 (Ptr.to 3899 0)
+      node.crypto.ThrowCryptoError outside through env' t7 (Ptr.to 3903 0)
       zero size_of_v8_MaybeLocal_Array result -- :1220
       v8.MaybeLocal_Array.MaybeLocal_739 result
       ncrypto.BIOPointer.end_BIOPointer through pem_bio
@@ -82,7 +84,7 @@ def node.crypto.X509sToArrayOfStrings.loop_1215 (outside : Outside) (through : T
     let t12 : Bool := t11
     if t12 then
       let t13 : UInt64 ← outside.openssl.ERR_get_error -- :1226
-      node.crypto.ThrowCryptoError outside through env' t13 (Ptr.to 3900 0)
+      node.crypto.ThrowCryptoError outside through env' t13 (Ptr.to 3904 0)
       zero size_of_v8_MaybeLocal_Array result -- :1227
       v8.MaybeLocal_Array.MaybeLocal_739 result
       ncrypto.BIOPointer.end_BIOPointer through pem_bio
@@ -149,7 +151,7 @@ def node.crypto.X509sToArrayOfStrings (outside : Outside) (through : Through) (r
 def node.crypto.GetExtraCACertificates (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1306
   let mut env : Ptr := t1
-  let t2 : Bool ← std.basic_string_char_char_traits_allocator.empty (Ptr.to 3606 0) -- :1307
+  let t2 : Bool ← std.basic_string_char_char_traits_allocator.empty (Ptr.to 3610 0) -- :1307
   if t2 then
     let t3 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1308
     v8.FunctionCallbackInfo_Value.GetReturnValue t3 args
@@ -231,7 +233,7 @@ def node.crypto.ArrayOfStringsToX509s.loop_1183 (outside : Outside) (through : T
     let t13 : Bool ← ncrypto.BIOPointer.operator_bool bio -- :1187
     if (!t13) then
       let t14 : UInt64 ← outside.openssl.ERR_get_error -- :1188
-      node.crypto.ThrowCryptoError outside through env t14 (Ptr.to 3901 0)
+      node.crypto.ThrowCryptoError outside through env t14 (Ptr.to 3905 0)
       let t15 : Bool := false -- :1189
       ncrypto.BIOPointer.end_BIOPointer through bio
       std.vector_Global_allocator.end_vector outside cert_items
@@ -259,7 +261,7 @@ def node.crypto.ArrayOfStringsToX509s.loop_1183 (outside : Outside) (through : T
       std.vector_export_entry_allocator.end__354 t25 certs'
       std.wrap_iter.wrap_iter_58 t24 t25
       std.vector_X509Pointer_allocator.erase_1157 through t20 certs' t21 t24
-      node.crypto.ThrowCryptoError outside through env err (Ptr.to 3902 0) -- :1197
+      node.crypto.ThrowCryptoError outside through env err (Ptr.to 3906 0) -- :1197
       let t26 : Bool := false -- :1198
       ncrypto.BIOPointer.end_BIOPointer through bio
       std.vector_Global_allocator.end_vector outside cert_items
@@ -320,13 +322,13 @@ def node.crypto.ResetRootCertStore (outside : Outside) (through : Through) (args
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsArray t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 3891 0)
+    let t5 : Bool ← load Bool (Ptr.to 3895 0)
     if !t5 then
-      store ((Ptr.to 3889 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3890 0)
-      store ((Ptr.to 3889 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1873 0)
-      store ((Ptr.to 3889 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3892 0)
-      store (Ptr.to 3891 0) true
-    node.Assert outside through (Ptr.to 3889 0)
+      store ((Ptr.to 3893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3894 0)
+      store ((Ptr.to 3893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1877 0)
+      store ((Ptr.to 3893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3896 0)
+      store (Ptr.to 3895 0) true
+    node.Assert outside through (Ptr.to 3893 0)
     stop (.check "line 1257")
   let cert_array : Ptr ← alloc size_of_v8_Local_Array -- :1258
   let t6 : Ptr ← alloc size_of_v8_Local_Value
@@ -362,7 +364,7 @@ def node.crypto.ResetRootCertStore (outside : Outside) (through : Through) (args
   let t19 : Bool ← std.vector_double_allocator.empty t18
   if t19 then
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1277
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 3893 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 3897 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t20
     std.unique_ptr_vector_default_delete.end_unique_ptr through certs
     return ()
@@ -397,7 +399,7 @@ def node.crypto.X509sToArrayOfStrings_2.loop_1215 (outside : Outside) (through :
     let t6 : Bool ← ncrypto.BIOPointer.operator_bool pem_bio -- :1218
     if (!t6) then
       let t7 : UInt64 ← outside.openssl.ERR_get_error -- :1219
-      node.crypto.ThrowCryptoError outside through env' t7 (Ptr.to 3899 0)
+      node.crypto.ThrowCryptoError outside through env' t7 (Ptr.to 3903 0)
       zero size_of_v8_MaybeLocal_Array result -- :1220
       v8.MaybeLocal_Array.MaybeLocal_739 result
       ncrypto.BIOPointer.end_BIOPointer through pem_bio
@@ -418,7 +420,7 @@ def node.crypto.X509sToArrayOfStrings_2.loop_1215 (outside : Outside) (through :
     let t12 : Bool := t11
     if t12 then
       let t13 : UInt64 ← outside.openssl.ERR_get_error -- :1226
-      node.crypto.ThrowCryptoError outside through env' t13 (Ptr.to 3900 0)
+      node.crypto.ThrowCryptoError outside through env' t13 (Ptr.to 3904 0)
       zero size_of_v8_MaybeLocal_Array result -- :1227
       v8.MaybeLocal_Array.MaybeLocal_739 result
       ncrypto.BIOPointer.end_BIOPointer through pem_bio
@@ -489,13 +491,13 @@ def node.crypto.GetUserRootCertificates (outside : Outside) (through : Through) 
   let certs_from_users : Ptr := (t2 +ₚ at_crypto_RootCertStore_certs_from_users)
   let t3 : Bool ← std.unique_ptr.operator_bool certs_from_users -- :1244
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 3897 0)
+    let t4 : Bool ← load Bool (Ptr.to 3901 0)
     if !t4 then
-      store ((Ptr.to 3894 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3895 0)
-      store ((Ptr.to 3894 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3896 0)
-      store ((Ptr.to 3894 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3898 0)
-      store (Ptr.to 3897 0) true
-    node.Assert outside through (Ptr.to 3894 0)
+      store ((Ptr.to 3898 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3899 0)
+      store ((Ptr.to 3898 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3900 0)
+      store ((Ptr.to 3898 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3902 0)
+      store (Ptr.to 3901 0) true
+    node.Assert outside through (Ptr.to 3898 0)
     stop (.check "line 1244")
   let results : Ptr ← alloc size_of_v8_Local_Array -- :1245
   v8.Local_Array.Local_371 results
@@ -520,9 +522,9 @@ def node.crypto.GetUserRootCertificates (outside : Outside) (through : Through) 
 /-- `node::crypto::StartLoadingCertificatesOffThread`, src/crypto/crypto_context.cc:978 -/
 def node.crypto.StartLoadingCertificatesOffThread (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let cli_lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :990
-  let t1 : Ptr ← (pure (Ptr.to 16214 0))
+  let t1 : Ptr ← (pure (Ptr.to 16380 0))
   MutexBase.ScopedLock.ScopedLock_297 outside cli_lock t1
-  let t2 : Ptr ← (pure (Ptr.to 16215 0)) -- :991
+  let t2 : Ptr ← (pure (Ptr.to 16381 0)) -- :991
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t2
   let t4 : Bool ← loadBits Bool 7 1 (t3 +ₚ at_node_PerProcessOptions_ssl_openssl_cert_store)
   if t4 then
@@ -548,21 +550,21 @@ def node.crypto.StartLoadingCertificatesOffThread (outside : Outside) (through :
   if t9 != Ptr.null then
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t9
   let mut use_system_ca : Bool := t14
-  node.per_process.Debug outside through node.DebugCategory.CRYPTO (Ptr.to 3925 0) env -- :998
+  node.per_process.Debug outside through node.DebugCategory.CRYPTO (Ptr.to 3929 0) env -- :998
   let t15 : UInt32 ← std.memory_order_seq_cst_11 -- :1002
-  let t16 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3611 0) t15
+  let t16 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3615 0) t15
   if (!t16) then
     node.crypto.StartLoadingCertificatesOffThread.part_1003 outside through -- :1003
   let mut t29 : Bool := use_system_ca -- :1021
   if t29 then
     let t27 : UInt32 ← std.memory_order_seq_cst_11
-    let t28 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3608 0) t27
+    let t28 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3612 0) t27
     t29 := (!t28)
   let t30 : Bool := t29
   let mut t33 : Bool := t30
   if t33 then
     let t31 : UInt32 ← std.memory_order_seq_cst_11
-    let t32 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3613 0) t31
+    let t32 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3617 0) t31
     t33 := (!t32)
   let t34 : Bool := t33
   if t34 then
@@ -572,11 +574,11 @@ def node.crypto.StartLoadingCertificatesOffThread (outside : Outside) (through :
 /-- `node::crypto::LoadCACertificates`, src/crypto/crypto_context.cc:951 -/
 def node.crypto.LoadCACertificates (outside : Outside) (through : Through) (data' : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'
-  node.per_process.Debug_2 outside through node.DebugCategory.CRYPTO (Ptr.to 3929 0) -- :952
+  node.per_process.Debug_2 outside through node.DebugCategory.CRYPTO (Ptr.to 3933 0) -- :952
   let t1 : Ptr ← node.crypto.GetBundledRootCertificates_2 outside through -- :954
-  let t2 : Bool ← std.basic_string_char_char_traits_allocator.empty (Ptr.to 3606 0) -- :956
+  let t2 : Bool ← std.basic_string_char_char_traits_allocator.empty (Ptr.to 3610 0) -- :956
   if (!t2) then
-    node.per_process.Debug_2 outside through node.DebugCategory.CRYPTO (Ptr.to 3930 0) -- :957
+    node.per_process.Debug_2 outside through node.DebugCategory.CRYPTO (Ptr.to 3934 0) -- :957
     let t3 : Ptr ← node.crypto.GetExtraCACertificates_2 outside through -- :959
 
 /-- `node::crypto::RootCertStore::~RootCertStore`, src/crypto/crypto_context.cc:106 -/

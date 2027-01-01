@@ -24,6 +24,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::EmitProcessBeforeExit`, src/api/hooks.cc:32 -/
 def node.EmitProcessBeforeExit (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env

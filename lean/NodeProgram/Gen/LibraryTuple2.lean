@@ -10,8 +10,10 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::tie`, tuple:1125 -/
 def std.tie (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.TupleOf.tie (call := Std.called_166 result a0 a1)
+  Std.TupleOf.tie (call := Std.called_174 result a0 a1)
 
 end NodeProgram.Gen

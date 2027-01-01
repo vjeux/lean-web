@@ -8,6 +8,7 @@ import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryAlgorithmMinHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcAliasedBufferHeader
+import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
@@ -30,13 +31,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::http2::Http2Stream::EmitStatistics::::(lambda at ../src/node_http2.cc:787:23)`, src/node_http2.cc:787 -/
 def Http2Stream.EmitStatistics.lambda_787 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.unique_ptr.unique_ptr_221_21 this unnamed'
 
 /-- `node::http2::Http2Session::EmitStatistics::::~(lambda at ../src/node_http2.cc:837:23)`, src/node_http2.cc:837 -/
 def Http2Session.EmitStatistics.lambda (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_156 this -- :837
+  std.unique_ptr.end_unique_ptr_159 this -- :837
 
 /-- `node::http2::Http2Session::EmitStatistics::::(lambda at ../src/node_http2.cc:837:23)`, src/node_http2.cc:837 -/
 def Http2Session.EmitStatistics.lambda_837 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -66,7 +69,7 @@ def http2.Http2Stream.diagnostic_name (through : Through) (result : Ptr) (this :
   if (sess != Ptr.null) then
     through.virtual_ZNK4node5http212Http2Session15diagnostic_nameEv sname sess
   else
-    std.basic_string_char_char_traits_allocator.basic_string_1082 sname (Ptr.to 15057 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 sname (Ptr.to 15223 0)
   let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2444
   let t3 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
@@ -75,16 +78,16 @@ def http2.Http2Stream.diagnostic_name (through : Through) (result : Ptr) (this :
   let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t8 : Int32 ← http2.Http2Stream.id this
   std.to_string_3 t7 t8
-  std.operatorPlus_4 t6 (Ptr.to 15058 0) t7
-  std.operatorPlus_3 t5 t6 (Ptr.to 15059 0)
+  std.operatorPlus_4 t6 (Ptr.to 15224 0) t7
+  std.operatorPlus_3 t5 t6 (Ptr.to 15225 0)
   let t9 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t10 : Double ← node.AsyncWrap.get_async_id this
   let t11 : Int64 ← (Double.toWhole t10 : M Int64)
   std.to_string_4 t9 t11
   std.operatorPlus t4 t5 t9
-  std.operatorPlus_3 t3 t4 (Ptr.to 15060 0)
+  std.operatorPlus_3 t3 t4 (Ptr.to 15226 0)
   std.operatorPlus_2 t2 t3 sname
-  std.operatorPlus_3 result t2 (Ptr.to 15061 0)
+  std.operatorPlus_3 result t2 (Ptr.to 15227 0)
   std.basic_string_char_char_traits_allocator.end_basic_string t2
   std.basic_string_char_char_traits_allocator.end_basic_string t3
   std.basic_string_char_char_traits_allocator.end_basic_string t4
@@ -98,9 +101,9 @@ def http2.Http2Stream.diagnostic_name (through : Through) (result : Ptr) (this :
 /-- `node::http2::Http2Stream::MemoryInfo`, src/node_http2.cc:2434 -/
 def http2.Http2Stream.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_17 outside through tracker' (Ptr.to 15062 0) (this +ₚ at_http2_Http2Stream_current_headers) Ptr.null Ptr.null true -- :2435
-  node.MemoryTracker.TrackField_191_2 through tracker' (Ptr.to 15063 0) (this +ₚ at_http2_Http2Stream_inbound_data_chunks) Ptr.null Ptr.null -- :2436
-  node.MemoryTracker.TrackField_191 outside through tracker' (Ptr.to 15064 0) (this +ₚ at_http2_Http2Stream_queue) Ptr.null Ptr.null -- :2437
+  node.MemoryTracker.TrackField_169_17 outside through tracker' (Ptr.to 15228 0) (this +ₚ at_http2_Http2Stream_current_headers) Ptr.null Ptr.null true -- :2435
+  node.MemoryTracker.TrackField_191_2 through tracker' (Ptr.to 15229 0) (this +ₚ at_http2_Http2Stream_inbound_data_chunks) Ptr.null Ptr.null -- :2436
+  node.MemoryTracker.TrackField_191 outside through tracker' (Ptr.to 15230 0) (this +ₚ at_http2_Http2Stream_queue) Ptr.null Ptr.null -- :2437
 
 /-- `node::http2::Http2Session::Receive`, src/node_http2.cc:2352 :2363 -/
 def http2.Http2Session.Receive.loop_2363 (through : Through) (session : Ptr) (data'₀ : Ptr) (len : Ptr) : M Ptr := do
@@ -295,12 +298,12 @@ def http2.Http2Session.TypeName (through : Through) (this : Ptr) : M Ptr := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_http2_Http2Session_session_type) -- :461
   let t2 : Int32 := (cast Int32 t1)
   if t2 == (0 : Int32) then
-    return (Ptr.to 14568 0) -- :462
+    return (Ptr.to 14734 0) -- :462
   else if t2 == (1 : Int32) then
-    return (Ptr.to 15218 0) -- :463
+    return (Ptr.to 15384 0) -- :463
   else
     let t3 : Ptr ← node.GetAbortHandler -- :466
-    through.byPointer_Ptr_Ptr_Unit t3 (Ptr.to 15267 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t3 (Ptr.to 15433 0) Ptr.null
     stop (.check "line 466")
   undefined "the end of a function that gives something"
 
@@ -310,16 +313,16 @@ def http2.Http2Session.diagnostic_name (through : Through) (result : Ptr) (this 
   let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t3 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t4 (Ptr.to 15219 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t4 (Ptr.to 15385 0)
   let t5 : Ptr ← http2.Http2Session.TypeName through this
   std.operatorPlus_3 t3 t4 t5
-  std.operatorPlus_3 t2 t3 (Ptr.to 15059 0)
+  std.operatorPlus_3 t2 t3 (Ptr.to 15225 0)
   let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t7 : Double ← node.AsyncWrap.get_async_id this
   let t8 : Int64 ← (Double.toWhole t7 : M Int64)
   std.to_string_4 t6 t8
   std.operatorPlus t1 t2 t6
-  std.operatorPlus_3 result t1 (Ptr.to 6460 0)
+  std.operatorPlus_3 result t1 (Ptr.to 6464 0)
   std.basic_string_char_char_traits_allocator.end_basic_string t1
   std.basic_string_char_char_traits_allocator.end_basic_string t6
   std.basic_string_char_char_traits_allocator.end_basic_string t2
@@ -346,59 +349,59 @@ def http2.Http2Session.CheckAllocatedSize (outside : Outside) (through : Through
   let mut previous_size' : UInt64 := previous_size
   let t1 : UInt64 ← load UInt64 (this +ₚ at_http2_Http2Session_current_nghttp2_memory) -- :560
   if (!(decide (t1 ≥ previous_size'))) then
-    let t2 : Bool ← load Bool (Ptr.to 15250 0)
+    let t2 : Bool ← load Bool (Ptr.to 15416 0)
     if !t2 then
-      store ((Ptr.to 15247 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15248 0)
-      store ((Ptr.to 15247 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15249 0)
-      store ((Ptr.to 15247 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15251 0)
-      store (Ptr.to 15250 0) true
-    node.Assert outside through (Ptr.to 15247 0)
+      store ((Ptr.to 15413 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15414 0)
+      store ((Ptr.to 15413 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15415 0)
+      store ((Ptr.to 15413 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15417 0)
+      store (Ptr.to 15416 0) true
+    node.Assert outside through (Ptr.to 15413 0)
     stop (.check "line 560")
 
 /-- `node::http2::Http2Session::Callbacks::Callbacks`, src/node_http2.cc:520 -/
 def Http2Session.Callbacks.Callbacks_520 (outside : Outside) (through : Through) (this : Ptr) (kHasGetPaddingCallback : Bool) : M Unit := do
   let mut kHasGetPaddingCallback' : Bool := kHasGetPaddingCallback
-  std.unique_ptr.unique_ptr_196_34 through (this +ₚ at_Http2Session_Callbacks_callbacks)
+  std.unique_ptr.unique_ptr_196_35 through (this +ₚ at_Http2Session_Callbacks_callbacks)
   let callbacks_ : Ptr ← alloc 8 -- :521
   let t1 : Int32 ← outside.nghttp2.nghttp2_session_callbacks_new callbacks_ -- :522
   if (!(t1 == (0 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 15255 0)
+    let t2 : Bool ← load Bool (Ptr.to 15421 0)
     if !t2 then
-      store ((Ptr.to 15252 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15253 0)
-      store ((Ptr.to 15252 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15254 0)
-      store ((Ptr.to 15252 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15256 0)
-      store (Ptr.to 15255 0) true
-    node.Assert outside through (Ptr.to 15252 0)
+      store ((Ptr.to 15418 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15419 0)
+      store ((Ptr.to 15418 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15420 0)
+      store ((Ptr.to 15418 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15422 0)
+      store (Ptr.to 15421 0) true
+    node.Assert outside through (Ptr.to 15418 0)
     stop (.check "line 522")
   let t3 : Ptr ← load Ptr callbacks_ -- :523
   std.unique_ptr.reset_30 through (this +ₚ at_Http2Session_Callbacks_callbacks) t3
   let t4 : Ptr ← load Ptr callbacks_ -- :525
-  outside.nghttp2.nghttp2_session_callbacks_set_on_begin_frame_callback t4 (Ptr.code 1164)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_begin_frame_callback t4 (Ptr.code 1197)
   let t5 : Ptr ← load Ptr callbacks_ -- :527
-  outside.nghttp2.nghttp2_session_callbacks_set_on_begin_headers_callback t5 (Ptr.code 1165)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_begin_headers_callback t5 (Ptr.code 1198)
   let t6 : Ptr ← load Ptr callbacks_ -- :529
-  outside.nghttp2.nghttp2_session_callbacks_set_on_header_callback2 t6 (Ptr.code 1166)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_header_callback2 t6 (Ptr.code 1199)
   let t7 : Ptr ← load Ptr callbacks_ -- :531
-  outside.nghttp2.nghttp2_session_callbacks_set_on_frame_recv_callback t7 (Ptr.code 1167)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_frame_recv_callback t7 (Ptr.code 1200)
   let t8 : Ptr ← load Ptr callbacks_ -- :533
-  outside.nghttp2.nghttp2_session_callbacks_set_on_stream_close_callback t8 (Ptr.code 1168)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_stream_close_callback t8 (Ptr.code 1201)
   let t9 : Ptr ← load Ptr callbacks_ -- :535
-  outside.nghttp2.nghttp2_session_callbacks_set_on_data_chunk_recv_callback t9 (Ptr.code 1169)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_data_chunk_recv_callback t9 (Ptr.code 1202)
   let t10 : Ptr ← load Ptr callbacks_ -- :537
-  outside.nghttp2.nghttp2_session_callbacks_set_on_frame_not_send_callback t10 (Ptr.code 1170)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_frame_not_send_callback t10 (Ptr.code 1203)
   let t11 : Ptr ← load Ptr callbacks_ -- :539
-  outside.nghttp2.nghttp2_session_callbacks_set_on_invalid_header_callback2 t11 (Ptr.code 1171)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_invalid_header_callback2 t11 (Ptr.code 1204)
   let t12 : Ptr ← load Ptr callbacks_ -- :541
-  outside.nghttp2.nghttp2_session_callbacks_set_error_callback2 t12 (Ptr.code 1172)
+  outside.nghttp2.nghttp2_session_callbacks_set_error_callback2 t12 (Ptr.code 1205)
   let t13 : Ptr ← load Ptr callbacks_ -- :542
-  outside.nghttp2.nghttp2_session_callbacks_set_send_data_callback t13 (Ptr.code 1173)
+  outside.nghttp2.nghttp2_session_callbacks_set_send_data_callback t13 (Ptr.code 1206)
   let t14 : Ptr ← load Ptr callbacks_ -- :544
-  outside.nghttp2.nghttp2_session_callbacks_set_on_invalid_frame_recv_callback t14 (Ptr.code 1174)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_invalid_frame_recv_callback t14 (Ptr.code 1207)
   let t15 : Ptr ← load Ptr callbacks_ -- :546
-  outside.nghttp2.nghttp2_session_callbacks_set_on_frame_send_callback t15 (Ptr.code 1175)
+  outside.nghttp2.nghttp2_session_callbacks_set_on_frame_send_callback t15 (Ptr.code 1208)
   if kHasGetPaddingCallback' then -- :549
     let t16 : Ptr ← load Ptr callbacks_ -- :550
-    outside.nghttp2.nghttp2_session_callbacks_set_select_padding_callback t16 (Ptr.code 1176)
+    outside.nghttp2.nghttp2_session_callbacks_set_select_padding_callback t16 (Ptr.code 1209)
 
 /-- `node::http2::Http2Settings::Update`, src/node_http2.cc:329 :347 -/
 def http2.Http2Settings.Update.loop_347 (buffer : Ptr) (custom_settings : Ptr) (count' : Ptr) (i : UInt64) (settings_id : Ptr) (j₀ : UInt64) : M UInt64 := do
@@ -547,7 +550,7 @@ def http2.Http2Settings.Update (through : Through) (session : Ptr) (fn' : Ptr) (
   let custom_settings : Ptr := t37
   let count' : Ptr ← alloc 4 -- :339
   store count' (cast UInt32 (0 : Int32))
-  let t38 : Ptr ← std.min (custom_settings +ₚ at_Http2Session_custom_settings_state_number) (Ptr.to 14366 0) -- :340
+  let t38 : Ptr ← std.min (custom_settings +ₚ at_Http2Session_custom_settings_state_number) (Ptr.to 14532 0) -- :340
   let t39 : UInt64 ← load UInt64 t38
   let mut imax : UInt64 := t39
   let from_341 : Unit ← http2.Http2Settings.Update.from_341 buffer custom_settings count' imax -- :341
@@ -556,6 +559,6 @@ def http2.Http2Settings.Update (through : Through) (session : Ptr) (fn' : Ptr) (
 /-- `node::http2::Http2Settings::MemoryInfo`, src/node_http2.cc:290 -/
 def http2.Http2Settings.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244_4 outside through tracker' (Ptr.to 14859 0) (this +ₚ at_http2_Http2Settings_callback) Ptr.null -- :291
+  node.MemoryTracker.TrackField_244_4 outside through tracker' (Ptr.to 15025 0) (this +ₚ at_http2_Http2Settings_callback) Ptr.null -- :291
 
 end NodeProgram.Gen

@@ -34,7 +34,7 @@ import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader2
-import NodeProgram.Gen.SrcNodeSqlite2
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader4
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader6
@@ -48,6 +48,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sqlite::DefineConstants`, src/node_sqlite.cc:5043 :5067 -/
 def node.sqlite.DefineConstants.from_5067 (outside : Outside) (target : Ptr) : M Unit := do
   let t145 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :5067
@@ -55,7 +57,7 @@ def node.sqlite.DefineConstants.from_5067 (outside : Outside) (target : Ptr) : M
   let context'18 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'18 isolate'18
   let constant_name'18 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_2 outside constant_name'18 isolate'18 (Ptr.to 18139 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_2 outside constant_name'18 isolate'18 (Ptr.to 18305 0) v8.NewStringType.kInternalized
   let constant_value'18 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'18 isolate'18 (Double.ofWhole (8 : Int32))
   let mut constant_attributes'18 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -78,7 +80,7 @@ def node.sqlite.DefineConstants.from_5067 (outside : Outside) (target : Ptr) : M
   let context'19 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'19 isolate'19
   let constant_name'19 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'19 isolate'19 (Ptr.to 18140 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'19 isolate'19 (Ptr.to 18306 0) v8.NewStringType.kInternalized
   let constant_value'19 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'19 isolate'19 (Double.ofWhole (9 : Int32))
   let mut constant_attributes'19 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -101,7 +103,7 @@ def node.sqlite.DefineConstants.from_5067 (outside : Outside) (target : Ptr) : M
   let context'20 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'20 isolate'20
   let constant_name'20 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name'20 isolate'20 (Ptr.to 18141 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name'20 isolate'20 (Ptr.to 18307 0) v8.NewStringType.kInternalized
   let constant_value'20 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'20 isolate'20 (Double.ofWhole (10 : Int32))
   let mut constant_attributes'20 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -129,7 +131,7 @@ def node.sqlite.DefineConstants.from_5064 (outside : Outside) (target : Ptr) : M
   let context'15 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'15 isolate'15
   let constant_name'15 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_30 outside constant_name'15 isolate'15 (Ptr.to 18136 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_30 outside constant_name'15 isolate'15 (Ptr.to 18302 0) v8.NewStringType.kInternalized
   let constant_value'15 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'15 isolate'15 (Double.ofWhole (5 : Int32))
   let mut constant_attributes'15 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -152,7 +154,7 @@ def node.sqlite.DefineConstants.from_5064 (outside : Outside) (target : Ptr) : M
   let context'16 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'16 isolate'16
   let constant_name'16 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name'16 isolate'16 (Ptr.to 18137 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name'16 isolate'16 (Ptr.to 18303 0) v8.NewStringType.kInternalized
   let constant_value'16 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'16 isolate'16 (Double.ofWhole (6 : Int32))
   let mut constant_attributes'16 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -175,7 +177,7 @@ def node.sqlite.DefineConstants.from_5064 (outside : Outside) (target : Ptr) : M
   let context'17 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'17 isolate'17
   let constant_name'17 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'17 isolate'17 (Ptr.to 18138 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'17 isolate'17 (Ptr.to 18304 0) v8.NewStringType.kInternalized
   let constant_value'17 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'17 isolate'17 (Double.ofWhole (7 : Int32))
   let mut constant_attributes'17 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -203,7 +205,7 @@ def node.sqlite.DefineConstants.from_5061 (outside : Outside) (target : Ptr) : M
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'12
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'12 isolate'12 (Ptr.to 18133 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'12 isolate'12 (Ptr.to 18299 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'12 isolate'12 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'12 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -226,7 +228,7 @@ def node.sqlite.DefineConstants.from_5061 (outside : Outside) (target : Ptr) : M
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'13
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'13 isolate'13 (Ptr.to 18134 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'13 isolate'13 (Ptr.to 18300 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'13 isolate'13 (Double.ofWhole (3 : Int32))
   let mut constant_attributes'13 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -249,7 +251,7 @@ def node.sqlite.DefineConstants.from_5061 (outside : Outside) (target : Ptr) : M
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'14
   let constant_name'14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'14 isolate'14 (Ptr.to 18135 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'14 isolate'14 (Ptr.to 18301 0) v8.NewStringType.kInternalized
   let constant_value'14 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'14 isolate'14 (Double.ofWhole (4 : Int32))
   let mut constant_attributes'14 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -277,7 +279,7 @@ def node.sqlite.DefineConstants.from_5056 (outside : Outside) (target : Ptr) : M
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'9
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'9 isolate'9 (Ptr.to 18130 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'9 isolate'9 (Ptr.to 18296 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'9 isolate'9 (Double.ofWhole (1 : Int32))
   let mut constant_attributes'9 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -300,7 +302,7 @@ def node.sqlite.DefineConstants.from_5056 (outside : Outside) (target : Ptr) : M
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'10
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'10 isolate'10 (Ptr.to 18131 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'10 isolate'10 (Ptr.to 18297 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'10 isolate'10 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'10 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -323,7 +325,7 @@ def node.sqlite.DefineConstants.from_5056 (outside : Outside) (target : Ptr) : M
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'11
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'11 isolate'11 (Ptr.to 18132 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'11 isolate'11 (Ptr.to 18298 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'11 isolate'11 (Double.ofWhole (1 : Int32))
   let mut constant_attributes'11 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -351,7 +353,7 @@ def node.sqlite.DefineConstants.from_5051 (outside : Outside) (target : Ptr) : M
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_32 outside constant_name'6 isolate'6 (Ptr.to 18127 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_32 outside constant_name'6 isolate'6 (Ptr.to 18293 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'6 isolate'6 (Double.ofWhole (4 : Int32))
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -374,7 +376,7 @@ def node.sqlite.DefineConstants.from_5051 (outside : Outside) (target : Ptr) : M
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'7
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'7 isolate'7 (Ptr.to 18128 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'7 isolate'7 (Ptr.to 18294 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'7 isolate'7 (Double.ofWhole (5 : Int32))
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -397,7 +399,7 @@ def node.sqlite.DefineConstants.from_5051 (outside : Outside) (target : Ptr) : M
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'8
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_6 outside constant_name'8 isolate'8 (Ptr.to 18129 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_6 outside constant_name'8 isolate'8 (Ptr.to 18295 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'8 isolate'8 (Double.ofWhole (0 : Int32))
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -425,7 +427,7 @@ def node.sqlite.DefineConstants.from_5048 (outside : Outside) (target : Ptr) : M
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'3 isolate'3 (Ptr.to 18124 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'3 isolate'3 (Ptr.to 18290 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole (1 : Int32))
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -448,7 +450,7 @@ def node.sqlite.DefineConstants.from_5048 (outside : Outside) (target : Ptr) : M
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'4 isolate'4 (Ptr.to 18125 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'4 isolate'4 (Ptr.to 18291 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -471,7 +473,7 @@ def node.sqlite.DefineConstants.from_5048 (outside : Outside) (target : Ptr) : M
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'5 isolate'5 (Ptr.to 18126 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'5 isolate'5 (Ptr.to 18292 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'5 (Double.ofWhole (3 : Int32))
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -499,7 +501,7 @@ def node.sqlite.DefineConstants (outside : Outside) (target : Ptr) : M Unit := d
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name isolate (Ptr.to 18121 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name isolate (Ptr.to 18287 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole (0 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -522,7 +524,7 @@ def node.sqlite.DefineConstants (outside : Outside) (target : Ptr) : M Unit := d
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name' isolate' (Ptr.to 18122 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name' isolate' (Ptr.to 18288 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole (1 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -545,7 +547,7 @@ def node.sqlite.DefineConstants (outside : Outside) (target : Ptr) : M Unit := d
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'2 isolate'2 (Ptr.to 18123 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'2 isolate'2 (Ptr.to 18289 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -577,7 +579,7 @@ def sqlite.Session.Delete (through : Through) (this : Ptr) : M Unit := do
     let t3 : Ptr ← node.BaseObjectPtrImpl_Database_0.operatorMinusMore (this +ₚ at_sqlite_Session_database) -- :5039
     let t4 : Ptr ← alloc 8
     store t4 this
-    let t5 : UInt64 ← std.unordered_set.erase_794_11 (t3 +ₚ at_sqlite_Database_sessions) t4
+    let t5 : UInt64 ← std.unordered_set.erase_794_12 (t3 +ₚ at_sqlite_Database_sessions) t4
 
 /-- `node::sqlite::Session::Dispose`, src/node_sqlite.cc:5021 -/
 def sqlite.Session.Dispose (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -602,7 +604,7 @@ def sqlite.Session.Dispose (outside : Outside) (through : Through) (args : Ptr) 
   let t10 : Bool ← load Bool (t9 +ₚ at_sqlite_Session_is_generating_changeset)
   if t10 then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 18166 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 18332 0)
     node.THROW_ERR_INVALID_STATE outside through env t11
     return ()
   let t12 : Ptr ← load Ptr session -- :5030
@@ -610,7 +612,7 @@ def sqlite.Session.Dispose (outside : Outside) (through : Through) (args : Ptr) 
   let t14 : Bool ← sqlite.Database.IsInCallback t13
   if t14 then
     let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18167 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18333 0)
     node.THROW_ERR_INVALID_STATE outside through env t15
     return ()
   let t16 : Ptr ← load Ptr session -- :5032
@@ -636,21 +638,21 @@ def sqlite.Session.Close (outside : Outside) (through : Through) (args : Ptr) : 
   let t9 : Bool ← sqlite.Database.IsOpen t8
   if (!t9) then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18168 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18334 0)
     node.THROW_ERR_INVALID_STATE outside through env t10
     return ()
   let t11 : Ptr ← load Ptr session -- :5010
   let t12 : Bool ← std.operatorIsIs_3 (t11 +ₚ at_sqlite_Session_session) Ptr.null
   if t12 then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18169 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18335 0)
     node.THROW_ERR_INVALID_STATE outside through env t13
     return ()
   let t14 : Ptr ← load Ptr session -- :5012
   let t15 : Bool ← load Bool (t14 +ₚ at_sqlite_Session_is_generating_changeset)
   if t15 then
     let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 18166 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 18332 0)
     node.THROW_ERR_INVALID_STATE outside through env t16
     return ()
   let t17 : Ptr ← load Ptr session -- :5016
@@ -658,7 +660,7 @@ def sqlite.Session.Close (outside : Outside) (through : Through) (args : Ptr) : 
   let t19 : Bool ← sqlite.Database.IsInCallback t18
   if t19 then
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 18167 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 18333 0)
     node.THROW_ERR_INVALID_STATE outside through env t20
     return ()
   let t21 : Ptr ← load Ptr session -- :5018
@@ -667,7 +669,7 @@ def sqlite.Session.Close (outside : Outside) (through : Through) (args : Ptr) : 
 /-- `node::sqlite::Session::MemoryInfo`, src/node_sqlite.cc:4968 -/
 def sqlite.Session.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161_9 outside through tracker' (Ptr.to 8220 0) (this +ₚ at_sqlite_Session_database) Ptr.null -- :4969
+  node.MemoryTracker.TrackField_161_9 outside through tracker' (Ptr.to 8224 0) (this +ₚ at_sqlite_Session_database) Ptr.null -- :4969
 
 /-- `node::sqlite::Session::Session`, src/node_sqlite.cc:4917 -/
 def sqlite.Session.Session_4917 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (database : Ptr) (session : Ptr) : M Unit := do
@@ -675,11 +677,11 @@ def sqlite.Session.Session_4917 (outside : Outside) (through : Through) (this : 
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2913)
+  store this (Ptr.code 2952)
   std.unique_ptr.unique_ptr_221_31 through (this +ₚ at_sqlite_Session_session) session
   node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_235 (this +ₚ at_sqlite_Session_database) database
   store (this +ₚ at_sqlite_Session_is_generating_changeset) false
-  let t2 : Ptr ← alloc size_of_std_pair_37 -- :4924
+  let t2 : Ptr ← alloc size_of_std_pair_38 -- :4924
   let t3 : Ptr ← node.BaseObjectPtrImpl_Database_0.operatorMinusMore (this +ₚ at_sqlite_Session_database)
   let t4 : Ptr ← alloc 8
   store t4 this
@@ -688,10 +690,10 @@ def sqlite.Session.Session_4917 (outside : Outside) (through : Through) (this : 
 
 /-- `node::sqlite::Session::~Session`, src/node_sqlite.cc:4928 -/
 def sqlite.Session.end_Session (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2913)
+  store this (Ptr.code 2952)
   sqlite.Session.Delete through this -- :4929
   node.BaseObjectPtrImpl_Database_0.end_BaseObjectPtrImpl outside through (this +ₚ at_sqlite_Session_database)
-  std.unique_ptr.end_unique_ptr_192 through (this +ₚ at_sqlite_Session_session)
+  std.unique_ptr.end_unique_ptr_195 through (this +ₚ at_sqlite_Session_session)
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::sqlite::StatementIterator::Return`, src/node_sqlite.cc:4880 :4892 -/
@@ -702,7 +704,7 @@ def sqlite.StatementIterator.Return.part_4892 (outside : Outside) (through : Thr
   let t17 : Bool ← sqlite.Database.IsInAuthorizerCallback t16
   if t17 then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 18173 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 18339 0)
     node.THROW_ERR_INVALID_STATE outside through env t18
     return some ()
   let t19 : Ptr ← load Ptr iter -- :4893
@@ -714,7 +716,7 @@ def sqlite.StatementIterator.Return.part_4892 (outside : Outside) (through : Thr
   let t25 : Bool ← sqlite.Database.IsSteppingStatement t21 t24
   if t25 then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 18174 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 18340 0)
     node.THROW_ERR_INVALID_STATE outside through env t26
     return some ()
   let stepping : Ptr ← alloc size_of_node_sqlite_SteppingStatementGuard -- :4901
@@ -741,7 +743,7 @@ def sqlite.unnamed.getLazyIterTemplate (outside : Outside) (through : Through) (
     let t2 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :260
     let t3 : Ptr ← node.Environment.isolate env'
     let t4 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t4 (Ptr.to 18344 0)
+    v8.MemorySpan_string_view.MemorySpan_117_5 t4 (Ptr.to 18510 0)
     outside.v8.v8_DictionaryTemplate_New t2 t3 t4
     let t5 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 result t2
     let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :261
@@ -769,7 +771,7 @@ def sqlite.StatementIterator.Return (outside : Outside) (through : Through) (arg
   let t9 : Bool ← sqlite.Statement.IsFinalized t8
   if t9 then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18172 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18338 0)
     node.THROW_ERR_INVALID_STATE outside through env t10
     return ()
   let t11 : Ptr ← node.Environment.isolate env -- :4886
@@ -1028,7 +1030,7 @@ def node.sqlite.IntegerToValue (outside : Outside) (through : Through) (result :
   let t9 : Bool := t8
   if t9 then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :128
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18345 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18511 0)
     node.THROW_ERR_OUT_OF_RANGE_5 outside through isolate' t10 at_value
     zero size_of_v8_MaybeLocal_Value result -- :132
     v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -1113,13 +1115,13 @@ def sqlite.StatementExecutionHelper.ColumnToValue.loop_3872_2 (outside : Outside
       break
     if on || !(t3 == (1 : Int32) || t3 == (2 : Int32) || t3 == (3 : Int32) || t3 == (5 : Int32) || t3 == (4 : Int32)) then
       on := true
-      let t30 : Bool ← load Bool (Ptr.to 18209 0)
+      let t30 : Bool ← load Bool (Ptr.to 18375 0)
       if !t30 then
-        store ((Ptr.to 18206 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18207 0)
-        store ((Ptr.to 18206 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18208 0)
-        store ((Ptr.to 18206 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18210 0)
-        store (Ptr.to 18209 0) true
-      node.Assert outside through (Ptr.to 18206 0)
+        store ((Ptr.to 18372 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18373 0)
+        store ((Ptr.to 18372 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18374 0)
+        store ((Ptr.to 18372 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18376 0)
+        store (Ptr.to 18375 0) true
+      node.Assert outside through (Ptr.to 18372 0)
       stop (.check "line 3872")
     break
   return on

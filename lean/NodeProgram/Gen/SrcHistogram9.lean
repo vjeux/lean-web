@@ -30,6 +30,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HistogramBase::Create`, src/histogram.cc:2225 -/
 def node.HistogramBase.Create_2225 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (histogram : Ptr) : M Unit := do
   let at_env : Ptr ← alloc 8
@@ -149,13 +151,13 @@ def node.HistogramImpl.GetPercentilesBigInt (outside : Outside) (through : Throu
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsMap t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9654 0)
+    let t8 : Bool ← load Bool (Ptr.to 9658 0)
     if !t8 then
-      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9653 0)
-      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9594 0)
-      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9655 0)
-      store (Ptr.to 9654 0) true
-    node.Assert outside through (Ptr.to 9652 0)
+      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9657 0)
+      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9598 0)
+      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9659 0)
+      store (Ptr.to 9658 0) true
+    node.Assert outside through (Ptr.to 9656 0)
     stop (.check "line 2913")
   let map' : Ptr ← alloc size_of_v8_Local_Map -- :2914
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -190,13 +192,13 @@ def node.HistogramImpl.GetPercentiles (outside : Outside) (through : Through) (a
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsMap t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9658 0)
+    let t8 : Bool ← load Bool (Ptr.to 9662 0)
     if !t8 then
-      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9657 0)
-      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9594 0)
-      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9659 0)
-      store (Ptr.to 9658 0) true
-    node.Assert outside through (Ptr.to 9656 0)
+      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9661 0)
+      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9598 0)
+      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9663 0)
+      store (Ptr.to 9662 0) true
+    node.Assert outside through (Ptr.to 9660 0)
     stop (.check "line 2892")
   let map' : Ptr ← alloc size_of_v8_Local_Map -- :2893
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -229,13 +231,13 @@ def node.HistogramImpl.GetPercentileBigInt (outside : Outside) (through : Throug
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsNumber t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 9662 0)
+    let t7 : Bool ← load Bool (Ptr.to 9666 0)
     if !t7 then
-      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9661 0)
-      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9663 0)
-      store (Ptr.to 9662 0) true
-    node.Assert outside through (Ptr.to 9660 0)
+      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9665 0)
+      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9667 0)
+      store (Ptr.to 9666 0) true
+    node.Assert outside through (Ptr.to 9664 0)
     stop (.check "line 2883")
   let t8 : Ptr ← alloc size_of_v8_Local_Number -- :2884
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -267,13 +269,13 @@ def node.HistogramImpl.GetPercentile (outside : Outside) (through : Through) (ar
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsNumber t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 9666 0)
+    let t7 : Bool ← load Bool (Ptr.to 9670 0)
     if !t7 then
-      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9665 0)
-      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9667 0)
-      store (Ptr.to 9666 0) true
-    node.Assert outside through (Ptr.to 9664 0)
+      store ((Ptr.to 9668 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9669 0)
+      store ((Ptr.to 9668 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 9668 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9671 0)
+      store (Ptr.to 9670 0) true
+    node.Assert outside through (Ptr.to 9668 0)
     stop (.check "line 2874")
   let t8 : Ptr ← alloc size_of_v8_Local_Number -- :2875
   let t9 : Ptr ← alloc size_of_v8_Local_Value

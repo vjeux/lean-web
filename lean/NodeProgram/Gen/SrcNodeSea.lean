@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sea::(anonymous namespace)::operator&`, src/node_sea.cc:58 -/
 def sea.unnamed.operatorAnd (x : UInt32) (y : UInt32) : M UInt32 := do
   let mut x' : UInt32 := x

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::NativeSymbolDebuggingContext::SymbolInfo::~SymbolInfo`, src/debug_utils.h:153 -/
 def NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_filename) -- :153
@@ -17,7 +19,7 @@ def NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo (this : Ptr) : M Unit
 
 /-- `node::NativeSymbolDebuggingContext::NativeSymbolDebuggingContext`, src/debug_utils.h:163 -/
 def node.NativeSymbolDebuggingContext.NativeSymbolDebuggingContext_163 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2702)
+  store this (Ptr.code 2735)
 
 /-- `node::EnabledDebugList::enabled`, src/debug_utils.h:81 -/
 def node.EnabledDebugList.enabled (this : Ptr) (category : UInt32) : M Bool := do
@@ -128,7 +130,7 @@ def node.EnabledDebugList.set_enabled (this : Ptr) (category : UInt32) : M Unit 
 
 /-- `node::NativeSymbolDebuggingContext::~NativeSymbolDebuggingContext`, src/debug_utils.h:164 -/
 def node.NativeSymbolDebuggingContext.end_NativeSymbolDebuggingContext (this : Ptr) : M Unit := do
-  store this (Ptr.code 2702)
+  store this (Ptr.code 2735)
 
 /-- `node::NativeSymbolDebuggingContext::SymbolInfo::SymbolInfo`, src/debug_utils.h:153 -/
 def NativeSymbolDebuggingContext.SymbolInfo.SymbolInfo_153 (this : Ptr) : M Unit := do

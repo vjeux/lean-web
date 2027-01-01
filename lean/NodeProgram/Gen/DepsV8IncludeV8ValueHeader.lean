@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Value::IsTrue`, deps/v8/include/v8-value.h:608 -/
 def v8.Value.IsTrue (outside : Outside) (this : Ptr) : M Bool := do
   let t1 : Bool ← outside.v8.v8_Value_FullIsTrue this -- :612

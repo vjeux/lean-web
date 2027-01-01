@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Context::Scope::Scope`, deps/v8/include/v8-context.h:423 -/
 def Context.Scope.Scope_423 (outside : Outside) (this : Ptr) (context : Ptr) : M Unit := do
   v8.Local_Context.Local_360 (this +ₚ at_Context_Scope_context) context

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__async_close`, deps/uv/src/unix/async.c:153 :156 -/
 def uv__async_close.loop_156 (handle' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :156

@@ -31,6 +31,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::PerIsolatePlatformData::DeleteFromScheduledTasks`, src/node_platform.cc:606 -/
 def node.PerIsolatePlatformData.DeleteFromScheduledTasks (outside : Outside) (through : Through) (this : Ptr) (task : Ptr) : M Unit := do
   let mut task' : Ptr := task
@@ -38,18 +40,18 @@ def node.PerIsolatePlatformData.DeleteFromScheduledTasks (outside : Outside) (th
   let t1 : Ptr ← alloc size_of_node_PerIsolatePlatformData_DeleteFromScheduledTasks
   store t1 task'
   let t2 : Ptr ← alloc size_of_std_identity
-  ranges.find_if.operatorCall_57_2 it (Ptr.to 12507 0) (this +ₚ at_node_PerIsolatePlatformData_scheduled_delayed_tasks) t1 t2
+  ranges.find_if.operatorCall_57_2 it (Ptr.to 12680 0) (this +ₚ at_node_PerIsolatePlatformData_scheduled_delayed_tasks) t1 t2
   let t3 : Ptr ← alloc size_of_std_wrap_iter_68 -- :612
   std.vector_export_entry_allocator.end__354 t3 (this +ₚ at_node_PerIsolatePlatformData_scheduled_delayed_tasks)
   let t4 : Bool ← std.operatorIsIs_2 it t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 17110 0)
+    let t5 : Bool ← load Bool (Ptr.to 17276 0)
     if !t5 then
-      store ((Ptr.to 17107 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17108 0)
-      store ((Ptr.to 17107 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17109 0)
-      store ((Ptr.to 17107 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17111 0)
-      store (Ptr.to 17110 0) true
-    node.Assert outside through (Ptr.to 17107 0)
+      store ((Ptr.to 17273 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17274 0)
+      store ((Ptr.to 17273 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17275 0)
+      store ((Ptr.to 17273 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17277 0)
+      store (Ptr.to 17276 0) true
+    node.Assert outside through (Ptr.to 17273 0)
     stop (.check "line 612")
   let t6 : Ptr ← alloc size_of_std_wrap_iter_68 -- :613
   let t7 : Ptr ← alloc size_of_std_wrap_iter_69
@@ -73,48 +75,48 @@ def node.PerIsolatePlatformData.RunForegroundTask_616 (outside : Outside) (throu
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Run`, src/node_platform.cc:151 -/
 def WorkerThreadsTaskRunner.DelayedTaskScheduler.Run (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 17167 0) -- :152
+  let t1 : Bool ← load Bool (Ptr.to 17333 0) -- :152
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 17166 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17167 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17332 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17333 0) true
   let mut trace_event_unique_category_group_enabled153 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_38
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17166 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17332 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled153 := t4
   if (!(trace_event_unique_category_group_enabled153 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17168 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17334 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled153 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled153
     let t8 : UInt32 ← std.memory_order_seq_cst_38
-    std.atomic_base_long_0.store__57 (Ptr.to 17166 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 17332 0) (cast Int64 t7) t8
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled153
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    node.tracing.AddMetadataEvent outside through trace_event_unique_category_group_enabled153 (Ptr.to 17169 0) (Ptr.to 2074 0) (Ptr.to 17170 0)
+    node.tracing.AddMetadataEvent outside through trace_event_unique_category_group_enabled153 (Ptr.to 17335 0) (Ptr.to 2078 0) (Ptr.to 17336 0)
   let t10 : Ptr := this -- :154
   store ((this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_loop) +ₚ at_uv_loop_s_data) t10
   let t11 : Int32 ← uv_loop_init outside through (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_loop) -- :155
   if (!((0 : Int32) == t11)) then
-    let t12 : Bool ← load Bool (Ptr.to 17174 0)
+    let t12 : Bool ← load Bool (Ptr.to 17340 0)
     if !t12 then
-      store ((Ptr.to 17171 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17172 0)
-      store ((Ptr.to 17171 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17173 0)
-      store ((Ptr.to 17171 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17175 0)
-      store (Ptr.to 17174 0) true
-    node.Assert outside through (Ptr.to 17171 0)
+      store ((Ptr.to 17337 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17338 0)
+      store ((Ptr.to 17337 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17339 0)
+      store ((Ptr.to 17337 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17341 0)
+      store (Ptr.to 17340 0) true
+    node.Assert outside through (Ptr.to 17337 0)
     stop (.check "line 155")
   let t13 : Ptr := this -- :156
   store ((this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_flush_tasks) +ₚ at_uv_async_s_data) t13
-  let t14 : Int32 ← uv_async_init outside through (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_loop) (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_flush_tasks) (Ptr.code 1626) -- :157
+  let t14 : Int32 ← uv_async_init outside through (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_loop) (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_flush_tasks) (Ptr.code 1659) -- :157
   if (!((0 : Int32) == t14)) then
-    let t15 : Bool ← load Bool (Ptr.to 17179 0)
+    let t15 : Bool ← load Bool (Ptr.to 17345 0)
     if !t15 then
-      store ((Ptr.to 17176 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17177 0)
-      store ((Ptr.to 17176 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17178 0)
-      store ((Ptr.to 17176 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17175 0)
-      store (Ptr.to 17179 0) true
-    node.Assert outside through (Ptr.to 17176 0)
+      store ((Ptr.to 17342 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17343 0)
+      store ((Ptr.to 17342 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17344 0)
+      store ((Ptr.to 17342 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17341 0)
+      store (Ptr.to 17345 0) true
+    node.Assert outside through (Ptr.to 17342 0)
     stop (.check "line 157")
   uv_sem_post outside (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_ready) -- :158
   let t16 : Int32 ← uv_run outside through (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_loop) k.UV_RUN_DEFAULT_2 -- :160
@@ -123,7 +125,7 @@ def WorkerThreadsTaskRunner.DelayedTaskScheduler.Run (outside : Outside) (throug
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Start::::operator()`, src/node_platform.cc:111 -/
 def DelayedTaskScheduler.Start.operatorCall (outside : Outside) (through : Through) (this : Ptr) (data' : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'
-  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 17180 0) -- :112
+  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 17346 0) -- :112
   WorkerThreadsTaskRunner.DelayedTaskScheduler.Run outside through data'2 -- :113
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Start::::__invoke`, src/node_platform.cc:111 -/
@@ -134,31 +136,31 @@ def DelayedTaskScheduler.Start.invoke (outside : Outside) (through : Through) (a
 /-- `node::(anonymous namespace)::PlatformWorkerThread`, src/node_platform.cc:54 -/
 def node.unnamed.PlatformWorkerThread (outside : Outside) (through : Through) (data' : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'
-  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 17186 0) -- :55
-  let worker_data : Ptr ← alloc size_of_std_unique_ptr_133 -- :56
+  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 17352 0) -- :55
+  let worker_data : Ptr ← alloc size_of_std_unique_ptr_138 -- :56
   std.unique_ptr.unique_ptr_202_68 worker_data data'2
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore worker_data -- :59
   let t3 : Ptr ← load Ptr (t2 +ₚ at_unnamed_PlatformWorkerData_task_queue)
   let mut pending_worker_tasks : Ptr := t3
-  let t4 : Bool ← load Bool (Ptr.to 17188 0) -- :60
+  let t4 : Bool ← load Bool (Ptr.to 17354 0) -- :60
   if !t4 then
-    std.atomic_long.atomic_241 (Ptr.to 17187 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17188 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17353 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17354 0) true
   let mut trace_event_unique_category_group_enabled61 : Ptr := (default : Ptr)
   let t5 : UInt32 ← std.memory_order_seq_cst_38
-  let t6 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17187 0) t5
+  let t6 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17353 0) t5
   let t7 : Ptr := (pointerOf (cast UInt64 t6))
   trace_event_unique_category_group_enabled61 := t7
   if (!(trace_event_unique_category_group_enabled61 != Ptr.null)) then
-    let t8 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17168 0)
+    let t8 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17334 0)
     let t9 : Ptr := t8
     trace_event_unique_category_group_enabled61 := t9
     let t10 : UInt64 ← numberOf trace_event_unique_category_group_enabled61
     let t11 : UInt32 ← std.memory_order_seq_cst_38
-    std.atomic_base_long_0.store__57 (Ptr.to 17187 0) (cast Int64 t10) t11
+    std.atomic_base_long_0.store__57 (Ptr.to 17353 0) (cast Int64 t10) t11
   let t12 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled61
   if (isTrue ((cast Int32 t12) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    node.tracing.AddMetadataEvent_2 outside through trace_event_unique_category_group_enabled61 (Ptr.to 17169 0) (Ptr.to 2074 0) (Ptr.to 17189 0)
+    node.tracing.AddMetadataEvent_2 outside through trace_event_unique_category_group_enabled61 (Ptr.to 17335 0) (Ptr.to 2078 0) (Ptr.to 17355 0)
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :65
   let t13 : Ptr ← std.unique_ptr.operatorMinusMore worker_data
   let t14 : Ptr ← load Ptr (t13 +ₚ at_unnamed_PlatformWorkerData_platform_workers_mutex)
@@ -194,7 +196,7 @@ def node.unnamed.PlatformWorkerThread (outside : Outside) (through : Through) (d
   let t53 : Ptr ← load Ptr (t52 +ₚ at_unnamed_PlatformWorkerData_worker_exited)
   node.ConditionVariableBase_LibuvMutexTraits.Signal outside t53 lock'
   MutexBase.ScopedLock.end_ScopedLock outside lock'
-  std.unique_ptr.end_unique_ptr_184 worker_data
+  std.unique_ptr.end_unique_ptr_187 worker_data
   return ()
 
 end NodeProgram.Gen

@@ -21,10 +21,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::NodeArrayBufferAllocator::NodeArrayBufferAllocator`, src/node_internals.h:127 -/
 def node.NodeArrayBufferAllocator.NodeArrayBufferAllocator_127 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.ArrayBufferAllocator.ArrayBufferAllocator_356 this
-  store this (Ptr.code 2467)
+  store this (Ptr.code 2500)
   std.atomic_unsigned_long.atomic_241 (this +ₚ at_node_NodeArrayBufferAllocator_total_mem_usage) (cast UInt64 (0 : Int32))
   let t1 : Ptr ← outside.v8.v8_ArrayBuffer_Allocator_NewDefaultAllocator
   std.unique_ptr_Allocator_default_delete.unique_ptr_202 through (this +ₚ at_node_NodeArrayBufferAllocator_allocator) t1
@@ -32,7 +34,7 @@ def node.NodeArrayBufferAllocator.NodeArrayBufferAllocator_127 (outside : Outsid
 /-- `node::DebuggingArrayBufferAllocator::DebuggingArrayBufferAllocator`, src/node_internals.h:152 -/
 def node.DebuggingArrayBufferAllocator.DebuggingArrayBufferAllocator_152 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.NodeArrayBufferAllocator.NodeArrayBufferAllocator_127 outside through this
-  store this (Ptr.code 2466)
+  store this (Ptr.code 2499)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_DebuggingArrayBufferAllocator_mutex)
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_DebuggingArrayBufferAllocator_allocations)
 
@@ -52,7 +54,7 @@ def node.NodeArrayBufferAllocator.RegisterPointer (this : Ptr) (data' : Ptr) (si
 
 /-- `node::NodeArrayBufferAllocator::~NodeArrayBufferAllocator`, src/node_internals.h:127 -/
 def node.NodeArrayBufferAllocator.end_NodeArrayBufferAllocator (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2467)
+  store this (Ptr.code 2500)
   std.unique_ptr_Allocator_default_delete.end_unique_ptr through (this +ₚ at_node_NodeArrayBufferAllocator_allocator) -- :127
   node.ArrayBufferAllocator.end_ArrayBufferAllocator this
 
@@ -60,36 +62,36 @@ def node.NodeArrayBufferAllocator.end_NodeArrayBufferAllocator (through : Throug
 def node.ThreadPoolWork.ThreadPoolWork_318 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (type' : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let mut type'2 : Ptr := type'
-  store this (Ptr.code 2529)
+  store this (Ptr.code 2562)
   store (this +ₚ at_node_ThreadPoolWork_env) env'
   store (this +ₚ at_node_ThreadPoolWork_type) type'2
   if (!(env' != Ptr.null)) then -- :320
-    let t1 : Bool ← load Bool (Ptr.to 3121 0)
+    let t1 : Bool ← load Bool (Ptr.to 3125 0)
     if !t1 then
-      store ((Ptr.to 3119 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3120 0)
-      store ((Ptr.to 3119 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
-      store ((Ptr.to 3119 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3122 0)
-      store (Ptr.to 3121 0) true
-    node.Assert outside through (Ptr.to 3119 0)
+      store ((Ptr.to 3123 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3124 0)
+      store ((Ptr.to 3123 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 3123 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3126 0)
+      store (Ptr.to 3125 0) true
+    node.Assert outside through (Ptr.to 3123 0)
     stop (.check "line 320")
 
 /-- `node::InitializationResultImpl::InitializationResultImpl`, src/node_internals.h:384 -/
 def node.InitializationResultImpl.InitializationResultImpl_384 (this : Ptr) : M Unit := do
   node.InitializationResult.InitializationResult_291 this
-  store this (Ptr.code 2746)
+  store this (Ptr.code 2785)
   store (this +ₚ at_node_InitializationResultImpl_exit_code) node.ExitCode.kNoFailure
-  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_InitializationResultImpl_args)
-  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_InitializationResultImpl_exec_args)
-  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_InitializationResultImpl_errors)
+  std.vector_string_allocator.vector_133_65 (this +ₚ at_node_InitializationResultImpl_args)
+  std.vector_string_allocator.vector_133_65 (this +ₚ at_node_InitializationResultImpl_exec_args)
+  std.vector_string_allocator.vector_133_65 (this +ₚ at_node_InitializationResultImpl_errors)
   store (this +ₚ at_node_InitializationResultImpl_early_return) false
   store (this +ₚ at_node_InitializationResultImpl_platform) Ptr.null
 
 /-- `node::InitializationResultImpl::~InitializationResultImpl`, src/node_internals.h:386 -/
 def node.InitializationResultImpl.end_InitializationResultImpl (this : Ptr) : M Unit := do
-  store this (Ptr.code 2746)
-  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_InitializationResultImpl_errors) -- :386
-  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_InitializationResultImpl_exec_args)
-  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_InitializationResultImpl_args)
+  store this (Ptr.code 2785)
+  std.vector_string_allocator.end_vector_65 (this +ₚ at_node_InitializationResultImpl_errors) -- :386
+  std.vector_string_allocator.end_vector_65 (this +ₚ at_node_InitializationResultImpl_exec_args)
+  std.vector_string_allocator.end_vector_65 (this +ₚ at_node_InitializationResultImpl_args)
   node.InitializationResult.end_InitializationResult this
 
 /-- `node::Buffer::New`, src/node_internals.h:196 -/

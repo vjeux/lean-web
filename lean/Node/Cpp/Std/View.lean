@@ -8,6 +8,8 @@ import Node.Cpp.Std.Element
 has two members for that, `data_` and `size_`, and says every function by them. In memory they are at 0 and at 8, 16 bytes together.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std
 
 /-- A view: where its characters are, and how many. -/
@@ -37,13 +39,7 @@ def units (v : View) (unit : Nat) : M (List Nat) :=
     return (List.range v.size).map fun i => ((List.range unit).map fun k => (bytes.getD (unit * i + k) 0).toNat * 256 ^ k).sum
 
 /-- How many characters stand before the first one that is zero: `traits::length` ([char.traits.require]). -/
-def lengthOf (unit : Nat) (p : Ptr) : M Nat := fun σ => match p with
-  | .to o k => match objectOf σ o with
-    | .ok b => match go b k ((b.size - k) / unit) 0 with
-      | .ok n => .ok n σ
-      | .error why => .error why
-    | .error why => .error why
-  | _ => .error (.undefined "a text at what is no object")
+def lengthOf (unit : Nat) (p : Ptr) : M Nat := look p none fun b k => go b k ((b.size - k) / unit) 0
 where
   go (b : Array Byte) (k : Nat) : (left done : Nat) → Except Stop Nat
     | 0, _ => .error (.undefined "a text without an end")

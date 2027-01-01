@@ -12,34 +12,36 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
 def node.CallbackQueue.CreateCallback_55 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_149 -- :14
-  std.make_unique_140 outside through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_154 -- :14
+  std.make_unique_144 outside through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_205 through t1
+  std.unique_ptr.end_unique_ptr_208 through t1
   return ()
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
 def node.CallbackQueue.CreateCallback_58 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_152 -- :14
-  std.make_unique_143 outside through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_157 -- :14
+  std.make_unique_147 outside through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_208 through t1
+  std.unique_ptr.end_unique_ptr_211 through t1
   return ()
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
 def node.CallbackQueue.CreateCallback_57 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
   let at_flags : Ptr ← alloc 4
   store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_151 -- :14
-  std.make_unique_142 outside through t1 fn' at_flags
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_156 -- :14
+  std.make_unique_146 outside through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_207 through t1
+  std.unique_ptr.end_unique_ptr_210 through t1
   return ()
 
 end NodeProgram.Gen

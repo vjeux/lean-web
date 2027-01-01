@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcWrapperListNode::~CppgcWrapperListNode`, src/node_realm.h:35 -/
 def node.CppgcWrapperListNode.end_CppgcWrapperListNode (outside : Outside) (this : Ptr) : M Unit := do
   node.ListNode_CppgcWrapperListNode.end_ListNode (this +ₚ at_node_CppgcWrapperListNode_wrapper_list_node) -- :35

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- What is called here and stands elsewhere, of `abseil`. -/
 structure OutsideAbseil where
   /-- `absl::SetMutexDeadlockDetectionMode` -/
@@ -781,6 +783,8 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Int32_Ptr_Ptr_Unit : Ptr → Int32 → Ptr → Ptr → M Unit
   /-- `a function that others gave` -/
+  byPointer_Int32_Unit : Ptr → Int32 → M Unit
+  /-- `a function that others gave` -/
   byPointer_Ptr_Bool : Ptr → Ptr → M Bool
   /-- `a function that others gave` -/
   byPointer_Ptr_Bool_Unit : Ptr → Ptr → Bool → M Unit
@@ -845,6 +849,8 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_Bool : Ptr → Ptr → Ptr → Ptr → M Bool
   /-- `a function that others gave` -/
+  byPointer_Ptr_Ptr_Ptr_Bool_Unit : Ptr → Ptr → Ptr → Ptr → Bool → M Unit
+  /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_Double_Double_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Double → Double → Ptr → M Int32
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → M Int32
@@ -863,7 +869,11 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
   /-- `a function that others gave` -/
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Int32 → Ptr → M Unit
+  /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  /-- `a function that others gave` -/
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → UInt64 → Ptr → M Unit
   /-- `a function that others gave` -/
@@ -872,6 +882,8 @@ structure OutsideGiven where
   byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
+  /-- `a function that others gave` -/
+  byPointer_Ptr_Ptr_Ptr_UInt32 : Ptr → Ptr → Ptr → Ptr → M UInt32
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → UInt32 → Ptr → Ptr → M Int32
   /-- `a function that others gave` -/
@@ -917,21 +929,35 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_UInt32_Unit : Ptr → Ptr → Ptr → UInt32 → M Unit
   /-- `a function that others gave` -/
+  byPointer_Ptr_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → Ptr → UInt64 → Ptr → M Unit
+  /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_UInt32_UInt32 : Ptr → Ptr → UInt32 → M UInt32
+  /-- `a function that others gave` -/
+  byPointer_Ptr_UInt32_UInt32_Ptr_Unit : Ptr → Ptr → UInt32 → UInt32 → Ptr → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_UInt64_Ptr : Ptr → Ptr → UInt64 → M Ptr
   /-- `a function that others gave` -/
   byPointer_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → UInt64 → Ptr → M Unit
   /-- `a function that others gave` -/
+  byPointer_Ptr_UInt64_UInt64_UInt64 : Ptr → Ptr → UInt64 → UInt64 → M UInt64
+  /-- `a function that others gave` -/
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit : Ptr → Ptr → UInt64 → UInt8 → Ptr → UInt64 → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_Unit : Ptr → Ptr → M Unit
   /-- `a function that others gave` -/
+  byPointer_UInt32_Ptr_Ptr_Int32 : Ptr → UInt32 → Ptr → Ptr → M Int32
+  /-- `a function that others gave` -/
+  byPointer_UInt32_Ptr_Ptr_UInt32 : Ptr → UInt32 → Ptr → Ptr → M UInt32
+  /-- `a function that others gave` -/
+  byPointer_UInt32_Ptr_UInt32 : Ptr → UInt32 → Ptr → M UInt32
+  /-- `a function that others gave` -/
   byPointer_UInt64_Ptr : Ptr → UInt64 → M Ptr
   /-- `a function that others gave` -/
   byPointer_UInt64_UInt64_Ptr : Ptr → UInt64 → UInt64 → M Ptr
+  /-- `a function that others gave` -/
+  byPointer__Unit : Ptr → M Unit
 
 /-- What is called here and stands elsewhere, of `icu`. -/
 structure OutsideIcu where
@@ -988,12 +1014,18 @@ structure OutsideIcu where
 structure OutsideInspector where
   /-- `node::inspector::Agent::Agent` -/
   node_inspector_Agent_Agent : Ptr → Ptr → M Unit
+  /-- `node::inspector::Agent::Connect` -/
+  node_inspector_Agent_Connect : Ptr → Ptr → Ptr → Bool → M Unit
   /-- `node::inspector::Agent::ContextCreated` -/
   node_inspector_Agent_ContextCreated : Ptr → Ptr → Ptr → M Unit
   /-- `node::inspector::Agent::GetParentHandle` -/
   node_inspector_Agent_GetParentHandle : Ptr → Ptr → UInt64 → Ptr → Ptr → M Unit
+  /-- `node::inspector::Agent::IsActive` -/
+  node_inspector_Agent_IsActive : Ptr → M Bool
   /-- `node::inspector::Agent::PauseOnNextJavascriptStatement` -/
   node_inspector_Agent_PauseOnNextJavascriptStatement : Ptr → Ptr → M Unit
+  /-- `node::inspector::Agent::RegisterAsyncHook` -/
+  node_inspector_Agent_RegisterAsyncHook : Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `node::inspector::Agent::ReportUncaughtException` -/
   node_inspector_Agent_ReportUncaughtException : Ptr → Ptr → Ptr → M Unit
   /-- `node::inspector::Agent::SetParentHandle` -/
@@ -1010,16 +1042,6 @@ structure OutsideInspector where
   node_inspector_Agent_end_Agent : Ptr → M Unit
   /-- `node::inspector::ParentInspectorHandle::~ParentInspectorHandle` -/
   node_inspector_ParentInspectorHandle_end_ParentInspectorHandle : Ptr → M Unit
-  /-- `node::profiler::StartProfilers` -/
-  node_profiler_StartProfilers : Ptr → M Unit
-  /-- `_register_external_reference_inspector` -/
-  register_external_reference_inspector : Ptr → M Unit
-  /-- `_register_external_reference_profiler` -/
-  register_external_reference_profiler : Ptr → M Unit
-  /-- `_register_inspector` -/
-  register_inspector : M Unit
-  /-- `_register_profiler` -/
-  register_profiler : M Unit
 
 /-- What is called here and stands elsewhere, of `llhttp`. -/
 structure OutsideLlhttp where
@@ -2607,14 +2629,18 @@ structure OutsideSimdjson where
   simdjson_fallback_ondemand_object_object : Ptr → M Unit
   /-- `simdjson::fallback::ondemand::object::operator[]` -/
   simdjson_fallback_ondemand_object_operatorAt : Ptr → Ptr → Ptr → M Unit
+  /-- `simdjson::fallback::ondemand::object::raw_json` -/
+  simdjson_fallback_ondemand_object_raw_json : Ptr → Ptr → M Unit
   /-- `simdjson::fallback::ondemand::object::reset` -/
   simdjson_fallback_ondemand_object_reset : Ptr → Ptr → M Unit
   /-- `simdjson::fallback::ondemand::operator==` -/
   simdjson_fallback_ondemand_operatorIsIs : Ptr → Ptr → M Bool
   /-- `simdjson::fallback::ondemand::parser::iterate` -/
-  simdjson_fallback_ondemand_parser_iterate : Ptr → Ptr → Ptr → M Unit
+  simdjson_fallback_ondemand_parser_iterate : Ptr → Ptr → Ptr → UInt64 → UInt64 → M Unit
   /-- `simdjson::fallback::ondemand::parser::iterate` -/
   simdjson_fallback_ondemand_parser_iterate_2 : Ptr → Ptr → Ptr → M Unit
+  /-- `simdjson::fallback::ondemand::parser::iterate` -/
+  simdjson_fallback_ondemand_parser_iterate_3 : Ptr → Ptr → Ptr → M Unit
   /-- `simdjson::fallback::ondemand::parser::parser` -/
   simdjson_fallback_ondemand_parser_parser : Ptr → UInt64 → M Unit
   /-- `simdjson::fallback::ondemand::raw_json_string::raw` -/
@@ -2637,6 +2663,8 @@ structure OutsideSimdjson where
   simdjson_fallback_ondemand_value_get_string_2_2 : Ptr → Ptr → Bool → M Unit
   /-- `simdjson::fallback::ondemand::value::get_uint64` -/
   simdjson_fallback_ondemand_value_get_uint64 : Ptr → Ptr → M Unit
+  /-- `simdjson::fallback::ondemand::value_iterator::operator=` -/
+  simdjson_fallback_ondemand_value_iterator_operatorIs : Ptr → Ptr → M Ptr
   /-- `simdjson::fallback::ondemand::value::raw_json` -/
   simdjson_fallback_ondemand_value_raw_json : Ptr → Ptr → M Unit
   /-- `simdjson::fallback::ondemand::value::type` -/
@@ -2656,13 +2684,13 @@ structure OutsideSimdjson where
   /-- `simdjson::simdjson_result::get` -/
   simdjson_simdjson_result_get_4 : Ptr → Ptr → M UInt32
   /-- `simdjson::simdjson_result::get` -/
+  simdjson_simdjson_result_get_4_2 : Ptr → Ptr → M UInt32
+  /-- `simdjson::simdjson_result::get` -/
   simdjson_simdjson_result_get_5 : Ptr → Ptr → M UInt32
   /-- `simdjson::simdjson_result::get` -/
   simdjson_simdjson_result_get_6 : Ptr → Ptr → M UInt32
   /-- `simdjson::simdjson_result::get` -/
   simdjson_simdjson_result_get_7 : Ptr → Ptr → M UInt32
-  /-- `simdjson::simdjson_result::get` -/
-  simdjson_simdjson_result_get_8 : Ptr → Ptr → M UInt32
   /-- `simdjson::simdjson_result::get_array` -/
   simdjson_simdjson_result_get_array : Ptr → Ptr → M Unit
   /-- `simdjson::simdjson_result::get_object` -/
@@ -2671,6 +2699,8 @@ structure OutsideSimdjson where
   simdjson_simdjson_result_get_string : Ptr → Ptr → Bool → M UInt32
   /-- `simdjson::simdjson_result::get_string` -/
   simdjson_simdjson_result_get_string_2 : Ptr → Ptr → Bool → M Unit
+  /-- `simdjson::simdjson_result::get_uint64` -/
+  simdjson_simdjson_result_get_uint64 : Ptr → Ptr → M Unit
   /-- `simdjson::simdjson_result::key` -/
   simdjson_simdjson_result_key : Ptr → Ptr → M Unit
   /-- `simdjson::simdjson_result::operator!=` -/
@@ -3109,6 +3139,12 @@ structure OutsideV8 where
   cppgc_internal_TraceTraitFromInnerAddressImpl_GetTraceDescriptor : Ptr → Ptr → M Unit
   /-- `cppgc::internal::WeakPersistentPolicy::GetPersistentRegion` -/
   cppgc_internal_WeakPersistentPolicy_GetPersistentRegion : Ptr → M Ptr
+  /-- `v8::AllocationProfile::GetRootNode` -/
+  v8_AllocationProfile_GetRootNode : Ptr → M Ptr
+  /-- `v8::AllocationProfile::GetSamples` -/
+  v8_AllocationProfile_GetSamples : Ptr → M Ptr
+  /-- `v8::AllocationProfile::~AllocationProfile` -/
+  v8_AllocationProfile_end_AllocationProfile : Ptr → M Unit
   /-- `v8::ArrayBufferView::Buffer` -/
   v8_ArrayBufferView_Buffer : Ptr → Ptr → M Unit
   /-- `v8::ArrayBufferView::ByteLength` -/
@@ -3121,8 +3157,16 @@ structure OutsideV8 where
   v8_ArrayBufferView_GetContents : Ptr → Ptr → Ptr → M Unit
   /-- `v8::ArrayBufferView::HasBuffer` -/
   v8_ArrayBufferView_HasBuffer : Ptr → M Bool
+  /-- `v8::ArrayBuffer::Allocator::Allocate` -/
+  v8_ArrayBuffer_Allocator_Allocate : Ptr → UInt64 → M Ptr
+  /-- `v8::ArrayBuffer::Allocator::AllocateUninitialized` -/
+  v8_ArrayBuffer_Allocator_AllocateUninitialized : Ptr → UInt64 → M Ptr
+  /-- `v8::ArrayBuffer::Allocator::Free` -/
+  v8_ArrayBuffer_Allocator_Free : Ptr → Ptr → UInt64 → M Unit
   /-- `v8::ArrayBuffer::Allocator::NewDefaultAllocator` -/
   v8_ArrayBuffer_Allocator_NewDefaultAllocator : M Ptr
+  /-- `v8::ArrayBuffer::Allocator::~Allocator` -/
+  v8_ArrayBuffer_Allocator_end_Allocator : Ptr → M Unit
   /-- `v8::ArrayBuffer::ByteLength` -/
   v8_ArrayBuffer_ByteLength : Ptr → M UInt64
   /-- `v8::ArrayBuffer::CopyArrayBufferBytes` -/
@@ -3235,12 +3279,16 @@ structure OutsideV8 where
   v8_Context_SetPromiseHooks : Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::Context::SetSecurityToken` -/
   v8_Context_SetSecurityToken : Ptr → Ptr → M Unit
+  /-- `v8::ConvertableToTraceFormat::~ConvertableToTraceFormat` -/
+  v8_ConvertableToTraceFormat_end_ConvertableToTraceFormat : Ptr → M Unit
   /-- `v8::CppHeap::CollectStatistics` -/
   v8_CppHeap_CollectStatistics : Ptr → Ptr → UInt8 → M Unit
   /-- `v8::CppHeap::Create` -/
   v8_CppHeap_Create : Ptr → Ptr → Ptr → M Unit
   /-- `v8::CppHeap::GetAllocationHandle` -/
   v8_CppHeap_GetAllocationHandle : Ptr → M Ptr
+  /-- `v8::CppHeap::~CppHeap` -/
+  v8_CppHeap_end_CppHeap : Ptr → M Unit
   /-- `v8::CpuProfile::Delete` -/
   v8_CpuProfile_Delete : Ptr → M Unit
   /-- `v8::CpuProfile::Serialize` -/
@@ -3271,8 +3319,30 @@ structure OutsideV8 where
   v8_DictionaryTemplate_New : Ptr → Ptr → Ptr → M Unit
   /-- `v8::DictionaryTemplate::NewInstance` -/
   v8_DictionaryTemplate_NewInstance : Ptr → Ptr → Ptr → Ptr → M Unit
+  /-- `v8::DiscardedSamplesDelegate::~DiscardedSamplesDelegate` -/
+  v8_DiscardedSamplesDelegate_end_DiscardedSamplesDelegate : Ptr → M Unit
+  /-- `v8::EmbedderGraph::AddEdge` -/
+  v8_EmbedderGraph_AddEdge : Ptr → Ptr → Ptr → Ptr → M Unit
+  /-- `v8::EmbedderGraph::AddNode` -/
+  v8_EmbedderGraph_AddNode : Ptr → Ptr → M Ptr
+  /-- `v8::EmbedderGraph::Node::IsEmbedderNode` -/
+  v8_EmbedderGraph_Node_IsEmbedderNode : Ptr → M Bool
+  /-- `v8::EmbedderGraph::Node::IsRootNode` -/
+  v8_EmbedderGraph_Node_IsRootNode : Ptr → M Bool
+  /-- `v8::EmbedderGraph::Node::Name` -/
+  v8_EmbedderGraph_Node_Name : Ptr → M Ptr
+  /-- `v8::EmbedderGraph::Node::NamePrefix` -/
+  v8_EmbedderGraph_Node_NamePrefix : Ptr → M Ptr
+  /-- `v8::EmbedderGraph::Node::SizeInBytes` -/
+  v8_EmbedderGraph_Node_SizeInBytes : Ptr → M UInt64
+  /-- `v8::EmbedderGraph::Node::WrapperNode` -/
+  v8_EmbedderGraph_Node_WrapperNode : Ptr → M Ptr
+  /-- `v8::EmbedderGraph::Node::~Node` -/
+  v8_EmbedderGraph_Node_end_Node : Ptr → M Unit
   /-- `v8::EmbedderGraph::V8Node` -/
   v8_EmbedderGraph_V8Node : Ptr → Ptr → M Ptr
+  /-- `v8::EmbedderGraph::V8Node` -/
+  v8_EmbedderGraph_V8Node_2 : Ptr → Ptr → M Ptr
   /-- `v8::EscapableHandleScopeBase::EscapableHandleScopeBase` -/
   v8_EscapableHandleScopeBase_EscapableHandleScopeBase : Ptr → Ptr → M Unit
   /-- `v8::EscapableHandleScopeBase::EscapeSlot` -/
@@ -3531,8 +3601,14 @@ structure OutsideV8 where
   v8_Isolate_ThrowException : Ptr → Ptr → Ptr → M Unit
   /-- `v8::Isolate::TryGetCurrent` -/
   v8_Isolate_TryGetCurrent : M Ptr
+  /-- `v8::JSON::Parse` -/
+  v8_JSON_Parse : Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::JSON::Stringify` -/
   v8_JSON_Stringify : Ptr → Ptr → Ptr → Ptr → M Unit
+  /-- `v8::JSVisitor::Visit` -/
+  v8_JSVisitor_Visit : Ptr → Ptr → M Unit
+  /-- `v8::JobTask::~JobTask` -/
+  v8_JobTask_end_JobTask : Ptr → M Unit
   /-- `v8::LocalVector::LocalVector` -/
   v8_LocalVector_LocalVector : Ptr → Ptr → M Unit
   /-- `v8::LocalVector::LocalVector` -/
@@ -3609,6 +3685,8 @@ structure OutsideV8 where
   v8_Map_Set : Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::MeasureMemoryDelegate::Default` -/
   v8_MeasureMemoryDelegate_Default : Ptr → Ptr → Ptr → Ptr → Int32 → M Unit
+  /-- `v8::MeasureMemoryDelegate::~MeasureMemoryDelegate` -/
+  v8_MeasureMemoryDelegate_end_MeasureMemoryDelegate : Ptr → M Unit
   /-- `v8::Message::ErrorLevel` -/
   v8_Message_ErrorLevel : Ptr → M Int32
   /-- `v8::Message::Get` -/
@@ -3627,8 +3705,16 @@ structure OutsideV8 where
   v8_Message_GetStackTrace : Ptr → Ptr → M Unit
   /-- `v8::Message::GetStartColumn` -/
   v8_Message_GetStartColumn : Ptr → M Int32
+  /-- `v8::MicrotaskQueue::EnqueueMicrotask` -/
+  v8_MicrotaskQueue_EnqueueMicrotask : Ptr → Ptr → Ptr → M Unit
+  /-- `v8::MicrotaskQueue::EnqueueMicrotask` -/
+  v8_MicrotaskQueue_EnqueueMicrotask_2 : Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::MicrotaskQueue::New` -/
   v8_MicrotaskQueue_New : Ptr → Ptr → Int32 → M Unit
+  /-- `v8::MicrotaskQueue::PerformCheckpoint` -/
+  v8_MicrotaskQueue_PerformCheckpoint : Ptr → Ptr → M Unit
+  /-- `v8::MicrotaskQueue::~MicrotaskQueue` -/
+  v8_MicrotaskQueue_end_MicrotaskQueue : Ptr → M Unit
   /-- `v8::ModuleRequest::GetImportAttributes` -/
   v8_ModuleRequest_GetImportAttributes : Ptr → Ptr → M Unit
   /-- `v8::ModuleRequest::GetPhase` -/
@@ -3769,6 +3855,10 @@ structure OutsideV8 where
   v8_Object_Set_2 : Ptr → Ptr → Ptr → UInt32 → Ptr → M Unit
   /-- `v8::Object::Wrap` -/
   v8_Object_Wrap : Ptr → UInt64 → UInt16 → Ptr → M Unit
+  /-- `v8::Object::Wrappable::Trace` -/
+  v8_Object_Wrappable_Trace : Ptr → Ptr → M Unit
+  /-- `v8::Object::Wrappable::~Wrappable` -/
+  v8_Object_Wrappable_end_Wrappable : Ptr → M Unit
   /-- `v8::PersistentBase::Get` -/
   v8_PersistentBase_Get : Ptr → Ptr → Ptr → M Unit
   /-- `v8::PersistentBase::Get` -/
@@ -3841,6 +3931,12 @@ structure OutsideV8 where
   v8_PersistentBase_IsWeak_8 : Ptr → M Bool
   /-- `v8::PersistentBase::operator==` -/
   v8_PersistentBase_operatorIsIs : Ptr → Ptr → M Bool
+  /-- `v8::Platform::CurrentClockTimeMillis` -/
+  v8_Platform_CurrentClockTimeMillis : Ptr → M Double
+  /-- `v8::Platform::GetForegroundTaskRunner` -/
+  v8_Platform_GetForegroundTaskRunner : Ptr → Ptr → Ptr → UInt8 → M Unit
+  /-- `v8::Platform::GetPageAllocator` -/
+  v8_Platform_GetPageAllocator : Ptr → M Ptr
   /-- `v8::Platform::SystemClockTimeMillis` -/
   v8_Platform_SystemClockTimeMillis : M Double
   /-- `v8::PrimitiveArray::New` -/
@@ -4067,6 +4163,16 @@ structure OutsideV8 where
   v8_String_ContainsOnlyOneByte : Ptr → M Bool
   /-- `v8::String::Empty` -/
   v8_String_Empty : Ptr → Ptr → M Unit
+  /-- `v8::String::ExternalOneByteStringResource::data` -/
+  v8_String_ExternalOneByteStringResource_data : Ptr → M Ptr
+  /-- `v8::String::ExternalOneByteStringResource::length` -/
+  v8_String_ExternalOneByteStringResource_length : Ptr → M UInt64
+  /-- `v8::String::ExternalStringResourceBase::~ExternalStringResourceBase` -/
+  v8_String_ExternalStringResourceBase_end_ExternalStringResourceBase : Ptr → M Unit
+  /-- `v8::String::ExternalStringResource::data` -/
+  v8_String_ExternalStringResource_data : Ptr → M Ptr
+  /-- `v8::String::ExternalStringResource::length` -/
+  v8_String_ExternalStringResource_length : Ptr → M UInt64
   /-- `v8::String::GetExternalOneByteStringResource` -/
   v8_String_GetExternalOneByteStringResource : Ptr → M Ptr
   /-- `v8::String::GetExternalStringResource` -/
@@ -4115,6 +4221,10 @@ structure OutsideV8 where
   v8_Symbol_GetToStringTag : Ptr → Ptr → M Unit
   /-- `v8::Symbol::New` -/
   v8_Symbol_New : Ptr → Ptr → Ptr → M Unit
+  /-- `v8::Task::Run` -/
+  v8_Task_Run : Ptr → M Unit
+  /-- `v8::Task::~Task` -/
+  v8_Task_end_Task : Ptr → M Unit
   /-- `v8::Template::Set` -/
   v8_Template_Set : Ptr → Ptr → Ptr → UInt32 → M Unit
   /-- `v8::Template::SetAccessorProperty` -/
@@ -4123,6 +4233,16 @@ structure OutsideV8 where
   v8_Template_SetLazyDataProperty : Ptr → Ptr → Ptr → Ptr → UInt32 → Int32 → Int32 → M Unit
   /-- `v8::Template::SetNativeDataProperty` -/
   v8_Template_SetNativeDataProperty : Ptr → Ptr → Ptr → Ptr → Ptr → UInt32 → Int32 → Int32 → M Unit
+  /-- `v8::TracingController::AddTraceEvent` -/
+  v8_TracingController_AddTraceEvent : Ptr → Int8 → Ptr → Ptr → Ptr → UInt64 → UInt64 → Int32 → Ptr → Ptr → Ptr → Ptr → UInt32 → M UInt64
+  /-- `v8::TracingController::AddTraceEventWithTimestamp` -/
+  v8_TracingController_AddTraceEventWithTimestamp : Ptr → Int8 → Ptr → Ptr → Ptr → UInt64 → UInt64 → Int32 → Ptr → Ptr → Ptr → Ptr → UInt32 → Int64 → M UInt64
+  /-- `v8::TracingController::GetCategoryGroupEnabled` -/
+  v8_TracingController_GetCategoryGroupEnabled : Ptr → Ptr → M Ptr
+  /-- `v8::TracingController::RemoveTraceStateObserver` -/
+  v8_TracingController_RemoveTraceStateObserver : Ptr → Ptr → M Unit
+  /-- `v8::TracingController::UpdateTraceEventDuration` -/
+  v8_TracingController_UpdateTraceEventDuration : Ptr → Ptr → Ptr → UInt64 → M Unit
   /-- `v8::True` -/
   v8_True : Ptr → Ptr → M Unit
   /-- `v8::TryCatch::CanContinue` -/
@@ -4467,14 +4587,20 @@ structure OutsideV8 where
   v8_platform_tracing_TracingController_AddTraceEventWithTimestamp : Ptr → Int8 → Ptr → Ptr → Ptr → UInt64 → UInt64 → Int32 → Ptr → Ptr → Ptr → Ptr → UInt32 → Int64 → M UInt64
   /-- `v8::platform::tracing::TracingController::AddTraceStateObserver` -/
   v8_platform_tracing_TracingController_AddTraceStateObserver : Ptr → Ptr → M Unit
+  /-- `v8::platform::tracing::TracingController::AddTraceStateObserver` -/
+  v8_platform_tracing_TracingController_AddTraceStateObserver_2 : Ptr → Ptr → M Unit
   /-- `v8::platform::tracing::TracingController::CurrentCpuTimestampMicroseconds` -/
   v8_platform_tracing_TracingController_CurrentCpuTimestampMicroseconds : Ptr → M Int64
+  /-- `v8::platform::tracing::TracingController::CurrentCpuTimestampMicroseconds` -/
+  v8_platform_tracing_TracingController_CurrentCpuTimestampMicroseconds_2 : Ptr → M Int64
   /-- `v8::platform::tracing::TracingController::GetCategoryGroupEnabled` -/
   v8_platform_tracing_TracingController_GetCategoryGroupEnabled : Ptr → Ptr → M Ptr
   /-- `v8::platform::tracing::TracingController::Initialize` -/
   v8_platform_tracing_TracingController_Initialize : Ptr → Ptr → M Unit
   /-- `v8::platform::tracing::TracingController::RemoveTraceStateObserver` -/
   v8_platform_tracing_TracingController_RemoveTraceStateObserver : Ptr → Ptr → M Unit
+  /-- `v8::platform::tracing::TracingController::RemoveTraceStateObserver` -/
+  v8_platform_tracing_TracingController_RemoveTraceStateObserver_2 : Ptr → Ptr → M Unit
   /-- `v8::platform::tracing::TracingController::StartTracing` -/
   v8_platform_tracing_TracingController_StartTracing : Ptr → Ptr → M Unit
   /-- `v8::platform::tracing::TracingController::StopTracing` -/
@@ -4662,6 +4788,78 @@ def refused.node_binding_DLOpenBinary : Ptr → M Unit := fun _ => unsupported "
 /-- `node::ffi::Initialize` -/
 def refused.node_ffi_Initialize : Ptr → Ptr → Ptr → Ptr → M Unit := fun _ _ _ _ => unsupported "node::ffi::Initialize"
 
+/-- `node::inspector::(anonymous namespace)::AsyncTaskScheduledWrapper` -/
+def refused.node_inspector_unnamed_AsyncTaskScheduledWrapper : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::AsyncTaskScheduledWrapper"
+
+/-- `node::inspector::(anonymous namespace)::CallAndPauseOnStart` -/
+def refused.node_inspector_unnamed_CallAndPauseOnStart : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::CallAndPauseOnStart"
+
+/-- `node::inspector::(anonymous namespace)::EmitProtocolEvent` -/
+def refused.node_inspector_unnamed_EmitProtocolEvent : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::EmitProtocolEvent"
+
+/-- `node::inspector::(anonymous namespace)::InvokeAsyncTaskFnWithId` -/
+def refused.node_inspector_unnamed_InvokeAsyncTaskFnWithId : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::InvokeAsyncTaskFnWithId"
+
+/-- `node::inspector::(anonymous namespace)::InvokeAsyncTaskFnWithId` -/
+def refused.node_inspector_unnamed_InvokeAsyncTaskFnWithId_2 : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::InvokeAsyncTaskFnWithId"
+
+/-- `node::inspector::(anonymous namespace)::InvokeAsyncTaskFnWithId` -/
+def refused.node_inspector_unnamed_InvokeAsyncTaskFnWithId_3 : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::InvokeAsyncTaskFnWithId"
+
+/-- `node::inspector::(anonymous namespace)::IsEnabled` -/
+def refused.node_inspector_unnamed_IsEnabled : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::IsEnabled"
+
+/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::Disconnect` -/
+def refused.node_inspector_unnamed_JSBindingsConnection_Disconnect : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::JSBindingsConnection::Disconnect"
+
+/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::Disconnect` -/
+def refused.node_inspector_unnamed_JSBindingsConnection_Disconnect_2 : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::JSBindingsConnection::Disconnect"
+
+/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::Dispatch` -/
+def refused.node_inspector_unnamed_JSBindingsConnection_Dispatch : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::JSBindingsConnection::Dispatch"
+
+/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::Dispatch` -/
+def refused.node_inspector_unnamed_JSBindingsConnection_Dispatch_2 : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::JSBindingsConnection::Dispatch"
+
+/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::New` -/
+def refused.node_inspector_unnamed_JSBindingsConnection_New : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::JSBindingsConnection::New"
+
+/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::New` -/
+def refused.node_inspector_unnamed_JSBindingsConnection_New_2 : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::JSBindingsConnection::New"
+
+/-- `node::inspector::(anonymous namespace)::Open` -/
+def refused.node_inspector_unnamed_Open : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::Open"
+
+/-- `node::inspector::(anonymous namespace)::PutNetworkResource` -/
+def refused.node_inspector_unnamed_PutNetworkResource : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::PutNetworkResource"
+
+/-- `node::inspector::(anonymous namespace)::SetupNetworkTracking` -/
+def refused.node_inspector_unnamed_SetupNetworkTracking : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::SetupNetworkTracking"
+
+/-- `node::inspector::(anonymous namespace)::Url` -/
+def refused.node_inspector_unnamed_Url : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::Url"
+
+/-- `node::inspector::(anonymous namespace)::WaitForDebugger` -/
+def refused.node_inspector_unnamed_WaitForDebugger : Ptr → M Unit := fun _ => unsupported "node::inspector::(anonymous namespace)::WaitForDebugger"
+
+/-- `node::profiler::EndCoverage` -/
+def refused.node_profiler_EndCoverage : Ptr → M Unit := fun _ => unsupported "node::profiler::EndCoverage"
+
+/-- `node::profiler::SetCoverageDirectory` -/
+def refused.node_profiler_SetCoverageDirectory : Ptr → M Unit := fun _ => unsupported "node::profiler::SetCoverageDirectory"
+
+/-- `node::profiler::SetSourceMapCacheGetter` -/
+def refused.node_profiler_SetSourceMapCacheGetter : Ptr → M Unit := fun _ => unsupported "node::profiler::SetSourceMapCacheGetter"
+
+/-- `node::profiler::StartCoverage` -/
+def refused.node_profiler_StartCoverage : Ptr → M Unit := fun _ => unsupported "node::profiler::StartCoverage"
+
+/-- `node::profiler::StopCoverage` -/
+def refused.node_profiler_StopCoverage : Ptr → M Unit := fun _ => unsupported "node::profiler::StopCoverage"
+
+/-- `node::profiler::TakeCoverage` -/
+def refused.node_profiler_TakeCoverage : Ptr → M Unit := fun _ => unsupported "node::profiler::TakeCoverage"
+
 /-- `node::report::GetCompact` -/
 def refused.node_report_GetCompact : Ptr → M Unit := fun _ => unsupported "node::report::GetCompact"
 
@@ -4801,6 +4999,7 @@ structure Through where
   byPointer_Int32_Ptr_Int32_Int64_Int64 : Ptr → Int32 → Ptr → Int32 → Int64 → M Int64
   byPointer_Int32_Ptr_Ptr_Int32 : Ptr → Int32 → Ptr → Ptr → M Int32
   byPointer_Int32_Ptr_Ptr_Unit : Ptr → Int32 → Ptr → Ptr → M Unit
+  byPointer_Int32_Unit : Ptr → Int32 → M Unit
   byPointer_Ptr_Bool : Ptr → Ptr → M Bool
   byPointer_Ptr_Bool_Unit : Ptr → Ptr → Bool → M Unit
   byPointer_Ptr_Int32 : Ptr → Ptr → M Int32
@@ -4833,6 +5032,7 @@ structure Through where
   byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 : Ptr → Ptr → Ptr → Int32 → UInt32 → UInt32 → Ptr → M Int32
   byPointer_Ptr_Ptr_Ptr : Ptr → Ptr → Ptr → M Ptr
   byPointer_Ptr_Ptr_Ptr_Bool : Ptr → Ptr → Ptr → Ptr → M Bool
+  byPointer_Ptr_Ptr_Ptr_Bool_Unit : Ptr → Ptr → Ptr → Ptr → Bool → M Unit
   byPointer_Ptr_Ptr_Ptr_Double_Double_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Double → Double → Ptr → M Int32
   byPointer_Ptr_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → M Int32
   byPointer_Ptr_Ptr_Ptr_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
@@ -4842,11 +5042,14 @@ structure Through where
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → Int32 → M Int32
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Int32 → Ptr → M Unit
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → UInt64 → Ptr → M Unit
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
   byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 : Ptr → Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
   byPointer_Ptr_Ptr_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
+  byPointer_Ptr_Ptr_Ptr_UInt32 : Ptr → Ptr → Ptr → Ptr → M UInt32
   byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → UInt32 → Ptr → Ptr → M Int32
   byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → UInt32 → UInt32 → Ptr → M Int32
   byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 : Ptr → Ptr → Ptr → Ptr → UInt64 → UInt32 → Ptr → M Int32
@@ -4869,14 +5072,21 @@ structure Through where
   byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 : Ptr → Ptr → Ptr → UInt32 → UInt64 → UInt64 → M UInt32
   byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 : Ptr → Ptr → Ptr → UInt32 → UInt64 → UInt64 → UInt32 → M UInt32
   byPointer_Ptr_Ptr_UInt32_Unit : Ptr → Ptr → Ptr → UInt32 → M Unit
+  byPointer_Ptr_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → Ptr → UInt64 → Ptr → M Unit
   byPointer_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → M Unit
   byPointer_Ptr_UInt32_UInt32 : Ptr → Ptr → UInt32 → M UInt32
+  byPointer_Ptr_UInt32_UInt32_Ptr_Unit : Ptr → Ptr → UInt32 → UInt32 → Ptr → M Unit
   byPointer_Ptr_UInt64_Ptr : Ptr → Ptr → UInt64 → M Ptr
   byPointer_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → UInt64 → Ptr → M Unit
+  byPointer_Ptr_UInt64_UInt64_UInt64 : Ptr → Ptr → UInt64 → UInt64 → M UInt64
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit : Ptr → Ptr → UInt64 → UInt8 → Ptr → UInt64 → M Unit
   byPointer_Ptr_Unit : Ptr → Ptr → M Unit
+  byPointer_UInt32_Ptr_Ptr_Int32 : Ptr → UInt32 → Ptr → Ptr → M Int32
+  byPointer_UInt32_Ptr_Ptr_UInt32 : Ptr → UInt32 → Ptr → Ptr → M UInt32
+  byPointer_UInt32_Ptr_UInt32 : Ptr → UInt32 → Ptr → M UInt32
   byPointer_UInt64_Ptr : Ptr → UInt64 → M Ptr
   byPointer_UInt64_UInt64_Ptr : Ptr → UInt64 → UInt64 → M Ptr
+  byPointer__Unit : Ptr → M Unit
   virtual_ZN2v811ArrayBuffer9Allocator21AllocateUninitializedEm : Ptr → UInt64 → M Ptr
   virtual_ZN2v811ArrayBuffer9Allocator4FreeEPvm : Ptr → Ptr → UInt64 → M Unit
   virtual_ZN2v811ArrayBuffer9Allocator8AllocateEm : Ptr → UInt64 → M Ptr
@@ -4914,6 +5124,7 @@ structure Through where
   virtual_ZN2v87JobTaskD1Ev : Ptr → M Unit
   virtual_ZN2v88Platform16GetPageAllocatorEv : Ptr → M Ptr
   virtual_ZN2v88Platform22CurrentClockTimeMillisEv : Ptr → M Double
+  virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE : Ptr → Ptr → Ptr → UInt8 → M Unit
   virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE : Ptr → Ptr → M Unit
   virtual_ZN2v88platform7tracing17TracingController24RemoveTraceStateObserverEPNS_17TracingController18TraceStateObserverE : Ptr → Ptr → M Unit
   virtual_ZN2v88platform7tracing17TracingController31CurrentCpuTimestampMicrosecondsEv : Ptr → M Int64
@@ -5345,8 +5556,14 @@ structure Through where
   virtual_ZN4node7tracing5Agent21AddTraceStateObserverEPN2v817TracingController18TraceStateObserverE : Ptr → Ptr → M Unit
   virtual_ZN4node7tracing5Agent24RemoveTraceStateObserverEPN2v817TracingController18TraceStateObserverE : Ptr → Ptr → M Unit
   virtual_ZN4node7tracing5AgentD1Ev : Ptr → M Unit
+  virtual_ZN4node8profiler20V8CoverageConnection5StartEv : Ptr → M Unit
   virtual_ZN4node8profiler20V8CoverageConnectionD1Ev : Ptr → M Unit
+  virtual_ZN4node8profiler20V8ProfilerConnection12WriteProfileENSt3__117basic_string_viewIcNS2_11char_traitsIcEEEE : Ptr → Ptr → M Unit
+  virtual_ZN4node8profiler20V8ProfilerConnection25V8ProfilerSessionDelegateD1Ev : Ptr → M Unit
+  virtual_ZN4node8profiler20V8ProfilerConnection3EndEv : Ptr → M Unit
+  virtual_ZN4node8profiler23V8CpuProfilerConnection5StartEv : Ptr → M Unit
   virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev : Ptr → M Unit
+  virtual_ZN4node8profiler24V8HeapProfilerConnection5StartEv : Ptr → M Unit
   virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev : Ptr → M Unit
   virtual_ZN4node9Cleanable5CleanEv : Ptr → M Unit
   virtual_ZN4node9DataQueue10get_readerEv : Ptr → Ptr → M Unit
@@ -5357,6 +5574,9 @@ structure Through where
   virtual_ZN4node9DataQueue5sliceEmNSt3__18optionalImEE : Ptr → Ptr → UInt64 → Ptr → M Unit
   virtual_ZN4node9StreamReq12GetAsyncWrapEv : Ptr → M Ptr
   virtual_ZN4node9StreamReq6OnDoneEi : Ptr → Int32 → M Unit
+  virtual_ZN4node9inspector16InspectorSession8DispatchERKN12v8_inspector10StringViewE : Ptr → Ptr → M Unit
+  virtual_ZN4node9inspector16InspectorSessionD1Ev : Ptr → M Unit
+  virtual_ZN4node9inspector24InspectorSessionDelegateD1Ev : Ptr → M Unit
   virtual_ZN5cppgc15CustomSpaceBaseD1Ev : Ptr → M Unit
   virtual_ZN5cppgc8internal11RootVisitor13VisitWeakRootEPKvNS_15TraceDescriptorEPFvRKNS_14LivenessBrokerES3_ES3_N2v814SourceLocationE : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Unit
   virtual_ZN8simdjson8internal25dom_parser_implementationD1Ev : Ptr → M Unit
@@ -5399,6 +5619,7 @@ structure Through where
   virtual_ZNK4node14PrincipalRealm22tick_callback_functionEv : Ptr → Ptr → M Unit
   virtual_ZNK4node14PrincipalRealm23buffer_prototype_objectEv : Ptr → Ptr → M Unit
   virtual_ZNK4node14PrincipalRealm23promise_reject_callbackEv : Ptr → Ptr → M Unit
+  virtual_ZNK4node14PrincipalRealm23source_map_cache_getterEv : Ptr → Ptr → M Unit
   virtual_ZNK4node14PrincipalRealm24timers_callback_functionEv : Ptr → Ptr → M Unit
   virtual_ZNK4node14PrincipalRealm24udp_constructor_functionEv : Ptr → Ptr → M Unit
   virtual_ZNK4node14PrincipalRealm25async_hooks_init_functionEv : Ptr → Ptr → M Unit
@@ -5532,6 +5753,13 @@ structure Through where
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE6lengthEv : Ptr → M UInt64
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE7GetNameEPNS1_12Http2SessionE : Ptr → Ptr → Ptr → M Unit
   virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE8GetValueEPNS1_12Http2SessionE : Ptr → Ptr → Ptr → M Unit
+  virtual_ZNK4node8profiler20V8CoverageConnection11GetFilenameEv : Ptr → Ptr → M Unit
+  virtual_ZNK4node8profiler20V8CoverageConnection12GetDirectoryEv : Ptr → Ptr → M Unit
+  virtual_ZNK4node8profiler20V8CoverageConnection4typeEv : Ptr → M Ptr
+  virtual_ZNK4node8profiler20V8ProfilerConnection11GetFilenameEv : Ptr → Ptr → M Unit
+  virtual_ZNK4node8profiler20V8ProfilerConnection12GetDirectoryEv : Ptr → Ptr → M Unit
+  virtual_ZNK4node8profiler20V8ProfilerConnection13profile_fieldEv : Ptr → M Ptr
+  virtual_ZNK4node8profiler20V8ProfilerConnection4typeEv : Ptr → M Ptr
   virtual_ZNK4node9AsyncWrap14MemoryInfoNameEv : Ptr → M Ptr
   virtual_ZNK4node9AsyncWrap15diagnostic_nameEv : Ptr → Ptr → M Unit
   virtual_ZNK4node9AsyncWrap18IsDoneInitializingEv : Ptr → M Bool

@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::cares_wrap::DNS_ORDER_VERBATIM`, src/cares_wrap.h:34 -/
 def node.cares_wrap.DNS_ORDER_VERBATIM : M UInt8 := do
   return (cast UInt8 (0 : Int32))
@@ -58,7 +60,7 @@ def cares_wrap.GetAddrInfoReqWrap.order (this : Ptr) : M UInt8 := do
 
 /-- `node::cares_wrap::TxtTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.TxtTraits.name : M Ptr := do
-  return (Ptr.to 2238 0)
+  return (Ptr.to 2242 0)
 
 /-- `node::cares_wrap::ResponseData::~ResponseData`, src/cares_wrap.h:226 -/
 def cares_wrap.ResponseData.end_ResponseData (through : Through) (this : Ptr) : M Unit := do
@@ -72,27 +74,27 @@ def node.cares_wrap.ToErrorCodeString.part_62 (t1 : Int32) : M (Option Ptr) := d
   else if t1 == (15 : Int32) then
     return some (Ptr.to 614 0) -- :63
   else if t1 == (19 : Int32) then
-    return some (Ptr.to 2497 0) -- :64
+    return some (Ptr.to 2501 0) -- :64
   else if t1 == (4 : Int32) then
-    return some (Ptr.to 2498 0) -- :65
+    return some (Ptr.to 2502 0) -- :65
   else if t1 == (5 : Int32) then
-    return some (Ptr.to 2499 0) -- :66
+    return some (Ptr.to 2503 0) -- :66
   else if t1 == (21 : Int32) then
-    return some (Ptr.to 2500 0) -- :67
+    return some (Ptr.to 2504 0) -- :67
   else if t1 == (13 : Int32) then
     return some (Ptr.to 639 0) -- :68
   else if t1 == (6 : Int32) then
-    return some (Ptr.to 2501 0) -- :69
+    return some (Ptr.to 2505 0) -- :69
   else if t1 == (3 : Int32) then
-    return some (Ptr.to 2502 0) -- :70
+    return some (Ptr.to 2506 0) -- :70
   else if t1 == (12 : Int32) then
-    return some (Ptr.to 2503 0) -- :71
+    return some (Ptr.to 2507 0) -- :71
   return none
 
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :61 -/
 def node.cares_wrap.ToErrorCodeString.part_61 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (22 : Int32) then
-    return some (Ptr.to 2496 0) -- :61
+    return some (Ptr.to 2500 0) -- :61
   else
     let part_62 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_62 t1 -- :62
     if let some answer := part_62 then
@@ -102,7 +104,7 @@ def node.cares_wrap.ToErrorCodeString.part_61 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :60 -/
 def node.cares_wrap.ToErrorCodeString.part_60 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (2 : Int32) then
-    return some (Ptr.to 2495 0) -- :60
+    return some (Ptr.to 2499 0) -- :60
   else
     let part_61 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_61 t1 -- :61
     if let some answer := part_61 then
@@ -112,7 +114,7 @@ def node.cares_wrap.ToErrorCodeString.part_60 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :59 -/
 def node.cares_wrap.ToErrorCodeString.part_59 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (14 : Int32) then
-    return some (Ptr.to 2494 0) -- :59
+    return some (Ptr.to 2498 0) -- :59
   else
     let part_60 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_60 t1 -- :60
     if let some answer := part_60 then
@@ -122,7 +124,7 @@ def node.cares_wrap.ToErrorCodeString.part_59 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :58 -/
 def node.cares_wrap.ToErrorCodeString.part_58 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (16 : Int32) then
-    return some (Ptr.to 2493 0) -- :58
+    return some (Ptr.to 2497 0) -- :58
   else
     let part_59 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_59 t1 -- :59
     if let some answer := part_59 then
@@ -142,7 +144,7 @@ def node.cares_wrap.ToErrorCodeString.part_57 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :56 -/
 def node.cares_wrap.ToErrorCodeString.part_56 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (24 : Int32) then
-    return some (Ptr.to 2492 0) -- :56
+    return some (Ptr.to 2496 0) -- :56
   else
     let part_57 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_57 t1 -- :57
     if let some answer := part_57 then
@@ -152,7 +154,7 @@ def node.cares_wrap.ToErrorCodeString.part_56 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :55 -/
 def node.cares_wrap.ToErrorCodeString.part_55 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (17 : Int32) then
-    return some (Ptr.to 2491 0) -- :55
+    return some (Ptr.to 2495 0) -- :55
   else
     let part_56 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_56 t1 -- :56
     if let some answer := part_56 then
@@ -162,7 +164,7 @@ def node.cares_wrap.ToErrorCodeString.part_55 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :54 -/
 def node.cares_wrap.ToErrorCodeString.part_54 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (10 : Int32) then
-    return some (Ptr.to 2490 0) -- :54
+    return some (Ptr.to 2494 0) -- :54
   else
     let part_55 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_55 t1 -- :55
     if let some answer := part_55 then
@@ -172,7 +174,7 @@ def node.cares_wrap.ToErrorCodeString.part_54 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :53 -/
 def node.cares_wrap.ToErrorCodeString.part_53 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (7 : Int32) then
-    return some (Ptr.to 2489 0) -- :53
+    return some (Ptr.to 2493 0) -- :53
   else
     let part_54 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_54 t1 -- :54
     if let some answer := part_54 then
@@ -182,7 +184,7 @@ def node.cares_wrap.ToErrorCodeString.part_53 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :52 -/
 def node.cares_wrap.ToErrorCodeString.part_52 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (8 : Int32) then
-    return some (Ptr.to 2488 0) -- :52
+    return some (Ptr.to 2492 0) -- :52
   else
     let part_53 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_53 t1 -- :53
     if let some answer := part_53 then
@@ -192,7 +194,7 @@ def node.cares_wrap.ToErrorCodeString.part_52 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :51 -/
 def node.cares_wrap.ToErrorCodeString.part_51 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (20 : Int32) then
-    return some (Ptr.to 2487 0) -- :51
+    return some (Ptr.to 2491 0) -- :51
   else
     let part_52 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_52 t1 -- :52
     if let some answer := part_52 then
@@ -202,7 +204,7 @@ def node.cares_wrap.ToErrorCodeString.part_51 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :50 -/
 def node.cares_wrap.ToErrorCodeString.part_50 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (18 : Int32) then
-    return some (Ptr.to 2486 0) -- :50
+    return some (Ptr.to 2490 0) -- :50
   else
     let part_51 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_51 t1 -- :51
     if let some answer := part_51 then
@@ -212,7 +214,7 @@ def node.cares_wrap.ToErrorCodeString.part_50 (t1 : Int32) : M (Option Ptr) := d
 /-- `node::cares_wrap::ToErrorCodeString`, src/cares_wrap.h:45 :49 -/
 def node.cares_wrap.ToErrorCodeString.part_49 (t1 : Int32) : M (Option Ptr) := do
   if t1 == (9 : Int32) then
-    return some (Ptr.to 2485 0) -- :49
+    return some (Ptr.to 2489 0) -- :49
   else
     let part_50 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_50 t1 -- :50
     if let some answer := part_50 then
@@ -224,24 +226,24 @@ def node.cares_wrap.ToErrorCodeString (status : Int32) : M Ptr := do
   let mut status' : Int32 := status
   let t1 : Int32 := status' -- :46
   if t1 == (23 : Int32) then
-    return (Ptr.to 2484 0) -- :48
+    return (Ptr.to 2488 0) -- :48
   else
     let part_49 : (Option Ptr) ← node.cares_wrap.ToErrorCodeString.part_49 t1 -- :49
     if let some answer := part_49 then
       return answer
-  return (Ptr.to 2504 0) -- :75
+  return (Ptr.to 2508 0) -- :75
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_TxtTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2216 0)
+    let t2 : Bool ← load Bool (Ptr.to 2220 0)
     if !t2 then
-      store ((Ptr.to 2213 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2213 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2213 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2217 0)
-      store (Ptr.to 2216 0) true
-    node.Assert outside through (Ptr.to 2213 0)
+      store ((Ptr.to 2217 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2217 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2217 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2221 0)
+      store (Ptr.to 2220 0) true
+    node.Assert outside through (Ptr.to 2217 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -265,19 +267,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377 (this : Ptr) (unna
 
 /-- `node::cares_wrap::TlsaTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.TlsaTraits.name : M Ptr := do
-  return (Ptr.to 2257 0)
+  return (Ptr.to 2261 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_TlsaTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2242 0)
+    let t2 : Bool ← load Bool (Ptr.to 2246 0)
     if !t2 then
-      store ((Ptr.to 2241 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2241 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2241 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2243 0)
-      store (Ptr.to 2242 0) true
-    node.Assert outside through (Ptr.to 2241 0)
+      store ((Ptr.to 2245 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2245 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2245 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2247 0)
+      store (Ptr.to 2246 0) true
+    node.Assert outside through (Ptr.to 2245 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -295,19 +297,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_2 (this : Ptr) (un
 
 /-- `node::cares_wrap::SoaTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.SoaTraits.name : M Ptr := do
-  return (Ptr.to 2276 0)
+  return (Ptr.to 2280 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_SoaTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2261 0)
+    let t2 : Bool ← load Bool (Ptr.to 2265 0)
     if !t2 then
-      store ((Ptr.to 2260 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2260 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2260 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2262 0)
-      store (Ptr.to 2261 0) true
-    node.Assert outside through (Ptr.to 2260 0)
+      store ((Ptr.to 2264 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2264 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2264 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2266 0)
+      store (Ptr.to 2265 0) true
+    node.Assert outside through (Ptr.to 2264 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -325,19 +327,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_3 (this : Ptr) (un
 
 /-- `node::cares_wrap::SrvTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.SrvTraits.name : M Ptr := do
-  return (Ptr.to 2295 0)
+  return (Ptr.to 2299 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_SrvTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2280 0)
+    let t2 : Bool ← load Bool (Ptr.to 2284 0)
     if !t2 then
-      store ((Ptr.to 2279 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2279 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2279 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2281 0)
-      store (Ptr.to 2280 0) true
-    node.Assert outside through (Ptr.to 2279 0)
+      store ((Ptr.to 2283 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2283 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2283 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2285 0)
+      store (Ptr.to 2284 0) true
+    node.Assert outside through (Ptr.to 2283 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -355,19 +357,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_4 (this : Ptr) (un
 
 /-- `node::cares_wrap::PtrTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.PtrTraits.name : M Ptr := do
-  return (Ptr.to 2314 0)
+  return (Ptr.to 2318 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_PtrTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2299 0)
+    let t2 : Bool ← load Bool (Ptr.to 2303 0)
     if !t2 then
-      store ((Ptr.to 2298 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2298 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2298 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2300 0)
-      store (Ptr.to 2299 0) true
-    node.Assert outside through (Ptr.to 2298 0)
+      store ((Ptr.to 2302 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2302 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2302 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2304 0)
+      store (Ptr.to 2303 0) true
+    node.Assert outside through (Ptr.to 2302 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -385,19 +387,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_5 (this : Ptr) (un
 
 /-- `node::cares_wrap::NsTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.NsTraits.name : M Ptr := do
-  return (Ptr.to 2333 0)
+  return (Ptr.to 2337 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_NsTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_NsTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2318 0)
+    let t2 : Bool ← load Bool (Ptr.to 2322 0)
     if !t2 then
-      store ((Ptr.to 2317 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2317 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2317 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2319 0)
-      store (Ptr.to 2318 0) true
-    node.Assert outside through (Ptr.to 2317 0)
+      store ((Ptr.to 2321 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2321 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2321 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2323 0)
+      store (Ptr.to 2322 0) true
+    node.Assert outside through (Ptr.to 2321 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -415,19 +417,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_6 (this : Ptr) (un
 
 /-- `node::cares_wrap::NaptrTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.NaptrTraits.name : M Ptr := do
-  return (Ptr.to 2352 0)
+  return (Ptr.to 2356 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_NaptrTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2337 0)
+    let t2 : Bool ← load Bool (Ptr.to 2341 0)
     if !t2 then
-      store ((Ptr.to 2336 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2336 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2336 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2338 0)
-      store (Ptr.to 2337 0) true
-    node.Assert outside through (Ptr.to 2336 0)
+      store ((Ptr.to 2340 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2340 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2340 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2342 0)
+      store (Ptr.to 2341 0) true
+    node.Assert outside through (Ptr.to 2340 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -445,19 +447,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_7 (this : Ptr) (un
 
 /-- `node::cares_wrap::MxTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.MxTraits.name : M Ptr := do
-  return (Ptr.to 2371 0)
+  return (Ptr.to 2375 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_MxTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_MxTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2356 0)
+    let t2 : Bool ← load Bool (Ptr.to 2360 0)
     if !t2 then
-      store ((Ptr.to 2355 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2355 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2355 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2357 0)
-      store (Ptr.to 2356 0) true
-    node.Assert outside through (Ptr.to 2355 0)
+      store ((Ptr.to 2359 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2359 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2359 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2361 0)
+      store (Ptr.to 2360 0) true
+    node.Assert outside through (Ptr.to 2359 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -475,19 +477,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_8 (this : Ptr) (un
 
 /-- `node::cares_wrap::CnameTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.CnameTraits.name : M Ptr := do
-  return (Ptr.to 2390 0)
+  return (Ptr.to 2394 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_CnameTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2375 0)
+    let t2 : Bool ← load Bool (Ptr.to 2379 0)
     if !t2 then
-      store ((Ptr.to 2374 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2374 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2374 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2376 0)
-      store (Ptr.to 2375 0) true
-    node.Assert outside through (Ptr.to 2374 0)
+      store ((Ptr.to 2378 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2378 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2378 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2380 0)
+      store (Ptr.to 2379 0) true
+    node.Assert outside through (Ptr.to 2378 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -505,19 +507,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_9 (this : Ptr) (un
 
 /-- `node::cares_wrap::CaaTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.CaaTraits.name : M Ptr := do
-  return (Ptr.to 2409 0)
+  return (Ptr.to 2413 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_CaaTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2394 0)
+    let t2 : Bool ← load Bool (Ptr.to 2398 0)
     if !t2 then
-      store ((Ptr.to 2393 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2393 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2393 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2395 0)
-      store (Ptr.to 2394 0) true
-    node.Assert outside through (Ptr.to 2393 0)
+      store ((Ptr.to 2397 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2397 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2397 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2399 0)
+      store (Ptr.to 2398 0) true
+    node.Assert outside through (Ptr.to 2397 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -535,19 +537,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_10 (this : Ptr) (u
 
 /-- `node::cares_wrap::AaaaTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.AaaaTraits.name : M Ptr := do
-  return (Ptr.to 2428 0)
+  return (Ptr.to 2432 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_AaaaTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2413 0)
+    let t2 : Bool ← load Bool (Ptr.to 2417 0)
     if !t2 then
-      store ((Ptr.to 2412 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2412 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2412 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2414 0)
-      store (Ptr.to 2413 0) true
-    node.Assert outside through (Ptr.to 2412 0)
+      store ((Ptr.to 2416 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2416 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2416 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2418 0)
+      store (Ptr.to 2417 0) true
+    node.Assert outside through (Ptr.to 2416 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -565,19 +567,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_11 (this : Ptr) (u
 
 /-- `node::cares_wrap::AnyTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.AnyTraits.name : M Ptr := do
-  return (Ptr.to 2447 0)
+  return (Ptr.to 2451 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_AnyTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2432 0)
+    let t2 : Bool ← load Bool (Ptr.to 2436 0)
     if !t2 then
-      store ((Ptr.to 2431 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2431 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2431 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2433 0)
-      store (Ptr.to 2432 0) true
-    node.Assert outside through (Ptr.to 2431 0)
+      store ((Ptr.to 2435 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2435 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2435 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2437 0)
+      store (Ptr.to 2436 0) true
+    node.Assert outside through (Ptr.to 2435 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -595,19 +597,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_12 (this : Ptr) (u
 
 /-- `node::cares_wrap::ATraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.ATraits.name : M Ptr := do
-  return (Ptr.to 2466 0)
+  return (Ptr.to 2470 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_ATraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_ATraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2451 0)
+    let t2 : Bool ← load Bool (Ptr.to 2455 0)
     if !t2 then
-      store ((Ptr.to 2450 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2450 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2450 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2452 0)
-      store (Ptr.to 2451 0) true
-    node.Assert outside through (Ptr.to 2450 0)
+      store ((Ptr.to 2454 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2454 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2454 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2456 0)
+      store (Ptr.to 2455 0) true
+    node.Assert outside through (Ptr.to 2454 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -625,19 +627,19 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_377_13 (this : Ptr) (u
 
 /-- `node::cares_wrap::ReverseTraits::name`, src/cares_wrap.h:467 -/
 def cares_wrap.ReverseTraits.name : M Ptr := do
-  return (Ptr.to 2073 0)
+  return (Ptr.to 2077 0)
 
 /-- `node::cares_wrap::QueryWrap::MakeCallbackPointer`, src/cares_wrap.h:310 -/
 def cares_wrap.QueryWrap_ReverseTraits.MakeCallbackPointer (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_callback_ptr) -- :311
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2470 0)
+    let t2 : Bool ← load Bool (Ptr.to 2474 0)
     if !t2 then
-      store ((Ptr.to 2469 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2214 0)
-      store ((Ptr.to 2469 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2215 0)
-      store ((Ptr.to 2469 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2471 0)
-      store (Ptr.to 2470 0) true
-    node.Assert outside through (Ptr.to 2469 0)
+      store ((Ptr.to 2473 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2218 0)
+      store ((Ptr.to 2473 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2219 0)
+      store ((Ptr.to 2473 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2475 0)
+      store (Ptr.to 2474 0) true
+    node.Assert outside through (Ptr.to 2473 0)
     stop (.check "line 311")
   let t3 : Ptr ← alloc 8 -- :312
   store t3 this
@@ -665,7 +667,7 @@ def node.cares_wrap.ns_t_cname_or_a : M Int32 := do
 /-- `node::cares_wrap::NodeAresTask::NodeAresTask`, src/cares_wrap.h:127 -/
 def cares_wrap.NodeAresTask.NodeAresTask_127 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2500)
+  store this (Ptr.code 2533)
 
 /-- `node::cares_wrap::ChannelWrap::timer_handle`, src/cares_wrap.h:171 -/
 def cares_wrap.ChannelWrap.timer_handle (this : Ptr) : M Ptr := do
@@ -694,7 +696,7 @@ def cares_wrap.ChannelWrap.task_list (this : Ptr) : M Ptr := do
 
 /-- `node::cares_wrap::NodeAresTask::~NodeAresTask`, src/cares_wrap.h:127 -/
 def cares_wrap.NodeAresTask.end_NodeAresTask (this : Ptr) : M Unit := do
-  store this (Ptr.code 2500)
+  store this (Ptr.code 2533)
   node.MemoryRetainer.end_MemoryRetainer this -- :127
 
 /-- `node::cares_wrap::QueryWrap::SelfSize`, src/cares_wrap.h:426 -/
@@ -703,7 +705,7 @@ def cares_wrap.QueryWrap_TxtTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_TxtTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -740,7 +742,7 @@ def cares_wrap.QueryWrap_TlsaTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_TlsaTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -772,7 +774,7 @@ def cares_wrap.QueryWrap_SoaTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_SoaTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_3 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -804,7 +806,7 @@ def cares_wrap.QueryWrap_SrvTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_SrvTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_4 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -836,7 +838,7 @@ def cares_wrap.QueryWrap_PtrTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_PtrTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_5 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -868,7 +870,7 @@ def cares_wrap.QueryWrap_NsTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_NsTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_6 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -900,7 +902,7 @@ def cares_wrap.QueryWrap_NaptrTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_NaptrTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_7 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -932,7 +934,7 @@ def cares_wrap.QueryWrap_MxTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_MxTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_8 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -964,7 +966,7 @@ def cares_wrap.QueryWrap_CnameTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_CnameTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_9 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -996,7 +998,7 @@ def cares_wrap.QueryWrap_CaaTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_CaaTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_10 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -1028,7 +1030,7 @@ def cares_wrap.QueryWrap_AaaaTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_AaaaTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_11 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -1060,7 +1062,7 @@ def cares_wrap.QueryWrap_AnyTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_AnyTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_12 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -1092,7 +1094,7 @@ def cares_wrap.QueryWrap_ATraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_ATraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_13 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -1124,7 +1126,7 @@ def cares_wrap.QueryWrap_ReverseTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfoName`, src/cares_wrap.h:425 -/
 def cares_wrap.QueryWrap_ReverseTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2209 0) -- :425
+  return (Ptr.to 2213 0) -- :425
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_390_14 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -1303,7 +1305,7 @@ def cares_wrap.GetNameInfoReqWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::GetNameInfoReqWrap::MemoryInfoName`, src/cares_wrap.h:222 -/
 def cares_wrap.GetNameInfoReqWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 1831 0) -- :222
+  return (Ptr.to 1835 0) -- :222
 
 /-- `node::cares_wrap::GetNameInfoReqWrap::MemoryInfo`, src/cares_wrap.h:221 -/
 def cares_wrap.GetNameInfoReqWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -1315,7 +1317,7 @@ def cares_wrap.GetAddrInfoReqWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::GetAddrInfoReqWrap::MemoryInfoName`, src/cares_wrap.h:206 -/
 def cares_wrap.GetAddrInfoReqWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 1830 0) -- :206
+  return (Ptr.to 1834 0) -- :206
 
 /-- `node::cares_wrap::GetAddrInfoReqWrap::MemoryInfo`, src/cares_wrap.h:205 -/
 def cares_wrap.GetAddrInfoReqWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -1327,7 +1329,7 @@ def cares_wrap.ChannelWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::ChannelWrap::MemoryInfoName`, src/cares_wrap.h:181 -/
 def cares_wrap.ChannelWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 1851 0) -- :181
+  return (Ptr.to 1855 0) -- :181
 
 /-- `node::cares_wrap::NodeAresTask::SelfSize`, src/cares_wrap.h:134 -/
 def cares_wrap.NodeAresTask.SelfSize (this : Ptr) : M UInt64 := do
@@ -1335,6 +1337,6 @@ def cares_wrap.NodeAresTask.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::cares_wrap::NodeAresTask::MemoryInfoName`, src/cares_wrap.h:133 -/
 def cares_wrap.NodeAresTask.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2483 0) -- :133
+  return (Ptr.to 2487 0) -- :133
 
 end NodeProgram.Gen

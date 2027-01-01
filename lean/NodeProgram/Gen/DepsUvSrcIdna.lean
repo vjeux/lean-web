@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__utf8_decode1_slow`, deps/uv/src/idna.c:71 :117 -/
 def uv__utf8_decode1_slow.from_117 (a'₀ : UInt32) (b₀ : UInt32) (c₀ : UInt32) (d₀ : UInt32) (min : UInt32) : M UInt32 := do
   let mut a' : UInt32 := a'₀

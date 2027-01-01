@@ -33,43 +33,45 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_task_queue`, src/node_task_queue.cc:194 -/
 def register_task_queue : M Unit := do
-  node.node_module_register (Ptr.to 18475 0) -- :194
+  node.node_module_register (Ptr.to 18641 0) -- :194
 
 /-- `node::PromiseRejectCallback`, src/node_task_queue.cc:44 :69 -/
 def node.PromiseRejectCallback.part_69 (through : Through) (message : Ptr) (value : Ptr) : M Unit := do
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :69
   v8.PromiseRejectMessage.GetValue t13 message
   let t14 : Ptr ← v8.Local_Value.operatorIs_360_2 value t13
-  let t15 : UInt64 ← std.atomic_base.operatorPlusPlus_184 (Ptr.to 18496 0) (0 : Int32) -- :70
-  let t16 : Bool ← load Bool (Ptr.to 18506 0) -- :71
+  let t15 : UInt64 ← std.atomic_base.operatorPlusPlus_184 (Ptr.to 18662 0) (0 : Int32) -- :70
+  let t16 : Bool ← load Bool (Ptr.to 18672 0) -- :71
   if !t16 then
-    std.atomic_long.atomic_241 (Ptr.to 18505 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 18506 0) true
+    std.atomic_long.atomic_241 (Ptr.to 18671 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 18672 0) true
   let mut trace_event_unique_category_group_enabled74 : Ptr := (default : Ptr)
   let t17 : UInt32 ← std.memory_order_seq_cst_43
-  let t18 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 18505 0) t17
+  let t18 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 18671 0) t17
   let t19 : Ptr := (pointerOf (cast UInt64 t18))
   trace_event_unique_category_group_enabled74 := t19
   if (!(trace_event_unique_category_group_enabled74 != Ptr.null)) then
-    let t20 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 18507 0)
+    let t20 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 18673 0)
     let t21 : Ptr := t20
     trace_event_unique_category_group_enabled74 := t21
     let t22 : UInt64 ← numberOf trace_event_unique_category_group_enabled74
     let t23 : UInt32 ← std.memory_order_seq_cst_43
-    std.atomic_base_long_0.store__57 (Ptr.to 18505 0) (cast Int64 t22) t23
+    std.atomic_base_long_0.store__57 (Ptr.to 18671 0) (cast Int64 t22) t23
   let t24 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled74
   if (isTrue ((cast Int32 t24) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t25 : UInt64 ← node.tracing.kNoId_29
     let t26 : UInt64 ← node.tracing.kNoId_29
     let t27 : Ptr ← alloc 4
-    let t28 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18496 0)
+    let t28 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18662 0)
     store t27 (cast Int32 t28)
     let t29 : Ptr ← alloc 4
-    let t30 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18498 0)
+    let t30 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18664 0)
     store t29 (cast Int32 t30)
-    let t31 : UInt64 ← node.tracing.AddTraceEvent_12 through (67 : Int8) trace_event_unique_category_group_enabled74 (Ptr.to 18508 0) Ptr.null t25 t26 (cast UInt32 (0 : Int32)) (Ptr.to 18509 0) t27 (Ptr.to 18510 0) t29
+    let t31 : UInt64 ← node.tracing.AddTraceEvent_12 through (67 : Int8) trace_event_unique_category_group_enabled74 (Ptr.to 18674 0) Ptr.null t25 t26 (cast UInt32 (0 : Int32)) (Ptr.to 18675 0) t27 (Ptr.to 18676 0) t29
   return ()
 
 /-- `node::PromiseRejectCallback`, src/node_task_queue.cc:44 :110 -/
@@ -113,7 +115,7 @@ def node.PromiseRejectCallback.from_110 (outside : Outside) (through : Through) 
     let t104 : Ptr ← outside.c.place_of_stderr -- :125
     let t105 : Ptr ← load Ptr t104
     let t106 : Ptr ← alloc 0
-    let t107 : Int32 ← outside.c.fprintf t105 (Ptr.to 18513 0) t106
+    let t107 : Int32 ← outside.c.fprintf t105 (Ptr.to 18679 0) t106
     let t108 : Ptr ← alloc size_of_v8_Local_Context -- :126
     node.Environment.context through t108 env
     node.PrintCaughtException outside through isolate t108 try_catch
@@ -193,14 +195,14 @@ def node.PromiseRejectCallback.from_88 (outside : Outside) (through : Through) (
 
 /-- `node::PromiseRejectCallback`, src/node_task_queue.cc:44 -/
 def node.PromiseRejectCallback (outside : Outside) (through : Through) (message : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 18497 0) -- :45
+  let t1 : Bool ← load Bool (Ptr.to 18663 0) -- :45
   if !t1 then
-    std.atomic_unsigned_long.atomic_241 (Ptr.to 18496 0) (cast UInt64 (0 : Int32))
-    store (Ptr.to 18497 0) true
-  let t2 : Bool ← load Bool (Ptr.to 18499 0) -- :46
+    std.atomic_unsigned_long.atomic_241 (Ptr.to 18662 0) (cast UInt64 (0 : Int32))
+    store (Ptr.to 18663 0) true
+  let t2 : Bool ← load Bool (Ptr.to 18665 0) -- :46
   if !t2 then
-    std.atomic_unsigned_long.atomic_241 (Ptr.to 18498 0) (cast UInt64 (0 : Int32))
-    store (Ptr.to 18499 0) true
+    std.atomic_unsigned_long.atomic_241 (Ptr.to 18664 0) (cast UInt64 (0 : Int32))
+    store (Ptr.to 18665 0) true
   let promise : Ptr ← alloc size_of_v8_Local_Promise -- :48
   v8.PromiseRejectMessage.GetPromise promise message
   let t3 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :49
@@ -220,13 +222,13 @@ def node.PromiseRejectCallback (outside : Outside) (through : Through) (message 
   node.Environment.promise_reject_callback through callback env
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty callback -- :63
   if (!(!t9)) then
-    let t10 : Bool ← load Bool (Ptr.to 18503 0)
+    let t10 : Bool ← load Bool (Ptr.to 18669 0)
     if !t10 then
-      store ((Ptr.to 18500 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18501 0)
-      store ((Ptr.to 18500 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18502 0)
-      store ((Ptr.to 18500 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18504 0)
-      store (Ptr.to 18503 0) true
-    node.Assert outside through (Ptr.to 18500 0)
+      store ((Ptr.to 18666 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18667 0)
+      store ((Ptr.to 18666 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18668 0)
+      store ((Ptr.to 18666 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18670 0)
+      store (Ptr.to 18669 0) true
+    node.Assert outside through (Ptr.to 18666 0)
     stop (.check "line 63")
   let value : Ptr ← alloc size_of_v8_Local_Value -- :65
   v8.Local_Value.Local_371 value

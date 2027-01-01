@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::PersistentNode::InitializeAsFreeNode`, deps/v8/include/cppgc/internal/persistent-node.h:40 -/
 def internal.PersistentNode.InitializeAsFreeNode (this : Ptr) (next' : Ptr) : M Unit := do
   let mut next'2 : Ptr := next'

@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObject::pointer_data`, src/base_object.cc:120 -/
 def node.BaseObject.pointer_data (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Bool ← node.BaseObject.has_pointer_data this -- :121
@@ -30,13 +32,13 @@ def node.BaseObject.pointer_data (outside : Outside) (through : Through) (this :
     store (this +ₚ at_node_BaseObject_pointer_data) t6
   let t7 : Bool ← node.BaseObject.has_pointer_data this -- :127
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 1760 0)
+    let t8 : Bool ← load Bool (Ptr.to 1764 0)
     if !t8 then
-      store ((Ptr.to 1758 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1759 0)
-      store ((Ptr.to 1758 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1751 0)
-      store ((Ptr.to 1758 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1761 0)
-      store (Ptr.to 1760 0) true
-    node.Assert outside through (Ptr.to 1758 0)
+      store ((Ptr.to 1762 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1763 0)
+      store ((Ptr.to 1762 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1755 0)
+      store ((Ptr.to 1762 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1765 0)
+      store (Ptr.to 1764 0) true
+    node.Assert outside through (Ptr.to 1762 0)
     stop (.check "line 127")
   let t9 : Ptr ← load Ptr (this +ₚ at_node_BaseObject_pointer_data) -- :128
   return t9

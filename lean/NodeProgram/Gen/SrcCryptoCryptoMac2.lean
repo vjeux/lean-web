@@ -57,6 +57,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::(anonymous namespace)::ResetMacCache`, src/crypto/crypto_mac.cc:71 -/
 def crypto.unnamed.ResetMacCache (outside : Outside) (through : Through) (env : Ptr) (generation : UInt64) (algorithm_cache : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -64,13 +66,13 @@ def crypto.unnamed.ResetMacCache (outside : Outside) (through : Through) (env : 
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (env' +ₚ at_node_Environment_provider_mac_cache) -- :74
   let mut cache : Ptr := t1
   if (!(cache != Ptr.null)) then -- :75
-    let t2 : Bool ← load Bool (Ptr.to 5634 0)
+    let t2 : Bool ← load Bool (Ptr.to 5638 0)
     if !t2 then
-      store ((Ptr.to 5632 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5633 0)
-      store ((Ptr.to 5632 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4618 0)
-      store ((Ptr.to 5632 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5635 0)
-      store (Ptr.to 5634 0) true
-    node.Assert outside through (Ptr.to 5632 0)
+      store ((Ptr.to 5636 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5637 0)
+      store ((Ptr.to 5636 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4622 0)
+      store ((Ptr.to 5636 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5639 0)
+      store (Ptr.to 5638 0) true
+    node.Assert outside through (Ptr.to 5636 0)
     stop (.check "line 75")
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty algorithm_cache -- :76
   if (!t3) then
@@ -260,7 +262,7 @@ def crypto.unnamed.FinalizeMac (outside : Outside) (through : Through) (result :
   ncrypto.EVPMacCtxPointer.final outside result' context' output_size'
   let t1 : Bool ← ncrypto.DataPointer.operator_bool result' -- :414
   if (!t1) then
-    crypto.unnamed.ThrowMacError outside through env' (Ptr.to 5571 0) -- :415
+    crypto.unnamed.ThrowMacError outside through env' (Ptr.to 5575 0) -- :415
     ncrypto.EVPMacCtxPointer.reset through context' Ptr.null -- :416
     zero size_of_v8_MaybeLocal_Value result -- :417
     v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -274,7 +276,7 @@ def crypto.unnamed.FinalizeMac (outside : Outside) (through : Through) (result :
   let t4 : Bool := t3
   if t4 then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :421
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 5572 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 5576 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t5
     zero size_of_v8_MaybeLocal_Value result -- :423
     v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -325,7 +327,7 @@ def crypto.Mac.MacFinal (outside : Outside) (through : Through) (args : Ptr) : M
   let t9 : Bool ← ncrypto.EVPMacCtxPointer.operator_bool (t8 +ₚ at_crypto_Mac_context)
   if (!t9) then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :600
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 5558 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 5562 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t10
     return () -- :601
   let mut encoding' : UInt32 := node.BUFFER -- :603
@@ -368,7 +370,7 @@ def crypto.Mac.MacUpdate_501 (outside : Outside) (through : Through) (this : Ptr
   if (t3 == (1 : Int32)) then
     return true -- :507
   let t4 : Ptr ← node.BaseObject.env this -- :509
-  let t5 : Bool ← crypto.unnamed.MaybeThrowCryptoError outside through t4 (Ptr.to 5570 0)
+  let t5 : Bool ← crypto.unnamed.MaybeThrowCryptoError outside through t4 (Ptr.to 5574 0)
   ncrypto.EVPMacCtxPointer.reset through (this +ₚ at_crypto_Mac_context) Ptr.null -- :510
   return false -- :511
 
@@ -401,7 +403,7 @@ def crypto.Mac.Mac_514 (outside : Outside) (through : Through) (this : Ptr) (env
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2614)
+  store this (Ptr.code 2647)
   ncrypto.EVPMacCtxPointer.EVPMacCtxPointer_8532 through (this +ₚ at_crypto_Mac_context) context
   store (this +ₚ at_crypto_Mac_output_size) output_size'
   store (this +ₚ at_crypto_Mac_has_output_length) has_output_length'
@@ -427,13 +429,13 @@ def crypto.unnamed.FetchAndMaybeCacheMac (outside : Outside) (through : Through)
   let t6 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (env' +ₚ at_node_Environment_provider_mac_cache) -- :120
   let mut cache : Ptr := t6
   if (!(cache != Ptr.null)) then -- :121
-    let t7 : Bool ← load Bool (Ptr.to 5630 0)
+    let t7 : Bool ← load Bool (Ptr.to 5634 0)
     if !t7 then
-      store ((Ptr.to 5628 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5629 0)
-      store ((Ptr.to 5628 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4618 0)
-      store ((Ptr.to 5628 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5631 0)
-      store (Ptr.to 5630 0) true
-    node.Assert outside through (Ptr.to 5628 0)
+      store ((Ptr.to 5632 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5633 0)
+      store ((Ptr.to 5632 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4622 0)
+      store ((Ptr.to 5632 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5635 0)
+      store (Ptr.to 5634 0) true
+    node.Assert outside through (Ptr.to 5632 0)
     stop (.check "line 121")
   let t8 : UInt64 ← load UInt64 (env' +ₚ at_node_Environment_mac_cache_generation) -- :122
   let mut generation : UInt64 := t8
@@ -615,53 +617,53 @@ def crypto.unnamed.GetMacImplementation (outside : Outside) (through : Through) 
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore algorithm -- :152
   let t2 : Bool ← outside.v8.v8_Value_IsString t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 5611 0)
+    let t3 : Bool ← load Bool (Ptr.to 5615 0)
     if !t3 then
-      store ((Ptr.to 5609 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5610 0)
-      store ((Ptr.to 5609 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4605 0)
-      store ((Ptr.to 5609 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5612 0)
-      store (Ptr.to 5611 0) true
-    node.Assert outside through (Ptr.to 5609 0)
+      store ((Ptr.to 5613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5614 0)
+      store ((Ptr.to 5613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4609 0)
+      store ((Ptr.to 5613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5616 0)
+      store (Ptr.to 5615 0) true
+    node.Assert outside through (Ptr.to 5613 0)
     stop (.check "line 152")
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore cache_id_value -- :153
   let t5 : Bool ← outside.v8.v8_Value_IsInt32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 5616 0)
+    let t6 : Bool ← load Bool (Ptr.to 5620 0)
     if !t6 then
-      store ((Ptr.to 5613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5614 0)
-      store ((Ptr.to 5613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5615 0)
-      store ((Ptr.to 5613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5612 0)
-      store (Ptr.to 5616 0) true
-    node.Assert outside through (Ptr.to 5613 0)
+      store ((Ptr.to 5617 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5618 0)
+      store ((Ptr.to 5617 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5619 0)
+      store ((Ptr.to 5617 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5616 0)
+      store (Ptr.to 5620 0) true
+    node.Assert outside through (Ptr.to 5617 0)
     stop (.check "line 153")
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore algorithm_cache -- :154
   let t8 : Bool ← outside.v8.v8_Value_IsObject t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 5619 0)
+    let t9 : Bool ← load Bool (Ptr.to 5623 0)
     if !t9 then
-      store ((Ptr.to 5617 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5618 0)
-      store ((Ptr.to 5617 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4614 0)
-      store ((Ptr.to 5617 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5612 0)
-      store (Ptr.to 5619 0) true
-    node.Assert outside through (Ptr.to 5617 0)
+      store ((Ptr.to 5621 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5622 0)
+      store ((Ptr.to 5621 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4618 0)
+      store ((Ptr.to 5621 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5616 0)
+      store (Ptr.to 5623 0) true
+    node.Assert outside through (Ptr.to 5621 0)
     stop (.check "line 154")
   if (!(mac_owner' != Ptr.null)) then -- :155
-    let t10 : Bool ← load Bool (Ptr.to 5623 0)
+    let t10 : Bool ← load Bool (Ptr.to 5627 0)
     if !t10 then
-      store ((Ptr.to 5620 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5621 0)
-      store ((Ptr.to 5620 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5622 0)
-      store ((Ptr.to 5620 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5612 0)
-      store (Ptr.to 5623 0) true
-    node.Assert outside through (Ptr.to 5620 0)
-    stop (.check "line 155")
-  if (!(kind' != Ptr.null)) then -- :156
-    let t11 : Bool ← load Bool (Ptr.to 5627 0)
-    if !t11 then
       store ((Ptr.to 5624 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5625 0)
       store ((Ptr.to 5624 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5626 0)
-      store ((Ptr.to 5624 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5612 0)
+      store ((Ptr.to 5624 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5616 0)
       store (Ptr.to 5627 0) true
     node.Assert outside through (Ptr.to 5624 0)
+    stop (.check "line 155")
+  if (!(kind' != Ptr.null)) then -- :156
+    let t11 : Bool ← load Bool (Ptr.to 5631 0)
+    if !t11 then
+      store ((Ptr.to 5628 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5629 0)
+      store ((Ptr.to 5628 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5630 0)
+      store ((Ptr.to 5628 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5616 0)
+      store (Ptr.to 5631 0) true
+    node.Assert outside through (Ptr.to 5628 0)
     stop (.check "line 156")
   let cache : Ptr ← alloc size_of_v8_Local_Object -- :158
   v8.Local_Value.As_3 cache algorithm_cache
@@ -679,7 +681,7 @@ def crypto.unnamed.InitializeMacContext.from_396 (outside : Outside) (through : 
     outside.openssl.ERR_clear_error -- :397
     let t201 : Ptr ← load Ptr at_env -- :398
     let t202 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t202 (Ptr.to 5607 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t202 (Ptr.to 5611 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through t201 t202
     let t203 : Bool := false -- :399
     ncrypto.EVPMacCtxPointer.end_EVPMacCtxPointer through context
@@ -742,7 +744,7 @@ def crypto.unnamed.InitializeMacContext.part_388 (outside : Outside) (through : 
   node.Utf8Value.Utf8Value_141 outside through name' t194 t195
   let t196 : Ptr ← load Ptr at_env -- :390
   let t197 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t197 (Ptr.to 5606 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t197 (Ptr.to 5610 0)
   let t198 : Ptr ← alloc 8
   let t199 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name'
   store t198 t199
@@ -772,7 +774,7 @@ def crypto.unnamed.InitializeMacContext.from_374 (outside : Outside) (through : 
   let t177 : Bool ← ncrypto.EVPMacCtxPointer.init outside context t175 t176
   if (!t177) then
     let t178 : Ptr ← load Ptr at_env -- :377
-    crypto.unnamed.ThrowMacError outside through t178 (Ptr.to 5605 0)
+    crypto.unnamed.ThrowMacError outside through t178 (Ptr.to 5609 0)
     let t179 : Bool := false -- :378
     ncrypto.EVPMacCtxPointer.end_EVPMacCtxPointer through context
     ncrypto.EVPMacPointer.end_EVPMacPointer through mac_owner
@@ -839,7 +841,7 @@ def crypto.unnamed.RequireSettableParameter (outside : Outside) (through : Throu
   v8.Local_Value.Local_360_2 t3 algorithm
   node.Utf8Value.Utf8Value_141 outside through name t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :211
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 5608 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 5612 0)
   let t5 : Ptr ← alloc 8
   let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name
   store t5 t6
@@ -858,7 +860,7 @@ def crypto.unnamed.InitializeMacContext.part_359 (outside : Outside) (through : 
   let t162 : Ptr ← load Ptr at_env -- :363
   let t163 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t163 args (0 : Int32)
-  let t164 : Bool ← crypto.unnamed.RequireSettableParameter outside through t162 context t163 (Ptr.to 5604 0) (Ptr.to 3602 0) (cast UInt32 (2 : Int32))
+  let t164 : Bool ← crypto.unnamed.RequireSettableParameter outside through t162 context t163 (Ptr.to 5608 0) (Ptr.to 3606 0) (cast UInt32 (2 : Int32))
   if (!t164) then
     let t165 : Bool := false -- :369
     ncrypto.EVPMacCtxPointer.end_EVPMacCtxPointer through context
@@ -871,7 +873,7 @@ def crypto.unnamed.InitializeMacContext.part_359 (outside : Outside) (through : 
     crypto.ByteSource.end_ByteSource outside key
     return some t165
   let t166 : Ptr ← alloc size_of_ossl_param_st -- :371
-  outside.openssl.OSSL_PARAM_construct_size_t t166 (Ptr.to 3602 0) output_length
+  outside.openssl.OSSL_PARAM_construct_size_t t166 (Ptr.to 3606 0) output_length
   let t167 : UInt64 ← load UInt64 count'
   let t168 : UInt64 := (t167 + (1 : UInt64))
   store count' t168
@@ -919,10 +921,10 @@ def unnamed.InitializeMacContext.operatorCall (outside : Outside) (through : Thr
 
 /-- `node::crypto::(anonymous namespace)::InitializeMacContext`, src/crypto/crypto_mac.cc:219 :349 -/
 def crypto.unnamed.InitializeMacContext.from_349 (outside : Outside) (through : Through) (args : Ptr) (at_env : Ptr) (output' : Ptr) (key : Ptr) (digest : Ptr) (cipher : Ptr) (has_iv : Bool) (iv : Ptr) (has_customization : Bool) (customization : Ptr) (has_salt : Bool) (salt : Ptr) (has_output_length : Bool) (output_length : Ptr) (mac_owner : Ptr) (context : Ptr) (params : Ptr) (count' : Ptr) (add_bytes : Ptr) : M Bool := do
-  let t144 : Bool ← unnamed.InitializeMacContext.operatorCall outside through add_bytes has_iv iv (Ptr.to 2959 0) (Ptr.to 2959 0) -- :349
+  let t144 : Bool ← unnamed.InitializeMacContext.operatorCall outside through add_bytes has_iv iv (Ptr.to 2963 0) (Ptr.to 2963 0) -- :349
   let mut t146 : Bool := (!t144)
   if !t146 then
-    let t145 : Bool ← unnamed.InitializeMacContext.operatorCall outside through add_bytes has_customization customization (Ptr.to 5516 0) (Ptr.to 5497 0)
+    let t145 : Bool ← unnamed.InitializeMacContext.operatorCall outside through add_bytes has_customization customization (Ptr.to 5520 0) (Ptr.to 5501 0)
     t146 := (!t145)
   let t147 : Bool := t146
   let mut t149 : Bool := t147
@@ -981,7 +983,7 @@ def crypto.unnamed.InitializeMacContext.part_316 (outside : Outside) (through : 
   let t133 : Ptr ← load Ptr at_env -- :316
   let t134 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t134 args (0 : Int32)
-  let t135 : Bool ← crypto.unnamed.RequireSettableParameter outside through t133 context t134 (Ptr.to 5603 0) (Ptr.to 5603 0) (cast UInt32 (4 : Int32))
+  let t135 : Bool ← crypto.unnamed.RequireSettableParameter outside through t133 context t134 (Ptr.to 5607 0) (Ptr.to 5607 0) (cast UInt32 (4 : Int32))
   if (!t135) then
     let t136 : Bool := false -- :322
     ncrypto.EVPMacCtxPointer.end_EVPMacCtxPointer through context
@@ -996,7 +998,7 @@ def crypto.unnamed.InitializeMacContext.part_316 (outside : Outside) (through : 
   let t137 : Ptr ← alloc size_of_ossl_param_st -- :324
   let t138 : Ptr ← std.optional_Utf8Value.operatorMinusMore_802 cipher
   let t139 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 t138
-  outside.openssl.OSSL_PARAM_construct_utf8_string t137 (Ptr.to 5603 0) t139 (cast UInt64 (0 : Int32))
+  outside.openssl.OSSL_PARAM_construct_utf8_string t137 (Ptr.to 5607 0) t139 (cast UInt64 (0 : Int32))
   let t140 : UInt64 ← load UInt64 count'
   let t141 : UInt64 := (t140 + (1 : UInt64))
   store count' t141
@@ -1037,7 +1039,7 @@ def crypto.unnamed.InitializeMacContext.part_283 (outside : Outside) (through : 
   if (!t107) then
     let t108 : Ptr ← load Ptr at_env -- :284
     let t109 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t109 (Ptr.to 5600 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t109 (Ptr.to 5604 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through t108 t109
     let t110 : Bool := false -- :286
     ncrypto.EVPMacPointer.end_EVPMacPointer through mac_owner
@@ -1056,7 +1058,7 @@ def crypto.unnamed.InitializeMacContext.part_283 (outside : Outside) (through : 
   if t113 then
     let t114 : Ptr ← load Ptr at_env -- :289
     let t115 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t115 (Ptr.to 5601 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t115 (Ptr.to 5605 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through t114 t115
     let t116 : Bool := false -- :291
     ncrypto.EVPMacPointer.end_EVPMacPointer through mac_owner
@@ -1080,7 +1082,7 @@ def crypto.unnamed.InitializeMacContext.from_277 (outside : Outside) (through : 
   if t102 then
     let t103 : Ptr ← load Ptr at_env -- :278
     let t104 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t104 (Ptr.to 5599 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t104 (Ptr.to 5603 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through t103 t104
     let t105 : Bool := false -- :280
     ncrypto.EVPMacPointer.end_EVPMacPointer through mac_owner
@@ -1101,7 +1103,7 @@ def crypto.unnamed.InitializeMacContext.from_277 (outside : Outside) (through : 
   let t117 : Bool ← ncrypto.EVPMacCtxPointer.operator_bool context -- :296
   if (!t117) then
     let t118 : Ptr ← load Ptr at_env -- :297
-    crypto.unnamed.ThrowMacError outside through t118 (Ptr.to 5602 0)
+    crypto.unnamed.ThrowMacError outside through t118 (Ptr.to 5606 0)
     let t119 : Bool := false -- :298
     ncrypto.EVPMacCtxPointer.end_EVPMacCtxPointer through context
     ncrypto.EVPMacPointer.end_EVPMacPointer through mac_owner
@@ -1145,7 +1147,7 @@ def crypto.unnamed.InitializeMacContext.part_263 (outside : Outside) (through : 
   node.Utf8Value.Utf8Value_141 outside through name t85 t86
   let t87 : Ptr ← load Ptr at_env -- :268
   let t88 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t88 (Ptr.to 5597 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t88 (Ptr.to 5601 0)
   let t89 : Ptr ← alloc 8
   let t90 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name
   store t89 t90
@@ -1184,7 +1186,7 @@ def crypto.unnamed.InitializeMacContext.from_260 (outside : Outside) (through : 
   if t95 then
     let t96 : Ptr ← load Ptr at_env -- :273
     let t97 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t97 (Ptr.to 5598 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t97 (Ptr.to 5602 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through t96 t97
     let t98 : Bool := false -- :275
     ncrypto.EVPMacPointer.end_EVPMacPointer through mac_owner
@@ -1263,13 +1265,13 @@ def crypto.unnamed.InitializeMacContext.from_228 (outside : Outside) (through : 
     let t26 : Ptr ← v8.Local_Value.operatorMinusMore t25
     let t27 : Bool ← outside.v8.v8_Value_IsString t26
     if (!t27) then
-      let t28 : Bool ← load Bool (Ptr.to 5588 0)
+      let t28 : Bool ← load Bool (Ptr.to 5592 0)
       if !t28 then
-        store ((Ptr.to 5586 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5587 0)
-        store ((Ptr.to 5586 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4586 0)
-        store ((Ptr.to 5586 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
-        store (Ptr.to 5588 0) true
-      node.Assert outside through (Ptr.to 5586 0)
+        store ((Ptr.to 5590 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5591 0)
+        store ((Ptr.to 5590 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4590 0)
+        store ((Ptr.to 5590 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5580 0)
+        store (Ptr.to 5592 0) true
+      node.Assert outside through (Ptr.to 5590 0)
       stop (.check "line 232")
     let t29 : Ptr ← alloc size_of_v8_Local_Value -- :233
     outside.v8.v8_FunctionCallbackInfo_operatorAt t29 args (4 : Int32)
@@ -1286,13 +1288,13 @@ def crypto.unnamed.InitializeMacContext.from_228 (outside : Outside) (through : 
     let t35 : Ptr ← v8.Local_Value.operatorMinusMore t34
     let t36 : Bool ← outside.v8.v8_Value_IsString t35
     if (!t36) then
-      let t37 : Bool ← load Bool (Ptr.to 5592 0)
+      let t37 : Bool ← load Bool (Ptr.to 5596 0)
       if !t37 then
-        store ((Ptr.to 5589 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5590 0)
-        store ((Ptr.to 5589 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5591 0)
-        store ((Ptr.to 5589 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
-        store (Ptr.to 5592 0) true
-      node.Assert outside through (Ptr.to 5589 0)
+        store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5594 0)
+        store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5595 0)
+        store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5580 0)
+        store (Ptr.to 5596 0) true
+      node.Assert outside through (Ptr.to 5593 0)
       stop (.check "line 237")
     let t38 : Ptr ← alloc size_of_v8_Local_Value -- :238
     outside.v8.v8_FunctionCallbackInfo_operatorAt t38 args (5 : Int32)

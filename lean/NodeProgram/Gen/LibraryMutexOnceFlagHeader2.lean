@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::call_once`, __mutex/once_flag.h:126 -/
 def std.call_once (outside : Outside) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Utility.callOnce (Callable := Std.called_90 outside) a0 a1

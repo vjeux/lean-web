@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_timespec_t`, deps/uv/include/uv.h:363 -/
 def uv_timespec_t (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Int64 ← load Int64 (unnamed' +ₚ at_uv_timespec_t_tv_sec)

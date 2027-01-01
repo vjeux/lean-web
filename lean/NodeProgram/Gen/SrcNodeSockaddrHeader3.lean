@@ -15,9 +15,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SocketAddressBlockList::~SocketAddressBlockList`, src/node_sockaddr.h:265 -/
 def node.SocketAddressBlockList.end_SocketAddressBlockList (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2908)
+  store this (Ptr.code 2947)
   node.MutexBase_LibuvRwlockTraits.end_MutexBase outside (this +ₚ at_node_SocketAddressBlockList_mutex) -- :265
   std.list_unique_ptr_allocator.end_list through (this +ₚ at_node_SocketAddressBlockList_subnet_rules)
   SocketAddressBlockList.SubnetTrie.end_SubnetTrie through (this +ₚ at_node_SocketAddressBlockList_ipv6_subnets)

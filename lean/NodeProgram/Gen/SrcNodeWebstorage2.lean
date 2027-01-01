@@ -27,6 +27,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::webstorage::RemoveItem`, src/node_webstorage.cc:576 -/
 def node.webstorage.RemoveItem (outside : Outside) (through : Through) (info : Ptr) : M Unit := do
   let storage : Ptr ← alloc 8 -- :577
@@ -47,7 +49,7 @@ def node.webstorage.RemoveItem (outside : Outside) (through : Through) (info : P
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length info -- :582
   if (decide (t7 < (1 : Int32))) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :583
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20068 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20233 0)
     node.THROW_ERR_MISSING_ARGS outside through env t8
     return ()
   let t9 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :588
@@ -75,7 +77,7 @@ def webstorage.Storage.LoadKey.part_432 (outside : Outside) (through : Through) 
   if (t23 != (4 : Int32)) then
     let t24 : Ptr ← node.BaseObject.env this
     let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 20074 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 20239 0)
     node.THROW_ERR_INVALID_STATE outside through t24 t25
     let t26 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t26
@@ -110,8 +112,8 @@ def webstorage.Storage.LoadKey (outside : Outside) (through : Through) (result :
   let s : Ptr ← alloc 8 -- :423
   store s Ptr.null
   let t3 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_webstorage_Storage_db) -- :424
-  let t4 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20073 0)
-  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20073 0)
+  let t4 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20238 0)
+  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20238 0)
   let t6 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t3 t4 (cast Int32 t5) s Ptr.null
   let mut r : Int32 := t6
   let mut r_ : Int32 := r -- :425
@@ -192,7 +194,7 @@ def node.webstorage.Key (outside : Outside) (through : Through) (info : Ptr) : M
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length info -- :556
   if (decide (t7 < (1 : Int32))) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :557
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20069 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20234 0)
     node.THROW_ERR_MISSING_ARGS outside through env t8
     return ()
   let t9 : Ptr ← alloc size_of_v8_Maybe_int -- :561
@@ -243,7 +245,7 @@ def node.webstorage.GetItem (outside : Outside) (through : Through) (info : Ptr)
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length info -- :533
   if (decide (t7 < (1 : Int32))) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :534
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20070 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20235 0)
     node.THROW_ERR_MISSING_ARGS outside through env t8
     return ()
   let prop : Ptr ← alloc size_of_v8_Local_String -- :538
@@ -287,8 +289,8 @@ def webstorage.Storage.Clear (outside : Outside) (through : Through) (result : P
   let s : Ptr ← alloc 8 -- :267
   store s Ptr.null
   let t3 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_webstorage_Storage_db) -- :268
-  let t4 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20084 0)
-  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20084 0)
+  let t4 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20249 0)
+  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20249 0)
   let t6 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t3 t4 (cast Int32 t5) s Ptr.null
   let mut r_ : Int32 := t6
   if (r_ != (0 : Int32)) then
@@ -341,7 +343,7 @@ def webstorage.Storage.Storage_101 (outside : Outside) (through : Through) (this
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2942)
+  store this (Ptr.code 2981)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_webstorage_Storage_location)
   std.unique_ptr_sqlite3_conn_deleter.unique_ptr_196 outside through (this +ₚ at_webstorage_Storage_db)
   v8.Global_Map.Global_354 (this +ₚ at_webstorage_Storage_symbols)

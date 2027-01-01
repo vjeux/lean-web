@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `sqlite3_io_methods::operator=`, deps/sqlite/sqlite3.h:854 -/
 def sqlite3_io_methods.operatorIs_854 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   let t1 : Int32 ← load Int32 (unnamed' +ₚ at_sqlite3_io_methods_iVersion) -- :854

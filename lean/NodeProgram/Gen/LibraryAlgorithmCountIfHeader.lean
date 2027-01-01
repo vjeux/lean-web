@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::count_if`, __algorithm/count_if.h:39 -/
 def std.count_if (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Int64 := do
   return (← Std.Algorithm.countIf (Iterator := Std.Pointers.steps 8) (Predicate := Std.called_155) a0 a1 a2)

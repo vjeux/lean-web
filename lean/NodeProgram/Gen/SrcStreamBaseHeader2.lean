@@ -12,41 +12,43 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SimpleShutdownWrap::~SimpleShutdownWrap`, src/stream_base.h:459 -/
 def node.SimpleShutdownWrap_ReqWrap.end_SimpleShutdownWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2815)
-  store (this +ₚ 16) (Ptr.code 2816)
-  store ((this +ₚ 16) +ₚ 72) (Ptr.code 2817)
+  store this (Ptr.code 2854)
+  store (this +ₚ 16) (Ptr.code 2855)
+  store ((this +ₚ 16) +ₚ 72) (Ptr.code 2856)
   node.ReqWrap_uv_fs_s.end_ReqWrap outside through (this +ₚ 16) -- :459
   node.ShutdownWrap.end_ShutdownWrap this
 
 /-- `node::SimpleWriteWrap::~SimpleWriteWrap`, src/stream_base.h:481 -/
 def node.SimpleWriteWrap_AsyncWrap.end_SimpleWriteWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3001)
-  store (this +ₚ 24) (Ptr.code 3002)
+  store this (Ptr.code 3040)
+  store (this +ₚ 24) (Ptr.code 3041)
   node.AsyncWrap.end_AsyncWrap outside through (this +ₚ 24) -- :481
   node.WriteWrap.end_WriteWrap outside this
 
 /-- `node::SimpleShutdownWrap::~SimpleShutdownWrap`, src/stream_base.h:459 -/
 def node.SimpleShutdownWrap_AsyncWrap.end_SimpleShutdownWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3003)
-  store (this +ₚ 16) (Ptr.code 3004)
+  store this (Ptr.code 3042)
+  store (this +ₚ 16) (Ptr.code 3043)
   node.AsyncWrap.end_AsyncWrap outside through (this +ₚ 16) -- :459
   node.ShutdownWrap.end_ShutdownWrap this
 
 /-- `node::SimpleWriteWrap::~SimpleWriteWrap`, src/stream_base.h:481 -/
 def node.SimpleWriteWrap_ReqWrap.end_SimpleWriteWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3009)
-  store (this +ₚ 24) (Ptr.code 3010)
-  store ((this +ₚ 24) +ₚ 72) (Ptr.code 3011)
+  store this (Ptr.code 3048)
+  store (this +ₚ 24) (Ptr.code 3049)
+  store ((this +ₚ 24) +ₚ 72) (Ptr.code 3050)
   node.ReqWrap_uv_write_s.end_ReqWrap outside through (this +ₚ 24) -- :481
   node.WriteWrap.end_WriteWrap outside this
 
 /-- `node::SimpleShutdownWrap::~SimpleShutdownWrap`, src/stream_base.h:459 -/
 def node.SimpleShutdownWrap_ReqWrap.end_SimpleShutdownWrap_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3012)
-  store (this +ₚ 16) (Ptr.code 3013)
-  store ((this +ₚ 16) +ₚ 72) (Ptr.code 3014)
+  store this (Ptr.code 3051)
+  store (this +ₚ 16) (Ptr.code 3052)
+  store ((this +ₚ 16) +ₚ 72) (Ptr.code 3053)
   node.ReqWrap_uv_shutdown_s.end_ReqWrap outside through (this +ₚ 16) -- :459
   node.ShutdownWrap.end_ShutdownWrap this
 

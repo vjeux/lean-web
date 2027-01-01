@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::initializer_list::begin`, initializer_list:83 -/
 def std.initializer_list_Local.begin (this : Ptr) : M Ptr := do
   return (← Std.InitializerList.begin this)

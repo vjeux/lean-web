@@ -6,6 +6,8 @@ import Node.Cpp.Std.Text
 [charconv], and `to_string` of [string.conversions]. A result is 16 bytes: a place in the text, and an `errc`, which is 0 when all went well.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Digits
 
 /-- `errc::invalid_argument`, `errc::result_out_of_range` and `errc::value_too_large`: Linux's numbers of the errors ([system.error.syn]). -/

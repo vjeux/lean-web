@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_mutex_lock`, deps/uv/src/unix/thread.c:364 -/
 def uv_mutex_lock (outside : Outside) (mutex : Ptr) : M Unit := do
   let mut mutex' : Ptr := mutex

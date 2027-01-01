@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::GetSockOrPeerName`, src/node_internals.h:73 -/
 def node.GetSockOrPeerName (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let wrap : Ptr ← alloc 8 -- :74
@@ -35,20 +37,20 @@ def node.GetSockOrPeerName (outside : Outside) (through : Through) (args : Ptr) 
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 21912 0)
+    let t10 : Bool ← load Bool (Ptr.to 22076 0)
     if !t10 then
-      store ((Ptr.to 21910 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21911 0)
-      store ((Ptr.to 21910 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 21910 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21913 0)
-      store (Ptr.to 21912 0) true
-    node.Assert outside through (Ptr.to 21910 0)
+      store ((Ptr.to 22074 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22075 0)
+      store ((Ptr.to 22074 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 22074 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22077 0)
+      store (Ptr.to 22076 0) true
+    node.Assert outside through (Ptr.to 22074 0)
     stop (.check "line 77")
   let storage : Ptr ← alloc size_of_sockaddr_storage -- :78
   let addrlen : Ptr ← alloc 4 -- :79
   store addrlen (cast Int32 (128 : UInt64))
   let mut addr : Ptr := storage -- :80
   let t11 : Ptr ← load Ptr wrap -- :81
-  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1756) (t11 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr addrlen
+  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1789) (t11 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr addrlen
   let mut err : Int32 := t12
   if (err == (0 : Int32)) then -- :82
     let t13 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :83
@@ -84,20 +86,20 @@ def node.GetSockOrPeerName_2 (outside : Outside) (through : Through) (args : Ptr
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 21915 0)
+    let t10 : Bool ← load Bool (Ptr.to 22079 0)
     if !t10 then
-      store ((Ptr.to 21914 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21911 0)
-      store ((Ptr.to 21914 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 21914 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21916 0)
-      store (Ptr.to 21915 0) true
-    node.Assert outside through (Ptr.to 21914 0)
+      store ((Ptr.to 22078 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22075 0)
+      store ((Ptr.to 22078 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 22078 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22080 0)
+      store (Ptr.to 22079 0) true
+    node.Assert outside through (Ptr.to 22078 0)
     stop (.check "line 77")
   let storage : Ptr ← alloc size_of_sockaddr_storage -- :78
   let addrlen : Ptr ← alloc 4 -- :79
   store addrlen (cast Int32 (128 : UInt64))
   let mut addr : Ptr := storage -- :80
   let t11 : Ptr ← load Ptr wrap -- :81
-  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1758) (t11 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr addrlen
+  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1791) (t11 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr addrlen
   let mut err : Int32 := t12
   if (err == (0 : Int32)) then -- :82
     let t13 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :83
@@ -133,20 +135,20 @@ def node.GetSockOrPeerName_3 (outside : Outside) (through : Through) (args : Ptr
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 22190 0)
+    let t10 : Bool ← load Bool (Ptr.to 22353 0)
     if !t10 then
-      store ((Ptr.to 22189 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21911 0)
-      store ((Ptr.to 22189 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 22189 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22191 0)
-      store (Ptr.to 22190 0) true
-    node.Assert outside through (Ptr.to 22189 0)
+      store ((Ptr.to 22352 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22075 0)
+      store ((Ptr.to 22352 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 22352 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22354 0)
+      store (Ptr.to 22353 0) true
+    node.Assert outside through (Ptr.to 22352 0)
     stop (.check "line 77")
   let storage : Ptr ← alloc size_of_sockaddr_storage -- :78
   let addrlen : Ptr ← alloc 4 -- :79
   store addrlen (cast Int32 (128 : UInt64))
   let mut addr : Ptr := storage -- :80
   let t11 : Ptr ← load Ptr wrap -- :81
-  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1757) (t11 +ₚ at_node_UDPWrap_handle) addr addrlen
+  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1790) (t11 +ₚ at_node_UDPWrap_handle) addr addrlen
   let mut err : Int32 := t12
   if (err == (0 : Int32)) then -- :82
     let t13 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :83
@@ -182,20 +184,20 @@ def node.GetSockOrPeerName_4 (outside : Outside) (through : Through) (args : Ptr
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 22193 0)
+    let t10 : Bool ← load Bool (Ptr.to 22356 0)
     if !t10 then
-      store ((Ptr.to 22192 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21911 0)
-      store ((Ptr.to 22192 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 22192 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22194 0)
-      store (Ptr.to 22193 0) true
-    node.Assert outside through (Ptr.to 22192 0)
+      store ((Ptr.to 22355 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22075 0)
+      store ((Ptr.to 22355 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 22355 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22357 0)
+      store (Ptr.to 22356 0) true
+    node.Assert outside through (Ptr.to 22355 0)
     stop (.check "line 77")
   let storage : Ptr ← alloc size_of_sockaddr_storage -- :78
   let addrlen : Ptr ← alloc 4 -- :79
   store addrlen (cast Int32 (128 : UInt64))
   let mut addr : Ptr := storage -- :80
   let t11 : Ptr ← load Ptr wrap -- :81
-  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1755) (t11 +ₚ at_node_UDPWrap_handle) addr addrlen
+  let t12 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1788) (t11 +ₚ at_node_UDPWrap_handle) addr addrlen
   let mut err : Int32 := t12
   if (err == (0 : Int32)) then -- :82
     let t13 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :83

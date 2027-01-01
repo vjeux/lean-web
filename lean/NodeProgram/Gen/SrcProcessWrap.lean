@@ -18,13 +18,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::ProcessWrap::RegisterExternalReferences`, src/process_wrap.cc:91 -/
 def unnamed.ProcessWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2329) -- :92
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2330) -- :93
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2331) -- :94
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2332) -- :95
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2362) -- :92
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2363) -- :93
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2364) -- :94
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2365) -- :95
 
 /-- `_register_external_reference_process_wrap`, src/process_wrap.cc:413 -/
 def register_external_reference_process_wrap (registry : Ptr) : M Unit := do
@@ -78,13 +80,13 @@ def unnamed.ProcessWrap.Spawn.part_219 (outside : Outside) (through : Through) (
   let t29 : Ptr ← v8.Local_Value.operatorMinusMore uid_v -- :219
   let t30 : Bool ← outside.v8.v8_Value_IsInt32 t29
   if (!t30) then
-    let t31 : Bool ← load Bool (Ptr.to 21223 0)
+    let t31 : Bool ← load Bool (Ptr.to 21387 0)
     if !t31 then
-      store ((Ptr.to 21220 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21221 0)
-      store ((Ptr.to 21220 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21222 0)
-      store ((Ptr.to 21220 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21219 0)
-      store (Ptr.to 21223 0) true
-    node.Assert outside through (Ptr.to 21220 0)
+      store ((Ptr.to 21384 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21385 0)
+      store ((Ptr.to 21384 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21386 0)
+      store ((Ptr.to 21384 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21383 0)
+      store (Ptr.to 21387 0) true
+    node.Assert outside through (Ptr.to 21384 0)
     stop (.check "line 219")
   let t32 : Ptr ← alloc size_of_v8_Local_Int32 -- :220
   v8.Local_Value.As_5 t32 uid_v
@@ -103,13 +105,13 @@ def unnamed.ProcessWrap.Spawn.part_228 (outside : Outside) (through : Through) (
   let t44 : Ptr ← v8.Local_Value.operatorMinusMore gid_v -- :228
   let t45 : Bool ← outside.v8.v8_Value_IsInt32 t44
   if (!t45) then
-    let t46 : Bool ← load Bool (Ptr.to 21227 0)
+    let t46 : Bool ← load Bool (Ptr.to 21391 0)
     if !t46 then
-      store ((Ptr.to 21224 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21225 0)
-      store ((Ptr.to 21224 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21226 0)
-      store ((Ptr.to 21224 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21219 0)
-      store (Ptr.to 21227 0) true
-    node.Assert outside through (Ptr.to 21224 0)
+      store ((Ptr.to 21388 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21389 0)
+      store ((Ptr.to 21388 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21390 0)
+      store ((Ptr.to 21388 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21383 0)
+      store (Ptr.to 21391 0) true
+    node.Assert outside through (Ptr.to 21388 0)
     stop (.check "line 228")
   let t47 : Ptr ← alloc size_of_v8_Local_Int32 -- :229
   v8.Local_Value.As_5 t47 gid_v
@@ -129,7 +131,7 @@ def unnamed.ProcessWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::ProcessWrap::MemoryInfoName`, src/process_wrap.cc:99 -/
 def unnamed.ProcessWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21266 0) -- :99
+  return (Ptr.to 21430 0) -- :99
 
 /-- `node::(anonymous namespace)::ProcessWrap::MemoryInfo`, src/process_wrap.cc:98 -/
 def unnamed.ProcessWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

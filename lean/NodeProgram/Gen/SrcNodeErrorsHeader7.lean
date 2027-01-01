@@ -8,8 +8,7 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader8
-import NodeProgram.Gen.SrcDebugUtilsInlHeader13
-import NodeProgram.Gen.SrcDebugUtilsInlHeader15
+import NodeProgram.Gen.SrcDebugUtilsInlHeader18
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -19,6 +18,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::ERR_MODULE_LINK_MISMATCH`, src/node_errors.h:189 -/
 def node.ERR_MODULE_LINK_MISMATCH (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
@@ -31,11 +32,11 @@ def node.ERR_MODULE_LINK_MISMATCH (outside : Outside) (through : Through) (resul
     let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
-    node.SPrintF_38 outside through t2 t3 args args' args'2
+    node.SPrintF_41 outside through t2 t3 args args' args'2
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_28 outside through js_code isolate' (Ptr.to 10277 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through js_code isolate' (Ptr.to 10454 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -107,7 +108,7 @@ def node.ERR_BUFFER_OUT_OF_BOUNDS (outside : Outside) (through : Through) (resul
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_28 outside through js_code isolate' (Ptr.to 11240 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through js_code isolate' (Ptr.to 11417 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -179,7 +180,7 @@ def node.ERR_INVALID_STATE_2 (outside : Outside) (through : Through) (result : P
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through js_code isolate' (Ptr.to 9842 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through js_code isolate' (Ptr.to 9846 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -251,7 +252,7 @@ def node.ERR_INVALID_OBJECT_DEFINE_PROPERTY (outside : Outside) (through : Throu
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_33 outside through js_code isolate' (Ptr.to 12563 0)
+  node.FIXED_ONE_BYTE_STRING_33 outside through js_code isolate' (Ptr.to 12736 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -308,22 +309,22 @@ def node.THROW_ERR_INVALID_OBJECT_DEFINE_PROPERTY (outside : Outside) (through :
   std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
   node.THROW_ERR_INVALID_OBJECT_DEFINE_PROPERTY_2 outside through t1 t2
 
-/-- `node::ERR_INVALID_PACKAGE_CONFIG`, src/node_errors.h:189 -/
-def node.ERR_INVALID_PACKAGE_CONFIG_2 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+/-- `node::ERR_INVALID_ARG_TYPE`, src/node_errors.h:189 -/
+def node.ERR_INVALID_ARG_TYPE_5 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   let message : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :189
   std.basic_string_char_char_traits_allocator.basic_string_1006 message
-  if ((3 : UInt64) == (cast UInt64 (0 : Int32))) then
+  if ((1 : UInt64) == (cast UInt64 (0 : Int32))) then
     let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 message format'
   else
     let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
-    node.SPrintF_76 outside through t2 t3 args args' args'2
+    node.SPrintF_18 outside through t2 t3 args
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through js_code isolate' (Ptr.to 16177 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through js_code isolate' (Ptr.to 3963 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -337,7 +338,7 @@ def node.ERR_INVALID_PACKAGE_CONFIG_2 (outside : Outside) (through : Through) (r
   let t11 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t11
   v8.Local_Value.Local_371 t11
-  outside.v8.v8_Exception_Error t9 t10 t11
+  outside.v8.v8_Exception_TypeError t9 t10 t11
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext t13 isolate'
@@ -360,15 +361,15 @@ def node.ERR_INVALID_PACKAGE_CONFIG_2 (outside : Outside) (through : Through) (r
   std.basic_string_char_char_traits_allocator.end_basic_string message
   return ()
 
-/-- `node::THROW_ERR_INVALID_PACKAGE_CONFIG`, src/node_errors.h:189 -/
-def node.THROW_ERR_INVALID_PACKAGE_CONFIG_2 (outside : Outside) (through : Through) (isolate : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+/-- `node::THROW_ERR_INVALID_ARG_TYPE`, src/node_errors.h:189 -/
+def node.THROW_ERR_INVALID_ARG_TYPE_7 (outside : Outside) (through : Through) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   let t1 : Ptr ← alloc size_of_v8_Local_Value -- :189
   let t2 : Ptr ← alloc size_of_v8_Local_Value
   let t3 : Ptr ← alloc size_of_v8_Local_Object
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t4 format'
-  node.ERR_INVALID_PACKAGE_CONFIG_2 outside through t3 isolate' t4 args args' args'2
+  node.ERR_INVALID_ARG_TYPE_5 outside through t3 isolate' t4 args
   v8.Local_Value.Local_380_2 t2 t3
   outside.v8.v8_Isolate_ThrowException t1 isolate' t2
 
@@ -383,11 +384,11 @@ def node.ERR_INVALID_ARG_TYPE_4 (outside : Outside) (through : Through) (result 
     let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
-    node.SPrintF_39 outside through t2 t3 args
+    node.SPrintF_42 outside through t2 t3 args
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_23 outside through js_code isolate' (Ptr.to 3959 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through js_code isolate' (Ptr.to 3963 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -447,11 +448,11 @@ def node.ERR_INVALID_ARG_VALUE_6 (outside : Outside) (through : Through) (result
     let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
-    node.SPrintF_39 outside through t2 t3 args
+    node.SPrintF_42 outside through t2 t3 args
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_25 outside through js_code isolate' (Ptr.to 2158 0)
+  node.FIXED_ONE_BYTE_STRING_25 outside through js_code isolate' (Ptr.to 2162 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -515,7 +516,7 @@ def node.ERR_INVALID_URL_PATTERN (outside : Outside) (through : Through) (result
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_41 outside through js_code isolate' (Ptr.to 18787 0)
+  node.FIXED_ONE_BYTE_STRING_41 outside through js_code isolate' (Ptr.to 18953 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -587,7 +588,7 @@ def node.ERR_HEAP_PROFILE_NOT_STARTED (outside : Outside) (through : Through) (r
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_32 outside through js_code isolate' (Ptr.to 19092 0)
+  node.FIXED_ONE_BYTE_STRING_32 outside through js_code isolate' (Ptr.to 19258 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -651,7 +652,7 @@ def node.ERR_HEAP_PROFILE_HAVE_BEEN_STARTED (outside : Outside) (through : Throu
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_33 outside through js_code isolate' (Ptr.to 19093 0)
+  node.FIXED_ONE_BYTE_STRING_33 outside through js_code isolate' (Ptr.to 19259 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -715,7 +716,7 @@ def node.ERR_CPU_PROFILE_NOT_STARTED (outside : Outside) (through : Through) (re
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_22 outside through js_code isolate' (Ptr.to 19095 0)
+  node.FIXED_ONE_BYTE_STRING_22 outside through js_code isolate' (Ptr.to 19261 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -779,7 +780,7 @@ def node.ERR_CPU_PROFILE_TOO_MANY (outside : Outside) (through : Through) (resul
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_28 outside through js_code isolate' (Ptr.to 19094 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through js_code isolate' (Ptr.to 19260 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -843,7 +844,7 @@ def node.ERR_WASI_NOT_STARTED (outside : Outside) (through : Through) (result : 
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_23 outside through js_code isolate' (Ptr.to 19304 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through js_code isolate' (Ptr.to 19470 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -887,7 +888,7 @@ def node.THROW_ERR_WASI_NOT_STARTED_2 (outside : Outside) (through : Through) (i
   let t2 : Ptr ← alloc size_of_v8_Local_Value
   let t3 : Ptr ← alloc size_of_v8_Local_Object
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 19303 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 19469 0)
   node.ERR_WASI_NOT_STARTED outside through t3 isolate' t4
   v8.Local_Value.Local_380_2 t2 t3
   outside.v8.v8_Isolate_ThrowException t1 isolate' t2
@@ -913,7 +914,7 @@ def node.ERR_WORKER_INIT_FAILED (outside : Outside) (through : Through) (result 
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_20 outside through js_code isolate' (Ptr.to 20245 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through js_code isolate' (Ptr.to 20410 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -977,7 +978,7 @@ def node.ERR_MISSING_PLATFORM_FOR_WORKER (outside : Outside) (through : Through)
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_29 outside through js_code isolate' (Ptr.to 20278 0)
+  node.FIXED_ONE_BYTE_STRING_29 outside through js_code isolate' (Ptr.to 20443 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
@@ -1021,7 +1022,7 @@ def node.THROW_ERR_MISSING_PLATFORM_FOR_WORKER_2 (outside : Outside) (through : 
   let t2 : Ptr ← alloc size_of_v8_Local_Value
   let t3 : Ptr ← alloc size_of_v8_Local_Object
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 20277 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 20442 0)
   node.ERR_MISSING_PLATFORM_FOR_WORKER outside through t3 isolate' t4
   v8.Local_Value.Local_380_2 t2 t3
   outside.v8.v8_Isolate_ThrowException t1 isolate' t2
@@ -1047,7 +1048,7 @@ def node.ERR_ZLIB_INITIALIZATION_FAILED (outside : Outside) (through : Through) 
     let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_38 outside through js_code isolate' (Ptr.to 20531 0)
+  node.FIXED_ONE_BYTE_STRING_38 outside through js_code isolate' (Ptr.to 20696 0)
   let js_msg : Ptr ← alloc size_of_v8_Local_String
   let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message

@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::GetOrCreateOwnedCertStore`, src/crypto/crypto_tls_certificates.cc:13 -/
 def node.crypto.GetOrCreateOwnedCertStore (outside : Outside) (through : Through) (env : Ptr) (ctx : Ptr) (cache : Ptr) : M Ptr := do
   let mut env' : Ptr := env
@@ -82,23 +84,23 @@ def node.crypto.AddCRL.loop_67 (outside : Outside) (through : Through) (bio : Pt
     let mut cert_store : Ptr := t11
     let t12 : Int32 ← outside.openssl.X509_STORE_add_crl cert_store entry -- :75
     if (!((1 : Int32) == t12)) then
-      let t13 : Bool ← load Bool (Ptr.to 6637 0)
+      let t13 : Bool ← load Bool (Ptr.to 6641 0)
       if !t13 then
-        store ((Ptr.to 6634 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6635 0)
-        store ((Ptr.to 6634 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6636 0)
-        store ((Ptr.to 6634 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6638 0)
-        store (Ptr.to 6637 0) true
-      node.Assert outside through (Ptr.to 6634 0)
+        store ((Ptr.to 6638 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6639 0)
+        store ((Ptr.to 6638 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6640 0)
+        store ((Ptr.to 6638 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6642 0)
+        store (Ptr.to 6641 0) true
+      node.Assert outside through (Ptr.to 6638 0)
       stop (.check "line 75")
     let t14 : Int32 ← outside.openssl.X509_STORE_set_flags cert_store (cast UInt64 ((4 : Int32) ||| (8 : Int32))) -- :76
     if (!((1 : Int32) == t14)) then
-      let t15 : Bool ← load Bool (Ptr.to 6642 0)
+      let t15 : Bool ← load Bool (Ptr.to 6646 0)
       if !t15 then
-        store ((Ptr.to 6639 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6640 0)
-        store ((Ptr.to 6639 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6641 0)
-        store ((Ptr.to 6639 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6638 0)
-        store (Ptr.to 6642 0) true
-      node.Assert outside through (Ptr.to 6639 0)
+        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6644 0)
+        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6645 0)
+        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6642 0)
+        store (Ptr.to 6646 0) true
+      node.Assert outside through (Ptr.to 6643 0)
       stop (.check "line 76")
     let t16 : Bool := true -- :80
     added := t16
@@ -148,24 +150,24 @@ def node.crypto.AddCACertificates.loop_43 (outside : Outside) (through : Through
     let t6 : Ptr ← ncrypto.X509Pointer.get x509
     let t7 : Int32 ← outside.openssl.X509_STORE_add_cert t5 t6
     if (!((1 : Int32) == t7)) then
-      let t8 : Bool ← load Bool (Ptr.to 6646 0)
+      let t8 : Bool ← load Bool (Ptr.to 6650 0)
       if !t8 then
-        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6644 0)
-        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6645 0)
-        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6647 0)
-        store (Ptr.to 6646 0) true
-      node.Assert outside through (Ptr.to 6643 0)
+        store ((Ptr.to 6647 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6648 0)
+        store ((Ptr.to 6647 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6649 0)
+        store ((Ptr.to 6647 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6651 0)
+        store (Ptr.to 6650 0) true
+      node.Assert outside through (Ptr.to 6647 0)
       stop (.check "line 45")
     let t9 : Ptr ← ncrypto.X509Pointer.get x509 -- :48
     let t10 : Int32 ← outside.openssl.SSL_CTX_add_client_CA ctx' t9
     if (!((1 : Int32) == t10)) then
-      let t11 : Bool ← load Bool (Ptr.to 6651 0)
+      let t11 : Bool ← load Bool (Ptr.to 6655 0)
       if !t11 then
-        store ((Ptr.to 6648 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6649 0)
-        store ((Ptr.to 6648 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6650 0)
-        store ((Ptr.to 6648 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6647 0)
-        store (Ptr.to 6651 0) true
-      node.Assert outside through (Ptr.to 6648 0)
+        store ((Ptr.to 6652 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6653 0)
+        store ((Ptr.to 6652 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6654 0)
+        store ((Ptr.to 6652 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6651 0)
+        store (Ptr.to 6655 0) true
+      node.Assert outside through (Ptr.to 6652 0)
       stop (.check "line 48")
     let t12 : UInt64 := count' -- :49
     let t13 : UInt64 := (t12 + (1 : UInt64))

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::clamp`, __algorithm/clamp.h:35 -/
 def std.clamp (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Ptr := do
   return (← Std.Choice.clamp (Less := fun a b => do return Double.lt (← load Double a) (← load Double b)) a0 a1 a2)

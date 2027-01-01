@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::sqlite::SQLitePermissionVFS::AllowsDatabase`, src/node_sqlite_vfs.cc:497 :503 -/
 def sqlite.SQLitePermissionVFS.AllowsDatabase.part_503 (outside : Outside) (through : Through) (this : Ptr) (read_' : Bool) (write_' : Bool) (canonical : Ptr) : M (Option Bool) := do
   let denied : Ptr ← alloc size_of_node_sqlite_SQLitePermissionVFS_AllowsDatabase -- :503

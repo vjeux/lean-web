@@ -23,6 +23,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::timers::BindingData::CreatePerContextProperties`, src/timers.cc:151 -/
 def timers.BindingData.CreatePerContextProperties (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
   let mut priv' : Ptr := priv
@@ -45,7 +47,7 @@ def timers.BindingData.CreatePerContextProperties (outside : Outside) (through :
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Ptr ← node.Realm.isolate realm
-  node.FIXED_ONE_BYTE_STRING_18 outside through t10 t11 (Ptr.to 21930 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t10 t11 (Ptr.to 22094 0)
   v8.Local_Value.Local_380_3 t9 t10
   let t12 : Ptr ← alloc size_of_v8_Local_Value
   let t13 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -62,7 +64,7 @@ def timers.BindingData.CreatePerContextProperties (outside : Outside) (through :
   let t19 : Ptr ← alloc size_of_v8_Local_Value
   let t20 : Ptr ← alloc size_of_v8_Local_String
   let t21 : Ptr ← node.Realm.isolate realm
-  node.FIXED_ONE_BYTE_STRING_13 outside through t20 t21 (Ptr.to 21931 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t20 t21 (Ptr.to 22095 0)
   v8.Local_Value.Local_380_3 t19 t20
   let t22 : Ptr ← alloc size_of_v8_Local_Value
   let t23 : Ptr ← alloc size_of_v8_Local_Int32Array

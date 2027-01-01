@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::NameTrait::GetNameFor`, deps/v8/include/cppgc/internal/name-trait.h:93 -/
 def internal.NameTrait_Wrappable.GetNameFor_93 (through : Through) (result : Ptr) (name_provider : Ptr) (unnamed' : UInt8) : M Unit := do
   let mut name_provider' : Ptr := name_provider

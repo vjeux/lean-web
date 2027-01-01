@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CleanupQueue::CleanupHookCallback::Equal::operator()`, src/cleanup_queue.cc:47 -/
 def CleanupHookCallback.Equal.operatorCall (this : Ptr) (a : Ptr) (b : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr (a +ₚ at_CleanupQueue_CleanupHookCallback_fn) -- :49

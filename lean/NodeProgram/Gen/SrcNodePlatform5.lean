@@ -36,6 +36,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TaskQueue::TaskQueue`, src/node_platform.cc:810 -/
 def node.TaskQueue_TaskQueueEntry.TaskQueue_810 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_TaskQueue_TaskQueueEntry_lock)
@@ -51,7 +53,7 @@ def node.WorkerThreadsTaskRunner.WorkerThreadsTaskRunner_253 (outside : Outside)
   let mut thread_pool_size' : Int32 := thread_pool_size
   let mut debug_log_level' : Int32 := debug_log_level
   node.TaskQueue_TaskQueueEntry.TaskQueue_810 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_pending_worker_tasks)
-  std.unique_ptr.unique_ptr_196_43 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_delayed_task_scheduler)
+  std.unique_ptr.unique_ptr_196_44 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_delayed_task_scheduler)
   std.vector_unique_ptr_allocator.vector_133_14 (this +ₚ at_node_WorkerThreadsTaskRunner_threads)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_running_workers_mutex)
   node.ConditionVariableBase_LibuvMutexTraits.ConditionVariableBase_236 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_worker_exited)
@@ -65,17 +67,17 @@ def node.WorkerThreadsTaskRunner.WorkerThreadsTaskRunner_253 (outside : Outside)
   MutexBase.ScopedLock.ScopedLock_297 outside lock platform_workers_mutex
   let pending_platform_workers : Ptr ← alloc 4 -- :260
   store pending_platform_workers thread_pool_size'
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_132 -- :262
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_137 -- :262
   let t2 : Ptr ← alloc 8
   store t2 (this +ₚ at_node_WorkerThreadsTaskRunner_pending_worker_tasks)
-  std.make_unique_119 outside through t1 t2
+  std.make_unique_123 outside through t1 t2
   let t3 : Ptr ← std.unique_ptr.operatorIs_239_34 outside through (this +ₚ at_node_WorkerThreadsTaskRunner_delayed_task_scheduler) t1
-  std.unique_ptr.end_unique_ptr_183 outside through t1
-  let t4 : Ptr ← alloc size_of_std_unique_ptr_131 -- :264
+  std.unique_ptr.end_unique_ptr_186 outside through t1
+  let t4 : Ptr ← alloc size_of_std_unique_ptr_136 -- :264
   let t5 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_WorkerThreadsTaskRunner_delayed_task_scheduler)
   WorkerThreadsTaskRunner.DelayedTaskScheduler.Start outside through t4 t5
   std.vector_unique_ptr_allocator.push_back_454_8 (this +ₚ at_node_WorkerThreadsTaskRunner_threads) t4
-  std.unique_ptr.end_unique_ptr_182 t4
+  std.unique_ptr.end_unique_ptr_185 t4
   let mut i : Int32 := (0 : Int32) -- :266
   let loop_266 : Int32 ← node.WorkerThreadsTaskRunner.WorkerThreadsTaskRunner_253.loop_266 outside this thread_pool_size' platform_workers_mutex platform_workers_ready pending_platform_workers i -- :266
   i := loop_266
@@ -109,11 +111,11 @@ def TaskQueue.Locked.PopAll.loop_883 (through : Through) (result : Ptr) (this : 
     let t4 : Bool ← std.priority_queue_Item_vector_ItemCompare.empty (t3 +ₚ at_node_TaskQueue_DelayedTask_task_queue)
     if !(!t4) then
       break
-    let t5 : Ptr ← alloc size_of_std_unique_ptr_128 -- :884
+    let t5 : Ptr ← alloc size_of_std_unique_ptr_133 -- :884
     let t6 : Ptr ← load Ptr (this +ₚ at_TaskQueue_Locked_queue)
     node.TaskQueue_DelayedTask.PopTask through t5 t6
     std.vector_unique_ptr_allocator.push_back_454_5 through result t5
-    std.unique_ptr.end_unique_ptr_179 through t5
+    std.unique_ptr.end_unique_ptr_182 through t5
   return ()
 
 /-- `node::TaskQueue::Locked::PopAll`, src/node_platform.cc:880 -/
@@ -162,11 +164,11 @@ def TaskQueue.Locked.PopAll_2.loop_883 (through : Through) (result : Ptr) (this 
     let t4 : Bool ← std.priority_queue_Item_vector_ItemCompare.empty (t3 +ₚ at_node_TaskQueue_TaskQueueEntry_task_queue)
     if !(!t4) then
       break
-    let t5 : Ptr ← alloc size_of_std_unique_ptr_129 -- :884
+    let t5 : Ptr ← alloc size_of_std_unique_ptr_134 -- :884
     let t6 : Ptr ← load Ptr (this +ₚ at_TaskQueue_Locked_queue)
     node.TaskQueue_TaskQueueEntry.PopTask through t5 t6
     std.vector_unique_ptr_allocator.push_back_454_6 through result t5
-    std.unique_ptr.end_unique_ptr_180 through t5
+    std.unique_ptr.end_unique_ptr_183 through t5
   return ()
 
 /-- `node::TaskQueue::Locked::PopAll`, src/node_platform.cc:880 -/
@@ -232,8 +234,8 @@ def node.PerIsolatePlatformData.PerIsolatePlatformData_341 (outside : Outside) (
   node.IsolatePlatformDelegate.IsolatePlatformDelegate_375 this
   v8.TaskRunner.TaskRunner_177 (this +ₚ 8)
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 16)
-  store this (Ptr.code 2883)
-  store (this +ₚ 8) (Ptr.code 2884)
+  store this (Ptr.code 2922)
+  store (this +ₚ 8) (Ptr.code 2923)
   store (this +ₚ at_node_PerIsolatePlatformData_flush_tasks) Ptr.null
   std.vector.vector_133_15 (this +ₚ at_node_PerIsolatePlatformData_shutdown_callbacks)
   std.shared_ptr_Data.shared_ptr_326 (this +ₚ at_node_PerIsolatePlatformData_self_reference)
@@ -249,15 +251,15 @@ def node.PerIsolatePlatformData.PerIsolatePlatformData_341 (outside : Outside) (
   let t2 : Ptr := t1
   store (this +ₚ at_node_PerIsolatePlatformData_flush_tasks) t2
   let t3 : Ptr ← load Ptr (this +ₚ at_node_PerIsolatePlatformData_flush_tasks) -- :345
-  let t4 : Int32 ← uv_async_init outside through loop' t3 (Ptr.code 1621)
+  let t4 : Int32 ← uv_async_init outside through loop' t3 (Ptr.code 1654)
   if (!((0 : Int32) == t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 17150 0)
+    let t5 : Bool ← load Bool (Ptr.to 17316 0)
     if !t5 then
-      store ((Ptr.to 17147 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17148 0)
-      store ((Ptr.to 17147 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17149 0)
-      store ((Ptr.to 17147 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17151 0)
-      store (Ptr.to 17150 0) true
-    node.Assert outside through (Ptr.to 17147 0)
+      store ((Ptr.to 17313 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17314 0)
+      store ((Ptr.to 17313 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17315 0)
+      store ((Ptr.to 17313 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17317 0)
+      store (Ptr.to 17316 0) true
+    node.Assert outside through (Ptr.to 17313 0)
     stop (.check "line 345")
   let t6 : Ptr ← load Ptr (this +ₚ at_node_PerIsolatePlatformData_flush_tasks) -- :346
   let t7 : Ptr := this
@@ -276,7 +278,7 @@ def node.PerIsolatePlatformData.PostDelayedTaskImpl (outside : Outside) (through
     let t5 : Ptr ← alloc 16
     store t5 t4
     store (t5 +ₚ 8) delay_in_seconds'
-    let t6 : Int32 ← outside.c.fprintf t3 (Ptr.to 17141 0) t5
+    let t6 : Int32 ← outside.c.fprintf t3 (Ptr.to 17307 0) t5
     node.unnamed.PrintSourceLocation outside location -- :397
     let t7 : Int32 ← load Int32 (this +ₚ at_node_PerIsolatePlatformData_debug_log_level) -- :398
     if (t7 == node.PlatformDebugLogLevel.kVerbose) then
@@ -292,7 +294,7 @@ def node.PerIsolatePlatformData.PostDelayedTaskImpl (outside : Outside) (through
   if (t13 == Ptr.null) then
     TaskQueue.Locked.end_Locked outside locked
     return ()
-  let delayed : Ptr ← alloc size_of_std_unique_ptr_128 -- :406
+  let delayed : Ptr ← alloc size_of_std_unique_ptr_133 -- :406
   let t14 : Ptr ← alloc size_of_node_DelayedTask
   zero size_of_node_DelayedTask t14
   node.DelayedTask.DelayedTask_97 through t14
@@ -310,13 +312,13 @@ def node.PerIsolatePlatformData.PostDelayedTaskImpl (outside : Outside) (through
   let t22 : Ptr ← std.unique_ptr.operatorMinusMore delayed -- :411
   let t23 : UInt8 := v8.TaskPriority.kUserBlocking
   store (t22 +ₚ at_node_DelayedTask_priority) t23
-  let t24 : Ptr ← alloc size_of_std_unique_ptr_128 -- :412
+  let t24 : Ptr ← alloc size_of_std_unique_ptr_133 -- :412
   std.unique_ptr.unique_ptr_221_26 through t24 delayed
   TaskQueue.Locked.Push outside through locked t24 false
-  std.unique_ptr.end_unique_ptr_179 through t24
+  std.unique_ptr.end_unique_ptr_182 through t24
   let t25 : Ptr ← load Ptr (this +ₚ at_node_PerIsolatePlatformData_flush_tasks) -- :413
   let t26 : Int32 ← uv_async_send outside t25
-  std.unique_ptr.end_unique_ptr_179 through delayed
+  std.unique_ptr.end_unique_ptr_182 through delayed
   TaskQueue.Locked.end_Locked outside locked
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::TakeTimerTask`, src/node_platform.cc:228 -/
@@ -332,7 +334,7 @@ def WorkerThreadsTaskRunner.DelayedTaskScheduler.TakeTimerTask (outside : Outsid
   let t6 : Ptr ← alloc size_of_node_WorkerThreadsTaskRunner_DelayedTaskScheduler_TakeTimerTask
   let t7 : Ptr ← DelayedTaskScheduler.TakeTimerTask.operator_void_CallStarCalluv_handle_s_Star t6
   uv_close outside through t5 t7
-  let t8 : UInt64 ← std.unordered_set.erase_794_9 (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_timers) at_timer -- :235
+  let t8 : UInt64 ← std.unordered_set.erase_794_10 (this +ₚ at_WorkerThreadsTaskRunner_DelayedTaskScheduler_timers) at_timer -- :235
   return () -- :236
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run`, src/node_platform.cc:181 :185 -/
@@ -344,10 +346,10 @@ def DelayedTaskScheduler.StopTask.Run.loop_185 (outside : Outside) (through : Th
     let t7 : Ptr ← std.wrap_iter.operatorStar begin2'
     let t8 : Ptr ← load Ptr t7
     let mut timer' : Ptr := t8
-    let t9 : Ptr ← alloc size_of_std_unique_ptr_129 -- :186
+    let t9 : Ptr ← alloc size_of_std_unique_ptr_134 -- :186
     let t10 : Ptr ← load Ptr (this +ₚ at_DelayedTaskScheduler_StopTask_scheduler)
     WorkerThreadsTaskRunner.DelayedTaskScheduler.TakeTimerTask outside through t9 t10 timer'
-    std.unique_ptr.end_unique_ptr_180 through t9
+    std.unique_ptr.end_unique_ptr_183 through t9
     let t11 : Ptr ← std.wrap_iter.operatorPlusPlus_64_5 begin2'
   return ()
 

@@ -10,20 +10,22 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::GetAbortHandler`, src/node_errors.cc:421 -/
 def node.GetAbortHandler : M Ptr := do
-  let t1 : Ptr ← load Ptr (Ptr.to 12594 0) -- :422
+  let t1 : Ptr ← load Ptr (Ptr.to 12767 0) -- :422
   return t1
 
 /-- `node::errors::TriggerUncaughtException::UncaughtExceptionGuard::UncaughtExceptionGuard`, src/node_errors.cc:1327 -/
 def TriggerUncaughtException.UncaughtExceptionGuard.UncaughtExceptionGuard_1327 (this : Ptr) : M Unit := do
   let t1 : Bool := true -- :1327
-  store (Ptr.to 12593 0) t1
+  store (Ptr.to 12766 0) t1
 
 /-- `node::errors::TriggerUncaughtException::UncaughtExceptionGuard::~UncaughtExceptionGuard`, src/node_errors.cc:1328 -/
 def TriggerUncaughtException.UncaughtExceptionGuard.end_UncaughtExceptionGuard (this : Ptr) : M Unit := do
   let t1 : Bool := false -- :1328
-  store (Ptr.to 12593 0) t1
+  store (Ptr.to 12766 0) t1
 
 /-- `node::errors::errno_string`, src/node_errors.cc:752 :756 -/
 def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Ptr × Bool) := do
@@ -60,7 +62,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (74 : Int32) then
       on := true
-      back := some (Ptr.to 11709 0) -- :792
+      back := some (Ptr.to 11882 0) -- :792
       break
     if on || t1 == (16 : Int32) then
       on := true
@@ -72,7 +74,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (10 : Int32) then
       on := true
-      back := some (Ptr.to 11710 0) -- :804
+      back := some (Ptr.to 11883 0) -- :804
       break
     if on || t1 == (103 : Int32) then
       on := true
@@ -88,7 +90,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (35 : Int32) then
       on := true
-      back := some (Ptr.to 11711 0) -- :820
+      back := some (Ptr.to 11884 0) -- :820
       break
     if on || t1 == (89 : Int32) then
       on := true
@@ -96,11 +98,11 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (33 : Int32) then
       on := true
-      back := some (Ptr.to 11712 0) -- :828
+      back := some (Ptr.to 11885 0) -- :828
       break
     if on || t1 == (122 : Int32) then
       on := true
-      back := some (Ptr.to 11713 0) -- :832
+      back := some (Ptr.to 11886 0) -- :832
       break
     if on || t1 == (17 : Int32) then
       on := true
@@ -120,7 +122,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (43 : Int32) then
       on := true
-      back := some (Ptr.to 11714 0) -- :852
+      back := some (Ptr.to 11887 0) -- :852
       break
     if on || t1 == (84 : Int32) then
       on := true
@@ -128,7 +130,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (115 : Int32) then
       on := true
-      back := some (Ptr.to 11715 0) -- :860
+      back := some (Ptr.to 11888 0) -- :860
       break
     if on || t1 == (4 : Int32) then
       on := true
@@ -168,7 +170,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (72 : Int32) then
       on := true
-      back := some (Ptr.to 11716 0) -- :900
+      back := some (Ptr.to 11889 0) -- :900
       break
     if on || t1 == (36 : Int32) then
       on := true
@@ -180,7 +182,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (102 : Int32) then
       on := true
-      back := some (Ptr.to 11717 0) -- :912
+      back := some (Ptr.to 11890 0) -- :912
       break
     if on || t1 == (101 : Int32) then
       on := true
@@ -212,11 +214,11 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (67 : Int32) then
       on := true
-      back := some (Ptr.to 11719 0) -- :944
+      back := some (Ptr.to 11892 0) -- :944
       break
     if on || t1 == (37 : Int32) then
       on := true
-      back := some (Ptr.to 11718 0) -- :949
+      back := some (Ptr.to 11891 0) -- :949
       break
     if on || t1 == (12 : Int32) then
       on := true
@@ -224,7 +226,7 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (42 : Int32) then
       on := true
-      back := some (Ptr.to 11720 0) -- :958
+      back := some (Ptr.to 11893 0) -- :958
       break
     if on || t1 == (92 : Int32) then
       on := true
@@ -236,11 +238,11 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (63 : Int32) then
       on := true
-      back := some (Ptr.to 11721 0) -- :970
+      back := some (Ptr.to 11894 0) -- :970
       break
     if on || t1 == (60 : Int32) then
       on := true
-      back := some (Ptr.to 11722 0) -- :974
+      back := some (Ptr.to 11895 0) -- :974
       break
     if on || t1 == (38 : Int32) then
       on := true
@@ -316,11 +318,11 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
       break
     if on || t1 == (116 : Int32) then
       on := true
-      back := some (Ptr.to 11724 0) -- :1056
+      back := some (Ptr.to 11897 0) -- :1056
       break
     if on || t1 == (62 : Int32) then
       on := true
-      back := some (Ptr.to 11725 0) -- :1060
+      back := some (Ptr.to 11898 0) -- :1060
       break
     if on || t1 == (110 : Int32) then
       on := true

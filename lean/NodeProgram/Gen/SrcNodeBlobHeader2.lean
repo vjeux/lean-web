@@ -15,10 +15,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BlobBindingData::StoredDataObject::StoredDataObject`, src/node_blob.h:130 -/
 def BlobBindingData.StoredDataObject.StoredDataObject_130 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2749)
+  store this (Ptr.code 2788)
   node.BaseObjectPtrImpl_Blob_0.BaseObjectPtrImpl_214 outside through (this +ₚ at_BlobBindingData_StoredDataObject_blob) (unnamed' +ₚ at_BlobBindingData_StoredDataObject_blob)
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_BlobBindingData_StoredDataObject_length)
   store (this +ₚ at_BlobBindingData_StoredDataObject_length) t1
@@ -26,7 +28,7 @@ def BlobBindingData.StoredDataObject.StoredDataObject_130 (outside : Outside) (t
 
 /-- `node::BlobBindingData::StoredDataObject::~StoredDataObject`, src/node_blob.h:130 -/
 def BlobBindingData.StoredDataObject.end_StoredDataObject (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2749)
+  store this (Ptr.code 2788)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_BlobBindingData_StoredDataObject_type) -- :130
   node.BaseObjectPtrImpl_Blob_0.end_BaseObjectPtrImpl outside through (this +ₚ at_BlobBindingData_StoredDataObject_blob)
   node.MemoryRetainer.end_MemoryRetainer this
@@ -44,18 +46,18 @@ def BlobBindingData.StoredDataObject.operatorIs_130 (outside : Outside) (through
 /-- `node::Blob::BlobTransferData::BlobTransferData`, src/node_blob.h:60 -/
 def Blob.BlobTransferData.BlobTransferData_60 (this : Ptr) (data_queue : Ptr) : M Unit := do
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2752)
+  store this (Ptr.code 2791)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_Blob_BlobTransferData_data_queue) data_queue
 
 /-- `node::Blob::~Blob`, src/node_blob.h:24 -/
 def node.Blob.end_Blob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2751)
+  store this (Ptr.code 2790)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_Blob_data_queue) -- :24
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::Blob::BlobTransferData::~BlobTransferData`, src/node_blob.h:58 -/
 def Blob.BlobTransferData.end_BlobTransferData (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2752)
+  store this (Ptr.code 2791)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Blob_BlobTransferData_data_queue) -- :58
   worker.TransferData.end_TransferData this
 

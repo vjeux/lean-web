@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs_dir::DirHandle::dir`, src/node_dir.h:22 -/
 def fs_dir.DirHandle.dir (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_fs_dir_DirHandle_dir) -- :22
@@ -21,6 +23,6 @@ def fs_dir.DirHandle.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::fs_dir::DirHandle::MemoryInfoName`, src/node_dir.h:25 -/
 def fs_dir.DirHandle.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12332 0) -- :25
+  return (Ptr.to 12505 0) -- :25
 
 end NodeProgram.Gen

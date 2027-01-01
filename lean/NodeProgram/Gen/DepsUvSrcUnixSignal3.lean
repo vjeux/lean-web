@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__signal_loop_once_init`, deps/uv/src/unix/signal.c:260 -/
 def uv__signal_loop_once_init (outside : Outside) (through : Through) (loop : Ptr) : M Int32 := do
   let mut loop' : Ptr := loop

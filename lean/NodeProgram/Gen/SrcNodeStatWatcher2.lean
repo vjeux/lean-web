@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StatWatcher::CreatePerIsolateProperties`, src/node_stat_watcher.cc:48 -/
 def node.StatWatcher.CreatePerIsolateProperties (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
@@ -28,7 +30,7 @@ def node.StatWatcher.CreatePerIsolateProperties (outside : Outside) (through : T
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 1897) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 1930) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :53
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -41,15 +43,15 @@ def node.StatWatcher.CreatePerIsolateProperties (outside : Outside) (through : T
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :56
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6235 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 1898)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6239 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 1931)
   let t10 : Ptr ← alloc size_of_v8_Local_Template -- :58
   let t11 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t11 target
   v8.Local_Template.Local_380 t10 t11
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t12 t'
-  node.SetConstructorFunction_2 outside isolate t10 (Ptr.to 18470 0) t12 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_2 outside isolate t10 (Ptr.to 18636 0) t12 node.SetConstructorFunctionFlag.SET_CLASS_NAME
 
 /-- `node::StatWatcher::Start`, src/node_stat_watcher.cc:106 :120 -/
 def node.StatWatcher.Start.from_120 (outside : Outside) (through : Through) (args : Ptr) (wrap : Ptr) (path' : Ptr) : M Unit := do
@@ -58,13 +60,13 @@ def node.StatWatcher.Start.from_120 (outside : Outside) (through : Through) (arg
   let t25 : Ptr ← v8.Local_Value.operatorMinusMore t24
   let t26 : Bool ← outside.v8.v8_Value_IsUint32 t25
   if (!t26) then
-    let t27 : Bool ← load Bool (Ptr.to 18460 0)
+    let t27 : Bool ← load Bool (Ptr.to 18626 0)
     if !t27 then
-      store ((Ptr.to 18458 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18459 0)
-      store ((Ptr.to 18458 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
-      store ((Ptr.to 18458 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18450 0)
-      store (Ptr.to 18460 0) true
-    node.Assert outside through (Ptr.to 18458 0)
+      store ((Ptr.to 18624 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18625 0)
+      store ((Ptr.to 18624 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
+      store ((Ptr.to 18624 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18616 0)
+      store (Ptr.to 18626 0) true
+    node.Assert outside through (Ptr.to 18624 0)
     stop (.check "line 120")
   let t28 : Ptr ← alloc size_of_v8_Local_Uint32 -- :121
   let t29 : Ptr ← alloc size_of_v8_Local_Value
@@ -75,7 +77,7 @@ def node.StatWatcher.Start.from_120 (outside : Outside) (through : Through) (arg
   let mut interval : UInt32 := t31
   let t32 : Ptr ← load Ptr wrap -- :125
   let t33 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path'
-  let t34 : Int32 ← uv_fs_poll_start outside through (t32 +ₚ at_node_StatWatcher_watcher) (Ptr.code 1896) t33 interval
+  let t34 : Int32 ← uv_fs_poll_start outside through (t32 +ₚ at_node_StatWatcher_watcher) (Ptr.code 1929) t33 interval
   let mut err : Int32 := t34
   if (err != (0 : Int32)) then -- :126
     let t35 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :127

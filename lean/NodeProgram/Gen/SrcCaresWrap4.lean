@@ -35,6 +35,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::cares_wrap::TxtTraits::Send`, src/cares_wrap.cc:1082 -/
 def cares_wrap.TxtTraits.Send (outside : Outside) (through : Through) (wrap : Ptr) (name : Ptr) : M Int32 := do
   let mut wrap' : Ptr := wrap
@@ -158,22 +160,22 @@ def cares_wrap.ReverseTraits.Send (outside : Outside) (through : Through) (wrap 
       family := t10
     else
       return k.UV_EINVAL -- :1755
-  let t11 : Bool ← load Bool (Ptr.to 2072 0) -- :1758
+  let t11 : Bool ← load Bool (Ptr.to 2076 0) -- :1758
   if !t11 then
-    std.atomic_long.atomic_241 (Ptr.to 2071 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2072 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2075 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2076 0) true
   let mut trace_event_unique_category_group_enabled1761 : Ptr := (default : Ptr)
   let t12 : UInt32 ← std.memory_order_seq_cst_6
-  let t13 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2071 0) t12
+  let t13 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2075 0) t12
   let t14 : Ptr := (pointerOf (cast UInt64 t13))
   trace_event_unique_category_group_enabled1761 := t14
   if (!(trace_event_unique_category_group_enabled1761 != Ptr.null)) then
-    let t15 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
+    let t15 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1858 0)
     let t16 : Ptr := t15
     trace_event_unique_category_group_enabled1761 := t16
     let t17 : UInt64 ← numberOf trace_event_unique_category_group_enabled1761
     let t18 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2071 0) (cast Int64 t17) t18
+    std.atomic_base_long_0.store__57 (Ptr.to 2075 0) (cast Int64 t17) t18
   let t19 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1761
   if (isTrue ((cast Int32 t19) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -187,7 +189,7 @@ def cares_wrap.ReverseTraits.Send (outside : Outside) (through : Through) (wrap 
     let t24 : UInt32 ← load UInt32 trace_event_flags
     let t25 : Ptr ← alloc size_of_node_tracing_TraceStringWithCopy
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t25 name'
-    let t27 : UInt64 ← node.tracing.AddTraceEvent_7 through (98 : Int8) trace_event_unique_category_group_enabled1761 (Ptr.to 2073 0) t21 t22 t23 t24 (Ptr.to 2074 0) t25 (Ptr.to 1948 0) (if (family == (2 : Int32)) then (Ptr.to 1949 0) else (Ptr.to 1950 0))
+    let t27 : UInt64 ← node.tracing.AddTraceEvent_7 through (98 : Int8) trace_event_unique_category_group_enabled1761 (Ptr.to 2077 0) t21 t22 t23 t24 (Ptr.to 2078 0) t25 (Ptr.to 1952 0) (if (family == (2 : Int32)) then (Ptr.to 1953 0) else (Ptr.to 1954 0))
   let t28 : Ptr ← cares_wrap.QueryWrap_ReverseTraits.channel wrap' -- :1763
   let t29 : Ptr ← node.BaseObjectPtrImpl_ChannelWrap_0.operatorMinusMore t28
   let t30 : Ptr ← cares_wrap.ChannelWrap.cares_channel t29

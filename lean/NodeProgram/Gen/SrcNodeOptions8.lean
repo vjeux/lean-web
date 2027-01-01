@@ -18,139 +18,141 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser`, src/node_options.cc:691 :923 -/
 def options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691.from_923 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t130 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :923
   let t131 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_74 t130
   let t132 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t133 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_74 t132
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16479 0) (Ptr.to 16480 0) t131 t133 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16645 0) (Ptr.to 16646 0) t131 t133 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t134 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :929
   let t135 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_73 t134
   let t136 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t137 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_73 t136
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16481 0) (Ptr.to 16482 0) t135 t137 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16647 0) (Ptr.to 16648 0) t135 t137 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t138 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :935
   let t139 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_72 t138
   let t140 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t141 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_72 t140
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16483 0) (Ptr.to 16484 0) t139 t141 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16649 0) (Ptr.to 16650 0) t139 t141 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t142 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :941
   let t143 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_71 t142
   let t144 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t145 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_71 t144
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16485 0) (Ptr.to 16486 0) t143 t145 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16651 0) (Ptr.to 16652 0) t143 t145 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
   let t146 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :946
   let t147 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_70 t146
   let t148 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t149 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_70 t148
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16487 0) (Ptr.to 16488 0) t147 t149 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16653 0) (Ptr.to 16654 0) t147 t149 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t150 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :952
   let t151 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_69 t150
   let t152 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t153 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_69 t152
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16489 0) (Ptr.to 16490 0) t151 t153 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16655 0) (Ptr.to 16656 0) t151 t153 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t154 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :956
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16491 0) (Ptr.to 214 0) t154 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16657 0) (Ptr.to 214 0) t154 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t155 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :957
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16492 0) (Ptr.to 214 0) t155 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16658 0) (Ptr.to 214 0) t155 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t156 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :958
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16493 0) (Ptr.to 214 0) t156 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16659 0) (Ptr.to 214 0) t156 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t157 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :960
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_150 through this (Ptr.to 16494 0) (Ptr.to 16495 0) t157 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_150 through this (Ptr.to 16660 0) (Ptr.to 16661 0) t157 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t158 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :961
   let t159 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_68 t158
   let t160 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t161 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_68 t160
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16496 0) (Ptr.to 16497 0) t159 t161 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16662 0) (Ptr.to 16663 0) t159 t161 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
   let t162 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :966
   let t163 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_67 t162
   let t164 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t165 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_67 t164
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16498 0) (Ptr.to 214 0) t163 t165 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16664 0) (Ptr.to 214 0) t163 t165 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t166 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :967
   let t167 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_66 t166
   let t168 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t169 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_66 t168
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16499 0) (Ptr.to 16500 0) t167 t169 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16501 0) (Ptr.to 16502 0) (104 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :971
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_70 through this (Ptr.to 16503 0) (Ptr.to 16504 0) (1256 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :975
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16665 0) (Ptr.to 16666 0) t167 t169 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16667 0) (Ptr.to 16668 0) (104 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :971
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_70 through this (Ptr.to 16669 0) (Ptr.to 16670 0) (1256 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :975
   let t170 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :981
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16505 0) (Ptr.to 214 0) t170 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16671 0) (Ptr.to 214 0) t170 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t171 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :982
   let t172 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_65 t171
   let t173 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t174 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_65 t173
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16506 0) (Ptr.to 16507 0) t172 t174 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16672 0) (Ptr.to 16673 0) t172 t174 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let from_986 : Unit ← options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691.from_986 outside through this -- :986
   return from_986
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser`, src/node_options.cc:691 :842 -/
 def options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691.from_842 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16445 0) (Ptr.to 16443 0) -- :842
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16446 0) (Ptr.to 16447 0) (40 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :843
+  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16611 0) (Ptr.to 16609 0) -- :842
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16612 0) (Ptr.to 16613 0) (40 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :843
   let t86 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :847
   let t87 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_84 t86
   let t88 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t89 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_84 t88
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16448 0) (Ptr.to 16449 0) t87 t89 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16614 0) (Ptr.to 16615 0) t87 t89 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
   let t90 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :852
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16450 0) (Ptr.to 214 0) t90 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16616 0) (Ptr.to 214 0) t90 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t91 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :853
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16451 0) (Ptr.to 214 0) t91 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16452 0) (Ptr.to 16453 0) (1136 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :854
-  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16454 0) (Ptr.to 16452 0) -- :858
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16617 0) (Ptr.to 214 0) t91 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16618 0) (Ptr.to 16619 0) (1136 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :854
+  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16620 0) (Ptr.to 16618 0) -- :858
   let t92 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :859
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16455 0) (Ptr.to 214 0) t92 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16621 0) (Ptr.to 214 0) t92 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t93 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :860
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16456 0) (Ptr.to 214 0) t93 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16622 0) (Ptr.to 214 0) t93 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t94 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :861
   let t95 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_83 t94
   let t96 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t97 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_83 t96
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16457 0) (Ptr.to 16458 0) t95 t97 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16623 0) (Ptr.to 16624 0) t95 t97 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t98 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :866
   let t99 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_82 t98
   let t100 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t101 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_82 t100
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16459 0) (Ptr.to 16460 0) t99 t101 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16625 0) (Ptr.to 16626 0) t99 t101 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t102 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :870
   let t103 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_81 t102
   let t104 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t105 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_81 t104
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16461 0) (Ptr.to 16462 0) t103 t105 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16627 0) (Ptr.to 16628 0) t103 t105 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t106 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :876
   let t107 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_80 t106
   let t108 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t109 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_80 t108
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16463 0) (Ptr.to 16464 0) t107 t109 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16465 0) (Ptr.to 16466 0) (800 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kPermissionNamespace -- :881
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16467 0) (Ptr.to 16468 0) (824 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kPermissionNamespace -- :886
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16629 0) (Ptr.to 16630 0) t107 t109 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16631 0) (Ptr.to 16632 0) (800 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kPermissionNamespace -- :881
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16633 0) (Ptr.to 16634 0) (824 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kPermissionNamespace -- :886
   let t110 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :891
   let t111 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_79 t110
   let t112 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t113 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_79 t112
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16469 0) (Ptr.to 16470 0) t111 t113 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16635 0) (Ptr.to 16636 0) t111 t113 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t114 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :897
   let t115 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_78 t114
   let t116 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t117 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_78 t116
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16471 0) (Ptr.to 16472 0) t115 t117 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16637 0) (Ptr.to 16638 0) t115 t117 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t118 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :903
   let t119 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_77 t118
   let t120 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t121 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_77 t120
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16473 0) (Ptr.to 16474 0) t119 t121 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16639 0) (Ptr.to 16640 0) t119 t121 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t122 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :910
   let t123 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_76 t122
   let t124 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t125 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_76 t124
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16475 0) (Ptr.to 16476 0) t123 t125 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16641 0) (Ptr.to 16642 0) t123 t125 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let t126 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :917
   let t127 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_75 t126
   let t128 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t129 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_75 t128
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16477 0) (Ptr.to 16478 0) t127 t129 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16643 0) (Ptr.to 16644 0) t127 t129 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kPermissionNamespace
   let from_923 : Unit ← options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691.from_923 outside through this -- :923
   return from_923
 
@@ -160,236 +162,236 @@ def options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691.from_76
   let t43 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_94 t42
   let t44 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t45 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_94 t44
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16422 0) (Ptr.to 16423 0) t43 t45 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16588 0) (Ptr.to 16589 0) t43 t45 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t46 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :773
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16424 0) (Ptr.to 214 0) t46 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16590 0) (Ptr.to 214 0) t46 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t47 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :775
   let t48 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_93 t47
   let t49 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t50 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_93 t49
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16425 0) (Ptr.to 16426 0) t48 t50 node.kAllowedInEnvvar (isTrue (1 : Int32)) options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16591 0) (Ptr.to 16592 0) t48 t50 node.kAllowedInEnvvar (isTrue (1 : Int32)) options_parser.OptionNamespaces.kNoNamespace
   let t51 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :781
   let t52 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_92 t51
   let t53 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t54 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_92 t53
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16427 0) (Ptr.to 16428 0) t52 t54 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16593 0) (Ptr.to 16594 0) t52 t54 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t55 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :786
   let t56 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_91 t55
   let t57 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t58 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_91 t57
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16429 0) (Ptr.to 16430 0) t56 t58 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16595 0) (Ptr.to 16596 0) t56 t58 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
   let t59 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :791
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16431 0) (Ptr.to 214 0) t59 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16597 0) (Ptr.to 214 0) t59 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t60 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :792
   let t61 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_90 t60
   let t62 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t63 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_90 t62
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16432 0) (Ptr.to 16433 0) t61 t63 node.kAllowedInEnvvar (isTrue (1 : Int32)) options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16598 0) (Ptr.to 16599 0) t61 t63 node.kAllowedInEnvvar (isTrue (1 : Int32)) options_parser.OptionNamespaces.kNoNamespace
   let t64 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :797
   let t65 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_89 t64
   let t66 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t67 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_89 t66
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16434 0) (Ptr.to 16435 0) t65 t67 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16600 0) (Ptr.to 16601 0) t65 t67 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t68 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :801
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16436 0) (Ptr.to 214 0) t68 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16602 0) (Ptr.to 214 0) t68 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t69 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :810
   let t70 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_88 t69
   let t71 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t72 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_88 t71
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16437 0) (Ptr.to 16438 0) t70 t72 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 10388 0) (Ptr.to 16439 0) (616 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :819
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16603 0) (Ptr.to 16604 0) t70 t72 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 10565 0) (Ptr.to 16605 0) (616 : Int64) node.kDisallowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :819
   let t73 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :825
   let t74 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_87 t73
   let t75 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t76 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_87 t75
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16440 0) (Ptr.to 214 0) t74 t76 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.Implies outside through this (Ptr.to 10388 0) (Ptr.to 16440 0) -- :826
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16606 0) (Ptr.to 214 0) t74 t76 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.Implies outside through this (Ptr.to 10565 0) (Ptr.to 16606 0) -- :826
   let t77 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :827
   let t78 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_86 t77
   let t79 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t80 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_86 t79
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16441 0) (Ptr.to 214 0) t78 t80 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16607 0) (Ptr.to 214 0) t78 t80 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t81 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :828
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16442 0) (Ptr.to 214 0) t81 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16608 0) (Ptr.to 214 0) t81 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t82 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :837
   let t83 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_85 t82
   let t84 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t85 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_85 t84
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16443 0) (Ptr.to 16444 0) t83 t85 node.kAllowedInEnvvar (isTrue (1 : Int32)) options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16609 0) (Ptr.to 16610 0) t83 t85 node.kAllowedInEnvvar (isTrue (1 : Int32)) options_parser.OptionNamespaces.kNoNamespace
   let from_842 : Unit ← options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691.from_842 outside through this -- :842
   return from_842
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser`, src/node_options.cc:691 -/
 def options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   options_parser.OptionsParser_EnvironmentOptions.OptionsParser_552 this
-  store this (Ptr.code 2867)
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16391 0) (Ptr.to 16392 0) (776 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :692
-  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16393 0) (Ptr.to 16391 0) -- :696
+  store this (Ptr.code 2906)
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_102 through this (Ptr.to 16557 0) (Ptr.to 16558 0) (776 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :692
+  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16559 0) (Ptr.to 16557 0) -- :696
   let t1 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :697
   let t2 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_104 t1
   let t3 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t4 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_104 t3
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16394 0) (Ptr.to 16395 0) t2 t4 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16560 0) (Ptr.to 16561 0) t2 t4 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
   let t5 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :703
   let t6 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_103 t5
   let t7 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t8 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_103 t7
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16396 0) (Ptr.to 16397 0) t6 t8 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16562 0) (Ptr.to 16563 0) t6 t8 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t9 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :710
   let t10 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_102 t9
   let t11 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t12 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_102 t11
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16398 0) (Ptr.to 16399 0) t10 t12 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16564 0) (Ptr.to 16565 0) t10 t12 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
   let t13 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :715
   let t14 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_101 t13
   let t15 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t16 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_101 t15
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16400 0) (Ptr.to 16401 0) t14 t16 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.Implies outside through this (Ptr.to 16400 0) (Ptr.to 16398 0) -- :720
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16402 0) (Ptr.to 16403 0) (168 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :721
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16566 0) (Ptr.to 16567 0) t14 t16 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.Implies outside through this (Ptr.to 16566 0) (Ptr.to 16564 0) -- :720
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16568 0) (Ptr.to 16569 0) (168 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :721
   let t17 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :726
   let t18 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_100 t17
   let t19 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t20 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_100 t19
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16404 0) (Ptr.to 16405 0) t18 t20 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16406 0) (Ptr.to 16407 0) (8 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :731
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16570 0) (Ptr.to 16571 0) t18 t20 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_86 through this (Ptr.to 16572 0) (Ptr.to 16573 0) (8 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :731
   let t21 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :739
   let t22 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_99 t21
   let t23 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t24 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_99 t23
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16408 0) (Ptr.to 16409 0) t22 t24 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_52 through this (Ptr.to 16410 0) (Ptr.to 16411 0) (1264 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace false -- :744
-  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16412 0) (Ptr.to 16408 0) -- :749
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16574 0) (Ptr.to 16575 0) t22 t24 node.kAllowedInEnvvar true options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_52 through this (Ptr.to 16576 0) (Ptr.to 16577 0) (1264 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace false -- :744
+  options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 this (Ptr.to 16578 0) (Ptr.to 16574 0) -- :749
   let t25 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :751
   let t26 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_98 t25
   let t27 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t28 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_98 t27
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16413 0) (Ptr.to 16414 0) t26 t28 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16579 0) (Ptr.to 16580 0) t26 t28 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t29 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :755
   let t30 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_97 t29
   let t31 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t32 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_97 t31
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16415 0) (Ptr.to 16416 0) t30 t32 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16581 0) (Ptr.to 16582 0) t30 t32 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t33 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :759
   let t34 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_96 t33
   let t35 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t36 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_96 t35
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16417 0) (Ptr.to 16418 0) t34 t36 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16583 0) (Ptr.to 16584 0) t34 t36 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t37 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser -- :763
   let t38 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_95 t37
   let t39 : Ptr ← alloc size_of_node_options_parser_EnvironmentOptionsParser_EnvironmentOptionsParser
   let t40 : Ptr ← EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_95 t39
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16419 0) (Ptr.to 16420 0) t38 t40 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_34 through this (Ptr.to 16585 0) (Ptr.to 16586 0) t38 t40 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t41 : Ptr ← alloc size_of_node_options_parser_OptionsParser_NoOp -- :767
-  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16421 0) (Ptr.to 214 0) t41 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_EnvironmentOptions.AddOption_135 through this (Ptr.to 16587 0) (Ptr.to 214 0) t41 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let from_768 : Unit ← options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691.from_768 outside through this -- :768
   return from_768
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser`, src/node_options.cc:647 -/
 def options_parser.DebugOptionsParser.DebugOptionsParser_647 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   options_parser.OptionsParser_DebugOptions.OptionsParser_552 this
-  store this (Ptr.code 2868)
-  options_parser.OptionsParser_DebugOptions.AddOption_119 through this (Ptr.to 16727 0) (Ptr.to 16728 0) (48 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :648
-  options_parser.OptionsParser_DebugOptions.AddAlias_165 this (Ptr.to 16729 0) (Ptr.to 16727 0) -- :652
+  store this (Ptr.code 2907)
+  options_parser.OptionsParser_DebugOptions.AddOption_119 through this (Ptr.to 16893 0) (Ptr.to 16894 0) (48 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :648
+  options_parser.OptionsParser_DebugOptions.AddAlias_165 this (Ptr.to 16895 0) (Ptr.to 16893 0) -- :652
   let t1 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser -- :654
   let t2 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_6 t1
   let t3 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser
   let t4 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_6 t3
-  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16730 0) (Ptr.to 16731 0) t2 t4 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16896 0) (Ptr.to 16897 0) t2 t4 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t5 : Ptr ← alloc size_of_std_initializer_list_string -- :658
   let t6 : Ptr ← alloc (2 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t6 (Ptr.to 16727 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t6 +ₚ 32) (Ptr.to 16730 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t6 (Ptr.to 16893 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t6 +ₚ 32) (Ptr.to 16896 0)
   store t5 t6
   store (t5 +ₚ 8) (2 : UInt64)
-  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16732 0) t5
+  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16898 0) t5
   std.basic_string_char_char_traits_allocator.end_basic_string (t6 +ₚ 32)
   std.basic_string_char_char_traits_allocator.end_basic_string t6
   let t7 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser -- :660
   let t8 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_5 t7
   let t9 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser
   let t10 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_5 t9
-  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16733 0) (Ptr.to 214 0) t8 t10 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_DebugOptions.AddAlias_165 this (Ptr.to 16734 0) (Ptr.to 16733 0) -- :661
+  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16899 0) (Ptr.to 214 0) t8 t10 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_DebugOptions.AddAlias_165 this (Ptr.to 16900 0) (Ptr.to 16899 0) -- :661
   let t11 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser -- :662
   let t12 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_4 t11
   let t13 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser
   let t14 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_4 t13
-  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16735 0) (Ptr.to 214 0) t12 t14 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_DebugOptions.AddAlias_165 this (Ptr.to 16736 0) (Ptr.to 16735 0) -- :663
+  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16901 0) (Ptr.to 214 0) t12 t14 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_DebugOptions.AddAlias_165 this (Ptr.to 16902 0) (Ptr.to 16901 0) -- :663
   let t15 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser -- :665
   let t16 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_3 t15
   let t17 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser
   let t18 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_3 t17
-  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16737 0) (Ptr.to 16738 0) t16 t18 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_DebugOptions.Implies outside through this (Ptr.to 16737 0) (Ptr.to 16730 0) -- :669
+  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16903 0) (Ptr.to 16904 0) t16 t18 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_DebugOptions.Implies outside through this (Ptr.to 16903 0) (Ptr.to 16896 0) -- :669
   let t19 : Ptr ← alloc size_of_std_initializer_list_string -- :670
   let t20 : Ptr ← alloc (2 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 16727 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t20 +ₚ 32) (Ptr.to 16737 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 16893 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t20 +ₚ 32) (Ptr.to 16903 0)
   store t19 t20
   store (t19 +ₚ 8) (2 : UInt64)
-  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16739 0) t19
+  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16905 0) t19
   std.basic_string_char_char_traits_allocator.end_basic_string (t20 +ₚ 32)
   std.basic_string_char_char_traits_allocator.end_basic_string t20
   let t21 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser -- :672
   let t22 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_2 t21
   let t23 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser
   let t24 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_2 t23
-  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16740 0) (Ptr.to 214 0) t22 t24 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_DebugOptions.Implies outside through this (Ptr.to 16740 0) (Ptr.to 16730 0) -- :673
+  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16906 0) (Ptr.to 214 0) t22 t24 node.kDisallowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_DebugOptions.Implies outside through this (Ptr.to 16906 0) (Ptr.to 16896 0) -- :673
   let t25 : Ptr ← alloc size_of_std_initializer_list_string -- :674
   let t26 : Ptr ← alloc (2 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t26 (Ptr.to 16727 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t26 +ₚ 32) (Ptr.to 16740 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t26 (Ptr.to 16893 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t26 +ₚ 32) (Ptr.to 16906 0)
   store t25 t26
   store (t25 +ₚ 8) (2 : UInt64)
-  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16741 0) t25
+  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16907 0) t25
   std.basic_string_char_char_traits_allocator.end_basic_string (t26 +ₚ 32)
   std.basic_string_char_char_traits_allocator.end_basic_string t26
   let t27 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser -- :676
   let t28 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star t27
   let t29 : Ptr ← alloc size_of_node_options_parser_DebugOptionsParser_DebugOptionsParser
   let t30 : Ptr ← DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool t29
-  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16742 0) (Ptr.to 16743 0) t28 t30 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
-  options_parser.OptionsParser_DebugOptions.Implies outside through this (Ptr.to 16742 0) (Ptr.to 16730 0) -- :681
+  options_parser.OptionsParser_DebugOptions.AddOption_34 through this (Ptr.to 16908 0) (Ptr.to 16909 0) t28 t30 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_DebugOptions.Implies outside through this (Ptr.to 16908 0) (Ptr.to 16896 0) -- :681
   let t31 : Ptr ← alloc size_of_std_initializer_list_string -- :682
   let t32 : Ptr ← alloc (2 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t32 (Ptr.to 16727 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t32 +ₚ 32) (Ptr.to 16742 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t32 (Ptr.to 16893 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t32 +ₚ 32) (Ptr.to 16908 0)
   store t31 t32
   store (t31 +ₚ 8) (2 : UInt64)
-  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16744 0) t31
+  options_parser.OptionsParser_DebugOptions.AddAlias_177 this (Ptr.to 16910 0) t31
   std.basic_string_char_char_traits_allocator.end_basic_string (t32 +ₚ 32)
   std.basic_string_char_char_traits_allocator.end_basic_string t32
-  options_parser.OptionsParser_DebugOptions.AddOption_86 through this (Ptr.to 16745 0) (Ptr.to 16746 0) (8 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :684
+  options_parser.OptionsParser_DebugOptions.AddOption_86 through this (Ptr.to 16911 0) (Ptr.to 16912 0) (8 : Int64) node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace -- :684
 
 /-- `node::options_parser::PerProcessOptionsParser::~PerProcessOptionsParser`, src/node_options.cc:597 -/
 def options_parser.PerProcessOptionsParser.end_PerProcessOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2865)
+  store this (Ptr.code 2904)
   options_parser.OptionsParser_PerProcessOptions.end_OptionsParser through this -- :597
 
 /-- `node::options_parser::PerIsolateOptionsParser::~PerIsolateOptionsParser`, src/node_options.cc:591 -/
 def options_parser.PerIsolateOptionsParser.end_PerIsolateOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2866)
+  store this (Ptr.code 2905)
   options_parser.OptionsParser_PerIsolateOptions.end_OptionsParser through this -- :591
 
 /-- `node::options_parser::EnvironmentOptionsParser::~EnvironmentOptionsParser`, src/node_options.cc:582 -/
 def options_parser.EnvironmentOptionsParser.end_EnvironmentOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2867)
+  store this (Ptr.code 2906)
   options_parser.OptionsParser_EnvironmentOptions.end_OptionsParser through this -- :582
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser`, src/node_options.cc:585 -/
 def options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_585 (outside : Outside) (through : Through) (this : Ptr) (dop : Ptr) : M Unit := do
   options_parser.EnvironmentOptionsParser.EnvironmentOptionsParser_691 outside through this
   let t1 : Ptr ← alloc 16 -- :587
-  store t1 (Ptr.code 1557)
+  store t1 (Ptr.code 1590)
   store (t1 +ₚ 8) (0 : Int64)
   options_parser.OptionsParser_EnvironmentOptions.Insert through this dop t1
 
 /-- `node::options_parser::DebugOptionsParser::~DebugOptionsParser`, src/node_options.cc:577 -/
 def options_parser.DebugOptionsParser.end_DebugOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2868)
+  store this (Ptr.code 2907)
   options_parser.OptionsParser_DebugOptions.end_OptionsParser through this -- :577
 
 end NodeProgram.Gen

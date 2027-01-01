@@ -14,9 +14,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KmacConfig::~KmacConfig`, src/crypto/crypto_kmac.h:17 -/
 def crypto.KmacConfig.end_KmacConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2609)
+  store this (Ptr.code 2642)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_KmacConfig_customization) -- :17
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_KmacConfig_signature)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_KmacConfig_data)
@@ -26,7 +28,7 @@ def crypto.KmacConfig.end_KmacConfig (outside : Outside) (through : Through) (th
 /-- `node::crypto::KmacConfig::KmacConfig`, src/crypto/crypto_kmac.h:26 -/
 def crypto.KmacConfig.KmacConfig_26 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2609)
+  store this (Ptr.code 2642)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KmacConfig_key) Ptr.null
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_KmacConfig_data)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_KmacConfig_signature)

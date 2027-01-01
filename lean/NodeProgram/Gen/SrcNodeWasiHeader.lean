@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::wasi::WasmMemory::WasmMemory`, src/node_wasi.h:14 -/
 def wasi.WasmMemory.WasmMemory_14 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_wasi_WasmMemory_data)
@@ -23,6 +25,6 @@ def wasi.WASI.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::wasi::WASI::MemoryInfoName`, src/node_wasi.h:28 -/
 def wasi.WASI.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7477 0) -- :28
+  return (Ptr.to 7481 0) -- :28
 
 end NodeProgram.Gen

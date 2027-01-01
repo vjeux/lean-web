@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Hmac::HmacInit`, src/crypto/crypto_hmac.cc:70 -/
 def crypto.Hmac.HmacInit_70 (outside : Outside) (through : Through) (this : Ptr) (hash_type : Ptr) (key : Ptr) (key_len : Int32) : M Unit := do
   let at_hash_type : Ptr ← alloc 8
@@ -43,7 +45,7 @@ def crypto.Hmac.HmacInit_70 (outside : Outside) (through : Through) (this : Ptr)
   if (!t5) then
     let t6 : Ptr ← node.BaseObject.env this -- :75
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 4540 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 4544 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_5 outside through t6 t7 at_hash_type
     ncrypto.Digest.end_Digest through md
     outside.v8.v8_HandleScope_end_HandleScope scope

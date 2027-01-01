@@ -4,6 +4,9 @@
 The functions of Node's C++ are Lean functions (spec 021 DEC-11). What has an address is in a store: a list of objects, each the bytes that it has. A pointer
 says which object, and how many bytes behind its beginning. So a structure read as another one, a union, or data behind a structure in one piece of memory are
 what they are for the compiled program. A function gets the store and gives it back, or stops with the reason.
+
+Around the store is a world, that C++ hands on without looking into it: what the functions of others work with, the values of JavaScript and the files of a system. Only the memory
+of an `ArrayBuffer` is both sides'. It's a block of the world that the store names, and C++ reads and writes its bytes as those of any object.
 -/
 
 namespace Node.Cpp
@@ -16,8 +19,8 @@ inductive Ptr where
   | to (object : Nat) (at_ : Nat)
   /-- A function, by its number in the program. -/
   | code (function : Nat)
-  /-- A value of JavaScript, by its number: what a `v8::Local` leads to. Only V8's API looks behind it. -/
-  | handle (value : Nat)
+  /-- What eight bytes are that nobody has written, for a function that saves them and puts them back, whatever they are (`loadKept`). -/
+  | unwritten
 deriving DecidableEq, Repr, Inhabited
 
 @[match_pattern] abbrev Ptr.null : Ptr := .address 0
@@ -41,34 +44,77 @@ inductive Stop where
   | missing (what : String)
   /-- What nobody is going to write, by its name (spec 021 FR21). -/
   | unsupported (what : String)
+  /-- It has asked for what takes steps of others, such as a function of JavaScript. What it asks stands in the world, and it begins anew once there is an answer. -/
+  | asks
   /-- It never ends. -/
   | forever
 deriving DecidableEq, Repr, Inhabited
 
-/-- The objects, each with its bytes; nothing where one has ended. -/
-abbrev Store := Array (Option (Array Byte))
+/-- An object of the store. -/
+inductive Object where
+  /-- One that has ended. No other object gets its number. -/
+  | ended
+  /-- One that is C++'s alone, with its bytes. -/
+  | bytes (all : Array Byte)
+  /-- One whose bytes are a block of the world, by its number there. -/
+  | block (number : Nat)
+deriving DecidableEq, Repr, Inhabited
 
-/-- What a function of C++ gives: its value with the memory behind it, or why it stopped. -/
+/-- The objects, by their numbers. -/
+abbrev Store := Array Object
+
+/-- What is around the store: a world, and the blocks of bytes in it. Whoever runs a program of C++ says what its world is, and nothing that is proved of a function here depends on it. The compiler makes
+no function anew for a world, since a program has thousands that call each other. -/
+@[nospecialize] class Surroundings where
+  World : Type
+  /-- Some world: what a function that never ends leaves of one. -/
+  any : World
+  /-- How many bytes a block has. -/
+  size : World → (block : Nat) → Nat
+  /-- So many bytes of a block from a place on, or fewer where it ends before. -/
+  read : World → (block at_ n : Nat) → List UInt8
+  /-- The world with other bytes in a block from a place on. -/
+  write : World → (block at_ : Nat) → List UInt8 → World
+
+/-- Nothing is around the store. -/
+@[instance_reducible] def alone : Surroundings where
+  World := Unit
+  any := ()
+  size _ _ := 0
+  read _ _ _ _ := []
+  write world _ _ _ := world
+
+variable [Surroundings]
+
+/-- All that a function of C++ gets and gives back. -/
+structure State where
+  store : Store
+  world : Surroundings.World
+
+instance : Inhabited State := ⟨#[], Surroundings.any⟩
+
+/-- What a function of C++ gives: its value, or why it stopped; and what it leaves behind. -/
 inductive Answer (α : Type) where
-  | ok (value : α) (σ : Store)
-  | error (why : Stop)
-deriving Inhabited
+  | ok (value : α) (σ : State)
+  | error (why : Stop) (σ : State)
+
+instance {α : Type} : Inhabited (Answer α) := ⟨.error default default⟩
 
 /-- The value alone, or why there is none. -/
 def Answer.value {α : Type} : Answer α → Except Stop α
   | .ok a _ => .ok a
-  | .error why => .error why
+  | .error why _ => .error why
 
 /-- A function of C++. -/
-def M (α : Type) := Store → Answer α
+def M (α : Type) := State → Answer α
 
 namespace M
 
 @[always_inline, inline] protected def pure {α : Type} (a : α) : M α := fun σ => .ok a σ
 @[always_inline, inline] protected def bind {α β : Type} (x : M α) (f : α → M β) : M β := fun σ => match x σ with
   | .ok a σ => f a σ
-  | .error why => .error why
-@[always_inline, inline] def run {α : Type} (x : M α) (σ : Store) : Answer α := x σ
+  | .error why σ => .error why σ
+@[always_inline, inline] def run {α : Type} (x : M α) (σ : State) : Answer α := x σ
 
 end M
 
@@ -81,22 +127,22 @@ section Order
 open Lean.Order
 
 /-- The least of all answers is that of a function that never ends. So a function can call itself without a proof that it ends. -/
-instance {α : Type} : CCPO (Answer α) := inferInstanceAs (CCPO (FlatOrder (Answer.error Stop.forever : Answer α)))
-instance {α : Type} : CCPO (M α) := inferInstanceAs (CCPO (Store → Answer α))
+instance {α : Type} : CCPO (Answer α) := inferInstanceAs (CCPO (FlatOrder (Answer.error Stop.forever default : Answer α)))
+instance {α : Type} : CCPO (M α) := inferInstanceAs (CCPO (State → Answer α))
 
 instance : MonoBind M where
   bind_mono_left {_ _ a₁ a₂ f} h := fun σ => by
     have h := h σ
-    show (match a₁ σ with | .ok a σ => f a σ | .error why => .error why) ⊑ (match a₂ σ with | .ok a σ => f a σ | .error why => .error why)
+    show (match a₁ σ with | .ok a σ => f a σ | .error why σ => .error why σ) ⊑ (match a₂ σ with | .ok a σ => f a σ | .error why σ => .error why σ)
     generalize a₁ σ = x at h
     generalize a₂ σ = y at h
     cases h with
     | bot => exact FlatOrder.rel.bot
     | refl => exact FlatOrder.rel.refl
   bind_mono_right {_ _ a f₁ f₂} h := fun σ => by
-    show (match a σ with | .ok a σ => f₁ a σ | .error why => .error why) ⊑ (match a σ with | .ok a σ => f₂ a σ | .error why => .error why)
+    show (match a σ with | .ok a σ => f₁ a σ | .error why σ => .error why σ) ⊑ (match a σ with | .ok a σ => f₂ a σ | .error why σ => .error why σ)
     cases a σ with
-    | error _ => exact FlatOrder.rel.refl
+    | error _ _ => exact FlatOrder.rel.refl
     | ok a σ => exact h a σ
 
 end Order
@@ -130,7 +176,7 @@ open Lean.Order in
 theorem monotone_rounds {γ : Type} [PartialOrder γ] {β : Type} (l : Rounds) (b : β) (f : γ → Unit → β → M (ForInStep β)) (hf : monotone f) :
     monotone fun x => (forIn l b (f x) : M β) := fun _ _ h => Rounds.go_mono (fun b => hf _ _ h () b) b
 
-def stop {α : Type} (why : Stop) : M α := fun _ => .error why
+def stop {α : Type} (why : Stop) : M α := fun σ => .error why σ
 def undefined {α : Type} (what : String) : M α := stop (.undefined what)
 def missing {α : Type} (what : String) : M α := stop (.missing what)
 def unsupported {α : Type} (what : String) : M α := stop (.unsupported what)
@@ -175,22 +221,81 @@ def before : Ptr → Ptr → Bool
   | .address _, .to .. => true
   | _, _ => false
 
+/-! ### An address as a number
+
+Which numbers addresses have is open ([expr.reinterpret.cast], 4), but a pointer comes back from its number (5). Here the object `o` begins at 2^62 + 2^32 * o, so that it has every alignment, and a function stands
+at a multiple of 16 from 2^61 on. Every other number is the address of nothing. -/
+
+/-- The number of an address. An object with more than 2^32 bytes or one behind 2^30 others has none (`hasNumber`). -/
+def Ptr.number : Ptr → Nat
+  | .address n => n
+  | .to o k => 2 ^ 62 + o * 2 ^ 32 + k
+  | .code n => 2 ^ 61 + 16 * n
+  | .unwritten => 2 ^ 63
+
+/-- The pointer with a number. -/
+def Ptr.ofNumber (n : Nat) : Ptr :=
+  if n < 2 ^ 61 ∨ 2 ^ 63 ≤ n then .address n
+  else if n < 2 ^ 62 then if (n - 2 ^ 61) % 16 = 0 then .code ((n - 2 ^ 61) / 16) else .address n
+  else .to ((n - 2 ^ 62) / 2 ^ 32) ((n - 2 ^ 62) % 2 ^ 32)
+
+/-- Whether a pointer has a number of its own. -/
+def Ptr.hasNumber : Ptr → Bool
+  | .address n => decide (n < 2 ^ 61 ∨ 2 ^ 63 ≤ n)
+  | .to o k => decide (o < 2 ^ 30 ∧ k < 2 ^ 32)
+  | .code n => decide (n < 2 ^ 57)
+  | .unwritten => false
+
+omit [Surroundings] in
+/-- A pointer comes back from its number. -/
+theorem Ptr.ofNumber_number {p : Ptr} (h : p.hasNumber) : Ptr.ofNumber p.number = p := by
+  cases p with
+  | address n =>
+    have h : n < 2 ^ 61 ∨ 2 ^ 63 ≤ n := of_decide_eq_true h
+    show Ptr.ofNumber n = _
+    unfold Ptr.ofNumber
+    split
+    · rfl
+    · exfalso; omega
+  | to o k =>
+    have h : o < 2 ^ 30 ∧ k < 2 ^ 32 := of_decide_eq_true h
+    show Ptr.ofNumber (2 ^ 62 + o * 2 ^ 32 + k) = _
+    unfold Ptr.ofNumber
+    split
+    · exfalso; omega
+    · split
+      · exfalso; omega
+      · rw [show (2 ^ 62 + o * 2 ^ 32 + k - 2 ^ 62) / 2 ^ 32 = o by omega, show (2 ^ 62 + o * 2 ^ 32 + k - 2 ^ 62) % 2 ^ 32 = k by omega]
+  | code n =>
+    have h : n < 2 ^ 57 := of_decide_eq_true h
+    show Ptr.ofNumber (2 ^ 61 + 16 * n) = _
+    unfold Ptr.ofNumber
+    split
+    · exfalso; omega
+    · split
+      · split
+        · rw [show (2 ^ 61 + 16 * n - 2 ^ 61) / 16 = n by omega]
+        · exfalso; omega
+      · exfalso; omega
+  | unwritten => cases h
+
 /-! ## Objects -/
 
-/-- The object that a number of the store means. -/
-def objectOf (σ : Store) (o : Nat) : Except Stop (Array Byte) := match σ[o]? with
-  | some (some b) => .ok b
-  | _ => .error (.undefined "a place in an object that has ended")
+/-- The number of a byte. A byte of a pointer is that of its number. -/
+def Byte.value : Byte → Except Stop UInt8
+  | .number n => .ok n
+  | .blank => .error (.undefined "a read of what was never written")
+  | .pointer p i => if p.hasNumber then .ok (p.number / 256 ^ i).toUInt8 else .error (.missing "the number of such an address")
 
 /-- The number that `n` bytes from `k` on are, the lowest one first. -/
 def numberAt (b : Array Byte) (k : Nat) : (n : Nat) → Except Stop Nat
   | 0 => .ok 0
   | n + 1 => match b[k]? with
-    | some (.number x) => match numberAt b (k + 1) n with
-      | .ok rest => .ok (x.toNat + 256 * rest)
+    | some x => match x.value with
+      | .ok x => match numberAt b (k + 1) n with
+        | .ok rest => .ok (x.toNat + 256 * rest)
+        | .error why => .error why
       | .error why => .error why
-    | some .blank => .error (.undefined "a read of what was never written")
-    | some (.pointer ..) => .error (.missing "a number from the bytes of a pointer")
     | none => .error (.undefined "a read outside of an object")
 
 /-- Whether the next `n` bytes are those of a pointer, from its byte `i` on. -/
@@ -200,9 +305,8 @@ def goesOn (b : Array Byte) (p : Ptr) (k i : Nat) : (n : Nat) → Bool
 
 /-- The pointer that the eight bytes from `k` on are. -/
 def pointerAt (b : Array Byte) (k : Nat) : Except Stop Ptr := match b[k]? with
-  | some (.pointer p 0) => if goesOn b p (k + 1) 1 7 then .ok p else .error (.missing "a pointer with other bytes in it")
-  | some (.pointer ..) => .error (.missing "a part of a pointer")
-  | _ => (numberAt b k 8).map .address
+  | some (.pointer p 0) => if goesOn b p (k + 1) 1 7 then .ok p else (numberAt b k 8).map .ofNumber
+  | _ => (numberAt b k 8).map .ofNumber
 
 /-- The lowest `n` bytes of a number. -/
 def digits (value : Nat) : (n : Nat) → List Byte
@@ -212,6 +316,7 @@ def digits (value : Nat) : (n : Nat) → List Byte
 /-- The eight bytes of a pointer. -/
 def bytesOf : Ptr → List Byte
   | .address n => digits n 8
+  | .unwritten => [.blank, .blank, .blank, .blank, .blank, .blank, .blank, .blank]
   | p => [.pointer p 0, .pointer p 1, .pointer p 2, .pointer p 3, .pointer p 4, .pointer p 5, .pointer p 6, .pointer p 7]
 
 /-- An object with other bytes from `k` on. -/
@@ -219,29 +324,51 @@ def patch (b : Array Byte) (k : Nat) : List Byte → Array Byte
   | [] => b
   | x :: xs => patch (b.setIfInBounds k x) (k + 1) xs
 
-/-- The bytes of an object, all of them. -/
-def objectAt (o : Nat) : M (Array Byte) := fun σ => match objectOf σ o with
-  | .ok b => .ok b σ
-  | .error why => .error why
+/-- An answer that changes nothing. -/
+@[always_inline, inline] def told {α : Type} (x : Except Stop α) : M α := fun σ => match x with
+  | .ok a => .ok a σ
+  | .error why => .error why σ
+
+/-- What `f` reads in the object that a pointer leads into. It gets bytes, and where the place is among them: all of the object, or of a block only `n` from the place on, and without `n` all that are behind it. -/
+@[inline] def look {α : Type} (p : Ptr) (n : Option Nat) (f : Array Byte → Nat → Except Stop α) : M α := fun σ => match p with
+  | .to o k => match σ.store[o]? with
+    | some (.bytes b) => told (f b k) σ
+    | some (.block r) => told (f ((Surroundings.read σ.world r k (n.getD (Surroundings.size σ.world r - k))).map .number).toArray 0) σ
+    | _ => .error (.undefined "a place in an object that has ended") σ
+  | _ => .error (.undefined "a read of what is no object") σ
 
 /-- How many bytes an object has. -/
-def sizeAt (σ : Store) (o : Nat) : Except Stop Nat := match σ[o]? with
-  | some (some b) => .ok b.size
+def sizeAt (σ : State) (o : Nat) : Except Stop Nat := match σ.store[o]? with
+  | some (.bytes b) => .ok b.size
+  | some (.block r) => .ok (Surroundings.size σ.world r)
   | _ => .error (.undefined "a place in an object that has ended")
+
+/-- The block that an object is, if it's one. -/
+def blockAt (σ : State) (o : Nat) : Option Nat := match σ.store[o]? with
+  | some (.block r) => some r
+  | _ => none
+
+/-- Bytes as numbers, when somebody has written each of them and none is of a pointer. -/
+def numbersOf : List Byte → Option (List UInt8)
+  | [] => some []
+  | .number n :: rest => (numbersOf rest).map (n :: ·)
+  | _ :: _ => none
 
 /-- Writes bytes one behind the other. -/
 def writeBytes (p : Ptr) (bytes : List Byte) : M Unit := fun σ => match p with
   | .to o k => match sizeAt σ o with
-    | .ok n => if k + bytes.length ≤ n then .ok () (σ.modify o (·.map (patch · k bytes))) else .error (.undefined "a write outside of an object")
-    | .error why => .error why
-  | _ => .error (.undefined "a write to what is no object")
+    | .ok n => match decide (k + bytes.length ≤ n), blockAt σ o with
+      | true, none => .ok () { σ with store := σ.store.modify o fun | .bytes b => .bytes (patch b k bytes) | x => x }
+      | true, some r => match numbersOf bytes with
+        | some all => .ok () { σ with world := Surroundings.write σ.world r k all }
+        | none => .error (.missing "what is no number, in memory that JavaScript has too") σ
+      | false, _ => .error (.undefined "a write outside of an object") σ
+    | .error why => .error why σ
+  | _ => .error (.undefined "a write to what is no object") σ
 
 /-- `n` bytes as they are, also those that nobody has written. -/
-def readBytes (p : Ptr) (n : Nat) : M (List Byte) := fun σ => match p with
-  | .to o k => match objectOf σ o with
-    | .ok b => if k + n ≤ b.size then .ok (b.extract k (k + n)).toList σ else .error (.undefined "a read outside of an object")
-    | .error why => .error why
-  | _ => .error (.undefined "a read of what is no object")
+def readBytes (p : Ptr) (n : Nat) : M (List Byte) := look p (some n) fun b k =>
+  if k + n ≤ b.size then .ok (b.extract k (k + n)).toList else .error (.undefined "a read outside of an object")
 
 /-- `*to = *from` for so many bytes. The two may overlap. -/
 def copy (n : Nat) (to_ from_ : Ptr) : M Unit := if n = 0 then pure () else do writeBytes to_ (← readBytes from_ n)
@@ -253,18 +380,21 @@ def zero (n : Nat) (p : Ptr) : M Unit := if n = 0 then pure () else writeBytes p
 def blankOut (n : Nat) (p : Ptr) : M Unit := if n = 0 then pure () else writeBytes p (List.replicate n .blank)
 
 /-- A new object, with a pointer to it. -/
-def alloc (n : Nat) : M Ptr := fun σ => .ok (.to σ.size 0) (σ.push (some (Array.replicate n .blank)))
+def allocAs (x : Object) : M Ptr := fun σ => .ok (.to σ.store.size 0) { σ with store := σ.store.push x }
+
+/-- A new object whose bytes nobody has written. -/
+def alloc (n : Nat) : M Ptr := allocAs (.bytes (Array.replicate n .blank))
 
 /-- A new object with these bytes. -/
-def allocWith (b : Array Byte) : M Ptr := fun σ => .ok (.to σ.size 0) (σ.push (some b))
+def allocWith (b : Array Byte) : M Ptr := allocAs (.bytes b)
 
 /-- `operator delete(p)` -/
 def free (p : Ptr) : M Unit := fun σ => match p with
   | .null => .ok () σ
-  | .to o 0 => match σ[o]? with
-    | some (some _) => .ok () (σ.setIfInBounds o none)
-    | _ => .error (.undefined "memory that was given back already")
-  | _ => .error (.undefined "memory that nobody gave")
+  | .to o 0 => match sizeAt σ o with
+    | .ok _ => .ok () { σ with store := σ.store.setIfInBounds o .ended }
+    | .error _ => .error (.undefined "memory that was given back already") σ
+  | _ => .error (.undefined "memory that nobody gave") σ
 
 /-- The beginning of the object that a pointer leads into: what `delete` gives back when it had a base. -/
 def beginning (p : Ptr) : M Ptr := match p with
@@ -274,27 +404,25 @@ def beginning (p : Ptr) : M Ptr := match p with
 /-- How many elements of so many bytes an array from `new T[n]` has. -/
 
 def countOf (p : Ptr) (size : Nat) : M Nat := fun σ => match p with
-  | .to o _ => match sizeAt σ o with
-    | .ok n => .ok (n / size) σ
-    | .error why => .error why
+  | .to o _ => told ((sizeAt σ o).map (· / size)) σ
   | _ => .ok 0 σ
 
 /-! ## The variables of a program, as they are before it begins -/
 
 /-- An object with these bytes, and zeros behind them. -/
-def filled (size : Nat) (bytes : List Byte) : Option (Array Byte) := some (patch (Array.replicate size (.number 0)) 0 bytes)
+def filled (size : Nat) (bytes : List Byte) : Object := .bytes (patch (Array.replicate size (.number 0)) 0 bytes)
 
-def zeros (size : Nat) : Option (Array Byte) := some (Array.replicate size (.number 0))
+def zeros (size : Nat) : Object := .bytes (Array.replicate size (.number 0))
 
 /-- An array of numbers of `n` bytes, and zeros behind them. -/
-def numbers (size n : Nat) (all : List Nat) : Option (Array Byte) := filled size (all.flatMap (digits · n))
+def numbers (size n : Nat) (all : List Nat) : Object := filled size (all.flatMap (digits · n))
 
 /-- A text of C, whose units have `n` bytes each: its characters, all below 128, and a zero behind them. -/
-def text (n : Nat) (s : String) : Option (Array Byte) := numbers (n * (s.length + 1)) n (s.toList.map Char.toNat)
+def text (n : Nat) (s : String) : Object := numbers (n * (s.length + 1)) n (s.toList.map Char.toNat)
 
 /-- An array of structures of `stride` bytes with a number at each of the places `form`, which say how many bytes it has, too. -/
-def table (size stride : Nat) (form : List (Nat × Nat)) (all : List Nat) : Option (Array Byte) :=
-  some (go (Array.replicate size (.number 0)) 0 form all)
+def table (size stride : Nat) (form : List (Nat × Nat)) (all : List Nat) : Object :=
+  .bytes (go (Array.replicate size (.number 0)) 0 form all)
 where
   go (b : Array Byte) (start : Nat) : List (Nat × Nat) → List Nat → Array Byte
     | _, [] => b
@@ -304,7 +432,7 @@ where
     | (k, n) :: rest, v :: all => go (patch b (start + k) (digits v n)) start rest all
 
 /-- An object with some bytes at some places, and zeros between them. -/
-def made (size : Nat) (parts : List (Nat × List Byte)) : Option (Array Byte) :=
-  some (parts.foldl (fun b (k, bytes) => patch b k bytes) (Array.replicate size (.number 0)))
+def made (size : Nat) (parts : List (Nat × List Byte)) : Object :=
+  .bytes (parts.foldl (fun b (k, bytes) => patch b k bytes) (Array.replicate size (.number 0)))
 
 end Node.Cpp

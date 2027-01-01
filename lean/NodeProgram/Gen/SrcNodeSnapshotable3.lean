@@ -6,10 +6,10 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeSnapshotableHeader
 import NodeProgram.Gen.SrcNodeExternalReference
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcNodeSnapshotableHeader2
 import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader10
-import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -20,13 +20,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::SnapshotBuilder::CollectExternalReferences`, src/node_snapshotable.cc:895 -/
 def node.SnapshotBuilder.CollectExternalReferences (outside : Outside) : M Ptr := do
-  let t1 : Bool ← load Bool (Ptr.to 17741 0) -- :896
+  let t1 : Bool ← load Bool (Ptr.to 17907 0) -- :896
   if !t1 then
-    std.make_unique_124 outside (Ptr.to 17740 0)
-    store (Ptr.to 17741 0) true
-  let t2 : Ptr ← std.unique_ptr.operatorMinusMore (Ptr.to 17740 0) -- :897
+    std.make_unique_128 outside (Ptr.to 17906 0)
+    store (Ptr.to 17907 0) true
+  let t2 : Ptr ← std.unique_ptr.operatorMinusMore (Ptr.to 17906 0) -- :897
   let t3 : Ptr ← node.ExternalReferenceRegistry.external_references t2
   let references : Ptr := t3
   return references -- :899
@@ -37,13 +39,13 @@ def node.SnapshotBuilder.InitializeIsolateParams (outside : Outside) (through : 
   let mut params' : Ptr := params
   let t1 : Ptr ← load Ptr (params' +ₚ at_Isolate_CreateParams_snapshot_blob) -- :904
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 17738 0)
+    let t2 : Bool ← load Bool (Ptr.to 17904 0)
     if !t2 then
-      store ((Ptr.to 17735 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17736 0)
-      store ((Ptr.to 17735 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17737 0)
-      store ((Ptr.to 17735 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17739 0)
-      store (Ptr.to 17738 0) true
-    node.Assert outside through (Ptr.to 17735 0)
+      store ((Ptr.to 17901 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17902 0)
+      store ((Ptr.to 17901 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17903 0)
+      store ((Ptr.to 17901 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17905 0)
+      store (Ptr.to 17904 0) true
+    node.Assert outside through (Ptr.to 17901 0)
     stop (.check "line 904")
   let t3 : Ptr ← load Ptr (params' +ₚ at_Isolate_CreateParams_external_references) -- :905
   if (t3 == Ptr.null) then
@@ -66,30 +68,75 @@ def node.DeserializeNodeInternalFields.part_1478_8 (outside : Outside) (through 
     let t48 : Ptr ← alloc 8
     let t49 : Ptr ← v8.Local_Object.operatorStar holder
     store t48 t49
-    node.per_process.Debug_9 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17711 0) t48 (Ptr.to 17719 0)
+    node.per_process.Debug_9 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17877 0) t48 (Ptr.to 17885 0)
     let t50 : Ptr ← alloc size_of_v8_Local_Object
     v8.Local_Object.Local_360 t50 holder
     let t51 : Ptr ← node.InternalFieldInfoBase.Copy_2 info
-    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1733) t50 index' t51
+    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1766) t50 index' t51
   else if t15 == (9 : UInt8) then
     let t52 : Ptr ← alloc 8
     let t53 : Ptr ← v8.Local_Object.operatorStar holder
     store t52 t53
-    node.per_process.Debug_11 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17711 0) t52 (Ptr.to 17720 0)
+    node.per_process.Debug_11 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17877 0) t52 (Ptr.to 17886 0)
     let t54 : Ptr ← alloc size_of_v8_Local_Object
     v8.Local_Object.Local_360 t54 holder
     let t55 : Ptr ← node.InternalFieldInfoBase.Copy_2 info
-    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1734) t54 index' t55
+    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1767) t54 index' t55
   else
     let t56 : Ptr ← outside.c.place_of_stderr -- :1483
     let t57 : Ptr ← load Ptr t56
     let t58 : UInt8 ← load UInt8 (info +ₚ at_node_InternalFieldInfoBase_type)
     let t59 : Ptr ← alloc 8
     store t59 (cast Int32 t58)
-    let t60 : Int32 ← outside.c.fprintf t57 (Ptr.to 17721 0) t59
+    let t60 : Int32 ← outside.c.fprintf t57 (Ptr.to 17887 0) t59
     let t61 : Ptr ← node.GetAbortHandler -- :1487
-    through.byPointer_Ptr_Ptr_Unit t61 (Ptr.to 17722 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t61 (Ptr.to 17888 0) Ptr.null
     stop (.check "line 1487")
+  return ()
+
+/-- `node::DeserializeNodeInternalFields`, src/node_snapshotable.cc:1427 :1478 -/
+def node.DeserializeNodeInternalFields.part_1478_7 (outside : Outside) (through : Through) (holder : Ptr) (index' : Int32) (env : Ptr) (info : Ptr) (t15 : UInt8) : M Unit := do
+  if t15 == (7 : UInt8) then
+    let t44 : Ptr ← alloc 8
+    let t45 : Ptr ← v8.Local_Object.operatorStar holder
+    store t44 t45
+    node.per_process.Debug_10 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17877 0) t44 (Ptr.to 17884 0)
+    let t46 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t46 holder
+    let t47 : Ptr ← node.InternalFieldInfoBase.Copy_2 info
+    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1765) t46 index' t47
+  else
+    node.DeserializeNodeInternalFields.part_1478_8 outside through holder index' env info t15 -- :1478
+  return ()
+
+/-- `node::DeserializeNodeInternalFields`, src/node_snapshotable.cc:1427 :1478 -/
+def node.DeserializeNodeInternalFields.part_1478_6 (outside : Outside) (through : Through) (holder : Ptr) (index' : Int32) (env : Ptr) (info : Ptr) (t15 : UInt8) : M Unit := do
+  if t15 == (6 : UInt8) then
+    let t40 : Ptr ← alloc 8
+    let t41 : Ptr ← v8.Local_Object.operatorStar holder
+    store t40 t41
+    node.per_process.Debug_11 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17877 0) t40 (Ptr.to 17883 0)
+    let t42 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t42 holder
+    let t43 : Ptr ← node.InternalFieldInfoBase.Copy info
+    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1764) t42 index' t43
+  else
+    node.DeserializeNodeInternalFields.part_1478_7 outside through holder index' env info t15 -- :1478
+  return ()
+
+/-- `node::DeserializeNodeInternalFields`, src/node_snapshotable.cc:1427 :1478 -/
+def node.DeserializeNodeInternalFields.part_1478_5 (outside : Outside) (through : Through) (holder : Ptr) (index' : Int32) (env : Ptr) (info : Ptr) (t15 : UInt8) : M Unit := do
+  if t15 == (5 : UInt8) then
+    let t36 : Ptr ← alloc 8
+    let t37 : Ptr ← v8.Local_Object.operatorStar holder
+    store t36 t37
+    node.per_process.Debug_14 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17877 0) t36 (Ptr.to 10908 0)
+    let t38 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t38 holder
+    let t39 : Ptr ← node.InternalFieldInfoBase.Copy_2 info
+    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1763) t38 index' t39
+  else
+    node.DeserializeNodeInternalFields.part_1478_6 outside through holder index' env info t15 -- :1478
   return ()
 
 end NodeProgram.Gen

@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TakeInternalFieldInfo`, src/node_snapshotable.h:149 -/
 def node.TakeInternalFieldInfo (index : Int32) (info : Ptr) : M Ptr := do
   let mut index' : Int32 := index
@@ -23,7 +25,7 @@ def node.TakeInternalFieldInfo (index : Int32) (info : Ptr) : M Ptr := do
 
 /-- `node::SnapshotableObject::~SnapshotableObject`, src/node_snapshotable.h:97 -/
 def node.SnapshotableObject.end_SnapshotableObject (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2704)
+  store this (Ptr.code 2737)
   node.BaseObject.end_BaseObject outside through this -- :97
 
 /-- `node::TakeInternalFieldInfo`, src/node_snapshotable.h:149 -/
@@ -64,7 +66,7 @@ def node.TakeInternalFieldInfo_5 (index : Int32) (info : Ptr) : M Ptr := do
 
 /-- `node::mksnapshot::BindingData::~BindingData`, src/node_snapshotable.h:155 -/
 def mksnapshot.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2903)
+  store this (Ptr.code 2942)
   node.AliasedBufferBase_unsigned_char_Uint8Array.end_AliasedBufferBase outside (this +ₚ at_mksnapshot_BindingData_is_building_snapshot_buffer) -- :155
   node.SnapshotableObject.end_SnapshotableObject outside through this
 

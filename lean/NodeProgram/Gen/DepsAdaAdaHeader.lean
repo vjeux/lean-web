@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `tl::detail::expected_operations_base::~expected_operations_base`, deps/ada/ada.h:2786 -/
 def detail.expected_operations_base_url_aggregator_errors.end_expected_operations_base (outside : Outside) (this : Ptr) : M Unit := do
   outside.ada.tl_detail_expected_storage_base_end_expected_storage_base this -- :2786

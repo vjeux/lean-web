@@ -25,7 +25,6 @@ import NodeProgram.Gen.SrcNodeFile4
 import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.SrcNodeFile5
 import NodeProgram.Gen.SrcReqWrapInlHeader2
-import NodeProgram.Gen.SrcNodeDir2
 import NodeProgram.Gen.SrcNodeFileInlHeader2
 import NodeProgram.Gen.SrcNodeFile7
 import NodeProgram.Gen.SrcNodeFile9
@@ -39,6 +38,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs::FSReqBase::FSReqBase`, src/node_file-inl.h:53 -/
 def fs.FSReqBase.FSReqBase_53 (outside : Outside) (through : Through) (this : Ptr) (binding_data : Ptr) (req : Ptr) (type' : UInt32) (use_bigint : Bool) : M Unit := do
   let mut binding_data' : Ptr := binding_data
@@ -48,8 +49,8 @@ def fs.FSReqBase.FSReqBase_53 (outside : Outside) (through : Through) (this : Pt
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 req
   node.ReqWrap_uv_fs_s.ReqWrap_18 outside through this t1 t2 type'2
-  store this (Ptr.code 2780)
-  store (this +ₚ 72) (Ptr.code 2781)
+  store this (Ptr.code 2819)
+  store (this +ₚ 72) (Ptr.code 2820)
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_fs_FSReqBase_continuation_data)
   store (this +ₚ at_fs_FSReqBase_encoding) node.UTF8
   store (this +ₚ at_fs_FSReqBase_has_data) false
@@ -67,8 +68,8 @@ def fs.FSReqPromise_AliasedBufferBase.FSReqPromise_219 (outside : Outside) (thro
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 obj
   fs.FSReqBase.FSReqBase_53 outside through this binding_data' t1 node.AsyncWrap.PROVIDER_FSREQPROMISE use_bigint'
-  store this (Ptr.code 2782)
-  store (this +ₚ 72) (Ptr.code 2783)
+  store this (Ptr.code 2821)
+  store (this +ₚ 72) (Ptr.code 2822)
   store (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_finished) false
   std.optional_AliasedBufferBase.optional_670 outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_stats_field_array)
   std.optional_AliasedBufferBase.optional_670 outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_statfs_field_array)
@@ -131,8 +132,8 @@ def fs.FSReqPromise_AliasedBufferBase.FSReqPromise_219_2 (outside : Outside) (th
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 obj
   fs.FSReqBase.FSReqBase_53 outside through this binding_data' t1 node.AsyncWrap.PROVIDER_FSREQPROMISE use_bigint'
-  store this (Ptr.code 2784)
-  store (this +ₚ 72) (Ptr.code 2785)
+  store this (Ptr.code 2823)
+  store (this +ₚ 72) (Ptr.code 2824)
   store (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_finished_2) false
   std.optional_AliasedBufferBase.optional_670_2 outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_stats_field_array_2)
   std.optional_AliasedBufferBase.optional_670_2 outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_statfs_field_array_2)
@@ -230,50 +231,10 @@ def node.fs.GetReqWrap (outside : Outside) (through : Through) (args : Ptr) (ind
     through.virtual_ZN4node2fs9FSReqBase14SetReturnValueERKN2v820FunctionCallbackInfoINS2_5ValueEEE result' args -- :328
   return result' -- :330
 
-/-- `node::fs::ResolveOrReject`, src/node_file-inl.h:432 -/
-def node.fs.ResolveOrReject (outside : Outside) (through : Through) (req_wrap : Ptr) (produce : Ptr) : M Unit := do
-  let mut req_wrap' : Ptr := req_wrap
-  let t1 : Ptr ← node.BaseObject.env req_wrap' -- :433
-  let t2 : Ptr ← node.Environment.isolate t1
-  let mut isolate : Ptr := t2
-  let value : Ptr ← alloc size_of_v8_Local_Value -- :434
-  v8.Local_Value.Local_371 value
-  let error : Ptr ← alloc size_of_v8_Local_Value -- :435
-  v8.Local_Value.Local_371 error
-  let try_catch : Ptr ← alloc size_of_v8_TryCatch -- :437
-  outside.v8.v8_TryCatch_TryCatch try_catch isolate
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Array -- :438
-  fs_dir.AfterDirRead.operatorCall outside through t3 produce
-  let t4 : Bool ← v8.MaybeLocal_Array.ToLocal_2 t3 value
-  if (!t4) then
-    let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
-    if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 12438 0)
-      if !t6 then
-        store ((Ptr.to 12436 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
-        store ((Ptr.to 12436 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-        store ((Ptr.to 12436 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12439 0)
-        store (Ptr.to 12438 0) true
-      node.Assert outside through (Ptr.to 12436 0)
-      stop (.check "line 439")
-    let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
-    outside.v8.v8_TryCatch_Exception t7 try_catch
-    let t8 : Ptr ← v8.Local_Value.operatorIs_360_2 error t7
-  outside.v8.v8_TryCatch_end_TryCatch try_catch
-  let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty error -- :443
-  if t9 then
-    let t10 : Ptr ← alloc size_of_v8_Local_Value -- :444
-    v8.Local_Value.Local_360_2 t10 value
-    through.virtual_ZN4node2fs9FSReqBase7ResolveEN2v85LocalINS2_5ValueEEE req_wrap' t10
-  else
-    let t11 : Ptr ← alloc size_of_v8_Local_Value -- :446
-    v8.Local_Value.Local_360_2 t11 error
-    through.virtual_ZN4node2fs9FSReqBase6RejectEN2v85LocalINS2_5ValueEEE req_wrap' t11
-
 /-- `node::fs::FSReqPromise::~FSReqPromise`, src/node_file-inl.h:211 -/
 def fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2782)
-  store (this +ₚ 72) (Ptr.code 2783)
+  store this (Ptr.code 2821)
+  store (this +ₚ 72) (Ptr.code 2822)
   let t1 : Bool ← load Bool (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_finished) -- :215
   let mut t4 : Bool := (!(!t1))
   if !t4 then
@@ -282,13 +243,13 @@ def fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise (outside : Outside) (thro
     t4 := (!t3)
   let t5 : Bool := t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 12463 0)
+    let t6 : Bool ← load Bool (Ptr.to 12636 0)
     if !t6 then
-      store ((Ptr.to 12460 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12461 0)
-      store ((Ptr.to 12460 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12462 0)
-      store ((Ptr.to 12460 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12464 0)
-      store (Ptr.to 12463 0) true
-    node.Assert outside through (Ptr.to 12460 0)
+      store ((Ptr.to 12633 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12634 0)
+      store ((Ptr.to 12633 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12635 0)
+      store ((Ptr.to 12633 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12637 0)
+      store (Ptr.to 12636 0) true
+    node.Assert outside through (Ptr.to 12633 0)
     stop (.check "line 215")
   std.optional_AliasedBufferBase.end_optional outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_statfs_field_array)
   std.optional_AliasedBufferBase.end_optional outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_stats_field_array)
@@ -296,8 +257,8 @@ def fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise (outside : Outside) (thro
 
 /-- `node::fs::FSReqPromise::~FSReqPromise`, src/node_file-inl.h:211 -/
 def fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2784)
-  store (this +ₚ 72) (Ptr.code 2785)
+  store this (Ptr.code 2823)
+  store (this +ₚ 72) (Ptr.code 2824)
   let t1 : Bool ← load Bool (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_finished_2) -- :215
   let mut t4 : Bool := (!(!t1))
   if !t4 then
@@ -306,13 +267,13 @@ def fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise_2 (outside : Outside) (th
     t4 := (!t3)
   let t5 : Bool := t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 12466 0)
+    let t6 : Bool ← load Bool (Ptr.to 12639 0)
     if !t6 then
-      store ((Ptr.to 12465 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12461 0)
-      store ((Ptr.to 12465 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12462 0)
-      store ((Ptr.to 12465 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12467 0)
-      store (Ptr.to 12466 0) true
-    node.Assert outside through (Ptr.to 12465 0)
+      store ((Ptr.to 12638 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12634 0)
+      store ((Ptr.to 12638 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12635 0)
+      store ((Ptr.to 12638 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12640 0)
+      store (Ptr.to 12639 0) true
+    node.Assert outside through (Ptr.to 12638 0)
     stop (.check "line 215")
   std.optional_AliasedBufferBase.end_optional_2 outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_statfs_field_array_2)
   std.optional_AliasedBufferBase.end_optional_2 outside (this +ₚ at_fs_FSReqPromise_AliasedBufferBase_stats_field_array_2)
@@ -368,13 +329,13 @@ def node.fs.ResolveOrReject_3 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 14211 0)
+      let t6 : Bool ← load Bool (Ptr.to 14377 0)
       if !t6 then
-        store ((Ptr.to 14210 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
-        store ((Ptr.to 14210 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-        store ((Ptr.to 14210 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14212 0)
-        store (Ptr.to 14211 0) true
-      node.Assert outside through (Ptr.to 14210 0)
+        store ((Ptr.to 14376 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12610 0)
+        store ((Ptr.to 14376 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
+        store ((Ptr.to 14376 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14378 0)
+        store (Ptr.to 14377 0) true
+      node.Assert outside through (Ptr.to 14376 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch
@@ -402,13 +363,13 @@ def node.fs.AsyncDestCall_12 (outside : Outside) (through : Through) (env : Ptr)
   let mut fn'2 : Ptr := fn'
   let mut fn_args' : Int32 := fn_args
   if (!(req_wrap' != Ptr.null)) then -- :340
-    let t1 : Bool ← load Bool (Ptr.to 14310 0)
+    let t1 : Bool ← load Bool (Ptr.to 14476 0)
     if !t1 then
-      store ((Ptr.to 14309 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12450 0)
-      store ((Ptr.to 14309 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12451 0)
-      store ((Ptr.to 14309 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14311 0)
-      store (Ptr.to 14310 0) true
-    node.Assert outside through (Ptr.to 14309 0)
+      store ((Ptr.to 14475 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12623 0)
+      store ((Ptr.to 14475 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12624 0)
+      store ((Ptr.to 14475 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14477 0)
+      store (Ptr.to 14476 0) true
+    node.Assert outside through (Ptr.to 14475 0)
     stop (.check "line 340")
   fs.FSReqBase.Init_62 outside through req_wrap' syscall' dest' len' enc' -- :341
   let t2 : Int32 ← node.ReqWrap_uv_fs_s.Dispatch_15 outside through req_wrap' fn'2 fn_args' after' -- :342
@@ -450,13 +411,13 @@ def node.fs.AsyncDestCall_11 (outside : Outside) (through : Through) (env : Ptr)
   let mut fn_args' : Int32 := fn_args
   let mut fn_args'3 : Int64 := fn_args'2
   if (!(req_wrap' != Ptr.null)) then -- :340
-    let t1 : Bool ← load Bool (Ptr.to 14307 0)
+    let t1 : Bool ← load Bool (Ptr.to 14473 0)
     if !t1 then
-      store ((Ptr.to 14306 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12450 0)
-      store ((Ptr.to 14306 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12451 0)
-      store ((Ptr.to 14306 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14308 0)
-      store (Ptr.to 14307 0) true
-    node.Assert outside through (Ptr.to 14306 0)
+      store ((Ptr.to 14472 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12623 0)
+      store ((Ptr.to 14472 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12624 0)
+      store ((Ptr.to 14472 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14474 0)
+      store (Ptr.to 14473 0) true
+    node.Assert outside through (Ptr.to 14472 0)
     stop (.check "line 340")
   fs.FSReqBase.Init_62 outside through req_wrap' syscall' dest' len' enc' -- :341
   let t2 : Int32 ← node.ReqWrap_uv_fs_s.Dispatch_10 outside through req_wrap' fn'2 fn_args' fn_args'3 after' -- :342
@@ -512,7 +473,7 @@ def node.fs.SyncCallAndThrowOnError_12 (outside : Outside) (through : Through) (
   let mut fn'2 : Ptr := fn'
   let mut args' : Int32 := args
   let mut args'3 : Int64 := args'2
-  let t1 : Int32 ← node.fs.SyncCallAndThrowIf_12 outside through (Ptr.code 985) env' req_wrap' fn'2 args' args'3 -- :424
+  let t1 : Int32 ← node.fs.SyncCallAndThrowIf_12 outside through (Ptr.code 1018) env' req_wrap' fn'2 args' args'3 -- :424
   return t1
 
 /-- `node::fs::AsyncDestCall`, src/node_file-inl.h:335 -/
@@ -528,13 +489,13 @@ def node.fs.AsyncDestCall_14 (outside : Outside) (through : Through) (env : Ptr)
   let mut fn_args' : Ptr := fn_args
   let mut fn_args'3 : Ptr := fn_args'2
   if (!(req_wrap' != Ptr.null)) then -- :340
-    let t1 : Bool ← load Bool (Ptr.to 14316 0)
+    let t1 : Bool ← load Bool (Ptr.to 14482 0)
     if !t1 then
-      store ((Ptr.to 14315 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12450 0)
-      store ((Ptr.to 14315 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12451 0)
-      store ((Ptr.to 14315 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14317 0)
-      store (Ptr.to 14316 0) true
-    node.Assert outside through (Ptr.to 14315 0)
+      store ((Ptr.to 14481 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12623 0)
+      store ((Ptr.to 14481 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12624 0)
+      store ((Ptr.to 14481 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14483 0)
+      store (Ptr.to 14482 0) true
+    node.Assert outside through (Ptr.to 14481 0)
     stop (.check "line 340")
   fs.FSReqBase.Init_62 outside through req_wrap' syscall' dest' len' enc' -- :341
   let t2 : Int32 ← node.ReqWrap_uv_fs_s.Dispatch_11 outside through req_wrap' fn'2 fn_args' fn_args'3 after' -- :342
@@ -577,7 +538,7 @@ def node.fs.SyncCallAndThrowOnError_13 (outside : Outside) (through : Through) (
   let mut fn'2 : Ptr := fn'
   let mut args' : Ptr := args
   let mut args'3 : Ptr := args'2
-  let t1 : Int32 ← node.fs.SyncCallAndThrowIf_13 outside through (Ptr.code 985) env' req_wrap' fn'2 args' args'3 -- :424
+  let t1 : Int32 ← node.fs.SyncCallAndThrowIf_13 outside through (Ptr.code 1018) env' req_wrap' fn'2 args' args'3 -- :424
   return t1
 
 /-- `node::fs::SyncCallAndThrowIf`, src/node_file-inl.h:397 -/
@@ -615,13 +576,13 @@ def node.fs.ResolveOrReject_4 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 14214 0)
+      let t6 : Bool ← load Bool (Ptr.to 14380 0)
       if !t6 then
-        store ((Ptr.to 14213 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
-        store ((Ptr.to 14213 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-        store ((Ptr.to 14213 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14215 0)
-        store (Ptr.to 14214 0) true
-      node.Assert outside through (Ptr.to 14213 0)
+        store ((Ptr.to 14379 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12610 0)
+        store ((Ptr.to 14379 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
+        store ((Ptr.to 14379 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14381 0)
+        store (Ptr.to 14380 0) true
+      node.Assert outside through (Ptr.to 14379 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch
@@ -655,13 +616,13 @@ def node.fs.ResolveOrReject_5 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 14217 0)
+      let t6 : Bool ← load Bool (Ptr.to 14383 0)
       if !t6 then
-        store ((Ptr.to 14216 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
-        store ((Ptr.to 14216 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-        store ((Ptr.to 14216 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14218 0)
-        store (Ptr.to 14217 0) true
-      node.Assert outside through (Ptr.to 14216 0)
+        store ((Ptr.to 14382 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12610 0)
+        store ((Ptr.to 14382 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
+        store ((Ptr.to 14382 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14384 0)
+        store (Ptr.to 14383 0) true
+      node.Assert outside through (Ptr.to 14382 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch
@@ -695,13 +656,13 @@ def node.fs.ResolveOrReject_6 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 14220 0)
+      let t6 : Bool ← load Bool (Ptr.to 14386 0)
       if !t6 then
-        store ((Ptr.to 14219 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
-        store ((Ptr.to 14219 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-        store ((Ptr.to 14219 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14221 0)
-        store (Ptr.to 14220 0) true
-      node.Assert outside through (Ptr.to 14219 0)
+        store ((Ptr.to 14385 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12610 0)
+        store ((Ptr.to 14385 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
+        store ((Ptr.to 14385 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14387 0)
+        store (Ptr.to 14386 0) true
+      node.Assert outside through (Ptr.to 14385 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch
@@ -724,7 +685,7 @@ def fs.FSReqCallback.FSReqCallback_88 (outside : Outside) (through : Through) (t
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req
   fs.FSReqBase.FSReqBase_53 outside through this binding_data' t1 node.AsyncWrap.PROVIDER_FSREQCALLBACK use_bigint'
-  store this (Ptr.code 2812)
-  store (this +ₚ 72) (Ptr.code 2813)
+  store this (Ptr.code 2851)
+  store (this +ₚ 72) (Ptr.code 2852)
 
 end NodeProgram.Gen

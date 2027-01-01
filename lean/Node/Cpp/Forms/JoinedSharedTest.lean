@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.JoinedSharedTest
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- The place of `sample::Box::value` of <int>. -/
 @[simp] abbrev at_sample_Box_int_value : Nat := 0
 
@@ -78,7 +80,7 @@ structure Through where
   virtual_ZNK6sample6Second5otherEv : Ptr → M Int32
 
 /-- The places from 0 on. -/
-def cells_0 : List (Option (Array Byte)) := [
+def cells_0 : List Object := [
   Node.Cpp.zeros 4,
   Node.Cpp.numbers 4 4 [5],
   Node.Cpp.zeros 4,

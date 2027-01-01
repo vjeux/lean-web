@@ -8,6 +8,8 @@ room at both ends. In memory a deque is 80 bytes: the list, for how many it has 
 list, 32 bytes long.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Deque
 
 /-- `sizeof(deque)` -/

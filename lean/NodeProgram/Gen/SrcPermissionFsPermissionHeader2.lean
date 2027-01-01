@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::FSPermission::RadixTree::Node::Node`, src/permission/fs_permission.h:35 -/
 def RadixTree.Node.Node_35 (through : Through) (this : Ptr) (pre : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1174 (this +ₚ at_RadixTree_Node_prefix) pre
@@ -45,7 +47,7 @@ def RadixTree.Node.NextNode.loop_132 (path' : Ptr) (idx'₀ : UInt64) (child : P
     if (decide (idx' ≥ t10)) then
       let t11 : Ptr ← std.basic_string_char_char_traits_allocator.operatorAt_1352 (child +ₚ at_RadixTree_Node_prefix) i -- :141
       let t12 : Int8 ← load Int8 t11
-      let t13 : Int8 ← node.kPathSeparator_5
+      let t13 : Int8 ← node.kPathSeparator_6
       if ((cast Int32 t12) == (cast Int32 t13)) then
         let t14 : UInt64 := i -- :142
         let t15 : UInt64 := (t14 + (1 : UInt64))

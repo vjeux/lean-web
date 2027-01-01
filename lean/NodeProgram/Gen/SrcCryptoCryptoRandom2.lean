@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::CheckPrimeTraits::AdditionalConfig`, src/crypto/crypto_random.cc:190 -/
 def crypto.CheckPrimeTraits.AdditionalConfig (outside : Outside) (through : Through) (result : Ptr) (mode : UInt32) (args : Ptr) (offset : UInt32) (params : Ptr) : M Unit := do
   let mut mode' : UInt32 := mode
@@ -47,7 +49,7 @@ def crypto.CheckPrimeTraits.AdditionalConfig (outside : Outside) (through : Thro
   if (!t6) then
     let t7 : Ptr ← node.Environment.GetCurrent_203 outside args -- :199
     let t8 : UInt64 ← outside.openssl.ERR_get_error
-    node.crypto.ThrowCryptoError outside through t7 t8 (Ptr.to 5698 0)
+    node.crypto.ThrowCryptoError outside through t7 t8 (Ptr.to 5702 0)
     v8.Nothing_3 result -- :201
     return ()
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :204
@@ -55,13 +57,13 @@ def crypto.CheckPrimeTraits.AdditionalConfig (outside : Outside) (through : Thro
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsInt32 t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 5702 0)
+    let t12 : Bool ← load Bool (Ptr.to 5706 0)
     if !t12 then
-      store ((Ptr.to 5699 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5700 0)
-      store ((Ptr.to 5699 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5701 0)
-      store ((Ptr.to 5699 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5703 0)
-      store (Ptr.to 5702 0) true
-    node.Assert outside through (Ptr.to 5699 0)
+      store ((Ptr.to 5703 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5704 0)
+      store ((Ptr.to 5703 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5705 0)
+      store ((Ptr.to 5703 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5707 0)
+      store (Ptr.to 5706 0) true
+    node.Assert outside through (Ptr.to 5703 0)
     stop (.check "line 204")
   let t13 : Ptr ← alloc size_of_v8_Local_Int32 -- :205
   let t14 : Ptr ← alloc size_of_v8_Local_Value
@@ -73,13 +75,13 @@ def crypto.CheckPrimeTraits.AdditionalConfig (outside : Outside) (through : Thro
   store (params' +ₚ at_crypto_CheckPrimeConfig_checks) t17
   let t18 : Int32 ← load Int32 (params' +ₚ at_crypto_CheckPrimeConfig_checks) -- :206
   if (!(decide (t18 ≥ (0 : Int32)))) then
-    let t19 : Bool ← load Bool (Ptr.to 5707 0)
+    let t19 : Bool ← load Bool (Ptr.to 5711 0)
     if !t19 then
-      store ((Ptr.to 5704 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5705 0)
-      store ((Ptr.to 5704 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5706 0)
-      store ((Ptr.to 5704 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5703 0)
-      store (Ptr.to 5707 0) true
-    node.Assert outside through (Ptr.to 5704 0)
+      store ((Ptr.to 5708 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5709 0)
+      store ((Ptr.to 5708 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5710 0)
+      store ((Ptr.to 5708 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5707 0)
+      store (Ptr.to 5711 0) true
+    node.Assert outside through (Ptr.to 5708 0)
     stop (.check "line 206")
   v8.JustVoid result -- :208
   return ()
@@ -110,7 +112,7 @@ def crypto.RandomPrimeTraits.AdditionalConfig.part_143 (outside : Outside) (thro
   let t36 : Int32 ← ncrypto.BignumPointer.GetBitCount outside t35
   if (decide (t36 > bits)) then
     let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :148
-    std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 5722 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 5726 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t37
     v8.Nothing_3 result -- :149
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error
@@ -123,7 +125,7 @@ def crypto.RandomPrimeTraits.AdditionalConfig.part_143 (outside : Outside) (thro
   let t41 : Bool := t40
   if t41 then
     let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :155
-    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 5723 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 5727 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t42
     v8.Nothing_3 result -- :156
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error
@@ -147,20 +149,20 @@ def crypto.RandomPrimeTraits.AdditionalConfig.from_129 (outside : Outside) (thro
     let t31 : Bool ← ncrypto.BignumPointer.operator_bool (params' +ₚ at_crypto_RandomPrimeConfig_rem) -- :132
     if (!t31) then
       let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :133
-      std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 5717 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 5721 0)
       node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t32
       v8.Nothing_3 result -- :134
       ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error
       return ()
   let mut bits : Int32 := (cast Int32 size') -- :139
   if (!(decide (bits > (0 : Int32)))) then -- :140
-    let t33 : Bool ← load Bool (Ptr.to 5721 0)
+    let t33 : Bool ← load Bool (Ptr.to 5725 0)
     if !t33 then
-      store ((Ptr.to 5718 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5719 0)
-      store ((Ptr.to 5718 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5720 0)
-      store ((Ptr.to 5718 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5712 0)
-      store (Ptr.to 5721 0) true
-    node.Assert outside through (Ptr.to 5718 0)
+      store ((Ptr.to 5722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5723 0)
+      store ((Ptr.to 5722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5724 0)
+      store ((Ptr.to 5722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5716 0)
+      store (Ptr.to 5725 0) true
+    node.Assert outside through (Ptr.to 5722 0)
     stop (.check "line 140")
   let t34 : Bool ← ncrypto.BignumPointer.operator_bool (params' +ₚ at_crypto_RandomPrimeConfig_add) -- :142
   if t34 then
@@ -178,7 +180,7 @@ def crypto.RandomPrimeTraits.AdditionalConfig.from_129 (outside : Outside) (thro
   let t47 : Bool ← ncrypto.BignumPointer.operator_bool (params' +ₚ at_crypto_RandomPrimeConfig_prime) -- :163
   if (!t47) then
     let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :164
-    std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 5717 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 5721 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t48
     v8.Nothing_3 result -- :165
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error
@@ -201,26 +203,26 @@ def crypto.RandomPrimeTraits.AdditionalConfig (outside : Outside) (through : Thr
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsUint32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 5711 0)
+    let t5 : Bool ← load Bool (Ptr.to 5715 0)
     if !t5 then
-      store ((Ptr.to 5709 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5710 0)
-      store ((Ptr.to 5709 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2953 0)
-      store ((Ptr.to 5709 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5712 0)
-      store (Ptr.to 5711 0) true
-    node.Assert outside through (Ptr.to 5709 0)
+      store ((Ptr.to 5713 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5714 0)
+      store ((Ptr.to 5713 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2957 0)
+      store ((Ptr.to 5713 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5716 0)
+      store (Ptr.to 5715 0) true
+    node.Assert outside through (Ptr.to 5713 0)
     stop (.check "line 114")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :115
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (cast Int32 (offset' + (cast UInt32 (1 : Int32))))
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsBoolean t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 5716 0)
+    let t9 : Bool ← load Bool (Ptr.to 5720 0)
     if !t9 then
-      store ((Ptr.to 5713 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5714 0)
-      store ((Ptr.to 5713 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5715 0)
-      store ((Ptr.to 5713 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5712 0)
-      store (Ptr.to 5716 0) true
-    node.Assert outside through (Ptr.to 5713 0)
+      store ((Ptr.to 5717 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5718 0)
+      store ((Ptr.to 5717 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5719 0)
+      store ((Ptr.to 5717 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5716 0)
+      store (Ptr.to 5720 0) true
+    node.Assert outside through (Ptr.to 5717 0)
     stop (.check "line 115")
   let t10 : Ptr ← alloc size_of_v8_Local_Uint32 -- :117
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -249,7 +251,7 @@ def crypto.RandomPrimeTraits.AdditionalConfig (outside : Outside) (through : Thr
     let t23 : Bool ← ncrypto.BignumPointer.operator_bool (params' +ₚ at_crypto_RandomPrimeConfig_add) -- :123
     if (!t23) then
       let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :124
-      std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 5717 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 5721 0)
       node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t24
       v8.Nothing_3 result -- :125
       ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error

@@ -25,17 +25,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::CompressionStream::Unref`, src/node_zlib.cc:768 -/
 def unnamed.CompressionStream_ZstdDecompressContext.Unref (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_ZstdDecompressContext_refs) -- :769
   if (!(decide (t1 > (cast UInt32 (0 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 20733 0)
+    let t2 : Bool ← load Bool (Ptr.to 20898 0)
     if !t2 then
-      store ((Ptr.to 20730 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20731 0)
-      store ((Ptr.to 20730 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20732 0)
-      store ((Ptr.to 20730 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20734 0)
-      store (Ptr.to 20733 0) true
-    node.Assert outside through (Ptr.to 20730 0)
+      store ((Ptr.to 20895 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20896 0)
+      store ((Ptr.to 20895 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20897 0)
+      store ((Ptr.to 20895 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20899 0)
+      store (Ptr.to 20898 0) true
+    node.Assert outside through (Ptr.to 20895 0)
     stop (.check "line 769")
   let t3 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_ZstdDecompressContext_refs) -- :770
   let t4 : UInt32 := (t3 - (1 : UInt32))
@@ -54,10 +56,10 @@ def unnamed.CompressionStream_ZstdDecompressContext.Ref (outside : Outside) (thr
 /-- `node::(anonymous namespace)::CompressionStream::MemoryInfo`, src/node_zlib.cc:718 -/
 def unnamed.CompressionStream_ZstdDecompressContext.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20735 0) (this +ₚ at_unnamed_CompressionStream_ZstdDecompressContext_ctx) Ptr.null -- :719
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20900 0) (this +ₚ at_unnamed_CompressionStream_ZstdDecompressContext_ctx) Ptr.null -- :719
   let t1 : UInt64 ← load UInt64 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_zlib_memory) -- :720
   let t2 : Int64 ← std.atomic_base_long_0.operator_long_70 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_unreported_allocations)
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20736 0) (t1 + (cast UInt64 t2)) Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20901 0) (t1 + (cast UInt64 t2)) Ptr.null
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::operator()`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -76,13 +78,13 @@ def unnamed.CompressionStream_ZstdDecompressContext.Write_542.part_568 (outside 
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20790 0)
+    let t38 : Bool ← load Bool (Ptr.to 20955 0)
     if !t38 then
-      store ((Ptr.to 20788 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20788 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20788 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20778 0)
-      store (Ptr.to 20790 0) true
-    node.Assert outside through (Ptr.to 20788 0)
+      store ((Ptr.to 20953 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 20953 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 20953 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20943 0)
+      store (Ptr.to 20955 0) true
+    node.Assert outside through (Ptr.to 20953 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -116,7 +118,7 @@ def unnamed.CompressionStream_ZstdDecompressContext.Write_542.part_568 (outside 
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -135,13 +137,13 @@ def unnamed.CompressionStream_ZstdDecompressContext.Write_542_2.part_568 (outsid
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20805 0)
+    let t38 : Bool ← load Bool (Ptr.to 20970 0)
     if !t38 then
-      store ((Ptr.to 20804 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20804 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20804 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20799 0)
-      store (Ptr.to 20805 0) true
-    node.Assert outside through (Ptr.to 20804 0)
+      store ((Ptr.to 20969 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 20969 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 20969 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20964 0)
+      store (Ptr.to 20970 0) true
+    node.Assert outside through (Ptr.to 20969 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -175,7 +177,7 @@ def unnamed.CompressionStream_ZstdDecompressContext.Write_542_2.part_568 (outsid
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -191,13 +193,13 @@ def unnamed.CompressionStream_ZstdDecompressContext.Write_542_2.part_568 (outsid
 def unnamed.CompressionStream_ZstdCompressContext.Unref (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_ZstdCompressContext_refs) -- :769
   if (!(decide (t1 > (cast UInt32 (0 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 20822 0)
+    let t2 : Bool ← load Bool (Ptr.to 20987 0)
     if !t2 then
-      store ((Ptr.to 20821 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20731 0)
-      store ((Ptr.to 20821 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20732 0)
-      store ((Ptr.to 20821 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20823 0)
-      store (Ptr.to 20822 0) true
-    node.Assert outside through (Ptr.to 20821 0)
+      store ((Ptr.to 20986 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20896 0)
+      store ((Ptr.to 20986 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20897 0)
+      store ((Ptr.to 20986 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20988 0)
+      store (Ptr.to 20987 0) true
+    node.Assert outside through (Ptr.to 20986 0)
     stop (.check "line 769")
   let t3 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_ZstdCompressContext_refs) -- :770
   let t4 : UInt32 := (t3 - (1 : UInt32))
@@ -216,10 +218,10 @@ def unnamed.CompressionStream_ZstdCompressContext.Ref (outside : Outside) (throu
 /-- `node::(anonymous namespace)::CompressionStream::MemoryInfo`, src/node_zlib.cc:718 -/
 def unnamed.CompressionStream_ZstdCompressContext.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20735 0) (this +ₚ at_unnamed_CompressionStream_ZstdCompressContext_ctx) Ptr.null -- :719
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20900 0) (this +ₚ at_unnamed_CompressionStream_ZstdCompressContext_ctx) Ptr.null -- :719
   let t1 : UInt64 ← load UInt64 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_zlib_memory) -- :720
   let t2 : Int64 ← std.atomic_base_long_0.operator_long_70 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_unreported_allocations)
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20736 0) (t1 + (cast UInt64 t2)) Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20901 0) (t1 + (cast UInt64 t2)) Ptr.null
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::operator()`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -238,13 +240,13 @@ def unnamed.CompressionStream_ZstdCompressContext.Write_542.part_568 (outside : 
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20856 0)
+    let t38 : Bool ← load Bool (Ptr.to 21021 0)
     if !t38 then
-      store ((Ptr.to 20855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20850 0)
-      store (Ptr.to 20856 0) true
-    node.Assert outside through (Ptr.to 20855 0)
+      store ((Ptr.to 21020 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21020 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21020 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21015 0)
+      store (Ptr.to 21021 0) true
+    node.Assert outside through (Ptr.to 21020 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -278,7 +280,7 @@ def unnamed.CompressionStream_ZstdCompressContext.Write_542.part_568 (outside : 
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -297,13 +299,13 @@ def unnamed.CompressionStream_ZstdCompressContext.Write_542_2.part_568 (outside 
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20867 0)
+    let t38 : Bool ← load Bool (Ptr.to 21032 0)
     if !t38 then
-      store ((Ptr.to 20866 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20866 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20866 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20861 0)
-      store (Ptr.to 20867 0) true
-    node.Assert outside through (Ptr.to 20866 0)
+      store ((Ptr.to 21031 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21031 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21031 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21026 0)
+      store (Ptr.to 21032 0) true
+    node.Assert outside through (Ptr.to 21031 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -337,7 +339,7 @@ def unnamed.CompressionStream_ZstdCompressContext.Write_542_2.part_568 (outside 
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -353,13 +355,13 @@ def unnamed.CompressionStream_ZstdCompressContext.Write_542_2.part_568 (outside 
 def unnamed.CompressionStream_BrotliDecoderContext.Unref (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_BrotliDecoderContext_refs) -- :769
   if (!(decide (t1 > (cast UInt32 (0 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 20878 0)
+    let t2 : Bool ← load Bool (Ptr.to 21043 0)
     if !t2 then
-      store ((Ptr.to 20877 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20731 0)
-      store ((Ptr.to 20877 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20732 0)
-      store ((Ptr.to 20877 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20879 0)
-      store (Ptr.to 20878 0) true
-    node.Assert outside through (Ptr.to 20877 0)
+      store ((Ptr.to 21042 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20896 0)
+      store ((Ptr.to 21042 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20897 0)
+      store ((Ptr.to 21042 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21044 0)
+      store (Ptr.to 21043 0) true
+    node.Assert outside through (Ptr.to 21042 0)
     stop (.check "line 769")
   let t3 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_BrotliDecoderContext_refs) -- :770
   let t4 : UInt32 := (t3 - (1 : UInt32))
@@ -378,10 +380,10 @@ def unnamed.CompressionStream_BrotliDecoderContext.Ref (outside : Outside) (thro
 /-- `node::(anonymous namespace)::CompressionStream::MemoryInfo`, src/node_zlib.cc:718 -/
 def unnamed.CompressionStream_BrotliDecoderContext.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20735 0) (this +ₚ at_unnamed_CompressionStream_BrotliDecoderContext_ctx) Ptr.null -- :719
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20900 0) (this +ₚ at_unnamed_CompressionStream_BrotliDecoderContext_ctx) Ptr.null -- :719
   let t1 : UInt64 ← load UInt64 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_zlib_memory) -- :720
   let t2 : Int64 ← std.atomic_base_long_0.operator_long_70 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_unreported_allocations)
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20736 0) (t1 + (cast UInt64 t2)) Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20901 0) (t1 + (cast UInt64 t2)) Ptr.null
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::operator()`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.operatorCall_3 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -400,13 +402,13 @@ def unnamed.CompressionStream_BrotliDecoderContext.Write_542.part_568 (outside :
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20912 0)
+    let t38 : Bool ← load Bool (Ptr.to 21077 0)
     if !t38 then
-      store ((Ptr.to 20911 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20911 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20911 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20906 0)
-      store (Ptr.to 20912 0) true
-    node.Assert outside through (Ptr.to 20911 0)
+      store ((Ptr.to 21076 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21076 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21076 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21071 0)
+      store (Ptr.to 21077 0) true
+    node.Assert outside through (Ptr.to 21076 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -440,7 +442,7 @@ def unnamed.CompressionStream_BrotliDecoderContext.Write_542.part_568 (outside :
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -459,13 +461,13 @@ def unnamed.CompressionStream_BrotliDecoderContext.Write_542_2.part_568 (outside
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20923 0)
+    let t38 : Bool ← load Bool (Ptr.to 21088 0)
     if !t38 then
-      store ((Ptr.to 20922 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20922 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20922 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20917 0)
-      store (Ptr.to 20923 0) true
-    node.Assert outside through (Ptr.to 20922 0)
+      store ((Ptr.to 21087 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21087 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21087 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21082 0)
+      store (Ptr.to 21088 0) true
+    node.Assert outside through (Ptr.to 21087 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -499,7 +501,7 @@ def unnamed.CompressionStream_BrotliDecoderContext.Write_542_2.part_568 (outside
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -515,13 +517,13 @@ def unnamed.CompressionStream_BrotliDecoderContext.Write_542_2.part_568 (outside
 def unnamed.CompressionStream_BrotliEncoderContext.Unref (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_BrotliEncoderContext_refs) -- :769
   if (!(decide (t1 > (cast UInt32 (0 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 20934 0)
+    let t2 : Bool ← load Bool (Ptr.to 21099 0)
     if !t2 then
-      store ((Ptr.to 20933 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20731 0)
-      store ((Ptr.to 20933 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20732 0)
-      store ((Ptr.to 20933 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20935 0)
-      store (Ptr.to 20934 0) true
-    node.Assert outside through (Ptr.to 20933 0)
+      store ((Ptr.to 21098 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20896 0)
+      store ((Ptr.to 21098 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20897 0)
+      store ((Ptr.to 21098 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21100 0)
+      store (Ptr.to 21099 0) true
+    node.Assert outside through (Ptr.to 21098 0)
     stop (.check "line 769")
   let t3 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_BrotliEncoderContext_refs) -- :770
   let t4 : UInt32 := (t3 - (1 : UInt32))
@@ -540,10 +542,10 @@ def unnamed.CompressionStream_BrotliEncoderContext.Ref (outside : Outside) (thro
 /-- `node::(anonymous namespace)::CompressionStream::MemoryInfo`, src/node_zlib.cc:718 -/
 def unnamed.CompressionStream_BrotliEncoderContext.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20735 0) (this +ₚ at_unnamed_CompressionStream_BrotliEncoderContext_ctx) Ptr.null -- :719
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20900 0) (this +ₚ at_unnamed_CompressionStream_BrotliEncoderContext_ctx) Ptr.null -- :719
   let t1 : UInt64 ← load UInt64 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_zlib_memory) -- :720
   let t2 : Int64 ← std.atomic_base_long_0.operator_long_70 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_unreported_allocations)
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20736 0) (t1 + (cast UInt64 t2)) Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20901 0) (t1 + (cast UInt64 t2)) Ptr.null
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::operator()`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.operatorCall_4 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -562,13 +564,13 @@ def unnamed.CompressionStream_BrotliEncoderContext.Write_542.part_568 (outside :
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20968 0)
+    let t38 : Bool ← load Bool (Ptr.to 21133 0)
     if !t38 then
-      store ((Ptr.to 20967 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20967 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20967 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20962 0)
-      store (Ptr.to 20968 0) true
-    node.Assert outside through (Ptr.to 20967 0)
+      store ((Ptr.to 21132 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21132 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21132 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21127 0)
+      store (Ptr.to 21133 0) true
+    node.Assert outside through (Ptr.to 21132 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -602,7 +604,7 @@ def unnamed.CompressionStream_BrotliEncoderContext.Write_542.part_568 (outside :
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -621,13 +623,13 @@ def unnamed.CompressionStream_BrotliEncoderContext.Write_542_2.part_568 (outside
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 20979 0)
+    let t38 : Bool ← load Bool (Ptr.to 21144 0)
     if !t38 then
-      store ((Ptr.to 20978 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 20978 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 20978 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20973 0)
-      store (Ptr.to 20979 0) true
-    node.Assert outside through (Ptr.to 20978 0)
+      store ((Ptr.to 21143 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21143 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21143 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21138 0)
+      store (Ptr.to 21144 0) true
+    node.Assert outside through (Ptr.to 21143 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -661,7 +663,7 @@ def unnamed.CompressionStream_BrotliEncoderContext.Write_542_2.part_568 (outside
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -677,13 +679,13 @@ def unnamed.CompressionStream_BrotliEncoderContext.Write_542_2.part_568 (outside
 def unnamed.CompressionStream_ZlibContext.Unref (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_ZlibContext_refs) -- :769
   if (!(decide (t1 > (cast UInt32 (0 : Int32))))) then
-    let t2 : Bool ← load Bool (Ptr.to 20990 0)
+    let t2 : Bool ← load Bool (Ptr.to 21155 0)
     if !t2 then
-      store ((Ptr.to 20989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20731 0)
-      store ((Ptr.to 20989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20732 0)
-      store ((Ptr.to 20989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20991 0)
-      store (Ptr.to 20990 0) true
-    node.Assert outside through (Ptr.to 20989 0)
+      store ((Ptr.to 21154 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20896 0)
+      store ((Ptr.to 21154 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20897 0)
+      store ((Ptr.to 21154 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21156 0)
+      store (Ptr.to 21155 0) true
+    node.Assert outside through (Ptr.to 21154 0)
     stop (.check "line 769")
   let t3 : UInt32 ← load UInt32 (this +ₚ at_unnamed_CompressionStream_ZlibContext_refs) -- :770
   let t4 : UInt32 := (t3 - (1 : UInt32))
@@ -702,10 +704,10 @@ def unnamed.CompressionStream_ZlibContext.Ref (outside : Outside) (through : Thr
 /-- `node::(anonymous namespace)::CompressionStream::MemoryInfo`, src/node_zlib.cc:718 -/
 def unnamed.CompressionStream_ZlibContext.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20735 0) (this +ₚ at_unnamed_CompressionStream_ZlibContext_ctx) Ptr.null -- :719
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 20900 0) (this +ₚ at_unnamed_CompressionStream_ZlibContext_ctx) Ptr.null -- :719
   let t1 : UInt64 ← load UInt64 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_zlib_memory) -- :720
   let t2 : Int64 ← std.atomic_base_long_0.operator_long_70 ((this +ₚ 224) +ₚ at_unnamed_CompressionStreamMemoryOwner_unreported_allocations)
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20736 0) (t1 + (cast UInt64 t2)) Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 20901 0) (t1 + (cast UInt64 t2)) Ptr.null
 
 /-- `node::(anonymous namespace)::CompressionStream::env`, src/node_zlib.cc:516 -/
 def unnamed.CompressionStream_ZlibContext.env (this : Ptr) : M Ptr := do
@@ -729,13 +731,13 @@ def unnamed.CompressionStream_ZlibContext.Write_542.part_568 (outside : Outside)
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 21024 0)
+    let t38 : Bool ← load Bool (Ptr.to 21189 0)
     if !t38 then
-      store ((Ptr.to 21023 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 21023 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 21023 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21018 0)
-      store (Ptr.to 21024 0) true
-    node.Assert outside through (Ptr.to 21023 0)
+      store ((Ptr.to 21188 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21188 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21188 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21183 0)
+      store (Ptr.to 21189 0) true
+    node.Assert outside through (Ptr.to 21188 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -769,7 +771,7 @@ def unnamed.CompressionStream_ZlibContext.Write_542.part_568 (outside : Outside)
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -788,13 +790,13 @@ def unnamed.CompressionStream_ZlibContext.Write_542_2.part_568 (outside : Outsid
   outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
   let t37 : Bool ← node.Buffer.HasInstance outside t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 21035 0)
+    let t38 : Bool ← load Bool (Ptr.to 21200 0)
     if !t38 then
-      store ((Ptr.to 21034 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20789 0)
-      store ((Ptr.to 21034 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
-      store ((Ptr.to 21034 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21029 0)
-      store (Ptr.to 21035 0) true
-    node.Assert outside through (Ptr.to 21034 0)
+      store ((Ptr.to 21199 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20954 0)
+      store ((Ptr.to 21199 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13560 0)
+      store ((Ptr.to 21199 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21194 0)
+      store (Ptr.to 21200 0) true
+    node.Assert outside through (Ptr.to 21199 0)
     stop (.check "line 569")
   let in_buf : Ptr ← alloc size_of_v8_Local_Object -- :570
   let t39 : Ptr ← alloc size_of_v8_Local_Value
@@ -828,7 +830,7 @@ def unnamed.CompressionStream_ZlibContext.Write_542_2.part_568 (outside : Outsid
   let t54 : Bool ← node.Buffer.IsWithinBounds (cast UInt64 t50) (cast UInt64 t51) t53
   if (!t54) then
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :575
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 20956 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t55
     return (some (), in_)
   let t56 : Ptr ← alloc size_of_v8_Local_Object -- :577
@@ -906,7 +908,7 @@ def unnamed.ZstdDecompressContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::ZstdDecompressContext::MemoryInfoName`, src/node_zlib.cc:419 -/
 def unnamed.ZstdDecompressContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21050 0) -- :419
+  return (Ptr.to 21215 0) -- :419
 
 /-- `node::(anonymous namespace)::ZstdDecompressContext::FreeZstd`, src/node_zlib.cc:417 -/
 def unnamed.ZstdDecompressContext.FreeZstd (outside : Outside) (dctx : Ptr) : M Unit := do
@@ -923,7 +925,7 @@ def unnamed.ZstdCompressContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::ZstdCompressContext::MemoryInfoName`, src/node_zlib.cc:379 -/
 def unnamed.ZstdCompressContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21051 0) -- :379
+  return (Ptr.to 21216 0) -- :379
 
 /-- `node::(anonymous namespace)::ZstdCompressContext::FreeZstd`, src/node_zlib.cc:377 -/
 def unnamed.ZstdCompressContext.FreeZstd (outside : Outside) (cctx : Ptr) : M Unit := do
@@ -940,7 +942,7 @@ def unnamed.BrotliDecoderContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::BrotliDecoderContext::MemoryInfoName`, src/node_zlib.cc:322 -/
 def unnamed.BrotliDecoderContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21052 0) -- :322
+  return (Ptr.to 21217 0) -- :322
 
 /-- `node::(anonymous namespace)::BrotliEncoderContext::MemoryInfo`, src/node_zlib.cc:299 -/
 def unnamed.BrotliEncoderContext.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -952,7 +954,7 @@ def unnamed.BrotliEncoderContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::BrotliEncoderContext::MemoryInfoName`, src/node_zlib.cc:297 -/
 def unnamed.BrotliEncoderContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21053 0) -- :297
+  return (Ptr.to 21218 0) -- :297
 
 /-- `node::(anonymous namespace)::ZlibContext::SelfSize`, src/node_zlib.cc:223 -/
 def unnamed.ZlibContext.SelfSize (this : Ptr) : M UInt64 := do
@@ -960,6 +962,6 @@ def unnamed.ZlibContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::ZlibContext::MemoryInfoName`, src/node_zlib.cc:222 -/
 def unnamed.ZlibContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21055 0) -- :222
+  return (Ptr.to 21220 0) -- :222
 
 end NodeProgram.Gen

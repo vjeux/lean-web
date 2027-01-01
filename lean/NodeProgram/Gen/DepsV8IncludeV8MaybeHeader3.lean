@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Maybe::Maybe`, deps/v8/include/v8-maybe.h:123 -/
 def v8.Maybe_PrivateKeyEncodingConfig.Maybe_123 (outside : Outside) (through : Through) (this : Ptr) (t' : Ptr) : M Unit := do
   store (this +ₚ at_v8_Maybe_PrivateKeyEncodingConfig_has_value) true

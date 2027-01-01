@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::fill_n`, __algorithm/fill_n.h:89 -/
 def std.fill_n (a0 : Ptr) (a1 : Int32) (a2 : Ptr) : M Ptr := do
   return (← Std.Algorithm.fillN (Tp := Std.Element.plain 1 "Bool") a0 a1 a2)

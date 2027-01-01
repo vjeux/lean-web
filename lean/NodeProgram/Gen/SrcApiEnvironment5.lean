@@ -19,9 +19,9 @@ import NodeProgram.Gen.DepsV8IncludeV8CppgcHeader
 import NodeProgram.Gen.SrcApiHooks
 import NodeProgram.Gen.SrcNodeRealm2
 import NodeProgram.Gen.SrcNodeRealm3
-import NodeProgram.Gen.SrcNode3
 import NodeProgram.Gen.SrcApiEnvironment4
 import NodeProgram.Gen.SrcEnv7
+import NodeProgram.Gen.SrcNode4
 import NodeProgram.Gen.SrcNodeSnapshotable3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -32,6 +32,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::FreeEnvironment`, src/api/environment.cc:557 -/
 def node.FreeEnvironment (outside : Outside) (through : Through) (env : Ptr) : M Unit := do

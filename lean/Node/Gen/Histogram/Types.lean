@@ -12,6 +12,8 @@ namespace Node.Gen.Histogram
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- How many bytes a `_IO_FILE` has. -/
 @[simp] abbrev size_of_IO_FILE : Nat := 216
 

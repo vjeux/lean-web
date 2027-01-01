@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CreateProcessObject`, src/node_process_object.cc:96 :145 -/
 def node.CreateProcessObject.from_145 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (scope : Ptr) (context : Ptr) (process' : Ptr) (release : Ptr) : M Unit := do
   let t99 : Ptr ← alloc size_of_v8_Maybe_bool -- :145
@@ -29,14 +31,14 @@ def node.CreateProcessObject.from_145 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t101 context
   let t102 : Ptr ← alloc size_of_v8_Local_Name
   let t103 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t103 isolate (Ptr.to 17371 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t103 isolate (Ptr.to 17537 0)
   v8.Local_Name.Local_380 t102 t103
   let t104 : Ptr ← alloc size_of_v8_Local_Value
   let t105 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   let t106 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t106 context
   let t107 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t108 : Ptr ← (pure (Ptr.to 16005 0))
+  let t108 : Ptr ← (pure (Ptr.to 16171 0))
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t107 ((t108 +ₚ at_node_Metadata_release) +ₚ at_Metadata_Release_headers_url)
   node.ToV8Value_8 outside through t105 t106 t107 Ptr.null
   v8.MaybeLocal_Value.ToLocalChecked outside t104 t105
@@ -47,8 +49,8 @@ def node.CreateProcessObject.from_145 (outside : Outside) (through : Through) (r
   let t110 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t110 process'
   let t111 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t111 (Ptr.to 17243 0)
-  node.SetMethod_2 outside t109 t110 t111 (Ptr.code 1634)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t111 (Ptr.to 17409 0)
+  node.SetMethod_2 outside t109 t110 t111 (Ptr.code 1667)
   let t112 : Ptr ← alloc size_of_v8_Local_Object -- :157
   let t113 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t113 process'
@@ -67,7 +69,7 @@ def node.CreateProcessObject.from_135 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t64 context
   let t65 : Ptr ← alloc size_of_v8_Local_Name
   let t66 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t66 isolate (Ptr.to 17368 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t66 isolate (Ptr.to 17534 0)
   v8.Local_Name.Local_380 t65 t66
   let t67 : Ptr ← alloc size_of_v8_Local_Value
   let t68 : Ptr ← alloc size_of_v8_Local_Object
@@ -81,14 +83,14 @@ def node.CreateProcessObject.from_135 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t71 context
   let t72 : Ptr ← alloc size_of_v8_Local_Name
   let t73 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t73 isolate (Ptr.to 2074 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t73 isolate (Ptr.to 2078 0)
   v8.Local_Name.Local_380 t72 t73
   let t74 : Ptr ← alloc size_of_v8_Local_Value
   let t75 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   let t76 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t76 context
   let t77 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t78 : Ptr ← (pure (Ptr.to 16005 0))
+  let t78 : Ptr ← (pure (Ptr.to 16171 0))
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t77 ((t78 +ₚ at_node_Metadata_release) +ₚ at_Metadata_Release_name)
   node.ToV8Value_8 outside through t75 t76 t77 Ptr.null
   v8.MaybeLocal_Value.ToLocalChecked outside t74 t75
@@ -100,14 +102,14 @@ def node.CreateProcessObject.from_135 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t81 context
   let t82 : Ptr ← alloc size_of_v8_Local_Name
   let t83 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_34 outside through t83 isolate (Ptr.to 17369 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through t83 isolate (Ptr.to 17535 0)
   v8.Local_Name.Local_380 t82 t83
   let t84 : Ptr ← alloc size_of_v8_Local_Value
   let t85 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   let t86 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t86 context
   let t87 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t88 : Ptr ← (pure (Ptr.to 16005 0))
+  let t88 : Ptr ← (pure (Ptr.to 16171 0))
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t87 ((t88 +ₚ at_node_Metadata_release) +ₚ at_Metadata_Release_lts)
   node.ToV8Value_8 outside through t85 t86 t87 Ptr.null
   v8.MaybeLocal_Value.ToLocalChecked outside t84 t85
@@ -119,14 +121,14 @@ def node.CreateProcessObject.from_135 (outside : Outside) (through : Through) (r
   v8.Local_Context.Local_360 t91 context
   let t92 : Ptr ← alloc size_of_v8_Local_Name
   let t93 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t93 isolate (Ptr.to 17370 0)
+  node.FIXED_ONE_BYTE_STRING outside through t93 isolate (Ptr.to 17536 0)
   v8.Local_Name.Local_380 t92 t93
   let t94 : Ptr ← alloc size_of_v8_Local_Value
   let t95 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   let t96 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t96 context
   let t97 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t98 : Ptr ← (pure (Ptr.to 16005 0))
+  let t98 : Ptr ← (pure (Ptr.to 16171 0))
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t97 ((t98 +ₚ at_node_Metadata_release) +ₚ at_Metadata_Release_source_url)
   node.ToV8Value_8 outside through t95 t96 t97 Ptr.null
   v8.MaybeLocal_Value.ToLocalChecked outside t94 t95
@@ -169,12 +171,12 @@ def node.SetVersions.loop_86 (outside : Outside) (versions : Ptr) (isolate' : Pt
 /-- `node::RegisterProcessExternalReferences`, src/node_process_object.cc:246 -/
 def node.RegisterProcessExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1634) -- :247
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 1660) -- :248
-  node.ExternalReferenceRegistry.Register_39_14 registry' (Ptr.code 1661) -- :249
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 1662) -- :250
-  node.ExternalReferenceRegistry.Register_39_14 registry' (Ptr.code 1663) -- :251
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 1664) -- :252
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1667) -- :247
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 1693) -- :248
+  node.ExternalReferenceRegistry.Register_39_14 registry' (Ptr.code 1694) -- :249
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 1695) -- :250
+  node.ExternalReferenceRegistry.Register_39_14 registry' (Ptr.code 1696) -- :251
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 1697) -- :252
 
 /-- `_register_external_reference_process_object`, src/node_process_object.cc:257 -/
 def register_external_reference_process_object (registry : Ptr) : M Unit := do
@@ -191,7 +193,7 @@ def node.GetParentProcessId (outside : Outside) (property' : Ptr) (info : Ptr) :
 /-- `node::ProcessTitleGetter`, src/node_process_object.cc:31 -/
 def node.ProcessTitleGetter (outside : Outside) (through : Through) (property' : Ptr) (info : Ptr) : M Unit := do
   let title : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :33
-  node.GetProcessTitle outside title (Ptr.to 8317 0)
+  node.GetProcessTitle outside title (Ptr.to 8321 0)
   let ret : Ptr ← alloc size_of_v8_Local_Value -- :34
   v8.Local_Value.Local_371 ret
   let t1 : Ptr ← v8.PropertyCallbackInfo_Value.GetIsolate info -- :35

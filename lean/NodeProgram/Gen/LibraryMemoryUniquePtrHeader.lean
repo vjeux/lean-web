@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::unique_ptr::get`, __memory/unique_ptr.h:281 -/
 def std.unique_ptr_evp_md_st_FunctionDeleter.get (this : Ptr) : M Ptr := do
   return (← Std.Owner.get this)
@@ -31,8 +33,8 @@ def std.unique_ptr.operatorMinusMore (this : Ptr) : M Ptr := do
   return (← Std.Owner.value this)
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_160 (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_v8_ExternalMemoryAccounter) (make := fun p => Std.made_367 p) result
+def std.make_unique_164 (result : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_v8_ExternalMemoryAccounter) (make := fun p => Std.made_375 p) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete.operatorCall_21 (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -131,7 +133,7 @@ def std.default_delete_unsigned_long.operatorCall (this : Ptr) (ptr : Ptr) : M U
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_182 (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_185 (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_unsigned_long.operatorCall f a0)⟩) this
 
 /-- `std::unique_ptr::operator=`, __memory/unique_ptr.h:239 -/
@@ -198,8 +200,8 @@ def std.unique_ptr_Callback_default_delete.unique_ptr_221 (through : Through) (t
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_Callback.operatorCall through f a0)⟩) (up := 0) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_93 (outside : Outside) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_v8_ScriptCompiler_CachedData) (make := fun p => Std.made_192 outside p a0 a1 a2) result
+def std.make_unique_97 (outside : Outside) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_v8_ScriptCompiler_CachedData) (make := fun p => Std.made_200 outside p a0 a1 a2) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_ConsumeCodeCacheTask.operatorCall (outside : Outside) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -226,7 +228,7 @@ def std.unique_ptr_CachedData_default_delete.unique_ptr_202 (outside : Outside) 
   Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do std.default_delete_CachedData.operatorCall outside f a0)⟩) this a0
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_140 (outside : Outside) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_144 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_ConsumeCodeCacheTask.operatorCall outside f a0)⟩) this
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
@@ -324,6 +326,88 @@ def std.unique_ptr.unique_ptr_196_10 (outside : Outside) (this : Ptr) : M Unit :
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do std.default_delete_ParentInspectorHandle.operatorCall outside f a0)⟩) this
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
+def std.default_delete_InspectorSessionDelegate.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
+  let mut ptr' : Ptr := ptr
+  let t1 : Ptr := ptr' -- :78
+  if t1 != Ptr.null then
+    let t2 : Ptr ← beginning t1
+    through.virtual_ZN4node9inspector24InspectorSessionDelegateD1Ev t1
+    free t2
+
+/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
+def std.unique_ptr.end_unique_ptr_141 (through : Through) (this : Ptr) : M Unit := do
+  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_InspectorSessionDelegate.operatorCall through f a0)⟩) this
+
+/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
+def std.default_delete.operatorCall_25 (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
+  let mut ptr' : Ptr := ptr
+  let t1 : Ptr := ptr' -- :78
+  if t1 != Ptr.null then
+    let t2 : Ptr ← beginning t1
+    through.virtual_ZN4node8profiler20V8ProfilerConnection25V8ProfilerSessionDelegateD1Ev t1
+    free t2
+
+/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
+def std.unique_ptr.end_unique_ptr_142 (through : Through) (this : Ptr) : M Unit := do
+  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete.operatorCall_25 through f a0)⟩) this
+
+/-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:229 -/
+def std.unique_ptr.unique_ptr_229_5 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_InspectorSessionDelegate.operatorCall through f a0)⟩) (up := 0) this a0
+
+/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
+def std.default_delete_InspectorSession.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
+  let mut ptr' : Ptr := ptr
+  let t1 : Ptr := ptr' -- :78
+  if t1 != Ptr.null then
+    let t2 : Ptr ← beginning t1
+    through.virtual_ZN4node9inspector16InspectorSessionD1Ev t1
+    free t2
+
+/-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
+def std.unique_ptr.unique_ptr_196_31 (through : Through) (this : Ptr) : M Unit := do
+  Std.Owner.empty (Dp := ⟨0, (fun f a0 => do std.default_delete_InspectorSession.operatorCall through f a0)⟩) this
+
+/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
+def std.default_delete_V8HeapProfilerConnection.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
+  let mut ptr' : Ptr := ptr
+  let t1 : Ptr := ptr' -- :78
+  if t1 != Ptr.null then
+    let t2 : Ptr ← beginning t1
+    through.virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev t1
+    free t2
+
+/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
+def std.unique_ptr.end_unique_ptr_126 (through : Through) (this : Ptr) : M Unit := do
+  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_V8HeapProfilerConnection.operatorCall through f a0)⟩) this
+
+/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
+def std.default_delete_V8CpuProfilerConnection.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
+  let mut ptr' : Ptr := ptr
+  let t1 : Ptr := ptr' -- :78
+  if t1 != Ptr.null then
+    let t2 : Ptr ← beginning t1
+    through.virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev t1
+    free t2
+
+/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
+def std.unique_ptr.end_unique_ptr_127 (through : Through) (this : Ptr) : M Unit := do
+  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_V8CpuProfilerConnection.operatorCall through f a0)⟩) this
+
+/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
+def std.default_delete_V8CoverageConnection.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
+  let mut ptr' : Ptr := ptr
+  let t1 : Ptr := ptr' -- :78
+  if t1 != Ptr.null then
+    let t2 : Ptr ← beginning t1
+    through.virtual_ZN4node8profiler20V8CoverageConnectionD1Ev t1
+    free t2
+
+/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
+def std.unique_ptr.end_unique_ptr_128 (through : Through) (this : Ptr) : M Unit := do
+  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_V8CoverageConnection.operatorCall through f a0)⟩) this
+
+/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_PrincipalRealm.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
   let t1 : Ptr := ptr' -- :78
@@ -354,11 +438,11 @@ def std.default_delete_TracedValue.operatorCall (through : Through) (this : Ptr)
     free t2
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_233 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_236 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_TracedValue.operatorCall through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:229 -/
-def std.unique_ptr.unique_ptr_229_5 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_229_6 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_ConvertableToTraceFormat.operatorCall through f a0)⟩) (up := 0) this a0
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/
@@ -414,40 +498,13 @@ def std.unique_ptr_Node_default_delete.end_unique_ptr_3 (through : Through) (thi
 def std.make_unique_78 (result : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_v8_ExternalMemoryAccounter) (make := fun p => Std.made_141 p) result
 
-/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
-def std.default_delete_V8CoverageConnection.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let t1 : Ptr := ptr' -- :78
-  if t1 != Ptr.null then
-    let t2 : Ptr ← beginning t1
-    through.virtual_ZN4node8profiler20V8CoverageConnectionD1Ev t1
-    free t2
-
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
 def std.unique_ptr.unique_ptr_196_24 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do std.default_delete_V8CoverageConnection.operatorCall through f a0)⟩) this
 
-/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
-def std.default_delete_V8CpuProfilerConnection.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let t1 : Ptr := ptr' -- :78
-  if t1 != Ptr.null then
-    let t2 : Ptr ← beginning t1
-    through.virtual_ZN4node8profiler23V8CpuProfilerConnectionD1Ev t1
-    free t2
-
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
 def std.unique_ptr.unique_ptr_196_25 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do std.default_delete_V8CpuProfilerConnection.operatorCall through f a0)⟩) this
-
-/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
-def std.default_delete_V8HeapProfilerConnection.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let t1 : Ptr := ptr' -- :78
-  if t1 != Ptr.null then
-    let t2 : Ptr ← beginning t1
-    through.virtual_ZN4node8profiler24V8HeapProfilerConnectionD1Ev t1
-    free t2
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
 def std.unique_ptr.unique_ptr_196_26 (through : Through) (this : Ptr) : M Unit := do
@@ -2170,7 +2227,7 @@ def std.default_delete_AllocationProfile.operatorCall (through : Through) (this 
     free t2
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_186 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_189 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_AllocationProfile.operatorCall through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/
@@ -2212,18 +2269,6 @@ def std.unique_ptr_Agent_default_delete.reset (outside : Outside) (this : Ptr) (
 /-- `std::unique_ptr::reset`, __memory/unique_ptr.h:296 -/
 def std.unique_ptr.reset_23 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do std.default_delete_PrincipalRealm.operatorCall through f a0)⟩) this a0
-
-/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_126 (through : Through) (this : Ptr) : M Unit := do
-  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_V8HeapProfilerConnection.operatorCall through f a0)⟩) this
-
-/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_127 (through : Through) (this : Ptr) : M Unit := do
-  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_V8CpuProfilerConnection.operatorCall through f a0)⟩) this
-
-/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_128 (through : Through) (this : Ptr) : M Unit := do
-  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_V8CoverageConnection.operatorCall through f a0)⟩) this
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_ExternalMemoryAccounter.operatorCall (outside : Outside) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -2314,54 +2359,5 @@ def std.default_delete_HistogramTransferData.operatorCall (through : Through) (t
     let t2 : Ptr ← beginning t1
     through.virtual_ZN4node13HistogramBase21HistogramTransferDataD1Ev t1
     free t2
-
-/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_138 (through : Through) (this : Ptr) : M Unit := do
-  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_HistogramTransferData.operatorCall through f a0)⟩) this
-
-/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
-def std.default_delete_QrdeJob.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let t1 : Ptr := ptr' -- :78
-  if t1 != Ptr.null then
-    let t2 : Ptr ← beginning t1
-    through.virtual_ZN4node12_GLOBAL__N_17QrdeJobD1Ev_srcSlashhistogram_cc t1
-    free t2
-
-/-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/
-def std.unique_ptr_QrdeJob_default_delete.unique_ptr_202 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do std.default_delete_QrdeJob.operatorCall through f a0)⟩) this a0
-
-/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr_QrdeJob_default_delete.end_unique_ptr (through : Through) (this : Ptr) : M Unit := do
-  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_QrdeJob.operatorCall through f a0)⟩) this
-
-/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
-def std.default_delete.operatorCall_24 (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let t1 : Ptr := ptr' -- :78
-  if t1 != Ptr.null then
-    let t2 : Ptr ← beginning t1
-    through.virtual_ZN8simdjson8internal25dom_parser_implementationD1Ev t1
-    free t2
-
-/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_144 (through : Through) (this : Ptr) : M Unit := do
-  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete.operatorCall_24 through f a0)⟩) this
-
-/-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/
-def std.unique_ptr.unique_ptr_202_66 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do std.default_delete_unsigned_long.operatorCall f a0)⟩) this a0
-
-/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
-def std.default_delete_PlatformWorkerData.operatorCall (this : Ptr) (ptr : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let t1 : Ptr := ptr' -- :78
-  if t1 != Ptr.null then
-    free t1
-
-/-- `std::unique_ptr::operator bool`, __memory/unique_ptr.h:600 -/
-def std.unique_ptr.operator_bool_2 (this : Ptr) : M Bool := do
-  return (← Std.Owner.isOwner this)
 
 end NodeProgram.Gen

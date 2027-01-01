@@ -25,25 +25,27 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_11 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (11 : Int32) then
-    let t190 : Bool ← load Bool (Ptr.to 1067 0)
+    let t190 : Bool ← load Bool (Ptr.to 1071 0)
     if !t190 then
-      std.atomic_long.atomic_241 (Ptr.to 1066 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1067 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1070 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1071 0) true
     let mut trace_event_unique_category_group_enabled589'11 : Ptr := (default : Ptr)
     let t191 : UInt32 ← std.memory_order_seq_cst_5
-    let t192 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1066 0) t191
+    let t192 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1070 0) t191
     let t193 : Ptr := (pointerOf (cast UInt64 t192))
     trace_event_unique_category_group_enabled589'11 := t193
     if (!(trace_event_unique_category_group_enabled589'11 != Ptr.null)) then
-      let t194 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t194 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t195 : Ptr := t194
       trace_event_unique_category_group_enabled589'11 := t195
       let t196 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'11
       let t197 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1066 0) (cast Int64 t196) t197
+      std.atomic_base_long_0.store__57 (Ptr.to 1070 0) (cast Int64 t196) t197
     let t198 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'11
     if (isTrue ((cast Int32 t198) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'11 : Ptr ← alloc 4
@@ -57,7 +59,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_11 (outside : Outside) (throug
       let t203 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'11
       let t204 : UInt64 ← node.tracing.kNoId_2
       let t205 : UInt32 ← load UInt32 trace_event_flags'11
-      let t206 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'11 (Ptr.to 1068 0) t202 t203 t204 t205
+      let t206 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'11 (Ptr.to 1072 0) t202 t203 t204 t205
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_12 outside through this t2 -- :592
   return ()
@@ -65,22 +67,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_11 (outside : Outside) (throug
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_10 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (10 : Int32) then
-    let t173 : Bool ← load Bool (Ptr.to 1064 0)
+    let t173 : Bool ← load Bool (Ptr.to 1068 0)
     if !t173 then
-      std.atomic_long.atomic_241 (Ptr.to 1063 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1064 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1067 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1068 0) true
     let mut trace_event_unique_category_group_enabled589'10 : Ptr := (default : Ptr)
     let t174 : UInt32 ← std.memory_order_seq_cst_5
-    let t175 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1063 0) t174
+    let t175 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1067 0) t174
     let t176 : Ptr := (pointerOf (cast UInt64 t175))
     trace_event_unique_category_group_enabled589'10 := t176
     if (!(trace_event_unique_category_group_enabled589'10 != Ptr.null)) then
-      let t177 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t177 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t178 : Ptr := t177
       trace_event_unique_category_group_enabled589'10 := t178
       let t179 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'10
       let t180 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1063 0) (cast Int64 t179) t180
+      std.atomic_base_long_0.store__57 (Ptr.to 1067 0) (cast Int64 t179) t180
     let t181 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'10
     if (isTrue ((cast Int32 t181) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'10 : Ptr ← alloc 4
@@ -94,7 +96,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_10 (outside : Outside) (throug
       let t186 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'10
       let t187 : UInt64 ← node.tracing.kNoId_2
       let t188 : UInt32 ← load UInt32 trace_event_flags'10
-      let t189 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'10 (Ptr.to 1065 0) t185 t186 t187 t188
+      let t189 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'10 (Ptr.to 1069 0) t185 t186 t187 t188
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_11 outside through this t2 -- :592
   return ()
@@ -102,22 +104,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_10 (outside : Outside) (throug
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_9 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (9 : Int32) then
-    let t156 : Bool ← load Bool (Ptr.to 1061 0)
+    let t156 : Bool ← load Bool (Ptr.to 1065 0)
     if !t156 then
-      std.atomic_long.atomic_241 (Ptr.to 1060 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1061 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1064 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1065 0) true
     let mut trace_event_unique_category_group_enabled589'9 : Ptr := (default : Ptr)
     let t157 : UInt32 ← std.memory_order_seq_cst_5
-    let t158 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1060 0) t157
+    let t158 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1064 0) t157
     let t159 : Ptr := (pointerOf (cast UInt64 t158))
     trace_event_unique_category_group_enabled589'9 := t159
     if (!(trace_event_unique_category_group_enabled589'9 != Ptr.null)) then
-      let t160 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t160 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t161 : Ptr := t160
       trace_event_unique_category_group_enabled589'9 := t161
       let t162 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'9
       let t163 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1060 0) (cast Int64 t162) t163
+      std.atomic_base_long_0.store__57 (Ptr.to 1064 0) (cast Int64 t162) t163
     let t164 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'9
     if (isTrue ((cast Int32 t164) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'9 : Ptr ← alloc 4
@@ -131,7 +133,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_9 (outside : Outside) (through
       let t169 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'9
       let t170 : UInt64 ← node.tracing.kNoId_2
       let t171 : UInt32 ← load UInt32 trace_event_flags'9
-      let t172 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'9 (Ptr.to 1062 0) t168 t169 t170 t171
+      let t172 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'9 (Ptr.to 1066 0) t168 t169 t170 t171
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_10 outside through this t2 -- :592
   return ()
@@ -139,22 +141,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_9 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_8 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (8 : Int32) then
-    let t139 : Bool ← load Bool (Ptr.to 1058 0)
+    let t139 : Bool ← load Bool (Ptr.to 1062 0)
     if !t139 then
-      std.atomic_long.atomic_241 (Ptr.to 1057 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1058 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1061 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1062 0) true
     let mut trace_event_unique_category_group_enabled589'8 : Ptr := (default : Ptr)
     let t140 : UInt32 ← std.memory_order_seq_cst_5
-    let t141 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1057 0) t140
+    let t141 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1061 0) t140
     let t142 : Ptr := (pointerOf (cast UInt64 t141))
     trace_event_unique_category_group_enabled589'8 := t142
     if (!(trace_event_unique_category_group_enabled589'8 != Ptr.null)) then
-      let t143 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t143 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t144 : Ptr := t143
       trace_event_unique_category_group_enabled589'8 := t144
       let t145 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'8
       let t146 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1057 0) (cast Int64 t145) t146
+      std.atomic_base_long_0.store__57 (Ptr.to 1061 0) (cast Int64 t145) t146
     let t147 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'8
     if (isTrue ((cast Int32 t147) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'8 : Ptr ← alloc 4
@@ -168,7 +170,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_8 (outside : Outside) (through
       let t152 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'8
       let t153 : UInt64 ← node.tracing.kNoId_2
       let t154 : UInt32 ← load UInt32 trace_event_flags'8
-      let t155 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'8 (Ptr.to 1059 0) t151 t152 t153 t154
+      let t155 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'8 (Ptr.to 1063 0) t151 t152 t153 t154
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_9 outside through this t2 -- :592
   return ()
@@ -176,22 +178,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_8 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_7 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (7 : Int32) then
-    let t122 : Bool ← load Bool (Ptr.to 1055 0)
+    let t122 : Bool ← load Bool (Ptr.to 1059 0)
     if !t122 then
-      std.atomic_long.atomic_241 (Ptr.to 1054 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1055 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1058 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1059 0) true
     let mut trace_event_unique_category_group_enabled589'7 : Ptr := (default : Ptr)
     let t123 : UInt32 ← std.memory_order_seq_cst_5
-    let t124 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1054 0) t123
+    let t124 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1058 0) t123
     let t125 : Ptr := (pointerOf (cast UInt64 t124))
     trace_event_unique_category_group_enabled589'7 := t125
     if (!(trace_event_unique_category_group_enabled589'7 != Ptr.null)) then
-      let t126 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t126 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t127 : Ptr := t126
       trace_event_unique_category_group_enabled589'7 := t127
       let t128 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'7
       let t129 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1054 0) (cast Int64 t128) t129
+      std.atomic_base_long_0.store__57 (Ptr.to 1058 0) (cast Int64 t128) t129
     let t130 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'7
     if (isTrue ((cast Int32 t130) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'7 : Ptr ← alloc 4
@@ -205,7 +207,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_7 (outside : Outside) (through
       let t135 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'7
       let t136 : UInt64 ← node.tracing.kNoId_2
       let t137 : UInt32 ← load UInt32 trace_event_flags'7
-      let t138 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'7 (Ptr.to 1056 0) t134 t135 t136 t137
+      let t138 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'7 (Ptr.to 1060 0) t134 t135 t136 t137
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_8 outside through this t2 -- :592
   return ()
@@ -213,22 +215,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_7 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_6 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (6 : Int32) then
-    let t105 : Bool ← load Bool (Ptr.to 1052 0)
+    let t105 : Bool ← load Bool (Ptr.to 1056 0)
     if !t105 then
-      std.atomic_long.atomic_241 (Ptr.to 1051 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1052 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1055 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1056 0) true
     let mut trace_event_unique_category_group_enabled589'6 : Ptr := (default : Ptr)
     let t106 : UInt32 ← std.memory_order_seq_cst_5
-    let t107 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1051 0) t106
+    let t107 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1055 0) t106
     let t108 : Ptr := (pointerOf (cast UInt64 t107))
     trace_event_unique_category_group_enabled589'6 := t108
     if (!(trace_event_unique_category_group_enabled589'6 != Ptr.null)) then
-      let t109 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t109 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t110 : Ptr := t109
       trace_event_unique_category_group_enabled589'6 := t110
       let t111 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'6
       let t112 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1051 0) (cast Int64 t111) t112
+      std.atomic_base_long_0.store__57 (Ptr.to 1055 0) (cast Int64 t111) t112
     let t113 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'6
     if (isTrue ((cast Int32 t113) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'6 : Ptr ← alloc 4
@@ -242,7 +244,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_6 (outside : Outside) (through
       let t118 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'6
       let t119 : UInt64 ← node.tracing.kNoId_2
       let t120 : UInt32 ← load UInt32 trace_event_flags'6
-      let t121 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'6 (Ptr.to 1053 0) t117 t118 t119 t120
+      let t121 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'6 (Ptr.to 1057 0) t117 t118 t119 t120
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_7 outside through this t2 -- :592
   return ()
@@ -250,22 +252,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_6 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_5 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (5 : Int32) then
-    let t88 : Bool ← load Bool (Ptr.to 1049 0)
+    let t88 : Bool ← load Bool (Ptr.to 1053 0)
     if !t88 then
-      std.atomic_long.atomic_241 (Ptr.to 1048 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1049 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1052 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1053 0) true
     let mut trace_event_unique_category_group_enabled589'5 : Ptr := (default : Ptr)
     let t89 : UInt32 ← std.memory_order_seq_cst_5
-    let t90 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1048 0) t89
+    let t90 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1052 0) t89
     let t91 : Ptr := (pointerOf (cast UInt64 t90))
     trace_event_unique_category_group_enabled589'5 := t91
     if (!(trace_event_unique_category_group_enabled589'5 != Ptr.null)) then
-      let t92 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t92 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t93 : Ptr := t92
       trace_event_unique_category_group_enabled589'5 := t93
       let t94 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'5
       let t95 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1048 0) (cast Int64 t94) t95
+      std.atomic_base_long_0.store__57 (Ptr.to 1052 0) (cast Int64 t94) t95
     let t96 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'5
     if (isTrue ((cast Int32 t96) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'5 : Ptr ← alloc 4
@@ -279,7 +281,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_5 (outside : Outside) (through
       let t101 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'5
       let t102 : UInt64 ← node.tracing.kNoId_2
       let t103 : UInt32 ← load UInt32 trace_event_flags'5
-      let t104 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'5 (Ptr.to 1050 0) t100 t101 t102 t103
+      let t104 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'5 (Ptr.to 1054 0) t100 t101 t102 t103
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_6 outside through this t2 -- :592
   return ()
@@ -287,22 +289,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_5 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_4 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (4 : Int32) then
-    let t71 : Bool ← load Bool (Ptr.to 1046 0)
+    let t71 : Bool ← load Bool (Ptr.to 1050 0)
     if !t71 then
-      std.atomic_long.atomic_241 (Ptr.to 1045 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1046 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1049 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1050 0) true
     let mut trace_event_unique_category_group_enabled589'4 : Ptr := (default : Ptr)
     let t72 : UInt32 ← std.memory_order_seq_cst_5
-    let t73 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1045 0) t72
+    let t73 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1049 0) t72
     let t74 : Ptr := (pointerOf (cast UInt64 t73))
     trace_event_unique_category_group_enabled589'4 := t74
     if (!(trace_event_unique_category_group_enabled589'4 != Ptr.null)) then
-      let t75 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t75 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t76 : Ptr := t75
       trace_event_unique_category_group_enabled589'4 := t76
       let t77 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'4
       let t78 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1045 0) (cast Int64 t77) t78
+      std.atomic_base_long_0.store__57 (Ptr.to 1049 0) (cast Int64 t77) t78
     let t79 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'4
     if (isTrue ((cast Int32 t79) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'4 : Ptr ← alloc 4
@@ -316,7 +318,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_4 (outside : Outside) (through
       let t84 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'4
       let t85 : UInt64 ← node.tracing.kNoId_2
       let t86 : UInt32 ← load UInt32 trace_event_flags'4
-      let t87 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'4 (Ptr.to 1047 0) t83 t84 t85 t86
+      let t87 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'4 (Ptr.to 1051 0) t83 t84 t85 t86
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_5 outside through this t2 -- :592
   return ()
@@ -324,22 +326,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_4 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_3 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (3 : Int32) then
-    let t54 : Bool ← load Bool (Ptr.to 1043 0)
+    let t54 : Bool ← load Bool (Ptr.to 1047 0)
     if !t54 then
-      std.atomic_long.atomic_241 (Ptr.to 1042 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1043 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1046 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1047 0) true
     let mut trace_event_unique_category_group_enabled589'3 : Ptr := (default : Ptr)
     let t55 : UInt32 ← std.memory_order_seq_cst_5
-    let t56 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1042 0) t55
+    let t56 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1046 0) t55
     let t57 : Ptr := (pointerOf (cast UInt64 t56))
     trace_event_unique_category_group_enabled589'3 := t57
     if (!(trace_event_unique_category_group_enabled589'3 != Ptr.null)) then
-      let t58 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t58 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t59 : Ptr := t58
       trace_event_unique_category_group_enabled589'3 := t59
       let t60 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'3
       let t61 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1042 0) (cast Int64 t60) t61
+      std.atomic_base_long_0.store__57 (Ptr.to 1046 0) (cast Int64 t60) t61
     let t62 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'3
     if (isTrue ((cast Int32 t62) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'3 : Ptr ← alloc 4
@@ -353,7 +355,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_3 (outside : Outside) (through
       let t67 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'3
       let t68 : UInt64 ← node.tracing.kNoId_2
       let t69 : UInt32 ← load UInt32 trace_event_flags'3
-      let t70 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'3 (Ptr.to 1044 0) t66 t67 t68 t69
+      let t70 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'3 (Ptr.to 1048 0) t66 t67 t68 t69
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_4 outside through this t2 -- :592
   return ()
@@ -361,22 +363,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_3 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592_2 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (2 : Int32) then
-    let t37 : Bool ← load Bool (Ptr.to 1040 0)
+    let t37 : Bool ← load Bool (Ptr.to 1044 0)
     if !t37 then
-      std.atomic_long.atomic_241 (Ptr.to 1039 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1040 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1043 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1044 0) true
     let mut trace_event_unique_category_group_enabled589'2 : Ptr := (default : Ptr)
     let t38 : UInt32 ← std.memory_order_seq_cst_5
-    let t39 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1039 0) t38
+    let t39 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1043 0) t38
     let t40 : Ptr := (pointerOf (cast UInt64 t39))
     trace_event_unique_category_group_enabled589'2 := t40
     if (!(trace_event_unique_category_group_enabled589'2 != Ptr.null)) then
-      let t41 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t41 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t42 : Ptr := t41
       trace_event_unique_category_group_enabled589'2 := t42
       let t43 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'2
       let t44 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1039 0) (cast Int64 t43) t44
+      std.atomic_base_long_0.store__57 (Ptr.to 1043 0) (cast Int64 t43) t44
     let t45 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'2
     if (isTrue ((cast Int32 t45) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'2 : Ptr ← alloc 4
@@ -390,7 +392,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_2 (outside : Outside) (through
       let t50 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'2
       let t51 : UInt64 ← node.tracing.kNoId_2
       let t52 : UInt32 ← load UInt32 trace_event_flags'2
-      let t53 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'2 (Ptr.to 1041 0) t49 t50 t51 t52
+      let t53 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589'2 (Ptr.to 1045 0) t49 t50 t51 t52
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_3 outside through this t2 -- :592
   return ()
@@ -398,22 +400,22 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592_2 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventDestroy`, src/async_wrap.cc:581 :592 -/
 def node.AsyncWrap.EmitTraceEventDestroy.part_592 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (1 : Int32) then
-    let t20 : Bool ← load Bool (Ptr.to 1037 0)
+    let t20 : Bool ← load Bool (Ptr.to 1041 0)
     if !t20 then
-      std.atomic_long.atomic_241 (Ptr.to 1036 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1037 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1040 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1041 0) true
     let mut trace_event_unique_category_group_enabled589' : Ptr := (default : Ptr)
     let t21 : UInt32 ← std.memory_order_seq_cst_5
-    let t22 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1036 0) t21
+    let t22 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1040 0) t21
     let t23 : Ptr := (pointerOf (cast UInt64 t22))
     trace_event_unique_category_group_enabled589' := t23
     if (!(trace_event_unique_category_group_enabled589' != Ptr.null)) then
-      let t24 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
+      let t24 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1038 0)
       let t25 : Ptr := t24
       trace_event_unique_category_group_enabled589' := t25
       let t26 : UInt64 ← numberOf trace_event_unique_category_group_enabled589'
       let t27 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1036 0) (cast Int64 t26) t27
+      std.atomic_base_long_0.store__57 (Ptr.to 1040 0) (cast Int64 t26) t27
     let t28 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled589'
     if (isTrue ((cast Int32 t28) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags' : Ptr ← alloc 4
@@ -427,7 +429,7 @@ def node.AsyncWrap.EmitTraceEventDestroy.part_592 (outside : Outside) (through :
       let t33 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'
       let t34 : UInt64 ← node.tracing.kNoId_2
       let t35 : UInt32 ← load UInt32 trace_event_flags'
-      let t36 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589' (Ptr.to 1038 0) t32 t33 t34 t35
+      let t36 : UInt64 ← node.tracing.AddTraceEvent through (101 : Int8) trace_event_unique_category_group_enabled589' (Ptr.to 1042 0) t32 t33 t34 t35
   else
     node.AsyncWrap.EmitTraceEventDestroy.part_592_2 outside through this t2 -- :592
   return ()
@@ -444,7 +446,7 @@ def node.AsyncWrap.EmitTraceEventDestroy (outside : Outside) (through : Through)
 
 /-- `node::AsyncWrap::~AsyncWrap`, src/async_wrap.cc:576 -/
 def node.AsyncWrap.end_AsyncWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2471)
+  store this (Ptr.code 2504)
   node.AsyncWrap.EmitTraceEventDestroy outside through this -- :577
   node.AsyncWrap.EmitDestroy_349 outside through this true -- :578
   node.BaseObject.end_BaseObject outside through this
@@ -458,13 +460,13 @@ def node.AsyncWrap.AsyncWrap_533 (outside : Outside) (through : Through) (this :
   v8.Local_Object.Local_360 t1 object
   node.AsyncWrap.AsyncWrap_546 outside through this env' t1
   if (!((cast Int32 provider') != (cast Int32 node.AsyncWrap.PROVIDER_NONE))) then -- :538
-    let t2 : Bool ← load Bool (Ptr.to 1248 0)
+    let t2 : Bool ← load Bool (Ptr.to 1252 0)
     if !t2 then
-      store ((Ptr.to 1245 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1246 0)
-      store ((Ptr.to 1245 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1247 0)
-      store ((Ptr.to 1245 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1249 0)
-      store (Ptr.to 1248 0) true
-    node.Assert outside through (Ptr.to 1245 0)
+      store ((Ptr.to 1249 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1250 0)
+      store ((Ptr.to 1249 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1251 0)
+      store ((Ptr.to 1249 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1253 0)
+      store (Ptr.to 1252 0) true
+    node.Assert outside through (Ptr.to 1249 0)
     stop (.check "line 538")
   let t3 : UInt32 := provider' -- :539
   store (this +ₚ at_node_AsyncWrap_provider_type) t3
@@ -476,7 +478,7 @@ def node.AsyncWrap.AsyncWrap_533 (outside : Outside) (through : Through) (this :
 
 /-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :0 -/
 def node.AsyncWrap.CreatePerContextProperties.from_0_7 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (async_providers : Ptr) (t707 : Ptr) (t708 : Ptr) (t709 : Ptr) (t710 : Ptr) (t711 : Ptr) : M Unit := do
-  node.FIXED_ONE_BYTE_STRING_18 outside through t711 isolate (Ptr.to 1239 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t711 isolate (Ptr.to 1243 0)
   v8.Local_Name.Local_380 t710 t711
   let t712 : Ptr ← alloc size_of_v8_Local_Value
   let t713 : Ptr ← alloc size_of_v8_Local_Integer
@@ -490,7 +492,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_7 (outside : Outside) (thro
   v8.Local_Context.Local_360 t717 context
   let t718 : Ptr ← alloc size_of_v8_Local_Name
   let t719 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t719 isolate (Ptr.to 1268 0)
+  node.FIXED_ONE_BYTE_STRING outside through t719 isolate (Ptr.to 1272 0)
   v8.Local_Name.Local_380 t718 t719
   let t720 : Ptr ← alloc size_of_v8_Local_Value
   let t721 : Ptr ← alloc size_of_v8_Local_Object
@@ -538,7 +540,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t645 context
   let t646 : Ptr ← alloc size_of_v8_Local_Name
   let t647 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t647 isolate (Ptr.to 1215 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t647 isolate (Ptr.to 1219 0)
   v8.Local_Name.Local_380 t646 t647
   let t648 : Ptr ← alloc size_of_v8_Local_Value
   let t649 : Ptr ← alloc size_of_v8_Local_Integer
@@ -552,7 +554,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t653 context
   let t654 : Ptr ← alloc size_of_v8_Local_Name
   let t655 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t655 isolate (Ptr.to 1218 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t655 isolate (Ptr.to 1222 0)
   v8.Local_Name.Local_380 t654 t655
   let t656 : Ptr ← alloc size_of_v8_Local_Value
   let t657 : Ptr ← alloc size_of_v8_Local_Integer
@@ -566,7 +568,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t661 context
   let t662 : Ptr ← alloc size_of_v8_Local_Name
   let t663 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t663 isolate (Ptr.to 1221 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t663 isolate (Ptr.to 1225 0)
   v8.Local_Name.Local_380 t662 t663
   let t664 : Ptr ← alloc size_of_v8_Local_Value
   let t665 : Ptr ← alloc size_of_v8_Local_Integer
@@ -580,7 +582,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t669 context
   let t670 : Ptr ← alloc size_of_v8_Local_Name
   let t671 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t671 isolate (Ptr.to 1224 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t671 isolate (Ptr.to 1228 0)
   v8.Local_Name.Local_380 t670 t671
   let t672 : Ptr ← alloc size_of_v8_Local_Value
   let t673 : Ptr ← alloc size_of_v8_Local_Integer
@@ -594,7 +596,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t677 context
   let t678 : Ptr ← alloc size_of_v8_Local_Name
   let t679 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t679 isolate (Ptr.to 1227 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t679 isolate (Ptr.to 1231 0)
   v8.Local_Name.Local_380 t678 t679
   let t680 : Ptr ← alloc size_of_v8_Local_Value
   let t681 : Ptr ← alloc size_of_v8_Local_Integer
@@ -608,7 +610,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t685 context
   let t686 : Ptr ← alloc size_of_v8_Local_Name
   let t687 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t687 isolate (Ptr.to 1230 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t687 isolate (Ptr.to 1234 0)
   v8.Local_Name.Local_380 t686 t687
   let t688 : Ptr ← alloc size_of_v8_Local_Value
   let t689 : Ptr ← alloc size_of_v8_Local_Integer
@@ -622,7 +624,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t693 context
   let t694 : Ptr ← alloc size_of_v8_Local_Name
   let t695 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t695 isolate (Ptr.to 1233 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t695 isolate (Ptr.to 1237 0)
   v8.Local_Name.Local_380 t694 t695
   let t696 : Ptr ← alloc size_of_v8_Local_Value
   let t697 : Ptr ← alloc size_of_v8_Local_Integer
@@ -636,7 +638,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
   v8.Local_Context.Local_360 t701 context
   let t702 : Ptr ← alloc size_of_v8_Local_Name
   let t703 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t703 isolate (Ptr.to 1236 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t703 isolate (Ptr.to 1240 0)
   v8.Local_Name.Local_380 t702 t703
   let t704 : Ptr ← alloc size_of_v8_Local_Value
   let t705 : Ptr ← alloc size_of_v8_Local_Integer
@@ -657,7 +659,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_6 (outside : Outside) (thro
 def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (async_providers : Ptr) (t571 : Ptr) (t572 : Ptr) (t573 : Ptr) : M Unit := do
   let t574 : Ptr ← alloc size_of_v8_Local_Name
   let t575 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_23 outside through t575 isolate (Ptr.to 1188 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through t575 isolate (Ptr.to 1192 0)
   v8.Local_Name.Local_380 t574 t575
   let t576 : Ptr ← alloc size_of_v8_Local_Value
   let t577 : Ptr ← alloc size_of_v8_Local_Integer
@@ -671,7 +673,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t581 context
   let t582 : Ptr ← alloc size_of_v8_Local_Name
   let t583 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t583 isolate (Ptr.to 1191 0)
+  node.FIXED_ONE_BYTE_STRING outside through t583 isolate (Ptr.to 1195 0)
   v8.Local_Name.Local_380 t582 t583
   let t584 : Ptr ← alloc size_of_v8_Local_Value
   let t585 : Ptr ← alloc size_of_v8_Local_Integer
@@ -685,7 +687,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t589 context
   let t590 : Ptr ← alloc size_of_v8_Local_Name
   let t591 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t591 isolate (Ptr.to 1194 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t591 isolate (Ptr.to 1198 0)
   v8.Local_Name.Local_380 t590 t591
   let t592 : Ptr ← alloc size_of_v8_Local_Value
   let t593 : Ptr ← alloc size_of_v8_Local_Integer
@@ -699,7 +701,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t597 context
   let t598 : Ptr ← alloc size_of_v8_Local_Name
   let t599 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t599 isolate (Ptr.to 1197 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t599 isolate (Ptr.to 1201 0)
   v8.Local_Name.Local_380 t598 t599
   let t600 : Ptr ← alloc size_of_v8_Local_Value
   let t601 : Ptr ← alloc size_of_v8_Local_Integer
@@ -713,7 +715,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t605 context
   let t606 : Ptr ← alloc size_of_v8_Local_Name
   let t607 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t607 isolate (Ptr.to 1200 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t607 isolate (Ptr.to 1204 0)
   v8.Local_Name.Local_380 t606 t607
   let t608 : Ptr ← alloc size_of_v8_Local_Value
   let t609 : Ptr ← alloc size_of_v8_Local_Integer
@@ -727,7 +729,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t613 context
   let t614 : Ptr ← alloc size_of_v8_Local_Name
   let t615 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t615 isolate (Ptr.to 1203 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t615 isolate (Ptr.to 1207 0)
   v8.Local_Name.Local_380 t614 t615
   let t616 : Ptr ← alloc size_of_v8_Local_Value
   let t617 : Ptr ← alloc size_of_v8_Local_Integer
@@ -741,7 +743,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t621 context
   let t622 : Ptr ← alloc size_of_v8_Local_Name
   let t623 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t623 isolate (Ptr.to 1206 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t623 isolate (Ptr.to 1210 0)
   v8.Local_Name.Local_380 t622 t623
   let t624 : Ptr ← alloc size_of_v8_Local_Value
   let t625 : Ptr ← alloc size_of_v8_Local_Integer
@@ -755,7 +757,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t629 context
   let t630 : Ptr ← alloc size_of_v8_Local_Name
   let t631 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_4 outside through t631 isolate (Ptr.to 1209 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t631 isolate (Ptr.to 1213 0)
   v8.Local_Name.Local_380 t630 t631
   let t632 : Ptr ← alloc size_of_v8_Local_Value
   let t633 : Ptr ← alloc size_of_v8_Local_Integer
@@ -769,7 +771,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_5 (outside : Outside) (thro
   v8.Local_Context.Local_360 t637 context
   let t638 : Ptr ← alloc size_of_v8_Local_Name
   let t639 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t639 isolate (Ptr.to 1212 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t639 isolate (Ptr.to 1216 0)
   v8.Local_Name.Local_380 t638 t639
   let t640 : Ptr ← alloc size_of_v8_Local_Value
   let t641 : Ptr ← alloc size_of_v8_Local_Integer
@@ -790,7 +792,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t509 context
   let t510 : Ptr ← alloc size_of_v8_Local_Name
   let t511 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t511 isolate (Ptr.to 1164 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t511 isolate (Ptr.to 1168 0)
   v8.Local_Name.Local_380 t510 t511
   let t512 : Ptr ← alloc size_of_v8_Local_Value
   let t513 : Ptr ← alloc size_of_v8_Local_Integer
@@ -804,7 +806,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t517 context
   let t518 : Ptr ← alloc size_of_v8_Local_Name
   let t519 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t519 isolate (Ptr.to 1167 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t519 isolate (Ptr.to 1171 0)
   v8.Local_Name.Local_380 t518 t519
   let t520 : Ptr ← alloc size_of_v8_Local_Value
   let t521 : Ptr ← alloc size_of_v8_Local_Integer
@@ -818,7 +820,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t525 context
   let t526 : Ptr ← alloc size_of_v8_Local_Name
   let t527 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t527 isolate (Ptr.to 1170 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t527 isolate (Ptr.to 1174 0)
   v8.Local_Name.Local_380 t526 t527
   let t528 : Ptr ← alloc size_of_v8_Local_Value
   let t529 : Ptr ← alloc size_of_v8_Local_Integer
@@ -832,7 +834,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t533 context
   let t534 : Ptr ← alloc size_of_v8_Local_Name
   let t535 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t535 isolate (Ptr.to 1173 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t535 isolate (Ptr.to 1177 0)
   v8.Local_Name.Local_380 t534 t535
   let t536 : Ptr ← alloc size_of_v8_Local_Value
   let t537 : Ptr ← alloc size_of_v8_Local_Integer
@@ -846,7 +848,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t541 context
   let t542 : Ptr ← alloc size_of_v8_Local_Name
   let t543 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_4 outside through t543 isolate (Ptr.to 1176 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t543 isolate (Ptr.to 1180 0)
   v8.Local_Name.Local_380 t542 t543
   let t544 : Ptr ← alloc size_of_v8_Local_Value
   let t545 : Ptr ← alloc size_of_v8_Local_Integer
@@ -860,7 +862,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t549 context
   let t550 : Ptr ← alloc size_of_v8_Local_Name
   let t551 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t551 isolate (Ptr.to 1179 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t551 isolate (Ptr.to 1183 0)
   v8.Local_Name.Local_380 t550 t551
   let t552 : Ptr ← alloc size_of_v8_Local_Value
   let t553 : Ptr ← alloc size_of_v8_Local_Integer
@@ -874,7 +876,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t557 context
   let t558 : Ptr ← alloc size_of_v8_Local_Name
   let t559 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t559 isolate (Ptr.to 1182 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t559 isolate (Ptr.to 1186 0)
   v8.Local_Name.Local_380 t558 t559
   let t560 : Ptr ← alloc size_of_v8_Local_Value
   let t561 : Ptr ← alloc size_of_v8_Local_Integer
@@ -888,7 +890,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_4 (outside : Outside) (thro
   v8.Local_Context.Local_360 t565 context
   let t566 : Ptr ← alloc size_of_v8_Local_Name
   let t567 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t567 isolate (Ptr.to 1185 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t567 isolate (Ptr.to 1189 0)
   v8.Local_Name.Local_380 t566 t567
   let t568 : Ptr ← alloc size_of_v8_Local_Value
   let t569 : Ptr ← alloc size_of_v8_Local_Integer
@@ -909,7 +911,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t437 context
   let t438 : Ptr ← alloc size_of_v8_Local_Name
   let t439 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t439 isolate (Ptr.to 1137 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t439 isolate (Ptr.to 1141 0)
   v8.Local_Name.Local_380 t438 t439
   let t440 : Ptr ← alloc size_of_v8_Local_Value
   let t441 : Ptr ← alloc size_of_v8_Local_Integer
@@ -923,7 +925,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t445 context
   let t446 : Ptr ← alloc size_of_v8_Local_Name
   let t447 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t447 isolate (Ptr.to 1140 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t447 isolate (Ptr.to 1144 0)
   v8.Local_Name.Local_380 t446 t447
   let t448 : Ptr ← alloc size_of_v8_Local_Value
   let t449 : Ptr ← alloc size_of_v8_Local_Integer
@@ -937,7 +939,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t453 context
   let t454 : Ptr ← alloc size_of_v8_Local_Name
   let t455 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t455 isolate (Ptr.to 1143 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t455 isolate (Ptr.to 1147 0)
   v8.Local_Name.Local_380 t454 t455
   let t456 : Ptr ← alloc size_of_v8_Local_Value
   let t457 : Ptr ← alloc size_of_v8_Local_Integer
@@ -951,7 +953,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t461 context
   let t462 : Ptr ← alloc size_of_v8_Local_Name
   let t463 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t463 isolate (Ptr.to 1146 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t463 isolate (Ptr.to 1150 0)
   v8.Local_Name.Local_380 t462 t463
   let t464 : Ptr ← alloc size_of_v8_Local_Value
   let t465 : Ptr ← alloc size_of_v8_Local_Integer
@@ -965,7 +967,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t469 context
   let t470 : Ptr ← alloc size_of_v8_Local_Name
   let t471 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t471 isolate (Ptr.to 1149 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t471 isolate (Ptr.to 1153 0)
   v8.Local_Name.Local_380 t470 t471
   let t472 : Ptr ← alloc size_of_v8_Local_Value
   let t473 : Ptr ← alloc size_of_v8_Local_Integer
@@ -979,7 +981,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t477 context
   let t478 : Ptr ← alloc size_of_v8_Local_Name
   let t479 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t479 isolate (Ptr.to 1152 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t479 isolate (Ptr.to 1156 0)
   v8.Local_Name.Local_380 t478 t479
   let t480 : Ptr ← alloc size_of_v8_Local_Value
   let t481 : Ptr ← alloc size_of_v8_Local_Integer
@@ -993,7 +995,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t485 context
   let t486 : Ptr ← alloc size_of_v8_Local_Name
   let t487 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t487 isolate (Ptr.to 1155 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t487 isolate (Ptr.to 1159 0)
   v8.Local_Name.Local_380 t486 t487
   let t488 : Ptr ← alloc size_of_v8_Local_Value
   let t489 : Ptr ← alloc size_of_v8_Local_Integer
@@ -1007,7 +1009,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t493 context
   let t494 : Ptr ← alloc size_of_v8_Local_Name
   let t495 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t495 isolate (Ptr.to 1158 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t495 isolate (Ptr.to 1162 0)
   v8.Local_Name.Local_380 t494 t495
   let t496 : Ptr ← alloc size_of_v8_Local_Value
   let t497 : Ptr ← alloc size_of_v8_Local_Integer
@@ -1021,7 +1023,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_3 (outside : Outside) (thro
   v8.Local_Context.Local_360 t501 context
   let t502 : Ptr ← alloc size_of_v8_Local_Name
   let t503 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t503 isolate (Ptr.to 1161 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t503 isolate (Ptr.to 1165 0)
   v8.Local_Name.Local_380 t502 t503
   let t504 : Ptr ← alloc size_of_v8_Local_Value
   let t505 : Ptr ← alloc size_of_v8_Local_Integer
@@ -1055,13 +1057,13 @@ def node.AsyncWrap.QueueDestroyAsyncId (outside : Outside) (through : Through) (
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsNumber t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 1288 0)
+    let t4 : Bool ← load Bool (Ptr.to 1292 0)
     if !t4 then
-      store ((Ptr.to 1285 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1286 0)
-      store ((Ptr.to 1285 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 1285 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1289 0)
-      store (Ptr.to 1288 0) true
-    node.Assert outside through (Ptr.to 1285 0)
+      store ((Ptr.to 1289 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1290 0)
+      store ((Ptr.to 1289 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1291 0)
+      store ((Ptr.to 1289 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1293 0)
+      store (Ptr.to 1292 0) true
+    node.Assert outside through (Ptr.to 1289 0)
     stop (.check "line 364")
   let t5 : Ptr ← node.Environment.GetCurrent_203 outside args -- :365
   let t6 : Ptr ← alloc size_of_v8_Local_Number

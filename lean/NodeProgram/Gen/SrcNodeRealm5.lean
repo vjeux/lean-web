@@ -11,79 +11,81 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Realm::MemoryInfo`, src/node_realm.cc:34 :37 -/
 def node.Realm.MemoryInfo.from_37 (outside : Outside) (through : Through) (this : Ptr) (tracker' : Ptr) (t40 : Ptr) : M Unit := do
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17587 0) t40 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17753 0) t40 Ptr.null
   let t41 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm22builtin_module_requireEv t41 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17588 0) t41 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17754 0) t41 Ptr.null
   let t42 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm26performance_entry_callbackEv t42 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17589 0) t42 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17755 0) t42 Ptr.null
   let t43 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm28prepare_stack_trace_callbackEv t43 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17590 0) t43 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17756 0) t43 Ptr.null
   let t44 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm14process_objectEv t44 this
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17591 0) t44 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17757 0) t44 Ptr.null
   let t45 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm25process_emit_warning_syncEv t45 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17592 0) t45 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17758 0) t45 Ptr.null
   let t46 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm11primordialsEv t46 this
   node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 672 0) t46 Ptr.null
   let t47 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm37primordials_safe_map_prototype_objectEv t47 this
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17593 0) t47 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17759 0) t47 Ptr.null
   let t48 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm37primordials_safe_set_prototype_objectEv t48 this
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17594 0) t48 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17760 0) t48 Ptr.null
   let t49 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm42primordials_safe_weak_map_prototype_objectEv t49 this
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17595 0) t49 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17761 0) t49 Ptr.null
   let t50 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm42primordials_safe_weak_set_prototype_objectEv t50 this
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17596 0) t50 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17762 0) t50 Ptr.null
   let t51 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm23promise_reject_callbackEv t51 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17597 0) t51 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17763 0) t51 Ptr.null
   let t52 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm27snapshot_serialize_callbackEv t52 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17598 0) t52 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17764 0) t52 Ptr.null
   let t53 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm29snapshot_deserialize_callbackEv t53 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17599 0) t53 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17765 0) t53 Ptr.null
   let t54 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm25snapshot_deserialize_mainEv t54 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17600 0) t54 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17766 0) t54 Ptr.null
   let t55 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm23source_map_cache_getterEv t55 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17601 0) t55 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17767 0) t55 Ptr.null
   let t56 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm22tick_callback_functionEv t56 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17602 0) t56 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17768 0) t56 Ptr.null
   let t57 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm24timers_callback_functionEv t57 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17603 0) t57 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17769 0) t57 Ptr.null
   let t58 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm29tls_wrap_constructor_functionEv t58 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17604 0) t58 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17770 0) t58 Ptr.null
   let t59 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm29trace_category_state_functionEv t59 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17605 0) t59 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17771 0) t59 Ptr.null
   let t60 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm24udp_constructor_functionEv t60 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17606 0) t60 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17772 0) t60 Ptr.null
   let t61 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm31wasm_streaming_compilation_implEv t61 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17607 0) t61 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17773 0) t61 Ptr.null
   let t62 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm33wasm_streaming_object_constructorEv t62 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17608 0) t62 Ptr.null
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 17609 0) ((this +ₚ at_node_Realm_base_object_list) +ₚ 16) Ptr.null -- :40
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 17610 0) ((this +ₚ at_node_Realm_cppgc_wrapper_list) +ₚ 16) Ptr.null -- :41
-  node.MemoryTracker.TrackField_169_24 through tracker' (Ptr.to 17611 0) (this +ₚ at_node_Realm_builtins_with_cache) Ptr.null Ptr.null true -- :42
-  node.MemoryTracker.TrackField_169_24 through tracker' (Ptr.to 17612 0) (this +ₚ at_node_Realm_builtins_without_cache) Ptr.null Ptr.null true -- :43
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17774 0) t62 Ptr.null
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 17775 0) ((this +ₚ at_node_Realm_base_object_list) +ₚ 16) Ptr.null -- :40
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 17776 0) ((this +ₚ at_node_Realm_cppgc_wrapper_list) +ₚ 16) Ptr.null -- :41
+  node.MemoryTracker.TrackField_169_24 through tracker' (Ptr.to 17777 0) (this +ₚ at_node_Realm_builtins_with_cache) Ptr.null Ptr.null true -- :42
+  node.MemoryTracker.TrackField_169_24 through tracker' (Ptr.to 17778 0) (this +ₚ at_node_Realm_builtins_without_cache) Ptr.null Ptr.null true -- :43
   return ()
 
 /-- `node::Realm::MemoryInfo`, src/node_realm.cc:34 -/
@@ -91,121 +93,121 @@ def node.Realm.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← alloc size_of_v8_Local_Function -- :37
   through.virtual_ZNK4node5Realm26async_hooks_after_functionEv t1 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17548 0) t1 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17714 0) t1 Ptr.null
   let t2 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm27async_hooks_before_functionEv t2 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17549 0) t2 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17715 0) t2 Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm31async_hooks_callback_trampolineEv t3 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17550 0) t3 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17716 0) t3 Ptr.null
   let t4 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm19async_hooks_bindingEv t4 this
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17551 0) t4 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17717 0) t4 Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm28async_hooks_destroy_functionEv t5 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17552 0) t5 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17718 0) t5 Ptr.null
   let t6 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm25async_hooks_init_functionEv t6 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17553 0) t6 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17719 0) t6 Ptr.null
   let t7 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm36async_hooks_promise_resolve_functionEv t7 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17554 0) t7 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17720 0) t7 Ptr.null
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm23buffer_prototype_objectEv t8 this
-  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17555 0) t8 Ptr.null
+  node.MemoryTracker.TrackField_252 through tracker' (Ptr.to 17721 0) t8 Ptr.null
   let t9 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm37crypto_internal_cryptokey_constructorEv t9 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17556 0) t9 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17722 0) t9 Ptr.null
   let t10 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm44crypto_internal_x509_certificate_constructorEv t10 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17557 0) t10 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17723 0) t10 Ptr.null
   let t11 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm37crypto_key_object_private_constructorEv t11 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17558 0) t11 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17724 0) t11 Ptr.null
   let t12 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm36crypto_key_object_public_constructorEv t12 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17559 0) t12 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17725 0) t12 Ptr.null
   let t13 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm36crypto_key_object_secret_constructorEv t13 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17560 0) t13 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17726 0) t13 Ptr.null
   let t14 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm35enhance_fatal_stack_after_inspectorEv t14 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17561 0) t14 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17727 0) t14 Ptr.null
   let t15 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm36enhance_fatal_stack_before_inspectorEv t15 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17562 0) t15 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17728 0) t15 Ptr.null
   let t16 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm27get_source_map_error_sourceEv t16 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17563 0) t16 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17729 0) t16 Ptr.null
   let t17 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm39host_import_module_dynamically_callbackEv t17 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17564 0) t17 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17730 0) t17 Ptr.null
   let t18 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm36host_import_meta_resolve_initializerEv t18 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17565 0) t18 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17731 0) t18 Ptr.null
   let t19 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm43host_initialize_import_meta_object_callbackEv t19 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17566 0) t19 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17732 0) t19 Ptr.null
   let t20 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm31http2session_on_altsvc_functionEv t20 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17567 0) t20 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17733 0) t20 Ptr.null
   let t21 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm30http2session_on_error_functionEv t21 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17568 0) t21 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17734 0) t21 Ptr.null
   let t22 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm36http2session_on_frame_error_functionEv t22 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17569 0) t22 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17735 0) t22 Ptr.null
   let t23 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm36http2session_on_goaway_data_functionEv t23 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17570 0) t23 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17736 0) t23 Ptr.null
   let t24 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm32http2session_on_headers_functionEv t24 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17571 0) t24 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17737 0) t24 Ptr.null
   let t25 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm31http2session_on_origin_functionEv t25 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17572 0) t25 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17738 0) t25 Ptr.null
   let t26 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm29http2session_on_ping_functionEv t26 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17573 0) t26 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17739 0) t26 Ptr.null
   let t27 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm33http2session_on_priority_functionEv t27 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17574 0) t27 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17740 0) t27 Ptr.null
   let t28 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm33http2session_on_settings_functionEv t28 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17575 0) t28 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17741 0) t28 Ptr.null
   let t29 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm37http2session_on_stream_close_functionEv t29 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17576 0) t29 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17742 0) t29 Ptr.null
   let t30 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm40http2session_on_stream_trailers_functionEv t30 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17577 0) t30 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17743 0) t30 Ptr.null
   let t31 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm23internal_binding_loaderEv t31 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17578 0) t31 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17744 0) t31 Ptr.null
   let t32 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm27immediate_callback_functionEv t32 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17579 0) t32 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17745 0) t32 Ptr.null
   let t33 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm37inspector_console_extension_installerEv t33 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17580 0) t33 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17746 0) t33 Ptr.null
   let t34 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm29inspector_disable_async_hooksEv t34 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17581 0) t34 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17747 0) t34 Ptr.null
   let t35 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm34inspector_disable_network_trackingEv t35 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17582 0) t35 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17748 0) t35 Ptr.null
   let t36 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm28inspector_enable_async_hooksEv t36 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17583 0) t36 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17749 0) t36 Ptr.null
   let t37 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm33inspector_enable_network_trackingEv t37 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17584 0) t37 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17750 0) t37 Ptr.null
   let t38 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm32maybe_cache_generated_source_mapEv t38 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17585 0) t38 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17751 0) t38 Ptr.null
   let t39 : Ptr ← alloc size_of_v8_Local_Function
   through.virtual_ZNK4node5Realm35messaging_deserialize_create_objectEv t39 this
-  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17586 0) t39 Ptr.null
+  node.MemoryTracker.TrackField_252_4 through tracker' (Ptr.to 17752 0) t39 Ptr.null
   let t40 : Ptr ← alloc size_of_v8_Local_Object
   through.virtual_ZNK4node5Realm12message_portEv t40 this
   let from_37 : Unit ← node.Realm.MemoryInfo.from_37 outside through this tracker' t40 -- :37

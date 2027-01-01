@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AliasedStruct::AliasedStruct`, src/aliased_struct-inl.h:14 -/
 def node.AliasedStruct_SessionJSFields.AliasedStruct_14 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate

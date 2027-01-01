@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::array::operator[]`, array:268 -/
 def std.array_char_2048.operatorAt_268 (this : Ptr) (a0 : UInt64) : M Ptr := do
   return (← Std.Array.index (Tp := Std.Element.plain 1 "Int8") (N := 2048) this a0)
@@ -139,19 +141,19 @@ def std.array_OptionNamespaces_5.size (this : Ptr) : M UInt64 := do
 
 /-- `std::array::end`, array:234 -/
 def std.array_string_view_2.end__234 (this : Ptr) : M Ptr := do
-  return (← Std.Array.end_ (Tp := element_std_basic_string_view_char_char_traits_15) (N := 2) this)
+  return (← Std.Array.end_ (Tp := element_std_basic_string_view_char_char_traits_16) (N := 2) this)
 
 /-- `std::array::end`, array:234 -/
 def std.array_string_view_3.end__234 (this : Ptr) : M Ptr := do
-  return (← Std.Array.end_ (Tp := element_std_basic_string_view_char_char_traits_15) (N := 3) this)
+  return (← Std.Array.end_ (Tp := element_std_basic_string_view_char_char_traits_16) (N := 3) this)
 
 /-- `std::array::end`, array:234 -/
 def std.array_string_view_6.end__234 (this : Ptr) : M Ptr := do
-  return (← Std.Array.end_ (Tp := element_std_basic_string_view_char_char_traits_15) (N := 6) this)
+  return (← Std.Array.end_ (Tp := element_std_basic_string_view_char_char_traits_16) (N := 6) this)
 
 /-- `std::array::operator[]`, array:272 -/
 def std.array_string_view_10.operatorAt_272 (this : Ptr) (a0 : UInt64) : M Ptr := do
-  return (← Std.Array.index (Tp := element_std_basic_string_view_char_char_traits_16) (N := 10) this a0)
+  return (← Std.Array.index (Tp := element_std_basic_string_view_char_char_traits_17) (N := 10) this a0)
 
 /-- `std::array::size`, array:263 -/
 def std.array_char_18.size (this : Ptr) : M UInt64 := do

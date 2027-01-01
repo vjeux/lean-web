@@ -5,9 +5,6 @@ import NodeProgram.Gen.LibraryUtilityInPlaceHeader
 import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.SrcNodeHttp2Header
 import NodeProgram.Gen.SrcNodeEnvVar2
-import NodeProgram.Gen.Decided9
-import NodeProgram.Gen.SrcNodeEnvVar3
-import NodeProgram.Gen.Decided10
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.Decided11
 import NodeProgram.Gen.Decided12
@@ -17,7 +14,7 @@ import NodeProgram.Gen.SrcCaresWrapHeader2
 import NodeProgram.Gen.SrcNodeMessaging2
 import NodeProgram.Gen.SrcNodeFile7
 import NodeProgram.Gen.SrcNodeMessagingHeader2
-import NodeProgram.Gen.LibraryUtilityPairHeader7
+import NodeProgram.Gen.LibraryUtilityPairHeader8
 import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.SrcNodePlatform7
 import NodeProgram.Gen.SrcCaresWrap3
@@ -31,6 +28,7 @@ import NodeProgram.Gen.SrcStreamBase3
 import NodeProgram.Gen.SrcDataqueueQueue2
 import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeEnvVar4
+import NodeProgram.Gen.SrcNodeFile9
 import NodeProgram.Gen.SrcNodeWatchdog3
 import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeHttp2Header2
@@ -48,6 +46,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_44 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
@@ -167,9 +167,9 @@ def element_std_pair_26 : Std.Element :=
   Std.Element.mk size_of_std_pair_13 false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := element_std_set_pair_less_allocator) (second := 8) p) (fun p q => std.pair.pair_79 p q) (fun p q => std.pair.pair_80_2 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair.end_pair_2 p)
 
 /-- `what `std::make_optional` calls`, made here -/
-def Std.called_156 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+def Std.called_164 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t -- :1269
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_Watchdog.optional_679 outside through result t1 args args' args'2
   return ()
 
@@ -178,30 +178,26 @@ def element_node_Watchdog (outside : Outside) (through : Through) : Std.Element 
   Std.Element.mk size_of_node_Watchdog false (fun _ => Std.noSuch "`Watchdog` without a value") (fun _ _ => Std.noSuch "`Watchdog` has none for `copy`") (fun _ _ => Std.noSuch "`Watchdog` has none for `move`") (fun _ _ => Std.noSuch "`Watchdog` has none for `assign`") (fun _ _ => Std.noSuch "`Watchdog` has none for `moveAssign`") (fun p => node.Watchdog.end_Watchdog outside through p)
 
 /-- `what `std::make_optional` calls`, made here -/
-def Std.called_157 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.called_165 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t -- :1269
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_SigintWatchdog.optional_679 outside through result t1 args args'
   return ()
 
 /-- `std::pair`, as an element -/
 def element_std_pair_28 : Std.Element :=
-  Std.Element.mk size_of_std_pair_18 false (fun _ => Std.noSuch "`pair` without a value") (fun p q => std.pair.pair_79_2 p q) (fun p q => std.pair.pair_80_3 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair.end_pair_3 p)
+  Std.Element.mk size_of_std_pair_19 false (fun _ => Std.noSuch "`pair` without a value") (fun p q => std.pair.pair_79_2 p q) (fun p q => std.pair.pair_80_3 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair.end_pair_3 p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_182 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_190 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 args
   let t2 : Ptr ← load Ptr args'
   node.NodePlatform.NodePlatform_472 outside through p t1 t2 Ptr.null
 
-/-- `std::pair`, as an element -/
-def element_std_pair_string_StoredDataObject (outside : Outside) (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_pair_string_StoredDataObject false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_67) (T2 := element_node_BlobBindingData_StoredDataObject outside through) (second := 32) p) (fun p q => std.pair_string_StoredDataObject.pair_79 outside through p q) (fun p q => std.pair_string_StoredDataObject.pair_80 outside through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_StoredDataObject.end_pair outside through p)
-
 /-- `what `std::make_optional` calls`, made here -/
-def Std.called_199 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+def Std.called_207 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t -- :1269
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_Watchdog.optional_679_2 outside through result t1 args args' args'2
   return ()
 
@@ -210,9 +206,9 @@ def element_node_Watchdog_2 (outside : Outside) (through : Through) : Std.Elemen
   Std.Element.mk size_of_node_Watchdog false (fun _ => Std.noSuch "`Watchdog` without a value") (fun _ _ => Std.noSuch "`Watchdog` has none for `copy`") (fun _ _ => Std.noSuch "`Watchdog` has none for `move`") (fun _ _ => Std.noSuch "`Watchdog` has none for `assign`") (fun _ _ => Std.noSuch "`Watchdog` has none for `moveAssign`") (fun p => node.Watchdog.end_Watchdog outside through p)
 
 /-- `what `std::make_optional` calls`, made here -/
-def Std.called_200 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.called_208 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_in_place_t -- :1269
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 10153 0)
+  std.in_place_t.in_place_t_25 t1 (Ptr.to 10331 0)
   std.optional_SigintWatchdog.optional_679_2 outside through result t1 args args'
   return ()
 
@@ -231,7 +227,7 @@ def element_std_pair_u16string_deque (through : Through) : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_5 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_120 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_22 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_26 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_168 outside p)
+  Std.Element.mk size_of_std_unique_ptr_125 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_22 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_26 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_171 outside p)
 
 /-- `the end of a shared node::worker::Message`, made here -/
 def Std.ended_45 (outside : Outside) (through : Through) (p : Ptr) : M Unit := do
@@ -245,36 +241,28 @@ def Std.ended_46 (outside : Outside) (p : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_optional : Std.Element :=
-  Std.Element.mk size_of_std_pair_string_optional false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_92) (T2 := element_std_optional_PackageConfig) (second := 32) p) (fun p q => std.pair_string_optional.pair_79 p q) (fun p q => std.pair_string_optional.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_optional.end_pair p)
-
-/-- `std::pair`, as an element -/
-def element_std_pair_string_unordered_map : Std.Element :=
-  Std.Element.mk size_of_std_pair_string_unordered_map false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_93) (T2 := element_std_unordered_map_2) (second := 32) p) (fun p q => std.pair_string_unordered_map.pair_79 p q) (fun p q => std.pair_string_unordered_map.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_unordered_map.end_pair p)
+  Std.Element.mk size_of_std_pair_string_optional false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_94) (T2 := element_std_optional_PackageConfig) (second := 32) p) (fun p q => std.pair_string_optional.pair_79 p q) (fun p q => std.pair_string_optional.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_optional.end_pair p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_OptionInfo_3 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_pair_string_OptionInfo_3 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_93) (T2 := element_node_options_parser_OptionsParser_OptionInfo_3 through) (second := 32) p) (fun p q => std.pair_string_OptionInfo.pair_79_3 through p q) (fun p q => std.pair_string_OptionInfo.pair_80_3 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_OptionInfo.end_pair_3 through p)
+  Std.Element.mk size_of_std_pair_string_OptionInfo_3 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_95) (T2 := element_node_options_parser_OptionsParser_OptionInfo_3 through) (second := 32) p) (fun p q => std.pair_string_OptionInfo.pair_79_3 through p q) (fun p q => std.pair_string_OptionInfo.pair_80_3 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_OptionInfo.end_pair_3 through p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_Implication_3 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_pair_string_Implication_3 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_93) (T2 := element_node_options_parser_OptionsParser_Implication_3 through) (second := 32) p) (fun p q => std.pair_string_Implication.pair_79_3 through p q) (fun p q => std.pair_string_Implication.pair_80_3 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_Implication.end_pair_3 through p)
+  Std.Element.mk size_of_std_pair_string_Implication_3 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_95) (T2 := element_node_options_parser_OptionsParser_Implication_3 through) (second := 32) p) (fun p q => std.pair_string_Implication.pair_79_3 through p q) (fun p q => std.pair_string_Implication.pair_80_3 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_Implication.end_pair_3 through p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_OptionInfo_4 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_pair_string_OptionInfo_4 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_93) (T2 := element_node_options_parser_OptionsParser_OptionInfo_4 through) (second := 32) p) (fun p q => std.pair_string_OptionInfo.pair_79_4 through p q) (fun p q => std.pair_string_OptionInfo.pair_80_4 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_OptionInfo.end_pair_4 through p)
+  Std.Element.mk size_of_std_pair_string_OptionInfo_4 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_95) (T2 := element_node_options_parser_OptionsParser_OptionInfo_4 through) (second := 32) p) (fun p q => std.pair_string_OptionInfo.pair_79_4 through p q) (fun p q => std.pair_string_OptionInfo.pair_80_4 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_OptionInfo.end_pair_4 through p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_Implication_4 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_pair_string_Implication_4 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_93) (T2 := element_node_options_parser_OptionsParser_Implication_4 through) (second := 32) p) (fun p q => std.pair_string_Implication.pair_79_4 through p q) (fun p q => std.pair_string_Implication.pair_80_4 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_Implication.end_pair_4 through p)
-
-/-- `std::pair`, as an element -/
-def element_std_pair_BuiltinSourceType_vector_105 : Std.Element :=
-  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_105) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_105 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_105 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_105 p)
+  Std.Element.mk size_of_std_pair_string_Implication_4 false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_95) (T2 := element_node_options_parser_OptionsParser_Implication_4 through) (second := 32) p) (fun p q => std.pair_string_Implication.pair_79_4 through p q) (fun p q => std.pair_string_Implication.pair_80_4 through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_Implication.end_pair_4 through p)
 
 /-- `lookup_table`, made here -/
 def begin_lookup_table : M Unit := do
   let t1 : Ptr ← alloc size_of_node_url
-  node.url.operatorCall (Ptr.to 18624 0) t1
+  node.url.operatorCall (Ptr.to 18790 0) t1
 
 /-- `ada::url_pattern_result`, made here -/
 def element_ada_url_pattern_result.fresh (p : Ptr) : M Unit := do
@@ -285,274 +273,331 @@ def element_ada_url_pattern_result.fresh (p : Ptr) : M Unit := do
 def element_ada_url_pattern_result (outside : Outside) : Std.Element :=
   Std.Element.mk size_of_ada_url_pattern_result false (element_ada_url_pattern_result.fresh) (fun p q => outside.ada.ada_url_pattern_result_url_pattern_result p q) (fun p q => outside.ada.ada_url_pattern_result_url_pattern_result_2 p q) (fun p q => discard (outside.ada.ada_url_pattern_result_operatorIs p q)) (fun p q => discard (outside.ada.ada_url_pattern_result_operatorIs_2 p q)) (fun p => ada.url_pattern_result.end_url_pattern_result p)
 
+/-- `a virtual call of `v8::Platform::GetForegroundTaskRunner``, made here -/
+def called.virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : UInt8) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2921 then
+    return (← node.NodePlatform.GetForegroundTaskRunner outside through result object a0 a1)
+  return (← outside.v8.v8_Platform_GetForegroundTaskRunner result object a0 a1)
+
 /-- `a virtual call of `node::cares_wrap::GetAddrInfoReqWrap::~GetAddrInfoReqWrap``, made here -/
 def called.virtual_ZN4node10cares_wrap18GetAddrInfoReqWrapD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2483 then
+  if t0 == Ptr.code 2516 then
     return (← cares_wrap.GetAddrInfoReqWrap.end_GetAddrInfoReqWrap outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::cares_wrap::GetNameInfoReqWrap::~GetNameInfoReqWrap``, made here -/
 def called.virtual_ZN4node10cares_wrap18GetNameInfoReqWrapD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2481 then
+  if t0 == Ptr.code 2514 then
     return (← cares_wrap.GetNameInfoReqWrap.end_GetNameInfoReqWrap outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::IsolateData::~IsolateData``, made here -/
 def called.virtual_ZN4node11IsolateDataD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2712 then
+  if t0 == Ptr.code 2745 then
     return (← node.IsolateData.end_IsolateData outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NodePlatform::~NodePlatform``, made here -/
 def called.virtual_ZN4node12NodePlatformD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2882 then
+  if t0 == Ptr.code 2921 then
     return (← node.NodePlatform.end_NodePlatform outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull``, made here -/
 def called.virtual_ZN4node12_GLOBAL__N_128NonIdempotentDataQueueReader4PullENSt3__18functionIFviPKNS_9DataQueue3VecEmNS3_IFvmEEEEEEiPS5_mm_srcSlashdataqueueSlashqueue_cc (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Int32) (a2 : Ptr) (a3 : UInt64) (a4 : UInt64) : M Int32 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2690 then
+  if t0 == Ptr.code 2723 then
     return (← unnamed.NonIdempotentDataQueueReader.Pull outside through object a0 a1 a2 a3 a4)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::LibuvStreamWrap::IsAlive``, made here -/
 def called.virtual_ZN4node15LibuvStreamWrap7IsAliveEv (through : Through) (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2995 || t0 == Ptr.code 3023 || t0 == Ptr.code 3032 then
+  if t0 == Ptr.code 2544 || t0 == Ptr.code 2546 || t0 == Ptr.code 2548 || t0 == Ptr.code 3034 || t0 == Ptr.code 3062 || t0 == Ptr.code 3071 then
     return (← node.LibuvStreamWrap.IsAlive through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MultiIsolatePlatform::DrainTasks``, made here -/
 def called.virtual_ZN4node20MultiIsolatePlatform10DrainTasksEPN2v87IsolateE (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2882 then
+  if t0 == Ptr.code 2921 then
     return (← node.NodePlatform.DrainTasks outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MultiIsolatePlatform::RegisterIsolate``, made here -/
 def called.virtual_ZN4node20MultiIsolatePlatform15RegisterIsolateEPN2v87IsolateEP9uv_loop_s (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2882 then
+  if t0 == Ptr.code 2921 then
     return (← node.NodePlatform.RegisterIsolate_509 outside through object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MultiIsolatePlatform::UnregisterIsolate``, made here -/
 def called.virtual_ZN4node20MultiIsolatePlatform17UnregisterIsolateEPN2v87IsolateE (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2882 then
+  if t0 == Ptr.code 2921 then
     return (← node.NodePlatform.UnregisterIsolate outside through object a0)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::fs::WriteFileJob::~WriteFileJob``, made here -/
+def called.virtual_ZN4node2fs12WriteFileJobD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2837 then
+    return (← fs.WriteFileJob.end_WriteFileJob outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::mem::NgLibMemoryManager::StopTrackingMemory``, made here -/
 def called.virtual_ZN4node3mem18NgLibMemoryManagerINS_5http212Http2SessionE11nghttp2_memE18StopTrackingMemoryEPv (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2826 then
+  if t0 == Ptr.code 2865 then
     return (← mem.NgLibMemoryManager_Http2Session_nghttp2_mem.StopTrackingMemory outside ((object -ₚ 96) +ₚ 96) a0)
-  if t0 == Ptr.code 2834 then
+  if t0 == Ptr.code 2873 then
     return (← mem.NgLibMemoryManager_Http2Session_nghttp2_mem.StopTrackingMemory outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::heap::JSGraph::V8Node``, made here -/
 def called.virtual_ZN4node4heap7JSGraph6V8NodeERKN2v85LocalINS2_4DataEEE (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2729 then
+  if t0 == Ptr.code 2762 then
     return (← heap.JSGraph.V8Node_76 outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::http2::Http2Session::OnStreamAlloc``, made here -/
 def called.virtual_ZN4node5http212Http2Session13OnStreamAllocEm (outside : Outside) (result : Ptr) (object : Ptr) (a0 : UInt64) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2824 then
+  if t0 == Ptr.code 2863 then
     return (← http2.Http2Session.OnStreamAlloc outside result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::ToResult``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_10HashTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2570 then
+  if t0 == Ptr.code 2603 then
     return (← crypto.DeriveBitsJob_HashTraits.ToResult outside through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::~CryptoJob``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_10HashTraitsEED1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2570 then
+  if t0 == Ptr.code 2603 then
     return (← crypto.DeriveBitsJob_HashTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2572 then
+  if t0 == Ptr.code 2605 then
     return (← crypto.CryptoJob_HashTraits.end_CryptoJob outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::ToResult``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_10HmacTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2578 then
+  if t0 == Ptr.code 2611 then
     return (← crypto.DeriveBitsJob_HmacTraits.ToResult outside through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::~CryptoJob``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_10HmacTraitsEED1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2578 then
+  if t0 == Ptr.code 2611 then
     return (← crypto.DeriveBitsJob_HmacTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2580 then
+  if t0 == Ptr.code 2613 then
     return (← crypto.CryptoJob_HmacTraits.end_CryptoJob outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::ToResult``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_12Argon2TraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2531 then
+  if t0 == Ptr.code 2564 then
     return (← crypto.DeriveBitsJob_Argon2Traits.ToResult outside through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::~CryptoJob``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_12Argon2TraitsEED1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2531 then
+  if t0 == Ptr.code 2564 then
     return (← crypto.DeriveBitsJob_Argon2Traits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2533 then
+  if t0 == Ptr.code 2566 then
     return (← crypto.CryptoJob_Argon2Traits.end_CryptoJob outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::ToResult``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_12DHBitsTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2549 then
+  if t0 == Ptr.code 2582 then
     return (← crypto.DeriveBitsJob_DHBitsTraits.ToResult outside through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::~CryptoJob``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_12DHBitsTraitsEED1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2549 then
+  if t0 == Ptr.code 2582 then
     return (← crypto.DeriveBitsJob_DHBitsTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2551 then
+  if t0 == Ptr.code 2584 then
     return (← crypto.CryptoJob_DHBitsTraits.end_CryptoJob outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::worker::(anonymous namespace)::SerializerDelegate::ThrowDataCloneError``, made here -/
 def called.virtual_ZN4node6worker12_GLOBAL__N_118SerializerDelegate19ThrowDataCloneErrorEN2v85LocalINS3_6StringEEE_srcSlashnode_messaging_cc (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2861 then
+  if t0 == Ptr.code 2900 then
     return (← unnamed.SerializerDelegate.ThrowDataCloneError outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::DataQueue::get_reader``, made here -/
 def called.virtual_ZN4node9DataQueue10get_readerEv (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2694 then
+  if t0 == Ptr.code 2727 then
     return (← unnamed.DataQueueImpl.get_reader outside through result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::DataQueue::Entry::slice``, made here -/
 def called.virtual_ZN4node9DataQueue5Entry5sliceEmNSt3__18optionalImEE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2677 then
+  if t0 == Ptr.code 2710 then
     return (← unnamed.FdEntry.slice outside through result object a0 a1)
-  if t0 == Ptr.code 2681 then
+  if t0 == Ptr.code 2714 then
     return (← unnamed.DataQueueEntry.slice outside through result object a0 a1)
-  if t0 == Ptr.code 2684 then
+  if t0 == Ptr.code 2717 then
     return (← unnamed.InMemoryEntry.slice outside through result object a0 a1)
-  if t0 == Ptr.code 2687 then
+  if t0 == Ptr.code 2720 then
     return (← unnamed.EmptyEntry.slice through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::DataQueue::slice``, made here -/
 def called.virtual_ZN4node9DataQueue5sliceEmNSt3__18optionalImEE (through : Through) (result : Ptr) (object : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2694 then
+  if t0 == Ptr.code 2727 then
     return (← unnamed.DataQueueImpl.slice through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::StreamReq::OnDone``, made here -/
 def called.virtual_ZN4node9StreamReq6OnDoneEi (outside : Outside) (through : Through) (object : Ptr) (a0 : Int32) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2810 || t0 == Ptr.code 2815 || t0 == Ptr.code 3003 || t0 == Ptr.code 3012 then
+  if t0 == Ptr.code 2849 || t0 == Ptr.code 2854 || t0 == Ptr.code 3042 || t0 == Ptr.code 3051 then
     return (← node.ShutdownWrap.OnDone outside through object a0)
-  if t0 == Ptr.code 3000 || t0 == Ptr.code 3001 || t0 == Ptr.code 3009 then
+  if t0 == Ptr.code 3039 || t0 == Ptr.code 3040 || t0 == Ptr.code 3048 then
     return (← node.WriteWrap.OnDone outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MapKVStore::Get``, made here -/
 def called.virtual_ZNK4node10MapKVStore3GetEPKc (outside : Outside) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2791 then
+  if t0 == Ptr.code 2830 then
     return (← node.MapKVStore.Get_310 outside result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::StreamResource::HasDoTryWrite``, made here -/
 def called.virtual_ZNK4node14StreamResource13HasDoTryWriteEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2512 || t0 == Ptr.code 2514 || t0 == Ptr.code 2516 || t0 == Ptr.code 2996 || t0 == Ptr.code 3024 || t0 == Ptr.code 3033 then
+  if t0 == Ptr.code 2545 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 3035 || t0 == Ptr.code 3063 || t0 == Ptr.code 3072 then
     return (← node.LibuvStreamWrap.HasDoTryWrite (object -ₚ 104))
-  if t0 == Ptr.code 2517 || t0 == Ptr.code 2654 then
+  if t0 == Ptr.code 2550 || t0 == Ptr.code 2687 then
     return (← node.StreamResource.HasDoTryWrite object)
-  if t0 == Ptr.code 2652 || t0 == Ptr.code 2726 || t0 == Ptr.code 2743 || t0 == Ptr.code 2809 || t0 == Ptr.code 2823 then
+  if t0 == Ptr.code 2685 || t0 == Ptr.code 2759 || t0 == Ptr.code 2782 || t0 == Ptr.code 2848 || t0 == Ptr.code 2862 then
     return (← node.StreamResource.HasDoTryWrite ((object -ₚ 72) +ₚ 72))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::KVStore::Get``, made here -/
 def called.virtual_ZNK4node7KVStore3GetEPKc (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2791 then
+  if t0 == Ptr.code 2830 then
     return (← node.MapKVStore.Get_310 outside result object a0)
-  if t0 == Ptr.code 2792 then
+  if t0 == Ptr.code 2831 then
     return (← node.RealEnvStore.Get_109 outside through result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::KVStore::Clone``, made here -/
 def called.virtual_ZNK4node7KVStore5CloneEPN2v87IsolateE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2791 then
+  if t0 == Ptr.code 2830 then
     return (← node.MapKVStore.Clone outside through result object a0)
-  if t0 == Ptr.code 2792 || t0 == Ptr.code 2793 then
+  if t0 == Ptr.code 2831 || t0 == Ptr.code 2832 then
     return (← node.KVStore.Clone outside through result object a0)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::KVStore::Enumerate``, made here -/
-def called.virtual_ZNK4node7KVStore9EnumerateEPN2v87IsolateE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2791 then
-    return (← node.MapKVStore.Enumerate outside through result object a0)
-  if t0 == Ptr.code 2792 then
-    return (← node.RealEnvStore.Enumerate outside through result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) : M UInt32 := do
-  if f == Ptr.code 2039 then
+  if f == Ptr.code 2072 then
     return (← wasi.WASI.ArgsGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2040 then
+  if f == Ptr.code 2073 then
     return (← wasi.WASI.ArgsSizesGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2041 then
+  if f == Ptr.code 2074 then
     return (← wasi.WASI.ClockResGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2043 then
+  if f == Ptr.code 2076 then
     return (← wasi.WASI.EnvironGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2044 then
+  if f == Ptr.code 2077 then
     return (← wasi.WASI.EnvironSizesGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2049 then
+  if f == Ptr.code 2082 then
     return (← wasi.WASI.FdFdstatGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2050 then
+  if f == Ptr.code 2083 then
     return (← wasi.WASI.FdFdstatSetFlags outside through a0 a1 a2 a3)
-  if f == Ptr.code 2052 then
+  if f == Ptr.code 2085 then
     return (← wasi.WASI.FdFilestatGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2056 then
+  if f == Ptr.code 2089 then
     return (← wasi.WASI.FdPrestatGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2061 then
+  if f == Ptr.code 2094 then
     return (← wasi.WASI.FdRenumber outside through a0 a1 a2 a3)
-  if f == Ptr.code 2064 then
+  if f == Ptr.code 2097 then
     return (← wasi.WASI.FdTell outside through a0 a1 a2 a3)
-  if f == Ptr.code 2079 then
+  if f == Ptr.code 2112 then
     return (← wasi.WASI.RandomGet outside through a0 a1 a2 a3)
-  if f == Ptr.code 2084 then
+  if f == Ptr.code 2117 then
     return (← wasi.WASI.SockShutdown outside through a0 a1 a2 a3)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 f a0 a1 a2 a3)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2090 then
+    return (← wasi.WASI.FdPrestatDirName outside through a0 a1 a2 a3 a4)
+  if f == Ptr.code 2099 then
+    return (← wasi.WASI.PathCreateDirectory outside through a0 a1 a2 a3 a4)
+  if f == Ptr.code 2105 then
+    return (← wasi.WASI.PathRemoveDirectory outside through a0 a1 a2 a3 a4)
+  if f == Ptr.code 2108 then
+    return (← wasi.WASI.PathUnlinkFile outside through a0 a1 a2 a3 a4)
+  if f == Ptr.code 2114 then
+    return (← wasi.WASI.SockAccept outside through a0 a1 a2 a3 a4)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2092 then
+    return (← wasi.WASI.FdRead outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.code 2098 then
+    return (← wasi.WASI.FdWrite outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.code 2109 then
+    return (← wasi.WASI.PollOneoff outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2100 then
+    return (← wasi.WASI.PathFilestatGet outside through a0 a1 a2 a3 a4 a5 a6)
+  if f == Ptr.code 2107 then
+    return (← wasi.WASI.PathSymlink outside through a0 a1 a2 a3 a4 a5 a6)
+  if f == Ptr.code 2116 then
+    return (← wasi.WASI.SockSend outside through a0 a1 a2 a3 a4 a5 a6)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) (a4 : UInt32) (a5 : UInt32) (a6 : UInt32) (a7 : UInt32) : M UInt32 := do
+  if f == Ptr.code 2104 then
+    return (← wasi.WASI.PathReadlink outside through a0 a1 a2 a3 a4 a5 a6 a7)
+  if f == Ptr.code 2106 then
+    return (← wasi.WASI.PathRename outside through a0 a1 a2 a3 a4 a5 a6 a7)
+  if f == Ptr.code 2115 then
+    return (← wasi.WASI.SockRecv outside through a0 a1 a2 a3 a4 a5 a6 a7)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 f a0 a1 a2 a3 a4 a5 a6 a7)
 
 end NodeProgram.Gen

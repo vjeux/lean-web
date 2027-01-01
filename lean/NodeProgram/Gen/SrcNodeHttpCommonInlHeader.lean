@@ -15,10 +15,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::NgHeader::NgHeader`, src/node_http_common-inl.h:131 -/
 def node.NgHeader_Http2HeaderTraits.NgHeader_131 (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.NgHeaderBase_Http2Session.NgHeaderBase_461 this
-  store this (Ptr.code 2830)
+  store this (Ptr.code 2869)
   let t1 : Ptr ← load Ptr (other +ₚ at_node_NgHeader_Http2HeaderTraits_env)
   store (this +ₚ at_node_NgHeader_Http2HeaderTraits_env) t1
   node.NgRcBufPointer.NgRcBufPointer_318 through (this +ₚ at_node_NgHeader_Http2HeaderTraits_name) (other +ₚ at_node_NgHeader_Http2HeaderTraits_name)
@@ -47,7 +49,7 @@ def node.NgHeaders_Http2HeadersTraits.NgHeaders_18.loop_51 (this : Ptr) (header_
     let t39 : UInt64 ← load UInt64 (this +ₚ at_node_NgHeaders_Http2HeadersTraits_count) -- :52
     if (decide (n ≥ t39)) then
       let t40 : Ptr ← forward nva (toInt (0 : Int32)) 40 -- :54
-      let t41 : Ptr := (Ptr.to 15445 0)
+      let t41 : Ptr := (Ptr.to 15611 0)
       store (t40 +ₚ at_nghttp2_nv_value) t41
       let t42 : Ptr ← forward nva (toInt (0 : Int32)) 40
       let t43 : Ptr := t41
@@ -103,7 +105,7 @@ def node.NgHeaders_Http2HeadersTraits.NgHeaders_18.loop_51 (this : Ptr) (header_
 def node.GetClientMaxHeaderPairs (max_header_pairs : UInt64) : M UInt64 := do
   let at_max_header_pairs : Ptr ← alloc 8
   store at_max_header_pairs max_header_pairs
-  let t1 : Ptr ← std.max at_max_header_pairs (Ptr.to 15291 0) -- :73
+  let t1 : Ptr ← std.max at_max_header_pairs (Ptr.to 15457 0) -- :73
   let t2 : UInt64 ← load UInt64 t1
   return t2
 
@@ -111,7 +113,7 @@ def node.GetClientMaxHeaderPairs (max_header_pairs : UInt64) : M UInt64 := do
 def node.GetServerMaxHeaderPairs (max_header_pairs : UInt64) : M UInt64 := do
   let at_max_header_pairs : Ptr ← alloc 8
   store at_max_header_pairs max_header_pairs
-  let t1 : Ptr ← std.max at_max_header_pairs (Ptr.to 15290 0) -- :78
+  let t1 : Ptr ← std.max at_max_header_pairs (Ptr.to 15456 0) -- :78
   let t2 : UInt64 ← load UInt64 t1
   return t2
 
@@ -123,7 +125,7 @@ def node.NgHeader_Http2HeaderTraits.NgHeader_115 (outside : Outside) (through : 
   let mut value' : Ptr := value
   let mut flags' : UInt8 := flags
   node.NgHeaderBase_Http2Session.NgHeaderBase_461 this
-  store this (Ptr.code 2830)
+  store this (Ptr.code 2869)
   store (this +ₚ at_node_NgHeader_Http2HeaderTraits_env) env'
   node.NgRcBufPointer.NgRcBufPointer_290 (this +ₚ at_node_NgHeader_Http2HeaderTraits_name)
   node.NgRcBufPointer.NgRcBufPointer_290 (this +ₚ at_node_NgHeader_Http2HeaderTraits_value)
@@ -132,23 +134,23 @@ def node.NgHeader_Http2HeaderTraits.NgHeader_115 (outside : Outside) (through : 
   let t1 : Int32 ← negate (1 : Int32) -- :121
   if (token' == t1) then
     if (!(name' != Ptr.null)) then -- :122
-      let t2 : Bool ← load Bool (Ptr.to 15416 0)
+      let t2 : Bool ← load Bool (Ptr.to 15582 0)
       if !t2 then
-        store ((Ptr.to 15413 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15414 0)
-        store ((Ptr.to 15413 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15415 0)
-        store ((Ptr.to 15413 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15417 0)
-        store (Ptr.to 15416 0) true
-      node.Assert outside through (Ptr.to 15413 0)
+        store ((Ptr.to 15579 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15580 0)
+        store ((Ptr.to 15579 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15581 0)
+        store ((Ptr.to 15579 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15583 0)
+        store (Ptr.to 15582 0) true
+      node.Assert outside through (Ptr.to 15579 0)
       stop (.check "line 122")
     node.NgRcBufPointer.reset outside through (this +ₚ at_node_NgHeader_Http2HeaderTraits_name) name' true -- :123
   if (!(value' != Ptr.null)) then -- :125
-    let t3 : Bool ← load Bool (Ptr.to 15421 0)
+    let t3 : Bool ← load Bool (Ptr.to 15587 0)
     if !t3 then
-      store ((Ptr.to 15418 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15419 0)
-      store ((Ptr.to 15418 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15420 0)
-      store ((Ptr.to 15418 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15417 0)
-      store (Ptr.to 15421 0) true
-    node.Assert outside through (Ptr.to 15418 0)
+      store ((Ptr.to 15584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15585 0)
+      store ((Ptr.to 15584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15586 0)
+      store ((Ptr.to 15584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15583 0)
+      store (Ptr.to 15587 0) true
+    node.Assert outside through (Ptr.to 15584 0)
     stop (.check "line 125")
   node.NgRcBufPointer.reset outside through (this +ₚ at_node_NgHeader_Http2HeaderTraits_name) name' true -- :126
   node.NgRcBufPointer.reset outside through (this +ₚ at_node_NgHeader_Http2HeaderTraits_value) value' false -- :127
@@ -165,8 +167,8 @@ def node.NgHeader_Http2HeaderTraits.NgHeader_107 (outside : Outside) (through : 
 /-- `node::NgHeader::MemoryInfo`, src/node_http_common-inl.h:143 -/
 def node.NgHeader_Http2HeaderTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2074 0) (this +ₚ at_node_NgHeader_Http2HeaderTraits_name) Ptr.null -- :144
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2594 0) (this +ₚ at_node_NgHeader_Http2HeaderTraits_value) Ptr.null -- :145
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2078 0) (this +ₚ at_node_NgHeader_Http2HeaderTraits_name) Ptr.null -- :144
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2598 0) (this +ₚ at_node_NgHeader_Http2HeaderTraits_value) Ptr.null -- :145
 
 /-- `node::NgHeader::flags`, src/node_http_common-inl.h:193 -/
 def node.NgHeader_Http2HeaderTraits.flags (this : Ptr) : M UInt8 := do
@@ -192,7 +194,7 @@ def node.NgHeader_Http2HeaderTraits.name (outside : Outside) (through : Through)
 /-- `node::NgHeaderBase::ToString`, src/node_http_common-inl.h:82 -/
 def node.NgHeaderBase_Http2Session.ToString (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   through.virtual_ZNK4node12NgHeaderBaseINS_5http212Http2SessionEE4nameEv result this -- :83
-  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 15422 0) -- :84
+  let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 15588 0) -- :84
   let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :85
   through.virtual_ZNK4node12NgHeaderBaseINS_5http212Http2SessionEE5valueEv t2 this
   let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t2

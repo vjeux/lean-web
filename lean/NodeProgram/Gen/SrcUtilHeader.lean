@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::MaybeStackBuffer::IsInvalidated`, src/util.h:486 -/
 def node.MaybeStackBuffer_char_1024.IsInvalidated (this : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_1024_buf) -- :487
@@ -91,13 +93,13 @@ def node.MaybeStackBuffer_unsigned_short_256.capacity (this : Ptr) : M UInt64 :=
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_38 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_39 (unnamed' : Ptr) : M UInt64 := do
   return (256 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_unsigned_short_256.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_38 (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_buf_st)
+  let t1 : UInt64 ← node.arraysize_39 (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_buf) (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_buf) -- :502
@@ -138,13 +140,13 @@ def node.MaybeStackBuffer_char_4096.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_39 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_40 (unnamed' : Ptr) : M UInt64 := do
   return (4096 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_char_4096.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_char_4096_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_39 (this +ₚ at_node_MaybeStackBuffer_char_4096_buf_st)
+  let t1 : UInt64 ← node.arraysize_40 (this +ₚ at_node_MaybeStackBuffer_char_4096_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_char_4096_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_char_4096_buf) (this +ₚ at_node_MaybeStackBuffer_char_4096_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_4096_buf) -- :502
@@ -185,13 +187,13 @@ def node.MaybeStackBuffer_char_512.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_40 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_41 (unnamed' : Ptr) : M UInt64 := do
   return (512 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_char_512.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_char_512_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_40 (this +ₚ at_node_MaybeStackBuffer_char_512_buf_st)
+  let t1 : UInt64 ← node.arraysize_41 (this +ₚ at_node_MaybeStackBuffer_char_512_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_char_512_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_char_512_buf) (this +ₚ at_node_MaybeStackBuffer_char_512_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_512_buf) -- :502
@@ -265,7 +267,7 @@ def node.arraysize_2 (unnamed' : Ptr) : M UInt64 := do
   return (4 : UInt64) -- :393
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_41 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_42 (unnamed' : Ptr) : M UInt64 := do
   return (10 : UInt64) -- :393
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
@@ -486,13 +488,13 @@ def node.MaybeStackBuffer_char16_t_1024.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_34 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_35 (unnamed' : Ptr) : M UInt64 := do
   return (1024 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_char16_t_1024.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_34 (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf_st)
+  let t1 : UInt64 ← node.arraysize_35 (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf) (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf) -- :502
@@ -548,13 +550,13 @@ def node.MaybeStackBuffer_unsigned_short_1024.capacity (this : Ptr) : M UInt64 :
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_42 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_43 (unnamed' : Ptr) : M UInt64 := do
   return (1024 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_unsigned_short_1024.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_42 (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_buf_st)
+  let t1 : UInt64 ← node.arraysize_43 (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_buf) (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_buf) -- :502
@@ -752,14 +754,38 @@ def node.FunctionDeleter.operatorCall_8 (through : Through) (this : Ptr) (pointe
 def node.arraysize_16 (unnamed' : Ptr) : M UInt64 := do
   return (7 : UInt64) -- :393
 
+/-- `node::MaybeStackBuffer::length`, src/util.h:558 -/
+def node.MaybeStackBuffer_Value_1024.length (this : Ptr) : M UInt64 := do
+  let t1 : UInt64 ← load UInt64 (this +ₚ at_node_MaybeStackBuffer_Value_1024_length) -- :558
+  return t1
+
+/-- `node::MaybeStackBuffer::out`, src/util.h:542 -/
+def node.MaybeStackBuffer_Value_1024.out_542 (this : Ptr) : M Ptr := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_1024_buf) -- :542
+  return t1
+
+/-- `node::MaybeStackBuffer::IsInvalidated`, src/util.h:580 -/
+def node.MaybeStackBuffer_Value_1024.IsInvalidated (this : Ptr) : M Bool := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_1024_buf) -- :580
+  return (t1 == Ptr.null)
+
+/-- `node::MaybeStackBuffer::capacity`, src/util.h:562 -/
+def node.MaybeStackBuffer_Value_1024.capacity (this : Ptr) : M UInt64 := do
+  let t1 : UInt64 ← load UInt64 (this +ₚ at_node_MaybeStackBuffer_Value_1024_capacity) -- :562
+  return t1
+
 /-- `node::arraysize`, src/util.h:392 -/
 def node.arraysize_17 (unnamed' : Ptr) : M UInt64 := do
+  return (1024 : UInt64) -- :393
+
+/-- `node::arraysize`, src/util.h:392 -/
+def node.arraysize_18 (unnamed' : Ptr) : M UInt64 := do
   return (3 : UInt64) -- :393
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_9 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1242) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1275) pointer' -- :773
 
 /-- `node::MaybeStackBuffer::IsInvalidated`, src/util.h:486 -/
 def node.MaybeStackBuffer_unsigned_char_1024.IsInvalidated (this : Ptr) : M Bool := do
@@ -782,13 +808,13 @@ def node.MaybeStackBuffer_unsigned_char_1024.capacity (this : Ptr) : M UInt64 :=
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_18 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_19 (unnamed' : Ptr) : M UInt64 := do
   return (1024 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_unsigned_char_1024.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_char_1024_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_18 (this +ₚ at_node_MaybeStackBuffer_unsigned_char_1024_buf_st)
+  let t1 : UInt64 ← node.arraysize_19 (this +ₚ at_node_MaybeStackBuffer_unsigned_char_1024_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_char_1024_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_char_1024_buf) (this +ₚ at_node_MaybeStackBuffer_unsigned_char_1024_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_unsigned_char_1024_buf) -- :502
@@ -846,13 +872,13 @@ def node.MaybeStackBuffer_unsigned_int_64.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_19 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_20 (unnamed' : Ptr) : M UInt64 := do
   return (64 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_unsigned_int_64.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_19 (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_buf_st)
+  let t1 : UInt64 ← node.arraysize_20 (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_buf) (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_buf) -- :502
@@ -891,13 +917,13 @@ def node.MaybeStackBuffer_char_64.operatorStar_420 (this : Ptr) : M Ptr := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_21 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_22 (unnamed' : Ptr) : M UInt64 := do
   return (64 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_char_64.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_char_64_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_21 (this +ₚ at_node_MaybeStackBuffer_char_64_buf_st)
+  let t1 : UInt64 ← node.arraysize_22 (this +ₚ at_node_MaybeStackBuffer_char_64_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_char_64_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_char_64_buf) (this +ₚ at_node_MaybeStackBuffer_char_64_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_64_buf) -- :502
@@ -921,7 +947,7 @@ def node.MaybeStackBuffer_Value_64.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_20 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_21 (unnamed' : Ptr) : M UInt64 := do
   return (64 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::ToArray`, src/util.h:599 -/
@@ -946,11 +972,11 @@ def node.MaybeStackBuffer_char_64.end_MaybeStackBuffer (this : Ptr) : M Unit := 
 
 /-- `node::KVStore::~KVStore`, src/util.h:309 -/
 def node.KVStore.end_KVStore (this : Ptr) : M Unit := do
-  store this (Ptr.code 2793)
+  store this (Ptr.code 2832)
 
 /-- `node::KVStore::KVStore`, src/util.h:308 -/
 def node.KVStore.KVStore_308 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2793)
+  store this (Ptr.code 2832)
 
 /-- `node::MaybeStackBuffer::IsInvalidated`, src/util.h:486 -/
 def node.MaybeStackBuffer_Local_256.IsInvalidated (this : Ptr) : M Bool := do
@@ -985,7 +1011,7 @@ def node.MaybeStackBuffer_Local_256.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_22 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_23 (unnamed' : Ptr) : M UInt64 := do
   return (256 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::out`, src/util.h:415 -/
@@ -1037,13 +1063,13 @@ def node.MaybeStackBuffer_char_256.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_23 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_24 (unnamed' : Ptr) : M UInt64 := do
   return (256 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_char_256.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_char_256_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_23 (this +ₚ at_node_MaybeStackBuffer_char_256_buf_st)
+  let t1 : UInt64 ← node.arraysize_24 (this +ₚ at_node_MaybeStackBuffer_char_256_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_char_256_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_char_256_buf) (this +ₚ at_node_MaybeStackBuffer_char_256_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_256_buf) -- :502
@@ -1064,7 +1090,7 @@ def node.MaybeStackBuffer_char_256.operatorStar_420 (this : Ptr) : M Ptr := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_24 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_25 (unnamed' : Ptr) : M UInt64 := do
   return (4 : UInt64) -- :393
 
 /-- `node::kMaxSafeJsInteger`, src/util.h:227 -/
@@ -1109,15 +1135,15 @@ def node.MaybeStackBuffer_uv_buf_t_1024.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_25 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_26 (unnamed' : Ptr) : M UInt64 := do
   return (1024 : UInt64) -- :393
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_29 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_30 (unnamed' : Ptr) : M UInt64 := do
   return (14 : UInt64) -- :393
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_30 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_31 (unnamed' : Ptr) : M UInt64 := do
   return (8 : UInt64) -- :393
 
 /-- `node::ArrayBufferViewContents::ArrayBufferViewContents`, src/util.h:619 -/
@@ -1142,13 +1168,13 @@ def node.MaybeStackBuffer_char_3000.operatorStar_424 (this : Ptr) : M Ptr := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_26 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_27 (unnamed' : Ptr) : M UInt64 := do
   return (3000 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_char_3000.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_char_3000_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_26 (this +ₚ at_node_MaybeStackBuffer_char_3000_buf_st)
+  let t1 : UInt64 ← node.arraysize_27 (this +ₚ at_node_MaybeStackBuffer_char_3000_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_char_3000_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_char_3000_buf) (this +ₚ at_node_MaybeStackBuffer_char_3000_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_3000_buf) -- :502
@@ -1231,7 +1257,7 @@ def node.MaybeStackBuffer_uv_buf_t_32.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_27 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_28 (unnamed' : Ptr) : M UInt64 := do
   return (32 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::operator*`, src/util.h:420 -/
@@ -1268,7 +1294,7 @@ def node.MaybeStackBuffer_Value_32.ToArray (outside : Outside) (result : Ptr) (t
   return ()
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_31 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_32 (unnamed' : Ptr) : M UInt64 := do
   return (6 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::IsInvalidated`, src/util.h:580 -/
@@ -1277,15 +1303,15 @@ def node.MaybeStackBuffer_Value_32.IsInvalidated (this : Ptr) : M Bool := do
   return (t1 == Ptr.null)
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_28 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_29 (unnamed' : Ptr) : M UInt64 := do
   return (32 : UInt64) -- :393
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_32 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_33 (unnamed' : Ptr) : M UInt64 := do
   return (9 : UInt64) -- :393
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_33 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_34 (unnamed' : Ptr) : M UInt64 := do
   return (32 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::length`, src/util.h:438 -/
@@ -1358,7 +1384,7 @@ def node.IsBigEndian : M Bool := do
   return (std.endian.native == std.endian.big) -- :874
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_35 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_36 (unnamed' : Ptr) : M UInt64 := do
   return (3 : UInt64) -- :393
 
 /-- `node::PersistentToLocal::Weak`, src/util.h:921 -/
@@ -1374,7 +1400,7 @@ def node.USE_24 (unnamed' : Ptr) : M Unit := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_11 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1857) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1890) pointer' -- :773
 
 /-- `node::kMaxSafeJsInteger`, src/util.h:227 -/
 def node.kMaxSafeJsInteger_3 : M Int64 := do
@@ -1383,7 +1409,7 @@ def node.kMaxSafeJsInteger_3 : M Int64 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_14 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1860) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1893) pointer' -- :773
 
 /-- `node::MaybeStackBuffer::IsInvalidated`, src/util.h:486 -/
 def node.MaybeStackBuffer_bool_32.IsInvalidated (this : Ptr) : M Bool := do
@@ -1406,13 +1432,13 @@ def node.MaybeStackBuffer_bool_32.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_36 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_37 (unnamed' : Ptr) : M UInt64 := do
   return (32 : UInt64) -- :393
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_bool_32.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_bool_32_length) (cast UInt64 (0 : Int32))
-  let t1 : UInt64 ← node.arraysize_36 (this +ₚ at_node_MaybeStackBuffer_bool_32_buf_st)
+  let t1 : UInt64 ← node.arraysize_37 (this +ₚ at_node_MaybeStackBuffer_bool_32_buf_st)
   store (this +ₚ at_node_MaybeStackBuffer_bool_32_capacity) t1
   store (this +ₚ at_node_MaybeStackBuffer_bool_32_buf) (this +ₚ at_node_MaybeStackBuffer_bool_32_buf_st)
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_bool_32_buf) -- :502
@@ -1440,17 +1466,17 @@ def node.MaybeStackBuffer_bool_32.length (this : Ptr) : M UInt64 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_12 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1858) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1891) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_13 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1859) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1892) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_10 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1856) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1889) pointer' -- :773
 
 /-- `node::USE`, src/util.h:703 -/
 def node.USE_25 (unnamed' : Ptr) : M Unit := do
@@ -1471,32 +1497,32 @@ def node.JSONOutputStream.GetChunkSize (this : Ptr) : M Int32 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_15 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2259) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2292) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_16 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2301) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2334) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_17 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2302) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2335) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_18 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2303) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2336) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_19 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2304) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2337) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_20 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2305) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2338) pointer' -- :773
 
 /-- `node::ArrayBufferViewContents::ArrayBufferViewContents`, src/util.h:619 -/
 def node.ArrayBufferViewContents_char_64.ArrayBufferViewContents_619 (this : Ptr) : M Unit := do
@@ -1550,7 +1576,7 @@ def node.MaybeStackBuffer_uv_buf_t_16.capacity (this : Ptr) : M UInt64 := do
   return t1
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_37 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_38 (unnamed' : Ptr) : M UInt64 := do
   return (16 : UInt64) -- :393
 
 /-- `node::kMaxSafeJsInteger`, src/util.h:227 -/
@@ -1558,7 +1584,7 @@ def node.kMaxSafeJsInteger_5 : M Int64 := do
   return (9007199254740991 : Int64)
 
 /-- `node::arraysize`, src/util.h:392 -/
-def node.arraysize_43 (unnamed' : Ptr) : M UInt64 := do
+def node.arraysize_44 (unnamed' : Ptr) : M UInt64 := do
   return (85 : UInt64) -- :393
 
 end NodeProgram.Gen

@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::integral_constant::value`, __type_traits/integral_constant.h:22 -/
 def std.integral_constant.value : M Bool := do
   return false

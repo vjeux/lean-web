@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__process_close`, deps/uv/src/unix/process.c:1117 -/
 def uv__process_close (outside : Outside) (handle : Ptr) : M Unit := do
   let mut handle' : Ptr := handle

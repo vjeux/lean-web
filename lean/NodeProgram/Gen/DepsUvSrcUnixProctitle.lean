@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_get_process_title`, deps/uv/src/unix/proctitle.c:127 -/
 def uv_get_process_title (outside : Outside) (buffer : Ptr) (size : UInt64) : M Int32 := do
   let mut buffer' : Ptr := buffer

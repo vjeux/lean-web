@@ -24,6 +24,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::cares_wrap::(anonymous namespace)::Query`, src/cares_wrap.cc:1792 -/
 def cares_wrap.unnamed.Query_9 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let channel : Ptr ← alloc 8 -- :1793
@@ -39,39 +41,39 @@ def cares_wrap.unnamed.Query_9 (outside : Outside) (through : Through) (args : P
     return ()
   let t6 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :1796
   if (!((cast Int32 false) == (cast Int32 t6))) then
-    let t7 : Bool ← load Bool (Ptr.to 2030 0)
+    let t7 : Bool ← load Bool (Ptr.to 2034 0)
     if !t7 then
-      store ((Ptr.to 2029 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1970 0)
-      store ((Ptr.to 2029 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1971 0)
-      store ((Ptr.to 2029 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2031 0)
-      store (Ptr.to 2030 0) true
-    node.Assert outside through (Ptr.to 2029 0)
+      store ((Ptr.to 2033 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1974 0)
+      store ((Ptr.to 2033 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1975 0)
+      store ((Ptr.to 2033 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2035 0)
+      store (Ptr.to 2034 0) true
+    node.Assert outside through (Ptr.to 2033 0)
     stop (.check "line 1796")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1797
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 2033 0)
+    let t11 : Bool ← load Bool (Ptr.to 2037 0)
     if !t11 then
-      store ((Ptr.to 2032 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1975 0)
-      store ((Ptr.to 2032 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 2032 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2031 0)
-      store (Ptr.to 2033 0) true
-    node.Assert outside through (Ptr.to 2032 0)
+      store ((Ptr.to 2036 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1979 0)
+      store ((Ptr.to 2036 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 2036 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2035 0)
+      store (Ptr.to 2037 0) true
+    node.Assert outside through (Ptr.to 2036 0)
     stop (.check "line 1797")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1798
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 2035 0)
+    let t15 : Bool ← load Bool (Ptr.to 2039 0)
     if !t15 then
-      store ((Ptr.to 2034 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1978 0)
-      store ((Ptr.to 2034 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 2034 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2031 0)
-      store (Ptr.to 2035 0) true
-    node.Assert outside through (Ptr.to 2034 0)
+      store ((Ptr.to 2038 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1982 0)
+      store ((Ptr.to 2038 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 2038 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2035 0)
+      store (Ptr.to 2039 0) true
+    node.Assert outside through (Ptr.to 2038 0)
     stop (.check "line 1798")
   let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :1800
   let t16 : Ptr ← alloc size_of_v8_Local_Value
@@ -141,39 +143,39 @@ def cares_wrap.unnamed.Query_10 (outside : Outside) (through : Through) (args : 
     return ()
   let t6 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :1796
   if (!((cast Int32 false) == (cast Int32 t6))) then
-    let t7 : Bool ← load Bool (Ptr.to 2037 0)
+    let t7 : Bool ← load Bool (Ptr.to 2041 0)
     if !t7 then
-      store ((Ptr.to 2036 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1970 0)
-      store ((Ptr.to 2036 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1971 0)
-      store ((Ptr.to 2036 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2038 0)
-      store (Ptr.to 2037 0) true
-    node.Assert outside through (Ptr.to 2036 0)
+      store ((Ptr.to 2040 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1974 0)
+      store ((Ptr.to 2040 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1975 0)
+      store ((Ptr.to 2040 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2042 0)
+      store (Ptr.to 2041 0) true
+    node.Assert outside through (Ptr.to 2040 0)
     stop (.check "line 1796")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1797
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 2040 0)
+    let t11 : Bool ← load Bool (Ptr.to 2044 0)
     if !t11 then
-      store ((Ptr.to 2039 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1975 0)
-      store ((Ptr.to 2039 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 2039 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2038 0)
-      store (Ptr.to 2040 0) true
-    node.Assert outside through (Ptr.to 2039 0)
+      store ((Ptr.to 2043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1979 0)
+      store ((Ptr.to 2043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 2043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2042 0)
+      store (Ptr.to 2044 0) true
+    node.Assert outside through (Ptr.to 2043 0)
     stop (.check "line 1797")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1798
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 2042 0)
+    let t15 : Bool ← load Bool (Ptr.to 2046 0)
     if !t15 then
-      store ((Ptr.to 2041 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1978 0)
-      store ((Ptr.to 2041 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 2041 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2038 0)
-      store (Ptr.to 2042 0) true
-    node.Assert outside through (Ptr.to 2041 0)
+      store ((Ptr.to 2045 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1982 0)
+      store ((Ptr.to 2045 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 2045 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2042 0)
+      store (Ptr.to 2046 0) true
+    node.Assert outside through (Ptr.to 2045 0)
     stop (.check "line 1798")
   let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :1800
   let t16 : Ptr ← alloc size_of_v8_Local_Value
@@ -243,39 +245,39 @@ def cares_wrap.unnamed.Query_11 (outside : Outside) (through : Through) (args : 
     return ()
   let t6 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :1796
   if (!((cast Int32 false) == (cast Int32 t6))) then
-    let t7 : Bool ← load Bool (Ptr.to 2044 0)
+    let t7 : Bool ← load Bool (Ptr.to 2048 0)
     if !t7 then
-      store ((Ptr.to 2043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1970 0)
-      store ((Ptr.to 2043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1971 0)
-      store ((Ptr.to 2043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2045 0)
-      store (Ptr.to 2044 0) true
-    node.Assert outside through (Ptr.to 2043 0)
+      store ((Ptr.to 2047 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1974 0)
+      store ((Ptr.to 2047 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1975 0)
+      store ((Ptr.to 2047 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2049 0)
+      store (Ptr.to 2048 0) true
+    node.Assert outside through (Ptr.to 2047 0)
     stop (.check "line 1796")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1797
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 2047 0)
+    let t11 : Bool ← load Bool (Ptr.to 2051 0)
     if !t11 then
-      store ((Ptr.to 2046 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1975 0)
-      store ((Ptr.to 2046 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 2046 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2045 0)
-      store (Ptr.to 2047 0) true
-    node.Assert outside through (Ptr.to 2046 0)
+      store ((Ptr.to 2050 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1979 0)
+      store ((Ptr.to 2050 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 2050 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2049 0)
+      store (Ptr.to 2051 0) true
+    node.Assert outside through (Ptr.to 2050 0)
     stop (.check "line 1797")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1798
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 2049 0)
+    let t15 : Bool ← load Bool (Ptr.to 2053 0)
     if !t15 then
-      store ((Ptr.to 2048 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1978 0)
-      store ((Ptr.to 2048 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 2048 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2045 0)
-      store (Ptr.to 2049 0) true
-    node.Assert outside through (Ptr.to 2048 0)
+      store ((Ptr.to 2052 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1982 0)
+      store ((Ptr.to 2052 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 2052 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2049 0)
+      store (Ptr.to 2053 0) true
+    node.Assert outside through (Ptr.to 2052 0)
     stop (.check "line 1798")
   let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :1800
   let t16 : Ptr ← alloc size_of_v8_Local_Value
@@ -345,39 +347,39 @@ def cares_wrap.unnamed.Query_12 (outside : Outside) (through : Through) (args : 
     return ()
   let t6 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :1796
   if (!((cast Int32 false) == (cast Int32 t6))) then
-    let t7 : Bool ← load Bool (Ptr.to 2051 0)
+    let t7 : Bool ← load Bool (Ptr.to 2055 0)
     if !t7 then
-      store ((Ptr.to 2050 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1970 0)
-      store ((Ptr.to 2050 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1971 0)
-      store ((Ptr.to 2050 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2052 0)
-      store (Ptr.to 2051 0) true
-    node.Assert outside through (Ptr.to 2050 0)
+      store ((Ptr.to 2054 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1974 0)
+      store ((Ptr.to 2054 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1975 0)
+      store ((Ptr.to 2054 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2056 0)
+      store (Ptr.to 2055 0) true
+    node.Assert outside through (Ptr.to 2054 0)
     stop (.check "line 1796")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1797
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 2054 0)
+    let t11 : Bool ← load Bool (Ptr.to 2058 0)
     if !t11 then
-      store ((Ptr.to 2053 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1975 0)
-      store ((Ptr.to 2053 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 2053 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2052 0)
-      store (Ptr.to 2054 0) true
-    node.Assert outside through (Ptr.to 2053 0)
+      store ((Ptr.to 2057 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1979 0)
+      store ((Ptr.to 2057 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 2057 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2056 0)
+      store (Ptr.to 2058 0) true
+    node.Assert outside through (Ptr.to 2057 0)
     stop (.check "line 1797")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1798
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 2056 0)
+    let t15 : Bool ← load Bool (Ptr.to 2060 0)
     if !t15 then
-      store ((Ptr.to 2055 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1978 0)
-      store ((Ptr.to 2055 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 2055 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2052 0)
-      store (Ptr.to 2056 0) true
-    node.Assert outside through (Ptr.to 2055 0)
+      store ((Ptr.to 2059 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1982 0)
+      store ((Ptr.to 2059 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 2059 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2056 0)
+      store (Ptr.to 2060 0) true
+    node.Assert outside through (Ptr.to 2059 0)
     stop (.check "line 1798")
   let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :1800
   let t16 : Ptr ← alloc size_of_v8_Local_Value
@@ -447,39 +449,39 @@ def cares_wrap.unnamed.Query_13 (outside : Outside) (through : Through) (args : 
     return ()
   let t6 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :1796
   if (!((cast Int32 false) == (cast Int32 t6))) then
-    let t7 : Bool ← load Bool (Ptr.to 2058 0)
+    let t7 : Bool ← load Bool (Ptr.to 2062 0)
     if !t7 then
-      store ((Ptr.to 2057 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1970 0)
-      store ((Ptr.to 2057 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1971 0)
-      store ((Ptr.to 2057 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2059 0)
-      store (Ptr.to 2058 0) true
-    node.Assert outside through (Ptr.to 2057 0)
+      store ((Ptr.to 2061 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1974 0)
+      store ((Ptr.to 2061 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1975 0)
+      store ((Ptr.to 2061 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2063 0)
+      store (Ptr.to 2062 0) true
+    node.Assert outside through (Ptr.to 2061 0)
     stop (.check "line 1796")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1797
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 2061 0)
+    let t11 : Bool ← load Bool (Ptr.to 2065 0)
     if !t11 then
-      store ((Ptr.to 2060 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1975 0)
-      store ((Ptr.to 2060 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 2060 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2059 0)
-      store (Ptr.to 2061 0) true
-    node.Assert outside through (Ptr.to 2060 0)
+      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1979 0)
+      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2063 0)
+      store (Ptr.to 2065 0) true
+    node.Assert outside through (Ptr.to 2064 0)
     stop (.check "line 1797")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1798
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 2063 0)
+    let t15 : Bool ← load Bool (Ptr.to 2067 0)
     if !t15 then
-      store ((Ptr.to 2062 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1978 0)
-      store ((Ptr.to 2062 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 2062 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2059 0)
-      store (Ptr.to 2063 0) true
-    node.Assert outside through (Ptr.to 2062 0)
+      store ((Ptr.to 2066 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1982 0)
+      store ((Ptr.to 2066 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 2066 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2063 0)
+      store (Ptr.to 2067 0) true
+    node.Assert outside through (Ptr.to 2066 0)
     stop (.check "line 1798")
   let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :1800
   let t16 : Ptr ← alloc size_of_v8_Local_Value
@@ -549,39 +551,39 @@ def cares_wrap.unnamed.Query_14 (outside : Outside) (through : Through) (args : 
     return ()
   let t6 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :1796
   if (!((cast Int32 false) == (cast Int32 t6))) then
-    let t7 : Bool ← load Bool (Ptr.to 2065 0)
+    let t7 : Bool ← load Bool (Ptr.to 2069 0)
     if !t7 then
-      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1970 0)
-      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1971 0)
-      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2066 0)
-      store (Ptr.to 2065 0) true
-    node.Assert outside through (Ptr.to 2064 0)
+      store ((Ptr.to 2068 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1974 0)
+      store ((Ptr.to 2068 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1975 0)
+      store ((Ptr.to 2068 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2070 0)
+      store (Ptr.to 2069 0) true
+    node.Assert outside through (Ptr.to 2068 0)
     stop (.check "line 1796")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1797
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 2068 0)
+    let t11 : Bool ← load Bool (Ptr.to 2072 0)
     if !t11 then
-      store ((Ptr.to 2067 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1975 0)
-      store ((Ptr.to 2067 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 2067 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2066 0)
-      store (Ptr.to 2068 0) true
-    node.Assert outside through (Ptr.to 2067 0)
+      store ((Ptr.to 2071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1979 0)
+      store ((Ptr.to 2071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 2071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2070 0)
+      store (Ptr.to 2072 0) true
+    node.Assert outside through (Ptr.to 2071 0)
     stop (.check "line 1797")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1798
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 2070 0)
+    let t15 : Bool ← load Bool (Ptr.to 2074 0)
     if !t15 then
-      store ((Ptr.to 2069 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1978 0)
-      store ((Ptr.to 2069 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 2069 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2066 0)
-      store (Ptr.to 2070 0) true
-    node.Assert outside through (Ptr.to 2069 0)
+      store ((Ptr.to 2073 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1982 0)
+      store ((Ptr.to 2073 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 2073 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2070 0)
+      store (Ptr.to 2074 0) true
+    node.Assert outside through (Ptr.to 2073 0)
     stop (.check "line 1798")
   let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :1800
   let t16 : Ptr ← alloc size_of_v8_Local_Value

@@ -10,13 +10,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::RSACipherTraits::JobName`, src/crypto/crypto_rsa.h:70 -/
 def crypto.RSACipherTraits.JobName : M Ptr := do
-  return (Ptr.to 5980 0)
+  return (Ptr.to 5984 0)
 
 /-- `node::crypto::RsaKeyGenTraits::JobName`, src/crypto/crypto_rsa.h:42 -/
 def crypto.RsaKeyGenTraits.JobName : M Ptr := do
-  return (Ptr.to 6011 0)
+  return (Ptr.to 6015 0)
 
 /-- `node::crypto::RSACipherConfig::SelfSize`, src/crypto/crypto_rsa.h:66 -/
 def crypto.RSACipherConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -24,7 +26,7 @@ def crypto.RSACipherConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::RSACipherConfig::MemoryInfoName`, src/crypto/crypto_rsa.h:65 -/
 def crypto.RSACipherConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5939 0) -- :65
+  return (Ptr.to 5943 0) -- :65
 
 /-- `node::crypto::RsaKeyPairParams::SelfSize`, src/crypto/crypto_rsa.h:35 -/
 def crypto.RsaKeyPairParams.SelfSize (this : Ptr) : M UInt64 := do
@@ -32,7 +34,7 @@ def crypto.RsaKeyPairParams.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::RsaKeyPairParams::MemoryInfoName`, src/crypto/crypto_rsa.h:34 -/
 def crypto.RsaKeyPairParams.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5940 0) -- :34
+  return (Ptr.to 5944 0) -- :34
 
 /-- `node::crypto::RsaKeyPairParams::MemoryInfo`, src/crypto/crypto_rsa.h:33 -/
 def crypto.RsaKeyPairParams.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

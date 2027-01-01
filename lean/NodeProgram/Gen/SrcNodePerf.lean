@@ -40,6 +40,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::performance::PerformanceState::Mark`, src/node_perf.cc:149 -/
 def performance.PerformanceState.Mark (outside : Outside) (through : Through) (this : Ptr) (milestone : UInt32) (ts : UInt64) : M Unit := do
   let mut milestone' : UInt32 := milestone
@@ -49,22 +51,22 @@ def performance.PerformanceState.Mark (outside : Outside) (through : Through) (t
   let t2 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
   node.AliasedBufferBase_double_Float64Array.operatorAt_186 t2 (this +ₚ at_performance_PerformanceState_milestones) (cast UInt64 milestone')
   let t3 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t2 t1
-  let t4 : Bool ← load Bool (Ptr.to 17066 0) -- :151
+  let t4 : Bool ← load Bool (Ptr.to 17232 0) -- :151
   if !t4 then
-    std.atomic_long.atomic_241 (Ptr.to 17065 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 17066 0) true
+    std.atomic_long.atomic_241 (Ptr.to 17231 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 17232 0) true
   let mut trace_event_unique_category_group_enabled154 : Ptr := (default : Ptr)
   let t5 : UInt32 ← std.memory_order_seq_cst_37
-  let t6 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17065 0) t5
+  let t6 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 17231 0) t5
   let t7 : Ptr := (pointerOf (cast UInt64 t6))
   trace_event_unique_category_group_enabled154 := t7
   if (!(trace_event_unique_category_group_enabled154 != Ptr.null)) then
-    let t8 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17067 0)
+    let t8 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 17233 0)
     let t9 : Ptr := t8
     trace_event_unique_category_group_enabled154 := t9
     let t10 : UInt64 ← numberOf trace_event_unique_category_group_enabled154
     let t11 : UInt32 ← std.memory_order_seq_cst_37
-    std.atomic_base_long_0.store__57 (Ptr.to 17065 0) (cast Int64 t10) t11
+    std.atomic_base_long_0.store__57 (Ptr.to 17231 0) (cast Int64 t10) t11
   let t12 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled154
   if (isTrue ((cast Int32 t12) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t13 : Ptr ← node.performance.GetPerformanceMilestoneName outside through milestone'
@@ -76,28 +78,28 @@ def performance.PerformanceState.Mark (outside : Outside) (through : Through) (t
 
 /-- `node::performance::operator<<`, src/node_perf.cc:137 -/
 def node.performance.operatorLessLess (o : Ptr) (i : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 o (Ptr.to 7666 0) -- :139
-  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 7667 0)
+  let t1 : Ptr ← std.operatorLessLess_2 o (Ptr.to 7670 0) -- :139
+  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 7671 0)
   let t3 : UInt64 ← load UInt64 (i +ₚ at_PerformanceState_SerializeInfo_root)
   let t4 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t2 t3
-  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 17068 0)
-  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 7667 0)
+  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 17234 0)
+  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 7671 0)
   let t7 : UInt64 ← load UInt64 (i +ₚ at_PerformanceState_SerializeInfo_milestones)
   let t8 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t6 t7
-  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 17069 0)
-  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 7667 0)
+  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 17235 0)
+  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 7671 0)
   let t11 : UInt64 ← load UInt64 (i +ₚ at_PerformanceState_SerializeInfo_observers)
   let t12 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t10 t11
-  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 17070 0)
-  let t14 : Ptr ← std.operatorLessLess_2 t13 (Ptr.to 7667 0)
+  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 17236 0)
+  let t14 : Ptr ← std.operatorLessLess_2 t13 (Ptr.to 7671 0)
   let t15 : UInt64 ← load UInt64 (i +ₚ at_PerformanceState_SerializeInfo_uv_metrics)
   let t16 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t14 t15
-  let t17 : Ptr ← std.operatorLessLess_2 t16 (Ptr.to 17071 0)
-  let t18 : Ptr ← std.operatorLessLess_2 t17 (Ptr.to 7667 0)
+  let t17 : Ptr ← std.operatorLessLess_2 t16 (Ptr.to 17237 0)
+  let t18 : Ptr ← std.operatorLessLess_2 t17 (Ptr.to 7671 0)
   let t19 : UInt64 ← load UInt64 (i +ₚ at_PerformanceState_SerializeInfo_uv_metrics_bigint)
   let t20 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t18 t19
-  let t21 : Ptr ← std.operatorLessLess_2 t20 (Ptr.to 17072 0)
-  let t22 : Ptr ← std.operatorLessLess_2 t21 (Ptr.to 7673 0)
+  let t21 : Ptr ← std.operatorLessLess_2 t20 (Ptr.to 17238 0)
+  let t22 : Ptr ← std.operatorLessLess_2 t21 (Ptr.to 7677 0)
   return o -- :146
 
 /-- `node::performance::PerformanceState::Initialize`, src/node_perf.cc:112 -/
@@ -160,15 +162,15 @@ def performance.PerformanceState.PerformanceState_46 (outside : Outside) (throug
 /-- `node::performance::RegisterExternalReferences`, src/node_perf.cc:477 -/
 def node.performance.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1597) -- :478
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1598) -- :479
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1599) -- :480
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1600) -- :481
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1601) -- :482
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1602) -- :483
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1603) -- :484
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1604) -- :485
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 16974 0) -- :486
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1630) -- :478
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1631) -- :479
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1632) -- :480
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1633) -- :481
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1634) -- :482
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1635) -- :483
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1636) -- :484
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1637) -- :485
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 17140 0) -- :486
   node.HistogramBase.RegisterExternalReferences registry' -- :487
   node.SlidingWindowHistogram.RegisterExternalReferences registry' -- :488
   node.IntervalHistogram.RegisterExternalReferences registry' -- :489
@@ -181,7 +183,7 @@ def register_external_reference_performance (registry : Ptr) : M Unit := do
 
 /-- `_register_performance`, src/node_perf.cc:495 -/
 def register_performance : M Unit := do
-  node.node_module_register (Ptr.to 16975 0) -- :495
+  node.node_module_register (Ptr.to 17141 0) -- :495
 
 /-- `node::performance::CreatePerContextProperties`, src/node_perf.cc:412 :467 -/
 def node.performance.CreatePerContextProperties.from_467 (outside : Outside) (target : Ptr) (context : Ptr) (env : Ptr) (constants : Ptr) (context'23 : Ptr) (constant_name'22 : Ptr) (constant_value'22 : Ptr) (constant_attributes'22 : UInt32) (t210 : Ptr) : M Unit := do
@@ -203,7 +205,7 @@ def node.performance.CreatePerContextProperties.from_467 (outside : Outside) (ta
   let context'24 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'24 isolate'24
   let constant_name'23 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_23 outside constant_name'23 isolate'24 (Ptr.to 17003 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_23 outside constant_name'23 isolate'24 (Ptr.to 17169 0) v8.NewStringType.kInternalized
   let constant_value'23 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'23 isolate'24 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_LOOP_START)
   let mut constant_attributes'23 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -226,7 +228,7 @@ def node.performance.CreatePerContextProperties.from_467 (outside : Outside) (ta
   let context'25 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'25 isolate'25
   let constant_name'24 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name'24 isolate'25 (Ptr.to 17004 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name'24 isolate'25 (Ptr.to 17170 0) v8.NewStringType.kInternalized
   let constant_value'24 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'24 isolate'25 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_LOOP_EXIT)
   let mut constant_attributes'24 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -249,7 +251,7 @@ def node.performance.CreatePerContextProperties.from_467 (outside : Outside) (ta
   let context'26 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'26 isolate'26
   let constant_name'25 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_29 outside constant_name'25 isolate'26 (Ptr.to 17005 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_29 outside constant_name'25 isolate'26 (Ptr.to 17171 0) v8.NewStringType.kInternalized
   let constant_value'25 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'25 isolate'26 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_BOOTSTRAP_COMPLETE)
   let mut constant_attributes'25 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -286,7 +288,7 @@ def node.performance.CreatePerContextProperties.from_467 (outside : Outside) (ta
 
 /-- `node::performance::CreatePerContextProperties`, src/node_perf.cc:412 :462 -/
 def node.performance.CreatePerContextProperties.from_462_2 (outside : Outside) (target : Ptr) (context : Ptr) (env : Ptr) (constants : Ptr) (isolate'18 : Ptr) (context'18 : Ptr) (constant_name'17 : Ptr) : M Unit := do
-  v8.String.NewFromUtf8Literal_474_41 outside constant_name'17 isolate'18 (Ptr.to 16997 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_41 outside constant_name'17 isolate'18 (Ptr.to 17163 0) v8.NewStringType.kInternalized
   let constant_value'17 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'17 isolate'18 (Double.ofWhole node.performance.NODE_PERFORMANCE_ENTRY_TYPE_QUIC)
   let mut constant_attributes'17 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -309,7 +311,7 @@ def node.performance.CreatePerContextProperties.from_462_2 (outside : Outside) (
   let context'19 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'19 isolate'19
   let constant_name'18 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_42 outside constant_name'18 isolate'19 (Ptr.to 16998 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_42 outside constant_name'18 isolate'19 (Ptr.to 17164 0) v8.NewStringType.kInternalized
   let constant_value'18 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'18 isolate'19 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_TIME_ORIGIN_TIMESTAMP)
   let mut constant_attributes'18 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -332,7 +334,7 @@ def node.performance.CreatePerContextProperties.from_462_2 (outside : Outside) (
   let context'20 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'20 isolate'20
   let constant_name'19 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_27 outside constant_name'19 isolate'20 (Ptr.to 16999 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_27 outside constant_name'19 isolate'20 (Ptr.to 17165 0) v8.NewStringType.kInternalized
   let constant_value'19 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'19 isolate'20 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_TIME_ORIGIN)
   let mut constant_attributes'19 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -355,7 +357,7 @@ def node.performance.CreatePerContextProperties.from_462_2 (outside : Outside) (
   let context'21 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'21 isolate'21
   let constant_name'20 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_27 outside constant_name'20 isolate'21 (Ptr.to 17000 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_27 outside constant_name'20 isolate'21 (Ptr.to 17166 0) v8.NewStringType.kInternalized
   let constant_value'20 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'20 isolate'21 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_ENVIRONMENT)
   let mut constant_attributes'20 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -378,7 +380,7 @@ def node.performance.CreatePerContextProperties.from_462_2 (outside : Outside) (
   let context'22 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'22 isolate'22
   let constant_name'21 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_23 outside constant_name'21 isolate'22 (Ptr.to 17001 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_23 outside constant_name'21 isolate'22 (Ptr.to 17167 0) v8.NewStringType.kInternalized
   let constant_value'21 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'21 isolate'22 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_NODE_START)
   let mut constant_attributes'21 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -401,7 +403,7 @@ def node.performance.CreatePerContextProperties.from_462_2 (outside : Outside) (
   let context'23 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'23 isolate'23
   let constant_name'22 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_25 outside constant_name'22 isolate'23 (Ptr.to 17002 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_25 outside constant_name'22 isolate'23 (Ptr.to 17168 0) v8.NewStringType.kInternalized
   let constant_value'22 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'22 isolate'23 (Double.ofWhole node.performance.NODE_PERFORMANCE_MILESTONE_V8_START)
   let mut constant_attributes'22 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -416,7 +418,7 @@ def node.performance.CreatePerContextProperties.from_462 (outside : Outside) (ta
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'13
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_39 outside constant_name'12 isolate'13 (Ptr.to 16992 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_39 outside constant_name'12 isolate'13 (Ptr.to 17158 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'12 isolate'13 (Double.ofWhole node.performance.NODE_PERFORMANCE_ENTRY_TYPE_GC)
   let mut constant_attributes'12 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -439,7 +441,7 @@ def node.performance.CreatePerContextProperties.from_462 (outside : Outside) (ta
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'14
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_41 outside constant_name'13 isolate'14 (Ptr.to 16993 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_41 outside constant_name'13 isolate'14 (Ptr.to 17159 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'13 isolate'14 (Double.ofWhole node.performance.NODE_PERFORMANCE_ENTRY_TYPE_HTTP)
   let mut constant_attributes'13 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -462,7 +464,7 @@ def node.performance.CreatePerContextProperties.from_462 (outside : Outside) (ta
   let context'15 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'15 isolate'15
   let constant_name'14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_28 outside constant_name'14 isolate'15 (Ptr.to 16994 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_28 outside constant_name'14 isolate'15 (Ptr.to 17160 0) v8.NewStringType.kInternalized
   let constant_value'14 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'14 isolate'15 (Double.ofWhole node.performance.NODE_PERFORMANCE_ENTRY_TYPE_HTTP2)
   let mut constant_attributes'14 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -485,7 +487,7 @@ def node.performance.CreatePerContextProperties.from_462 (outside : Outside) (ta
   let context'16 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'16 isolate'16
   let constant_name'15 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'15 isolate'16 (Ptr.to 16995 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'15 isolate'16 (Ptr.to 17161 0) v8.NewStringType.kInternalized
   let constant_value'15 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'15 isolate'16 (Double.ofWhole node.performance.NODE_PERFORMANCE_ENTRY_TYPE_NET)
   let mut constant_attributes'15 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -508,7 +510,7 @@ def node.performance.CreatePerContextProperties.from_462 (outside : Outside) (ta
   let context'17 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'17 isolate'17
   let constant_name'16 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'16 isolate'17 (Ptr.to 16996 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'16 isolate'17 (Ptr.to 17162 0) v8.NewStringType.kInternalized
   let constant_value'16 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'16 isolate'17 (Double.ofWhole node.performance.NODE_PERFORMANCE_ENTRY_TYPE_DNS)
   let mut constant_attributes'16 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -541,7 +543,7 @@ def node.performance.CreatePerContextProperties.from_453 (outside : Outside) (ta
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'10
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_43 outside constant_name'9 isolate'10 (Ptr.to 16989 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_43 outside constant_name'9 isolate'10 (Ptr.to 17155 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'9 isolate'10 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_FLAGS_ALL_AVAILABLE_GARBAGE)
   let mut constant_attributes'9 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -564,7 +566,7 @@ def node.performance.CreatePerContextProperties.from_453 (outside : Outside) (ta
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'11
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_29 outside constant_name'10 isolate'11 (Ptr.to 16990 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_29 outside constant_name'10 isolate'11 (Ptr.to 17156 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'10 isolate'11 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_FLAGS_ALL_EXTERNAL_MEMORY)
   let mut constant_attributes'10 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -587,7 +589,7 @@ def node.performance.CreatePerContextProperties.from_453 (outside : Outside) (ta
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'12
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_22 outside constant_name'11 isolate'12 (Ptr.to 16991 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_22 outside constant_name'11 isolate'12 (Ptr.to 17157 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'11 isolate'12 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_FLAGS_SCHEDULE_IDLE)
   let mut constant_attributes'11 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -615,7 +617,7 @@ def node.performance.CreatePerContextProperties.from_447 (outside : Outside) (ta
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'7
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_45 outside constant_name'6 isolate'7 (Ptr.to 16986 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_45 outside constant_name'6 isolate'7 (Ptr.to 17152 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'6 isolate'7 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_FLAGS_CONSTRUCT_RETAINED)
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -638,7 +640,7 @@ def node.performance.CreatePerContextProperties.from_447 (outside : Outside) (ta
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'8
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_41 outside constant_name'7 isolate'8 (Ptr.to 16987 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_41 outside constant_name'7 isolate'8 (Ptr.to 17153 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'7 isolate'8 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_FLAGS_FORCED)
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -661,7 +663,7 @@ def node.performance.CreatePerContextProperties.from_447 (outside : Outside) (ta
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'9
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_44 outside constant_name'8 isolate'9 (Ptr.to 16988 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_44 outside constant_name'8 isolate'9 (Ptr.to 17154 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'8 isolate'9 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_FLAGS_SYNCHRONOUS_PHANTOM_PROCESSING)
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -689,7 +691,7 @@ def node.performance.CreatePerContextProperties.from_442 (outside : Outside) (ta
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'3 isolate'4 (Ptr.to 16983 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'3 isolate'4 (Ptr.to 17149 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_INCREMENTAL)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -712,7 +714,7 @@ def node.performance.CreatePerContextProperties.from_442 (outside : Outside) (ta
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_30 outside constant_name'4 isolate'5 (Ptr.to 16984 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_30 outside constant_name'4 isolate'5 (Ptr.to 17150 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_WEAKCB)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -735,7 +737,7 @@ def node.performance.CreatePerContextProperties.from_442 (outside : Outside) (ta
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'5 isolate'6 (Ptr.to 16985 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'5 isolate'6 (Ptr.to 17151 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'6 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_FLAGS_NO)
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -765,7 +767,7 @@ def node.performance.CreatePerContextProperties.from_437 (outside : Outside) (ta
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name isolate' (Ptr.to 16980 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name isolate' (Ptr.to 17146 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_MAJOR)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -788,7 +790,7 @@ def node.performance.CreatePerContextProperties.from_437 (outside : Outside) (ta
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name' isolate'2 (Ptr.to 16981 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name' isolate'2 (Ptr.to 17147 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_MINOR)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -811,7 +813,7 @@ def node.performance.CreatePerContextProperties.from_437 (outside : Outside) (ta
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name'2 isolate'3 (Ptr.to 16982 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name'2 isolate'3 (Ptr.to 17148 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole node.performance.NODE_PERFORMANCE_GC_MINOR_MARK_SWEEP)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -849,7 +851,7 @@ def node.performance.CreatePerContextProperties (outside : Outside) (through : T
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Value
   let t9 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t9 isolate (Ptr.to 16976 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t9 isolate (Ptr.to 17142 0)
   v8.Local_Value.Local_380_3 t8 t9
   let t10 : Ptr ← alloc size_of_v8_Local_Value
   let t11 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -863,7 +865,7 @@ def node.performance.CreatePerContextProperties (outside : Outside) (through : T
   v8.Local_Context.Local_360 t14 context
   let t15 : Ptr ← alloc size_of_v8_Local_Value
   let t16 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t16 isolate (Ptr.to 16977 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t16 isolate (Ptr.to 17143 0)
   v8.Local_Value.Local_380_3 t15 t16
   let t17 : Ptr ← alloc size_of_v8_Local_Value
   let t18 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -877,7 +879,7 @@ def node.performance.CreatePerContextProperties (outside : Outside) (through : T
   v8.Local_Context.Local_360 t21 context
   let t22 : Ptr ← alloc size_of_v8_Local_Value
   let t23 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t23 isolate (Ptr.to 16978 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t23 isolate (Ptr.to 17144 0)
   v8.Local_Value.Local_380_3 t22 t23
   let t24 : Ptr ← alloc size_of_v8_Local_Value
   let t25 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -891,7 +893,7 @@ def node.performance.CreatePerContextProperties (outside : Outside) (through : T
   v8.Local_Context.Local_360 t28 context
   let t29 : Ptr ← alloc size_of_v8_Local_Value
   let t30 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_25 outside through t30 isolate (Ptr.to 16979 0)
+  node.FIXED_ONE_BYTE_STRING_25 outside through t30 isolate (Ptr.to 17145 0)
   v8.Local_Value.Local_380_3 t29 t30
   let t31 : Ptr ← alloc size_of_v8_Local_Value
   let t32 : Ptr ← alloc size_of_v8_Local_BigUint64Array
@@ -905,7 +907,7 @@ def node.performance.CreatePerContextProperties (outside : Outside) (through : T
 /-- `node::performance::PerformanceNowImpl`, src/node_perf.cc:375 -/
 def node.performance.PerformanceNowImpl (outside : Outside) : M Double := do
   let t1 : UInt64 ← uv_hrtime outside -- :376
-  let t2 : UInt64 ← load UInt64 (Ptr.to 16971 0)
+  let t2 : UInt64 ← load UInt64 (Ptr.to 17137 0)
   return (Double.div (Double.ofWhole (t1 - t2)) (Double.ofFraction (10 * 10 ^ 5) 1))
 
 /-- `node::performance::SlowPerformanceNow`, src/node_perf.cc:384 -/
@@ -926,13 +928,13 @@ def node.performance.MarkBootstrapComplete (outside : Outside) (through : Throug
   let mut realm : Ptr := t1
   let t2 : UInt32 ← node.Realm.kind realm -- :370
   if (!((cast Int32 t2) == (cast Int32 node.Realm.kPrincipal))) then
-    let t3 : Bool ← load Bool (Ptr.to 17016 0)
+    let t3 : Bool ← load Bool (Ptr.to 17182 0)
     if !t3 then
-      store ((Ptr.to 17014 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17015 0)
-      store ((Ptr.to 17014 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10945 0)
-      store ((Ptr.to 17014 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17017 0)
-      store (Ptr.to 17016 0) true
-    node.Assert outside through (Ptr.to 17014 0)
+      store ((Ptr.to 17180 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17181 0)
+      store ((Ptr.to 17180 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11122 0)
+      store ((Ptr.to 17180 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17183 0)
+      store (Ptr.to 17182 0) true
+    node.Assert outside through (Ptr.to 17180 0)
     stop (.check "line 370")
   let t4 : Ptr ← node.Realm.env realm -- :371
   let t5 : Ptr ← node.Environment.performance_state t4
@@ -941,13 +943,13 @@ def node.performance.MarkBootstrapComplete (outside : Outside) (through : Throug
 
 /-- `node::performance::CreateELDHistogram::::operator void (*)(node::Histogram &)`, src/node_perf.cc:351 -/
 def performance.CreateELDHistogram.operator_void_CallStarCallnode__Histogram_And (this : Ptr) : M Ptr := do
-  return (Ptr.code 1605) -- :351
+  return (Ptr.code 1638) -- :351
 
 /-- `node::performance::UvMetricsInfo`, src/node_perf.cc:303 :314 -/
 def node.performance.UvMetricsInfo.loop_314 (state : Ptr) (values : Ptr) (i₀ : UInt64) : M UInt64 := do
   let mut i : UInt64 := i₀
   for _ in Rounds.mk do -- :314
-    let t9 : UInt64 ← node.arraysize_35 values
+    let t9 : UInt64 ← node.arraysize_36 values
     if !(decide (i < t9)) then
       break
     let t10 : Ptr ← alloc 8 -- :315
@@ -974,13 +976,13 @@ def node.performance.UvMetricsInfo (outside : Outside) (through : Through) (args
   let t2 : Ptr ← node.Environment.event_loop env -- :307
   let t3 : Int32 ← uv_metrics_info t2 metrics'
   if (!(t3 == (0 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 17056 0)
+    let t4 : Bool ← load Bool (Ptr.to 17222 0)
     if !t4 then
-      store ((Ptr.to 17053 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17054 0)
-      store ((Ptr.to 17053 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17055 0)
-      store ((Ptr.to 17053 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17057 0)
-      store (Ptr.to 17056 0) true
-    node.Assert outside through (Ptr.to 17053 0)
+      store ((Ptr.to 17219 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17220 0)
+      store ((Ptr.to 17219 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17221 0)
+      store ((Ptr.to 17219 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17223 0)
+      store (Ptr.to 17222 0) true
+    node.Assert outside through (Ptr.to 17219 0)
     stop (.check "line 307")
   let t5 : Ptr ← node.Environment.performance_state env -- :311
   let mut state : Ptr := t5
@@ -1057,9 +1059,9 @@ def node.performance.GarbageCollectionCleanupHook (outside : Outside) (data' : P
   let t3 : UInt16 := (cast UInt16 (0 : Int32)) -- :248
   store (state +ₚ at_performance_PerformanceState_current_gc_type) t3
   let t4 : Ptr ← node.Environment.isolate env -- :249
-  outside.v8.v8_Isolate_RemoveGCPrologueCallback t4 (Ptr.code 1606) data'2
+  outside.v8.v8_Isolate_RemoveGCPrologueCallback t4 (Ptr.code 1639) data'2
   let t5 : Ptr ← node.Environment.isolate env -- :250
-  outside.v8.v8_Isolate_RemoveGCEpilogueCallback t5 (Ptr.code 1607) data'2
+  outside.v8.v8_Isolate_RemoveGCEpilogueCallback t5 (Ptr.code 1640) data'2
   let t6 : Bool := false -- :251
   store (state +ₚ at_performance_PerformanceState_gc_tracking_installed) t6
 
@@ -1069,7 +1071,7 @@ def performance.MarkGarbageCollectionEnd.lambda_238 (this : Ptr) (unnamed' : Ptr
 
 /-- `node::performance::MarkGarbageCollectionEnd::::~(lambda at ../src/node_perf.cc:238:21)`, src/node_perf.cc:238 -/
 def performance.MarkGarbageCollectionEnd.lambda (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_177 this -- :238
+  std.unique_ptr.end_unique_ptr_180 this -- :238
 
 /-- `node::performance::MarkGarbageCollectionStart`, src/node_perf.cc:166 -/
 def node.performance.MarkGarbageCollectionStart (outside : Outside) (isolate : Ptr) (type' : UInt32) (flags : UInt32) (data' : Ptr) : M Unit := do

@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::ScriptOrigin::SourceMapUrl`, deps/v8/include/v8-message.h:211 -/
 def v8.ScriptOrigin.SourceMapUrl (result : Ptr) (this : Ptr) : M Unit := do
   v8.Local_Value.Local_360_2 result (this +ₚ at_v8_ScriptOrigin_source_map_url) -- :211

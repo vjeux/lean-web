@@ -10,32 +10,41 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/--  -/
-def data_4214 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>]"
+variable [Surroundings]
 
 /--  -/
-def data_4232 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::DHBitsTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::DHBitsTraits]"
+def data_4202 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>]"
 
 /--  -/
-def data_4273 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>]"
+def data_4218 : Object := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>]"
 
 /--  -/
-def data_4280 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>]"
+def data_4236 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::DHBitsTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::DHBitsTraits]"
 
 /--  -/
-def data_4324 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
+def data_4277 : Object := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>]"
 
 /--  -/
-def data_4335 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
+def data_4284 : Object := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DhKeyGenTraits>]"
 
 /--  -/
-def data_4347 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
+def data_4328 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
 
 /--  -/
-def data_4354 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
+def data_4339 : Object := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
+
+/--  -/
+def data_4351 : Object := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
+
+/--  -/
+def data_4358 : Object := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::DsaKeyGenTraits>]"
 
 /-- The places from 4200 on. -/
-def cells_21 : List (Option (Array Byte)) := [
+def cells_21 : List Object := [
+  Node.Cpp.text 1 "../src/crypto/crypto_keygen.h:141",
+  Node.Cpp.zeros 1,
+  data_4202,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keygen.h:142",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -50,7 +59,7 @@ def cells_21 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keygen.h:50",
   Node.Cpp.zeros 1,
-  data_4214,
+  data_4218,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keygen.h:68",
   Node.Cpp.text 1 "args[offset]->IsObject()",
@@ -68,7 +77,7 @@ def cells_21 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4232,
+  data_4236,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -109,14 +118,14 @@ def cells_21 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "DhKeyPairGenJob",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4273,
+  data_4277,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4280,
+  data_4284,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -160,7 +169,7 @@ def cells_21 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "DsaKeyPairParams",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4324,
+  data_4328,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -171,7 +180,7 @@ def cells_21 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4335,
+  data_4339,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -183,14 +192,14 @@ def cells_21 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "DsaKeyPairGenJob",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4347,
+  data_4351,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4354,
+  data_4358,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -231,26 +240,26 @@ def cells_21 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/crypto/crypto_ec.cc:376",
   Node.Cpp.text 1 "IsAnyBufferSource(args[0])",
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "Failed to get EC_GROUP",
+  Node.Cpp.text 1 "Failed to get EC_GROUP"]
+
+/--  -/
+def data_4478 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
+
+/--  -/
+def data_4489 : Object := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
+
+/--  -/
+def data_4501 : Object := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
+
+/--  -/
+def data_4508 : Object := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
+
+/-- The places from 4400 on. -/
+def cells_22 : List Object := [
   Node.Cpp.text 1 "Failed to convert Buffer to EC_POINT",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_ec.cc:399",
-  Node.Cpp.zeros 1]
-
-/--  -/
-def data_4474 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
-
-/--  -/
-def data_4485 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
-
-/--  -/
-def data_4497 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
-
-/--  -/
-def data_4504 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::EcKeyGenTraits>]"
-
-/-- The places from 4400 on. -/
-def cells_22 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_ec.cc:339",
   Node.Cpp.text 1 "group_",
@@ -325,7 +334,7 @@ def cells_22 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "EcKeyPairParams",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4474,
+  data_4478,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -336,7 +345,7 @@ def cells_22 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4485,
+  data_4489,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -348,14 +357,14 @@ def cells_22 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "EcKeyPairGenJob",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4497,
+  data_4501,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4504,
+  data_4508,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -446,17 +455,17 @@ def cells_22 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_hash.cc:547",
   Node.Cpp.text 1 "args[6]->IsUint32() || args[6]->IsUndefined()",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/--  -/
+def data_4783 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::KEMDecapsulateTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::KEMDecapsulateTraits]"
+
+/-- The places from 4600 on. -/
+def cells_23 : List Object := [
   Node.Cpp.text 1 "Digest method ",
   Node.Cpp.text 1 " is not supported",
   Node.Cpp.text 1 "Output length ",
-  Node.Cpp.text 1 " is invalid for "]
-
-/--  -/
-def data_4779 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::KEMDecapsulateTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::KEMDecapsulateTraits]"
-
-/-- The places from 4600 on. -/
-def cells_23 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 " is invalid for ",
   Node.Cpp.text 1 ", which does not support XOF",
   Node.Cpp.text 1 "Digest options are not supported",
   Node.Cpp.text 1 "../src/crypto/crypto_hash.cc",
@@ -636,7 +645,7 @@ def cells_23 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "KEMConfiguration",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4779,
+  data_4783,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -652,29 +661,29 @@ def cells_23 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/--  -/
+def data_4865 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::SecretKeyGenTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::SecretKeyGenTraits]"
+
+/--  -/
+def data_4889 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
+
+/--  -/
+def data_4900 : Object := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
+
+/--  -/
+def data_4943 : Object := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
+
+/--  -/
+def data_4950 : Object := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
+
+/-- The places from 4800 on. -/
+def cells_24 : List Object := [
   Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KEMDecapsulateTraits>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KEMDecapsulateTraits]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/--  -/
-def data_4861 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::SecretKeyGenTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::SecretKeyGenTraits]"
-
-/--  -/
-def data_4885 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
-
-/--  -/
-def data_4896 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
-
-/--  -/
-def data_4939 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
-
-/--  -/
-def data_4946 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::NamedKeyPairGenTraits>]"
-
-/-- The places from 4800 on. -/
-def cells_24 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -736,7 +745,7 @@ def cells_24 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "SecretKeyGenConfig",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4861,
+  data_4865,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -760,7 +769,7 @@ def cells_24 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4885,
+  data_4889,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -771,7 +780,7 @@ def cells_24 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4896,
+  data_4900,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -814,14 +823,14 @@ def cells_24 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "NamedKeyPairGenJob",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4939,
+  data_4943,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_4946,
+  data_4950,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -870,14 +879,14 @@ def cells_24 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "handle_data",
   Node.Cpp.text 1 "secondary_handle_data",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:2131",
+  Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:2131"]
+
+/-- The places from 5000 on. -/
+def cells_25 : List Object := [
   Node.Cpp.text 1 "!cryptokey_ctor.IsEmpty()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "virtual BaseObjectPtr<BaseObject> node::crypto::NativeCryptoKey::CryptoKeyTransferData::Deserialize(Environment *, Local<Context>, std::unique_ptr<worker::TransferData>)",
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/-- The places from 5000 on. -/
-def cells_25 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:2064",
   Node.Cpp.text 1 "!algorithm_.IsEmpty()",
   Node.Cpp.zeros 1,
@@ -1073,20 +1082,20 @@ def cells_25 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:1431",
   Node.Cpp.text 1 "(type) == (kKeyTypePrivate)",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/--  -/
+def data_5305 : Object := Node.Cpp.text 1 "auto node::crypto::KeyObjectData::GetPublicOrPrivateKeyFromJs(const FunctionCallbackInfo<Value> &, unsigned int *, bool)::(anonymous class)::operator()(const auto &, const auto &) const [config:auto = ncrypto::EVPKeyPointer::PrivateKeyEncodingConfig, buffer:auto = ncrypto::Buffer<const unsigned char>]"
+
+/--  -/
+def data_5372 : Object := Node.Cpp.text 1 "static Maybe<EVPKeyPointer::PrivateKeyEncodingConfig> node::crypto::KeyObjectData::GetPrivateKeyEncodingFromJs(const FunctionCallbackInfo<Value> &, unsigned int *, KeyEncodingContext)"
+
+/-- The places from 5200 on. -/
+def cells_26 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:1438",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/--  -/
-def data_5301 : Option (Array Byte) := Node.Cpp.text 1 "auto node::crypto::KeyObjectData::GetPublicOrPrivateKeyFromJs(const FunctionCallbackInfo<Value> &, unsigned int *, bool)::(anonymous class)::operator()(const auto &, const auto &) const [config:auto = ncrypto::EVPKeyPointer::PrivateKeyEncodingConfig, buffer:auto = ncrypto::Buffer<const unsigned char>]"
-
-/--  -/
-def data_5368 : Option (Array Byte) := Node.Cpp.text 1 "static Maybe<EVPKeyPointer::PrivateKeyEncodingConfig> node::crypto::KeyObjectData::GetPrivateKeyEncodingFromJs(const FunctionCallbackInfo<Value> &, unsigned int *, KeyEncodingContext)"
-
-/-- The places from 5200 on. -/
-def cells_26 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:1380",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "bool node::crypto::KeyObjectHandle::CheckEcKeyData() const",
@@ -1188,7 +1197,7 @@ def cells_26 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:1000",
   Node.Cpp.text 1 "\"Unreachable code reached\" \": \" \"Invalid key encoding type\"",
   Node.Cpp.zeros 1,
-  data_5301,
+  data_5305,
   Node.Cpp.text 1 "URLs for OpenSSL STORE loaders are only accepted for private keys",
   Node.Cpp.text 1 "keyData is too big",
   Node.Cpp.text 1 "Failed to read asymmetric key",
@@ -1224,7 +1233,7 @@ def cells_26 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Passphrase required for encrypted key",
   Node.Cpp.text 1 "No private key found through the OpenSSL STORE loader",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 5338 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 5342 0))],
   Node.Cpp.text 1 "Failed to load private key through an OpenSSL STORE loader",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:900",
@@ -1255,7 +1264,7 @@ def cells_26 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:536",
   Node.Cpp.text 1 "args[*offset]->IsNullOrUndefined()",
   Node.Cpp.zeros 1,
-  data_5368,
+  data_5372,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:539",
   Node.Cpp.zeros 1,
@@ -1282,17 +1291,17 @@ def cells_26 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "Invalid asymmetricKeyType: %s",
   Node.Cpp.text 1 "Unsupported key type",
   Node.Cpp.text 1 "Failed to read private key",
-  Node.Cpp.text 1 "Invalid JWK AKP key",
+  Node.Cpp.text 1 "Invalid JWK AKP key"]
+
+/--  -/
+def data_5422 : Object := Node.Cpp.text 1 "Maybe<EVPKeyPointer::AsymmetricKeyEncodingConfig> node::crypto::(anonymous namespace)::GetKeyFormatAndTypeFromJs(const FunctionCallbackInfo<Value> &, unsigned int *, KeyEncodingContext)"
+
+/-- The places from 5400 on. -/
+def cells_27 : List Object := [
   Node.Cpp.text 1 "Invalid JWK OKP key",
   Node.Cpp.text 1 "Unsupported JWK AKP \"alg\"",
   Node.Cpp.text 1 "key does not have an available seed",
-  Node.Cpp.text 1 "Invalid JWK secret key format"]
-
-/--  -/
-def data_5418 : Option (Array Byte) := Node.Cpp.text 1 "Maybe<EVPKeyPointer::AsymmetricKeyEncodingConfig> node::crypto::(anonymous namespace)::GetKeyFormatAndTypeFromJs(const FunctionCallbackInfo<Value> &, unsigned int *, KeyEncodingContext)"
-
-/-- The places from 5400 on. -/
-def cells_27 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "Invalid JWK secret key format",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:159",
   Node.Cpp.text 1 "(key.GetKeyType()) == (kKeyTypeSecret)",
@@ -1311,7 +1320,7 @@ def cells_27 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:69",
   Node.Cpp.text 1 "(context) == (kKeyContextGenerate)",
   Node.Cpp.zeros 1,
-  data_5418,
+  data_5422,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_keys.cc:70",
   Node.Cpp.text 1 "args[*offset + 1]->IsUndefined()",
@@ -1488,23 +1497,23 @@ def cells_27 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_mac.cc:254",
-  Node.Cpp.text 1 "args[9]->IsUint32()",
+  Node.Cpp.text 1 "args[9]->IsUint32()"]
+
+/--  -/
+def data_5755 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::CheckPrimeTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::CheckPrimeTraits]"
+
+/--  -/
+def data_5764 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::RandomPrimeTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::RandomPrimeTraits]"
+
+/--  -/
+def data_5773 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::RandomBytesTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::RandomBytesTraits]"
+
+/-- The places from 5600 on. -/
+def cells_28 : List Object := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Invalid MAC: %s",
   Node.Cpp.text 1 "The property 'options.digest' is required for HMAC",
-  Node.Cpp.text 1 "The property 'options.cipher' is required for CMAC"]
-
-/--  -/
-def data_5751 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::CheckPrimeTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::CheckPrimeTraits]"
-
-/--  -/
-def data_5760 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::RandomPrimeTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::RandomPrimeTraits]"
-
-/--  -/
-def data_5769 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::RandomBytesTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::RandomBytesTraits]"
-
-/-- The places from 5600 on. -/
-def cells_28 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "The property 'options.cipher' is required for CMAC",
   Node.Cpp.text 1 "The property 'options.cipher' is required for GMAC",
   Node.Cpp.text 1 "The property 'options.iv' must be non-empty for GMAC",
   Node.Cpp.text 1 "Failed to create MAC context",
@@ -1656,7 +1665,7 @@ def cells_28 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "RandomBytesConfig",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_5751,
+  data_5755,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1665,7 +1674,7 @@ def cells_28 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_5760,
+  data_5764,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1674,7 +1683,7 @@ def cells_28 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_5769,
+  data_5773,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1700,32 +1709,32 @@ def cells_28 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo]
 
 /--  -/
-def data_5884 : Option (Array Byte) := Node.Cpp.text 1 "static WebCryptoCipherStatus node::crypto::RSACipherTraits::DoCipher(Environment *, const KeyObjectData &, WebCryptoCipherMode, const RSACipherConfig &, const ByteSource &, ByteSource *)"
+def data_5888 : Object := Node.Cpp.text 1 "static WebCryptoCipherStatus node::crypto::RSACipherTraits::DoCipher(Environment *, const KeyObjectData &, WebCryptoCipherMode, const RSACipherConfig &, const ByteSource &, ByteSource *)"
 
 /--  -/
-def data_5902 : Option (Array Byte) := Node.Cpp.text 1 "WebCryptoCipherStatus node::crypto::(anonymous namespace)::RSA_Cipher(Environment *, const KeyObjectData &, const RSACipherConfig &, const ByteSource &, ByteSource *) [cipher = &ncrypto::Rsa::decrypt]"
+def data_5906 : Object := Node.Cpp.text 1 "WebCryptoCipherStatus node::crypto::(anonymous namespace)::RSA_Cipher(Environment *, const KeyObjectData &, const RSACipherConfig &, const ByteSource &, ByteSource *) [cipher = &ncrypto::Rsa::decrypt]"
 
 /--  -/
-def data_5905 : Option (Array Byte) := Node.Cpp.text 1 "WebCryptoCipherStatus node::crypto::(anonymous namespace)::RSA_Cipher(Environment *, const KeyObjectData &, const RSACipherConfig &, const ByteSource &, ByteSource *) [cipher = &ncrypto::Rsa::encrypt]"
+def data_5909 : Object := Node.Cpp.text 1 "WebCryptoCipherStatus node::crypto::(anonymous namespace)::RSA_Cipher(Environment *, const KeyObjectData &, const RSACipherConfig &, const ByteSource &, ByteSource *) [cipher = &ncrypto::Rsa::encrypt]"
 
 /--  -/
-def data_5943 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
+def data_5947 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
 
 /--  -/
-def data_5954 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
+def data_5958 : Object := Node.Cpp.text 1 "static void node::crypto::KeyGenJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::New(const v8::FunctionCallbackInfo<v8::Value> &) [KeyGenTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
 
 /--  -/
-def data_5965 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::CipherJob<node::crypto::RSACipherTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [CipherTraits = node::crypto::RSACipherTraits]"
+def data_5969 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::CipherJob<node::crypto::RSACipherTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [CipherTraits = node::crypto::RSACipherTraits]"
 
 /-- The places from 5800 on. -/
-def cells_29 : List (Option (Array Byte)) := [
+def cells_29 : List Object := [
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -1810,7 +1819,7 @@ def cells_29 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/crypto/crypto_rsa.cc:289",
   Node.Cpp.text 1 "(key_data.GetKeyType()) == (kKeyTypePublic)",
   Node.Cpp.zeros 1,
-  data_5884,
+  data_5888,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_rsa.cc:292",
   Node.Cpp.text 1 "(key_data.GetKeyType()) == (kKeyTypePrivate)",
@@ -1828,10 +1837,10 @@ def cells_29 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/crypto/crypto_rsa.cc:212",
   Node.Cpp.text 1 "(key_data.GetKeyType()) != (kKeyTypeSecret)",
   Node.Cpp.zeros 1,
-  data_5902,
+  data_5906,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_5905,
+  data_5909,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_rsa.cc:146",
   Node.Cpp.zeros 1,
@@ -1869,7 +1878,7 @@ def cells_29 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "RsaKeyPairParams",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_5943,
+  data_5947,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1880,7 +1889,7 @@ def cells_29 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_5954,
+  data_5958,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1891,7 +1900,7 @@ def cells_29 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_5965,
+  data_5969,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1921,20 +1930,20 @@ def cells_29 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo]
 
 /--  -/
-def data_6014 : Option (Array Byte) := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
+def data_6018 : Object := Node.Cpp.text 1 "static void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::Run(const v8::FunctionCallbackInfo<v8::Value> &) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
 
 /--  -/
-def data_6021 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
+def data_6025 : Object := Node.Cpp.text 1 "virtual void node::crypto::CryptoJob<node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>>::AfterThreadPoolWork(int) [CryptoJobTraits = node::crypto::KeyPairGenTraits<node::crypto::RsaKeyGenTraits>]"
 
 /-- The places from 6000 on. -/
-def cells_30 : List (Option (Array Byte)) := [
+def cells_30 : List Object := [
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -1949,14 +1958,14 @@ def cells_30 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "RsaKeyPairGenJob",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_6014,
+  data_6018,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_6021,
+  data_6025,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2130,14 +2139,14 @@ def cells_30 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "Invalid digest",
+  Node.Cpp.text 1 "Invalid digest"]
+
+/-- The places from 6200 on. -/
+def cells_31 : List Object := [
   Node.Cpp.text 1 "certVerifySpkac",
   Node.Cpp.text 1 "certExportPublicKey",
   Node.Cpp.text 1 "certExportChallenge",
-  Node.Cpp.text 1 "spkac is too large"]
-
-/-- The places from 6200 on. -/
-def cells_31 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "spkac is too large",
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.text 1 "timingSafeEqual",
   Node.Cpp.text 1 "The \"buf1\" argument must be an instance of ArrayBuffer, Buffer, TypedArray, or DataView.",
@@ -2148,7 +2157,7 @@ def cells_31 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_2,
   Node.Cpp.zeros 1,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 6560 0)), (32, bytesOf (Ptr.code 487)), (40, bytesOf (Ptr.to 6633 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 6564 0)), (32, bytesOf (Ptr.code 487)), (40, bytesOf (Ptr.to 6637 0))],
   Node.Cpp.text 1 "injectOpenSSLErrorForTesting",
   Node.Cpp.text 1 "hasOpenSSLErrorForTesting",
   Node.Cpp.text 1 "HAVE_SSL_TRACE",
@@ -2333,14 +2342,14 @@ def cells_31 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/crypto/crypto_tls.cc:1417",
   Node.Cpp.text 1 "args[0]->IsBoolean()",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- The places from 6400 on. -/
+def cells_32 : List Object := [
   Node.Cpp.text 1 "../src/crypto/crypto_tls.cc:1418",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/crypto/crypto_tls.cc:1419"]
-
-/-- The places from 6400 on. -/
-def cells_32 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "../src/crypto/crypto_tls.cc:1419",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Holding deferred shutdown, cannot send close_notify yet",
   Node.Cpp.text 1 "DoShutdown()",
@@ -2536,23 +2545,23 @@ def cells_32 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- `iotas`, src/crypto/crypto_turboshake.cc:68 -/
+def data_6657 : Object := Node.Cpp.numbers 192 8 [1, 32898, 9223372036854808714, 9223372039002292224, 32907, 2147483649, 9223372039002292353, 9223372036854808585, 138, 136, 2147516425, 2147483658, 2147516555, 9223372036854775947, 9223372036854808713, 9223372036854808579, 9223372036854808578, 9223372036854775936, 32778, 9223372039002259466, 9223372039002292353, 9223372036854808704, 2147483649, 9223372039002292232]
+
+/--  -/
+def data_6708 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::KangarooTwelveTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::KangarooTwelveTraits]"
+
+/--  -/
+def data_6717 : Object := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::TurboShakeTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::TurboShakeTraits]"
+
+/-- The places from 6600 on. -/
+def cells_33 : List Object := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned long, Args = <int &>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1]
-
-/-- `iotas`, src/crypto/crypto_turboshake.cc:68 -/
-def data_6653 : Option (Array Byte) := Node.Cpp.numbers 192 8 [1, 32898, 9223372036854808714, 9223372039002292224, 32907, 2147483649, 9223372039002292353, 9223372036854808585, 138, 136, 2147516425, 2147483658, 2147516555, 9223372036854775947, 9223372036854808713, 9223372036854808579, 9223372036854808578, 9223372036854775936, 32778, 9223372039002259466, 9223372039002292353, 9223372036854808704, 2147483649, 9223372039002292232]
-
-/--  -/
-def data_6704 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::KangarooTwelveTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::KangarooTwelveTraits]"
-
-/--  -/
-def data_6713 : Option (Array Byte) := Node.Cpp.text 1 "virtual v8::Maybe<void> node::crypto::DeriveBitsJob<node::crypto::TurboShakeTraits>::ToResult(v8::Local<v8::Value> *, v8::Local<v8::Value> *) [DeriveBitsTraits = node::crypto::TurboShakeTraits]"
-
-/-- The places from 6600 on. -/
-def cells_33 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2606,7 +2615,7 @@ def cells_33 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "(1) == (SSL_CTX_add_client_CA(ctx, x509.get()))",
   Node.Cpp.zeros 1,
   Node.Cpp.numbers 25 1 [0, 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14],
-  data_6653,
+  data_6657,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_turboshake.cc:593",
   Node.Cpp.text 1 "(params.output_length) > (0)",
@@ -2657,7 +2666,7 @@ def cells_33 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "TurboShakeConfig",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_6704,
+  data_6708,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2666,7 +2675,7 @@ def cells_33 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_6713,
+  data_6717,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2748,17 +2757,17 @@ def cells_33 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "kCryptoJobWebCrypto",
   Node.Cpp.text 1 "secureBuffer",
   Node.Cpp.text 1 "secureHeapUsed",
-  Node.Cpp.text 1 "getOpenSSLSecLevelCrypto",
+  Node.Cpp.text 1 "getOpenSSLSecLevelCrypto"]
+
+/--  -/
+def data_6983 : Object := Node.Cpp.text 1 "v8::Maybe<void> node::crypto::(anonymous namespace)::GetDigestStringOption(Environment *, const v8::FunctionCallbackInfo<v8::Value> &, unsigned int, CShakeOptions::Flag, std::string *, CShakeOptions *)"
+
+/-- The places from 6800 on. -/
+def cells_34 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_util.cc:1151",
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::crypto::(anonymous namespace)::SecureBuffer(const FunctionCallbackInfo<Value> &)"]
-
-/--  -/
-def data_6979 : Option (Array Byte) := Node.Cpp.text 1 "v8::Maybe<void> node::crypto::(anonymous namespace)::GetDigestStringOption(Environment *, const v8::FunctionCallbackInfo<v8::Value> &, unsigned int, CShakeOptions::Flag, std::string *, CShakeOptions *)"
-
-/-- The places from 6800 on. -/
-def cells_34 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "void node::crypto::(anonymous namespace)::SecureBuffer(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.text 1 "Allocation failed",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_util.cc:1139",
@@ -2938,7 +2947,7 @@ def cells_34 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/crypto/crypto_util.cc:152",
   Node.Cpp.zeros 1,
-  data_6979,
+  data_6983,
   Node.Cpp.text 1 "digest option is too big",
   Node.Cpp.text 1 "Digest options must not contain null bytes",
   Node.Cpp.text 1 "function_name",
@@ -2954,14 +2963,14 @@ def cells_34 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::diagnostics_channel::Channel, false>::BaseObjectPtrImpl(T *) [T = node::diagnostics_channel::Channel, kIsWeak = false]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- The places from 7000 on. -/
+def cells_35 : List Object := [
   Node.Cpp.text 1 "../src/base_object-inl.h:198",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::BaseObject, true>::BaseObjectPtrImpl(T *) [T = node::BaseObject, kIsWeak = true]",
-  Node.Cpp.text 1 "crypto.fips.indicator"]
-
-/-- The places from 7000 on. -/
-def cells_35 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "crypto.fips.indicator",
   Node.Cpp.text 1 "reason",
   Node.Cpp.text 1 "blocked",
   Node.Cpp.text 1 "dropped",
@@ -3157,20 +3166,20 @@ def cells_35 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/dataqueue/queue.cc:1007",
   Node.Cpp.text 1 "reading_",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/--  -/
+def data_7248 : Object := Node.Cpp.text 1 "auto node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull(Next, int, DataQueue::Vec *, size_t, size_t)::(anonymous class)::operator()(int, const DataQueue::Vec *, uint64_t, Done)"
+
+/--  -/
+def data_7272 : Object := Node.Cpp.text 1 "auto node::(anonymous namespace)::IdempotentDataQueueReader::Pull(Next, int, DataQueue::Vec *, size_t, size_t)::(anonymous class)::operator()(int, const DataQueue::Vec *, uint64_t, Done) const"
+
+/-- The places from 7200 on. -/
+def cells_36 : List Object := [
   Node.Cpp.text 1 "FdEntry",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/dataqueue/queue.cc:914",
-  Node.Cpp.text 1 "new_start >= start_"]
-
-/--  -/
-def data_7244 : Option (Array Byte) := Node.Cpp.text 1 "auto node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull(Next, int, DataQueue::Vec *, size_t, size_t)::(anonymous class)::operator()(int, const DataQueue::Vec *, uint64_t, Done)"
-
-/--  -/
-def data_7268 : Option (Array Byte) := Node.Cpp.text 1 "auto node::(anonymous namespace)::IdempotentDataQueueReader::Pull(Next, int, DataQueue::Vec *, size_t, size_t)::(anonymous class)::operator()(int, const DataQueue::Vec *, uint64_t, Done) const"
-
-/-- The places from 7200 on. -/
-def cells_36 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "new_start >= start_",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "virtual std::unique_ptr<Entry> node::(anonymous namespace)::FdEntry::slice(uint64_t, std::optional<uint64_t>)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3215,7 +3224,7 @@ def cells_36 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/dataqueue/queue.cc:484",
   Node.Cpp.text 1 "!(status == bob::Status::STATUS_BLOCK || status == bob::Status::STATUS_WAIT || status == bob::Status::STATUS_EOS) || (vecs == nullptr && vcount == 0)",
   Node.Cpp.zeros 1,
-  data_7244,
+  data_7248,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/dataqueue/queue.cc:469",
   Node.Cpp.text 1 "!pull_pending_",
@@ -3239,7 +3248,7 @@ def cells_36 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/dataqueue/queue.cc:304",
   Node.Cpp.text 1 "!(status == bob::Status::STATUS_BLOCK || status == bob::Status::STATUS_WAIT || status == bob::Status::STATUS_EOS) || (vecs == nullptr && count == 0)",
   Node.Cpp.zeros 1,
-  data_7268,
+  data_7272,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/dataqueue/queue.cc:293",
   Node.Cpp.zeros 1,
@@ -3366,17 +3375,17 @@ def cells_36 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_basic_string_char_char_traits_allocator,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_basic_string_char_char_traits_allocator,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_std_basic_string_char_char_traits_allocator,
-  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_basic_string_char_char_traits_allocator]
 
 /--  -/
-def data_7572 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::encoding_binding::BindingData, Args = <node::encoding_binding::BindingData::InternalFieldInfo *>]"
+def data_7576 : Object := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::encoding_binding::BindingData, Args = <node::encoding_binding::BindingData::InternalFieldInfo *>]"
 
 /-- The places from 7400 on. -/
-def cells_37 : List (Option (Array Byte)) := [
+def cells_37 : List Object := [
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_basic_string_char_char_traits_allocator,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_std_basic_string_char_char_traits_allocator,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_basic_string_char_char_traits_allocator,
   Node.Cpp.zeros 1,
@@ -3480,7 +3489,7 @@ def cells_37 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "QUIC",
   Node.Cpp.text 1 "NODE_DEBUG_NATIVE",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 7607 0)), (32, bytesOf (Ptr.code 657)), (40, bytesOf (Ptr.to 7608 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 7611 0)), (32, bytesOf (Ptr.code 657)), (40, bytesOf (Ptr.to 7612 0))],
   Node.Cpp.text 1 "encodeInto",
   Node.Cpp.text 1 "encodeUtf8String",
   Node.Cpp.text 1 "decodeUTF8",
@@ -3549,7 +3558,7 @@ def cells_37 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_realm-inl.h:117",
   Node.Cpp.text 1 "(realm->AddBindingData<T>(holder, std::forward<Args>(args)...)) != nullptr",
   Node.Cpp.zeros 1,
-  data_7572,
+  data_7576,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_realm-inl.h:106",
   Node.Cpp.text 1 "!binding_data_store_[binding_index]",
@@ -3572,20 +3581,20 @@ def cells_37 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "v8::Local<v8::String> node::FIXED_ONE_BYTE_STRING(v8::Isolate *, const char (&)[N]) [N = 34UL]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "T *node::Realloc(T *, size_t) [T = unsigned short]",
+  Node.Cpp.text 1 "T *node::Realloc(T *, size_t) [T = unsigned short]"]
+
+/--  -/
+def data_7746 : Object := Node.Cpp.text 1 "(0) == (uv_async_init( event_loop(), &task_queues_async_, [](uv_async_t* async) { Environment* env = ContainerOf( &Environment::task_queues_async_, async); HandleScope handle_scope(env->isolate()); Context::Scope context_scope(env->context()); env->RunAndClearNativeImmediates(); }))"
+
+/--  -/
+def data_7760 : Object := Node.Cpp.text 1 "node::Environment::Environment(IsolateData *, Isolate *, const std::vector<std::string> &, const std::vector<std::string> &, const EnvSerializeInfo *, EnvironmentFlags::Flags, ThreadId, std::string_view)"
+
+/-- The places from 7600 on. -/
+def cells_38 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "T *node::Realloc(T *, size_t) [T = char16_t]",
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/--  -/
-def data_7742 : Option (Array Byte) := Node.Cpp.text 1 "(0) == (uv_async_init( event_loop(), &task_queues_async_, [](uv_async_t* async) { Environment* env = ContainerOf( &Environment::task_queues_async_, async); HandleScope handle_scope(env->isolate()); Context::Scope context_scope(env->context()); env->RunAndClearNativeImmediates(); }))"
-
-/--  -/
-def data_7756 : Option (Array Byte) := Node.Cpp.text 1 "node::Environment::Environment(IsolateData *, Isolate *, const std::vector<std::string> &, const std::vector<std::string> &, const EnvSerializeInfo *, EnvironmentFlags::Flags, ThreadId, std::string_view)"
-
-/-- The places from 7600 on. -/
-def cells_38 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/aliased_buffer-inl.h:19",
   Node.Cpp.text 1 "(count) > (0)",
   Node.Cpp.zeros 1,
@@ -3728,7 +3737,7 @@ def cells_38 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/env.cc:1351",
-  data_7742,
+  data_7746,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/env.cc:1260",
@@ -3742,7 +3751,7 @@ def cells_38 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/env.cc:1022",
   Node.Cpp.text 1 "(isolate_data->worker_context()) != nullptr",
   Node.Cpp.zeros 1,
-  data_7756,
+  data_7760,
   Node.Cpp.text 1 "snapshot contains %zu code cache\n",
   Node.Cpp.text 1 "NODE_CHANNEL_FD",
   Node.Cpp.zeros size_of_std_atomic_long,
@@ -3781,14 +3790,14 @@ def cells_38 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "arguments_string",
   Node.Cpp.text 1 "async_ids_stack_string",
   Node.Cpp.text 1 "attributes_string",
-  Node.Cpp.text 1 "backup_string",
+  Node.Cpp.text 1 "backup_string"]
+
+/-- The places from 7800 on. -/
+def cells_39 : List Object := [
   Node.Cpp.text 1 "base_string",
   Node.Cpp.text 1 "base_url_string",
   Node.Cpp.text 1 "brotli_string",
-  Node.Cpp.text 1 "buffer_string"]
-
-/-- The places from 7800 on. -/
-def cells_39 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "buffer_string",
   Node.Cpp.text 1 "bytes_parsed_string",
   Node.Cpp.text 1 "bytes_read_string",
   Node.Cpp.text 1 "bytes_written_string",
@@ -3984,14 +3993,14 @@ def cells_39 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "ping_rtt_string",
   Node.Cpp.text 1 "pipe_source_string",
   Node.Cpp.text 1 "pipe_string",
-  Node.Cpp.text 1 "pipe_target_string",
+  Node.Cpp.text 1 "pipe_target_string"]
+
+/-- The places from 8000 on. -/
+def cells_40 : List Object := [
   Node.Cpp.text 1 "port1_string",
   Node.Cpp.text 1 "port2_string",
   Node.Cpp.text 1 "port_string",
-  Node.Cpp.text 1 "primordials_string"]
-
-/-- The places from 8000 on. -/
-def cells_40 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "primordials_string",
   Node.Cpp.text 1 "process_string",
   Node.Cpp.text 1 "progress_string",
   Node.Cpp.text 1 "promise_string",
@@ -4187,14 +4196,14 @@ def cells_40 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "__filename",
   Node.Cpp.text 1 "__dirname",
   Node.Cpp.text 1 "ack",
-  Node.Cpp.text 1 "aliases",
+  Node.Cpp.text 1 "aliases"]
+
+/-- The places from 8200 on. -/
+def cells_41 : List Object := [
   Node.Cpp.text 1 "allowBareNamedParameters",
   Node.Cpp.text 1 "allowUnknownNamedParameters",
   Node.Cpp.text 1 "ALPNCallback",
-  Node.Cpp.text 1 "arguments"]
-
-/-- The places from 8200 on. -/
-def cells_41 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "arguments",
   Node.Cpp.text 1 "attributes",
   Node.Cpp.text 1 "backup",
   Node.Cpp.text 1 "base",
@@ -4390,10 +4399,6 @@ def cells_41 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "source",
   Node.Cpp.text 1 "sourceMapURL",
   Node.Cpp.text 1 "sourceURL",
-  Node.Cpp.text 1 "specifier",
-  Node.Cpp.text 1 "sql",
-  Node.Cpp.text 1 "stack",
-  Node.Cpp.text 1 "state",
-  Node.Cpp.text 1 "stats"]
+  Node.Cpp.text 1 "specifier"]
 
 end NodeProgram.Gen

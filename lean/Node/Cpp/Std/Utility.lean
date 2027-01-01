@@ -6,6 +6,8 @@ import Node.Cpp.Std.Element
 [utility], [cmp.categories], [support.srcloc], [syserr] and others of which Node uses a few members.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Utility
 
 /-- `exchange(T1 &, T2 &&)`: [utility.exchange]: the old value, and the new one in its place. -/

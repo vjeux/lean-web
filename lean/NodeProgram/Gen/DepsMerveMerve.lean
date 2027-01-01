@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `lexer::CJSLexer::CJSLexer`, deps/merve/merve.cpp:1571 :0 -/
 def lexer.CJSLexer.CJSLexer_1571.from_0_4 (this : Ptr) (out_exports : Ptr) (out_re_exports : Ptr) : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_310 ((((this +ₚ at_lexer_CJSLexer_starExportStack) +ₚ at_std_array_StarExportBinding_256___elems) +ₚ 7456) +ₚ at_lexer_StarExportBinding_specifier)

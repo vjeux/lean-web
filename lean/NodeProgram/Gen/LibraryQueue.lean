@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::priority_queue::priority_queue`, queue:532 -/
 def std.priority_queue_Item_vector_ItemCompare.priority_queue_532_3 (through : Through) (this : Ptr) : M Unit := do
   Std.Heap.empty (Tp := element_node_TaskQueue_Item_3 through) this

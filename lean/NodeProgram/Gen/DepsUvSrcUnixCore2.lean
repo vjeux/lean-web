@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__make_close_pending`, deps/uv/src/unix/core.c:268 -/
 def uv__make_close_pending (handle : Ptr) : M Unit := do
   let mut handle' : Ptr := handle

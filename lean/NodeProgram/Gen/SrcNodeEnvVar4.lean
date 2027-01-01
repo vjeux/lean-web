@@ -3,11 +3,9 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
-import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryUnorderedMap
-import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -39,6 +37,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CreateEnvProxyTemplate`, src/node_env_var.cc:675 -/
 def node.CreateEnvProxyTemplate (outside : Outside) (through : Through) (isolate_data : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
@@ -69,14 +69,14 @@ def node.CreateEnvProxyTemplate (outside : Outside) (through : Through) (isolate
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t9
   v8.Local_Value.Local_371 t9
-  v8.NamedPropertyHandlerConfiguration.NamedPropertyHandlerConfiguration_714 t8 (Ptr.code 987) (Ptr.code 988) (Ptr.code 989) (Ptr.code 990) (Ptr.code 991) (Ptr.code 992) Ptr.null t9 v8.PropertyHandlerFlags.kHasNoSideEffect
+  v8.NamedPropertyHandlerConfiguration.NamedPropertyHandlerConfiguration_714 t8 (Ptr.code 1020) (Ptr.code 1021) (Ptr.code 1022) (Ptr.code 1023) (Ptr.code 1024) (Ptr.code 1025) Ptr.null t9 v8.PropertyHandlerFlags.kHasNoSideEffect
   outside.v8.v8_ObjectTemplate_SetHandler t7 t8
   let t10 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore env_proxy_template -- :693
   let t11 : Ptr ← alloc size_of_v8_IndexedPropertyHandlerConfiguration
   let t12 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t12
   v8.Local_Value.Local_371 t12
-  v8.IndexedPropertyHandlerConfiguration.IndexedPropertyHandlerConfiguration_793 t11 (Ptr.code 993) (Ptr.code 994) (Ptr.code 995) (Ptr.code 996) Ptr.null (Ptr.code 997) Ptr.null t12 v8.PropertyHandlerFlags.kHasNoSideEffect
+  v8.IndexedPropertyHandlerConfiguration.IndexedPropertyHandlerConfiguration_793 t11 (Ptr.code 1026) (Ptr.code 1027) (Ptr.code 1028) (Ptr.code 1029) Ptr.null (Ptr.code 1030) Ptr.null t12 v8.PropertyHandlerFlags.kHasNoSideEffect
   outside.v8.v8_ObjectTemplate_SetHandler_2 t10 t11
   let t13 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :703
   v8.Local_ObjectTemplate.Local_360 t13 env_proxy_template
@@ -92,13 +92,13 @@ def node.EnvSetter (outside : Outside) (through : Through) (property' : Ptr) (va
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :518
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12528 0)
+    let t3 : Bool ← load Bool (Ptr.to 12701 0)
     if !t3 then
-      store ((Ptr.to 12526 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12527 0)
-      store ((Ptr.to 12526 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
-      store ((Ptr.to 12526 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12529 0)
-      store (Ptr.to 12528 0) true
-    node.Assert outside through (Ptr.to 12526 0)
+      store ((Ptr.to 12699 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12700 0)
+      store ((Ptr.to 12699 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2159 0)
+      store ((Ptr.to 12699 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12702 0)
+      store (Ptr.to 12701 0) true
+    node.Assert outside through (Ptr.to 12699 0)
     stop (.check "line 518")
   let t4 : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions -- :522
   node.Environment.options t4 env
@@ -132,9 +132,9 @@ def node.EnvSetter (outside : Outside) (through : Through) (property' : Ptr) (va
   if t22 then
     let t23 : Ptr ← alloc size_of_v8_Maybe_bool -- :525
     let t24 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 12530 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 12703 0)
     let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 12531 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 12704 0)
     node.ProcessEmitDeprecationWarning outside through t23 env t24 t25
     let t26 : Bool ← v8.Maybe_bool.IsNothing t23
     let t27 : Bool := t26
@@ -175,7 +175,7 @@ def node.EnvSetter (outside : Outside) (through : Through) (property' : Ptr) (va
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t38
   let t43 : Ptr ← alloc size_of_v8_Local_String -- :545
   v8.Local_String.Local_360 t43 key
-  node.TraceEnvVar outside through env (Ptr.to 8387 0) t43
+  node.TraceEnvVar outside through env (Ptr.to 8391 0) t43
   return v8.Intercepted.kYes -- :547
 
 /-- `node::EnvDeleter`, src/node_env_var.cc:567 -/
@@ -184,13 +184,13 @@ def node.EnvDeleter (outside : Outside) (through : Through) (property' : Ptr) (i
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :570
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12519 0)
+    let t3 : Bool ← load Bool (Ptr.to 12692 0)
     if !t3 then
-      store ((Ptr.to 12517 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12518 0)
-      store ((Ptr.to 12517 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
-      store ((Ptr.to 12517 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12520 0)
-      store (Ptr.to 12519 0) true
-    node.Assert outside through (Ptr.to 12517 0)
+      store ((Ptr.to 12690 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12691 0)
+      store ((Ptr.to 12690 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2159 0)
+      store ((Ptr.to 12690 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12693 0)
+      store (Ptr.to 12692 0) true
+    node.Assert outside through (Ptr.to 12690 0)
     stop (.check "line 570")
   let t4 : Ptr ← v8.Local_Name.operatorMinusMore property' -- :571
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
@@ -233,13 +233,13 @@ def node.EnvQuery (outside : Outside) (through : Through) (property' : Ptr) (inf
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :553
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12523 0)
+    let t3 : Bool ← load Bool (Ptr.to 12696 0)
     if !t3 then
-      store ((Ptr.to 12521 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12522 0)
-      store ((Ptr.to 12521 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
-      store ((Ptr.to 12521 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12524 0)
-      store (Ptr.to 12523 0) true
-    node.Assert outside through (Ptr.to 12521 0)
+      store ((Ptr.to 12694 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12695 0)
+      store ((Ptr.to 12694 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2159 0)
+      store ((Ptr.to 12694 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12697 0)
+      store (Ptr.to 12696 0) true
+    node.Assert outside through (Ptr.to 12694 0)
     stop (.check "line 553")
   let t4 : Ptr ← v8.Local_Name.operatorMinusMore property' -- :554
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
@@ -289,13 +289,13 @@ def node.EnvGetter (outside : Outside) (through : Through) (property' : Ptr) (in
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :495
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12534 0)
+    let t3 : Bool ← load Bool (Ptr.to 12707 0)
     if !t3 then
-      store ((Ptr.to 12532 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12533 0)
-      store ((Ptr.to 12532 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
-      store ((Ptr.to 12532 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12535 0)
-      store (Ptr.to 12534 0) true
-    node.Assert outside through (Ptr.to 12532 0)
+      store ((Ptr.to 12705 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12706 0)
+      store ((Ptr.to 12705 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2159 0)
+      store ((Ptr.to 12705 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12708 0)
+      store (Ptr.to 12707 0) true
+    node.Assert outside through (Ptr.to 12705 0)
     stop (.check "line 495")
   let t4 : Ptr ← v8.Local_Name.operatorMinusMore property' -- :496
   let t5 : Bool ← outside.v8.v8_Value_IsSymbol t4
@@ -307,13 +307,13 @@ def node.EnvGetter (outside : Outside) (through : Through) (property' : Ptr) (in
   let t7 : Ptr ← v8.Local_Name.operatorMinusMore property' -- :500
   let t8 : Bool ← outside.v8.v8_Value_IsString t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 12539 0)
+    let t9 : Bool ← load Bool (Ptr.to 12712 0)
     if !t9 then
-      store ((Ptr.to 12536 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12537 0)
-      store ((Ptr.to 12536 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12538 0)
-      store ((Ptr.to 12536 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12535 0)
-      store (Ptr.to 12539 0) true
-    node.Assert outside through (Ptr.to 12536 0)
+      store ((Ptr.to 12709 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12710 0)
+      store ((Ptr.to 12709 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12711 0)
+      store ((Ptr.to 12709 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12708 0)
+      store (Ptr.to 12712 0) true
+    node.Assert outside through (Ptr.to 12709 0)
     stop (.check "line 500")
   let value_string : Ptr ← alloc size_of_v8_MaybeLocal_String -- :501
   let t10 : Ptr ← alloc size_of_std_shared_ptr_KVStore
@@ -361,15 +361,15 @@ def node.EnvEnumerator (outside : Outside) (through : Through) (info : Ptr) : M 
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :585
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 12514 0)
+    let t3 : Bool ← load Bool (Ptr.to 12687 0)
     if !t3 then
-      store ((Ptr.to 12512 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12513 0)
-      store ((Ptr.to 12512 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
-      store ((Ptr.to 12512 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12515 0)
-      store (Ptr.to 12514 0) true
-    node.Assert outside through (Ptr.to 12512 0)
+      store ((Ptr.to 12685 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12686 0)
+      store ((Ptr.to 12685 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2159 0)
+      store ((Ptr.to 12685 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12688 0)
+      store (Ptr.to 12687 0) true
+    node.Assert outside through (Ptr.to 12685 0)
     stop (.check "line 585")
-  node.TraceEnvVar_3 outside through env (Ptr.to 12516 0) -- :587
+  node.TraceEnvVar_3 outside through env (Ptr.to 12689 0) -- :587
   let ret : Ptr ← alloc size_of_v8_Local_Array -- :589
   v8.Local_Array.Local_371 ret
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Array -- :590
@@ -410,12 +410,12 @@ def node.MapKVStore.Get_310 (outside : Outside) (result : Ptr) (this : Ptr) (key
   let mut key' : Ptr := key
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :311
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_MapKVStore_mutex)
-  let it : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :312
+  let it : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_6 -- :312
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   std.basic_string_char_char_traits_allocator.basic_string_1082 t1 key'
   std.unordered_map.find_1394_2 it (this +ₚ at_node_MapKVStore_map) t1
   std.basic_string_char_char_traits_allocator.end_basic_string t1
-  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :313
+  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_6 -- :313
   std.unordered_map.end__1226 t2 (this +ₚ at_node_MapKVStore_map)
   let t3 : Bool ← std.hash_map_const_iterator___hash_const_iterator.operatorIsIs it t2
   if t3 then
@@ -503,56 +503,5 @@ def node.RealEnvStore.Enumerate.loop_208 (outside : Outside) (through : Through)
     let t22 : Int32 := t21
     i := t22
   return (back, env_v_index, i)
-
-/-- `node::RealEnvStore::Enumerate`, src/node_env_var.cc:198 -/
-def node.RealEnvStore.Enumerate (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (isolate : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :199
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12508 0)
-  let items : Ptr ← alloc 8 -- :200
-  let count' : Ptr ← alloc 4 -- :201
-  let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_25 -- :203
-  let t1 : Ptr ← alloc size_of_node_RealEnvStore_Enumerate
-  store t1 items
-  store (t1 +ₚ 8) count'
-  node.OnScopeLeave_25 cleanup t1
-  let t2 : Int32 ← uv_os_environ outside through items count' -- :204
-  if (!(t2 == (0 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 12555 0)
-    if !t3 then
-      store ((Ptr.to 12553 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12554 0)
-      store ((Ptr.to 12553 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12550 0)
-      store ((Ptr.to 12553 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12556 0)
-      store (Ptr.to 12555 0) true
-    node.Assert outside through (Ptr.to 12553 0)
-    stop (.check "line 204")
-  let env_v : Ptr ← alloc size_of_node_MaybeStackBuffer_Value_256 -- :206
-  let t4 : Int32 ← load Int32 count'
-  node.MaybeStackBuffer_Value_256.MaybeStackBuffer_591 outside through env_v isolate' (cast UInt64 t4)
-  let mut env_v_index : Int32 := (0 : Int32) -- :207
-  let mut i : Int32 := (0 : Int32) -- :208
-  let loop_208 : (Option Unit × Int32 × Int32) ← node.RealEnvStore.Enumerate.loop_208 outside through result isolate' lock items count' cleanup env_v env_v_index i -- :208
-  env_v_index := loop_208.2.1
-  i := loop_208.2.2
-  if let some answer := loop_208.1 then
-    return answer
-  let t23 : Int32 ← load Int32 count' -- :222
-  if (!(decide (env_v_index ≤ t23))) then
-    let t24 : Bool ← load Bool (Ptr.to 12560 0)
-    if !t24 then
-      store ((Ptr.to 12557 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12558 0)
-      store ((Ptr.to 12557 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12559 0)
-      store ((Ptr.to 12557 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12556 0)
-      store (Ptr.to 12560 0) true
-    node.Assert outside through (Ptr.to 12557 0)
-    stop (.check "line 222")
-  node.MaybeStackBuffer_Value_256.SetLength outside through env_v (cast UInt64 env_v_index) -- :223
-  let t25 : Ptr ← alloc size_of_v8_Local_Array -- :224
-  node.MaybeStackBuffer_Value_256.ToArray outside t25 env_v
-  v8.MaybeLocal_Array.MaybeLocal_745 result t25
-  node.MaybeStackBuffer_Value_256.end_MaybeStackBuffer outside env_v
-  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_25 outside through cleanup
-  MutexBase.ScopedLock.end_ScopedLock outside lock
-  return ()
 
 end NodeProgram.Gen

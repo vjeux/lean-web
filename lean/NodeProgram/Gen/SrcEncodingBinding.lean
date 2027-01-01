@@ -28,6 +28,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::encoding_binding::BindingData::RegisterTimerExternalReferences`, src/encoding_binding.cc:527 -/
 def encoding_binding.BindingData.RegisterTimerExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -52,35 +54,35 @@ def encoding_binding.BindingData.CreatePerIsolateProperties (outside : Outside) 
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 7504 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 7508 0)
   node.SetMethod outside isolate t2 t4 (Ptr.code 651)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :513
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t6 target
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 7505 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 7509 0)
   node.SetMethodNoSideEffect outside isolate t5 t7 (Ptr.code 652)
   let t8 : Ptr ← alloc size_of_v8_Local_Template -- :514
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t9 target
   v8.Local_Template.Local_380 t8 t9
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 7506 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 7510 0)
   node.SetMethodNoSideEffect outside isolate t8 t10 (Ptr.code 653)
   let t11 : Ptr ← alloc size_of_v8_Local_Template -- :515
   let t12 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t12 target
   v8.Local_Template.Local_380 t11 t12
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 7507 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 7511 0)
   node.SetMethodNoSideEffect outside isolate t11 t13 (Ptr.code 654)
   let t14 : Ptr ← alloc size_of_v8_Local_Template -- :516
   let t15 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t15 target
   v8.Local_Template.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 7508 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 7512 0)
   node.SetMethodNoSideEffect outside isolate t14 t16 (Ptr.code 655)
 
 /-- `_register_isolate_encoding_binding`, src/encoding_binding.cc:542 -/
@@ -141,13 +143,13 @@ def encoding_binding.BindingData.EncodeUtf8String.part_367 (outside : Outside) (
   outside.v8.v8_ArrayBuffer_NewBackingStore bs' isolate utf8_length v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t49 : Bool ← std.unique_ptr.operator_bool bs' -- :375
   if (!t49) then
-    let t50 : Bool ← load Bool (Ptr.to 7541 0)
+    let t50 : Bool ← load Bool (Ptr.to 7545 0)
     if !t50 then
-      store ((Ptr.to 7538 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7539 0)
-      store ((Ptr.to 7538 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7540 0)
-      store ((Ptr.to 7538 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7533 0)
-      store (Ptr.to 7541 0) true
-    node.Assert outside through (Ptr.to 7538 0)
+      store ((Ptr.to 7542 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7543 0)
+      store ((Ptr.to 7542 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7544 0)
+      store ((Ptr.to 7542 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7537 0)
+      store (Ptr.to 7545 0) true
+    node.Assert outside through (Ptr.to 7542 0)
     stop (.check "line 375")
   let t51 : Ptr ← std.unique_ptr.operatorMinusMore bs' -- :376
   let t52 : Ptr ← outside.v8.v8_BackingStore_Data t51
@@ -175,13 +177,13 @@ def encoding_binding.BindingData.EncodeUtf8String.from_386 (outside : Outside) (
   outside.v8.v8_ArrayBuffer_NewBackingStore bs'2 isolate utf8_length v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t58 : Bool ← std.unique_ptr.operator_bool bs'2 -- :388
   if (!t58) then
-    let t59 : Bool ← load Bool (Ptr.to 7544 0)
+    let t59 : Bool ← load Bool (Ptr.to 7548 0)
     if !t59 then
-      store ((Ptr.to 7542 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7543 0)
-      store ((Ptr.to 7542 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7540 0)
-      store ((Ptr.to 7542 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7533 0)
-      store (Ptr.to 7544 0) true
-    node.Assert outside through (Ptr.to 7542 0)
+      store ((Ptr.to 7546 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7547 0)
+      store ((Ptr.to 7546 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7544 0)
+      store ((Ptr.to 7546 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7537 0)
+      store (Ptr.to 7548 0) true
+    node.Assert outside through (Ptr.to 7546 0)
     stop (.check "line 388")
   let t60 : Ptr ← std.unique_ptr.operatorMinusMore bs'2 -- :389
   let t61 : Ptr ← outside.v8.v8_BackingStore_Data t60
@@ -277,26 +279,26 @@ def encoding_binding.BindingData.EncodeUtf8String (outside : Outside) (through :
   let mut isolate : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :303
   if (!(decide (t2 ≥ (1 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 7532 0)
+    let t3 : Bool ← load Bool (Ptr.to 7536 0)
     if !t3 then
-      store ((Ptr.to 7530 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7531 0)
-      store ((Ptr.to 7530 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 7530 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7533 0)
-      store (Ptr.to 7532 0) true
-    node.Assert outside through (Ptr.to 7530 0)
+      store ((Ptr.to 7534 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7535 0)
+      store ((Ptr.to 7534 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 7534 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7537 0)
+      store (Ptr.to 7536 0) true
+    node.Assert outside through (Ptr.to 7534 0)
     stop (.check "line 303")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :304
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsString t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 7536 0)
+    let t7 : Bool ← load Bool (Ptr.to 7540 0)
     if !t7 then
-      store ((Ptr.to 7534 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7535 0)
-      store ((Ptr.to 7534 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 7534 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7533 0)
-      store (Ptr.to 7536 0) true
-    node.Assert outside through (Ptr.to 7534 0)
+      store ((Ptr.to 7538 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7539 0)
+      store ((Ptr.to 7538 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 7538 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7537 0)
+      store (Ptr.to 7540 0) true
+    node.Assert outside through (Ptr.to 7538 0)
     stop (.check "line 304")
   let source : Ptr ← alloc size_of_v8_Local_String -- :306
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -304,7 +306,7 @@ def encoding_binding.BindingData.EncodeUtf8String (outside : Outside) (through :
   v8.Local_Value.As_7 source t8
   let t9 : Ptr ← v8.Local_String.operatorMinusMore source -- :310
   let t10 : Int32 ← outside.v8.v8_String_Length t9
-  let t11 : Int32 ← load Int32 (Ptr.to 7537 0)
+  let t11 : Int32 ← load Int32 (Ptr.to 7541 0)
   if (decide (t10 ≤ t11)) then
     let part_311 : Unit ← encoding_binding.BindingData.EncodeUtf8String.part_311 outside through args isolate source -- :311
     return part_311
@@ -413,13 +415,13 @@ def encoding_binding.unnamed.findBestFit_2.loop_121 (outside : Outside) (through
     if (chunkSize == (cast UInt64 (1 : Int32))) then -- :135
       break
     if (!(decide (chunkSize > (cast UInt64 (1 : Int32))))) then -- :136
-      let t15 : Bool ← load Bool (Ptr.to 7563 0)
+      let t15 : Bool ← load Bool (Ptr.to 7567 0)
       if !t15 then
-        store ((Ptr.to 7562 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7558 0)
-        store ((Ptr.to 7562 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7559 0)
-        store ((Ptr.to 7562 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7564 0)
-        store (Ptr.to 7563 0) true
-      node.Assert outside through (Ptr.to 7562 0)
+        store ((Ptr.to 7566 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7562 0)
+        store ((Ptr.to 7566 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7563 0)
+        store ((Ptr.to 7566 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7568 0)
+        store (Ptr.to 7567 0) true
+      node.Assert outside through (Ptr.to 7566 0)
       stop (.check "line 136")
     let mut chunkUtf8Len : UInt64 := (default : UInt64) -- :138
     let t16 : Ptr ← forward data'2 (toInt pos) 1 -- :147
@@ -607,13 +609,13 @@ def encoding_binding.unnamed.findBestFit.loop_121 (outside : Outside) (through :
     if (chunkSize == (cast UInt64 (1 : Int32))) then -- :135
       break
     if (!(decide (chunkSize > (cast UInt64 (1 : Int32))))) then -- :136
-      let t15 : Bool ← load Bool (Ptr.to 7560 0)
+      let t15 : Bool ← load Bool (Ptr.to 7564 0)
       if !t15 then
-        store ((Ptr.to 7557 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7558 0)
-        store ((Ptr.to 7557 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7559 0)
-        store ((Ptr.to 7557 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7561 0)
-        store (Ptr.to 7560 0) true
-      node.Assert outside through (Ptr.to 7557 0)
+        store ((Ptr.to 7561 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7562 0)
+        store ((Ptr.to 7561 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7563 0)
+        store ((Ptr.to 7561 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7565 0)
+        store (Ptr.to 7564 0) true
+      node.Assert outside through (Ptr.to 7561 0)
       stop (.check "line 136")
     let mut chunkUtf8Len : UInt64 := (default : UInt64) -- :138
     let mut newPos : UInt64 := (pos + chunkSize) -- :142
@@ -754,7 +756,7 @@ def encoding_binding.BindingData.EncodeInto.from_209 (outside : Outside) (throug
   let mut written : UInt64 := (cast UInt64 (0 : Int32)) -- :212
   let t32 : Ptr ← v8.Local_String.operatorMinusMore source -- :217
   let t33 : Int32 ← outside.v8.v8_String_Length t32
-  let t34 : Int32 ← load Int32 (Ptr.to 7556 0)
+  let t34 : Int32 ← load Int32 (Ptr.to 7560 0)
   if (decide (t33 ≤ t34)) then
     let t35 : Ptr ← v8.Local_String.operatorMinusMore source -- :218
     let t36 : UInt64 ← load UInt64 dest_length

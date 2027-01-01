@@ -11,12 +11,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::LivenessBroker::IsHeapObjectAlive`, deps/v8/include/cppgc/liveness-broker.h:47 -/
 def cppgc.LivenessBroker.IsHeapObjectAlive_47 (outside : Outside) (this : Ptr) (object : Ptr) : M Bool := do
   let mut object' : Ptr := object
   let mut t2 : Bool := (!(object' != Ptr.null)) -- :53
   if !t2 then
-    let t1 : Ptr ← SentinelPointer.operator_const_node.CppgcMixin_Star (Ptr.to 11728 0)
+    let t1 : Ptr ← SentinelPointer.operator_const_node.CppgcMixin_Star (Ptr.to 11901 0)
     t2 := (object' == t1)
   let t3 : Bool := t2
   let mut t7 : Bool := t3

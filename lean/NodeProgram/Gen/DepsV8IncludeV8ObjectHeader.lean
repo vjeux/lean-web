@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Object::Cast`, deps/v8/include/v8-object.h:1125 -/
 def v8.Object.Cast (value : Ptr) : M Ptr := do
   let mut value' : Ptr := value
@@ -36,7 +38,7 @@ def Object.Wrappable.Trace (this : Ptr) (visitor : Ptr) : M Unit := do
 
 /-- `v8::Object::Wrappable::GetHumanReadableName`, deps/v8/include/v8-object.h:591 -/
 def Object.Wrappable.GetHumanReadableName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11555 0) -- :591
+  return (Ptr.to 11728 0) -- :591
 
 /-- `v8::Object::Wrappable::GetWrapperTypeInfo`, deps/v8/include/v8-object.h:587 -/
 def Object.Wrappable.GetWrapperTypeInfo (this : Ptr) : M Ptr := do

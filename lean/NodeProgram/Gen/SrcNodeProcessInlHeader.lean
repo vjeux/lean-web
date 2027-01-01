@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ProcessEmitWarning`, src/node_process-inl.h:14 -/
 def node.ProcessEmitWarning (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (fmt : Ptr) (args : Ptr) : M Unit := do
   let mut env' : Ptr := env

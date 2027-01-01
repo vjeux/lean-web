@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Function::NewInstance`, deps/v8/include/v8-function.h:42 -/
 def v8.Function.NewInstance_42 (outside : Outside) (result : Ptr) (this : Ptr) (context : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_Local_Context -- :44

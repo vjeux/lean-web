@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::operator|`, __ranges/range_adaptor.h:73 -/
 def std.ranges.operatorOr (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Elements.piped (isView := true) result a0 a1

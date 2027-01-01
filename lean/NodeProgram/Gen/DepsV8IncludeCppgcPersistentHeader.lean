@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::PersistentBase::GetValue`, deps/v8/include/cppgc/persistent.h:28 -/
 def internal.PersistentBase.GetValue (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_internal_PersistentBase_raw) -- :28

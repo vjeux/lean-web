@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__poll_stop`, deps/uv/src/unix/poll.c:102 -/
 def uv__poll_stop (outside : Outside) (handle : Ptr) : M Unit := do
   let mut handle' : Ptr := handle

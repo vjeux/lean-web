@@ -12,6 +12,8 @@ namespace Node.Gen.Histogram
 
 open Node.Cpp Node.Cpp.Calls
 
+local instance : Surroundings := alone
+
 /-- The functions of others that get a place for bytes with how many: which argument is the place. -/
 def fills : List (Nat × Nat) := []
 

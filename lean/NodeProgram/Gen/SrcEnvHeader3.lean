@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StreamReadSlab::StreamReadSlab`, src/env.h:322 -/
 def node.StreamReadSlab.StreamReadSlab_322 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   StreamReadSlab.Slab.Slab_351 (this +ₚ at_node_StreamReadSlab_current)
@@ -26,7 +28,7 @@ def node.StreamReadSlab.StreamReadSlab_322 (outside : Outside) (through : Throug
 
 /-- `node::AsyncHooks::~AsyncHooks`, src/env.h:449 -/
 def node.AsyncHooks.end_AsyncHooks (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2706)
+  store this (Ptr.code 2739)
   std.array_Global_4.end_array outside (this +ₚ at_node_AsyncHooks_js_promise_hooks) -- :449
   std.deque_variant_allocator.end_deque (this +ₚ at_node_AsyncHooks_native_execution_async_resources)
   v8.Global_Array.end_Global outside (this +ₚ at_node_AsyncHooks_js_execution_async_resources)
@@ -37,7 +39,7 @@ def node.AsyncHooks.end_AsyncHooks (outside : Outside) (this : Ptr) : M Unit := 
 
 /-- `node::ImmediateInfo::~ImmediateInfo`, src/env.h:538 -/
 def node.ImmediateInfo.end_ImmediateInfo (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2708)
+  store this (Ptr.code 2741)
   node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase outside (this +ₚ at_node_ImmediateInfo_fields) -- :538
   node.MemoryRetainer.end_MemoryRetainer this
 
@@ -48,7 +50,7 @@ def node.StreamReadSlab.end_StreamReadSlab (outside : Outside) (through : Throug
 
 /-- `node::TickInfo::~TickInfo`, src/env.h:574 -/
 def node.TickInfo.end_TickInfo (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2707)
+  store this (Ptr.code 2740)
   node.AliasedBufferBase_unsigned_char_Uint8Array.end_AliasedBufferBase outside (this +ₚ at_node_TickInfo_fields) -- :574
   node.MemoryRetainer.end_MemoryRetainer this
 

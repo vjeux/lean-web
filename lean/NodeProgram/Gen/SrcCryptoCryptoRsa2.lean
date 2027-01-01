@@ -43,6 +43,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::ImportJWKRsaKey`, src/crypto/crypto_rsa.cc:372 :495 -/
 def node.crypto.ImportJWKRsaKey.from_495 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (rsa_view : Ptr) (n : Ptr) (e : Ptr) (d : Ptr) (q : Ptr) (p : Ptr) (dp : Ptr) (dq : Ptr) (qi : Ptr) (other_prime_infos : Ptr) : M (Option Unit) := do
   let t193 : Ptr ← alloc size_of_ncrypto_BignumPointer -- :495
@@ -67,7 +69,7 @@ def node.crypto.ImportJWKRsaKey.from_495 (outside : Outside) (through : Through)
   ncrypto.BignumPointer.end_BignumPointer through t193
   if t200 then
     let t201 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :502
-    std.basic_string_view_char_char_traits.basic_string_view_351 t201 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t201 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t201
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :503
     std.vector.end_vector_9 through other_prime_infos
@@ -84,7 +86,7 @@ def node.crypto.ImportJWKRsaKey.from_495 (outside : Outside) (through : Through)
   let t202 : Bool ← ncrypto.Rsa.checkPrimeProduct outside through rsa_view -- :506
   if (!t202) then
     let t203 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :507
-    std.basic_string_view_char_char_traits.basic_string_view_351 t203 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t203 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t203
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :508
     std.vector.end_vector_9 through other_prime_infos
@@ -172,7 +174,7 @@ def node.crypto.ImportJWKRsaKey.loop_464 (outside : Outside) (through : Through)
     let t144 : Bool := t143
     if t144 then
       let t145 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :471
-      std.basic_string_view_char_char_traits.basic_string_view_351 t145 (Ptr.to 5877 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t145 (Ptr.to 5881 0)
       node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t145
       crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :472
       std.vector.end_vector_9 through other_prime_infos
@@ -247,7 +249,7 @@ def node.crypto.ImportJWKRsaKey.loop_464 (outside : Outside) (through : Through)
     let t179 : Bool := t178
     if t179 then
       let t180 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :482
-      std.basic_string_view_char_char_traits.basic_string_view_351 t180 (Ptr.to 5877 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t180 (Ptr.to 5881 0)
       node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t180
       crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :483
       std.vector.end_vector_9 through other_prime_infos
@@ -272,7 +274,7 @@ def node.crypto.ImportJWKRsaKey.part_452 (outside : Outside) (through : Through)
   let t129 : Bool ← outside.v8.v8_Value_IsArray t128
   if (!t129) then
     let t130 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :453
-    std.basic_string_view_char_char_traits.basic_string_view_351 t130 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t130 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t130
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :454
     std.vector.end_vector_9 through other_prime_infos
@@ -298,7 +300,7 @@ def node.crypto.ImportJWKRsaKey.part_452 (outside : Outside) (through : Through)
   let t135 : Bool := t134
   if t135 then
     let t136 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :460
-    std.basic_string_view_char_char_traits.basic_string_view_351 t136 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t136 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t136
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :461
     std.vector.end_vector_9 through other_prime_infos
@@ -363,7 +365,7 @@ def node.crypto.ImportJWKRsaKey.from_434 (outside : Outside) (through : Through)
   let t118 : Bool := t117
   if t118 then
     let t119 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :439
-    std.basic_string_view_char_char_traits.basic_string_view_351 t119 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t119 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t119
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :440
     crypto.ByteSource.end_ByteSource outside e
@@ -481,7 +483,7 @@ def node.crypto.ImportJWKRsaKey.part_419 (outside : Outside) (through : Through)
   let t99 : Bool := t98
   if t99 then
     let t100 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :430
-    std.basic_string_view_char_char_traits.basic_string_view_351 t100 (Ptr.to 5877 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t100 (Ptr.to 5881 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t100
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :431
     crypto.ByteSource.end_ByteSource outside e
@@ -650,7 +652,7 @@ def node.crypto.ExportJWKRsaKey.part_322 (outside : Outside) (through : Through)
   let t44 : Bool := t43
   if t44 then
     let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :326
-    std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 5879 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 5883 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t45
     let t46 : Bool := false -- :328
     ncrypto.Rsa.end_Rsa through rsa
@@ -888,13 +890,13 @@ def crypto.unnamed.RSA_Cipher (outside : Outside) (through : Through) (env : Ptr
   let mut out' : Ptr := out
   let t1 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through key_data -- :212
   if (!((cast Int32 t1) != (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t2 : Bool ← load Bool (Ptr.to 5901 0)
+    let t2 : Bool ← load Bool (Ptr.to 5905 0)
     if !t2 then
-      store ((Ptr.to 5898 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5899 0)
-      store ((Ptr.to 5898 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5900 0)
-      store ((Ptr.to 5898 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5902 0)
-      store (Ptr.to 5901 0) true
-    node.Assert outside through (Ptr.to 5898 0)
+      store ((Ptr.to 5902 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5903 0)
+      store ((Ptr.to 5902 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5904 0)
+      store ((Ptr.to 5902 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5906 0)
+      store (Ptr.to 5905 0) true
+    node.Assert outside through (Ptr.to 5902 0)
     stop (.check "line 212")
   let t3 : Ptr ← crypto.KeyObjectData.GetAsymmetricKey outside through key_data -- :213
   let m_pkey : Ptr := t3
@@ -931,13 +933,13 @@ def crypto.unnamed.RSA_Cipher_2 (outside : Outside) (through : Through) (env : P
   let mut out' : Ptr := out
   let t1 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through key_data -- :212
   if (!((cast Int32 t1) != (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t2 : Bool ← load Bool (Ptr.to 5904 0)
+    let t2 : Bool ← load Bool (Ptr.to 5908 0)
     if !t2 then
-      store ((Ptr.to 5903 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5899 0)
-      store ((Ptr.to 5903 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5900 0)
-      store ((Ptr.to 5903 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5905 0)
-      store (Ptr.to 5904 0) true
-    node.Assert outside through (Ptr.to 5903 0)
+      store ((Ptr.to 5907 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5903 0)
+      store ((Ptr.to 5907 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5904 0)
+      store ((Ptr.to 5907 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
+      store (Ptr.to 5908 0) true
+    node.Assert outside through (Ptr.to 5907 0)
     stop (.check "line 212")
   let t3 : Ptr ← crypto.KeyObjectData.GetAsymmetricKey outside through key_data -- :213
   let m_pkey : Ptr := t3
@@ -977,26 +979,26 @@ def crypto.RSACipherTraits.DoCipher (outside : Outside) (through : Through) (env
   if t1 == (0 : Int32) then
     let t2 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through key_data -- :289
     if (!((cast Int32 t2) == (cast Int32 node.crypto.kKeyTypePublic))) then
-      let t3 : Bool ← load Bool (Ptr.to 5883 0)
+      let t3 : Bool ← load Bool (Ptr.to 5887 0)
       if !t3 then
-        store ((Ptr.to 5880 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5881 0)
-        store ((Ptr.to 5880 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5882 0)
-        store ((Ptr.to 5880 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5884 0)
-        store (Ptr.to 5883 0) true
-      node.Assert outside through (Ptr.to 5880 0)
+        store ((Ptr.to 5884 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5885 0)
+        store ((Ptr.to 5884 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5886 0)
+        store ((Ptr.to 5884 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5888 0)
+        store (Ptr.to 5887 0) true
+      node.Assert outside through (Ptr.to 5884 0)
       stop (.check "line 289")
     let t4 : Int32 ← crypto.unnamed.RSA_Cipher_2 outside through env' key_data params in_ out' -- :290
     return t4
   else if t1 == (1 : Int32) then
     let t5 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through key_data -- :292
     if (!((cast Int32 t5) == (cast Int32 node.crypto.kKeyTypePrivate))) then
-      let t6 : Bool ← load Bool (Ptr.to 5888 0)
+      let t6 : Bool ← load Bool (Ptr.to 5892 0)
       if !t6 then
-        store ((Ptr.to 5885 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5886 0)
-        store ((Ptr.to 5885 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5887 0)
-        store ((Ptr.to 5885 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5884 0)
-        store (Ptr.to 5888 0) true
-      node.Assert outside through (Ptr.to 5885 0)
+        store ((Ptr.to 5889 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5890 0)
+        store ((Ptr.to 5889 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5891 0)
+        store ((Ptr.to 5889 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5888 0)
+        store (Ptr.to 5892 0) true
+      node.Assert outside through (Ptr.to 5889 0)
       stop (.check "line 292")
     let t7 : Int32 ← crypto.unnamed.RSA_Cipher outside through env' key_data params in_ out' -- :293
     return t7
@@ -1005,7 +1007,7 @@ def crypto.RSACipherTraits.DoCipher (outside : Outside) (through : Through) (env
 /-- `node::crypto::RSACipherConfig::RSACipherConfig`, src/crypto/crypto_rsa.cc:230 -/
 def crypto.RSACipherConfig.RSACipherConfig_230 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2631)
+  store this (Ptr.code 2664)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_RSACipherConfig_label) (other +ₚ at_crypto_RSACipherConfig_label)
   let t1 : Int32 ← load Int32 (other +ₚ at_crypto_RSACipherConfig_padding)
   store (this +ₚ at_crypto_RSACipherConfig_padding) t1
@@ -1019,13 +1021,13 @@ def crypto.RsaKeyGenTraits.AdditionalConfig.part_165 (outside : Outside) (throug
   let t56 : Ptr ← v8.Local_Value.operatorMinusMore t54
   let t57 : Bool ← outside.v8.v8_Value_IsString t56
   if (!t57) then
-    let t58 : Bool ← load Bool (Ptr.to 5928 0)
+    let t58 : Bool ← load Bool (Ptr.to 5932 0)
     if !t58 then
-      store ((Ptr.to 5926 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5927 0)
-      store ((Ptr.to 5926 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4379 0)
-      store ((Ptr.to 5926 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
-      store (Ptr.to 5928 0) true
-    node.Assert outside through (Ptr.to 5926 0)
+      store ((Ptr.to 5930 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5931 0)
+      store ((Ptr.to 5930 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4383 0)
+      store ((Ptr.to 5930 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5913 0)
+      store (Ptr.to 5932 0) true
+    node.Assert outside through (Ptr.to 5930 0)
     stop (.check "line 165")
   let digest : Ptr ← alloc size_of_node_Utf8Value -- :166
   let t59 : Ptr ← node.Environment.isolate env
@@ -1041,7 +1043,7 @@ def crypto.RsaKeyGenTraits.AdditionalConfig.part_165 (outside : Outside) (throug
   let t65 : Bool ← ncrypto.Digest.operator_bool ((params' +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_params) +ₚ at_crypto_RsaKeyPairParams_md) -- :168
   if (!t65) then
     let t66 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :169
-    std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 4540 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 4544 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t66 digest
     v8.Nothing_3 result -- :170
     node.Utf8Value.end_Utf8Value digest
@@ -1057,13 +1059,13 @@ def crypto.RsaKeyGenTraits.AdditionalConfig.part_175 (outside : Outside) (throug
   let t73 : Ptr ← v8.Local_Value.operatorMinusMore t71
   let t74 : Bool ← outside.v8.v8_Value_IsString t73
   if (!t74) then
-    let t75 : Bool ← load Bool (Ptr.to 5932 0)
+    let t75 : Bool ← load Bool (Ptr.to 5936 0)
     if !t75 then
-      store ((Ptr.to 5929 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5930 0)
-      store ((Ptr.to 5929 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5931 0)
-      store ((Ptr.to 5929 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
-      store (Ptr.to 5932 0) true
-    node.Assert outside through (Ptr.to 5929 0)
+      store ((Ptr.to 5933 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5934 0)
+      store ((Ptr.to 5933 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5935 0)
+      store ((Ptr.to 5933 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5913 0)
+      store (Ptr.to 5936 0) true
+    node.Assert outside through (Ptr.to 5933 0)
     stop (.check "line 175")
   let digest' : Ptr ← alloc size_of_node_Utf8Value -- :176
   let t76 : Ptr ← node.Environment.isolate env
@@ -1079,7 +1081,7 @@ def crypto.RsaKeyGenTraits.AdditionalConfig.part_175 (outside : Outside) (throug
   let t82 : Bool ← ncrypto.Digest.operator_bool ((params' +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_params) +ₚ at_crypto_RsaKeyPairParams_mgf1_md) -- :178
   if (!t82) then
     let t83 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :179
-    std.basic_string_view_char_char_traits.basic_string_view_351 t83 (Ptr.to 5933 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t83 (Ptr.to 5937 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t83 digest'
     v8.Nothing_3 result -- :180
     node.Utf8Value.end_Utf8Value digest'
@@ -1122,13 +1124,13 @@ def crypto.RsaKeyGenTraits.AdditionalConfig.from_155 (outside : Outside) (throug
     t32 := (decide ((cast UInt32 t30) ≥ (t31 + (cast UInt32 (6 : Int32)))))
   let t33 : Bool := t32
   if (!t33) then
-    let t34 : Bool ← load Bool (Ptr.to 5925 0)
+    let t34 : Bool ← load Bool (Ptr.to 5929 0)
     if !t34 then
-      store ((Ptr.to 5922 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5923 0)
-      store ((Ptr.to 5922 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5924 0)
-      store ((Ptr.to 5922 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
-      store (Ptr.to 5925 0) true
-    node.Assert outside through (Ptr.to 5922 0)
+      store ((Ptr.to 5926 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5927 0)
+      store ((Ptr.to 5926 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5928 0)
+      store ((Ptr.to 5926 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5913 0)
+      store (Ptr.to 5929 0) true
+    node.Assert outside through (Ptr.to 5926 0)
     stop (.check "line 155")
   let t35 : Ptr ← alloc size_of_v8_Local_Uint32 -- :158
   let t36 : Ptr ← alloc size_of_v8_Local_Value
@@ -1172,13 +1174,13 @@ def crypto.RsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 5908 0)
+    let t6 : Bool ← load Bool (Ptr.to 5912 0)
     if !t6 then
-      store ((Ptr.to 5906 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5907 0)
-      store ((Ptr.to 5906 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4311 0)
-      store ((Ptr.to 5906 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
-      store (Ptr.to 5908 0) true
-    node.Assert outside through (Ptr.to 5906 0)
+      store ((Ptr.to 5910 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5911 0)
+      store ((Ptr.to 5910 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4315 0)
+      store ((Ptr.to 5910 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5913 0)
+      store (Ptr.to 5912 0) true
+    node.Assert outside through (Ptr.to 5910 0)
     stop (.check "line 146")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :147
   let t8 : UInt32 ← load UInt32 offset'
@@ -1186,13 +1188,13 @@ def crypto.RsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t10 : Bool ← outside.v8.v8_Value_IsUint32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 5913 0)
+    let t11 : Bool ← load Bool (Ptr.to 5917 0)
     if !t11 then
-      store ((Ptr.to 5910 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5911 0)
-      store ((Ptr.to 5910 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5912 0)
-      store ((Ptr.to 5910 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
-      store (Ptr.to 5913 0) true
-    node.Assert outside through (Ptr.to 5910 0)
+      store ((Ptr.to 5914 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5915 0)
+      store ((Ptr.to 5914 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5916 0)
+      store ((Ptr.to 5914 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5913 0)
+      store (Ptr.to 5917 0) true
+    node.Assert outside through (Ptr.to 5914 0)
     stop (.check "line 147")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :148
   let t13 : UInt32 ← load UInt32 offset'
@@ -1200,13 +1202,13 @@ def crypto.RsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t14 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t15 : Bool ← outside.v8.v8_Value_IsUint32 t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 5917 0)
+    let t16 : Bool ← load Bool (Ptr.to 5921 0)
     if !t16 then
-      store ((Ptr.to 5914 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5915 0)
-      store ((Ptr.to 5914 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5916 0)
-      store ((Ptr.to 5914 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
-      store (Ptr.to 5917 0) true
-    node.Assert outside through (Ptr.to 5914 0)
+      store ((Ptr.to 5918 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5919 0)
+      store ((Ptr.to 5918 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5920 0)
+      store ((Ptr.to 5918 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5913 0)
+      store (Ptr.to 5921 0) true
+    node.Assert outside through (Ptr.to 5918 0)
     stop (.check "line 148")
   let t17 : Ptr ← alloc size_of_v8_Local_Uint32 -- :150
   let t18 : Ptr ← alloc size_of_v8_Local_Value
@@ -1225,13 +1227,13 @@ def crypto.RsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throu
     t26 := (decide ((cast UInt32 t24) ≥ (t25 + (cast UInt32 (3 : Int32)))))
   let t27 : Bool := t26
   if (!t27) then
-    let t28 : Bool ← load Bool (Ptr.to 5921 0)
+    let t28 : Bool ← load Bool (Ptr.to 5925 0)
     if !t28 then
-      store ((Ptr.to 5918 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5919 0)
-      store ((Ptr.to 5918 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5920 0)
-      store ((Ptr.to 5918 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5909 0)
-      store (Ptr.to 5921 0) true
-    node.Assert outside through (Ptr.to 5918 0)
+      store ((Ptr.to 5922 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5923 0)
+      store ((Ptr.to 5922 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5924 0)
+      store ((Ptr.to 5922 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5913 0)
+      store (Ptr.to 5925 0) true
+    node.Assert outside through (Ptr.to 5922 0)
     stop (.check "line 153")
   let from_155 : Unit ← crypto.RsaKeyGenTraits.AdditionalConfig.from_155 outside through result args offset' params' env -- :155
   return from_155

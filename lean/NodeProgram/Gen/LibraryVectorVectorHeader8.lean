@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::vector::clear`, __vector/vector.h:529 -/
 def std.vector_Entry_allocator.clear (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.clear (Tp := element_ncrypto_MacCache_Entry through) this

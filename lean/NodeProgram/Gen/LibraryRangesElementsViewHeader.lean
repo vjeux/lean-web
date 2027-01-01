@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::ranges::views::__elements::__fn::operator()`, __ranges/elements_view.h:395 -/
 def elements.fn_0.operatorCall (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Elements.of (isView := false) result this a0

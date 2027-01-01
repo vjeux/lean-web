@@ -4,9 +4,11 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeFile5
 import NodeProgram.Gen.SrcNodeFileInlHeader2
+import NodeProgram.Gen.SrcNodeDir3
 import NodeProgram.Gen.SrcNodeFile12
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -17,6 +19,48 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
+
+/-- `node::fs::ResolveOrReject`, src/node_file-inl.h:432 -/
+def node.fs.ResolveOrReject (outside : Outside) (through : Through) (req_wrap : Ptr) (produce : Ptr) : M Unit := do
+  let mut req_wrap' : Ptr := req_wrap
+  let t1 : Ptr ← node.BaseObject.env req_wrap' -- :433
+  let t2 : Ptr ← node.Environment.isolate t1
+  let mut isolate : Ptr := t2
+  let value : Ptr ← alloc size_of_v8_Local_Value -- :434
+  v8.Local_Value.Local_371 value
+  let error : Ptr ← alloc size_of_v8_Local_Value -- :435
+  v8.Local_Value.Local_371 error
+  let try_catch : Ptr ← alloc size_of_v8_TryCatch -- :437
+  outside.v8.v8_TryCatch_TryCatch try_catch isolate
+  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Array -- :438
+  fs_dir.AfterDirRead.operatorCall outside through t3 produce
+  let t4 : Bool ← v8.MaybeLocal_Array.ToLocal_2 t3 value
+  if (!t4) then
+    let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
+    if (!t5) then
+      let t6 : Bool ← load Bool (Ptr.to 12611 0)
+      if !t6 then
+        store ((Ptr.to 12609 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12610 0)
+        store ((Ptr.to 12609 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
+        store ((Ptr.to 12609 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12612 0)
+        store (Ptr.to 12611 0) true
+      node.Assert outside through (Ptr.to 12609 0)
+      stop (.check "line 439")
+    let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
+    outside.v8.v8_TryCatch_Exception t7 try_catch
+    let t8 : Ptr ← v8.Local_Value.operatorIs_360_2 error t7
+  outside.v8.v8_TryCatch_end_TryCatch try_catch
+  let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty error -- :443
+  if t9 then
+    let t10 : Ptr ← alloc size_of_v8_Local_Value -- :444
+    v8.Local_Value.Local_360_2 t10 value
+    through.virtual_ZN4node2fs9FSReqBase7ResolveEN2v85LocalINS2_5ValueEEE req_wrap' t10
+  else
+    let t11 : Ptr ← alloc size_of_v8_Local_Value -- :446
+    v8.Local_Value.Local_360_2 t11 error
+    through.virtual_ZN4node2fs9FSReqBase6RejectEN2v85LocalINS2_5ValueEEE req_wrap' t11
 
 /-- `node::fs::MkstempResult`, src/node_file-inl.h:475 -/
 def node.fs.MkstempResult (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (fd : Int32) (encode_path : Ptr) (make_file : Ptr) : M Unit := do
@@ -79,13 +123,13 @@ def node.fs.ResolveOrReject_2 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 14063 0)
+      let t6 : Bool ← load Bool (Ptr.to 14229 0)
       if !t6 then
-        store ((Ptr.to 14062 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
-        store ((Ptr.to 14062 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-        store ((Ptr.to 14062 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14064 0)
-        store (Ptr.to 14063 0) true
-      node.Assert outside through (Ptr.to 14062 0)
+        store ((Ptr.to 14228 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12610 0)
+        store ((Ptr.to 14228 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
+        store ((Ptr.to 14228 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14230 0)
+        store (Ptr.to 14229 0) true
+      node.Assert outside through (Ptr.to 14228 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch

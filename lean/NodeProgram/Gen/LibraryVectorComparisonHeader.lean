@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::operator==`, __vector/comparison.h:27 -/
 def std.operatorIsIs_10 (a0 : Ptr) (a1 : Ptr) : M Bool := do
   return (← Std.Algorithm.equalVectors (Range_ := Std.Vector.whole 64) (Same := fun a b => do return (← (Std.StringOf.equal 1) (a +ₚ 0) (b +ₚ 0)) && (← (Std.StringOf.equal 1) (a +ₚ 32) (b +ₚ 32))) a0 a1)

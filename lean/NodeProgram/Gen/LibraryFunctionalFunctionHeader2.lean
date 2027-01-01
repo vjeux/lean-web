@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.FunctionOf.ofTarget (Fp := element_node_SetProcessExitHandler_type through) (isPointer := false) (isValue := false) (copyCode := Ptr.code 101) (endCode := Ptr.code 102) (callCode := Ptr.code 103) this a0

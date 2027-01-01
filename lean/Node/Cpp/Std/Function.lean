@@ -7,6 +7,8 @@ import Node.Cpp.Std.Element
 of three functions of the program that know the class of the target: how it's copied, how it ends, and how it's called.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.FunctionOf
 
 /-- `sizeof(function)` -/

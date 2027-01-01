@@ -18,17 +18,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::FSPermission::RadixTree::RadixTree`, src/permission/fs_permission.cc:268 -/
 def FSPermission.RadixTree.RadixTree_268 (through : Through) (this : Ptr) : M Unit := do
-  std.make_unique_155 through (this +ₚ at_FSPermission_RadixTree_root_node) (Ptr.to 214 0)
+  std.make_unique_159 through (this +ₚ at_FSPermission_RadixTree_root_node) (Ptr.to 214 0)
 
 /-- `kBoxDrawingsLightUpAndRight`, src/permission/fs_permission.cc:63 -/
 def k.kBoxDrawingsLightUpAndRight : M Ptr := do
-  return (Ptr.to 21070 0)
+  return (Ptr.to 21235 0)
 
 /-- `kBoxDrawingsLightVerticalAndRight`, src/permission/fs_permission.cc:64 -/
 def k.kBoxDrawingsLightVerticalAndRight : M Ptr := do
-  return (Ptr.to 21071 0)
+  return (Ptr.to 21236 0)
 
 /-- `node::permission::FSPermission::RadixTree::Clear`, src/permission/fs_permission.cc:272 -/
 def FSPermission.RadixTree.Clear (through : Through) (this : Ptr) : M Unit := do
@@ -61,14 +63,14 @@ def unnamed.WildcardIfDir (outside : Outside) (through : Through) (result : Ptr)
   if is_dir then -- :23
     let t7 : Ptr ← std.basic_string_char_char_traits_allocator.back_1467 res -- :25
     let t8 : Int8 ← load Int8 t7
-    let t9 : Int8 ← node.kPathSeparator_5
+    let t9 : Int8 ← node.kPathSeparator_6
     if ((cast Int32 t8) == (cast Int32 t9)) then
-      std.basic_string_char_char_traits_allocator.operatorPlus_3 result res (Ptr.to 7764 0) -- :26
+      std.basic_string_char_char_traits_allocator.operatorPlus_3 result res (Ptr.to 7768 0) -- :26
       return ()
     let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :28
-    let t11 : Int8 ← node.kPathSeparator_5
+    let t11 : Int8 ← node.kPathSeparator_6
     std.basic_string_char_char_traits_allocator.operatorPlus t10 res t11
-    std.operatorPlus_3 result t10 (Ptr.to 7764 0)
+    std.operatorPlus_3 result t10 (Ptr.to 7768 0)
     std.basic_string_char_char_traits_allocator.end_basic_string t10
     return ()
   std.basic_string_char_char_traits_allocator.basic_string_1022 result res -- :30

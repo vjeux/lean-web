@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::memory_order_acquire`, __atomic/memory_order.h:45 -/
 def std.memory_order_acquire : M UInt32 := do
   return std.memory_order.acquire

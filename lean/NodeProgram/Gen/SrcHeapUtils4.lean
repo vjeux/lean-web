@@ -22,9 +22,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::heap::JSGraph::~JSGraph`, src/heap_utils.cc:72 -/
 def heap.JSGraph.end_JSGraph (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2729)
+  store this (Ptr.code 2762)
   std.unordered_map.end_unordered_map_11 (this +ₚ at_heap_JSGraph_edges) -- :72
   std.vector.end_vector_12 (this +ₚ at_heap_JSGraph_engine_nodes)
   std.unordered_set.end_unordered_set_5 through (this +ₚ at_heap_JSGraph_nodes)

@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::diagnostics_channel::Channel::HasSubscribers`, src/node_diagnostics_channel.h:93 -/
 def diagnostics_channel.Channel.HasSubscribers (this : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr (this +ₚ at_diagnostics_channel_Channel_binding_data) -- :94
@@ -49,11 +51,11 @@ def diagnostics_channel.Channel.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::diagnostics_channel::Channel::MemoryInfoName`, src/node_diagnostics_channel.h:106 -/
 def diagnostics_channel.Channel.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12323 0) -- :106
+  return (Ptr.to 12496 0) -- :106
 
 /-- `node::diagnostics_channel::BindingData::MemoryInfoName`, src/node_diagnostics_channel.h:41 -/
 def diagnostics_channel.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :41
+  return (Ptr.to 7587 0) -- :41
 
 /-- `node::diagnostics_channel::BindingData::SelfSize`, src/node_diagnostics_channel.h:40 -/
 def diagnostics_channel.BindingData.SelfSize (this : Ptr) : M UInt64 := do

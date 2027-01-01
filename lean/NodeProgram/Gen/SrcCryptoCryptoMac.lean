@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Mac::RegisterExternalReferences`, src/crypto/crypto_mac.cc:553 -/
 def crypto.Mac.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -140,13 +142,13 @@ def crypto.unnamed.InitializeMacContext.part_254 (outside : Outside) (through : 
   let t62 : Ptr ← v8.Local_Value.operatorMinusMore t61
   let t63 : Bool ← outside.v8.v8_Value_IsUint32 t62
   if (!t63) then
-    let t64 : Bool ← load Bool (Ptr.to 5596 0)
+    let t64 : Bool ← load Bool (Ptr.to 5600 0)
     if !t64 then
-      store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5594 0)
-      store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5595 0)
-      store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
-      store (Ptr.to 5596 0) true
-    node.Assert outside through (Ptr.to 5593 0)
+      store ((Ptr.to 5597 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5598 0)
+      store ((Ptr.to 5597 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5599 0)
+      store ((Ptr.to 5597 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5580 0)
+      store (Ptr.to 5600 0) true
+    node.Assert outside through (Ptr.to 5597 0)
     stop (.check "line 254")
   let t65 : Ptr ← alloc size_of_v8_Local_Uint32 -- :255
   let t66 : Ptr ← alloc size_of_v8_Local_Value
@@ -178,12 +180,12 @@ def crypto.Mac.Initialize (outside : Outside) (through : Through) (env : Ptr) (t
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :544
   v8.Local_FunctionTemplate.Local_360 t6 t'
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3484 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3488 0)
   node.SetProtoMethod outside isolate t6 t7 (Ptr.code 379)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :545
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3485 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3489 0)
   node.SetProtoMethod outside isolate t8 t9 (Ptr.code 380)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :546
   v8.Local_Context.Local_360 t10 context
@@ -191,20 +193,20 @@ def crypto.Mac.Initialize (outside : Outside) (through : Through) (env : Ptr) (t
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t12 t'
-  node.SetConstructorFunction_4 outside t10 t11 (Ptr.to 5567 0) t12 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t10 t11 (Ptr.to 5571 0) t12 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :548
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5568 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5572 0)
   node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 381)
   let t16 : Ptr ← alloc size_of_v8_Local_Context -- :549
   v8.Local_Context.Local_360 t16 context
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t17 target
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 5569 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 5573 0)
   node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 382)
 
 /-- `node::crypto::(anonymous namespace)::SaveMacName::::operator()`, src/crypto/crypto_mac.cc:451 -/

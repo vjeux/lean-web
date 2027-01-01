@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::MacCache::Entry::~Entry`, deps/ncrypto/ncrypto.h:2092 -/
 def MacCache.Entry.end_Entry (through : Through) (this : Ptr) : M Unit := do
   ncrypto.EVPMacPointer.end_EVPMacPointer through (this +ₚ at_MacCache_Entry_mac) -- :2092

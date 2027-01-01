@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__free`, deps/uv/src/uv-common.c:81 -/
 def uv__free (outside : Outside) (through : Through) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr

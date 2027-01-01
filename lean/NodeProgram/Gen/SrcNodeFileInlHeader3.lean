@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::fs::MkstempFileHandle`, src/node_file-inl.h:465 -/
 def node.fs.MkstempFileHandle (outside : Outside) (through : Through) (result : Ptr) (new_handle : Ptr) : M Unit := do
   let t1 : Ptr ← AfterMkstempImpl.operatorCall.operatorCall outside through new_handle -- :466

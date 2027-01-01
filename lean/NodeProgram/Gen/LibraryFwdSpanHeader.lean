@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::dynamic_extent`, __fwd/span.h:28 -/
 def std.dynamic_extent : M UInt64 := do
   let t1 : UInt64 ← std.numeric_limits_unsigned_long.max

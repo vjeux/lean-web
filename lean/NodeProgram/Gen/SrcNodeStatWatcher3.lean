@@ -16,8 +16,8 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsUvSrcFsPoll
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcNodeFileInlHeader
+import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
-import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
@@ -34,17 +34,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StatWatcher::Start`, src/node_stat_watcher.cc:106 -/
 def node.StatWatcher.Start (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :107
   if (!(t1 == (2 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 18449 0)
+    let t2 : Bool ← load Bool (Ptr.to 18615 0)
     if !t2 then
-      store ((Ptr.to 18447 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18448 0)
-      store ((Ptr.to 18447 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
-      store ((Ptr.to 18447 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18450 0)
-      store (Ptr.to 18449 0) true
-    node.Assert outside through (Ptr.to 18447 0)
+      store ((Ptr.to 18613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18614 0)
+      store ((Ptr.to 18613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1861 0)
+      store ((Ptr.to 18613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18616 0)
+      store (Ptr.to 18615 0) true
+    node.Assert outside through (Ptr.to 18613 0)
     stop (.check "line 107")
   let wrap : Ptr ← alloc 8 -- :109
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :110
@@ -61,13 +63,13 @@ def node.StatWatcher.Start (outside : Outside) (through : Through) (args : Ptr) 
   let t9 : Ptr ← node.HandleWrap.GetHandle t8
   let t10 : Int32 ← uv_is_active t9
   if (!(!(isTrue t10))) then
-    let t11 : Bool ← load Bool (Ptr.to 18454 0)
+    let t11 : Bool ← load Bool (Ptr.to 18620 0)
     if !t11 then
-      store ((Ptr.to 18451 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18452 0)
-      store ((Ptr.to 18451 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18453 0)
-      store ((Ptr.to 18451 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18450 0)
-      store (Ptr.to 18454 0) true
-    node.Assert outside through (Ptr.to 18451 0)
+      store ((Ptr.to 18617 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18618 0)
+      store ((Ptr.to 18617 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18619 0)
+      store ((Ptr.to 18617 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18616 0)
+      store (Ptr.to 18620 0) true
+    node.Assert outside through (Ptr.to 18617 0)
     stop (.check "line 111")
   let path' : Ptr ← alloc size_of_node_Utf8Value -- :113
   let t12 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
@@ -76,13 +78,13 @@ def node.StatWatcher.Start (outside : Outside) (through : Through) (args : Ptr) 
   node.Utf8Value.Utf8Value_141 outside through path' t12 t13
   let t14 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :114
   if (!(t14 != Ptr.null)) then
-    let t15 : Bool ← load Bool (Ptr.to 18457 0)
+    let t15 : Bool ← load Bool (Ptr.to 18623 0)
     if !t15 then
-      store ((Ptr.to 18455 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18456 0)
-      store ((Ptr.to 18455 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
-      store ((Ptr.to 18455 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18450 0)
-      store (Ptr.to 18457 0) true
-    node.Assert outside through (Ptr.to 18455 0)
+      store ((Ptr.to 18621 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18622 0)
+      store ((Ptr.to 18621 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9463 0)
+      store ((Ptr.to 18621 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18616 0)
+      store (Ptr.to 18623 0) true
+    node.Assert outside through (Ptr.to 18621 0)
     stop (.check "line 114")
   let t16 : Ptr ← load Ptr wrap -- :115
   let t17 : Ptr ← node.BaseObject.env t16
@@ -114,33 +116,33 @@ def node.StatWatcher.StatWatcher_67 (outside : Outside) (through : Through) (thi
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 wrap
   node.HandleWrap.HandleWrap_121 outside through this t1 t2 (this +ₚ at_node_StatWatcher_watcher) node.AsyncWrap.PROVIDER_STATWATCHER
-  store this (Ptr.code 2922)
+  store this (Ptr.code 2961)
   store (this +ₚ at_node_StatWatcher_use_bigint) use_bigint'
   node.BaseObjectPtrImpl_BindingData_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_node_StatWatcher_binding_data) binding_data'
   let t3 : Ptr ← node.BaseObject.env this -- :76
   let t4 : Ptr ← node.Environment.event_loop t3
   let t5 : Int32 ← uv_fs_poll_init t4 (this +ₚ at_node_StatWatcher_watcher)
   if (!((0 : Int32) == t5)) then
-    let t6 : Bool ← load Bool (Ptr.to 18468 0)
+    let t6 : Bool ← load Bool (Ptr.to 18634 0)
     if !t6 then
-      store ((Ptr.to 18465 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18466 0)
-      store ((Ptr.to 18465 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18467 0)
-      store ((Ptr.to 18465 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18469 0)
-      store (Ptr.to 18468 0) true
-    node.Assert outside through (Ptr.to 18465 0)
+      store ((Ptr.to 18631 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18632 0)
+      store ((Ptr.to 18631 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18633 0)
+      store ((Ptr.to 18631 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18635 0)
+      store (Ptr.to 18634 0) true
+    node.Assert outside through (Ptr.to 18631 0)
     stop (.check "line 76")
 
 /-- `node::StatWatcher::New`, src/node_stat_watcher.cc:99 -/
 def node.StatWatcher.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :100
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 18463 0)
+    let t2 : Bool ← load Bool (Ptr.to 18629 0)
     if !t2 then
-      store ((Ptr.to 18461 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18462 0)
-      store ((Ptr.to 18461 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 18461 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18464 0)
-      store (Ptr.to 18463 0) true
-    node.Assert outside through (Ptr.to 18461 0)
+      store ((Ptr.to 18627 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18628 0)
+      store ((Ptr.to 18627 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2110 0)
+      store ((Ptr.to 18627 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18630 0)
+      store (Ptr.to 18629 0) true
+    node.Assert outside through (Ptr.to 18627 0)
     stop (.check "line 100")
   let t3 : Ptr ← node.Realm.GetBindingData_70 outside through args -- :101
   let mut binding_data : Ptr := t3

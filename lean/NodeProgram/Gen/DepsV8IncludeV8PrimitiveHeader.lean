@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::String::ValueView::data16`, deps/v8/include/v8-primitive.h:662 -/
 def String.ValueView.data16 (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr ((this +ₚ 8) +ₚ at_String_ValueView_data16) -- :666
@@ -55,12 +57,12 @@ def v8.String.kMaxLength_2 : M Int32 := do
 
 /-- `v8::String::ExternalStringResourceBase::ExternalStringResourceBase`, deps/v8/include/v8-primitive.h:297 -/
 def String.ExternalStringResourceBase.ExternalStringResourceBase_297 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2844)
+  store this (Ptr.code 2883)
 
 /-- `v8::String::ExternalStringResource::ExternalStringResource`, deps/v8/include/v8-primitive.h:374 -/
 def String.ExternalStringResource.ExternalStringResource_374 (this : Ptr) : M Unit := do
   String.ExternalStringResourceBase.ExternalStringResourceBase_297 this
-  store this (Ptr.code 3021)
+  store this (Ptr.code 3060)
   store (this +ₚ at_String_ExternalStringResource_cached_data) Ptr.null
 
 /-- `v8::String::kMaxLength`, deps/v8/include/v8-primitive.h:126 -/
@@ -81,7 +83,7 @@ def v8.String.kMaxLength_6 : M Int32 := do
 /-- `v8::String::ExternalOneByteStringResource::ExternalOneByteStringResource`, deps/v8/include/v8-primitive.h:427 -/
 def String.ExternalOneByteStringResource.ExternalOneByteStringResource_427 (this : Ptr) : M Unit := do
   String.ExternalStringResourceBase.ExternalStringResourceBase_297 this
-  store this (Ptr.code 2843)
+  store this (Ptr.code 2882)
   store (this +ₚ at_String_ExternalOneByteStringResource_cached_data) Ptr.null
 
 /-- `v8::String::kMaxLength`, deps/v8/include/v8-primitive.h:126 -/
@@ -517,11 +519,11 @@ def v8.String.kMaxLength_3 : M Int32 := do
 
 /-- `v8::String::ExternalStringResourceBase::~ExternalStringResourceBase`, deps/v8/include/v8-primitive.h:245 -/
 def String.ExternalStringResourceBase.end_ExternalStringResourceBase (this : Ptr) : M Unit := do
-  store this (Ptr.code 2844)
+  store this (Ptr.code 2883)
 
 /-- `v8::String::ExternalOneByteStringResource::~ExternalOneByteStringResource`, deps/v8/include/v8-primitive.h:399 -/
 def String.ExternalOneByteStringResource.end_ExternalOneByteStringResource (this : Ptr) : M Unit := do
-  store this (Ptr.code 2843)
+  store this (Ptr.code 2882)
   String.ExternalStringResourceBase.end_ExternalStringResourceBase this -- :399
 
 /-- `v8::String::ExternalStringResourceBase::Unlock`, deps/v8/include/v8-primitive.h:323 -/
@@ -624,7 +626,7 @@ def v8.Number.New_810 (outside : Outside) (result : Ptr) (isolate : Ptr) (value 
 
 /-- `v8::String::ExternalStringResource::~ExternalStringResource`, deps/v8/include/v8-primitive.h:344 -/
 def String.ExternalStringResource.end_ExternalStringResource (this : Ptr) : M Unit := do
-  store this (Ptr.code 3021)
+  store this (Ptr.code 3060)
   String.ExternalStringResourceBase.end_ExternalStringResourceBase this -- :344
 
 /-- `v8::String::ExternalStringResourceBase::kDefaultMemoryEstimate`, deps/v8/include/v8-primitive.h:273 -/

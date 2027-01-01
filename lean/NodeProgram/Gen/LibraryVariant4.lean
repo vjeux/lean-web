@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::visit`, variant:1563 -/
 def std.visit (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.VariantOf.visitInto (indexAt := 32) (visits := [(fun f a => Std.called result f a), (fun f a => Std.called_2 result f a)]) result a0 a1
@@ -39,10 +41,10 @@ def std.variant_BignumPointer_int.variant_1185 (through : Through) (this : Ptr) 
 
 /-- `std::visit`, variant:1563 -/
 def std.visit_6 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.VariantOf.visitInto (indexAt := 32) (visits := [(fun f a => Std.called_188 result f a), (fun f a => Std.called_189 result f a)]) result a0 a1
+  Std.VariantOf.visitInto (indexAt := 32) (visits := [(fun f a => Std.called_196 result f a), (fun f a => Std.called_197 result f a)]) result a0 a1
 
 /-- `std::variant::variant`, variant:1181 -/
 def std.variant.variant_1181_2 (this : Ptr) : M Unit := do
-  Std.VariantOf.empty (Types := [element_std_basic_string_view_char_char_traits_23, element_ada_url_pattern_init]) (indexAt := 360) this
+  Std.VariantOf.empty (Types := [element_std_basic_string_view_char_char_traits_24, element_ada_url_pattern_init]) (indexAt := 360) this
 
 end NodeProgram.Gen

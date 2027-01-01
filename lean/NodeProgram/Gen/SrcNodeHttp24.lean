@@ -7,7 +7,8 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcNodeHttp22
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -17,6 +18,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::http2::Http2SessionPerformanceEntryTraits::GetDetails`, src/node_http2.cc:732 :753 -/
 def http2.Http2SessionPerformanceEntryTraits.GetDetails.from_753 (outside : Outside) (through : Through) (result : Ptr) (entry : Ptr) (env' : Ptr) (obj : Ptr) : M Unit := do
@@ -72,7 +75,7 @@ def http2.Http2SessionPerformanceEntryTraits.GetDetails.from_753 (outside : Outs
   let t88 : Ptr ← alloc size_of_v8_Local_String
   let t89 : Ptr ← node.Environment.isolate env'
   let t90 : UInt32 ← load UInt32 ((entry +ₚ at_performance_PerformanceEntry_details) +ₚ at_Http2Session_Statistics_session_type)
-  node.FIXED_ONE_BYTE_STRING_2 outside through t88 t89 (if ((cast Int32 t90) == (cast Int32 node.http2.NGHTTP2_SESSION_SERVER)) then (Ptr.to 14568 0) else (Ptr.to 15218 0))
+  node.FIXED_ONE_BYTE_STRING_2 outside through t88 t89 (if ((cast Int32 t90) == (cast Int32 node.http2.NGHTTP2_SESSION_SERVER)) then (Ptr.to 14734 0) else (Ptr.to 15384 0))
   v8.Local_Value.Local_380_3 t87 t88
   outside.v8.v8_Object_Set t82 t83 t84 t85 t87
   let t92 : Bool ← v8.Maybe_bool.IsJust t82
@@ -372,9 +375,9 @@ def http2.Http2Session.RefreshSettings (outside : Outside) (through : Through) (
   if (t5 == Ptr.null) then
     return ()
   let t6 : Ptr ← load Ptr session -- :3104
-  http2.Http2Settings.Update through t6 (Ptr.code 1177) false
+  http2.Http2Settings.Update through t6 (Ptr.code 1210) false
   let t7 : Ptr ← load Ptr session -- :3105
-  node.Debug_3 outside through t7 (Ptr.to 15384 0)
+  node.Debug_3 outside through t7 (Ptr.to 15550 0)
 
 /-- `node::http2::Http2Session::RefreshSettings`, src/node_http2.cc:3101 -/
 def http2.Http2Session.RefreshSettings_2 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -390,8 +393,8 @@ def http2.Http2Session.RefreshSettings_2 (outside : Outside) (through : Through)
   if (t5 == Ptr.null) then
     return ()
   let t6 : Ptr ← load Ptr session -- :3104
-  http2.Http2Settings.Update through t6 (Ptr.code 1178) true
+  http2.Http2Settings.Update through t6 (Ptr.code 1211) true
   let t7 : Ptr ← load Ptr session -- :3105
-  node.Debug_3 outside through t7 (Ptr.to 15384 0)
+  node.Debug_3 outside through t7 (Ptr.to 15550 0)
 
 end NodeProgram.Gen

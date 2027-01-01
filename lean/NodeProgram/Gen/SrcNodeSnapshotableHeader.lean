@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::InternalFieldInfoBase::Delete`, src/node_snapshotable.h:68 -/
 def node.InternalFieldInfoBase.Delete (this : Ptr) : M Unit := do
   free this -- :68
@@ -209,7 +211,7 @@ def node.InternalFieldInfoBase.Copy_7 (this : Ptr) : M Ptr := do
 
 /-- `node::mksnapshot::BindingData::MemoryInfoName`, src/node_snapshotable.h:169 -/
 def mksnapshot.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7583 0) -- :169
+  return (Ptr.to 7587 0) -- :169
 
 /-- `node::mksnapshot::BindingData::SelfSize`, src/node_snapshotable.h:168 -/
 def mksnapshot.BindingData.SelfSize (this : Ptr) : M UInt64 := do

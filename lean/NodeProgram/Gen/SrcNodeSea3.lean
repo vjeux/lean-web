@@ -17,9 +17,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `_register_sea`, src/node_sea.cc:1090 -/
 def register_sea : M Unit := do
-  node.node_module_register (Ptr.to 17626 0) -- :1090
+  node.node_module_register (Ptr.to 17792 0) -- :1090
 
 /-- `node::sea::FixupArgsForSEA`, src/node_sea.cc:306 :327 -/
 def node.sea.FixupArgsForSEA.part_327 (result : Ptr) (at_argc : Ptr) (at_argv : Ptr) (errors'2 : Ptr) (i₀ : Int32) : M (Option Unit × Int32) := do
@@ -32,8 +34,8 @@ def node.sea.FixupArgsForSEA.part_327 (result : Ptr) (at_argc : Ptr) (at_argv : 
   std.basic_string_char_char_traits_allocator.basic_string_1082 node_options t15
   let t16 : Ptr ← alloc size_of_std_vector_string_allocator -- :328
   node.ParseNodeOptionsEnvVar t16 node_options errors'2
-  let t17 : Ptr ← std.vector_string_allocator.operatorIs_298_103 (Ptr.to 17636 0) t16
-  std.vector_string_allocator.end_vector_104 t16
+  let t17 : Ptr ← std.vector_string_allocator.operatorIs_298_105 (Ptr.to 17802 0) t16
+  std.vector_string_allocator.end_vector_106 t16
   let t18 : Bool ← std.vector_double_allocator.empty errors'2 -- :329
   if (!t18) then
     std.tuple.tuple_623 result at_argc at_argv -- :330
@@ -64,7 +66,7 @@ def node.sea.FixupArgsForSEA.loop_325 (result : Ptr) (at_argc : Ptr) (at_argv : 
     let t8 : Ptr ← load Ptr at_argv -- :326
     let t9 : Ptr ← forward t8 (toInt i) 8
     let t10 : Ptr ← load Ptr t9
-    let t11 : Int32 ← Library.strncmp t10 (Ptr.to 17638 0) (cast UInt64 (15 : Int32))
+    let t11 : Int32 ← Library.strncmp t10 (Ptr.to 17804 0) (cast UInt64 (15 : Int32))
     if (t11 == (0 : Int32)) then
       let part_327 : (Option Unit × Int32) ← node.sea.FixupArgsForSEA.part_327 result at_argc at_argv errors'2 i -- :327
       i := part_327.2
@@ -88,23 +90,23 @@ def node.sea.FixupArgsForSEA.part_325 (result : Ptr) (at_argc : Ptr) (at_argv : 
 
 /-- `node::sea::FixupArgsForSEA`, src/node_sea.cc:306 :312 -/
 def node.sea.FixupArgsForSEA.part_312 (result : Ptr) (at_argc : Ptr) (at_argv : Ptr) (errors'2 : Ptr) : M (Option Unit) := do
-  let t2 : Bool ← load Bool (Ptr.to 17633 0) -- :312
+  let t2 : Bool ← load Bool (Ptr.to 17799 0) -- :312
   if !t2 then
-    std.vector.vector_133_9 (Ptr.to 17632 0)
-    store (Ptr.to 17633 0) true
-  let t3 : Bool ← load Bool (Ptr.to 17635 0) -- :313
+    std.vector.vector_133_9 (Ptr.to 17798 0)
+    store (Ptr.to 17799 0) true
+  let t3 : Bool ← load Bool (Ptr.to 17801 0) -- :313
   if !t3 then
-    std.vector_string_allocator.vector_133_104 (Ptr.to 17634 0)
-    store (Ptr.to 17635 0) true
-  let t4 : Bool ← load Bool (Ptr.to 17637 0) -- :314
+    std.vector_string_allocator.vector_133_106 (Ptr.to 17800 0)
+    store (Ptr.to 17801 0) true
+  let t4 : Bool ← load Bool (Ptr.to 17803 0) -- :314
   if !t4 then
-    std.vector_string_allocator.vector_133_104 (Ptr.to 17636 0)
-    store (Ptr.to 17637 0) true
+    std.vector_string_allocator.vector_133_106 (Ptr.to 17802 0)
+    store (Ptr.to 17803 0) true
   let t5 : Ptr ← refused.node_sea_FindSingleExecutableResource -- :316
   let sea_resource : Ptr := t5
-  std.vector.clear_4 (Ptr.to 17632 0) -- :318
-  std.vector_string_allocator.clear_4 (Ptr.to 17634 0) -- :319
-  std.vector_string_allocator.clear_4 (Ptr.to 17636 0) -- :320
+  std.vector.clear_4 (Ptr.to 17798 0) -- :318
+  std.vector_string_allocator.clear_4 (Ptr.to 17800 0) -- :319
+  std.vector_string_allocator.clear_4 (Ptr.to 17802 0) -- :320
   let t6 : UInt8 ← load UInt8 (sea_resource +ₚ at_sea_SeaResource_exec_argv_extension) -- :323
   if (t6 == sea.SeaExecArgvExtension.kCli) then
     let part_325 : (Option Unit) ← node.sea.FixupArgsForSEA.part_325 result at_argc at_argv errors'2 -- :325

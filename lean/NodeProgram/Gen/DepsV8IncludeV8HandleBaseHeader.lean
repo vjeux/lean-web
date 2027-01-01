@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::api_internal::StackAllocated::StackAllocated`, deps/v8/include/v8-handle-base.h:13 -/
 def api_internal.StackAllocated_0.StackAllocated_13 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   pure ()

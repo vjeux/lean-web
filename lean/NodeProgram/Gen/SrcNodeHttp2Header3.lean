@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::http2::Http2Stream::ClearHeaders`, src/node_http2.h:457 -/
 def http2.Http2Stream.ClearHeaders (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   std.vector_NgHeader_allocator.clear outside through (this +ₚ at_http2_Http2Stream_current_headers) -- :458

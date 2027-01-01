@@ -32,6 +32,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Initialize`, src/crypto/crypto_chacha20_poly1305.cc:331 -/
 def node.crypto.Initialize_3 (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -158,13 +160,13 @@ def crypto.ChaCha20Poly1305CipherTraits.DoCipher.from_263 (outside : Outside) (t
   let t55 : Int32 ← load Int32 out_len -- :303
   let t56 : Int32 ← load Int32 buf_len
   if (!(decide (t55 ≤ t56))) then
-    let t57 : Bool ← load Bool (Ptr.to 3321 0)
+    let t57 : Bool ← load Bool (Ptr.to 3325 0)
     if !t57 then
-      store ((Ptr.to 3319 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3320 0)
-      store ((Ptr.to 3319 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2984 0)
-      store ((Ptr.to 3319 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3315 0)
-      store (Ptr.to 3321 0) true
-    node.Assert outside through (Ptr.to 3319 0)
+      store ((Ptr.to 3323 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3324 0)
+      store ((Ptr.to 3323 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2988 0)
+      store ((Ptr.to 3323 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3319 0)
+      store (Ptr.to 3325 0) true
+    node.Assert outside through (Ptr.to 3323 0)
     stop (.check "line 303")
   let from_304 : Int32 ← crypto.ChaCha20Poly1305CipherTraits.DoCipher.from_304 outside through out' ctx encrypt total block_size out_len buf ptr -- :304
   return from_304
@@ -176,13 +178,13 @@ def crypto.ChaCha20Poly1305CipherTraits.DoCipher (outside : Outside) (through : 
   let mut out' : Ptr := out
   let t1 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through key_data -- :142
   if (!((cast Int32 t1) == (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t2 : Bool ← load Bool (Ptr.to 3314 0)
+    let t2 : Bool ← load Bool (Ptr.to 3318 0)
     if !t2 then
-      store ((Ptr.to 3312 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3313 0)
-      store ((Ptr.to 3312 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2976 0)
-      store ((Ptr.to 3312 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3315 0)
-      store (Ptr.to 3314 0) true
-    node.Assert outside through (Ptr.to 3312 0)
+      store ((Ptr.to 3316 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3317 0)
+      store ((Ptr.to 3316 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2980 0)
+      store ((Ptr.to 3316 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3319 0)
+      store (Ptr.to 3318 0) true
+    node.Assert outside through (Ptr.to 3316 0)
     stop (.check "line 142")
   let t3 : UInt64 ← crypto.KeyObjectData.GetSymmetricKeySize outside through key_data -- :145
   let t4 : UInt64 ← node.crypto.kChaCha20Poly1305KeySize
@@ -247,13 +249,13 @@ def crypto.ChaCha20Poly1305CipherTraits.DoCipher (outside : Outside) (through : 
   else if t22 == (0 : Int32) then
     pure ()
   else
-    let t30 : Bool ← load Bool (Ptr.to 3318 0) -- :260
+    let t30 : Bool ← load Bool (Ptr.to 3322 0) -- :260
     if !t30 then
-      store ((Ptr.to 3316 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3317 0)
-      store ((Ptr.to 3316 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 3316 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3315 0)
-      store (Ptr.to 3318 0) true
-    node.Assert outside through (Ptr.to 3316 0)
+      store ((Ptr.to 3320 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3321 0)
+      store ((Ptr.to 3320 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 3320 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3319 0)
+      store (Ptr.to 3322 0) true
+    node.Assert outside through (Ptr.to 3320 0)
     stop (.check "line 260")
   let from_263 : Int32 ← crypto.ChaCha20Poly1305CipherTraits.DoCipher.from_263 outside through params in_ out' ctx encrypt tag_len data_len -- :263
   return from_263
@@ -267,7 +269,7 @@ def crypto.unnamed.ValidateAdditionalData_2.part_65 (outside : Outside) (through
   let t4 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 additional_data -- :66
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :67
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 3322 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 3326 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env' t5
     return some false -- :68
   let t6 : Bool ← node.crypto.IsCryptoJobAsync mode' -- :71
@@ -309,7 +311,7 @@ def crypto.unnamed.ValidateIV_2 (outside : Outside) (through : Through) (env : P
   let t2 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 iv -- :41
   if (!t2) then
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :42
-    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 3323 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 3327 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env' t3
     return false -- :43
   let t4 : UInt64 ← crypto.ArrayBufferOrViewContents_unsigned_char.size iv -- :46
@@ -365,7 +367,7 @@ def crypto.ChaCha20Poly1305CipherTraits.AdditionalConfig (outside : Outside) (th
 /-- `node::crypto::ChaCha20Poly1305CipherConfig::MemoryInfo`, src/crypto/crypto_chacha20_poly1305.cc:95 -/
 def crypto.ChaCha20Poly1305CipherConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_iv) (Ptr.to 2959 0) -- :96
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_additional_data) (Ptr.to 2960 0) -- :97
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_iv) (Ptr.to 2963 0) -- :96
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_additional_data) (Ptr.to 2964 0) -- :97
 
 end NodeProgram.Gen

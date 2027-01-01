@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ParseEncoding`, src/api/encoding.cc:125 -/
 def node.ParseEncoding (outside : Outside) (through : Through) (isolate : Ptr) (encoding_v : Ptr) (default_encoding : UInt32) : M UInt32 := do
   let mut isolate' : Ptr := isolate

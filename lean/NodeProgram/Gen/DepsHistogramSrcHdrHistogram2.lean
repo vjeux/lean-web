@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `counts_inc_normalised`, deps/histogram/src/hdr_histogram.c:91 -/
 def counts_inc_normalised (h : Ptr) (index : Int32) (value : Int64) : M Unit := do
   let mut h' : Ptr := h

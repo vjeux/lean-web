@@ -11,13 +11,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::i18n::Converter::~Converter`, src/node_i18n.h:61 -/
 def i18n.Converter.end_Converter (outside : Outside) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_167 outside (this +ₚ at_i18n_Converter_conv) -- :61
+  std.unique_ptr.end_unique_ptr_170 outside (this +ₚ at_i18n_Converter_conv) -- :61
 
 /-- `node::i18n::ConverterObject::~ConverterObject`, src/node_i18n.h:77 -/
 def i18n.ConverterObject.end_ConverterObject (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2849)
+  store this (Ptr.code 2888)
   i18n.Converter.end_Converter outside (this +ₚ 48) -- :77
   node.BaseObject.end_BaseObject outside through this
 

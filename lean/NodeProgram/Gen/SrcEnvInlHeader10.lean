@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Environment::SetImmediate`, src/env-inl.h:590 -/
 def node.Environment.SetImmediate_46 (through : Through) (this : Ptr) (cb : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags

@@ -9,6 +9,8 @@ element, the last one, how many there are, the list of their places, and for how
 first part. `Compare` is `a < b` of two keys.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Sorted
 
 open Chain ListOf

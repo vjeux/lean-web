@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Environment::RequestInterrupt`, src/env-inl.h:614 -/
 def node.Environment.RequestInterrupt_3 (outside : Outside) (through : Through) (this : Ptr) (cb : Ptr) : M Unit := do
   let callback : Ptr ← alloc size_of_std_unique_ptr_Callback_default_delete -- :615

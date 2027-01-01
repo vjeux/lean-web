@@ -33,12 +33,14 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::SecureContext::GetConstructorTemplate`, src/crypto/crypto_context.cc:1322 :1377 -/
 def crypto.SecureContext.GetConstructorTemplate.from_1377 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (isolate : Ptr) : M Unit := do
   let t84 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1377
   let t85 : Ptr ← alloc size_of_v8_Local_Name
   let t86 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t86 isolate (Ptr.to 3885 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t86 isolate (Ptr.to 3889 0)
   v8.Local_Name.Local_380 t85 t86
   let t87 : Ptr ← alloc size_of_v8_Local_Data
   let t88 : Ptr ← alloc size_of_v8_Local_Integer
@@ -49,7 +51,7 @@ def crypto.SecureContext.GetConstructorTemplate.from_1377 (outside : Outside) (t
   let t90 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1378
   let t91 : Ptr ← alloc size_of_v8_Local_Name
   let t92 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_19 outside through t92 isolate (Ptr.to 3886 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t92 isolate (Ptr.to 3890 0)
   v8.Local_Name.Local_380 t91 t92
   let t93 : Ptr ← alloc size_of_v8_Local_Data
   let t94 : Ptr ← alloc size_of_v8_Local_Integer
@@ -60,7 +62,7 @@ def crypto.SecureContext.GetConstructorTemplate.from_1377 (outside : Outside) (t
   let t96 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1379
   let t97 : Ptr ← alloc size_of_v8_Local_Name
   let t98 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t98 isolate (Ptr.to 3887 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t98 isolate (Ptr.to 3891 0)
   v8.Local_Name.Local_380 t97 t98
   let t99 : Ptr ← alloc size_of_v8_Local_Data
   let t100 : Ptr ← alloc size_of_v8_Local_Integer
@@ -83,7 +85,7 @@ def crypto.SecureContext.GetConstructorTemplate.from_1377 (outside : Outside) (t
   let t107 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t105
   let t108 : Ptr ← alloc size_of_v8_Local_Name
   let t109 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t109 isolate (Ptr.to 3888 0)
+  node.FIXED_ONE_BYTE_STRING outside through t109 isolate (Ptr.to 3892 0)
   v8.Local_Name.Local_380 t108 t109
   let t110 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t110 ctx_getter_templ
@@ -101,52 +103,52 @@ def crypto.SecureContext.GetConstructorTemplate.from_1355 (outside : Outside) (t
   let t54 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1355
   v8.Local_FunctionTemplate.Local_360 t54 result
   let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 3874 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 3878 0)
   node.SetProtoMethod outside isolate t54 t55 (Ptr.code 264)
   let t56 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1356
   v8.Local_FunctionTemplate.Local_360 t56 result
   let t57 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 3875 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 3879 0)
   node.SetProtoMethod outside isolate t56 t57 (Ptr.code 265)
   let t58 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1357
   v8.Local_FunctionTemplate.Local_360 t58 result
   let t59 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t59 (Ptr.to 3876 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t59 (Ptr.to 3880 0)
   node.SetProtoMethod outside isolate t58 t59 (Ptr.code 266)
   let t60 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1358
   v8.Local_FunctionTemplate.Local_360 t60 result
   let t61 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t61 (Ptr.to 3877 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t61 (Ptr.to 3881 0)
   node.SetProtoMethod outside isolate t60 t61 (Ptr.code 267)
   let t62 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1361
   v8.Local_FunctionTemplate.Local_360 t62 result
   let t63 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 3878 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 3882 0)
   node.SetProtoMethodNoSideEffect outside isolate t62 t63 (Ptr.code 268)
   let t64 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1362
   v8.Local_FunctionTemplate.Local_360 t64 result
   let t65 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 3879 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 3883 0)
   node.SetProtoMethodNoSideEffect outside isolate t64 t65 (Ptr.code 269)
   let t66 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1364
   v8.Local_FunctionTemplate.Local_360 t66 result
   let t67 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 3880 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 3884 0)
   node.SetProtoMethodNoSideEffect outside isolate t66 t67 (Ptr.code 270)
   let t68 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1368
   v8.Local_FunctionTemplate.Local_360 t68 result
   let t69 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 3881 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 3885 0)
   node.SetProtoMethod outside isolate t68 t69 (Ptr.code 271)
   let t70 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1369
   v8.Local_FunctionTemplate.Local_360 t70 result
   let t71 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t71 (Ptr.to 3882 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t71 (Ptr.to 3886 0)
   node.SetProtoMethod outside isolate t70 t71 (Ptr.code 272)
   let t72 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1375
   let t73 : Ptr ← alloc size_of_v8_Local_Name
   let t74 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_25 outside through t74 isolate (Ptr.to 3883 0)
+  node.FIXED_ONE_BYTE_STRING_25 outside through t74 isolate (Ptr.to 3887 0)
   v8.Local_Name.Local_380 t73 t74
   let t75 : Ptr ← alloc size_of_v8_Local_Data
   let t76 : Ptr ← alloc size_of_v8_Local_Integer
@@ -157,7 +159,7 @@ def crypto.SecureContext.GetConstructorTemplate.from_1355 (outside : Outside) (t
   let t78 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1376
   let t79 : Ptr ← alloc size_of_v8_Local_Name
   let t80 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_19 outside through t80 isolate (Ptr.to 3884 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t80 isolate (Ptr.to 3888 0)
   v8.Local_Name.Local_380 t79 t80
   let t81 : Ptr ← alloc size_of_v8_Local_Data
   let t82 : Ptr ← alloc size_of_v8_Local_Integer
@@ -173,62 +175,62 @@ def crypto.SecureContext.GetConstructorTemplate.from_1342 (outside : Outside) (t
   let t30 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1342
   v8.Local_FunctionTemplate.Local_360 t30 result
   let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 3862 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 3866 0)
   node.SetProtoMethod outside isolate t30 t31 (Ptr.code 252)
   let t32 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1343
   v8.Local_FunctionTemplate.Local_360 t32 result
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 3863 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 3867 0)
   node.SetProtoMethod outside isolate t32 t33 (Ptr.code 253)
   let t34 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1344
   v8.Local_FunctionTemplate.Local_360 t34 result
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 3864 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 3868 0)
   node.SetProtoMethod outside isolate t34 t35 (Ptr.code 254)
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1345
   v8.Local_FunctionTemplate.Local_360 t36 result
   let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 3865 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 3869 0)
   node.SetProtoMethod outside isolate t36 t37 (Ptr.code 255)
   let t38 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1346
   v8.Local_FunctionTemplate.Local_360 t38 result
   let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 3866 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 3870 0)
   node.SetProtoMethod outside isolate t38 t39 (Ptr.code 256)
   let t40 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1347
   v8.Local_FunctionTemplate.Local_360 t40 result
   let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 3867 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 3871 0)
   node.SetProtoMethod outside isolate t40 t41 (Ptr.code 257)
   let t42 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1348
   v8.Local_FunctionTemplate.Local_360 t42 result
   let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 3868 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 3872 0)
   node.SetProtoMethod outside isolate t42 t43 (Ptr.code 258)
   let t44 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1349
   v8.Local_FunctionTemplate.Local_360 t44 result
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 3869 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 3873 0)
   node.SetProtoMethod outside isolate t44 t45 (Ptr.code 259)
   let t46 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1350
   v8.Local_FunctionTemplate.Local_360 t46 result
   let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 3870 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 3874 0)
   node.SetProtoMethod outside isolate t46 t47 (Ptr.code 260)
   let t48 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1351
   v8.Local_FunctionTemplate.Local_360 t48 result
   let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 3871 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 3875 0)
   node.SetProtoMethod outside isolate t48 t49 (Ptr.code 261)
   let t50 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1352
   v8.Local_FunctionTemplate.Local_360 t50 result
   let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 3872 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 3876 0)
   node.SetProtoMethod outside isolate t50 t51 (Ptr.code 262)
   let t52 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1353
   v8.Local_FunctionTemplate.Local_360 t52 result
   let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 3873 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 3877 0)
   node.SetProtoMethod outside isolate t52 t53 (Ptr.code 263)
   crypto.SecureContext.GetConstructorTemplate.from_1355 outside through result env' isolate -- :1355
   return ()
@@ -251,52 +253,52 @@ def crypto.SecureContext.GetConstructorTemplate.part_1326 (outside : Outside) (t
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1330
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Ptr ← node.Environment.isolate env'
-  node.FIXED_ONE_BYTE_STRING_18 outside through t10 t11 (Ptr.to 3845 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t10 t11 (Ptr.to 3849 0)
   outside.v8.v8_FunctionTemplate_SetClassName t9 t10
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1332
   v8.Local_FunctionTemplate.Local_360 t12 result
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 1315 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 1319 0)
   node.SetProtoMethod outside isolate t12 t13 (Ptr.code 243)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1333
   v8.Local_FunctionTemplate.Local_360 t14 result
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 3854 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 3858 0)
   node.SetProtoMethod outside isolate t14 t15 (Ptr.code 244)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1334
   v8.Local_FunctionTemplate.Local_360 t16 result
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3855 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3859 0)
   node.SetProtoMethod outside isolate t16 t17 (Ptr.code 245)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1335
   v8.Local_FunctionTemplate.Local_360 t18 result
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 3856 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 3860 0)
   node.SetProtoMethod outside isolate t18 t19 (Ptr.code 246)
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1336
   v8.Local_FunctionTemplate.Local_360 t20 result
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 3857 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 3861 0)
   node.SetProtoMethod outside isolate t20 t21 (Ptr.code 247)
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1337
   v8.Local_FunctionTemplate.Local_360 t22 result
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3858 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3862 0)
   node.SetProtoMethod outside isolate t22 t23 (Ptr.code 250)
   let t24 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1339
   v8.Local_FunctionTemplate.Local_360 t24 result
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 3859 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 3863 0)
   node.SetProtoMethod outside isolate t24 t25 (Ptr.code 248)
   let t26 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1340
   v8.Local_FunctionTemplate.Local_360 t26 result
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 3860 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 3864 0)
   node.SetProtoMethod outside isolate t26 t27 (Ptr.code 249)
   let t28 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1341
   v8.Local_FunctionTemplate.Local_360 t28 result
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 3861 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 3865 0)
   node.SetProtoMethod outside isolate t28 t29 (Ptr.code 251)
   crypto.SecureContext.GetConstructorTemplate.from_1342 outside through result env' isolate -- :1342
   return ()
@@ -321,55 +323,55 @@ def crypto.SecureContext.Initialize (outside : Outside) (through : Through) (env
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   crypto.SecureContext.GetConstructorTemplate outside through t3 env'
-  node.SetConstructorFunction_4 outside t1 t2 (Ptr.to 3845 0) t3 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_4 outside t1 t2 (Ptr.to 3849 0) t3 node.SetConstructorFunctionFlag.NONE
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :1690
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 3846 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 3850 0)
   node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 274)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :1694
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3847 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3851 0)
   node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 275)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :1696
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 3848 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 3852 0)
   node.SetMethodNoSideEffect_2 outside t10 t11 t12 (Ptr.code 276)
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :1698
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 3849 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 3853 0)
   node.SetMethod_2 outside t13 t14 t15 (Ptr.code 277)
   let t16 : Ptr ← alloc size_of_v8_Local_Context -- :1699
   v8.Local_Context.Local_360 t16 context
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t17 target
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3850 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3854 0)
   node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 278)
   let t19 : Ptr ← alloc size_of_v8_Local_Context -- :1701
   v8.Local_Context.Local_360 t19 context
   let t20 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t20 target
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 3851 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 3855 0)
   node.SetMethod_2 outside t19 t20 t21 (Ptr.code 279)
   let t22 : Ptr ← alloc size_of_v8_Local_Context -- :1705
   v8.Local_Context.Local_360 t22 context
   let t23 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t23 target
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 3852 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 3856 0)
   node.SetMethodNoSideEffect_2 outside t22 t23 t24 (Ptr.code 280)
 
 /-- `node::crypto::(anonymous namespace)::CheckSPKI`, src/crypto/crypto_context.cc:1471 -/
@@ -393,7 +395,7 @@ def crypto.unnamed.CheckSPKI (outside : Outside) (cert : Ptr) : M Int32 := do
   let t6 : Int32 ← outside.openssl.EVP_Digest t3 (cast UInt64 spki_len) t4 digest_len t5 Ptr.null
   let mut ok : Int32 := t6
   let t7 : Ptr ← load Ptr spki -- :1484
-  outside.openssl.CRYPTO_free t7 (Ptr.to 3853 0) (1484 : Int32)
+  outside.openssl.CRYPTO_free t7 (Ptr.to 3857 0) (1484 : Int32)
   let mut t10 : Bool := (ok != (1 : Int32)) -- :1485
   if !t10 then
     let t8 : UInt32 ← load UInt32 digest_len
@@ -402,7 +404,7 @@ def crypto.unnamed.CheckSPKI (outside : Outside) (cert : Ptr) : M Int32 := do
   let t11 : Bool := t10
   if t11 then
     return unnamed.SpkiCheck.kError
-  let range2 : Ptr := (Ptr.to 3619 0) -- :1486
+  let range2 : Ptr := (Ptr.to 3623 0) -- :1486
   let mut begin2 : Ptr := range2
   let t12 : Ptr ← forward range2 (toInt (9 : Int64)) 32
   let mut end2 : Ptr := t12
@@ -523,12 +525,12 @@ def node.crypto.GetBundledRootCertificates.loop_1157 (outside : Outside) (env : 
   let mut i : UInt64 := i₀
   let mut back : Option Unit := none
   for _ in Rounds.mk do -- :1157
-    let t2 : UInt64 ← node.arraysize_8 (Ptr.to 3605 0)
+    let t2 : UInt64 ← node.arraysize_8 (Ptr.to 3609 0)
     if !(decide (i < t2)) then
       break
     let t3 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :1158
     let t4 : Ptr ← node.Environment.isolate env
-    let t5 : Ptr ← forward (Ptr.to 3605 0) (toInt i) 8
+    let t5 : Ptr ← forward (Ptr.to 3609 0) (toInt i) 8
     let t6 : Ptr ← load Ptr t5
     let t7 : Int32 ← negate (1 : Int32)
     outside.v8.v8_String_NewFromOneByte t3 t4 t6 v8.NewStringType.kNormal t7
@@ -554,7 +556,7 @@ def node.crypto.GetBundledRootCertificates.from_1155 (outside : Outside) (args :
   v8.FunctionCallbackInfo_Value.GetReturnValue t12 args
   let t13 : Ptr ← alloc size_of_v8_Local_Array
   let t14 : Ptr ← node.Environment.isolate env
-  let t15 : UInt64 ← node.arraysize_8 (Ptr.to 3605 0)
+  let t15 : UInt64 ← node.arraysize_8 (Ptr.to 3609 0)
   outside.v8.v8_Array_New_2 t13 t14 result' t15
   outside.v8.v8_ReturnValue_Set_5 t12 t13
   return ()
@@ -687,21 +689,21 @@ def node.crypto.GetBundledRootCertificates (outside : Outside) (args : Ptr) : M 
 /-- `node::crypto::StartLoadingCertificatesOffThread`, src/crypto/crypto_context.cc:978 :1003 -/
 def node.crypto.StartLoadingCertificatesOffThread.part_1003 (outside : Outside) (through : Through) : M Unit := do
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :1003
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 3615 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 3619 0)
   let t17 : UInt32 ← std.memory_order_seq_cst_11 -- :1005
-  let t18 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3611 0) t17
+  let t18 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3615 0) t17
   if (!t18) then
     let t19 : UInt32 ← std.memory_order_seq_cst_11 -- :1006
-    std.atomic_base_bool_0.store__57 (Ptr.to 3611 0) true t19
-    let t20 : Int32 ← uv_thread_create outside (Ptr.to 3617 0) (Ptr.code 282) Ptr.null -- :1007
+    std.atomic_base_bool_0.store__57 (Ptr.to 3615 0) true t19
+    let t20 : Int32 ← uv_thread_create outside (Ptr.to 3621 0) (Ptr.code 282) Ptr.null -- :1007
     let mut r : Int32 := t20
     let t21 : UInt32 ← std.memory_order_seq_cst_11 -- :1009
-    std.atomic_base_bool_0.store__57 (Ptr.to 3612 0) (r == (0 : Int32)) t21
+    std.atomic_base_bool_0.store__57 (Ptr.to 3616 0) (r == (0 : Int32)) t21
     if (r != (0 : Int32)) then -- :1010
       let t22 : Ptr ← outside.c.place_of_stderr -- :1011
       let t23 : Ptr ← load Ptr t22
       let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 3926 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 3930 0)
       let t25 : Ptr ← alloc 8
       let t26 : Ptr ← uv_strerror through r
       store t25 t26
@@ -712,27 +714,27 @@ def node.crypto.StartLoadingCertificatesOffThread.part_1003 (outside : Outside) 
 /-- `node::crypto::StartLoadingCertificatesOffThread`, src/crypto/crypto_context.cc:978 :1022 -/
 def node.crypto.StartLoadingCertificatesOffThread.part_1022 (outside : Outside) (through : Through) : M Unit := do
   let lock' : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :1023
-  MutexBase.ScopedLock.ScopedLock_297 outside lock' (Ptr.to 3616 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock' (Ptr.to 3620 0)
   let t35 : UInt32 ← std.memory_order_seq_cst_11 -- :1024
-  let t36 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3608 0) t35
+  let t36 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3612 0) t35
   let mut t39 : Bool := (!t36)
   if t39 then
     let t37 : UInt32 ← std.memory_order_seq_cst_11
-    let t38 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3613 0) t37
+    let t38 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 3617 0) t37
     t39 := (!t38)
   let t40 : Bool := t39
   if t40 then
     let t41 : UInt32 ← std.memory_order_seq_cst_11 -- :1026
-    std.atomic_base_bool_0.store__57 (Ptr.to 3613 0) true t41
-    let t42 : Int32 ← uv_thread_create outside (Ptr.to 3618 0) (Ptr.code 283) Ptr.null -- :1027
+    std.atomic_base_bool_0.store__57 (Ptr.to 3617 0) true t41
+    let t42 : Int32 ← uv_thread_create outside (Ptr.to 3622 0) (Ptr.code 283) Ptr.null -- :1027
     let mut r' : Int32 := t42
     let t43 : UInt32 ← std.memory_order_seq_cst_11 -- :1029
-    std.atomic_base_bool_0.store__57 (Ptr.to 3614 0) (r' == (0 : Int32)) t43
+    std.atomic_base_bool_0.store__57 (Ptr.to 3618 0) (r' == (0 : Int32)) t43
     if (r' != (0 : Int32)) then -- :1030
       let t44 : Ptr ← outside.c.place_of_stderr -- :1031
       let t45 : Ptr ← load Ptr t44
       let t46 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 3927 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 3931 0)
       let t47 : Ptr ← alloc 8
       let t48 : Ptr ← uv_strerror through r'
       store t47 t48

@@ -22,6 +22,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::RegisterExternalReferences`, src/crypto/crypto_aes.cc:628 -/
 def node.crypto.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -38,9 +40,9 @@ def node.crypto.Initialize.from_0 (outside : Outside) (target : Ptr) (constant_v
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'10
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'10 isolate'10 (Ptr.to 2938 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'10 isolate'10 (Ptr.to 2942 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
-  let t93 : Int32 ← load Int32 (Ptr.to 2937 0)
+  let t93 : Int32 ← load Int32 (Ptr.to 2941 0)
   outside.v8.v8_Number_New constant_value'10 isolate'10 (Double.ofWhole t93)
   let mut constant_attributes'10 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t94 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -62,9 +64,9 @@ def node.crypto.Initialize.from_0 (outside : Outside) (target : Ptr) (constant_v
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'11
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'11 isolate'11 (Ptr.to 2940 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'11 isolate'11 (Ptr.to 2944 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
-  let t102 : Int32 ← load Int32 (Ptr.to 2939 0)
+  let t102 : Int32 ← load Int32 (Ptr.to 2943 0)
   outside.v8.v8_Number_New constant_value'11 isolate'11 (Double.ofWhole t102)
   let mut constant_attributes'11 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t103 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -86,9 +88,9 @@ def node.crypto.Initialize.from_0 (outside : Outside) (target : Ptr) (constant_v
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'12
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'12 isolate'12 (Ptr.to 2942 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'12 isolate'12 (Ptr.to 2946 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
-  let t111 : Int32 ← load Int32 (Ptr.to 2941 0)
+  let t111 : Int32 ← load Int32 (Ptr.to 2945 0)
   outside.v8.v8_Number_New constant_value'12 isolate'12 (Double.ofWhole t111)
   let mut constant_attributes'12 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t112 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -110,9 +112,9 @@ def node.crypto.Initialize.from_0 (outside : Outside) (target : Ptr) (constant_v
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'13
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'13 isolate'13 (Ptr.to 2944 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'13 isolate'13 (Ptr.to 2948 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
-  let t120 : Int32 ← load Int32 (Ptr.to 2943 0)
+  let t120 : Int32 ← load Int32 (Ptr.to 2947 0)
   outside.v8.v8_Number_New constant_value'13 isolate'13 (Double.ofWhole t120)
   let mut constant_attributes'13 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t121 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -134,9 +136,9 @@ def node.crypto.Initialize.from_0 (outside : Outside) (target : Ptr) (constant_v
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'14
   let constant_name'14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'14 isolate'14 (Ptr.to 2946 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'14 isolate'14 (Ptr.to 2950 0) v8.NewStringType.kInternalized
   let constant_value'14 : Ptr ← alloc size_of_v8_Local_Number
-  let t129 : Int32 ← load Int32 (Ptr.to 2945 0)
+  let t129 : Int32 ← load Int32 (Ptr.to 2949 0)
   outside.v8.v8_Number_New constant_value'14 isolate'14 (Double.ofWhole t129)
   let mut constant_attributes'14 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t130 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -166,9 +168,9 @@ def node.crypto.Initialize.from_623 (outside : Outside) (target : Ptr) (constant
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'5 isolate'5 (Ptr.to 2928 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'5 isolate'5 (Ptr.to 2932 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
-  let t48 : Int32 ← load Int32 (Ptr.to 2927 0)
+  let t48 : Int32 ← load Int32 (Ptr.to 2931 0)
   outside.v8.v8_Number_New constant_value'5 isolate'5 (Double.ofWhole t48)
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t49 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -190,9 +192,9 @@ def node.crypto.Initialize.from_623 (outside : Outside) (target : Ptr) (constant
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'6 isolate'6 (Ptr.to 2930 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'6 isolate'6 (Ptr.to 2934 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
-  let t57 : Int32 ← load Int32 (Ptr.to 2929 0)
+  let t57 : Int32 ← load Int32 (Ptr.to 2933 0)
   outside.v8.v8_Number_New constant_value'6 isolate'6 (Double.ofWhole t57)
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t58 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -214,9 +216,9 @@ def node.crypto.Initialize.from_623 (outside : Outside) (target : Ptr) (constant
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'7
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'7 isolate'7 (Ptr.to 2932 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'7 isolate'7 (Ptr.to 2936 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
-  let t66 : Int32 ← load Int32 (Ptr.to 2931 0)
+  let t66 : Int32 ← load Int32 (Ptr.to 2935 0)
   outside.v8.v8_Number_New constant_value'7 isolate'7 (Double.ofWhole t66)
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t67 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -238,9 +240,9 @@ def node.crypto.Initialize.from_623 (outside : Outside) (target : Ptr) (constant
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'8
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'8 isolate'8 (Ptr.to 2934 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'8 isolate'8 (Ptr.to 2938 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
-  let t75 : Int32 ← load Int32 (Ptr.to 2933 0)
+  let t75 : Int32 ← load Int32 (Ptr.to 2937 0)
   outside.v8.v8_Number_New constant_value'8 isolate'8 (Double.ofWhole t75)
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t76 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -262,9 +264,9 @@ def node.crypto.Initialize.from_623 (outside : Outside) (target : Ptr) (constant
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'9
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'9 isolate'9 (Ptr.to 2936 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'9 isolate'9 (Ptr.to 2940 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
-  let t84 : Int32 ← load Int32 (Ptr.to 2935 0)
+  let t84 : Int32 ← load Int32 (Ptr.to 2939 0)
   outside.v8.v8_Number_New constant_value'9 isolate'9 (Double.ofWhole t84)
   let mut constant_attributes'9 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t85 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -330,13 +332,13 @@ def crypto.unnamed.AES_Cipher.part_89 (outside : Outside) (through : Through) (p
         ncrypto.CipherCtxPointer.end_CipherCtxPointer through ctx
         return (some t52, tag_len, data_len)
   else
-    let t53 : Bool ← load Bool (Ptr.to 2981 0) -- :123
+    let t53 : Bool ← load Bool (Ptr.to 2985 0) -- :123
     if !t53 then
-      store ((Ptr.to 2979 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2980 0)
-      store ((Ptr.to 2979 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-      store ((Ptr.to 2979 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2978 0)
-      store (Ptr.to 2981 0) true
-    node.Assert outside through (Ptr.to 2979 0)
+      store ((Ptr.to 2983 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2984 0)
+      store ((Ptr.to 2983 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+      store ((Ptr.to 2983 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2982 0)
+      store (Ptr.to 2985 0) true
+    node.Assert outside through (Ptr.to 2983 0)
     stop (.check "line 123")
   return (none, tag_len, data_len)
 
@@ -448,13 +450,13 @@ def crypto.unnamed.ValidateCounter (outside : Outside) (through : Through) (env 
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore value -- :448
   let t2 : Bool ← outside.v8.v8_Value_IsUint32 t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 2966 0)
+    let t3 : Bool ← load Bool (Ptr.to 2970 0)
     if !t3 then
-      store ((Ptr.to 2963 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2964 0)
-      store ((Ptr.to 2963 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2965 0)
-      store ((Ptr.to 2963 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2967 0)
-      store (Ptr.to 2966 0) true
-    node.Assert outside through (Ptr.to 2963 0)
+      store ((Ptr.to 2967 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2968 0)
+      store ((Ptr.to 2967 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2969 0)
+      store ((Ptr.to 2967 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2971 0)
+      store (Ptr.to 2970 0) true
+    node.Assert outside through (Ptr.to 2967 0)
     stop (.check "line 448")
   let t4 : Ptr ← alloc size_of_v8_Local_Uint32 -- :449
   v8.Local_Value.As_2 t4 value
@@ -480,7 +482,7 @@ def crypto.unnamed.ValidateCounter (outside : Outside) (through : Through) (env 
 
 /-- `node::crypto::kDefaultWrapIV`, src/crypto/crypto_aes.cc:36 -/
 def node.crypto.kDefaultWrapIV : M Ptr := do
-  return (Ptr.to 2961 0)
+  return (Ptr.to 2965 0)
 
 /-- `node::crypto::(anonymous namespace)::UseDefaultIV`, src/crypto/crypto_aes.cc:493 -/
 def crypto.unnamed.UseDefaultIV (outside : Outside) (params : Ptr) : M Unit := do
@@ -496,7 +498,7 @@ def crypto.unnamed.UseDefaultIV (outside : Outside) (params : Ptr) : M Unit := d
 /-- `node::crypto::AESCipherConfig::AESCipherConfig`, src/crypto/crypto_aes.cc:498 -/
 def crypto.AESCipherConfig.AESCipherConfig_498 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2522)
+  store this (Ptr.code 2555)
   let t1 : Int32 ← load Int32 (other +ₚ at_crypto_AESCipherConfig_variant)
   store (this +ₚ at_crypto_AESCipherConfig_variant) t1
   ncrypto.Cipher.Cipher_5618 outside through (this +ₚ at_crypto_AESCipherConfig_cipher) (other +ₚ at_crypto_AESCipherConfig_cipher)

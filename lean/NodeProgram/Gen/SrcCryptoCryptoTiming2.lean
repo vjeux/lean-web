@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Timing::FastTimingSafeEqual`, src/crypto/crypto_timing.cc:53 -/
 def crypto.Timing.FastTimingSafeEqual (outside : Outside) (through : Through) (receiver : Ptr) (a_obj : Ptr) (b_obj : Ptr) (options : Ptr) : M Bool := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :58
@@ -29,7 +31,7 @@ def crypto.Timing.FastTimingSafeEqual (outside : Outside) (through : Through) (r
   if (!t3) then
     let t4 : Ptr ← load Ptr (options +ₚ at_v8_FastApiCallbackOptions_isolate) -- :61
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 6202 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 6206 0)
     node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t4 t5
     let t6 : Bool := false -- :64
     outside.v8.v8_HandleScope_end_HandleScope scope
@@ -40,7 +42,7 @@ def crypto.Timing.FastTimingSafeEqual (outside : Outside) (through : Through) (r
   if (!t8) then
     let t9 : Ptr ← load Ptr (options +ₚ at_v8_FastApiCallbackOptions_isolate) -- :68
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6203 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 6207 0)
     node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t9 t10
     let t11 : Bool := false -- :71
     outside.v8.v8_HandleScope_end_HandleScope scope
@@ -78,7 +80,7 @@ def crypto.Timing.TimingSafeEqual (outside : Outside) (through : Through) (args 
   let t3 : Bool ← node.crypto.IsAnyBufferSource outside t2
   if (!t3) then
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :29
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 6202 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 6206 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t4
     return () -- :32
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :34
@@ -86,7 +88,7 @@ def crypto.Timing.TimingSafeEqual (outside : Outside) (through : Through) (args 
   let t6 : Bool ← node.crypto.IsAnyBufferSource outside t5
   if (!t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :35
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 6203 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 6207 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t7
     return () -- :38
   let buf1 : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_char -- :41

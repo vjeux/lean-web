@@ -41,6 +41,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::url::FileURLToPath`, src/node_url.cc:660 :746 -/
 def node.url.FileURLToPath.loop_746 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (pathname : Ptr) (first_percent₀ : UInt64) (i₀ : UInt64) : M (Option Unit × UInt64 × UInt64) := do
   let mut first_percent : UInt64 := first_percent₀
@@ -57,7 +59,7 @@ def node.url.FileURLToPath.loop_746 (outside : Outside) (through : Through) (res
       let t15 : UInt64 := (t14 + (1 : UInt64))
       i := t15
       continue
-    let t16 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :749
+    let t16 : UInt64 ← load UInt64 (Ptr.to 5677 0) -- :749
     if (first_percent == t16) then
       let t17 : UInt64 := i -- :750
       first_percent := t17
@@ -72,7 +74,7 @@ def node.url.FileURLToPath.loop_746 (outside : Outside) (through : Through) (res
     if t23 then
       let t24 : Ptr ← node.Environment.isolate env' -- :754
       let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 18628 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 18794 0)
       node.THROW_ERR_INVALID_FILE_URL_PATH outside through t24 t25
       let t26 : Ptr ← alloc size_of_std_nullopt_t -- :757
       std.nullopt_t.nullopt_t_274 t26 (Ptr.to 9 0)
@@ -103,9 +105,9 @@ def node.url.FileURLToPath (outside : Outside) (through : Through) (result : Ptr
   if (decide (t4 > (cast UInt64 (0 : Int32)))) then
     let t5 : Ptr ← node.Environment.isolate env' -- :738
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18627 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18793 0)
     let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t8 : Ptr ← (pure (Ptr.to 16005 0))
+    let t8 : Ptr ← (pure (Ptr.to 16171 0))
     std.basic_string_char_char_traits_allocator.basic_string_1022 t7 (t8 +ₚ at_node_Metadata_platform)
     node.THROW_ERR_INVALID_FILE_URL_HOST outside through t5 t6 t7
     std.basic_string_char_char_traits_allocator.end_basic_string t7
@@ -113,7 +115,7 @@ def node.url.FileURLToPath (outside : Outside) (through : Through) (result : Ptr
     std.nullopt_t.nullopt_t_274 t9 (Ptr.to 9 0)
     std.optional_string.optional_673_8 result t9
     return ()
-  let t10 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :745
+  let t10 : UInt64 ← load UInt64 (Ptr.to 5677 0) -- :745
   let mut first_percent : UInt64 := t10
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :746
   let loop_746 : (Option Unit × UInt64 × UInt64) ← node.url.FileURLToPath.loop_746 outside through result env' pathname first_percent i -- :746
@@ -146,15 +148,15 @@ def url.BindingData.RegisterExternalReferences.loop_609 (registry' : Ptr) (begin
 /-- `node::url::BindingData::RegisterExternalReferences`, src/node_url.cc:599 -/
 def url.BindingData.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1970) -- :601
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1971) -- :602
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1972) -- :603
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1973) -- :604
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1974) -- :605
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1975) -- :606
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1976) -- :607
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1977) -- :608
-  let range2 : Ptr := (Ptr.to 18625 0) -- :609
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2003) -- :601
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2004) -- :602
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2005) -- :603
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2006) -- :604
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2007) -- :605
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2008) -- :606
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2009) -- :607
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2010) -- :608
+  let range2 : Ptr := (Ptr.to 18791 0) -- :609
   let mut begin2 : Ptr := range2
   let t1 : Ptr ← forward range2 (toInt (2 : Int64)) 16
   let mut end2 : Ptr := t1
@@ -176,59 +178,59 @@ def url.BindingData.CreatePerIsolateProperties (outside : Outside) (isolate_data
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 18630 0)
-  node.SetMethodNoSideEffect outside isolate t2 t4 (Ptr.code 1970)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 18796 0)
+  node.SetMethodNoSideEffect outside isolate t2 t4 (Ptr.code 2003)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :581
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t6 target
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 18631 0)
-  node.SetMethodNoSideEffect outside isolate t5 t7 (Ptr.code 1971)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 18797 0)
+  node.SetMethodNoSideEffect outside isolate t5 t7 (Ptr.code 2004)
   let t8 : Ptr ← alloc size_of_v8_Local_Template -- :582
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t9 target
   v8.Local_Template.Local_380 t8 t9
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18632 0)
-  node.SetMethodNoSideEffect outside isolate t8 t10 (Ptr.code 1972)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18798 0)
+  node.SetMethodNoSideEffect outside isolate t8 t10 (Ptr.code 2005)
   let t11 : Ptr ← alloc size_of_v8_Local_Template -- :583
   let t12 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t12 target
   v8.Local_Template.Local_380 t11 t12
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18633 0)
-  node.SetMethodNoSideEffect outside isolate t11 t13 (Ptr.code 1973)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18799 0)
+  node.SetMethodNoSideEffect outside isolate t11 t13 (Ptr.code 2006)
   let t14 : Ptr ← alloc size_of_v8_Local_Template -- :584
   let t15 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t15 target
   v8.Local_Template.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 11443 0)
-  node.SetMethod outside isolate t14 t16 (Ptr.code 1974)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 11619 0)
+  node.SetMethod outside isolate t14 t16 (Ptr.code 2007)
   let t17 : Ptr ← alloc size_of_v8_Local_Template -- :585
   let t18 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t18 target
   v8.Local_Template.Local_380 t17 t18
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 18634 0)
-  node.SetMethod outside isolate t17 t19 (Ptr.code 1975)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 18800 0)
+  node.SetMethod outside isolate t17 t19 (Ptr.code 2008)
   let t20 : Ptr ← alloc size_of_v8_Local_Template -- :586
   let t21 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t21 target
   v8.Local_Template.Local_380 t20 t21
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 3484 0)
-  node.SetMethod outside isolate t20 t22 (Ptr.code 1976)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 3488 0)
+  node.SetMethod outside isolate t20 t22 (Ptr.code 2009)
   let t23 : Ptr ← alloc size_of_v8_Local_Template -- :587
   let t24 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t24 target
   v8.Local_Template.Local_380 t23 t24
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 18635 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 18801 0)
   let t26 : Ptr ← alloc size_of_v8_MemorySpan_CFunction
-  v8.MemorySpan_CFunction.MemorySpan_102 t26 (Ptr.to 18625 0) (cast UInt64 (2 : Int32))
-  node.SetFastMethodNoSideEffect_2 outside isolate t23 t25 (Ptr.code 1977) t26
+  v8.MemorySpan_CFunction.MemorySpan_102 t26 (Ptr.to 18791 0) (cast UInt64 (2 : Int32))
+  node.SetFastMethodNoSideEffect_2 outside isolate t23 t25 (Ptr.code 2010) t26
 
 /-- `_register_isolate_url`, src/node_url.cc:771 -/
 def register_isolate_url (outside : Outside) (isolate_data : Ptr) (target : Ptr) : M Unit := do
@@ -239,7 +241,7 @@ def register_isolate_url (outside : Outside) (isolate_data : Ptr) (target : Ptr)
 
 /-- `_register_url`, src/node_url.cc:769 -/
 def register_url : M Unit := do
-  node.node_module_register (Ptr.to 18626 0) -- :769
+  node.node_module_register (Ptr.to 18792 0) -- :769
 
 /-- `node::url::FromFilePath`, src/node_url.cc:642 :650 -/
 def node.url.FromFilePath.loop_650 (file_path : Ptr) (pos₀ : UInt64) (escaped_file_path : Ptr) : M UInt64 := do
@@ -248,15 +250,15 @@ def node.url.FromFilePath.loop_650 (file_path : Ptr) (pos₀ : UInt64) (escaped_
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :651
     std.basic_string_view_char_char_traits.substr t8 file_path (cast UInt64 (0 : Int32)) (pos + (cast UInt64 (1 : Int32)))
     let t9 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1372 escaped_file_path t8
-    let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 escaped_file_path (Ptr.to 18629 0) -- :652
+    let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 escaped_file_path (Ptr.to 18795 0) -- :652
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :653
-    let t12 : UInt64 ← std.basic_string_view.npos_67
+    let t12 : UInt64 ← std.basic_string_view.npos_68
     std.basic_string_view_char_char_traits.substr t11 file_path (pos + (cast UInt64 (1 : Int32))) t12
     let t13 : Ptr ← std.basic_string_view_char_char_traits.operatorIs file_path t11
     let t14 : Bool ← std.basic_string_view_char_char_traits.empty file_path -- :654
     let mut t15 : UInt64 := (default : UInt64)
     if t14 then
-      let t16 : UInt64 ← std.basic_string_view.npos_67
+      let t16 : UInt64 ← std.basic_string_view.npos_68
       t15 := t16
     else
       let t17 : UInt64 ← std.basic_string_view_char_char_traits.find_503 file_path (37 : Int8) (cast UInt64 (0 : Int32))
@@ -264,7 +266,7 @@ def node.url.FromFilePath.loop_650 (file_path : Ptr) (pos₀ : UInt64) (escaped_
     let t18 : UInt64 := t15
     let t19 : UInt64 := t18
     pos := t19
-    let t20 : UInt64 ← std.basic_string_view.npos_67
+    let t20 : UInt64 ← std.basic_string_view.npos_68
     if !(pos != t20) then
       break
   return pos
@@ -274,14 +276,14 @@ def node.url.FromFilePath (outside : Outside) (result : Ptr) (file_path : Ptr) :
   let t1 : Bool ← std.basic_string_view_char_char_traits.empty file_path -- :644
   let mut t2 : UInt64 := (default : UInt64)
   if t1 then
-    let t3 : UInt64 ← std.basic_string_view.npos_67
+    let t3 : UInt64 ← std.basic_string_view.npos_68
     t2 := t3
   else
     let t4 : UInt64 ← std.basic_string_view_char_char_traits.find_503 file_path (37 : Int8) (cast UInt64 (0 : Int32))
     t2 := t4
   let t5 : UInt64 := t2
   let mut pos : UInt64 := t5
-  let t6 : UInt64 ← std.basic_string_view.npos_67 -- :645
+  let t6 : UInt64 ← std.basic_string_view.npos_68 -- :645
   if (pos == t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :646
     std.basic_string_view_char_char_traits.basic_string_view_312 t7 file_path
@@ -305,7 +307,7 @@ def url.BindingData.BindingData_77 (outside : Outside) (through : Through) (this
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt8 ← url.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2928)
+  store this (Ptr.code 2967)
   let t3 : Ptr ← node.Realm.isolate realm'
   let t4 : UInt64 ← url.BindingData.kURLComponentsLength
   node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 outside through (this +ₚ at_url_BindingData_url_components_buffer) t3 t4 Ptr.null
@@ -316,7 +318,7 @@ def url.BindingData.BindingData_77 (outside : Outside) (through : Through) (this
   let t8 : Ptr ← alloc size_of_v8_Local_Value
   let t9 : Ptr ← alloc size_of_v8_Local_String
   let t10 : Ptr ← node.Realm.isolate realm'
-  node.FIXED_ONE_BYTE_STRING_18 outside through t9 t10 (Ptr.to 18712 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t9 t10 (Ptr.to 18878 0)
   v8.Local_Value.Local_380_3 t8 t9
   let t11 : Ptr ← alloc size_of_v8_Local_Value
   let t12 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -375,13 +377,13 @@ def url.BindingData.Update.part_537 (outside : Outside) (through : Through) (new
     let t65 : Bool := t64
     result' := t65
   else
-    let t66 : Bool ← load Bool (Ptr.to 18649 0) -- :546
+    let t66 : Bool ← load Bool (Ptr.to 18815 0) -- :546
     if !t66 then
-      store ((Ptr.to 18646 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18647 0)
-      store ((Ptr.to 18646 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18648 0)
-      store ((Ptr.to 18646 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18639 0)
-      store (Ptr.to 18649 0) true
-    node.Assert outside through (Ptr.to 18646 0)
+      store ((Ptr.to 18812 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18813 0)
+      store ((Ptr.to 18812 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18814 0)
+      store ((Ptr.to 18812 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18805 0)
+      store (Ptr.to 18815 0) true
+    node.Assert outside through (Ptr.to 18812 0)
     stop (.check "line 546")
   return result'
 
@@ -712,26 +714,26 @@ def url.BindingData.FastCanParse (outside : Outside) (through : Through) (receiv
 def url.BindingData.CanParse (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :299
   if (!(decide (t1 ≥ (1 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 18667 0)
+    let t2 : Bool ← load Bool (Ptr.to 18833 0)
     if !t2 then
-      store ((Ptr.to 18665 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18666 0)
-      store ((Ptr.to 18665 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 18665 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18668 0)
-      store (Ptr.to 18667 0) true
-    node.Assert outside through (Ptr.to 18665 0)
+      store ((Ptr.to 18831 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18832 0)
+      store ((Ptr.to 18831 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 18831 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18834 0)
+      store (Ptr.to 18833 0) true
+    node.Assert outside through (Ptr.to 18831 0)
     stop (.check "line 299")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :300
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 18671 0)
+    let t6 : Bool ← load Bool (Ptr.to 18837 0)
     if !t6 then
-      store ((Ptr.to 18669 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18670 0)
-      store ((Ptr.to 18669 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 18669 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18668 0)
-      store (Ptr.to 18671 0) true
-    node.Assert outside through (Ptr.to 18669 0)
+      store ((Ptr.to 18835 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18836 0)
+      store ((Ptr.to 18835 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 18835 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18834 0)
+      store (Ptr.to 18837 0) true
+    node.Assert outside through (Ptr.to 18835 0)
     stop (.check "line 300")
   let t7 : Ptr ← node.Environment.GetCurrent_203 outside args -- :303
   let mut env : Ptr := t7
@@ -782,26 +784,26 @@ def url.BindingData.DomainToUnicode (outside : Outside) (through : Through) (arg
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :248
   if (!(decide (t2 ≥ (1 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 18681 0)
+    let t3 : Bool ← load Bool (Ptr.to 18847 0)
     if !t3 then
-      store ((Ptr.to 18679 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18680 0)
-      store ((Ptr.to 18679 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 18679 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18682 0)
-      store (Ptr.to 18681 0) true
-    node.Assert outside through (Ptr.to 18679 0)
+      store ((Ptr.to 18845 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18846 0)
+      store ((Ptr.to 18845 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 18845 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18848 0)
+      store (Ptr.to 18847 0) true
+    node.Assert outside through (Ptr.to 18845 0)
     stop (.check "line 248")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :249
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsString t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 18685 0)
+    let t7 : Bool ← load Bool (Ptr.to 18851 0)
     if !t7 then
-      store ((Ptr.to 18683 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18684 0)
-      store ((Ptr.to 18683 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 18683 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18682 0)
-      store (Ptr.to 18685 0) true
-    node.Assert outside through (Ptr.to 18683 0)
+      store ((Ptr.to 18849 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18850 0)
+      store ((Ptr.to 18849 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 18849 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18848 0)
+      store (Ptr.to 18851 0) true
+    node.Assert outside through (Ptr.to 18849 0)
     stop (.check "line 249")
   let input : Ptr ← alloc size_of_node_Utf8Value -- :251
   let t8 : Ptr ← node.Environment.isolate env
@@ -819,7 +821,7 @@ def url.BindingData.DomainToUnicode (outside : Outside) (through : Through) (arg
     return ()
   let out : Ptr ← alloc size_of_tl_expected_url_errors -- :259
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18686 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18852 0)
   outside.ada.ada_parse_2 out t13 Ptr.null
   let t14 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out -- :261
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -869,26 +871,26 @@ def url.BindingData.DomainToASCII (outside : Outside) (through : Through) (args 
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :221
   if (!(decide (t2 ≥ (1 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 18689 0)
+    let t3 : Bool ← load Bool (Ptr.to 18855 0)
     if !t3 then
-      store ((Ptr.to 18687 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18688 0)
-      store ((Ptr.to 18687 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 18687 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18690 0)
-      store (Ptr.to 18689 0) true
-    node.Assert outside through (Ptr.to 18687 0)
+      store ((Ptr.to 18853 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18854 0)
+      store ((Ptr.to 18853 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 18853 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18856 0)
+      store (Ptr.to 18855 0) true
+    node.Assert outside through (Ptr.to 18853 0)
     stop (.check "line 221")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :222
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsString t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 18693 0)
+    let t7 : Bool ← load Bool (Ptr.to 18859 0)
     if !t7 then
-      store ((Ptr.to 18691 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18692 0)
-      store ((Ptr.to 18691 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 18691 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18690 0)
-      store (Ptr.to 18693 0) true
-    node.Assert outside through (Ptr.to 18691 0)
+      store ((Ptr.to 18857 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18858 0)
+      store ((Ptr.to 18857 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 18857 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18856 0)
+      store (Ptr.to 18859 0) true
+    node.Assert outside through (Ptr.to 18857 0)
     stop (.check "line 222")
   let input : Ptr ← alloc size_of_node_Utf8Value -- :224
   let t8 : Ptr ← node.Environment.isolate env
@@ -906,7 +908,7 @@ def url.BindingData.DomainToASCII (outside : Outside) (through : Through) (args 
     return ()
   let out : Ptr ← alloc size_of_tl_expected_url_errors -- :232
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18686 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18852 0)
   outside.ada.ada_parse_2 out t13 Ptr.null
   let t14 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out -- :234
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -995,7 +997,7 @@ def node.url.EncodePathChars.loop_161 (result : Ptr) (operating_system' : Int32)
         let t10 : Ptr := t9
         begin2 := t10
         continue
-    let t11 : Ptr ← std.array_array_127.operatorAt_272 (Ptr.to 18624 0) i -- :172
+    let t11 : Ptr ← std.array_array_127.operatorAt_272 (Ptr.to 18790 0) i -- :172
     let t12 : Ptr ← std.array_char_32.data_297 t11
     let t13 : Ptr ← std.basic_string_char_char_traits_allocator.append_2995 result t12
     let t14 : Ptr := begin2
@@ -1007,7 +1009,7 @@ def node.url.EncodePathChars.loop_161 (result : Ptr) (operating_system' : Int32)
 /-- `node::url::EncodePathChars`, src/node_url.cc:157 -/
 def node.url.EncodePathChars (result : Ptr) (input_str : Ptr) (operating_system : Int32) : M Unit := do
   let mut operating_system' : Int32 := operating_system
-  std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18711 0) -- :158
+  std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 18877 0) -- :158
   let t1 : UInt64 ← std.basic_string_view_char_char_traits.size input_str -- :159
   std.basic_string_char_char_traits_allocator.reserve_3350 result (t1 + (cast UInt64 (7 : Int32)))
   let range2 : Ptr := input_str -- :161
@@ -1035,7 +1037,7 @@ def url.BindingData.PrepareForSerialization (outside : Outside) (this : Ptr) (co
 /-- `node::url::BindingData::MemoryInfo`, src/node_url.cc:73 -/
 def url.BindingData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18713 0) (this +ₚ at_url_BindingData_url_components_buffer) Ptr.null -- :74
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18879 0) (this +ₚ at_url_BindingData_url_components_buffer) Ptr.null -- :74
 
 /-- `node::url::::operator()`, src/node_url.cc:117 :141 -/
 def node.url.operatorCall.part_141 (result : Ptr) (i : UInt8) (t1 : Int32) : M Unit := do

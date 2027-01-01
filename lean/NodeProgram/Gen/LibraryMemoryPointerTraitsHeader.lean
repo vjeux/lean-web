@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__to_address`, __memory/pointer_traits.h:191 -/
 def std.to_address_3 (p : Ptr) : M Ptr := do
   let mut p' : Ptr := p

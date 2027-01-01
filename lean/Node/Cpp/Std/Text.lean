@@ -11,6 +11,8 @@ library has it: where its characters are at 0, how many at 8, and from 16 on eit
 `unit` is the number of bytes of a character: 1 for `std::string`, 2 for `std::u16string`.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Text
 
 variable (unit : Nat)
@@ -342,6 +344,10 @@ def eraseRange (result this first last : Ptr) : M Unit := do
   let i := (← distance (← load Ptr first) start unit).toNat
   Text.erase unit this i ((← distance (← load Ptr last) start unit).toNat - i)
   store result ((← Text.data this) +ₚ unit * i)
+/-- `basic_string::replace(size_type, size_type, const basic_string &)`: [string.replace] -/
+def replaceWith (this : Ptr) (pos n : UInt64) (other : Ptr) : M Ptr := do
+  Text.replace unit this pos.toNat n.toNat (← Text.view other)
+  return this
 /-- `basic_string::replace(size_type, size_type, const charT *)`: [string.replace] -/
 def replaceText (this : Ptr) (pos n : UInt64) (p : Ptr) : M Ptr := do
   Text.replace unit this pos.toNat n.toNat (← View.ofText unit p)

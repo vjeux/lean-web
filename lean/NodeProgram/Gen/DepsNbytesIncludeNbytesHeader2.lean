@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `nbytes::stringsearch::GetHighestValueByte`, deps/nbytes/include/nbytes.h:422 -/
 def nbytes.stringsearch.GetHighestValueByte (character : UInt16) : M UInt8 := do
   let mut character' : UInt16 := character
@@ -262,13 +264,13 @@ def stringsearch.Vector_unsigned_short.Vector_267 (outside : Outside) (through :
   store (this +ₚ at_stringsearch_Vector_unsigned_short_length) length'
   store (this +ₚ at_stringsearch_Vector_unsigned_short_is_forward) isForward'
   if (!((decide (length' > (cast UInt64 (0 : Int32)))) && (data'2 != Ptr.null))) then -- :269
-    let t1 : Bool ← load Bool (Ptr.to 11234 0)
+    let t1 : Bool ← load Bool (Ptr.to 11411 0)
     if !t1 then
-      store ((Ptr.to 11231 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11232 0)
-      store ((Ptr.to 11231 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11233 0)
-      store ((Ptr.to 11231 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11235 0)
-      store (Ptr.to 11234 0) true
-    node.Assert outside through (Ptr.to 11231 0)
+      store ((Ptr.to 11408 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11409 0)
+      store ((Ptr.to 11408 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11410 0)
+      store ((Ptr.to 11408 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11412 0)
+      store (Ptr.to 11411 0) true
+    node.Assert outside through (Ptr.to 11408 0)
     stop (.check "line 269")
 
 /-- `nbytes::SearchString`, deps/nbytes/include/nbytes.h:814 -/
@@ -1162,13 +1164,13 @@ def stringsearch.Vector_unsigned_char.Vector_267 (outside : Outside) (through : 
   store (this +ₚ at_stringsearch_Vector_unsigned_char_length) length'
   store (this +ₚ at_stringsearch_Vector_unsigned_char_is_forward) isForward'
   if (!((decide (length' > (cast UInt64 (0 : Int32)))) && (data'2 != Ptr.null))) then -- :269
-    let t1 : Bool ← load Bool (Ptr.to 11237 0)
+    let t1 : Bool ← load Bool (Ptr.to 11414 0)
     if !t1 then
-      store ((Ptr.to 11236 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11232 0)
-      store ((Ptr.to 11236 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11233 0)
-      store ((Ptr.to 11236 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11238 0)
-      store (Ptr.to 11237 0) true
-    node.Assert outside through (Ptr.to 11236 0)
+      store ((Ptr.to 11413 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11409 0)
+      store ((Ptr.to 11413 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11410 0)
+      store ((Ptr.to 11413 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11415 0)
+      store (Ptr.to 11414 0) true
+    node.Assert outside through (Ptr.to 11413 0)
     stop (.check "line 269")
 
 /-- `nbytes::SearchString`, deps/nbytes/include/nbytes.h:814 -/

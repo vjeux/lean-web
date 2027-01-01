@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::BasicPersistent::BasicPersistent`, deps/v8/include/cppgc/persistent.h:73 -/
 def internal.BasicPersistent.BasicPersistent_73 (outside : Outside) (this : Ptr) (raw : Ptr) (loc : Ptr) : M Unit := do
   let mut raw' : Ptr := raw
@@ -26,7 +28,7 @@ def internal.BasicPersistent.BasicPersistent_73 (outside : Outside) (this : Ptr)
     return ()
   let t3 : Ptr ← internal.PersistentBase.GetValue this -- :77
   let t4 : Ptr ← outside.v8.cppgc_internal_WeakPersistentPolicy_GetPersistentRegion t3
-  let t5 : Ptr ← internal.PersistentRegion.AllocateNode outside t4 this (Ptr.code 946)
+  let t5 : Ptr ← internal.PersistentRegion.AllocateNode outside t4 this (Ptr.code 979)
   internal.PersistentBase.SetNode this t5
   let t6 : Ptr ← internal.BasicPersistent.Get this -- :79
   internal.DisabledCheckingPolicy.CheckPointer_179 this t6

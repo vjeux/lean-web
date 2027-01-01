@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__process_title_cleanup`, deps/uv/src/unix/proctitle.c:154 -/
 def uv__process_title_cleanup (outside : Outside) (through : Through) : M Unit := do
   let t1 : Ptr ← load Ptr (Ptr.to 465 0) -- :155

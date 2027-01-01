@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::BignumPointer::operator<=>`, deps/ncrypto/ncrypto.cc:690 -/
 def ncrypto.BignumPointer.operatorLessIsMore_690 (outside : Outside) (this : Ptr) (other : Ptr) : M Int32 := do
   let t1 : Bool ← std.operatorIsIs_3 (this +ₚ at_ncrypto_BignumPointer_bn) Ptr.null -- :691

@@ -40,32 +40,34 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::worker::(anonymous namespace)::RegisterExternalReferences`, src/node_worker.cc:1626 -/
 def worker.unnamed.RegisterExternalReferences_2 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2223) -- :1627
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2224) -- :1628
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2225) -- :1629
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2226) -- :1630
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2227) -- :1631
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2228) -- :1632
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2229) -- :1633
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2230) -- :1634
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2231) -- :1635
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2232) -- :1636
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2233) -- :1637
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2234) -- :1638
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2235) -- :1639
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2236) -- :1640
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2237) -- :1641
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2238) -- :1642
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2239) -- :1643
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2240) -- :1644
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2241) -- :1645
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2242) -- :1646
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2243) -- :1647
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2244) -- :1648
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2245) -- :1649
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2256) -- :1627
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2257) -- :1628
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2258) -- :1629
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2259) -- :1630
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2260) -- :1631
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2261) -- :1632
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2262) -- :1633
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2263) -- :1634
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2264) -- :1635
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2265) -- :1636
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2266) -- :1637
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2267) -- :1638
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2268) -- :1639
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2269) -- :1640
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2270) -- :1641
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2271) -- :1642
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2272) -- :1643
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2273) -- :1644
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2274) -- :1645
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2275) -- :1646
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2276) -- :1647
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2277) -- :1648
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2278) -- :1649
 
 /-- `_register_external_reference_worker`, src/node_worker.cc:1660 -/
 def register_external_reference_worker (registry : Ptr) : M Unit := do
@@ -113,7 +115,7 @@ def worker.unnamed.CreateWorkerPerContextProperties.from_1622 (outside : Outside
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'3 (Ptr.to 20129 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'3 (Ptr.to 20294 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole node.worker.kStackSizeMb)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -136,7 +138,7 @@ def worker.unnamed.CreateWorkerPerContextProperties.from_1622 (outside : Outside
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'4 isolate'4 (Ptr.to 20130 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'4 isolate'4 (Ptr.to 20295 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole node.worker.kTotalResourceLimitCount)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -164,7 +166,7 @@ def worker.unnamed.CreateWorkerPerContextProperties (outside : Outside) (target 
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name isolate (Ptr.to 20126 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name isolate (Ptr.to 20291 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole node.worker.kMaxYoungGenerationSizeMb)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -187,7 +189,7 @@ def worker.unnamed.CreateWorkerPerContextProperties (outside : Outside) (target 
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name' isolate' (Ptr.to 20127 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name' isolate' (Ptr.to 20292 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole node.worker.kMaxOldGenerationSizeMb)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -210,7 +212,7 @@ def worker.unnamed.CreateWorkerPerContextProperties (outside : Outside) (target 
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name'2 isolate'2 (Ptr.to 20128 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name'2 isolate'2 (Ptr.to 20293 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole node.worker.kCodeRangeSizeMb)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -257,13 +259,13 @@ def worker.unnamed.GetEnvMessagePort (outside : Outside) (through : Through) (ar
     t4 := (!t3)
   let t5 : Bool := t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 20150 0)
+    let t6 : Bool ← load Bool (Ptr.to 20315 0)
     if !t6 then
-      store ((Ptr.to 20147 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20148 0)
-      store ((Ptr.to 20147 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20149 0)
-      store ((Ptr.to 20147 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20151 0)
-      store (Ptr.to 20150 0) true
-    node.Assert outside through (Ptr.to 20147 0)
+      store ((Ptr.to 20312 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20313 0)
+      store ((Ptr.to 20312 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20314 0)
+      store ((Ptr.to 20312 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20316 0)
+      store (Ptr.to 20315 0) true
+    node.Assert outside through (Ptr.to 20312 0)
     stop (.check "line 1442")
   let t7 : Bool ← api_internal.IndirectHandleBase.IsEmpty port -- :1443
   if (!t7) then
@@ -312,13 +314,13 @@ def worker.Worker.LoopStartTime (outside : Outside) (through : Through) (args : 
   let t19 : Double ← AliasedBufferBase.Reference.operator_double t15
   let mut loop_start_time : Double := t19
   if (!(Double.le (Double.ofWhole (0 : Int32)) loop_start_time)) then -- :1431
-    let t20 : Bool ← load Bool (Ptr.to 20155 0)
+    let t20 : Bool ← load Bool (Ptr.to 20320 0)
     if !t20 then
-      store ((Ptr.to 20152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20153 0)
-      store ((Ptr.to 20152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20154 0)
-      store ((Ptr.to 20152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20156 0)
-      store (Ptr.to 20155 0) true
-    node.Assert outside through (Ptr.to 20152 0)
+      store ((Ptr.to 20317 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20318 0)
+      store ((Ptr.to 20317 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20319 0)
+      store ((Ptr.to 20317 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20321 0)
+      store (Ptr.to 20320 0) true
+    node.Assert outside through (Ptr.to 20317 0)
     stop (.check "line 1431")
   let t21 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1432
   v8.FunctionCallbackInfo_Value.GetReturnValue t21 args
@@ -372,7 +374,7 @@ def worker.WorkerHeapSnapshotTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerHeapSnapshotTaker::MemoryInfoName`, src/node_worker.cc:1339 -/
 def worker.WorkerHeapSnapshotTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20141 0) -- :1339
+  return (Ptr.to 20306 0) -- :1339
 
 /-- `node::worker::WorkerHeapSnapshotTaker::MemoryInfo`, src/node_worker.cc:1338 -/
 def worker.WorkerHeapSnapshotTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -409,7 +411,7 @@ def worker.WorkerHeapStatisticsTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerHeapStatisticsTaker::MemoryInfoName`, src/node_worker.cc:1181 -/
 def worker.WorkerHeapStatisticsTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20142 0) -- :1181
+  return (Ptr.to 20307 0) -- :1181
 
 /-- `node::worker::WorkerHeapStatisticsTaker::MemoryInfo`, src/node_worker.cc:1180 -/
 def worker.WorkerHeapStatisticsTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -464,7 +466,7 @@ def worker.WorkerHeapProfileTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerHeapProfileTaker::MemoryInfoName`, src/node_worker.cc:1071 -/
 def worker.WorkerHeapProfileTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20145 0) -- :1071
+  return (Ptr.to 20310 0) -- :1071
 
 /-- `node::worker::WorkerHeapProfileTaker::MemoryInfo`, src/node_worker.cc:1070 -/
 def worker.WorkerHeapProfileTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -472,7 +474,7 @@ def worker.WorkerHeapProfileTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Un
 
 /-- `node::worker::Worker::StopCpuProfile::::operator()::::~(lambda at ../src/node_worker.cc:1031:9)`, src/node_worker.cc:1031 -/
 def StopCpuProfile.operatorCall.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_197 through (this +ₚ 8) -- :1031
+  std.unique_ptr.end_unique_ptr_200 through (this +ₚ 8) -- :1031
   node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.end_BaseObjectPtrImpl outside through this
 
 /-- `node::worker::Worker::StopCpuProfile::::operator()::::(lambda at ../src/node_worker.cc:1031:9)`, src/node_worker.cc:1031 -/
@@ -520,7 +522,7 @@ def worker.WorkerCpuProfileTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerCpuProfileTaker::MemoryInfoName`, src/node_worker.cc:949 -/
 def worker.WorkerCpuProfileTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20144 0) -- :949
+  return (Ptr.to 20309 0) -- :949
 
 /-- `node::worker::WorkerCpuProfileTaker::MemoryInfo`, src/node_worker.cc:948 -/
 def worker.WorkerCpuProfileTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -528,7 +530,7 @@ def worker.WorkerCpuProfileTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Uni
 
 /-- `node::worker::Worker::CpuUsage::::operator()::::~(lambda at ../src/node_worker.cc:892:9)`, src/node_worker.cc:892 -/
 def CpuUsage.operatorCall.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_202 (this +ₚ 8) -- :892
+  std.unique_ptr.end_unique_ptr_205 (this +ₚ 8) -- :892
   node.BaseObjectPtrImpl_WorkerCpuUsageTaker_0.end_BaseObjectPtrImpl outside through this
 
 /-- `node::worker::Worker::CpuUsage::::operator()::::(lambda at ../src/node_worker.cc:892:9)`, src/node_worker.cc:892 -/
@@ -554,7 +556,7 @@ def worker.WorkerCpuUsageTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerCpuUsageTaker::MemoryInfoName`, src/node_worker.cc:866 -/
 def worker.WorkerCpuUsageTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20143 0) -- :866
+  return (Ptr.to 20308 0) -- :866
 
 /-- `node::worker::WorkerCpuUsageTaker::MemoryInfo`, src/node_worker.cc:865 -/
 def worker.WorkerCpuUsageTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -673,7 +675,7 @@ def Worker.Run.lambda_328 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 
 /-- `node::worker::WorkerThreadData::~WorkerThreadData::::operator void (*)(void *)`, src/node_worker.cc:246 -/
 def WorkerThreadData.end_WorkerThreadData.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2254) -- :246
+  return (Ptr.code 2287) -- :246
 
 /-- `node::worker::Worker::UseWorkerContextSnapshot`, src/node_worker.cc:301 -/
 def worker.Worker.UseWorkerContextSnapshot (outside : Outside) (this : Ptr) : M Bool := do
@@ -691,7 +693,7 @@ def worker.Worker.UseWorkerContextSnapshot (outside : Outside) (this : Ptr) : M 
   let t8 : Bool := t7
   let mut t13 : Bool := t8
   if t13 then
-    let t9 : Ptr ← (pure (Ptr.to 16215 0))
+    let t9 : Ptr ← (pure (Ptr.to 16381 0))
     let t10 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t9
     let t11 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t10 +ₚ at_node_PerProcessOptions_per_isolate)
     let t12 : Bool ← load Bool (t11 +ₚ at_node_PerIsolateOptions_worker_snapshot)
@@ -759,7 +761,7 @@ def worker.WorkerThreadData.loop_is_usable (this : Ptr) : M Bool := do
 
 /-- `node::worker::Worker::StartThread::::operator void (*)(void *)`, src/node_worker.cc:781 -/
 def Worker.StartThread.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2246) -- :781
+  return (Ptr.code 2279) -- :781
 
 /-- `node::worker::Worker::StartThread`, src/node_worker.cc:757 :765 -/
 def worker.Worker.StartThread.part_765 (w : Ptr) : M Unit := do

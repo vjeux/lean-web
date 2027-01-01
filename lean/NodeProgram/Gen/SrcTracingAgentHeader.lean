@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::Agent::RemoveTraceStateObserver`, src/tracing/agent.h:47 -/
 def tracing.Agent.RemoveTraceStateObserver (this : Ptr) (observer : Ptr) : M Unit := do
   let mut observer' : Ptr := observer
@@ -20,7 +22,7 @@ def tracing.Agent.AddTraceStateObserver (this : Ptr) (observer : Ptr) : M Unit :
 
 /-- `node::tracing::Agent::Agent`, src/tracing/agent.h:30 -/
 def tracing.Agent.Agent_30 (this : Ptr) : M Unit := do
-  store this (Ptr.code 3029)
+  store this (Ptr.code 3068)
 
 /-- `node::tracing::AgentWriterHandle::AgentWriterHandle`, src/tracing/agent.h:67 -/
 def tracing.AgentWriterHandle.AgentWriterHandle_67 (this : Ptr) : M Unit := do
@@ -63,6 +65,6 @@ def tracing.AgentWriterHandle.operatorIs_100 (through : Through) (this : Ptr) (o
 
 /-- `node::tracing::Agent::~Agent`, src/tracing/agent.h:32 -/
 def tracing.Agent.end_Agent (this : Ptr) : M Unit := do
-  store this (Ptr.code 3029)
+  store this (Ptr.code 3068)
 
 end NodeProgram.Gen

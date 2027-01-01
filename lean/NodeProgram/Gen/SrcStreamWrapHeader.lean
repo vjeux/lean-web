@@ -11,10 +11,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::LibuvStreamWrap::~LibuvStreamWrap`, src/stream_wrap.h:36 -/
 def node.LibuvStreamWrap.end_LibuvStreamWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2515)
-  store (this +ₚ 104) (Ptr.code 2516)
+  store this (Ptr.code 2548)
+  store (this +ₚ 104) (Ptr.code 2549)
   node.StreamBase.end_StreamBase outside through (this +ₚ 104) -- :36
   node.HandleWrap.end_HandleWrap outside through this
 

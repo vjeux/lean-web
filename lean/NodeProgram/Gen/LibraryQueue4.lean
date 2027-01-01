@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::queue::pop`, queue:415 -/
 def std.queue_NgHttp2StreamWrite_deque.pop (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.QueueOf.pop (Tp := element_node_http2_NgHttp2StreamWrite outside through) this

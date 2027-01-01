@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::optional::operator*`, optional:812 -/
 def std.optional_LocalVector.operatorStar_812 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value outside) this)
@@ -195,37 +197,25 @@ def std.optional_SnapshotConfig.optional_670 (this : Ptr) : M Unit := do
 def std.optional_LocalVector.end_optional_7 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.finish (Tp := element_v8_LocalVector_Value_7 outside) this
 
-/-- `std::optional::optional`, optional:670 -/
-def std.optional_LocalVector.optional_670_7 (outside : Outside) (this : Ptr) : M Unit := do
-  Std.Optional.empty (Tp := element_v8_LocalVector_Value_7 outside) this
-
-/-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_LocalVector_0.has_value_7 (outside : Outside) (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_7 outside) this)
+/-- `std::optional::operator*`, optional:812 -/
+def std.optional_LocalVector.operatorStar_812_7 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_7 outside) this)
 
 /-- `std::optional::emplace`, optional:765 -/
 def std.optional_LocalVector.emplace_765_7 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
   return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_7 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
-
-/-- `std::optional::operator*`, optional:812 -/
-def std.optional_LocalVector.operatorStar_812_7 (outside : Outside) (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_7 outside) this)
 
 /-- `std::optional::operator->`, optional:802 -/
 def std.optional_LocalVector.operatorMinusMore_802_7 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_7 outside) this)
 
 /-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_SnapshotConfig_0.has_value_2 (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_node_SnapshotConfig_2) this)
+def std.optional_storage_base_LocalVector_0.has_value_7 (outside : Outside) (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_7 outside) this)
 
-/-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_SnapshotConfig_0.has_value_3 (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_node_SnapshotConfig_3) this)
-
-/-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_SnapshotConfig_0.has_value_4 (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_node_SnapshotConfig_4) this)
+/-- `std::optional::optional`, optional:670 -/
+def std.optional_LocalVector.optional_670_7 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_v8_LocalVector_Value_7 outside) this
 
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_LocalVector.end_optional_8 (outside : Outside) (this : Ptr) : M Unit := do
@@ -251,6 +241,18 @@ def std.optional_LocalVector.operatorStar_812_8 (outside : Outside) (this : Ptr)
 def std.optional_LocalVector.operatorMinusMore_802_8 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_8 outside) this)
 
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_SnapshotConfig_0.has_value_2 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_node_SnapshotConfig_2) this)
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_SnapshotConfig_0.has_value_3 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_node_SnapshotConfig_3) this)
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_SnapshotConfig_0.has_value_4 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_node_SnapshotConfig_4) this)
+
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_LocalVector.end_optional_9 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.finish (Tp := element_v8_LocalVector_Value_9 outside) this
@@ -275,57 +277,29 @@ def std.optional_LocalVector.operatorStar_812_9 (outside : Outside) (this : Ptr)
 def std.optional_LocalVector.operatorMinusMore_802_9 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_9 outside) this)
 
-/-- `std::optional::operator*`, optional:812 -/
-def std.optional_LocalVector.operatorStar_812_10 (outside : Outside) (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_10 outside) this)
-
-/-- `std::optional::emplace`, optional:765 -/
-def std.optional_LocalVector.emplace_765_10 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
-  return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_10 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
-
-/-- `std::optional::operator->`, optional:802 -/
-def std.optional_LocalVector.operatorMinusMore_802_10 (outside : Outside) (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_10 outside) this)
-
-/-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_LocalVector_0.has_value_10 (outside : Outside) (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_10 outside) this)
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_LocalVector.end_optional_10 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_v8_LocalVector_Value_10 outside) this
 
 /-- `std::optional::optional`, optional:670 -/
 def std.optional_LocalVector.optional_670_10 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.empty (Tp := element_v8_LocalVector_Value_10 outside) this
 
-/-- `std::optional::~optional`, optional:582 -/
-def std.optional_LocalVector.end_optional_10 (outside : Outside) (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_v8_LocalVector_Value_10 outside) this
-
 /-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_string_0.has_value_8 (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_80) this)
+def std.optional_storage_base_LocalVector_0.has_value_10 (outside : Outside) (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_10 outside) this)
 
-/-- `std::optional::~optional`, optional:582 -/
-def std.optional_string.end_optional_12 (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_80) this
-
-/-- `std::optional::value`, optional:838 -/
-def std.optional_string.value_838_6 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_80) this)
-
-/-- `std::optional::optional`, optional:673 -/
-def std.optional_string.optional_673_5 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofNone (Tp := element_std_basic_string_char_char_traits_allocator_80) this a0
-
-/-- `std::optional::optional`, optional:690 -/
-def std.optional_string.optional_690_5 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_80) (make := fun p => Std.made_208 p a0) this a0
+/-- `std::optional::emplace`, optional:765 -/
+def std.optional_LocalVector.emplace_765_10 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_10 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
 
 /-- `std::optional::operator*`, optional:812 -/
-def std.optional_string.operatorStar_812_2 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_80) this)
+def std.optional_LocalVector.operatorStar_812_10 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_10 outside) this)
 
-/-- `std::optional::~optional`, optional:582 -/
-def std.optional_LocalVector.end_optional_11 (outside : Outside) (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_v8_LocalVector_Value_11 outside) this
+/-- `std::optional::operator->`, optional:802 -/
+def std.optional_LocalVector.operatorMinusMore_802_10 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_10 outside) this)
 
 /-- `std::optional::operator*`, optional:812 -/
 def std.optional_LocalVector.operatorStar_812_11 (outside : Outside) (this : Ptr) : M Ptr := do
@@ -347,13 +321,33 @@ def std.optional_storage_base_LocalVector_0.has_value_11 (outside : Outside) (th
 def std.optional_LocalVector.optional_670_11 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.empty (Tp := element_v8_LocalVector_Value_11 outside) this
 
-/-- `std::optional::optional`, optional:690 -/
-def std.optional_string.optional_690_6 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_80) (make := fun p => Std.made_209 p a0) this a0
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_LocalVector.end_optional_11 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_v8_LocalVector_Value_11 outside) this
 
-/-- `std::optional::operator=`, optional:741 -/
-def std.optional_string.operatorIs_741_2 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignValue (Tp := element_std_basic_string_char_char_traits_allocator_84) (make := fun p => discard (std.construct_at_29 p a0)) (assign_value := fun p => Std.assigned_31 p a0) this a0)
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_string_0.has_value_8 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_82) this)
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_string.end_optional_13 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_82) this
+
+/-- `std::optional::value`, optional:838 -/
+def std.optional_string.value_838_6 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_82) this)
+
+/-- `std::optional::optional`, optional:673 -/
+def std.optional_string.optional_673_5 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofNone (Tp := element_std_basic_string_char_char_traits_allocator_82) this a0
+
+/-- `std::optional::optional`, optional:690 -/
+def std.optional_string.optional_690_5 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_82) (make := fun p => Std.made_216 p a0) this a0
+
+/-- `std::optional::operator*`, optional:812 -/
+def std.optional_string.operatorStar_812_2 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_82) this)
 
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_LocalVector.end_optional_12 (outside : Outside) (this : Ptr) : M Unit := do
@@ -379,85 +373,37 @@ def std.optional_storage_base_LocalVector_0.has_value_12 (outside : Outside) (th
 def std.optional_LocalVector.optional_670_12 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.empty (Tp := element_v8_LocalVector_Value_12 outside) this
 
+/-- `std::optional::optional`, optional:690 -/
+def std.optional_string.optional_690_6 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_82) (make := fun p => Std.made_217 p a0) this a0
+
+/-- `std::optional::operator=`, optional:741 -/
+def std.optional_string.operatorIs_741_2 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assignValue (Tp := element_std_basic_string_char_char_traits_allocator_86) (make := fun p => discard (std.construct_at_29 p a0)) (assign_value := fun p => Std.assigned_31 p a0) this a0)
+
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_LocalVector.end_optional_13 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.finish (Tp := element_v8_LocalVector_Value_13 outside) this
-
-/-- `std::optional::optional`, optional:670 -/
-def std.optional_LocalVector.optional_670_13 (outside : Outside) (this : Ptr) : M Unit := do
-  Std.Optional.empty (Tp := element_v8_LocalVector_Value_13 outside) this
-
-/-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_LocalVector_0.has_value_13 (outside : Outside) (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_13 outside) this)
-
-/-- `std::optional::emplace`, optional:765 -/
-def std.optional_LocalVector.emplace_765_13 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
-  return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_13 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
 
 /-- `std::optional::operator*`, optional:812 -/
 def std.optional_LocalVector.operatorStar_812_13 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_13 outside) this)
 
+/-- `std::optional::emplace`, optional:765 -/
+def std.optional_LocalVector.emplace_765_13 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_13 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
+
 /-- `std::optional::operator->`, optional:802 -/
 def std.optional_LocalVector.operatorMinusMore_802_13 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_13 outside) this)
 
-/-- `std::optional::~optional`, optional:582 -/
-def std.optional_string.end_optional_14 (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_92) this
-
-/-- `std::optional::optional`, optional:672 -/
-def std.optional_string.optional_672_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_92) this a0
-
 /-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_string_0.has_value_10 (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_92) this)
-
-/-- `std::optional::operator->`, optional:802 -/
-def std.optional_string.operatorMinusMore_802_3 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_92) this)
-
-/-- `std::optional::value`, optional:838 -/
-def std.optional_string.value_838_8 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_92) this)
-
-/-- `std::optional::operator=`, optional:741 -/
-def std.optional_string.operatorIs_741_4 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignValue (Tp := element_std_basic_string_char_char_traits_allocator_92) (make := fun p => discard (std.construct_at_43 p a0)) (assign_value := fun p => Std.assigned_34 p a0) this a0)
+def std.optional_storage_base_LocalVector_0.has_value_13 (outside : Outside) (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_13 outside) this)
 
 /-- `std::optional::optional`, optional:670 -/
-def std.optional_string.optional_670_4 (this : Ptr) : M Unit := do
-  Std.Optional.empty (Tp := element_std_basic_string_char_char_traits_allocator_92) this
-
-/-- `std::optional::operator*`, optional:807 -/
-def std.optional_string.operatorStar_807_2 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_92) this)
-
-/-- `std::optional::operator=`, optional:741 -/
-def std.optional_string.operatorIs_741_3 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignValue (Tp := element_std_basic_string_char_char_traits_allocator_92) (make := fun p => discard (std.construct_at_29 p a0)) (assign_value := fun p => Std.assigned_33 p a0) this a0)
-
-/-- `std::optional::optional`, optional:673 -/
-def std.optional_string.optional_673_6 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofNone (Tp := element_std_basic_string_char_char_traits_allocator_92) this a0
-
-/-- `std::optional::optional`, optional:690 -/
-def std.optional_string.optional_690_7 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_92) (make := fun p => Std.made_252 p a0) this a0
-
-/-- `std::optional::operator bool`, optional:827 -/
-def std.optional_string.operator_bool_3 (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_92) this)
-
-/-- `std::optional::optional`, optional:690 -/
-def std.optional_string.optional_690_8 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_92) (make := fun p => Std.made_253 p a0) this a0
-
-/-- `std::optional::operator*`, optional:812 -/
-def std.optional_string.operatorStar_812_4 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_92) this)
+def std.optional_LocalVector.optional_670_13 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_v8_LocalVector_Value_13 outside) this
 
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_LocalVector.end_optional_14 (outside : Outside) (this : Ptr) : M Unit := do
@@ -484,6 +430,62 @@ def std.optional_LocalVector.operatorMinusMore_802_14 (outside : Outside) (this 
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_14 outside) this)
 
 /-- `std::optional::~optional`, optional:582 -/
+def std.optional_string.end_optional_15 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_94) this
+
+/-- `std::optional::optional`, optional:672 -/
+def std.optional_string.optional_672_2 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_94) this a0
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_string_0.has_value_10 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_94) this)
+
+/-- `std::optional::operator->`, optional:802 -/
+def std.optional_string.operatorMinusMore_802_3 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_94) this)
+
+/-- `std::optional::value`, optional:838 -/
+def std.optional_string.value_838_8 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_94) this)
+
+/-- `std::optional::operator=`, optional:741 -/
+def std.optional_string.operatorIs_741_4 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assignValue (Tp := element_std_basic_string_char_char_traits_allocator_94) (make := fun p => discard (std.construct_at_43 p a0)) (assign_value := fun p => Std.assigned_34 p a0) this a0)
+
+/-- `std::optional::optional`, optional:670 -/
+def std.optional_string.optional_670_4 (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_std_basic_string_char_char_traits_allocator_94) this
+
+/-- `std::optional::operator*`, optional:807 -/
+def std.optional_string.operatorStar_807_2 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_94) this)
+
+/-- `std::optional::operator=`, optional:741 -/
+def std.optional_string.operatorIs_741_3 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assignValue (Tp := element_std_basic_string_char_char_traits_allocator_94) (make := fun p => discard (std.construct_at_29 p a0)) (assign_value := fun p => Std.assigned_33 p a0) this a0)
+
+/-- `std::optional::optional`, optional:673 -/
+def std.optional_string.optional_673_6 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofNone (Tp := element_std_basic_string_char_char_traits_allocator_94) this a0
+
+/-- `std::optional::optional`, optional:690 -/
+def std.optional_string.optional_690_7 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_94) (make := fun p => Std.made_260 p a0) this a0
+
+/-- `std::optional::operator bool`, optional:827 -/
+def std.optional_string.operator_bool_3 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_94) this)
+
+/-- `std::optional::optional`, optional:690 -/
+def std.optional_string.optional_690_8 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_94) (make := fun p => Std.made_261 p a0) this a0
+
+/-- `std::optional::operator*`, optional:812 -/
+def std.optional_string.operatorStar_812_4 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_std_basic_string_char_char_traits_allocator_94) this)
+
+/-- `std::optional::~optional`, optional:582 -/
 def std.optional_LocalVector.end_optional_15 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.finish (Tp := element_v8_LocalVector_Value_15 outside) this
 
@@ -506,5 +508,29 @@ def std.optional_LocalVector.operatorStar_812_15 (outside : Outside) (this : Ptr
 /-- `std::optional::operator->`, optional:802 -/
 def std.optional_LocalVector.operatorMinusMore_802_15 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_15 outside) this)
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_LocalVector.end_optional_16 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_v8_LocalVector_Value_16 outside) this
+
+/-- `std::optional::optional`, optional:670 -/
+def std.optional_LocalVector.optional_670_16 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_v8_LocalVector_Value_16 outside) this
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_LocalVector_0.has_value_16 (outside : Outside) (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_16 outside) this)
+
+/-- `std::optional::emplace`, optional:765 -/
+def std.optional_LocalVector.emplace_765_16 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_16 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
+
+/-- `std::optional::operator*`, optional:812 -/
+def std.optional_LocalVector.operatorStar_812_16 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_16 outside) this)
+
+/-- `std::optional::operator->`, optional:802 -/
+def std.optional_LocalVector.operatorMinusMore_802_16 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_16 outside) this)
 
 end NodeProgram.Gen

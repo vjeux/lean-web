@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::SentinelPointer::kSentinelValue`, deps/v8/include/cppgc/sentinel-pointer.h:22 -/
 def internal.SentinelPointer.kSentinelValue : M Int64 := do
   return (cast Int64 (2 : Int32))

@@ -6,6 +6,7 @@ import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
+import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader
 import NodeProgram.Gen.DepsUvSrcUvCommon
@@ -18,14 +19,17 @@ import NodeProgram.Gen.DepsUvSrcUnixThread2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.DepsV8IncludeV8DebugHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcNodeWatchdogHeader
 import NodeProgram.Gen.LibraryGenericGlibcBitsTypesSigsetTHeader
+import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcDebugUtilsInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeWatchdog
 import NodeProgram.Gen.SrcNodeWorkerHeader
 import NodeProgram.Gen.DepsUvSrcUvDataGetterSetters
+import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNode2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader
@@ -42,6 +46,7 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader2
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeWorker
+import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.DepsUvSrcUnixLoop2
@@ -55,6 +60,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Watchdog::Watchdog`, src/node_watchdog.cc:51 -/
 def node.Watchdog.Watchdog_51 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (ms : UInt64) (timed_out : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -67,13 +74,13 @@ def node.Watchdog.Watchdog_51 (outside : Outside) (through : Through) (this : Pt
   let t2 : Int32 := t1
   rc := t2
   if (rc != (0 : Int32)) then -- :56
-    let t3 : Bool ← load Bool (Ptr.to 19986 0) -- :57
+    let t3 : Bool ← load Bool (Ptr.to 20151 0) -- :57
     if !t3 then
-      store ((Ptr.to 19983 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19984 0)
-      store ((Ptr.to 19983 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19985 0)
-      store ((Ptr.to 19983 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19987 0)
-      store (Ptr.to 19986 0) true
-    node.Assert outside through (Ptr.to 19983 0)
+      store ((Ptr.to 20148 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20149 0)
+      store ((Ptr.to 20148 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20150 0)
+      store ((Ptr.to 20148 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20152 0)
+      store (Ptr.to 20151 0) true
+    node.Assert outside through (Ptr.to 20148 0)
     stop (.check "line 57")
   let t4 : Ptr ← alloc size_of_node_Watchdog_Watchdog -- :60
   let t5 : Ptr ← Watchdog.Watchdog.operator_void_CallStarCalluv_async_s_Star t4
@@ -81,49 +88,49 @@ def node.Watchdog.Watchdog_51 (outside : Outside) (through : Through) (this : Pt
   let t7 : Int32 := t6
   rc := t7
   if (!((0 : Int32) == rc)) then -- :65
-    let t8 : Bool ← load Bool (Ptr.to 19991 0)
+    let t8 : Bool ← load Bool (Ptr.to 20156 0)
     if !t8 then
-      store ((Ptr.to 19988 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19989 0)
-      store ((Ptr.to 19988 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19990 0)
-      store ((Ptr.to 19988 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19987 0)
-      store (Ptr.to 19991 0) true
-    node.Assert outside through (Ptr.to 19988 0)
+      store ((Ptr.to 20153 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20154 0)
+      store ((Ptr.to 20153 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20155 0)
+      store ((Ptr.to 20153 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20152 0)
+      store (Ptr.to 20156 0) true
+    node.Assert outside through (Ptr.to 20153 0)
     stop (.check "line 65")
   let t9 : Int32 ← uv_timer_init (this +ₚ at_node_Watchdog_loop) (this +ₚ at_node_Watchdog_timer) -- :67
   let t10 : Int32 := t9
   rc := t10
   if (!((0 : Int32) == rc)) then -- :68
-    let t11 : Bool ← load Bool (Ptr.to 19994 0)
+    let t11 : Bool ← load Bool (Ptr.to 20159 0)
     if !t11 then
-      store ((Ptr.to 19992 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19993 0)
-      store ((Ptr.to 19992 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19990 0)
-      store ((Ptr.to 19992 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19987 0)
-      store (Ptr.to 19994 0) true
-    node.Assert outside through (Ptr.to 19992 0)
+      store ((Ptr.to 20157 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20158 0)
+      store ((Ptr.to 20157 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20155 0)
+      store ((Ptr.to 20157 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20152 0)
+      store (Ptr.to 20159 0) true
+    node.Assert outside through (Ptr.to 20157 0)
     stop (.check "line 68")
-  let t12 : Int32 ← uv_timer_start through (this +ₚ at_node_Watchdog_timer) (Ptr.code 2201) ms' (cast UInt64 (0 : Int32)) -- :70
+  let t12 : Int32 ← uv_timer_start through (this +ₚ at_node_Watchdog_timer) (Ptr.code 2234) ms' (cast UInt64 (0 : Int32)) -- :70
   let t13 : Int32 := t12
   rc := t13
   if (!((0 : Int32) == rc)) then -- :71
-    let t14 : Bool ← load Bool (Ptr.to 19997 0)
+    let t14 : Bool ← load Bool (Ptr.to 20162 0)
     if !t14 then
-      store ((Ptr.to 19995 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19996 0)
-      store ((Ptr.to 19995 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19990 0)
-      store ((Ptr.to 19995 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19987 0)
-      store (Ptr.to 19997 0) true
-    node.Assert outside through (Ptr.to 19995 0)
+      store ((Ptr.to 20160 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20161 0)
+      store ((Ptr.to 20160 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20155 0)
+      store ((Ptr.to 20160 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20152 0)
+      store (Ptr.to 20162 0) true
+    node.Assert outside through (Ptr.to 20160 0)
     stop (.check "line 71")
-  let t15 : Int32 ← uv_thread_create outside (this +ₚ at_node_Watchdog_thread) (Ptr.code 2202) this -- :73
+  let t15 : Int32 ← uv_thread_create outside (this +ₚ at_node_Watchdog_thread) (Ptr.code 2235) this -- :73
   let t16 : Int32 := t15
   rc := t16
   if (!((0 : Int32) == rc)) then -- :74
-    let t17 : Bool ← load Bool (Ptr.to 20000 0)
+    let t17 : Bool ← load Bool (Ptr.to 20165 0)
     if !t17 then
-      store ((Ptr.to 19998 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19999 0)
-      store ((Ptr.to 19998 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19990 0)
-      store ((Ptr.to 19998 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19987 0)
-      store (Ptr.to 20000 0) true
-    node.Assert outside through (Ptr.to 19998 0)
+      store ((Ptr.to 20163 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20164 0)
+      store ((Ptr.to 20163 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20155 0)
+      store ((Ptr.to 20163 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20152 0)
+      store (Ptr.to 20165 0) true
+    node.Assert outside through (Ptr.to 20163 0)
     stop (.check "line 74")
 
 /-- `node::SigintWatchdogHelper::Start`, src/node_watchdog.cc:777 -/
@@ -140,13 +147,13 @@ def node.SigintWatchdogHelper.Start (outside : Outside) (through : Through) (thi
     return t4
   let t5 : Bool ← load Bool (this +ₚ at_node_SigintWatchdogHelper_has_running_thread) -- :785
   if (!((cast Int32 t5) == (cast Int32 false))) then
-    let t6 : Bool ← load Bool (Ptr.to 19905 0)
+    let t6 : Bool ← load Bool (Ptr.to 20070 0)
     if !t6 then
-      store ((Ptr.to 19903 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19904 0)
-      store ((Ptr.to 19903 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19880 0)
-      store ((Ptr.to 19903 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19906 0)
-      store (Ptr.to 19905 0) true
-    node.Assert outside through (Ptr.to 19903 0)
+      store ((Ptr.to 20068 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20069 0)
+      store ((Ptr.to 20068 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20045 0)
+      store ((Ptr.to 20068 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20071 0)
+      store (Ptr.to 20070 0) true
+    node.Assert outside through (Ptr.to 20068 0)
     stop (.check "line 785")
   let t7 : Bool := false -- :786
   store (this +ₚ at_node_SigintWatchdogHelper_has_pending_signal) t7
@@ -157,16 +164,16 @@ def node.SigintWatchdogHelper.Start (outside : Outside) (through : Through) (thi
   let savemask : Ptr ← alloc size_of_sigset_t -- :791
   let t10 : Int32 ← outside.c.pthread_sigmask (2 : Int32) sigmask savemask -- :792
   if (!((0 : Int32) == t10)) then
-    let t11 : Bool ← load Bool (Ptr.to 19910 0)
+    let t11 : Bool ← load Bool (Ptr.to 20075 0)
     if !t11 then
-      store ((Ptr.to 19907 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19908 0)
-      store ((Ptr.to 19907 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19909 0)
-      store ((Ptr.to 19907 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19906 0)
-      store (Ptr.to 19910 0) true
-    node.Assert outside through (Ptr.to 19907 0)
+      store ((Ptr.to 20072 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20073 0)
+      store ((Ptr.to 20072 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20074 0)
+      store ((Ptr.to 20072 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20071 0)
+      store (Ptr.to 20075 0) true
+    node.Assert outside through (Ptr.to 20072 0)
     stop (.check "line 792")
   let t12 : Ptr ← operatorIs_2 sigmask savemask -- :793
-  let t13 : Int32 ← outside.c.pthread_create (this +ₚ at_node_SigintWatchdogHelper_thread) Ptr.null (Ptr.code 2190) Ptr.null -- :794
+  let t13 : Int32 ← outside.c.pthread_create (this +ₚ at_node_SigintWatchdogHelper_thread) Ptr.null (Ptr.code 2223) Ptr.null -- :794
   let mut ret : Int32 := t13
   let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_47 -- :796
   let t14 : Ptr ← alloc size_of_node_SigintWatchdogHelper_Start
@@ -179,7 +186,7 @@ def node.SigintWatchdogHelper.Start (outside : Outside) (through : Through) (thi
     return t15
   let t16 : Bool := true -- :802
   store (this +ₚ at_node_SigintWatchdogHelper_has_running_thread) t16
-  node.RegisterSignalHandler outside through (2 : Int32) (Ptr.code 2191) false -- :804
+  node.RegisterSignalHandler outside through (2 : Int32) (Ptr.code 2224) false -- :804
   let t17 : Int32 := (0 : Int32) -- :813
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_48 outside through cleanup
   MutexBase.ScopedLock.end_ScopedLock outside lock
@@ -190,7 +197,7 @@ def node.SigintWatchdog.SigintWatchdog_586 (outside : Outside) (through : Throug
   let mut isolate' : Ptr := isolate
   let mut received_signal' : Ptr := received_signal
   node.SigintWatchdogBase.SigintWatchdogBase_126 this
-  store this (Ptr.code 2939)
+  store this (Ptr.code 2978)
   store (this +ₚ at_node_SigintWatchdog_isolate) isolate'
   store (this +ₚ at_node_SigintWatchdog_received_signal) received_signal'
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :589
@@ -238,17 +245,17 @@ def node.SigintWatchdogHelper.Stop_ (outside : Outside) (through : Through) (thi
   let t12 : UInt64 ← load UInt64 (this +ₚ at_node_SigintWatchdogHelper_thread) -- :849
   let t13 : Int32 ← outside.c.pthread_join t12 Ptr.null
   if (!((0 : Int32) == t13)) then
-    let t14 : Bool ← load Bool (Ptr.to 19896 0)
+    let t14 : Bool ← load Bool (Ptr.to 20061 0)
     if !t14 then
-      store ((Ptr.to 19893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19894 0)
-      store ((Ptr.to 19893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19895 0)
-      store ((Ptr.to 19893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19897 0)
-      store (Ptr.to 19896 0) true
-    node.Assert outside through (Ptr.to 19893 0)
+      store ((Ptr.to 20058 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20059 0)
+      store ((Ptr.to 20058 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20060 0)
+      store ((Ptr.to 20058 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20062 0)
+      store (Ptr.to 20061 0) true
+    node.Assert outside through (Ptr.to 20058 0)
     stop (.check "line 849")
   let t15 : Bool := false -- :850
   store (this +ₚ at_node_SigintWatchdogHelper_has_running_thread) t15
-  node.RegisterSignalHandler outside through (2 : Int32) (Ptr.code 815) true -- :852
+  node.RegisterSignalHandler outside through (2 : Int32) (Ptr.code 848) true -- :852
   let t16 : Bool ← load Bool (this +ₚ at_node_SigintWatchdogHelper_has_pending_signal) -- :857
   let t17 : Bool := t16
   had_pending_signal := t17
@@ -266,18 +273,18 @@ def node.SigintWatchdogHelper.Unregister (outside : Outside) (through : Through)
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_SigintWatchdogHelper_list_mutex)
   let it : Ptr ← alloc size_of_std_wrap_iter_82 -- :879
   let t1 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_10 it (Ptr.to 10396 0) (this +ₚ at_node_SigintWatchdogHelper_watchdogs) at_wd t1
+  ranges.find.operatorCall_62_10 it (Ptr.to 10573 0) (this +ₚ at_node_SigintWatchdogHelper_watchdogs) at_wd t1
   let t2 : Ptr ← alloc size_of_std_wrap_iter_82 -- :881
   std.vector_export_entry_allocator.end__354 t2 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
   let t3 : Bool ← std.operatorIsIs_2 it t2
   if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 19891 0)
+    let t4 : Bool ← load Bool (Ptr.to 20056 0)
     if !t4 then
-      store ((Ptr.to 19888 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19889 0)
-      store ((Ptr.to 19888 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19890 0)
-      store ((Ptr.to 19888 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19892 0)
-      store (Ptr.to 19891 0) true
-    node.Assert outside through (Ptr.to 19888 0)
+      store ((Ptr.to 20053 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20054 0)
+      store ((Ptr.to 20053 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20055 0)
+      store ((Ptr.to 20053 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20057 0)
+      store (Ptr.to 20056 0) true
+    node.Assert outside through (Ptr.to 20053 0)
     stop (.check "line 881")
   let t5 : Ptr ← alloc size_of_std_wrap_iter_82 -- :882
   let t6 : Ptr ← alloc size_of_std_wrap_iter_83
@@ -287,7 +294,7 @@ def node.SigintWatchdogHelper.Unregister (outside : Outside) (through : Through)
 
 /-- `node::SigintWatchdog::~SigintWatchdog`, src/node_watchdog.cc:597 -/
 def node.SigintWatchdog.end_SigintWatchdog (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2939)
+  store this (Ptr.code 2978)
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :598
   let t1 : Ptr ← node.SigintWatchdogHelper.GetInstanceActionMutex
   MutexBase.ScopedLock.ScopedLock_297 outside lock t1
@@ -300,37 +307,37 @@ def node.SigintWatchdog.end_SigintWatchdog (outside : Outside) (through : Throug
 
 /-- `_register_watchdog`, src/node_watchdog.cc:924 -/
 def register_watchdog : M Unit := do
-  node.node_module_register (Ptr.to 19877 0) -- :924
+  node.node_module_register (Ptr.to 20042 0) -- :924
 
 /-- `node::ProcessTimeoutWatchdog::MaybeStart`, src/node_watchdog.cc:407 -/
 def node.ProcessTimeoutWatchdog.MaybeStart (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let t1 : Bool ← node.Environment.is_main_thread env' -- :409
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 19949 0)
+    let t2 : Bool ← load Bool (Ptr.to 20114 0)
     if !t2 then
-      store ((Ptr.to 19947 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19948 0)
-      store ((Ptr.to 19947 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10494 0)
-      store ((Ptr.to 19947 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19950 0)
-      store (Ptr.to 19949 0) true
-    node.Assert outside through (Ptr.to 19947 0)
+      store ((Ptr.to 20112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20113 0)
+      store ((Ptr.to 20112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10671 0)
+      store ((Ptr.to 20112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20115 0)
+      store (Ptr.to 20114 0) true
+    node.Assert outside through (Ptr.to 20112 0)
     stop (.check "line 409")
   let mut timeout_ms : UInt64 := (default : UInt64) -- :410
   let duration' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :411
   std.basic_string_char_char_traits_allocator.basic_string_1006 duration'
   let report : Ptr ← alloc 1 -- :412
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :414
-  let t3 : Ptr ← (pure (Ptr.to 16214 0))
+  let t3 : Ptr ← (pure (Ptr.to 16380 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t3
-  let t4 : Ptr ← (pure (Ptr.to 16215 0)) -- :415
+  let t4 : Ptr ← (pure (Ptr.to 16381 0)) -- :415
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t4
   let t6 : UInt64 ← load UInt64 (t5 +ₚ at_node_PerProcessOptions_process_timeout_ms)
   let t7 : UInt64 := t6
   timeout_ms := t7
-  let t8 : Ptr ← (pure (Ptr.to 16215 0)) -- :416
+  let t8 : Ptr ← (pure (Ptr.to 16381 0)) -- :416
   let t9 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t8
   let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 duration' (t9 +ₚ at_node_PerProcessOptions_process_timeout)
-  let t11 : Ptr ← (pure (Ptr.to 16215 0)) -- :417
+  let t11 : Ptr ← (pure (Ptr.to 16381 0)) -- :417
   let t12 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t11
   let t13 : Bool ← loadBits Bool 4 1 (t12 +ₚ at_node_PerProcessOptions_report_on_process_timeout)
   let t14 : Bool := t13
@@ -351,7 +358,7 @@ def node.ProcessTimeoutWatchdog.MaybeStart (outside : Outside) (through : Throug
     std.basic_string_char_char_traits_allocator.end_basic_string duration'
     return ()
   let deadline : Ptr ← alloc 8 -- :425
-  let t19 : Ptr ← (pure (Ptr.to 10312 0))
+  let t19 : Ptr ← (pure (Ptr.to 10489 0))
   let t20 : UInt64 ← load UInt64 t19
   let t21 : UInt64 ← node.kNanosecondsPerMillisecond
   store deadline (t20 + (timeout_ms * t21))
@@ -374,13 +381,13 @@ def node.SigintWatchdogHelper.end_SigintWatchdogHelper (outside : Outside) (thro
   let t2 : Bool ← node.SigintWatchdogHelper.Stop_ outside through this -- :901
   let t3 : Bool ← load Bool (this +ₚ at_node_SigintWatchdogHelper_has_running_thread) -- :904
   if (!((cast Int32 t3) == (cast Int32 false))) then
-    let t4 : Bool ← load Bool (Ptr.to 19881 0)
+    let t4 : Bool ← load Bool (Ptr.to 20046 0)
     if !t4 then
-      store ((Ptr.to 19878 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19879 0)
-      store ((Ptr.to 19878 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19880 0)
-      store ((Ptr.to 19878 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19882 0)
-      store (Ptr.to 19881 0) true
-    node.Assert outside through (Ptr.to 19878 0)
+      store ((Ptr.to 20043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20044 0)
+      store ((Ptr.to 20043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20045 0)
+      store ((Ptr.to 20043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20047 0)
+      store (Ptr.to 20046 0) true
+    node.Assert outside through (Ptr.to 20043 0)
     stop (.check "line 904")
   uv_sem_destroy outside through (this +ₚ at_node_SigintWatchdogHelper_sem) -- :905
   std.vector.end_vector_12 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
@@ -391,7 +398,7 @@ def node.SigintWatchdogHelper.end_SigintWatchdogHelper (outside : Outside) (thro
 def node.SigintWatchdogHelper.InformWatchdogsAboutSignal.loop_765 (through : Through) (it : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :765
     let t5 : Ptr ← alloc size_of_std_reverse_iterator___wrap_iter
-    std.vector.rend_367 t5 ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_watchdogs)
+    std.vector.rend_367 t5 ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_watchdogs)
     let t6 : Bool ← std.operatorNotIs it t5
     if !t6 then
       break
@@ -408,17 +415,17 @@ def node.SigintWatchdogHelper.InformWatchdogsAboutSignal.loop_765 (through : Thr
 /-- `node::SigintWatchdogHelper::InformWatchdogsAboutSignal`, src/node_watchdog.cc:751 -/
 def node.SigintWatchdogHelper.InformWatchdogsAboutSignal (outside : Outside) (through : Through) : M Bool := do
   let list_lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :752
-  MutexBase.ScopedLock.ScopedLock_297 outside list_lock ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_list_mutex)
+  MutexBase.ScopedLock.ScopedLock_297 outside list_lock ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_list_mutex)
   let mut is_stopping : Bool := false -- :754
-  let t1 : Bool ← load Bool ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_stopping) -- :756
+  let t1 : Bool ← load Bool ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_stopping) -- :756
   let t2 : Bool := t1
   is_stopping := t2
-  let t3 : Bool ← std.vector_double_allocator.empty ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_watchdogs) -- :761
+  let t3 : Bool ← std.vector_double_allocator.empty ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_watchdogs) -- :761
   if (t3 && (!is_stopping)) then
     let t4 : Bool := true -- :762
-    store ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_has_pending_signal) t4
+    store ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_has_pending_signal) t4
   let it : Ptr ← alloc size_of_std_reverse_iterator___wrap_iter -- :765
-  std.vector.rbegin_361 it ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_watchdogs)
+  std.vector.rbegin_361 it ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_watchdogs)
   node.SigintWatchdogHelper.InformWatchdogsAboutSignal.loop_765 through it -- :765
   let t11 : Bool := is_stopping -- :773
   MutexBase.ScopedLock.end_ScopedLock outside list_lock
@@ -428,7 +435,7 @@ def node.SigintWatchdogHelper.InformWatchdogsAboutSignal (outside : Outside) (th
 def node.SigintWatchdogHelper.RunSigintWatchdog.loop_719 (outside : Outside) (through : Through) (is_stopping₀ : Bool) : M Bool := do
   let mut is_stopping : Bool := is_stopping₀
   for _ in Rounds.mk do -- :719
-    uv_sem_wait outside ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_sem) -- :720
+    uv_sem_wait outside ((Ptr.to 12150 0) +ₚ at_node_SigintWatchdogHelper_sem) -- :720
     let t2 : Bool ← node.SigintWatchdogHelper.InformWatchdogsAboutSignal outside through -- :721
     let t3 : Bool := t2
     is_stopping := t3
@@ -439,7 +446,7 @@ def node.SigintWatchdogHelper.RunSigintWatchdog.loop_719 (outside : Outside) (th
 /-- `node::SigintWatchdogHelper::RunSigintWatchdog`, src/node_watchdog.cc:715 -/
 def node.SigintWatchdogHelper.RunSigintWatchdog (outside : Outside) (through : Through) (arg : Ptr) : M Ptr := do
   let mut arg' : Ptr := arg
-  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 19911 0) -- :716
+  let t1 : Int32 ← uv_thread_setname outside (Ptr.to 20076 0) -- :716
   let mut is_stopping : Bool := (default : Bool) -- :718
   let loop_719 : Bool ← node.SigintWatchdogHelper.RunSigintWatchdog.loop_719 outside through is_stopping -- :719
   is_stopping := loop_719
@@ -460,7 +467,7 @@ def node.TraceSigintWatchdog.HandleInterrupt (outside : Outside) (through : Thro
   let t5 : Ptr ← outside.c.place_of_stderr -- :698
   let t6 : Ptr ← load Ptr t5
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 19912 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 20077 0)
   node.FPrintF_14 outside through t6 t7
   let t8 : Int32 ← load Int32 (this +ₚ at_node_TraceSigintWatchdog_signal_flag) -- :700
   if (t8 == TraceSigintWatchdog.SignalFlags.FromInterrupt) then
@@ -503,13 +510,13 @@ def TraceSigintWatchdog.HandleSigint.invoke (outside : Outside) (through : Throu
 def node.TraceSigintWatchdog.HandleSigint (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
   let t1 : Int32 ← uv_async_send outside (this +ₚ at_node_TraceSigintWatchdog_handle) -- :671
   if (!(t1 == (0 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 19916 0)
+    let t2 : Bool ← load Bool (Ptr.to 20081 0)
     if !t2 then
-      store ((Ptr.to 19913 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19914 0)
-      store ((Ptr.to 19913 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19915 0)
-      store ((Ptr.to 19913 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19917 0)
-      store (Ptr.to 19916 0) true
-    node.Assert outside through (Ptr.to 19913 0)
+      store ((Ptr.to 20078 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20079 0)
+      store ((Ptr.to 20078 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20080 0)
+      store ((Ptr.to 20078 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20082 0)
+      store (Ptr.to 20081 0) true
+    node.Assert outside through (Ptr.to 20078 0)
     stop (.check "line 671")
   let t3 : Ptr ← node.BaseObject.env this -- :672
   let t4 : Ptr ← node.Environment.isolate t3
@@ -580,15 +587,80 @@ def node.TraceSigintWatchdog.Start (outside : Outside) (through : Through) (args
   let t10 : Int32 ← node.SigintWatchdogHelper.Start outside through t9
   let mut r : Int32 := t10
   if (!(r == (0 : Int32))) then -- :640
-    let t11 : Bool ← load Bool (Ptr.to 19925 0)
+    let t11 : Bool ← load Bool (Ptr.to 20090 0)
     if !t11 then
-      store ((Ptr.to 19923 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19924 0)
-      store ((Ptr.to 19923 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19920 0)
-      store ((Ptr.to 19923 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19926 0)
-      store (Ptr.to 19925 0) true
-    node.Assert outside through (Ptr.to 19923 0)
+      store ((Ptr.to 20088 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20089 0)
+      store ((Ptr.to 20088 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20085 0)
+      store ((Ptr.to 20088 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20091 0)
+      store (Ptr.to 20090 0) true
+    node.Assert outside through (Ptr.to 20088 0)
     stop (.check "line 640")
   MutexBase.ScopedLock.end_ScopedLock outside lock
+
+/-- `node::(anonymous namespace)::FormatJavaScriptStack`, src/node_watchdog.cc:145 :147 -/
+def node.unnamed.FormatJavaScriptStack.loop_147 (outside : Outside) (through : Through) (result : Ptr) (stack' : Ptr) (isolate' : Ptr) (i₀ : Int32) : M Int32 := do
+  let mut i : Int32 := i₀
+  for _ in Rounds.mk do -- :147
+    let t1 : Ptr ← v8.Local_StackTrace.operatorMinusMore stack'
+    let t2 : Int32 ← outside.v8.v8_StackTrace_GetFrameCount t1
+    if !(decide (i < t2)) then
+      break
+    let frame : Ptr ← alloc size_of_v8_Local_StackFrame -- :148
+    let t3 : Ptr ← v8.Local_StackTrace.operatorMinusMore stack'
+    outside.v8.v8_StackTrace_GetFrame frame t3 isolate' (cast UInt32 i)
+    let function_name : Ptr ← alloc size_of_node_Utf8Value -- :149
+    let t4 : Ptr ← alloc size_of_v8_Local_Value
+    let t5 : Ptr ← alloc size_of_v8_Local_String
+    let t6 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
+    outside.v8.v8_StackFrame_GetFunctionName t5 t6
+    v8.Local_Value.Local_380_3 t4 t5
+    node.Utf8Value.Utf8Value_141 outside through function_name isolate' t4
+    let script_name : Ptr ← alloc size_of_node_Utf8Value -- :150
+    let t7 : Ptr ← alloc size_of_v8_Local_Value
+    let t8 : Ptr ← alloc size_of_v8_Local_String
+    let t9 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
+    outside.v8.v8_StackFrame_GetScriptName t8 t9
+    v8.Local_Value.Local_380_3 t7 t8
+    node.Utf8Value.Utf8Value_141 outside through script_name isolate' t7
+    let line : Ptr ← alloc 4 -- :151
+    let t10 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
+    let t11 : Int32 ← v8.StackFrame.GetLineNumber outside t10
+    store line t11
+    let column : Ptr ← alloc 4 -- :152
+    let t12 : Ptr ← v8.Local_StackFrame.operatorMinusMore frame
+    let t13 : Int32 ← v8.StackFrame.GetColumn outside t12
+    store column t13
+    let t14 : UInt64 ← node.MaybeStackBuffer_char_1024.length function_name -- :153
+    if (t14 == (cast UInt64 (0 : Int32))) then
+      let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :154
+      let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 20144 0)
+      node.SPrintF_105 outside through t15 t16 script_name line column
+      let t17 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t15
+      std.basic_string_char_char_traits_allocator.end_basic_string t15
+    else
+      let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :156
+      let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 20145 0)
+      node.SPrintF_104 outside through t18 t19 function_name script_name line column
+      let t20 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t18
+      std.basic_string_char_char_traits_allocator.end_basic_string t18
+    node.Utf8Value.end_Utf8Value script_name
+    node.Utf8Value.end_Utf8Value function_name
+    let t21 : Int32 := i
+    let t22 : Int32 ← add t21 (1 : Int32)
+    let t23 : Int32 := t22
+    i := t23
+  return i
+
+/-- `node::(anonymous namespace)::FormatJavaScriptStack`, src/node_watchdog.cc:145 -/
+def node.unnamed.FormatJavaScriptStack (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (stack' : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  std.basic_string_char_char_traits_allocator.basic_string_1006 result -- :146
+  let mut i : Int32 := (0 : Int32) -- :147
+  let loop_147 : Int32 ← node.unnamed.FormatJavaScriptStack.loop_147 outside through result stack' isolate' i -- :147
+  i := loop_147
+  return () -- :160
 
 /-- `node::(anonymous namespace)::ResourceList::Add`, src/node_watchdog.cc:221 -/
 def unnamed.ResourceList.Add (this : Ptr) (name : Ptr) (details : Ptr) (count' : UInt64) : M Unit := do
@@ -627,7 +699,7 @@ def unnamed.FormatProcessTimeoutDiagnostics.operatorCall_2 (outside : Outside) (
     return () -- :309
   let details : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :311
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 19961 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 20126 0)
   let t10 : Ptr ← alloc 8
   let t11 : UInt64 ← worker.Worker.thread_id worker'2
   store t10 t11
@@ -638,20 +710,64 @@ def unnamed.FormatProcessTimeoutDiagnostics.operatorCall_2 (outside : Outside) (
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :313
     let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 19962 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 20127 0)
     let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     worker.Worker.name t16 worker'2
-    node.SPrintF_57 outside through t14 t15 t16
+    node.SPrintF_39 outside through t14 t15 t16
     let t17 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 details t14
     std.basic_string_char_char_traits_allocator.end_basic_string t14
   let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :315
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t18 (Ptr.to 19963 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t18 (Ptr.to 20128 0)
   let t19 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   std.basic_string_char_char_traits_allocator.basic_string_1042 t19 details
   unnamed.ResourceList.Add t1 t18 t19 (cast UInt64 (1 : Int32))
   std.basic_string_char_char_traits_allocator.end_basic_string t19
   std.basic_string_char_char_traits_allocator.end_basic_string t18
   std.basic_string_char_char_traits_allocator.end_basic_string details
+
+/-- `node::(anonymous namespace)::ResourceList::ToString`, src/node_watchdog.cc:231 :233 -/
+def unnamed.ResourceList.ToString.loop_233 (outside : Outside) (through : Through) (result : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :233
+    let t1 : Bool ← std.operatorIsIs_2 begin2 end2
+    if !(!t1) then
+      break
+    let t2 : Ptr ← std.wrap_iter.operatorStar begin2
+    let entry : Ptr := t2
+    let t3 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :234
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t3 (Ptr.to 20134 0) (entry +ₚ at_ResourceList_Entry_name)
+    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t3
+    std.basic_string_char_char_traits_allocator.end_basic_string t3
+    let t5 : UInt64 ← load UInt64 (entry +ₚ at_ResourceList_Entry_count) -- :235
+    if (decide (t5 > (cast UInt64 (1 : Int32)))) then
+      let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+      let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 20135 0)
+      node.SPrintF_103 outside through t6 t7 (entry +ₚ at_ResourceList_Entry_count)
+      let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t6
+      std.basic_string_char_char_traits_allocator.end_basic_string t6
+    let t9 : Bool ← std.basic_string_char_char_traits_allocator.empty (entry +ₚ at_ResourceList_Entry_details) -- :236
+    if (!t9) then
+      let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+      let t11 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+      std.basic_string_char_char_traits_allocator.operatorPlus_2 t11 (Ptr.to 15225 0) (entry +ₚ at_ResourceList_Entry_details)
+      std.operatorPlus_3 t10 t11 (Ptr.to 6464 0)
+      let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t10
+      std.basic_string_char_char_traits_allocator.end_basic_string t10
+      std.basic_string_char_char_traits_allocator.end_basic_string t11
+    let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 280 0) -- :237
+    let t14 : Ptr ← std.wrap_iter.operatorPlusPlus_64_13 begin2
+  return ()
+
+/-- `node::(anonymous namespace)::ResourceList::ToString`, src/node_watchdog.cc:231 -/
+def unnamed.ResourceList.ToString (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.basic_string_1006 result -- :232
+  let range2 : Ptr := (this +ₚ at_unnamed_ResourceList_entries) -- :233
+  let begin2 : Ptr ← alloc size_of_std_wrap_iter_84
+  std.vector_OtherPrimeInfo_allocator.begin_351 begin2 range2
+  let end2 : Ptr ← alloc size_of_std_wrap_iter_84
+  std.vector_OtherPrimeInfo_allocator.end__357 end2 range2
+  unnamed.ResourceList.ToString.loop_233 outside through result begin2 end2 -- :233
+  return () -- :239
 
 /-- `node::(anonymous namespace)::ResourceList::~ResourceList`, src/node_watchdog.cc:219 -/
 def unnamed.ResourceList.end_ResourceList (this : Ptr) : M Unit := do
@@ -703,7 +819,7 @@ def node.unnamed.DescribeHandle.part_192_2 (result : Ptr) (handle'2 : Ptr) : M U
     let t31 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t32 : UInt64 ← load UInt64 size'
     std.basic_string_char_char_traits_allocator.basic_string_1098 t31 path' t32
-    std.operatorPlus_4 t30 (Ptr.to 19977 0) t31
+    std.operatorPlus_4 t30 (Ptr.to 20142 0) t31
     let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result t30
     std.basic_string_char_char_traits_allocator.end_basic_string t30
     std.basic_string_char_char_traits_allocator.end_basic_string t31
@@ -720,7 +836,7 @@ def node.unnamed.DescribeHandle.part_187 (outside : Outside) (through : Through)
   if t2 == (10 : Int32) then
     let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :187
     let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 19976 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 20141 0)
     let t22 : Ptr ← alloc 4
     let t23 : Int32 ← uv_process_get_pid handle'2
     store t22 t23
@@ -741,7 +857,7 @@ def node.unnamed.ForceProcessTimeoutExit (outside : Outside) (through : Through)
   let t2 : Ptr ← load Ptr t1
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 564 0)
-  node.FPrintF_43 outside through t2 t3 message
+  node.FPrintF_45 outside through t2 t3 message
   let t4 : Ptr ← outside.c.place_of_stderr -- :139
   let t5 : Ptr ← load Ptr t4
   let t6 : Int32 ← outside.c.fflush t5
@@ -767,7 +883,7 @@ def unnamed.FormatProcessTimeoutDiagnostics.operatorCall (this : Ptr) (handle' :
   let mut t10 : Bool := t7
   if !t10 then
     let t8 : Ptr ← load Ptr (data' +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_handle_wraps)
-    let t9 : Bool ← std.unordered_set.contains_873_3 t8 at_handle
+    let t9 : Bool ← std.unordered_set.contains_873_4 t8 at_handle
     t10 := t9
   let t11 : Bool := t10
   let mut t14 : Bool := t11
@@ -792,7 +908,7 @@ def unnamed.FormatProcessTimeoutDiagnostics.operatorCall (this : Ptr) (handle' :
     return () -- :336
   let t24 : Ptr ← load Ptr (data' +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_resources) -- :338
   let t25 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t25 (Ptr.to 19960 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t25 (Ptr.to 20125 0)
   let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t27 : Ptr ← load Ptr at_handle
   let t28 : UInt32 ← load UInt32 (t27 +ₚ at_uv_handle_s_type)

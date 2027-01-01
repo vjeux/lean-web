@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ToUpper`, src/util-inl.h:214 -/
 def node.ToUpper_3 (result : Ptr) (in_ : Ptr) : M Unit := do
   let it : Ptr ← alloc size_of_std_wrap_iter_11 -- :215

@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_timer_stop`, deps/uv/src/timer.c:97 -/
 def uv_timer_stop (through : Through) (handle : Ptr) : M Int32 := do
   let mut handle' : Ptr := handle

@@ -18,6 +18,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CallbackQueue::CallbackQueue`, src/callback_queue.h:25 -/
 def node.CallbackQueue.CallbackQueue_25 (through : Through) (this : Ptr) : M Unit := do
   std.atomic_unsigned_long.atomic_241 (this +ₚ at_node_CallbackQueue_size) (cast UInt64 (0 : Int32))
@@ -30,190 +32,190 @@ def node.CallbackQueue.end_CallbackQueue (through : Through) (this : Ptr) : M Un
 
 /-- `node::CallbackQueue::Callback::~Callback`, src/callback_queue.h:31 -/
 def CallbackQueue.Callback.end_Callback (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2474)
+  store this (Ptr.code 2507)
   std.unique_ptr_Callback_default_delete.end_unique_ptr through (this +ₚ at_CallbackQueue_Callback_next) -- :31
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2472)
+  store this (Ptr.code 2505)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_2 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2473)
+  store this (Ptr.code 2506)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_31 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2656)
+  store this (Ptr.code 2689)
   TLSWrap.ScheduleDeferredCycle.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_5) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_32 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2657)
+  store this (Ptr.code 2690)
   TLSWrap.DoWrite.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_6) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_33 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2658)
+  store this (Ptr.code 2691)
   TLSWrap.EncOut.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_7) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_34 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2659)
+  store this (Ptr.code 2692)
   TLSWrap.EncOut.lambda_2 outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_8) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_35 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2660)
+  store this (Ptr.code 2693)
   TLSWrap.ScheduleCertCb.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_9) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_36 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2661)
+  store this (Ptr.code 2694)
   TLSWrap.OnEarlyClientHello.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_10) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_37 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2672)
+  store this (Ptr.code 2705)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_38 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2715)
+  store this (Ptr.code 2748)
   Environment.HeapSnapshotNearHeapLimitCallback.lambda (this +ₚ at_CallbackQueue_CallbackImpl_callback_12) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_39 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2716)
+  store this (Ptr.code 2749)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_40 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2788)
+  store this (Ptr.code 2827)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_41 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2789)
+  store this (Ptr.code 2828)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_42 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2794)
+  store this (Ptr.code 2833)
   errors.PerIsolateMessageListener.lambda (this +ₚ at_CallbackQueue_CallbackImpl_callback_16) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_43 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2818)
+  store this (Ptr.code 2857)
   FileHandle.Close.lambda (this +ₚ at_CallbackQueue_CallbackImpl_callback_17) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_44 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2837)
+  store this (Ptr.code 2876)
   Http2Stream.CompleteDestroyCleanup.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_18) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_45 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2838)
+  store this (Ptr.code 2877)
   Http2Stream.Destroy.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_19) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_47 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2840)
+  store this (Ptr.code 2879)
   Http2Session.FinishClose.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_21) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_50 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2856)
+  store this (Ptr.code 2895)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_52 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2902)
+  store this (Ptr.code 2941)
   CallbackQueue.Callback.end_Callback through this -- :61
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_54 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2941)
+  store this (Ptr.code 2980)
   ProcessTimeoutWatchdog.Run.lambda through (this +ₚ at_CallbackQueue_CallbackImpl_callback_28) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_59 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2953)
+  store this (Ptr.code 2992)
   Worker.StopHeapProfile.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_39) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_60 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2954)
+  store this (Ptr.code 2993)
   StopHeapProfile.operatorCall.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_40) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_61 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2955)
+  store this (Ptr.code 2994)
   Worker.StartHeapProfile.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_41) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_62 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2956)
+  store this (Ptr.code 2995)
   StartHeapProfile.operatorCall.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_42) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_63 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2957)
+  store this (Ptr.code 2996)
   Worker.StopCpuProfile.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_43) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_64 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2958)
+  store this (Ptr.code 2997)
   StopCpuProfile.operatorCall.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_30) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_65 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2959)
+  store this (Ptr.code 2998)
   Worker.StartCpuProfile.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_31) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_66 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2960)
+  store this (Ptr.code 2999)
   StartCpuProfile.operatorCall.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_32) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_67 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2961)
+  store this (Ptr.code 3000)
   Worker.CpuUsage.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_33) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_68 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2962)
+  store this (Ptr.code 3001)
   CpuUsage.operatorCall.lambda outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_34) -- :61
   CallbackQueue.Callback.end_Callback through this
 
 /-- `node::CallbackQueue::CallbackImpl::~CallbackImpl`, src/callback_queue.h:61 -/
 def CallbackQueue.CallbackImpl.end_CallbackImpl_69 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2963)
+  store this (Ptr.code 3002)
   StartThread.operatorCall.lambda through (this +ₚ at_CallbackQueue_CallbackImpl_callback_35) -- :61
   CallbackQueue.Callback.end_Callback through this
 

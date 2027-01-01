@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CleanupQueue::empty`, src/cleanup_queue-inl.h:16 -/
 def node.CleanupQueue.empty (this : Ptr) : M Bool := do
   let t1 : Bool ← std.unordered_set.empty (this +ₚ at_node_CleanupQueue_cleanup_hooks) -- :17
@@ -32,13 +34,13 @@ def node.CleanupQueue.Add (outside : Outside) (through : Through) (this : Ptr) (
   std.unordered_set.emplace insertion_info (this +ₚ at_node_CleanupQueue_cleanup_hooks) at_cb at_arg t1
   let t4 : Bool ← load Bool (insertion_info +ₚ at_std_pair_second_2) -- :24
   if (!((cast Int32 t4) == (cast Int32 true))) then
-    let t5 : Bool ← load Bool (Ptr.to 1702 0)
+    let t5 : Bool ← load Bool (Ptr.to 1706 0)
     if !t5 then
-      store ((Ptr.to 1699 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1700 0)
-      store ((Ptr.to 1699 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1701 0)
-      store ((Ptr.to 1699 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1703 0)
-      store (Ptr.to 1702 0) true
-    node.Assert outside through (Ptr.to 1699 0)
+      store ((Ptr.to 1703 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1704 0)
+      store ((Ptr.to 1703 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1705 0)
+      store ((Ptr.to 1703 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1707 0)
+      store (Ptr.to 1706 0) true
+    node.Assert outside through (Ptr.to 1703 0)
     stop (.check "line 24")
 
 /-- `node::CleanupQueue::Remove`, src/cleanup_queue-inl.h:27 -/

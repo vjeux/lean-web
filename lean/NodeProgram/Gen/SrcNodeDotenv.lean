@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::Dotenv::SetEnvironment`, src/node_dotenv.cc:69 :76 -/
 def node.Dotenv.SetEnvironment.part_76 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (context : Ptr) (env_vars : Ptr) (entry : Ptr) (existing : Ptr) : M (Option Unit) := do
   let name : Ptr ← alloc size_of_v8_Local_Value -- :76
@@ -51,7 +53,7 @@ def node.Dotenv.SetEnvironment.part_76 (outside : Outside) (through : Through) (
   let t15 : Bool := t14
   if t15 then
     v8.Nothing_3 result -- :80
-    std.optional_string.end_optional_11 existing
+    std.optional_string.end_optional_12 existing
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
     return some ()
   let t16 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore env_vars -- :82
@@ -82,7 +84,7 @@ def node.Dotenv.SetEnvironment.loop_73 (outside : Outside) (through : Through) (
       if let some answer := part_76 then
         back := some answer
         break
-    std.optional_string.end_optional_11 existing
+    std.optional_string.end_optional_12 existing
     let t20 : Ptr ← std.map_iterator___tree_iterator.operatorPlusPlus_881 begin1
   return back
 
@@ -111,25 +113,25 @@ def Dotenv.GetDataFromArgs.lambda_25 (this : Ptr) (unnamed' : Ptr) : M Unit := d
 
 /-- `node::Dotenv::GetDataFromArgs::::operator()`, src/node_dotenv.cc:25 -/
 def Dotenv.GetDataFromArgs.operatorCall (this : Ptr) (arg : Ptr) : M Bool := do
-  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11484 0) -- :26
+  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11657 0) -- :26
   let mut t3 : Bool := t1
   if !t3 then
-    let t2 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12503 0)
+    let t2 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12676 0)
     t3 := t2
   let t4 : Bool := t3
   let mut t6 : Bool := t4
   if !t6 then
-    let t5 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12504 0)
+    let t5 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12677 0)
     t6 := t5
   let t7 : Bool := t6
   let mut t9 : Bool := t7
   if !t9 then
-    let t8 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12505 0)
+    let t8 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12678 0)
     t9 := t8
   let t10 : Bool := t9
   let mut t12 : Bool := t10
   if !t12 then
-    let t11 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12506 0)
+    let t11 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12679 0)
     t12 := t11
   let t13 : Bool := t12
   return t13
@@ -139,7 +141,7 @@ def node.Dotenv.AssignNodeOptionsIfAvailable (this : Ptr) (node_options : Ptr) :
   let mut node_options' : Ptr := node_options
   let match_ : Ptr ← alloc size_of_std_map_const_iterator___tree_const_iterator_2 -- :356
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 (Ptr.to 10384 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 (Ptr.to 10561 0)
   std.map.find_1372 match_ (this +ₚ at_node_Dotenv_store) t1
   std.basic_string_char_char_traits_allocator.end_basic_string t1
   let t2 : Ptr ← alloc size_of_std_map_const_iterator___tree_const_iterator_2 -- :358
@@ -148,7 +150,7 @@ def node.Dotenv.AssignNodeOptionsIfAvailable (this : Ptr) (node_options : Ptr) :
   if t3 then
     let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :359
     let t5 : Ptr ← std.map_const_iterator___tree_const_iterator.operatorMinusMore match_
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t4 (Ptr.to 6623 0) (t5 +ₚ at_std_pair_string_string_second_2)
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t4 (Ptr.to 6627 0) (t5 +ₚ at_std_pair_string_string_second_2)
     let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 node_options' t4
     std.basic_string_char_char_traits_allocator.end_basic_string t4
 
@@ -156,10 +158,10 @@ def node.Dotenv.AssignNodeOptionsIfAvailable (this : Ptr) (node_options : Ptr) :
 def node.Dotenv.ParseContent.loop_229 (multi_line_value : Ptr) (pos₀ : UInt64) : M UInt64 := do
   let mut pos : UInt64 := pos₀
   for _ in Rounds.mk do -- :229
-    let t64 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 multi_line_value (Ptr.to 9949 0) pos
+    let t64 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 multi_line_value (Ptr.to 10127 0) pos
     let t65 : UInt64 := t64
     pos := t65
-    let t66 : UInt64 ← std.basic_string_view.npos_49
+    let t66 : UInt64 ← std.basic_string_view.npos_50
     if !(t65 != t66) then
       break
     let t67 : Ptr ← std.basic_string_char_char_traits_allocator.replace_3254 multi_line_value pos (cast UInt64 (2 : Int32)) (Ptr.to 280 0) -- :231
@@ -173,18 +175,18 @@ def node.trim_spaces (result : Ptr) (input : Ptr) : M Unit := do
   if t1 then
     std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 214 0)
     return ()
-  let t2 : UInt64 ← std.basic_string_view_char_char_traits.find_first_not_of_618 input (Ptr.to 12502 0) (cast UInt64 (0 : Int32)) -- :125
+  let t2 : UInt64 ← std.basic_string_view_char_char_traits.find_first_not_of_618 input (Ptr.to 12675 0) (cast UInt64 (0 : Int32)) -- :125
   let mut pos_start : UInt64 := t2
-  let t3 : UInt64 ← std.basic_string_view.npos_49 -- :126
+  let t3 : UInt64 ← std.basic_string_view.npos_50 -- :126
   if (pos_start == t3) then
     std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 214 0) -- :127
     return ()
-  let t4 : UInt64 ← std.basic_string_view.npos_49 -- :130
-  let t5 : UInt64 ← std.basic_string_view_char_char_traits.find_last_not_of_645 input (Ptr.to 12502 0) t4
+  let t4 : UInt64 ← std.basic_string_view.npos_50 -- :130
+  let t5 : UInt64 ← std.basic_string_view_char_char_traits.find_last_not_of_645 input (Ptr.to 12675 0) t4
   let mut pos_end : UInt64 := t5
-  let t6 : UInt64 ← std.basic_string_view.npos_49 -- :131
+  let t6 : UInt64 ← std.basic_string_view.npos_50 -- :131
   if (pos_end == t6) then
-    let t7 : UInt64 ← std.basic_string_view.npos_49 -- :132
+    let t7 : UInt64 ← std.basic_string_view.npos_50 -- :132
     std.basic_string_view_char_char_traits.substr result input pos_start t7
     return ()
   std.basic_string_view_char_char_traits.substr result input pos_start ((pos_end - pos_start) + (cast UInt64 (1 : Int32))) -- :135
@@ -197,7 +199,7 @@ def node.Dotenv.ParseContent.part_290 (this : Ptr) (content : Ptr) (key : Ptr) (
   let t109 : Ptr ← std.basic_string_view_char_char_traits.operatorIs value t108
   let t110 : UInt64 ← std.basic_string_view_char_char_traits.find_503 value (35 : Int8) (cast UInt64 (0 : Int32)) -- :291
   let mut hash_character : UInt64 := t110
-  let t111 : UInt64 ← std.basic_string_view.npos_49 -- :295
+  let t111 : UInt64 ← std.basic_string_view.npos_50 -- :295
   if (hash_character != t111) then
     let t112 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :296
     std.basic_string_view_char_char_traits.substr t112 value (cast UInt64 (0 : Int32)) hash_character
@@ -223,7 +225,7 @@ def node.Dotenv.ParseContent.part_301 (this : Ptr) (content : Ptr) (key : Ptr) (
   let t120 : Ptr ← std.basic_string_view_char_char_traits.operatorIs value content -- :303
   let t121 : UInt64 ← std.basic_string_view_char_char_traits.find_503 value (35 : Int8) (cast UInt64 (0 : Int32)) -- :304
   let mut hash_char : UInt64 := t121
-  let t122 : UInt64 ← std.basic_string_view.npos_49 -- :305
+  let t122 : UInt64 ← std.basic_string_view.npos_50 -- :305
   if (hash_char != t122) then
     let t123 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :306
     std.basic_string_view_char_char_traits.substr t123 content (cast UInt64 (0 : Int32)) hash_char
@@ -246,7 +248,7 @@ def node.Dotenv.ParseContent.part_301 (this : Ptr) (content : Ptr) (key : Ptr) (
 def node.Dotenv.ParseContent.part_284 (this : Ptr) (content : Ptr) (key : Ptr) (value : Ptr) : M Unit := do
   let t106 : UInt64 ← std.basic_string_view_char_char_traits.find_503 content (10 : Int8) (cast UInt64 (0 : Int32)) -- :287
   let mut newline'4 : UInt64 := t106
-  let t107 : UInt64 ← std.basic_string_view.npos_49 -- :289
+  let t107 : UInt64 ← std.basic_string_view.npos_50 -- :289
   if (newline'4 != t107) then
     node.Dotenv.ParseContent.part_290 this content key value newline'4 -- :290
   else
@@ -270,7 +272,7 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
     if t18 then
       let t19 : UInt64 ← std.basic_string_view_char_char_traits.find_503 content (10 : Int8) (cast UInt64 (0 : Int32)) -- :154
       let mut newline : UInt64 := t19
-      let t20 : UInt64 ← std.basic_string_view.npos_49 -- :155
+      let t20 : UInt64 ← std.basic_string_view.npos_50 -- :155
       if (newline != t20) then
         std.basic_string_view_char_char_traits.remove_prefix content (newline + (cast UInt64 (1 : Int32))) -- :157
       else
@@ -278,9 +280,9 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
         std.basic_string_view_char_char_traits.basic_string_view_310 t21
         let t22 : Ptr ← std.basic_string_view_char_char_traits.operatorIs content t21
       continue -- :165
-    let t23 : UInt64 ← std.basic_string_view_char_char_traits.find_first_of_565 content (Ptr.to 12500 0) (cast UInt64 (0 : Int32)) -- :170
+    let t23 : UInt64 ← std.basic_string_view_char_char_traits.find_first_of_565 content (Ptr.to 12673 0) (cast UInt64 (0 : Int32)) -- :170
     let mut equal_or_newline : UInt64 := t23
-    let t24 : UInt64 ← std.basic_string_view.npos_49 -- :173
+    let t24 : UInt64 ← std.basic_string_view.npos_50 -- :173
     let mut t27 : Bool := (equal_or_newline == t24)
     if !t27 then
       let t25 : Ptr ← std.basic_string_view_char_char_traits.at_ content equal_or_newline
@@ -288,7 +290,7 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
       t27 := ((cast Int32 t26) == (cast Int32 (10 : Int8)))
     let t28 : Bool := t27
     if t28 then
-      let t29 : UInt64 ← std.basic_string_view.npos_49 -- :175
+      let t29 : UInt64 ← std.basic_string_view.npos_50 -- :175
       if (equal_or_newline != t29) then
         std.basic_string_view_char_char_traits.remove_prefix content (equal_or_newline + (cast UInt64 (1 : Int32))) -- :176
         let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :177
@@ -329,7 +331,7 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
     let t48 : Bool ← std.basic_string_view_char_char_traits.empty key -- :200
     if t48 then
       continue
-    let t49 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 key (Ptr.to 12501 0) -- :204
+    let t49 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 key (Ptr.to 12674 0) -- :204
     if t49 then
       std.basic_string_view_char_char_traits.remove_prefix key (cast UInt64 (7 : Int32)) -- :205
       let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :208
@@ -352,7 +354,7 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
       let t59 : Int8 ← load Int8 t58
       let t60 : UInt64 ← std.basic_string_view_char_char_traits.find_503 content t59 (cast UInt64 (1 : Int32))
       let mut closing_quote : UInt64 := t60
-      let t61 : UInt64 ← std.basic_string_view.npos_49 -- :223
+      let t61 : UInt64 ← std.basic_string_view.npos_50 -- :223
       if (closing_quote != t61) then
         let t62 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :224
         std.basic_string_view_char_char_traits.substr t62 content (cast UInt64 (1 : Int32)) (closing_quote - (cast UInt64 (1 : Int32)))
@@ -369,7 +371,7 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
         std.basic_string_char_char_traits_allocator.end_basic_string t70
         let t71 : UInt64 ← std.basic_string_view_char_char_traits.find_503 content (10 : Int8) (closing_quote + (cast UInt64 (1 : Int32))) -- :236
         let mut newline' : UInt64 := t71
-        let t72 : UInt64 ← std.basic_string_view.npos_49 -- :237
+        let t72 : UInt64 ← std.basic_string_view.npos_50 -- :237
         if (newline' != t72) then
           std.basic_string_view_char_char_traits.remove_prefix content (newline' + (cast UInt64 (1 : Int32))) -- :238
         else
@@ -397,11 +399,11 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
       let t86 : Int8 ← load Int8 t85
       let t87 : UInt64 ← std.basic_string_view_char_char_traits.find_503 content t86 (cast UInt64 (1 : Int32))
       let mut closing_quote' : UInt64 := t87
-      let t88 : UInt64 ← std.basic_string_view.npos_49 -- :255
+      let t88 : UInt64 ← std.basic_string_view.npos_50 -- :255
       if (closing_quote' == t88) then
         let t89 : UInt64 ← std.basic_string_view_char_char_traits.find_503 content (10 : Int8) (cast UInt64 (0 : Int32)) -- :259
         let mut newline'2 : UInt64 := t89
-        let t90 : UInt64 ← std.basic_string_view.npos_49 -- :260
+        let t90 : UInt64 ← std.basic_string_view.npos_50 -- :260
         if (newline'2 != t90) then
           let t91 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :261
           std.basic_string_view_char_char_traits.substr t91 content (cast UInt64 (0 : Int32)) newline'2
@@ -431,7 +433,7 @@ def node.Dotenv.ParseContent.loop_150 (this : Ptr) (content : Ptr) (key : Ptr) (
         std.basic_string_char_char_traits_allocator.end_basic_string t101
         let t102 : UInt64 ← std.basic_string_view_char_char_traits.find_503 content (10 : Int8) (closing_quote' + (cast UInt64 (1 : Int32))) -- :274
         let mut newline'3 : UInt64 := t102
-        let t103 : UInt64 ← std.basic_string_view.npos_49 -- :275
+        let t103 : UInt64 ← std.basic_string_view.npos_50 -- :275
         if (newline'3 != t103) then
           std.basic_string_view_char_char_traits.remove_prefix content (newline'3 + (cast UInt64 (1 : Int32))) -- :277
         else

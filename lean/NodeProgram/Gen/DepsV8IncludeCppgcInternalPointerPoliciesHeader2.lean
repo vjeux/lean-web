@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::IgnoreLocationPolicy::Location`, deps/v8/include/cppgc/internal/pointer-policies.h:227 -/
 def internal.IgnoreLocationPolicy.Location (result : Ptr) (this : Ptr) : M Unit := do
   zero size_of_v8_SourceLocation result -- :227

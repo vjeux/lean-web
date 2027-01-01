@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::tracing::TracedValue::AppendString`, src/tracing/traced_value.h:144 -/
 def tracing.TracedValue.AppendString_144 (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Ptr ← std.basic_string_char_char_traits_allocator.c_str value -- :144
@@ -37,7 +39,7 @@ def tracing.AsyncWrapArgs.AsyncWrapArgs_62 (this : Ptr) (execution_async_id : In
 
 /-- `node::tracing::TracedValue::~TracedValue`, src/tracing/traced_value.h:119 -/
 def tracing.TracedValue.end_TracedValue (this : Ptr) : M Unit := do
-  store this (Ptr.code 3030)
+  store this (Ptr.code 3069)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_tracing_TracedValue_data) -- :119
   v8.ConvertableToTraceFormat.end_ConvertableToTraceFormat this
 

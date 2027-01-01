@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ThreadsafeCopyOnWrite::read`, src/node_threadsafe_cow.h:94 -/
 def node.ThreadsafeCopyOnWrite_map.read_ (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   ThreadsafeCopyOnWrite.Read.Read_17 outside result this -- :94

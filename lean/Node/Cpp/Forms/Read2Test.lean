@@ -9,6 +9,8 @@ namespace Node.Cpp.Forms.Read2Test
 
 open Node.Cpp
 
+local instance : Surroundings := alone
+
 /-- How many bytes a `sample::F` has. -/
 @[simp] abbrev size_of_sample_F : Nat := 1
 

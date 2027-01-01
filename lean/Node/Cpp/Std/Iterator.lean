@@ -7,6 +7,8 @@ import Node.Cpp.Std.Element
 open what it is), and here that object is what C++'s declarations in the tree call `__wrap_iter`. `size` is the number of bytes of an element.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std
 
 /-- The places of the elements between two pointers, each with `size` bytes. -/

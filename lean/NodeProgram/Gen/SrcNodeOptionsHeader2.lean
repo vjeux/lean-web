@@ -15,10 +15,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::EnvironmentOptions::EnvironmentOptions`, src/node_options.h:131 -/
 def node.EnvironmentOptions.EnvironmentOptions_131_2 (this : Ptr) : M Unit := do
   node.Options.Options_51_2 this
-  store this (Ptr.code 2710)
+  store this (Ptr.code 2743)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_dns_result_order)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_localstorage_file)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_input_type)
@@ -33,7 +35,7 @@ def node.EnvironmentOptions.EnvironmentOptions_131_2 (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_test_shard)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_trace_require_module)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_unhandled_rejections)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_watch_mode_kill_signal) (Ptr.to 982 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_watch_mode_kill_signal) (Ptr.to 986 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_eval_string)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_tls_keylog)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_config_file_path)
@@ -43,26 +45,26 @@ def node.EnvironmentOptions.EnvironmentOptions_131_2 (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_cpu_prof_name)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_heap_prof_dir)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_heap_prof_name)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_conditions)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_allow_fs_read)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_allow_fs_write)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_disable_warnings)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_bench_reporter)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_bench_reporter_destination)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_env_file)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_optional_env_file)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_test_name_pattern)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_test_reporter)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_test_reporter_destination)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_test_skip_pattern)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_experimental_test_tag_filter)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_coverage_include_pattern)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_coverage_exclude_pattern)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_userland_loaders)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_watch_mode_paths)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_preload_cjs_modules)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_preload_esm_modules)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_EnvironmentOptions_user_argv)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_conditions)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_allow_fs_read)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_allow_fs_write)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_disable_warnings)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_bench_reporter)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_bench_reporter_destination)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_env_file)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_optional_env_file)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_test_name_pattern)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_test_reporter)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_test_reporter_destination)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_test_skip_pattern)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_experimental_test_tag_filter)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_coverage_include_pattern)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_coverage_exclude_pattern)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_userland_loaders)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_watch_mode_paths)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_preload_cjs_modules)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_preload_esm_modules)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_EnvironmentOptions_user_argv)
   store (this +ₚ at_node_EnvironmentOptions_heap_snapshot_near_heap_limit) (cast Int64 (0 : Int32))
   store (this +ₚ at_node_EnvironmentOptions_network_family_autoselection_attempt_timeout) (cast UInt64 (500 : Int32))
   let t1 : Int32 ← mul (16 : Int32) (1024 : Int32)
@@ -143,7 +145,7 @@ def node.EnvironmentOptions.EnvironmentOptions_131_2 (this : Ptr) : M Unit := do
 /-- `node::PerIsolateOptions::PerIsolateOptions`, src/node_options.h:350 -/
 def node.PerIsolateOptions.PerIsolateOptions_350 (this : Ptr) : M Unit := do
   node.Options.Options_51_2 this
-  store this (Ptr.code 2717)
+  store this (Ptr.code 2750)
   store (this +ₚ at_node_PerIsolateOptions_worker_snapshot) true
   let t1 : Ptr ← alloc size_of_node_EnvironmentOptions
   zero size_of_node_EnvironmentOptions t1
@@ -151,7 +153,7 @@ def node.PerIsolateOptions.PerIsolateOptions_350 (this : Ptr) : M Unit := do
   std.shared_ptr_EnvironmentOptions.shared_ptr_341 (this +ₚ at_node_PerIsolateOptions_per_env) t1
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerIsolateOptions_max_old_space_size_percentage)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerIsolateOptions_max_old_space_size)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerIsolateOptions_report_signal) (Ptr.to 979 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerIsolateOptions_report_signal) (Ptr.to 983 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerIsolateOptions_build_snapshot_config)
   store (this +ₚ at_node_PerIsolateOptions_stack_trace_limit) (cast Int64 (10 : Int32))
   storeBits 0 1 (this +ₚ at_node_PerIsolateOptions_track_heap_objects) false
@@ -163,14 +165,14 @@ def node.PerIsolateOptions.PerIsolateOptions_350 (this : Ptr) : M Unit := do
 /-- `node::PerProcessOptions::PerProcessOptions`, src/node_options.h:380 -/
 def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
   node.Options.Options_51_2 this
-  store this (Ptr.code 2753)
+  store this (Ptr.code 2792)
   let t1 : Ptr ← alloc size_of_node_PerIsolateOptions
   zero 169 t1
   node.PerIsolateOptions.PerIsolateOptions_350 t1
   std.shared_ptr_PerIsolateOptions.shared_ptr_341_2 (this +ₚ at_node_PerProcessOptions_per_isolate) t1
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_title)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_trace_event_categories)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_trace_event_file_pattern) (Ptr.to 11534 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_trace_event_file_pattern) (Ptr.to 11707 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_disable_proto)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_snapshot_blob)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_experimental_sea_config)
@@ -178,14 +180,14 @@ def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_build_sea)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_icu_data_dir)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_openssl_config)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_tls_cipher_list) (Ptr.to 11535 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_tls_cipher_list) (Ptr.to 11708 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_report_directory)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_report_filename)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 11536 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 11709 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_process_timeout)
   store (this +ₚ at_node_PerProcessOptions_process_timeout_ms) (cast UInt64 (0 : Int32))
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_PerProcessOptions_security_reverts)
-  std.vector_string_allocator.vector_133_71 (this +ₚ at_node_PerProcessOptions_cmdline)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_PerProcessOptions_security_reverts)
+  std.vector_string_allocator.vector_133_73 (this +ₚ at_node_PerProcessOptions_cmdline)
   store (this +ₚ at_node_PerProcessOptions_v8_thread_pool_size) (cast Int64 (4 : Int32))
   store (this +ₚ at_node_PerProcessOptions_secure_heap) (cast Int64 (0 : Int32))
   store (this +ₚ at_node_PerProcessOptions_secure_heap_min) (cast Int64 (2 : Int32))
@@ -202,7 +204,7 @@ def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
   storeBits 2 1 (this +ₚ at_node_PerProcessOptions_enable_fips_crypto) false
   storeBits 3 1 (this +ₚ at_node_PerProcessOptions_enable_fips_indicator_events) false
   storeBits 4 1 (this +ₚ at_node_PerProcessOptions_force_fips_crypto) false
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 11537 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 11710 0)
   storeBits 0 1 (this +ₚ at_node_PerProcessOptions_openssl_legacy_provider) false
   storeBits 1 1 (this +ₚ at_node_PerProcessOptions_openssl_shared_config) false
   storeBits 2 1 (this +ₚ at_node_PerProcessOptions_disable_wasm_trap_handler) false
@@ -214,10 +216,10 @@ def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
 
 /-- `node::PerProcessOptions::~PerProcessOptions`, src/node_options.h:380 -/
 def node.PerProcessOptions.end_PerProcessOptions (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2753)
+  store this (Ptr.code 2792)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) -- :380
-  std.vector_string_allocator.end_vector_71 (this +ₚ at_node_PerProcessOptions_cmdline)
-  std.vector_string_allocator.end_vector_71 (this +ₚ at_node_PerProcessOptions_security_reverts)
+  std.vector_string_allocator.end_vector_73 (this +ₚ at_node_PerProcessOptions_cmdline)
+  std.vector_string_allocator.end_vector_73 (this +ₚ at_node_PerProcessOptions_security_reverts)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerProcessOptions_process_timeout)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerProcessOptions_use_largepages)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerProcessOptions_report_filename)
@@ -266,7 +268,7 @@ def OptionsParser.Implication.end_Implication_3 (through : Through) (this : Ptr)
 
 /-- `node::options_parser::OptionsParser::OptionsParser`, src/node_options.h:552 -/
 def options_parser.OptionsParser_PerIsolateOptions.OptionsParser_552 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2876)
+  store this (Ptr.code 2915)
   std.unordered_map.unordered_map_1100 (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_options)
   std.unordered_map.unordered_map_1100 (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_aliases)
   std.unordered_multimap.unordered_multimap_1908 (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_implications)
@@ -290,7 +292,7 @@ def OptionsParser.BitFieldOptionField.BitFieldOptionField_714_3 (this : Ptr) (ge
   let mut get' : Ptr := get
   let mut set'2 : Ptr := set'
   OptionsParser.BaseOptionField.BaseOptionField_671_3 this
-  store this (Ptr.code 2871)
+  store this (Ptr.code 2910)
   store (this +ₚ at_OptionsParser_BitFieldOptionField_get) get'
   store (this +ₚ at_OptionsParser_BitFieldOptionField_set) set'2
 
@@ -298,14 +300,14 @@ def OptionsParser.BitFieldOptionField.BitFieldOptionField_714_3 (this : Ptr) (ge
 def OptionsParser.SimpleOptionField_string.SimpleOptionField_697_3 (this : Ptr) (field : Int64) : M Unit := do
   let mut field' : Int64 := field
   OptionsParser.BaseOptionField.BaseOptionField_671_3 this
-  store this (Ptr.code 2874)
+  store this (Ptr.code 2913)
   store (this +ₚ at_OptionsParser_SimpleOptionField_string_field) field'
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::SimpleOptionField`, src/node_options.h:697 -/
 def OptionsParser.SimpleOptionField_vector.SimpleOptionField_697_2 (this : Ptr) (field : Int64) : M Unit := do
   let mut field' : Int64 := field
   OptionsParser.BaseOptionField.BaseOptionField_671_3 this
-  store this (Ptr.code 2872)
+  store this (Ptr.code 2911)
   store (this +ₚ at_OptionsParser_SimpleOptionField_vector_field) field'
 
 /-- `node::options_parser::OptionsParser::Implication::Implication`, src/node_options.h:752 -/
@@ -321,19 +323,19 @@ def OptionsParser.Implication.Implication_752_4 (this : Ptr) (unnamed' : Ptr) : 
 def OptionsParser.SimpleOptionField_unsigned_long.SimpleOptionField_697 (this : Ptr) (field : Int64) : M Unit := do
   let mut field' : Int64 := field
   OptionsParser.BaseOptionField.BaseOptionField_671_3 this
-  store this (Ptr.code 2878)
+  store this (Ptr.code 2917)
   store (this +ₚ at_OptionsParser_SimpleOptionField_unsigned_long_field) field'
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::SimpleOptionField`, src/node_options.h:697 -/
 def OptionsParser.SimpleOptionField_long.SimpleOptionField_697_3 (this : Ptr) (field : Int64) : M Unit := do
   let mut field' : Int64 := field
   OptionsParser.BaseOptionField.BaseOptionField_671_3 this
-  store this (Ptr.code 2873)
+  store this (Ptr.code 2912)
   store (this +ₚ at_OptionsParser_SimpleOptionField_long_field) field'
 
 /-- `node::options_parser::OptionsParser::OptionsParser`, src/node_options.h:552 -/
 def options_parser.OptionsParser_EnvironmentOptions.OptionsParser_552 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2877)
+  store this (Ptr.code 2916)
   std.unordered_map.unordered_map_1100 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options)
   std.unordered_map.unordered_map_1100 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_aliases)
   std.unordered_multimap.unordered_multimap_1908 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_implications)
@@ -348,7 +350,7 @@ def OptionsParser.OptionInfo.end_OptionInfo_4 (through : Through) (this : Ptr) :
 def OptionsParser.SimpleOptionField_HostPort.SimpleOptionField_697 (this : Ptr) (field : Int64) : M Unit := do
   let mut field' : Int64 := field
   OptionsParser.BaseOptionField.BaseOptionField_671_4 this
-  store this (Ptr.code 2880)
+  store this (Ptr.code 2919)
   store (this +ₚ at_OptionsParser_SimpleOptionField_HostPort_field) field'
 
 /-- `node::options_parser::OptionsParser::OptionInfo::OptionInfo`, src/node_options.h:740 -/
@@ -384,7 +386,7 @@ def OptionsParser.BitFieldOptionField.BitFieldOptionField_714_4 (this : Ptr) (ge
   let mut get' : Ptr := get
   let mut set'2 : Ptr := set'
   OptionsParser.BaseOptionField.BaseOptionField_671_4 this
-  store this (Ptr.code 2871)
+  store this (Ptr.code 2910)
   store (this +ₚ at_OptionsParser_BitFieldOptionField_get) get'
   store (this +ₚ at_OptionsParser_BitFieldOptionField_set) set'2
 
@@ -392,7 +394,7 @@ def OptionsParser.BitFieldOptionField.BitFieldOptionField_714_4 (this : Ptr) (ge
 def OptionsParser.SimpleOptionField_string.SimpleOptionField_697_4 (this : Ptr) (field : Int64) : M Unit := do
   let mut field' : Int64 := field
   OptionsParser.BaseOptionField.BaseOptionField_671_4 this
-  store this (Ptr.code 2874)
+  store this (Ptr.code 2913)
   store (this +ₚ at_OptionsParser_SimpleOptionField_string_field) field'
 
 /-- `node::options_parser::OptionsParser::Implication::~Implication`, src/node_options.h:752 -/
@@ -420,7 +422,7 @@ def OptionsParser.Implication.Implication_752_7 (this : Ptr) (unnamed' : Ptr) : 
 
 /-- `node::options_parser::OptionsParser::OptionsParser`, src/node_options.h:552 -/
 def options_parser.OptionsParser_DebugOptions.OptionsParser_552 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2879)
+  store this (Ptr.code 2918)
   std.unordered_map.unordered_map_1100 (this +ₚ at_options_parser_OptionsParser_DebugOptions_options)
   std.unordered_map.unordered_map_1100 (this +ₚ at_options_parser_OptionsParser_DebugOptions_aliases)
   std.unordered_multimap.unordered_multimap_1908 (this +ₚ at_options_parser_OptionsParser_DebugOptions_implications)
@@ -492,7 +494,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Lookup_5 (through : Through) 
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::~BitFieldOptionField`, src/node_options.h:709 -/
 def OptionsParser.BitFieldOptionField.end_BitFieldOptionField (this : Ptr) : M Unit := do
-  store this (Ptr.code 2871)
+  store this (Ptr.code 2910)
   OptionsParser.BaseOptionField.end_BaseOptionField this -- :709
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::SetBool`, src/node_options.h:719 -/
@@ -512,19 +514,19 @@ def OptionsParser.BitFieldOptionField.GetBool (through : Through) (this : Ptr) (
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::LookupImpl`, src/node_options.h:716 -/
 def OptionsParser.BitFieldOptionField.LookupImpl (outside : Outside) (through : Through) (this : Ptr) (options : Ptr) : M Ptr := do
   let mut options' : Ptr := options
-  let t1 : Bool ← load Bool (Ptr.to 16825 0) -- :716
+  let t1 : Bool ← load Bool (Ptr.to 16991 0) -- :716
   if !t1 then
-    store ((Ptr.to 16823 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16824 0)
-    store ((Ptr.to 16823 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 16823 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16826 0)
-    store (Ptr.to 16825 0) true
-  node.Assert outside through (Ptr.to 16823 0)
+    store ((Ptr.to 16989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16990 0)
+    store ((Ptr.to 16989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 16989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16992 0)
+    store (Ptr.to 16991 0) true
+  node.Assert outside through (Ptr.to 16989 0)
   stop (.check "line 716")
   undefined "the end of a function that gives something"
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_vector.end_SimpleOptionField (this : Ptr) : M Unit := do
-  store this (Ptr.code 2872)
+  store this (Ptr.code 2911)
   OptionsParser.BaseOptionField.end_BaseOptionField this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -536,7 +538,7 @@ def OptionsParser.SimpleOptionField_vector.LookupImpl (this : Ptr) (options : Pt
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_long.end_SimpleOptionField (this : Ptr) : M Unit := do
-  store this (Ptr.code 2873)
+  store this (Ptr.code 2912)
   OptionsParser.BaseOptionField.end_BaseOptionField this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -548,7 +550,7 @@ def OptionsParser.SimpleOptionField_long.LookupImpl (this : Ptr) (options : Ptr)
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_string.end_SimpleOptionField (this : Ptr) : M Unit := do
-  store this (Ptr.code 2874)
+  store this (Ptr.code 2913)
   OptionsParser.BaseOptionField.end_BaseOptionField this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -575,11 +577,11 @@ def OptionsParser.BaseOptionField.GetBool (through : Through) (this : Ptr) (opti
 
 /-- `node::options_parser::OptionsParser::BaseOptionField::~BaseOptionField`, src/node_options.h:673 -/
 def OptionsParser.BaseOptionField.end_BaseOptionField_2 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2875)
+  store this (Ptr.code 2914)
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::~BitFieldOptionField`, src/node_options.h:709 -/
 def OptionsParser.BitFieldOptionField.end_BitFieldOptionField_2 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2871)
+  store this (Ptr.code 2910)
   OptionsParser.BaseOptionField.end_BaseOptionField_2 this -- :709
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::SetBool`, src/node_options.h:719 -/
@@ -599,19 +601,19 @@ def OptionsParser.BitFieldOptionField.GetBool_2 (through : Through) (this : Ptr)
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::LookupImpl`, src/node_options.h:716 -/
 def OptionsParser.BitFieldOptionField.LookupImpl_2 (outside : Outside) (through : Through) (this : Ptr) (options : Ptr) : M Ptr := do
   let mut options' : Ptr := options
-  let t1 : Bool ← load Bool (Ptr.to 16854 0) -- :716
+  let t1 : Bool ← load Bool (Ptr.to 17020 0) -- :716
   if !t1 then
-    store ((Ptr.to 16853 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16824 0)
-    store ((Ptr.to 16853 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 16853 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16855 0)
-    store (Ptr.to 16854 0) true
-  node.Assert outside through (Ptr.to 16853 0)
+    store ((Ptr.to 17019 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16990 0)
+    store ((Ptr.to 17019 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 17019 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17021 0)
+    store (Ptr.to 17020 0) true
+  node.Assert outside through (Ptr.to 17019 0)
   stop (.check "line 716")
   undefined "the end of a function that gives something"
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_long.end_SimpleOptionField_2 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2873)
+  store this (Ptr.code 2912)
   OptionsParser.BaseOptionField.end_BaseOptionField_2 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -623,7 +625,7 @@ def OptionsParser.SimpleOptionField_long.LookupImpl_2 (this : Ptr) (options : Pt
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_string.end_SimpleOptionField_2 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2874)
+  store this (Ptr.code 2913)
   OptionsParser.BaseOptionField.end_BaseOptionField_2 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -650,11 +652,11 @@ def OptionsParser.BaseOptionField.GetBool_2 (through : Through) (this : Ptr) (op
 
 /-- `node::options_parser::OptionsParser::BaseOptionField::~BaseOptionField`, src/node_options.h:673 -/
 def OptionsParser.BaseOptionField.end_BaseOptionField_3 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2875)
+  store this (Ptr.code 2914)
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::~BitFieldOptionField`, src/node_options.h:709 -/
 def OptionsParser.BitFieldOptionField.end_BitFieldOptionField_3 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2871)
+  store this (Ptr.code 2910)
   OptionsParser.BaseOptionField.end_BaseOptionField_3 this -- :709
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::SetBool`, src/node_options.h:719 -/
@@ -674,19 +676,19 @@ def OptionsParser.BitFieldOptionField.GetBool_3 (through : Through) (this : Ptr)
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::LookupImpl`, src/node_options.h:716 -/
 def OptionsParser.BitFieldOptionField.LookupImpl_3 (outside : Outside) (through : Through) (this : Ptr) (options : Ptr) : M Ptr := do
   let mut options' : Ptr := options
-  let t1 : Bool ← load Bool (Ptr.to 16870 0) -- :716
+  let t1 : Bool ← load Bool (Ptr.to 17036 0) -- :716
   if !t1 then
-    store ((Ptr.to 16869 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16824 0)
-    store ((Ptr.to 16869 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 16869 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16871 0)
-    store (Ptr.to 16870 0) true
-  node.Assert outside through (Ptr.to 16869 0)
+    store ((Ptr.to 17035 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16990 0)
+    store ((Ptr.to 17035 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 17035 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17037 0)
+    store (Ptr.to 17036 0) true
+  node.Assert outside through (Ptr.to 17035 0)
   stop (.check "line 716")
   undefined "the end of a function that gives something"
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_long.end_SimpleOptionField_3 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2873)
+  store this (Ptr.code 2912)
   OptionsParser.BaseOptionField.end_BaseOptionField_3 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -698,7 +700,7 @@ def OptionsParser.SimpleOptionField_long.LookupImpl_3 (this : Ptr) (options : Pt
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_unsigned_long.end_SimpleOptionField (this : Ptr) : M Unit := do
-  store this (Ptr.code 2878)
+  store this (Ptr.code 2917)
   OptionsParser.BaseOptionField.end_BaseOptionField_3 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -710,7 +712,7 @@ def OptionsParser.SimpleOptionField_unsigned_long.LookupImpl (this : Ptr) (optio
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_string.end_SimpleOptionField_3 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2874)
+  store this (Ptr.code 2913)
   OptionsParser.BaseOptionField.end_BaseOptionField_3 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -722,7 +724,7 @@ def OptionsParser.SimpleOptionField_string.LookupImpl_3 (this : Ptr) (options : 
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_vector.end_SimpleOptionField_2 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2872)
+  store this (Ptr.code 2911)
   OptionsParser.BaseOptionField.end_BaseOptionField_3 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -749,11 +751,11 @@ def OptionsParser.BaseOptionField.GetBool_3 (through : Through) (this : Ptr) (op
 
 /-- `node::options_parser::OptionsParser::BaseOptionField::~BaseOptionField`, src/node_options.h:673 -/
 def OptionsParser.BaseOptionField.end_BaseOptionField_4 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2875)
+  store this (Ptr.code 2914)
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::~BitFieldOptionField`, src/node_options.h:709 -/
 def OptionsParser.BitFieldOptionField.end_BitFieldOptionField_4 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2871)
+  store this (Ptr.code 2910)
   OptionsParser.BaseOptionField.end_BaseOptionField_4 this -- :709
 
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::SetBool`, src/node_options.h:719 -/
@@ -773,19 +775,19 @@ def OptionsParser.BitFieldOptionField.GetBool_4 (through : Through) (this : Ptr)
 /-- `node::options_parser::OptionsParser::BitFieldOptionField::LookupImpl`, src/node_options.h:716 -/
 def OptionsParser.BitFieldOptionField.LookupImpl_4 (outside : Outside) (through : Through) (this : Ptr) (options : Ptr) : M Ptr := do
   let mut options' : Ptr := options
-  let t1 : Bool ← load Bool (Ptr.to 16878 0) -- :716
+  let t1 : Bool ← load Bool (Ptr.to 17044 0) -- :716
   if !t1 then
-    store ((Ptr.to 16877 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16824 0)
-    store ((Ptr.to 16877 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 16877 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16879 0)
-    store (Ptr.to 16878 0) true
-  node.Assert outside through (Ptr.to 16877 0)
+    store ((Ptr.to 17043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16990 0)
+    store ((Ptr.to 17043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 17043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17045 0)
+    store (Ptr.to 17044 0) true
+  node.Assert outside through (Ptr.to 17043 0)
   stop (.check "line 716")
   undefined "the end of a function that gives something"
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_string.end_SimpleOptionField_4 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2874)
+  store this (Ptr.code 2913)
   OptionsParser.BaseOptionField.end_BaseOptionField_4 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/
@@ -797,7 +799,7 @@ def OptionsParser.SimpleOptionField_string.LookupImpl_4 (this : Ptr) (options : 
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::~SimpleOptionField`, src/node_options.h:695 -/
 def OptionsParser.SimpleOptionField_HostPort.end_SimpleOptionField (this : Ptr) : M Unit := do
-  store this (Ptr.code 2880)
+  store this (Ptr.code 2919)
   OptionsParser.BaseOptionField.end_BaseOptionField_4 this -- :695
 
 /-- `node::options_parser::OptionsParser::SimpleOptionField::LookupImpl`, src/node_options.h:698 -/

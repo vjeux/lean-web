@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::FdEntry::Create::::operator()`, src/dataqueue/queue.cc:876 -/
 def FdEntry.Create.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
@@ -38,7 +40,7 @@ def FdEntry.Create.lambda_876 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 /-- `node::(anonymous namespace)::EntryImpl::EntryImpl`, src/dataqueue/queue.cc:34 -/
 def unnamed.EntryImpl.EntryImpl_34 (this : Ptr) : M Unit := do
   DataQueue.Entry.Entry_160 this
-  store this (Ptr.code 2695)
+  store this (Ptr.code 2728)
 
 /-- `node::(anonymous namespace)::FdEntry::FdEntry`, src/dataqueue/queue.cc:889 -/
 def unnamed.FdEntry.FdEntry_889 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (path_ : Ptr) (stat' : Ptr) (start : UInt64) (end_' : UInt64) : M Unit := do
@@ -46,36 +48,36 @@ def unnamed.FdEntry.FdEntry_889 (outside : Outside) (through : Through) (this : 
   let mut start' : UInt64 := start
   let mut end_'2 : UInt64 := end_'
   unnamed.EntryImpl.EntryImpl_34 this
-  store this (Ptr.code 2677)
+  store this (Ptr.code 2710)
   store (this +ₚ at_unnamed_FdEntry_env) env'
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_unnamed_FdEntry_path) path_
   uv_stat_t (this +ₚ at_unnamed_FdEntry_stat) stat'
   store (this +ₚ at_unnamed_FdEntry_start) start'
   store (this +ₚ at_unnamed_FdEntry_end) end_'2
   if (!(decide (start' ≤ end_'2))) then -- :899
-    let t1 : Bool ← load Bool (Ptr.to 7209 0)
+    let t1 : Bool ← load Bool (Ptr.to 7213 0)
     if !t1 then
-      store ((Ptr.to 7206 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7207 0)
-      store ((Ptr.to 7206 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7208 0)
-      store ((Ptr.to 7206 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7210 0)
-      store (Ptr.to 7209 0) true
-    node.Assert outside through (Ptr.to 7206 0)
+      store ((Ptr.to 7210 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7211 0)
+      store ((Ptr.to 7210 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7212 0)
+      store ((Ptr.to 7210 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7214 0)
+      store (Ptr.to 7213 0) true
+    node.Assert outside through (Ptr.to 7210 0)
     stop (.check "line 899")
 
 /-- `node::(anonymous namespace)::DataQueueEntry::DataQueueEntry`, src/dataqueue/queue.cc:773 -/
 def unnamed.DataQueueEntry.DataQueueEntry_773 (outside : Outside) (through : Through) (this : Ptr) (data_queue : Ptr) : M Unit := do
   unnamed.EntryImpl.EntryImpl_34 this
-  store this (Ptr.code 2681)
+  store this (Ptr.code 2714)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_unnamed_DataQueueEntry_data_queue) data_queue
   let t1 : Bool ← std.shared_ptr_Data.operator_bool (this +ₚ at_unnamed_DataQueueEntry_data_queue) -- :775
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 7218 0)
+    let t2 : Bool ← load Bool (Ptr.to 7222 0)
     if !t2 then
-      store ((Ptr.to 7215 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7216 0)
-      store ((Ptr.to 7215 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7217 0)
-      store ((Ptr.to 7215 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7219 0)
-      store (Ptr.to 7218 0) true
-    node.Assert outside through (Ptr.to 7215 0)
+      store ((Ptr.to 7219 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7220 0)
+      store ((Ptr.to 7219 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7221 0)
+      store ((Ptr.to 7219 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7223 0)
+      store (Ptr.to 7222 0) true
+    node.Assert outside through (Ptr.to 7219 0)
     stop (.check "line 775")
 
 /-- `node::(anonymous namespace)::InMemoryEntry::InMemoryEntry`, src/dataqueue/queue.cc:696 -/
@@ -83,7 +85,7 @@ def unnamed.InMemoryEntry.InMemoryEntry_696 (outside : Outside) (through : Throu
   let mut offset' : UInt64 := offset
   let mut byte_length' : UInt64 := byte_length
   unnamed.EntryImpl.EntryImpl_34 this
-  store this (Ptr.code 2684)
+  store this (Ptr.code 2717)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_unnamed_InMemoryEntry_backing_store) backing_store
   store (this +ₚ at_unnamed_InMemoryEntry_offset) offset'
   store (this +ₚ at_unnamed_InMemoryEntry_byte_length) byte_length'
@@ -92,13 +94,13 @@ def unnamed.InMemoryEntry.InMemoryEntry_696 (outside : Outside) (through : Throu
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_unnamed_InMemoryEntry_backing_store)
   let t4 : UInt64 ← outside.v8.v8_BackingStore_ByteLength t3
   if (!(decide ((t1 + t2) ≤ t4))) then
-    let t5 : Bool ← load Bool (Ptr.to 7225 0)
+    let t5 : Bool ← load Bool (Ptr.to 7229 0)
     if !t5 then
-      store ((Ptr.to 7222 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7223 0)
-      store ((Ptr.to 7222 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7224 0)
-      store ((Ptr.to 7222 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7226 0)
-      store (Ptr.to 7225 0) true
-    node.Assert outside through (Ptr.to 7222 0)
+      store ((Ptr.to 7226 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7227 0)
+      store ((Ptr.to 7226 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7228 0)
+      store ((Ptr.to 7226 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7230 0)
+      store (Ptr.to 7229 0) true
+    node.Assert outside through (Ptr.to 7226 0)
     stop (.check "line 704")
 
 /-- `node::DataQueue::CreateIdempotent::::operator()`, src/dataqueue/queue.cc:1129 -/
@@ -132,7 +134,7 @@ def DataQueue.CreateIdempotent.operatorCall (through : Through) (this : Ptr) (it
 
 /-- `node::(anonymous namespace)::DataQueueImpl::~DataQueueImpl`, src/dataqueue/queue.cc:39 -/
 def unnamed.DataQueueImpl.end_DataQueueImpl (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2694)
+  store this (Ptr.code 2727)
   std.unordered_set.end_unordered_set_2 (this +ₚ at_unnamed_DataQueueImpl_backpressure_listeners) -- :39
   std.vector_unique_ptr_allocator.end_vector_4 through (this +ₚ at_unnamed_DataQueueImpl_entries)
   std.enable_shared_from_this_ReaderImpl.end_enable_shared_from_this (this +ₚ 8)
@@ -144,7 +146,7 @@ def unnamed.DataQueueImpl.DataQueueImpl_43 (through : Through) (this : Ptr) (lis
   store at_size size'
   node.DataQueue.DataQueue_127 this
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 8)
-  store this (Ptr.code 2694)
+  store this (Ptr.code 2727)
   std.vector_unique_ptr_allocator.vector_965_2 through (this +ₚ at_unnamed_DataQueueImpl_entries) list'
   store (this +ₚ at_unnamed_DataQueueImpl_idempotent) true
   std.optional_unsigned_long.optional_690_8 (this +ₚ at_unnamed_DataQueueImpl_size) at_size
@@ -161,12 +163,12 @@ def DataQueue.CreateIdempotent.lambda_1129 (this : Ptr) (unnamed' : Ptr) : M Uni
 
 /-- `node::(anonymous namespace)::EntryImpl::~EntryImpl`, src/dataqueue/queue.cc:34 -/
 def unnamed.EntryImpl.end_EntryImpl (this : Ptr) : M Unit := do
-  store this (Ptr.code 2695)
+  store this (Ptr.code 2728)
   DataQueue.Entry.end_Entry this -- :34
 
 /-- `node::(anonymous namespace)::FdEntry::~FdEntry`, src/dataqueue/queue.cc:860 -/
 def unnamed.FdEntry.end_FdEntry (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2677)
+  store this (Ptr.code 2710)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_FdEntry_path) -- :860
   unnamed.EntryImpl.end_EntryImpl this
 
@@ -200,7 +202,7 @@ def FdEntry.ReaderImpl.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::MemoryInfoName`, src/dataqueue/queue.cc:1064 -/
 def FdEntry.ReaderImpl.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7186 0) -- :1064
+  return (Ptr.to 7190 0) -- :1064
 
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::MemoryInfo`, src/dataqueue/queue.cc:1063 -/
 def FdEntry.ReaderImpl.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -285,7 +287,7 @@ def unnamed.FdEntry.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::FdEntry::MemoryInfoName`, src/dataqueue/queue.cc:927 -/
 def unnamed.FdEntry.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7196 0) -- :927
+  return (Ptr.to 7200 0) -- :927
 
 /-- `node::(anonymous namespace)::FdEntry::MemoryInfo`, src/dataqueue/queue.cc:926 -/
 def unnamed.FdEntry.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -306,14 +308,14 @@ def unnamed.FdEntry.size (result : Ptr) (this : Ptr) : M Unit := do
 
 /-- `node::(anonymous namespace)::DataQueueEntry::~DataQueueEntry`, src/dataqueue/queue.cc:771 -/
 def unnamed.DataQueueEntry.end_DataQueueEntry (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2681)
+  store this (Ptr.code 2714)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_DataQueueEntry_data_queue) -- :771
   unnamed.EntryImpl.end_EntryImpl this
 
 /-- `node::(anonymous namespace)::DataQueueEntry::ReaderImpl::~ReaderImpl`, src/dataqueue/queue.cc:825 -/
 def DataQueueEntry.ReaderImpl.end_ReaderImpl (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2682)
-  store (this +ₚ 8) (Ptr.code 2683)
+  store this (Ptr.code 2715)
+  store (this +ₚ 8) (Ptr.code 2716)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_DataQueueEntry_ReaderImpl_inner) -- :825
   std.enable_shared_from_this_ReaderImpl.end_enable_shared_from_this (this +ₚ 16)
   DataQueue.Reader.end_Reader this
@@ -324,7 +326,7 @@ def DataQueueEntry.ReaderImpl.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::DataQueueEntry::ReaderImpl::MemoryInfoName`, src/dataqueue/queue.cc:842 -/
 def DataQueueEntry.ReaderImpl.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7211 0) -- :842
+  return (Ptr.to 7215 0) -- :842
 
 /-- `node::(anonymous namespace)::DataQueueEntry::ReaderImpl::MemoryInfo`, src/dataqueue/queue.cc:841 -/
 def DataQueueEntry.ReaderImpl.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -352,8 +354,8 @@ def DataQueueEntry.ReaderImpl.Pull (through : Through) (this : Ptr) (next' : Ptr
 def DataQueueEntry.ReaderImpl.ReaderImpl_828 (this : Ptr) (inner : Ptr) : M Unit := do
   DataQueue.Reader.Reader_138 this
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 16)
-  store this (Ptr.code 2682)
-  store (this +ₚ 8) (Ptr.code 2683)
+  store this (Ptr.code 2715)
+  store (this +ₚ 8) (Ptr.code 2716)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_DataQueueEntry_ReaderImpl_inner) inner
 
 /-- `node::(anonymous namespace)::DataQueueEntry::SelfSize`, src/dataqueue/queue.cc:820 -/
@@ -362,12 +364,12 @@ def unnamed.DataQueueEntry.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::DataQueueEntry::MemoryInfoName`, src/dataqueue/queue.cc:819 -/
 def unnamed.DataQueueEntry.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7212 0) -- :819
+  return (Ptr.to 7216 0) -- :819
 
 /-- `node::(anonymous namespace)::DataQueueEntry::MemoryInfo`, src/dataqueue/queue.cc:812 -/
 def unnamed.DataQueueEntry.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151_4 outside through tracker' (Ptr.to 7213 0) (this +ₚ at_unnamed_DataQueueEntry_data_queue) (Ptr.to 7214 0) -- :813
+  node.MemoryTracker.TrackField_151_4 outside through tracker' (Ptr.to 7217 0) (this +ₚ at_unnamed_DataQueueEntry_data_queue) (Ptr.to 7218 0) -- :813
 
 /-- `node::(anonymous namespace)::DataQueueEntry::is_idempotent`, src/dataqueue/queue.cc:810 -/
 def unnamed.DataQueueEntry.is_idempotent (through : Through) (this : Ptr) : M Bool := do
@@ -383,7 +385,7 @@ def unnamed.DataQueueEntry.size (through : Through) (result : Ptr) (this : Ptr) 
 
 /-- `node::(anonymous namespace)::InMemoryEntry::~InMemoryEntry`, src/dataqueue/queue.cc:649 -/
 def unnamed.InMemoryEntry.end_InMemoryEntry (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2684)
+  store this (Ptr.code 2717)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_InMemoryEntry_backing_store) -- :649
   unnamed.EntryImpl.end_EntryImpl this
 
@@ -393,12 +395,12 @@ def unnamed.InMemoryEntry.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::InMemoryEntry::MemoryInfoName`, src/dataqueue/queue.cc:756 -/
 def unnamed.InMemoryEntry.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7220 0) -- :756
+  return (Ptr.to 7224 0) -- :756
 
 /-- `node::(anonymous namespace)::InMemoryEntry::MemoryInfo`, src/dataqueue/queue.cc:752 -/
 def unnamed.InMemoryEntry.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151_5 outside through tracker' (Ptr.to 7178 0) (this +ₚ at_unnamed_InMemoryEntry_backing_store) (Ptr.to 7221 0) -- :753
+  node.MemoryTracker.TrackField_151_5 outside through tracker' (Ptr.to 7182 0) (this +ₚ at_unnamed_InMemoryEntry_backing_store) (Ptr.to 7225 0) -- :753
 
 /-- `node::(anonymous namespace)::InMemoryEntry::is_idempotent`, src/dataqueue/queue.cc:750 -/
 def unnamed.InMemoryEntry.is_idempotent (this : Ptr) : M Bool := do
@@ -412,12 +414,12 @@ def unnamed.InMemoryEntry.size (result : Ptr) (this : Ptr) : M Unit := do
 /-- `node::(anonymous namespace)::EmptyEntry::EmptyEntry`, src/dataqueue/queue.cc:617 -/
 def unnamed.EmptyEntry.EmptyEntry_617 (this : Ptr) : M Unit := do
   unnamed.EntryImpl.EntryImpl_34 this
-  store this (Ptr.code 2687)
+  store this (Ptr.code 2720)
 
 /-- `node::(anonymous namespace)::InMemoryEntry::InMemoryReader::~InMemoryReader`, src/dataqueue/queue.cc:656 -/
 def InMemoryEntry.InMemoryReader.end_InMemoryReader (this : Ptr) : M Unit := do
-  store this (Ptr.code 2685)
-  store (this +ₚ 8) (Ptr.code 2686)
+  store this (Ptr.code 2718)
+  store (this +ₚ 8) (Ptr.code 2719)
   std.enable_shared_from_this_ReaderImpl.end_enable_shared_from_this (this +ₚ 16) -- :656
   DataQueue.Reader.end_Reader this
 
@@ -425,8 +427,8 @@ def InMemoryEntry.InMemoryReader.end_InMemoryReader (this : Ptr) : M Unit := do
 def InMemoryEntry.InMemoryReader.InMemoryReader_660 (this : Ptr) (entry : Ptr) : M Unit := do
   DataQueue.Reader.Reader_138 this
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 16)
-  store this (Ptr.code 2685)
-  store (this +ₚ 8) (Ptr.code 2686)
+  store this (Ptr.code 2718)
+  store (this +ₚ 8) (Ptr.code 2719)
   store (this +ₚ at_InMemoryEntry_InMemoryReader_entry) entry
   store (this +ₚ at_InMemoryEntry_InMemoryReader_ended) false
 
@@ -436,7 +438,7 @@ def InMemoryEntry.InMemoryReader.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::InMemoryEntry::InMemoryReader::MemoryInfoName`, src/dataqueue/queue.cc:688 -/
 def InMemoryEntry.InMemoryReader.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7227 0) -- :688
+  return (Ptr.to 7231 0) -- :688
 
 /-- `node::(anonymous namespace)::InMemoryEntry::InMemoryReader::MemoryInfo`, src/dataqueue/queue.cc:687 -/
 def InMemoryEntry.InMemoryReader.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -468,7 +470,7 @@ def InMemoryEntry.InMemoryFunctor.operatorCall (through : Through) (this : Ptr) 
 
 /-- `node::(anonymous namespace)::EmptyEntry::~EmptyEntry`, src/dataqueue/queue.cc:587 -/
 def unnamed.EmptyEntry.end_EmptyEntry (this : Ptr) : M Unit := do
-  store this (Ptr.code 2687)
+  store this (Ptr.code 2720)
   unnamed.EntryImpl.end_EntryImpl this -- :587
 
 /-- `node::(anonymous namespace)::EmptyEntry::SelfSize`, src/dataqueue/queue.cc:642 -/
@@ -477,7 +479,7 @@ def unnamed.EmptyEntry.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::EmptyEntry::MemoryInfoName`, src/dataqueue/queue.cc:641 -/
 def unnamed.EmptyEntry.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7228 0) -- :641
+  return (Ptr.to 7232 0) -- :641
 
 /-- `node::(anonymous namespace)::EmptyEntry::MemoryInfo`, src/dataqueue/queue.cc:640 -/
 def unnamed.EmptyEntry.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -496,8 +498,8 @@ def unnamed.EmptyEntry.size (result : Ptr) (this : Ptr) : M Unit := do
 
 /-- `node::(anonymous namespace)::EmptyEntry::EmptyReader::~EmptyReader`, src/dataqueue/queue.cc:589 -/
 def EmptyEntry.EmptyReader.end_EmptyReader (this : Ptr) : M Unit := do
-  store this (Ptr.code 2688)
-  store (this +ₚ 8) (Ptr.code 2689)
+  store this (Ptr.code 2721)
+  store (this +ₚ 8) (Ptr.code 2722)
   std.enable_shared_from_this_ReaderImpl.end_enable_shared_from_this (this +ₚ 16) -- :589
   DataQueue.Reader.end_Reader this
 
@@ -505,8 +507,8 @@ def EmptyEntry.EmptyReader.end_EmptyReader (this : Ptr) : M Unit := do
 def EmptyEntry.EmptyReader.EmptyReader_589 (this : Ptr) : M Unit := do
   DataQueue.Reader.Reader_138 this
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 16)
-  store this (Ptr.code 2688)
-  store (this +ₚ 8) (Ptr.code 2689)
+  store this (Ptr.code 2721)
+  store (this +ₚ 8) (Ptr.code 2722)
   store (this +ₚ at_EmptyEntry_EmptyReader_ended) false
 
 /-- `node::(anonymous namespace)::EmptyEntry::EmptyReader::SelfSize`, src/dataqueue/queue.cc:611 -/
@@ -515,7 +517,7 @@ def EmptyEntry.EmptyReader.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::EmptyEntry::EmptyReader::MemoryInfoName`, src/dataqueue/queue.cc:610 -/
 def EmptyEntry.EmptyReader.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7229 0) -- :610
+  return (Ptr.to 7233 0) -- :610
 
 /-- `node::(anonymous namespace)::EmptyEntry::EmptyReader::MemoryInfo`, src/dataqueue/queue.cc:609 -/
 def EmptyEntry.EmptyReader.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -560,8 +562,8 @@ def EmptyEntry.EmptyReader.Pull (through : Through) (this : Ptr) (next' : Ptr) (
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::~IdempotentDataQueueReader`, src/dataqueue/queue.cc:234 -/
 def unnamed.IdempotentDataQueueReader.end_IdempotentDataQueueReader (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2692)
-  store (this +ₚ 8) (Ptr.code 2693)
+  store this (Ptr.code 2725)
+  store (this +ₚ 8) (Ptr.code 2726)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_IdempotentDataQueueReader_current_reader) -- :234
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_IdempotentDataQueueReader_data_queue)
   std.enable_shared_from_this_ReaderImpl.end_enable_shared_from_this (this +ₚ 16)
@@ -571,8 +573,8 @@ def unnamed.IdempotentDataQueueReader.end_IdempotentDataQueueReader (through : T
 def unnamed.IdempotentDataQueueReader.IdempotentDataQueueReader_238 (outside : Outside) (through : Through) (this : Ptr) (data_queue : Ptr) : M Unit := do
   DataQueue.Reader.Reader_138 this
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 16)
-  store this (Ptr.code 2692)
-  store (this +ₚ 8) (Ptr.code 2693)
+  store this (Ptr.code 2725)
+  store (this +ₚ 8) (Ptr.code 2726)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_unnamed_IdempotentDataQueueReader_data_queue) data_queue
   let t1 : Ptr ← alloc size_of_std_nullopt_t
   std.nullopt_t.nullopt_t_274 t1 (Ptr.to 9 0)
@@ -583,19 +585,19 @@ def unnamed.IdempotentDataQueueReader.IdempotentDataQueueReader_238 (outside : O
   let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_unnamed_IdempotentDataQueueReader_data_queue) -- :240
   let t3 : Bool ← through.virtual_ZNK4node12_GLOBAL__N_113DataQueueImpl13is_idempotentEv_srcSlashdataqueueSlashqueue_cc t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 7276 0)
+    let t4 : Bool ← load Bool (Ptr.to 7280 0)
     if !t4 then
-      store ((Ptr.to 7273 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7274 0)
-      store ((Ptr.to 7273 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7275 0)
-      store ((Ptr.to 7273 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7277 0)
-      store (Ptr.to 7276 0) true
-    node.Assert outside through (Ptr.to 7273 0)
+      store ((Ptr.to 7277 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7278 0)
+      store ((Ptr.to 7277 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7279 0)
+      store ((Ptr.to 7277 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7281 0)
+      store (Ptr.to 7280 0) true
+    node.Assert outside through (Ptr.to 7277 0)
     stop (.check "line 240")
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::~NonIdempotentDataQueueReader`, src/dataqueue/queue.cc:386 -/
 def unnamed.NonIdempotentDataQueueReader.end_NonIdempotentDataQueueReader (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2690)
-  store (this +ₚ 8) (Ptr.code 2691)
+  store this (Ptr.code 2723)
+  store (this +ₚ 8) (Ptr.code 2724)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_NonIdempotentDataQueueReader_current_reader) -- :386
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_unnamed_NonIdempotentDataQueueReader_data_queue)
   std.enable_shared_from_this_ReaderImpl.end_enable_shared_from_this (this +ₚ 16)
@@ -605,8 +607,8 @@ def unnamed.NonIdempotentDataQueueReader.end_NonIdempotentDataQueueReader (throu
 def unnamed.NonIdempotentDataQueueReader.NonIdempotentDataQueueReader_390 (outside : Outside) (through : Through) (this : Ptr) (data_queue : Ptr) : M Unit := do
   DataQueue.Reader.Reader_138 this
   std.enable_shared_from_this_ReaderImpl.enable_shared_from_this_1438 (this +ₚ 16)
-  store this (Ptr.code 2690)
-  store (this +ₚ 8) (Ptr.code 2691)
+  store this (Ptr.code 2723)
+  store (this +ₚ 8) (Ptr.code 2724)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_unnamed_NonIdempotentDataQueueReader_data_queue) data_queue
   std.shared_ptr_DataQueue.shared_ptr_328 (this +ₚ at_unnamed_NonIdempotentDataQueueReader_current_reader) Ptr.null
   store (this +ₚ at_unnamed_NonIdempotentDataQueueReader_ended) false
@@ -614,13 +616,13 @@ def unnamed.NonIdempotentDataQueueReader.NonIdempotentDataQueueReader_390 (outsi
   let t1 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_unnamed_NonIdempotentDataQueueReader_data_queue) -- :392
   let t2 : Bool ← through.virtual_ZNK4node12_GLOBAL__N_113DataQueueImpl13is_idempotentEv_srcSlashdataqueueSlashqueue_cc t1
   if (!(!t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 7253 0)
+    let t3 : Bool ← load Bool (Ptr.to 7257 0)
     if !t3 then
-      store ((Ptr.to 7250 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7251 0)
-      store ((Ptr.to 7250 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7252 0)
-      store ((Ptr.to 7250 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7254 0)
-      store (Ptr.to 7253 0) true
-    node.Assert outside through (Ptr.to 7250 0)
+      store ((Ptr.to 7254 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7255 0)
+      store ((Ptr.to 7254 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7256 0)
+      store ((Ptr.to 7254 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7258 0)
+      store (Ptr.to 7257 0) true
+    node.Assert outside through (Ptr.to 7254 0)
     stop (.check "line 392")
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::SelfSize`, src/dataqueue/queue.cc:564 -/
@@ -629,7 +631,7 @@ def unnamed.NonIdempotentDataQueueReader.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::MemoryInfoName`, src/dataqueue/queue.cc:563 -/
 def unnamed.NonIdempotentDataQueueReader.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7230 0) -- :563
+  return (Ptr.to 7234 0) -- :563
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::MemoryInfo`, src/dataqueue/queue.cc:562 -/
 def unnamed.NonIdempotentDataQueueReader.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -639,24 +641,24 @@ def unnamed.NonIdempotentDataQueueReader.MemoryInfo (this : Ptr) (tracker : Ptr)
 def unnamed.NonIdempotentDataQueueReader.getCurrentReader (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Bool ← load Bool (this +ₚ at_unnamed_NonIdempotentDataQueueReader_ended) -- :553
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 7234 0)
+    let t2 : Bool ← load Bool (Ptr.to 7238 0)
     if !t2 then
-      store ((Ptr.to 7231 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7232 0)
-      store ((Ptr.to 7231 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7233 0)
-      store ((Ptr.to 7231 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7235 0)
-      store (Ptr.to 7234 0) true
-    node.Assert outside through (Ptr.to 7231 0)
+      store ((Ptr.to 7235 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7236 0)
+      store ((Ptr.to 7235 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7237 0)
+      store ((Ptr.to 7235 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7239 0)
+      store (Ptr.to 7238 0) true
+    node.Assert outside through (Ptr.to 7235 0)
     stop (.check "line 553")
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_unnamed_NonIdempotentDataQueueReader_data_queue) -- :554
   let t4 : Bool ← std.vector_double_allocator.empty (t3 +ₚ at_unnamed_DataQueueImpl_entries)
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 7239 0)
+    let t5 : Bool ← load Bool (Ptr.to 7243 0)
     if !t5 then
-      store ((Ptr.to 7236 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7237 0)
-      store ((Ptr.to 7236 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7238 0)
-      store ((Ptr.to 7236 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7235 0)
-      store (Ptr.to 7239 0) true
-    node.Assert outside through (Ptr.to 7236 0)
+      store ((Ptr.to 7240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7241 0)
+      store ((Ptr.to 7240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7242 0)
+      store ((Ptr.to 7240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7239 0)
+      store (Ptr.to 7243 0) true
+    node.Assert outside through (Ptr.to 7240 0)
     stop (.check "line 554")
   let t6 : Bool ← std.operatorIsIs_5 (this +ₚ at_unnamed_NonIdempotentDataQueueReader_current_reader) Ptr.null -- :555
   if t6 then
@@ -828,13 +830,13 @@ def NonIdempotentDataQueueReader.Pull.operatorCall (outside : Outside) (through 
   let t2 : Bool := false -- :477
   store (t1 +ₚ at_unnamed_NonIdempotentDataQueueReader_pull_pending) t2
   if (!((!(((status' == node.bob.STATUS_BLOCK) || (status' == node.bob.STATUS_WAIT)) || (status' == node.bob.STATUS_EOS))) || ((vecs' == Ptr.null) && (vcount' == (cast UInt64 (0 : Int32)))))) then -- :481
-    let t3 : Bool ← load Bool (Ptr.to 7243 0)
+    let t3 : Bool ← load Bool (Ptr.to 7247 0)
     if !t3 then
-      store ((Ptr.to 7240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7241 0)
-      store ((Ptr.to 7240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7242 0)
-      store ((Ptr.to 7240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7244 0)
-      store (Ptr.to 7243 0) true
-    node.Assert outside through (Ptr.to 7240 0)
+      store ((Ptr.to 7244 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7245 0)
+      store ((Ptr.to 7244 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7246 0)
+      store ((Ptr.to 7244 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7248 0)
+      store (Ptr.to 7247 0) true
+    node.Assert outside through (Ptr.to 7244 0)
     stop (.check "line 481")
   if (status' == node.bob.STATUS_EOS) then -- :485
     let part_486 : Unit ← NonIdempotentDataQueueReader.Pull.operatorCall.part_486 through this t1 -- :486
@@ -972,7 +974,7 @@ def unnamed.IdempotentDataQueueReader.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::MemoryInfoName`, src/dataqueue/queue.cc:371 -/
 def unnamed.IdempotentDataQueueReader.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7255 0) -- :371
+  return (Ptr.to 7259 0) -- :371
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::MemoryInfo`, src/dataqueue/queue.cc:370 -/
 def unnamed.IdempotentDataQueueReader.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -982,23 +984,23 @@ def unnamed.IdempotentDataQueueReader.MemoryInfo (this : Ptr) (tracker : Ptr) : 
 def unnamed.IdempotentDataQueueReader.getCurrentReader (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Bool ← load Bool (this +ₚ at_unnamed_IdempotentDataQueueReader_ended) -- :358
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 7258 0)
+    let t2 : Bool ← load Bool (Ptr.to 7262 0)
     if !t2 then
-      store ((Ptr.to 7256 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7257 0)
-      store ((Ptr.to 7256 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7233 0)
-      store ((Ptr.to 7256 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7259 0)
-      store (Ptr.to 7258 0) true
-    node.Assert outside through (Ptr.to 7256 0)
+      store ((Ptr.to 7260 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7261 0)
+      store ((Ptr.to 7260 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7237 0)
+      store ((Ptr.to 7260 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7263 0)
+      store (Ptr.to 7262 0) true
+    node.Assert outside through (Ptr.to 7260 0)
     stop (.check "line 358")
   let t3 : Bool ← std.optional_storage_base_unsigned_int_0.has_value (this +ₚ at_unnamed_IdempotentDataQueueReader_current_index) -- :359
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 7263 0)
+    let t4 : Bool ← load Bool (Ptr.to 7267 0)
     if !t4 then
-      store ((Ptr.to 7260 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7261 0)
-      store ((Ptr.to 7260 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7262 0)
-      store ((Ptr.to 7260 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7259 0)
-      store (Ptr.to 7263 0) true
-    node.Assert outside through (Ptr.to 7260 0)
+      store ((Ptr.to 7264 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7265 0)
+      store ((Ptr.to 7264 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7266 0)
+      store ((Ptr.to 7264 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7263 0)
+      store (Ptr.to 7267 0) true
+    node.Assert outside through (Ptr.to 7264 0)
     stop (.check "line 359")
   let t5 : Bool ← std.operatorIsIs_5 (this +ₚ at_unnamed_IdempotentDataQueueReader_current_reader) Ptr.null -- :360
   if t5 then
@@ -1074,13 +1076,13 @@ def IdempotentDataQueueReader.Pull.operatorCall (outside : Outside) (through : T
   let t2 : Bool := false -- :298
   store (t1 +ₚ at_unnamed_IdempotentDataQueueReader_pull_pending) t2
   if (!((!(((status' == node.bob.STATUS_BLOCK) || (status' == node.bob.STATUS_WAIT)) || (status' == node.bob.STATUS_EOS))) || ((vecs' == Ptr.null) && (count'2 == (cast UInt64 (0 : Int32)))))) then -- :301
-    let t3 : Bool ← load Bool (Ptr.to 7267 0)
+    let t3 : Bool ← load Bool (Ptr.to 7271 0)
     if !t3 then
-      store ((Ptr.to 7264 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7265 0)
-      store ((Ptr.to 7264 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7266 0)
-      store ((Ptr.to 7264 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7268 0)
-      store (Ptr.to 7267 0) true
-    node.Assert outside through (Ptr.to 7264 0)
+      store ((Ptr.to 7268 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7269 0)
+      store ((Ptr.to 7268 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7270 0)
+      store ((Ptr.to 7268 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7272 0)
+      store (Ptr.to 7271 0) true
+    node.Assert outside through (Ptr.to 7268 0)
     stop (.check "line 301")
   if (status' == node.bob.STATUS_EOS) then -- :305
     let part_306 : Unit ← IdempotentDataQueueReader.Pull.operatorCall.part_306 through this status' t1 -- :306
@@ -1108,7 +1110,7 @@ def unnamed.DataQueueImpl.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::DataQueueImpl::MemoryInfoName`, src/dataqueue/queue.cc:213 -/
 def unnamed.DataQueueImpl.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7278 0) -- :213
+  return (Ptr.to 7282 0) -- :213
 
 /-- `node::(anonymous namespace)::DataQueueImpl::removeBackpressureListener`, src/dataqueue/queue.cc:171 -/
 def unnamed.DataQueueImpl.removeBackpressureListener (this : Ptr) (listener : Ptr) : M Unit := do
@@ -1132,7 +1134,7 @@ def unnamed.DataQueueImpl.addBackpressureListener (this : Ptr) (listener : Ptr) 
 /-- `node::(anonymous namespace)::DataQueueImpl::MemoryInfo`, src/dataqueue/queue.cc:160 -/
 def unnamed.DataQueueImpl.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_2 outside through tracker' (Ptr.to 2608 0) (this +ₚ at_unnamed_DataQueueImpl_entries) (Ptr.to 7279 0) Ptr.null true -- :161
+  node.MemoryTracker.TrackField_169_2 outside through tracker' (Ptr.to 2612 0) (this +ₚ at_unnamed_DataQueueImpl_entries) (Ptr.to 7283 0) Ptr.null true -- :161
 
 /-- `node::(anonymous namespace)::DataQueueImpl::maybeCapRemaining`, src/dataqueue/queue.cc:151 -/
 def unnamed.DataQueueImpl.maybeCapRemaining (result : Ptr) (this : Ptr) : M Unit := do

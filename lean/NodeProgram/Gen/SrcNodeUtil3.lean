@@ -19,6 +19,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::util::ParseEnv`, src/node_util.cc:243 -/
 def node.util.ParseEnv (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :244
@@ -31,26 +33,26 @@ def node.util.ParseEnv (outside : Outside) (through : Through) (args : Ptr) : M 
   let mut env : Ptr := t3
   let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :247
   if (!(t4 == (1 : Int32))) then
-    let t5 : Bool ← load Bool (Ptr.to 18903 0)
+    let t5 : Bool ← load Bool (Ptr.to 19069 0)
     if !t5 then
-      store ((Ptr.to 18901 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18902 0)
-      store ((Ptr.to 18901 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 18901 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18904 0)
-      store (Ptr.to 18903 0) true
-    node.Assert outside through (Ptr.to 18901 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19068 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3642 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19070 0)
+      store (Ptr.to 19069 0) true
+    node.Assert outside through (Ptr.to 19067 0)
     stop (.check "line 247")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :248
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsString t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 18907 0)
+    let t9 : Bool ← load Bool (Ptr.to 19073 0)
     if !t9 then
-      store ((Ptr.to 18905 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18906 0)
-      store ((Ptr.to 18905 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 18905 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18904 0)
-      store (Ptr.to 18907 0) true
-    node.Assert outside through (Ptr.to 18905 0)
+      store ((Ptr.to 19071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19072 0)
+      store ((Ptr.to 19071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 19071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19070 0)
+      store (Ptr.to 19073 0) true
+    node.Assert outside through (Ptr.to 19071 0)
     stop (.check "line 248")
   let content : Ptr ← alloc size_of_node_Utf8Value -- :249
   let t10 : Ptr ← alloc size_of_v8_Local_Value

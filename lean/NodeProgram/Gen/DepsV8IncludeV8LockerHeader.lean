@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Locker::Locker`, deps/v8/include/v8-locker.h:114 -/
 def v8.Locker.Locker_114 (outside : Outside) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate

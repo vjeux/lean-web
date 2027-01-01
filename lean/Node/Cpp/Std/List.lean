@@ -8,6 +8,8 @@ many there are. An element has the next one, the one before, and from 16 on its 
 its element is, and `end()` is the place of the list.
 -/
 
+variable [Node.Cpp.Surroundings]
+
 namespace Node.Cpp.Std.Chain
 
 /-! ## A chain with a head, which sorted tables have too -/

@@ -33,6 +33,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::DigestCache::getHmacTemplate`, deps/ncrypto/ncrypto.cc:5535 :5538 -/
 def ncrypto.DigestCache.getHmacTemplate.loop_5538 (outside : Outside) (through : Through) (this : Ptr) (digest' : Ptr) (index₀ : UInt64) : M (Option Ptr × UInt64) := do
   let mut index : UInt64 := index₀

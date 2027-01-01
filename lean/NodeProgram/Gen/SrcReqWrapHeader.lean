@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ReqWrap::req`, src/req_wrap.h:42 -/
 def node.ReqWrap_uv_getnameinfo_s.req (this : Ptr) : M Ptr := do
   return (this +ₚ at_node_ReqWrap_uv_getnameinfo_s_req) -- :42
@@ -20,7 +22,7 @@ def node.ReqWrap_uv_getaddrinfo_s.req (this : Ptr) : M Ptr := do
 
 /-- `node::ReqWrapBase::~ReqWrapBase`, src/req_wrap.h:18 -/
 def node.ReqWrapBase.end_ReqWrapBase (this : Ptr) : M Unit := do
-  store this (Ptr.code 2485)
+  store this (Ptr.code 2518)
   node.ListNode_ReqWrapBase.end_ListNode (this +ₚ at_node_ReqWrapBase_req_wrap_queue) -- :18
 
 /-- `node::ReqWrap::req`, src/req_wrap.h:42 -/

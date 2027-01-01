@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncWrap::MakeCallback`, src/async_wrap-inl.h:90 -/
 def node.AsyncWrap.MakeCallback_90 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (symbol : Ptr) (argc : Int32) (argv : Ptr) : M Unit := do
   let mut argc' : Int32 := argc

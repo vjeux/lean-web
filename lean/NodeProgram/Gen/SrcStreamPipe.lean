@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StreamPipe::Unpipe::::(lambda at ../src/stream_pipe.cc:71:23)`, src/stream_pipe.cc:71 -/
 def StreamPipe.Unpipe.lambda_71 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr unnamed'
@@ -46,13 +48,13 @@ def StreamPipe.WritableListener.OnStreamRead (outside : Outside) (through : Thro
   let mut nread' : Int64 := nread
   let t1 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :239
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21617 0)
+    let t2 : Bool ← load Bool (Ptr.to 21781 0)
     if !t2 then
-      store ((Ptr.to 21615 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21616 0)
-      store ((Ptr.to 21615 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-      store ((Ptr.to 21615 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21618 0)
-      store (Ptr.to 21617 0) true
-    node.Assert outside through (Ptr.to 21615 0)
+      store ((Ptr.to 21779 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21780 0)
+      store ((Ptr.to 21779 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+      store ((Ptr.to 21779 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21782 0)
+      store (Ptr.to 21781 0) true
+    node.Assert outside through (Ptr.to 21779 0)
     stop (.check "line 239")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :240
   through.virtual_ZN4node14StreamListener12OnStreamReadElRK8uv_buf_t t3 nread' buf
@@ -63,13 +65,13 @@ def StreamPipe.WritableListener.OnStreamAlloc (outside : Outside) (through : Thr
   let mut suggested_size' : UInt64 := suggested_size
   let t1 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :233
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21621 0)
+    let t2 : Bool ← load Bool (Ptr.to 21785 0)
     if !t2 then
-      store ((Ptr.to 21619 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21620 0)
-      store ((Ptr.to 21619 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-      store ((Ptr.to 21619 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21622 0)
-      store (Ptr.to 21621 0) true
-    node.Assert outside through (Ptr.to 21619 0)
+      store ((Ptr.to 21783 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21784 0)
+      store ((Ptr.to 21783 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+      store ((Ptr.to 21783 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21786 0)
+      store (Ptr.to 21785 0) true
+    node.Assert outside through (Ptr.to 21783 0)
     stop (.check "line 233")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :234
   through.virtual_ZN4node14StreamListener13OnStreamAllocEm result t3 suggested_size'

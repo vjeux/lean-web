@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::filesystem::path::~path`, __filesystem/path.h:433 -/
 def filesystem.path.end_path (this : Ptr) : M Unit := do
   Std.PathOf.finish this
@@ -60,6 +62,10 @@ def filesystem.path.u8string (result : Ptr) (this : Ptr) : M Unit := do
 
 /-- `std::filesystem::path::preferred_separator`, __filesystem/path.h:397 -/
 def filesystem.path.preferred_separator_3 : M Int8 := do
+  return (47 : Int8)
+
+/-- `std::filesystem::path::preferred_separator`, __filesystem/path.h:397 -/
+def filesystem.path.preferred_separator_4 : M Int8 := do
   return (47 : Int8)
 
 /-- `std::filesystem::path::native`, __filesystem/path.h:669 -/
@@ -123,7 +129,7 @@ def filesystem.path.empty (this : Ptr) : M Bool := do
   return (← Std.PathOf.isEmpty this)
 
 /-- `std::filesystem::path::preferred_separator`, __filesystem/path.h:397 -/
-def filesystem.path.preferred_separator_4 : M Int8 := do
+def filesystem.path.preferred_separator_5 : M Int8 := do
   return (47 : Int8)
 
 /-- `std::filesystem::path::operator==`, __filesystem/path.h:632 -/
@@ -139,7 +145,7 @@ def filesystem.path.operatorSlashIs_527 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.PathOf.appendSource (source := Std.View.ofText 1) this a0)
 
 /-- `std::filesystem::path::preferred_separator`, __filesystem/path.h:397 -/
-def filesystem.path.preferred_separator_5 : M Int8 := do
+def filesystem.path.preferred_separator_6 : M Int8 := do
   return (47 : Int8)
 
 /-- `std::filesystem::path::generic_string`, __filesystem/path.h:757 -/
@@ -147,7 +153,7 @@ def filesystem.path.generic_string_757 (result : Ptr) (this : Ptr) : M Unit := d
   Std.PathOf.genericString result this
 
 /-- `std::filesystem::path::preferred_separator`, __filesystem/path.h:397 -/
-def filesystem.path.preferred_separator_6 : M Int8 := do
+def filesystem.path.preferred_separator_7 : M Int8 := do
   return (47 : Int8)
 
 end NodeProgram.Gen

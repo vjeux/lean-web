@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::TaskQueue::Item::~Item`, src/node_platform.h:57 -/
 def TaskQueue.Item.end_Item_3 (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr_Task_default_delete.end_unique_ptr through (this +ₚ at_TaskQueue_Item_task) -- :57

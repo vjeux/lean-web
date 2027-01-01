@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_available_parallelism`, deps/uv/src/unix/core.c:2051 -/
 def uv_available_parallelism (outside : Outside) : M UInt32 := do
   let t1 : Int32 ← negate (1 : Int32) -- :2052

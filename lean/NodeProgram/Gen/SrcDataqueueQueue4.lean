@@ -30,17 +30,19 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::DequeuePendingPull`, src/dataqueue/queue.cc:1108 -/
 def FdEntry.ReaderImpl.DequeuePendingPull (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.deque.empty (this +ₚ at_FdEntry_ReaderImpl_pending_pulls) -- :1109
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 7184 0)
+    let t2 : Bool ← load Bool (Ptr.to 7188 0)
     if !t2 then
-      store ((Ptr.to 7181 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7182 0)
-      store ((Ptr.to 7181 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7183 0)
-      store ((Ptr.to 7181 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7185 0)
-      store (Ptr.to 7184 0) true
-    node.Assert outside through (Ptr.to 7181 0)
+      store ((Ptr.to 7185 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7186 0)
+      store ((Ptr.to 7185 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7187 0)
+      store ((Ptr.to 7185 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7189 0)
+      store (Ptr.to 7188 0) true
+    node.Assert outside through (Ptr.to 7185 0)
     stop (.check "line 1109")
   let pop : Ptr ← alloc size_of_node_OnScopeLeaveImpl_13 -- :1110
   let t3 : Ptr ← alloc size_of_node_unnamed_FdEntry_ReaderImpl_DequeuePendingPull
@@ -147,25 +149,25 @@ def FdEntry.ReaderImpl.OnStreamRead (outside : Outside) (through : Through) (thi
   if t3 then
     let t4 : Bool ← std.deque.empty (this +ₚ at_FdEntry_ReaderImpl_pending_pulls) -- :1003
     if (!t4) then
-      let t5 : Bool ← load Bool (Ptr.to 7190 0)
+      let t5 : Bool ← load Bool (Ptr.to 7194 0)
       if !t5 then
-        store ((Ptr.to 7187 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7188 0)
-        store ((Ptr.to 7187 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7189 0)
-        store ((Ptr.to 7187 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7191 0)
-        store (Ptr.to 7190 0) true
-      node.Assert outside through (Ptr.to 7187 0)
+        store ((Ptr.to 7191 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7192 0)
+        store ((Ptr.to 7191 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7193 0)
+        store ((Ptr.to 7191 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7195 0)
+        store (Ptr.to 7194 0) true
+      node.Assert outside through (Ptr.to 7191 0)
       stop (.check "line 1003")
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through store_ -- :1004
     return ()
   let t6 : Bool ← load Bool (this +ₚ at_FdEntry_ReaderImpl_reading) -- :1007
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 7195 0)
+    let t7 : Bool ← load Bool (Ptr.to 7199 0)
     if !t7 then
-      store ((Ptr.to 7192 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7193 0)
-      store ((Ptr.to 7192 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7194 0)
-      store ((Ptr.to 7192 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7191 0)
-      store (Ptr.to 7195 0) true
-    node.Assert outside through (Ptr.to 7192 0)
+      store ((Ptr.to 7196 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7197 0)
+      store ((Ptr.to 7196 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7198 0)
+      store ((Ptr.to 7196 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7195 0)
+      store (Ptr.to 7199 0) true
+    node.Assert outside through (Ptr.to 7196 0)
     stop (.check "line 1007")
   let pending : Ptr ← alloc size_of_node_unnamed_FdEntry_ReaderImpl_PendingPull -- :1008
   FdEntry.ReaderImpl.DequeuePendingPull outside through pending this
@@ -228,9 +230,9 @@ def FdEntry.ReaderImpl.OnStreamRead (outside : Outside) (through : Through) (thi
 
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::~ReaderImpl`, src/dataqueue/queue.cc:986 -/
 def FdEntry.ReaderImpl.end_ReaderImpl (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2678)
-  store (this +ₚ 8) (Ptr.code 2679)
-  store (this +ₚ 16) (Ptr.code 2680)
+  store this (Ptr.code 2711)
+  store (this +ₚ 8) (Ptr.code 2712)
+  store (this +ₚ 16) (Ptr.code 2713)
   let t1 : Ptr ← node.BaseObjectPtrImpl_FileHandle_0.operatorMinusMore (this +ₚ at_FdEntry_ReaderImpl_handle) -- :987
   let t2 : Ptr ← node.BaseObject.env t1
   node.Environment.RemoveCleanupHook t2 (Ptr.code 591) this

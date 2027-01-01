@@ -34,7 +34,7 @@ import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcAsyncWrap11
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcCryptoCryptoClientHello
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader7
@@ -48,6 +48,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `node::crypto::TLSWrap::Wrap`, src/crypto/crypto_tls.cc:619 :628 -/
 def crypto.TLSWrap.Wrap.from_628 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) : M Unit := do
@@ -72,13 +74,13 @@ def crypto.TLSWrap.Wrap.from_628 (outside : Outside) (through : Through) (args :
   let t31 : Ptr ← node.StreamBase.FromObject outside t29
   let mut stream : Ptr := t31
   if (!(stream != Ptr.null)) then -- :636
-    let t32 : Bool ← load Bool (Ptr.to 6543 0)
+    let t32 : Bool ← load Bool (Ptr.to 6547 0)
     if !t32 then
-      store ((Ptr.to 6540 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6541 0)
-      store ((Ptr.to 6540 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6542 0)
-      store ((Ptr.to 6540 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6526 0)
-      store (Ptr.to 6543 0) true
-    node.Assert outside through (Ptr.to 6540 0)
+      store ((Ptr.to 6544 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6545 0)
+      store ((Ptr.to 6544 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6546 0)
+      store ((Ptr.to 6544 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6530 0)
+      store (Ptr.to 6547 0) true
+    node.Assert outside through (Ptr.to 6544 0)
     stop (.check "line 636")
   let obj : Ptr ← alloc size_of_v8_Local_Object -- :638
   v8.Local_Object.Local_371 obj
@@ -115,65 +117,65 @@ def crypto.TLSWrap.Wrap (outside : Outside) (through : Through) (args : Ptr) : M
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :622
   if (!(t2 == (4 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 6525 0)
+    let t3 : Bool ← load Bool (Ptr.to 6529 0)
     if !t3 then
-      store ((Ptr.to 6522 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6523 0)
-      store ((Ptr.to 6522 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6524 0)
-      store ((Ptr.to 6522 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6526 0)
-      store (Ptr.to 6525 0) true
-    node.Assert outside through (Ptr.to 6522 0)
+      store ((Ptr.to 6526 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6527 0)
+      store ((Ptr.to 6526 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6528 0)
+      store ((Ptr.to 6526 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6530 0)
+      store (Ptr.to 6529 0) true
+    node.Assert outside through (Ptr.to 6526 0)
     stop (.check "line 622")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :623
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsObject t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 6529 0)
+    let t7 : Bool ← load Bool (Ptr.to 6533 0)
     if !t7 then
-      store ((Ptr.to 6527 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6528 0)
-      store ((Ptr.to 6527 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 6527 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6526 0)
-      store (Ptr.to 6529 0) true
-    node.Assert outside through (Ptr.to 6527 0)
+      store ((Ptr.to 6531 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6532 0)
+      store ((Ptr.to 6531 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 6531 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6530 0)
+      store (Ptr.to 6533 0) true
+    node.Assert outside through (Ptr.to 6531 0)
     stop (.check "line 623")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :624
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (1 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 6532 0)
+    let t11 : Bool ← load Bool (Ptr.to 6536 0)
     if !t11 then
-      store ((Ptr.to 6530 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6531 0)
-      store ((Ptr.to 6530 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5085 0)
-      store ((Ptr.to 6530 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6526 0)
-      store (Ptr.to 6532 0) true
-    node.Assert outside through (Ptr.to 6530 0)
+      store ((Ptr.to 6534 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6535 0)
+      store ((Ptr.to 6534 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5089 0)
+      store ((Ptr.to 6534 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6530 0)
+      store (Ptr.to 6536 0) true
+    node.Assert outside through (Ptr.to 6534 0)
     stop (.check "line 624")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :625
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (2 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsBoolean t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 6536 0)
+    let t15 : Bool ← load Bool (Ptr.to 6540 0)
     if !t15 then
-      store ((Ptr.to 6533 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6534 0)
-      store ((Ptr.to 6533 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6535 0)
-      store ((Ptr.to 6533 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6526 0)
-      store (Ptr.to 6536 0) true
-    node.Assert outside through (Ptr.to 6533 0)
+      store ((Ptr.to 6537 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6538 0)
+      store ((Ptr.to 6537 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6539 0)
+      store ((Ptr.to 6537 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6530 0)
+      store (Ptr.to 6540 0) true
+    node.Assert outside through (Ptr.to 6537 0)
     stop (.check "line 625")
   let t16 : Ptr ← alloc size_of_v8_Local_Value -- :626
   outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (3 : Int32)
   let t17 : Ptr ← v8.Local_Value.operatorMinusMore t16
   let t18 : Bool ← outside.v8.v8_Value_IsBoolean t17
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 6539 0)
+    let t19 : Bool ← load Bool (Ptr.to 6543 0)
     if !t19 then
-      store ((Ptr.to 6537 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6538 0)
-      store ((Ptr.to 6537 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5092 0)
-      store ((Ptr.to 6537 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6526 0)
-      store (Ptr.to 6539 0) true
-    node.Assert outside through (Ptr.to 6537 0)
+      store ((Ptr.to 6541 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6542 0)
+      store ((Ptr.to 6541 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5096 0)
+      store ((Ptr.to 6541 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6530 0)
+      store (Ptr.to 6543 0) true
+    node.Assert outside through (Ptr.to 6541 0)
     stop (.check "line 626")
   let from_628 : Unit ← crypto.TLSWrap.Wrap.from_628 outside through args env -- :628
   return from_628
@@ -181,7 +183,7 @@ def crypto.TLSWrap.Wrap (outside : Outside) (through : Through) (args : Ptr) : M
 /-- `node::crypto::TLSWrap::EmitCertCb`, src/crypto/crypto_tls.cc:545 -/
 def crypto.TLSWrap.EmitCertCb (outside : Outside) (through : Through) (this : Ptr) (servername : Ptr) (ocsp : Bool) : M Unit := do
   let mut ocsp' : Bool := ocsp
-  node.Debug_3 outside through this (Ptr.to 6545 0) -- :546
+  node.Debug_3 outside through this (Ptr.to 6549 0) -- :546
   let t1 : Ptr ← node.BaseObject.env this -- :547
   let mut env : Ptr := t1
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :548
@@ -258,7 +260,7 @@ def TLSWrap.ScheduleCertCb.operatorCall (outside : Outside) (through : Through) 
 /-- `node::crypto::TLSWrap::ScheduleCertCb`, src/crypto/crypto_tls.cc:535 -/
 def crypto.TLSWrap.ScheduleCertCb (outside : Outside) (through : Through) (this : Ptr) (servername : Ptr) (ocsp : Bool) : M Unit := do
   let mut ocsp' : Bool := ocsp
-  node.Debug_3 outside through this (Ptr.to 6546 0) -- :536
+  node.Debug_3 outside through this (Ptr.to 6550 0) -- :536
   let strong_ref : Ptr ← alloc size_of_node_BaseObjectPtrImpl_TLSWrap_0 -- :537
   node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_193 outside through strong_ref this
   let t1 : Ptr ← node.BaseObject.env this -- :538
@@ -274,7 +276,7 @@ def crypto.TLSWrap.ScheduleCertCb (outside : Outside) (through : Through) (this 
 /-- `node::crypto::TLSWrap::EmitClientHello`, src/crypto/crypto_tls.cc:503 -/
 def crypto.TLSWrap.EmitClientHello (outside : Outside) (through : Through) (this : Ptr) (session_id : Ptr) (has_ticket : Bool) : M Unit := do
   let mut has_ticket' : Bool := has_ticket
-  node.Debug_3 outside through this (Ptr.to 6547 0) -- :505
+  node.Debug_3 outside through this (Ptr.to 6551 0) -- :505
   let t1 : Ptr ← node.BaseObject.env this -- :506
   let mut env : Ptr := t1
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :507
@@ -368,7 +370,7 @@ def crypto.TLSWrap.OnEarlyClientHello (outside : Outside) (through : Through) (t
   if (!t1) then
     let t2 : Bool := (inBits 1 true) -- :486
     storeBits 4 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_hello_emitted) t2
-    node.Debug_3 outside through this (Ptr.to 6548 0) -- :487
+    node.Debug_3 outside through this (Ptr.to 6552 0) -- :487
     let id' : Ptr ← alloc size_of_std_vector_unsigned_char_allocator -- :493
     let t3 : Ptr ← forward session_id' (toInt session_id_len') 1
     std.vector_unsigned_char_allocator.vector_209 id' session_id' t3
@@ -389,9 +391,9 @@ def crypto.TLSWrap.OnEarlyClientHello (outside : Outside) (through : Through) (t
 
 /-- `node::crypto::TLSWrap::~TLSWrap`, src/crypto/crypto_tls.cc:445 -/
 def crypto.TLSWrap.end_TLSWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2651)
-  store (this +ₚ 72) (Ptr.code 2652)
-  store (this +ₚ 136) (Ptr.code 2653)
+  store this (Ptr.code 2684)
+  store (this +ₚ 72) (Ptr.code 2685)
+  store (this +ₚ 136) (Ptr.code 2686)
   crypto.TLSWrap.Destroy outside through this -- :446
   std.vector_unsigned_char_allocator.end_vector (this +ₚ at_crypto_TLSWrap_alpn_protos)
   ncrypto.BIOPointer.end_BIOPointer through (this +ₚ at_crypto_TLSWrap_bio_trace)
@@ -621,13 +623,13 @@ def crypto.unnamed.NewSessionCallback (outside : Outside) (through : Through) (s
   store session_data t15
   let t16 : Int32 ← outside.openssl.i2d_SSL_SESSION sess' session_data -- :194
   if (!(t16 == size')) then
-    let t17 : Bool ← load Bool (Ptr.to 6564 0)
+    let t17 : Bool ← load Bool (Ptr.to 6568 0)
     if !t17 then
-      store ((Ptr.to 6561 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6562 0)
-      store ((Ptr.to 6561 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6563 0)
-      store ((Ptr.to 6561 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6565 0)
-      store (Ptr.to 6564 0) true
-    node.Assert outside through (Ptr.to 6561 0)
+      store ((Ptr.to 6565 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6566 0)
+      store ((Ptr.to 6565 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6567 0)
+      store ((Ptr.to 6565 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6569 0)
+      store (Ptr.to 6568 0) true
+    node.Assert outside through (Ptr.to 6565 0)
     stop (.check "line 194")
   let session_id_length : Ptr ← alloc 4 -- :196
   let t18 : Ptr ← outside.openssl.SSL_SESSION_get_id sess' session_id_length -- :197

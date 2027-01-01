@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uvwasi_mem_s::operator=`, deps/uvwasi/include/uvwasi.h:30 -/
 def uvwasi_mem_s.operatorIs_30 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_uvwasi_mem_s_mem_user_data) -- :30

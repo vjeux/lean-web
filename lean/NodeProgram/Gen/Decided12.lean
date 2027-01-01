@@ -3,17 +3,20 @@ import NodeProgram.Gen.Decided
 import NodeProgram.Gen.Decided2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryDeque
+import NodeProgram.Gen.Decided4
 import NodeProgram.Gen.SrcNodeHeader2
 import NodeProgram.Gen.SrcNodeWatchdog
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.SrcNodeFileHeader
 import NodeProgram.Gen.SrcNodeHttp2Header
+import NodeProgram.Gen.Decided6
 import NodeProgram.Gen.SrcNodeOptionsInlHeader
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcNodeMessaging
 import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
+import NodeProgram.Gen.Decided9
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
 import NodeProgram.Gen.SrcAsyncWrap2
 import NodeProgram.Gen.SrcStreamWrap
@@ -27,6 +30,7 @@ import NodeProgram.Gen.DepsMerveMerve3
 import NodeProgram.Gen.LibraryOptional6
 import NodeProgram.Gen.Decided11
 import NodeProgram.Gen.SrcNodePlatform6
+import NodeProgram.Gen.LibraryUtilityPairHeader6
 import NodeProgram.Gen.SrcNodeRealm3
 import NodeProgram.Gen.SrcEnvHeader3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader6
@@ -40,14 +44,13 @@ import NodeProgram.Gen.SrcHistogram3
 import NodeProgram.Gen.SrcJsStream
 import NodeProgram.Gen.SrcNodeWatchdog2
 import NodeProgram.Gen.SrcNodeSockaddr
-import NodeProgram.Gen.SrcNodeSqlite2
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcStreamPipe2
 import NodeProgram.Gen.SrcNodeUtil2
 import NodeProgram.Gen.SrcNodeFile5
 import NodeProgram.Gen.SrcNodeHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
 import NodeProgram.Gen.SrcNodeSqliteVfs2
-import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.DepsV8IncludeCppgcHeapStatisticsHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -58,6 +61,8 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+variable [Surroundings]
 
 /-- `lexer::lexer_analysis`, made here -/
 def element_lexer_lexer_analysis.fresh (p : Ptr) : M Unit := do
@@ -133,7 +138,7 @@ def Std.made_144 (through : Through) (p : Ptr) : M Unit := do
   ncrypto.MacCache.MacCache_2074 through p
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_299 (outside : Outside) (p : Ptr) : M Unit := do
+def Std.made_307 (outside : Outside) (p : Ptr) : M Unit := do
   node.ExternalReferenceRegistry.ExternalReferenceRegistry_18 outside p
 
 /-- `how the library calls what it is given`, made here -/
@@ -153,9 +158,13 @@ def element_node_SigintWatchdog (outside : Outside) (through : Through) : Std.El
   Std.Element.mk size_of_node_SigintWatchdog false (fun _ => Std.noSuch "`SigintWatchdog` without a value") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `copy`") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `move`") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `assign`") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `moveAssign`") (fun p => node.SigintWatchdog.end_SigintWatchdog outside through p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_179 (through : Through) (p : Ptr) : M Unit := do
+def Std.made_187 (through : Through) (p : Ptr) : M Unit := do
   zero size_of_node_SnapshotData p
   node.SnapshotData.SnapshotData_664 through p
+
+/-- `std::pair`, as an element -/
+def element_std_pair_string_StoredDataObject (outside : Outside) (through : Through) : Std.Element :=
+  Std.Element.mk size_of_std_pair_string_StoredDataObject false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_69) (T2 := element_node_BlobBindingData_StoredDataObject outside through) (second := 32) p) (fun p q => std.pair_string_StoredDataObject.pair_79 outside through p q) (fun p q => std.pair_string_StoredDataObject.pair_80 outside through p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_StoredDataObject.end_pair outside through p)
 
 /-- `lexer::lexer_analysis`, as an element -/
 def element_lexer_lexer_analysis_2 : Std.Element :=
@@ -166,17 +175,17 @@ def element_node_SigintWatchdog_2 (outside : Outside) (through : Through) : Std.
   Std.Element.mk size_of_node_SigintWatchdog false (fun _ => Std.noSuch "`SigintWatchdog` without a value") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `copy`") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `move`") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `assign`") (fun _ _ => Std.noSuch "`SigintWatchdog` has none for `moveAssign`") (fun p => node.SigintWatchdog.end_SigintWatchdog outside through p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_214 (p : Ptr) (args : Ptr) : M Unit := do
+def Std.made_222 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 args
   FileHandle.TransferData.TransferData_354 p t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_226 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_234 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 args'
   CallbackQueue.CallbackImpl.CallbackImpl_82_49 through p args t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_225 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_233 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 args'
   CallbackQueue.CallbackImpl.CallbackImpl_82_48 through p args t1
 
@@ -189,17 +198,21 @@ def element_std_optional_PackageConfig : Std.Element :=
   Std.Element.mk size_of_std_optional_PackageConfig false (fun p => std.optional_PackageConfig.optional_670 p) (fun p q => std.optional_PackageConfig.optional_671 p q) (fun p q => std.optional_PackageConfig.optional_672 p q) (fun p q => discard (std.optional_PackageConfig.operatorIs_731 p q)) (fun p q => discard (std.optional_PackageConfig.operatorIs_732 p q)) (fun p => std.optional_PackageConfig.end_optional p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_247 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_255 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_nullopt_t
   std.nullopt_t.nullopt_t_274 t1 u2
   std.optional_PackageConfig.optional_673 p t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_250 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+def Std.made_258 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.optional_PackageConfig.optional_690 p u2
 
+/-- `std::pair`, as an element -/
+def element_std_pair_string_unordered_map : Std.Element :=
+  Std.Element.mk size_of_std_pair_string_unordered_map false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_95) (T2 := element_std_unordered_map_2) (second := 32) p) (fun p q => std.pair_string_unordered_map.pair_79 p q) (fun p q => std.pair_string_unordered_map.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_string_unordered_map.end_pair p)
+
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_284 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_292 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 args'
   CallbackQueue.CallbackImpl.CallbackImpl_82_51 through p args t1
 
@@ -208,427 +221,580 @@ def Std.ended_68 (outside : Outside) (through : Through) (p : Ptr) : M Unit := d
   node.PerIsolatePlatformData.end_PerIsolatePlatformData outside through p
   free p
 
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_103 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_103) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_103 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_103 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_103 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_104 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_104) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_104 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_104 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_104 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_106 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_106) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_106 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_106 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_106 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_107 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_107) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_107 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_107 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_107 p)
+
 /-- `node::SnapshotConfig`, as an element -/
 def element_node_SnapshotConfig_5 : Std.Element :=
   Std.Element.mk size_of_node_SnapshotConfig false (element_node_SnapshotConfig.fresh_2) (fun p q => node.SnapshotConfig.SnapshotConfig_673 p q) (fun p q => node.SnapshotConfig.SnapshotConfig_673_3 p q) (fun p q => discard (node.SnapshotConfig.operatorIs_673 p q)) (fun _ _ => Std.noSuch "`node::SnapshotConfig::operator=`, which nobody uses") (fun p => node.SnapshotConfig.end_SnapshotConfig p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_303 (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_311 (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 args'
   SocketAddressBlockList.SocketAddressMaskRule.SocketAddressMaskRule_716 p args t1
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_304 (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_312 (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   SocketAddressBlockList.SocketAddressRangeRule.SocketAddressRangeRule_712 p args args'
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_109 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_109) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_109 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_109 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_109 p)
 
 /-- `node::sqlite::Initialize::type`, as an element -/
 def element_node_sqlite_Initialize_type (outside : Outside) (through : Through) : Std.Element :=
   Std.Element.mk size_of_node_sqlite_Initialize_type false (fun _ => Std.noSuch "`` without a value") (fun p q => sqlite.Initialize.lambda_5115_2 outside through p q) (fun p q => sqlite.Initialize.lambda_5115 p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun p => sqlite.Initialize.lambda outside through p)
 
 /-- `the target of a function`, made here -/
-def Std.targetCopied_40 (outside : Outside) (through : Through) (p : Ptr) : M Ptr := do
+def Std.targetCopied_41 (outside : Outside) (through : Through) (p : Ptr) : M Ptr := do
   let q : Ptr ← alloc (Std.Element.size (element_node_sqlite_Initialize_type outside through))
   Std.Element.copy (element_node_sqlite_Initialize_type outside through) q p
   return q
 
 /-- `the target of a function`, made here -/
-def Std.targetEnded_40 (outside : Outside) (through : Through) (p : Ptr) : M Unit := do
+def Std.targetEnded_41 (outside : Outside) (through : Through) (p : Ptr) : M Unit := do
   Std.Element.finish (element_node_sqlite_Initialize_type outside through) p
   free p
+
+/-- `std::pair`, as an element -/
+def element_std_pair_string_BaseObjectPtrImpl (outside : Outside) (through : Through) : Std.Element :=
+  Std.Element.mk size_of_std_pair_string_BaseObjectPtrImpl false (fun p => Std.Pair.empty (T1 := element_std_basic_string_char_char_traits_allocator_112) (T2 := element_node_BaseObjectPtrImpl_Statement_0 outside through) (second := 32) p) (fun p q => std.pair_string_BaseObjectPtrImpl.pair_79 outside through p q) (fun p q => std.pair_string_BaseObjectPtrImpl.pair_80 outside through p q) (fun p q => discard (std.pair_string_BaseObjectPtrImpl.operatorIs_226 outside through p q)) (fun p q => discard (std.pair_string_BaseObjectPtrImpl.operatorIs_235 outside through p q)) (fun p => std.pair_string_BaseObjectPtrImpl.end_pair outside through p)
 
 /-- `the end of a shared node::sqlite::SQLitePermissionVFS`, made here -/
 def Std.ended_73 (outside : Outside) (p : Ptr) : M Unit := do
   sqlite.SQLitePermissionVFS.end_SQLitePermissionVFS outside p
   free p
 
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_110 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_110) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_110 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_110 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_110 p)
+
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_313 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_321 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 args'
   CallbackQueue.CallbackImpl.CallbackImpl_82_53 through p args t1
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_111 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_111) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_111 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_111 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_111 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_112 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_112) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_112 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_112 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_112 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_113 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_113) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_113 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_113 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_113 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_114 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_114) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_114 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_114 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_114 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_116 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_116) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_116 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_116 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_116 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_117 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_117) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_117 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_117 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_117 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_119 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_119) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_119 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_119 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_119 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_120 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_120) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_120 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_120 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_120 p)
 
 /-- `cppgc::HeapStatistics::SpaceStatistics`, as an element -/
 def element_cppgc_HeapStatistics_SpaceStatistics : Std.Element :=
   Std.Element.mk size_of_cppgc_HeapStatistics_SpaceStatistics false (fun _ => Std.noSuch "`SpaceStatistics` without a value") (fun _ _ => Std.noSuch "`cppgc::HeapStatistics::SpaceStatistics::SpaceStatistics`, which nobody uses") (fun _ _ => Std.noSuch "`cppgc::HeapStatistics::SpaceStatistics::SpaceStatistics`, which nobody uses") (fun _ _ => Std.noSuch "`cppgc::HeapStatistics::SpaceStatistics::operator=`, which nobody uses") (fun _ _ => Std.noSuch "`cppgc::HeapStatistics::SpaceStatistics::operator=`, which nobody uses") (fun p => HeapStatistics.SpaceStatistics.end_SpaceStatistics p)
 
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_121 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_121) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_121 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_121 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_121 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_122 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_122) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_122 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_122 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_122 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_123 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_123) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_123 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_123 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_123 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_124 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_124) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_124 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_124 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_124 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_125 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_125) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_125 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_125 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_125 p)
+
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_343 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+def Std.made_351 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 args'
   CallbackQueue.CallbackImpl.CallbackImpl_82_56 outside through p args t1
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_126 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_126) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_126 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_126 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_126 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_127 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_127) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_127 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_127 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_127 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_129 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_129) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_129 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_129 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_129 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_131 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_131) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_131 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_131 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_131 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_132 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_132) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_132 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_132 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_132 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_133 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_133) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_133 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_133 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_133 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_134 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_134) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_134 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_134 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_134 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_135 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_135) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_135 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_135 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_135 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_136 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_136) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_136 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_136 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_136 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_137 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_137) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_137 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_137 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_137 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_138 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_138) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_138 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_138 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_138 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_139 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_139) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_139 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_139 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_139 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_140 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_140) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_140 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_140 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_140 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_141 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_141) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_141 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_141 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_141 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_142 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_142) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_142 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_142 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_142 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_143 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_143) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_143 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_143 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_143 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_144 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_144) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_144 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_144 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_144 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_145 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_145) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_145 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_145 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_145 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_146 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_146) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_146 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_146 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_146 p)
+
+/-- `std::pair`, as an element -/
+def element_std_pair_BuiltinSourceType_vector_147 : Std.Element :=
+  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := element_std_vector_string_allocator_147) (second := 8) p) (fun p q => std.pair_BuiltinSourceType_vector.pair_79_147 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80_147 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair_147 p)
 
 /-- `a virtual call of `node::StreamBase::GetAsyncWrap``, made here -/
 def called.virtual_ZN4node10StreamBase12GetAsyncWrapEv (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2512 || t0 == Ptr.code 2514 || t0 == Ptr.code 2516 || t0 == Ptr.code 2996 || t0 == Ptr.code 3024 || t0 == Ptr.code 3033 then
+  if t0 == Ptr.code 2545 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 3035 || t0 == Ptr.code 3063 || t0 == Ptr.code 3072 then
     return (← node.LibuvStreamWrap.GetAsyncWrap (object -ₚ 104))
-  if t0 == Ptr.code 2652 then
+  if t0 == Ptr.code 2685 then
     return (← crypto.TLSWrap.GetAsyncWrap (object -ₚ 72))
-  if t0 == Ptr.code 2726 then
+  if t0 == Ptr.code 2759 then
     return (← unnamed.HeapSnapshotStream.GetAsyncWrap (object -ₚ 72))
-  if t0 == Ptr.code 2743 then
+  if t0 == Ptr.code 2782 then
     return (← node.JSStream.GetAsyncWrap (object -ₚ 72))
-  if t0 == Ptr.code 2809 then
+  if t0 == Ptr.code 2848 then
     return (← fs.FileHandle.GetAsyncWrap (object -ₚ 72))
-  if t0 == Ptr.code 2823 then
+  if t0 == Ptr.code 2862 then
     return (← http2.Http2Stream.GetAsyncWrap (object -ₚ 72))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::StreamPipe::WritableListener::OnStreamWantsWrite``, made here -/
 def called.virtual_ZN4node10StreamPipe16WritableListener18OnStreamWantsWriteEm (outside : Outside) (through : Through) (object : Ptr) (a0 : UInt64) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 3006 then
+  if t0 == Ptr.code 3045 then
     return (← StreamPipe.WritableListener.OnStreamWantsWrite outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::(anonymous namespace)::QrdeJob::~QrdeJob``, made here -/
 def called.virtual_ZN4node12_GLOBAL__N_17QrdeJobD1Ev_srcSlashhistogram_cc (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2737 then
+  if t0 == Ptr.code 2770 then
     return (← unnamed.QrdeJob.end_QrdeJob outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_message_port``, made here -/
 def called.virtual_ZN4node14PrincipalRealm16set_message_portEN2v85LocalINS1_6ObjectEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_message_port outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_tick_callback_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm26set_tick_callback_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_tick_callback_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_promise_reject_callback``, made here -/
 def called.virtual_ZN4node14PrincipalRealm27set_promise_reject_callbackEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_promise_reject_callback outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_timers_callback_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm28set_timers_callback_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_timers_callback_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_udp_constructor_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm28set_udp_constructor_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_udp_constructor_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_async_hooks_init_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm29set_async_hooks_init_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_async_hooks_init_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_process_emit_warning_sync``, made here -/
 def called.virtual_ZN4node14PrincipalRealm29set_process_emit_warning_syncEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_process_emit_warning_sync outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_async_hooks_after_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm30set_async_hooks_after_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_async_hooks_after_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_async_hooks_before_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm31set_async_hooks_before_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_async_hooks_before_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_get_source_map_error_source``, made here -/
 def called.virtual_ZN4node14PrincipalRealm31set_get_source_map_error_sourceEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_get_source_map_error_source outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_immediate_callback_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm31set_immediate_callback_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_immediate_callback_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_snapshot_serialize_callback``, made here -/
 def called.virtual_ZN4node14PrincipalRealm31set_snapshot_serialize_callbackEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_snapshot_serialize_callback outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_async_hooks_destroy_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm32set_async_hooks_destroy_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_async_hooks_destroy_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_ping_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm33set_http2session_on_ping_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_ping_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_tls_wrap_constructor_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm33set_tls_wrap_constructor_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_tls_wrap_constructor_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_trace_category_state_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm33set_trace_category_state_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_trace_category_state_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_error_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm34set_http2session_on_error_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_error_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_async_hooks_callback_trampoline``, made here -/
 def called.virtual_ZN4node14PrincipalRealm35set_async_hooks_callback_trampolineEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_async_hooks_callback_trampoline outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_altsvc_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm35set_http2session_on_altsvc_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_altsvc_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_origin_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm35set_http2session_on_origin_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_origin_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_wasm_streaming_compilation_impl``, made here -/
 def called.virtual_ZN4node14PrincipalRealm35set_wasm_streaming_compilation_implEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_wasm_streaming_compilation_impl outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_headers_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm36set_http2session_on_headers_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_headers_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_maybe_cache_generated_source_map``, made here -/
 def called.virtual_ZN4node14PrincipalRealm36set_maybe_cache_generated_source_mapEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_maybe_cache_generated_source_map outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_priority_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm37set_http2session_on_priority_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_priority_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_settings_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm37set_http2session_on_settings_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_settings_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_wasm_streaming_object_constructor``, made here -/
 def called.virtual_ZN4node14PrincipalRealm37set_wasm_streaming_object_constructorEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_wasm_streaming_object_constructor outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_messaging_deserialize_create_object``, made here -/
 def called.virtual_ZN4node14PrincipalRealm39set_messaging_deserialize_create_objectEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_messaging_deserialize_create_object outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_async_hooks_promise_resolve_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm40set_async_hooks_promise_resolve_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_async_hooks_promise_resolve_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_crypto_key_object_public_constructor``, made here -/
 def called.virtual_ZN4node14PrincipalRealm40set_crypto_key_object_public_constructorEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_crypto_key_object_public_constructor outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_crypto_key_object_secret_constructor``, made here -/
 def called.virtual_ZN4node14PrincipalRealm40set_crypto_key_object_secret_constructorEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_crypto_key_object_secret_constructor outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_frame_error_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm40set_http2session_on_frame_error_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_frame_error_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_goaway_data_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm40set_http2session_on_goaway_data_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_goaway_data_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_crypto_internal_cryptokey_constructor``, made here -/
 def called.virtual_ZN4node14PrincipalRealm41set_crypto_internal_cryptokey_constructorEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_crypto_internal_cryptokey_constructor outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_crypto_key_object_private_constructor``, made here -/
 def called.virtual_ZN4node14PrincipalRealm41set_crypto_key_object_private_constructorEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_crypto_key_object_private_constructor outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_stream_close_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm41set_http2session_on_stream_close_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_stream_close_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_http2session_on_stream_trailers_function``, made here -/
 def called.virtual_ZN4node14PrincipalRealm44set_http2session_on_stream_trailers_functionEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_http2session_on_stream_trailers_function outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::set_crypto_internal_x509_certificate_constructor``, made here -/
 def called.virtual_ZN4node14PrincipalRealm48set_crypto_internal_x509_certificate_constructorEN2v85LocalINS1_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.set_crypto_internal_x509_certificate_constructor outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::~PrincipalRealm``, made here -/
 def called.virtual_ZN4node14PrincipalRealmD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2895 then
+  if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.end_PrincipalRealm outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::StreamListener::OnStreamWantsWrite``, made here -/
 def called.virtual_ZN4node14StreamListener18OnStreamWantsWriteEm (outside : Outside) (through : Through) (object : Ptr) (a0 : UInt64) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2518 || t0 == Ptr.code 2519 || t0 == Ptr.code 2655 || t0 == Ptr.code 2828 || t0 == Ptr.code 2999 || t0 == Ptr.code 3007 then
+  if t0 == Ptr.code 2551 || t0 == Ptr.code 2552 || t0 == Ptr.code 2688 || t0 == Ptr.code 2867 || t0 == Ptr.code 3038 || t0 == Ptr.code 3046 then
     return (← node.StreamListener.OnStreamWantsWrite object a0)
-  if t0 == Ptr.code 2653 then
+  if t0 == Ptr.code 2686 then
     return (← node.StreamListener.OnStreamWantsWrite ((object -ₚ 136) +ₚ 136) a0)
-  if t0 == Ptr.code 2680 then
+  if t0 == Ptr.code 2713 then
     return (← node.StreamListener.OnStreamWantsWrite ((object -ₚ 16) +ₚ 16) a0)
-  if t0 == Ptr.code 2825 || t0 == Ptr.code 2846 then
+  if t0 == Ptr.code 2864 || t0 == Ptr.code 2885 then
     return (← node.StreamListener.OnStreamWantsWrite ((object -ₚ 72) +ₚ 72) a0)
-  if t0 == Ptr.code 3006 then
+  if t0 == Ptr.code 3045 then
     return (← StreamPipe.WritableListener.OnStreamWantsWrite outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::SigintWatchdogBase::HandleSigint``, made here -/
 def called.virtual_ZN4node18SigintWatchdogBase12HandleSigintEv (outside : Outside) (through : Through) (object : Ptr) : M Int32 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2938 then
+  if t0 == Ptr.code 2977 then
     return (← node.TraceSigintWatchdog.HandleSigint outside through (object -ₚ 104))
-  if t0 == Ptr.code 2939 then
+  if t0 == Ptr.code 2978 then
     return (← node.SigintWatchdog.HandleSigint outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PerIsolatePlatformData::PostTaskImpl``, made here -/
 def called.virtual_ZN4node22PerIsolatePlatformData12PostTaskImplENSt3__110unique_ptrIN2v84TaskENS1_14default_deleteIS4_EEEERKNS3_14SourceLocationE (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2883 then
+  if t0 == Ptr.code 2922 then
     return (← node.PerIsolatePlatformData.PostTaskImpl outside through object a0 a1)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::sqlite::BackupJob::~BackupJob``, made here -/
-def called.virtual_ZN4node6sqlite9BackupJobD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2919 then
-    return (← sqlite.BackupJob.end_BackupJob outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::worker::TransferData::FinalizeTransferWrite``, made here -/
 def called.virtual_ZN4node6worker12TransferData21FinalizeTransferWriteEN2v85LocalINS2_7ContextEEEPNS2_15ValueSerializerE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2604 then
+  if t0 == Ptr.code 2637 then
     return (← NativeCryptoKey.CryptoKeyTransferData.FinalizeTransferWrite outside through result object a0 a1)
-  if t0 == Ptr.code 2606 || t0 == Ptr.code 2608 || t0 == Ptr.code 2676 || t0 == Ptr.code 2739 || t0 == Ptr.code 2752 || t0 == Ptr.code 2807 || t0 == Ptr.code 2860 || t0 == Ptr.code 2910 || t0 == Ptr.code 2912 || t0 == Ptr.code 3022 then
+  if t0 == Ptr.code 2639 || t0 == Ptr.code 2641 || t0 == Ptr.code 2709 || t0 == Ptr.code 2772 || t0 == Ptr.code 2791 || t0 == Ptr.code 2846 || t0 == Ptr.code 2899 || t0 == Ptr.code 2949 || t0 == Ptr.code 2951 || t0 == Ptr.code 3061 then
     return (← worker.TransferData.FinalizeTransferWrite result object a0 a1)
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2896 then
     return (← JSTransferable.Data.FinalizeTransferWrite outside result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::AsyncWrap::diagnostic_name``, made here -/
 def called.virtual_ZNK4node9AsyncWrap15diagnostic_nameEv (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2471 || t0 == Ptr.code 2480 || t0 == Ptr.code 2481 || t0 == Ptr.code 2483 || t0 == Ptr.code 2486 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2489 || t0 == Ptr.code 2490 || t0 == Ptr.code 2491 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2494 || t0 == Ptr.code 2495 || t0 == Ptr.code 2496 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2507 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2523 || t0 == Ptr.code 2526 || t0 == Ptr.code 2531 || t0 == Ptr.code 2533 || t0 == Ptr.code 2537 || t0 == Ptr.code 2539 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2557 || t0 == Ptr.code 2559 || t0 == Ptr.code 2564 || t0 == Ptr.code 2566 || t0 == Ptr.code 2570 || t0 == Ptr.code 2572 || t0 == Ptr.code 2578 || t0 == Ptr.code 2580 || t0 == Ptr.code 2582 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2594 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2610 || t0 == Ptr.code 2612 || t0 == Ptr.code 2619 || t0 == Ptr.code 2621 || t0 == Ptr.code 2623 || t0 == Ptr.code 2625 || t0 == Ptr.code 2627 || t0 == Ptr.code 2629 || t0 == Ptr.code 2634 || t0 == Ptr.code 2636 || t0 == Ptr.code 2638 || t0 == Ptr.code 2640 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2664 || t0 == Ptr.code 2666 || t0 == Ptr.code 2668 || t0 == Ptr.code 2670 || t0 == Ptr.code 2724 || t0 == Ptr.code 2725 || t0 == Ptr.code 2733 || t0 == Ptr.code 2734 || t0 == Ptr.code 2742 || t0 == Ptr.code 2750 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2771 || t0 == Ptr.code 2773 || t0 == Ptr.code 2775 || t0 == Ptr.code 2779 || t0 == Ptr.code 2780 || t0 == Ptr.code 2782 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2796 || t0 == Ptr.code 2798 || t0 == Ptr.code 2800 || t0 == Ptr.code 2803 || t0 == Ptr.code 2805 || t0 == Ptr.code 2808 || t0 == Ptr.code 2812 || t0 == Ptr.code 2819 || t0 == Ptr.code 2827 || t0 == Ptr.code 2845 || t0 == Ptr.code 2859 || t0 == Ptr.code 2922 || t0 == Ptr.code 2937 || t0 == Ptr.code 2943 || t0 == Ptr.code 2944 || t0 == Ptr.code 2945 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2964 || t0 == Ptr.code 2966 || t0 == Ptr.code 2968 || t0 == Ptr.code 2970 || t0 == Ptr.code 2972 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 2995 || t0 == Ptr.code 2997 || t0 == Ptr.code 2998 || t0 == Ptr.code 3005 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3023 || t0 == Ptr.code 3032 || t0 == Ptr.code 3034 || t0 == Ptr.code 3039 || t0 == Ptr.code 3041 then
+  if t0 == Ptr.code 2504 || t0 == Ptr.code 2513 || t0 == Ptr.code 2514 || t0 == Ptr.code 2516 || t0 == Ptr.code 2519 || t0 == Ptr.code 2520 || t0 == Ptr.code 2521 || t0 == Ptr.code 2522 || t0 == Ptr.code 2523 || t0 == Ptr.code 2524 || t0 == Ptr.code 2525 || t0 == Ptr.code 2526 || t0 == Ptr.code 2527 || t0 == Ptr.code 2528 || t0 == Ptr.code 2529 || t0 == Ptr.code 2530 || t0 == Ptr.code 2531 || t0 == Ptr.code 2532 || t0 == Ptr.code 2534 || t0 == Ptr.code 2536 || t0 == Ptr.code 2540 || t0 == Ptr.code 2542 || t0 == Ptr.code 2544 || t0 == Ptr.code 2546 || t0 == Ptr.code 2548 || t0 == Ptr.code 2553 || t0 == Ptr.code 2556 || t0 == Ptr.code 2559 || t0 == Ptr.code 2564 || t0 == Ptr.code 2566 || t0 == Ptr.code 2570 || t0 == Ptr.code 2572 || t0 == Ptr.code 2580 || t0 == Ptr.code 2582 || t0 == Ptr.code 2584 || t0 == Ptr.code 2586 || t0 == Ptr.code 2590 || t0 == Ptr.code 2592 || t0 == Ptr.code 2597 || t0 == Ptr.code 2599 || t0 == Ptr.code 2603 || t0 == Ptr.code 2605 || t0 == Ptr.code 2611 || t0 == Ptr.code 2613 || t0 == Ptr.code 2615 || t0 == Ptr.code 2618 || t0 == Ptr.code 2620 || t0 == Ptr.code 2622 || t0 == Ptr.code 2627 || t0 == Ptr.code 2629 || t0 == Ptr.code 2631 || t0 == Ptr.code 2633 || t0 == Ptr.code 2643 || t0 == Ptr.code 2645 || t0 == Ptr.code 2652 || t0 == Ptr.code 2654 || t0 == Ptr.code 2656 || t0 == Ptr.code 2658 || t0 == Ptr.code 2660 || t0 == Ptr.code 2662 || t0 == Ptr.code 2667 || t0 == Ptr.code 2669 || t0 == Ptr.code 2671 || t0 == Ptr.code 2673 || t0 == Ptr.code 2680 || t0 == Ptr.code 2682 || t0 == Ptr.code 2697 || t0 == Ptr.code 2699 || t0 == Ptr.code 2701 || t0 == Ptr.code 2703 || t0 == Ptr.code 2757 || t0 == Ptr.code 2758 || t0 == Ptr.code 2766 || t0 == Ptr.code 2767 || t0 == Ptr.code 2781 || t0 == Ptr.code 2789 || t0 == Ptr.code 2804 || t0 == Ptr.code 2806 || t0 == Ptr.code 2808 || t0 == Ptr.code 2810 || t0 == Ptr.code 2812 || t0 == Ptr.code 2814 || t0 == Ptr.code 2818 || t0 == Ptr.code 2819 || t0 == Ptr.code 2821 || t0 == Ptr.code 2823 || t0 == Ptr.code 2825 || t0 == Ptr.code 2835 || t0 == Ptr.code 2837 || t0 == Ptr.code 2839 || t0 == Ptr.code 2842 || t0 == Ptr.code 2844 || t0 == Ptr.code 2847 || t0 == Ptr.code 2851 || t0 == Ptr.code 2858 || t0 == Ptr.code 2866 || t0 == Ptr.code 2884 || t0 == Ptr.code 2898 || t0 == Ptr.code 2961 || t0 == Ptr.code 2976 || t0 == Ptr.code 2982 || t0 == Ptr.code 2983 || t0 == Ptr.code 2984 || t0 == Ptr.code 2985 || t0 == Ptr.code 2986 || t0 == Ptr.code 2987 || t0 == Ptr.code 3003 || t0 == Ptr.code 3005 || t0 == Ptr.code 3007 || t0 == Ptr.code 3009 || t0 == Ptr.code 3011 || t0 == Ptr.code 3013 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3019 || t0 == Ptr.code 3021 || t0 == Ptr.code 3034 || t0 == Ptr.code 3036 || t0 == Ptr.code 3037 || t0 == Ptr.code 3044 || t0 == Ptr.code 3054 || t0 == Ptr.code 3056 || t0 == Ptr.code 3062 || t0 == Ptr.code 3071 || t0 == Ptr.code 3073 || t0 == Ptr.code 3078 || t0 == Ptr.code 3080 then
     return (← node.AsyncWrap.diagnostic_name through result object)
-  if t0 == Ptr.code 2651 then
+  if t0 == Ptr.code 2684 then
     return (← crypto.TLSWrap.diagnostic_name result object)
-  if t0 == Ptr.code 2816 || t0 == Ptr.code 3004 || t0 == Ptr.code 3013 then
+  if t0 == Ptr.code 2855 || t0 == Ptr.code 3043 || t0 == Ptr.code 3052 then
     return (← node.AsyncWrap.diagnostic_name through result ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2822 then
+  if t0 == Ptr.code 2861 then
     return (← http2.Http2Stream.diagnostic_name through result object)
-  if t0 == Ptr.code 2824 then
+  if t0 == Ptr.code 2863 then
     return (← http2.Http2Session.diagnostic_name through result object)
-  if t0 == Ptr.code 3002 || t0 == Ptr.code 3010 then
+  if t0 == Ptr.code 3041 || t0 == Ptr.code 3049 then
     return (← node.AsyncWrap.diagnostic_name through result ((object -ₚ 24) +ₚ 24))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField``, made here -/
 def called.virtual_ZZN4node14options_parser13OptionsParserINS_17PerIsolateOptionsEE7ConvertINS1_INS_18EnvironmentOptionsEE15BaseOptionFieldES5_EEDaNSt3__110shared_ptrIT_EEMS2_FPT0_vEEN12AdaptedFieldD1Ev (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2870 then
+  if t0 == Ptr.code 2909 then
     return (← Convert.AdaptedField.end_AdaptedField_2 through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField``, made here -/
 def called.virtual_ZZN4node14options_parser13OptionsParserINS_18EnvironmentOptionsEE7ConvertINS1_INS_12DebugOptionsEE15BaseOptionFieldES5_EEDaNSt3__110shared_ptrIT_EEMS2_FPT0_vEEN12AdaptedFieldD1Ev (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2870 then
+  if t0 == Ptr.code 2909 then
     return (← Convert.AdaptedField.end_AdaptedField_3 through object)
   undefined "a virtual function of an object that has none"
 
@@ -706,47 +872,49 @@ def called.byPointer_Ptr_Ptr (outside : Outside) (through : Through) (f : Ptr) (
     return (← Std.targetCopied_33 through a0)
   if f == Ptr.code 667 then
     return (← Std.targetCopied_34 a0)
-  if f == Ptr.code 830 then
+  if f == Ptr.code 802 then
     return (← Std.targetCopied_35 a0)
-  if f == Ptr.code 1070 then
+  if f == Ptr.code 863 then
     return (← Std.targetCopied_36 a0)
-  if f == Ptr.code 1273 then
+  if f == Ptr.code 1103 then
     return (← Std.targetCopied_37 a0)
-  if f == Ptr.code 1323 then
-    return (← node.PerProcessOptions.get_per_isolate_options a0)
-  if f == Ptr.code 1336 then
-    return (← node.PerIsolateOptions.get_per_env_options a0)
-  if f == Ptr.code 1557 then
-    return (← node.EnvironmentOptions.get_debug_options a0)
-  if f == Ptr.code 1615 then
+  if f == Ptr.code 1306 then
     return (← Std.targetCopied_38 a0)
-  if f == Ptr.code 1693 then
+  if f == Ptr.code 1356 then
+    return (← node.PerProcessOptions.get_per_isolate_options a0)
+  if f == Ptr.code 1369 then
+    return (← node.PerIsolateOptions.get_per_env_options a0)
+  if f == Ptr.code 1590 then
+    return (← node.EnvironmentOptions.get_debug_options a0)
+  if f == Ptr.code 1648 then
     return (← Std.targetCopied_39 a0)
-  if f == Ptr.code 1762 then
-    return (← Std.targetCopied_40 outside through a0)
-  if f == Ptr.code 1820 then
-    return (← Std.targetCopied_41 a0)
-  if f == Ptr.code 1823 then
+  if f == Ptr.code 1726 then
+    return (← Std.targetCopied_40 a0)
+  if f == Ptr.code 1795 then
+    return (← Std.targetCopied_41 outside through a0)
+  if f == Ptr.code 1853 then
     return (← Std.targetCopied_42 a0)
-  if f == Ptr.code 1993 then
+  if f == Ptr.code 1856 then
     return (← Std.targetCopied_43 a0)
-  if f == Ptr.code 2190 then
-    return (← node.SigintWatchdogHelper.RunSigintWatchdog outside through a0)
-  if f == Ptr.code 2248 then
+  if f == Ptr.code 2026 then
     return (← Std.targetCopied_44 a0)
-  if f == Ptr.code 2251 then
+  if f == Ptr.code 2223 then
+    return (← node.SigintWatchdogHelper.RunSigintWatchdog outside through a0)
+  if f == Ptr.code 2281 then
     return (← Std.targetCopied_45 a0)
+  if f == Ptr.code 2284 then
+    return (← Std.targetCopied_46 a0)
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr f a0)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : UInt32) : M UInt32 := do
-  if f == Ptr.code 1177 then
+  if f == Ptr.code 1210 then
     return (← outside.nghttp2.nghttp2_session_get_remote_settings a0 a1)
-  if f == Ptr.code 1178 then
+  if f == Ptr.code 1211 then
     return (← outside.nghttp2.nghttp2_session_get_local_settings a0 a1)
-  if f == Ptr.code 2015 then
+  if f == Ptr.code 2048 then
     return (← node.util.FastGuessHandleType outside through a0 a1)
   if f == Ptr.null then
     undefined "a call of null"

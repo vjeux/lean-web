@@ -44,6 +44,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::HistogramImpl::GetPercentiles::::operator()`, src/histogram.cc:2898 -/
 def HistogramImpl.GetPercentiles.operatorCall (this : Ptr) (key : Double) (value : Int64) : M Unit := do
   let at_key : Ptr ← alloc 8
@@ -86,7 +88,7 @@ def node.HistogramImpl.GetPercentiles.loop_2901 (outside : Outside) (through : T
 def node.IterationHistogram.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← node.HistogramImpl.histogram (this +ₚ 104) -- :2774
-  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9668 0) t1 Ptr.null
+  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9672 0) t1 Ptr.null
 
 /-- `node::IterationHistogram::PrepareCB`, src/histogram.cc:2745 -/
 def node.IterationHistogram.PrepareCB (outside : Outside) (handle' : Ptr) : M Unit := do
@@ -110,7 +112,7 @@ def node.IterationHistogram.PrepareCB (outside : Outside) (handle' : Ptr) : M Un
 def node.IntervalHistogram.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← node.HistogramImpl.histogram (this +ₚ 104) -- :2661
-  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9668 0) t1 Ptr.null
+  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9672 0) t1 Ptr.null
 
 /-- `node::IntervalHistogram::TimerCB`, src/histogram.cc:2651 -/
 def node.IntervalHistogram.TimerCB (through : Through) (handle' : Ptr) : M Unit := do
@@ -131,7 +133,7 @@ def node.SlidingWindowHistogram.ResetWindow (outside : Outside) (this : Ptr) : M
   std.vector_export_entry_allocator.begin_348 t1 (this +ₚ at_node_SlidingWindowHistogram_generations)
   let t2 : Ptr ← alloc size_of_std_wrap_iter_35
   std.vector_export_entry_allocator.end__354 t2 (this +ₚ at_node_SlidingWindowHistogram_generations)
-  std.fill t1 t2 (Ptr.to 9549 0)
+  std.fill t1 t2 (Ptr.to 9553 0)
   let t3 : UInt64 ← uv_hrtime outside -- :2457
   let t4 : UInt64 := t3
   store (this +ₚ at_node_SlidingWindowHistogram_origin) t4
@@ -164,13 +166,13 @@ def node.SlidingWindowHistogram.CurrentTimeGeneration (outside : Outside) (throu
   let mut now : UInt64 := t1
   let t2 : UInt64 ← load UInt64 (this +ₚ at_node_SlidingWindowHistogram_origin) -- :2378
   if (!(decide (now ≥ t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 9737 0)
+    let t3 : Bool ← load Bool (Ptr.to 9741 0)
     if !t3 then
-      store ((Ptr.to 9734 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9735 0)
-      store ((Ptr.to 9734 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9736 0)
-      store ((Ptr.to 9734 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9738 0)
-      store (Ptr.to 9737 0) true
-    node.Assert outside through (Ptr.to 9734 0)
+      store ((Ptr.to 9738 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9739 0)
+      store ((Ptr.to 9738 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9740 0)
+      store ((Ptr.to 9738 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9742 0)
+      store (Ptr.to 9741 0) true
+    node.Assert outside through (Ptr.to 9738 0)
     stop (.check "line 2378")
   let t4 : UInt64 ← load UInt64 (this +ₚ at_node_SlidingWindowHistogram_origin) -- :2379
   let t5 : UInt64 ← load UInt64 (this +ₚ at_node_SlidingWindowHistogram_rotate_at)
@@ -186,13 +188,13 @@ def node.SlidingWindowHistogram.RecordValue.part_2409 (outside : Outside) (throu
     let t6 : UInt64 ← load UInt64 (this +ₚ at_node_SlidingWindowHistogram_current_generation) -- :2410
     let t7 : UInt64 ← node.SlidingWindowHistogram.kNoGeneration
     if (!(decide (t6 < (t7 - (cast UInt64 (1 : Int32)))))) then
-      let t8 : Bool ← load Bool (Ptr.to 9727 0)
+      let t8 : Bool ← load Bool (Ptr.to 9731 0)
       if !t8 then
-        store ((Ptr.to 9724 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9725 0)
-        store ((Ptr.to 9724 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9726 0)
-        store ((Ptr.to 9724 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9728 0)
-        store (Ptr.to 9727 0) true
-      node.Assert outside through (Ptr.to 9724 0)
+        store ((Ptr.to 9728 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9729 0)
+        store ((Ptr.to 9728 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9730 0)
+        store ((Ptr.to 9728 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9732 0)
+        store (Ptr.to 9731 0) true
+      node.Assert outside through (Ptr.to 9728 0)
       stop (.check "line 2410")
     let t9 : UInt64 ← load UInt64 (this +ₚ at_node_SlidingWindowHistogram_current_generation) -- :2411
     let t10 : UInt64 := (t9 + (cast UInt64 (1 : Int32)))
@@ -206,13 +208,13 @@ def node.SlidingWindowHistogram.RecordValue.part_2409 (outside : Outside) (throu
 /-- `node::SlidingWindowHistogram::MemoryInfo`, src/histogram.cc:2370 -/
 def node.SlidingWindowHistogram.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_9 outside through tracker' (Ptr.to 9739 0) (this +ₚ at_node_SlidingWindowHistogram_chunks) Ptr.null Ptr.null true -- :2371
-  node.MemoryTracker.TrackField_169_8 through tracker' (Ptr.to 9740 0) (this +ₚ at_node_SlidingWindowHistogram_generations) Ptr.null Ptr.null true -- :2372
-  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9741 0) (this +ₚ at_node_SlidingWindowHistogram_spare) Ptr.null -- :2373
+  node.MemoryTracker.TrackField_169_9 outside through tracker' (Ptr.to 9743 0) (this +ₚ at_node_SlidingWindowHistogram_chunks) Ptr.null Ptr.null true -- :2371
+  node.MemoryTracker.TrackField_169_8 through tracker' (Ptr.to 9744 0) (this +ₚ at_node_SlidingWindowHistogram_generations) Ptr.null Ptr.null true -- :2372
+  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9745 0) (this +ₚ at_node_SlidingWindowHistogram_spare) Ptr.null -- :2373
 
 /-- `node::SlidingWindowHistogram::~SlidingWindowHistogram`, src/histogram.cc:2365 -/
 def node.SlidingWindowHistogram.end_SlidingWindowHistogram (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2735)
+  store this (Ptr.code 2768)
   let t1 : Ptr ← node.BaseObject.env this -- :2366
   let t2 : Ptr ← node.Environment.external_memory_accounter t1
   let t3 : Ptr ← node.BaseObject.env this
@@ -227,7 +229,7 @@ def node.SlidingWindowHistogram.end_SlidingWindowHistogram (outside : Outside) (
 /-- `node::HistogramBase::HistogramTransferData::MemoryInfo`, src/histogram.cc:2339 -/
 def HistogramBase.HistogramTransferData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9668 0) (this +ₚ at_HistogramBase_HistogramTransferData_histogram) Ptr.null -- :2341
+  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9672 0) (this +ₚ at_HistogramBase_HistogramTransferData_histogram) Ptr.null -- :2341
 
 /-- `node::Histogram::Subtract::::operator()`, src/histogram.cc:361 :365 -/
 def Histogram.Subtract.operatorCall.loop_365 (t1 : Ptr) (t2 : Ptr) (dropped₀ : Int64) (len : Int32) (i₀ : Int32) : M (Int64 × Int32) := do
@@ -268,11 +270,11 @@ def Histogram.Subtract.operatorCall.loop_365 (t1 : Ptr) (t2 : Ptr) (dropped₀ :
 def node.HistogramBase.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← node.HistogramImpl.histogram (this +ₚ 48) -- :2128
-  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9668 0) t1 Ptr.null
+  node.MemoryTracker.TrackField_151_6 outside through tracker' (Ptr.to 9672 0) t1 Ptr.null
 
 /-- `node::HistogramBase::~HistogramBase`, src/histogram.cc:2113 -/
 def node.HistogramBase.end_HistogramBase (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2736)
+  store this (Ptr.code 2769)
   let t1 : Ptr ← node.BaseObject.env this -- :2114
   let t2 : Ptr ← node.Environment.external_memory_accounter t1
   let t3 : Ptr ← node.BaseObject.env this
@@ -289,7 +291,7 @@ def unnamed.QrdeResult.end_QrdeResult (this : Ptr) : M Unit := do
 
 /-- `node::(anonymous namespace)::QrdeJob::~QrdeJob`, src/histogram.cc:965 -/
 def unnamed.QrdeJob.end_QrdeJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2737)
+  store this (Ptr.code 2770)
   v8.Global_Resolver.end_Global outside (this +ₚ at_unnamed_QrdeJob_resolver) -- :965
   unnamed.QrdeResult.end_QrdeResult (this +ₚ at_unnamed_QrdeJob_result)
   std.vector_double_allocator.end_vector (this +ₚ at_unnamed_QrdeJob_probabilities)
@@ -307,7 +309,7 @@ def unnamed.QrdeJob.AfterThreadPoolWork.part_1014 (outside : Outside) (through :
   let t13 : Ptr ← alloc size_of_v8_Local_Value
   let t14 : Ptr ← alloc size_of_v8_Local_String
   let t15 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t14 isolate (Ptr.to 9822 0) t15 v8.NewStringType.kNormal
+  node.OneByteString outside t14 isolate (Ptr.to 9826 0) t15 v8.NewStringType.kNormal
   let t16 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t16
   v8.Local_Value.Local_371 t16
@@ -326,18 +328,18 @@ def node.unnamed.QrdeDequantizationName (outside : Outside) (through : Through) 
   let mut dequantization' : UInt32 := dequantization
   let t1 : UInt32 := dequantization' -- :954
   if t1 == (0 : UInt32) then
-    return (Ptr.to 9830 0) -- :956
+    return (Ptr.to 9834 0) -- :956
   else if t1 == (1 : UInt32) then
-    return (Ptr.to 9831 0) -- :958
+    return (Ptr.to 9835 0) -- :958
   else if t1 == (2 : UInt32) then
     return (Ptr.to 38 0) -- :960
-  let t2 : Bool ← load Bool (Ptr.to 9834 0) -- :962
+  let t2 : Bool ← load Bool (Ptr.to 9838 0) -- :962
   if !t2 then
-    store ((Ptr.to 9832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9833 0)
-    store ((Ptr.to 9832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
-    store ((Ptr.to 9832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9835 0)
-    store (Ptr.to 9834 0) true
-  node.Assert outside through (Ptr.to 9832 0)
+    store ((Ptr.to 9836 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9837 0)
+    store ((Ptr.to 9836 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1246 0)
+    store ((Ptr.to 9836 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9839 0)
+    store (Ptr.to 9838 0) true
+  node.Assert outside through (Ptr.to 9836 0)
   stop (.check "line 962")
   undefined "the end of a function that gives something"
 
@@ -370,25 +372,25 @@ def node.unnamed.ToFloat64Array (outside : Outside) (through : Through) (result 
 def unnamed.QrdeJob.AfterThreadPoolWork.from_1021 (outside : Outside) (through : Through) (this : Ptr) (self : Ptr) (env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (resolver : Ptr) : M Unit := do
   let names : Ptr ← alloc (7 * size_of_v8_Local_Name) -- :1021
   let t17 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t17 isolate (Ptr.to 9823 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t17 isolate (Ptr.to 9827 0)
   v8.Local_Name.Local_380 names t17
   let t18 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t18 isolate (Ptr.to 9824 0)
+  node.FIXED_ONE_BYTE_STRING outside through t18 isolate (Ptr.to 9828 0)
   v8.Local_Name.Local_380 (names +ₚ 8) t18
   let t19 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t19 isolate (Ptr.to 9825 0)
+  node.FIXED_ONE_BYTE_STRING outside through t19 isolate (Ptr.to 9829 0)
   v8.Local_Name.Local_380 (names +ₚ 16) t19
   let t20 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t20 isolate (Ptr.to 1968 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t20 isolate (Ptr.to 1972 0)
   v8.Local_Name.Local_380 (names +ₚ 24) t20
   let t21 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t21 isolate (Ptr.to 9826 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t21 isolate (Ptr.to 9830 0)
   v8.Local_Name.Local_380 (names +ₚ 32) t21
   let t22 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t22 isolate (Ptr.to 9827 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t22 isolate (Ptr.to 9831 0)
   v8.Local_Name.Local_380 (names +ₚ 40) t22
   let t23 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t23 isolate (Ptr.to 9828 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t23 isolate (Ptr.to 9832 0)
   v8.Local_Name.Local_380 (names +ₚ 48) t23
   let values : Ptr ← alloc (7 * size_of_v8_Local_Value) -- :1030
   let t24 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -452,13 +454,13 @@ def unnamed.QrdeJob.AfterThreadPoolWork (outside : Outside) (through : Through) 
   let t1 : Ptr ← node.ThreadPoolWork.env this -- :998
   let mut env : Ptr := t1
   if (!((status' == (0 : Int32)) || (status' == k.UV_ECANCELED))) then -- :999
-    let t2 : Bool ← load Bool (Ptr.to 9820 0)
+    let t2 : Bool ← load Bool (Ptr.to 9824 0)
     if !t2 then
-      store ((Ptr.to 9818 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9819 0)
-      store ((Ptr.to 9818 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3066 0)
-      store ((Ptr.to 9818 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9821 0)
-      store (Ptr.to 9820 0) true
-    node.Assert outside through (Ptr.to 9818 0)
+      store ((Ptr.to 9822 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9823 0)
+      store ((Ptr.to 9822 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3070 0)
+      store ((Ptr.to 9822 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9825 0)
+      store (Ptr.to 9824 0) true
+    node.Assert outside through (Ptr.to 9822 0)
     stop (.check "line 999")
   let t3 : Bool ← node.Environment.can_call_into_js env -- :1000
   if (!t3) then

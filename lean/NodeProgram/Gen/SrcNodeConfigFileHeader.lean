@@ -12,10 +12,12 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ConfigReader::ConfigReader`, src/node_config_file.h:28 -/
 def node.ConfigReader.ConfigReader_28 (this : Ptr) : M Unit := do
-  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_ConfigReader_node_options)
-  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_ConfigReader_namespace_options)
+  std.vector_string_allocator.vector_133_65 (this +ₚ at_node_ConfigReader_node_options)
+  std.vector_string_allocator.vector_133_65 (this +ₚ at_node_ConfigReader_namespace_options)
   store (this +ₚ at_node_ConfigReader_invalid_default_config_file_argument) false
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_ConfigReader_env_options_map)
   store (this +ₚ at_node_ConfigReader_env_options_initialized) false
@@ -23,7 +25,7 @@ def node.ConfigReader.ConfigReader_28 (this : Ptr) : M Unit := do
 /-- `node::ConfigReader::~ConfigReader`, src/node_config_file.h:28 -/
 def node.ConfigReader.end_ConfigReader (this : Ptr) : M Unit := do
   std.unordered_map.end_unordered_map_14 (this +ₚ at_node_ConfigReader_env_options_map) -- :28
-  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_ConfigReader_namespace_options)
-  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_ConfigReader_node_options)
+  std.vector_string_allocator.end_vector_65 (this +ₚ at_node_ConfigReader_namespace_options)
+  std.vector_string_allocator.end_vector_65 (this +ₚ at_node_ConfigReader_node_options)
 
 end NodeProgram.Gen

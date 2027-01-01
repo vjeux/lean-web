@@ -17,6 +17,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StreamBase::AttachToObject`, src/stream_base-inl.h:116 -/
 def node.StreamBase.AttachToObject (outside : Outside) (this : Ptr) (obj : Ptr) : M Unit := do
   let t1 : Ptr ← v8.Local_Object.operatorMinusMore obj -- :117
@@ -26,23 +28,23 @@ def node.StreamBase.AttachToObject (outside : Outside) (this : Ptr) (obj : Ptr) 
 def node.StreamResource.PushStreamListener (outside : Outside) (through : Through) (this : Ptr) (listener : Ptr) : M Unit := do
   let mut listener' : Ptr := listener
   if (!(listener' != Ptr.null)) then -- :61
-    let t1 : Bool ← load Bool (Ptr.to 6569 0)
+    let t1 : Bool ← load Bool (Ptr.to 6573 0)
     if !t1 then
-      store ((Ptr.to 6566 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6567 0)
-      store ((Ptr.to 6566 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6568 0)
-      store ((Ptr.to 6566 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6570 0)
-      store (Ptr.to 6569 0) true
-    node.Assert outside through (Ptr.to 6566 0)
+      store ((Ptr.to 6570 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6571 0)
+      store ((Ptr.to 6570 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6572 0)
+      store ((Ptr.to 6570 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6574 0)
+      store (Ptr.to 6573 0) true
+    node.Assert outside through (Ptr.to 6570 0)
     stop (.check "line 61")
   let t2 : Ptr ← load Ptr (listener' +ₚ at_node_StreamListener_stream) -- :62
   if (!(t2 == Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 6574 0)
+    let t3 : Bool ← load Bool (Ptr.to 6578 0)
     if !t3 then
-      store ((Ptr.to 6571 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6572 0)
-      store ((Ptr.to 6571 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6573 0)
-      store ((Ptr.to 6571 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6570 0)
-      store (Ptr.to 6574 0) true
-    node.Assert outside through (Ptr.to 6571 0)
+      store ((Ptr.to 6575 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6576 0)
+      store ((Ptr.to 6575 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6577 0)
+      store ((Ptr.to 6575 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6574 0)
+      store (Ptr.to 6578 0) true
+    node.Assert outside through (Ptr.to 6575 0)
     stop (.check "line 62")
   let t4 : Ptr ← load Ptr (this +ₚ at_node_StreamResource_listener) -- :64
   let t5 : Ptr := t4
@@ -143,13 +145,13 @@ def node.StreamReq.AttachToObject (outside : Outside) (through : Through) (this 
   let t1 : Ptr ← v8.Local_Object.operatorMinusMore req_wrap_obj -- :21
   let t2 : Ptr ← outside.v8.v8_Object_GetAlignedPointerFromInternalField t1 (cast Int32 node.StreamReq.kStreamReqField) node.kDefault
   if (!(t2 == Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 14208 0)
+    let t3 : Bool ← load Bool (Ptr.to 14374 0)
     if !t3 then
-      store ((Ptr.to 14205 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14206 0)
-      store ((Ptr.to 14205 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14207 0)
-      store ((Ptr.to 14205 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14209 0)
-      store (Ptr.to 14208 0) true
-    node.Assert outside through (Ptr.to 14205 0)
+      store ((Ptr.to 14371 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14372 0)
+      store ((Ptr.to 14371 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14373 0)
+      store ((Ptr.to 14371 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14375 0)
+      store (Ptr.to 14374 0) true
+    node.Assert outside through (Ptr.to 14371 0)
     stop (.check "line 21")
   let t4 : Ptr ← v8.Local_Object.operatorMinusMore req_wrap_obj -- :24
   outside.v8.v8_Object_SetAlignedPointerInInternalField t4 (cast Int32 node.StreamReq.kStreamReqField) this node.kDefault
@@ -157,7 +159,7 @@ def node.StreamReq.AttachToObject (outside : Outside) (through : Through) (this 
 /-- `node::StreamReq::StreamReq`, src/stream_base-inl.h:14 -/
 def node.StreamReq.StreamReq_14 (outside : Outside) (through : Through) (this : Ptr) (stream : Ptr) (req_wrap_obj : Ptr) : M Unit := do
   let mut stream' : Ptr := stream
-  store this (Ptr.code 2811)
+  store this (Ptr.code 2850)
   store (this +ₚ at_node_StreamReq_stream) stream'
   let t1 : Ptr ← alloc size_of_v8_Local_Object -- :17
   v8.Local_Object.Local_360 t1 req_wrap_obj
@@ -169,7 +171,7 @@ def node.ShutdownWrap.ShutdownWrap_45 (outside : Outside) (through : Through) (t
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.StreamReq.StreamReq_14 outside through this stream' t1
-  store this (Ptr.code 2810)
+  store this (Ptr.code 2849)
 
 /-- `node::StreamResource::EmitWantsWrite`, src/stream_base-inl.h:92 -/
 def node.StreamResource.EmitWantsWrite (through : Through) (this : Ptr) (suggested_size : UInt64) : M Unit := do
@@ -184,13 +186,13 @@ def node.StreamListener.PassReadErrorToPreviousListener (outside : Outside) (thr
   let mut nread' : Int64 := nread
   let t1 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :56
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 15288 0)
+    let t2 : Bool ← load Bool (Ptr.to 15454 0)
     if !t2 then
-      store ((Ptr.to 15285 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15286 0)
-      store ((Ptr.to 15285 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15287 0)
-      store ((Ptr.to 15285 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15289 0)
-      store (Ptr.to 15288 0) true
-    node.Assert outside through (Ptr.to 15285 0)
+      store ((Ptr.to 15451 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15452 0)
+      store ((Ptr.to 15451 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15453 0)
+      store ((Ptr.to 15451 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15455 0)
+      store (Ptr.to 15454 0) true
+    node.Assert outside through (Ptr.to 15451 0)
     stop (.check "line 56")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_previous_listener) -- :57
   let t4 : Ptr ← alloc size_of_uv_buf_t
@@ -203,7 +205,7 @@ def node.WriteWrap.WriteWrap_50 (outside : Outside) (through : Through) (this : 
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.StreamReq.StreamReq_14 outside through this stream' t1
-  store this (Ptr.code 3000)
+  store this (Ptr.code 3039)
   std.unique_ptr.unique_ptr_196_15 outside (this +ₚ at_node_WriteWrap_backing_store)
 
 /-- `node::StreamResource::EmitAfterWrite`, src/stream_base-inl.h:82 -/
@@ -228,13 +230,13 @@ def node.StreamResource.EmitAfterShutdown (through : Through) (this : Ptr) (w : 
 def node.WriteWrap.SetBackingStore (outside : Outside) (through : Through) (this : Ptr) (bs : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_node_WriteWrap_backing_store) -- :153
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 21545 0)
+    let t2 : Bool ← load Bool (Ptr.to 21709 0)
     if !t2 then
-      store ((Ptr.to 21542 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21543 0)
-      store ((Ptr.to 21542 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21544 0)
-      store ((Ptr.to 21542 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21546 0)
-      store (Ptr.to 21545 0) true
-    node.Assert outside through (Ptr.to 21542 0)
+      store ((Ptr.to 21706 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21707 0)
+      store ((Ptr.to 21706 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21708 0)
+      store ((Ptr.to 21706 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21710 0)
+      store (Ptr.to 21709 0) true
+    node.Assert outside through (Ptr.to 21706 0)
     stop (.check "line 153")
   let t3 : Ptr ← std.unique_ptr.operatorIs_239_13 outside (this +ₚ at_node_WriteWrap_backing_store) bs -- :154
 

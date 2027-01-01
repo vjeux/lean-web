@@ -3,29 +3,23 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.LibraryString2
-import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMap
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.LibrarySet
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeThreadsafeCowHeader
 import NodeProgram.Gen.SrcNodeThreadsafeCowInlHeader
 import NodeProgram.Gen.SrcNodeThreadsafeCowHeader2
-import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.SrcNodeBuiltinsHeader3
 import NodeProgram.Gen.LibrarySet2
-import NodeProgram.Gen.SrcUtilInlHeader7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -36,92 +30,91 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::builtins::BuiltinLoader::ImportBuiltinSourceTextModule`, src/node_builtins.cc:832 -/
-def builtins.BuiltinLoader.ImportBuiltinSourceTextModule_832 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Realm.GetCurrent_28 outside args -- :834
-  let mut realm : Ptr := t1
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :835
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
-  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
-  let t4 : Bool ← outside.v8.v8_Value_IsString t3
-  if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 11320 0)
-    if !t5 then
-      store ((Ptr.to 11318 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11319 0)
-      store ((Ptr.to 11318 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 11318 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11321 0)
-      store (Ptr.to 11320 0) true
-    node.Assert outside through (Ptr.to 11318 0)
-    stop (.check "line 835")
-  let id' : Ptr ← alloc size_of_node_Utf8Value -- :836
-  let t6 : Ptr ← node.Realm.isolate realm
-  let t7 : Ptr ← alloc size_of_v8_Local_Value
-  let t8 : Ptr ← alloc size_of_v8_Local_String
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
-  v8.Local_Value.As_7 t8 t9
-  v8.Local_Value.Local_380_3 t7 t8
-  node.Utf8Value.Utf8Value_141 outside through id' t6 t7
-  let value : Ptr ← alloc size_of_v8_Local_Value -- :837
-  v8.Local_Value.Local_371 value
-  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :838
-  let t11 : Ptr ← node.Realm.env realm
-  let t12 : Ptr ← node.Environment.builtin_loader t11
-  let t13 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 id'
-  builtins.BuiltinLoader.ImportBuiltinSourceTextModule_787 outside through t10 t12 realm t13
-  let t14 : Bool ← v8.MaybeLocal_Value.ToLocal t10 value
-  if t14 then
-    let t15 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :842
-    v8.FunctionCallbackInfo_Value.GetReturnValue t15 args
-    let t16 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t16 value
-    outside.v8.v8_ReturnValue_Set_2 t15 t16
-  node.Utf8Value.end_Utf8Value id'
+variable [Surroundings]
 
-/-- `node::builtins::BuiltinLoader::CompileFunction`, src/node_builtins.cc:723 -/
-def builtins.BuiltinLoader.CompileFunction (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Realm.GetCurrent_28 outside args -- :724
-  let mut realm : Ptr := t1
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :725
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
-  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
-  let t4 : Bool ← outside.v8.v8_Value_IsString t3
-  if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 11335 0)
-    if !t5 then
-      store ((Ptr.to 11333 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11334 0)
-      store ((Ptr.to 11333 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 11333 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11336 0)
-      store (Ptr.to 11335 0) true
-    node.Assert outside through (Ptr.to 11333 0)
-    stop (.check "line 725")
-  let id_v : Ptr ← alloc size_of_node_Utf8Value -- :726
-  let t6 : Ptr ← node.Realm.isolate realm
-  let t7 : Ptr ← alloc size_of_v8_Local_Value
+/-- `node::builtins::BuiltinLoader::CreatePerIsolateProperties`, src/node_builtins.cc:869 -/
+def builtins.BuiltinLoader.CreatePerIsolateProperties (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
+  let mut isolate_data' : Ptr := isolate_data
+  let t1 : Ptr ← node.IsolateData.isolate isolate_data' -- :871
+  let mut isolate : Ptr := t1
+  let t2 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :873
+  let t3 : Ptr ← alloc size_of_v8_Local_Name
+  let t4 : Ptr ← alloc size_of_v8_Local_String
+  node.IsolateData.config_string t4 isolate_data'
+  v8.Local_Name.Local_380 t3 t4
+  let t5 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t5
+  v8.Local_Value.Local_371 t5
+  outside.v8.v8_Template_SetNativeDataProperty t2 t3 (Ptr.code 928) Ptr.null t5 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
+  let t6 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :880
+  let t7 : Ptr ← alloc size_of_v8_Local_Name
   let t8 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_12 outside through t8 isolate (Ptr.to 11479 0)
+  v8.Local_Name.Local_380 t7 t8
   let t9 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
-  v8.Local_Value.As_7 t8 t9
-  v8.Local_Value.Local_380_3 t7 t8
-  node.Utf8Value.Utf8Value_141 outside through id_v t6 t7
-  let t10 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 id_v -- :727
-  let mut id' : Ptr := t10
-  let fn' : Ptr ← alloc size_of_v8_Local_Function -- :728
-  v8.Local_Function.Local_371 fn'
-  let t11 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :729
-  let t12 : Ptr ← node.Realm.env realm
-  let t13 : Ptr ← node.Environment.builtin_loader t12
-  let t14 : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node5Realm7contextEv t14 realm
-  builtins.BuiltinLoader.LookupAndCompileFunction outside through t11 t13 t14 id' realm
-  let t15 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t11 fn'
-  if t15 then
-    let t16 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :733
-    v8.FunctionCallbackInfo_Value.GetReturnValue t16 args
-    let t17 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t17 fn'
-    outside.v8.v8_ReturnValue_Set_3_3 t16 t17
-  node.Utf8Value.end_Utf8Value id_v
+  zero size_of_v8_Local_Value t9
+  v8.Local_Value.Local_371 t9
+  outside.v8.v8_Template_SetNativeDataProperty t6 t7 (Ptr.code 929) Ptr.null t9 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
+  let t10 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :887
+  let t11 : Ptr ← alloc size_of_v8_Local_Name
+  let t12 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_24 outside through t12 isolate (Ptr.to 11480 0)
+  v8.Local_Name.Local_380 t11 t12
+  let t13 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t13
+  v8.Local_Value.Local_371 t13
+  outside.v8.v8_Template_SetNativeDataProperty t10 t11 (Ptr.code 930) Ptr.null t13 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
+  let t14 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :895
+  let t15 : Ptr ← alloc size_of_v8_Local_Name
+  let t16 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_16 outside through t16 isolate (Ptr.to 11481 0)
+  v8.Local_Name.Local_380 t15 t16
+  let t17 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t17
+  v8.Local_Value.Local_371 t17
+  outside.v8.v8_Template_SetNativeDataProperty t14 t15 (Ptr.code 935) Ptr.null t17 v8.None v8.SideEffectType.kHasNoSideEffect v8.SideEffectType.kHasSideEffect
+  let t18 : Ptr ← alloc size_of_v8_Local_Template -- :902
+  let t19 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  v8.Local_ObjectTemplate.Local_360 t19 target
+  v8.Local_Template.Local_380 t18 t19
+  let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 11482 0)
+  node.SetMethod outside isolate t18 t20 (Ptr.code 931)
+  let t21 : Ptr ← alloc size_of_v8_Local_Template -- :903
+  let t22 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  v8.Local_ObjectTemplate.Local_360 t22 target
+  v8.Local_Template.Local_380 t21 t22
+  let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 11483 0)
+  node.SetMethod outside isolate t21 t23 (Ptr.code 932)
+  let t24 : Ptr ← alloc size_of_v8_Local_Template -- :904
+  let t25 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  v8.Local_ObjectTemplate.Local_360 t25 target
+  v8.Local_Template.Local_380 t24 t25
+  let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 11484 0)
+  node.SetMethod outside isolate t24 t26 (Ptr.code 933)
+  let t27 : Ptr ← alloc size_of_v8_Local_Template -- :905
+  let t28 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  v8.Local_ObjectTemplate.Local_360 t28 target
+  v8.Local_Template.Local_380 t27 t28
+  let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 11485 0)
+  node.SetMethod outside isolate t27 t29 (Ptr.code 934)
+  let t30 : Ptr ← alloc size_of_v8_Local_Template -- :906
+  let t31 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  v8.Local_ObjectTemplate.Local_360 t31 target
+  v8.Local_Template.Local_380 t30 t31
+  let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 11486 0)
+  node.SetMethod outside isolate t30 t32 (Ptr.code 936)
+
+/-- `_register_isolate_builtins`, src/node_builtins.cc:1008 -/
+def register_isolate_builtins (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
+  let mut isolate_data' : Ptr := isolate_data
+  let t1 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1008
+  v8.Local_ObjectTemplate.Local_360 t1 target
+  builtins.BuiltinLoader.CreatePerIsolateProperties outside through isolate_data' t1
 
 /-- `node::builtins::BuiltinLoader::ConfigStringGetter`, src/node_builtins.cc:706 -/
 def builtins.BuiltinLoader.ConfigStringGetter (outside : Outside) (property' : Ptr) (info : Ptr) : M Unit := do
@@ -135,125 +128,6 @@ def builtins.BuiltinLoader.ConfigStringGetter (outside : Outside) (property' : P
   builtins.BuiltinLoader.GetConfigString outside t3 t4 t5
   outside.v8.v8_ReturnValue_Set_6 t2 t3
 
-/-- `node::builtins::BuiltinLoader::BuiltinIdsGetter`, src/node_builtins.cc:694 -/
-def builtins.BuiltinLoader.BuiltinIdsGetter (outside : Outside) (through : Through) (property' : Ptr) (info : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_209 outside info -- :696
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :697
-  let mut isolate : Ptr := t2
-  let ids : Ptr ← alloc size_of_std_ranges_elements_view_ref_view_0 -- :699
-  let t3 : Ptr ← node.Environment.builtin_loader env
-  builtins.BuiltinLoader.GetBuiltinIds outside ids t3
-  let ret : Ptr ← alloc size_of_v8_Local_Value -- :700
-  v8.Local_Value.Local_371 ret
-  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :701
-  let t5 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t5 isolate
-  node.ToV8Value_2 outside through t4 t5 ids Ptr.null
-  let t6 : Bool ← v8.MaybeLocal_Value.ToLocal t4 ret
-  if t6 then
-    let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :702
-    v8.PropertyCallbackInfo_Value.GetReturnValue t7 info
-    let t8 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t8 ret
-    outside.v8.v8_ReturnValue_Set_2 t7 t8
-
-/-- `node::builtins::BuiltinLoader::GetCacheUsage`, src/node_builtins.cc:658 -/
-def builtins.BuiltinLoader.GetCacheUsage (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Realm.GetCurrent_28 outside args -- :659
-  let mut realm : Ptr := t1
-  let t2 : Ptr ← node.Realm.isolate realm -- :660
-  let mut isolate : Ptr := t2
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :661
-  through.virtual_ZNK4node5Realm7contextEv context realm
-  let result' : Ptr ← alloc size_of_v8_Local_Object -- :662
-  outside.v8.v8_Object_New_2 result' isolate
-  let builtins_with_cache_js : Ptr ← alloc size_of_v8_Local_Value -- :664
-  v8.Local_Value.Local_371 builtins_with_cache_js
-  let builtins_without_cache_js : Ptr ← alloc size_of_v8_Local_Value -- :665
-  v8.Local_Value.Local_371 builtins_without_cache_js
-  let builtins_in_snapshot_js : Ptr ← alloc size_of_v8_Local_Value -- :666
-  v8.Local_Value.Local_371 builtins_in_snapshot_js
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :667
-  let t4 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t4 context
-  node.ToV8Value_3 outside through t3 t4 (realm +ₚ at_node_Realm_builtins_with_cache) Ptr.null
-  let t5 : Bool ← v8.MaybeLocal_Value.ToLocal t3 builtins_with_cache_js
-  let mut t13 : Bool := (!t5)
-  if !t13 then
-    let t6 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore result'
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 context
-    let t9 : Ptr ← alloc size_of_v8_Local_Value
-    let t10 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_24 outside through t10 isolate (Ptr.to 11337 0)
-    v8.Local_Value.Local_380_3 t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t11 builtins_with_cache_js
-    outside.v8.v8_Object_Set t6 t7 t8 t9 t11
-    let t12 : Bool ← v8.Maybe_bool.IsNothing t6
-    t13 := t12
-  let t14 : Bool := t13
-  let mut t18 : Bool := t14
-  if !t18 then
-    let t15 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-    let t16 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t16 context
-    node.ToV8Value_3 outside through t15 t16 (realm +ₚ at_node_Realm_builtins_without_cache) Ptr.null
-    let t17 : Bool ← v8.MaybeLocal_Value.ToLocal t15 builtins_without_cache_js
-    t18 := (!t17)
-  let t19 : Bool := t18
-  let mut t27 : Bool := t19
-  if !t27 then
-    let t20 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t21 : Ptr ← v8.Local_Object.operatorMinusMore result'
-    let t22 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t22 context
-    let t23 : Ptr ← alloc size_of_v8_Local_Value
-    let t24 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_23 outside through t24 isolate (Ptr.to 11338 0)
-    v8.Local_Value.Local_380_3 t23 t24
-    let t25 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t25 builtins_without_cache_js
-    outside.v8.v8_Object_Set t20 t21 t22 t23 t25
-    let t26 : Bool ← v8.Maybe_bool.IsNothing t20
-    t27 := t26
-  let t28 : Bool := t27
-  let mut t32 : Bool := t28
-  if !t32 then
-    let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-    let t30 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t30 context
-    node.ToV8Value outside through t29 t30 (realm +ₚ at_node_Realm_builtins_in_snapshot) Ptr.null
-    let t31 : Bool ← v8.MaybeLocal_Value.ToLocal t29 builtins_in_snapshot_js
-    t32 := (!t31)
-  let t33 : Bool := t32
-  let mut t41 : Bool := t33
-  if !t41 then
-    let t34 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t35 : Ptr ← v8.Local_Object.operatorMinusMore result'
-    let t36 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t36 context
-    let t37 : Ptr ← alloc size_of_v8_Local_Value
-    let t38 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_17 outside through t38 isolate (Ptr.to 11339 0)
-    v8.Local_Value.Local_380_3 t37 t38
-    let t39 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t39 builtins_in_snapshot_js
-    outside.v8.v8_Object_Set t34 t35 t36 t37 t39
-    let t40 : Bool ← v8.Maybe_bool.IsNothing t34
-    t41 := t40
-  let t42 : Bool := t41
-  if t42 then
-    return () -- :688
-  let t43 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :691
-  v8.FunctionCallbackInfo_Value.GetReturnValue t43 args
-  let t44 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t44 result'
-  outside.v8.v8_ReturnValue_Set_3 t43 t44
-  return ()
-
 /-- `node::builtins::BuiltinLoader::GetBuiltinCategories`, src/node_builtins.cc:115 :193 -/
 def builtins.BuiltinLoader.GetBuiltinCategories_115.loop_193 (result : Ptr) (begin2' : Ptr) (end2' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :193
@@ -265,7 +139,7 @@ def builtins.BuiltinLoader.GetBuiltinCategories_115.loop_193 (result : Ptr) (beg
     let id'2 : Ptr := (x' +ₚ at_std_pair_string_BuiltinSource_first) -- :194
     let t27 : UInt64 ← std.set_string_less_allocator.count_846 (result +ₚ at_BuiltinLoader_BuiltinCategories_cannot_be_required) id'2 -- :195
     if ((cast UInt64 (0 : Int32)) == t27) then
-      let t28 : Ptr ← alloc size_of_std_pair_23 -- :196
+      let t28 : Ptr ← alloc size_of_std_pair_24 -- :196
       std.set_string_less_allocator.emplace t28 (result +ₚ at_BuiltinLoader_BuiltinCategories_can_be_required) id'2
     let t29 : Ptr ← std.map_const_iterator___tree_const_iterator.operatorPlusPlus_939 begin2'
   return ()
@@ -305,7 +179,7 @@ def builtins.BuiltinLoader.GetBuiltinCategories_115.loop_182 (result : Ptr) (id'
       t19 := (t18 == (cast UInt64 (0 : Int32)))
     let t20 : Bool := t19
     if t20 then
-      let t21 : Ptr ← alloc size_of_std_pair_23 -- :188
+      let t21 : Ptr ← alloc size_of_std_pair_24 -- :188
       std.set_string_less_allocator.emplace t21 (result +ₚ at_BuiltinLoader_BuiltinCategories_cannot_be_required) id'
     let t22 : Ptr ← std.wrap_iter.operatorPlusPlus_64_3 begin3
   return ()
@@ -334,29 +208,29 @@ def builtins.BuiltinLoader.GetBuiltinCategories_115 (outside : Outside) (result 
   let prefixes : Ptr ← alloc size_of_std_vector_string_view_allocator -- :118
   let t1 : Ptr ← alloc size_of_std_initializer_list_string_view
   let t2 : Ptr ← alloc (4 * size_of_std_basic_string_view_char_char_traits)
-  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 11386 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 16) (Ptr.to 11387 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 32) (Ptr.to 11388 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 48) (Ptr.to 11389 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 11562 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 16) (Ptr.to 11563 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 32) (Ptr.to 11564 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 48) (Ptr.to 11565 0)
   store t1 t2
   store (t1 +ₚ 8) (4 : UInt64)
   std.vector_string_view_allocator.vector_273_2 prefixes t1
   let t3 : Ptr ← alloc size_of_std_set_string_less_allocator -- :130
   let t4 : Ptr ← alloc size_of_std_initializer_list_string
   let t5 : Ptr ← alloc (13 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 11390 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 32) (Ptr.to 11391 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 64) (Ptr.to 11392 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 96) (Ptr.to 11393 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 128) (Ptr.to 11394 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 160) (Ptr.to 11395 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 192) (Ptr.to 11396 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 224) (Ptr.to 11397 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 256) (Ptr.to 11398 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 288) (Ptr.to 11399 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 320) (Ptr.to 11400 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 352) (Ptr.to 11401 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 384) (Ptr.to 11402 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 11566 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 32) (Ptr.to 11567 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 64) (Ptr.to 11568 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 96) (Ptr.to 11569 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 128) (Ptr.to 11570 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 160) (Ptr.to 11571 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 192) (Ptr.to 11572 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 224) (Ptr.to 11573 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 256) (Ptr.to 11574 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 288) (Ptr.to 11575 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 320) (Ptr.to 11576 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 352) (Ptr.to 11577 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 384) (Ptr.to 11578 0)
   store t4 t5
   store (t4 +ₚ 8) (13 : UInt64)
   let t6 : Ptr ← alloc size_of_std_less_string
@@ -387,90 +261,6 @@ def builtins.BuiltinLoader.GetBuiltinCategories_115 (outside : Outside) (result 
   builtins.BuiltinLoader.GetBuiltinCategories_115.loop_180 result prefixes begin2 end2 -- :180
   let from_193 : Unit ← builtins.BuiltinLoader.GetBuiltinCategories_115.from_193 outside result prefixes source -- :193
   return from_193
-
-/-- `node::builtins::BuiltinLoader::GetBuiltinCategories`, src/node_builtins.cc:621 -/
-def builtins.BuiltinLoader.GetBuiltinCategories_621 (outside : Outside) (through : Through) (property' : Ptr) (info : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_209 outside info -- :623
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :624
-  let mut isolate : Ptr := t2
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :625
-  node.Environment.context through context env
-  let result' : Ptr ← alloc size_of_v8_Local_Object -- :626
-  outside.v8.v8_Object_New_2 result' isolate
-  let builtin_categories : Ptr ← alloc size_of_node_builtins_BuiltinLoader_BuiltinCategories -- :628
-  let t3 : Ptr ← node.Environment.builtin_loader env
-  builtins.BuiltinLoader.GetBuiltinCategories_115 outside builtin_categories t3
-  let t4 : Bool ← node.Environment.owns_process_state env -- :631
-  if (!t4) then
-    let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :632
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 11340 0)
-    let t6 : UInt64 ← std.set_string_less_allocator.erase_779 (builtin_categories +ₚ at_BuiltinLoader_BuiltinCategories_can_be_required) t5
-    std.basic_string_char_char_traits_allocator.end_basic_string t5
-    let t7 : Ptr ← alloc size_of_std_pair_23 -- :633
-    let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t8 (Ptr.to 11340 0)
-    std.set_string_less_allocator.insert_767 t7 (builtin_categories +ₚ at_BuiltinLoader_BuiltinCategories_cannot_be_required) t8
-    std.basic_string_char_char_traits_allocator.end_basic_string t8
-  let cannot_be_required_js : Ptr ← alloc size_of_v8_Local_Value -- :636
-  v8.Local_Value.Local_371 cannot_be_required_js
-  let can_be_required_js : Ptr ← alloc size_of_v8_Local_Value -- :637
-  v8.Local_Value.Local_371 can_be_required_js
-  let t9 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :639
-  let t10 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t10 context
-  node.ToV8Value_3 outside through t9 t10 (builtin_categories +ₚ at_BuiltinLoader_BuiltinCategories_cannot_be_required) Ptr.null
-  let t11 : Bool ← v8.MaybeLocal_Value.ToLocal t9 cannot_be_required_js
-  let mut t19 : Bool := (!t11)
-  if !t19 then
-    let t12 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t13 : Ptr ← v8.Local_Object.operatorMinusMore result'
-    let t14 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t14 context
-    let t15 : Ptr ← alloc size_of_v8_Local_Value
-    let t16 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_4 outside through t16 isolate (Ptr.to 11341 0)
-    v8.Local_Value.Local_380_3 t15 t16
-    let t17 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t17 cannot_be_required_js
-    outside.v8.v8_Object_Set t12 t13 t14 t15 t17
-    let t18 : Bool ← v8.Maybe_bool.IsNothing t12
-    t19 := t18
-  let t20 : Bool := t19
-  let mut t24 : Bool := t20
-  if !t24 then
-    let t21 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-    let t22 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t22 context
-    node.ToV8Value_3 outside through t21 t22 (builtin_categories +ₚ at_BuiltinLoader_BuiltinCategories_can_be_required) Ptr.null
-    let t23 : Bool ← v8.MaybeLocal_Value.ToLocal t21 can_be_required_js
-    t24 := (!t23)
-  let t25 : Bool := t24
-  let mut t33 : Bool := t25
-  if !t33 then
-    let t26 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t27 : Ptr ← v8.Local_Object.operatorMinusMore result'
-    let t28 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t28 context
-    let t29 : Ptr ← alloc size_of_v8_Local_Value
-    let t30 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_18 outside through t30 isolate (Ptr.to 11342 0)
-    v8.Local_Value.Local_380_3 t29 t30
-    let t31 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t31 can_be_required_js
-    outside.v8.v8_Object_Set t26 t27 t28 t29 t31
-    let t32 : Bool ← v8.Maybe_bool.IsNothing t26
-    t33 := t32
-  let t34 : Bool := t33
-  if t34 then
-    BuiltinLoader.BuiltinCategories.end_BuiltinCategories builtin_categories -- :653
-    return ()
-  let t35 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :655
-  v8.PropertyCallbackInfo_Value.GetReturnValue t35 info
-  let t36 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t36 result'
-  outside.v8.v8_ReturnValue_Set_3 t35 t36
-  BuiltinLoader.BuiltinCategories.end_BuiltinCategories builtin_categories
 
 /-- `node::builtins::BuiltinLoader::GetNatives`, src/node_builtins.cc:93 :101 -/
 def builtins.BuiltinLoader.GetNatives.loop_101 (outside : Outside) (isolate : Ptr) (context : Ptr) (out : Ptr) (source : Ptr) (begin2 : Ptr) (end2 : Ptr) : M (Option Unit) := do

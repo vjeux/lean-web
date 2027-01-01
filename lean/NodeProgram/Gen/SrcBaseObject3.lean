@@ -21,6 +21,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BaseObject::MakeWeak`, src/base_object.cc:53 -/
 def node.BaseObject.MakeWeak (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← node.BaseObject.has_pointer_data this -- :54
@@ -40,25 +42,25 @@ def node.BaseObject.MakeWeak (outside : Outside) (through : Through) (this : Ptr
 def node.BaseObject.decrease_refcount (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← node.BaseObject.has_pointer_data this -- :132
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1752 0)
+    let t2 : Bool ← load Bool (Ptr.to 1756 0)
     if !t2 then
-      store ((Ptr.to 1749 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1750 0)
-      store ((Ptr.to 1749 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1751 0)
-      store ((Ptr.to 1749 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1753 0)
-      store (Ptr.to 1752 0) true
-    node.Assert outside through (Ptr.to 1749 0)
+      store ((Ptr.to 1753 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1754 0)
+      store ((Ptr.to 1753 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1755 0)
+      store ((Ptr.to 1753 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1757 0)
+      store (Ptr.to 1756 0) true
+    node.Assert outside through (Ptr.to 1753 0)
     stop (.check "line 132")
   let t3 : Ptr ← node.BaseObject.pointer_data outside through this -- :133
   let mut metadata : Ptr := t3
   let t4 : UInt32 ← load UInt32 (metadata +ₚ at_BaseObject_PointerData_strong_ptr_count) -- :134
   if (!(decide (t4 > (cast UInt32 (0 : Int32))))) then
-    let t5 : Bool ← load Bool (Ptr.to 1757 0)
+    let t5 : Bool ← load Bool (Ptr.to 1761 0)
     if !t5 then
-      store ((Ptr.to 1754 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1755 0)
-      store ((Ptr.to 1754 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1756 0)
-      store ((Ptr.to 1754 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1753 0)
-      store (Ptr.to 1757 0) true
-    node.Assert outside through (Ptr.to 1754 0)
+      store ((Ptr.to 1758 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1759 0)
+      store ((Ptr.to 1758 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1760 0)
+      store ((Ptr.to 1758 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1757 0)
+      store (Ptr.to 1761 0) true
+    node.Assert outside through (Ptr.to 1758 0)
     stop (.check "line 134")
   let t6 : UInt32 ← load UInt32 (metadata +ₚ at_BaseObject_PointerData_strong_ptr_count) -- :135
   let t7 : UInt32 := (t6 - (1 : UInt32))
@@ -97,7 +99,7 @@ def node.BaseObject.increase_refcount (outside : Outside) (through : Through) (t
 def node.BaseObject.BaseObject_23 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (object : Ptr) : M Unit := do
   let mut realm' : Ptr := realm
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2475)
+  store this (Ptr.code 2508)
   let t1 : Ptr ← node.Realm.isolate realm'
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 object
@@ -107,24 +109,24 @@ def node.BaseObject.BaseObject_23 (outside : Outside) (through : Through) (this 
   node.ListNode_BaseObject.ListNode_50 (this +ₚ at_node_BaseObject_base_object_list_node)
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty object -- :25
   if (!((cast Int32 false) == (cast Int32 t3))) then
-    let t4 : Bool ← load Bool (Ptr.to 1780 0)
+    let t4 : Bool ← load Bool (Ptr.to 1784 0)
     if !t4 then
-      store ((Ptr.to 1777 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1778 0)
-      store ((Ptr.to 1777 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1779 0)
-      store ((Ptr.to 1777 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1781 0)
-      store (Ptr.to 1780 0) true
-    node.Assert outside through (Ptr.to 1777 0)
+      store ((Ptr.to 1781 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1782 0)
+      store ((Ptr.to 1781 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1783 0)
+      store ((Ptr.to 1781 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1785 0)
+      store (Ptr.to 1784 0) true
+    node.Assert outside through (Ptr.to 1781 0)
     stop (.check "line 25")
   let t5 : Ptr ← v8.Local_Object.operatorMinusMore object -- :26
   let t6 : Int32 ← outside.v8.v8_Object_InternalFieldCount t5
   if (!(decide (t6 ≥ (cast Int32 node.BaseObject.kInternalFieldCount)))) then
-    let t7 : Bool ← load Bool (Ptr.to 1785 0)
+    let t7 : Bool ← load Bool (Ptr.to 1789 0)
     if !t7 then
-      store ((Ptr.to 1782 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1783 0)
-      store ((Ptr.to 1782 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1784 0)
-      store ((Ptr.to 1782 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1781 0)
-      store (Ptr.to 1785 0) true
-    node.Assert outside through (Ptr.to 1782 0)
+      store ((Ptr.to 1786 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1787 0)
+      store ((Ptr.to 1786 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1788 0)
+      store ((Ptr.to 1786 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1785 0)
+      store (Ptr.to 1789 0) true
+    node.Assert outside through (Ptr.to 1786 0)
     stop (.check "line 26")
   let t8 : Ptr ← node.Realm.isolate_data realm' -- :27
   let t9 : Ptr ← alloc size_of_v8_Local_Object

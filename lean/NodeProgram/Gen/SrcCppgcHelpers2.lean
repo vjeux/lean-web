@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CppgcWrapperList::MemoryInfo`, src/cppgc_helpers.cc:15 :16 -/
 def node.CppgcWrapperList.MemoryInfo.loop_16 (outside : Outside) (through : Through) (tracker' : Ptr) (begin1 : Ptr) (end1 : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :16
@@ -23,7 +25,7 @@ def node.CppgcWrapperList.MemoryInfo.loop_16 (outside : Outside) (through : Thro
     let t3 : Ptr ← internal.BasicPersistent.Get (node' +ₚ at_node_CppgcWrapperListNode_persistent) -- :17
     let mut ptr : Ptr := t3
     if (ptr != Ptr.null) then -- :18
-      let t4 : Ptr ← load Ptr (Ptr.to 1748 0) -- :22
+      let t4 : Ptr ← load Ptr (Ptr.to 1752 0) -- :22
       node.MemoryTracker.Track_298 outside through tracker' ptr t4
     let t5 : Ptr ← ListHead.Iterator.operatorPlusPlus_2 begin1
   return ()

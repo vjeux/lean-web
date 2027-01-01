@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::Context::GetDataFromSnapshotOnce`, deps/v8/include/v8-context.h:562 -/
 def v8.Context.GetDataFromSnapshotOnce_562_5 (outside : Outside) (result : Ptr) (this : Ptr) (index : UInt64) : M Unit := do
   let mut index' : UInt64 := index

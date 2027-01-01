@@ -16,6 +16,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::EVPKeyPointer::EVPKeyPointer`, deps/ncrypto/ncrypto.h:1342 -/
 def ncrypto.EVPKeyPointer.EVPKeyPointer_1342 (through : Through) (this : Ptr) : M Unit := do
   std.unique_ptr.unique_ptr_196 through (this +ₚ at_ncrypto_EVPKeyPointer_pkey)

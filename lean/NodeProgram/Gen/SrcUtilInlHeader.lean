@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::ToUpper`, src/util-inl.h:209 -/
 def node.ToUpper (c : Int8) : M Int8 := do
   let mut c' : Int8 := c

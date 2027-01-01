@@ -15,6 +15,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::builtins::BuiltinLoader::~BuiltinLoader`, src/node_builtins.h:88 -/
 def builtins.BuiltinLoader.end_BuiltinLoader (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   std.unordered_map.end_unordered_map_3 outside (this +ₚ at_builtins_BuiltinLoader_module_cache) -- :88

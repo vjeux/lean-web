@@ -12,9 +12,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::diagnostics_channel::Channel::~Channel`, src/node_diagnostics_channel.h:82 -/
 def diagnostics_channel.Channel.end_Channel (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2777)
+  store this (Ptr.code 2816)
   v8.Global_Function.end_Global outside (this +ₚ at_diagnostics_channel_Channel_publish_fn) -- :82
   v8.Global_Object.end_Global outside (this +ₚ at_diagnostics_channel_Channel_js_channel)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_diagnostics_channel_Channel_name)

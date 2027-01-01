@@ -34,6 +34,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `ncrypto::X509Name::Iterator::operator*`, deps/ncrypto/ncrypto.cc:8800 :8829 -/
 def X509Name.Iterator.operatorStar.from_8829 (outside : Outside) (result : Ptr) (mark_pop_error_on_return : Ptr) (value : Ptr) (name_str : Ptr) : M Unit := do
   let t21 : Int32 ← outside.openssl.ASN1_STRING_type value -- :8829

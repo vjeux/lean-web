@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::FinalizerTrait::kNonTrivialFinalizer`, deps/v8/include/cppgc/internal/finalizer-trait.h:71 -/
 def internal.FinalizerTrait.kNonTrivialFinalizer : M Bool := do
   let t1 : Bool ← std.integral_constant.value
@@ -24,7 +26,7 @@ def internal.FinalizerTrait.kNonTrivialFinalizer : M Bool := do
 /-- `cppgc::internal::FinalizerTrait::kCallback`, deps/v8/include/cppgc/internal/finalizer-trait.h:83 -/
 def internal.FinalizerTrait.kCallback : M Ptr := do
   let t1 : Bool ← internal.FinalizerTrait.kNonTrivialFinalizer
-  return (if t1 then (Ptr.code 943) else Ptr.null)
+  return (if t1 then (Ptr.code 976) else Ptr.null)
 
 /-- `cppgc::internal::FinalizerTraitImpl::Destructor::Call`, deps/v8/include/cppgc/internal/finalizer-trait.h:42 -/
 def FinalizerTraitImpl.Destructor.Call (through : Through) (obj : Ptr) : M Unit := do

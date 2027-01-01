@@ -38,6 +38,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :0 -/
 def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (async_providers : Ptr) (t363 : Ptr) (t364 : Ptr) (t365 : Ptr) (t366 : Ptr) : M Unit := do
   let t368 : Ptr ← alloc size_of_v8_Local_Value
@@ -52,7 +54,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t373 context
   let t374 : Ptr ← alloc size_of_v8_Local_Name
   let t375 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t375 isolate (Ptr.to 1113 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t375 isolate (Ptr.to 1117 0)
   v8.Local_Name.Local_380 t374 t375
   let t376 : Ptr ← alloc size_of_v8_Local_Value
   let t377 : Ptr ← alloc size_of_v8_Local_Integer
@@ -66,7 +68,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t381 context
   let t382 : Ptr ← alloc size_of_v8_Local_Name
   let t383 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t383 isolate (Ptr.to 1116 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t383 isolate (Ptr.to 1120 0)
   v8.Local_Name.Local_380 t382 t383
   let t384 : Ptr ← alloc size_of_v8_Local_Value
   let t385 : Ptr ← alloc size_of_v8_Local_Integer
@@ -80,7 +82,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t389 context
   let t390 : Ptr ← alloc size_of_v8_Local_Name
   let t391 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t391 isolate (Ptr.to 1119 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t391 isolate (Ptr.to 1123 0)
   v8.Local_Name.Local_380 t390 t391
   let t392 : Ptr ← alloc size_of_v8_Local_Value
   let t393 : Ptr ← alloc size_of_v8_Local_Integer
@@ -94,7 +96,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t397 context
   let t398 : Ptr ← alloc size_of_v8_Local_Name
   let t399 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t399 isolate (Ptr.to 1122 0)
+  node.FIXED_ONE_BYTE_STRING outside through t399 isolate (Ptr.to 1126 0)
   v8.Local_Name.Local_380 t398 t399
   let t400 : Ptr ← alloc size_of_v8_Local_Value
   let t401 : Ptr ← alloc size_of_v8_Local_Integer
@@ -108,7 +110,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t405 context
   let t406 : Ptr ← alloc size_of_v8_Local_Name
   let t407 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t407 isolate (Ptr.to 1125 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t407 isolate (Ptr.to 1129 0)
   v8.Local_Name.Local_380 t406 t407
   let t408 : Ptr ← alloc size_of_v8_Local_Value
   let t409 : Ptr ← alloc size_of_v8_Local_Integer
@@ -122,7 +124,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t413 context
   let t414 : Ptr ← alloc size_of_v8_Local_Name
   let t415 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t415 isolate (Ptr.to 1128 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t415 isolate (Ptr.to 1132 0)
   v8.Local_Name.Local_380 t414 t415
   let t416 : Ptr ← alloc size_of_v8_Local_Value
   let t417 : Ptr ← alloc size_of_v8_Local_Integer
@@ -136,7 +138,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t421 context
   let t422 : Ptr ← alloc size_of_v8_Local_Name
   let t423 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t423 isolate (Ptr.to 1131 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t423 isolate (Ptr.to 1135 0)
   v8.Local_Name.Local_380 t422 t423
   let t424 : Ptr ← alloc size_of_v8_Local_Value
   let t425 : Ptr ← alloc size_of_v8_Local_Integer
@@ -150,7 +152,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (thro
   v8.Local_Context.Local_360 t429 context
   let t430 : Ptr ← alloc size_of_v8_Local_Name
   let t431 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t431 isolate (Ptr.to 1134 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t431 isolate (Ptr.to 1138 0)
   v8.Local_Name.Local_380 t430 t431
   let t432 : Ptr ← alloc size_of_v8_Local_Value
   let t433 : Ptr ← alloc size_of_v8_Local_Integer
@@ -171,7 +173,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t301 context
   let t302 : Ptr ← alloc size_of_v8_Local_Name
   let t303 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_19 outside through t303 isolate (Ptr.to 1086 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t303 isolate (Ptr.to 1090 0)
   v8.Local_Name.Local_380 t302 t303
   let t304 : Ptr ← alloc size_of_v8_Local_Value
   let t305 : Ptr ← alloc size_of_v8_Local_Integer
@@ -185,7 +187,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t309 context
   let t310 : Ptr ← alloc size_of_v8_Local_Name
   let t311 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t311 isolate (Ptr.to 1089 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t311 isolate (Ptr.to 1093 0)
   v8.Local_Name.Local_380 t310 t311
   let t312 : Ptr ← alloc size_of_v8_Local_Value
   let t313 : Ptr ← alloc size_of_v8_Local_Integer
@@ -199,7 +201,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t317 context
   let t318 : Ptr ← alloc size_of_v8_Local_Name
   let t319 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t319 isolate (Ptr.to 1092 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t319 isolate (Ptr.to 1096 0)
   v8.Local_Name.Local_380 t318 t319
   let t320 : Ptr ← alloc size_of_v8_Local_Value
   let t321 : Ptr ← alloc size_of_v8_Local_Integer
@@ -213,7 +215,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t325 context
   let t326 : Ptr ← alloc size_of_v8_Local_Name
   let t327 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t327 isolate (Ptr.to 1095 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t327 isolate (Ptr.to 1099 0)
   v8.Local_Name.Local_380 t326 t327
   let t328 : Ptr ← alloc size_of_v8_Local_Value
   let t329 : Ptr ← alloc size_of_v8_Local_Integer
@@ -227,7 +229,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t333 context
   let t334 : Ptr ← alloc size_of_v8_Local_Name
   let t335 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t335 isolate (Ptr.to 1098 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t335 isolate (Ptr.to 1102 0)
   v8.Local_Name.Local_380 t334 t335
   let t336 : Ptr ← alloc size_of_v8_Local_Value
   let t337 : Ptr ← alloc size_of_v8_Local_Integer
@@ -241,7 +243,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t341 context
   let t342 : Ptr ← alloc size_of_v8_Local_Name
   let t343 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t343 isolate (Ptr.to 1101 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t343 isolate (Ptr.to 1105 0)
   v8.Local_Name.Local_380 t342 t343
   let t344 : Ptr ← alloc size_of_v8_Local_Value
   let t345 : Ptr ← alloc size_of_v8_Local_Integer
@@ -255,7 +257,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t349 context
   let t350 : Ptr ← alloc size_of_v8_Local_Name
   let t351 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t351 isolate (Ptr.to 1104 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t351 isolate (Ptr.to 1108 0)
   v8.Local_Name.Local_380 t350 t351
   let t352 : Ptr ← alloc size_of_v8_Local_Value
   let t353 : Ptr ← alloc size_of_v8_Local_Integer
@@ -269,7 +271,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t357 context
   let t358 : Ptr ← alloc size_of_v8_Local_Name
   let t359 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t359 isolate (Ptr.to 1107 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t359 isolate (Ptr.to 1111 0)
   v8.Local_Name.Local_380 t358 t359
   let t360 : Ptr ← alloc size_of_v8_Local_Value
   let t361 : Ptr ← alloc size_of_v8_Local_Integer
@@ -283,14 +285,14 @@ def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (throug
   v8.Local_Context.Local_360 t365 context
   let t366 : Ptr ← alloc size_of_v8_Local_Name
   let t367 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t367 isolate (Ptr.to 1110 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t367 isolate (Ptr.to 1114 0)
   v8.Local_Name.Local_380 t366 t367
   let from_0_2 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_0_2 outside through target context realm isolate scope ReadOnlyDontDelete async_providers t363 t364 t365 t366 -- :0
   return from_0_2
 
 /-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :496 -/
 def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (async_providers : Ptr) (t227 : Ptr) (t228 : Ptr) (t229 : Ptr) (t230 : Ptr) (t231 : Ptr) : M Unit := do
-  node.FIXED_ONE_BYTE_STRING_18 outside through t231 isolate (Ptr.to 1059 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t231 isolate (Ptr.to 1063 0)
   v8.Local_Name.Local_380 t230 t231
   let t232 : Ptr ← alloc size_of_v8_Local_Value
   let t233 : Ptr ← alloc size_of_v8_Local_Integer
@@ -304,7 +306,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t237 context
   let t238 : Ptr ← alloc size_of_v8_Local_Name
   let t239 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t239 isolate (Ptr.to 1062 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t239 isolate (Ptr.to 1066 0)
   v8.Local_Name.Local_380 t238 t239
   let t240 : Ptr ← alloc size_of_v8_Local_Value
   let t241 : Ptr ← alloc size_of_v8_Local_Integer
@@ -318,7 +320,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t245 context
   let t246 : Ptr ← alloc size_of_v8_Local_Name
   let t247 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t247 isolate (Ptr.to 1065 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t247 isolate (Ptr.to 1069 0)
   v8.Local_Name.Local_380 t246 t247
   let t248 : Ptr ← alloc size_of_v8_Local_Value
   let t249 : Ptr ← alloc size_of_v8_Local_Integer
@@ -332,7 +334,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t253 context
   let t254 : Ptr ← alloc size_of_v8_Local_Name
   let t255 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t255 isolate (Ptr.to 1068 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t255 isolate (Ptr.to 1072 0)
   v8.Local_Name.Local_380 t254 t255
   let t256 : Ptr ← alloc size_of_v8_Local_Value
   let t257 : Ptr ← alloc size_of_v8_Local_Integer
@@ -346,7 +348,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t261 context
   let t262 : Ptr ← alloc size_of_v8_Local_Name
   let t263 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t263 isolate (Ptr.to 1071 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t263 isolate (Ptr.to 1075 0)
   v8.Local_Name.Local_380 t262 t263
   let t264 : Ptr ← alloc size_of_v8_Local_Value
   let t265 : Ptr ← alloc size_of_v8_Local_Integer
@@ -360,7 +362,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t269 context
   let t270 : Ptr ← alloc size_of_v8_Local_Name
   let t271 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t271 isolate (Ptr.to 1074 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t271 isolate (Ptr.to 1078 0)
   v8.Local_Name.Local_380 t270 t271
   let t272 : Ptr ← alloc size_of_v8_Local_Value
   let t273 : Ptr ← alloc size_of_v8_Local_Integer
@@ -374,7 +376,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t277 context
   let t278 : Ptr ← alloc size_of_v8_Local_Name
   let t279 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t279 isolate (Ptr.to 1077 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t279 isolate (Ptr.to 1081 0)
   v8.Local_Name.Local_380 t278 t279
   let t280 : Ptr ← alloc size_of_v8_Local_Value
   let t281 : Ptr ← alloc size_of_v8_Local_Integer
@@ -388,7 +390,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t285 context
   let t286 : Ptr ← alloc size_of_v8_Local_Name
   let t287 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t287 isolate (Ptr.to 1080 0)
+  node.FIXED_ONE_BYTE_STRING outside through t287 isolate (Ptr.to 1084 0)
   v8.Local_Name.Local_380 t286 t287
   let t288 : Ptr ← alloc size_of_v8_Local_Value
   let t289 : Ptr ← alloc size_of_v8_Local_Integer
@@ -402,7 +404,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (thro
   v8.Local_Context.Local_360 t293 context
   let t294 : Ptr ← alloc size_of_v8_Local_Name
   let t295 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t295 isolate (Ptr.to 1083 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t295 isolate (Ptr.to 1087 0)
   v8.Local_Name.Local_380 t294 t295
   let t296 : Ptr ← alloc size_of_v8_Local_Value
   let t297 : Ptr ← alloc size_of_v8_Local_Integer
@@ -423,7 +425,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t165 context
   let t166 : Ptr ← alloc size_of_v8_Local_Name
   let t167 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t167 isolate (Ptr.to 1035 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t167 isolate (Ptr.to 1039 0)
   v8.Local_Name.Local_380 t166 t167
   let t168 : Ptr ← alloc size_of_v8_Local_Value
   let t169 : Ptr ← alloc size_of_v8_Local_Integer
@@ -437,7 +439,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t173 context
   let t174 : Ptr ← alloc size_of_v8_Local_Name
   let t175 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t175 isolate (Ptr.to 1038 0)
+  node.FIXED_ONE_BYTE_STRING outside through t175 isolate (Ptr.to 1042 0)
   v8.Local_Name.Local_380 t174 t175
   let t176 : Ptr ← alloc size_of_v8_Local_Value
   let t177 : Ptr ← alloc size_of_v8_Local_Integer
@@ -451,7 +453,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t181 context
   let t182 : Ptr ← alloc size_of_v8_Local_Name
   let t183 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t183 isolate (Ptr.to 1041 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t183 isolate (Ptr.to 1045 0)
   v8.Local_Name.Local_380 t182 t183
   let t184 : Ptr ← alloc size_of_v8_Local_Value
   let t185 : Ptr ← alloc size_of_v8_Local_Integer
@@ -465,7 +467,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t189 context
   let t190 : Ptr ← alloc size_of_v8_Local_Name
   let t191 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t191 isolate (Ptr.to 1044 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t191 isolate (Ptr.to 1048 0)
   v8.Local_Name.Local_380 t190 t191
   let t192 : Ptr ← alloc size_of_v8_Local_Value
   let t193 : Ptr ← alloc size_of_v8_Local_Integer
@@ -479,7 +481,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t197 context
   let t198 : Ptr ← alloc size_of_v8_Local_Name
   let t199 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t199 isolate (Ptr.to 1047 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t199 isolate (Ptr.to 1051 0)
   v8.Local_Name.Local_380 t198 t199
   let t200 : Ptr ← alloc size_of_v8_Local_Value
   let t201 : Ptr ← alloc size_of_v8_Local_Integer
@@ -493,7 +495,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t205 context
   let t206 : Ptr ← alloc size_of_v8_Local_Name
   let t207 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t207 isolate (Ptr.to 1050 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t207 isolate (Ptr.to 1054 0)
   v8.Local_Name.Local_380 t206 t207
   let t208 : Ptr ← alloc size_of_v8_Local_Value
   let t209 : Ptr ← alloc size_of_v8_Local_Integer
@@ -507,7 +509,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t213 context
   let t214 : Ptr ← alloc size_of_v8_Local_Name
   let t215 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t215 isolate (Ptr.to 1053 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t215 isolate (Ptr.to 1057 0)
   v8.Local_Name.Local_380 t214 t215
   let t216 : Ptr ← alloc size_of_v8_Local_Value
   let t217 : Ptr ← alloc size_of_v8_Local_Integer
@@ -521,7 +523,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (thro
   v8.Local_Context.Local_360 t221 context
   let t222 : Ptr ← alloc size_of_v8_Local_Name
   let t223 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t223 isolate (Ptr.to 1056 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t223 isolate (Ptr.to 1060 0)
   v8.Local_Name.Local_380 t222 t223
   let t224 : Ptr ← alloc size_of_v8_Local_Value
   let t225 : Ptr ← alloc size_of_v8_Local_Integer
@@ -546,7 +548,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_485 (outside : Outside) (thro
   v8.Local_Context.Local_360 t125 context
   let t126 : Ptr ← alloc size_of_v8_Local_Name
   let t127 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_20 outside through t127 isolate (Ptr.to 1263 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through t127 isolate (Ptr.to 1267 0)
   v8.Local_Name.Local_380 t126 t127
   let t128 : Ptr ← alloc size_of_v8_Local_Value
   let t129 : Ptr ← alloc size_of_v8_Local_Integer
@@ -560,7 +562,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_485 (outside : Outside) (thro
   v8.Local_Context.Local_360 t133 context
   let t134 : Ptr ← alloc size_of_v8_Local_Name
   let t135 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_22 outside through t135 isolate (Ptr.to 1264 0)
+  node.FIXED_ONE_BYTE_STRING_22 outside through t135 isolate (Ptr.to 1268 0)
   v8.Local_Name.Local_380 t134 t135
   let t136 : Ptr ← alloc size_of_v8_Local_Value
   let t137 : Ptr ← alloc size_of_v8_Local_Integer
@@ -574,7 +576,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_485 (outside : Outside) (thro
   v8.Local_Context.Local_360 t141 context
   let t142 : Ptr ← alloc size_of_v8_Local_Name
   let t143 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t143 isolate (Ptr.to 1265 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t143 isolate (Ptr.to 1269 0)
   v8.Local_Name.Local_380 t142 t143
   let t144 : Ptr ← alloc size_of_v8_Local_Value
   let t145 : Ptr ← alloc size_of_v8_Local_Integer
@@ -588,7 +590,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_485 (outside : Outside) (thro
   v8.Local_Context.Local_360 t149 context
   let t150 : Ptr ← alloc size_of_v8_Local_Name
   let t151 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t151 isolate (Ptr.to 1266 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t151 isolate (Ptr.to 1270 0)
   v8.Local_Name.Local_380 t150 t151
   let t152 : Ptr ← alloc size_of_v8_Local_Value
   let t153 : Ptr ← alloc size_of_v8_Local_Integer
@@ -602,7 +604,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_485 (outside : Outside) (thro
   v8.Local_Context.Local_360 t157 context
   let t158 : Ptr ← alloc size_of_v8_Local_Name
   let t159 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t159 isolate (Ptr.to 1267 0)
+  node.FIXED_ONE_BYTE_STRING outside through t159 isolate (Ptr.to 1271 0)
   v8.Local_Name.Local_380 t158 t159
   let t160 : Ptr ← alloc size_of_v8_Local_Value
   let t161 : Ptr ← alloc size_of_v8_Local_Object
@@ -621,7 +623,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_480 (outside : Outside) (thro
   v8.Local_Context.Local_360 t85 context
   let t86 : Ptr ← alloc size_of_v8_Local_Name
   let t87 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t87 isolate (Ptr.to 1258 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t87 isolate (Ptr.to 1262 0)
   v8.Local_Name.Local_380 t86 t87
   let t88 : Ptr ← alloc size_of_v8_Local_Value
   let t89 : Ptr ← alloc size_of_v8_Local_Integer
@@ -635,7 +637,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_480 (outside : Outside) (thro
   v8.Local_Context.Local_360 t93 context
   let t94 : Ptr ← alloc size_of_v8_Local_Name
   let t95 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t95 isolate (Ptr.to 1259 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t95 isolate (Ptr.to 1263 0)
   v8.Local_Name.Local_380 t94 t95
   let t96 : Ptr ← alloc size_of_v8_Local_Value
   let t97 : Ptr ← alloc size_of_v8_Local_Integer
@@ -649,7 +651,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_480 (outside : Outside) (thro
   v8.Local_Context.Local_360 t101 context
   let t102 : Ptr ← alloc size_of_v8_Local_Name
   let t103 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t103 isolate (Ptr.to 1260 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t103 isolate (Ptr.to 1264 0)
   v8.Local_Name.Local_380 t102 t103
   let t104 : Ptr ← alloc size_of_v8_Local_Value
   let t105 : Ptr ← alloc size_of_v8_Local_Integer
@@ -663,7 +665,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_480 (outside : Outside) (thro
   v8.Local_Context.Local_360 t109 context
   let t110 : Ptr ← alloc size_of_v8_Local_Name
   let t111 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t111 isolate (Ptr.to 1261 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t111 isolate (Ptr.to 1265 0)
   v8.Local_Name.Local_380 t110 t111
   let t112 : Ptr ← alloc size_of_v8_Local_Value
   let t113 : Ptr ← alloc size_of_v8_Local_Integer
@@ -677,7 +679,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_480 (outside : Outside) (thro
   v8.Local_Context.Local_360 t117 context
   let t118 : Ptr ← alloc size_of_v8_Local_Name
   let t119 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t119 isolate (Ptr.to 1262 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t119 isolate (Ptr.to 1266 0)
   v8.Local_Name.Local_380 t118 t119
   let t120 : Ptr ← alloc size_of_v8_Local_Value
   let t121 : Ptr ← alloc size_of_v8_Local_Integer
@@ -698,7 +700,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_470 (outside : Outside) (thro
   v8.Local_Context.Local_360 t45 context
   let t46 : Ptr ← alloc size_of_v8_Local_Name
   let t47 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t47 isolate (Ptr.to 1253 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t47 isolate (Ptr.to 1257 0)
   v8.Local_Name.Local_380 t46 t47
   let t48 : Ptr ← alloc size_of_v8_Local_Value
   let t49 : Ptr ← alloc size_of_v8_Local_Integer
@@ -712,7 +714,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_470 (outside : Outside) (thro
   v8.Local_Context.Local_360 t53 context
   let t54 : Ptr ← alloc size_of_v8_Local_Name
   let t55 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t55 isolate (Ptr.to 1254 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t55 isolate (Ptr.to 1258 0)
   v8.Local_Name.Local_380 t54 t55
   let t56 : Ptr ← alloc size_of_v8_Local_Value
   let t57 : Ptr ← alloc size_of_v8_Local_Integer
@@ -726,7 +728,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_470 (outside : Outside) (thro
   v8.Local_Context.Local_360 t61 context
   let t62 : Ptr ← alloc size_of_v8_Local_Name
   let t63 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t63 isolate (Ptr.to 1255 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t63 isolate (Ptr.to 1259 0)
   v8.Local_Name.Local_380 t62 t63
   let t64 : Ptr ← alloc size_of_v8_Local_Value
   let t65 : Ptr ← alloc size_of_v8_Local_Integer
@@ -740,7 +742,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_470 (outside : Outside) (thro
   v8.Local_Context.Local_360 t69 context
   let t70 : Ptr ← alloc size_of_v8_Local_Name
   let t71 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t71 isolate (Ptr.to 1256 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t71 isolate (Ptr.to 1260 0)
   v8.Local_Name.Local_380 t70 t71
   let t72 : Ptr ← alloc size_of_v8_Local_Value
   let t73 : Ptr ← alloc size_of_v8_Local_Integer
@@ -754,7 +756,7 @@ def node.AsyncWrap.CreatePerContextProperties.from_470 (outside : Outside) (thro
   v8.Local_Context.Local_360 t77 context
   let t78 : Ptr ← alloc size_of_v8_Local_Name
   let t79 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t79 isolate (Ptr.to 1257 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t79 isolate (Ptr.to 1261 0)
   v8.Local_Name.Local_380 t78 t79
   let t80 : Ptr ← alloc size_of_v8_Local_Value
   let t81 : Ptr ← alloc size_of_v8_Local_Integer
@@ -785,7 +787,7 @@ def node.AsyncWrap.CreatePerContextProperties (outside : Outside) (through : Thr
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Name
   let t9 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t9 isolate (Ptr.to 1250 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t9 isolate (Ptr.to 1254 0)
   v8.Local_Name.Local_380 t8 t9
   let t10 : Ptr ← alloc size_of_v8_Local_Value
   let t11 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -801,7 +803,7 @@ def node.AsyncWrap.CreatePerContextProperties (outside : Outside) (through : Thr
   v8.Local_Context.Local_360 t17 context
   let t18 : Ptr ← alloc size_of_v8_Local_Name
   let t19 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t19 isolate (Ptr.to 1251 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t19 isolate (Ptr.to 1255 0)
   v8.Local_Name.Local_380 t18 t19
   let t20 : Ptr ← alloc size_of_v8_Local_Value
   let t21 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -817,7 +819,7 @@ def node.AsyncWrap.CreatePerContextProperties (outside : Outside) (through : Thr
   v8.Local_Context.Local_360 t27 context
   let t28 : Ptr ← alloc size_of_v8_Local_Name
   let t29 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_21 outside through t29 isolate (Ptr.to 1252 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t29 isolate (Ptr.to 1256 0)
   v8.Local_Name.Local_380 t28 t29
   let t30 : Ptr ← alloc size_of_v8_Local_Value
   let t31 : Ptr ← alloc size_of_v8_Local_Array
@@ -852,13 +854,13 @@ def node.AsyncWrap.AsyncReset_321 (outside : Outside) (through : Through) (args 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsObject t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 1293 0)
+    let t4 : Bool ← load Bool (Ptr.to 1297 0)
     if !t4 then
-      store ((Ptr.to 1290 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1291 0)
-      store ((Ptr.to 1290 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 1290 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1294 0)
-      store (Ptr.to 1293 0) true
-    node.Assert outside through (Ptr.to 1290 0)
+      store ((Ptr.to 1294 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1295 0)
+      store ((Ptr.to 1294 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 1294 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1298 0)
+      store (Ptr.to 1297 0) true
+    node.Assert outside through (Ptr.to 1294 0)
     stop (.check "line 322")
   let wrap : Ptr ← alloc 8 -- :324
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :325
@@ -1024,26 +1026,26 @@ def node.RegisterDestroyHook (outside : Outside) (through : Through) (args : Ptr
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsObject t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 1297 0)
+    let t4 : Bool ← load Bool (Ptr.to 1301 0)
     if !t4 then
-      store ((Ptr.to 1295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1296 0)
-      store ((Ptr.to 1295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 1295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1298 0)
-      store (Ptr.to 1297 0) true
-    node.Assert outside through (Ptr.to 1295 0)
+      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1300 0)
+      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1296 0)
+      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1302 0)
+      store (Ptr.to 1301 0) true
+    node.Assert outside through (Ptr.to 1299 0)
     stop (.check "line 253")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :254
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 1302 0)
+    let t8 : Bool ← load Bool (Ptr.to 1306 0)
     if !t8 then
-      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1300 0)
-      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
-      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1298 0)
-      store (Ptr.to 1302 0) true
-    node.Assert outside through (Ptr.to 1299 0)
+      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1304 0)
+      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1305 0)
+      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1302 0)
+      store (Ptr.to 1306 0) true
+    node.Assert outside through (Ptr.to 1303 0)
     stop (.check "line 254")
   let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :255
   let mut t13 : Bool := (t9 == (2 : Int32))
@@ -1055,13 +1057,13 @@ def node.RegisterDestroyHook (outside : Outside) (through : Through) (args : Ptr
     t13 := t12
   let t14 : Bool := t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 1306 0)
+    let t15 : Bool ← load Bool (Ptr.to 1310 0)
     if !t15 then
-      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1304 0)
-      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1305 0)
-      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1298 0)
-      store (Ptr.to 1306 0) true
-    node.Assert outside through (Ptr.to 1303 0)
+      store ((Ptr.to 1307 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1308 0)
+      store ((Ptr.to 1307 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1309 0)
+      store ((Ptr.to 1307 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1302 0)
+      store (Ptr.to 1310 0) true
+    node.Assert outside through (Ptr.to 1307 0)
     stop (.check "line 255")
   let t16 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :257
   let mut isolate : Ptr := t16

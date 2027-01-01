@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::__atomic_base::load`, __atomic/atomic.h:65 -/
 def std.atomic_base_unsigned_long_0.load__65 (this : Ptr) (a0 : UInt32) : M UInt64 := do
   return (← Std.Atomic.load_ (α := UInt64) this a0)
@@ -74,6 +76,10 @@ def std.atomic_unsigned_long.operatorIs_247 (this : Ptr) (a0 : UInt64) : M UInt6
 def std.atomic_base.operatorMinusMinus_186 (this : Ptr) (a0 : Int32) : M UInt64 := do
   return (← Std.Atomic.previousAfter (α := UInt64) this a0)
 
+/-- `std::__atomic_base::operator++`, __atomic/atomic.h:188 -/
+def std.atomic_base.operatorPlusPlus_188_2 (this : Ptr) : M Int32 := do
+  return (← Std.Atomic.next (α := Int32) this)
+
 /-- `std::atomic::atomic`, __atomic/atomic.h:266 -/
 def std.atomic.atomic_266 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Atomic.ofValue (α := Ptr) this a0
@@ -96,10 +102,6 @@ def std.atomic_base.compare_exchange_strong_108 (this : Ptr) (e : Ptr) (d : Ptr)
 /-- `std::__atomic_base::operator++`, __atomic/atomic.h:188 -/
 def std.atomic_base.operatorPlusPlus_188 (this : Ptr) : M UInt64 := do
   return (← Std.Atomic.next (α := UInt64) this)
-
-/-- `std::__atomic_base::operator++`, __atomic/atomic.h:188 -/
-def std.atomic_base.operatorPlusPlus_188_2 (this : Ptr) : M Int32 := do
-  return (← Std.Atomic.next (α := Int32) this)
 
 /-- `std::__atomic_base::store`, __atomic/atomic.h:57 -/
 def std.atomic_base.store__57 (this : Ptr) (a0 : Ptr) (a1 : UInt32) : M Unit := do

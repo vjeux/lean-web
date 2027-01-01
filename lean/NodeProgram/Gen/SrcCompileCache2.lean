@@ -14,6 +14,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::CompileCacheHandler::Enable`, src/compile_cache.cc:556 :593 -/
 def node.CompileCacheHandler.Enable.part_593 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (cache_tag : Ptr) (absolute_cache_dir_base : Ptr) (cache_dir_with_tag : Ptr) : M (Option Unit) := do
   let stat_req : Ptr ← alloc size_of_uv_fs_s -- :593
@@ -28,11 +30,11 @@ def node.CompileCacheHandler.Enable.part_593 (outside : Outside) (through : Thro
   let mut is_dir : Bool := t27
   uv_fs_req_cleanup outside through stat_req -- :598
   let t28 : Ptr ← alloc 8 -- :599
-  store t28 (if is_dir then (Ptr.to 2621 0) else (Ptr.to 2622 0))
-  node.CompileCacheHandler.Debug outside through this (Ptr.to 2620 0) cache_dir_with_tag t28
+  store t28 (if is_dir then (Ptr.to 2625 0) else (Ptr.to 2626 0))
+  node.CompileCacheHandler.Debug outside through this (Ptr.to 2624 0) cache_dir_with_tag t28
   if (!is_dir) then -- :602
     let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :603
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t30 (Ptr.to 2623 0) cache_dir_with_tag
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t30 (Ptr.to 2627 0) cache_dir_with_tag
     let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (result +ₚ at_node_CompileCacheEnableResult_message) t30
     std.basic_string_char_char_traits_allocator.end_basic_string t30
     let t32 : UInt8 := node.CompileCacheEnableStatus.FAILED -- :605

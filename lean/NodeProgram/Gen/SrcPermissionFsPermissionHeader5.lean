@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::permission::FSPermission::RadixTree::Lookup`, src/permission/fs_permission.h:178 -/
 def FSPermission.RadixTree.Lookup_178 (through : Through) (this : Ptr) (s : Ptr) : M Bool := do
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :178

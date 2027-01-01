@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv_loop_close`, deps/uv/src/uv-common.c:878 -/
 def uv_loop_close (outside : Outside) (through : Through) (loop : Ptr) : M Int32 := do
   let mut loop' : Ptr := loop

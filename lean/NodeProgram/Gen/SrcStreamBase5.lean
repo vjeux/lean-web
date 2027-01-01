@@ -24,6 +24,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::StreamBase::WriteString`, src/stream_base.cc:394 -/
 def node.StreamBase.WriteString_4 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Int32 := do
   let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :395
@@ -35,13 +37,13 @@ def node.StreamBase.WriteString_4 (outside : Outside) (through : Through) (this 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21575 0)
+    let t6 : Bool ← load Bool (Ptr.to 21739 0)
     if !t6 then
-      store ((Ptr.to 21574 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21549 0)
-      store ((Ptr.to 21574 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
-      store ((Ptr.to 21574 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21576 0)
-      store (Ptr.to 21575 0) true
-    node.Assert outside through (Ptr.to 21574 0)
+      store ((Ptr.to 21738 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21713 0)
+      store ((Ptr.to 21738 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1871 0)
+      store ((Ptr.to 21738 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21740 0)
+      store (Ptr.to 21739 0) true
+    node.Assert outside through (Ptr.to 21738 0)
     stop (.check "line 397")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :399
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)

@@ -47,6 +47,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::BlobBindingData::Deserialize`, src/node_blob.cc:582 -/
 def node.BlobBindingData.Deserialize (outside : Outside) (through : Through) (context : Ptr) (holder : Ptr) (index : Int32) (info : Ptr) : M Unit := do
   let mut index' : Int32 := index
@@ -65,13 +67,13 @@ def node.BlobBindingData.revoke_data_object (outside : Outside) (through : Throu
   let t2 : UInt64 ← std.unordered_map.erase_1336_2 outside through (this +ₚ at_node_BlobBindingData_data_objects) uuid -- :571
   let t3 : Bool ← std.unordered_map.contains_1415 (this +ₚ at_node_BlobBindingData_data_objects) uuid -- :572
   if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 10646 0)
+    let t4 : Bool ← load Bool (Ptr.to 10823 0)
     if !t4 then
-      store ((Ptr.to 10643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10644 0)
-      store ((Ptr.to 10643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10645 0)
-      store ((Ptr.to 10643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10647 0)
-      store (Ptr.to 10646 0) true
-    node.Assert outside through (Ptr.to 10643 0)
+      store ((Ptr.to 10820 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10821 0)
+      store ((Ptr.to 10820 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10822 0)
+      store ((Ptr.to 10820 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10824 0)
+      store (Ptr.to 10823 0) true
+    node.Assert outside through (Ptr.to 10820 0)
     stop (.check "line 572")
 
 /-- `node::BlobBindingData::store_data_object`, src/node_blob.cc:562 -/
@@ -83,26 +85,26 @@ def node.BlobBindingData.store_data_object (outside : Outside) (through : Throug
 def node.Blob.RevokeObjectURL (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :486
   if (!(decide (t1 ≥ (1 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 10657 0)
+    let t2 : Bool ← load Bool (Ptr.to 10834 0)
     if !t2 then
-      store ((Ptr.to 10655 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10656 0)
-      store ((Ptr.to 10655 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
-      store ((Ptr.to 10655 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10658 0)
-      store (Ptr.to 10657 0) true
-    node.Assert outside through (Ptr.to 10655 0)
+      store ((Ptr.to 10832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10833 0)
+      store ((Ptr.to 10832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3629 0)
+      store ((Ptr.to 10832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10835 0)
+      store (Ptr.to 10834 0) true
+    node.Assert outside through (Ptr.to 10832 0)
     stop (.check "line 486")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :487
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 10661 0)
+    let t6 : Bool ← load Bool (Ptr.to 10838 0)
     if !t6 then
-      store ((Ptr.to 10659 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10660 0)
-      store ((Ptr.to 10659 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 10659 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10658 0)
-      store (Ptr.to 10661 0) true
-    node.Assert outside through (Ptr.to 10659 0)
+      store ((Ptr.to 10836 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10837 0)
+      store ((Ptr.to 10836 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 10836 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10835 0)
+      store (Ptr.to 10838 0) true
+    node.Assert outside through (Ptr.to 10836 0)
     stop (.check "line 487")
   let t7 : Ptr ← node.Realm.GetCurrent_28 outside args -- :488
   let mut realm : Ptr := t7
@@ -132,7 +134,7 @@ def node.Blob.RevokeObjectURL (outside : Outside) (through : Through) (args : Pt
   outside.ada.ada_url_aggregator_get_pathname pathname t15
   let t16 : UInt64 ← std.basic_string_view_char_char_traits.find_503 pathname (58 : Int8) (cast UInt64 (0 : Int32)) -- :500
   let mut start_index : UInt64 := t16
-  let t17 : UInt64 ← std.basic_string_view.npos_41 -- :502
+  let t17 : UInt64 ← std.basic_string_view.npos_42 -- :502
   let mut t19 : Bool := (start_index != t17)
   if t19 then
     let t18 : UInt64 ← std.basic_string_view_char_char_traits.size pathname
@@ -141,11 +143,11 @@ def node.Blob.RevokeObjectURL (outside : Outside) (through : Through) (args : Pt
   if t20 then
     let t21 : UInt64 ← std.basic_string_view_char_char_traits.find_503 pathname (58 : Int8) (start_index + (cast UInt64 (1 : Int32))) -- :503
     let mut end_index : UInt64 := t21
-    let t22 : UInt64 ← std.basic_string_view.npos_41 -- :504
+    let t22 : UInt64 ← std.basic_string_view.npos_42 -- :504
     if (end_index == t22) then
       let id' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :505
       let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      let t24 : UInt64 ← std.basic_string_view.npos_41
+      let t24 : UInt64 ← std.basic_string_view.npos_42
       std.basic_string_view_char_char_traits.substr t23 pathname (start_index + (cast UInt64 (1 : Int32))) t24
       std.basic_string_char_char_traits_allocator.basic_string_1174 id' t23
       node.BlobBindingData.revoke_data_object outside through binding_data id' -- :506
@@ -204,52 +206,52 @@ def node.Blob.StoreDataObject (outside : Outside) (through : Through) (args : Pt
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsString t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 10664 0)
+    let t5 : Bool ← load Bool (Ptr.to 10841 0)
     if !t5 then
-      store ((Ptr.to 10662 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10663 0)
-      store ((Ptr.to 10662 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 10662 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10665 0)
-      store (Ptr.to 10664 0) true
-    node.Assert outside through (Ptr.to 10662 0)
+      store ((Ptr.to 10839 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10840 0)
+      store ((Ptr.to 10839 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1866 0)
+      store ((Ptr.to 10839 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10842 0)
+      store (Ptr.to 10841 0) true
+    node.Assert outside through (Ptr.to 10839 0)
     stop (.check "line 462")
   let t6 : Ptr ← node.Realm.env realm -- :463
   let t7 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (1 : Int32)
   let t8 : Bool ← node.Blob.HasInstance outside through t6 t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 10669 0)
+    let t9 : Bool ← load Bool (Ptr.to 10846 0)
     if !t9 then
-      store ((Ptr.to 10666 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10667 0)
-      store ((Ptr.to 10666 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10668 0)
-      store ((Ptr.to 10666 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10665 0)
-      store (Ptr.to 10669 0) true
-    node.Assert outside through (Ptr.to 10666 0)
+      store ((Ptr.to 10843 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10844 0)
+      store ((Ptr.to 10843 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10845 0)
+      store ((Ptr.to 10843 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10842 0)
+      store (Ptr.to 10846 0) true
+    node.Assert outside through (Ptr.to 10843 0)
     stop (.check "line 463")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :464
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (2 : Int32)
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsNumber t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 10673 0)
+    let t13 : Bool ← load Bool (Ptr.to 10850 0)
     if !t13 then
-      store ((Ptr.to 10670 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10671 0)
-      store ((Ptr.to 10670 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10672 0)
-      store ((Ptr.to 10670 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10665 0)
-      store (Ptr.to 10673 0) true
-    node.Assert outside through (Ptr.to 10670 0)
+      store ((Ptr.to 10847 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10848 0)
+      store ((Ptr.to 10847 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10849 0)
+      store ((Ptr.to 10847 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10842 0)
+      store (Ptr.to 10850 0) true
+    node.Assert outside through (Ptr.to 10847 0)
     stop (.check "line 464")
   let t14 : Ptr ← alloc size_of_v8_Local_Value -- :465
   outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (3 : Int32)
   let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
   let t16 : Bool ← outside.v8.v8_Value_IsString t15
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 10677 0)
+    let t17 : Bool ← load Bool (Ptr.to 10854 0)
     if !t17 then
-      store ((Ptr.to 10674 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10675 0)
-      store ((Ptr.to 10674 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10676 0)
-      store ((Ptr.to 10674 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10665 0)
-      store (Ptr.to 10677 0) true
-    node.Assert outside through (Ptr.to 10674 0)
+      store ((Ptr.to 10851 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10852 0)
+      store ((Ptr.to 10851 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10853 0)
+      store ((Ptr.to 10851 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10842 0)
+      store (Ptr.to 10854 0) true
+    node.Assert outside through (Ptr.to 10851 0)
     stop (.check "line 465")
   let t18 : Ptr ← node.Realm.GetBindingData_83_4 outside through realm -- :467
   let mut binding_data : Ptr := t18
@@ -264,10 +266,10 @@ def node.Blob.StoreDataObject (outside : Outside) (through : Through) (args : Pt
 
 /-- `node::Blob::CloneForMessaging`, src/node_blob.cc:455 -/
 def node.Blob.CloneForMessaging (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_98 -- :456
-  std.make_unique_92 through t1 (this +ₚ at_node_Blob_data_queue)
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_103 -- :456
+  std.make_unique_96 through t1 (this +ₚ at_node_Blob_data_queue)
   std.unique_ptr.unique_ptr_229_3 through result t1
-  std.unique_ptr.end_unique_ptr_143 through t1
+  std.unique_ptr.end_unique_ptr_147 through t1
   return ()
 
 /-- `node::Blob::Reader::Create`, src/node_blob.cc:331 -/
@@ -437,13 +439,13 @@ def node.Blob.New.part_251 (outside : Outside) (through : Through) (env : Ptr) (
     if let some answer := part_252 then
       return some answer
   else
-    let t47 : Bool ← load Bool (Ptr.to 10707 0) -- :256
+    let t47 : Bool ← load Bool (Ptr.to 10884 0) -- :256
     if !t47 then
-      store ((Ptr.to 10704 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10705 0)
-      store ((Ptr.to 10704 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10706 0)
-      store ((Ptr.to 10704 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10703 0)
-      store (Ptr.to 10707 0) true
-    node.Assert outside through (Ptr.to 10704 0)
+      store ((Ptr.to 10881 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10882 0)
+      store ((Ptr.to 10881 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10883 0)
+      store ((Ptr.to 10881 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10880 0)
+      store (Ptr.to 10884 0) true
+    node.Assert outside through (Ptr.to 10881 0)
     stop (.check "line 256")
   return none
 
@@ -519,13 +521,13 @@ def node.Blob.New (outside : Outside) (through : Through) (args : Ptr) : M Unit 
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsArray t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 10702 0)
+    let t7 : Bool ← load Bool (Ptr.to 10879 0)
     if !t7 then
-      store ((Ptr.to 10700 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10701 0)
-      store ((Ptr.to 10700 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1873 0)
-      store ((Ptr.to 10700 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10703 0)
-      store (Ptr.to 10702 0) true
-    node.Assert outside through (Ptr.to 10700 0)
+      store ((Ptr.to 10877 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10878 0)
+      store ((Ptr.to 10877 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1877 0)
+      store ((Ptr.to 10877 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10880 0)
+      store (Ptr.to 10879 0) true
+    node.Assert outside through (Ptr.to 10877 0)
     stop (.check "line 194")
   let array' : Ptr ← alloc size_of_v8_Local_Array -- :196
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -598,13 +600,13 @@ def node.unnamed.BlobFromFilePath (outside : Outside) (through : Through) (args 
   node.BufferValue.BufferValue_164 outside through path' t2 t3
   let t4 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :110
   if (!(t4 != Ptr.null)) then
-    let t5 : Bool ← load Bool (Ptr.to 10719 0)
+    let t5 : Bool ← load Bool (Ptr.to 10896 0)
     if !t5 then
-      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10718 0)
-      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
-      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10720 0)
-      store (Ptr.to 10719 0) true
-    node.Assert outside through (Ptr.to 10717 0)
+      store ((Ptr.to 10894 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10895 0)
+      store ((Ptr.to 10894 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9463 0)
+      store ((Ptr.to 10894 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10897 0)
+      store (Ptr.to 10896 0) true
+    node.Assert outside through (Ptr.to 10894 0)
     stop (.check "line 110")
   node.ToNamespacedPath env path' -- :111
   let mut env__ : Ptr := env -- :112
@@ -634,7 +636,7 @@ def node.unnamed.BlobFromFilePath (outside : Outside) (through : Through) (args 
   if t13 then
     let t14 : Int32 ← load Int32 status -- :119
     let t15 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path'
-    node.Environment.ThrowUVException outside through env t14 (Ptr.to 10721 0) Ptr.null t15 Ptr.null
+    node.Environment.ThrowUVException outside through env t14 (Ptr.to 10898 0) Ptr.null t15 Ptr.null
     std.unique_ptr_Entry_default_delete.end_unique_ptr through entry
     node.BufferValue.end_BufferValue path'
     return ()

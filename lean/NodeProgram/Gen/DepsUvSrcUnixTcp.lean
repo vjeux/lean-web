@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `uv__tcp_close`, deps/uv/src/unix/tcp.c:627 -/
 def uv__tcp_close (outside : Outside) (through : Through) (handle : Ptr) : M Unit := do
   let mut handle' : Ptr := handle

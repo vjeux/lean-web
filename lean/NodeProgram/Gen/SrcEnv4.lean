@@ -40,6 +40,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::AsyncHooks::clear_async_id_stack`, src/env.cc:233 :235 -/
 def node.AsyncHooks.clear_async_id_stack.part_235 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t6 : Ptr ← node.AsyncHooks.env this -- :235
@@ -113,7 +115,7 @@ def node.AsyncHooks.FailWithCorruptedAsyncStack (outside : Outside) (through : T
   let t4 : Ptr ← alloc 16
   store t4 t3
   store (t4 +ₚ 8) expected_async_id'
-  let t5 : Int32 ← outside.c.fprintf t2 (Ptr.to 7662 0) t4
+  let t5 : Int32 ← outside.c.fprintf t2 (Ptr.to 7666 0) t4
   let t6 : Ptr ← outside.c.place_of_stderr -- :2144
   let t7 : Ptr ← load Ptr t6
   node.DumpNativeBacktrace outside through t7
@@ -271,13 +273,13 @@ def node.Environment.RunAtExitCallbacks.loop_1599 (through : Through) (begin1 : 
 
 /-- `node::Environment::RunAtExitCallbacks`, src/env.cc:1597 -/
 def node.Environment.RunAtExitCallbacks (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (Ptr.to 7700 0) -- :1598
+  let t1 : Bool ← load Bool (Ptr.to 7704 0) -- :1598
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 7699 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 7700 0) true
+    std.atomic_long.atomic_241 (Ptr.to 7703 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 7704 0) true
   let mut trace_event_unique_category_group_enabled1598 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_24
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7699 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7703 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled1598 := t4
   if (!(trace_event_unique_category_group_enabled1598 != Ptr.null)) then
@@ -286,16 +288,16 @@ def node.Environment.RunAtExitCallbacks (through : Through) (this : Ptr) : M Uni
     trace_event_unique_category_group_enabled1598 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1598
     let t8 : UInt32 ← std.memory_order_seq_cst_24
-    std.atomic_base_long_0.store__57 (Ptr.to 7699 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 7703 0) (cast Int64 t7) t8
   let trace_event_unique_tracer1598 : Ptr ← alloc size_of_node_tracing_ScopedTracer
   tracing.ScopedTracer.ScopedTracer_662 trace_event_unique_tracer1598
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1598
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : UInt64 ← node.tracing.kNoId_20
     let t11 : UInt64 ← node.tracing.kNoId_20
-    let t12 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1598 (Ptr.to 7701 0) Ptr.null t10 t11 (cast UInt32 (0 : Int32))
+    let t12 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1598 (Ptr.to 7705 0) Ptr.null t10 t11 (cast UInt32 (0 : Int32))
     let mut h : UInt64 := t12
-    tracing.ScopedTracer.Initialize trace_event_unique_tracer1598 trace_event_unique_category_group_enabled1598 (Ptr.to 7701 0) h
+    tracing.ScopedTracer.Initialize trace_event_unique_tracer1598 trace_event_unique_category_group_enabled1598 (Ptr.to 7705 0) h
   let range1 : Ptr := (this +ₚ at_node_Environment_at_exit_functions) -- :1599
   let begin1 : Ptr ← alloc size_of_std_list_iterator
   std.list_ExitCallback_allocator.begin_763 begin1 range1
@@ -351,7 +353,7 @@ def node.AsyncHooks.AsyncHooks_2012 (outside : Outside) (through : Through) (thi
   let mut isolate' : Ptr := isolate
   let mut info' : Ptr := info
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2706)
+  store this (Ptr.code 2739)
   let t1 : Int32 ← mul (16 : Int32) (2 : Int32)
   node.AliasedBufferBase_double_Float64Array.AliasedBufferBase_16 outside through (this +ₚ at_node_AsyncHooks_async_ids_stack) isolate' (cast UInt64 t1) (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_AsyncHooks_SerializeInfo_async_ids_stack))
   node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 outside through (this +ₚ at_node_AsyncHooks_fields) isolate' (cast UInt64 node.AsyncHooks.kFieldsCount) (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_AsyncHooks_SerializeInfo_fields))
@@ -388,18 +390,18 @@ def node.Environment.MemoryInfo (outside : Outside) (through : Through) (this : 
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate_data) -- :2625
   node.MemoryTracker.TrackField_128 outside through tracker' (Ptr.to 787 0) t1 Ptr.null
-  node.MemoryTracker.TrackField_169_5 through tracker' (Ptr.to 7614 0) (this +ₚ at_node_Environment_destroy_async_id_list) Ptr.null Ptr.null true -- :2626
-  node.MemoryTracker.TrackField_169_4 through tracker' (Ptr.to 7615 0) (this +ₚ at_node_Environment_exec_argv) Ptr.null Ptr.null true -- :2627
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7616 0) (this +ₚ at_node_Environment_exit_info) Ptr.null -- :2628
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7617 0) (this +ₚ at_node_Environment_should_abort_on_uncaught_toggle) Ptr.null -- :2629
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7618 0) (this +ₚ at_node_Environment_stream_base_state) Ptr.null -- :2631
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7619 0) (this +ₚ at_node_Environment_cleanup_queue) Ptr.null -- :2632
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7620 0) (this +ₚ at_node_Environment_async_hooks) Ptr.null -- :2633
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7621 0) (this +ₚ at_node_Environment_immediate_info) Ptr.null -- :2634
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7622 0) (this +ₚ at_node_Environment_timeout_info) Ptr.null -- :2635
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7623 0) (this +ₚ at_node_Environment_tick_info) Ptr.null -- :2636
-  node.MemoryTracker.TrackField_141_3 outside through tracker' (Ptr.to 7624 0) (this +ₚ at_node_Environment_principal_realm) Ptr.null -- :2637
-  node.MemoryTracker.TrackField_169_3 outside through tracker' (Ptr.to 7625 0) (this +ₚ at_node_Environment_shadow_realms) Ptr.null Ptr.null true -- :2638
+  node.MemoryTracker.TrackField_169_5 through tracker' (Ptr.to 7618 0) (this +ₚ at_node_Environment_destroy_async_id_list) Ptr.null Ptr.null true -- :2626
+  node.MemoryTracker.TrackField_169_4 through tracker' (Ptr.to 7619 0) (this +ₚ at_node_Environment_exec_argv) Ptr.null Ptr.null true -- :2627
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7620 0) (this +ₚ at_node_Environment_exit_info) Ptr.null -- :2628
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7621 0) (this +ₚ at_node_Environment_should_abort_on_uncaught_toggle) Ptr.null -- :2629
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7622 0) (this +ₚ at_node_Environment_stream_base_state) Ptr.null -- :2631
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7623 0) (this +ₚ at_node_Environment_cleanup_queue) Ptr.null -- :2632
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7624 0) (this +ₚ at_node_Environment_async_hooks) Ptr.null -- :2633
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7625 0) (this +ₚ at_node_Environment_immediate_info) Ptr.null -- :2634
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7626 0) (this +ₚ at_node_Environment_timeout_info) Ptr.null -- :2635
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7627 0) (this +ₚ at_node_Environment_tick_info) Ptr.null -- :2636
+  node.MemoryTracker.TrackField_141_3 outside through tracker' (Ptr.to 7628 0) (this +ₚ at_node_Environment_principal_realm) Ptr.null -- :2637
+  node.MemoryTracker.TrackField_169_3 outside through tracker' (Ptr.to 7629 0) (this +ₚ at_node_Environment_shadow_realms) Ptr.null Ptr.null true -- :2638
 
 /-- `node::Environment::BuildEmbedderGraph`, src/env.cc:2288 -/
 def node.Environment.BuildEmbedderGraph (outside : Outside) (through : Through) (isolate : Ptr) (graph : Ptr) (data' : Ptr) : M Unit := do
@@ -415,20 +417,20 @@ def node.Environment.BuildEmbedderGraph (outside : Outside) (through : Through) 
 /-- `node::AsyncHooks::MemoryInfo`, src/env.cc:2119 -/
 def node.AsyncHooks.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7663 0) (this +ₚ at_node_AsyncHooks_async_ids_stack) Ptr.null -- :2120
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7664 0) (this +ₚ at_node_AsyncHooks_fields) Ptr.null -- :2121
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 1251 0) (this +ₚ at_node_AsyncHooks_async_id_fields) Ptr.null -- :2122
-  node.MemoryTracker.TrackField_169_6 outside through tracker' (Ptr.to 7665 0) (this +ₚ at_node_AsyncHooks_js_promise_hooks) Ptr.null Ptr.null true -- :2123
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7667 0) (this +ₚ at_node_AsyncHooks_async_ids_stack) Ptr.null -- :2120
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7668 0) (this +ₚ at_node_AsyncHooks_fields) Ptr.null -- :2121
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 1255 0) (this +ₚ at_node_AsyncHooks_async_id_fields) Ptr.null -- :2122
+  node.MemoryTracker.TrackField_169_6 outside through tracker' (Ptr.to 7669 0) (this +ₚ at_node_AsyncHooks_js_promise_hooks) Ptr.null Ptr.null true -- :2123
 
 /-- `node::TickInfo::MemoryInfo`, src/env.cc:2004 -/
 def node.TickInfo.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7664 0) (this +ₚ at_node_TickInfo_fields) Ptr.null -- :2005
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7668 0) (this +ₚ at_node_TickInfo_fields) Ptr.null -- :2005
 
 /-- `node::ImmediateInfo::MemoryInfo`, src/env.cc:1985 -/
 def node.ImmediateInfo.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7664 0) (this +ₚ at_node_ImmediateInfo_fields) Ptr.null -- :1986
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7668 0) (this +ₚ at_node_ImmediateInfo_fields) Ptr.null -- :1986
 
 /-- `node::Environment::~Environment`, src/env.cc:1231 :1306 -/
 def node.Environment.end_Environment.loop_1306 (outside : Outside) (through : Through) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -471,56 +473,56 @@ def node.Environment.UnassignFromContext (outside : Outside) (this : Ptr) (conte
 def node.IsolateData.MemoryInfo.from_698 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do
   let t330 : Ptr ← alloc size_of_v8_Local_String -- :698
   node.IsolateData.FileSystem_permission_string t330 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8084 0) t330 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8088 0) t330 Ptr.null
   let t331 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.FileSystemRead_permission_string t331 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8085 0) t331 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8089 0) t331 Ptr.null
   let t332 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.FileSystemWrite_permission_string t332 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8086 0) t332 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8090 0) t332 Ptr.null
   let t333 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ChildProcess_permission_string t333 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8087 0) t333 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8091 0) t333 Ptr.null
   let t334 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.WASI_permission_string t334 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8088 0) t334 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8092 0) t334 Ptr.null
   let t335 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.WorkerThreads_permission_string t335 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8089 0) t335 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8093 0) t335 Ptr.null
   let t336 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.Inspector_permission_string t336 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8090 0) t336 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8094 0) t336 Ptr.null
   let t337 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.Net_permission_string t337 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8091 0) t337 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8095 0) t337 Ptr.null
   let t338 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.Addon_permission_string t338 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8092 0) t338 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8096 0) t338 Ptr.null
   let t339 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.FFI_permission_string t339 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8093 0) t339 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8097 0) t339 Ptr.null
   let t340 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.OpenSSLStore_permission_string t340 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8094 0) t340 Ptr.null
-  node.MemoryTracker.TrackField_169_7 through tracker' (Ptr.to 8095 0) (this +ₚ at_node_IsolateData_async_wrap_providers) Ptr.null Ptr.null true -- :701
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8098 0) t340 Ptr.null
+  node.MemoryTracker.TrackField_169_7 through tracker' (Ptr.to 8099 0) (this +ₚ at_node_IsolateData_async_wrap_providers) Ptr.null Ptr.null true -- :701
   let t341 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_node_allocator) -- :703
   if (t341 != Ptr.null) then
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 8096 0) (24 : UInt64) (Ptr.to 8097 0) -- :704
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 8098 0) (8 : UInt64) (Ptr.to 8099 0) -- :707
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 8100 0) (24 : UInt64) (Ptr.to 8101 0) -- :704
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 8102 0) (8 : UInt64) (Ptr.to 8103 0) -- :707
   return ()
 
 /-- `node::operator<<`, src/env.cc:334 -/
 def node.operatorLessLess_4 (output : Ptr) (i : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7666 0) -- :336
-  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 8980 0)
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7670 0) -- :336
+  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 8984 0)
   let t3 : Ptr ← node.operatorLessLess_5 t2 (i +ₚ at_node_IsolateDataSerializeInfo_primitive_values)
-  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 8981 0)
-  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 8982 0)
-  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 8983 0)
+  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 8985 0)
+  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 8986 0)
+  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 8987 0)
   let t7 : Ptr ← node.operatorLessLess_10 t6 (i +ₚ at_node_IsolateDataSerializeInfo_template_values)
-  let t8 : Ptr ← std.operatorLessLess_2 t7 (Ptr.to 8981 0)
-  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 8984 0)
-  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 7673 0)
+  let t8 : Ptr ← std.operatorLessLess_2 t7 (Ptr.to 8985 0)
+  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 8988 0)
+  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 7677 0)
   return output -- :344
 
 end NodeProgram.Gen

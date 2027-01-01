@@ -25,6 +25,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::Random::RegisterExternalReferences`, src/crypto/crypto_random.cc:277 -/
 def crypto.Random.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
@@ -90,7 +92,7 @@ def crypto.CheckPrimeConfig.MemoryInfo (outside : Outside) (through : Through) (
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 5708 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 5712 0) t4 Ptr.null
 
 /-- `node::crypto::RandomPrimeTraits::EncodeOutput`, src/crypto/crypto_random.cc:95 -/
 def crypto.RandomPrimeTraits.EncodeOutput (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (params : Ptr) (unused : Ptr) : M Unit := do
@@ -106,13 +108,13 @@ def crypto.RandomPrimeTraits.EncodeOutput (outside : Outside) (through : Through
   let t5 : Ptr ← outside.v8.v8_BackingStore_Data t4
   let t6 : UInt64 ← ncrypto.BignumPointer.EncodePaddedInto outside t3 t5 size'
   if (!(size' == t6)) then
-    let t7 : Bool ← load Bool (Ptr.to 5727 0)
+    let t7 : Bool ← load Bool (Ptr.to 5731 0)
     if !t7 then
-      store ((Ptr.to 5724 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5725 0)
-      store ((Ptr.to 5724 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5726 0)
-      store ((Ptr.to 5724 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5728 0)
-      store (Ptr.to 5727 0) true
-    node.Assert outside through (Ptr.to 5724 0)
+      store ((Ptr.to 5728 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5729 0)
+      store ((Ptr.to 5728 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5730 0)
+      store ((Ptr.to 5728 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5732 0)
+      store (Ptr.to 5731 0) true
+    node.Assert outside through (Ptr.to 5728 0)
     stop (.check "line 99")
   let t8 : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :104
   let t9 : Ptr ← node.Environment.isolate env'
@@ -136,7 +138,7 @@ def crypto.RandomPrimeConfig.MemoryInfo (through : Through) (this : Ptr) (tracke
   else
     t2 := (0 : Int32)
   let t5 : Int32 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 5708 0) (cast UInt64 t5) Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 5712 0) (cast UInt64 t5) Ptr.null
 
 /-- `node::crypto::RandomBytesTraits::AdditionalConfig`, src/crypto/crypto_random.cc:54 :73 -/
 def crypto.RandomBytesTraits.AdditionalConfig.from_73 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (offset' : UInt32) (params' : Ptr) (in_ : Ptr) (byte_offset : UInt32) : M Unit := do
@@ -148,23 +150,23 @@ def crypto.RandomBytesTraits.AdditionalConfig.from_73 (outside : Outside) (throu
   let t24 : UInt32 ← outside.v8.v8_Uint32_Value t23
   let mut size' : UInt32 := t24
   if (!(decide ((byte_offset + size') ≥ byte_offset))) then -- :74
-    let t25 : Bool ← load Bool (Ptr.to 5742 0)
+    let t25 : Bool ← load Bool (Ptr.to 5746 0)
     if !t25 then
-      store ((Ptr.to 5740 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5741 0)
-      store ((Ptr.to 5740 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5692 0)
-      store ((Ptr.to 5740 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5733 0)
-      store (Ptr.to 5742 0) true
-    node.Assert outside through (Ptr.to 5740 0)
+      store ((Ptr.to 5744 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5745 0)
+      store ((Ptr.to 5744 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5696 0)
+      store ((Ptr.to 5744 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5737 0)
+      store (Ptr.to 5746 0) true
+    node.Assert outside through (Ptr.to 5744 0)
     stop (.check "line 74")
   let t26 : UInt64 ← crypto.ArrayBufferOrViewContents_unsigned_char.size in_ -- :75
   if (!(decide ((cast UInt64 (byte_offset + size')) ≤ t26))) then
-    let t27 : Bool ← load Bool (Ptr.to 5745 0)
+    let t27 : Bool ← load Bool (Ptr.to 5749 0)
     if !t27 then
-      store ((Ptr.to 5743 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5744 0)
-      store ((Ptr.to 5743 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5696 0)
-      store ((Ptr.to 5743 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5733 0)
-      store (Ptr.to 5745 0) true
-    node.Assert outside through (Ptr.to 5743 0)
+      store ((Ptr.to 5747 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5748 0)
+      store ((Ptr.to 5747 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5700 0)
+      store ((Ptr.to 5747 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5737 0)
+      store (Ptr.to 5749 0) true
+    node.Assert outside through (Ptr.to 5747 0)
     stop (.check "line 75")
   let t28 : Ptr ← crypto.ArrayBufferOrViewContents_unsigned_char.data_731 in_ -- :77
   let t29 : Ptr ← forward t28 (toInt byte_offset) 1
@@ -184,39 +186,39 @@ def crypto.RandomBytesTraits.AdditionalConfig (outside : Outside) (through : Thr
   outside.v8.v8_FunctionCallbackInfo_operatorAt t1 args (cast Int32 offset')
   let t2 : Bool ← node.crypto.IsAnyBufferSource outside t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 5732 0)
+    let t3 : Bool ← load Bool (Ptr.to 5736 0)
     if !t3 then
-      store ((Ptr.to 5729 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5730 0)
-      store ((Ptr.to 5729 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5731 0)
-      store ((Ptr.to 5729 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5733 0)
-      store (Ptr.to 5732 0) true
-    node.Assert outside through (Ptr.to 5729 0)
+      store ((Ptr.to 5733 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5734 0)
+      store ((Ptr.to 5733 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5735 0)
+      store ((Ptr.to 5733 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5737 0)
+      store (Ptr.to 5736 0) true
+    node.Assert outside through (Ptr.to 5733 0)
     stop (.check "line 59")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :60
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (cast Int32 (offset' + (cast UInt32 (1 : Int32))))
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsUint32 t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 5736 0)
+    let t7 : Bool ← load Bool (Ptr.to 5740 0)
     if !t7 then
-      store ((Ptr.to 5734 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5735 0)
-      store ((Ptr.to 5734 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4221 0)
-      store ((Ptr.to 5734 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5733 0)
-      store (Ptr.to 5736 0) true
-    node.Assert outside through (Ptr.to 5734 0)
+      store ((Ptr.to 5738 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5739 0)
+      store ((Ptr.to 5738 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4225 0)
+      store ((Ptr.to 5738 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5737 0)
+      store (Ptr.to 5740 0) true
+    node.Assert outside through (Ptr.to 5738 0)
     stop (.check "line 60")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :61
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (cast Int32 (offset' + (cast UInt32 (2 : Int32))))
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsUint32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 5739 0)
+    let t11 : Bool ← load Bool (Ptr.to 5743 0)
     if !t11 then
-      store ((Ptr.to 5737 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5738 0)
-      store ((Ptr.to 5737 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3165 0)
-      store ((Ptr.to 5737 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5733 0)
-      store (Ptr.to 5739 0) true
-    node.Assert outside through (Ptr.to 5737 0)
+      store ((Ptr.to 5741 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5742 0)
+      store ((Ptr.to 5741 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3169 0)
+      store ((Ptr.to 5741 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5737 0)
+      store (Ptr.to 5743 0) true
+    node.Assert outside through (Ptr.to 5741 0)
     stop (.check "line 61")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :63
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (cast Int32 offset')
@@ -224,7 +226,7 @@ def crypto.RandomBytesTraits.AdditionalConfig (outside : Outside) (through : Thr
   if t13 then
     let t14 : Ptr ← node.Environment.GetCurrent_203 outside args -- :64
     let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5689 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5693 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through t14 t15
     v8.Nothing_3 result -- :67
     return ()

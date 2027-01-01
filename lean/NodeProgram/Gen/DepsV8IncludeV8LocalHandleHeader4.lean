@@ -12,6 +12,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
 def v8.LocalVector_Name.emplace_back (this : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Name -- :687

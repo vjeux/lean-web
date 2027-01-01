@@ -13,6 +13,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `std::priority_queue::push`, queue:906 -/
 def std.priority_queue_Item_vector_ItemCompare.push_906_3 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Heap.pushMoved (Tp := element_node_TaskQueue_Item_3 through) (Compare := fun a0 a1 => do TaskQueue.ItemCompare.operatorCall_3 Ptr.null a0 a1) this a0

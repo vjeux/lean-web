@@ -466,6 +466,13 @@ impl Body<'_, '_> {
         if let Some((first, width)) = self.bit_place(id)? {
             return Ok(self.bind(ty.lean(), format!("loadBits {} {first} {width} {}", ty.lean(), paren(at))));
         }
+        let root = self.node(self.root).name.clone();
+        let is_kept = |place: &str| at.trim_end_matches(')').ends_with(place);
+        let is_put_back =
+            |f: &crate::config::PutBack| f.name == &*root && is_kept(f.place) || f.kept.is_some_and(is_kept);
+        if ty.lean() == "Ptr" && crate::config::PUT_BACK.iter().any(is_put_back) {
+            return Ok(self.bind("Ptr", format!("loadKept {}", paren(at))));
+        }
         Ok(self.bind(ty.lean(), format!("load {} {}", ty.lean(), paren(at))))
     }
 

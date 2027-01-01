@@ -10,48 +10,15 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-def data_19875_0 : List Nat := [84, 104, 101, 32, 112, 114, 111, 99, 101, 115, 115, 32, 100, 105, 100, 32, 110, 111, 116, 32, 102, 105, 110, 105, 115, 104, 32, 101, 120, 105, 116, 105, 110, 103, 32, 97, 102, 116, 101, 114, 32, 116, 104, 101, 32, 101, 118, 101, 110, 116, 32, 108, 111, 111, 112, 32, 104, 97, 100, 32, 115, 116, 111, 112, 112, 101, 100, 46, 10]
+variable [Surroundings]
+
+def data_20040_0 : List Nat := [84, 104, 101, 32, 112, 114, 111, 99, 101, 115, 115, 32, 100, 105, 100, 32, 110, 111, 116, 32, 102, 105, 110, 105, 115, 104, 32, 101, 120, 105, 116, 105, 110, 103, 32, 97, 102, 116, 101, 114, 32, 116, 104, 101, 32, 101, 118, 101, 110, 116, 32, 108, 111, 111, 112, 32, 104, 97, 100, 32, 115, 116, 111, 112, 112, 101, 100, 46, 10]
 
 /--  -/
-def data_19935 : Option (Array Byte) := Node.Cpp.text 1 "The main thread did not respond within %dms. It is likely blocked in a synchronous native operation, e.g. child_process.execSync() or a native addon, so no JavaScript stack or resource information is available.\n"
+def data_20100 : Object := Node.Cpp.text 1 "The main thread did not respond within %dms. It is likely blocked in a synchronous native operation, e.g. child_process.execSync() or a native addon, so no JavaScript stack or resource information is available.\n"
 
-/-- The places from 19800 on. -/
-def cells_99 : List (Option (Array Byte)) := [
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::mem::NgLibMemoryManager<node::wasi::WASI, uvwasi_mem_s>::FreeImpl(void *, void *) [Class = node::wasi::WASI, AllocatorStructName = uvwasi_mem_s]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/util-inl.h:307",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "T *node::Calloc(size_t) [T = uvwasi_preopen_s]",
-  Node.Cpp.text 1 "../src/node_wasi.cc",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 19870 0)), (32, bytesOf (Ptr.code 2189)), (40, bytesOf (Ptr.to 19871 0))],
-  Node.Cpp.text 1 "setImplementation",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_wasm_web_api.cc:169",
-  Node.Cpp.text 1 "(info.Length()) == (1)",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::wasm_web_api::StartStreamingCompilation(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_wasm_web_api.cc:176",
-  Node.Cpp.text 1 "!impl.IsEmpty()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_wasm_web_api.cc:186",
-  Node.Cpp.text 1 "!(maybe_ret.ToLocal(&ret)) || (ret->IsUndefined())",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_wasm_web_api.cc:142",
-  Node.Cpp.text 1 "obj->streaming_",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::wasm_web_api::WasmStreamingObject::Abort(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_wasm_web_api.cc:144",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_wasm_web_api.cc:133",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::wasm_web_api::WasmStreamingObject::Finish(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+/-- The places from 20000 on. -/
+def cells_100 : List Object := [
   Node.Cpp.text 1 "../src/node_wasm_web_api.cc:135",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -92,9 +59,9 @@ def cells_99 : List (Option (Array Byte)) := [
   Node.Cpp.numbers 8 8 [2000],
   Node.Cpp.zeros size_of_std_basic_string_view_char_char_traits,
   Node.Cpp.numbers 8 8 [5000],
-  Node.Cpp.numbers 70 1 (data_19875_0),
+  Node.Cpp.numbers 70 1 (data_20040_0),
   Node.Cpp.zeros size_of_node_MutexBase_LibuvMutexTraits,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 20058 0)), (32, bytesOf (Ptr.code 2203)), (40, bytesOf (Ptr.to 20059 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 20223 0)), (32, bytesOf (Ptr.code 2236)), (40, bytesOf (Ptr.to 20224 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_watchdog.cc:904",
   Node.Cpp.text 1 "(has_running_thread_) == (false)",
@@ -152,7 +119,7 @@ def cells_99 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "%s%s",
   Node.Cpp.text 1 "Process timed out (--process-timeout)",
   Node.Cpp.text 1 "ProcessTimeout",
-  data_19935,
+  data_20100,
   Node.Cpp.text 1 "(node:%d) The process did not finish exiting within %dms after --process-timeout expired. Forcing exit.\n",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_watchdog.cc:443",
@@ -216,13 +183,7 @@ def cells_99 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_watchdog.cc:71",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_watchdog.cc:74"]
-
-/--  -/
-def data_20124 : Option (Array Byte) := Node.Cpp.text 1 "PRAGMA encoding = 'UTF-16le';PRAGMA busy_timeout = 3000;PRAGMA journal_mode = WAL;PRAGMA synchronous = NORMAL;PRAGMA temp_store = memory;PRAGMA optimize;CREATE TABLE IF NOT EXISTS nodejs_webstorage(  key BLOB NOT NULL,  value BLOB NOT NULL,  PRIMARY KEY(key)) STRICT;CREATE TABLE IF NOT EXISTS nodejs_webstorage_state(  max_size INTEGER NOT NULL DEFAULT 10485760,  total_size INTEGER NOT NULL,  schema_version INTEGER NOT NULL DEFAULT 0,  single_row_ INTEGER NOT NULL DEFAULT 1 CHECK(single_row_ = 1),  PRIMARY KEY(single_row_)) STRICT;CREATE TRIGGER IF NOT EXISTS nodejs_quota_insert AFTER INSERT ON nodejs_webstorage FOR EACH ROW BEGIN   UPDATE nodejs_webstorage_state    SET total_size = total_size + OCTET_LENGTH(NEW.key) +      OCTET_LENGTH(NEW.value);  SELECT RAISE(ABORT, 'QuotaExceeded') WHERE EXISTS (    SELECT 1 FROM nodejs_webstorage_state WHERE total_size > max_size  );END;CREATE TRIGGER IF NOT EXISTS nodejs_quota_update AFTER UPDATE ON nodejs_webstorage FOR EACH ROW BEGIN   UPDATE nodejs_webstorage_state    SET total_size = total_size +       ((OCTET_LENGTH(NEW.key) + OCTET_LENGTH(NEW.value)) -      (OCTET_LENGTH(OLD.key) + OCTET_LENGTH(OLD.value)));  SELECT RAISE(ABORT, 'QuotaExceeded') WHERE EXISTS (    SELECT 1 FROM nodejs_webstorage_state WHERE total_size > max_size  );END;CREATE TRIGGER IF NOT EXISTS nodejs_quota_delete AFTER DELETE ON nodejs_webstorage FOR EACH ROW BEGIN   UPDATE nodejs_webstorage_state    SET total_size = total_size - (OCTET_LENGTH(OLD.key) +      OCTET_LENGTH(OLD.value));END;INSERT OR IGNORE INTO nodejs_webstorage_state (total_size) VALUES (0);"
-
-/-- The places from 20000 on. -/
-def cells_100 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "../src/node_watchdog.cc:74",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "handle_",
   Node.Cpp.text 1 "[",
@@ -257,7 +218,13 @@ def cells_100 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = node::Utf8Value &, Args = <const int &, const int &>]",
+  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = node::Utf8Value &, Args = <const int &, const int &>]"]
+
+/--  -/
+def data_20289 : Object := Node.Cpp.text 1 "PRAGMA encoding = 'UTF-16le';PRAGMA busy_timeout = 3000;PRAGMA journal_mode = WAL;PRAGMA synchronous = NORMAL;PRAGMA temp_store = memory;PRAGMA optimize;CREATE TABLE IF NOT EXISTS nodejs_webstorage(  key BLOB NOT NULL,  value BLOB NOT NULL,  PRIMARY KEY(key)) STRICT;CREATE TABLE IF NOT EXISTS nodejs_webstorage_state(  max_size INTEGER NOT NULL DEFAULT 10485760,  total_size INTEGER NOT NULL,  schema_version INTEGER NOT NULL DEFAULT 0,  single_row_ INTEGER NOT NULL DEFAULT 1 CHECK(single_row_ = 1),  PRIMARY KEY(single_row_)) STRICT;CREATE TRIGGER IF NOT EXISTS nodejs_quota_insert AFTER INSERT ON nodejs_webstorage FOR EACH ROW BEGIN   UPDATE nodejs_webstorage_state    SET total_size = total_size + OCTET_LENGTH(NEW.key) +      OCTET_LENGTH(NEW.value);  SELECT RAISE(ABORT, 'QuotaExceeded') WHERE EXISTS (    SELECT 1 FROM nodejs_webstorage_state WHERE total_size > max_size  );END;CREATE TRIGGER IF NOT EXISTS nodejs_quota_update AFTER UPDATE ON nodejs_webstorage FOR EACH ROW BEGIN   UPDATE nodejs_webstorage_state    SET total_size = total_size +       ((OCTET_LENGTH(NEW.key) + OCTET_LENGTH(NEW.value)) -      (OCTET_LENGTH(OLD.key) + OCTET_LENGTH(OLD.value)));  SELECT RAISE(ABORT, 'QuotaExceeded') WHERE EXISTS (    SELECT 1 FROM nodejs_webstorage_state WHERE total_size > max_size  );END;CREATE TRIGGER IF NOT EXISTS nodejs_quota_delete AFTER DELETE ON nodejs_webstorage FOR EACH ROW BEGIN   UPDATE nodejs_webstorage_state    SET total_size = total_size - (OCTET_LENGTH(OLD.key) +      OCTET_LENGTH(OLD.value));END;INSERT OR IGNORE INTO nodejs_webstorage_state (total_size) VALUES (0);"
+
+/-- The places from 20200 on. -/
+def cells_101 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -284,7 +251,7 @@ def cells_100 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_watchdog.cc",
   Node.Cpp.text 1 "watchdog",
   Node.Cpp.zeros size_of_std_basic_string_view_char_char_traits,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 20114 0)), (32, bytesOf (Ptr.code 2222)), (40, bytesOf (Ptr.to 20115 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 20279 0)), (32, bytesOf (Ptr.code 2255)), (40, bytesOf (Ptr.to 20280 0))],
   Node.Cpp.text 1 "getItem",
   Node.Cpp.text 1 "removeItem",
   Node.Cpp.text 1 "setItem",
@@ -347,8 +314,8 @@ def cells_100 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "SELECT key FROM nodejs_webstorage",
   Node.Cpp.text 1 "DELETE FROM nodejs_webstorage",
   Node.Cpp.text 1 "SELECT schema_version FROM nodejs_webstorage_state",
-  data_20124,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 20313 0)), (32, bytesOf (Ptr.code 2260)), (40, bytesOf (Ptr.to 10620 0))],
+  data_20289,
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 20478 0)), (32, bytesOf (Ptr.code 2293)), (40, bytesOf (Ptr.to 10797 0))],
   Node.Cpp.text 1 "kMaxYoungGenerationSizeMb",
   Node.Cpp.text 1 "kMaxOldGenerationSizeMb",
   Node.Cpp.text 1 "kCodeRangeSizeMb",
@@ -422,10 +389,7 @@ def cells_100 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "Failed to copy environment variables",
   Node.Cpp.text 1 "invalidNodeOptions",
   Node.Cpp.text 1 "invalidExecArgv",
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/-- The places from 20200 on. -/
-def cells_101 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_worker.cc:734",
   Node.Cpp.text 1 "args[3]->IsFloat64Array()",
   Node.Cpp.zeros 1,
@@ -460,7 +424,10 @@ def cells_101 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_worker.cc:313",
   Node.Cpp.text 1 "(platform_) != nullptr",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 20400 on. -/
+def cells_102 : List Object := [
   Node.Cpp.text 1 "void node::worker::Worker::Run()",
   Node.Cpp.text 1 "Creating isolate for worker with id %llu",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -544,7 +511,7 @@ def cells_101 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "system",
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21066 0)), (32, bytesOf (Ptr.code 2308)), (40, bytesOf (Ptr.to 8430 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21231 0)), (32, bytesOf (Ptr.code 2341)), (40, bytesOf (Ptr.to 8434 0))],
   Node.Cpp.text 1 "Z_NO_FLUSH",
   Node.Cpp.text 1 "Z_PARTIAL_FLUSH",
   Node.Cpp.text 1 "Z_SYNC_FLUSH",
@@ -625,10 +592,7 @@ def cells_101 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "BROTLI_DECODER_RESULT_NEEDS_MORE_OUTPUT",
   Node.Cpp.text 1 "BROTLI_DECODER_PARAM_DISABLE_RING_BUFFER_REALLOCATION",
   Node.Cpp.text 1 "BROTLI_DECODER_PARAM_LARGE_WINDOW",
-  Node.Cpp.text 1 "BROTLI_DECODER_NO_ERROR"]
-
-/-- The places from 20400 on. -/
-def cells_102 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "BROTLI_DECODER_NO_ERROR",
   Node.Cpp.text 1 "BROTLI_DECODER_SUCCESS",
   Node.Cpp.text 1 "BROTLI_DECODER_NEEDS_MORE_INPUT",
   Node.Cpp.text 1 "BROTLI_DECODER_NEEDS_MORE_OUTPUT",
@@ -663,7 +627,13 @@ def cells_102 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "ZSTD_e_flush",
   Node.Cpp.text 1 "ZSTD_e_end",
   Node.Cpp.text 1 "ZSTD_fast",
-  Node.Cpp.text 1 "ZSTD_dfast",
+  Node.Cpp.text 1 "ZSTD_dfast"]
+
+/--  -/
+def data_20786 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::ZstdStream<node::(anonymous namespace)::ZstdDecompressContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
+
+/-- The places from 20600 on. -/
+def cells_103 : List Object := [
   Node.Cpp.text 1 "ZSTD_greedy",
   Node.Cpp.text 1 "ZSTD_lazy",
   Node.Cpp.text 1 "ZSTD_lazy2",
@@ -828,52 +798,7 @@ def cells_102 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "Bad dictionary",
   Node.Cpp.text 1 "Zlib error",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_zlib.cc:1188"]
-
-/--  -/
-def data_20621 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::ZstdStream<node::(anonymous namespace)::ZstdDecompressContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
-
-/--  -/
-def data_20646 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::ZstdStream<node::(anonymous namespace)::ZstdCompressContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
-
-/--  -/
-def data_20663 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
-
-/--  -/
-def data_20682 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::New(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
-
-/--  -/
-def data_20685 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
-
-/--  -/
-def data_20696 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::New(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
-
-/--  -/
-def data_20704 : Option (Array Byte) := Node.Cpp.text 1 "WARNING: You are likely using a version of node-tar or npm that is incompatible with this version of Node.js.\nPlease use either the version of npm that is bundled with Node.js, or a version of npm (> 5.5.1 or < 5.4.0) or node-tar (> 4.0.1) that is compatible with Node.js 9 and above.\n"
-
-/--  -/
-def data_20734 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Unref() [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
-
-/--  -/
-def data_20742 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
-
-/--  -/
-def data_20746 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
-
-/--  -/
-def data_20752 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = false]"
-
-/--  -/
-def data_20768 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = true]"
-
-/--  -/
-def data_20778 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = false]"
-
-/--  -/
-def data_20799 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = true]"
-
-/-- The places from 20600 on. -/
-def cells_103 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "../src/node_zlib.cc:1188",
   Node.Cpp.text 1 "\"Unreachable code reached\" \": \" \"invalid number of gzip magic number bytes read\"",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::(anonymous namespace)::ZlibContext::DoThreadPoolWork()",
@@ -895,7 +820,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_zlib.cc:1001",
   Node.Cpp.text 1 "(args.Length() >= 4 && args.Length() <= 6) && \"init(params, pledgedSrcSize, writeResult, writeCallback[, \" \"dictionary[, rejectGarbageAfterEnd]])\"",
   Node.Cpp.zeros 1,
-  data_20621,
+  data_20786,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:1006",
   Node.Cpp.text 1 "args[2]->IsUint32Array()",
@@ -908,7 +833,61 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_zlib.cc:1010",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "pledgedSrcSize must be a number",
-  Node.Cpp.text 1 "pledgedSrcSize must be a safe integer",
+  Node.Cpp.text 1 "pledgedSrcSize must be a safe integer"]
+
+/--  -/
+def data_20811 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::ZstdStream<node::(anonymous namespace)::ZstdCompressContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
+
+/--  -/
+def data_20828 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
+
+/--  -/
+def data_20847 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::New(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
+
+/--  -/
+def data_20850 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Init(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
+
+/--  -/
+def data_20861 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::BrotliCompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::New(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
+
+/--  -/
+def data_20869 : Object := Node.Cpp.text 1 "WARNING: You are likely using a version of node-tar or npm that is incompatible with this version of Node.js.\nPlease use either the version of npm that is bundled with Node.js, or a version of npm (> 5.5.1 or < 5.4.0) or node-tar (> 4.0.1) that is compatible with Node.js 9 and above.\n"
+
+/--  -/
+def data_20899 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Unref() [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
+
+/--  -/
+def data_20907 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
+
+/--  -/
+def data_20911 : Object := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
+
+/--  -/
+def data_20917 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = false]"
+
+/--  -/
+def data_20933 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = true]"
+
+/--  -/
+def data_20943 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = false]"
+
+/--  -/
+def data_20964 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext, async = true]"
+
+/--  -/
+def data_20977 : Object := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
+
+/--  -/
+def data_20991 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
+
+/--  -/
+def data_20994 : Object := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
+
+/--  -/
+def data_20997 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = false]"
+
+/-- The places from 20800 on. -/
+def cells_104 : List Object := [
   Node.Cpp.text 1 "pledgedSrcSize must be non-negative",
   Node.Cpp.text 1 "dictionary must be an ArrayBufferView if provided",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -920,7 +899,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_20646,
+  data_20811,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -937,7 +916,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_zlib.cc:918",
   Node.Cpp.text 1 "(args.Length() == 3 || args.Length() == 4) && \"init(params, writeResult, writeCallback[, dictionary])\"",
   Node.Cpp.zeros 1,
-  data_20663,
+  data_20828,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:920",
   Node.Cpp.text 1 "args[1]->IsUint32Array()",
@@ -956,21 +935,21 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:909",
   Node.Cpp.zeros 1,
-  data_20682,
+  data_20847,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_20685,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
+  data_20850,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_20696,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_20861,
   Node.Cpp.text 1 "ZlibStream",
   Node.Cpp.text 1 "params(level, strategy)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -978,7 +957,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "args.Length() == 2 && \"params(level, strategy)\"",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::(anonymous namespace)::ZlibStream::Params(const FunctionCallbackInfo<Value> &)",
-  data_20704,
+  data_20869,
   Node.Cpp.text 1 "init(windowBits, level, memLevel, strategy, writeResult, writeCallback, dictionary[, rejectGarbageAfterEnd])",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:814",
@@ -1008,7 +987,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_zlib.cc:769",
   Node.Cpp.text 1 "(refs_) > (0)",
   Node.Cpp.zeros 1,
-  data_20734,
+  data_20899,
   Node.Cpp.text 1 "compression context",
   Node.Cpp.text 1 "zlib_memory",
   Node.Cpp.text 1 "Cannot reset zlib stream while a write is in progress",
@@ -1016,17 +995,17 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_zlib.cc:686",
   Node.Cpp.text 1 "(env->context()) == (env->isolate()->GetCurrentContext())",
   Node.Cpp.zeros 1,
-  data_20742,
+  data_20907,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:662",
   Node.Cpp.zeros 1,
-  data_20746,
+  data_20911,
   Node.Cpp.text 1 "write before init",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:601",
   Node.Cpp.text 1 "init_done_ && \"write before init\"",
   Node.Cpp.zeros 1,
-  data_20752,
+  data_20917,
   Node.Cpp.text 1 "already finalized",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:602",
@@ -1042,7 +1021,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_20768,
+  data_20933,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1052,7 +1031,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:545",
   Node.Cpp.zeros 1,
-  data_20778,
+  data_20943,
   Node.Cpp.text 1 "must provide flush value",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:551",
@@ -1073,88 +1052,7 @@ def cells_103 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "output buffer is out of bounds",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_20799]
-
-/--  -/
-def data_20812 : Option (Array Byte) := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdDecompressContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::ZstdDecompressContext]"
-
-/--  -/
-def data_20826 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
-
-/--  -/
-def data_20829 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
-
-/--  -/
-def data_20832 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = false]"
-
-/--  -/
-def data_20841 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = true]"
-
-/--  -/
-def data_20850 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = false]"
-
-/--  -/
-def data_20861 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = true]"
-
-/--  -/
-def data_20872 : Option (Array Byte) := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
-
-/--  -/
-def data_20879 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Unref() [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
-
-/--  -/
-def data_20882 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
-
-/--  -/
-def data_20885 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
-
-/--  -/
-def data_20888 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = false]"
-
-/--  -/
-def data_20897 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = true]"
-
-/--  -/
-def data_20906 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = false]"
-
-/--  -/
-def data_20917 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = true]"
-
-/--  -/
-def data_20928 : Option (Array Byte) := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
-
-/--  -/
-def data_20935 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Unref() [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
-
-/--  -/
-def data_20938 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
-
-/--  -/
-def data_20941 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
-
-/--  -/
-def data_20944 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = false]"
-
-/--  -/
-def data_20953 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = true]"
-
-/--  -/
-def data_20962 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = false]"
-
-/--  -/
-def data_20973 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = true]"
-
-/--  -/
-def data_20984 : Option (Array Byte) := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
-
-/--  -/
-def data_20994 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::ZlibContext]"
-
-/--  -/
-def data_20997 : Option (Array Byte) := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::ZlibContext]"
-
-/-- The places from 20800 on. -/
-def cells_104 : List (Option (Array Byte)) := [
+  data_20964,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1167,7 +1065,7 @@ def cells_104 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_zlib.cc:510",
   Node.Cpp.text 1 "!write_in_progress_",
   Node.Cpp.zeros 1,
-  data_20812,
+  data_20977,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_zlib.cc:512",
   Node.Cpp.text 1 "(zlib_memory_) == (0)",
@@ -1181,172 +1079,7 @@ def cells_104 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Unref() [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_20826,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20829,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20832,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20841,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20850,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20861,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20872,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20879,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20882,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20885,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20888,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20897,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20906,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20917,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20928,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20935,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20938,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20941,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20944,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20953,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20962,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20973,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_20984,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Unref() [CompressionContext = node::(anonymous namespace)::ZlibContext]",
+  data_20991,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   data_20994,
@@ -1357,20 +1090,92 @@ def cells_104 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1]
 
 /--  -/
-def data_21000 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = false]"
+def data_21006 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = true]"
 
 /--  -/
-def data_21009 : Option (Array Byte) := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = true]"
+def data_21015 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = false]"
 
 /--  -/
-def data_21018 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = false]"
+def data_21026 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZstdCompressContext, async = true]"
 
 /--  -/
-def data_21029 : Option (Array Byte) := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = true]"
+def data_21037 : Object := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZstdCompressContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::ZstdCompressContext]"
+
+/--  -/
+def data_21044 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Unref() [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
+
+/--  -/
+def data_21047 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
+
+/--  -/
+def data_21050 : Object := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
+
+/--  -/
+def data_21053 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = false]"
+
+/--  -/
+def data_21062 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = true]"
+
+/--  -/
+def data_21071 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = false]"
+
+/--  -/
+def data_21082 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext, async = true]"
+
+/--  -/
+def data_21093 : Object := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliDecoderContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::BrotliDecoderContext]"
+
+/--  -/
+def data_21100 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Unref() [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
+
+/--  -/
+def data_21103 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
+
+/--  -/
+def data_21106 : Object := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
+
+/--  -/
+def data_21109 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = false]"
+
+/--  -/
+def data_21118 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = true]"
+
+/--  -/
+def data_21127 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = false]"
+
+/--  -/
+def data_21138 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext, async = true]"
+
+/--  -/
+def data_21149 : Object := Node.Cpp.text 1 "virtual node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::BrotliEncoderContext>::~CompressionStream() [CompressionContext = node::(anonymous namespace)::BrotliEncoderContext]"
+
+/--  -/
+def data_21159 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::EmitError(const CompressionError &) [CompressionContext = node::(anonymous namespace)::ZlibContext]"
+
+/--  -/
+def data_21162 : Object := Node.Cpp.text 1 "virtual void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::AfterThreadPoolWork(int) [CompressionContext = node::(anonymous namespace)::ZlibContext]"
+
+/--  -/
+def data_21165 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = false]"
+
+/--  -/
+def data_21174 : Object := Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(uint32_t, const char *, uint32_t, char *, uint32_t) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = true]"
+
+/--  -/
+def data_21183 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = false]"
+
+/--  -/
+def data_21194 : Object := Node.Cpp.text 1 "static void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Write(const FunctionCallbackInfo<Value> &) [CompressionContext = node::(anonymous namespace)::ZlibContext, async = true]"
 
 /-- The places from 21000 on. -/
-def cells_105 : List (Option (Array Byte)) := [
-  data_21000,
+def cells_105 : List Object := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21006,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1379,16 +1184,7 @@ def cells_105 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_21009,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  data_21018,
+  data_21015,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1399,12 +1195,183 @@ def cells_105 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_21029,
+  data_21026,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21037,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21044,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21047,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21050,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21053,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21062,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21071,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21082,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21093,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21100,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21103,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21106,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21109,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21118,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21127,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21138,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21149,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.text 1 "void node::(anonymous namespace)::CompressionStream<node::(anonymous namespace)::ZlibContext>::Unref() [CompressionContext = node::(anonymous namespace)::ZlibContext]",
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21159,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21162,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21165,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21174,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21183,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_21194,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- The places from 21200 on. -/
+def cells_106 : List Object := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -1437,8 +1404,8 @@ def cells_105 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_82,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "../src/node_zlib.cc",
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 21070 0))],
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 21071 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 21235 0))],
+  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 21236 0))],
   Node.Cpp.text 1 "Inserting %s\n",
   Node.Cpp.numbers 8 1 [226, 148, 148, 226, 148, 128, 32, 0],
   Node.Cpp.numbers 8 1 [226, 148, 156, 226, 148, 128, 32, 0],
@@ -1466,7 +1433,7 @@ def cells_105 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Node *node::permission::FSPermission::RadixTree::Node::CreateChild(std::string_view)",
   Node.Cpp.zeros (2 * size_of_v8_CFunction),
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21155 0)), (32, bytesOf (Ptr.code 2316)), (40, bytesOf (Ptr.to 8357 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21319 0)), (32, bytesOf (Ptr.code 2349)), (40, bytesOf (Ptr.to 8361 0))],
   Node.Cpp.text 1 "has",
   Node.Cpp.text 1 "drop",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1498,7 +1465,6 @@ def cells_105 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "fs.read",
   Node.Cpp.text 1 "fs.write",
   Node.Cpp.text 1 "child",
-  Node.Cpp.text 1 "inspector",
   Node.Cpp.text 1 "addon",
   Node.Cpp.text 1 "openssl.store",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -1526,7 +1492,7 @@ def cells_105 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "node:permission-model:openssl-store",
   Node.Cpp.text 1 "ERR_ACCESS_DENIED",
   Node.Cpp.text 1 "../src/permission/permission.cc",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21208 0)), (32, bytesOf (Ptr.code 2327)), (40, bytesOf (Ptr.to 21209 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21372 0)), (32, bytesOf (Ptr.code 2360)), (40, bytesOf (Ptr.to 21373 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/pipe_wrap.cc:240",
   Node.Cpp.zeros 1,
@@ -1569,10 +1535,7 @@ def cells_105 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/pipe_wrap.cc:55",
   Node.Cpp.text 1 "(false) == (env->pipe_constructor_template().IsEmpty())",
-  Node.Cpp.zeros 1]
-
-/-- The places from 21200 on. -/
-def cells_106 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static MaybeLocal<Object> node::PipeWrap::Instantiate(Environment *, AsyncWrap *, PipeWrap::SocketType)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -1583,7 +1546,7 @@ def cells_106 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::ReqWrap<uv_connect_s>, false>::BaseObjectPtrImpl(T *) [T = node::ReqWrap<uv_connect_s>, kIsWeak = false]",
   Node.Cpp.text 1 "../src/pipe_wrap.cc",
   Node.Cpp.text 1 "pipe_wrap",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21278 0)), (32, bytesOf (Ptr.code 2333)), (40, bytesOf (Ptr.to 21279 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21442 0)), (32, bytesOf (Ptr.code 2366)), (40, bytesOf (Ptr.to 21443 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/process_wrap.cc:391",
   Node.Cpp.text 1 "(&wrap->process_) == (handle)",
@@ -1608,7 +1571,10 @@ def cells_106 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/process_wrap.cc:262",
   Node.Cpp.text 1 "(options_args[i]) != nullptr",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 21400 on. -/
+def cells_107 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/process_wrap.cc:281",
   Node.Cpp.text 1 "(envc) < (2147483647)",
@@ -1655,7 +1621,7 @@ def cells_106 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "process_wrap",
   Node.Cpp.zeros size_of_node_MutexBase_LibuvMutexTraits,
   Node.Cpp.zeros size_of_std_map_int_long_less_allocator,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21304 0)), (32, bytesOf (Ptr.code 2338)), (40, bytesOf (Ptr.to 21305 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21468 0)), (32, bytesOf (Ptr.code 2371)), (40, bytesOf (Ptr.to 21469 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/signal_wrap.cc:166",
   Node.Cpp.text 1 "(new_handler_count) >= (0)",
@@ -1679,7 +1645,7 @@ def cells_106 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "Signal",
   Node.Cpp.text 1 "../src/signal_wrap.cc",
   Node.Cpp.text 1 "signal_wrap",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21447 0)), (32, bytesOf (Ptr.code 2348)), (40, bytesOf (Ptr.to 21448 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21611 0)), (32, bytesOf (Ptr.code 2381)), (40, bytesOf (Ptr.to 21612 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/spawn_sync.cc:1110",
   Node.Cpp.text 1 "(child_fd) < (stdio_count_)",
@@ -1772,10 +1738,7 @@ def cells_106 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/spawn_sync.cc:450",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "MaybeLocal<Object> node::SyncProcessRunner::Run(Local<Value>)",
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/-- The places from 21400 on. -/
-def cells_107 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/spawn_sync.cc:437",
   Node.Cpp.text 1 "(lifecycle_) == (kHandlesClosed)",
   Node.Cpp.zeros 1,
@@ -1811,7 +1774,10 @@ def cells_107 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/spawn_sync.cc:121",
   Node.Cpp.text 1 "lifecycle_ == kUninitialized || lifecycle_ == kClosed",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 21600 on. -/
+def cells_108 : List Object := [
   Node.Cpp.text 1 "node::SyncProcessStdioPipe::~SyncProcessStdioPipe()",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/spawn_sync.cc:116",
@@ -1968,17 +1934,14 @@ def cells_107 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "T &node::MaybeStackBuffer<uv_buf_t, 16>::operator[](size_t) [T = uv_buf_t, kStackStorageSize = 16]",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21654 0)), (32, bytesOf (Ptr.code 2371)), (40, bytesOf (Ptr.to 21655 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21818 0)), (32, bytesOf (Ptr.code 2404)), (40, bytesOf (Ptr.to 21819 0))],
   Node.Cpp.text 1 "unpipe",
   Node.Cpp.text 1 "isClosed",
   Node.Cpp.text 1 "pendingWrites",
   Node.Cpp.text 1 "StreamPipe",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/stream_pipe.cc:276",
-  Node.Cpp.zeros 1]
-
-/-- The places from 21600 on. -/
-def cells_108 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::StreamPipe::New(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/stream_pipe.cc:277",
@@ -2014,7 +1977,10 @@ def cells_108 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/stream_pipe.cc:143",
   Node.Cpp.text 1 "uses_wants_write_ || pending_writes_ == 0",
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::StreamPipe::ProcessData(size_t, std::unique_ptr<BackingStore>)",
+  Node.Cpp.text 1 "void node::StreamPipe::ProcessData(size_t, std::unique_ptr<BackingStore>)"]
+
+/-- The places from 21800 on. -/
+def cells_109 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/stream_pipe.cc:127",
   Node.Cpp.zeros 1,
@@ -2035,7 +2001,7 @@ def cells_108 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::StreamPipe, false>::BaseObjectPtrImpl(T *) [T = node::StreamPipe, kIsWeak = false]",
   Node.Cpp.text 1 "../src/stream_pipe.cc",
   Node.Cpp.text 1 "stream_pipe",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21730 0)), (32, bytesOf (Ptr.code 2384)), (40, bytesOf (Ptr.to 21731 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21894 0)), (32, bytesOf (Ptr.code 2417)), (40, bytesOf (Ptr.to 21895 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/stream_wrap.cc:505",
   Node.Cpp.zeros 1,
@@ -2172,19 +2138,13 @@ def cells_108 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::MaybeStackBuffer<char, 512>::AllocateSufficientStorage(size_t) [T = char, kStackStorageSize = 512]",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21834 0)), (32, bytesOf (Ptr.code 2387)), (40, bytesOf (Ptr.to 21835 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21998 0)), (32, bytesOf (Ptr.code 2420)), (40, bytesOf (Ptr.to 21999 0))],
   Node.Cpp.text 1 "kIncompleteCharactersStart",
   Node.Cpp.text 1 "kIncompleteCharactersEnd",
   Node.Cpp.text 1 "kMissingBytes",
   Node.Cpp.text 1 "kBufferedBytes",
   Node.Cpp.text 1 "kEncodingField",
-  Node.Cpp.text 1 "kNumFields"]
-
-/--  -/
-def data_21985 : Option (Array Byte) := Node.Cpp.text 1 "(uv_async_init(&tracing_loop_, &initialize_writer_async_, [](uv_async_t* async) { LegacyTracingAgent* agent = ContainerOf( &LegacyTracingAgent::initialize_writer_async_, async); agent->InitializeWritersOnThread(); })) == (0)"
-
-/-- The places from 21800 on. -/
-def cells_109 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "kNumFields",
   Node.Cpp.text 1 "encodings",
   Node.Cpp.text 1 "kSize",
   Node.Cpp.text 1 "flush",
@@ -2220,8 +2180,14 @@ def cells_109 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "Encoding() == ASCII || Encoding() == HEX || Encoding() == LATIN1",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "../src/string_decoder.cc",
-  Node.Cpp.text 1 "string_decoder",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21923 0)), (32, bytesOf (Ptr.code 2407)), (40, bytesOf (Ptr.to 21924 0))],
+  Node.Cpp.text 1 "string_decoder"]
+
+/--  -/
+def data_22149 : Object := Node.Cpp.text 1 "(uv_async_init(&tracing_loop_, &initialize_writer_async_, [](uv_async_t* async) { LegacyTracingAgent* agent = ContainerOf( &LegacyTracingAgent::initialize_writer_async_, async); agent->InitializeWritersOnThread(); })) == (0)"
+
+/-- The places from 22000 on. -/
+def cells_110 : List Object := [
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22087 0)), (32, bytesOf (Ptr.code 2440)), (40, bytesOf (Ptr.to 22088 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/tcp_wrap.cc:659",
   Node.Cpp.text 1 "(addrlen) < (sizeof(ip))",
@@ -2314,7 +2280,7 @@ def cells_109 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 21961 0)), (32, bytesOf (Ptr.code 2417)), (40, bytesOf (Ptr.to 10619 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22125 0)), (32, bytesOf (Ptr.code 2450)), (40, bytesOf (Ptr.to 10796 0))],
   Node.Cpp.text 1 "immediateInfo",
   Node.Cpp.text 1 "timeoutInfo",
   Node.Cpp.text 1 "setupTimers",
@@ -2370,7 +2336,7 @@ def cells_109 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "node::tracing::LegacyTracingAgent::LegacyTracingAgent()",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/tracing/agent_legacy.cc:97",
-  data_21985,
+  data_22149,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
@@ -2384,10 +2350,7 @@ def cells_109 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/tracing/agent_legacy.cc:25",
   Node.Cpp.text 1 "agent_->started_",
-  Node.Cpp.zeros 1]
-
-/-- The places from 22000 on. -/
-def cells_110 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::tracing::LegacyTracingAgent::ScopedSuspendTracing::ScopedSuspendTracing(TracingController *, LegacyTracingAgent *, bool)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/tracing/agent_legacy.h:58",
@@ -2401,7 +2364,7 @@ def cells_110 : List (Option (Array Byte)) := [
   Node.Cpp.numbers 17 1 [32, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 16, 48, 48, 0],
   Node.Cpp.numbers 17 1 [0, 0, 0, 0, 0, 0, 0, 0, 30, 15, 15, 15, 0, 0, 0, 0, 0],
   Node.Cpp.text 1 "\\u%04X",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22038 0)), (32, bytesOf (Ptr.code 2423)), (40, bytesOf (Ptr.to 22039 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22202 0)), (32, bytesOf (Ptr.code 2456)), (40, bytesOf (Ptr.to 22203 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/tty_wrap.cc:147",
   Node.Cpp.zeros 1,
@@ -2423,12 +2386,15 @@ def cells_110 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "setRawMode",
   Node.Cpp.text 1 "isTTY",
   Node.Cpp.text 1 "UV_TTY_MODE_NORMAL",
-  Node.Cpp.text 1 "UV_TTY_MODE_IO",
+  Node.Cpp.text 1 "UV_TTY_MODE_IO"]
+
+/-- The places from 22200 on. -/
+def cells_111 : List Object := [
   Node.Cpp.text 1 "UV_TTY_MODE_RAW_VT",
   Node.Cpp.text 1 "TTYWrap",
   Node.Cpp.text 1 "../src/tty_wrap.cc",
   Node.Cpp.text 1 "tty_wrap",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22202 0)), (32, bytesOf (Ptr.code 2460)), (40, bytesOf (Ptr.to 22203 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22365 0)), (32, bytesOf (Ptr.code 2493)), (40, bytesOf (Ptr.to 22366 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/udp_wrap.cc:850",
   Node.Cpp.text 1 "(env->udp_constructor_function().IsEmpty()) == (false)",
@@ -2523,7 +2489,6 @@ def cells_110 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "static void node::UDPWrap::New(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.text 1 "send",
   Node.Cpp.text 1 "send6",
-  Node.Cpp.text 1 "disconnect",
   Node.Cpp.text 1 "addMembership",
   Node.Cpp.text 1 "dropMembership",
   Node.Cpp.text 1 "addSourceSpecificMembership",
@@ -2587,12 +2552,7 @@ def cells_110 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::ReqWrap<uv_udp_send_s>, false>::BaseObjectPtrImpl(T *) [T = node::ReqWrap<uv_udp_send_s>, kIsWeak = false]",
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-def data_22274_0 : List (Nat × List Byte) := [(0, digits 4294967289 4), (8, bytesOf (Ptr.to 566 0)), (16, bytesOf (Ptr.to 481 0)), (24, digits 4294967283 4), (32, bytesOf (Ptr.to 567 0)), (40, bytesOf (Ptr.to 482 0)), (48, digits 4294967198 4), (56, bytesOf (Ptr.to 568 0)), (64, bytesOf (Ptr.to 483 0)), (72, digits 4294967197 4), (80, bytesOf (Ptr.to 569 0)), (88, bytesOf (Ptr.to 484 0)), (96, digits 4294967199 4), (104, bytesOf (Ptr.to 570 0)), (112, bytesOf (Ptr.to 485 0)), (120, digits 4294967285 4), (128, bytesOf (Ptr.to 571 0)), (136, bytesOf (Ptr.to 486 0)), (144, digits 4294964296 4), (152, bytesOf (Ptr.to 572 0)), (160, bytesOf (Ptr.to 485 0)), (168, digits 4294964295 4), (176, bytesOf (Ptr.to 573 0)), (184, bytesOf (Ptr.to 487 0)), (192, digits 4294964294 4), (200, bytesOf (Ptr.to 574 0)), (208, bytesOf (Ptr.to 488 0)), (216, digits 4294964283 4), (224, bytesOf (Ptr.to 575 0)), (232, bytesOf (Ptr.to 489 0)), (240, digits 4294964293 4), (248, bytesOf (Ptr.to 576 0)), (256, bytesOf (Ptr.to 490 0)), (264, digits 4294964292 4), (272, bytesOf (Ptr.to 577 0)), (280, bytesOf (Ptr.to 491 0)), (288, digits 4294964291 4), (296, bytesOf (Ptr.to 578 0)), (304, bytesOf (Ptr.to 492 0)), (312, digits 4294964290 4), (320, bytesOf (Ptr.to 579 0)), (328, bytesOf (Ptr.to 493 0)), (336, digits 4294964289 4), (344, bytesOf (Ptr.to 580 0)), (352, bytesOf (Ptr.to 494 0)), (360, digits 4294964288 4), (368, bytesOf (Ptr.to 581 0)), (376, bytesOf (Ptr.to 495 0)), (384, digits 4294964287 4), (392, bytesOf (Ptr.to 582 0)), (400, bytesOf (Ptr.to 496 0)), (408, digits 4294964282 4), (416, bytesOf (Ptr.to 583 0)), (424, bytesOf (Ptr.to 497 0)), (432, digits 4294964286 4), (440, bytesOf (Ptr.to 584 0)), (448, bytesOf (Ptr.to 498 0)), (456, digits 4294964285 4), (464, bytesOf (Ptr.to 585 0)), (472, bytesOf (Ptr.to 499 0)), (480, digits 4294967182 4), (488, bytesOf (Ptr.to 586 0)), (496, bytesOf (Ptr.to 500 0)), (504, digits 4294967287 4), (512, bytesOf (Ptr.to 587 0)), (520, bytesOf (Ptr.to 501 0)), (528, digits 4294967280 4), (536, bytesOf (Ptr.to 588 0)), (544, bytesOf (Ptr.to 502 0)), (552, digits 4294967171 4), (560, bytesOf (Ptr.to 589 0)), (568, bytesOf (Ptr.to 503 0)), (576, digits 4294963216 4), (584, bytesOf (Ptr.to 590 0)), (592, bytesOf (Ptr.to 504 0)), (600, digits 4294967193 4), (608, bytesOf (Ptr.to 591 0)), (616, bytesOf (Ptr.to 505 0)), (624, digits 4294967185 4), (632, bytesOf (Ptr.to 592 0)), (640, bytesOf (Ptr.to 506 0)), (648, digits 4294967192 4), (656, bytesOf (Ptr.to 593 0)), (664, bytesOf (Ptr.to 507 0)), (672, digits 4294967207 4), (680, bytesOf (Ptr.to 594 0)), (688, bytesOf (Ptr.to 508 0)), (696, digits 4294967279 4), (704, bytesOf (Ptr.to 595 0)), (712, bytesOf (Ptr.to 509 0)), (720, digits 4294967282 4), (728, bytesOf (Ptr.to 596 0)), (736, bytesOf (Ptr.to 510 0)), (744, digits 4294967269 4), (752, bytesOf (Ptr.to 597 0)), (760, bytesOf (Ptr.to 511 0)), (768, digits 4294967183 4), (776, bytesOf (Ptr.to 598 0)), (784, bytesOf (Ptr.to 512 0)), (792, digits 4294967292 4), (800, bytesOf (Ptr.to 599 0)), (808, bytesOf (Ptr.to 513 0)), (816, digits 4294967274 4), (824, bytesOf (Ptr.to 600 0)), (832, bytesOf (Ptr.to 514 0)), (840, digits 4294967291 4), (848, bytesOf (Ptr.to 601 0)), (856, bytesOf (Ptr.to 515 0)), (864, digits 4294967190 4), (872, bytesOf (Ptr.to 602 0)), (880, bytesOf (Ptr.to 516 0)), (888, digits 4294967275 4), (896, bytesOf (Ptr.to 603 0)), (904, bytesOf (Ptr.to 517 0)), (912, digits 4294967256 4), (920, bytesOf (Ptr.to 604 0)), (928, bytesOf (Ptr.to 518 0)), (936, digits 4294967272 4), (944, bytesOf (Ptr.to 605 0)), (952, bytesOf (Ptr.to 519 0)), (960, digits 4294967206 4), (968, bytesOf (Ptr.to 606 0)), (976, bytesOf (Ptr.to 520 0)), (984, digits 4294967260 4), (992, bytesOf (Ptr.to 607 0)), (1000, bytesOf (Ptr.to 521 0)), (1008, digits 4294967196 4), (1016, bytesOf (Ptr.to 608 0)), (1024, bytesOf (Ptr.to 522 0)), (1032, digits 4294967195 4), (1040, bytesOf (Ptr.to 609 0)), (1048, bytesOf (Ptr.to 523 0)), (1056, digits 4294967273 4), (1064, bytesOf (Ptr.to 610 0)), (1072, bytesOf (Ptr.to 524 0)), (1080, digits 4294967191 4), (1088, bytesOf (Ptr.to 611 0)), (1096, bytesOf (Ptr.to 525 0)), (1104, digits 4294967277 4), (1112, bytesOf (Ptr.to 612 0)), (1120, bytesOf (Ptr.to 526 0)), (1128, digits 4294967294 4), (1136, bytesOf (Ptr.to 613 0)), (1144, bytesOf (Ptr.to 527 0)), (1152, digits 4294967284 4), (1160, bytesOf (Ptr.to 614 0)), (1168, bytesOf (Ptr.to 528 0)), (1176, digits 4294967232 4), (1184, bytesOf (Ptr.to 615 0)), (1192, bytesOf (Ptr.to 529 0)), (1200, digits 4294967204 4), (1208, bytesOf (Ptr.to 616 0)), (1216, bytesOf (Ptr.to 530 0)), (1224, digits 4294967268 4), (1232, bytesOf (Ptr.to 617 0)), (1240, bytesOf (Ptr.to 531 0)), (1248, digits 4294967258 4), (1256, bytesOf (Ptr.to 618 0)), (1264, bytesOf (Ptr.to 532 0)), (1272, digits 4294967189 4), (1280, bytesOf (Ptr.to 619 0)), (1288, bytesOf (Ptr.to 533 0)), (1296, digits 4294967276 4), (1304, bytesOf (Ptr.to 620 0)), (1312, bytesOf (Ptr.to 534 0)), (1320, digits 4294967257 4), (1328, bytesOf (Ptr.to 621 0)), (1336, bytesOf (Ptr.to 535 0)), (1344, digits 4294967208 4), (1352, bytesOf (Ptr.to 622 0)), (1360, bytesOf (Ptr.to 536 0)), (1368, digits 4294967201 4), (1376, bytesOf (Ptr.to 623 0)), (1384, bytesOf (Ptr.to 537 0)), (1392, digits 4294967221 4), (1400, bytesOf (Ptr.to 624 0)), (1408, bytesOf (Ptr.to 538 0)), (1416, digits 4294967295 4), (1424, bytesOf (Ptr.to 625 0)), (1432, bytesOf (Ptr.to 539 0)), (1440, digits 4294967264 4), (1448, bytesOf (Ptr.to 626 0)), (1456, bytesOf (Ptr.to 540 0)), (1464, digits 4294967225 4), (1472, bytesOf (Ptr.to 627 0)), (1480, bytesOf (Ptr.to 541 0)), (1488, digits 4294967203 4), (1496, bytesOf (Ptr.to 628 0)), (1504, bytesOf (Ptr.to 542 0)), (1512, digits 4294967205 4), (1520, bytesOf (Ptr.to 629 0)), (1528, bytesOf (Ptr.to 543 0)), (1536, digits 4294967262 4), (1544, bytesOf (Ptr.to 630 0)), (1552, bytesOf (Ptr.to 544 0)), (1560, digits 4294967266 4), (1568, bytesOf (Ptr.to 631 0)), (1576, bytesOf (Ptr.to 545 0)), (1584, digits 4294967188 4), (1592, bytesOf (Ptr.to 632 0)), (1600, bytesOf (Ptr.to 546 0)), (1608, digits 4294967267 4), (1616, bytesOf (Ptr.to 633 0)), (1624, bytesOf (Ptr.to 547 0)), (1632, digits 4294967293 4), (1640, bytesOf (Ptr.to 634 0)), (1648, bytesOf (Ptr.to 548 0)), (1656, digits 4294967186 4), (1664, bytesOf (Ptr.to 635 0)), (1672, bytesOf (Ptr.to 549 0)), (1680, digits 4294967270 4), (1688, bytesOf (Ptr.to 636 0)), (1696, bytesOf (Ptr.to 550 0)), (1704, digits 4294967278 4), (1712, bytesOf (Ptr.to 637 0)), (1720, bytesOf (Ptr.to 551 0)), (1728, digits 4294963202 4), (1736, bytesOf (Ptr.to 638 0)), (1744, bytesOf (Ptr.to 552 0)), (1752, digits 4294963201 4), (1760, bytesOf (Ptr.to 639 0)), (1768, bytesOf (Ptr.to 553 0)), (1776, digits 4294967290 4), (1784, bytesOf (Ptr.to 640 0)), (1792, bytesOf (Ptr.to 554 0)), (1800, digits 4294967265 4), (1808, bytesOf (Ptr.to 641 0)), (1816, bytesOf (Ptr.to 555 0)), (1824, digits 4294967184 4), (1832, bytesOf (Ptr.to 642 0)), (1840, bytesOf (Ptr.to 556 0)), (1848, digits 4294967175 4), (1856, bytesOf (Ptr.to 643 0)), (1864, bytesOf (Ptr.to 557 0)), (1872, digits 4294967271 4), (1880, bytesOf (Ptr.to 644 0)), (1888, bytesOf (Ptr.to 558 0)), (1896, digits 4294963268 4), (1904, bytesOf (Ptr.to 645 0)), (1912, bytesOf (Ptr.to 559 0)), (1920, digits 4294967212 4), (1928, bytesOf (Ptr.to 646 0)), (1936, bytesOf (Ptr.to 560 0)), (1944, digits 4294967202 4), (1952, bytesOf (Ptr.to 647 0)), (1960, bytesOf (Ptr.to 499 0)), (1968, digits 4294967235 4), (1976, bytesOf (Ptr.to 648 0)), (1984, bytesOf (Ptr.to 561 0)), (1992, digits 4294967247 4), (2000, bytesOf (Ptr.to 649 0)), (2008, bytesOf (Ptr.to 562 0)), (2016, digits 4294967288 4), (2024, bytesOf (Ptr.to 650 0)), (2032, bytesOf (Ptr.to 563 0))]
-
-/-- The places from 22200 on. -/
-def cells_111 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::SendWrap, false>::BaseObjectPtrImpl(T *) [T = node::SendWrap, kIsWeak = false]",
   Node.Cpp.text 1 "../src/udp_wrap.cc",
@@ -2629,7 +2589,12 @@ def cells_111 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = int &, Args = <int &>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+def data_22437_0 : List (Nat × List Byte) := [(0, digits 4294967289 4), (8, bytesOf (Ptr.to 566 0)), (16, bytesOf (Ptr.to 481 0)), (24, digits 4294967283 4), (32, bytesOf (Ptr.to 567 0)), (40, bytesOf (Ptr.to 482 0)), (48, digits 4294967198 4), (56, bytesOf (Ptr.to 568 0)), (64, bytesOf (Ptr.to 483 0)), (72, digits 4294967197 4), (80, bytesOf (Ptr.to 569 0)), (88, bytesOf (Ptr.to 484 0)), (96, digits 4294967199 4), (104, bytesOf (Ptr.to 570 0)), (112, bytesOf (Ptr.to 485 0)), (120, digits 4294967285 4), (128, bytesOf (Ptr.to 571 0)), (136, bytesOf (Ptr.to 486 0)), (144, digits 4294964296 4), (152, bytesOf (Ptr.to 572 0)), (160, bytesOf (Ptr.to 485 0)), (168, digits 4294964295 4), (176, bytesOf (Ptr.to 573 0)), (184, bytesOf (Ptr.to 487 0)), (192, digits 4294964294 4), (200, bytesOf (Ptr.to 574 0)), (208, bytesOf (Ptr.to 488 0)), (216, digits 4294964283 4), (224, bytesOf (Ptr.to 575 0)), (232, bytesOf (Ptr.to 489 0)), (240, digits 4294964293 4), (248, bytesOf (Ptr.to 576 0)), (256, bytesOf (Ptr.to 490 0)), (264, digits 4294964292 4), (272, bytesOf (Ptr.to 577 0)), (280, bytesOf (Ptr.to 491 0)), (288, digits 4294964291 4), (296, bytesOf (Ptr.to 578 0)), (304, bytesOf (Ptr.to 492 0)), (312, digits 4294964290 4), (320, bytesOf (Ptr.to 579 0)), (328, bytesOf (Ptr.to 493 0)), (336, digits 4294964289 4), (344, bytesOf (Ptr.to 580 0)), (352, bytesOf (Ptr.to 494 0)), (360, digits 4294964288 4), (368, bytesOf (Ptr.to 581 0)), (376, bytesOf (Ptr.to 495 0)), (384, digits 4294964287 4), (392, bytesOf (Ptr.to 582 0)), (400, bytesOf (Ptr.to 496 0)), (408, digits 4294964282 4), (416, bytesOf (Ptr.to 583 0)), (424, bytesOf (Ptr.to 497 0)), (432, digits 4294964286 4), (440, bytesOf (Ptr.to 584 0)), (448, bytesOf (Ptr.to 498 0)), (456, digits 4294964285 4), (464, bytesOf (Ptr.to 585 0)), (472, bytesOf (Ptr.to 499 0)), (480, digits 4294967182 4), (488, bytesOf (Ptr.to 586 0)), (496, bytesOf (Ptr.to 500 0)), (504, digits 4294967287 4), (512, bytesOf (Ptr.to 587 0)), (520, bytesOf (Ptr.to 501 0)), (528, digits 4294967280 4), (536, bytesOf (Ptr.to 588 0)), (544, bytesOf (Ptr.to 502 0)), (552, digits 4294967171 4), (560, bytesOf (Ptr.to 589 0)), (568, bytesOf (Ptr.to 503 0)), (576, digits 4294963216 4), (584, bytesOf (Ptr.to 590 0)), (592, bytesOf (Ptr.to 504 0)), (600, digits 4294967193 4), (608, bytesOf (Ptr.to 591 0)), (616, bytesOf (Ptr.to 505 0)), (624, digits 4294967185 4), (632, bytesOf (Ptr.to 592 0)), (640, bytesOf (Ptr.to 506 0)), (648, digits 4294967192 4), (656, bytesOf (Ptr.to 593 0)), (664, bytesOf (Ptr.to 507 0)), (672, digits 4294967207 4), (680, bytesOf (Ptr.to 594 0)), (688, bytesOf (Ptr.to 508 0)), (696, digits 4294967279 4), (704, bytesOf (Ptr.to 595 0)), (712, bytesOf (Ptr.to 509 0)), (720, digits 4294967282 4), (728, bytesOf (Ptr.to 596 0)), (736, bytesOf (Ptr.to 510 0)), (744, digits 4294967269 4), (752, bytesOf (Ptr.to 597 0)), (760, bytesOf (Ptr.to 511 0)), (768, digits 4294967183 4), (776, bytesOf (Ptr.to 598 0)), (784, bytesOf (Ptr.to 512 0)), (792, digits 4294967292 4), (800, bytesOf (Ptr.to 599 0)), (808, bytesOf (Ptr.to 513 0)), (816, digits 4294967274 4), (824, bytesOf (Ptr.to 600 0)), (832, bytesOf (Ptr.to 514 0)), (840, digits 4294967291 4), (848, bytesOf (Ptr.to 601 0)), (856, bytesOf (Ptr.to 515 0)), (864, digits 4294967190 4), (872, bytesOf (Ptr.to 602 0)), (880, bytesOf (Ptr.to 516 0)), (888, digits 4294967275 4), (896, bytesOf (Ptr.to 603 0)), (904, bytesOf (Ptr.to 517 0)), (912, digits 4294967256 4), (920, bytesOf (Ptr.to 604 0)), (928, bytesOf (Ptr.to 518 0)), (936, digits 4294967272 4), (944, bytesOf (Ptr.to 605 0)), (952, bytesOf (Ptr.to 519 0)), (960, digits 4294967206 4), (968, bytesOf (Ptr.to 606 0)), (976, bytesOf (Ptr.to 520 0)), (984, digits 4294967260 4), (992, bytesOf (Ptr.to 607 0)), (1000, bytesOf (Ptr.to 521 0)), (1008, digits 4294967196 4), (1016, bytesOf (Ptr.to 608 0)), (1024, bytesOf (Ptr.to 522 0)), (1032, digits 4294967195 4), (1040, bytesOf (Ptr.to 609 0)), (1048, bytesOf (Ptr.to 523 0)), (1056, digits 4294967273 4), (1064, bytesOf (Ptr.to 610 0)), (1072, bytesOf (Ptr.to 524 0)), (1080, digits 4294967191 4), (1088, bytesOf (Ptr.to 611 0)), (1096, bytesOf (Ptr.to 525 0)), (1104, digits 4294967277 4), (1112, bytesOf (Ptr.to 612 0)), (1120, bytesOf (Ptr.to 526 0)), (1128, digits 4294967294 4), (1136, bytesOf (Ptr.to 613 0)), (1144, bytesOf (Ptr.to 527 0)), (1152, digits 4294967284 4), (1160, bytesOf (Ptr.to 614 0)), (1168, bytesOf (Ptr.to 528 0)), (1176, digits 4294967232 4), (1184, bytesOf (Ptr.to 615 0)), (1192, bytesOf (Ptr.to 529 0)), (1200, digits 4294967204 4), (1208, bytesOf (Ptr.to 616 0)), (1216, bytesOf (Ptr.to 530 0)), (1224, digits 4294967268 4), (1232, bytesOf (Ptr.to 617 0)), (1240, bytesOf (Ptr.to 531 0)), (1248, digits 4294967258 4), (1256, bytesOf (Ptr.to 618 0)), (1264, bytesOf (Ptr.to 532 0)), (1272, digits 4294967189 4), (1280, bytesOf (Ptr.to 619 0)), (1288, bytesOf (Ptr.to 533 0)), (1296, digits 4294967276 4), (1304, bytesOf (Ptr.to 620 0)), (1312, bytesOf (Ptr.to 534 0)), (1320, digits 4294967257 4), (1328, bytesOf (Ptr.to 621 0)), (1336, bytesOf (Ptr.to 535 0)), (1344, digits 4294967208 4), (1352, bytesOf (Ptr.to 622 0)), (1360, bytesOf (Ptr.to 536 0)), (1368, digits 4294967201 4), (1376, bytesOf (Ptr.to 623 0)), (1384, bytesOf (Ptr.to 537 0)), (1392, digits 4294967221 4), (1400, bytesOf (Ptr.to 624 0)), (1408, bytesOf (Ptr.to 538 0)), (1416, digits 4294967295 4), (1424, bytesOf (Ptr.to 625 0)), (1432, bytesOf (Ptr.to 539 0)), (1440, digits 4294967264 4), (1448, bytesOf (Ptr.to 626 0)), (1456, bytesOf (Ptr.to 540 0)), (1464, digits 4294967225 4), (1472, bytesOf (Ptr.to 627 0)), (1480, bytesOf (Ptr.to 541 0)), (1488, digits 4294967203 4), (1496, bytesOf (Ptr.to 628 0)), (1504, bytesOf (Ptr.to 542 0)), (1512, digits 4294967205 4), (1520, bytesOf (Ptr.to 629 0)), (1528, bytesOf (Ptr.to 543 0)), (1536, digits 4294967262 4), (1544, bytesOf (Ptr.to 630 0)), (1552, bytesOf (Ptr.to 544 0)), (1560, digits 4294967266 4), (1568, bytesOf (Ptr.to 631 0)), (1576, bytesOf (Ptr.to 545 0)), (1584, digits 4294967188 4), (1592, bytesOf (Ptr.to 632 0)), (1600, bytesOf (Ptr.to 546 0)), (1608, digits 4294967267 4), (1616, bytesOf (Ptr.to 633 0)), (1624, bytesOf (Ptr.to 547 0)), (1632, digits 4294967293 4), (1640, bytesOf (Ptr.to 634 0)), (1648, bytesOf (Ptr.to 548 0)), (1656, digits 4294967186 4), (1664, bytesOf (Ptr.to 635 0)), (1672, bytesOf (Ptr.to 549 0)), (1680, digits 4294967270 4), (1688, bytesOf (Ptr.to 636 0)), (1696, bytesOf (Ptr.to 550 0)), (1704, digits 4294967278 4), (1712, bytesOf (Ptr.to 637 0)), (1720, bytesOf (Ptr.to 551 0)), (1728, digits 4294963202 4), (1736, bytesOf (Ptr.to 638 0)), (1744, bytesOf (Ptr.to 552 0)), (1752, digits 4294963201 4), (1760, bytesOf (Ptr.to 639 0)), (1768, bytesOf (Ptr.to 553 0)), (1776, digits 4294967290 4), (1784, bytesOf (Ptr.to 640 0)), (1792, bytesOf (Ptr.to 554 0)), (1800, digits 4294967265 4), (1808, bytesOf (Ptr.to 641 0)), (1816, bytesOf (Ptr.to 555 0)), (1824, digits 4294967184 4), (1832, bytesOf (Ptr.to 642 0)), (1840, bytesOf (Ptr.to 556 0)), (1848, digits 4294967175 4), (1856, bytesOf (Ptr.to 643 0)), (1864, bytesOf (Ptr.to 557 0)), (1872, digits 4294967271 4), (1880, bytesOf (Ptr.to 644 0)), (1888, bytesOf (Ptr.to 558 0)), (1896, digits 4294963268 4), (1904, bytesOf (Ptr.to 645 0)), (1912, bytesOf (Ptr.to 559 0)), (1920, digits 4294967212 4), (1928, bytesOf (Ptr.to 646 0)), (1936, bytesOf (Ptr.to 560 0)), (1944, digits 4294967202 4), (1952, bytesOf (Ptr.to 647 0)), (1960, bytesOf (Ptr.to 499 0)), (1968, digits 4294967235 4), (1976, bytesOf (Ptr.to 648 0)), (1984, bytesOf (Ptr.to 561 0)), (1992, digits 4294967247 4), (2000, bytesOf (Ptr.to 649 0)), (2008, bytesOf (Ptr.to 562 0)), (2016, digits 4294967288 4), (2024, bytesOf (Ptr.to 650 0)), (2032, bytesOf (Ptr.to 563 0))]
+
+/-- The places from 22400 on. -/
+def cells_112 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2667,8 +2632,8 @@ def cells_111 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "!IsAllocated()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::MaybeStackBuffer<char>::Invalidate() [T = char, kStackStorageSize = 1024]",
-  Node.Cpp.made (85 * size_of_node_per_process_UVError) (data_22274_0),
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22291 0)), (32, bytesOf (Ptr.code 2464)), (40, bytesOf (Ptr.to 16011 0))],
+  Node.Cpp.made (85 * size_of_node_per_process_UVError) (data_22437_0),
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 22454 0)), (32, bytesOf (Ptr.code 2497)), (40, bytesOf (Ptr.to 16177 0))],
   Node.Cpp.text 1 "errname",
   Node.Cpp.text 1 "UV_",
   Node.Cpp.text 1 "getErrorMap",

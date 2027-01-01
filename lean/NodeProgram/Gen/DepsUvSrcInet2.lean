@@ -11,6 +11,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `inet_ntop4`, deps/uv/src/inet.c:48 -/
 def inet_ntop4 (src : Ptr) (dst : Ptr) (size : UInt64) : M Int32 := do
   let mut src' : Ptr := src

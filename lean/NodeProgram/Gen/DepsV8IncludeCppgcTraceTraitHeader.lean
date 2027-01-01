@@ -10,6 +10,8 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `cppgc::internal::TraceTraitImpl::GetTraceDescriptor`, deps/v8/include/cppgc/trace-trait.h:119 -/
 def internal.TraceTraitImpl.GetTraceDescriptor (outside : Outside) (result : Ptr) (self : Ptr) : M Unit := do
   let mut self' : Ptr := self

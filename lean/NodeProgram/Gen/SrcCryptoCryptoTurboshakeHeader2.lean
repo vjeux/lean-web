@@ -12,9 +12,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+variable [Surroundings]
+
 /-- `node::crypto::KangarooTwelveConfig::~KangarooTwelveConfig`, src/crypto/crypto_turboshake.h:56 -/
 def crypto.KangarooTwelveConfig.end_KangarooTwelveConfig (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2662)
+  store this (Ptr.code 2695)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_KangarooTwelveConfig_customization) -- :56
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_KangarooTwelveConfig_data)
   node.MemoryRetainer.end_MemoryRetainer this
@@ -22,20 +24,20 @@ def crypto.KangarooTwelveConfig.end_KangarooTwelveConfig (outside : Outside) (th
 /-- `node::crypto::KangarooTwelveConfig::KangarooTwelveConfig`, src/crypto/crypto_turboshake.h:62 -/
 def crypto.KangarooTwelveConfig.KangarooTwelveConfig_62 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2662)
+  store this (Ptr.code 2695)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_KangarooTwelveConfig_data)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_KangarooTwelveConfig_customization)
 
 /-- `node::crypto::TurboShakeConfig::~TurboShakeConfig`, src/crypto/crypto_turboshake.h:12 -/
 def crypto.TurboShakeConfig.end_TurboShakeConfig (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2663)
+  store this (Ptr.code 2696)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_TurboShakeConfig_data) -- :12
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::crypto::TurboShakeConfig::TurboShakeConfig`, src/crypto/crypto_turboshake.h:18 -/
 def crypto.TurboShakeConfig.TurboShakeConfig_18 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2663)
+  store this (Ptr.code 2696)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_TurboShakeConfig_data)
 
 end NodeProgram.Gen
