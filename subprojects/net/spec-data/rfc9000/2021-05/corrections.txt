@@ -1,0 +1,8 @@
+# What is read of RFC 9000 otherwise than it is written (spec 069 FR2): an erratum that the RFC Editor verified belongs to the text. The words of
+# an erratum are the RFC Editor's, and read from there.
+#
+# Two others that are verified stand in marks.txt: erratum 8240 is about the same table as erratum 7365 and writes the row without its borders, and
+# erratum 7861 is about what a server does.
+
+erratum 6811 (§5.1.1)
+erratum 7365 (§12.4)

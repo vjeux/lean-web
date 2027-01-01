@@ -1070,6 +1070,8 @@
   Coalescing packets in order of increasing encryption levels (Initial,
 12.3/2 reader
   This number is used in determining the cryptographic nonce for packet
+12.3/5 Net.Quic.packetNumberSize
+  When present in a long or short header, however, packet numbers are
 12.3/7 head
   Packet numbers are divided into three spaces in QUIC:
 12.3/11 reader
@@ -1084,6 +1086,8 @@
   Packet number encoding at a sender and decoding at a receiver are
 12.4/3 Net.Quic.PacketPayload.codec
   Packet Payload { Frame (8..) ..., }
+12.4/7 Net.Quic.Frame.codec, Net.Quic.PacketPayload.codec
+  Frames always fit within a single QUIC packet and cannot span multiple
 12.4/8 head
   Each frame begins with a Frame Type, indicating its type, followed by
 12.4/9 Net.Quic.Frame
@@ -1100,18 +1104,36 @@
   The format and semantics of each frame type are explained in more detail
 12.4/16 reader
   The remainder of this section provides a summary of important and general
+12.4/17 Net.Quic.AckFrame.codec, Net.Quic.StreamFrame.codec, Net.Quic.MaxStreamsFrame.codec, Net.Quic.StreamsBlockedFrame.codec, Net.Quic.ConnectionCloseFrame.codec
+  The Frame Type in ACK, STREAM, MAX_STREAMS, STREAMS_BLOCKED, and
+12.4/18 Net.Quic.Frame.codec
+  For all other frames, the Frame Type field simply identifies the frame.
 12.4/19 head
   The "Pkts" column in Table 3 lists the types of packets that each frame
+12.4/24 Net.Quic.Frame.isAllowed
+  ih: Only a CONNECTION_CLOSE frame of type 0x1c can appear in Initial or
 12.4/25 reader
   For more details about these restrictions, see Section 12.5.
 12.4/26 reader
   Note that all frames can appear in 1-RTT packets.
 12.4/28 head
   The "Spec" column in Table 3 summarizes any special rules governing the
+12.4/29 Net.Quic.Frame.isEliciting
+  N: Packets containing only frames with this marking are not ack-
+12.4/30 Net.Quic.Frame.isInFlight
+  C: Packets containing only frames with this marking do not count toward
 12.4/33 reader
   The "Pkts" and "Spec" columns in Table 3 do not form part of the IANA
+12.4/35 Net.Quic.Streams.receive
+  All frames are idempotent in this version of QUIC.
+12.4/36 Net.Quic.Streams.receive
+  That is, a valid frame does not cause undesirable side effects or errors
+12.4/37 Net.VarInt.codec, Net.VarInt.least
+  The Frame Type field uses a variable-length integer encoding (see Section
 12.4/39 reader
   For frame types defined in this document, this means a single-byte
+12.4/40 Net.VarInt.least, Net.Quic.PingFrame.codec
+  For instance, though 0x4001 is a legitimate two-byte encoding for a
 12.4/41 reader
   This rule applies to all current and future QUIC frame types.
 12.5/1 reader
@@ -1248,12 +1270,18 @@
   As such, duplicate QUIC packets are not processed and do not increase ECN
 13.4.2/1 reader
   It is possible for faulty network devices to corrupt or erroneously drop
+13.4.2/2 Net.Quic.Ecn.isRight, Net.Quic.Ecn.fail
+  To ensure connectivity in the presence of such devices, an endpoint
 13.4.2/3 reader
   To perform ECN validation for a new path:
+13.4.2/8 Net.Quic.Ecn.test, Net.Quic.Recovery.changePath
+  An endpoint thus attempts to use ECN and validates this for each new
 13.4.2/9 reader
   Appendix A.4 describes one possible algorithm.
 13.4.2/10 reader
   Other methods of probing paths for ECN support are possible, as are
+13.4.2/11 choice
+  Implementations MAY use other methods defined in RFCs; see [RFC8311].
 13.4.2.1/1 reader
   Erroneous application of ECN-CE markings by the network can result in
 13.4.2.1/6 reader
@@ -1270,6 +1298,8 @@
   Validating ECN counts from reordered ACK frames can result in failure.
 13.4.2.1/17 reader
   This check detects when packets are remarked to ECT(0) or ECT(1) in the
+13.4.2.2/4 Net.Quic.Ecn.test
+  An endpoint could continue to periodically attempt validation.
 14/1 reader
   A UDP datagram can include one or more QUIC packets.
 14/3 reader
@@ -2150,6 +2180,10 @@ A.1/1 reader
   The pseudocode in Figure 45 shows how a variable-length integer can be
 A.1/2 reader
   The function ReadVarint takes a single argument -- a sequence of bytes,
+A.1/3 Net.VarInt.codec
+  ReadVarint(data): // The length of variable-length integers is encoded in
+A.1/4 Net.VarInt.ofLog
+  // Once the length is known, remove these bits and read any // remaining
 A.1/5 head
   Figure 45: Sample Variable-Length Integer Decoding Algorithm
 A.1/6 reader
@@ -2158,14 +2192,28 @@ A.2/1 reader
   The pseudocode in Figure 46 shows how an implementation can select an
 A.2/2 reader
   The EncodePacketNumber function takes two arguments:
+A.2/3 Net.Quic.packetNumberSize
+  * full_pn is the full packet number of the packet being sent.
+A.2/4 Net.Quic.packetNumberSize
+  * largest_acked is the largest packet number that has been acknowledged
 A.2/9 head
   Figure 46: Sample Packet Number Encoding Algorithm
 A.2/10 reader
   For example, if an endpoint has received an acknowledgment for packet
+A.2/11 Net.Quic.packetNumberSize
+  In order to represent at least twice this range (59,038 packets, or
+A.2/12 Net.Quic.packetNumberSize
+  In the same state, sending a packet with a number of 0xace8fe uses the
 A.3/1 reader
   The pseudocode in Figure 47 includes an example algorithm for decoding
 A.3/2 reader
   The DecodePacketNumber function takes three arguments:
+A.3/3 Net.Quic.decodePacketNumber
+  * largest_pn is the largest packet number that has been successfully
+A.3/4 Net.Quic.decodePacketNumber
+  * truncated_pn is the value of the Packet Number field.
+A.3/5 Net.Quic.decodePacketNumber
+  * pn_nbits is the number of bits in the Packet Number field (8, 16, 24,
 A.3/7 head
   Figure 47: Sample Packet Number Decoding Algorithm
 A.3/8 reader
@@ -2186,3 +2234,4 @@ A.4/19 reader
   For those rare cases where marked packets are discarded by the path, the
 erratum_7578 out what a server does is a choice
 erratum_7861 out what a server does is a choice
+erratum_8240 Net.Quic.Frame.isInFlight

@@ -119,7 +119,7 @@ def frameTypes : List (Nat × Nat × String × String × String × String) := [
   (0x15, 0x15, "STREAM_DATA_BLOCKED", "Section 19.13", "__01", ""),
   (0x16, 0x17, "STREAMS_BLOCKED", "Section 19.14", "__01", ""),
   (0x18, 0x18, "NEW_CONNECTION_ID", "Section 19.15", "__01", "P"),
-  (0x19, 0x19, "RETIRE_CONNECTION_ID", "Section 19.16", "__01", ""),
+  (0x19, 0x19, "RETIRE_CONNECTION_ID", "Section 19.16", "___1", ""),
   (0x1a, 0x1a, "PATH_CHALLENGE", "Section 19.17", "__01", "P"),
   (0x1b, 0x1b, "PATH_RESPONSE", "Section 19.18", "___1", "P"),
   (0x1c, 0x1d, "CONNECTION_CLOSE", "Section 19.19", "ih01", "N"),

@@ -1,4 +1,6 @@
 import Net.Gen.Packets.QuicProtected
+import Net.Quic.FrameRules
+import Net.Quic.PacketNumber
 import Net.Quic.Streams
 import Net.Run.Read
 
@@ -17,6 +19,8 @@ import Net.Run.Read
 - `take` gives the next frame of at most `most` bytes, with its number. `raise` lets limits grow, at a time `now` with a round trip of `rtt`.
 - `acked` and `lost` have the `numbers` of frames, and `remind` says again what keeps the endpoint back.
 - `stream` shows the states of both parts of the stream `id`, as the text names them, and as HTTP/2 would.
+- `rules` says of each frame in `bytes` in which packets it may be, and whether it has to be acknowledged, counts as on its way, only probes a path, and needs credit.
+- `number` shortens the `number` of a packet whose sender knows that `acked` came, and finds it again for a receiver whose largest one is `largest`.
 -/
 
 namespace Net.Run
@@ -102,6 +106,21 @@ def streamOf (own : Streams) (id : Nat) : Json :=
       ("size", ofOption (fun (one : Receiving) => ofNat one.pieces.size) stream.receiving),
       ("credit", ofOption (fun (one : Sending) => ofNat one.credit) stream.sending)]
 
+/-- The kinds of packets, with the names of the text. -/
+def packetKinds : List (String × PacketKind) := [("Initial", .initial), ("0-RTT", .zeroRtt), ("Handshake", .handshake), ("1-RTT", .oneRtt)]
+
+/-- The rules about a frame. -/
+def rulesOf (frame : Frame) : Json :=
+  .obj [("packets", .arr ((packetKinds.filter fun (_, kind) => frame.isAllowed kind).map fun (name, _) => .str name)), ("isEliciting", .bool frame.isEliciting),
+    ("isInFlight", .bool frame.isInFlight), ("isProbing", .bool frame.isProbing), ("isControlled", .bool frame.isControlled)]
+
+/-- A number as it goes over the network, and as it is found again. -/
+def packetNumber (r : Json) : Answer := do
+  let number ← nat r "number"
+  let some bytes := packetNumberSize number (← nat? r "acked") | return .null
+  let short := number % 2 ^ (8 * bytes)
+  return .obj [("bytes", .ofHex (Crypto.ofNatBE bytes short)), ("whole", ofNat (decodePacketNumber (← nat? r "largest") short bytes))]
+
 /-- The answer to a question about streams of QUIC, and what is there behind it. -/
 def askQuic (own : QuicStreams) (r : Json) : Except String (Json × QuicStreams) := do
   let with' (streams : Streams) (events : List StreamEvent := []) : Json × QuicStreams := (eventsOf events, { own with streams })
@@ -152,6 +171,10 @@ def askQuic (own : QuicStreams) (r : Json) : Except String (Json × QuicStreams)
   | "remind" => return with' own.streams.remind
   | "stream" => return (streamOf own.streams (← nat r "id"), own)
   | "parameters" => return (← parameters r, own)
+  | "number" => return (← packetNumber r, own)
+  | "rules" =>
+    let some payload := (PacketPayload.codec.parse (← digits r "bytes")).toOption | return (.obj [("error", ofNat ErrorCode.FRAME_ENCODING_ERROR)], own)
+    return (.arr (payload.frame.map rulesOf), own)
   | other => throw s!"nothing to do for `{other}`"
 
 end Net.Run

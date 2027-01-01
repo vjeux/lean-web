@@ -60,4 +60,18 @@ def answers_about_parameters : Bool :=
 
 #guard answers_about_parameters
 
+/-- spec 069 FR9, FR21: what a PING, an ACK and a CONNECTION_CLOSE of the transport mean for their packet, and the two numbers of RFC 9000, A.2 and A.3; the whole number of one that came long behind others is another one, and one that needs more than
+4 bytes has none. -/
+def answers_about_packets : Bool :=
+  let about (packets : String) (rules : String) := "{\"packets\":[" ++ packets ++ "]," ++ rules ++ "}"
+  let short (number : Nat) (more : List (String × Json)) := text "do" "number" :: ("number", ofNat number) :: more
+  said [[text "do" "rules", text "bytes" "010200000000"], [text "do" "rules", text "bytes" "1c000000"], [text "do" "rules", text "bytes" "01ff"],
+    short 0xac5c02 [number "acked" 0xabe8b3, number "largest" 0xac5c01], short 200 [number "acked" 190, number "largest" 500], short (2 ^ 31) []] ==
+  [some ("[" ++ about "\"Initial\",\"0-RTT\",\"Handshake\",\"1-RTT\"" "\"isEliciting\":true,\"isInFlight\":true,\"isProbing\":false,\"isControlled\":false" ++ "," ++
+      about "\"Initial\",\"Handshake\",\"1-RTT\"" "\"isEliciting\":false,\"isInFlight\":false,\"isProbing\":false,\"isControlled\":false" ++ "]"),
+    some ("[" ++ about "\"Initial\",\"0-RTT\",\"Handshake\",\"1-RTT\"" "\"isEliciting\":false,\"isInFlight\":false,\"isProbing\":false,\"isControlled\":false" ++ "]"),
+    some "{\"error\":7}", some "{\"bytes\":\"5c02\",\"whole\":11295746}", some "{\"bytes\":\"c8\",\"whole\":456}", some "null"]
+
+#guard answers_about_packets
+
 end Net.Run.QuicTest

@@ -36,6 +36,8 @@
   As suggested in [RFC6298], doing so might result in inadequate history in
 5.1/16 reader
   Ensuring that RTT estimates retain sufficient history is an open research
+5.2/1 Net.Quic.RoundTrips, Net.Quic.RoundTrips.sample
+  min_rtt is the sender's estimate of the minimum RTT observed for a given
 5.2/2 reader
   In this document, min_rtt is used by loss detection to reject implausibly
 5.2/5 reader
@@ -50,6 +52,12 @@
   This avoids repeatedly declaring persistent congestion when the RTT
 5.2/11 reader
   This also allows a connection to reset its estimate of min_rtt and
+5.2/12 choice
+  Endpoints MAY reestablish the min_rtt at other times in the connection,
+5.2/13 Net.Quic.RoundTrips.forget
+  Implementations SHOULD NOT refresh the min_rtt value too often since the
+5.3/1 Net.Quic.RoundTrips.sample
+  smoothed_rtt is an exponentially weighted moving average of an endpoint's
 5.3/4 reader
   The peer might report acknowledgment delays that are larger than the
 5.3/6 reader
@@ -74,6 +82,8 @@
   Similar to [RFC6298], smoothed_rtt and rttvar are computed as follows.
 5.3/25 head
   smoothed_rtt and rttvar are initialized as follows, where kInitialRtt
+5.3/27 Net.Quic.RoundTrips.sample
+  RTT samples for the network path are recorded in latest_rtt; see Section
 5.3/29 reader
   This ensures that the estimator retains no history of past samples.
 5.3/31 head
@@ -94,6 +104,8 @@
   The acknowledgment indicates that a packet sent later was delivered, and
 6.1/7 reader
   Spuriously declaring packets as lost leads to unnecessary retransmissions
+6.1/8 reader
+  Implementations can detect spurious retransmissions and increase the
 6.1.1/3 reader
   Some networks may exhibit higher degrees of packet reordering, causing a
 6.1.1/4 reader
@@ -102,6 +114,8 @@
   Algorithms that increase the reordering threshold after spuriously
 6.1.2/3 head
   The time threshold is:
+6.1.2/4 Net.Quic.RoundTrips.lossDelay
+  max(kTimeThreshold * max(smoothed_rtt, latest_rtt), kGranularity)
 6.1.2/6 head
   Using max(smoothed_rtt, latest_rtt) protects from the two following
 6.1.2/7 reader
@@ -182,6 +196,8 @@
   Sending different payloads each time reduces the chances of spurious
 6.3/2 reader
   A Retry packet indicates that the Initial packet was received but not
+6.3/5 Net.Quic.Recovery.restart
+  Other connection state, in particular cryptographic handshake messages,
 6.4/1 reader
   When Initial and Handshake packet protection keys are discarded (see
 6.4/6 reader
@@ -194,6 +210,12 @@
   This document specifies a sender-side congestion controller for QUIC
 7/2 reader
   The signals QUIC provides for congestion control are generic and are
+7/4 reader
+  If a sender uses a different controller than that specified in this
+7/6 choice
+  Unlike TCP, QUIC can detect the loss of these packets and MAY use that
+7.1/1 Net.Quic.Ecn.hear, Net.Quic.Recovery.learn
+  If a path has been validated to support Explicit Congestion Notification
 7.1/2 reader
   This document specifies an endpoint's response when the peer-reported
 7.2/3 reader
@@ -224,6 +246,8 @@
   Note that sending probe packets might cause the sender's bytes in flight
 7.6.1/1 head
   The persistent congestion duration is computed as follows:
+7.6.1/2 Net.Quic.Recovery.persistentDuration
+  (smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay) *
 7.6.1/4 reader
   This duration allows a sender to send as many packets before establishing
 7.6.1/5 reader
@@ -278,6 +302,8 @@
   This can happen due to insufficient application data or flow control
 7.8/4 reader
   A sender that paces packets (see Section 7.7) might delay sending packets
+7.8/6 choice
+  A sender MAY implement alternative mechanisms to update its congestion
 A/1 reader
   We now describe an example implementation of the loss detection
 A/2 reader
@@ -294,12 +320,18 @@ A.3/1 head
   Variables required to implement the congestion control mechanisms are
 A.3/8 reader
   Note that the actual ack_delay in a received ACK frame may be larger due
+A.3/15 Net.Quic.SentSpace
+  Described in detail above in Appendix A.1.
 A.4/1 head
   At the beginning of the connection, initialize the loss detection
+A.4/2 Net.Quic.Recovery.start, Net.Quic.RoundTrips.start
+  loss_detection_timer.reset() pto_count = 0 latest_rtt = 0 smoothed_rtt =
 A.5/2 head
   The parameters to OnPacketSent are described in detail above in Appendix
 A.5/3 head
   Pseudocode for OnPacketSent follows:
+A.5/4 Net.Quic.Recovery.sent
+  OnPacketSent(packet_number, pn_space, ack_eliciting, in_flight,
 A.6/1 out what a server does is a choice
   When a server is blocked by anti-amplification limits, receiving a
 A.6/2 out what a server does is a choice
@@ -312,16 +344,30 @@ A.7/1 reader
   When an ACK frame is received, it may newly acknowledge any number of
 A.7/2 head
   Pseudocode for OnAckReceived and UpdateRtt follow:
+A.7/3 Net.Quic.Recovery.learn
+  IncludesAckEliciting(packets): for packet in packets: if
+A.7/4 Net.Quic.Recovery.takeAcked
+  OnAckReceived(ack, pn_space): if (largest_acked_packet[pn_space] ==
+A.7/10 Net.Quic.RoundTrips.sample
+  UpdateRtt(ack_delay): if (first_rtt_sample == 0): min_rtt = latest_rtt
 A.8/3 head
   The function SetLossDetectionTimer defined below shows how the single
 A.8/6 head
   Pseudocode for SetLossDetectionTimer follows (where the "^" operator
+A.8/7 Net.Quic.Recovery.lossTime
+  GetLossTimeAndSpace(): time = loss_time[Initial] space = Initial for
+A.8/8 Net.Quic.Recovery.probeTime
+  GetPtoTimeAndSpace(): duration = (smoothed_rtt + max(4 * rttvar,
 A.8/13 out what a server does is a choice
   if (server is at anti-amplification limit): // The server's timer is not
 A.9/2 head
   Pseudocode for OnLossDetectionTimeout follows:
 A.10/3 head
   Pseudocode for DetectAndRemoveLostPackets follows:
+A.10/4 Net.Quic.Recovery.detect
+  DetectAndRemoveLostPackets(pn_space):
+A.10/7 Net.Quic.Recovery.detect
+  foreach unacked in sent_packets[pn_space]: if (unacked.packet_number >
 A.11/2 head
   Pseudocode for OnPacketNumberSpaceDiscarded follows:
 B/1 reader
@@ -332,13 +378,23 @@ B.1/1 head
   Constants used in congestion control are based on a combination of RFCs,
 B.2/1 head
   Variables required to implement the congestion control mechanisms are
+B.2/6 Net.Quic.Ecn
+  ecn_ce_counters[kPacketNumberSpace]: The highest value reported for the
+B.2/7 Net.Quic.Ecn.hear
+  This value is used to detect increases in the reported ECN-CE counter.
 B.2/16 reader
   The congestion control pseudocode also accesses some of the variables
 B.3/1 head
   At the beginning of the connection, initialize the congestion control
+B.3/2 Net.Quic.Congestion.start
+  congestion_window = kInitialWindow bytes_in_flight = 0
 B.5/1 reader
   This is invoked from loss detection's OnAckReceived and is supplied with
 B.5/2 reader
   In congestion avoidance, implementers that use an integer representation
+B.5/4 Net.Quic.Recovery.credit
+  OnPacketsAcked(acked_packets): for acked_packet in acked_packets:
+B.6/1 Net.Quic.Recovery.learn, Net.Quic.Recovery.onLost
+  This is invoked from ProcessECN and OnPacketsLost when a new congestion
 B.9/2 head
   Pseudocode for RemoveFromBytesInFlight follows:

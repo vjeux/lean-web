@@ -1757,7 +1757,7 @@ The references are RFC 1951 (DEFLATE), RFC 7932 (Brotli) and RFC 8878 (Zstandard
 
 ## Network protocols
 
-The references are the RFCs and drafts of spec 069. Each difference with a page is a correction in `subprojects/net/spec-data/<text>/<version>/corrections.txt`, by the name of that page: what is generated is from the text with these changes. An erratum that the RFC Editor verified belongs to the text and is no difference (1585, 2864, 2865, 3122, 3123, 4109 and 4912, all of RFC 5246).
+The references are the RFCs and drafts of spec 069. Each difference with a page is a correction in `subprojects/net/spec-data/<text>/<version>/corrections.txt`, by the name of that page: what is generated is from the text with these changes. An erratum that the RFC Editor verified belongs to the text and is no difference (1585, 2864, 2865, 3122, 3123, 4109 and 4912 of RFC 5246, 7306 of RFC 9110, 6811, 7365, 7861 and 8240 of RFC 9000, 7539 of RFC 9002).
 
 ### The ClientHello of DTLS 1.2 has extensions (RFC 6347 §4.2.1, §4.3.2)
 

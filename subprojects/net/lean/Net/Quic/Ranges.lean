@@ -50,6 +50,16 @@ def minus (own other : Ranges) : Ranges :=
 def reach (own : Ranges) (start : Nat) : Nat :=
   ((own.parts.find? fun (first, last) => first ≤ start && start < last).map (·.2)).getD start
 
+/-- With at most so many parts: the first gaps are filled, so that all below counts as there. -/
+def fill (most : Nat) (own : Ranges) : Ranges :=
+  match own.parts.drop (own.parts.length - most), own.parts with
+  | (_, stop) :: rest, (start, _) :: _ => { parts := (start, stop) :: rest }
+  | _, _ => own
+
+/-- With at most so many parts: the smallest numbers are gone. -/
+def latest (most : Nat) (own : Ranges) : Ranges :=
+  { parts := own.parts.drop (own.parts.length - most) }
+
 /-- Whether no number is in it. -/
 def isEmpty (own : Ranges) : Bool :=
   own.parts.isEmpty
@@ -141,6 +151,93 @@ theorem reach_spec (own : Ranges) (start : Nat) :
     refine ⟨by simp only [Option.map_some, Option.getD_some]; omega, fun i from' to => ?_⟩
     simp only [Option.map_some, Option.getD_some] at to
     exact List.any_eq_true.mpr ⟨part, List.mem_of_find?_eq_some found, by simp; omega⟩
+
+/-! ## Their parts stay in order -/
+
+/-- The parts from `low` on are in their order: none of them is empty, and there is a gap between each two. -/
+def From : (low : Nat) → List (Nat × Nat) → Prop
+  | _, [] => True
+  | low, (start, stop) :: rest => low ≤ start ∧ start < stop ∧ From (stop + 1) rest
+
+/-- What holds of every set here. -/
+def Ordered (own : Ranges) : Prop := From 0 own.parts
+
+theorem From.mono {low other : Nat} {parts : List (Nat × Nat)} (h : From low parts) (le : other ≤ low) : From other parts := by
+  cases parts with
+  | nil => trivial
+  | cons part rest => exact ⟨Nat.le_trans le h.1, h.2⟩
+
+theorem from_put {low : Nat} {parts : List (Nat × Nat)} (h : From low parts) {start stop : Nat} (le : low ≤ start) (lt : start < stop) :
+    From low (put parts start stop) := by
+  induction parts generalizing low start stop with
+  | nil => exact ⟨le, lt, trivial⟩
+  | cons part rest ih =>
+    obtain ⟨first, last⟩ := part
+    obtain ⟨low', some', rest'⟩ := h
+    unfold put
+    split
+    · exact ⟨le, lt, by omega, some', rest'⟩
+    · split
+      · exact ⟨low', some', ih rest' (by omega) lt⟩
+      · exact ih (rest'.mono (by omega)) (by omega) (by omega)
+
+theorem from_cut {low : Nat} {parts : List (Nat × Nat)} (h : From low parts) {start stop : Nat} (lt : start < stop) : From low (cut parts start stop) := by
+  induction parts generalizing low with
+  | nil => trivial
+  | cons part rest ih =>
+    obtain ⟨first, last⟩ := part
+    obtain ⟨low', some', rest'⟩ := h
+    have rest'' := ih rest'
+    simp only [cut]
+    split <;> split
+    · exact ⟨low', by assumption, by omega, by assumption, rest''⟩
+    · exact ⟨low', by assumption, rest''.mono (by omega)⟩
+    · exact ⟨by omega, by assumption, rest''⟩
+    · exact rest''.mono (by omega)
+
+theorem ordered_add {own : Ranges} (h : own.Ordered) (start stop : Nat) : (own.add start stop).Ordered := by
+  unfold add
+  split
+  · exact from_put h (Nat.zero_le _) ‹_›
+  · exact h
+
+theorem ordered_without {own : Ranges} (h : own.Ordered) (start stop : Nat) : (own.without start stop).Ordered := by
+  unfold without
+  split
+  · exact from_cut h ‹_›
+  · exact h
+
+theorem ordered_minus {own : Ranges} (h : own.Ordered) (other : Ranges) : (own.minus other).Ordered := by
+  have all (parts : List (Nat × Nat)) (own : Ranges) (h : own.Ordered) : (parts.foldl (fun own (start, stop) => own.without start stop) own).Ordered := by
+    induction parts generalizing own with
+    | nil => exact h
+    | cons part rest ih => exact ih _ (ordered_without h _ _)
+  exact all _ _ h
+
+theorem From.drop {low : Nat} {parts : List (Nat × Nat)} (h : From low parts) (count : Nat) : From low (parts.drop count) := by
+  induction count generalizing low parts with
+  | zero => exact h
+  | succ count ih =>
+    cases parts with
+    | nil => trivial
+    | cons part rest => exact ih (h.2.2.mono (by have := h.1; have := h.2.1; omega))
+
+theorem ordered_latest {own : Ranges} (h : own.Ordered) (most : Nat) : (own.latest most).Ordered :=
+  From.drop h _
+
+/-- In the other order, each part ends before the one in front of it begins. -/
+theorem From.pairwise {low : Nat} {parts : List (Nat × Nat)} (h : From low parts) :
+    parts.Pairwise (fun a b => a.2 < b.1) ∧ ∀ part ∈ parts, low ≤ part.1 ∧ part.1 < part.2 := by
+  induction parts generalizing low with
+  | nil => exact ⟨.nil, fun _ h => nomatch h⟩
+  | cons part rest ih =>
+    obtain ⟨low', some', rest'⟩ := h
+    obtain ⟨pairs, each⟩ := ih rest'
+    refine ⟨.cons (fun other there => ?_) pairs, fun other there => ?_⟩
+    · have := (each other there).1; omega
+    · cases there with
+      | head => exact ⟨low', some'⟩
+      | tail _ there => have := each other there; exact ⟨by omega, this.2⟩
 
 end Ranges
 

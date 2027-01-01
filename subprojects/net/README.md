@@ -392,6 +392,29 @@ def frames : List (Option (String × Nat × List UInt8)) :=
 
 `openNew` and `onSending` are for who sends, `read` and `stopReading` for who receives, and `raise` lets limits grow with what was read. That a reader gets the bytes that were written, in their order and each once, is proved for every order in which the pieces come.
 
+**Which packets were lost**, and how many may be on their way, `Net.Quic.Recovery` says (RFC 9002). It is told what was sent, acknowledged and when, and gives the time at which it wants to be called again. What a packet carried is yours. Here 5 packets go out, of which the last one comes:
+
+```lean
+import Net.Quic.Recovery
+open Net.Quic
+
+/-- Five packets with a letter each, one millisecond apart, and what is known behind an acknowledgment of the last one. Times are microseconds. -/
+def fivePackets : Recovery.Found String × Recovery String :=
+  let sent := (["a", "b", "c", "d", "e"].zipIdx.foldl (init := Recovery.start) fun own (letter, number) =>
+    own.sent .application
+      { packet_number := number, ack_eliciting := true, in_flight := true, sent_bytes := 1200, time_sent := 1000 * number, carried := letter })
+  sent.acknowledge .application 4 (· = 4) 0 none 50000 50000
+
+#eval fivePackets.1.lost.map (·.carried)
+-- ["b", "a"]
+
+-- two are on their way, and the next of them is lost at this time if nothing comes
+#eval (fivePackets.2.congestion.bytes_in_flight, fivePackets.2.congestion.congestion_window, fivePackets.2.loss_detection_timer)
+-- (2400, 13200, some 53750)
+```
+
+That the controller counts just the bytes of the packets that are on their way is proved for whatever comes.
+
 **Names of domains** are lists of labels, each of them bytes, and `Name.read?` and `Name.write` have them as text. Which servers a domain has for a service, its `SRV` records say, each with a priority and a weight. `Reply.locate?` puts them in the order in which a client asks them; what is random comes from you, as everywhere:
 
 ```lean
