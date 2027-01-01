@@ -468,17 +468,20 @@ pub const COMMANDS: &[Command] = &[
                 help: "build with stock Lean, in a place of its own: what judges the theorems looks at that",
             },
             Arg::Flag { name: "from-nothing", help: "with `--stock`: build everything again" },
-            Arg::Flag { name: "both", help: "build with both Leans at the same time, as a landing does" },
+            Arg::Flag {
+                name: "times-later",
+                help: "with `--stock`: leave it to `--times` to measure by themselves the modules that took too long beside others",
+            },
+            Arg::Flag {
+                name: "times",
+                help: "build nothing that stays: measure by themselves the modules that took stock Lean too long beside others, and refuse those that do then",
+            },
             Arg::Value {
                 name: "also",
                 value: "target",
-                help: "with `--both`: what slean builds too, a program or `+` with a module; it can be there more than once",
+                help: "what slean builds too, a program or `+` with a module; it can be there more than once",
             },
-            Arg::Flag { name: "no-library", help: "with `--both`: only that" },
-            Arg::Flag {
-                name: "no-stock",
-                help: "with `--both`: without stock Lean's, as before a hand-off, whose landing has it",
-            },
+            Arg::Flag { name: "no-library", help: "with `--also`: only that" },
             Arg::Positional {
                 name: "target",
                 help: "Lake targets, such as `Ecma` or `Ecma.Machine.Step`; all libraries without one",
@@ -564,6 +567,10 @@ pub const COMMANDS: &[Command] = &[
                 name: "while",
                 value: "file",
                 help: "replay modules beside a build of theirs that somebody else runs, until this file says `passed`: how a landing calls it",
+            },
+            Arg::Flag {
+                name: "times",
+                help: "replay by themselves those that took too long in the last `--while`, and refuse the ones that do then",
             },
             IF_PRESENT,
             Arg::Positional {

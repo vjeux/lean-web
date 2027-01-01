@@ -164,6 +164,11 @@ impl Steps {
         ended
     }
 
+    /// Whether a step of this name is over and has passed.
+    pub fn has_passed(&self, name: &str) -> bool {
+        self.done.iter().any(|step| step.name == name && step.ended == Ended::Passed)
+    }
+
     /// Run jobs side by side on so many processors and in so much memory: each as soon as what it comes after has passed, and as there are both for it. It is told how
     /// many processors it has, and together they never have more than there are, so that each is about as quick as alone, and a limit on its time means what
     /// it says. One that fills its memory is told how much that is. What one writes is shown when it is over, in one piece, so that nobody has to take lines apart; while

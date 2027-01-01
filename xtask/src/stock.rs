@@ -5,7 +5,7 @@
 //! environment: `lake env` does that. So the programs of both run in an environment of their own, are named by their whole
 //! path, and are asked which Lean they are by the files that their process has loaded.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -277,7 +277,7 @@ impl Stock {
     }
 
     /// Build libraries, or all of them without one, from their sources in a place of its own; whether they do.
-    pub fn build(&self, repo: &Repo, libraries: &[&str], threads: u64) -> Result<bool> {
+    pub fn build(&self, repo: &Repo, libraries: &[&str], threads: u64, times: Times) -> Result<bool> {
         let build = format!("{OUTPUT}/{BUILD}");
         let lakefile =
             std::fs::read_to_string(repo.path("lakefile.toml")).context("reading lakefile.toml")?;
@@ -303,7 +303,8 @@ impl Stock {
         lake::ensure_its_own(&repo.path(&build), &self.program("lean"))?;
         let modules = repo.path(&build).join(lake::MODULES);
         let alone = |module: &str| self.build_alone(repo, &repo.path(&build), module);
-        let mut wrong = large::hold(repo, &modules, libraries, &took, &alone)?;
+        let alone: Option<&large::Alone> = (times == Times::Now).then_some(&alone);
+        let mut wrong = large::hold(repo, &modules, libraries, &took, alone)?;
         Ok(wrong.is_empty() || tree::report("memory", &mut wrong) == Verdict::Pass)
     }
 
@@ -332,20 +333,46 @@ impl Stock {
         if generate::write_for(repo, libraries)? == Verdict::Fail {
             return Ok(Verdict::Fail);
         }
-        Ok(Verdict::pass_if(self.build(repo, libraries, lake::processes_of_stock())?))
+        Ok(Verdict::pass_if(self.build(repo, libraries, lake::processes_of_stock(), Times::Later)?))
     }
+}
+
+/// When a module that took too long beside others is measured by itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Times {
+    /// Once all are built.
+    Now,
+    /// By whoever asks for that later (`build --times`): a landing has other things to do until everything else is over.
+    Later,
 }
 
 /// `cargo xtask build --stock`: stock Lean builds these libraries, or all of them without one, from their sources, and says which
 /// Lean it is. What it has built before and is up to date stays, unless everything is asked for from nothing.
-pub fn build(repo: &Repo, libraries: &[&str], from_nothing: bool) -> Result<Verdict> {
+pub fn build(repo: &Repo, libraries: &[&str], from_nothing: bool, times: Times) -> Result<Verdict> {
     let stock = Stock::find(repo)?;
     println!("stock Lean: {}", stock.identity);
     let build = repo.path(OUTPUT).join(BUILD);
     if from_nothing && build.exists() {
         std::fs::remove_dir_all(&build).with_context(|| format!("removing {}", build.display()))?;
     }
-    stock.build_generated(repo, libraries)
+    if generate::write_for(repo, libraries)? == Verdict::Fail {
+        return Ok(Verdict::Fail);
+    }
+    Ok(Verdict::pass_if(stock.build(repo, libraries, lake::processes_of_stock(), times)?))
+}
+
+/// Whether some module of these libraries took too long beside others, and nobody has measured it by itself since.
+pub fn has_slow(repo: &Repo, libraries: &[&str]) -> Result<bool> {
+    large::has_slow(repo, &directory(repo), libraries)
+}
+
+/// `cargo xtask build --times`: measure by themselves the modules of these libraries that took too long beside others when stock Lean built them, and nobody has measured since. Nothing is built that stays.
+pub fn measure(repo: &Repo, libraries: &[&str]) -> Result<Verdict> {
+    let stock = Stock::find(repo)?;
+    let build = repo.path(OUTPUT).join(BUILD);
+    let alone = |module: &str| stock.build_alone(repo, &build, module);
+    let mut wrong = large::hold(repo, &directory(repo), libraries, &BTreeMap::new(), Some(&alone))?;
+    Ok(tree::report("times", &mut wrong))
 }
 
 /// Where the modules are that stock Lean builds.
@@ -373,6 +400,7 @@ fn asked(mut modules: Vec<Module>, libraries: &[&str]) -> Vec<Module> {
 /// Have stock Lean build these libraries, or all of them without one, and say what it has built.
 pub fn built(repo: &Repo, libraries: &[&str]) -> Result<Built> {
     let stock = Stock::find(repo)?;
+    // Whoever looks at what is built is no judge of how long that took: `build --stock` says it, or `--times`.
     let modules = modules::after(repo, |repo| stock.build_generated(repo, libraries))?;
     Ok(Built { stock, directory: directory(repo), modules: asked(modules, libraries) })
 }

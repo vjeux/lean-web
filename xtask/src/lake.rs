@@ -1,15 +1,13 @@
 //! Building the Lean side with Lake. The generated Lean is not committed, so every build starts by
 //! writing it (spec 003 FR8).
 
+use anyhow::{Context as _, Result, bail, ensure};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
-
-use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::stock::{self, Stock, Toolchain};
+use crate::stock::{self, Toolchain};
 use crate::{deps, generate, processes};
 
 /// Every Lean library, warnings refused.
@@ -28,28 +26,31 @@ const STRICT: &[&str] = &["--quiet", "--wfail"];
 /// `cargo xtask build [<target>...]`: warnings are refused unless they are asked for.
 pub fn build(repo: &Repo, args: &Args) -> Result<Verdict> {
     let targets: Vec<&str> = args.positional.iter().map(String::as_str).collect();
+    let also: BTreeSet<&str> = args.values("also").iter().map(String::as_str).collect();
+    let is_of_slean = !also.is_empty() || args.flag("no-library");
     if args.flag("stock") {
         ensure!(!args.flag("allow-warnings"), "what judges the theorems takes no warnings");
-        return stock::build(repo, &targets, args.flag("from-nothing"));
-    }
-    ensure!(!args.flag("from-nothing"), "`--from-nothing` is for `--stock`");
-    let also: BTreeSet<&str> = args.values("also").iter().map(String::as_str).collect();
-    if args.flag("both") {
-        ensure!(!args.flag("allow-warnings"), "what judges the theorems takes no warnings");
-        // Without a library, nothing is judged, and only what is asked for by name is built.
-        return match args.flag("no-library") {
-            true => lake(repo, STRICT, &also.into_iter().collect::<Vec<_>>()),
-            false if args.flag("no-stock") => {
-                let targets = with_programs(repo, &targets, &also)?;
-                lake(repo, STRICT, &targets.iter().map(String::as_str).collect::<Vec<_>>())
-            }
-            false => build_both(repo, &targets, &also),
-        };
+        ensure!(!is_of_slean, "`--also` and `--no-library` are for slean's build: what runs is built by it");
+        let times = if args.flag("times-later") { stock::Times::Later } else { stock::Times::Now };
+        return stock::build(repo, &targets, args.flag("from-nothing"), times);
     }
     ensure!(
-        also.is_empty() && !args.flag("no-library") && !args.flag("no-stock"),
-        "`--also`, `--no-library` and `--no-stock` are for `--both`"
+        !args.flag("from-nothing") && !args.flag("times-later"),
+        "`--from-nothing` and `--times-later` are for `--stock`"
     );
+    if args.flag("times") {
+        ensure!(!is_of_slean, "`--times` is about what stock Lean has built");
+        return stock::measure(repo, &targets);
+    }
+    if is_of_slean {
+        ensure!(!args.flag("allow-warnings"), "what a landing builds takes no warnings");
+        // Without a library, only what is asked for by name is built.
+        let targets = match args.flag("no-library") {
+            true => also.iter().map(ToString::to_string).collect(),
+            false => with_programs(repo, &targets, &also)?,
+        };
+        return lake(repo, STRICT, &targets.iter().map(String::as_str).collect::<Vec<_>>());
+    }
     let options: &[&str] = if args.flag("allow-warnings") { &[] } else { &["--wfail"] };
     lake(repo, options, &targets)
 }
@@ -72,28 +73,6 @@ pub fn build_modules(repo: &Repo, modules: &BTreeSet<String>) -> Result<Verdict>
     build_generated(repo, STRICT, &targets, threads())
 }
 
-/// Both Leans build these libraries, or all of them without one, on Lean generated just now. They do it at the same time, with half
-/// of the threads each, where there are enough: a landing waits for both. slean needs less time, and builds the programs too that
-/// the landing runs after that.
-pub fn build_both(repo: &Repo, libraries: &[&str], programs: &BTreeSet<&str>) -> Result<Verdict> {
-    if generate::write(repo)? == Verdict::Fail {
-        return Ok(Verdict::Fail);
-    }
-    let stock = Stock::find(repo)?;
-    let targets = with_programs(repo, libraries, programs)?;
-    let targets: Vec<&str> = targets.iter().map(String::as_str).collect();
-    let slean = |threads| build_generated(repo, STRICT, &targets, threads);
-    let stock = |threads| Ok(Verdict::pass_if(stock.build(repo, libraries, threads)?));
-    let (slean, stock) = both(Shares::of(asked(), processes::free_memory()), slean, stock);
-    let mut good = true;
-    for (whose, (verdict, time)) in [("slean", slean), ("stock Lean", stock)] {
-        let is_built = verdict.with_context(|| format!("the build of {whose}"))? == Verdict::Pass;
-        println!("{whose}: {} in {:.1} s", if is_built { "built" } else { "NOT built" }, time.as_secs_f64());
-        good &= is_built;
-    }
-    Ok(Verdict::pass_if(good))
-}
-
 /// The names for one call of Lake that builds these libraries, or all of them without one, and these programs: a program's modules
 /// are compiled then while other modules are still built.
 fn with_programs(repo: &Repo, libraries: &[&str], programs: &BTreeSet<&str>) -> Result<Vec<String>> {
@@ -104,49 +83,6 @@ fn with_programs(repo: &Repo, libraries: &[&str], programs: &BTreeSet<&str>) -> 
     }
     targets.extend(programs.iter().map(|program| program.to_string()));
     Ok(targets)
-}
-
-/// With fewer threads than this, one build comes after the other: two at once need more memory than there is then.
-const ENOUGH_FOR_BOTH: u64 = 16;
-
-/// How many threads slean's build gets, and how many processes stock Lean's.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Shares {
-    slean: u64,
-    stock: u64,
-    are_at_once: bool,
-}
-
-impl Shares {
-    /// Of so many threads and so much memory, in MiB. Stock Lean's processes get what slean leaves of the memory.
-    fn of(threads: u64, memory: u64) -> Shares {
-        let half = threads / 2;
-        let for_stock = memory.saturating_sub(ALL_OF_SLEAN) / PROCESS;
-        if threads >= ENOUGH_FOR_BOTH && for_stock >= ENOUGH_FOR_BOTH / 2 {
-            return Shares { slean: half, stock: half.min(for_stock), are_at_once: true };
-        }
-        let alone = |megabytes| processes::fitting_in(memory, threads, megabytes);
-        Shares { slean: alone(MODULE), stock: alone(PROCESS), are_at_once: false }
-    }
-}
-
-/// Run two builds with these shares, and say how each ended and how long it took.
-fn both<A: Send, B: Send>(
-    shares: Shares,
-    one: impl FnOnce(u64) -> A + Send,
-    other: impl FnOnce(u64) -> B + Send,
-) -> ((A, Duration), (B, Duration)) {
-    fn timed<T>(threads: u64, build: impl FnOnce(u64) -> T) -> (T, Duration) {
-        let started = Instant::now();
-        (build(threads), started.elapsed())
-    }
-    if !shares.are_at_once {
-        return (timed(shares.slean, one), timed(shares.stock, other));
-    }
-    std::thread::scope(|scope| {
-        let other = scope.spawn(move || timed(shares.stock, other));
-        (timed(shares.slean, one), other.join().expect("no thread panicked"))
-    })
 }
 
 /// These libraries, or for none of them what Lake is asked for to build all that can be made here: nothing, for which it builds everything,
@@ -273,59 +209,12 @@ pub const THREADS: &str = "LEAN_NUM_THREADS";
 /// The memory that one more thread may take, in MiB. All of the workspace took 2.2 GB with one and 3.9 GB with four (Dec 28 2026).
 const MODULE: u64 = 1_536;
 
-/// The memory that slean takes to build everything with 80 threads, in MiB, some more than the 18 GB that were measured, and what a process of stock Lean's is counted
-/// with (Dec 30 2026). With all modules of tests to build, 53 processes took 82 GB at the most and 20 took 45.
-const ALL_OF_SLEAN: u64 = 20_000;
+/// What a process of stock Lean's is counted with (Dec 30 2026). With all modules of tests to build, 53 processes took 82 GB at the most and 20 took 45.
 const PROCESS: u64 = 2_048;
 
 #[cfg(test)]
 mod tests {
-    use std::sync::{Condvar, Mutex};
-
     use super::*;
-
-    /// spec 002 FR10, spec 004 FR10: the two builds of a landing go at the same time where there are threads and memory for both, which they
-    /// share, and one after the other where there are not. However many threads are asked for, stock Lean starts no more processes than there is memory for.
-    #[test]
-    fn both_leans_build_at_once_where_there_is_room() {
-        for (threads, memory, slean, stock, is_at_once) in [
-            (160, 400_000, 80, 80, true),
-            (160, 60_000, 80, 19, true),
-            (16, 60_000, 8, 8, true),
-            (160, 32_000, 20, 15, false),
-            (15, 60_000, 15, 15, false),
-            (1, 1_000, 1, 1, false),
-        ] {
-            let shares = Shares::of(threads, memory);
-            assert_eq!(shares, Shares { slean, stock, are_at_once: is_at_once }, "{threads}, {memory}");
-            // How many have started, how many are going, and whether two were at the same time.
-            let builds = Mutex::new((0, 0, false));
-            let other_is_there = Condvar::new();
-            let build = |threads: u64| {
-                let mut state = builds.lock().unwrap();
-                state.0 += 1;
-                state.1 += 1;
-                state.2 |= state.1 == 2;
-                other_is_there.notify_all();
-                if is_at_once {
-                    // It is not over before the other one has started.
-                    let long = Duration::from_secs(60);
-                    state = other_is_there.wait_timeout_while(state, long, |state| state.0 < 2).unwrap().0;
-                } else {
-                    drop(state);
-                    std::thread::sleep(Duration::from_millis(50));
-                    state = builds.lock().unwrap();
-                }
-                state.1 -= 1;
-                threads
-            };
-            let ((one, first), (other, second)) = both(shares, build, build);
-            assert_eq!((one, other), (slean, stock), "{threads}");
-            assert_eq!(builds.into_inner().unwrap(), (2, 0, is_at_once), "{threads}");
-            // Each says how long it took itself.
-            assert!(is_at_once || first.min(second) >= Duration::from_millis(50), "{first:?}, {second:?}");
-        }
-    }
 
     /// spec 004 FR10: with programs, a build of everything names each library of the lakefile, and one of some names only those.
     #[test]

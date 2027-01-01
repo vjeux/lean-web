@@ -21,7 +21,7 @@ use crate::suites::{self, Settings};
 use crate::tree::{self, Tree};
 use crate::{
     commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
-    public_check, readmes, spec_check, specs, stops, units_first,
+    public_check, readmes, replay, spec_check, specs, stock, stops, units_first,
 };
 
 /// What is different between the checks of a landing and those before a hand-off.
@@ -195,6 +195,13 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
     let jobs = Jobs { repo, programs, plan: &plan, tree: &tree, own: &own, base, set, has_room, what };
     let jobs = jobs.all(&changed)?;
     steps.at_once(jobs, all, &repo.path(LOGS))?;
+    // Only now has the machine nothing else to do, so that what a module takes by itself can be seen. That happens when one took too long beside others, which is rare.
+    if steps.has_passed(BY_STOCK) && stock::has_slow(repo, &plan.libraries())? {
+        steps.step("lean: slow modules by themselves", || stock::measure(repo, &plan.libraries()));
+    }
+    if steps.has_passed(REPLAY) && replay::has_slow(repo) {
+        steps.step("lean: replay of slow modules by themselves", || replay::measure(repo));
+    }
     if !left.is_empty() {
         let left: Vec<&str> = left.iter().map(|suite| suite.name.as_str()).collect();
         println!("left to the cycle, which the change reaches too: {}", left.join(", "));
@@ -262,9 +269,10 @@ fn ready(repo: &Repo) -> Result<Verdict> {
         std::fs::create_dir_all(counts.parent().context("a file is in a directory")?)?;
         let counts = counts.to_str().context("a path in UTF-8")?.to_string();
         let all = Share { processors: processors::all(), megabytes: processes::free_memory() };
-        let builds = Memory::Fills(takes::MOST_OF_BUILDS);
+        let (third, of_stock) = (processors::all() / 3, Memory::Fills(takes::MOST_OF_STOCK));
         let jobs = vec![
-            Job::new(BUILDS, command(&["build", "--both"])?, &[], processors::all() * 2 / 3, builds),
+            Job::new(BUILDS, command(&["build"])?, &[], third, Memory::Takes(takes::BUILD)),
+            Job::new(BY_STOCK, command(&["build", "--stock"])?, &[], third, of_stock),
             Job::new(
                 COUNTS,
                 command(&["coverage", "--counts", &counts])?,
@@ -285,7 +293,13 @@ const LOGS: &str = "target/landing/logs";
 const OF_CLIPPY: &str = "target/clippy";
 
 /// The step that others wait for: what they run and look at is built in it.
-const BUILDS: &str = "lean: both Leans build";
+const BUILDS: &str = "lean: slean builds";
+
+/// The step that makes what the theorems are judged by.
+const BY_STOCK: &str = "lean: stock Lean builds";
+
+/// The step in which stock Lean's kernel looks at that once more.
+const REPLAY: &str = "lean: replay";
 
 /// The step that counts the units of the texts, here and at the base.
 const COUNTS: &str = "coverage --check";
@@ -323,8 +337,10 @@ mod takes {
     pub const SUITE: u64 = 3_000;
     /// The texts of all tests, and what all modules say.
     pub const KNOWLEDGE: u64 = 4_000;
-    /// Both builds together: with more than this they are not quicker.
-    pub const MOST_OF_BUILDS: u64 = 130_000;
+    /// slean's build of everything with a third of 174 processors, some more than was measured with 80 threads (Dec 30 2026).
+    pub const BUILD: u64 = 27_000;
+    /// Stock Lean's: with more than this it is not quicker.
+    pub const MOST_OF_STOCK: u64 = 100_000;
     /// `replay` of everything, all modules of which take 405 GB one after the other (Jan 1 2027): with 140 GB in all it takes 107 s and with 70 it takes 116, and everything else waits for what it keeps.
     pub const MOST_OF_REPLAY: u64 = 75_000;
 }
@@ -368,16 +384,17 @@ impl Jobs<'_> {
             // slean's build is what runs, and stock Lean's what the theorems are judged by (spec 005 FR11). When no module is another one, only
             // what is asked for by name is built.
             let also: Vec<&str> = also.iter().flat_map(|target| ["--also", target.as_str()]).collect();
-            let none = match (plan.has_lean(), is_landing) {
-                (false, _) => &["--no-library"][..],
-                (true, true) => &[],
-                (true, false) => &["--no-stock"],
-            };
-            let build = self.xtask(&[&["build", "--both"], none, &also[..], &libraries[..]].concat())?;
-            // Each of the two gets half. Stock Lean, with a process for each module, takes 189 s with a thread for each of 174 processors, 139 s
+            let none = if plan.has_lean() { &[][..] } else { &["--no-library"] };
+            let build = self.xtask(&[&["build"], none, &also[..], &libraries[..]].concat())?;
+            // Each of the two gets a third. Stock Lean, with a process for each module, takes 189 s with a thread for each of 174 processors, 139 s
             // with 87, and 144 s with 58.
-            let memory = Memory::Fills(takes::MOST_OF_BUILDS);
-            jobs.push(of_memory(BUILDS, build, &[], processors::all() * 2 / 3, memory));
+            jobs.push(job(BUILDS, build, &[], processors::all() / 3, takes::BUILD));
+        }
+        if plan.has_lean() && is_landing {
+            // Nothing else has to wait for it but what it is judged by: in most landings slean is done in a third of the time.
+            let build = self.xtask(&[&["build", "--stock", "--times-later"], &libraries[..]].concat())?;
+            let memory = Memory::Fills(takes::MOST_OF_STOCK);
+            jobs.push(of_memory(BY_STOCK, build, &[], processors::all() / 3, memory));
         }
         let is_counted = has(Check::Coverage);
         if is_counted {
@@ -426,9 +443,10 @@ impl Jobs<'_> {
         }
         jobs.push(job("deps --external", self.xtask(&["deps", "--external"])?, &[], 1, takes::LITTLE));
         if plan.has_lean() {
-            let of_slean = if is_landing { &[][..] } else { &["--no-stock"] };
+            let (of_slean, build) =
+                if is_landing { (&[][..], BY_STOCK) } else { (&["--no-stock"][..], BUILDS) };
             let axioms = self.xtask(&[&["axioms", "--summary"], of_slean, &libraries[..]].concat())?;
-            jobs.push(job("lean: axioms", axioms, &[BUILDS], 2, takes::ENGINES));
+            jobs.push(job("lean: axioms", axioms, &[build], 8, takes::ENGINES));
         }
         if plan.has_lean() && is_landing {
             let mut replay = self.xtask(&["replay"])?;
@@ -439,15 +457,15 @@ impl Jobs<'_> {
             } else {
                 // The last modules of a build take minutes in which most processors have nothing to do: where there is room, the others are replayed then.
                 if has_room {
-                    replay.arg("--while").arg(steps::word(&repo.path(LOGS), BUILDS));
+                    replay.arg("--while").arg(steps::word(&repo.path(LOGS), BY_STOCK));
                 }
                 if plan.lean != Modules::All || plan.has_apart() {
                     replay.args(reached);
                 }
                 let memory = Memory::Fills(takes::MOST_OF_REPLAY);
-                let after = if has_room { &[][..] } else { &[BUILDS] };
-                let replay = of_memory("lean: replay", replay, after, 64, memory);
-                jobs.push(if has_room { replay.beside(BUILDS) } else { replay });
+                let after = if has_room { &[][..] } else { &[BY_STOCK] };
+                let replay = of_memory(REPLAY, replay, after, 64, memory);
+                jobs.push(if has_room { replay.beside(BY_STOCK) } else { replay });
             }
         }
         if !examples.is_empty() {
@@ -1015,9 +1033,13 @@ mod tests {
                     "{words:?}"
                 );
             }
-            let needs = ["axioms", "callers", "replay", "readmes", "profiles", "conformance"]
-                .contains(&words[0].as_str());
-            assert_eq!(after == &[BUILDS], needs, "{name}");
+            // What stock Lean has built is for what judges, and nothing else waits for it.
+            let needs = match words[0].as_str() {
+                "axioms" | "replay" => &[BY_STOCK][..],
+                "callers" | "readmes" | "profiles" | "conformance" => &[BUILDS],
+                _ => &[],
+            };
+            assert_eq!(after, needs, "{name}");
         }
         let has = |name: &str| all.iter().any(|(own, ..)| own == name);
         assert!(
@@ -1054,7 +1076,7 @@ mod tests {
                 own[0].name.as_str()
             ]
         );
-        assert_eq!(none[0].1, ["build", "--both", "--no-library", "--also", own[0].runner()]);
+        assert_eq!(none[0].1, ["build", "--no-library", "--also", own[0].runner()]);
         // Of a library, the modules that the change reaches are replayed, and the others not; and when it reaches none that is there, as when a
         // module is gone, none is.
         let replayed = |module: &str| {
@@ -1062,7 +1084,7 @@ mod tests {
             let steps = of(&plan, &[], &Differences::default());
             steps.into_iter().find(|(name, ..)| name == "lean: replay").map(|(_, words, _)| words)
         };
-        let word = steps::word(&repo.path(LOGS), BUILDS).to_str().unwrap().to_string();
+        let word = steps::word(&repo.path(LOGS), BY_STOCK).to_str().unwrap().to_string();
         assert_eq!(replayed("Protocol.Json").unwrap(), ["replay", "--while", word.as_str(), "Protocol.Json"]);
         assert_eq!(replayed("Protocol.Gone"), None);
         // Beside the builds where there is room for both, and behind them where one step comes after the other.
@@ -1071,7 +1093,7 @@ mod tests {
             let replay = steps.iter().find(|job| job.name == "lean: replay").unwrap();
             assert_eq!(
                 (replay.beside, &replay.after[..]),
-                if has_room { (Some(BUILDS), &[][..]) } else { (None, &[BUILDS][..]) }
+                if has_room { (Some(BY_STOCK), &[][..]) } else { (None, &[BY_STOCK][..]) }
             );
             assert_eq!(words(&replay.command).contains(&word), has_room);
         }
@@ -1107,18 +1129,20 @@ mod tests {
             let names = |steps: &[(String, Vec<String>)]| {
                 steps.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>()
             };
-            let without_replay: Vec<String> =
-                names(&landing).into_iter().filter(|name| name != "lean: replay").collect();
-            assert_eq!(names(&hand_off), without_replay);
-            assert!(without_replay.len() + 1 == landing.len());
+            let of_stock = [BY_STOCK, REPLAY];
+            let others: Vec<String> =
+                names(&landing).into_iter().filter(|name| !of_stock.contains(&name.as_str())).collect();
+            assert_eq!(names(&hand_off), others);
+            assert!(others.len() + 2 == landing.len());
             // Nothing here waits for stock Lean, and what of them differs says so.
             for ((name, here), there) in hand_off
                 .iter()
-                .zip(landing.iter().filter(|(name, _)| name != "lean: replay").map(|(_, words)| words))
+                .zip(landing.iter().filter(|(name, _)| !of_stock.contains(&name.as_str())))
+                .map(|(here, (_, there))| (here, there))
             {
                 let more: Vec<&String> = here.iter().filter(|word| !there.contains(word)).collect();
                 let expected = match name.as_str() {
-                    BUILDS | "lean: axioms" => vec!["--no-stock"],
+                    "lean: axioms" => vec!["--no-stock"],
                     "test-knowledge" => vec!["--here"],
                     _ => vec![],
                 };

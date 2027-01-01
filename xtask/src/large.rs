@@ -17,6 +17,7 @@ use std::time::UNIX_EPOCH;
 use anyhow::{Context as _, Result};
 use serde::{Deserialize, Serialize};
 
+use crate::fetch;
 use crate::processes::Size;
 use crate::repo::{self, Repo};
 use crate::tree::{Finding, Tree};
@@ -57,7 +58,7 @@ impl List {
 }
 
 /// What a module took, and when what came of it was written: with another time it was built again.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Took {
     megabytes: u64,
     #[serde(default)]
@@ -66,10 +67,29 @@ struct Took {
     /// Whether its time is what it took by itself.
     #[serde(default)]
     is_alone: bool,
+    /// Of what its time by itself was measured.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    measured: Option<Measured>,
+}
+
+/// The module as it was when somebody measured it by itself.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Measured {
+    /// A number of its source.
+    source: String,
+    /// What it had taken beside others just before, in milliseconds.
+    beside: u64,
+}
+
+impl Measured {
+    /// Whether one with this source that took so long beside others now can be as quick by itself as it was then. Something below it can have become slower, which shows beside others too.
+    fn is_as_before(&self, source: &str, beside: u64) -> bool {
+        self.source == source && beside <= self.beside + self.beside / 4
+    }
 }
 
 impl Took {
-    fn size(self) -> Size {
+    fn size(&self) -> Size {
         Size { megabytes: self.megabytes, milliseconds: self.milliseconds }
     }
 }
@@ -102,40 +122,45 @@ fn alone(sizes: &mut BTreeMap<String, Size>, beside: usize, by_itself: &Alone) -
 }
 
 /// Hold what a build has made in this directory of modules to the limit: `took` is what was seen of those that were built now. What is wrong with others that were built before is said again, once they were
-/// measured by themselves too: what an earlier check saw of them can be what they took beside others.
+/// measured by themselves too: what an earlier check saw of them can be what they took beside others. Without `by_itself` nobody measures them now, and nothing is said of the time of those: what they took beside others stays in
+/// the record until somebody does. What one with the same source took by itself before counts for it then, for nearly every landing builds some module again that takes long and is as it was; whoever measures, the cycle among them, does
+/// that again.
 pub fn hold(
     repo: &Repo,
     modules: &Path,
     libraries: &[&str],
     took: &BTreeMap<String, Size>,
-    by_itself: &Alone,
+    by_itself: Option<&Alone>,
 ) -> Result<Vec<Finding>> {
     let record = repo.path(RECORD);
-    let before = std::fs::read_to_string(&record).unwrap_or_default();
-    let before: BTreeMap<String, Took> = serde_json::from_str(&before).unwrap_or_default();
-    let written = |module: &str| -> Option<u128> {
-        let path = modules.join(module.replace('.', "/")).with_extension("olean");
-        let time = std::fs::metadata(path).ok()?.modified().ok()?;
-        Some(time.duration_since(UNIX_EPOCH).ok()?.as_nanos())
-    };
-    let mut now = BTreeMap::new();
-    for (module, took) in before {
-        if written(&module) == Some(took.written) {
-            now.insert(module, took);
-        }
-    }
+    let written = |module: &str| written(modules, module);
+    // Another commit can have left what is of a library that this build did not ask for, and what has no source any more.
+    let sources: BTreeMap<String, String> =
+        crate::modules::load(repo)?.into_iter().map(|module| (module.name, module.text)).collect();
+    let source = |module: &str| sources.get(module).map(|text| fetch::sha256(text.as_bytes()));
+    let before = recorded(repo);
+    let mut now = kept(repo, modules);
     for (module, size) in took.iter().filter(|(_, size)| is_kept(size)) {
         if let Some(written) = written(module) {
             let Size { megabytes, milliseconds } = *size;
-            now.insert(module.clone(), Took { megabytes, milliseconds, written, is_alone: false });
+            let mut own = Took { megabytes, milliseconds, written, is_alone: false, measured: None };
+            let known = before.get(module).filter(|_| by_itself.is_none() && is_slow(size));
+            if let Some((known, measured)) = known.and_then(|known| Some((known, known.measured.as_ref()?)))
+                && source(module).is_some_and(|source| measured.is_as_before(&source, milliseconds))
+            {
+                own = Took {
+                    milliseconds: known.milliseconds,
+                    is_alone: true,
+                    measured: known.measured.clone(),
+                    ..own
+                };
+            }
+            now.insert(module.clone(), own);
         }
     }
-    // Another commit can have left what is of a library that this build did not ask for, and what has no source any more.
-    let sources: BTreeSet<String> =
-        crate::modules::load(repo)?.into_iter().map(|module| module.name).collect();
     let is_own = |module: &str| {
         let is_asked = libraries.is_empty() || libraries.iter().any(|library| is_of(module, library));
-        is_asked && sources.contains(module)
+        is_asked && sources.contains_key(module)
     };
     // One that was measured by itself already is as slow as it was then.
     let mut slow: BTreeMap<String, Size> = now
@@ -144,9 +169,22 @@ pub fn hold(
         .map(|(module, own)| (module.clone(), own.size()))
         .collect();
     slow.retain(|_, size| is_slow(size));
-    alone(&mut slow, took.len().saturating_sub(1), by_itself)?;
-    for (module, size) in slow {
-        now.entry(module).and_modify(|own| (own.milliseconds, own.is_alone) = (size.milliseconds, true));
+    if let Some(by_itself) = by_itself {
+        alone(&mut slow, took.len().saturating_sub(1), by_itself)?;
+        for (module, size) in std::mem::take(&mut slow) {
+            let source = source(&module);
+            now.entry(module).and_modify(|own| {
+                own.measured = source.map(|source| Measured { source, beside: own.milliseconds });
+                (own.milliseconds, own.is_alone) = (size.milliseconds, true);
+            });
+        }
+    }
+    for (module, size) in &slow {
+        println!(
+            "{module} took {} s of a processor beside {} others, which says nothing: `cargo xtask build --times` measures it by itself",
+            size.milliseconds / 1_000,
+            took.len().saturating_sub(1)
+        );
     }
     if let Some(directory) = record.parent().filter(|_| !now.is_empty()) {
         std::fs::create_dir_all(directory).with_context(|| format!("creating {}", directory.display()))?;
@@ -154,16 +192,64 @@ pub fn hold(
             .with_context(|| format!("writing {}", record.display()))?;
     }
     let kept = now.iter().filter(|(module, _)| is_own(module));
-    let kept = kept.map(|(module, took)| (module.as_str(), took.size()));
+    let of = |module: &str, size: Size| match slow.contains_key(module) {
+        true => Size { milliseconds: 0, ..size },
+        false => size,
+    };
+    let kept = kept.map(|(module, took)| (module.as_str(), of(module, took.size())));
     let small = took.iter().filter(|(module, size)| !is_kept(size) && written(module).is_some());
     let small = small.map(|(module, size)| (module.as_str(), *size));
     let sizes: Vec<(&str, Size)> = kept.chain(small).collect();
     Ok(judge(&List::of(&Tree::load(repo)?)?, &sizes))
 }
 
+fn recorded(repo: &Repo) -> BTreeMap<String, Took> {
+    let text = std::fs::read_to_string(repo.path(RECORD)).unwrap_or_default();
+    serde_json::from_str(&text).unwrap_or_default()
+}
+
+/// What the record has of the modules that are as they were built then.
+fn kept(repo: &Repo, modules: &Path) -> BTreeMap<String, Took> {
+    let mut all = recorded(repo);
+    all.retain(|module, took| written(modules, module) == Some(took.written));
+    all
+}
+
+/// When what came of a module was written.
+fn written(modules: &Path, module: &str) -> Option<u128> {
+    let path = modules.join(module.replace('.', "/")).with_extension("olean");
+    let time = std::fs::metadata(path).ok()?.modified().ok()?;
+    Some(time.duration_since(UNIX_EPOCH).ok()?.as_nanos())
+}
+
+/// Whether the record has one of these libraries that took too long beside others, and that nobody has measured by itself since.
+pub fn has_slow(repo: &Repo, modules: &Path, libraries: &[&str]) -> Result<bool> {
+    let sources: BTreeSet<String> =
+        crate::modules::load(repo)?.into_iter().map(|module| module.name).collect();
+    let is_asked =
+        |module: &str| libraries.is_empty() || libraries.iter().any(|library| is_of(module, library));
+    Ok(kept(repo, modules).iter().any(|(module, took)| {
+        !took.is_alone && is_slow(&took.size()) && is_asked(module) && sources.contains(module)
+    }))
+}
+
 /// Whether a module is one of a library, or of what a build is told beside those: `Pdf`, or `Pdf.Text`.
 fn is_of(module: &str, library: &str) -> bool {
     module.strip_prefix(library).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+}
+
+/// Take out those that took too long, each with what it took; what it took of memory stays, for nobody shares that.
+pub fn take_slow(sizes: &mut BTreeMap<String, Size>) -> BTreeMap<String, Size> {
+    let slow: BTreeMap<String, Size> = sizes
+        .iter()
+        .filter(|(_, size)| is_slow(size))
+        .map(|(module, size)| (module.clone(), *size))
+        .collect();
+    sizes
+        .iter_mut()
+        .filter(|(module, _)| slow.contains_key(*module))
+        .for_each(|(_, size)| size.milliseconds = 0);
+    slow
 }
 
 /// The modules that stock Lean's kernel took more memory or more time for than one may take, and that the list does not have: what `replay` finds. One that took too long beside others is replayed once more by
@@ -347,8 +433,12 @@ mod tests {
         // What it took of memory is what it took beside others: nobody shares that.
         assert_eq!(both["A.B"], size(100, 60_000));
         assert!(super::above(repo, &mut of([1_000, 119_000]), &by_itself).unwrap().is_empty());
+        // Whoever leaves them to somebody else keeps what they took, and goes on with the others.
+        let mut sizes = of([150_000, 119_000]);
+        assert_eq!(take_slow(&mut sizes), [("A.B".to_string(), size(100, 150_000))].into());
+        assert_eq!((sizes["A.B"], sizes["A.C"]), (size(100, 0), size(100, 119_000)));
         let hold = |took: &BTreeMap<String, Size>| {
-            super::hold(repo, &built, &[], took, &by_itself)
+            super::hold(repo, &built, &[], took, Some(&by_itself))
                 .unwrap()
                 .iter()
                 .map(|own| own.path.clone())
@@ -367,8 +457,72 @@ mod tests {
         );
         // Nobody can say how long one takes that does not build.
         let fails = |_: &str| anyhow::bail!("it does not build");
-        let why = super::hold(repo, &built, &[], &of([150_000, 1]), &fails).unwrap_err();
+        let why = super::hold(repo, &built, &[], &of([150_000, 1]), Some(&fails)).unwrap_err();
         assert_eq!(format!("{why:#}"), "measuring A.B by itself: it does not build");
+        // A build that leaves it to somebody else says nothing of their time, but of their memory as ever; and whoever measures them later finds them in the record.
+        std::fs::remove_file(&record).unwrap();
+        let later = |took: &BTreeMap<String, Size>| super::hold(repo, &built, &[], took, None).unwrap();
+        assert!(!has_slow(repo, &built, &[]).unwrap());
+        assert_eq!((later(&of([150_000, 130_000])).len(), asked.take().len()), (0, 0));
+        assert!(has_slow(repo, &built, &[]).unwrap() && has_slow(repo, &built, &["A"]).unwrap());
+        assert!(!has_slow(repo, &built, &["B"]).unwrap());
+        assert_eq!(later(&BTreeMap::new()).len(), 0);
+        let too_large = [("A.B".to_string(), size(MOST + 1, 150_000))].into();
+        let found = later(&too_large);
+        assert!(found.len() == 1 && found[0].message.contains("nobody can build its library"), "{found:?}");
+        assert_eq!(later(&of([150_000, 130_000])).len(), 0);
+        assert_eq!(
+            (hold(&BTreeMap::new()), asked.take()),
+            (vec!["A.C".to_string()], vec!["A.B".to_string(), "A.C".to_string()])
+        );
+        assert_eq!((later(&BTreeMap::new()).len(), asked.take().len()), (1, 0));
+        assert!(!has_slow(repo, &built, &[]).unwrap());
+    }
+
+    /// spec 003 FR17, spec 004 FR10: in a landing, one that takes long and has the same source as when it was measured by itself is as quick as it was then, unless it takes more than a quarter longer beside others than then. Whoever
+    /// measures does it again.
+    #[test]
+    fn what_a_module_took_by_itself_stands_as_long_as_its_source() {
+        let scratch = Scratch::new("as-before");
+        let repo = &scratch.0;
+        scratch.commit(&[(".gitignore", Some("target/")), ("lean/A/B.lean", Some("def a := 1"))], "One");
+        let built = repo.path("target/built");
+        std::fs::create_dir_all(built.join("A")).unwrap();
+        let path = built.join("A/B.olean");
+        let count = std::cell::Cell::new(0);
+        let by_itself = |_: &str| {
+            count.set(count.get() + 1);
+            Ok(size(100, 90_000))
+        };
+        // Each build writes it at another time.
+        let build = |at: u64, milliseconds: u64, by_itself: Option<&Alone>| {
+            std::fs::write(&path, "built").unwrap();
+            let time = UNIX_EPOCH + std::time::Duration::from_secs(at);
+            std::fs::File::options().write(true).open(&path).unwrap().set_modified(time).unwrap();
+            let took = [("A.B".to_string(), size(100, milliseconds))].into();
+            assert!(super::hold(repo, &built, &[], &took, by_itself).unwrap().is_empty());
+            has_slow(repo, &built, &[]).unwrap()
+        };
+        let measure = || {
+            assert!(super::hold(repo, &built, &[], &BTreeMap::new(), Some(&by_itself)).unwrap().is_empty())
+        };
+        // Nobody knows it yet; then somebody measures it.
+        assert!(build(1, 200_000, None));
+        measure();
+        assert_eq!((has_slow(repo, &built, &[]).unwrap(), count.get()), (false, 1));
+        assert!(!build(2, 240_000, None) && !build(3, 250_000, None));
+        // Much longer beside others than when it was measured.
+        assert!(build(4, 251_000, None));
+        measure();
+        // Another source.
+        std::fs::write(repo.path("lean/A/B.lean"), "def a := 2").unwrap();
+        assert!(build(5, 200_000, None));
+        measure();
+        assert!(!build(6, 200_000, None));
+        assert_eq!(count.get(), 3);
+        // A build that measures at once does so again.
+        assert!(!build(7, 200_000, Some(&by_itself)));
+        assert_eq!(count.get(), 4);
     }
 
     /// Nobody asks for a module by itself here.
@@ -394,7 +548,7 @@ mod tests {
         };
         let hold = |took: &[(&str, u64)]| {
             let took = took.iter().map(|(module, own)| (module.to_string(), size(*own, 1_000))).collect();
-            super::hold(repo, &built, &[], &took, &nobody).unwrap().len()
+            super::hold(repo, &built, &[], &took, Some(&nobody)).unwrap().len()
         };
         build("A.B", 1);
         build("A.C", 1);
@@ -410,7 +564,7 @@ mod tests {
         build("A.C", 4);
         let long = [("A.C".to_string(), size(90, 200_000))].into();
         let as_slow = |_: &str| Ok(size(90, 200_000));
-        assert_eq!(super::hold(repo, &built, &[], &long, &as_slow).unwrap().len(), 1);
+        assert_eq!(super::hold(repo, &built, &[], &long, Some(&as_slow)).unwrap().len(), 1);
         assert_eq!(hold(&[]), 1);
     }
 
@@ -429,7 +583,7 @@ mod tests {
             .map(|(module, own)| (module.to_string(), size(own, 1)))
             .into();
         let of = |libraries: &[&str]| -> Vec<String> {
-            super::hold(repo, &built, libraries, &took, &nobody)
+            super::hold(repo, &built, libraries, &took, Some(&nobody))
                 .unwrap()
                 .iter()
                 .map(|found| found.path.clone())
@@ -440,7 +594,7 @@ mod tests {
         assert_eq!(of(&["B", "Ab"]), Vec::<String>::new());
         // Nor is one measured by itself that nobody asked for: it can be one that does not build here.
         let slow = [("A.B".to_string(), size(5, 900_000)), ("A.Gone".to_string(), size(5, 900_000))].into();
-        assert!(super::hold(repo, &built, &["B"], &slow, &nobody).unwrap().is_empty());
-        assert!(super::hold(repo, &built, &["A"], &slow, &nobody).is_err());
+        assert!(super::hold(repo, &built, &["B"], &slow, Some(&nobody)).unwrap().is_empty());
+        assert!(super::hold(repo, &built, &["A"], &slow, Some(&nobody)).is_err());
     }
 }

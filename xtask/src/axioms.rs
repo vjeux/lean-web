@@ -15,6 +15,7 @@ use crate::repo::Repo;
 use crate::stock::{self, Built, Stock};
 use crate::tree::{self, Finding};
 use crate::{deps, lean, processes};
+use processors::in_parallel;
 
 /// The list of accepted overrides (spec 005 FR5).
 const OVERRIDES: &str = "docs/compiled-overrides.md";
@@ -80,17 +81,21 @@ pub fn facts(
 ) -> Result<(Vec<Fact>, Vec<String>)> {
     let overrides = std::fs::read_to_string(repo.path(OVERRIDES)).unwrap_or_default();
     let program = stock.compiled(repo, PROGRAM)?;
-    let mut facts = Vec::new();
-    let mut sizes = Vec::new();
-    for group in groups(modules) {
+    // All modules without a `main` take as long as the 29 programs together that are looked at one by one (Jan 1 2027).
+    let of_group = |group: &Vec<&Module>| -> Result<(Vec<Fact>, String)> {
         let names: Vec<&str> = group.iter().map(|module| module.name.as_str()).collect();
         let name = if names.len() == 1 { names[0].to_string() } else { format!("{} modules", names.len()) };
         let mut command = stock.command(repo, &program, built);
-        let (found, largest) = processes::watch(|| facts_of(command.args(listed(&overrides)), &names));
-        facts.extend(found.with_context(|| format!("looking at {name}"))?);
-        sizes.extend(largest.map(|largest| format!("{} MB for {name}", largest.megabytes)));
+        let found = facts_of(command.args(listed(&overrides)), &names);
+        Ok((found.with_context(|| format!("looking at {name}"))?, name))
+    };
+    let groups = groups(modules);
+    let (found, largest) = processes::watch(|| in_parallel(&groups, of_group));
+    let mut facts = Vec::new();
+    for found in found {
+        facts.extend(found?.0);
     }
-    Ok((facts, sizes))
+    Ok((facts, largest.map(|largest| format!("{} MB at the most", largest.megabytes)).into_iter().collect()))
 }
 
 /// The Lean program.

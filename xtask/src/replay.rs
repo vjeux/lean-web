@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::SystemTime;
 
-use anyhow::{Result, bail, ensure};
+use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::cli::{Args, Verdict};
 use crate::modules::{self, Module};
@@ -43,6 +43,7 @@ pub fn replay(repo: &Repo, args: &Args) -> Result<Verdict> {
         return text::check(repo, &built, &modules, !named.is_empty());
     }
     let refused = match args.value("while") {
+        _ if args.flag("times") => times(repo)?,
         Some(word) => beside(repo, named, &repo.path(word))?,
         None => check(repo, named, args.flag("if-present"))?,
     };
@@ -81,13 +82,39 @@ fn beside(repo: &Repo, named: &[String], word: &Path) -> Result<Vec<String>> {
     let mut builds = Builds { kernel, ..begun };
     let done = processes::as_they_come(&mut builds, &repo.path(LOGS))?;
     let (all, done) = (done.len(), last_of_each(done));
-    let command = |module: &str| of_the_kernel(repo, &stock, &directory, module, false);
     println!(
         "replay: {} modules beside their build, {} of them once more after it",
         builds.beside,
         all - done.len()
     );
-    tell(repo, asked.len(), done, &command)
+    // Whoever has started this has other things to do until everything else is over, and asks for the slow ones then (`times`).
+    tell(repo, asked.len(), done, None)
+}
+
+/// The modules that took too long beside a build and everything else, each with what it took, for whoever measures them by themselves later.
+const SLOW: &str = "target/replay/slow.json";
+
+/// Whether there are some. What an earlier landing has kept is gone: each writes its own.
+pub fn has_slow(repo: &Repo) -> bool {
+    std::fs::read_to_string(repo.path(SLOW)).is_ok_and(|text| text.trim() != "{}")
+}
+
+/// The same as a step of a landing.
+pub fn measure(repo: &Repo) -> Result<Verdict> {
+    Ok(Verdict::pass_if(times(repo)?.is_empty()))
+}
+
+/// `cargo xtask replay --times`: replay those by themselves once more, and refuse the ones that take too long then.
+fn times(repo: &Repo) -> Result<Vec<String>> {
+    let Ok(text) = std::fs::read_to_string(repo.path(SLOW)) else { return Ok(Vec::new()) };
+    let mut slow: BTreeMap<String, Size> =
+        serde_json::from_str(&text).with_context(|| format!("reading {SLOW}"))?;
+    let (stock, directory) = (Stock::find(repo)?, stock::directory(repo));
+    let command = |module: &str| of_the_kernel(repo, &stock, &directory, module, false);
+    let by_itself = |module: &str| processes::one(module, command(module), &repo.path(LOGS));
+    let mut large = large::above(repo, &mut slow, &by_itself)?;
+    tree::report("replay", &mut large);
+    Ok(large.into_iter().map(|finding| finding.path).collect())
 }
 
 /// A file as it is now: it was written again when this is another one.
@@ -295,15 +322,15 @@ pub fn again(repo: &Repo, built: &Built, modules: Vec<String>) -> Result<Vec<Str
     let count = modules.len();
     let done = look_again(repo, &built.stock, &built.directory, modules, &repo.path(LOGS))?;
     let command = |module: &str| of_the_kernel(repo, &built.stock, &built.directory, module, false);
-    tell(repo, count, done, &command)
+    tell(repo, count, done, Some(&command))
 }
 
-/// Say how it went with so many modules; those that were refused, or that nobody has replayed. `command` replays one of them.
+/// Say how it went with so many modules; those that were refused, or that nobody has replayed. `command` replays one of them; without it nobody measures the slow ones now, and they are kept for `times`.
 fn tell(
     repo: &Repo,
     count: usize,
     done: Vec<Ended>,
-    command: &dyn Fn(&str) -> Command,
+    command: Option<&dyn Fn(&str) -> Command>,
 ) -> Result<Vec<String>> {
     ensure!(done.len() == count, "{} of {count} modules were replayed", done.len());
     let refused = refused(&done);
@@ -319,8 +346,23 @@ fn tell(
     }
     let mut sizes: BTreeMap<String, Size> =
         done.iter().filter_map(|end| Some((end.job.clone(), end.size?))).collect();
-    let by_itself = |module: &str| processes::one(module, command(module), &repo.path(LOGS));
-    let mut large = large::above(repo, &mut sizes, &by_itself)?;
+    let mut large = match command {
+        Some(command) => {
+            let by_itself = |module: &str| processes::one(module, command(module), &repo.path(LOGS));
+            large::above(repo, &mut sizes, &by_itself)?
+        }
+        None => {
+            let slow: BTreeMap<String, Size> = large::take_slow(&mut sizes);
+            slow.keys().for_each(|module| {
+                println!(
+                    "  {module} took too long beside others, which says nothing: `--times` has it by itself"
+                )
+            });
+            std::fs::write(repo.path(SLOW), serde_json::to_string(&slow)?)
+                .with_context(|| format!("writing {SLOW}"))?;
+            large::above(repo, &mut sizes, &|module: &str| bail!("{module} was fast enough"))?
+        }
+    };
     if !large.is_empty() {
         tree::report("replay", &mut large);
     }
