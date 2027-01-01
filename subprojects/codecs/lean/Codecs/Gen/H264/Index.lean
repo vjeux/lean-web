@@ -76,6 +76,7 @@ def functions : List Function := [
 
 /-- What the words describe: processes, and functions. -/
 def processes : List Function := [
+  NextMbAddress,
   rbsp,
   bits_for,
   Clip3,
@@ -129,7 +130,6 @@ def processes : List Function := [
   end_picture,
   IsTopField,
   PicOrderCnt,
-  NextMbAddress,
   IsEntry,
   is_placed,
   KeyOf,
@@ -262,6 +262,14 @@ def processes : List Function := [
   process_8_2_1_2,
   process_8_2_1_3,
   process_8_2_2,
+  process_8_2_2_1,
+  process_8_2_2_2,
+  process_8_2_2_3,
+  process_8_2_2_4,
+  process_8_2_2_5,
+  process_8_2_2_6,
+  process_8_2_2_7,
+  process_8_2_2_8,
   process_8_2_3,
   process_8_2_4,
   process_8_2_4_1,

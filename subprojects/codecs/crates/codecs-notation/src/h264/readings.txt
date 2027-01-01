@@ -456,11 +456,6 @@ defines 7.4.5 79
     return BitDepth_C
   }
 
-# The next macroblock (8.2.2). Several groups of slices are not here yet, and stop where a slice begins.
-defines 8.2.2 22
-  NextMbAddress( n ) {
-    return n + 1
-  }
 
 # Codes that stand in tables: each node of a tree has where it goes on for each bit, and a number below 0 is an end.
 defines 9.2.1 5
@@ -2585,3 +2580,43 @@ means 8.4.3 55
 means 8.4.3 57
   if ( predFlagL[ 1 ] )
     o_C[ 1 ][ C ] = chroma_offset_l[ 1 ][ refIdxLWP[ 1 ] ][ iCbCr ] * ( 1 << ( BitDepth_C - 8 ) )
+
+# Which group of slices a macroblock is in (8.2.2). It is worked out where a slice begins, for all macroblocks of a picture, and what follows one in its slice is the next one of its group.
+everywhere mapUnitToSliceGroupMap sizeOfUpperLeftGroup
+first 8.2.2 3 slice_data
+  process_8_2_2( )
+process 8.2.2.1
+process 8.2.2.2
+process 8.2.2.3
+process 8.2.2.4
+process 8.2.2.5
+process 8.2.2.6
+process 8.2.2.7
+process 8.2.2.8
+# The next one is what a variable is behind the text's own loop.
+reads-at 8.2.2 22 39 #1-16 ...f #21-28 $a #30-39 => function ...f gives $a :
+remarks 8.2.2 5-7
+means 8.2.2 8
+  if ( num_slice_groups_minus1 == 1 && ( slice_group_map_type == 4 || slice_group_map_type == 5 ) )
+    items( )
+means 8.2.2 11
+  if ( num_slice_groups_minus1 == 0 )
+    for ( i = 0; i < PicSizeInMapUnits; i++ )
+      items( )
+means 8.2.2 13
+  if ( num_slice_groups_minus1 != 0 )
+    items( )
+remarks 8.2.2.1 1
+remarks 8.2.2.2 1
+remarks 8.2.2.3 1,4-7
+remarks 8.2.2.4 1
+remarks 8.2.2.5 1
+remarks 8.2.2.6 1
+remarks 8.2.2.7 1
+means 8.2.2.7 2
+  for ( i = 0; i < PicSizeInMapUnits; i++ )
+    items( )
+remarks 8.2.2.7 4
+means 8.2.2.8 2
+  for ( i = 0; i < PicSizeInMbs; i++ )
+    items( )

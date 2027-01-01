@@ -23,12 +23,32 @@ pub enum Body {
     Value(Expr),
     /// What stands under the paragraph.
     Items,
+    /// What this variable is behind all that stands under the paragraph.
+    Variable(String),
     /// The sentences from this sign on.
     Sentences(usize),
 }
 
+/// `function f( a ) gives b :`, as `readings.txt` says it in short: what `b` is behind the code below.
+fn by_variable(signs: &[Sign]) -> Option<Definition> {
+    let mut reader = Reader::new(signs);
+    reader.takes("function")?;
+    let name = reader.next().filter(|own| parse::is_name(own))?.to_string();
+    reader.at += 1;
+    let end = reader.closes()?;
+    let parameters = reader.up_to(end).into_iter().filter(|own| !matches!(&**own, "(" | ")" | ",")).collect();
+    reader.takes("gives")?;
+    let variable = reader.next().filter(|own| parse::is_name(own))?.to_string();
+    reader.at += 1;
+    reader.takes(":")?;
+    (reader.at == signs.len()).then_some(Definition { name, parameters, body: Body::Variable(variable) })
+}
+
 /// The function that a paragraph defines: `The function f( a, b ) …`, `f( a ) is a function call that …`, `When the function f is invoked, …`
 pub fn definition(signs: &[Sign]) -> Option<Definition> {
+    if let Some(own) = by_variable(signs) {
+        return Some(own);
+    }
     let mut reader = Reader::new(signs);
     let is_bold = reader.takes("**").is_some();
     let is_run = !is_bold && reader.takes("When the function").is_some();

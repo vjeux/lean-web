@@ -15,6 +15,18 @@ def DiffPicOrderCnt : Function where
   body := [
     .give (some (.between .minus (.call "PicOrderCnt" [.name "picA"]) (.call "PicOrderCnt" [.name "picB"])))]
 
+/-- H264 8.2.2, from its words. -/
+def NextMbAddress : Function where
+  name := "NextMbAddress"
+  «section» := "8.2.2"
+  parameters := ["n"]
+  body := [
+    .assign (.name "i") .is (.between .plus (.name "n") (.num 1)),
+    .whileLoop (.between .and (.between .lt (.name "i") (.name "PicSizeInMbs")) (.between .ne (.at (.name "MbToSliceGroupMap") (.name "i")) (.at (.name "MbToSliceGroupMap") (.name "n"))))
+      (.step (.after (.name "i") true)),
+    .assign (.name "nextMbAddress") .is (.name "i"),
+    .give (some (.name "nextMbAddress"))]
+
 /-- H264 8.2.1, from its words. -/
 def IsTopField : Function where
   name := "IsTopField"
@@ -32,14 +44,6 @@ def PicOrderCnt : Function where
     .branch (.between .and (.at (.name "HasTop") (.name "picX")) (.at (.name "HasBottom") (.name "picX")))
       (.give (some (.call "Min" [.at (.name "TopOf") (.name "picX"), .at (.name "BottomOf") (.name "picX")]))) .skip,
     .give (some (.choice (.at (.name "HasTop") (.name "picX")) (.at (.name "TopOf") (.name "picX")) (.at (.name "BottomOf") (.name "picX"))))]
-
-/-- H264 8.2.2, from its words. -/
-def NextMbAddress : Function where
-  name := "NextMbAddress"
-  «section» := "8.2.2"
-  parameters := ["n"]
-  body := [
-    .give (some (.between .plus (.name "n") (.num 1)))]
 
 /-- H264 8.2.4.2.1, from its words. -/
 def IsEntry : Function where
@@ -399,22 +403,176 @@ def process_8_2_2 : Function where
   «section» := "8.2.2"
   parameters := []
   body := [
-    .step (.call "section 8.2.2, 5" []),
-    .step (.call "section 8.2.2, table 6" []),
-    .step (.call "section 8.2.2, 7" []),
-    .step (.call "section 8.2.2, 8" []),
+    .branch (.between .and (.between .eq (.name "num_slice_groups_minus1") (.num 1)) (.paren (.between .or (.between .eq (.name "slice_group_map_type") (.num 4)) (.between .eq (.name "slice_group_map_type") (.num 5)))))
+      (.block [
+        .assign (.name "sizeOfUpperLeftGroup") .is (.paren (.choice (.name "slice_group_change_direction_flag") (.paren (.between .minus (.name "PicSizeInMapUnits") (.name "MapUnitsInSliceGroup0"))) (.name "MapUnitsInSliceGroup0")))]) .skip,
     .branch (.between .eq (.name "num_slice_groups_minus1") (.num 0))
+      (.forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicSizeInMapUnits")) (.step (.after (.name "i") true))
+        (.block [
+          .assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.num 0)])) .skip,
+    .branch (.between .ne (.name "num_slice_groups_minus1") (.num 0))
       (.block [
-        .assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.num 0)])
+        .branch (.between .eq (.name "slice_group_map_type") (.num 0))
+          (.block [
+            .invoke "process_8_2_2_1" [] []])
+          (.branch (.between .eq (.name "slice_group_map_type") (.num 1))
+            (.block [
+              .invoke "process_8_2_2_2" [] []])
+            (.branch (.between .eq (.name "slice_group_map_type") (.num 2))
+              (.block [
+                .invoke "process_8_2_2_3" [] []])
+              (.branch (.between .eq (.name "slice_group_map_type") (.num 3))
+                (.block [
+                  .invoke "process_8_2_2_4" [] []])
+                (.branch (.between .eq (.name "slice_group_map_type") (.num 4))
+                  (.block [
+                    .invoke "process_8_2_2_5" [] []])
+                  (.branch (.between .eq (.name "slice_group_map_type") (.num 5))
+                    (.block [
+                      .invoke "process_8_2_2_6" [] []])
+                    (.block [
+                      .invoke "process_8_2_2_7" [] []]))))))]) .skip,
+    .invoke "process_8_2_2_8" [] []]
+
+/-- H264 8.2.2.1, from its words. -/
+def process_8_2_2_1 : Function where
+  name := "process_8_2_2_1"
+  «section» := "8.2.2.1"
+  parameters := []
+  body := [
+    .assign (.name "i") .is (.num 0),
+    .doLoop
+      (.forLoop (.assign (.name "iGroup") .is (.num 0)) (.between .and (.between .le (.name "iGroup") (.name "num_slice_groups_minus1")) (.between .lt (.name "i") (.name "PicSizeInMapUnits"))) (.assign (.name "i") .plus (.between .plus (.at (.name "run_length_minus1") (.after (.name "iGroup") true)) (.num 1)))
+        (.forLoop (.assign (.name "j") .is (.num 0)) (.between .and (.between .le (.name "j") (.at (.name "run_length_minus1") (.name "iGroup"))) (.between .lt (.between .plus (.name "i") (.name "j")) (.name "PicSizeInMapUnits"))) (.step (.after (.name "j") true))
+          (.assign (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.name "i") (.name "j"))) .is (.name "iGroup"))))
+      (.between .lt (.name "i") (.name "PicSizeInMapUnits"))]
+
+/-- H264 8.2.2.2, from its words. -/
+def process_8_2_2_2 : Function where
+  name := "process_8_2_2_2"
+  «section» := "8.2.2.2"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicSizeInMapUnits")) (.step (.after (.name "i") true))
+      (.assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.between .mod (.paren (.between .plus (.paren (.between .mod (.name "i") (.name "PicWidthInMbs"))) (.paren (.between .over (.paren (.between .times (.paren (.between .over (.name "i") (.name "PicWidthInMbs"))) (.paren (.between .plus (.name "num_slice_groups_minus1") (.num 1))))) (.num 2))))) (.paren (.between .plus (.name "num_slice_groups_minus1") (.num 1)))))]
+
+/-- H264 8.2.2.3, from its words. -/
+def process_8_2_2_3 : Function where
+  name := "process_8_2_2_3"
+  «section» := "8.2.2.3"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicSizeInMapUnits")) (.step (.after (.name "i") true))
+      (.assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.name "num_slice_groups_minus1")),
+    .forLoop (.assign (.name "iGroup") .is (.between .minus (.name "num_slice_groups_minus1") (.num 1))) (.between .ge (.name "iGroup") (.num 0)) (.step (.after (.name "iGroup") false))
       (.block [
-        .step (.call "section 8.2.2, 14" []),
-        .step (.call "section 8.2.2, 15" []),
-        .step (.call "section 8.2.2, 16" []),
-        .step (.call "section 8.2.2, 17" []),
-        .step (.call "section 8.2.2, 18" []),
-        .step (.call "section 8.2.2, 19" []),
-        .step (.call "section 8.2.2, 20" [])]),
-    .step (.call "section 8.2.2, 21" [])]
+        .assign (.name "yTopLeft") .is (.between .over (.at (.name "top_left") (.name "iGroup")) (.name "PicWidthInMbs")),
+        .assign (.name "xTopLeft") .is (.between .mod (.at (.name "top_left") (.name "iGroup")) (.name "PicWidthInMbs")),
+        .assign (.name "yBottomRight") .is (.between .over (.at (.name "bottom_right") (.name "iGroup")) (.name "PicWidthInMbs")),
+        .assign (.name "xBottomRight") .is (.between .mod (.at (.name "bottom_right") (.name "iGroup")) (.name "PicWidthInMbs")),
+        .forLoop (.assign (.name "y") .is (.name "yTopLeft")) (.between .le (.name "y") (.name "yBottomRight")) (.step (.after (.name "y") true))
+          (.forLoop (.assign (.name "x") .is (.name "xTopLeft")) (.between .le (.name "x") (.name "xBottomRight")) (.step (.after (.name "x") true))
+            (.assign (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.between .times (.name "y") (.name "PicWidthInMbs")) (.name "x"))) .is (.name "iGroup")))])]
+
+/-- H264 8.2.2.4, from its words. -/
+def process_8_2_2_4 : Function where
+  name := "process_8_2_2_4"
+  «section» := "8.2.2.4"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicSizeInMapUnits")) (.step (.after (.name "i") true))
+      (.assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.num 1)),
+    .assign (.name "x") .is (.between .over (.paren (.between .minus (.name "PicWidthInMbs") (.name "slice_group_change_direction_flag"))) (.num 2)),
+    .assign (.name "y") .is (.between .over (.paren (.between .minus (.name "PicHeightInMapUnits") (.name "slice_group_change_direction_flag"))) (.num 2)),
+    .assign (.name "leftBound") .is (.name "x"),
+    .assign (.name "topBound") .is (.name "y"),
+    .assign (.name "rightBound") .is (.name "x"),
+    .assign (.name "bottomBound") .is (.name "y"),
+    .assign (.name "xDir") .is (.between .minus (.name "slice_group_change_direction_flag") (.num 1)),
+    .assign (.name "yDir") .is (.name "slice_group_change_direction_flag"),
+    .forLoop (.assign (.name "k") .is (.num 0)) (.between .lt (.name "k") (.name "MapUnitsInSliceGroup0")) (.assign (.name "k") .plus (.name "mapUnitVacant"))
+      (.block [
+        .assign (.name "mapUnitVacant") .is (.paren (.between .eq (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.between .times (.name "y") (.name "PicWidthInMbs")) (.name "x"))) (.num 1))),
+        .branch (.name "mapUnitVacant")
+          (.assign (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.between .times (.name "y") (.name "PicWidthInMbs")) (.name "x"))) .is (.num 0)) .skip,
+        .branch (.between .and (.between .eq (.name "xDir") (.before .minus (.num 1))) (.between .eq (.name "x") (.name "leftBound")))
+          (.block [
+            .assign (.name "leftBound") .is (.call "Max" [.between .minus (.name "leftBound") (.num 1), .num 0]),
+            .assign (.name "x") .is (.name "leftBound"),
+            .assign (.name "xDir") .is (.num 0),
+            .assign (.name "yDir") .is (.between .minus (.between .times (.num 2) (.name "slice_group_change_direction_flag")) (.num 1))])
+          (.branch (.between .and (.between .eq (.name "xDir") (.num 1)) (.between .eq (.name "x") (.name "rightBound")))
+            (.block [
+              .assign (.name "rightBound") .is (.call "Min" [.between .plus (.name "rightBound") (.num 1), .between .minus (.name "PicWidthInMbs") (.num 1)]),
+              .assign (.name "x") .is (.name "rightBound"),
+              .assign (.name "xDir") .is (.num 0),
+              .assign (.name "yDir") .is (.between .minus (.num 1) (.between .times (.num 2) (.name "slice_group_change_direction_flag")))])
+            (.branch (.between .and (.between .eq (.name "yDir") (.before .minus (.num 1))) (.between .eq (.name "y") (.name "topBound")))
+              (.block [
+                .assign (.name "topBound") .is (.call "Max" [.between .minus (.name "topBound") (.num 1), .num 0]),
+                .assign (.name "y") .is (.name "topBound"),
+                .assign (.name "xDir") .is (.between .minus (.num 1) (.between .times (.num 2) (.name "slice_group_change_direction_flag"))),
+                .assign (.name "yDir") .is (.num 0)])
+              (.branch (.between .and (.between .eq (.name "yDir") (.num 1)) (.between .eq (.name "y") (.name "bottomBound")))
+                (.block [
+                  .assign (.name "bottomBound") .is (.call "Min" [.between .plus (.name "bottomBound") (.num 1), .between .minus (.name "PicHeightInMapUnits") (.num 1)]),
+                  .assign (.name "y") .is (.name "bottomBound"),
+                  .assign (.name "xDir") .is (.between .minus (.between .times (.num 2) (.name "slice_group_change_direction_flag")) (.num 1)),
+                  .assign (.name "yDir") .is (.num 0)])
+                (.block [
+                  .assign (.name "x") .is (.between .plus (.name "x") (.name "xDir")),
+                  .assign (.name "y") .is (.between .plus (.name "y") (.name "yDir"))]))))])]
+
+/-- H264 8.2.2.5, from its words. -/
+def process_8_2_2_5 : Function where
+  name := "process_8_2_2_5"
+  «section» := "8.2.2.5"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicSizeInMapUnits")) (.step (.after (.name "i") true))
+      (.branch (.between .lt (.name "i") (.name "sizeOfUpperLeftGroup"))
+        (.assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.name "slice_group_change_direction_flag"))
+        (.assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.between .minus (.num 1) (.name "slice_group_change_direction_flag"))))]
+
+/-- H264 8.2.2.6, from its words. -/
+def process_8_2_2_6 : Function where
+  name := "process_8_2_2_6"
+  «section» := "8.2.2.6"
+  parameters := []
+  body := [
+    .assign (.name "k") .is (.num 0),
+    .forLoop (.assign (.name "j") .is (.num 0)) (.between .lt (.name "j") (.name "PicWidthInMbs")) (.step (.after (.name "j") true))
+      (.forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicHeightInMapUnits")) (.step (.after (.name "i") true))
+        (.branch (.between .lt (.after (.name "k") true) (.name "sizeOfUpperLeftGroup"))
+          (.assign (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.between .times (.name "i") (.name "PicWidthInMbs")) (.name "j"))) .is (.name "slice_group_change_direction_flag"))
+          (.assign (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.between .times (.name "i") (.name "PicWidthInMbs")) (.name "j"))) .is (.between .minus (.num 1) (.name "slice_group_change_direction_flag")))))]
+
+/-- H264 8.2.2.7, from its words. -/
+def process_8_2_2_7 : Function where
+  name := "process_8_2_2_7"
+  «section» := "8.2.2.7"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicSizeInMapUnits")) (.step (.after (.name "i") true))
+      (.block [
+        .assign (.at (.name "mapUnitToSliceGroupMap") (.name "i")) .is (.at (.name "slice_group_id") (.name "i"))])]
+
+/-- H264 8.2.2.8, from its words. -/
+def process_8_2_2_8 : Function where
+  name := "process_8_2_2_8"
+  «section» := "8.2.2.8"
+  parameters := []
+  body := [
+    .forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "PicSizeInMbs")) (.step (.after (.name "i") true))
+      (.block [
+        .branch (.between .or (.paren (.between .eq (.name "frame_mbs_only_flag") (.num 1))) (.paren (.between .eq (.name "field_pic_flag") (.num 1))))
+          (.block [
+            .assign (.at (.name "MbToSliceGroupMap") (.name "i")) .is (.at (.name "mapUnitToSliceGroupMap") (.name "i"))])
+          (.branch (.between .eq (.name "MbaffFrameFlag") (.num 1))
+            (.block [
+              .assign (.at (.name "MbToSliceGroupMap") (.name "i")) .is (.at (.name "mapUnitToSliceGroupMap") (.between .over (.name "i") (.num 2)))])
+            (.block [
+              .assign (.at (.name "MbToSliceGroupMap") (.name "i")) .is (.at (.name "mapUnitToSliceGroupMap") (.between .plus (.between .times (.paren (.between .over (.name "i") (.paren (.between .times (.num 2) (.name "PicWidthInMbs"))))) (.name "PicWidthInMbs")) (.paren (.between .mod (.name "i") (.name "PicWidthInMbs")))))]))])]
 
 /-- H264 8.2.3, from its words. -/
 def process_8_2_3 : Function where

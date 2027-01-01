@@ -314,3 +314,22 @@ check 8.2.5.2 16 process_8_4_1_2_1 behind colPic
   require( !IsMissing[ colPic ] )
 check 8.4.1.2.3 22 process_8_4_1_2_3 behind refIdxL
   require( refIdxL[ 0 ] >= 0 )
+
+# Groups of slices (7.4.2.2, 7.4.1.2.5): a rectangle lies in the picture with its corners in their order, and where slices do not come in any order, those of one group come together.
+check 7.4.2.2 28 process_8_2_2_3 first
+  for ( n = 0; n < num_slice_groups_minus1; n++ )
+    require( top_left[ n ] <= bottom_right[ n ] && bottom_right[ n ] < PicSizeInMapUnits )
+check 7.4.2.2 29 process_8_2_2_3 first
+  for ( n = 0; n < num_slice_groups_minus1; n++ )
+    require( top_left[ n ] % PicWidthInMbs <= bottom_right[ n ] % PicWidthInMbs )
+given Last_Group 0
+note 7.4.1.2.5 6,15 begin_picture last
+  Last_Group = -1
+  for ( n = 0; n < 8; n++ )
+    Group_Is_Over[ n ] = 0
+check 7.4.1.2.5 6,15 process_8_2_2 last
+  group = MbToSliceGroupMap[ first_mb_in_slice * ( 1 + MbaffFrameFlag ) ]
+  require( ( profile_idc == 66 || profile_idc == 88 ) && !constraint_set1_flag || separate_colour_plane_flag || !Group_Is_Over[ group ] )
+  if ( Last_Group >= 0 && group != Last_Group )
+    Group_Is_Over[ Last_Group ] = 1
+  Last_Group = group

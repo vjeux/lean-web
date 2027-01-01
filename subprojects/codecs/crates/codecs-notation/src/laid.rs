@@ -46,12 +46,39 @@ pub fn sections(directory: &Path, names: &Names) -> Result<Vec<Section>> {
         marks.put(section);
         section.blocks.iter_mut().for_each(laid);
         joined(section);
+        parted(section);
     }
     Ok(all)
 }
 
 /// Sentences that a page ends in their middle: the next paragraph goes on with them.
 const CUT: &[(&str, usize)] = &[("8.7", 69), ("8.7", 87)];
+
+/// Sentences that define something by what stands below them, and have another one before them that does something: each is a paragraph of its own.
+const PARTED: &[(&str, usize)] = &[("8.2.2", 22)];
+
+/// Cut a paragraph in two before each of them.
+fn parted(section: &mut Section) {
+    for (_, unit) in PARTED.iter().filter(|(number, _)| *number == section.number) {
+        let is_it = |own: &Block| own.units.as_ref().is_some_and(|own| own.has(*unit) && own.first < *unit);
+        let Some(at) = section.blocks.iter().position(is_it) else { continue };
+        let mut next = section.blocks[at].clone();
+        for (own, is_next) in [(&mut section.blocks[at], false), (&mut next, true)] {
+            let Some(units) = &mut own.units else { continue };
+            let count = unit - units.first;
+            if is_next {
+                units.parts.drain(..count);
+                units.first = *unit;
+            } else {
+                units.parts.truncate(count);
+            }
+            let all = units.first..units.first + units.parts.len();
+            units.cases.retain(|own| all.contains(own));
+            own.source = units.parts.join(" ");
+        }
+        section.blocks.insert(at + 1, next);
+    }
+}
 
 /// Put the two parts of each of them together.
 fn joined(section: &mut Section) {
@@ -317,12 +344,18 @@ fn code(source: &str) -> String {
 }
 
 /// Lines of pseudo-code as the notation has them. The text ends some with a point or a semicolon, gives two variables a value in one line, and defines a function by
-/// a formula: `F( a, b ) = a + b`.
+/// a formula: `F( a, b ) = a + b`. Two that come from one line stay together where that line is all that a condition has under it.
 fn steps(source: &str) -> String {
     let mut out = String::new();
+    // The line before, whole, when its parentheses go on over the end of it.
+    let (mut before, mut whole) = (String::new(), String::new());
     // How many parentheses are open: the head of a loop can go on over the end of a line.
     let mut open = 0;
     for line in source.trim_end().lines() {
+        if open <= 0 {
+            before = std::mem::take(&mut whole);
+        }
+        whole.push_str(line);
         open += line.chars().map(|c| i32::from(c == '(') - i32::from(c == ')')).sum::<i32>();
         let own = line.trim_end();
         let own = if open > 0 { own } else { own.trim_end_matches([';', '.']).trim_end() };
@@ -335,10 +368,17 @@ fn steps(source: &str) -> String {
             let (to, from) = own.split_once(" ) = ( ")?;
             Some((to, from.strip_suffix(')')?))
         });
+        let (begin, end) = if is_bare_head(&before) {
+            (format!("{pad}{{\n"), format!("{pad}}}\n"))
+        } else {
+            (String::new(), String::new())
+        };
         if let Some((to, from)) = pair {
+            out.push_str(&begin);
             for (to, from) in to.split(", ").zip(from.split(", ")) {
                 out.push_str(&format!("{pad}{to} = {}\n", from.trim()));
             }
+            out.push_str(&end);
             continue;
         }
         // `a = b = c`
@@ -347,12 +387,21 @@ fn steps(source: &str) -> String {
             && is_name(first)
             && is_name(second)
         {
-            out.push_str(&format!("{pad}{first} = {value}\n{pad}{second} = {value}\n"));
+            out.push_str(&format!("{begin}{pad}{first} = {value}\n{pad}{second} = {value}\n{end}"));
             continue;
         }
         out.push_str(&format!("{pad}{own}\n"));
     }
     defined(&out).unwrap_or(out)
+}
+
+/// Whether a line only says when the next one is done, and has no brace: `else`, `if( a )`, `for( … )`.
+fn is_bare_head(line: &str) -> bool {
+    let own = line.trim().trim_start_matches('}').trim_start();
+    let is_head = |word: &str| {
+        own.strip_prefix(word).is_some_and(|rest| rest.is_empty() || rest.starts_with([' ', '(']))
+    };
+    ["if", "else", "for", "while"].into_iter().any(is_head) && (own == "else" || own.ends_with(')'))
 }
 
 /// `F( a, b ) = v` as a function that gives `v`.
@@ -619,6 +668,37 @@ mod tests {
         let before = other.clone();
         joined(&mut other);
         assert_eq!(format!("{:?}", other.blocks), format!("{:?}", before.blocks));
+    }
+
+    /// spec 068 FR9, FR21: a sentence that defines a function stands apart from the one before it in its paragraph, and each keeps its unit (H.264 §8.2.2).
+    #[test]
+    fn sentences_that_define_stand_apart() {
+        let mut own = crate::markdown::section("8.2.2", "Groups", "Shear. Wash, and count:\n");
+        let block = own.blocks.iter_mut().find(|own| own.kind == Kind::Prose).unwrap();
+        block.units = Some(Units::of(21, vec!["Shear.".into(), "Wash, and count:".into()]));
+        block.units.as_mut().unwrap().cases = vec![22];
+        parted(&mut own);
+        let prose: Vec<&Block> = own.blocks.iter().filter(|own| own.kind == Kind::Prose).collect();
+        let of = |at: usize| (&*prose[at].source, prose[at].units.as_ref().unwrap().first);
+        assert_eq!((prose.len(), of(0), of(1)), (2, ("Shear.", 21), ("Wash, and count:", 22)));
+        let cases = prose.iter().map(|own| own.units.as_ref().unwrap().cases.len());
+        assert_eq!(cases.collect::<Vec<_>>(), [0, 1]);
+        let before = format!("{:?}", own.blocks);
+        parted(&mut own);
+        assert_eq!(before, format!("{:?}", own.blocks));
+    }
+
+    /// spec 068 FR9, FR21: two variables that one line gives a value are both given it only where the condition of the line before holds (H.264 §8.2.2.4).
+    #[test]
+    fn what_one_line_does_stays_under_its_condition() {
+        let own =
+            steps("if( Rain )\n  Sheep = 1\nelse\n  ( Wool, Milk ) = ( 2, 3 )\n( Hay, Oats ) = ( 4, 5 )\n");
+        let under = "else\n  {\n  Wool = 2\n  Milk = 3\n  }\nHay = 4\nOats = 5";
+        assert!(own.ends_with(&format!("{under}\n")), "{own}");
+        let own = steps("while( Rain &&\n  Wind )\n  Wool = Milk = 0\nHay = Oats = 1\n");
+        assert!(own.contains("  {\n  Wool = 0\n  Milk = 0\n  }\nHay = 1\nOats = 1\n"), "{own}");
+        // One with a brace has all that stands between it and its end.
+        assert!(!steps("else {\n  ( Wool, Milk ) = ( 2, 3 )\n}\n").contains("{\n  {"));
     }
 
     /// spec 068 FR21: a sentence that is for some cases only says so with its first word, also behind its number in a list.

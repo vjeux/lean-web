@@ -301,6 +301,21 @@ fn words_define_functions() {
     assert_eq!(own.function.parameters, ["sheep"]);
 }
 
+/// spec 068 FR9, FR21: a function can be what a variable is behind the code under its sentence (H.264 §8.2.2).
+#[test]
+fn variables_define_functions() {
+    let steps = "After shearing, NextSheep( n ) is what nextSheep is then:\n\n~~~~~ c\nnextSheep = n + 1\n~~~~~\n\nWool is set equal to NextSheep( 3 ).\n";
+    let readings = "reads After shearing , ...f is what $a is then : => function ...f gives $a :\n";
+    let all = read(&[("7.1", "Shear process", steps)], readings);
+    assert_eq!(does(&all, "NextSheep"), "nextSheep = n + 1\nreturn nextSheep");
+    assert_eq!(does(&all, "process_7_1"), "Wool = NextSheep ( 3 )");
+    // What stands before it in its paragraph is not passed over: nothing is defined then.
+    let more = steps.replace("After", "Hay is set equal to 1. After");
+    let all = read(&[("7.1", "Shear process", &more)], "");
+    assert!(all.routines.iter().all(|own| own.function.name != "NextSheep"));
+    assert!(does(&all, "process_7_1").starts_with("Hay = 1"), "{}", does(&all, "process_7_1"));
+}
+
 /// spec 068 FR21: a syntax element is read by the array of probabilities that its paragraphs choose, with what they compute before.
 #[test]
 fn symbols_are_chosen() {

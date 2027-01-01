@@ -100,7 +100,7 @@ impl Reader<'_> {
             if self.states.contains_key(&key) || self.by_hand(node).is_some() {
                 continue;
             }
-            let Some(own) = words::definition(node.signs()) else { continue };
+            let Some(own) = words::definition(&self.readings.reworded(node.signs())) else { continue };
             self.state(node.number, State::Read);
             if defined.contains(&own.name) {
                 // Its code stands below.
@@ -111,6 +111,10 @@ impl Reader<'_> {
             match own.body {
                 Body::Value(value) => steps.all.push(Stmt::Return(Some(value))),
                 Body::Items => self.list(&node.children, &mut steps)?,
+                Body::Variable(name) => {
+                    self.list(&node.children, &mut steps)?;
+                    steps.all.push(Stmt::Return(Some(Expr::Name(name))));
+                }
                 Body::Sentences(from) => {
                     let read = words::sentences(&node.signs()[from..], self.phrases).and_then(|own| {
                         let units = vec![node.number; own.len()];

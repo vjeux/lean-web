@@ -40,7 +40,6 @@ def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
   is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
     && is "0000012742000ada7900000128ce3c80000001258a84d7fffe1e8a7e" "8.6"
-    && is "0000012742000ada2e4000000128c5f1e4000001258884affffc3d14fc" "8.2.2.1"
     && is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
     && is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
@@ -241,5 +240,24 @@ def direct_prediction_takes_motion_from_elsewhere : Bool :=
 /-- spec 068 FR9: weights by distance (H.264 §8.4.3): two counts behind the one picture and six before the other one, a sample is (125 * 48 + 135 * 16 + 32) / 64. -/
 def weights_go_by_distance : Bool := order "0000012742000aedbc8000000128cebc8000000125888402bffff0f5fc0000012188890affffc3d17f000001019e414549f8" == ([125, 128, 135], some .done)
 #guard weights_go_by_distance
+
+/-- spec 068 FR9: the macroblocks of a picture can be in groups, and a slice goes on with the next one of its own (H.264 §8.2.2). In each of these pictures of 4 by 4 macroblocks the group 0 has one color
+and the group 1 another one, so the picture is the map: one that grows out of the middle, by 5 macroblocks, one that grows from the left, and one where they go by turns. Without free order of the
+slices a group does not come back behind another one (§7.4.1.2.5). -/
+def groups_of_slices_have_their_maps : Bool :=
+  let map (hex : String) : List Nat := match checkedLinked with
+    | .error _ => []
+    | .ok l => ((decode l (bytes hex)).1[0]?.bind (·.planes[0]?)).elim [] fun p => (List.range 16).map fun (m : Nat) =>
+        ((p.samples[16 * (m / 4) * p.width + 16 * (m % 4)]?).getD 0).toNat
+  let (a, b) := (135, 125)
+  map "0000012742000ada109900000128c4471e400000012530884a2ffffe1ebf2727272780000001258884a2ffffe1e8bf2727272727ffffc3d17e4e4e4e4f"
+      == [a, a, a, a, a, b, b, b, a, b, b, a, a, a, a, a]
+    && map "0000012742000ada109900000128c4671e40000001258884a2ffffe1ebf27272727800000125622128bffff87a2fc9fffff0f45f9393939393939393c0"
+      == [b, b, a, a, b, a, a, a, b, a, a, a, b, a, a, a]
+    && map "0000012742000ada109900000128c4b1e4000001258884affffc3d7fffff87affffff0f5fffffe1ebfffffc3d7fffff87affffff0f5fffffe1ebf80000012542212bffff0f45fffffe1e8bfffffc3d17fffff87a2ffffff0f45fffffe1e8bfffffc3d17fffff87a2fe"
+      == [b, a, b, a, a, b, a, b, b, a, b, a, a, b, a, b]
+    && shown "000001274d000ada109900000128c4b1e4000001258884affffc3d7e4e4f0000012542212bffff0f45f93939393939393c00000125102212bffff0f451f272727278"
+      == ([], some (.error (.refused "7.4.1.2.5/6,15")))
+#guard groups_of_slices_have_their_maps
 
 end Codecs.H264.DecodeTest
