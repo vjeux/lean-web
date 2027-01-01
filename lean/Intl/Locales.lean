@@ -51,32 +51,35 @@ structure Locales where
 def firstOfChain {α : Type} (parents : Data.Parents) (likely : Locale.LikelySubtags) (find : String → Option α) (locale : String) : Option α :=
   (Data.chain parents likely 16 locale).findSome? find
 
+/-- What some elements of a release say of locales, each of those in its `locales`, and the parents by which a locale without one has another's. It is a table and no function: a definition that gives a function computes
+all that stands before that function with each call. -/
+structure OfLocales (α : Type) where
+  table : Std.HashMap String (Thunk α)
+  parents : Data.Parents
+
+/-- What it says of a locale, or of the first of its parents that it has. -/
+def OfLocales.find? {α : Type} (all : OfLocales α) (likely : Locale.LikelySubtags) (locale : String) : Option α :=
+  (firstOfChain all.parents likely (fun name => all.table[name]?) locale).map Thunk.get
+
 /-- A table from the names of locales to what the first of some elements with this name in its `locales` gives. -/
 def tableOfLocales {α : Type} (elements : List Data.Element) (read : Data.Element → α) : Std.HashMap String (Thunk α) :=
   elements.foldl (init := ∅) fun all e =>
     let value : Thunk α := Thunk.mk fun _ => read e
     (Locale.words ((e.attribute? "locales").getD "")).foldl (init := all) fun all locale => all.insertIfNew locale value
 
-/-- The plural rules of a release (`plurals.xml`, `ordinals.xml`). -/
-def pluralRulesOf (numbers : Grammar) (r : Release) (likely : Locale.LikelySubtags) : (ordinal : Bool) → String → Numbers.Rules :=
-  let read (file type : String) := tableOfLocales
-    ((((r.root file).all "plurals").filter fun e => e.attribute? "type" == some type).flatMap (·.all "pluralRules")) (Numbers.readRules numbers)
-  let cardinals := read "supplemental/plurals" "cardinal"
-  let ordinals := read "supplemental/ordinals" "ordinal"
-  let parents := Data.parentsOf r "plurals"
-  fun ordinal locale => match firstOfChain parents likely (fun name => (if ordinal then ordinals else cardinals)[name]?) locale with
-    | some rules => rules.get
-    | none => []
+/-- The plural rules of a release: those for cardinals of `plurals.xml`, or those for ordinals of `ordinals.xml`. -/
+def pluralRulesOf (numbers : Grammar) (r : Release) (isOrdinal : Bool) : OfLocales Numbers.Rules :=
+  let (file, type) := if isOrdinal then ("supplemental/ordinals", "ordinal") else ("supplemental/plurals", "cardinal")
+  { table := tableOfLocales ((((r.root file).all "plurals").filter fun e => e.attribute? "type" == some type).flatMap (·.all "pluralRules")) (Numbers.readRules numbers)
+    parents := Data.parentsOf r "plurals" }
 
-/-- The gender that stands for the others in a locale (`#Lateral_Inheritance`): the neuter one where there is one, and the masculine one elsewhere. -/
-def genderOf (r : Release) (likely : Locale.LikelySubtags) : String → String :=
+/-- The gender that stands for the others in a locale (`#Lateral_Inheritance`), for those that have any: the neuter one where there is one, and else the masculine one. -/
+def gendersOf (r : Release) : OfLocales String :=
   let nominal := ((r.root "supplemental/grammaticalFeatures").path ["grammaticalData", "grammaticalFeatures"]).filter fun e =>
     e.attribute? "targets" == some "nominal"
-  let genders := tableOfLocales nominal fun e => (e.all "grammaticalGender").flatMap fun g => Locale.words ((g.attribute? "values").getD "")
-  let parents := Data.parentsOf r "grammaticalFeatures"
-  fun locale => match firstOfChain parents likely (fun name => genders[name]?) locale with
-    | some genders => if genders.get.contains "neuter" then "neuter" else "masculine"
-    | none => "masculine"
+  { table := tableOfLocales nominal fun e =>
+      if (e.all "grammaticalGender").any fun g => (Locale.words ((g.attribute? "values").getD "")).contains "neuter" then "neuter" else "masculine"
+    parents := Data.parentsOf r "grammaticalFeatures" }
 
 /-- The less narrow identifiers that go with one in a List of available locales (§9.1): the language alone, and the one without the script. -/
 def lessNarrow (id : Locale.LanguageId) : List Locale.LanguageId :=
@@ -100,8 +103,10 @@ def localesOf (g : Grammar) (r : Release) (aliases : Locale.Aliases) (directory 
 /-- The locales of a release, with the grammars of its UTS #35. -/
 def Locales.ofRelease (grammars : Grammars) (data : Release) : Locales :=
   let aliases := Locale.aliases grammars.core data
-  let pluralRules := pluralRulesOf grammars.numbers data aliases.likely
-  let gender := genderOf data aliases.likely
+  let cardinals := Thunk.mk fun _ => pluralRulesOf grammars.numbers data false
+  let ordinals := Thunk.mk fun _ => pluralRulesOf grammars.numbers data true
+  let pluralRules (isOrdinal : Bool) (locale : String) : Numbers.Rules := ((if isOrdinal then ordinals else cardinals).get.find? aliases.likely locale).getD []
+  let genders := Thunk.mk fun _ => gendersOf data
   let locales := localesOf grammars.core data aliases
   let names := locales.foldl (init := (∅ : Std.HashMap String String)) fun all (tag, name) => all.insert tag name
   let subdivisions := Thunk.mk fun _ => Locale.subdivisionsOf data
@@ -118,7 +123,7 @@ def Locales.ofRelease (grammars : Grammars) (data : Release) : Locales :=
         category := fun ordinal number => match Numbers.Written.read number with
           | some w => (pluralRules ordinal locale).select w
           | none => "other"
-        gender := gender locale } } }
+        gender := (genders.get.find? aliases.likely locale).getD "masculine" } } }
 
 /-- The text that a locale of the data has at a path below `ldml`. -/
 def Locales.text? (I : Locales) (name : String) (path : Path) : Option String := I.source.text? name path

@@ -13,9 +13,10 @@ runner = "lean-web-locales"
 together = 3_900
 subsystem = "Intl"
 inputs = ["cldr"]
-seconds = 600
+# A run took 46 s at most on Jan 1 2027, with every processor of the machine busy. A commit before that had made the data of a locale four times in place of once, which nobody saw as long as 600 s were allowed.
+seconds = 150
 megabytes = 1000
-landing = ["held", "all", "NumberFormat/he", "PluralRules", "ListFormat/es", "RelativeTimeFormat/pl", "DurationFormat/fa", "DisplayNames/en"]
+landing = ["held", "all", "DateTimeFormat/fa", "NumberFormat/he", "PluralRules", "ListFormat/es", "RelativeTimeFormat/pl", "DurationFormat/fa", "DisplayNames/en"]
 
 [package.metadata.suites.tailorings]
 runner = "lean-web-locales"

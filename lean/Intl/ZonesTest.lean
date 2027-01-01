@@ -16,7 +16,7 @@ def ofLines (lines : List String) : Database :=
 def utc (year : Int) (month day : Nat) (hour minute second : Int := 0) : Int := daysFromCivil year month day * 86400 + hour * 3600 + minute * 60 + second
 
 /-- The newest version, as ECMA-402 names its zones. -/
-def newest : Database := .of Gen.V2026f.source { countryOf := Gen.V2026f.source.countryOf }
+def newest : Database := .of Gen.V2026f.source { countryOf := Gen.V2026f.source.countries.of }
 
 /-- The first changes of a zone that somebody can see: when, the offset, whether it is daylight saving time, and the name. -/
 def changes (d : Database) (name : String) (count : Nat) : List (Option Int × Int × Bool × String) :=
@@ -171,7 +171,7 @@ def everyLocalTime : Bool := newest.names.all fun name => match newest.find name
 /-- spec 017 FR3 (ECMA-402 §6.5.1): the countries that the primary names need are in the files of the database: a link that `zone.tab` does not have is in the country of the zone that `backzone` has
 for it, and any other one in that of its zone. -/
 def countries : Bool :=
-  ["Europe/Paris", "Africa/Timbuktu", "America/Coral_Harbour", "Pacific/Yap", "Atlantic/Jan_Mayen", "Iceland", "US/Pacific", "Etc/GMT+5"].map Gen.V2026f.source.countryOf ==
+  ["Europe/Paris", "Africa/Timbuktu", "America/Coral_Harbour", "Pacific/Yap", "Atlantic/Jan_Mayen", "Iceland", "US/Pacific", "Etc/GMT+5"].map Gen.V2026f.source.countries.of ==
     [some "FR", some "ML", some "CA", some "FM", some "SJ", some "IS", some "US", none] &&
   ["Asia/Calcutta", "Africa/Timbuktu", "America/Coral_Harbour", "Pacific/Yap", "Atlantic/Jan_Mayen", "Iceland", "Europe/Oslo", "GMT", "Etc/GMT+0", "EST5EDT", "EST"].map newest.primary ==
     ([some "Asia/Kolkata", some "Africa/Bamako", some "America/Atikokan", some "Pacific/Chuuk", some "Arctic/Longyearbyen", some "Atlantic/Reykjavik", some "Europe/Oslo", some "UTC", some "UTC",

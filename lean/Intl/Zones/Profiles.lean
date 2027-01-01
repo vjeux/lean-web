@@ -23,7 +23,7 @@ a name would be missing without a word. -/
 def zonesOf (source : Unit → Source) (naming : Naming → Naming) : Thunk (Option Zoned) :=
   Thunk.mk fun _ =>
     let source := source ()
-    if source.lines.isSound then some { database := .of source (naming { countryOf := source.countryOf }) } else none
+    if source.lines.isSound then some { database := .of source (naming { countryOf := source.countries.of }) } else none
 
 /-- The newest version, as ECMA-402 names its zones. -/
 def published : Thunk (Option Zoned) := zonesOf (fun _ => Gen.V2026f.source) id

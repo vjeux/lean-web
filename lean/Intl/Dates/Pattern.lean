@@ -37,20 +37,21 @@ def Kind.isOfDate (k : Kind) : Bool := [.era, .year, .quarter, .month, .week, .d
 
 /-- What a letter of a pattern stands for. -/
 def kindOf (letter : Char) : Option Kind :=
-  if letter == 'G' then some .era
-  else if "yYuUr".toList.contains letter then some .year
-  else if "Qq".toList.contains letter then some .quarter
-  else if "ML".toList.contains letter then some .month
-  else if "wW".toList.contains letter then some .week
-  else if "dDFg".toList.contains letter then some .day
-  else if "Eec".toList.contains letter then some .weekday
-  else if "abB".toList.contains letter then some .period
-  else if "hHKkjJC".toList.contains letter then some .hour
-  else if letter == 'm' then some .minute
-  else if "sA".toList.contains letter then some .second
-  else if letter == 'S' then some .fraction
-  else if "zZOvVXx".toList.contains letter then some .zone
-  else none
+  match letter with
+  | 'G' => some .era
+  | 'y' | 'Y' | 'u' | 'U' | 'r' => some .year
+  | 'Q' | 'q' => some .quarter
+  | 'M' | 'L' => some .month
+  | 'w' | 'W' => some .week
+  | 'd' | 'D' | 'F' | 'g' => some .day
+  | 'E' | 'e' | 'c' => some .weekday
+  | 'a' | 'b' | 'B' => some .period
+  | 'h' | 'H' | 'K' | 'k' | 'j' | 'J' | 'C' => some .hour
+  | 'm' => some .minute
+  | 's' | 'A' => some .second
+  | 'S' => some .fraction
+  | 'z' | 'Z' | 'O' | 'v' | 'V' | 'X' | 'x' => some .zone
+  | _ => none
 
 /-- A field: a letter, so many times. -/
 structure Field where

@@ -9,10 +9,18 @@ The names of the time zone database with the offsets that they stand for, and wh
 
 namespace Intl.Zones
 
+/-- What the files of a database say of countries. -/
+structure Countries where
+  /-- The country of a zone in `zone.tab`. -/
+  table : Std.HashMap String String
+  /-- What a name stands for in `backzone`. -/
+  older : Std.HashMap String String
+  /-- The zone of any other link. -/
+  targets : Std.HashMap String String
+
 /-- The countries of zones, as the files of the database tell them: a zone of `zone.tab` is in the one of its line. A name that stands for another one in `backzone` is in the country
-of that, and any other link in that of its zone. ECMA-402 names the one exception itself (§6.5.1, the note on `zone.tab`): `backzone` leads from Jan Mayen to another
-country. -/
-def Source.countryOf (s : Source) : String → Option String :=
+of that, and any other link in that of its zone. -/
+def Source.countries (s : Source) : Countries :=
   let table := ((s.zoneTab.splitOn "\n").filterMap fun line => match line.splitOn "\t" with
     | code :: _ :: zone :: _ => some (zone, code)
     | _ => none).foldl (init := (∅ : Std.HashMap String String)) fun all (zone, code) => all.insert zone code
@@ -21,8 +29,12 @@ def Source.countryOf (s : Source) : String → Option String :=
     | "Link" :: zone :: name :: _ => all.insert name zone
     | _ => all
   let targets := (s.lines.links).foldl (init := (∅ : Std.HashMap String String)) fun all (name, zone) => all.insert name zone
-  fun name => if name == "Atlantic/Jan_Mayen" then some "SJ"
-    else table[name]? <|> (older[name]? >>= (table[·]?)) <|> (targets[name]? >>= (table[·]?))
+  { table, older, targets }
+
+/-- The country of a zone or a link. ECMA-402 names the one exception itself (§6.5.1, the note on `zone.tab`): `backzone` leads from Jan Mayen to another country. -/
+def Countries.of (c : Countries) (name : String) : Option String :=
+  if name == "Atlantic/Jan_Mayen" then some "SJ"
+  else c.table[name]? <|> (c.older[name]? >>= (c.table[·]?)) <|> (c.targets[name]? >>= (c.table[·]?))
 
 /-- What the names need beside the database. -/
 structure Naming where

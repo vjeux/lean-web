@@ -175,11 +175,12 @@ def hasFallback (service tag : String) : Bool := match subtags tag with
       (A.available service).any fun u => subtags u == [language, region]
     | _ => true
 
-/-- Those of one locale that a service has. -/
+/-- Those of one locale that a service has. The data of a locale take seconds to make, so each slot's are made once. -/
 def wrongIn (isDigit : Char → Bool) (service tag : String) : List String :=
   let d := A.data service "LocaleData" tag
+  let ofKeys (d : Datum) : Bool := (relevantKeys service).all fun key => d.has key (isListOfTypes A key)
   wrong ([("available_locales", A.isMatchedBy "unicode_bcp47_locale_id" tag && A.canonical tag == tag && (A.extension tag).isNone), ("fallbacks", A.hasFallback service tag),
-    ("locale_data", (slotsOf service).all fun slot => (relevantKeys service).all fun key => (A.data service slot tag).has key (isListOfTypes A key)), ("week_info", (A.week tag).isSome)] ++ match service with
+    ("locale_data", (slotsOf service).all fun slot => ofKeys (if slot = "LocaleData" then d else A.data service slot tag)), ("week_info", (A.week tag).isSome)] ++ match service with
     | "Collator" => [("collator_data", (slotsOf "Collator").all (fun slot => (A.data "Collator" slot tag).has "ignorePunctuation" (·.isBool)) &&
       (A.data "Collator" "SearchLocaleData" tag).has "sensitivity" (·.isOneOf ["base", "accent", "case", "variant"]))]
     | "DateTimeFormat" => [("date_time_data", d.has "hourCycle" (·.isOneOf ["h11", "h12", "h23", "h24"]) && d.has "hourCycle12" (·.isOneOf ["h11", "h12"]) && d.has "hourCycle24" (·.isOneOf ["h23", "h24"])),
@@ -233,7 +234,10 @@ theorem lawfulService_of_checks {isDigit : Char → Bool} {s : String} (all : A.
   fallbacks t ht := fallbacks_of_hasFallback (holds_of_wrong (each t ht) (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self)))
   locale_data slot hslot t ht key hkey := by
     have h := holds_of_wrong (each t ht) (List.mem_append_left _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
-    exact List.all_eq_true.1 (List.all_eq_true.1 h slot hslot) key hkey
+    have h := List.all_eq_true.1 (List.all_eq_true.1 h slot hslot) key hkey
+    split at h
+    · next e => exact e ▸ h
+    · exact h
 
 /-- spec 017 FR4, FR11 (§10.2.3): what passes has the data of `Intl.Collator` as the text asks for them: the fields `service` and `collator_data` of `LawfulCollator`. -/
 theorem collatorData_of_checks {isDigit : Char → Bool} (all : A.wrongOfService "Collator" = []) (each : ∀ t ∈ A.available "Collator", A.wrongIn isDigit "Collator" t = []) :

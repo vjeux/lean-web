@@ -2182,7 +2182,7 @@ Lateral_Inheritance/prose-4 head
   #0dbf03126d024d14
 Lateral_Inheritance/table-2 Intl.Data.fallbacks; Intl.Data.Step.lateral; issue uts35-as-icu-finds-it
   #9161efd3a2b513c8
-Lateral_Inheritance/requirement-1 Intl.genderOf
+Lateral_Inheritance/requirement-1 Intl.gendersOf
   #cf97bce5a28c9bbd
 Lateral_Inheritance/requirement-2 Intl.Data.varying; Intl.Data.Step.lateral
   #a9d18413c7ec31bd
@@ -4618,7 +4618,7 @@ Grammatical_Features/prose-2 reader
   #59d7bc2fa0b18412
 Grammatical_Features/prose-3 reader
   #e2a9867c93d7cf4b
-Grammatical_Features/prose-4 Intl.genderOf
+Grammatical_Features/prose-4 Intl.gendersOf
   #560a6dc84c8e28b4
 Grammatical_Features/prose-5 reader
   #d8738b5ccb6960d8
