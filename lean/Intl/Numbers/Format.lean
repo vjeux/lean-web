@@ -239,12 +239,6 @@ def View.currencySymbolOf (v : View) (code symbol : String) : Option String :=
 def View.ownCurrencyPattern? (v : View) (code : String) : Option Pattern :=
   (v.text? (currencyPath code ++ ([.of "pattern" [("type", "standard")]] : Path))).map Pattern.read
 
-/-- An amount with the code of its currency behind it, where the symbol alone could be of several (`currencyPatternAppendISO`). -/
-def View.withCode (v : View) (amount code : String) : String :=
-  match v.text? (v.currencyFormats ++ (["currencyPatternAppendISO"] : Path)) with
-  | some pattern => (pattern.replace "¤¤" code).replace "{0}" amount
-  | none => amount ++ " " ++ code
-
 /-- How many digits stand behind the point of an amount in a currency (`#Supplemental_Currency_Data`): 2 where nothing is said. -/
 def fractionDigits (r : Data.Release) (code : String) : Nat :=
   let infos := (r.root "supplemental/supplementalData").path ["currencyData", "fractions", "info"]

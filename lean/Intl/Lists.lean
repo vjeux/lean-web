@@ -96,7 +96,7 @@ theorem inner_front (middle last : Around) (hm : middle.before = "" ∧ middle.a
     rw [this]
     simp only [String.append_assoc]
 
-/-- spec 017 FR17: from the front a list is the same as from the back, by what patterns may have. -/
+/-- spec 017 FR15: from the front a list is the same as from the back, by what patterns may have. -/
 theorem fromFront_eq_fromBack {start middle last : Around} (h : isShaped start middle last = true) (first : String) (rest : List String) :
     fromFront start middle last first rest = fromBack start middle last first rest := by
   simp only [isShaped, Bool.and_eq_true, beq_iff_eq] at h

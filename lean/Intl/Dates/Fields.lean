@@ -129,9 +129,6 @@ def zoneText (z : Zones.View) (moment : Zones.Moment) (id : String) (isKnown : B
       else (if isKnown then z.location? moment.zone .generic else none).getD (offset true)
   | _ => offset isLong
 
-/-- An offset that is not known (`gmtUnknownFormat`). -/
-def unknownOffset (z : Zones.View) : String := (z.text? ["gmtUnknownFormat"]).getD "GMT+?"
-
 /-! ## A pattern as a text -/
 
 /-- What a pattern is written with: the names of the calendar, how numbers are written, how long years are, and the zone. -/

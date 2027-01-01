@@ -106,10 +106,35 @@ def localesOf (likely : Locale.LikelySubtags) (documents : List (Locale.Language
   let all := (documents.map fun (id, name) => (id.toString, name)) ++ own ++ more.map fun (short, _) => (short.toString, Data.fileName short)
   (all.foldl (init := (∅ : Std.HashMap String String)) fun known (tag, name) => known.insertIfNew tag name).toList.mergeSort fun a b => a.1 ≤ b.1
 
+/-- The locale from which ICU has names that a locale lacks. It keeps the names of currencies, units, time zones, regions and languages in files of their own. Where a locale has no such file, ICU looks for the one of the same locale without its
+script, if that is the script that its table has for the language and the region. The table says nothing of Latin letters, and gives the script of the language alone then. So `sr_Cyrl_ME` comes to `sr_ME`, which is only another name for the
+locale with the likely script, `sr_Latn_ME`: the names of currencies, units and zones are in Latin letters there, and all else in Cyrillic ones. No other locale of CLDR 48.2 or 49.1 has names from another one in this way.
+
+After `getParentLocaleID` and `getDefaultScript` of `uresbund.cpp` in ICU 78.3:
+https://github.com/unicode-org/icu/blob/21d1eb0f306e1141c10931e914dfc038c06121da/icu4c/source/common/uresbund.cpp#L138-L290
+All three engines gave the same when they were asked (Jan 1 2027). -/
+def apart? (likely : Locale.LikelySubtags) (name : String) : Option String := match name.splitOn "_" with
+  | [language, script, region] =>
+    let scriptOf (region : Option String) : Option String := (Locale.addLikely likely { language := some language, region }).bind (·.script)
+    if script.length == 4 && script != "Latn" && scriptOf (some region.toLower) == some "latn" && scriptOf none == some script.toLower then some s!"{language}_Latn_{region}" else none
+  | _ => none
+
+/-- Whether a document has something of the names that a path leads to, of those for which ICU has files of their own; `none` where it leads to something else. -/
+def hasNames? (root : Data.Element) (path : Path) : Option Bool := match path.map (·.name) with
+  | "numbers" :: "currencies" :: _ => some (root.find? ["numbers", "currencies"]).isSome
+  | "units" :: _ => some (root.find? ["units"]).isSome
+  | "dates" :: "timeZoneNames" :: _ => some (root.find? ["dates", "timeZoneNames"]).isSome
+  | "localeDisplayNames" :: "territories" :: _ => some (root.find? ["localeDisplayNames", "territories"]).isSome
+  | "localeDisplayNames" :: _ => some ((root.find? ["localeDisplayNames"]).any fun e => e.children.any (·.name != "territories"))
+  | _ => none
+
 /-- The parents of locales. A name that ICU has for another locale has all from that one: `ars` has no document, and `ar_SA` is its parent. -/
-def parentsWith (data : Release) (taken : Option Data.Taken) : Data.Parents :=
+def parentsWith (data : Release) (likely : Locale.LikelySubtags) (taken : Option Data.Taken) : Data.Parents :=
   let own := Data.parentsOf data ""
-  { own with given := fun name => own.given name <|> taken.bind (·.aliases.lookup name) }
+  let given (name : String) : Option String := own.given name <|> taken.bind (·.aliases.lookup name)
+  if taken.isNone then { own with given } else
+    let others := Thunk.mk fun _ => Std.HashMap.ofList ((documentsIn data "main/").filterMap fun name => (apart? likely name).map (name, ·))
+    { own with given, apart := fun name path => others.get[name]?.filter fun _ => (data.document s!"main/{name}").any fun root => hasNames? root path == some false }
 
 /-- The documents that the locales of a release have: all in `main/`, or those that ICU takes. -/
 def Locales.documents (I : Locales) : List (Locale.LanguageId × String) :=
@@ -132,7 +157,7 @@ def Locales.ofRelease (grammars : Grammars) (data : Release) (taken : Option Dat
     hasRegion := fun code => regions.get.contains code
     source := {
       document := data.document
-      parents := parentsWith data taken
+      parents := parentsWith data aliases.likely taken
       likely := aliases.likely
       forms := fun locale => {
         category := fun ordinal number => match Numbers.Written.read number with

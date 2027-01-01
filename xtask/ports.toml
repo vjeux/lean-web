@@ -167,6 +167,7 @@ notice = "spec-data/icu/79.1/LICENSE.md"
 [port.modules]
 "lean/Intl/Answers/Texts.lean" = ["icu4c/source/common/uloc.cpp"]
 "lean/Intl/Locale/Codes.lean" = ["icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp"]
+"lean/Intl/Locales.lean" = ["icu4c/source/common/uresbund.cpp"]
 "lean/Intl/Names/Display.lean" = ["icu4c/source/common/locdspnm.cpp"]
 "lean/Intl/Zones/ByIcu.lean" = ["icu4c/source/i18n/zonemeta.cpp"]
 "lean/Intl/Zones/Formatter.lean" = ["icu4c/source/i18n/zonemeta.cpp"]

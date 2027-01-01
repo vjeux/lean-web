@@ -72,6 +72,24 @@ def asV8FindsThem : Bool :=
     of v8 "ListFormat" == ["ar", "ar-SA", "en", "nb", "no", "no-NO", "zh", "zh-CN", "zh-Hans", "zh-Hans-CN", "zh-Hant", "zh-Hant-TW", "zh-TW"] && of v8 "PluralRules" == ["en", "guw", "id"] &&
     ["ars", "no-NO", "guw", "zh-TW"].map v8.nameOf == [some "ars", some "no_NO", some "guw", some "zh_Hant_TW"] && Data.chain v8.source.parents v8.aliases.likely 16 "ars" == ["ars", "ar_SA", "ar", "root"]
 
+/-- spec 017 FR5 (UTS #35 Part 1, `#Parent_Locales`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): a locale whose region goes with Latin letters, and whose language alone goes with its script, has the names of a kind of
+which it has none from the locale with Latin letters: the currencies of `sr_Cyrl_ME`, and not its regions, of which it has one itself. By the text it has all from its own parent, and so has one whose region goes with its script. -/
+def namesApart : Bool :=
+  let currency (name : String) : List String := ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=USD", s!"4|displayName|\"{name}", "1|localeDisplayNames", "2|territories", s!"3|territory|@type=FI|\"{name}"]
+  let data := IdentifiersTest.releaseOf ([("main/root", ["0|ldml"]), ("main/sr", currency "долар"), ("main/sr_Latn", currency "dolar"), ("main/sr_Latn_ME", ["0|ldml"]), ("main/sr_Cyrl", ["0|ldml"]),
+      ("main/sr_Cyrl_ME", ["0|ldml", "1|localeDisplayNames", "2|territories", "3|territory|@type=DE|\"Њемачка"]), ("main/sr_Cyrl_BA", ["0|ldml"]),
+      ("supplemental/supplementalData", ["0|supplementalData", "1|parentLocales|@localeRules=nonlikelyScript", "2|parentLocale|@localeRules=nonlikelyScript|%parent=root"])] ++
+    supplement.filter fun p => p.1 != "supplemental/supplementalData")
+  let I (taken : Option Taken) : Implementation :=
+    Implementation.ofRelease Syntax.latest data (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "sr" id (asIcu := true) (taken := taken)
+  let words (taken : Option Taken) (name : String) : List (Option String) :=
+    ([["numbers", "currencies", .of "currency" [("type", "USD")], "displayName"], ["localeDisplayNames", "territories", .of "territory" [("type", "FI")]]] : List Data.Path).map ((I taken).text? name)
+  let all : Option Taken := some { cldr := "48", locales := ["sr", "sr_Latn"], collations := [], aliases := [], collationAliases := [] }
+  ["sr_Cyrl_ME", "sr_Cyrl_BA", "sr_Cyrl", "sr_Latn_ME"].map (words all) == [[some "dolar", some "долар"], [some "долар", some "долар"], [some "долар", some "долар"], [some "dolar", some "dolar"]] &&
+    words none "sr_Cyrl_ME" == [some "долар", some "долар"]
+
+#guard namesApart
+
 /-- The same lists for data with the layout of some locales: Arabic has one from right to left, Azerbaijani in Arabic letters one that ICU doesn't take, and the root one from left to right. -/
 def withLayouts (taken : Option Taken) : Implementation :=
   let layout (order : String) : List String := ["0|ldml", "1|layout", "2|orientation", s!"3|characterOrder|\"{order}", "3|lineOrder|\"top-to-bottom"]

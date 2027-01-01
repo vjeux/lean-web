@@ -4950,11 +4950,11 @@ the-altnocurrency-pattern-variant/requirement-1 out nothing that a browser or No
   #ba815a779f0187f8
 heading-309/data-1 reader
   #108c5cff163d67c4
-heading-309/requirement-1 Intl.Numbers.View.withCode
+heading-309/requirement-1 out nothing that a browser or Node does reaches it
   #a6a77db3901fa6c1
-heading-309/prose-1 Intl.Numbers.View.withCode
+heading-309/prose-1 out nothing that a browser or Node does reaches it
   #b033b749647f205a
-heading-309/prose-2 Intl.Numbers.View.withCode
+heading-309/prose-2 out nothing that a browser or Node does reaches it
   #9990bc005c66f994
 Miscellaneous_Patterns/data-1 out it is for whoever writes a file, and a reader takes any
   #415884ef2f6717d6
@@ -5554,13 +5554,13 @@ RBNF_Syntax/prose-11 Intl.Numbers.Rbnf.World.format
   #01a9ae31bd6f98d8
 RBNF_Syntax/data-7 Intl.Numbers.Rbnf.readDescriptor; Intl.Numbers.Rbnf.World.format
   #ac4f761820f14745
-RBNF_Syntax/prose-12 Intl.Numbers.Rbnf.World.format
+RBNF_Syntax/prose-12 Intl.Numbers.Rbnf.World.format; Intl.Numbers.Rbnf.World.body
   #a7b68baee6ccb4fe
 RBNF_Syntax/prose-13 Intl.Numbers.Rbnf.World.format
   #743afddc656bebef
 RBNF_Syntax/data-8 Intl.Numbers.Rbnf.readDescriptor; Intl.Numbers.Rbnf.World.format; Intl.Numbers.Rbnf.World.body
   #ed45b83646c4c13e
-RBNF_Syntax/prose-14 Intl.Numbers.Rbnf.World.format
+RBNF_Syntax/prose-14 Intl.Numbers.Rbnf.World.format; Intl.Numbers.Rbnf.World.body
   #8d50e760071e6762
 RBNF_Syntax_Rule_Set/requirement-1 Intl.Numbers.Rbnf.readSets
   #ae9f09756a161e11
@@ -5778,11 +5778,11 @@ Calendar_Elements/requirement-3 reader
   #4bb4ca2472a67429
 months_days_quarters_eras/data-1 out it is for whoever writes a file, and a reader takes any
   #a165fe2b3a3fef15
-months_days_quarters_eras/prose-1 Intl.Dates.View.name?
+months_days_quarters_eras/prose-1 Intl.Dates.View.named
   #9db33022c98d1a14
-months_days_quarters_eras/requirement-1 Intl.Dates.View.name?
+months_days_quarters_eras/requirement-1 Intl.Dates.View.named
   #831943529a06de11
-months_days_quarters_eras/requirement-2 Intl.Dates.View.name?
+months_days_quarters_eras/requirement-2 Intl.Dates.View.named
   #a3cf566b85107c4f
 months_days_quarters_eras/requirement-3 reader
   #f3b6604884dba724
@@ -5802,7 +5802,7 @@ months_days_quarters_eras/requirement-7 reader
   #b5f93b4becfd6c80
 months_days_quarters_eras/prose-5 Intl.Data.Source.element?
   #38a1e134f4ef0431
-months_days_quarters_eras/prose-6 Intl.Dates.View.name?
+months_days_quarters_eras/prose-6 Intl.Dates.View.named
   #94bb34d1dc08339a
 months_days_quarters_eras/requirement-8 reader
   #8a9bcab2d56bcaed
@@ -6054,11 +6054,11 @@ Calendar_Fields/data-1 out it is for whoever writes a file, and a reader takes a
   #d624d45b97f8a9cd
 Calendar_Fields/requirement-1 Intl.Dates.fieldPath
   #ebda054b6c6f09ae
-Calendar_Fields/requirement-2 Intl.Dates.fieldName?
+Calendar_Fields/requirement-2 Intl.Names.View.field?
   #b762850631b1c7f4
 Calendar_Fields/prose-1 Intl.Dates.relativeName?
   #d2198c98965dca75
-Calendar_Fields/prose-2 Intl.Dates.relativePattern?; Intl.Dates.relative
+Calendar_Fields/prose-2 Intl.Dates.relativePattern?
   #abfa7347a0d8e17e
 Calendar_Fields/prose-3 reader
   #c47dbf89befc8a97
@@ -6364,7 +6364,7 @@ Time_Zone_Format_Terminology/prose-27 reader
   #ca2f1efac0062f23
 Time_Zone_Format_Terminology/prose-28 reader
   #c8f8c82a8c958387
-Time_Zone_Format_Terminology/prose-29 Intl.Dates.unknownOffset
+Time_Zone_Format_Terminology/prose-29 out nothing that a browser or Node does reaches it
   #5f5ab39573ed8341
 Time_Zone_Format_Terminology/prose-30 reader
   #22e0cde8f146abc9

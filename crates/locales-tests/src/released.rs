@@ -10,7 +10,8 @@
 //! * `datetime/patterns/<locale>/<calendar>`: the patterns for all skeletons of a calendar, `datetime/patterns-with-allowed-hours/<locale>/<calendar>`: those for skeletons with `C`, and `datetime/dates/<locale>/<n>`: a date
 //!   as a style or a skeleton has it, in the order of the file;
 //! * `segmentation/<script>/<n>`: a text with its grapheme clusters;
-//! * `samples/<kind>/<locale>`: the samples of the plural rules of this locale and of all that share them.
+//! * `samples/<kind>/<locale>`: the samples of the plural rules of this locale and of all that share them;
+//! * `lists/<locale>`: whether all patterns for lists of this locale are of the form that the text says, which makes a list the same from its front and from its back.
 //!
 //! What is there for the versions that the profiles have comes once more, below `profiles/` and `profiles-2/`. Only the newest releases have all of these directories.
 
@@ -381,6 +382,17 @@ fn samples(files: &BTreeMap<String, String>) -> Result<Vec<Asked>> {
     Ok(found)
 }
 
+/// The patterns for lists, by each locale of the data.
+fn lists(files: &BTreeMap<String, String>) -> Result<Vec<Asked>> {
+    let locales: Vec<&str> = files.keys().filter_map(|path| path.strip_prefix("main/")).collect();
+    ensure!(!locales.is_empty(), "the data have no locales");
+    let ask = |locale: &str| {
+        let ask = json!({ "ask": "lists of", "locale": locale });
+        Asked::new(format!("lists/{locale}"), ask, json!({ "wrong": [] }))
+    };
+    Ok(locales.into_iter().map(ask).collect())
+}
+
 /// Every test of a release, whose locale data are those of `files`.
 fn tests(release: &Path, files: &BTreeMap<String, String>) -> Result<Vec<Asked>> {
     let all = release.join(TESTS);
@@ -394,6 +406,7 @@ fn tests(release: &Path, files: &BTreeMap<String, String>) -> Result<Vec<Asked>>
     found.extend(dates(&read(&all.join("datetime/datetime.json"))?)?);
     found.extend(clusters(&all.join("segmentation/graphemeCluster"))?);
     found.extend(samples(files)?);
+    found.extend(lists(files)?);
     Ok(found)
 }
 
@@ -469,11 +482,12 @@ impl Suite for Released {
             };
         }
         if let Some(wrong) = list(answer, "wrong") {
-            // Rules without a sample would hold whatever they say.
-            return match (wrong.first().and_then(Value::as_str), answer["samples"].as_u64()) {
+            // Rules without a sample would hold whatever they say, and so would a locale without lists.
+            let asked = answer["samples"].as_u64().or(answer["lists"].as_u64());
+            return match (wrong.first().and_then(Value::as_str), asked) {
                 (Some(first), _) => Verdict::fail(excerpt(&format!("{} are wrong: {first}", wrong.len()))),
                 (None, Some(1..)) => Verdict::pass(),
-                (None, _) => Verdict::fail("the rules have no samples"),
+                (None, _) => Verdict::fail("there is nothing that could be wrong"),
             };
         }
         let Some(right) = case.expected.as_object() else { return crash() };
@@ -568,6 +582,17 @@ mod tests {
         assert_eq!(judge(json!({ "wrong": [] })).0, Status::Crash);
     }
 
+    /// spec 017 FR25: each locale of the data is asked for its lists, and data without one are refused.
+    #[test]
+    fn every_locale_has_lists() {
+        let files = |paths: &[&str]| paths.iter().map(|path| (path.to_string(), String::new())).collect();
+        let found = lists(&files(&["main/de", "main/de_AT", "supplemental/plurals"])).unwrap();
+        let paths: Vec<&str> = found.iter().map(|asked| asked.path.as_str()).collect();
+        assert_eq!(paths, ["lists/de", "lists/de_AT"]);
+        assert_eq!(found[1].ask, json!({ "ask": "lists of", "locale": "de_AT" }));
+        assert!(lists(&files(&["supplemental/plurals"])).is_err());
+    }
+
     /// spec 017 FR25: rules without a sample hold nothing to anything.
     #[test]
     fn rules_need_samples() {
@@ -576,6 +601,9 @@ mod tests {
         let status = |answer: Value| Released.judge(&case, &answer).status;
         assert_eq!(status(json!({ "wrong": [], "samples": 3 })), Status::Pass);
         assert_eq!(status(json!({ "wrong": [], "samples": 0 })), Status::Fail);
+        assert_eq!(status(json!({ "wrong": [], "lists": 9 })), Status::Pass);
+        assert_eq!(status(json!({ "wrong": [], "lists": 0 })), Status::Fail);
+        assert_eq!(status(json!({ "wrong": [] })), Status::Fail);
         assert_eq!(status(json!({ "wrong": ["1 is other"], "samples": 3 })), Status::Fail);
     }
 }

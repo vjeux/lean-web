@@ -155,11 +155,6 @@ def widthName (width : String) : String :=
 /-- The names of months, days and periods have two forms: for a date with a day (`format`), and for one word alone. -/
 def contextName (isAlone : Bool) : String := if isAlone then "stand-alone" else "format"
 
-/-- A name of a month, a day of the week or a period of a day; `element` is `month`, `day` or `dayPeriod`. -/
-def View.name? (v : View) (element type width : String) (isAlone : Bool) (more : List (String × String) := []) : Option String :=
-  v.text? [.of (element ++ "s") [], .of (element ++ "Context") [("type", contextName isAlone)], .of (element ++ "Width") [("type", widthName width)],
-    Step.of element ((("type", type) :: more).mergeSort fun a b => a.1 ≤ b.1)]
-
 /-- The pattern for a leap month around the name of a month; `width` is `none` around a number. -/
 def View.leapPattern? (v : View) (width : Option String) (isAlone : Bool := false) : Option String :=
   let context := if width.isNone then "numeric" else contextName isAlone

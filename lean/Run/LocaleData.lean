@@ -23,6 +23,8 @@ implementation with these data says to them, and to the samples that the plural 
 * `number`, with a `"style"`, `decimal`, `percent` or `scientific`, a `"compact"` length or none, `"most"` digits of a fraction, and `"numbers"`: `{"texts": […]}`;
 * `pattern`, with a `"calendar"` and `"skeletons"`: `{"patterns": […]}`;
 * `date`, with a `"calendar"`, a local `"time"`, `2000-01-01 00:00`, its `"offset"` and its `"zone"`, and with `"date"` and `"time style"`, `"joined"` as `standard` or `atTime`, or with a `"skeleton"`: `{"text": …}`;
+* `list`, with a `"type"`, `standard-short`, `or` or `unit`, and `"elements"`: `{"text": …}`, or null;
+* `lists of`: `{"wrong": […], "lists": n}`, what is wrong with the patterns that the locale has for lists, and how many types it has;
 * `clusters`, with a `"text"`: `{"pieces": […]}`;
 * `samples`, with an `"ordinal"` flag: `{"wrong": […], "samples": n}`, each sample of the locale's plural rules that has another category than its rule.
 -/
@@ -243,6 +245,29 @@ def clusters (I : Implementation) (locale text : String) : List String :=
   let ends := ((I.segments locale "GraphemeClusterBreak").boundaries (all.map (·.toNat)).toArray)
   (ends.zip (ends.drop 1)).map fun (first, last) => String.ofList ((all.take last).drop first)
 
+/-- A list of a type in a locale (`#ListPatterns`), `standard-short` or `or`, put together from the back: with the word that stands before its last element. -/
+def list (I : Implementation) (locale type : String) (elements : List String) : Option String :=
+  (Lists.patternsOf? I locale type).map fun p => Lists.format ((elements.getLast?).elim p (p.before I.asIcu locale type ·)) elements
+
+/-- What is wrong with the patterns for the lists of a locale: with each type whose patterns have something where they may have nothing, and with each that gives another list from the front than from the back. -/
+def wrongInLists (I : Implementation) (locale : String) : List String × Nat :=
+  let own := (["standard", "or", "unit"].flatMap fun type => [type, type ++ "-short", type ++ "-narrow"]).filterMap fun type => (Lists.patternsOf? I locale type).map (type, ·)
+  (own.flatMap fun (type, p) =>
+    let (start, middle, last) := (Lists.Around.read p.start, Lists.Around.read p.middle, Lists.Around.read p.last)
+    (if Lists.isShaped start middle last then [] else [s!"{type} has something in front of its first place or behind its second one"]) ++
+      if Lists.fromFront start middle last "a" ["b", "c", "d", "e"] == Lists.fromBack start middle last "a" ["b", "c", "d", "e"] then [] else [s!"{type} gives another list from the front"], own.length)
+
+/-- spec 017 FR15 (UTS #35 Part 2, `#ListPatterns`): where nothing is wrong with a locale, every list that it has is the same from the front as from the back. -/
+theorem lists_both_ways {I : Implementation} {locale type : String} {p : Lists.Patterns} (h : (wrongInLists I locale).1 = [])
+    (ht : type ∈ ["standard", "or", "unit"].flatMap fun type => [type, type ++ "-short", type ++ "-narrow"]) (hp : Lists.patternsOf? I.toLocales locale type = some p) (first : String) (rest : List String) :
+    Lists.fromFront (.read p.start) (.read p.middle) (.read p.last) first rest = Lists.fromBack (.read p.start) (.read p.middle) (.read p.last) first rest := by
+  apply Lists.fromFront_eq_fromBack
+  have h := List.flatMap_eq_nil_iff.1 h (type, p) (List.mem_filterMap.2 ⟨type, ht, by rw [hp]; rfl⟩)
+  simp only [List.append_eq_nil_iff] at h
+  cases e : Lists.isShaped (.read p.start) (.read p.middle) (.read p.last)
+  · simp [e] at h
+  · rfl
+
 /-- The answer to a request; `none` for one of another kind. -/
 def answer? (I : Implementation) (grammars : Option Syntax.Texts) (request : Json) : Except String (Option Json) := do
   let ask ← request.get "ask" Json.str?
@@ -269,6 +294,8 @@ def answer? (I : Implementation) (grammars : Option Syntax.Texts) (request : Jso
     let some local_ := Zones.readInstant (← request.get "time" Json.str?) | .error "a time that nobody can read"
     let some offset := Zones.readAmount ((← request.get "offset" Json.str?).dropPrefix "+").toString | .error "an offset that nobody can read"
     return some (.obj [("text", orNull (items.bind (written I locale calendar (← request.get "zone" Json.str?) (local_ - offset))))])
+  | "list" => return some (.obj [("text", orNull (list I locale (← request.get "type" Json.str?) (← textsAt "elements" request)))])
+  | "lists of" => let (wrong, count) := wrongInLists I locale; return some (.obj [("wrong", .arr (wrong.map .str)), ("lists", .num count)])
   | "clusters" => return some (.obj [("pieces", .arr ((clusters I locale (← request.get "text" Json.str?)).map .str))])
   | "samples" =>
     let some grammars := grammars | .error s!"nothing says how the locale data {I.data.version} are read"

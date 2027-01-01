@@ -42,9 +42,6 @@ def numeral? (I : Locales) (numbers : String) (letter : Char) (value : Int) (isT
 /-- The element of a field, `day` or `sun`, or one of its shorter forms, `day-short`. -/
 def fieldPath (field : String) : Path := ["dates", "fields", .of "field" [("type", field)]]
 
-/-- What a field is called: "month". -/
-def fieldName? (I : Locales) (name field : String) : Option String := I.text? name (fieldPath field ++ (["displayName"] : Path))
-
 /-- The word for an instance of a field that is so many away: "yesterday" for the day -1. -/
 def relativeName? (I : Locales) (name field : String) (offset : Int) : Option String :=
   I.text? name (fieldPath field ++ ([.of "relative" [("type", toString offset)]] : Path))
@@ -52,10 +49,5 @@ def relativeName? (I : Locales) (name field : String) (offset : Int) : Option St
 /-- The pattern for so many units ago, or from now on: "in {0} days". -/
 def relativePattern? (I : Locales) (name field : String) (isPast : Bool) (category : String) : Option String :=
   I.text? name (fieldPath field ++ ([.of "relativeTime" [("type", if isPast then "past" else "future")], .of "relativeTimePattern" [("count", category)]] : Path))
-
-/-- A time relative to now: by a word where there is one and it is asked for, and else by a number. -/
-def relative (I : Locales) (name field : String) (offset : Int) (byWord : Bool) (number category : String) : Option String :=
-  (if byWord then relativeName? I name field offset else none) <|>
-    (relativePattern? I name field (offset < 0) category <|> relativePattern? I name field (offset < 0) "other").map fun p => p.replace "{0}" number
 
 end Intl.Dates

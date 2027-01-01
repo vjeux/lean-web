@@ -83,6 +83,8 @@ structure Parents where
   given : String → Option String
   /-- Whether a script that is not the likely one of its language has `root` as its parent (`localeRules="nonlikelyScript"`). -/
   byScript : Bool
+  /-- The locale that has the value at a path in the place of this one's parents, where that is another one (`Intl.apart?`). -/
+  apart : (locale : String) → Path → Option String := fun _ _ => none
 
 /-- What `supplementalData.xml` says of parents, for a component. -/
 def parentsOf (r : Release) (component : String) : Parents :=
@@ -137,6 +139,11 @@ structure Source where
   /-- The forms of a locale, by its name in the data. -/
   forms : String → Forms
 
+/-- The locales that are asked for the value at a path, the closest first: a locale and its parents. -/
+def Source.asked (d : Source) (locale : String) (path : Path) : List String := match d.parents.apart locale path with
+  | some other => locale :: chain d.parents d.likely 15 other
+  | none => chain d.parents d.likely 16 locale
+
 /-- A step as an alias writes it: `dayPeriodWidth[@type='wide']`. -/
 def readStep (s : String) : Step :=
   match s.splitOn "[" with
@@ -183,7 +190,7 @@ def firstIn (d : Source) (path : Path) : List String → Option Element
 def Source.element? (d : Source) (locale : String) : (fuel : Nat) → Path → Option Element
   | 0, _ => none
   | fuel + 1, path =>
-    let locales := chain d.parents d.likely 16 locale
+    let locales := d.asked locale path
     match firstIn d path (locales.filter (· != "root")) with
     | some e => some e
     | none => match d.document "main/root" with
@@ -197,7 +204,7 @@ time. Lateral inheritance is about one element, and not about the list. -/
 def Source.children (d : Source) (locale : String) : (fuel : Nat) → Path → List Element
   | 0, _ => []
   | fuel + 1, path =>
-    let locales := (chain d.parents d.likely 16 locale).filter (· != "root")
+    let locales := (d.asked locale path).filter (· != "root")
     let own := locales.flatMap fun locale => match (d.document s!"main/{locale}").bind (·.find? path) with
       | some e => e.children.filter (·.text != inheritedValue)
       | none => []
@@ -217,6 +224,6 @@ def Source.text? (d : Source) (locale : String) (path : Path) : Option String :=
 
 /-- The text that a locale or one of its parents has at exactly this path, without lateral inheritance. -/
 def Source.exactText? (d : Source) (locale : String) (path : Path) : Option String :=
-  (chain d.parents d.likely 16 locale).findSome? fun locale => ((d.document s!"main/{locale}").bind (·.own? path)).map (·.text)
+  (d.asked locale path).findSome? fun locale => ((d.document s!"main/{locale}").bind (·.own? path)).map (·.text)
 
 end Intl.Data
