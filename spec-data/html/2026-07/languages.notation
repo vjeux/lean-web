@@ -1,0 +1,181 @@
+# The language and the direction of a text (§3.2.6.1, §3.2.6.4). A direction is called "ltr" or "rtl", as the canvas and CSS's property have it.
+
+clause language: To determine the language of a node, user agents must use the first appropriate step in the following list:
+
+  operation Language(node)
+    if node is an Object with slot [[Element]] and AttributeWith(node, "http://www.w3.org/XML/1998/namespace", "lang") is not null then
+      return AttributeWith(node, LangNamespaceOf(node), "lang").[[value]]
+    else if node is an Object with slot [[Element]] and node.[[namespace]] is one of ("http://www.w3.org/1999/xhtml", "http://www.w3.org/2000/svg") and AttributeWith(node, null, "lang") is not null then
+      return AttributeWith(node, LangNamespaceOf(node), "lang").[[value]]
+    else if node.[[parent]] is an Object with slot [[ShadowRoot]] then
+      return Language(node.[[parent]].[[host]])
+    else if ParentElement(node) is not null then
+      return Language(ParentElement(node))
+    else
+      if node.[[node document]].[[pragma-set default language]] is not null then return node.[[node document]].[[pragma-set default language]] else return LanguageFromAHigherLevelProtocol(node.[[node document]])
+
+helper language: “Use the value of that attribute.”: the one in the XML namespace goes first, by the order of the cases
+
+  operation LangNamespaceOf(element)
+    if AttributeWith(element, "http://www.w3.org/XML/1998/namespace", "lang") is not null then return "http://www.w3.org/XML/1998/namespace"
+    return null
+
+prose the-lang-and-xml:lang-attributes/prose-1: If these attributes are omitted from an element, then the language of this element is the same as the language of its parent element, if any (except for `slot` elements in a shadow tree).
+
+  fields Document
+    [[pragma-set default language]]: (null | String) default null
+
+helper language: “language information from a higher-level protocol (such as HTTP), if any, … In the absence of any such language information, … the language of the node is unknown, and the corresponding language tag is the empty string.”: what `Content-Language` has said of the document when it was loaded, if that is one language
+
+  fields Document
+    [[languages by a higher-level protocol]]: List of String default « »
+
+helper language: “in cases where the higher-level protocol reports multiple languages, the language of the node is unknown, and the corresponding language tag is the empty string”
+
+  operation LanguageFromAHigherLevelProtocol(document)
+    let languages = document.[[languages by a higher-level protocol]]
+    if #listLength(languages) is 1 then return languages[0]
+    return ""
+
+clause the-directionality: The directionality of an element (any element, not just an HTML element) is either 'ltr' or 'rtl'. To compute the directionality given an element _element_, switch on _element_'s `dir` attribute state:
+
+  operation Directionality(element)
+    if TheStateOfDir(element) is "ltr" then
+      return "ltr"
+    else if TheStateOfDir(element) is "rtl" then
+      return "rtl"
+    else if TheStateOfDir(element) is "auto" then
+      let result = AutoDirectionality(element)
+      if result is null then return "ltr"
+      return result
+    else if TheStateOfDir(element) is ~undefined~ then
+      in parts
+        if IsAnHTMLElementNamed(element, "bdi") is true then
+          let result = AutoDirectionality(element)
+          if result is null then return "ltr"
+          return result
+        else if IsAnInputInOneOfTheseStates(element, « "tel" ») is true then
+          return "ltr"
+        else
+          return ParentDirectionality(element)
+
+helper attr-dir: “_element_'s `dir` attribute state”: the keywords `ltr`, `rtl` and `auto`, and the Undefined state, which “the attribute's missing value default and invalid value default are both”. An element that is none of HTML's has no such attribute
+
+  operation TheStateOfDir(element)
+    if element is not an Object with slot [[HTMLElement]] then return ~undefined~
+    return TheStateAmong(AttributeValue(element, "dir"), « "ltr", "rtl", "auto" », ~undefined~, ~undefined~)
+
+helper attr-input-type: “an `input` element whose `type` attribute is in the Telephone state”: a state is called by its keyword, and the one of an attribute that is not there or that says none of them is Text
+
+  operation IsAnInputInOneOfTheseStates(element, keywords)
+    if IsAnHTMLElementNamed(element, "input") is false then return false
+    if keywords contains TheStateOfAnInput(element) then return true else return false
+
+helper attr-input-type: “The `type` attribute … is an enumerated attribute with the following keywords and states”
+
+  operation TheStateOfAnInput(element)
+    return TheStateAmong(AttributeValue(element, "type"), « "hidden", "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number", "range", "color", "checkbox", "radio", "file", "submit", "image", "reset", "button" », "text", "text")
+
+prose auto-directionality-form-associated-elements: The auto-directionality form-associated elements are: • `input` elements whose `type` attribute is in the Hidden, Text, Search, Telephone, URL, Email, Password, Submit Button, Reset Button, or Button state, and • `textarea` elements.
+
+  operation IsAnAutoDirectionalityFormAssociatedElement(element)
+    if IsAnInputInOneOfTheseStates(element, « "hidden", "text", "search", "tel", "url", "email", "password", "submit", "reset", "button" ») is true then return true
+    return IsAnHTMLElementNamed(element, "textarea")
+
+clause auto-directionality: To compute the auto directionality given an element _element_:
+
+  operation AutoDirectionality(element)
+    if IsAnAutoDirectionalityFormAssociatedElement(element) is true then
+      if TheFirstStrongType(element.[[value]]) is one of (~AL~, ~R~) then return "rtl"
+      if element.[[value]] is not "" then return "ltr"
+      return null
+    if IsAnHTMLElementNamed(element, "slot") is true and Root(element) is an Object with slot [[ShadowRoot]] and not #isEmpty(element.[[assigned nodes]]) then
+      for each child in element.[[assigned nodes]]
+        let childDirection = null
+        if child is an Object with slot [[Text]] then set childDirection = TextNodeDirectionality(child)
+        else
+          assert child is an Object with slot [[Element]]
+          set childDirection = ContainedTextAutoDirectionality(child, true)
+        if childDirection is not null then return childDirection
+      return null
+    return ContainedTextAutoDirectionality(element, false)
+
+clause contained-text-auto-directionality: To compute the contained text auto directionality of an element _element_ with a boolean _canExcludeRoot_:
+
+  operation ContainedTextAutoDirectionality(element, canExcludeRoot)
+    for each descendant in Descendants(element)
+      if StandsInAnExcludedElement(descendant, element, canExcludeRoot) is true then continue
+      if IsAnHTMLElementNamed(descendant, "slot") is true and Root(descendant) is an Object with slot [[ShadowRoot]] then return Directionality(Root(descendant).[[host]])
+      if descendant is not an Object with slot [[Text]] then continue
+      let result = TextNodeDirectionality(descendant)
+      if result is not null then return result
+    return null
+
+helper contained-text-auto-directionality: “If any of • _descendant_ • any ancestor element of _descendant_ that is a descendant of _element_ • If _canExcludeRoot_ is true, _element_. is one of • a `bdi` element • a `script` element • a `style` element • a `textarea` element • an element whose `dir` attribute is not in the Undefined state”
+
+  operation StandsInAnExcludedElement(descendant, element, canExcludeRoot)
+    let node = descendant
+    while node is not element
+      if IsExcludedFromTheAutoDirectionality(node) is true then return true
+      set node = node.[[parent]]
+    if canExcludeRoot is true then return IsExcludedFromTheAutoDirectionality(element)
+    return false
+
+helper contained-text-auto-directionality: “a `bdi` element • a `script` element • a `style` element • a `textarea` element • an element whose `dir` attribute is not in the Undefined state”
+
+  operation IsExcludedFromTheAutoDirectionality(node)
+    if node is not an Object with slot [[Element]] then return false
+    if IsAnHTMLElementNamedOneOf(node, « "bdi", "script", "style", "textarea" ») is true then return true
+    if TheStateOfDir(node) is not ~undefined~ then return true
+    return false
+
+clause text-node-directionality: To compute the text node directionality given a `Text` node _text_:
+
+  operation TextNodeDirectionality(text)
+    if TheFirstStrongType(text.[[data]]) is ~none~ then return null
+    let codePoint = TheFirstStrongCodePoint(text.[[data]])
+    if TheBidirectionalCharacterType(codePoint) is one of (~AL~, ~R~) then return "rtl"
+    if TheBidirectionalCharacterType(codePoint) is ~L~ then return "ltr"
+
+helper text-node-directionality: “the first code point in _text_'s data whose bidirectional character type is L, AL, or R”, or null
+
+  operation TheFirstStrongCodePoint(string)
+    for each codePoint in StringToCodePoints(string)
+      if TheBidirectionalCharacterType(codePoint) is one of (~L~, ~AL~, ~R~) then return codePoint
+    return null
+
+helper auto-directionality: “a character of bidirectional character type AL or R, and there is no character of bidirectional character type L anywhere before it”: the type of the first character that is of one of the three
+
+  operation TheFirstStrongType(string)
+    let codePoint = TheFirstStrongCodePoint(string)
+    if codePoint is null then return ~none~
+    return TheBidirectionalCharacterType(codePoint)
+
+clause parent-directionality: To compute the parent directionality given an element _element_:
+
+  operation ParentDirectionality(element)
+    let parentNode = element.[[parent]]
+    if parentNode is an Object with slot [[ShadowRoot]] then return Directionality(parentNode.[[host]])
+    if parentNode is an Object with slot [[Element]] then return Directionality(parentNode)
+    return "ltr"
+
+clause directionality-of-the-attribute: The directionality of an attribute of an HTML element, which is used when the text of that attribute is to be included in the rendering in some manner, is determined as per the first appropriate set of steps from the following list:
+
+  operation DirectionalityOfAnAttribute(attribute)
+    if IsADirectionalityCapableAttribute(attribute) is true and TheStateOfDir(attribute.[[element]]) is "auto" then
+      if TheFirstStrongType(attribute.[[value]]) is one of (~AL~, ~R~) then return "rtl" else return "ltr"
+    else
+      return Directionality(attribute.[[element]])
+
+prose directionality-capable-attribute: The following attributes are directionality-capable attributes:
+
+  operation IsADirectionalityCapableAttribute(attribute)
+    let element = attribute.[[element]]; let name = attribute.[[local name]]
+    if attribute.[[namespace]] is not null then return false
+    if name is "title" then return true
+    if name is "abbr" then return IsAnHTMLElementNamed(element, "th")
+    if name is "alt" then return IsAnHTMLElementNamedOneOf(element, « "area", "img", "input" »)
+    if name is "label" then return IsAnHTMLElementNamedOneOf(element, « "optgroup", "option", "track" »)
+    if name is "placeholder" then return IsAnHTMLElementNamedOneOf(element, « "input", "textarea" »)
+    if name is "content" and IsAnHTMLElementNamed(element, "meta") is true then return IsAMetadataNameForPeople(AttributeValue(element, "name"))
+    return false

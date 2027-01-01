@@ -62,4 +62,11 @@ theorem strict_and_lenient_domains :
       toAscii (ofParser false) (units s) == some (units s) && toAscii (ofParser true) (units s) == none) = true := by
   decide +kernel
 
+/-- spec 020 FR4: the types by which HTML finds the direction of a text (§3.2.6.4): letters of Latin, Hebrew and Arabic, a digit of each kind, a space, and a letter beyond U+FFFF. -/
+theorem types_of_characters : [0x61, 0x5D0, 0x627, 0x31, 0x661, 0x20, 0x10A00].map typeOf = [n%"L", n%"R", n%"AL", n%"EN", n%"AN", n%"WS", n%"R"] := by decide +kernel
+
+/-- spec 020 FR4: two types never have one name. -/
+theorem nameOfType_injective (a b : Unicode.BidiClass) (h : nameOfType a = nameOfType b) : a = b := by
+  cases a <;> cases b <;> first | rfl | exact absurd h (by decide +kernel)
+
 end Web.DomainsTest

@@ -122,3 +122,10 @@ HTMLParseError: the step calls it in its first sentence
   if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing" else set TheParser().[[frameset-ok flag]] = $a; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
 RelevantAgent: `reactionsStack` is that of the element's relevant agent, by step 1
   else perform AddToSet($a, #last(reactionsStack.[[stack]]))
+DirectionalityOfAnAttribute: these are its own steps, and say what it gives
+  if TheFirstStrongType(attribute.[[value]]) is one of (~AL~, ~R~) then return "rtl" else return "ltr"
+  return Directionality(attribute.[[element]])
+Directionality: this is its first sentence, which says what it is before its steps begin
+  if TheStateOfDir($a) is "ltr" then
+InclusiveDescendants: the link is only about the order, and children stand in it
+  for each child in $a.[[children]]

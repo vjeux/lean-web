@@ -4149,11 +4149,12 @@ def «ReplaceInString» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"out" (.list []),
+        .let_ 0x01 n%"character" (.call n%"AppendTo" [.lit (.string u%""), .var n%"from"]),
         .forEach 0x02 n%"codePoint" (.call n%"StringToCodePoints" [.var n%"string"])
           [
             .if_ 0x0201
-              (.is (.call n%"AppendTo" [.lit (.string u%""), .var n%"codePoint"]) (.var n%"from"))
-              [.act 0x020100 .append [.var n%"to", .var n%"out"]]
+              (.is (.call n%"AppendTo" [.lit (.string u%""), .var n%"codePoint"])
+                (.var n%"character")) [.act 0x020100 .append [.var n%"to", .var n%"out"]]
               [.act 0x020100 .append [.var n%"codePoint", .var n%"out"]]],
         .return_ 0x03 (.call n%"ConcatenationOf" [.var n%"out"])] }
 

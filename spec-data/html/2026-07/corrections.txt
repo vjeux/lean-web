@@ -279,3 +279,39 @@ correction frameset-after-an-implied-body
   becomes
     set TheParser().[[frameset-ok flag]] = "ok"
     perform SwitchTheInsertionModeTo("in body")
+
+correction serializing-the-shadow-root-of-the-node
+  in html-fragment-serialisation-algorithm HTMLFragmentSerializationAlgorithm
+  step 4
+    if IsShadowHost(currentNode) is true then …
+  becomes
+    if IsShadowHost(theNode) is true then …
+
+correction serializing-the-shadow-root-of-the-node
+  in html-fragment-serialisation-algorithm HTMLFragmentSerializationAlgorithm
+  step 4.1
+    let shadow = currentNode.[[shadow root]]
+  becomes
+    let shadow = theNode.[[shadow root]]
+
+correction context-of-a-range-in-a-processing-instruction
+  in dom-range-createcontextualfragment Range.createContextualFragment
+  step 5
+    else if node is an Object with slot [[Text]] or node is an Object with slot [[Comment]] then set element = ParentElement(node)
+  becomes
+    else if node is an Object with slot [[CharacterData]] then set element = ParentElement(node)
+
+correction node-document-of-a-range
+  in dom-range-createcontextualfragment Range.createContextualFragment
+  step 6
+    if element is null or IsAnHtmlElementOfAnHTMLDocument(element) is true then set element = CreateAnElement(thisObject.[[node document]], "body", "http://www.w3.org/1999/xhtml")
+  becomes
+    if element is null or IsAnHtmlElementOfAnHTMLDocument(element) is true then set element = CreateAnElement(node.[[node document]], "body", "http://www.w3.org/1999/xhtml")
+
+correction result-of-escaping-a-string
+  in escapingString EscapeAString
+  step 5
+    if isAttributeMode is true then set string = ReplaceInString(string, <U+0022 (")>, "&quot;")
+  becomes
+    if isAttributeMode is true then set string = ReplaceInString(string, <U+0022 (")>, "&quot;")
+    return string

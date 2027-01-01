@@ -7,6 +7,13 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
+def «TheBidirectionalCharacterType» : Alg :=
+  { id := n%"TheBidirectionalCharacterType",
+    clause := n%"text-node-directionality",
+    params := [{ name := n%"codePoint" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «AppendToTaskQueue» : Alg :=
   { id := n%"AppendToTaskQueue",
     clause := n%"queue-a-task",

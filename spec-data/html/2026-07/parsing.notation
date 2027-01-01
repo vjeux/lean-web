@@ -1282,9 +1282,9 @@ prose serializes-as-void: For the purposes of the following algorithm, an elemen
 helper escapingString: “Replace any occurrences of the *"&"* character by *"&amp;"*.”
 
   operation ReplaceInString(string, from, to)
-    let out = « »
+    let out = « »; let character = AppendTo("", from)
     for each codePoint in StringToCodePoints(string)
-      if AppendTo("", codePoint) is from then #append(to, out) else #append(codePoint, out)
+      if AppendTo("", codePoint) is character then #append(to, out) else #append(codePoint, out)
     return ConcatenationOf(out)
 
 prose concept-n-noscript: Scripting is disabled for a platform object _object_ if any of the following are true:

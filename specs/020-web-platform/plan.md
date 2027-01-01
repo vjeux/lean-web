@@ -36,6 +36,7 @@ What the algorithms call and no standard gives steps for. A name with `#` is cal
 | `LogARequest ( destination, initiatorType, method, url )`, `LogAnError ( kind, thrown, string )` | what the outside sees |
 | `KeepTheCause ( x )`, `EnterTheCause ( x )`, `LeaveTheCause ( )`, `EnterTheCauses ( list )` | causes, which nothing calls before spec 006 M5 (spec 014 FR20) |
 | `UnsafeSharedCurrentTime ( )`, `NewUniqueInternalValue ( )`, `UnicodeToASCII ( … )` | values |
+| `TheBidirectionalCharacterType ( codePoint )` | the property Bidi_Class, by which HTML finds the direction of a text (`lean/Web/Domains.lean`) |
 | `PublicSuffixByTheList ( host )`, `RegistrableDomainByTheList ( host )` | the algorithm of the Public Suffix List, with its rules as they are pinned (`lean/Web/Suffixes.lean`) |
 | `WaitUntilSomebodyMakesItTrue ( condition )` | a wait for a condition that other steps make true: it stops the run until steps can run beside each other (spec 014 FR12) |
 | `TheAlgorithmsOfAllTexts ( purpose )` | what other texts define for DOM's algorithms, “insertion steps for all or some nodes” and the like: the algorithms that are called `insertion steps of <text>`, those of HTML first (`lean/Web/Idl/Bindings.lean`) |

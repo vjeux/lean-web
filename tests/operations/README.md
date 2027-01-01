@@ -4,7 +4,7 @@ Cases that go through the operations of SVG 2, SVG Animations, SMIL Animation, C
 
 - `<name>.js` is a script of cases. It calls `test("<name>", <a function>)`, and what the function returns is shown as text. `internal(…)` is a case for our own steps, which no browser has: it asks an operation by its name, `ask("TheUnionOf", …)`, and is right when it comes to its end.
 - `answers/<name>.txt` is what the browsers show, one line for all where they agree. A word that comes several times has its number behind it, and `-` is a pixel without a color.
-- `page.html` and `page.js` run the scripts in a browser. They give them the functions that `lean-web-operations` gives them: `svg(markup)`, `picture(element, width, height)`, `color(text)`, `hit(root, x, y)`, `focusable(element)`, `style(element, property)`, and `later(steps, read)`, which takes one step after the other, each in a frame of its own, and reads after each.
+- `page.html` and `page.js` run the scripts in a browser. They give them the functions that `lean-web-operations` gives them: `svg(markup)`, `picture(element, width, height)`, `color(text)`, `hit(root, x, y)`, `focusable(element)`, `style(element, property)`, `languageOf(element)` and `directionOf(element)`, and `later(steps, read)`, which takes one step after the other, each in a frame of its own, and reads after each.
 
 The suite has cases `held/<name>`, too: what has to be so of the steps and that no browser is asked, by its name in the tests beside `lean/Run/OperationsMain.lean`. One of them holds when a step that is wrong on purpose is noticed.
 

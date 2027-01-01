@@ -1,0 +1,188 @@
+# What the steps on languages and directions say (§3.2.6), and those that write a tree as markup (§13.3, §8.5).
+
+[host]
+text-node-directionality: host operation TheBidirectionalCharacterType(codePoint)
+
+[definitions]
+fragment-serializing-algorithm-steps: operation FragmentSerializingAlgorithmSteps(node, requireWellFormed): normal | throw
+dom-parsing#dfn-xml-serialization: operation TheXMLSerializationOf(node, requireWellFormed): normal | throw
+
+[step]
+return ? TheXMLSerializationOf($n, $w)
+  return the XML serialization of $n given $w
+
+[line]
+let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], givenValue, "Element outerHTML", "script")
+  Let _compliantString_ be the result of invoking the get trusted type compliant string algorithm with `TrustedHTML`, this's relevant global object, the given value, *"Element outerHTML"*, and *"script"*.
+let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], string, "Element insertAdjacentHTML", "script")
+  Let _compliantString_ be the result of invoking the get trusted type compliant string algorithm with `TrustedHTML`, this's relevant global object, _string_, *"Element insertAdjacentHTML"*, and *"script"*.
+let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], string, "Range createContextualFragment", "script")
+  Let _compliantString_ be the result of invoking the get trusted type compliant string algorithm with `TrustedHTML`, this's relevant global object, _string_, *"Range createContextualFragment"*, and *"script"*.
+if IsAnHTMLDocument(contextDocument) is true then return HTMLFragmentSerializationAlgorithm(node, false, « »)
+  If _contextDocument_ is an HTML document, return the result of HTML fragment serialization algorithm with _node_, false, and « ».
+let element = AFictionalNodeWhoseOnlyChildIs(thisObject)
+  Let _element_ be a fictional node whose only child is this.
+return ? FragmentSerializingAlgorithmSteps(element, true)
+  Return the result of running fragment serializing algorithm steps with _element_ and true.
+if parent is null then return ~unused~
+  If _parent_ is null, return. There would be no way to obtain a reference to the nodes created even if the remaining steps were run.
+if IsAnASCIICaseInsensitiveMatch(position, "beforebegin") is true or IsAnASCIICaseInsensitiveMatch(position, "afterend") is true then
+  If _position_ is an ASCII case-insensitive match for the string *"beforebegin"*, or if _position_ is an ASCII case-insensitive match for the string *"afterend"*:
+else if IsAnASCIICaseInsensitiveMatch(position, "afterbegin") is true or IsAnASCIICaseInsensitiveMatch(position, "beforeend") is true then
+  Otherwise, if _position_ is an ASCII case-insensitive match for the string *"afterbegin"*, or if _position_ is an ASCII case-insensitive match for the string *"beforeend"*:
+if context is not an Object with slot [[Element]] or IsAnHtmlElementOfAnHTMLDocument(context) is true then set context = CreateAnElement(thisObject.[[node document]], "body", "http://www.w3.org/1999/xhtml")
+  If _context_ is not an `Element` or all of the following are true: • _context_'s node document is an HTML document; • _context_'s local name is *"html"*; and • _context_'s namespace is the HTML namespace, then set _context_ to the result of creating an element given this's node document, *"body"*, and the HTML namespace.
+perform Insert(fragment, thisObject, FirstChild(thisObject))
+  Insert _fragment_ into this before its first child.
+perform Insert(fragment, thisObject.[[parent]], NextSibling(thisObject))
+  Insert _fragment_ into this's parent before this's next sibling.
+else if node is an Object with slot [[Text]] or node is an Object with slot [[Comment]] then set element = ParentElement(node)
+  Otherwise, if _node_ implements `Text` or `Comment`, set _element_ to _node_'s parent element.
+if element is null or IsAnHtmlElementOfAnHTMLDocument(element) is true then set element = CreateAnElement(thisObject.[[node document]], "body", "http://www.w3.org/1999/xhtml")
+  If _element_ is null or all of the following are true: • _element_'s node document is an HTML document; • _element_'s local name is *"html"*; and • _element_'s namespace is the HTML namespace, then set _element_ to the result of creating an element given this's node document, *"body"*, and the HTML namespace.
+let s = ""
+  Let _s_ be a string, and initialize it to the empty string.
+if IsAnHTMLElementNamed(theNode, "template") is true then set theNode = TemplateContentsOf(theNode)
+  If _theNode_ is a `template` element, then let _theNode_ instead be the `template` element's template contents (a `DocumentFragment` node).
+if shadow.[[mode]] is "open" then set s = Appended(s, "open") else set s = Appended(s, "closed")
+  If _shadow_'s mode is *"open"*, then append *"open"*. Otherwise, append *"closed"*.
+set s = ConcatenationOf(« s, "<template shadowrootmode=", <U+0022 (")> »)
+  Append *"<template shadowrootmode="**".
+set s = Appended(s, <U+0022 (")>)
+  Append U+0022 (").
+if shadow.[[delegates focus]] is true then set s = ConcatenationOf(« s, " shadowrootdelegatesfocus=", <U+0022 (")>, <U+0022 (")> »)
+  If _shadow_'s delegates focus is set, then append *" shadowrootdelegatesfocus="**""*.
+if shadow.[[serializable]] is true then set s = ConcatenationOf(« s, " shadowrootserializable=", <U+0022 (")>, <U+0022 (")> »)
+  If _shadow_'s serializable is set, then append *" shadowrootserializable="**""*.
+if shadow.[[slot assignment]] is "manual" then set s = ConcatenationOf(« s, " shadowrootslotassignment=", <U+0022 (")>, "manual", <U+0022 (")> »)
+  If _shadow_'s slot assignment is *"manual"*, then append *" shadowrootslotassignment="*manual*""*.
+if shadow.[[clonable]] is true then set s = ConcatenationOf(« s, " shadowrootclonable=", <U+0022 (")>, <U+0022 (")> »)
+  If _shadow_'s clonable is set, then append *" shadowrootclonable="**""*.
+let shouldAppendRegistryAttribute = ResultOf(closure())
+  Let _shouldAppendRegistryAttribute_ be the result of running these steps:
+if shouldAppendRegistryAttribute is true then set s = ConcatenationOf(« s, " shadowrootcustomelementregistry=", <U+0022 (")>, <U+0022 (")> »)
+  If _shouldAppendRegistryAttribute_ is true, then append *" shadowrootcustomelementregistry="**""*.
+set s = Appended(s, ">")
+  Append U+003E (>).
+set s = Appended(s, HTMLFragmentSerializationAlgorithm(shadow, serializableShadowRoots, shadowRoots))
+  Append the value of running the HTML fragment serialization algorithm with _shadow_, _serializableShadowRoots_, and _shadowRoots_ (thus recursing into this algorithm for that element).
+set s = Appended(s, "</template>")
+  Append *"</template>"*.
+for each child in theNode.[[children]]
+  For each child node of _theNode_, in tree order:
+let currentNode = child
+  Let _currentNode_ be the child node being processed.
+in parts
+  Append the appropriate string from the following list to _s_: ↪
+let serializedName = closure(attribute); let tagname = TheTagNameToWrite(currentNode); set s = Appended(s, TheStartTagWithoutItsEnd(currentNode, tagname, serializedName))
+  If _currentNode_ is an element in the HTML namespace, the MathML namespace, or the SVG namespace, then let _tagname_ be _currentNode_'s local name. Otherwise, let _tagname_ be _currentNode_'s qualified name. Append U+003C (<), followed by _tagname_. If _currentNode_'s `is` value is not null, and the element does not have an `is` attribute in its attribute list, then append *" is="**", followed by _currentNode_'s `is` value escaped as described below in attribute mode, and U+0022 ("). For each attribute that the element has, append U+0020 SPACE, the attribute's serialized name as described below, *"="**", the attribute's value, escaped as described below in attribute mode, and U+0022 ("). An attribute's serialized name for the purposes of the previous paragraph must be determined as follows: ↪
+if attribute.[[namespace]] is null then
+  If the attribute has no namespace:
+return attribute.[[local name]]
+  The attribute's serialized name is the attribute's local name.
+else if attribute.[[namespace]] is "http://www.w3.org/XML/1998/namespace" then
+  Otherwise, if the attribute is in the XML namespace:
+return Appended("xml:", attribute.[[local name]])
+  The attribute's serialized name is *"xml:"* followed by the attribute's local name.
+else if attribute.[[namespace]] is "http://www.w3.org/2000/xmlns/" and attribute.[[local name]] is "xmlns" then
+  Otherwise, if the attribute is in the XMLNS namespace and the attribute's local name is `xmlns`:
+return "xmlns"
+  The attribute's serialized name is *"xmlns"*.
+else if attribute.[[namespace]] is "http://www.w3.org/2000/xmlns/" and attribute.[[local name]] is not "xmlns" then
+  Otherwise, if the attribute is in the XMLNS namespace and the attribute's local name is not `xmlns`:
+return Appended("xmlns:", attribute.[[local name]])
+  The attribute's serialized name is *"xmlns:"* followed by the attribute's local name.
+else if attribute.[[namespace]] is "http://www.w3.org/1999/xlink" then
+  Otherwise, if the attribute is in the XLink namespace:
+return Appended("xlink:", attribute.[[local name]])
+  The attribute's serialized name is *"xlink:"* followed by the attribute's local name.
+else if attribute.[[namespace]] is not null then
+  Otherwise, if the attribute is in some other namespace:
+return QualifiedName(attribute)
+  The attribute's serialized name is the attribute's qualified name.
+set s = Appended(s, ">"); if SerializesAsVoid(currentNode) is true then continue else set s = ConcatenationOf(« s, HTMLFragmentSerializationAlgorithm(currentNode, serializableShadowRoots, shadowRoots), "</", tagname, ">" »)
+  While the exact order of attributes is implementation-defined, and may depend on factors such as the order that the attributes were given in the original markup, the sort order must be stable, such that consecutive invocations of this algorithm serialize an element's attributes in the same order. Append U+003E (>). If _currentNode_ serializes as void, then continue on to the next child node at this point. Append the value of running the HTML fragment serialization algorithm with _currentNode_, _serializableShadowRoots_, and _shadowRoots_ (thus recursing into this algorithm for that node), followed by *"</"*, _tagname_, and U+003E (>).
+if IsAnHTMLElementNamedOneOf(currentNode.[[parent]], « "style", "script", "xmp", "iframe", "noembed", "noframes", "plaintext" ») is true or IsAnHTMLElementNamed(currentNode.[[parent]], "noscript") is true and IsScriptingEnabledFor(currentNode) is true then set s = Appended(s, currentNode.[[data]]) else set s = Appended(s, EscapeAString(currentNode.[[data]], false))
+  If the parent of _currentNode_ is a `style`, `script`, `xmp`, `iframe`, `noembed`, `noframes`, or `plaintext` element, or if the parent of _currentNode_ is a `noscript` element and scripting is enabled for the node, then append the value of _currentNode_'s data literally. Otherwise, append the value of _currentNode_'s data, escaped as described below.
+set s = ConcatenationOf(« s, "<!--", currentNode.[[data]], "-->" »)
+  Append *"<!--"*, followed by the value of _currentNode_'s data, and *"-->"*.
+set s = ConcatenationOf(« s, "<?", currentNode.[[target]], " ", currentNode.[[data]], "?>" »)
+  Append *"<?"*, followed by the value of _currentNode_'s target, U+0020 SPACE, the value of _currentNode_'s data, and *"?>"*.
+set s = ConcatenationOf(« s, "<!DOCTYPE ", currentNode.[[name]], ">" »)
+  Append *"<!DOCTYPE "*, followed by the value of _currentNode_'s name and U+003E (>).
+set string = ReplaceInString(string, "&", "&amp;")
+  Replace any occurrence of *"&"* character by *"&amp;"*.
+set string = ReplaceInString(string, <U+00A0 NO-BREAK SPACE>, "&nbsp;")
+  Replace any occurrences of the U+00A0 NO-BREAK SPACE character by *"&nbsp;"*.
+set string = ReplaceInString(string, "<", "&lt;")
+  Replace any occurrences of the *"<"* character by *"&lt;"*.
+set string = ReplaceInString(string, ">", "&gt;")
+  Replace any occurrences of the *">"* character by *"&gt;"*.
+if isAttributeMode is true then set string = ReplaceInString(string, <U+0022 (")>, "&quot;")
+  If the algorithm was invoked in the attribute mode, then replace any occurrences of the *""**" character by "*&quot;*".
+if node is an Object with slot [[Element]] and AttributeWith(node, "http://www.w3.org/XML/1998/namespace", "lang") is not null then
+  If the node is an element that has a `lang` attribute in the XML namespace set:
+return AttributeWith(node, LangNamespaceOf(node), "lang").[[value]]
+  Use the value of that attribute.
+else if node is an Object with slot [[Element]] and node.[[namespace]] is one of ("http://www.w3.org/1999/xhtml", "http://www.w3.org/2000/svg") and AttributeWith(node, null, "lang") is not null then
+  Otherwise, if the node is an HTML element or an element in the SVG namespace, and it has a `lang` in no namespace attribute set:
+else if node.[[parent]] is an Object with slot [[ShadowRoot]] then
+  Otherwise, if the node's parent is a shadow root:
+return Language(node.[[parent]].[[host]])
+  Use the language of that shadow root's host.
+else if ParentElement(node) is not null then
+  Otherwise, if the node's parent element is not null:
+return Language(ParentElement(node))
+  Use the language of that parent element.
+if node.[[node document]].[[pragma-set default language]] is not null then return node.[[node document]].[[pragma-set default language]] else return LanguageFromAHigherLevelProtocol(node.[[node document]])
+  If there is a pragma-set default language set, then that is the language of the node. If there is no pragma-set default language set, then language information from a higher-level protocol (such as HTTP), if any, must be used as the final fallback language instead. In the absence of any such language information, and in cases where the higher-level protocol reports multiple languages, the language of the node is unknown, and the corresponding language tag is the empty string.
+if TheStateOfDir(element) is "ltr" then
+  If _element_'s `dir` attribute state is LTR:
+return "ltr"
+  Return 'ltr'.
+else if TheStateOfDir(element) is "rtl" then
+  Otherwise, if _element_'s `dir` attribute state is RTL:
+return "rtl"
+  Return 'rtl'.
+else if TheStateOfDir(element) is "auto" then
+  Otherwise, if _element_'s `dir` attribute state is Auto:
+if result is null then return "ltr"
+  If _result_ is null, then return 'ltr'.
+else if TheStateOfDir(element) is ~undefined~ then
+  Otherwise, if _element_'s `dir` attribute state is Undefined:
+else if IsAnInputInOneOfTheseStates(element, « "tel" ») is true then
+  Otherwise, if _element_ is an `input` element whose `type` attribute is in the Telephone state:
+if IsAnAutoDirectionalityFormAssociatedElement(element) is true then
+  If _element_ is an auto-directionality form-associated element:
+if TheFirstStrongType(element.[[value]]) is one of (~AL~, ~R~) then return "rtl"
+  If _element_'s value contains a character of bidirectional character type AL or R, and there is no character of bidirectional character type L anywhere before it in the element's value, then return 'rtl'.
+if element.[[value]] is not "" then return "ltr"
+  If _element_'s value is not the empty string, then return 'ltr'.
+if IsAnHTMLElementNamed(element, "slot") is true and Root(element) is an Object with slot [[ShadowRoot]] and not #isEmpty(element.[[assigned nodes]]) then
+  If _element_ is a `slot` element whose root is a shadow root and _element_'s assigned nodes are not empty:
+for each child in element.[[assigned nodes]]
+  For each node _child_ of _element_'s assigned nodes:
+for each descendant in Descendants(element)
+  For each node _descendant_ of _element_'s descendants, in tree order:
+if StandsInAnExcludedElement(descendant, element, canExcludeRoot) is true then continue
+  If any of • _descendant_ • any ancestor element of _descendant_ that is a descendant of _element_ • If _canExcludeRoot_ is true, _element_. is one of • a `bdi` element • a `script` element • a `style` element • a `textarea` element • an element whose `dir` attribute is not in the Undefined state then continue.
+if IsAnHTMLElementNamed(descendant, "slot") is true and Root(descendant) is an Object with slot [[ShadowRoot]] then return Directionality(Root(descendant).[[host]])
+  If _descendant_ is a `slot` element whose root is a shadow root, then return the directionality of that shadow root's host.
+if TheFirstStrongType(text.[[data]]) is ~none~ then return null
+  If _text_'s data does not contain a code point whose bidirectional character type is L, AL, or R, then return null.
+let codePoint = TheFirstStrongCodePoint(text.[[data]])
+  Let _codePoint_ be the first code point in _text_'s data whose bidirectional character type is L, AL, or R.
+if TheBidirectionalCharacterType(codePoint) is one of (~AL~, ~R~) then return "rtl"
+  If _codePoint_ is of bidirectional character type AL or R, then return 'rtl'.
+if TheBidirectionalCharacterType(codePoint) is ~L~ then return "ltr"
+  If _codePoint_ is of bidirectional character type L, then return 'ltr'.
+let parentNode = element.[[parent]]
+  Let _parentNode_ be _element_'s parent node.
+if parentNode is an Object with slot [[Element]] then return Directionality(parentNode)
+  If _parentNode_ is an element, then return the directionality of _parentNode_.
+if IsADirectionalityCapableAttribute(attribute) is true and TheStateOfDir(attribute.[[element]]) is "auto" then
+  If the attribute is a directionality-capable attribute and the element's `dir` attribute is in the Auto state:
+if TheFirstStrongType(attribute.[[value]]) is one of (~AL~, ~R~) then return "rtl" else return "ltr"
+  Find the first character (in logical order) of the attribute's value that is of bidirectional character type L, AL, or R. If such a character is found and it is of bidirectional character type AL or R, the directionality of the attribute is 'rtl'. Otherwise, the directionality of the attribute is 'ltr'.
+return Directionality(attribute.[[element]])
+  The directionality of the attribute is the same as the element's directionality.

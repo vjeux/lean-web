@@ -194,4 +194,348 @@ def «IsAnXMLDocument» : Alg :=
           [.return_ 0x0100 (.lit (.bool false))] [],
         .return_ 0x02 (.lit (.bool true))] }
 
+def «FragmentSerializingAlgorithmSteps» : Alg :=
+  { id := n%"FragmentSerializingAlgorithmSteps",
+    clause := n%"fragment-serializing-algorithm-steps",
+    params := [{ name := n%"node" }, { name := n%"requireWellFormed" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"contextDocument" (.field (.var n%"node") n%"node document"),
+        .if_ 0x02 (.is (.call n%"IsAnHTMLDocument" [.var n%"contextDocument"]) (.lit (.bool true)))
+          [
+            .return_ 0x0200
+              (.call n%"HTMLFragmentSerializationAlgorithm"
+                [.var n%"node", .lit (.bool false), .list []])] [],
+        .return_ 0x03
+          (.returnIfAbrupt
+            (.call n%"TheXMLSerializationOf" [.var n%"node", .var n%"requireWellFormed"]))] }
+
+set_option exponentiation.threshold 16777216 in
+def «Element.getHTML» : Alg :=
+  { id := n%"Element.getHTML",
+    clause := n%"dom-element-gethtml",
+    params := [{ name := n%"thisObject" }, { name := n%"options" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"HTMLFragmentSerializationAlgorithm"
+            [
+              .var n%"thisObject",
+              .call n%"ItemAt" [.var n%"options", .lit (.string u%"serializableShadowRoots")],
+              .call n%"ItemAt" [.var n%"options", .lit (.string u%"shadowRoots")]])] }
+
+set_option exponentiation.threshold 16777216 in
+def «ShadowRoot.getHTML» : Alg :=
+  { id := n%"ShadowRoot.getHTML",
+    clause := n%"dom-shadowroot-gethtml",
+    params := [{ name := n%"thisObject" }, { name := n%"options" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"HTMLFragmentSerializationAlgorithm"
+            [
+              .var n%"thisObject",
+              .call n%"ItemAt" [.var n%"options", .lit (.string u%"serializableShadowRoots")],
+              .call n%"ItemAt" [.var n%"options", .lit (.string u%"shadowRoots")]])] }
+
+def «get Element.innerHTML» : Alg :=
+  { id := n%"get Element.innerHTML",
+    clause := n%"dom-element-innerhtml",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.returnIfAbrupt
+            (.call n%"FragmentSerializingAlgorithmSteps" [.var n%"thisObject", .lit (.bool true)]))] }
+
+def «get ShadowRoot.innerHTML» : Alg :=
+  { id := n%"get ShadowRoot.innerHTML",
+    clause := n%"dom-shadowroot-innerhtml",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.returnIfAbrupt
+            (.call n%"FragmentSerializingAlgorithmSteps" [.var n%"thisObject", .lit (.bool true)]))] }
+
+def «get Element.outerHTML» : Alg :=
+  { id := n%"get Element.outerHTML",
+    clause := n%"dom-element-outerhtml",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"element" (.call n%"AFictionalNodeWhoseOnlyChildIs" [.var n%"thisObject"]),
+        .return_ 0x02
+          (.returnIfAbrupt
+            (.call n%"FragmentSerializingAlgorithmSteps" [.var n%"element", .lit (.bool true)]))] }
+
+def «AFictionalNodeWhoseOnlyChildIs» : Alg :=
+  { id := n%"AFictionalNodeWhoseOnlyChildIs",
+    clause := n%"dom-element-outerhtml",
+    params := [{ name := n%"child" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"node"
+          (.call n%"CreateANode"
+            [
+              .call n%"TheInterface" [.lit (.string u%"DocumentFragment")],
+              .field (.var n%"child") n%"node document"]),
+        .set 0x02 (.field (.var n%"node") n%"children") (.list [.var n%"child"]),
+        .return_ 0x03 (.var n%"node")] }
+
+set_option exponentiation.threshold 16777216 in
+def «set Element.outerHTML» : Alg :=
+  { id := n%"set Element.outerHTML",
+    clause := n%"the-outerhtml-property:element-2",
+    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"compliantString"
+          (.returnIfAbrupt
+            (.call n%"GetTrustedTypeCompliantString"
+              [
+                .lit (.string u%"TrustedHTML"),
+                .field (.field (.var n%"thisObject") n%"Realm") n%"GlobalObject",
+                .var n%"givenValue",
+                .lit (.string u%"Element outerHTML"),
+                .lit (.string u%"script")])),
+        .let_ 0x02 n%"parent" (.field (.var n%"thisObject") n%"parent"),
+        .if_ 0x03 (.is (.var n%"parent") (.lit .null)) [.return_ 0x0300 (.lit (.enum n%"unused"))]
+          [],
+        .if_ 0x04 (.isA (.var n%"parent") (.withSlot n%"Document"))
+          [
+            .return_ 0x0400
+              (.call n%"ThrowCompletion"
+                [.call n%"NewDOMException" [.lit (.string u%"NoModificationAllowedError")]])] [],
+        .if_ 0x05 (.isA (.var n%"parent") (.withSlot n%"DocumentFragment"))
+          [
+            .set 0x0500 (.var n%"parent")
+              (.call n%"CreateAnElement"
+                [
+                  .field (.var n%"thisObject") n%"node document",
+                  .lit (.string u%"body"),
+                  .lit (.string u%"http://www.w3.org/1999/xhtml")])] [],
+        .let_ 0x06 n%"fragment"
+          (.returnIfAbrupt
+            (.call n%"FragmentParsingAlgorithmSteps" [.var n%"parent", .var n%"compliantString"])),
+        .perform 0x07
+          (.returnIfAbrupt
+            (.call n%"ReplaceInDom"
+              [.var n%"thisObject", .var n%"fragment", .field (.var n%"thisObject") n%"parent"])),
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «Element.insertAdjacentHTML» : Alg :=
+  { id := n%"Element.insertAdjacentHTML",
+    clause := n%"dom-element-insertadjacenthtml",
+    params := [{ name := n%"thisObject" }, { name := n%"position" }, { name := n%"string" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"compliantString"
+          (.returnIfAbrupt
+            (.call n%"GetTrustedTypeCompliantString"
+              [
+                .lit (.string u%"TrustedHTML"),
+                .field (.field (.var n%"thisObject") n%"Realm") n%"GlobalObject",
+                .var n%"string",
+                .lit (.string u%"Element insertAdjacentHTML"),
+                .lit (.string u%"script")])),
+        .let_ 0x02 n%"context" (.lit .null),
+        .if_ 0x0301
+          (.or
+            [
+              .is
+                (.call n%"IsAnASCIICaseInsensitiveMatch"
+                  [.var n%"position", .lit (.string u%"beforebegin")]) (.lit (.bool true)),
+              .is
+                (.call n%"IsAnASCIICaseInsensitiveMatch"
+                  [.var n%"position", .lit (.string u%"afterend")]) (.lit (.bool true))])
+          [
+            .set 0x030101 (.var n%"context") (.field (.var n%"thisObject") n%"parent"),
+            .if_ 0x030102 (.isA (.var n%"context") (.either [.null, .withSlot n%"Document"]))
+              [
+                .return_ 0x03010200
+                  (.call n%"ThrowCompletion"
+                    [.call n%"NewDOMException" [.lit (.string u%"NoModificationAllowedError")]])] []]
+          [
+            .if_ 0x0302
+              (.or
+                [
+                  .is
+                    (.call n%"IsAnASCIICaseInsensitiveMatch"
+                      [.var n%"position", .lit (.string u%"afterbegin")]) (.lit (.bool true)),
+                  .is
+                    (.call n%"IsAnASCIICaseInsensitiveMatch"
+                      [.var n%"position", .lit (.string u%"beforeend")]) (.lit (.bool true))])
+              [.set 0x030201 (.var n%"context") (.var n%"thisObject")]
+              [
+                .return_ 0x030301
+                  (.call n%"ThrowCompletion"
+                    [.call n%"NewDOMException" [.lit (.string u%"SyntaxError")]])]],
+        .if_ 0x04
+          (.or
+            [
+              .not (.isA (.var n%"context") (.withSlot n%"Element")),
+              .is (.call n%"IsAnHtmlElementOfAnHTMLDocument" [.var n%"context"]) (.lit (.bool true))])
+          [
+            .set 0x0400 (.var n%"context")
+              (.call n%"CreateAnElement"
+                [
+                  .field (.var n%"thisObject") n%"node document",
+                  .lit (.string u%"body"),
+                  .lit (.string u%"http://www.w3.org/1999/xhtml")])] [],
+        .let_ 0x05 n%"fragment"
+          (.returnIfAbrupt
+            (.call n%"FragmentParsingAlgorithmSteps" [.var n%"context", .var n%"compliantString"])),
+        .if_ 0x0601
+          (.is
+            (.call n%"IsAnASCIICaseInsensitiveMatch"
+              [.var n%"position", .lit (.string u%"beforebegin")]) (.lit (.bool true)))
+          [
+            .perform 0x060101
+              (.call n%"Insert"
+                [.var n%"fragment", .field (.var n%"thisObject") n%"parent", .var n%"thisObject"])]
+          [
+            .if_ 0x0602
+              (.is
+                (.call n%"IsAnASCIICaseInsensitiveMatch"
+                  [.var n%"position", .lit (.string u%"afterbegin")]) (.lit (.bool true)))
+              [
+                .perform 0x060201
+                  (.call n%"Insert"
+                    [
+                      .var n%"fragment",
+                      .var n%"thisObject",
+                      .call n%"FirstChild" [.var n%"thisObject"]])]
+              [
+                .if_ 0x0603
+                  (.is
+                    (.call n%"IsAnASCIICaseInsensitiveMatch"
+                      [.var n%"position", .lit (.string u%"beforeend")]) (.lit (.bool true)))
+                  [
+                    .perform 0x060301
+                      (.returnIfAbrupt
+                        (.call n%"AppendNode" [.var n%"fragment", .var n%"thisObject"]))]
+                  [
+                    .if_ 0x0604
+                      (.is
+                        (.call n%"IsAnASCIICaseInsensitiveMatch"
+                          [.var n%"position", .lit (.string u%"afterend")]) (.lit (.bool true)))
+                      [
+                        .perform 0x060401
+                          (.call n%"Insert"
+                            [
+                              .var n%"fragment",
+                              .field (.var n%"thisObject") n%"parent",
+                              .call n%"NextSibling" [.var n%"thisObject"]])] []]]],
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «IsAnHtmlElementOfAnHTMLDocument» : Alg :=
+  { id := n%"IsAnHtmlElementOfAnHTMLDocument",
+    clause := n%"dom-element-insertadjacenthtml",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.call n%"IsAnHTMLDocument" [.field (.var n%"element") n%"node document"])
+                (.lit (.bool true)),
+              .is (.field (.var n%"element") n%"local name") (.lit (.string u%"html")),
+              .is (.field (.var n%"element") n%"namespace")
+                (.lit (.string u%"http://www.w3.org/1999/xhtml"))])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+set_option exponentiation.threshold 16777216 in
+def «Range.createContextualFragment» : Alg :=
+  { id := n%"Range.createContextualFragment",
+    clause := n%"dom-range-createcontextualfragment",
+    params := [{ name := n%"thisObject" }, { name := n%"string" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"compliantString"
+          (.returnIfAbrupt
+            (.call n%"GetTrustedTypeCompliantString"
+              [
+                .lit (.string u%"TrustedHTML"),
+                .field (.field (.var n%"thisObject") n%"Realm") n%"GlobalObject",
+                .var n%"string",
+                .lit (.string u%"Range createContextualFragment"),
+                .lit (.string u%"script")])),
+        .let_ 0x02 n%"node" (.call n%"StartNode" [.var n%"thisObject"]),
+        .let_ 0x03 n%"element" (.lit .null),
+        .if_ 0x04 (.isA (.var n%"node") (.withSlot n%"Element"))
+          [.set 0x0400 (.var n%"element") (.var n%"node")]
+          [
+            .if_ 0x05 (.isA (.var n%"node") (.withSlot n%"CharacterData"))
+              [.set 0x0500 (.var n%"element") (.call n%"ParentElement" [.var n%"node"])] []],
+        .if_ 0x06
+          (.or
+            [
+              .is (.var n%"element") (.lit .null),
+              .is (.call n%"IsAnHtmlElementOfAnHTMLDocument" [.var n%"element"]) (.lit (.bool true))])
+          [
+            .set 0x0600 (.var n%"element")
+              (.call n%"CreateAnElement"
+                [
+                  .field (.var n%"node") n%"node document",
+                  .lit (.string u%"body"),
+                  .lit (.string u%"http://www.w3.org/1999/xhtml")])] [],
+        .return_ 0x07
+          (.returnIfAbrupt
+            (.call n%"FragmentParsingAlgorithmSteps"
+              [.var n%"element", .var n%"compliantString", .lit (.enum n%"Fragment")]))] }
+
+def «new XMLSerializer» : Alg :=
+  { id := n%"new XMLSerializer",
+    clause := n%"dom-xmlserializer-constructor",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.note 0x01, .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «XMLSerializer.serializeToString» : Alg :=
+  { id := n%"XMLSerializer.serializeToString",
+    clause := n%"dom-xmlserializer-serializetostring",
+    params := [{ name := n%"thisObject" }, { name := n%"root" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.returnIfAbrupt (.call n%"TheXMLSerializationOf" [.var n%"root", .lit (.bool false)]))] }
+
 end Web.Gen.Html.R202607

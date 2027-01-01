@@ -1,0 +1,79 @@
+# A tree written as HTML (§13.3).
+
+clause html-fragment-serialisation-algorithm: The following steps form the HTML fragment serialization algorithm. The algorithm takes as input a DOM `Element`, `Document`, or `DocumentFragment` referred to as _theNode_, a boolean _serializableShadowRoots_, and a `sequence<ShadowRoot>` _shadowRoots_, and returns a string.
+
+  operation HTMLFragmentSerializationAlgorithm(theNode, serializableShadowRoots, shadowRoots)
+    if SerializesAsVoid(theNode) is true then return ""
+    let s = ""
+    if IsAnHTMLElementNamed(theNode, "template") is true then set theNode = TemplateContentsOf(theNode)
+    if IsShadowHost(currentNode) is true then
+      let shadow = currentNode.[[shadow root]]
+      if serializableShadowRoots is true and shadow.[[serializable]] is true or shadowRoots contains shadow then
+        set s = ConcatenationOf(« s, "<template shadowrootmode=", <U+0022 (")> »)
+        if shadow.[[mode]] is "open" then set s = Appended(s, "open") else set s = Appended(s, "closed")
+        set s = Appended(s, <U+0022 (")>)
+        if shadow.[[delegates focus]] is true then set s = ConcatenationOf(« s, " shadowrootdelegatesfocus=", <U+0022 (")>, <U+0022 (")> »)
+        if shadow.[[serializable]] is true then set s = ConcatenationOf(« s, " shadowrootserializable=", <U+0022 (")>, <U+0022 (")> »)
+        if shadow.[[slot assignment]] is "manual" then set s = ConcatenationOf(« s, " shadowrootslotassignment=", <U+0022 (")>, "manual", <U+0022 (")> »)
+        if shadow.[[clonable]] is true then set s = ConcatenationOf(« s, " shadowrootclonable=", <U+0022 (")>, <U+0022 (")> »)
+        let shouldAppendRegistryAttribute = ResultOf(closure())
+          let documentRegistry = shadow.[[node document]].[[custom element registry]]
+          let shadowRegistry = shadow.[[custom element registry]]
+          if documentRegistry is null and shadowRegistry is null then return false
+          if IsAGlobalCustomElementRegistry(documentRegistry) is true and IsAGlobalCustomElementRegistry(shadowRegistry) is true then return false
+          return true
+        if shouldAppendRegistryAttribute is true then set s = ConcatenationOf(« s, " shadowrootcustomelementregistry=", <U+0022 (")>, <U+0022 (")> »)
+        set s = Appended(s, ">")
+        set s = Appended(s, HTMLFragmentSerializationAlgorithm(shadow, serializableShadowRoots, shadowRoots))
+        set s = Appended(s, "</template>")
+    for each child in theNode.[[children]]
+      let currentNode = child
+      in parts
+        if currentNode is an Object with slot [[Element]] then
+          let serializedName = closure(attribute); let tagname = TheTagNameToWrite(currentNode); set s = Appended(s, TheStartTagWithoutItsEnd(currentNode, tagname, serializedName))
+            if attribute.[[namespace]] is null then
+              return attribute.[[local name]]
+            else if attribute.[[namespace]] is "http://www.w3.org/XML/1998/namespace" then
+              return Appended("xml:", attribute.[[local name]])
+            else if attribute.[[namespace]] is "http://www.w3.org/2000/xmlns/" and attribute.[[local name]] is "xmlns" then
+              return "xmlns"
+            else if attribute.[[namespace]] is "http://www.w3.org/2000/xmlns/" and attribute.[[local name]] is not "xmlns" then
+              return Appended("xmlns:", attribute.[[local name]])
+            else if attribute.[[namespace]] is "http://www.w3.org/1999/xlink" then
+              return Appended("xlink:", attribute.[[local name]])
+            else if attribute.[[namespace]] is not null then
+              return QualifiedName(attribute)
+          set s = Appended(s, ">"); if SerializesAsVoid(currentNode) is true then continue else set s = ConcatenationOf(« s, HTMLFragmentSerializationAlgorithm(currentNode, serializableShadowRoots, shadowRoots), "</", tagname, ">" »)
+        else if currentNode is an Object with slot [[Text]] then
+          if IsAnHTMLElementNamedOneOf(currentNode.[[parent]], « "style", "script", "xmp", "iframe", "noembed", "noframes", "plaintext" ») is true or IsAnHTMLElementNamed(currentNode.[[parent]], "noscript") is true and IsScriptingEnabledFor(currentNode) is true then set s = Appended(s, currentNode.[[data]]) else set s = Appended(s, EscapeAString(currentNode.[[data]], false))
+        else if currentNode is an Object with slot [[Comment]] then
+          set s = ConcatenationOf(« s, "<!--", currentNode.[[data]], "-->" »)
+        else if currentNode is an Object with slot [[ProcessingInstruction]] then
+          set s = ConcatenationOf(« s, "<?", currentNode.[[target]], " ", currentNode.[[data]], "?>" »)
+        else if currentNode is an Object with slot [[DocumentType]] then
+          set s = ConcatenationOf(« s, "<!DOCTYPE ", currentNode.[[name]], ">" »)
+    return s
+
+helper html-fragment-serialisation-algorithm: “If _currentNode_ is an element in the HTML namespace, the MathML namespace, or the SVG namespace, then let _tagname_ be _currentNode_'s local name. Otherwise, let _tagname_ be _currentNode_'s qualified name.”
+
+  operation TheTagNameToWrite(element)
+    if element.[[namespace]] is one of ("http://www.w3.org/1999/xhtml", "http://www.w3.org/1998/Math/MathML", "http://www.w3.org/2000/svg") then return element.[[local name]]
+    return QualifiedName(element)
+
+helper html-fragment-serialisation-algorithm: “Append U+003C (<), followed by _tagname_. If _currentNode_'s `is` value is not null, and the element does not have an `is` attribute in its attribute list, then append *" is="**", followed by _currentNode_'s `is` value escaped as described below in attribute mode, and U+0022 ("). For each attribute that the element has, append U+0020 SPACE, the attribute's serialized name as described below, *"="**", the attribute's value, escaped as described below in attribute mode, and U+0022 (").”
+
+  operation TheStartTagWithoutItsEnd(element, tagname, serializedName)
+    let s = Appended("<", tagname)
+    if element.[[is value]] is not null and AttributeWith(element, null, "is") is null then set s = ConcatenationOf(« s, " is=", <U+0022 (")>, EscapeAString(element.[[is value]], true), <U+0022 (")> »)
+    for each attribute in element.[[attribute list]]
+      set s = ConcatenationOf(« s, " ", serializedName.(attribute), "=", <U+0022 (")>, EscapeAString(attribute.[[value]], true), <U+0022 (")> »)
+    return s
+
+clause escapingString: Escaping a string (for the purposes of the algorithm above) consists of running the following steps:
+
+  operation EscapeAString(string, isAttributeMode)
+    set string = ReplaceInString(string, "&", "&amp;")
+    set string = ReplaceInString(string, <U+00A0 NO-BREAK SPACE>, "&nbsp;")
+    set string = ReplaceInString(string, "<", "&lt;")
+    set string = ReplaceInString(string, ">", "&gt;")
+    if isAttributeMode is true then set string = ReplaceInString(string, <U+0022 (")>, "&quot;")

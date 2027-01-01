@@ -162,6 +162,9 @@ def ownSteps : List Alg := [
   Host.Test.function n%"Operations.style" [n%"element", n%"name"] [.return_ 1 (.call n%"SerializeACSSValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
   /- `focusable(element)`: whether it can have the focus. -/
   Host.Test.function n%"Operations.focusable" [n%"element"] [.return_ 1 (.call n%"IsAFocusableElement" [var n%"element"])],
+  /- `languageOf(element)` and `directionOf(element)`: its language tag, and `ltr` or `rtl` (HTML §3.2.6.1, §3.2.6.4). -/
+  Host.Test.function n%"Operations.languageOf" [n%"element"] [.return_ 1 (.call n%"Language" [var n%"element"])],
+  Host.Test.function n%"Operations.directionOf" [n%"element"] [.return_ 1 (.call n%"Directionality" [var n%"element"])],
   /- `color(text)`: what an element answers whose `color` was set to that, or the empty string when that is no color. -/
   Host.Test.function n%"Operations.color" [n%"text"] [
     .let_ 1 n%"value" (.call n%"Operations.TheColorIn" [var n%"text"]),
@@ -193,7 +196,7 @@ def ownAtoms : List Alg := ([
   (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
   (n%"TheColorOfTheBackgroundAt", [n%"element", n%"place"]), (n%"TheColorOfTheBordersAt", [n%"element", n%"place"]), (n%"TheColorOfTheContentAt", [n%"element", n%"block", n%"place"]),
   (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"ThePathOfABasicShape", [n%"shape", n%"referenceBox", n%"element"]), (n%"TheFillRuleOfABasicShape", [n%"shape"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"]),
-  (n%"TheInlineBoxInAnInfinitelyWideLineBox", [n%"text", n%"language", n%"properties", n%"faces"]), (n%"TheFontFaceSetOf", [n%"source"]), (n%"Language", [n%"node"]), (n%"Directionality", [n%"element"])] : List (Name × List Name)).map fun (id, params) => atomic id params
+  (n%"TheInlineBoxInAnInfinitelyWideLineBox", [n%"text", n%"language", n%"properties", n%"faces"]), (n%"TheFontFaceSetOf", [n%"source"])] : List (Name × List Name)).map fun (id, params) => atomic id params
 
 
 /-! ## The host -/
@@ -601,8 +604,6 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | none, none => halt (.unsupported alg)
   | n%"TheInlineBoxInAnInfinitelyWideLineBox", [text, _, properties, _] => made (inlineBoxOf (stringOf text) properties σ)
   | n%"TheFontFaceSetOf", [_] => made (make (.r "Record" [("set entries", .l [])]) σ)
-  | n%"Language", [_] => value (.str (M.strLit u%""))
-  | n%"Directionality", [_] => value (.str (M.strLit u%"ltr"))
   | n%"ThePathOfABasicShape", [shape, box, _] => made (pathOfABasicShape shape box σ)
   | n%"TheFillRuleOfABasicShape", [shape] => value (.enum (match field σ n%"is evenodd" shape with | .bool true => n%"evenodd" | _ => n%"nonzero"))
   | n%"TheColorOfTheBackgroundAt", [_, _] | n%"TheColorOfTheBordersAt", [_, _] | n%"TheColorOfTheContentAt", [_, _, _] => made (make (.l [.n 0, .n 0, .n 0, .n 0]) σ)
@@ -631,7 +632,7 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
   ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
       (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.style", u%"style"), (n%"Operations.wait", u%"wait"),
-      (n%"Operations.mixed", u%"mixed")].filterMap fun (id, name) =>
+      (n%"Operations.mixed", u%"mixed"), (n%"Operations.languageOf", u%"languageOf"), (n%"Operations.directionOf", u%"directionOf")].filterMap fun (id, name) =>
       (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
   [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])
 

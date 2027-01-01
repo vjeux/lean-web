@@ -1,0 +1,439 @@
+[a text with every character that is escaped]
+= "<p>a&amp;b&lt;c&gt;d&nbsp;e\"f</p>"
+[an attribute with every character that is escaped]
+= "<p a=\"a&amp;b&lt;c&gt;d&nbsp;e&quot;f\"></p>"
+[a text with others that are not]
+= "<p>'`\t\n\r\u0000 😀\ud800</p>"
+[an attribute with others that are not]
+= "<p a=\"'`\t\n\r\u0000 😀\ud800\"></p>"
+[a text with what looks escaped already]
+= "<p>&amp;amp;&amp;lt;&amp;nbsp;</p>"
+[an attribute with what looks escaped already]
+= "<p a=\"&amp;amp;&amp;lt;&amp;nbsp;\"></p>"
+[a text in style]
+= "<style>\n<&> </style>"
+[a text in script]
+= "<script>\n<&> </script>"
+[a text in xmp]
+= "<xmp>\n<&> </xmp>"
+[a text in iframe]
+= "<iframe>\n<&> </iframe>"
+[a text in noembed]
+= "<noembed>\n<&> </noembed>"
+[a text in noframes]
+= "<noframes>\n<&> </noframes>"
+[a text in plaintext]
+= "<plaintext>\n<&> </plaintext>"
+[a text in noscript]
+= "<noscript>\n<&> </noscript>"
+[a text in title]
+= "<title>\n&lt;&amp;&gt;&nbsp;</title>"
+[a text in textarea]
+= "<textarea>\n&lt;&amp;&gt;&nbsp;</textarea>"
+[a text in pre]
+= "<pre>\n&lt;&amp;&gt;&nbsp;</pre>"
+[a text in listing]
+= "<listing>\n&lt;&amp;&gt;&nbsp;</listing>"
+[a text in template]
+= "<template></template>"
+[a text in style of SVG]
+= "<style>&lt;&amp;&gt;</style>"
+[a text in script of SVG]
+= "<script>&lt;&amp;&gt;</script>"
+[a text in xmp of SVG]
+= "<xmp>&lt;&amp;&gt;</xmp>"
+[a text in plaintext of SVG]
+= "<plaintext>&lt;&amp;&gt;</plaintext>"
+[an element in an element with raw text]
+= "<style><b>&lt;&amp;&gt;</b></style>"
+[area with a child]
+= "<area>"
+[base with a child]
+= "<base>"
+[br with a child]
+= "<br>"
+[col with a child]
+= "<col>"
+[embed with a child]
+= "<embed>"
+[hr with a child]
+= "<hr>"
+[img with a child]
+= "<img>"
+[input with a child]
+= "<input>"
+[link with a child]
+= "<link>"
+[meta with a child]
+= "<meta>"
+[source with a child]
+= "<source>"
+[track with a child]
+= "<track>"
+[wbr with a child]
+= "<wbr>"
+[basefont with a child]
+= "<basefont>"
+[bgsound with a child]
+= "<bgsound>"
+[frame with a child]
+= "<frame>"
+[keygen with a child]
+= "<keygen>"
+[param with a child]
+= "<param>"
+[image with a child]
+= "<image>x</image>"
+[command with a child]
+= "<command>x</command>"
+[menuitem with a child]
+= "<menuitem>x</menuitem>"
+[isindex with a child]
+= "<isindex>x</isindex>"
+[nextid with a child]
+= "<nextid>x</nextid>"
+[what is in br]
+= ""  (chromium, webkit)
+= "x"  (firefox)
+[what is in img]
+= ""  (chromium, webkit)
+= "x"  (firefox)
+[what is in param]
+= ""  (chromium, webkit)
+= "x"  (firefox)
+[what is in hr]
+= ""  (chromium, webkit)
+= "x"  (firefox)
+[br of SVG with a child]
+= ["<br>x</br>","x"]
+[area of SVG with a child]
+= ["<area>x</area>","x"]
+[param of SVG with a child]
+= ["<param>x</param>","x"]
+[an element of HTML without a prefix]
+= "<aB></aB>"
+[an element of HTML with a prefix]
+= "<p:aB></p:aB>"  (chromium, webkit)
+= "<aB></aB>"  (firefox)
+[an element of SVG without a prefix]
+= "<aB></aB>"
+[an element of SVG with a prefix]
+= "<p:aB></p:aB>"  (chromium, webkit)
+= "<aB></aB>"  (firefox)
+[an element of MathML without a prefix]
+= "<aB></aB>"
+[an element of MathML with a prefix]
+= "<p:aB></p:aB>"  (chromium, webkit)
+= "<aB></aB>"  (firefox)
+[an element of another namespace without a prefix]
+= "<aB></aB>"
+[an element of another namespace with a prefix]
+= "<p:aB></p:aB>"
+[an element of no namespace without a prefix]
+= "<aB></aB>"
+[an attribute of no namespace]
+= "<p aB=\"1\"></p>"
+[an attribute of XML]
+= "<p xml:lang=\"1\"></p>"
+[an attribute of XML without a prefix]
+= "<p xml:lang=\"1\"></p>"
+[an attribute of XMLNS]
+= "<p xmlns=\"1\"></p>"
+[an attribute of XMLNS with a prefix]
+= "<p xmlns:p=\"1\"></p>"
+[an attribute of XLink]
+= "<p xlink:href=\"1\"></p>"
+[an attribute of XLink without a prefix]
+= "<p xlink:href=\"1\"></p>"
+[an attribute of another one]
+= "<p p:a=\"1\"></p>"
+[an attribute of another one without a prefix]
+= "<p a=\"1\"></p>"
+[the order of attributes]
+= "<p b=\"4\" c=\"3\" a=\"5\"></p>"
+[what an element is]
+= ["<p is=\"a-b\"></p>","<p is=\"&amp;&quot;\"></p>","<p is=\"c\"></p>"]  (chromium, firefox)
+= ["<p></p>","<p></p>","<p is=\"c\"></p>"]  (webkit)
+[a comment]
+= "<!--a-->b--><!----><!--&<-->"
+[a processing instruction]
+= "<?t d>?><?t ?>"
+[texts beside each other]
+= "a&lt;b"
+[elements in each other]
+= "<p><b>1</b>2</p>3<i></i>"
+[a template]
+= ["<b>x</b>","<template><b>x</b></template>","<template><b>x</b></template>"]
+[a template in a template]
+= "<template><template>a<br></template></template>"
+[a whole page]
+= "<html><head><title>x</title></head><body><p>y</p></body></html>"
+[open tree, not asked for]
+= "light"
+[open tree, asked for]
+= "light"
+[open serializable tree, not asked for]
+= "light"
+[open serializable tree, asked for]
+= "<template shadowrootmode=\"open\" shadowrootserializable=\"\"><b>x</b></template>light"
+[closed tree, not asked for]
+= "light"
+[closed tree, asked for]
+= "light"
+[closed serializable tree, not asked for]
+= "light"
+[closed serializable tree, asked for]
+= "<template shadowrootmode=\"closed\" shadowrootserializable=\"\"><b>x</b></template>light"
+[a tree that is listed]
+= ["<template shadowrootmode=\"closed\"><b>x</b></template>light","light","light","<div>light</div>"]
+[everything that a tree can be]
+= "<template shadowrootmode=\"open\" shadowrootdelegatesfocus=\"\" shadowrootserializable=\"\" shadowrootslotassignment=\"manual\" shadowrootclonable=\"\"><b>x</b></template>light"
+[a tree in a parent]
+= "<div><template shadowrootmode=\"open\" shadowrootserializable=\"\"><b>x</b></template>light</div>"
+[a tree in a tree]
+= "<template shadowrootmode=\"open\" shadowrootserializable=\"\"><div><template shadowrootmode=\"open\" shadowrootserializable=\"\"><b>x</b></template>light</div><div>light</div></template>light"
+[what is in a tree]
+= ["<b>&amp;</b>","<b>&amp;</b>"]
+[getHTML without options]
+= ["x","x","x"]
+[getHTML with what is no tree]
+= "TypeError"
+[innerHTML of div: a<b>b<i>c]
+= ["a<b>b<i>c</i></b>",2,"<div>a<b>b<i>c</i></b></div>"]
+[innerHTML of table: <tr><td>x]
+= ["<tbody><tr><td>x</td></tr></tbody>",1,"<table><tbody><tr><td>x</td></tr></tbody></table>"]
+[innerHTML of table: <td>x]
+= ["<tbody><tr><td>x</td></tr></tbody>",1,"<table><tbody><tr><td>x</td></tr></tbody></table>"]
+[innerHTML of tr: <td>x<tr><td>y]
+= ["<td>x</td><td>y</td>",2,"<tr><td>x</td><td>y</td></tr>"]
+[innerHTML of select: <option>a<p>b]
+= ["<option>a<p>b</p></option>",1,"<select><option>a<p>b</p></option></select>"]
+[innerHTML of p: <p>x]
+= ["<p>x</p>",1,"<p><p>x</p></p>"]
+[innerHTML of title: <b>&amp;]
+= ["&lt;b&gt;&amp;",1,"<title>&lt;b&gt;&amp;</title>"]
+[innerHTML of textarea: <b>]
+= ["\n&lt;b&gt;",1,"<textarea>\n&lt;b&gt;</textarea>"]
+[innerHTML of script: <b>]
+= ["<b>",1,"<script><b></script>"]
+[innerHTML of template: <td>x]
+= ["<td>x</td>",0,"<template><td>x</td></template>"]
+[innerHTML of html: <p>x]
+= ["<head></head><body><p>x</p></body>",2,"<html><head></head><body><p>x</p></body></html>"]
+[innerHTML of body: <body a=1>x]
+= ["x",1,"<body>x</body>"]
+[innerHTML of br: x]
+= ["",1,"<br>"]  (chromium, webkit)
+= ["x",1,"<br>"]  (firefox)
+[innerHTML of div: <!DOCTYPE a><html b=1><head><body c=1>y]
+= ["y",1,"<div>y</div>"]
+[innerHTML of a tree]
+= "a<p>b</p>"
+[outerHTML of a child: <i>1</i><td>2</td>]
+= ["a<i>1</i>2c",3]  (chromium, webkit)
+= ["a<i>1</i>2c",4]  (firefox)
+[outerHTML of a child: ]
+= ["ac",1]  (chromium, webkit)
+= ["ac",2]  (firefox)
+[outerHTML of a child: text]
+= ["atextc",1]  (chromium, webkit)
+= ["atextc",3]  (firefox)
+[outerHTML of a child: <!--c-->]
+= ["a<!--c-->c",3]
+[outerHTML without a parent]
+= "<div></div>"
+[outerHTML of the root]
+= ["NoModificationAllowedError","<html><head><title></title></head><body>x</body></html>"]
+[outerHTML in a fragment]
+= ["x","<p></p>"]
+[outerHTML in a table]
+= "<table><tbody><tr><td>x</td></tr></tbody></table>"
+[outerHTML in a template]
+= "x"
+[insertAdjacentHTML beforebegin]
+= [null,"a1<i>2</i><b>m</b>z"]
+[insertAdjacentHTML beforebegin without a parent]
+= ["NoModificationAllowedError","<div>a</div>"]
+[insertAdjacentHTML beforebegin at the root]
+= ["NoModificationAllowedError","<html><head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML afterbegin]
+= [null,"a<b>1<i>2</i>m</b>z"]
+[insertAdjacentHTML afterbegin without a parent]
+= [null,"<div>1<i>2</i>a</div>"]
+[insertAdjacentHTML afterbegin at the root]
+= [null,"<html>12<head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML beforeend]
+= [null,"a<b>m1<i>2</i></b>z"]
+[insertAdjacentHTML beforeend without a parent]
+= [null,"<div>a1<i>2</i></div>"]
+[insertAdjacentHTML beforeend at the root]
+= [null,"<html><head><title></title></head><body>x</body>12</html>"]
+[insertAdjacentHTML afterend]
+= [null,"a<b>m</b>1<i>2</i>z"]
+[insertAdjacentHTML afterend without a parent]
+= ["NoModificationAllowedError","<div>a</div>"]
+[insertAdjacentHTML afterend at the root]
+= ["NoModificationAllowedError","<html><head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML BeForeBeGin]
+= [null,"a1<i>2</i><b>m</b>z"]
+[insertAdjacentHTML BeForeBeGin without a parent]
+= ["NoModificationAllowedError","<div>a</div>"]
+[insertAdjacentHTML BeForeBeGin at the root]
+= ["NoModificationAllowedError","<html><head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML AFTEREND]
+= [null,"a<b>m</b>1<i>2</i>z"]
+[insertAdjacentHTML AFTEREND without a parent]
+= ["NoModificationAllowedError","<div>a</div>"]
+[insertAdjacentHTML AFTEREND at the root]
+= ["NoModificationAllowedError","<html><head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML inside]
+= ["SyntaxError","a<b>m</b>z"]
+[insertAdjacentHTML inside without a parent]
+= ["SyntaxError","<div>a</div>"]
+[insertAdjacentHTML inside at the root]
+= ["SyntaxError","<html><head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML ]
+= ["SyntaxError","a<b>m</b>z"]
+[insertAdjacentHTML  without a parent]
+= ["SyntaxError","<div>a</div>"]
+[insertAdjacentHTML  at the root]
+= ["SyntaxError","<html><head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML afterKegin]
+= ["SyntaxError","a<b>m</b>z"]
+[insertAdjacentHTML afterKegin without a parent]
+= ["SyntaxError","<div>a</div>"]
+[insertAdjacentHTML afterKegin at the root]
+= ["SyntaxError","<html><head><title></title></head><body>x</body></html>"]
+[insertAdjacentHTML in a table]
+= "<table><tbody><tr><td>2</td></tr></tbody><tbody><tr><td>1</td></tr></tbody></table>"
+[insertAdjacentHTML in a template]
+= ["",1]
+[insertAdjacentHTML beside a child of a fragment]
+= [null,3]
+[a range in an element]
+= [["<tbody><tr><td>x</td></tr></tbody>"],true]
+[a range in a text]
+= [["<tbody><tr><td>x</td></tr></tbody>"],true]
+[a range in a text without a parent]
+= [["x","<p>y</p>"],true]
+[a range in a comment]
+= [["<td>x</td>"],true]
+[a range in a fragment]
+= [["x","<p>y</p>"],true]
+[a range in a processing instruction]
+= [["<td>x</td>"],true]
+[a range in html]
+= [["12"],true]
+[a range in a document]
+= [true,"x"]
+[a range in html of SVG]
+= [["<a>1</a>","<p>2</p>"],true]
+[said of <p id=a>x]
+= ["a ltr "]
+[said of <p id=a dir=rtl><b id=b>x]
+= ["a rtl ","b rtl "]
+[said of <p id=a dir=auto>אx]
+= ["a rtl "]
+[said of <p id=a dir=auto>xא]
+= ["a ltr "]
+[said of <p id=a dir=auto>1 ا]
+= ["a rtl "]
+[said of <p id=a dir=auto>12]
+= ["a ltr "]
+[said of <div id=a dir=rtl><p id=b dir=auto>12]
+= ["a rtl ","b ltr "]
+[said of <p id=a dir=RTL><b id=b dir=foo>x]
+= ["a rtl ","b rtl "]
+[said of <p id=a dir=ltr><b id=b dir=''>x]
+= ["a ltr ","b ltr "]
+[said of <bdi id=a>א</bdi>]
+= ["a rtl "]
+[said of <div id=a dir=rtl><bdi id=b>x</bdi>]
+= ["a rtl ","b ltr "]
+[said of <div id=a dir=rtl><bdi id=b></bdi>]
+= ["a rtl ","b ltr "]
+[said of <div id=a dir=rtl><bdi id=b dir=rtl>x</bdi>]
+= ["a rtl ","b rtl "]
+[said of <div id=a dir=auto><bdi>א</bdi>x]
+= ["a ltr "]
+[said of <div id=a dir=auto><script>א</script>x]
+= ["a ltr "]
+[said of <div id=a dir=auto><style>x</style>א]
+= ["a rtl "]
+[said of <div id=a dir=auto><textarea>x</textarea>א]
+= ["a rtl "]
+[said of <div id=a dir=auto><b dir=ltr>x</b>א]
+= ["a rtl "]
+[said of <div id=a dir=auto><b dir=x>x</b>א]
+= ["a ltr "]
+[said of <div id=a dir=auto><b><i>א</i></b>x]
+= ["a rtl "]
+[said of <div id=a dir=auto><!--x-->א]
+= ["a rtl "]
+[said of <p id=a dir=auto>𐨀]
+= ["a rtl "]
+[said of <p id=a dir=auto>‭x]
+= ["a ltr "]
+[said of <div id=a dir=rtl><input id=b type=tel><input id=c><input id=d type=tel dir=rtl>]
+= ["a rtl ","b ltr ","c rtl ","d rtl "]
+[said of <input id=a dir=auto value='א'>]
+= ["a rtl "]
+[said of <input id=a dir=auto value='1אx'>]
+= ["a rtl "]
+[said of <input id=a dir=auto value='x'>]
+= ["a ltr "]
+[said of <div dir=rtl><input id=a dir=auto value=''>]
+= ["a ltr "]
+[said of <div dir=rtl><input id=a dir=auto value='1'>]
+= ["a ltr "]
+[said of <input id=a dir=auto type=checkbox value='א'>]
+= ["a ltr "]
+[said of <input id=a dir=auto type=submit value='א'>]
+= ["a rtl "]
+[said of <input id=a dir=auto type=hidden value='א'>]
+= ["a rtl "]
+[said of <svg id=a dir=rtl><g id=b /></svg>]
+= ["a ltr ","b ltr "]  (chromium, firefox)
+= ["a rtl ","b rtl "]  (webkit)
+[said of <div dir=rtl><svg id=a><g id=b />]
+= ["a rtl ","b rtl "]
+[said of <div id=a dir=auto><svg>א</svg>x]
+= ["a rtl "]
+[said of <div id=a lang=de><p id=b>x]
+= ["a ltr de","b ltr de"]
+[said of <div id=a lang=de><p id=b lang=''>x]
+= ["a ltr de","b ltr "]
+[said of <svg id=a lang=fr><g id=b xml:lang=it /></svg>]
+= ["a ltr fr","b ltr it"]
+[said of <svg id=a xml:lang=fr lang=it />]
+= ["a ltr fr"]
+[said of <div id=a xml:lang=es><p id=b>x]
+= ["a ltr ","b ltr "]
+[said of <p id=a lang=DE-at>x]
+= ["a ltr de-at"]
+[said of <div id=a dir=rtl></div> with <p id=b>x</p>]
+= ["a rtl ","b rtl "]
+[said of <div id=a>א</div> with <slot id=b dir=auto></slot>]
+= ["a ltr ","b rtl "]
+[said of <div id=a><b>א</b></div> with <slot id=b dir=auto></slot>]
+= ["a ltr ","b rtl "]
+[said of <div id=a><b dir=ltr>א</b></div> with <slot id=b dir=auto></slot>]
+= ["a ltr ","b ltr "]  (chromium, firefox)
+= ["a ltr ","b rtl "]  (webkit)
+[said of <div id=a><bdi>א</bdi>א</div> with <slot id=b dir=auto></slot>]
+= ["a ltr ","b rtl "]
+[said of <div id=a>12<b>א</b></div> with <slot id=b dir=auto></slot>]
+= ["a ltr ","b rtl "]
+[said of <div id=a dir=rtl>x</div> with <div id=b dir=auto><slot></slot></div>]
+= ["a rtl ","b rtl "]
+[said of <div id=a dir=rtl></div> with <slot id=b dir=auto>x</slot>]
+= ["a rtl ","b ltr "]
+[said of <div id=a dir=rtl>12</div> with <slot id=b dir=auto></slot>]
+= ["a rtl ","b ltr "]
+[said of <div id=a lang=de></div> with <p id=b>x</p>]
+= ["a ltr de","b ltr de"]  (chromium, webkit)
+= ["a ltr de","b ltr "]  (firefox)
+[said of <div id=a lang=de></div> with <div lang=fr><slot><p id=b>x</p></slot></div>]
+= ["a ltr de","b ltr fr"]
+[said of <div id=a><p id=b>x</p></div> with <div dir=rtl lang=fr><slot></slot></div>]
+= ["a ltr ","b ltr "]

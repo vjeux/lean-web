@@ -4,6 +4,5 @@
 
 [operations]
 IsAFontFormatSupported: DoesAFormatHintFit
-Language: IsAGlyphFor
 TheFirstAvailableFontOf: TheBaselineByTheScriptOf
 TheInstalledFontNamed: TheLocalFontOf

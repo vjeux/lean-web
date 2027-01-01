@@ -460,6 +460,9 @@ def unicodeToASCII (domain : M.Str) (flags : Unicode.Idna.Flags) : Op M (State M
 which is all that its caller asks. -/
 def unicodeToUnicode (domain : M.Str) (flags : Unicode.Idna.Flags) : Op M (State M) := fun _ σ s => .value (domainOrFailure (Domains.toUnicode flags (M.strUnits domain))) σ s
 
+/-- `TheBidirectionalCharacterType ( codePoint )`: “bidirectional character type” (HTML §3.2.6.4), the property Bidi_Class of the Unicode Character Database, by its short name. -/
+def theBidirectionalCharacterType (codePoint : Nat) : Op M (State M) := fun _ σ s => .value (.enum (Domains.typeOf codePoint)) σ s
+
 /-- `PublicSuffixByTheList ( host )`: “the public suffix determined by running the Public Suffix List algorithm with _host_ as domain” (URL §3.2, `Web.Suffixes`). -/
 def publicSuffixByTheList (host : M.Str) : Op M (State M) := fun _ σ s => .value (.str (M.strOfUnits (Suffixes.publicSuffix (M.strUnits host)))) σ s
 
@@ -550,7 +553,10 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
       | _ => wrong n%"TakeTheFirstRunnableTask" n%"not a task queue"),
    (n%"WaitUntilSomebodyMakesItTrue", waitUntilSomebodyMakesItTrue),
    (n%"PublicSuffixByTheList", match a with | .str host => publicSuffixByTheList host | _ => wrong n%"PublicSuffixByTheList" n%"not a String"),
-   (n%"RegistrableDomainByTheList", match a with | .str host => registrableDomainByTheList host | _ => wrong n%"RegistrableDomainByTheList" n%"not a String")]
+   (n%"RegistrableDomainByTheList", match a with | .str host => registrableDomainByTheList host | _ => wrong n%"RegistrableDomainByTheList" n%"not a String"),
+   (n%"TheBidirectionalCharacterType", match a with
+      | .math (.int (.ofNat c)) => theBidirectionalCharacterType c
+      | _ => wrong n%"TheBidirectionalCharacterType" n%"not a code point")]
 
 /-- The operations of a page, by their names and arguments. -/
 def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=

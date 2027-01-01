@@ -67,3 +67,106 @@ helper fragment-parsing-algorithm-steps: “If _target_'s node document is an XM
   operation IsAnXMLDocument(document)
     if IsAnHTMLDocument(document) is true then return false
     return true
+
+clause fragment-serializing-algorithm-steps: The fragment serializing algorithm steps, given an `Element`, `Document`, or `DocumentFragment` _node_ and a boolean _requireWellFormed_, are:
+
+  operation FragmentSerializingAlgorithmSteps(node, requireWellFormed): normal | throw
+    let contextDocument = node.[[node document]]
+    if IsAnHTMLDocument(contextDocument) is true then return HTMLFragmentSerializationAlgorithm(node, false, « »)
+    return ? TheXMLSerializationOf(node, requireWellFormed)
+
+prose dom-element-gethtml: `Element`'s `getHTML`(_options_) method steps are to return the result of HTML fragment serialization algorithm with this, _options_[*"serializableShadowRoots"*], and _options_[*"shadowRoots"*].
+
+  operation Element.getHTML(thisObject, options)
+    return HTMLFragmentSerializationAlgorithm(thisObject, options["serializableShadowRoots"], options["shadowRoots"])
+
+prose dom-shadowroot-gethtml: `ShadowRoot`'s `getHTML`(_options_) method steps are to return the result of HTML fragment serialization algorithm with this, _options_[*"serializableShadowRoots"*], and _options_[*"shadowRoots"*].
+
+  operation ShadowRoot.getHTML(thisObject, options)
+    return HTMLFragmentSerializationAlgorithm(thisObject, options["serializableShadowRoots"], options["shadowRoots"])
+
+prose dom-element-innerhtml: `Element`'s `innerHTML` getter steps are to return the result of running fragment serializing algorithm steps with this and true.
+
+  operation get Element.innerHTML(thisObject)
+    return ? FragmentSerializingAlgorithmSteps(thisObject, true)
+
+prose dom-shadowroot-innerhtml: `ShadowRoot`'s `innerHTML` getter steps are to return the result of running fragment serializing algorithm steps with this and true.
+
+  operation get ShadowRoot.innerHTML(thisObject)
+    return ? FragmentSerializingAlgorithmSteps(thisObject, true)
+
+clause dom-element-outerhtml: `Element`'s `outerHTML` getter steps are:
+
+  operation get Element.outerHTML(thisObject)
+    let element = AFictionalNodeWhoseOnlyChildIs(thisObject)
+    return ? FragmentSerializingAlgorithmSteps(element, true)
+
+helper dom-element-outerhtml: “a fictional node whose only child is this”: a fragment that no program sees, and its child doesn't know it
+
+  operation AFictionalNodeWhoseOnlyChildIs(child)
+    let node = CreateANode(TheInterface("DocumentFragment"), child.[[node document]])
+    set node.[[children]] = « child »
+    return node
+
+clause the-outerhtml-property:element-2: `Element`'s `outerHTML` setter steps are:
+
+  operation set Element.outerHTML(thisObject, givenValue)
+    let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], givenValue, "Element outerHTML", "script")
+    let parent = thisObject.[[parent]]
+    if parent is null then return ~unused~
+    if parent is an Object with slot [[Document]] then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    if parent is an Object with slot [[DocumentFragment]] then set parent = CreateAnElement(thisObject.[[node document]], "body", "http://www.w3.org/1999/xhtml")
+    let fragment = ? FragmentParsingAlgorithmSteps(parent, compliantString)
+    perform ? ReplaceInDom(thisObject, fragment, thisObject.[[parent]])
+
+clause dom-element-insertadjacenthtml: `Element`'s `insertAdjacentHTML`(_position_, _string_) method steps are:
+
+  operation Element.insertAdjacentHTML(thisObject, position, string)
+    let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], string, "Element insertAdjacentHTML", "script")
+    let context = null
+    in parts
+      if IsAnASCIICaseInsensitiveMatch(position, "beforebegin") is true or IsAnASCIICaseInsensitiveMatch(position, "afterend") is true then
+        set context = thisObject.[[parent]]
+        if context is a (null | Object with slot [[Document]]) then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+      else if IsAnASCIICaseInsensitiveMatch(position, "afterbegin") is true or IsAnASCIICaseInsensitiveMatch(position, "beforeend") is true then
+        set context = thisObject
+      else
+        return ThrowCompletion(NewDOMException("SyntaxError"))
+    if context is not an Object with slot [[Element]] or IsAnHtmlElementOfAnHTMLDocument(context) is true then set context = CreateAnElement(thisObject.[[node document]], "body", "http://www.w3.org/1999/xhtml")
+    let fragment = ? FragmentParsingAlgorithmSteps(context, compliantString)
+    in parts
+      if IsAnASCIICaseInsensitiveMatch(position, "beforebegin") is true then
+        perform Insert(fragment, thisObject.[[parent]], thisObject)
+      else if IsAnASCIICaseInsensitiveMatch(position, "afterbegin") is true then
+        perform Insert(fragment, thisObject, FirstChild(thisObject))
+      else if IsAnASCIICaseInsensitiveMatch(position, "beforeend") is true then
+        perform ? AppendNode(fragment, thisObject)
+      else if IsAnASCIICaseInsensitiveMatch(position, "afterend") is true then
+        perform Insert(fragment, thisObject.[[parent]], NextSibling(thisObject))
+
+helper dom-element-insertadjacenthtml: “all of the following are true: • _context_'s node document is an HTML document; • _context_'s local name is *"html"*; and • _context_'s namespace is the HTML namespace”
+
+  operation IsAnHtmlElementOfAnHTMLDocument(element)
+    if IsAnHTMLDocument(element.[[node document]]) is true and element.[[local name]] is "html" and element.[[namespace]] is "http://www.w3.org/1999/xhtml" then return true
+    return false
+
+clause dom-range-createcontextualfragment: `Range`'s `createContextualFragment`(_string_) method steps are:
+
+  operation Range.createContextualFragment(thisObject, string)
+    let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], string, "Range createContextualFragment", "script")
+    let node = StartNode(thisObject)
+    let element = null
+    if node is an Object with slot [[Element]] then set element = node
+    else if node is an Object with slot [[Text]] or node is an Object with slot [[Comment]] then set element = ParentElement(node)
+    if element is null or IsAnHtmlElementOfAnHTMLDocument(element) is true then set element = CreateAnElement(thisObject.[[node document]], "body", "http://www.w3.org/1999/xhtml")
+    return ? FragmentParsingAlgorithmSteps(element, compliantString, ~Fragment~)
+
+prose dom-xmlserializer-constructor: The `new XMLSerializer()` constructor steps are to do nothing.
+
+  operation new XMLSerializer(thisObject)
+    note "nothing"
+
+clause dom-xmlserializer-serializetostring: The `serializeToString`(_root_) method steps are:
+
+  operation XMLSerializer.serializeToString(thisObject, root)
+    return ? TheXMLSerializationOf(root, false)

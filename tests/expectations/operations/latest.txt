@@ -23,6 +23,7 @@ run filters
 run geometry
 run held
 run markers
+run markup
 run masks
 run paints
 run pointers

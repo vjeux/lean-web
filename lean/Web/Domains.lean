@@ -28,4 +28,14 @@ def toUnicode (flags : Flags) (domain : List Nat) : Option (List Nat) :=
   | { domain, errors := [] } => some (unitsOf domain)
   | _ => none
 
+/-! ## The direction of a character -/
+
+/-- The short name of a bidirectional character type (UAX #44, table 13). -/
+def nameOfType : Unicode.BidiClass → Ecma.Name
+  | .L => n%"L" | .R => n%"R" | .AL => n%"AL" | .EN => n%"EN" | .ES => n%"ES" | .ET => n%"ET" | .AN => n%"AN" | .CS => n%"CS" | .NSM => n%"NSM" | .BN => n%"BN" | .B => n%"B" | .S => n%"S"
+  | .WS => n%"WS" | .ON => n%"ON" | .LRE => n%"LRE" | .LRO => n%"LRO" | .RLE => n%"RLE" | .RLO => n%"RLO" | .PDF => n%"PDF" | .LRI => n%"LRI" | .RLI => n%"RLI" | .FSI => n%"FSI" | .PDI => n%"PDI"
+
+/-- The bidirectional character type of a code point, by its name. -/
+def typeOf (codePoint : Nat) : Ecma.Name := nameOfType (reference.bidiClass codePoint)
+
 end Web.Domains

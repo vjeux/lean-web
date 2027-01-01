@@ -321,6 +321,42 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; WPT's `template.dat`, three cases.
 
+### The serialization of a fragment begins with the shadow tree of its own node (HTML §13.3, steps 4 and 4.1)
+
+- **The reference**: step 4 asks whether _current node_ is a shadow host, which step 5.1 introduces, for each child of the node.
+- **Here** ([serializing-the-shadow-root-of-the-node](docs/spec-issues/serializing-the-shadow-root-of-the-node.md)): steps 4 and 4.1 ask the node that the algorithm is given. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: there is no _current node_ at that step, so read as written it can not run.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, write the tree of the host in front of its children.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/markup`, the cases with a tree.
+
+### Escaping a string gives the string (HTML §13.3, escaping a string)
+
+- **The reference**: five steps replace characters, and none says what the algorithm returns.
+- **Here** ([result-of-escaping-a-string](docs/spec-issues/result-of-escaping-a-string.md)): a step behind them returns the string. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: its callers append “the value … escaped as described below”.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, write the string with the replacements.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/markup`, the texts and attributes with characters that are escaped.
+
+### The fragment of a range takes its document from the range's start (HTML §8.5.7, step 6)
+
+- **The reference**: without an element around the start, the context is a `body` made “given this's node document”, where _this_ is a `Range`, which has none (DOM §4.4).
+- **Here** ([node-document-of-a-range](docs/spec-issues/node-document-of-a-range.md)): it is the node document of the range's start node. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: the document is what the fragment's nodes get, and the step before has the start node already.
+- **Browsers**: in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, the fragment belongs to the document of the range's start.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/markup`, the ranges.
+
+### A range in a processing instruction is parsed in its parent (HTML §8.5.7, step 5)
+
+- **The reference**: the context is the parent of a `Text` or a `Comment`, and a new `body` for a start in a processing instruction.
+- **Here** ([context-of-a-range-in-a-processing-instruction](docs/spec-issues/context-of-a-range-in-a-processing-instruction.md)): it is the parent of any character data. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: read as written, `<td>x` in a row loses its tags there, and not in the comment beside it.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, take the parent.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/markup`, a range in a processing instruction.
+
 ## ECMA-262
 
 Each difference here is a correction in `spec-data/ecma262/es2026/corrections.txt`, with the name in brackets: the transcription says what the standard says, and the generated Lean has another step in its place. A page in `docs/spec-issues/` has the steps, a small program and what is known about it upstream. “All three engines” are V8 (Node 26.15.1), SpiderMonkey 164.0a1 and JavaScriptCore 331672@main, which ran the page's program on Dec 28 2026. Each entry holds in every profile unless it says otherwise.
