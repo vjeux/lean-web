@@ -41,6 +41,7 @@ inputs = ["cmap-resources", "unicode"]
 [package.metadata.suites.viewers]
 runner = "lean-web-pdf"
 inputs = []
+reads = ["tests/profiles/iso32000-2/"]
 
 # Files that another program has encrypted.
 [package.metadata.suites.encryption]
@@ -51,12 +52,14 @@ inputs = []
 [package.metadata.suites.jbig2]
 runner = "lean-web-pdf"
 inputs = ["t88"]
+reads = ["tests/profiles/t88/"]
 
 # The codestreams of JPEG 2000 with the pictures and the errors that T.803 allows, and its files.
 [package.metadata.suites.jpx]
 runner = "lean-web-pdf"
 together = 6_000
 inputs = ["t803", "t803-files", "adobe-glyph-list", "adobe-core14-metrics", "encoding"]
+reads = ["tests/profiles/t800/"]
 seconds = 60
 
 # PDFium's decoder of JBIG2, which Firefox has as a module of WebAssembly.

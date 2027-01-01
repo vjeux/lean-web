@@ -20,6 +20,7 @@ workspace = true
 subsystem = "Web platform"
 runner = "lean-web-idl"
 inputs = []
+reads = ["tests/profiles/webidl/"]
 seconds = 60
 megabytes = 4096
 together = 8500

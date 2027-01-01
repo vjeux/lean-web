@@ -264,6 +264,9 @@ fn budgets(repo: &Repo) -> Result<Budgets> {
     Budgets::read(&text).with_context(|| format!("reading {BUDGETS}"))
 }
 
+/// Where the log of each suite is, with what it says at its end.
+pub const RESULTS: &str = "target/conformance";
+
 /// Where the results of a suite's last run are. Another runner than ours has a log of its own, so that
 /// its results are never taken for the semantics'; and so has what runs with the release's budget, which is not the whole suite.
 pub fn log(repo: &Repo, suite: &str, set: &str, ours: bool, occasion: Occasion) -> PathBuf {

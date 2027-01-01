@@ -10,6 +10,7 @@ publish.workspace = true
 [package.metadata.suites.vectors]
 runner = "lean-web-compression"
 inputs = ["rfc7692", "zlib", "brotli", "wuffs", "zstd", "node"]
+reads = ["tests/profiles/gif89a/", "tests/profiles/rfc1951/", "tests/profiles/rfc7932/", "tests/profiles/rfc8878/", "tests/profiles/rfc9110/", "tests/profiles/rfc9659/", "tests/profiles/rfc9842/"]
 
 [package.metadata.suites.encoders]
 runner = "lean-web-compression"
@@ -38,6 +39,7 @@ landing = []
 [package.metadata.suites.shared]
 runner = "lean-web-compression"
 inputs = ["brotli-source", "mbrotli", "wpt-dictionaries", "node"]
+reads = ["tests/profiles/rfc9841/", "Cargo.toml"]
 landing = []
 
 [package.metadata.suites.dictionary-codings]

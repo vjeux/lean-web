@@ -11,6 +11,7 @@ publish.workspace = true
 [package.metadata.suites.ift]
 runner = "lean-web-fonts"
 inputs = []
+reads = ["tests/profiles/ift/"]
 
 # Such fonts that nobody made, in the client that Chromium has: fontations' library with the loop around it.
 [package.metadata.comparisons.ift]
@@ -79,6 +80,7 @@ words = { opentype = ["show", "<text>", "<units>", "<inputs>"] }
 [package.metadata.suites.structures]
 runner = "lean-web-fonts"
 inputs = ["opentype"]
+reads = ["docs/disagreements.md", "docs/open-points.md", "docs/spec-issues/", "subprojects/fonts/lean/", "subprojects/compression/lean/", "subprojects/raster/lean/", "subprojects/unicode/lean/"]
 
 # Its tables of masks and of other numbers with a meaning.
 [package.metadata.suites.values]
@@ -100,13 +102,16 @@ seconds = 30
 [package.metadata.suites.shaping]
 runner = "lean-web-fonts"
 inputs = ["harfbuzz"]
+reads = ["tests/profiles/apple-truetype/"]
 seconds = 60
 
 # The W3C's suites for WOFF 1.0 and 2.0: files that are right and wrong, what browsers show, and what tools make.
 [package.metadata.suites.woff]
 runner = "lean-web-fonts"
 inputs = ["woff-tests"]
+reads = ["tests/profiles/woff/"]
 
 [package.metadata.suites.woff2]
 runner = "lean-web-fonts"
 inputs = ["woff2-tests"]
+reads = ["tests/profiles/woff2/"]

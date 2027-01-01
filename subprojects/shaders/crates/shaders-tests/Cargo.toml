@@ -38,6 +38,7 @@ inputs = ["webgl-cts"]
 
 [package.metadata.suites.profiles]
 runner = "lean-web-shaders"
+reads = ["tests/profiles/wgsl/", "tests/profiles/webgpu/", "tests/profiles/khronos/"]
 
 # Decoders of compressed textures that are read from the same text by somebody else.
 [package.metadata.comparisons.second-decoder]

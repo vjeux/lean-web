@@ -12,6 +12,7 @@ publish.workspace = true
 runner = "lean-web-json"
 subsystem = "ECMA-262"
 inputs = ["json-test-suite", "json-checker", "jansson", "yajl"]
+reads = ["tests/profiles/json/"]
 seconds = 60
 
 [dependencies]

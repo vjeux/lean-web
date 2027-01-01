@@ -11,6 +11,7 @@ publish.workspace = true
 [package.metadata.suites.bmp]
 runner = "lean-web-images"
 inputs = ["bmpsuite", "firefox-images", "image-rs-tests", "wuffs-images"]
+reads = ["tests/profiles/win32-docs/"]
 seconds = 60
 megabytes = 4096
 
@@ -18,6 +19,7 @@ megabytes = 4096
 [package.metadata.suites.png]
 runner = "lean-web-images"
 inputs = ["chromium-images", "firefox-images", "golang-images", "image-rs-tests", "libpng-tests", "pngsuite", "wuffs-images"]
+reads = ["tests/profiles/png/"]
 seconds = 120
 megabytes = 8192
 
@@ -25,6 +27,7 @@ megabytes = 8192
 [package.metadata.suites.gif]
 runner = "lean-web-images"
 inputs = ["chromium-images", "firefox-images", "golang-images", "image-rs-tests", "wuffs-images"]
+reads = ["tests/profiles/gif/"]
 seconds = 120
 megabytes = 8192
 

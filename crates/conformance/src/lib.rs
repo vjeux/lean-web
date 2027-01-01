@@ -8,6 +8,7 @@
 mod budget;
 mod cases;
 mod compared;
+mod compiled;
 mod drive;
 pub mod examples;
 mod expectations;
@@ -26,6 +27,7 @@ mod test262;
 pub use budget::{Budget, Budgets, MOST, Occasion};
 pub use cases::{Asked, Case, Inputs, Over, Suite, main, some_of_each};
 pub use compared::{Compared, grouped, of_node};
+pub use compiled::{COMPILED, once};
 pub use drive::{
     DEPTH, Long, NOT_ASKED, Options, Reason, Summary, Whole, drive, expected, show_counts, whole,
 };

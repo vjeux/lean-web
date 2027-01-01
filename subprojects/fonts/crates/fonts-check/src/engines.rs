@@ -2,14 +2,14 @@
 //! of a comparison, and random numbers with the tables of a font that nobody made.
 
 use std::collections::HashMap;
-use std::hash::{DefaultHasher, Hasher as _};
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Limits, Outcome, Program, Worker};
+use conformance::{Limits, Outcome, Program, Worker, once};
 
 const FREETYPE_DRIVER: &str = include_str!("freetype_driver.c");
 const HARFBUZZ_DRIVER: &str = include_str!("harfbuzz_driver.cc");
@@ -93,14 +93,6 @@ pub fn worker(program: Program) -> Worker {
     Worker::new(program, Limits { steps: 0, time: Duration::from_secs(60), memory: 4096 })
 }
 
-/// A directory beside this program for something that is compiled once, by what it is made of.
-fn beside(what: &str, made_of: &impl std::hash::Hash) -> Result<PathBuf> {
-    let mut key = DefaultHasher::new();
-    made_of.hash(&mut key);
-    let here = std::env::current_exe().context("where this program is")?;
-    Ok(here.parent().context("a program is in a directory")?.join(format!("{what}-{:016x}", key.finish())))
-}
-
 fn ran(command: &mut Command) -> Result<()> {
     let output = command.output().with_context(|| format!("starting {command:?}"))?;
     ensure!(output.status.success(), "{command:?}: {}", String::from_utf8_lossy(&output.stderr));
@@ -111,12 +103,8 @@ fn ran(command: &mut Command) -> Result<()> {
 pub fn freetype(source: &Path) -> Result<Program> {
     let source = source.canonicalize().with_context(|| format!("no sources in {}", source.display()))?;
     let compiler = std::env::var("CC").unwrap_or_else(|_| "cc".to_string());
-    let directory = beside("freetype", &(&compiler, &source, FREETYPE_DRIVER, MODULES, FREETYPE_SOURCES))?;
-    let program = directory.join("driver");
-    if !program.is_file() {
-        eprintln!("compiling FreeType in {}", directory.display());
-        let own = directory.with_extension(std::process::id().to_string());
-        std::fs::create_dir_all(&own).with_context(|| format!("creating {}", own.display()))?;
+    let made_of = (&compiler, &source, FREETYPE_DRIVER, MODULES, FREETYPE_SOURCES);
+    let path = once("freetype", "driver", &made_of, |own| {
         std::fs::write(own.join("driver.c"), FREETYPE_DRIVER)?;
         std::fs::write(own.join("modules.h"), MODULES)?;
         let mut files: Vec<PathBuf> = FREETYPE_SOURCES.iter().map(|file| source.join(file)).collect();
@@ -147,11 +135,9 @@ pub fn freetype(source: &Path) -> Result<Program> {
         })?;
         let linked = own.join("driver");
         ran(Command::new(&compiler).args((0..files.len()).map(object)).args(["-lm", "-o"]).arg(&linked))?;
-        std::fs::create_dir_all(&directory)?;
-        std::fs::rename(&linked, &program).with_context(|| format!("creating {}", program.display()))?;
-        std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    }
-    Ok(Program { path: program, args: Vec::new() })
+        Ok(linked)
+    })?;
+    Ok(Program { path, args: Vec::new() })
 }
 
 /// skrifa with its driver, compiled once beside this program from the crates of its input, each in a directory of its name with what its archive has, so that nothing is fetched.
@@ -178,36 +164,24 @@ pub fn skrifa(source: &Path) -> Result<Program> {
     let manifest = format!(
         "[package]\nname = \"driver\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[workspace]\n\n[dependencies]\n{own}\n[patch.crates-io]\n{others}"
     );
-    let directory = beside("skrifa", &(&manifest, SKRIFA_DRIVER))?;
-    let program = directory.join("driver");
-    if !program.is_file() {
-        eprintln!("compiling skrifa in {}", directory.display());
-        let own = directory.with_extension(std::process::id().to_string());
+    let path = once("skrifa", "driver", &(&manifest, SKRIFA_DRIVER), |own| {
         std::fs::create_dir_all(own.join("src")).with_context(|| format!("creating {}", own.display()))?;
         std::fs::write(own.join("Cargo.toml"), &manifest)?;
         std::fs::write(own.join("src/main.rs"), SKRIFA_DRIVER)?;
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
         let mut command = Command::new(cargo);
-        command.args(["build", "--release", "--offline", "--quiet"]).current_dir(&own);
+        command.args(["build", "--release", "--offline", "--quiet"]).current_dir(own);
         ran(command.env("CARGO_TARGET_DIR", own.join("target")).env("RUSTFLAGS", "--cap-lints allow"))?;
-        std::fs::create_dir_all(&directory)?;
-        std::fs::rename(own.join("target/release/driver"), &program)
-            .with_context(|| format!("creating {}", program.display()))?;
-        std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    }
-    Ok(Program { path: program, args: Vec::new() })
+        Ok(own.join("target/release/driver"))
+    })?;
+    Ok(Program { path, args: Vec::new() })
 }
 
 /// HarfBuzz with its driver, compiled once beside this program.
 pub fn harfbuzz(source: &Path) -> Result<Program> {
     let source = source.canonicalize().with_context(|| format!("no sources in {}", source.display()))?;
     let compiler = std::env::var("CXX").unwrap_or_else(|_| "c++".to_string());
-    let directory = beside("harfbuzz", &(&compiler, &source, HARFBUZZ_DRIVER))?;
-    let program = directory.join("driver");
-    if !program.is_file() {
-        eprintln!("compiling HarfBuzz in {}", directory.display());
-        let own = directory.with_extension(std::process::id().to_string());
-        std::fs::create_dir_all(&own).with_context(|| format!("creating {}", own.display()))?;
+    let path = once("harfbuzz", "driver", &(&compiler, &source, HARFBUZZ_DRIVER), |own| {
         std::fs::write(own.join("driver.cc"), HARFBUZZ_DRIVER)?;
         let linked = own.join("driver");
         let mut command = Command::new(&compiler);
@@ -216,11 +190,9 @@ pub fn harfbuzz(source: &Path) -> Result<Program> {
             .arg(format!("-I{}", source.join("src").display()));
         command.arg(source.join("src/harfbuzz.cc")).arg(own.join("driver.cc"));
         ran(command.args(["-lm", "-o"]).arg(&linked))?;
-        std::fs::create_dir_all(&directory)?;
-        std::fs::rename(&linked, &program).with_context(|| format!("creating {}", program.display()))?;
-        std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    }
-    Ok(Program { path: program, args: Vec::new() })
+        Ok(linked)
+    })?;
+    Ok(Program { path, args: Vec::new() })
 }
 
 pub fn answer<A>(outcome: Outcome<A>) -> Result<A> {

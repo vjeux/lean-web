@@ -10,6 +10,20 @@ publish.workspace = true
 [package.metadata.suites.profiles]
 runner = "lean-web-net"
 inputs = ["node"]
+reads = [
+  "tests/profiles/rfc5246/",
+  "tests/profiles/rfc7838/",
+  "tests/profiles/rfc7919/",
+  "tests/profiles/rfc8336/",
+  "tests/profiles/rfc8422/",
+  "tests/profiles/rfc8449/",
+  "tests/profiles/rfc8996/",
+  "tests/profiles/rfc9001/",
+  "tests/profiles/rfc9112/",
+  "tests/profiles/rfc9113/",
+  "tests/profiles/rfc9325/",
+  "tests/profiles/rfc9846/",
+]
 
 [package.metadata.comparisons.openssl]
 runner = "lean-web-net"

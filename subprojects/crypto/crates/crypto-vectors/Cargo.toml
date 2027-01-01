@@ -84,6 +84,7 @@ inputs = [
   "rfc8017", "rfc8018", "rfc8410", "rfc8813", "rfc9295", "rfc9345", "rfc9549", "rfc9598", "rfc9608", "rfc9618", "rfc9629",
   "rfc9654", "rfc9814", "rfc9879", "rfc9881", "rfc9909", "rfc9919", "rfc9925", "rfc9935",
 ]
+reads = ["subprojects/crypto/spec-data/", "spec-data/scope.txt", "subprojects/c-cpp/spec-data/scope.txt", "subprojects/codecs/spec-data/scope.txt", "subprojects/compression/spec-data/scope.txt", "subprojects/fonts/spec-data/scope.txt", "subprojects/images/spec-data/scope.txt", "subprojects/net/spec-data/scope.txt", "subprojects/pdf/spec-data/scope.txt", "subprojects/raster/spec-data/scope.txt", "subprojects/rust/spec-data/scope.txt", "subprojects/shaders/spec-data/scope.txt", "subprojects/unicode/spec-data/scope.txt", "subprojects/wasm/spec-data/scope.txt"]
 seconds = 60
 megabytes = 400
 

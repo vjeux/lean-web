@@ -19,5 +19,6 @@ workspace = true
 subsystem = "CSS, layout and rendering"
 runner = "lean-web-css"
 inputs = []
+reads = ["tests/profiles/css/"]
 seconds = 60
 megabytes = 4096

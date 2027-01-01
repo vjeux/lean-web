@@ -228,8 +228,9 @@ pub fn processes_of_stock() -> u64 {
     processes::fitting(asked(), PROCESS)
 }
 
-/// Where Lake puts what it builds, and where the modules are in it.
+/// Where Lake puts what it builds, where the modules are in it, and where the programs are, from the root.
 pub const BUILD: &str = ".lake/build";
+pub const PROGRAMS: &str = ".lake/build/bin";
 pub const MODULES: &str = "lib/lean";
 
 /// The most threads of Lean's: slean builds in one process, as many modules at once as it has threads and memory for.

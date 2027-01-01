@@ -443,6 +443,8 @@ landing = ["<slice>", …]               # what a landing runs; everything witho
 seconds = 60                           # the most time for a case, and the most memory of the program:
 megabytes = 2048                       #   these are the values without the two
 together = 18000                       # the most memory that all of it took at once in a landing, for one that takes more than 3,000 MB
+reads = ["tests/profiles/<text>/", …]  # what it opens of the checkout beside its crate's manifest, its expectations, its own `tests/` and its inputs: a file, or a directory with `/`
+writes = ["<directory>", …]            # where it writes beside target/conformance/; a landing that runs it keeps nothing else (spec 004, Annex D)
 
 [package.metadata.comparisons.<name>]  # cargo xtask differential <sub-project>/<name>, or differential <name>
 runner = "<Lean executable>"

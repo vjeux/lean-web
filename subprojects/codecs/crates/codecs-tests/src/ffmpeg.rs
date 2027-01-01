@@ -1,14 +1,13 @@
 //! FFmpeg, which is asked for the answers of examples (spec 006 FR17, spec 068 FR19). It is built from its pinned source with nothing in it but what `ffmpeg.c` asks: that
 //! needs `make` and a C compiler (`CC`, or `cc`), and takes half a minute the first time. No suite needs it.
 
-use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::examples::Asks;
-use conformance::{Limits, Outcome, Program, Worker};
+use conformance::{Limits, Outcome, Program, Worker, once};
 use serde_json::{Value, json};
 
 const DRIVER: &str = include_str!("ffmpeg.c");
@@ -83,42 +82,32 @@ fn question(request: &Value) -> Option<String> {
 fn built(source: &Path) -> Result<PathBuf> {
     let source = source.canonicalize().with_context(|| format!("no source in {}", source.display()))?;
     let compiler = std::env::var("CC").unwrap_or_else(|_| "cc".to_string());
-    let mut key = DefaultHasher::new();
-    (&source, &compiler, BUILT, DEFINES, DRIVER).hash(&mut key);
-    let here = std::env::current_exe().context("where this program is")?;
-    let directory = here.with_file_name(format!("ffmpeg-{:016x}", key.finish()));
-    let program = directory.join("driver");
-    if program.is_file() {
-        return Ok(program);
-    }
-    eprintln!("compiling FFmpeg in {}", directory.display());
-    // Several of these programs may be started at once, and each compiles for itself then.
-    let own = directory.with_extension(std::process::id().to_string());
-    std::fs::create_dir_all(&own).with_context(|| format!("creating {}", own.display()))?;
-    run(Command::new(source.join("configure"))
-        .arg(format!("--cc={compiler}"))
-        .args(BUILT)
-        .current_dir(&own))?;
-    // It would otherwise ask git which commit it is of, and be told of another repository's.
-    let release = source.join("RELEASE");
-    let release =
-        std::fs::read_to_string(&release).with_context(|| format!("reading {}", release.display()))?;
-    let mut make = Command::new("make");
-    make.arg("--silent")
-        .arg(format!("-j{}", processors::share()))
-        .arg(format!("REVISION={}", release.trim()));
-    run(make.current_dir(&own))?;
-    let driver = own.join("driver.c");
-    std::fs::write(&driver, DRIVER).with_context(|| format!("writing {}", driver.display()))?;
-    let mut link = Command::new(&compiler);
-    link.args(["-O1", "-w", "-I."]).arg("-I").arg(&source).args(DEFINES).args(["-o", "driver", "driver.c"]);
-    link.args(["libavcodec/libavcodec.a", "libavutil/libavutil.a", "-lm", "-lpthread"]);
-    run(link.current_dir(&own))?;
-    std::fs::create_dir_all(&directory).with_context(|| format!("creating {}", directory.display()))?;
-    std::fs::rename(own.join("driver"), &program)
-        .with_context(|| format!("creating {}", program.display()))?;
-    std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    Ok(program)
+    once("ffmpeg", "driver", &(&source, &compiler, BUILT, DEFINES, DRIVER), |own| {
+        run(Command::new(source.join("configure"))
+            .arg(format!("--cc={compiler}"))
+            .args(BUILT)
+            .current_dir(own))?;
+        // It would otherwise ask git which commit it is of, and be told of another repository's.
+        let release = source.join("RELEASE");
+        let release =
+            std::fs::read_to_string(&release).with_context(|| format!("reading {}", release.display()))?;
+        let mut make = Command::new("make");
+        make.arg("--silent")
+            .arg(format!("-j{}", processors::share()))
+            .arg(format!("REVISION={}", release.trim()));
+        run(make.current_dir(own))?;
+        let driver = own.join("driver.c");
+        std::fs::write(&driver, DRIVER).with_context(|| format!("writing {}", driver.display()))?;
+        let mut link = Command::new(&compiler);
+        link.args(["-O1", "-w", "-I."])
+            .arg("-I")
+            .arg(&source)
+            .args(DEFINES)
+            .args(["-o", "driver", "driver.c"]);
+        link.args(["libavcodec/libavcodec.a", "libavutil/libavutil.a", "-lm", "-lpthread"]);
+        run(link.current_dir(own))?;
+        Ok(own.join("driver"))
+    })
 }
 
 /// Run a command, and say what it said when it fails.

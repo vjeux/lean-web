@@ -107,6 +107,16 @@ pub fn are_there<'a>(repo: &Repo, command: &'a mut Command) -> &'a mut Command {
     command.env(THERE, &repo.root)
 }
 
+/// Whether somebody has said that the programs of this checkout are built, so that none is built while it is started.
+pub fn are_built(repo: &Repo) -> bool {
+    std::env::var_os(THERE).is_some_and(|there| Path::new(&there) == repo.root)
+}
+
+/// The program of the crate of a suite as it lies there, and where the crates keep what they compile of other programs (`conformance::once`).
+pub fn places_of(package: &str) -> (String, String) {
+    (format!("{BUILT}/{package}"), format!("{BUILT}/{}", conformance::COMPILED))
+}
+
 /// Such a program where those of the checkout are. The crates of some suites compile what they compare with from its sources, once, and keep that beside their program (mbrotli takes two minutes, FFmpeg one):
 /// so what this checkout has made for its own is there for that of another commit, too.
 fn beside_its_own(repo: &Repo, program: &Path, package: &str) -> Result<PathBuf> {

@@ -16,6 +16,7 @@ use versions::{VersionSet, Versions};
 use crate::cli::Verdict;
 use crate::generate::Lacking;
 use crate::layout::Crate;
+use crate::passed::{self, Opens};
 use crate::reach::{self, Differences};
 use crate::repo::{self, Repo};
 use crate::suites::Settings;
@@ -244,15 +245,65 @@ impl OwnSuite {
         without_inputs(versions, set, &self.name, &self.entry.inputs)
     }
 
-    /// What a landing runs of it.
+    /// What a landing runs of it: nothing, when that has passed on this machine before with everything that it can open as it is now (`passed`).
     pub fn landing(&self, repo: &Repo, set: &str) -> Result<Verdict> {
         let settings = Settings {
             slices: self.entry.landing.clone().unwrap_or_default(),
             occasion: Occasion::Landing,
             ..Settings::own(repo, &self.name, set)
         };
-        let summary = self.run(repo, set, settings)?;
-        Ok(Verdict::pass_if(summary.unexpected == 0 && summary.stale == 0))
+        self.is_built(repo)?;
+        let (tree, versions) = (Tree::load(repo)?, Versions::load(&repo.root)?);
+        let set = versions.set(set)?;
+        // Started by cargo it could be built from what its place does not have.
+        let given = programs::are_built(repo).then(|| self.opens(set)).transpose()?;
+        let call = self.call(repo, set, &settings)?;
+        let inside = match &given {
+            Some(own) => own.place(repo)?.around(repo, &tree, &call)?,
+            None => None,
+        };
+        let (Some(given), Some((inside, _made))) = (given, inside) else {
+            return Ok(Verdict::pass_if(is_good(&self.summary(repo, call, set.name)?)));
+        };
+        let number = given.number(repo, &tree, &format!("{} {} {:?}", self.name, set.name, self.entry))?;
+        if let Some(before) = number.as_ref().and_then(|number| passed::of(repo, &self.name, number)) {
+            println!("{}", before.show(&self.name));
+            return Ok(Verdict::Pass);
+        }
+        let summary = self.summary(repo, inside, set.name)?;
+        if let Some(number) = number.filter(|_| is_good(&summary)) {
+            passed::keep(repo, &self.name, &number, &suites::origin(repo), &summary.says())?;
+        }
+        Ok(Verdict::pass_if(is_good(&summary)))
+    }
+
+    /// All that it can open of the checkout in a landing, and where it can write. Its crate's program is there, and of its sources only the manifest, which two of them read.
+    fn opens(&self, set: VersionSet<'_>) -> Result<Opens> {
+        let mut own = Opens::default();
+        let (program, compiled) = programs::places_of(&self.package);
+        own.reads.insert(program);
+        // What is in there has the number of what it is made of in its name, and the program asks for it by that.
+        own.writes.insert(compiled);
+        own.reads.insert(format!("{}/{}", lake::PROGRAMS, self.runner()));
+        own.reads.insert(format!("{}Cargo.toml", self.directory));
+        own.reads.extend(self.files());
+        own.reads.extend(self.entry.reads.iter().cloned());
+        if self.name.ends_with(OF_EXAMPLES) {
+            own.reads.insert(format!("{}spec-data/", self.folder));
+        }
+        for input in &self.entry.inputs {
+            own.inputs.push(set.directory(input)?);
+            own.inputs.extend(set.others_of_profiles(input)?);
+        }
+        own.writes.insert(suites::RESULTS.to_string());
+        own.writes.extend(self.entry.writes.iter().cloned());
+        Ok(own)
+    }
+
+    fn is_built(&self, repo: &Repo) -> Result<()> {
+        let runner = self.runner();
+        ensure!(lake::lake(repo, &["--quiet"], &[runner])? == Verdict::Pass, "{runner} does not build");
+        Ok(())
     }
 
     /// What its crate is told about its inputs: where each is, and where the versions of the profiles are when the engines of the
@@ -272,13 +323,19 @@ impl OwnSuite {
 
     /// Run slices of it, or all of it. What it reads is there, and its executable is built.
     pub fn run(&self, repo: &Repo, set: &str, settings: Settings) -> Result<Summary> {
+        self.is_built(repo)?;
+        let versions = Versions::load(&repo.root)?;
+        let call = self.call(repo, versions.set(set)?, &settings)?;
+        self.summary(repo, call, set)
+    }
+
+    /// The call of its crate that runs these, by its executable as it is built.
+    fn call(&self, repo: &Repo, set: VersionSet<'_>, settings: &Settings) -> Result<Command> {
         let layout::Suite { runner, seconds, megabytes, .. } = &self.entry;
         ensure!(settings.steps.is_none(), "{} has no steps: --seconds is what stops a case", self.name);
-        ensure!(lake::lake(repo, &["--quiet"], &[runner])? == Verdict::Pass, "{runner} does not build");
-        let versions = Versions::load(&repo.root)?;
-        let mut command = self.command(repo, versions.set(set)?)?;
+        let mut command = self.command(repo, set)?;
         command.args(["--origin", &suites::origin(repo)]);
-        command.arg("--runner").arg(repo.path(".lake/build/bin").join(runner));
+        command.arg("--runner").arg(repo.path(lake::PROGRAMS).join(runner));
         command.arg("--log").arg(&settings.log);
         let seconds = settings.seconds.unwrap_or(*seconds * IN_A_CROWD).to_string();
         // As many runners as there are processors for, and as many of them at once as the memory is enough for, by what each run had the last time and not by what it may have.
@@ -293,7 +350,7 @@ impl OwnSuite {
             ("--update", settings.update),
         ];
         command.args(flags.iter().filter(|(_, is_set)| *is_set).map(|(flag, _)| flag)).args(&settings.slices);
-        self.summary(repo, command, set)
+        Ok(command)
     }
 
     /// What it reads of `external.toml`.
@@ -422,6 +479,11 @@ impl OwnSuite {
         ensure!(matches!(status.code(), Some(0 | 1)), "{} could not run ({status})", self.name);
         suites::last_summary(repo, &self.name, set)
     }
+}
+
+/// Whether nothing is unexpected, and no line of the expectations untrue.
+fn is_good(summary: &Summary) -> bool {
+    summary.unexpected == 0 && summary.stale == 0
 }
 
 #[cfg(test)]

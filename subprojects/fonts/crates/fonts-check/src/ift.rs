@@ -6,7 +6,7 @@
 //! both. Why one fails is in the counts.
 
 use std::collections::BTreeMap;
-use std::hash::{DefaultHasher, Hash as _, Hasher as _};
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::sync::Mutex;
@@ -14,7 +14,9 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Case, Compared, GIVEN, Given, Inputs, Limits, Outcome, Program, Suite, Verdict, Worker};
+use conformance::{
+    Case, Compared, GIVEN, Given, Inputs, Limits, Outcome, Program, Suite, Verdict, Worker, once,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -228,31 +230,19 @@ fn client(source: &Path) -> Result<Program> {
     let manifest = format!(
         "[package]\nname = \"driver\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[workspace]\n\n[dependencies]\n{own}\n[patch.crates-io]\n{others}"
     );
-    let mut key = DefaultHasher::new();
-    (&manifest, DRIVER).hash(&mut key);
-    let here = std::env::current_exe().context("where this program is")?;
-    let directory =
-        here.parent().context("a program is in a directory")?.join(format!("ift-{:016x}", key.finish()));
-    let program = directory.join("driver");
-    if !program.is_file() {
-        eprintln!("compiling {CLIENT} in {}", directory.display());
-        // Several of these programs may be started at once, and each compiles for itself then.
-        let own = directory.with_extension(std::process::id().to_string());
+    let path = once("ift", "driver", &(&manifest, DRIVER), |own| {
         std::fs::create_dir_all(own.join("src")).with_context(|| format!("creating {}", own.display()))?;
         std::fs::write(own.join("Cargo.toml"), &manifest)?;
         std::fs::write(own.join("src/main.rs"), DRIVER)?;
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
         let mut command = Command::new(cargo);
-        command.args(["build", "--release", "--offline", "--quiet"]).current_dir(&own);
+        command.args(["build", "--release", "--offline", "--quiet"]).current_dir(own);
         command.env("CARGO_TARGET_DIR", own.join("target")).env("RUSTFLAGS", "--cap-lints allow");
         let output = command.output().context("starting cargo")?;
         ensure!(output.status.success(), "{CLIENT}: {}", String::from_utf8_lossy(&output.stderr));
-        std::fs::create_dir_all(&directory)?;
-        std::fs::rename(own.join("target/release/driver"), &program)
-            .with_context(|| format!("creating {}", program.display()))?;
-        std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    }
-    Ok(Program { path: program, args: Vec::new() })
+        Ok(own.join("target/release/driver"))
+    })?;
+    Ok(Program { path, args: Vec::new() })
 }
 
 fn answer<A>(outcome: Outcome<A>) -> Result<A> {

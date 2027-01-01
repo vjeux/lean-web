@@ -2,13 +2,12 @@
 //! FR5), and mbrotli with `mbrotli_driver.rs`. Only comparisons and the making of a suite's cases need them, and with them a C compiler (`CC`, or `cc`),
 //! or cargo.
 
-use std::hash::{DefaultHasher, Hash, Hasher as _};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Program, Worker};
+use conformance::{Program, Worker, once};
 
 use crate::case::answer;
 use crate::node::LIMITS;
@@ -114,33 +113,6 @@ impl Reference {
         run(Command::new(compiler).args((0..files.len()).map(object)).args(["-lm", "-o"]).arg(&linked))?;
         Ok(linked)
     }
-}
-
-/// A program or a library that is made once and kept beside this program, as `file` in a directory with the number of what it is made of. `make` makes it in another one, and says
-/// where it is then: it gets its name when all of it is there.
-fn once(
-    name: &str,
-    file: &str,
-    made_of: &impl Hash,
-    make: impl FnOnce(&Path) -> Result<PathBuf>,
-) -> Result<PathBuf> {
-    let mut key = DefaultHasher::new();
-    made_of.hash(&mut key);
-    let here = std::env::current_exe().context("where this program is")?;
-    let here = here.parent().context("a program is in a directory")?;
-    let directory = here.join(format!("{name}-{:016x}", key.finish()));
-    let program = directory.join(file);
-    if !program.is_file() {
-        eprintln!("compiling {name} in {}", directory.display());
-        // Several of these programs may be started at once, and each compiles for itself then.
-        let own = directory.with_extension(std::process::id().to_string());
-        std::fs::create_dir_all(&own).with_context(|| format!("creating {}", own.display()))?;
-        let made = make(&own)?;
-        std::fs::create_dir_all(&directory)?;
-        std::fs::rename(&made, &program).with_context(|| format!("creating {}", program.display()))?;
-        std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
-    }
-    Ok(program)
 }
 
 /// mbrotli, the only one that reads the framing format of RFC 9841 (§8), with its driver. The directory of its input has it and every crate that it

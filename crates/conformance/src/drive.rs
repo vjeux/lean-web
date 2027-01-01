@@ -140,6 +140,13 @@ pub struct Summary {
     pub reasons: Vec<Reason>,
 }
 
+impl Summary {
+    /// How its runs ended, `3 runs: 2 pass, 1 skip`.
+    pub fn says(&self) -> String {
+        show_counts(&self.counts)
+    }
+}
+
 impl Options {
     /// What stops a long run: in a release the limit of its test if that has one, and otherwise what is so for all of them.
     fn limits_of(&self, test: &str) -> Limits {
