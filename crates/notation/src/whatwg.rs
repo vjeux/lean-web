@@ -505,7 +505,8 @@ fn is_a_remark(element: &Element) -> bool {
 
 /// Whether an element is only for the reader, or a reference to the list of standards.
 pub fn is_a_note(element: &Element) -> bool {
-    let class = ["note", "tablenote", "example", "domintro", "mdn-anno"];
+    // Which browsers have something stands beside a text, in a box of MDN: `mdn` where ReSpec has made it, `mdn-anno` in others.
+    let class = ["note", "tablenote", "example", "domintro", "mdn-anno", "mdn"];
     let href = element.attribute("href");
     class.iter().any(|c| element.has_class(c))
         || href.starts_with("#biblio-")
@@ -1708,6 +1709,9 @@ pub struct Other {
     pub page: String,
     /// Why nothing in it is to be done, when the text says so.
     pub aside: Option<&'static str>,
+    /// Why it says nothing by itself: it is a term in front of its description, or the title of a section, and what it names is said behind it. What has a meaning or an entry
+    /// of its own is what it is all the same.
+    pub introduces: Option<&'static str>,
     /// What it is called when it is a paragraph that defines nothing: `section/prose-3` is the third under that heading in which no word asks for
     /// something, and `section/requirement-3` the third in which one does. None for what introduces a list of steps.
     pub name: Option<String>,
@@ -1881,9 +1885,11 @@ fn add_other(kind: OtherKind, text: Text, ids: Vec<String>, found: &Found, out: 
         return;
     }
     let heading = found.headings.last().map_or_else(|| "start".to_string(), |(_, id, ..)| id.clone());
-    let aside = found.headings.iter().find_map(|(.., why)| *why);
+    // “This section is informative”, and what it declares browsers have all the same: `initUIEvent()` (UI Events §6.1), and `getUserMedia()` of `navigator` (Media Capture §10.3).
+    let aside = found.why_here().filter(|why| !(kind == OtherKind::Idl && *why == INFORMATIVE));
     let under = found.headings.iter().map(|(_, id, ..)| id.clone()).collect();
     let page = found.page.clone();
+    let introduces = found.introduces;
     let (name, points, point_of, terms, before) = (None, Text::default(), None, vec![], None);
     let rows = vec![];
     out.push(Other {
@@ -1894,6 +1900,7 @@ fn add_other(kind: OtherKind, text: Text, ids: Vec<String>, found: &Found, out: 
         ids,
         page,
         aside,
+        introduces,
         name,
         points,
         point_of,
@@ -2035,6 +2042,12 @@ struct Found {
     before_the_box: Option<(Text, Vec<String>)>,
     /// Whether the place is in a warning, an open question or a figure: a list there is none of the text's steps.
     in_a_remark: bool,
+    /// Why nothing in the block around the place is to be done, where the text says so of a block and not of its section (`why_apart`).
+    within: Option<&'static str>,
+    /// Why the words around the place say nothing by themselves.
+    introduces: Option<&'static str>,
+    /// Whether what stands right under the last heading is informative, and the sections in it are not.
+    without_sections: bool,
     /// The file of the page.
     page: String,
 }
@@ -2231,11 +2244,38 @@ impl Found {
         let level = heading.name.as_bytes()[1] - b'0';
         self.headings.retain(|(known, ..)| *known < level);
         let title = title_of(heading);
-        let is_informative =
-            around.has_class("informative").then_some("the text says that its section is informative");
+        let is_informative = [around, heading].into_iter().find_map(why_apart);
         // The title of the whole text has everything under it.
         let why = is_about_the_text(&title).or(is_informative).filter(|_| level > 1);
         self.headings.push((level, id_of_heading(heading, around), title, why));
+        self.without_sections = false;
+    }
+
+    /// The section says that it is informative.
+    fn is_informative(&mut self, about: About) {
+        match about {
+            About::Section => {
+                self.headings.iter_mut().rev().take(1).for_each(|(.., why)| *why = Some(INFORMATIVE))
+            }
+            About::WithoutSections => self.without_sections = true,
+            About::Above | About::Itself => {}
+        }
+    }
+
+    /// The rest of a section counts again: “This section is informative”, and behind some paragraphs “This section is normative” (SMIL Animation §3.6.4).
+    fn is_normative(&mut self) {
+        self.without_sections = false;
+        if let Some((.., why)) = self.headings.last_mut()
+            && *why == Some(INFORMATIVE)
+        {
+            *why = None;
+        }
+    }
+
+    /// Why nothing that stands at the place is to be done.
+    fn why_here(&self) -> Option<&'static str> {
+        let of_a_section = self.headings.iter().find_map(|(.., why)| *why);
+        of_a_section.or(self.without_sections.then_some(INFORMATIVE)).or(self.within)
     }
 
     /// The section of the second or third level, and the words of the nearest heading.
@@ -2412,6 +2452,9 @@ impl Standard {
                 defined: None,
                 before_the_box: None,
                 in_a_remark: false,
+                within: None,
+                introduces: None,
+                without_sections: false,
                 page: self.root.attribute(PAGE).to_string(),
             };
             self.lists_in(&self.root, &mut found);
@@ -2420,6 +2463,13 @@ impl Standard {
     }
 
     fn lists_in(&self, element: &Element, found: &mut Found) {
+        let around = found.within;
+        found.within = around.or(why_apart(element));
+        self.lists_of(element, found);
+        found.within = around;
+    }
+
+    fn lists_of(&self, element: &Element, found: &mut Found) {
         let mut next = 0;
         for (i, node) in element.children.iter().enumerate() {
             let Node::Element(child) = node else { continue };
@@ -2432,10 +2482,20 @@ impl Standard {
             if i < next || aside(child) || is_around {
                 continue;
             }
-            if says_that_it_is_informative(child)
-                && let Some((.., why)) = found.headings.last_mut()
+            if let Some(about) = informative(child, &element.children[..i]).filter(|_| found.within.is_none())
             {
-                *why = Some("the text says that its section is informative");
+                let heading = found.headings.last().map(|(_, id, ..)| id.clone());
+                for listed in found
+                    .out
+                    .iter_mut()
+                    .filter(|one| about == About::Above && Some(&one.heading) == heading.as_ref())
+                {
+                    listed.aside = listed.aside.or(Some(INFORMATIVE));
+                }
+                found.is_informative(about);
+            }
+            if says_that_it_is_normative(child) {
+                found.is_normative();
             }
             if is_heading(child) {
                 found.enter(child, element);
@@ -2530,7 +2590,7 @@ impl Standard {
             let (section, title) = found.section();
             let deepest = found.headings.last().map_or_else(|| "start".to_string(), |(_, id, ..)| id.clone());
             // A section is informative with those in it.
-            let aside = found.headings.iter().find_map(|(.., why)| *why);
+            let aside = found.why_here().or(why_apart(child));
             // One without an id has the place that it has in its section.
             let count = found.counts.entry(deepest.clone()).or_default();
             *count += 1;
@@ -2656,7 +2716,7 @@ impl Standard {
                 .iter()
                 .filter_map(|node| if let Node::Element(child) = node { Some(child) } else { None })
             {
-                match says_that_it_is_informative(child) {
+                match says_that_it_is_informative(child).is_some() {
                     true => numbers(child, out),
                     false => of_sections(child, out),
                 }
@@ -2698,6 +2758,9 @@ impl Standard {
             defined: None,
             before_the_box: None,
             in_a_remark: false,
+            within: None,
+            introduces: None,
+            without_sections: false,
             page: self.root.attribute(PAGE).to_string(),
         };
         let mut out = Vec::new();
@@ -2752,13 +2815,20 @@ impl Standard {
     }
 
     fn others_in(&self, element: &Element, found: &mut Found, out: &mut Vec<Other>) {
+        let around = found.within;
+        found.within = around.or(why_apart(element));
+        self.others_of(element, found, out);
+        found.within = around;
+    }
+
+    fn others_of(&self, element: &Element, found: &mut Found, out: &mut Vec<Other>) {
         // The terms of a list, up to their description, and what introduces the list.
         let mut terms: Vec<String> = Vec::new();
         let mut described = false;
         let before = out.len().checked_sub(1);
         // The words that are in no block of their own, up to the next one.
         let mut loose: Vec<&Node> = Vec::new();
-        for node in &element.children {
+        for (i, node) in element.children.iter().enumerate() {
             let child = match node {
                 Node::Element(child) if !is_inline(child) => child,
                 node => {
@@ -2774,18 +2844,34 @@ impl Standard {
             if is_a_note(child) || is_around(child) || is_example(child) {
                 continue;
             }
-            if says_that_it_is_informative(child)
-                && let Some((.., why)) = found.headings.last_mut()
+            // In a block that is set apart, “this section” is that block.
+            if let Some(about) = informative(child, &element.children[..i]).filter(|_| found.within.is_none())
             {
-                *why = Some("the text says that its section is informative");
+                let heading = found.headings.last().map_or("start", |(_, id, ..)| id.as_str());
+                for other in out.iter_mut().filter(|one| about == About::Above && one.heading == heading) {
+                    other.aside = other.aside.or(Some(INFORMATIVE));
+                }
+                found.is_informative(about);
+                if about != About::Itself {
+                    continue;
+                }
+                let ids = dfn_ids(child);
+                found.within = Some(INFORMATIVE);
+                add_other(OtherKind::Paragraph, prose(&child.children), ids, found, out);
+                found.within = None;
                 continue;
+            }
+            if says_that_it_is_normative(child) {
+                found.is_normative();
             }
             if is_heading(child) {
                 found.enter(child, element);
                 // “4.8.3 The ⟦`img`⟧ element” (HTML §4.8.3)
                 let ids = dfn_ids(child);
                 if !ids.is_empty() {
+                    found.introduces = Some(TITLE);
                     add_other(OtherKind::Paragraph, prose(&child.children), ids, found, out);
+                    found.introduces = None;
                 }
                 continue;
             }
@@ -2818,7 +2904,9 @@ impl Standard {
                         terms.clear();
                     }
                     terms.extend(dfn_ids(child));
+                    found.introduces = is_described(&element.children[i + 1..]).then_some(TERM);
                     self.others_in(child, found, out);
+                    found.introduces = None;
                     continue;
                 }
                 "dd" => {
@@ -2862,6 +2950,8 @@ impl Standard {
             let ids =
                 if matches!(kind, OtherKind::Table | OtherKind::Property) { dfn_ids(child) } else { vec![] };
             let first = out.len();
+            let around = found.within;
+            found.within = around.or(why_apart(child));
             add_other(kind, text, ids, found, out);
             if let Some(one) = out.get_mut(first).filter(|one| one.kind == OtherKind::Table) {
                 one.rows = cells_of(child);
@@ -2869,6 +2959,7 @@ impl Standard {
             if child.name == "table" {
                 self.remarks_in(child, found, out);
             }
+            found.within = around;
         }
         let ids = definitions_in(element, loose.iter().copied());
         add_other(OtherKind::Paragraph, prose_of(loose), ids, found, out);
@@ -3322,20 +3413,122 @@ fn input(list: &Element) -> Option<Text> {
     })
 }
 
-/// Whether a paragraph says that its section is informative: “This section is non-normative.”
-fn says_that_it_is_informative(element: &Element) -> bool {
+/// Why something is only for the reader, by what its text says of it.
+const INFORMATIVE: &str = "the text says that its section is informative";
+const OPEN_QUESTION: &str = "it is an open question of the text's editors";
+const CAPTION: &str = "it is the caption of a figure";
+const TERM: &str = "it is the term that the next paragraph describes";
+const TITLE: &str = "it is the title of its section";
+
+/// Whether the terms of a list in front of these nodes have a description that says something.
+fn is_described(behind: &[Node]) -> bool {
+    let elements =
+        behind.iter().filter_map(|node| if let Node::Element(child) = node { Some(child) } else { None });
+    let description = elements.skip_while(|child| child.name == "dt").take_while(|child| child.name == "dd");
+    description.into_iter().any(|child| says_something(&all_said_of(child)))
+}
+
+/// What a description says without its notes and examples.
+fn all_said_of(element: &Element) -> String {
+    let mut out = String::new();
+    for node in &element.children {
+        match node {
+            Node::Text(text) => out.push_str(text),
+            Node::Element(child) if is_a_note(child) || is_example(child) || is_a_remark(child) => {}
+            Node::Element(child) => out.push_str(&all_said_of(child)),
+        }
+    }
+    out
+}
+
+/// Why nothing in a block is to be done, by the class that its text gives it: Web Animations and others put what is informative into a block of its own, in a section with
+/// other sentences behind it. A part of a line belongs to its sentence.
+fn why_apart(element: &Element) -> Option<&'static str> {
+    let has = |classes: &[&str]| classes.iter().any(|class| element.has_class(class));
+    let is_all = ["html", "body", "main"].contains(&element.name.as_str());
+    match () {
+        // Of a block of code it says that its production is not for the index: “Its argument grammar is:”, and there it stands.
+        () if is_all || is_inline(element) || element.name == "pre" => None,
+        () if has(&["informative", "informative-bg", "non-normative"]) => Some(INFORMATIVE),
+        () if has(&["issue"]) => Some(OPEN_QUESTION),
+        () if element.name == "figcaption" || element.name == "p" && has(&["caption"]) => Some(CAPTION),
+        () => None,
+    }
+}
+
+/// What a text calls informative.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum About {
+    /// The section with those in it, or what is left of it: “This section is non-normative.” and “The remainder of this section is non-normative.”
+    Section,
+    /// What stands in front, and no other section: “This section (above) is not normative.” (CSS Box Alignment, CSS Images)
+    Above,
+    /// The section without those in it: “This section up to but not including its subsections is non-normative.” (CSS 2.1 §2.3)
+    WithoutSections,
+    /// The paragraph alone.
+    Itself,
+}
+
+/// What a paragraph calls informative, by the words of it and by what stands in front of it in the same element.
+fn informative(element: &Element, before: &[Node]) -> Option<About> {
+    let about = says_that_it_is_informative(element)?;
+    // Behind a block of IDL or a definition, “This section is non-normative. An author may desire to observe more than one CSS box. …” (Resize Observer §2.1) is not said of
+    // what the section has defined, and there is more to come.
+    let in_front = before
+        .iter()
+        .rev()
+        .filter_map(|node| if let Node::Element(child) = node { Some(child) } else { None });
+    let defines = |child: &Element| has_code_of(child, &["idl"]) || !dfn_ids(child).is_empty();
+    let is_behind_others = in_front.take_while(|child| !is_heading(child)).any(defines);
+    let is_plain = about == About::Section && !prose(&element.children).contains("remainder of this section");
+    Some(if is_plain && is_behind_others { About::Itself } else { about })
+}
+
+/// Whether a paragraph only says that what stands behind it counts.
+fn says_that_it_is_normative(element: &Element) -> bool {
+    let says = ["This section is normative", "This appendix is normative"];
+    element.name == "p" && says.contains(&prose(&element.children).trim_end_matches('.'))
+}
+
+/// What a paragraph calls informative by its words: “This section is non-normative.” Some leave the full stop out, some say why behind a comma.
+fn says_that_it_is_informative(element: &Element) -> Option<About> {
     if element.name != "p" {
-        return false;
+        return None;
     }
     let text = prose(&element.children);
-    let Some((first, _)) = text.split_once('.') else { return false };
-    let first = first.trim_matches(['*', '(', ' ']);
-    let is_about_it = ["This section", "This subsection", "This sub-section", "This appendix"]
-        .iter()
-        .any(|start| first.starts_with(start));
-    is_about_it
-        && first.len() < 80
-        && ["non-normative", "not normative", "informative"].iter().any(|end| first.ends_with(end))
+    let sentence = text
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .replace(", and all its subsections, are", " and its subsections are");
+    let (first, why) = sentence.split_once(',').unwrap_or((&sentence, ""));
+    let first = first.trim_matches(['*', '(', ')', ' ']);
+    let what = [
+        "This section",
+        "This subsection",
+        "This sub-section",
+        "This appendix",
+        "This chapter",
+        "The remainder of this section",
+    ]
+    .iter()
+    .find_map(|start| first.strip_prefix(start))?;
+    let said =
+        ["non-normative", "not normative", "informative"].iter().find_map(|end| what.strip_suffix(end))?;
+    let is_all = first.len() < 80 && !["except", "unless", "however"].iter().any(|but| why.contains(but));
+    match said.trim() {
+        _ if !is_all => None,
+        "(above) is" => Some(About::Above),
+        "up to but not including its subsections is" => Some(About::WithoutSections),
+        // “This section (currently) is”, “This section and its subsections are”, “This section has been marked”, “This appendix is purely”
+        said if ["is", "is purely", "is (currently)", "has been marked", "are"].contains(&said)
+            || said.ends_with("subsections are")
+            || said.ends_with("sub-sections are") =>
+        {
+            Some(About::Section)
+        }
+        _ => None,
+    }
 }
 
 /// Why a section is about the text itself, by its title: what changed since another version, who helped, and what W3C asks for before it
@@ -3536,6 +3729,153 @@ mod tests {
         assert_eq!(steps, ["Return _x_, in what order?"]);
         let others: Vec<String> = page.others().iter().map(|other| other.text.to_string()).collect();
         assert_eq!(others, ["Two.", "Three.", "Five."]);
+    }
+
+    /// spec 020 FR1, spec 004 FR25: a text says of a block that it is informative, an open question or the caption of a figure, by the class that it gives it, and
+    /// what stands behind the block in the same section counts all the same. The words of a sentence are no block.
+    #[test]
+    fn a_text_sets_blocks_apart() {
+        let page = page(
+            "<h2 id=s>Steps</h2><p>One.</p><div class=informative><p>Two.</p><p>This section is non-normative.</p><table><tr><td>Three.</table></div>\
+             <p>Four <span class=issue>and what else?</span></p><div class=issue><p>Five.</p></div><p class=caption>Six.</p>\
+             <figure><p>Seven.</p><figcaption>Eight.</figcaption></figure><ol class=informative><li>Return 1.</ol><p>Nine.</p>\
+             <h2 id=t class=non-normative>More</h2><p>Ten.</p><h2 id=u>Others</h2><p>Eleven.</p>",
+        );
+        let page = Standard::of(page.expect("a page"));
+        let others: Vec<(String, Option<&str>)> =
+            page.others().iter().map(|other| (other.text.to_string(), other.aside)).collect();
+        let why = |words: &str| {
+            others
+                .iter()
+                .find(|(text, _)| text.contains(words))
+                .unwrap_or_else(|| panic!("{words} {others:?}"))
+                .1
+        };
+        for words in ["One.", "Four and what else?", "Nine.", "Eleven."] {
+            assert_eq!(why(words), None, "{words}");
+        }
+        for (words, reason) in [
+            ("Two.", INFORMATIVE),
+            ("Three.", INFORMATIVE),
+            ("Five.", OPEN_QUESTION),
+            ("Six.", CAPTION),
+            ("Eight.", CAPTION),
+            ("Ten.", INFORMATIVE),
+        ] {
+            assert_eq!(why(words), Some(reason), "{words}");
+        }
+        let lists: Vec<_> = page.lists().iter().map(|listed| listed.aside).collect();
+        assert_eq!(lists, [Some(INFORMATIVE)]);
+    }
+
+    /// spec 020 FR1, spec 004 FR25: a term in front of its description, and a title that defines what its section is about, say nothing by themselves. A term whose
+    /// description has only a note is one that nothing else is said of.
+    #[test]
+    fn terms_and_titles_say_nothing_by_themselves() {
+        let page = page(
+            "<h2 id=s>The <dfn id=box>box</dfn> of a page</h2><p>It has four sides.</p>\
+             <dl><dt><dfn id=a>thin</dfn><dt><dfn id=b>narrow</dfn><dd>One side.<dt><dfn id=c>wide</dfn><dd><p class=note>Not yet.</p><dt><dfn id=d>high</dfn></dl>",
+        );
+        let page = Standard::of(page.expect("a page"));
+        let others = page.others();
+        let why = |id: &str| {
+            others.iter().find(|other| other.ids.iter().any(|own| own == id)).expect(id).introduces
+        };
+        assert_eq!(
+            (why("box"), why("a"), why("b"), why("c"), why("d")),
+            (Some(TITLE), Some(TERM), Some(TERM), None, None)
+        );
+        let said: Vec<String> = others
+            .iter()
+            .filter(|other| other.introduces.is_none())
+            .map(|other| other.text.to_string())
+            .collect();
+        // Nothing else is said of them, and who reads the page for something of its own finds them as before.
+        assert!(others.iter().all(|other| other.aside.is_none()));
+        assert!(
+            said.contains(&"It has four sides.".to_string()) && said.contains(&"One side.".to_string()),
+            "{said:?}"
+        );
+    }
+
+    /// spec 020 FR1, spec 004 FR25: in what words a text says that a section is informative. One that is so but for something counts.
+    #[test]
+    fn a_section_says_that_it_is_informative() {
+        let says = |words: &str| {
+            let page = page(&format!("<h2 id=s>Points</h2><p>{words}</p><p>Something else.</p>"));
+            let page = Standard::of(page.expect("a page"));
+            page.others().last().expect("a paragraph").aside == Some(INFORMATIVE)
+        };
+        for words in [
+            "This section is non-normative.",
+            "<i>This section is not normative.</i>",
+            "(This section is informative)",
+            "This section is (currently) non-normative.",
+            "This section and its subsections are not normative.",
+            "This section, and all its subsections, are non-normative.",
+            "This section has been marked non-normative.",
+            "This chapter is non-normative, as it only repeats what the others say.",
+            "The remainder of this section is informative.",
+            "This appendix is <em>informative</em>. It has examples.",
+        ] {
+            assert!(says(words), "{words}");
+        }
+        for words in [
+            "This section is normative.",
+            "This section is informative, except for the last table.",
+            "This section is non-normative, unless a host language says something else.",
+            "The first example of this section is informative.",
+            "This section says which of the others are informative.",
+        ] {
+            assert!(!says(words), "{words}");
+        }
+    }
+
+    /// spec 020 FR1, spec 004 FR25: “This section (above) is not normative.” is said of what stands in front of it, and one “up to but not including its subsections” says nothing of
+    /// these. Behind what a section has defined, a paragraph that calls the section informative means itself.
+    #[test]
+    fn a_text_says_what_of_a_section_is_informative() {
+        let counts = |words: &str| {
+            let page = page(words);
+            let page = Standard::of(page.expect("a page"));
+            let lists = page
+                .lists()
+                .iter()
+                .filter(|listed| listed.aside.is_none())
+                .map(|listed| listed.algorithm.intro.to_string());
+            let others = page
+                .others()
+                .into_iter()
+                .filter(|other| other.aside.is_none() && other.kind == OtherKind::Paragraph);
+            others.map(|other| other.text.to_string()).chain(lists).collect::<Vec<_>>()
+        };
+        let above = "<h2 id=s>Points</h2><p>One.</p><p>To <dfn id=a>do it</dfn>:<ol><li>Return 1.</ol><p><em>This section (above) is not normative.</em></p>\
+                     <h3 id=t>More</h3><p>Two.</p>";
+        assert_eq!(counts(above), ["Two."]);
+        let alone = "<h2 id=s>Points</h2><p>This section up to but not including its subsections is non-normative.</p><p>One.</p><h3 id=t>More</h3><p>Two.</p>\
+                     <h2 id=u>Others</h2><p>Three.</p>";
+        assert_eq!(counts(alone), ["Two.", "Three."]);
+        let behind = "<h2 id=s>Points</h2><p>The <dfn id=point>point</dfn> is new.</p><p>This section is non-normative. An author may want two.</p><p>One.</p>";
+        assert_eq!(counts(behind), ["The point is new.", "One."]);
+        let rest = "<h2 id=s>Points</h2><p>The <dfn id=point>point</dfn> is new.</p><p>The remainder of this section is non-normative.</p><p>One.</p>";
+        assert_eq!(counts(rest), ["The point is new."]);
+        // SMIL Animation §3.6.4
+        let both = "<h2 id=s>Points</h2><p><em>This section is informative</em></p><p>One.</p><p><em>This section is normative</em></p><p>Two.</p>";
+        assert_eq!(counts(both), ["This section is normative", "Two."]);
+    }
+
+    /// spec 020 FR1, spec 004 FR25: what an informative section declares counts, for browsers have it: `initUIEvent()` stands in one (UI Events §6.1). Which browsers have
+    /// something stands beside a text, in a box that is none of its words.
+    #[test]
+    fn declarations_count_and_boxes_do_not() {
+        let page = page(
+            "<h2 id=s>Points</h2><p>This section is informative.</p><p>One.</p><pre class=idl>interface A { undefined f(); };</pre>\
+             <aside class=mdn><p>This feature is in all major engines.</p><table><tr><td>Browser</table></aside><details class=mdn-anno><p>Two.</p></details>",
+        );
+        let page = Standard::of(page.expect("a page"));
+        let others: Vec<(OtherKind, bool)> =
+            page.others().iter().map(|other| (other.kind, other.aside.is_none())).collect();
+        assert_eq!(others, [(OtherKind::Paragraph, false), (OtherKind::Idl, true)]);
     }
 
     /// spec 020 FR1: a note, a warning or an open question between a definition and its steps does not take them away from it, whatever id it has.

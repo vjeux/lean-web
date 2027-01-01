@@ -225,7 +225,7 @@ fn says(meaning: &Meaning) -> String {
 pub fn items_without_steps(web: &Web, page: &Standard) -> Vec<(Unit, Text)> {
     let mut out = Vec::new();
     let mut introduced = BTreeSet::new();
-    for listed in page.lists().iter().filter(|listed| web.has_no_steps(listed) && listed.aside.is_none()) {
+    for listed in page.lists().iter().filter(|listed| web.has_no_steps(listed)) {
         let mut items = Vec::new();
         texts_of(&listed.algorithm.steps, &mut items);
         // A list right under a heading has that one's words for its own, and several lists can come after one paragraph. The same words under another heading are
@@ -244,7 +244,8 @@ pub fn items_without_steps(web: &Web, page: &Standard) -> Vec<(Unit, Text)> {
                 kind,
                 waits: BTreeSet::from([waits.to_string()]),
                 uses: BTreeSet::new(),
-                excluded: None,
+                // In a section that says that it is informative, a mark can say what does it all the same.
+                excluded: listed.aside,
                 under: listed.under.clone(),
                 subsystem: subsystem(&web.name, &listed.under),
                 page: listed.page.clone().into(),
@@ -665,10 +666,11 @@ impl<'a> Outside<'a> {
         let mut found: Vec<(Unit, Option<String>, Text, Option<usize>)> = Vec::new();
         let mut ids: BTreeMap<String, String> = page.numbers();
         found.extend(items_without_steps(web, page).into_iter().map(|(unit, item)| (unit, None, item, None)));
+        let is_called =
+            |other: &Other| other.ids.iter().any(|id| self.library.called.contains(&format!("{name}#{id}")));
         for (at, other) in outside_of_lists(page) {
             // Something in a section that is informative, or an index, unless what is to be done calls it.
-            let is_called = other.ids.iter().any(|id| self.library.called.contains(&format!("{name}#{id}")));
-            let excluded = other.aside.filter(|_| !is_called);
+            let excluded = other.aside.filter(|_| !is_called(other));
             let one = |unit: String, kind: &'static str, waits: &str| Unit {
                 text: name.clone(),
                 unit,
@@ -722,7 +724,7 @@ impl<'a> Outside<'a> {
                         let unit = if n == 1 { id.clone() } else { format!("{id}+{n}") };
                         let mut unit = one(unit, "definition", "");
                         // Its paragraph can ask for something beside the names.
-                        if !asks && whatwg::is_defined_elsewhere(&other.text, id) && !is_called {
+                        if !asks && whatwg::is_defined_elsewhere(&other.text, id) && !is_called(other) {
                             unit.excluded = unit.excluded.or(Some(coverage::ELSEWHERE));
                         }
                         found.push((unit, Some(id.clone()), other.text.clone(), Some(at)));
@@ -765,17 +767,44 @@ impl<'a> Outside<'a> {
         let mut others: Vec<String> = Vec::new();
         for (mut unit, id, text, at) in found {
             let words = on_a_line(&unit.says);
-            // Its section says why nobody has to read it.
-            if unit.excluded.is_some_and(|why| why != coverage::CODE) {
+            // A term or a title says nothing but what it introduces, unless it asks for something, has a meaning or an entry, or is what steps ask for.
+            let introduces = at
+                .map(|at| &page.said()[at])
+                .filter(|other| unit.kind != "requirement" && !is_called(other))
+                .and_then(|other| other.introduces);
+            // The entries that quote it: that of the definition, or those with its words.
+            let quotes = |(entry, quoted): &(&Entry, &BTreeSet<usize>)| {
+                // “The ⟦`x`⟧ setter steps are to …” has no definition of its own, and its entry has the id of the sentence.
+                let is_of_it =
+                    id.as_ref().is_some_and(|id| entry.clause.id.split(['#', '+']).next() == Some(id))
+                        || entry.clause.id == unit.unit;
+                match entry.source {
+                    // The steps of an entry with the words of a sentence are the rest of the sentence.
+                    Source::Clause => is_of_it && !lists.contains(&entry.clause.id),
+                    Source::Prose | Source::Open => is_of_it || at.is_some_and(|at| quoted.contains(&at)),
+                    Source::Own | Source::Helper | Source::Data => false,
+                }
+            };
+            let quoting: Vec<&Entry> =
+                entries.iter().zip(&quoted).filter(quotes).map(|(entry, _)| entry).collect();
+            // Its section says why nobody has to read it, unless somebody has marked or transcribed it all the same.
+            if unit.excluded.is_some_and(|why| why != coverage::CODE)
+                && !marked.contains_key(&unit.unit)
+                && quoting.is_empty()
+            {
                 let (name, number) = (unit.unit.clone(), marks::number_of(&words));
                 unit.waits.clear();
                 let (called, defines) = Default::default();
                 out.push(Read { unit, as_: String::new(), name, number, called, defines });
                 continue;
             }
+            unit.excluded = unit.excluded.filter(|why| *why == coverage::CODE);
             let own = marked.remove(&unit.unit);
-            let own = own.filter(|(_, begins)| {
-                let fits = !self.is_counting || are_its_words(&words, begins);
+            let heading = unit.unit.split('/').next().unwrap_or_default();
+            let own = own.filter(|(mark, begins)| {
+                // A mark can name a unit that has another name to this reader, too.
+                let names_what_is_there = || marks(mark).and_then(|all| known.check(&all, heading)).is_ok();
+                let fits = !self.is_counting || are_its_words(&words, begins) && names_what_is_there();
                 if !fits {
                     others.push(unit.unit.clone());
                 }
@@ -834,21 +863,7 @@ impl<'a> Outside<'a> {
                 out.push(Read { unit, as_, name, number, called, defines });
                 continue;
             }
-            // The entries that quote it: that of the definition, or those with its words.
-            let quotes = |(entry, quoted): &(&Entry, &BTreeSet<usize>)| {
-                // “The ⟦`x`⟧ setter steps are to …” has no definition of its own, and its entry has the id of the sentence.
-                let is_of_it =
-                    id.as_ref().is_some_and(|id| entry.clause.id.split(['#', '+']).next() == Some(id))
-                        || entry.clause.id == unit.unit;
-                match entry.source {
-                    // The steps of an entry with the words of a sentence are the rest of the sentence.
-                    Source::Clause => is_of_it && !lists.contains(&entry.clause.id),
-                    Source::Prose | Source::Open => is_of_it || at.is_some_and(|at| quoted.contains(&at)),
-                    Source::Own | Source::Helper | Source::Data => false,
-                }
-            };
-            let own: Vec<&Entry> =
-                entries.iter().zip(&quoted).filter(quotes).map(|(entry, _)| entry).collect();
+            let own = quoting;
             // Every sentence that asks for something has to be in one of them.
             let is_quoted = |sentence: &Text| {
                 own.iter().any(|entry| {
@@ -881,6 +896,10 @@ impl<'a> Outside<'a> {
                 unit.waits =
                     BTreeSet::from([if waits == SECOND && is_open { SENTENCE } else { waits }.to_string()]);
             }
+            if own.is_empty() && meaning.is_none() && introduces.is_some() {
+                unit.excluded = introduces;
+                unit.waits.clear();
+            }
             if unit.kind == "prose" && !own.is_empty() {
                 unit.kind = "requirement";
             }
@@ -890,6 +909,7 @@ impl<'a> Outside<'a> {
                 && let Some(rows) = tables::read_as(&forms, &text)
             {
                 as_.push(rows);
+                unit.excluded = unit.excluded.filter(|why| Some(*why) != introduces);
                 unit.waits = BTreeSet::from([SECOND.to_string()]);
                 if unit.kind == "prose" {
                     unit.kind = "requirement";
@@ -1594,6 +1614,14 @@ mod tests {
         };
         assert_eq!(state("nodes/prose-2"), Some(BTreeSet::from([PROSE.to_string()])));
         assert_eq!(state("nodes/prose-9"), None);
+        // So does one that names a unit which this reader calls something else.
+        let words = counted.iter().find(|read| read.unit.unit == "nodes/prose-2").expect("it is there");
+        let mark = format!("nodes/prose-2 steps nodes/prose-77\n  {}\n", beginning(&words.unit.says));
+        project.write("a/marks.txt", &mark);
+        assert!(units(false).is_err());
+        let counted = units(true).expect("they are counted");
+        let one = counted.iter().find(|read| read.unit.unit == "nodes/prose-2").expect("it is there");
+        assert_eq!(one.unit.waits, BTreeSet::from([PROSE.to_string()]));
     }
 
     /// spec 004 FR25: what the reader takes by itself, a block of IDL, waits for nobody in a section that does not count. What somebody has written there is something of ours, and the
@@ -1813,6 +1841,29 @@ mod tests {
         let [one] = lost.as_slice() else { panic!("one is lost, and not {}", lost.len()) };
         assert_eq!((one.unit.unit.as_str(), one.unit.says.as_str()), ("a/lost-1", "Mind this."));
         assert_eq!(one.unit.waits, BTreeSet::from([coverage::LOST.to_string()]));
+    }
+
+    /// spec 004 FR25, spec 020 FR1: a term in front of its description and the title of a section are left out as long as nobody asks for them. One that steps lead to counts, and so
+    /// does one that somebody has marked.
+    #[test]
+    fn a_term_counts_when_something_asks_for_it() {
+        // A selector has no meaning in the notation.
+        let selector = "data-dfn-type=selector";
+        let page = format!(
+            "<h2 id=a>The <dfn {selector} id=box>box</dfn></h2><dl><dt><dfn {selector} id=thin>thin</dfn><dd>One side.<dt><dfn {selector} id=wide>wide</dfn><dd>Two sides.\
+             <dt><dfn {selector} id=high>high</dfn><dd>Three sides.</dl><p>To <dfn id=run>run</dfn> it, run these steps:</p><ol><li><p>Return <a href=#wide>wide</a>.</ol>"
+        );
+        let project = Project::new("asked");
+        project.write("a/marks.txt", "high reader\n  high");
+        let why = |name: &str| {
+            let units = project.with(&page, |outside, web| outside.units(web)).expect("they read");
+            units.into_iter().find(|read| read.unit.unit == name).expect(name).unit.excluded
+        };
+        assert_eq!(why("box"), Some("it is the title of its section"));
+        assert_eq!(why("thin"), Some("it is the term that the next paragraph describes"));
+        assert_eq!(why("wide"), None);
+        assert_eq!(why("high"), None);
+        assert_eq!(why("a/prose-1"), None);
     }
 
     /// spec 010 FR12, spec 020 FR1: a mark stands in a file with the words that it is about. It names what there is, its unit has the words, and

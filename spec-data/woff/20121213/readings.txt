@@ -118,13 +118,6 @@ WOFFHeader/requirement-4 07e94639141fca60 pdf
 WOFFHeader/requirement-5 49bdb55c768b0ef3 pdf
 WOFFHeader/requirement-6 6649e4a6916ccc05 pdf
 WOFFHeader/table-1 224868763168d698 pdf
-appendix-a/prose-1 eebee1318dfa0c19 pdf
-appendix-a/prose-2 dd7c70d814f6cf7e pdf
-appendix-a/prose-3 3de352042ee4eeee pdf
-appendix-a/prose-4 1b5b0631a506e202 pdf
-appendix-a/prose-5 6a2e656a209166aa pdf
-appendix-a/prose-6 21f3622559a830dc pdf
-appendix-a/prose-7 d5126de2afad2078 pdf
 appendix-b/prose-1 f768ba22213f0997 pdf
 appendix-b/prose-10 9bee303b2026b52e pdf
 appendix-b/prose-11 8a8d19a01c6acc7c pdf

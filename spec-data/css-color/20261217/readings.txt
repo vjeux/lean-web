@@ -192,10 +192,9 @@ deprecated-system-colors/prose-9 f77f4276c84947d5 images
 deprecated-system-colors/requirement-1 fd465c9985ce7ef7 images
 equivalent-colors b85d981194033ec0 images
 gamut 910f430268cb1811 images
-gamut-mapping-intro/prose-1 e1f4aabd0ba13180 images
-gamut-mapping-intro/prose-2 6b97930190e8d131 images
-gamut-mapping-intro/prose-3 853032befcfd51fe images
-gamut-mapping-intro/prose-4 8ddaa16d58e906bb images
+gamut-mapping-intro/prose-1 6b97930190e8d131 images
+gamut-mapping-intro/prose-2 853032befcfd51fe images
+gamut-mapping-intro/prose-3 8ddaa16d58e906bb images
 gamut-mapping-intro/requirement-1 0debeb26233438b1 images
 helper:AColor 076f2ab061f78612 images
 helper:AdaptedToAnotherWhite 9631a6402f4f5bee images

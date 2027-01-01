@@ -748,7 +748,8 @@ impl Judge<'_> {
         Ok(match way {
             Way::Repair => None,
             Way::Recounted(text) => {
-                let is_there = step.iter().any(|unit| unit.text == *text);
+                // `*` is every text that is counted in another way, and `coverage --check` holds the line to them.
+                let is_there = step.iter().any(|unit| unit.text == *text || text == coverage::EVERY);
                 (!is_there).then(|| {
                     format!(
                         "counts {text} in another way, which is not of the step that {} writes",
@@ -1075,6 +1076,11 @@ mod tests {
         assert_eq!(
             refused(&BEFORE[1..], &["Read it so\n\nRecounted: vp8: units 5 -> 4 (1 gone): a table"]).len(),
             1
+        );
+        // A reader that serves many texts counts them all in another way at once.
+        assert_eq!(
+            refused(&BEFORE[1..], &["Read them so\n\nRecounted: *: units 9 -> 8 (1 gone): a table"]),
+            [""; 0]
         );
         let (_, says) = judged(&listing(&BEFORE), &listing(&with("av1:3 left out")), &["Leave it out"], None);
         assert_eq!(

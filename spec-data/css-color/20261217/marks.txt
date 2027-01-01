@@ -745,14 +745,12 @@ hue-decreasing/prose-1 steps hue-decreasing/prose-3
 hue-decreasing/prose-2 reader
   Depending on the difference between the two angles, this will either look
 gamut-mapping-intro/prose-1 reader
-  This section is non-normative
-gamut-mapping-intro/prose-2 reader
   When a color in an origin color space is converted to another,
 gamut-mapping-intro/requirement-1 steps cant-be-displayed
   #7ed62025d21a604a
-gamut-mapping-intro/prose-3 reader
+gamut-mapping-intro/prose-2 reader
   Gamut mapping is the process of finding an in-gamut color with the least
-gamut-mapping-intro/prose-4 reader
+gamut-mapping-intro/prose-3 reader
   Some out of gamut colors correspond to real-world colors (they could be
 GM-clip/prose-2 reader
   Since the motivation for this method is speed, clipping is commonly done

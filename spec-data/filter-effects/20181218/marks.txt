@@ -1,14 +1,12 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
 intro/prose-1 reader
-  This section is not normative
-intro/prose-2 reader
   A filter effect is a graphical operation that is applied to an element as
-intro/prose-3 reader
+intro/prose-2 reader
   A simple example of a filter effect is a “flood”. It takes no image
-intro/prose-4 reader
+intro/prose-3 reader
   Filter effects are exposed with two levels of complexity:
-intro/prose-5 reader
+intro/prose-4 reader
   A small set of canned filter functions that are given by name. While not
 intro/requirement-1 reader
   A graph of individual filter effects described in markup that define an

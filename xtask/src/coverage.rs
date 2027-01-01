@@ -1654,7 +1654,7 @@ pub fn undone<'a>(messages: impl Iterator<Item = &'a str>) -> BTreeSet<(String, 
 }
 
 /// What a line `Recounted: *: …` is about: all texts that a new way to count takes apart in another way.
-const EVERY: &str = "*";
+pub const EVERY: &str = "*";
 
 /// What the commits say of counts that fall.
 #[derive(Debug, Default)]

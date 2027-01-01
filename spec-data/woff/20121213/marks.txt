@@ -238,20 +238,6 @@ Private/requirement-1 Fonts.Woff.One.Unpacked
   The WOFF file MAY include a block of arbitrary data, allowing font
 Private/requirement-2 Fonts.Woff.mustFollow, Fonts.Woff.One.pack
   The private data block, if present, MUST be the last block in the WOFF
-appendix-a/prose-1 reader
-  This appendix is purely informative, not a normative part of the WOFF
-appendix-a/prose-2 reader
-  This *"dummy"* metadata block illustrates the use of the metadata
-appendix-a/prose-3 reader
-  A real-life example of a simple metadata block (reproduced by permission
-appendix-a/prose-4 reader
-  Another example of a metadata block (reproduced by permission of Ascender
-appendix-a/prose-5 reader
-  Here is an example of how the div element could be used, modified from a
-appendix-a/prose-6 reader
-  The original metadata file contained:
-appendix-a/prose-7 reader
-  Using the div element, this could become:
 appendix-b/prose-1 reader
   This appendix registers a new MIME media type, in conformance with BCP 13
 appendix-b/prose-2 head

@@ -1,12 +1,10 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
 intro/prose-1 reader
-  This section is non-normative
-intro/prose-2 reader
   A filter effect is a graphical operation that is applied to an element as
-intro/prose-3 reader
+intro/prose-2 reader
   This is Level 2 of the Filter Effects Module. It is currently written as
-intro/prose-4 reader
+intro/prose-3 reader
   This specification was drafted for discussion, and does not yet have
 BackdropFilterProperty/prose-1 head
   The description of the backdrop-filter property is as follows:
@@ -27,50 +25,44 @@ BackdropRoot/prose-6 steps backdrop-root
 BackdropRoot/prose-7 steps backdrop-root
   #a8f7705fe2aa9664
 BackdropRootMotivation/prose-1 reader
-  This section is non-normative
-BackdropRootMotivation/prose-2 reader
   There are currently three related, but distinct, concepts in the web
-BackdropRootMotivation/prose-3 reader
+BackdropRootMotivation/prose-2 reader
   The Stacking Context. A Stacking Context is induced by many different
-BackdropRootMotivation/prose-4 reader
+BackdropRootMotivation/prose-3 reader
   The Containing Block. A Containing Block is also induced by several types
-BackdropRootMotivation/prose-5 reader
+BackdropRootMotivation/prose-4 reader
   The 3D Rendering Context. A 3D Rendering Context is induced by several
-BackdropRootMotivation/prose-6 reader
+BackdropRootMotivation/prose-5 reader
   There is an important motivation for the creation of a separate web
-BackdropRootMotivation/prose-7 reader
+BackdropRootMotivation/prose-6 reader
   In particular, it is important to note that including “everything that
 BackdropRootMotivation/requirement-1 reader
   Performance would also be an issue, if backdrop-filter and mix-blend-mode
 BackdropRootTriggers/prose-1 reader
-  This section is non-normative
-BackdropRootTriggers/prose-2 reader
   This specification does not yet have Working Group consensus,
-BackdropRootTriggers/prose-3 reader
+BackdropRootTriggers/prose-2 reader
   As described in § 3.1 Motivation, several operations pose fundamental
-BackdropRootTriggers/prose-4 reader
+BackdropRootTriggers/prose-3 reader
   Obvious triggers:
 BackdropRootTriggers/requirement-1 reader
   The root element. There is nothing above the root element, so it must
 BackdropRootTriggers/requirement-2 reader
   Will-change values. The will-change hint means that the element might
-BackdropRootTriggers/prose-5 reader
+BackdropRootTriggers/prose-4 reader
   Less obvious triggers:
-BackdropRootTriggers/prose-6 reader
+BackdropRootTriggers/prose-5 reader
   An element with a filter. Filters apply to an element and all of its
-BackdropRootTriggers/prose-7 reader
+BackdropRootTriggers/prose-6 reader
   An element with opacity < 1. Elements with an opacity value less than 1.0
-BackdropRootTriggers/prose-8 reader
+BackdropRootTriggers/prose-7 reader
   CSS Masks. There are two reasons why a CSS mask triggers a Backdrop Root
-BackdropRootTriggers/prose-9 reader
+BackdropRootTriggers/prose-8 reader
   Elements with clip-path. These elements are effectively rendered as if
 BackdropRootTriggers/requirement-3 reader
   Backdrop-filter and mix-blend-mode. These elements themselves must form a
-BackdropRootTriggers/prose-10 reader
+BackdropRootTriggers/prose-9 reader
   For all of the above triggers, performance is also an important
 mix-blend-mode/prose-1 reader
-  This section is non-normative
-mix-blend-mode/prose-2 reader
   The current definition of mix-blend-mode defines the input (backdrop)
 privacy/prose-1 text filter-effects#tainted-filter-primitives
   All of the same privacy concerns exist for backdrop-filter as do for

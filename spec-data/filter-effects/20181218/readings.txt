@@ -1176,11 +1176,10 @@ interpolating-filter-image/requirement-1 109546a6e26060b8 images
 interpolation-of-filter-functions+1 ea24e5def2ab53d4 images
 interpolation-of-filters+1 75904a00c362e11d images
 interpolation-of-filters/prose-1 fcbe8dc4dd242e58 images
-intro/prose-1 a103cda671d70931 images
-intro/prose-2 e13ff8f4bc66236b images
-intro/prose-3 09b7c1bc1dfe1cb2 images
-intro/prose-4 af8d60cbd8e13772 images
-intro/prose-5 e84df1493dc342ea images
+intro/prose-1 e13ff8f4bc66236b images
+intro/prose-2 09b7c1bc1dfe1cb2 images
+intro/prose-3 af8d60cbd8e13772 images
+intro/prose-4 e84df1493dc342ea images
 intro/requirement-1 7f4918d589f12800 images
 light-source 1c53059cfa81bbdf images
 operating-coordinate-space 1f41a5a3a25371bf images
