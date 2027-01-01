@@ -1,0 +1,66 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+box-model/prose-15 reader
+  Additional sizing terminology used in this specification is defined in
+flex-containers/prose-3 head
+  Flex containers are not block containers, and so some properties that
+flex-items/prose-1 reader
+  Loosely speaking, the flex items of a flex container are boxes
+flow-order/requirement-1 reader
+  The contents of a flex container can be laid out in any direction and in
+flow-order/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors must not use order or the *-reverse values of
+flex-direction-property/prose-1 reader
+  The flex-direction property specifies how flex items are placed in the
+flex-wrap-property/prose-1 reader
+  The flex-wrap property controls whether the flex container is single-line
+order-property/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors must use order only for visual, not logical, reordering of
+flexibility/prose-1 reader
+  The defining aspect of flex layout is the ability to make the flex items
+flex-components/prose-1 reader
+  Individual components of flexibility can be controlled by independent
+flex-components/prose-2 out it asks something of authors, and nothing of who reads what they make
+  Authors are encouraged to control flexibility using the flex shorthand
+flex-grow-property/prose-1 out it asks something of authors, and nothing of who reads what they make
+  Authors are encouraged to control flexibility using the flex shorthand
+flex-shrink-property/prose-1 out it asks something of authors, and nothing of who reads what they make
+  Authors are encouraged to control flexibility using the flex shorthand
+flex-basis-property/prose-1 out it asks something of authors, and nothing of who reads what they make
+  Authors are encouraged to control flexibility using the flex shorthand
+flex-basis-property/prose-2 reader
+  The flex-basis property sets the flex basis. It accepts the same values
+alignment/prose-1 reader
+  After a flex container's contents have finished their flexing and the
+alignment/prose-2 reader
+  The margin properties can be used to align items in a manner similar to,
+align-items-property/prose-3 head
+  Values have the following meanings:
+flex-baselines/prose-1 head
+  In order for a flex container to itself participate in baseline alignment
+flex-baselines/prose-2 head
+  When the inline axis of the flex container matches its main axis, its
+flex-baselines/prose-3 head
+  When the inline axis of the flex container matches its cross axis, its
+flex-baselines/prose-5 reader
+  See CSS Writing Modes 3 § 4.1 Introduction to Baselines and CSS Box
+layout-algorithm/requirement-1 out it says how standards are to be written
+  This section contains normative algorithms detailing the exact layout
+layout-algorithm/prose-1 head
+  The following sections define the algorithm for laying out a flex
+intrinsic-sizes/prose-2 reader
+  See for a definition of the terms in this section.
+intrinsic-cross-sizes/prose-2 head
+  For a multi-line flex container, the behavior depends on whether it's a
+pagination/prose-2 reader
+  The following breaking rules refer to the fragmentation container as the
+pagination-algo/prose-1 reader
+  This informative section presents a possible fragmentation algorithm for
+webkit-aliases/prose-1 out it says how standards are to be written
+  This appendix is normative.
+webkit-aliases/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  These aliases are deprecated and authors should not use them unless their
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

@@ -1,0 +1,116 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 out it says how standards are to be written
+  This section is normative.
+intro/prose-2 reader
+  To create the box tree, CSS first uses cascading and inheritance, to
+placement/prose-1 reader
+  This module replaces and extends and the definition of the display
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+the-display-properties/prose-4 head
+  Values are defined as follows:
+the-display-properties/prose-5 reader
+  The following informative table summarizes the values of display:
+outer-role/prose-1 head
+  The <display-outside> keywords specify the element's outer display type,
+inner-model/prose-1 head
+  The <display-inside> keywords specify the element's inner display type,
+inner-model/prose-9 reader
+  (Grids using subgrid might not generate a new grid formatting context;
+layout-specific-display/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors should not assign a layout-internal display value to replaced
+layout-specific-display/prose-2 head
+  The <display-internal> keywords are defined as follows:
+box-generation/prose-1 reader
+  While display can control the types of boxes an element will generate, it
+box-generation/prose-2 head
+  The <display-box> keywords are defined as follows:
+box-generation/requirement-2 reader
+  Markup-based relationships, however, are not affected by these values, as
+legacy-display/prose-1 head
+  CSS level 2 used a single-keyword syntax for display, requiring separate
+display-visibility/prose-1 reader
+  User agents are expected to support this property on all media, including
+display-visibility/prose-2 reader
+  This property allows controlling whether an element generates a box
+display-visibility/prose-3 head
+  Values have the following meanings:
+order-property/prose-1 reader
+  Boxes are generally displayed and laid out in the same order as they
+order-accessibility/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors must use order only for spatial, not logical, reordering of
+order-accessibility/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  In order to preserve the author's intended ordering in all presentation
+reading-flow/prose-1 reader
+  The reading-flow property controls the order in which elements are
+reading-flow/prose-2 head
+  It takes one keyword value. Values are defined as follows:
+reading-order/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The source document should express the underlying logical order of
+glossary/prose-1 head
+  The following terms are defined here for convenience:
+glossary/prose-7 reader
+  Used as a shorthand for inline box or inline-level box where unambiguous,
+glossary/prose-14 reader
+  Used as a shorthand for block box, block-level box, or block container
+glossary/requirement-2 reader
+  Replaced elements often have natural dimensions. For example, a bitmap
+glossary/prose-19 reader
+  See Section 9.1.2 and Section 10.1 and CSS Positioned Layout 3 § 2.1
+glossary/requirement-4 reader
+  Abbreviation for block formatting context or block formatting context
+glossary/prose-29 reader
+  a block container that establishes a new block formatting context for its
+glossary/prose-30 reader
+  a block box (i.e. a block-level block container) that establishes a block
+glossary/prose-31 reader
+  (very loosely) any block-level box that establishes a new formatting
+glossary/prose-34 reader
+  See Chapter 9 for a fuller definition of these terms.
+box-guidelines/prose-1 out it says how standards are to be written
+  This section is non-normative guidance for specification authors.
+box-guidelines/prose-2 out it says how standards are to be written
+  A box cannot be blockified and inlinified at the same time; if such a
+box-guidelines/prose-3 out it says how standards are to be written
+  Non-principal non-anonymous boxes can't be blockified: blockification
+box-guidelines/requirement-1 out it says how standards are to be written
+  Boxes which blockify their contents can't directly contain inline-level
+box-guidelines/requirement-2 out it says how standards are to be written
+  Boxes which inlinify their contents can't directly contain block-level
+box-guidelines/requirement-3 out it says how standards are to be written
+  Boxes that fundamentally cannot establish an independent formatting
+priv/prose-1 reader
+  This specification introduces no new privacy considerations.
+sec/prose-1 reader
+  This specification introduces no new security considerations.
+w3c-conformance-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+w3c-conformance-classes/prose-2 head
+  style sheet
+w3c-conformance-classes/prose-3 head
+  A CSS style sheet.
+w3c-conformance-classes/prose-4 head
+  renderer
+w3c-conformance-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+w3c-conformance-classes/prose-6 head
+  authoring tool
+w3c-conformance-classes/prose-7 head
+  A UA that writes a style sheet.
+w3c-conformance-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+w3c-conformance-classes/requirement-1 reader
+  A renderer is conformant to this specification if, in addition to
+w3c-conformance-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+w3c-conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+w3c-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+w3c-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+w3c-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

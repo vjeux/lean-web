@@ -1,0 +1,42 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+triggered-animation reader
+  This specification defines mechanisms for affecting an animation's
+intro/prose-1 reader
+  This module provides both an imperative API building on the Web
+other-specs/prose-1 reader
+  Web Animations defines an abstract conceptual model for animations on the
+other-specs/requirement-1 reader
+  This specification introduces both programming interfaces for interacting
+other-specs/prose-2 reader
+  This specification uses the timeline and ranges concept introduced in the
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+css-trigger reader
+  Triggers allow connecting a user-interaction on one element, to applying
+triggers/prose-1 head
+  Currently, two types of triggers are defined:
+triggers/prose-2 reader
+  timeline triggers, managed by the timeline-trigger properties, which
+triggers/prose-3 reader
+  event triggers, managed by the event-trigger properties, which allow
+trigger-scope/prose-2 reader
+  The trigger-scope property can limit the scope of a name to a subtree of
+trigger-scope/prose-3 head
+  This property scopes trigger names to the subtree of the matching
+timeline-trigger-activation-range-prop/prose-2 reader
+  The behavior of timeline-trigger-activation-range is defined in § 3.1
+timeline-trigger-active-range-prop/prose-2 reader
+  The behavior of timeline-trigger-active-range is defined in § 3.1
+triggered-animations-concept/prose-1 reader
+  While CSS animations are, by default, automatically run as soon as the
+typedef-animation-action head
+  The possible <animation-action> values, and what effect they have in each
+the-animationtrigger-interface/prose-2 reader
+  Configuration parameters for the newly-created trigger.
+privacy-considerations/prose-1 reader
+  There are no known privacy impacts of the features in this specification.
+security-considerations/prose-1 reader
+  There are no known security impacts of the features in this

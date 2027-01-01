@@ -1,0 +1,214 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+delta/prose-1 reader
+  This is a delta specification, meaning that it currently contains only
+timing-model/prose-1 reader
+  This section describes and defines the behavior of the Web Animations
+timelines/prose-1 head
+  Add:
+animation-frame-loop/prose-1 head
+  Update the note on the first step of the algorithm by adding the
+animations/prose-1 head
+  Append:
+animations/prose-2 head
+  If timeline duration is resolved:
+animations/prose-4 head
+  Otherwise:
+setting-the-timeline/requirement-1 reader
+  Issue: If _newTimeline_ is null, we should ensure that custom effects get
+setting-the-target-effect/prose-1 head
+  After the step to reschedule a pending play task add the following step:
+setting-the-target-effect/prose-2 head
+  After the step to assign _newEffect_ as _animation_'s associated effect
+waiting-for-the-associated-effect/prose-1 head
+  Replace:
+waiting-for-the-associated-effect/prose-2 reader
+  An animation is ready at the first moment where both of the following
+waiting-for-the-associated-effect/prose-3 reader
+  the animation is associated with a timeline that is not inactive.
+waiting-for-the-associated-effect/prose-4 head
+  With:
+setting-the-current-time-of-an-animation/prose-1 reader
+  The current time of an animation can be set to a new value to seek the
+pausing-an-animation-section/prose-1 reader
+  The procedure to pause an animation needs to refer not only to the
+pausing-an-animation-section/prose-2 reader
+  Likewise, the procedure to pause an animation needs to include scheduling
+pausing-an-animation-section/prose-4 head
+  Replace:
+pausing-an-animation-section/prose-5 head
+  with:
+pausing-an-animation-section/prose-6 head
+  Replace:
+pausing-an-animation-section/prose-7 reader
+  Schedule a task to be executed at the first possible moment where both of
+pausing-an-animation-section/prose-8 reader
+  the user agent has performed any processing necessary to suspend the
+pausing-an-animation-section/prose-9 reader
+  the animation is associated with a timeline that is not inactive.
+pausing-an-animation-section/prose-10 head
+  With:
+canceling-an-animation-section/prose-1 head
+  Append the final step:
+the-overall-progress-of-an-animation/prose-1 head
+  The overallProgress of an animation, _animation_, is calculated as
+animation-effects/prose-1 head
+  Adds the following text:
+the-active-interval/prose-1 head
+  In this level of the specification the lower bound of the active interval
+the-active-interval/requirement-1 reader
+  The lower bound of the active interval is determined by the start time of
+the-active-interval/requirement-2 reader
+  The subsequent diagram should also refer to the animation effect start
+the-active-interval/prose-2 head
+  Finally, the description of the end delay is updated to:
+the-active-interval/requirement-3 reader
+  An end delay may also be specified but is primarily only of use when
+the-active-interval/prose-3 head
+  The normative description is updated as follows:
+the-active-interval/prose-6 reader
+  Unlike the start time which is determined by the parent group, the start
+the-active-interval/prose-8 reader
+  These definitions are incorporated in the calculation of the local time
+the-active-interval/prose-9 head
+  And finally regarding the definition of the end time:
+local-time-and-inherited-time/prose-1 reader
+  This section is added.
+animation-effect-phases-and-states/prose-7 head
+  In place of:
+animation-effect-phases-and-states/prose-8 reader
+  the animation effect is associated with an animation that is not
+animation-effect-phases-and-states/prose-10 head
+  Add the following definitions to the list used in determining the phase
+animation-effect-phases-and-states/prose-12 head
+  Replace:
+animation-effect-phases-and-states/prose-13 reader
+  An animation effect is in the before phase if the animation effect's
+animation-effect-phases-and-states/prose-14 reader
+  the local time is less than the before-active boundary time, or
+animation-effect-phases-and-states/prose-15 reader
+  the animation direction is *"backwards"* and the local time is equal to
+animation-effect-phases-and-states/prose-16 head
+  with:
+animation-effect-phases-and-states/prose-20 head
+  Replace:
+animation-effect-phases-and-states/prose-21 reader
+  An animation effect is in the after phase if the animation effect's local
+animation-effect-phases-and-states/prose-22 reader
+  the local time is greater than the active-after boundary time, or
+animation-effect-phases-and-states/prose-23 reader
+  the animation direction is *"forwards"* and the local time is equal to
+animation-effect-phases-and-states/prose-24 head
+  with:
+iteration-intervals/prose-1 head
+  After:
+iteration-intervals/prose-2 reader
+  The length of a single iteration is called the iteration duration.
+iteration-intervals/prose-3 head
+  Add:
+iteration-intervals/requirement-1 reader
+  The iteration duration of an animation effect may be set by the author to
+calculating-the-active-duration/prose-1 head
+  Updated to:
+calculating-the-active-duration/prose-2 head
+  In order to calculate the active duration we first define the repeated
+calculating-the-active-time/prose-1 head
+  Update the qualification on the definition of the active time to include
+calculating-the-active-time/requirement-1 head
+  However, it is only defined when the animation effect should produce an
+calculating-the-active-time/prose-2 head
+  Update the definition to include the additional steps to for each phase:
+calculating-the-overall-progress/prose-1 head
+  In the definition of the overall progress update the “Otherwise”
+calculating-the-transformed-progress/prose-1 head
+  Replace the second step as the calculation of the before flag (to
+calculating-the-transformed-time/prose-1 reader
+  (This section is added.)
+not-animatable-section/prose-1 head
+  Update the description of an effect that targets a non-animated property
+the-effect-stack/prose-1 head
+  The procedure for sorting effects appends the following step:
+effect-accumulation-section/prose-1 head
+  This specification defines two iteration composite operations as follows:
+effect-accumulation-section/prose-4 reader
+  The application of the iteration composite operation is incorporated in
+the-animation-interface/prose-1 head
+  Update the startTime and currentTime of the Animation interface, and add
+the-animation-interface/prose-2 head
+  Add or update attribute descriptions as follows:
+the-animation-interface/prose-3 head
+  Update the description as:
+the-animation-interface/prose-4 head
+  update the description as:
+the-animation-interface/prose-5 head
+  Add:
+the-effecttiming-dictionaries/prose-1 head
+  Update the description as:
+the-effecttiming-dictionaries/prose-2 head
+  Update the description as:
+dom-optionaleffecttiming-duration reader
+  `duration`, of type `(unrestricted double or CSSNumericValue or
+the-effecttiming-dictionaries/prose-3 head
+  Update the description as:
+updating-animationeffect-timing/prose-1 head
+  Replace:
+updating-animationeffect-timing/prose-2 reader
+  Assign each member that exists in _input_ to the corresponding timing
+updating-animationeffect-timing/prose-3 reader
+  `delay` → start delay
+updating-animationeffect-timing/prose-4 reader
+  `endDelay` → end delay
+updating-animationeffect-timing/prose-5 reader
+  `fill` → fill mode
+updating-animationeffect-timing/prose-6 reader
+  `iterationStart` → iteration start
+updating-animationeffect-timing/prose-7 reader
+  `iterations` → iteration count
+updating-animationeffect-timing/prose-8 reader
+  `duration` → iteration duration
+updating-animationeffect-timing/prose-9 reader
+  `direction` → playback direction
+updating-animationeffect-timing/prose-10 reader
+  `easing` → timing function
+updating-animationeffect-timing/prose-11 head
+  with:
+updating-animationeffect-timing/prose-21 head
+  Add:
+the-computedeffecttiming-dictionary/prose-2 reader
+  This is the time at which the parent group, if any, has scheduled this
+the-computedeffecttiming-dictionary/prose-4 head
+  Update the description as:
+the-computedeffecttiming-dictionary/prose-6 head
+  Update the description as:
+the-computedeffecttiming-dictionary/prose-8 head
+  Update the second paragraph as:
+the-computedeffecttiming-dictionary/prose-10 head
+  Append:
+the-fillmode-enumeration/prose-2 head
+  Update the description as:
+the-keyframeeffect-interface/prose-1 head
+  The `KeyframeEffect` interface is modified to add the following:
+the-keyframeeffectoptions-dictionary/prose-1 head
+  The `KeyframeEffectOptions` dictionary interface is modified to add the
+iterationcompositeoperation reader
+  The possible values of an animation effect's iteration composite
+the-animatable-interface/prose-1 head
+  Add:
+the-animatable-interface-mixin/prose-1 head
+  The `Animatable` mixin interface is modified to add the following
+the-animatable-interface-mixin/prose-3 head
+  The `KeyframeAnimationOptions` dictionary interface is modified to add
+the-animatable-interface-mixin/prose-8 reader
+  See [[web-animations-1#the-animatable-interface-mixin]] for further
+the-animationplaybackevent-interface/prose-2 head
+  Update the type for the AnimationPlaybackEvent attributes.
+the-animationplaybackevent-interface/prose-5 head
+  Update the type for the AnimationPlaybackEventInit members.
+the-animationplaybackevent-interface/prose-6 reader
+  See the description of the `currentTime` attribute.
+the-animationplaybackevent-interface/prose-7 reader
+  See the description of the `timelineTime` attribute.
+priv/prose-1 reader
+  No privacy considerations have been reported on this module.
+sec/prose-1 reader
+  No security considerations have been reported on this module.

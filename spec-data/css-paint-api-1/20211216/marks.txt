@@ -1,0 +1,24 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  The paint stage of CSS is responsible for painting the background,
+intro/prose-2 reader
+  This specification describes an API which allows developers to paint a
+drawing-a-cssimagevalue/prose-2 head
+  For interfaces which use the `CanvasDrawImage` mixin:
+drawing-an-image/prose-1 reader
+  For the purposes of the object size negotiation algorithm, the paint
+example-1/prose-1 reader
+  The example below makes use of the fact that <paint()> functions are able
+example-1/prose-2 reader
+  This ability isn't limited to just transitions, it also applies to CSS
+example-2/prose-1 reader
+  It is possible for an author to use paint to draw a placeholder image
+example-5/prose-1 reader
+  It is possible to draw outside an element's area by using the
+security-considerations/prose-1 reader
+  There are no known security issues introduced by these features.
+privacy-considerations/prose-1 reader
+  The timing of paint callbacks can be used as a high-bandwidth channel for
+privacy-considerations/prose-2 reader
+  No official mitigations are planned at this time, as this privacy leak

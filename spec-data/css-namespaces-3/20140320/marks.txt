@@ -1,0 +1,24 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+conformance/prose-1 reader
+  A document or implementation cannot conform to CSS Namespaces alone, but
+conformance/prose-2 head
+  Conformance to CSS Namespaces is defined for two classes:
+conformance/prose-3 head
+  A CSS style sheet (or a complete unit of another host language that
+conformance/prose-4 head
+  Someone or something that interprets the semantics of a style sheet. (CSS
+conformance/requirement-1 out it says how standards are to be written
+  The conformance requirements are expressed with a combination of
+conformance/prose-5 out it says how standards are to be written
+  Examples in this specification are introduced with the words *"for
+conformance/prose-6 out it says how standards are to be written
+  Informative notes begin with the word *"Note"* and are set apart from the
+terminology/requirement-1 reader
+  Besides terms introduced by this specification, CSS Namespaces uses the
+syntax/prose-1 head
+  The syntax for the @namespace rule is as follows (using the notation from
+syntax/prose-2 head
+  with the new token:
+css-qnames/requirement-1 out it says how standards are to be written
+  CSS qualified names can be used in (for example) selectors and property

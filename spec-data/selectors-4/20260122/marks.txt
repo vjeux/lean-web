@@ -1,0 +1,120 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+data-model/requirement-1 reader
+  Selectors are evaluated against an element tree such as the DOM. Within
+data-model/requirement-2 head
+  Each element may have any of the following five aspects, which can be
+data-model/prose-1 reader
+  The element's type (also known as its tag name).
+data-model/prose-2 reader
+  The element's namespace.
+data-model/prose-3 reader
+  An ID.
+data-model/prose-4 reader
+  Classes (named groups) to which it belongs.
+data-model/prose-5 reader
+  Attributes, which are name-value pairs.
+document-language reader
+  Many of the selectors depend on the semantics of the document language
+host-language reader
+  Many of the selectors depend on the semantics of the document language
+pseudo-elements/prose-2 reader
+  The host language defines which pseudo-elements exist, their type, and
+pseudo-element-structure/requirement-2 out it says how standards are to be written
+  The children of such pseudo-elements can simultaneously be children of
+nsdecl out it says how standards are to be written
+  Certain selectors support namespace prefixes. The mechanism by which
+zero-matches/prose-1 reader
+  This is useful for introducing filters in a selector while keeping the
+attribute-representation/prose-1 reader
+  CSS2 introduced four attribute selectors:
+attribute-substrings/prose-1 head
+  Three additional attribute selectors are provided for matching substrings
+id-selectors/requirement-1 reader
+  Document languages may contain attributes that are declared to be of type
+the-dir-pseudo/prose-2 reader
+  The difference between:dir(C) and [dir=C] is that [dir=C] only performs a
+the-lang-pseudo/prose-1 reader
+  For example, in HTML, the content language is determined by a combination
+link-pseudo head
+  User agents commonly display unvisited hyperlinks differently from
+visited-pseudo head
+  User agents commonly display unvisited hyperlinks differently from
+link/prose-3 reader
+  The two states are mutually exclusive.
+user-action-pseudo-class reader
+  Interactive user interfaces sometimes change the rendering in response to
+useraction-pseudos/prose-1 reader
+  The user action pseudo-classes are not mutually exclusive. An element can
+the-hover-pseudo/requirement-1 out it says how standards are to be written
+  Document languages may define additional ways in which an element can
+the-focus-pseudo/requirement-1 out it says how standards are to be written
+  There may be document language or implementation specific limits on which
+resource-pseudos/prose-1 reader
+  The pseudo-classes in this section apply to elements that represent
+open-state/prose-1 reader
+  Exactly what “open” and “closed” mean is host-language specific,
+popover-open-state/prose-1 reader
+  Exactly what “popover-showing” and “popover-hidden” states mean
+input-pseudos/prose-1 reader
+  The pseudo-classes in this section mostly apply to elements that take
+enableddisabled/prose-1 reader
+  What constitutes an enabled state, a disabled state, and a user interface
+rw-pseudos/prose-1 reader
+  For example, in a non-disabled non-readonly `<input>` element
+the-default-pseudo/prose-1 reader
+  One example is the default submit button among a set of buttons. Another
+input-value-pseudo-classes reader
+  Radio and checkbox elements can be toggled by the user, and some menu
+checked/prose-2 reader
+  While the input value pseudo-classes are dynamic in nature, and can
+structural-pseudo-classes reader
+  Selectors introduces the concept of structural pseudo-classes to permit
+the-root-pseudo/prose-1 reader
+  For example, in a DOM document, the:root pseudo-class matches the
+child-index/prose-1 reader
+  The pseudo-classes defined in this section select elements based on their
+the-nth-child-pseudo/prose-2 reader
+  For example, this selector could address every other row in a table, and
+the-nth-last-child-pseudo/prose-1 reader
+  The CSS Syntax Module defines the _An+B_ notation.
+typed-child-index/prose-1 reader
+  The pseudo-classes in this section are similar to the Child Index
+child-combinators/prose-1 reader
+  For information on selecting the first child of an element, please see
+specificity-rules/prose-6 head
+  A few pseudo-classes provide “evaluation contexts” for other
+grammar/prose-1 head
+  Selectors are parsed according to the following grammar:
+grammar/prose-2 head
+  In interpreting the above grammar, the following rules apply:
+grammar/prose-3 head
+  White space is forbidden:
+forgiving-selector/prose-1 reader
+  For legacy reasons, the general behavior of a selector list is that if
+api-hooks/prose-1 head
+  To aid in the writing of specs that use Selectors concepts, this section
+match-against-element/requirement-1 head
+  APIs using this algorithm must provide a _selector_ and an _element_.
+match-against-element/requirement-2 head
+  Callers may optionally provide:
+match-against-element/prose-2 reader
+  This algorithm returns either success or failure.
+match-against-pseudo-element/requirement-1 head
+  APIs using this algorithm must provide a _selector_ and a
+match-against-pseudo-element/prose-1 reader
+  This algorithm returns success or failure.
+match-against-tree/requirement-2 head
+  They may optionally provide:
+compat/prose-1 out it says how standards are to be written
+  This appendix is normative.
+compat/requirement-1 head
+  Due to legacy Web-compat constraints, user agents expecting to parse Web
+visited-privacy/prose-1 reader
+  Previous attempts to protect user privacy in:visited involved complex
+privacy/prose-1 reader
+  The:visited pseudo-class can expose information about which sites a user
+privacy/prose-2 reader
+  The:autofill pseudo-class can expose whether a user has interacted with
+security/prose-1 reader
+  The Privacy Considerations could also be considered to affect Security.

@@ -1,0 +1,11 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-tables-3-properties: what the text says of each in its table
+
+  table css-tables-3-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-table-layout" => "table-layout" => "auto | fixed" => "auto" => "table grid boxes" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-border-collapse" => "border-collapse" => "separate | collapse" => "separate" => "table grid boxes" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-border-spacing" => "border-spacing" => "<length>{1,2}" => "0px 0px" => "table grid boxes when border-collapse is separate" => "yes" => "n/a" => "two absolute lengths" => "per grammar" => "by computed value"
+    "propdef-caption-side" => "caption-side" => "top | bottom" => "top" => "table-caption boxes" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-empty-cells" => "empty-cells" => "show | hide" => "show" => "table-cell boxes" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"

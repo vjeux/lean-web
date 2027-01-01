@@ -1,0 +1,64 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+scroll-driven-animations reader
+  This specification defines mechanisms for driving the progress of an
+scroll-driven-timelines head
+  There are two types of scroll-driven timelines:
+other-specs/prose-1 reader
+  Web Animations defines an abstract conceptual model for animations on the
+other-specs/requirement-1 reader
+  This specification introduces both programming interfaces for interacting
+other-specs/prose-2 reader
+  Like most operations in CSS besides selector matching, features in this
+async-scrolling/prose-1 reader
+  Some user agents support scrolling that is asynchronous with respect to
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+scroll-timelines/prose-1 reader
+  Scroll progress timelines can be referenced in animation-timeline
+scrolltimeline-interface/prose-4 head
+  Inherited attributes:
+scroll-timelines-named/prose-1 reader
+  Scroll progress timelines can also be defined on the scroll container
+view-timelines/prose-1 reader
+  View progress timelines can be referenced anonymously using the view()
+view-timelines-ranges/prose-1 head
+  View progress timelines define the following named timeline ranges:
+view-timelines-ranges/prose-6 head
+  0% progress represents the earliest position at which either:
+view-timelines-ranges/prose-9 head
+  100% progress represents the latest position at which either:
+view-timeline-progress/prose-1 head
+  Progress (the current time) in a view progress timeline is calculated as:
+viewtimeline-interface/prose-5 head
+  Inherited attributes:
+view-timelines-named/prose-1 reader
+  View progress timelines can also be defined declaratively and then
+scroll-driven-attachment/prose-1 reader
+  Animations can be attached to scroll-driven timelines using the
+timeline-scoping/prose-1 head
+  A named scroll progress timeline or view progress timeline is
+events/prose-1 reader
+  Scroll-driven animations dispatch all the same animation events as the
+privacy-considerations/prose-1 reader
+  There are no known privacy impacts of the features in this specification.
+security-considerations/prose-1 reader
+  There are no known security impacts of the features in this
+timeline-ranges/prose-1 reader
+  This appendix introduces the concepts of named timeline ranges and
+named-range-keyframes/prose-1 head
+  Named timeline range names and percentages can be used to attach
+animation-range-start/prose-2 head
+  Values have the following meanings:
+animation-range-end/prose-2 head
+  Values have the following meanings:
+named-range-get-time/prose-1 head
+  Progress through named ranges is exposed on the `AnimationTimeline`
+named-range-get-time/prose-2 head
+  Returns a representation of the current time as follows:
+timeline-name-scope/prose-1 reader
+  This appendix introduces the timeline-scope property, which allows
+timeline-scope/prose-3 head
+  Values have the following meanings:

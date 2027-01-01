@@ -1,0 +1,70 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+image-values/prose-1 head
+  The <image> value type denotes a 2D image. It can be a url reference,
+image-values/prose-2 reader
+  An <image> can be used in many CSS properties, including the
+image-file-formats/requirement-1 head
+  At minimum, the UA must support the following image file formats when
+funcdef-image-set reader
+  Delivering the most appropriate image resolution for a user's device can
+image-set-notation/prose-2 head
+  The syntax for image-set() is:
+image-set-notation/prose-5 head
+  Each <image-set-option> defines a possible image for the image-set()
+image-notation/prose-1 head
+  The image() function allows an author to:
+image-notation/prose-2 reader
+  use media fragments to clip out a portion of an image
+image-notation/prose-3 reader
+  use a solid color as an image
+image-notation/prose-4 reader
+  fallback to a solid-color image, when the image at the specified url
+image-notation/prose-5 reader
+  automatically respect the image orientation specified in the image's
+image-notation/prose-6 head
+  The image() notation is defined as:
+cross-fade-function/prose-1 reader
+  When transitioning between images, CSS requires a way to explicitly refer
+cross-fade-function/prose-2 head
+  The syntax for cross-fade() is defined as:
+element-notation/prose-1 reader
+  The element() function allows an author to use an element in the document
+element-notation/prose-2 head
+  The syntax for element() is:
+element-notation/prose-9 head
+  The image represented by the element() function can vary based on whether
+element-cycles/prose-1 reader
+  The element() function can produce nonsensical circular relationships,
+element-cycles/prose-2 head
+  The dependency graph consists of edges such that:
+gradient-function reader
+  A gradient is an image that smoothly fades from one color to another.
+starting-point reader
+  Gradients are specified by defining the starting point and ending point
+ending-point reader
+  Gradients are specified by defining the starting point and ending point
+gradient-line reader
+  Gradients are specified by defining the starting point and ending point
+radial-size/prose-1 head
+  This level extends the <radial-size> options to include the additions
+conic-gradients/prose-2 reader
+  A conic gradient is specified by indicating a rotation angle, the center
+conic-gradient-syntax/prose-1 head
+  The syntax for a conic gradient is:
+conic-gradient-syntax/prose-2 head
+  The arguments are defined as follows:
+conic-gradient-examples/prose-1 reader
+  All of the following conic-gradient() examples are presumed to be applied
+color-stop-list head
+  Color stops and transition hints are specified in a color stop list,
+color-stop-syntax/requirement-1 reader
+  Color stop and transition hint positions are usually placed between the
+color-stop-fixup/prose-1 reader
+  After applying these rules, all color stops and transition hints will
+interpolation/prose-1 head
+  This section describes how to interpolate between new value types defined
+interpolation/requirement-1 reader
+  If an algorithm below simply states that two values should be
+serialization/prose-1 head
+  This section describes the serialization of all new properties and value

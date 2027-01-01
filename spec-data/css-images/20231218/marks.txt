@@ -1,0 +1,88 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  In CSS Levels 1 and 2, image values, such as those used in the
+intro/prose-2 reader
+  This module also defines several properties for manipulating raster
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from.
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+image-values/prose-1 head
+  The <image> value type denotes a 2D image. It can be a url reference or a
+image-values/prose-2 reader
+  An <image> can be used in many CSS properties, including the
+url-notation/prose-1 reader
+  The simplest way to indicate an image is to reference an image file by
+ambiguous-urls/requirement-1 out it says how standards are to be written
+  Specs using the ambiguous image URL concept must define what elements are
+url-metadata/prose-1 reader
+  Images can contain metadata such as resolution and orientation which
+url-metadata/prose-2 head
+  To reduce the impact of this issue:
+url-metadata/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors must produce their image files so that such metadata occurs
+gradient-function reader
+  A gradient is an image that smoothly fades from one color to another.
+starting-point reader
+  Gradients are specified by defining the starting point and ending point
+ending-point reader
+  Gradients are specified by defining the starting point and ending point
+gradient-line reader
+  Gradients are specified by defining the starting point and ending point
+funcdef-linear-gradient head
+  The linear-gradient() notation specifies a linear gradient in CSS. Its
+linear-gradient-syntax/requirement-2 head
+  The gradient line's direction may be specified in two ways:
+linear-gradient-syntax/requirement-5 reader
+  The gradient's color stops are typically placed between the starting
+linear-gradient-examples/prose-1 reader
+  All of the following linear-gradient() examples are presumed to be
+radial-gradients/prose-1 reader
+  In a radial gradient, rather than colors smoothly fading from one side of
+radial-gradient-syntax/prose-1 head
+  The radial gradient syntax is:
+radial-gradient-syntax/prose-2 head
+  The arguments are defined as follows:
+radial-gradient-syntax/prose-5 head
+  Both circle and ellipse gradients accept the following <radial-extent>
+radial-gradient-syntax/requirement-1 head
+  If <radial-shape> is specified as circle or is omitted, the <radial-size>
+radial-gradient-syntax/requirement-2 head
+  If <radial-shape> is specified as ellipse or is omitted, <radial-size>
+radial-gradient-examples/prose-1 reader
+  All of the following examples are applied to a box that is 200px wide and
+color-stop-list head
+  Color stops and transition hints are specified in a color stop list,
+color-stop-syntax/requirement-1 reader
+  Color stop and transition hint positions are usually placed between the
+color-stop-fixup/prose-1 reader
+  After applying these rules, all color stops and transition hints will
+objects reader
+  Images used in CSS may come from a number of sources: from binary image
+sizing-terms/prose-1 head
+  In order to define this handling, we define a few terms, to make it
+sizing-terms/prose-2 reader
+  Raster images are an example of an object with all three natural
+natural-size reader
+  The natural width and natural height are collectively referred to the
+concrete-size-resolution/prose-1 reader
+  Currently the rules for sizing objects are described in each context that
+default-sizing-algorithm head
+  The default sizing algorithm is a set of rules commonly used to find an
+default-sizing/prose-1 reader
+  Some object sizing rules (such as those for list-style-image) correspond
+default-sizing/prose-2 head
+  The default sizing algorithm is defined as follows:
+the-object-fit/requirement-1 reader
+  The object-fit property specifies how the contents of a replaced element
+the-image-orientation/requirement-1 reader
+  If a picture is taken with a camera turned on its side, or a document
+the-image-orientation/prose-2 head
+  Values have the following meanings:
+serialization/prose-1 head
+  This section describes the serialization of all new properties and value
+privacy/prose-1 reader
+  This specification introduces no new privacy concerns.
+security/prose-1 reader
+  This specification allows rendering of cross-origin images by default,

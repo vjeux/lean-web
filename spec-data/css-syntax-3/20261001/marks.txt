@@ -1,0 +1,86 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+tokenizing-and-parsing/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Conformance checkers must report at least one parse error condition to
+parsing-overview/prose-1 reader
+  The input to the CSS parsing process consists of a stream of Unicode code
+input-byte-stream/requirement-2 out it says how standards are to be written
+  The concept of environment encoding only exists for compatibility with
+tokenizer-definitions/prose-1 reader
+  This section defines several terms used during the tokenization phase.
+tokenizer-definitions/prose-11 head
+  A code point whose value is any of:
+tokenizer-algorithms/prose-1 head
+  The algorithms defined in this section transform a stream of code points
+parsing/prose-1 reader
+  The CSS parser converts a token stream (produced by the tokenization
+css-tree/prose-1 head
+  The result of parsing can be any of the following (or lists of these):
+css-property-declarations reader
+  Declarations are further categorized as property declarations or
+css-descriptor-declarations reader
+  Declarations are further categorized as property declarations or
+parser-definitions/prose-4 head
+  Several operations can be performed on a token stream:
+parser-entry-points/prose-1 head
+  The algorithms defined in this section produce high-level CSS objects
+parser-entry-points/prose-2 reader
+  The algorithms here operate on a token stream as input, but for
+parse-grammar/requirement-1 reader
+  It is often desirable to parse a string or token list to see if it
+parse-comma-list/prose-1 reader
+  While one can definitely parse a value according to a grammar with commas
+parse-comma-list/prose-2 reader
+  Sometimes that's what's desired (such as in list-valued CSS properties);
+parse-comma-list/prose-3 reader
+  This algorithm provides an easy hook to accomplish exactly that. It
+parser-algorithms/requirement-1 reader
+  The following algorithms comprise the parser. They are called by the
+anb-microsyntax/prose-1 reader
+  Several things in CSS, such as the:nth-child() pseudoclass, need to
+anb-microsyntax/prose-2 reader
+  For values of _A_ and _B_ greater than 0, this effectively divides the
+the-anb-type/prose-1 reader
+  The _An+B_ notation was originally defined using a slightly different
+the-anb-type/prose-2 head
+  The _<aNPlusB>_ type is defined (using the Value Definition Syntax in the
+the-anb-type/prose-3 head
+  where:
+the-anb-type/prose-4 head
+  The clauses of the production are interpreted as follows:
+rule-defs/prose-1 reader
+  CSS Values 4 § 2 Value Definition Syntax defines how to specify a
+block-contents/prose-1 reader
+  The CSS parser is agnostic as to the contents of blocks—​they're all
+block-contents/requirement-1 out it says how standards are to be written
+  Accompanying prose must define what is valid and invalid in this context.
+block-contents/requirement-2 out it says how standards are to be written
+  In many cases, however, a block can't validly contain any constructs of a
+any-value/prose-1 reader
+  In some grammars, it is useful to accept any reasonable input in the
+any-value/prose-2 reader
+  For example, custom properties allow any reasonable value, as they can
+any-value/prose-3 head
+  To aid in this, two additional productions are defined:
+style-rules/requirement-3 reader
+  Qualified rules at the top-level of a CSS stylesheet are style rules.
+at-rules/prose-1 reader
+  At-rules are used to:
+at-rules/prose-2 reader
+  group and structure style rules and other at-rules such as in conditional
+at-rules/prose-3 reader
+  declare style information that is not associated with a particular
+at-rules/prose-4 reader
+  manage syntactic constructs such as imports and keyword mappings
+at-rules/prose-5 reader
+  and serve other miscellaneous purposes not served by a style rule
+charset-rule/prose-1 reader
+  The algorithm used to determine the fallback encoding for a stylesheet
+serialization/prose-1 reader
+  This specification does not define how to serialize CSS in general,
+privacy/prose-1 reader
+  This specification introduces no new privacy concerns.
+security/prose-1 reader
+  This specification improves security, in that CSS parsing is now
+security/prose-2 reader
+  Insofar as old parsers, such as whitelists/filters, parse differently

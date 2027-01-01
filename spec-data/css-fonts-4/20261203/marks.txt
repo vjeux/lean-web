@@ -1,0 +1,498 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-1 reader
+  This specification includes and expands on the basic font features
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+font-relative/prose-1 head
+  The following properties defined in this specification are font-affecting
+basic-font-props/prose-1 reader
+  The particular font face used to render a character is determined by the
+font-family-prop/prose-1 reader
+  This property specifies a prioritized list of font family names or
+font-family-prop/requirement-1 head
+  There are three types of font family names, two of which may be used with
+font-family-prop/prose-3 reader
+  The name of a font family, such as Helvetica or Verdana in the previous
+font-family-prop/prose-4 reader
+  This might be a locally-instaled font, or might be a web font.
+font-family-prop/prose-7 head
+  There are three types of generic family:
+font-family-prop/requirement-2 reader
+  Generics which apply to all Unicode characters but may not match to a
+font-family-prop/requirement-3 reader
+  Generics which are writing-system specific, only apply to a subset of
+font-family-prop/prose-9 out it asks something of authors, and nothing of who reads what they make
+  Authors are encouraged to append a generic font family as a last
+font-family-prop/prose-11 reader
+  The set of generic family keywords is defined in § 2.1.5 Generic font
+font-family-prop/requirement-4 reader
+  A locally installed system font, whose use is subject to certain
+font-family-prop/prose-12 head
+  The following values refer to system fonts:
+font-family-name-syntax/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  To avoid mistakes in escaping, it is recommended to quote font family
+generic-family-name-syntax/prose-1 reader
+  To make the syntax less succeptible to clashes, more recently defined
+font-families/prose-1 reader
+  A font family name only specifies a name given to a set of font faces; it
+font-families/prose-2 reader
+  See § 5.1 Localized name matching below for information on how
+generic-font-families/requirement-1 reader
+  A generic font family is a font family which has a standard name (as
+generic-font-families/prose-1 reader
+  Serif fonts represent glyphs that have finishing strokes, flared or
+generic-font-families/prose-2 reader
+  CSS uses the term *"serif"* to apply to a font for any script, although
+generic-font-families/prose-4 reader
+  Glyphs in sans-serif fonts, as the term is used in CSS, are generally low
+generic-font-families/prose-6 reader
+  Glyphs in cursive fonts generally use a script style, and the result
+generic-font-families/prose-8 reader
+  Fantasy fonts are primarily decorative or expressive fonts that contain
+generic-font-families/prose-10 reader
+  The sole criterion of a monospace font is that all glyphs have the same
+generic-font-families/prose-12 reader
+  This font family is intended for use with mathematical expressions.
+generic-font-families/requirement-8 reader
+  Such fonts may include additional data (for example, the OpenType MATH
+generic-font-families/prose-13 reader
+  This font family is used for Fang Song (仿宋) typefaces in Chinese.
+generic-font-families/prose-15 reader
+  This font family is used in Simplified & Traditional Chinese. A major
+generic-font-families/requirement-9 reader
+  This font family is used in the Khmer language (used in Cambodia), for
+generic-font-families/prose-17 reader
+  Despite the visually heavier style, the font weight for regular text in
+generic-font-families/prose-19 reader
+  This font family is the standard way of writing Urdu and Kashmiri, and is
+generic-font-families/prose-22 reader
+  This font family is used for the serif variant of the system's user
+generic-font-families/prose-23 reader
+  This font family is used for the sans-serif variant of the system's user
+generic-font-families/prose-24 reader
+  This font family is used for the monospaced variant of the system's user
+generic-font-families/prose-25 reader
+  This font family is used for the rounded variant of the system's user
+font-weight-prop/prose-1 reader
+  The font-weight property specifies the weight of glyphs in the font,
+font-weight-prop/prose-2 head
+  This property accepts values of the following:
+font-weight-prop/prose-3 head
+  Values have the following meanings:
+font-weight-prop/prose-5 reader
+  100 - Thin
+font-weight-prop/prose-6 reader
+  200 - Extra Light (Ultra Light)
+font-weight-prop/prose-7 reader
+  300 - Light
+font-weight-prop/prose-8 reader
+  400 - Normal
+font-weight-prop/prose-9 reader
+  500 - Medium
+font-weight-prop/prose-10 reader
+  600 - Semi Bold (Demi Bold)
+font-weight-prop/prose-11 reader
+  700 - Bold
+font-weight-prop/prose-12 reader
+  800 - Extra Bold (Ultra Bold)
+font-weight-prop/prose-13 reader
+  900 - Black (Heavy)
+missing-weights/prose-1 reader
+  Quite often there are only a few weights available for a particular font
+font-width-prop/prose-1 reader
+  The font-width property selects a normal, condensed, or expanded face
+font-style-prop/prose-1 reader
+  The font-style property allows italic or oblique faces to be selected.
+font-style-prop/prose-2 head
+  Values have the following meanings:
+font-size-prop/prose-2 head
+  Values have the following meanings:
+font-size-prop/prose-4 head
+  Possible values are:
+font-prop/prose-1 reader
+  The syntax of this property is based on a traditional typographical
+font-prop/prose-5 head
+  Therefore we have the following classification of font-related properties
+font-prop/requirement-1 head
+  These longhand properties may also be set using the font shorthand
+font-prop/requirement-2 head
+  These properties are a reset-only sub-property of the font property and
+font-prop/prose-30 head
+  These (despite the property name starting with *"font-"*) are not
+font-prop/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Since the font-width property was not defined in CSS 2.1, when using
+font-synthesis-intro/prose-1 reader
+  Synthetic font faces are a fallback strategy to provide an approximation
+font-synthesis-intro/prose-2 reader
+  Synthesis is a fallback strategy because the end result, while perhaps
+font-synthesis-weight/prose-1 reader
+  This property controls whether user agents are allowed to synthesize bold
+font-synthesis-style/prose-1 reader
+  This property controls whether user agents are allowed to synthesize
+font-synthesis-small-caps/prose-1 reader
+  This property controls whether user agents are allowed to synthesize
+font-synthesis-position/requirement-1 reader
+  This property controls whether user agents are required to synthesize
+font-rendering-controls-introduction/prose-1 reader
+  When using downloadable Web Fonts via @font-face, the user agent needs to
+font-rendering-controls-introduction/prose-2 reader
+  Chrome and Firefox have a 3 second timeout after which the text is shown
+font-rendering-controls-introduction/prose-3 reader
+  Internet Explorer has a 0 second timeout which results in immediate text
+font-rendering-controls-introduction/requirement-1 reader
+  While these default behaviors are reasonable, they're unfortunately
+font-rendering-controls-introduction/prose-4 reader
+  The Font Loading API allows a developer to override some of the above
+font-rendering-controls-introduction/prose-5 reader
+  Design/performance-conscious web developers have a good sense for the
+font-rendering-controls-introduction/prose-6 reader
+  Define the font display policy when text is ready to be painted: block,
+font-rendering-controls-introduction/prose-7 reader
+  Define the font display policy once the desired font is available:
+font-rendering-controls-introduction/prose-8 reader
+  Define custom timeout values for each font.
+font-rendering-controls-introduction/prose-9 reader
+  Define custom display and timeout policies per element.
+at-font-face-rule head
+  4.1. The @font-face rule
+font-face-rule/prose-1 reader
+  The @font-face rule allows for linking to fonts that are automatically
+font-face-rule/prose-2 head
+  Its syntax is:
+font-face-rule/prose-3 reader
+  The @font-face rule accepts the descriptors defined in this
+font-face-src-parsing/prose-4 reader
+  These parsing rules allow for graceful fallback of fonts for user agents
+font-prop-desc/prose-2 head
+  The auto values for these three descriptors have the following effects:
+composite-fonts/prose-1 reader
+  Multiple @font-face rules with different unicode ranges for the same
+composite-fonts/prose-3 reader
+  Example ranges for specific languages or characters:
+composite-fonts/prose-5 reader
+  a single code point, the yen/yuan symbol
+composite-fonts/prose-7 reader
+  code range for basic ASCII characters
+composite-fonts/prose-9 reader
+  code range for Hebrew characters
+composite-fonts/prose-11 reader
+  code range for Japanese kanji, hiragana and katakana characters plus
+font-rend-desc/requirement-1 reader
+  These descriptors set features and variation values on the font object
+font-display-desc/prose-1 reader
+  The font-display descriptor for @font-face determines how a font face is
+font-display-desc/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  This value must only be used when rendering text in a particular font is
+font-display-desc/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  This value should only be used when rendering text in a particular font
+font-display-desc/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  This value should be used for body text, or any other text where the use
+valdef-font-face-font-display-optional reader
+  optional
+font-display-desc/requirement-9 out it asks something of authors, and nothing of who reads what they make
+  This value should be used for body text, or any other text where the
+font-display-font-feature-values/prose-2 reader
+  This mechanism can be used to set a default display policy for an entire
+font-metrics-override-desc/prose-1 reader
+  The ascent-override, descent-override and line-gap-override descriptors
+font-matching-algorithm/prose-1 reader
+  The algorithm below describes how fonts are associated with individual
+font-matching-algorithm/prose-3 reader
+  The default set of installed fonts will vary by UA, platform, and locale;
+font-matching-algorithm/prose-4 out it says what others may consider
+  UAs are expected to make informed decisions on which fonts they expose to
+font-style-matching/prose-2 reader
+  Codepoint sequences consisting of a base character followed by a sequence
+font-style-matching/prose-3 reader
+  Optimizations of this process are allowed provided that an implementation
+char-handling-issues/prose-1 reader
+  In general, the fonts for a given family will all have the same or
+font-rend-props/prose-1 reader
+  Modern font technologies support a variety of advanced typographic and
+language-specific-support/prose-1 reader
+  OpenType also supports language-specific glyph selection and positioning,
+language-specific-support/prose-2 reader
+  The example below shows language-specific variations based on stylistic
+language-specific-support/requirement-2 reader
+  For OpenType fonts, in some cases it may be necessary to explicitly
+font-kerning-prop/prose-2 reader
+  This property controls metric kerning, kerning that utilizes adjustment
+font-kerning-prop/prose-7 reader
+  For fonts that do not include kerning data, this property will have no
+font-kerning-prop/prose-8 reader
+  Some CJK fonts have Proportional Alternate Widths; whereby glyphs
+font-kerning-prop/prose-11 head
+  When kerning is enabled, the relevant OpenType kerning features are
+horizontal-kerning/prose-1 head
+  For horizontal typographic modes and for sideways typesetting in vertical
+vertical-kerning/prose-1 head
+  For upright typesetting in vertical typographic modes:
+font-variant-ligatures-prop/prose-1 reader
+  Ligatures and contextual forms are ways of combining glyphs to produce
+font-variant-ligatures-prop/prose-2 head
+  Individual values have the following meanings:
+font-variant-position-prop/prose-1 reader
+  This property is used to enable typographic subscript and superscript
+font-variant-position-prop/prose-3 head
+  Individual values have the following meanings:
+font-variant-position-prop/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  In the past, user agents have used font-size and vertical-align to
+font-variant-position-prop/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Authors should note that fonts typically only provide subscript and
+font-variant-position-prop/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  Because of these limitations, font-variant-position is not recommended
+font-variant-caps-prop/prose-1 reader
+  This property allows the selection of alternate glyphs used for small or
+font-variant-caps-prop/prose-2 head
+  Individual values have the following meanings:
+font-variant-numeric-prop/prose-1 reader
+  Specifies control over numerical forms. The example below shows how some
+font-variant-numeric-prop/prose-3 head
+  Possible combinations:
+font-variant-numeric-prop/prose-4 head
+  Individual values have the following meanings:
+font-variant-alternates-prop/prose-1 reader
+  For any given character, fonts can provide a variety of alternate glyphs
+font-variant-alternates-prop/prose-3 head
+  Individual values have the following meanings:
+font-feature-values/prose-1 reader
+  Several of the possible values of font-variant-alternates listed above
+font-feature-values/prose-2 reader
+  These numeric indexes are idiosyncratic to each face; a `swsh 1` feature
+font-feature-values/prose-3 reader
+  To fix this issue, the @font-feature-values rule lets an author assign,
+font-feature-values-syntax/prose-1 reader
+  Each font feature value has the same meaning as the corresponding value
+font-feature-values-syntax/prose-2 head
+  The @font-feature-values block accepts <declaration-rule-list> as its
+font-feature-values-syntax/prose-4 reader
+  or
+multi-value-features/prose-1 reader
+  Most font specific functional values of the font-variant-alternates
+font-variant-east-asian-prop/prose-1 reader
+  Allows control of glyph substitution and sizing in East Asian text.
+font-variant-east-asian-prop/prose-2 head
+  Individual values have the following meanings:
+font-variant-east-asian-prop/prose-8 reader
+  The various JIS variants reflect the glyph forms defined in different
+font-variant-east-asian-prop/prose-11 reader
+  The simplified and traditional values allow control over the glyph forms
+font-variant-east-asian-prop/prose-15 reader
+  The red ruby text below is shown with default glyphs (top) and with ruby
+font-variant-prop/prose-1 head
+  The font-variant property is a shorthand for all font-variant
+font-feature-settings-prop/prose-1 reader
+  This property provides low-level control over OpenType font features. It
+font-feature-settings-prop/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors should not use font-feature-settings to set any of the font
+font-feature-settings-prop/prose-2 reader
+  The higher-level properties cascade individually. You can set one without
+font-feature-settings-prop/prose-3 reader
+  Some higher-level properties can be synthesized for fonts that do not
+font-feature-settings-prop/prose-4 head
+  Feature tag values have the following syntax:
+font-feature-settings-prop/requirement-6 out it says how standards are to be written
+  Although specifically defined for OpenType feature tags, feature tags for
+font-language-override-prop/prose-1 reader
+  Normally, authors can control the use of language-specific glyph
+font-language-override-prop/requirement-1 reader
+  In some cases, authors may need to specify a language system that differs
+font-language-override-prop/prose-2 head
+  Values have the following meanings:
+font-feature-variation-resolution/prose-1 reader
+  As described in the previous section, font features and variations can be
+feature-variation-precedence/prose-2 reader
+  This ordering allows authors to set up a general set of defaults for
+font-optical-sizing-def/prose-1 reader
+  Typographically, text rendered at different sizes often benefits from
+font-variation-settings-def/prose-1 reader
+  This property provides low-level control over OpenType or TrueType font
+font-variation-settings-def/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors should not use font-variation-settings to set any of the
+font-variation-settings-def/prose-2 reader
+  The higher-level properties cascade individually. You can set one without
+font-variation-settings-def/prose-3 reader
+  Some higher-level properties can be synthesized for fonts that do not
+font-variation-settings-def/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When possible, authors should generally use the other properties related
+font-variation-settings-def/prose-5 reader
+  For example, it is preferable to use font-weight: 700 rather than
+font-variation-settings-def/requirement-5 out it says how standards are to be written
+  Although specifically defined for OpenType / TrueType variations,
+color-font-support/prose-1 reader
+  Color fonts allow for font files to describe, not just the contours
+color-font-support/prose-5 reader
+  For some uses, such as emoji, having the colors fixed in the font is
+color-font-support/prose-6 reader
+  CSS provides two ways to do this. The font-palette property allows
+font-palette-prop/prose-1 reader
+  Many color font file formats allow colors within glyphs to be
+font-palette-prop/prose-2 reader
+  In addition, some color font file formats provide a regular, uncolored
+funcdef-palette-mix head
+  With the palette-mix() function defined as follows:
+font-palette-values/prose-1 reader
+  In addition, this rule's association with a specific font allows a name
+font-palette-values/prose-2 reader
+  A @font-palette-values rule represents a palette of colors used in a
+font-palette-values/prose-5 head
+  The @font-palette-values rule consists of the @font-palette-values
+font-palette-values/prose-6 reader
+  The @font-palette-values rule accepts the descriptors defined in this
+font-palette-values/prose-10 reader
+  A given set of @font-palette-values rules define which author-defined
+override-color/prose-1 reader
+  This descriptor overrides colors to the initial color palette represented
+font-variant-emoji-prop/prose-1 reader
+  This property allows web authors to select whether emoji presentation or
+font-taxonomy/requirement-1 head
+  A given font may belong in one or more of the following categories:
+installed-fonts/requirement-1 reader
+  A font may be installed globally on a device. Such fonts are generally
+web-fonts/prose-1 reader
+  @font-face rules
+web-fonts/prose-2 reader
+  A FontFace member of the Document's FontFaceSet
+preinstalled-and-user-installed-fonts/requirement-1 reader
+  Users can choose to install fonts on their devices. User-Installed Fonts
+preinstalled-and-user-installed-fonts/requirement-2 reader
+  Please see the Font Matching Algorithm description of how user-installed
+preinstalled-and-user-installed-fonts/requirement-3 reader
+  Any Installed Font which is not a User-Installed font is a Preinstalled
+system-font/prose-1 reader
+  The System Font is the font which is used by the system-ui generic font
+system-font/requirement-1 reader
+  Additional font styles may also be provided as ui-sans-serif, ui-serif,
+font-tech-definitions/requirement-1 reader
+  Web authors can specify the tech() function inside an @font-face src
+font-format-definitions/prose-1 head
+  Format strings defined by this specification are as follows. The
+object-model/prose-1 head
+  The contents of @font-face and @font-feature-values rules can be accessed
+om-fontfeaturevalues/prose-1 head
+  The `CSSRule` interface is extended as follows:
+serializing-at-rules/requirement-1 out it says how standards are to be written
+  Specifications defining additional feature value block types must specify
+platform-props-to-css/requirement-1 reader
+  This appendix is included as background for some of the problems and
+platform-props-to-css/prose-1 reader
+  Font properties in CSS are designed to be independent of the underlying
+platform-props-to-css/prose-2 reader
+  Originally developed at Apple, TrueType was designed as an outline font
+platform-props-to-css/prose-3 reader
+  In many cases the font data used under Microsoft Windows or Linux is
+platform-props-to-css/prose-4 reader
+  Specifically, font family name data is handled differently across
+platform-props-to-css/prose-5 reader
+  Other name table data provides names used to uniquely identify a specific
+platform-props-to-css/requirement-2 reader
+  On various platforms, different names are used to search for a font. For
+platform-props-to-css/prose-6 reader
+  The weight of a given face can be determined via the usWeightClass field
+platform-props-to-css/prose-7 reader
+  Rendering complex scripts that use contextual shaping such as Thai,
+security/prose-1 reader
+  See items 9, 16 and 17 in the self-review questionnaire below.
+privacy/prose-1 reader
+  Following Self-Review Questionnaire: Security and Privacy, and using the
+sp201/requirement-1 reader
+  This specification allows the use of Web Fonts, which are requested on
+sp201/prose-1 reader
+  In addition to Web Fonts, this specification continues to allow the use
+sp201/prose-2 reader
+  While Web Fonts have the advantage of consistency across platforms,
+sp201/prose-3 reader
+  In some cases, and particularly for poorly-supported or minority
+sp201/prose-4 reader
+  In the case of user agents which perform rendering of local resources
+sp201/requirement-2 reader
+  An attacker may obtain fingerprinting information by querying the
+sp201/requirement-3 reader
+  For especially privacy-sensitive contexts, options would include never
+sp202/prose-1 reader
+  The minimum amount varies by type of user and is currently being debated.
+sp202/prose-2 reader
+  A permissive amount of information exposes potentially more
+sp202/prose-3 reader
+  The possibility of a configurable, per-user opt-in to exposing some or
+sp202/prose-4 reader
+  The possibility of a privacy budget, which would penalize or disable a
+sp202/prose-5 reader
+  Some user agents expose a more restricted set of Preinstalled Fonts in
+sp203/prose-1 reader
+  Personal information is not exposed by this specification.
+sp203/requirement-1 reader
+  Personally identifiable information may be exposed in some cases. For
+sp204/requirement-1 reader
+  Fingerprinting on Installed Fonts may expose sensitive information in
+sp205/prose-1 reader
+  No.
+sp206/prose-1 reader
+  The system-ui keyword exposes the operating system's default system UI
+sp207/prose-1 reader
+  No.
+sp208/requirement-1 reader
+  For third-party Web Fonts loaded via a stylesheet, the stylesheet origin
+sp208/requirement-2 reader
+  For third-party Web Fonts preloaded in the HTML, the document origin may
+sp209/prose-1 reader
+  No.
+sp210/prose-1 reader
+  No.
+sp211/prose-1 reader
+  There is some risk that an attacker can spoof a native UI feature by
+sp212/prose-1 reader
+  None.
+sp213/prose-1 reader
+  Thus, fonts will typically not be loaded cross-origin unless authors
+sp214/prose-1 reader
+  The specification makes no distinction.
+sp215/prose-1 reader
+  Yes.
+sp216/prose-1 reader
+  No.
+sp217/requirement-1 reader
+  It should have asked whether a malicious payload could crash the
+sp217/prose-1 reader
+  This possibility does exist for suitably crafted fonts on some platforms
+sp217/prose-2 reader
+  In practice, user agents running on Operating Systems with this
+a11y/requirement-1 reader
+  The use of fonts to provide a visual rendering of text should not, in
+a11y/prose-1 reader
+  However, this assumes that the semantics conveyed by the font glyphs and
+a11y/prose-2 reader
+  Historically, this has not always been the case. For example, in the
+a11y/requirement-2 reader
+  Sadly, but avoidably, this practice persists with badly designed icon
+w3c-conformance-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+w3c-conformance-classes/prose-2 head
+  style sheet
+w3c-conformance-classes/prose-3 head
+  A CSS style sheet.
+w3c-conformance-classes/prose-4 head
+  renderer
+w3c-conformance-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+w3c-conformance-classes/prose-6 head
+  authoring tool
+w3c-conformance-classes/prose-7 head
+  A UA that writes a style sheet.
+w3c-conformance-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+w3c-conformance-classes/requirement-1 reader
+  A renderer is conformant to this specification if, in addition to
+w3c-conformance-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+w3c-conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+w3c-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+w3c-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+w3c-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

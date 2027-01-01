@@ -1,0 +1,24 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-counter-styles-3-productions: what the text says of each in its table
+
+  table css-counter-styles-3-productions ("Id", "Name", "Definition")
+    "typedef-symbol" => "<symbol>" => "<string> | <image> | <custom-ident>"
+    "funcdef-symbols" => "symbols()" => "symbols( <symbols-type>? [ <string> | <image> ]+ )"
+    "typedef-symbols-type" => "<symbols-type>" => "cyclic | numeric | alphabetic | symbolic | fixed"
+    "typedef-counter-style" => "<counter-style>" => "<counter-style-name> | <symbols()>"
+
+data css-counter-styles-3-properties: what the text says of each in its table
+
+  table css-counter-styles-3-properties ("Id", "Name", "For", "Value", "Initial")
+    "descdef-counter-style-system" => "system" => "@counter-style" => "cyclic | numeric | alphabetic | symbolic | additive | [fixed <integer>?] | [ extends <counter-style-name> ]" => "symbolic"
+    "descdef-counter-style-negative" => "negative" => "@counter-style" => "<symbol> <symbol>?" => "\"\\2D\" (\"-\" hyphen-minus)"
+    "descdef-counter-style-prefix" => "prefix" => "@counter-style" => "<symbol>" => "\"\" (the empty string)"
+    "descdef-counter-style-suffix" => "suffix" => "@counter-style" => "<symbol>" => "\"\\2E\\20\" (\".\" full stop followed by a space)"
+    "descdef-counter-style-range" => "range" => "@counter-style" => "[ [ <integer> | infinite ]{2} ]# | auto" => "auto"
+    "descdef-counter-style-pad" => "pad" => "@counter-style" => "<integer [0,∞]> && <symbol>" => "0 \"\""
+    "descdef-counter-style-fallback" => "fallback" => "@counter-style" => "<counter-style-name>" => "decimal"
+    "descdef-counter-style-symbols" => "symbols" => "@counter-style" => "<symbol>+" => "n/a"
+    "descdef-counter-style-additive-symbols" => "additive-symbols" => "@counter-style" => "[ <integer [0,∞]> && <symbol> ]#" => "n/a"
+    "descdef-counter-style-speak-as" => "speak-as" => "@counter-style" => "auto | bullets | numbers | words | spell-out | <counter-style-name>" => "auto"

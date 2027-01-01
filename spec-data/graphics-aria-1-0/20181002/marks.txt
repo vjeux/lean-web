@@ -1,0 +1,58 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 reader
+  The main content of this specification is normative and defines
+x2-conformance/requirement-1 out it says how standards are to be written
+  Normative sections provide requirements that user agents must follow for
+x2-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that authors, user agents and
+x2-conformance/requirement-3 out it says how standards are to be written
+  Non-normative (informative) sections provide information useful to
+x4-graphics-roles/prose-1 reader
+  This section defines additions to the WAI-ARIA role taxonomy and
+x4-graphics-roles/prose-2 reader
+  Authors are given the ability to influence what is presented to assistive
+x4-graphics-roles/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors may mark elements for exclusion from the semantic representation
+x4-1-definition-of-roles/prose-1 reader
+  Below is an alphabetical list of the WAI-ARIA roles defined in this
+x4-1-definition-of-roles/prose-3 reader
+  A type of `document` in which the visual appearance or layout of content
+x4-1-definition-of-roles/requirement-1 reader
+  A section of a `graphics-document` that represents a distinct object or
+x4-1-definition-of-roles/requirement-2 reader
+  A graphical object used to convey a simple meaning or category, where the
+graphics-document-0/prose-1 reader
+  A type of `document` in which the visual appearance or layout of content
+graphics-document-0/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Similar to other `document` types, the `graphics-document` role applies
+graphics-document-0/requirement-2 head
+  The `graphics-document` may be distinguished from similar roles as
+graphics-document-0/requirement-3 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Relative to other documents, a `graphics-document` is distinguished by
+graphics-document-0/requirement-4 reader
+  Relative to an `img`, a `graphics-document` is distinguished by the
+graphics-document-0/prose-2 reader
+  Relative to a `graphics-object`, a `graphics-document` is self-contained.
+graphics-document-0/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  In general, authors SHOULD use the `graphics-document` role for
+graphics-object-0/requirement-1 reader
+  A section of a `graphics-document` that represents a distinct object or
+graphics-object-0/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Container elements that represent a collection of disconnected objects
+graphics-object-0/requirement-3 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Unlike a `graphics-document`, a `graphics-object` need not be
+graphics-symbol-0/requirement-1 reader
+  A graphical object used to convey a simple meaning or category, where the
+graphics-symbol-0/prose-1 reader
+  When used as part of a structured symbolic language, the
+x4-2-other-roles-for-graphics/prose-1 reader
+  The following core ARIA roles, defined in ARIA 1.1 [WAI-ARIA-1.1], are
+x4-2-other-roles-for-graphics/requirement-1 reader
+  `img` (image) defines a single graphic that is perceived as an
+x4-2-other-roles-for-graphics/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  `figure` defines a container element for content (including graphics)
+x4-2-other-roles-for-graphics/prose-2 reader
+  The following examples demonstrate appropriate use of `img`, `figure`,
+x5-states-and-properties/requirement-1 reader
+  WAI-ARIA provides a collection of accessibility state and properties

@@ -1,0 +1,44 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-1 reader
+  The web's traditional position calculation mechanisms rely on explicit
+introduction/prose-2 reader
+  A body of common practice has evolved that relies on these behaviors,
+introduction/prose-3 reader
+  Building custom pre- and deferred-loading of DOM and data.
+introduction/prose-4 reader
+  Implementing data-bound high-performance scrolling lists which load and
+introduction/prose-5 reader
+  Calculating element visibility. In particular, ad networks now require
+introduction/prose-6 reader
+  These use-cases have several common properties:
+introduction/prose-7 reader
+  They can be represented as passive *"queries"* about the state of
+introduction/prose-8 reader
+  They do not impose hard latency requirements; that is to say, the
+introduction/prose-9 reader
+  They are poorly supported by nearly all combinations of existing web
+introduction/prose-10 reader
+  A notable non-goal is pixel-accurate information about what was actually
+introduction/prose-11 reader
+  The Intersection Observer API addresses the above issues by giving
+intersection-observer reader
+  The Intersection Observer API enables developers to understand the
+intersectionobserver-target reader
+  The Intersection Observer API enables developers to understand the
+dom-intersectionobserver-observe reader
+  `observe(target)`
+dom-intersectionobserver-unobserve reader
+  `unobserve(target)`
+intersection-observer-init/prose-4 reader
+  See `rootMargin` above for the example.
+intersection-observer-processing-model/requirement-1 head
+  This section outlines the steps the user agent must take when
+lifetime/prose-1 head
+  An `IntersectionObserver` will remain alive until both of these
+event-loop/prose-1 reader
+  An Intersection Observer processing step exists as a substep within the
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  Requirements phrased in the imperative as part of algorithms (such as
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  Conformance requirements phrased as algorithms or specific steps can be

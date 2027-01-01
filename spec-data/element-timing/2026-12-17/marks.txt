@@ -1,0 +1,30 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+sec-element-timing/prose-1 head
+  Element Timing involves the following new interfaces:
+sec-performance-element-timing/prose-1 reader
+  A `PerformanceElementTiming` object reports timing information about one
+sec-performance-element-timing/prose-2 head
+  Each `PerformanceElementTiming` object has these associated concepts, all
+sec-performance-element-timing/prose-3 reader
+  The associated concepts and some attributes for
+sec-performance-element-timing/requirement-11 head
+  The `element` attribute's getter must perform the following steps:
+sec-performance-element-timing/requirement-12 head
+  The `url` attribute's getter must perform the following steps:
+sec-modifications-DOM/prose-1 reader
+  This section will be removed once the specification has been modified.
+sec-modifications-DOM/prose-2 head
+  We extend the `Element` interface as follows:
+sec-security/prose-1 reader
+  This API is built on top of and exposes the same underlying paint timing
+sec-security/prose-2 reader
+  What Element Timing specifically adds beyond is the ability to select the
+sec-security/prose-3 reader
+  Selecting the first-paint frame of a specific cross-origin image does not
+sec-security/prose-4 reader
+  The other nontrivial parameter exposed here is `intersectionRect`. This
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  Requirements phrased in the imperative as part of algorithms (such as
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  Conformance requirements phrased as algorithms or specific steps can be

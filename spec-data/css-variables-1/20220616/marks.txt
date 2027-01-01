@@ -1,0 +1,42 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+defining-variables/prose-1 reader
+  This specification defines an open-ended set of properties called custom
+defining-variables/prose-2 reader
+  User agents are expected to support this property on all media, including
+defining-variables/prose-4 out it asks something of authors, and nothing of who reads what they make
+  Operating systems, keyboards, or input methods sometimes encode
+cycles/prose-4 reader
+  It is important to note that custom properties resolve any var()
+using-variables/prose-1 head
+  The value of a custom property can be substituted into the value of
+privacy/prose-1 reader
+  This specification defines a purely author-level mechanism for passing
+security/prose-1 reader
+  § 3.3 Safely Handling Overly-Long Variables calls out a long-standing
+w3c-conformance-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+w3c-conformance-classes/prose-2 head
+  style sheet
+w3c-conformance-classes/prose-3 head
+  A CSS style sheet.
+w3c-conformance-classes/prose-4 head
+  renderer
+w3c-conformance-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+w3c-conformance-classes/prose-6 head
+  authoring tool
+w3c-conformance-classes/prose-7 head
+  A UA that writes a style sheet.
+w3c-conformance-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+w3c-conformance-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+w3c-conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+w3c-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+w3c-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+w3c-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

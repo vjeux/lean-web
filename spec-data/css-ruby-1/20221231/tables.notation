@@ -1,0 +1,11 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-ruby-1-properties: what the text says of each in its table
+
+  table css-ruby-1-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "" => "display" => ~empty~ => "ruby | ruby-base | ruby-text | ruby-base-container | ruby-text-container" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-ruby-position" => "ruby-position" => "[ alternate || [ over | under ] ] | inter-character" => ~empty~ => "alternate" => "ruby annotation containers" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-ruby-merge" => "ruby-merge" => "separate | merge | auto" => ~empty~ => "separate" => "interlinear ruby annotation containers" => "yes" => "n/a" => "specified keyword" => "per grammar" => "by computed value type"
+    "propdef-ruby-align" => "ruby-align" => "start | center | space-between | space-around" => ~empty~ => "space-around" => "ruby bases, ruby annotations, ruby base containers, ruby annotation containers" => "yes" => "n/a" => "specified keyword" => "per grammar" => "by computed value type"
+    "propdef-ruby-overhang" => "ruby-overhang" => "auto | none" => ~empty~ => "auto" => "ruby annotation containers" => "yes" => "n/a" => "specified keyword" => "per grammar" => "by computed value type"

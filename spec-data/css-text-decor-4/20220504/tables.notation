@@ -1,0 +1,25 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-text-decor-4-properties: what the text says of each in its table
+
+  table css-text-decor-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-text-decoration-line" => "text-decoration-line" => "none | [ underline || overline || line-through || blink ] | spelling-error | grammar-error" => "none" => "all elements" => "no (but see prose, above)" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-decoration-style" => "text-decoration-style" => "solid | double | dotted | dashed | wavy" => "solid" => "all elements" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-text-decoration-color" => "text-decoration-color" => "<color>" => "currentcolor" => "all elements" => "no" => "n/a" => "computed color" => "per grammar" => "by computed value type"
+    "propdef-text-decoration-thickness" => "text-decoration-thickness" => "auto | from-font | <length> | <percentage>" => "auto" => "all elements" => "no" => "N/A" => "specified keyword or absolute length" => "per grammar" => "by computed value"
+    "propdef-text-decoration" => "text-decoration" => "<'text-decoration-line'> || <'text-decoration-thickness'> || <'text-decoration-style'> || <'text-decoration-color'>" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-text-underline-position" => "text-underline-position" => "auto | [ from-font | under ] || [ left | right ]" => "auto" => "all elements" => "yes" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-underline-offset" => "text-underline-offset" => "auto | <length> | <percentage>" => "auto" => "all elements" => "yes" => "N/A" => "specified keyword or absolute length" => "per grammar" => "by computed value"
+    "propdef-text-decoration-skip" => "text-decoration-skip" => "none | auto" => "See individual properties" => "all elements" => "yes" => "N/A" => "See individual properties" => "per grammar" => "discrete"
+    "propdef-text-decoration-skip-self" => "text-decoration-skip-self" => "none | objects" => "objects" => "all elements" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-decoration-skip-box" => "text-decoration-skip-box" => "none | all" => "none" => "all elements" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-decoration-skip-inset" => "text-decoration-skip-inset" => "none | auto" => "none" => "all elements" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-decoration-skip-spaces" => "text-decoration-skip-spaces" => "none | all | [ start || end ]" => "start end" => "all elements" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-decoration-skip-ink" => "text-decoration-skip-ink" => "auto | none | all" => "auto" => "all elements" => "yes" => "N/A" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-text-emphasis-style" => "text-emphasis-style" => "none | [ [ filled | open ] || [ dot | circle | double-circle | triangle | sesame ] ] | <string>" => "none" => "text" => "yes" => "n/a" => "the keyword none, a pair of keywords representing the shape and fill, or a string" => "per grammar" => "discrete"
+    "propdef-text-emphasis-color" => "text-emphasis-color" => "<color>" => "currentcolor" => "text" => "yes" => "n/a" => "computed color" => "per grammar" => "by computed value type"
+    "propdef-text-emphasis" => "text-emphasis" => "<'text-emphasis-style'> || <'text-emphasis-color'>" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-text-emphasis-position" => "text-emphasis-position" => "[ over | under ] && [ right | left ]?" => "over right" => "text" => "yes" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-emphasis-skip" => "text-emphasis-skip" => "spaces || punctuation || symbols || narrow" => "spaces punctuation" => "text" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-shadow" => "text-shadow" => "none | <shadow>#" => "none" => "text" => "yes" => "n/a" => "either the keyword none or a list, each item consisting of four absolute lengths plus a computed color and optionally also an inset keyword" => "per grammar" => "as shadow list"

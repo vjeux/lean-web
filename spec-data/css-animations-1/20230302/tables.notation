@@ -1,0 +1,15 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-animations-1-properties: what the text says of each in its table
+
+  table css-animations-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-animation-name" => "animation-name" => "[ none | <keyframes-name> ]#" => "none" => "all elements" => "no" => "N/A" => "list, each item either a case-sensitive css identifier or the keyword none" => "per grammar" => "not animatable"
+    "propdef-animation-duration" => "animation-duration" => "<time [0s,∞]>#" => "0s" => "all elements" => "no" => "N/A" => "list, each item a duration" => "per grammar" => "not animatable"
+    "propdef-animation-timing-function" => "animation-timing-function" => "<easing-function>#" => "ease" => "all elements" => "no" => "N/A" => "list, each item a computed <easing-function>" => "per grammar" => "not animatable"
+    "propdef-animation-iteration-count" => "animation-iteration-count" => "<single-animation-iteration-count>#" => "1" => "all elements" => "no" => "N/A" => "list, each item either a number or the keyword infinite" => "per grammar" => "not animatable"
+    "propdef-animation-direction" => "animation-direction" => "<single-animation-direction>#" => "normal" => "all elements" => "no" => "N/A" => "list, each item a keyword as specified" => "per grammar" => "not animatable"
+    "propdef-animation-play-state" => "animation-play-state" => "<single-animation-play-state>#" => "running" => "all elements" => "no" => "N/A" => "list, each item a keyword as specified" => "per grammar" => "not animatable"
+    "propdef-animation-delay" => "animation-delay" => "<time>#" => "0s" => "all elements" => "no" => "N/A" => "list, each item a duration" => "per grammar" => "not animatable"
+    "propdef-animation-fill-mode" => "animation-fill-mode" => "<single-animation-fill-mode>#" => "none" => "all elements" => "no" => "N/A" => "list, each item a keyword as specified" => "per grammar" => "not animatable"
+    "propdef-animation" => "animation" => "<single-animation>#" => "see individual properties" => "all elements" => "no" => "N/A" => "see individual properties" => "per grammar" => "not animatable"

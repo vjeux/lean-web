@@ -1,0 +1,24 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+sec-largest-contentful-paint/prose-1 head
+  Largest Contentful Paint involves the following new interface:
+sec-largest-contentful-paint-interface/prose-1 head
+  Each `LargestContentfulPaint` object has these associated concepts:
+sec-largest-contentful-paint-interface/requirement-9 head
+  The `element` attribute's getter must perform the following steps:
+sec-largest-contentful-paint-interface/prose-2 head
+  This specification also extends `Document` by adding to it:
+sec-modifications-DOM/prose-1 reader
+  This section will be removed once the specification has been modified.
+sec-modifications-DOM/prose-2 head
+  We modify the event dispatch algorithm as follows.
+sec-modifications-DOM/prose-3 head
+  Right after step 1, we add the following step:
+sec-security/prose-1 reader
+  This API relies on for its underlying primitives—including
+sec-security/requirement-1 reader
+  Unlike the similar API (see Element Timing API § 4 Security & privacy
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  Requirements phrased in the imperative as part of algorithms (such as
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  Conformance requirements phrased as algorithms or specific steps can be

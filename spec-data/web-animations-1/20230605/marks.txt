@@ -1,0 +1,192 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+spec-conventions/prose-1 reader
+  This specification begins by describing abstract concepts such as
+spec-conventions/prose-2 reader
+  Further documentation conventions that are not specific to this
+timing-model/prose-1 reader
+  This section describes and defines the behavior of the Web Animations
+time-value-section/prose-1 reader
+  Timing is based on a hierarchy of time relationships between timing
+timeline reader
+  A timeline provides a source of time values for the purpose of
+the-current-time-of-an-animation/prose-1 head
+  The current time is calculated from the first matching condition from
+setting-the-current-time-of-an-animation/prose-1 reader
+  The current time of an animation can be set to a new value to seek the
+pausing-an-animation-section/prose-1 reader
+  Whenever an animation has an unresolved start time, its current time will
+pausing-an-animation-section/requirement-1 reader
+  As with playing an animation, pausing may not happen instantaneously (see
+updating-the-finished-state/prose-1 reader
+  For an animation with a positive playback rate, the current time
+updating-the-finished-state/prose-2 reader
+  For an animation with a negative playback rate, the current time
+updating-the-finished-state/prose-5 reader
+  Whilst during normal playback the current time of an animation is limited
+canceling-an-animation-section/prose-1 reader
+  An animation can be canceled which causes the current time to become
+speed-control/prose-2 reader
+  Setting an animation's playback rate to zero effectively pauses the
+seamlessly-updating-the-playback-rate-of-an-animation/requirement-1 reader
+  For an in-flight animation that is running on another process or thread,
+animation-play-state head
+  An animation may be described as being in one of the following play
+play-states/prose-9 head
+  The play state of animation, _animation_, at a given moment is the state
+animation-events reader
+  Animation events include the animation playback events defined in this
+sorting-animation-events/prose-1 head
+  The following definitions are provided to assist with sorting queued
+animation-playback-events-section/prose-1 reader
+  Animation playback events are a property of the timing model. As a result
+animation-effect reader
+  An animation effect is an abstract term referring to an item in the
+types-of-animation-effects/prose-1 reader
+  This specification defines a single type of animation effect: keyframe
+types-of-animation-effects/prose-2 head
+  All types of animation effects define a number of common properties which
+the-active-interval/prose-6 reader
+  The length of the active interval is called the active duration, the
+animation-effect-phases-and-states/prose-18 head
+  Determining the phase of an animation effect requires the following
+relevant-animations-section/requirement-1 head
+  We may define an animation as being relevant based on the animation
+fill-behavior/prose-1 head
+  The possible fill modes are:
+fill-behavior/prose-6 reader
+  The normative definition of these modes is incorporated in the
+fill-behavior/prose-7 out it asks something of authors, and nothing of who reads what they make
+  Authors are discouraged from using fill modes to produce animations whose
+fill-behavior/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Where possible, authors should prefer to set the final state of the
+fill-behavior/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Alternatively, the author may set the specified style at the start of the
+fill-behavior/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Complex effects involving layering many animations on top of one another
+iteration-intervals/prose-1 reader
+  Unlike the active interval, an animation effect can have multiple
+controlling-iteration/prose-1 reader
+  The behavior of these parameters is defined in the calculations in § 4.8
+calculating-the-active-duration/prose-1 head
+  The active duration is calculated as follows:
+calculating-the-active-time/prose-2 head
+  The result depends on the first matching condition from the following,
+calculating-the-active-time/prose-10 head
+  The result depends on the first matching condition from the following,
+direction-control/prose-5 reader
+  The semantics of these values are incorporated into the calculation of
+time-transformations/prose-1 reader
+  It is often desirable to control the rate at which an animation effect
+animating-properties/prose-8 reader
+  The animation type of properties that do not yet include an Animation
+keyframe-effects/prose-1 reader
+  Note that not all effect targets specified in this manner (such
+keyframes-section/prose-1 reader
+  The behavior when keyframes overlap or have unsupported values is defined
+animation-class reader
+  This specification provides a common animation model intended to be used
+animation-classes/requirement-1 out it says how standards are to be written
+  Further specifications may define specialized behavior for composite
+effect-composition/prose-1 head
+  This specification defines three composite operations as follows:
+the-animationtimeline-interface/prose-1 reader
+  Timelines are represented in the Web Animations API by the
+the-documenttimeline-interface/prose-1 reader
+  Document timelines, including the default document timeline, are
+the-documenttimeline-interface/requirement-1 reader
+  Configuration parameters for the newly-created timeline. This
+the-animation-interface/prose-1 reader
+  Animations are represented in the Web Animations API by the `Animation`
+the-animation-interface/prose-2 head
+  `Animation (effect, timeline)`
+the-animation-interface/requirement-1 reader
+  An optional value which, if not null, specifies the associated effect to
+the-animation-interface/requirement-2 reader
+  An optional value which, if present, specifies the timeline with which to
+the-animationeffect-interface/prose-1 reader
+  Animation effects are represented in the Web Animations API by the
+the-animationeffect-interface/prose-3 reader
+  For the correspondence between the members of the returned `EffectTiming`
+the-animationeffect-interface/requirement-1 head
+  Although some of the attributes of the object returned by `getTiming()`
+the-animationeffect-interface/prose-7 reader
+  In addition to possible differences in the values returned, compared to
+the-effecttiming-dictionaries/prose-1 reader
+  The `EffectTiming` dictionary represents the timing properties of an
+the-effecttiming-dictionaries/prose-2 reader
+  The `OptionalEffectTiming` dictionary is a variant of the `EffectTiming`
+the-effecttiming-dictionaries/prose-6 head
+  When performing timing calculations the special string value `auto` is
+the-effecttiming-dictionaries/prose-11 out it asks something of authors, and nothing of who reads what they make
+  As described in § 4.6 Fill behavior, authors are discouraged from using
+the-effecttiming-dictionaries/prose-13 reader
+  For example, a value of 0.5 indicates that the animation effect begins
+the-effecttiming-dictionaries/requirement-1 reader
+  This may be set to `+Infinity` to cause the animation effect to repeat
+the-effecttiming-dictionaries/prose-16 reader
+  This is a forwards-compatibility measure since a future level of this
+the-computedeffecttiming-dictionary/prose-1 reader
+  Timing properties calculated by the timing model are exposed using
+the-keyframeeffect-interface/prose-1 reader
+  Keyframe effects are represented by the `KeyframeEffect` interface.
+the-keyframeeffect-interface/prose-2 head
+  ` KeyframeEffect (target, keyframes, options)`
+the-keyframeeffect-interface/requirement-1 reader
+  The target element. This may be `null` for animations that do not target
+the-keyframeeffect-interface/prose-5 reader
+  Examples of the usage of this constructor are given in § 6.6.1 Creating
+the-keyframeeffect-interface/prose-9 head
+  On setting, sets the target pseudo-selector of the animation effect to
+dom-keyframeeffect-getkeyframes reader
+  ` sequence<object> getKeyframes()`
+dom-keyframeeffect-setkeyframes reader
+  ` void setKeyframes(object? keyframes)`
+the-keyframeeffect-interface/prose-28 reader
+  A series of keyframes whose format and processing is defined by § 6.6.3
+processing-a-keyframes-argument/prose-24 head
+  First we define two supporting definitions.
+processing-a-keyframes-argument/prose-25 head
+  The procedure to process a keyframe-like object, takes two arguments:
+the-keyframeeffectoptions-dictionary/requirement-1 reader
+  Additional parameters may be passed to the `KeyframeEffect(target,
+the-keyframeeffectoptions-dictionary/requirement-2 reader
+  The pseudo-element selector (which must be valid or `null`) used to
+compositeoperation reader
+  The possible values of an keyframe effect's composition behavior are
+the-animatable-interface-mixin/requirement-1 reader
+  Objects that may be the target of an `KeyframeEffect` object implement
+the-animatable-interface-mixin/prose-10 reader
+  Parameters governing the set of animations returned by `getAnimations()`.
+the-animatable-interface-mixin/requirement-2 reader
+  An optional value which, if present, specifies the timeline with which to
+the-animatable-interface-mixin/requirement-3 reader
+  If true, indicates that animations associated with an animation effect
+extensions-to-the-document-interface/prose-1 head
+  The following extensions are made to the `Document` interface defined in.
+extensions-to-the-documentorshadowroot-interface-mixin/prose-1 head
+  The following extensions are made to the `DocumentOrShadowRoot` interface
+extensions-to-the-element-interface/requirement-1 head
+  Since DOM Elements may be the target of an animation, the `Element`
+extensions-to-the-element-interface/prose-1 reader
+  This allows the following kind of usage.
+the-animationplaybackevent-interface/prose-1 reader
+  Animation playback events are represented using the
+the-animationplaybackevent-interface/prose-5 reader
+  See the description of the `currentTime` attribute.
+the-animationplaybackevent-interface/prose-6 reader
+  See the description of the `timelineTime` attribute.
+integration-with-media-fragments/prose-1 reader
+  The Media Fragments specification defines a means for addressing a
+interaction-with-page-display/prose-1 reader
+  HTML permits user agents to store user-agent defined state along with a
+conformance-criteria/prose-1 reader
+  This specification defines an abstract model for animation and, as such,
+conformance-criteria/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  User agents that do not support scripting, however, may implement
+conforming-scripted-web-animations-user-agent out it says how standards are to be written
+  A conforming scripted Web Animations user agent is a user agent that
+animating-font-weight/prose-1 head
+  font-weight property values prior to level 4 are combined as follows:
+combining-shadow-lists head
+  Animation the box-shadow or text-shadow property follows the procedures

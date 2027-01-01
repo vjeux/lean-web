@@ -1,0 +1,18 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+box-model/prose-3 reader
+  The margin, border, and padding can be broken down into top, right,
+typedef-box head
+  The following <box> CSS keywords are defined for use in properties (such
+keywords/prose-7 head
+  For convenience, the following value types are defined to represents
+margin-trim/prose-1 reader
+  Oftentimes, margins are desired between siblings, but not at the
+margin-trim-block/prose-1 head
+  For block containers specifically, margin-trim discards:
+margin-trim-flex/prose-1 head
+  For flex containers specifically, margin-trim discards
+priv/prose-1 reader
+  No privacy considerations have been reported on this module.
+sec/prose-1 reader
+  No security considerations have been reported on this module.

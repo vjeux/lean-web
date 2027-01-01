@@ -1,0 +1,182 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  The value definition field of each CSS property can contain keywords,
+placement/prose-1 reader
+  This module replaces and extends the data type definitions in sections
+css-value-definition-syntax reader
+  The value definition syntax described here is used to define the set of
+component-types/prose-1 head
+  Component value types are designated in several ways:
+component-combinators/prose-1 head
+  Component values can be arranged into property values as follows:
+combinator-multiplier-patterns/requirement-1 reader
+  There are a small set of common ways to combine multiple independent
+combinator-multiplier-patterns/prose-1 reader
+  All of these can be easily expressed using simple patterns of combinators
+combinator-multiplier-patterns/prose-2 reader
+  Note that all of the *"any order"* possibilities are expressed using
+value-examples/prose-1 reader
+  Below are some examples of properties with their corresponding value
+css-grammar-production-block out it says how standards are to be written
+  The precise grammar of non-terminals, like <position> or <calc()>, is
+combining-values/prose-5 reader
+  These operations are only defined on computed values. (As a result, it is
+dashed-idents/prose-1 reader
+  Some contexts accept both author-defined identifiers and CSS-defined
+dashed-idents/prose-2 reader
+  While there are many legacy cases in CSS that mix these two values spaces
+dashed-idents/prose-3 reader
+  <dashed-ident>s are reserved solely for use as author-defined names. CSS
+urls/prose-1 head
+  The syntax of <url> is:
+local-urls/prose-1 reader
+  To enable element ID references to work in CSS regardless of base URL
+local-urls/prose-2 head
+  When matching a <url> with the local url flag set:
+url-modifiers/requirement-1 out it says how standards are to be written
+  This specification does not define any <url-modifier>s, but other specs
+numeric-data-types reader
+  The numeric data types include <integer>, <number>, <percentage>, and
+numeric-ranges/requirement-2 out it says how standards are to be written
+  Values of −∞ or ∞ must be written without units, even if the value
+dimensions/prose-2 reader
+  CSS uses <dimension>s to specify distances (<length>), durations
+mixed-percentages/requirement-1 head
+  In cases where a <percentage> can represent the same quantity as a
+relative-length reader
+  Relative length units specify a length relative to another length. Style
+relative-lengths/prose-1 head
+  The relative units are:
+viewport-variants/prose-1 head
+  There are four variants of the viewport-percentage length units,
+viewport-relative-units/prose-1 head
+  The viewport-percentage length units are:
+anchor-unit head
+  For a CSS device, these dimensions are anchored either
+reference-pixel reader
+  The reference pixel is the visual angle of one pixel on a device with a
+absolute-lengths/prose-4 reader
+  The image below illustrates the effect of viewing distance on the size of
+absolute-lengths/prose-5 reader
+  This second image illustrates the effect of a device's resolution on the
+device-pixel reader
+  A device pixel is the smallest unit of area on the device output capable
+angle-value head
+  Angle values are <dimension>s denoted by <angle>. The angle unit
+angles/prose-5 reader
+  For example, a right angle is 90deg or 100grad or 0.25turn or
+time-value head
+  Time values are dimensions denoted by <time>. The time unit identifiers
+frequency-value head
+  Frequency values are dimensions denoted by <frequency>. The frequency
+frequency/prose-3 reader
+  For example, when representing sound pitches, 200Hz (or 200hz) is a bass
+resolution-value head
+  Resolution units are dimensions denoted by <resolution>. The resolution
+defined-elsewhere/prose-1 reader
+  Some data types are defined in their own modules. This example talks
+functional-notations/prose-1 reader
+  The math functions are defined below. Other functional notations are
+math-function reader
+  The math functions (calc(), clamp(), sin(), and others defined in this
+math/prose-1 head
+  A math function represents a numeric value, one of:
+comp-func/prose-1 reader
+  The comparison functions of min(), max(), and clamp() compare multiple
+round-func/requirement-3 reader
+  When should I choose mod() vs rem()?
+round-func/requirement-4 reader
+  Typically, users of this operation are in control of the step value (B),
+round-func/prose-8 reader
+  For example, if an author wants to know whether a length is an even or
+round-func/prose-9 reader
+  The opposite situation does sometimes occur, however, and so rem() is
+round-infinities/prose-3 head
+  If A is finite but B is infinite, the result depends on the
+trig-funcs/prose-1 reader
+  The trigonometric functions—​sin(), cos(), tan(), asin(), acos(),
+trig-infinities/prose-7 head
+  In atan2(Y, X), the following table gives the results for all unusual
+exponent-funcs/prose-1 reader
+  The exponential functions—​pow(), sqrt(), hypot(), log(), and
+exponent-infinities/prose-1 head
+  If A or B are infinite or 0, the following tables give the results:
+exponent-infinities/prose-6 reader
+  (See § 10.9 Type Checking for details on how math functions handle NaN
+sign-funcs/prose-1 reader
+  The sign-related functions—​abs() and sign()—​compute various
+calc-keywords/prose-1 reader
+  Keywords in calculations provide access to values that are difficult or
+calc-constants/requirement-1 reader
+  While the trigonometric and exponential functions handle many complex
+calc-constants/prose-1 reader
+  Rather than require authors to manually type out several digits of these
+calc-error-constants/prose-1 reader
+  When a calculation or a subtree of a calculation becomes infinite or NaN,
+calc-variables/prose-1 reader
+  Other specifications can define additional keywords which are usable in
+calc-variables/requirement-1 out it says how standards are to be written
+  Each specifications defining such keywords must define for each keyword:
+calc-variables/prose-2 reader
+  its value
+calc-variables/prose-3 reader
+  its type (<number>, <length>, etc)
+calc-variables/prose-4 reader
+  when it resolves (parse time, computed-value time, or used-value time)
+calc-syntax/prose-1 head
+  The syntax of a math function is:
+calc-syntax/prose-2 reader
+  In some contexts, additional <calc-keyword> values can be defined to be
+calc-syntax/prose-3 reader
+  Several of the math functions above have additional constraints on what
+calc-type-checking/prose-8 head
+  Math functions themselves have types, according to their contained
+calc-ieee/prose-2 head
+  Signed zeroes are produced in the following ways:
+calc-ieee/prose-6 reader
+  (In other words, multiplying or dividing with 0⁻ follows standard sign
+calc-serialize/prose-3 reader
+  See for further information on serialization.
+linked-properties/prose-1 reader
+  Some list-valued properties have coordinated effects: each item in their
+linked-properties/prose-2 reader
+  A typical example is the list-valued background-* properties, which can
+about-invalid/prose-1 reader
+  This sections defines and registers the `about:invalid` URL, in
+about-invalid/prose-2 reader
+  The official record of this registration can be found at
+security/prose-1 reader
+  This specification presents no new security considerations.
+security/prose-2 reader
+  This specification defines the url() and src() functions (<url>), which
+privacy/prose-1 reader
+  This specification defines units that expose the user's screen size (the
+privacy/prose-2 reader
+  This specification defines the url() and src() functions (<url>), which
+w3c-conformance-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+w3c-conformance-classes/prose-2 head
+  style sheet
+w3c-conformance-classes/prose-3 head
+  A CSS style sheet.
+w3c-conformance-classes/prose-4 head
+  renderer
+w3c-conformance-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+w3c-conformance-classes/prose-6 head
+  authoring tool
+w3c-conformance-classes/prose-7 head
+  A UA that writes a style sheet.
+w3c-conformance-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+w3c-conformance-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+w3c-conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+w3c-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+w3c-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+w3c-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

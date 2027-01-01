@@ -1,0 +1,46 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+terms/prose-1 reader
+  Some key terminology related to coordinate axises and dimensions is
+terms/prose-2 reader
+  A one- or two-dimensional measurement: a block size and/or inline size;
+auto-box-sizes/prose-1 reader
+  There are four types of automatically-determined sizes in CSS (sizes
+auto-box-sizes/requirement-1 reader
+  A max-content size or min-content size, i.e. a size arising primarily
+sizing-property reader
+  This section defines the sizing properties, which specify the preferred,
+sizing-properties/prose-1 reader
+  The flow-relative variants (inline-size, block-size, etc.) are mapped
+sizing-values/prose-1 head
+  The following values are used in the sizing properties. Values other than
+box-sizing/prose-2 head
+  Values have the following meanings:
+box-sizing/prose-7 reader
+  In legacy CSS specifications, the terms width, height, minimum (min)
+box-sizing/prose-8 reader
+  Refer to CSS User Interface 3 § 3.1 Changing the Box Model: the
+box-sizing/requirement-1 out it says how standards are to be written
+  To avoid ambiguities, specification authors should avoid ambiguous uses
+extrinsic-sizing reader
+  Extrinsic sizing determines sizes based on the context of an element,
+percentage-sizing/prose-1 reader
+  Percentages specify sizing of a box with respect to the box's containing
+percentage-sizing/prose-2 reader
+  See § 5.2.1 Intrinsic Contributions of Percentage-Sized Boxes for
+intrinsic-sizing reader
+  Intrinsic sizing determines sizes based on the contents of an element,
+intrinsic-sizes/prose-3 reader
+  The min-content size and max-content size are collectively referred to as
+intrinsic-sizes/prose-4 reader
+  This specification does not define how to determine the sizes of floats.
+intrinsic-sizes/prose-7 head
+  For the max-content size:
+intrinsic-sizes/prose-12 head
+  For both the min-content size and max-content size:
+cyclic-percentage-contribution/prose-1 head
+  Then, unless otherwise specified, when calculating the used sizes and
+privacy/prose-1 reader
+  In order to support automatic layout, CSS sizes boxes to fit their
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

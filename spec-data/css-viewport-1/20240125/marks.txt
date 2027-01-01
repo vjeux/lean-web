@@ -1,0 +1,28 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+the-viewport/prose-1 reader
+  In CSS 2.1 a viewport is a feature of a user agent for continuous media
+the-viewport/prose-2 reader
+  This specification introduces a way of overriding the size of the
+meta-properties/prose-1 head
+  The recognized properties in the viewport `<meta>` element are:
+meta-properties/prose-2 head
+  `width`
+meta-properties/prose-3 head
+  `height`
+meta-properties/prose-4 head
+  `initial-scale`
+meta-properties/prose-5 head
+  `minimum-scale`
+meta-properties/prose-6 head
+  `maximum-scale`
+meta-properties/prose-7 head
+  `user-scalable`
+meta-properties/prose-8 head
+  `interactive-widget`
+parsing-algorithm/prose-2 head
+  The whitespace class contains the following characters (ascii):
+interactive-widget-section/prose-2 head
+  The following is a list of valid values for interactive-widget and the
+interaction-with-virtualkeyboard-overlayscontent/prose-1 reader
+  provides an imperative API to apply the overlays-content behavior via the

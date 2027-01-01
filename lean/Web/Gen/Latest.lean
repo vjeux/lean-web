@@ -6,16 +6,125 @@ import Web.Gen.Html.R202607.Program
 import Web.Gen.Fetch.R202612.Program
 import Web.Gen.Url.R202608.Program
 import Web.Gen.Encoding.R202612.Program
+import Web.Gen.CssSyntax3.R20261001.Program
+import Web.Gen.CssValues4.R20240312.Program
+import Web.Gen.Selectors4.R20260122.Program
+import Web.Gen.Cssom1.R20210826.Program
+import Web.Gen.CssomView1.R20250916.Program
+import Web.Gen.CssCascade5.R20220113.Program
 import Web.Gen.Geometry.R20251204.Program
+import Web.Gen.Accname12.R20261216.Program
+import Web.Gen.AnimationTriggers1.R20261020.Program
 import Web.Gen.Av1Isobmff.R20231211.Program
 import Web.Gen.Avif.R120.Program
 import Web.Gen.Compositing.R20240321.Program
+import Web.Gen.CoreAam12.R20261216.Program
+import Web.Gen.CssAlign3.R20261008.Program
+import Web.Gen.CssAnchorPosition1.R20260327.Program
+import Web.Gen.CssAnchorPosition2.R20251021.Program
+import Web.Gen.CssAnimations1.R20230302.Program
+import Web.Gen.CssAnimations2.R20230602.Program
+import Web.Gen.CssBackgrounds.R20240311.Program
+import Web.Gen.CssBackgrounds4.R20251125.Program
+import Web.Gen.CssBorders.R20251216.Program
+import Web.Gen.CssBox4.R20240804.Program
+import Web.Gen.CssBreak4.R20181218.Program
+import Web.Gen.CssCascade6.R20240906.Program
 import Web.Gen.CssColor.R20261217.Program
+import Web.Gen.CssColorAdjust1.R20251216.Program
+import Web.Gen.CssConditional3.R20240815.Program
+import Web.Gen.CssConditional4.R20250904.Program
+import Web.Gen.CssConditional5.R20251030.Program
+import Web.Gen.CssContain2.R20220917.Program
+import Web.Gen.CssContain3.R20220818.Program
+import Web.Gen.CssContent3.R20251204.Program
+import Web.Gen.CssCounterStyles3.R20210727.Program
+import Web.Gen.CssDisplay4.R20261203.Program
+import Web.Gen.CssEasing2.R20240829.Program
+import Web.Gen.CssEnv1.R20250923.Program
+import Web.Gen.CssFlexbox1.R20251014.Program
+import Web.Gen.CssFontLoading3.R20230406.Program
+import Web.Gen.CssFonts4.R20261203.Program
+import Web.Gen.CssFonts5.R20261217.Program
+import Web.Gen.CssForms1.R20250325.Program
+import Web.Gen.CssGaps1.R20260624.Program
+import Web.Gen.CssGrid2.R20250326.Program
+import Web.Gen.CssGrid3.R20260121.Program
+import Web.Gen.CssHighlightApi1.R20211215.Program
+import Web.Gen.CssImages.R20231218.Program
+import Web.Gen.CssImages4.R20250930.Program
+import Web.Gen.CssInline3.R20241218.Program
+import Web.Gen.CssLinkParams1.R20260714.Program
+import Web.Gen.CssLists3.R20201117.Program
+import Web.Gen.CssLogical1.R20251204.Program
 import Web.Gen.CssMasking.R20210805.Program
+import Web.Gen.CssMixins1.R20250515.Program
+import Web.Gen.CssMulticol2.R20241219.Program
+import Web.Gen.CssNamespaces3.R20140320.Program
+import Web.Gen.CssNesting1.R20260122.Program
+import Web.Gen.CssOverflow3.R20251007.Program
+import Web.Gen.CssOverflow4.R20230321.Program
+import Web.Gen.CssOverflow5.R20241217.Program
+import Web.Gen.CssOverscroll1.R20190606.Program
+import Web.Gen.CssPage3.R20230914.Program
+import Web.Gen.CssPaintApi1.R20211216.Program
+import Web.Gen.CssPosition3.R20251007.Program
+import Web.Gen.CssPosition4.R20251007.Program
+import Web.Gen.CssPropertiesValuesApi1.R20240326.Program
+import Web.Gen.CssPseudo4.R20250627.Program
+import Web.Gen.CssRoundDisplay1.R20161222.Program
+import Web.Gen.CssRuby1.R20221231.Program
+import Web.Gen.CssScrollAnchoring1.R20201111.Program
+import Web.Gen.CssScrollSnap1.R20210311.Program
+import Web.Gen.CssScrollSnap2.R20240723.Program
+import Web.Gen.CssScrollbars1.R20211209.Program
+import Web.Gen.CssShapes.R20250612.Program
+import Web.Gen.CssSizing3.R20260904.Program
+import Web.Gen.CssSizing4.R20260904.Program
+import Web.Gen.CssSpeech1.R20230214.Program
+import Web.Gen.CssStyleAttr.R20131107.Program
+import Web.Gen.CssTables3.R20251216.Program
+import Web.Gen.CssText4.R20260814.Program
+import Web.Gen.CssTextDecor4.R20220504.Program
+import Web.Gen.CssTransforms.R20190214.Program
+import Web.Gen.CssTransforms2.R20211109.Program
+import Web.Gen.CssTransitions1.R20260108.Program
+import Web.Gen.CssTransitions2.R20260204.Program
+import Web.Gen.CssTypedOm1.R20240321.Program
+import Web.Gen.CssUi4.R20260120.Program
+import Web.Gen.CssValues5.R20241111.Program
+import Web.Gen.CssVariables1.R20220616.Program
+import Web.Gen.CssViewTransitions1.R20240328.Program
+import Web.Gen.CssViewTransitions2.R20241113.Program
+import Web.Gen.CssViewport1.R20240125.Program
+import Web.Gen.CssWillChange1.R20220505.Program
+import Web.Gen.CssWritingModes4.R20190730.Program
+import Web.Gen.Css2.R20110607.Program
+import Web.Gen.DpubAam11.R20250612.Program
+import Web.Gen.DpubAria11.R20250612.Program
+import Web.Gen.ElementTiming.R20261217.Program
+import Web.Gen.EventTiming.R20261225.Program
+import Web.Gen.FillStroke3.R20170413.Program
 import Web.Gen.FilterEffects.R20181218.Program
 import Web.Gen.FilterEffects2.R20261124.Program
+import Web.Gen.GraphicsAam10.R20181002.Program
+import Web.Gen.GraphicsAria10.R20181002.Program
+import Web.Gen.HtmlAam10.R20261216.Program
 import Web.Gen.Ift.R20261013.Program
+import Web.Gen.IntersectionObserver.R20231018.Program
+import Web.Gen.LargestContentfulPaint.R20261225.Program
+import Web.Gen.LongAnimationFrames.R20260428.Program
+import Web.Gen.Longtasks.R20261020.Program
+import Web.Gen.MathmlAam.R20261216.Program
+import Web.Gen.MathmlCore.R20250624.Program
+import Web.Gen.Mediaqueries5.R20260219.Program
+import Web.Gen.Motion1.R20241105.Program
+import Web.Gen.PaintTiming.R20261225.Program
+import Web.Gen.ResizeObserver1.R20200211.Program
+import Web.Gen.ScrollAnimations1.R20230606.Program
+import Web.Gen.Selectors5.R20260217.Program
 import Web.Gen.SmilAnimation.R20010904.Program
+import Web.Gen.SvgAam10.R20261216.Program
 import Web.Gen.SvgAnimations.R20261214.Program
 import Web.Gen.SvgPaths.R20150709.Program
 import Web.Gen.Svg11.R20110816.Program
@@ -24,8 +133,12 @@ import Web.Gen.Uts10.R1800.Program
 import Web.Gen.Uts18.R25.Program
 import Web.Gen.Uts35.R49.Program
 import Web.Gen.Uts46.R1800.Program
+import Web.Gen.WaiAria12.R20230606.Program
+import Web.Gen.WaiAria13.R20260604.Program
 import Web.Gen.WasmJsApi.R20261211.Program
 import Web.Gen.WasmWebApi.R20261211.Program
+import Web.Gen.WebAnimations1.R20230605.Program
+import Web.Gen.WebAnimations2.R20251120.Program
 import Web.Gen.Webgpu.R20261116.Program
 import Web.Gen.Woff.R20121213.Program
 import Web.Gen.Woff2.R20240808.Program
@@ -62,16 +175,125 @@ def programs : List Program :=
     Web.Gen.Fetch.R202612.program,
     Web.Gen.Url.R202608.program,
     Web.Gen.Encoding.R202612.program,
+    Web.Gen.CssSyntax3.R20261001.program,
+    Web.Gen.CssValues4.R20240312.program,
+    Web.Gen.Selectors4.R20260122.program,
+    Web.Gen.Cssom1.R20210826.program,
+    Web.Gen.CssomView1.R20250916.program,
+    Web.Gen.CssCascade5.R20220113.program,
     Web.Gen.Geometry.R20251204.program,
+    Web.Gen.Accname12.R20261216.program,
+    Web.Gen.AnimationTriggers1.R20261020.program,
     Web.Gen.Av1Isobmff.R20231211.program,
     Web.Gen.Avif.R120.program,
     Web.Gen.Compositing.R20240321.program,
+    Web.Gen.CoreAam12.R20261216.program,
+    Web.Gen.CssAlign3.R20261008.program,
+    Web.Gen.CssAnchorPosition1.R20260327.program,
+    Web.Gen.CssAnchorPosition2.R20251021.program,
+    Web.Gen.CssAnimations1.R20230302.program,
+    Web.Gen.CssAnimations2.R20230602.program,
+    Web.Gen.CssBackgrounds.R20240311.program,
+    Web.Gen.CssBackgrounds4.R20251125.program,
+    Web.Gen.CssBorders.R20251216.program,
+    Web.Gen.CssBox4.R20240804.program,
+    Web.Gen.CssBreak4.R20181218.program,
+    Web.Gen.CssCascade6.R20240906.program,
     Web.Gen.CssColor.R20261217.program,
+    Web.Gen.CssColorAdjust1.R20251216.program,
+    Web.Gen.CssConditional3.R20240815.program,
+    Web.Gen.CssConditional4.R20250904.program,
+    Web.Gen.CssConditional5.R20251030.program,
+    Web.Gen.CssContain2.R20220917.program,
+    Web.Gen.CssContain3.R20220818.program,
+    Web.Gen.CssContent3.R20251204.program,
+    Web.Gen.CssCounterStyles3.R20210727.program,
+    Web.Gen.CssDisplay4.R20261203.program,
+    Web.Gen.CssEasing2.R20240829.program,
+    Web.Gen.CssEnv1.R20250923.program,
+    Web.Gen.CssFlexbox1.R20251014.program,
+    Web.Gen.CssFontLoading3.R20230406.program,
+    Web.Gen.CssFonts4.R20261203.program,
+    Web.Gen.CssFonts5.R20261217.program,
+    Web.Gen.CssForms1.R20250325.program,
+    Web.Gen.CssGaps1.R20260624.program,
+    Web.Gen.CssGrid2.R20250326.program,
+    Web.Gen.CssGrid3.R20260121.program,
+    Web.Gen.CssHighlightApi1.R20211215.program,
+    Web.Gen.CssImages.R20231218.program,
+    Web.Gen.CssImages4.R20250930.program,
+    Web.Gen.CssInline3.R20241218.program,
+    Web.Gen.CssLinkParams1.R20260714.program,
+    Web.Gen.CssLists3.R20201117.program,
+    Web.Gen.CssLogical1.R20251204.program,
     Web.Gen.CssMasking.R20210805.program,
+    Web.Gen.CssMixins1.R20250515.program,
+    Web.Gen.CssMulticol2.R20241219.program,
+    Web.Gen.CssNamespaces3.R20140320.program,
+    Web.Gen.CssNesting1.R20260122.program,
+    Web.Gen.CssOverflow3.R20251007.program,
+    Web.Gen.CssOverflow4.R20230321.program,
+    Web.Gen.CssOverflow5.R20241217.program,
+    Web.Gen.CssOverscroll1.R20190606.program,
+    Web.Gen.CssPage3.R20230914.program,
+    Web.Gen.CssPaintApi1.R20211216.program,
+    Web.Gen.CssPosition3.R20251007.program,
+    Web.Gen.CssPosition4.R20251007.program,
+    Web.Gen.CssPropertiesValuesApi1.R20240326.program,
+    Web.Gen.CssPseudo4.R20250627.program,
+    Web.Gen.CssRoundDisplay1.R20161222.program,
+    Web.Gen.CssRuby1.R20221231.program,
+    Web.Gen.CssScrollAnchoring1.R20201111.program,
+    Web.Gen.CssScrollSnap1.R20210311.program,
+    Web.Gen.CssScrollSnap2.R20240723.program,
+    Web.Gen.CssScrollbars1.R20211209.program,
+    Web.Gen.CssShapes.R20250612.program,
+    Web.Gen.CssSizing3.R20260904.program,
+    Web.Gen.CssSizing4.R20260904.program,
+    Web.Gen.CssSpeech1.R20230214.program,
+    Web.Gen.CssStyleAttr.R20131107.program,
+    Web.Gen.CssTables3.R20251216.program,
+    Web.Gen.CssText4.R20260814.program,
+    Web.Gen.CssTextDecor4.R20220504.program,
+    Web.Gen.CssTransforms.R20190214.program,
+    Web.Gen.CssTransforms2.R20211109.program,
+    Web.Gen.CssTransitions1.R20260108.program,
+    Web.Gen.CssTransitions2.R20260204.program,
+    Web.Gen.CssTypedOm1.R20240321.program,
+    Web.Gen.CssUi4.R20260120.program,
+    Web.Gen.CssValues5.R20241111.program,
+    Web.Gen.CssVariables1.R20220616.program,
+    Web.Gen.CssViewTransitions1.R20240328.program,
+    Web.Gen.CssViewTransitions2.R20241113.program,
+    Web.Gen.CssViewport1.R20240125.program,
+    Web.Gen.CssWillChange1.R20220505.program,
+    Web.Gen.CssWritingModes4.R20190730.program,
+    Web.Gen.Css2.R20110607.program,
+    Web.Gen.DpubAam11.R20250612.program,
+    Web.Gen.DpubAria11.R20250612.program,
+    Web.Gen.ElementTiming.R20261217.program,
+    Web.Gen.EventTiming.R20261225.program,
+    Web.Gen.FillStroke3.R20170413.program,
     Web.Gen.FilterEffects.R20181218.program,
     Web.Gen.FilterEffects2.R20261124.program,
+    Web.Gen.GraphicsAam10.R20181002.program,
+    Web.Gen.GraphicsAria10.R20181002.program,
+    Web.Gen.HtmlAam10.R20261216.program,
     Web.Gen.Ift.R20261013.program,
+    Web.Gen.IntersectionObserver.R20231018.program,
+    Web.Gen.LargestContentfulPaint.R20261225.program,
+    Web.Gen.LongAnimationFrames.R20260428.program,
+    Web.Gen.Longtasks.R20261020.program,
+    Web.Gen.MathmlAam.R20261216.program,
+    Web.Gen.MathmlCore.R20250624.program,
+    Web.Gen.Mediaqueries5.R20260219.program,
+    Web.Gen.Motion1.R20241105.program,
+    Web.Gen.PaintTiming.R20261225.program,
+    Web.Gen.ResizeObserver1.R20200211.program,
+    Web.Gen.ScrollAnimations1.R20230606.program,
+    Web.Gen.Selectors5.R20260217.program,
     Web.Gen.SmilAnimation.R20010904.program,
+    Web.Gen.SvgAam10.R20261216.program,
     Web.Gen.SvgAnimations.R20261214.program,
     Web.Gen.SvgPaths.R20150709.program,
     Web.Gen.Svg11.R20110816.program,
@@ -80,8 +302,12 @@ def programs : List Program :=
     Web.Gen.Uts18.R25.program,
     Web.Gen.Uts35.R49.program,
     Web.Gen.Uts46.R1800.program,
+    Web.Gen.WaiAria12.R20230606.program,
+    Web.Gen.WaiAria13.R20260604.program,
     Web.Gen.WasmJsApi.R20261211.program,
     Web.Gen.WasmWebApi.R20261211.program,
+    Web.Gen.WebAnimations1.R20230605.program,
+    Web.Gen.WebAnimations2.R20251120.program,
     Web.Gen.Webgpu.R20261116.program,
     Web.Gen.Woff.R20121213.program,
     Web.Gen.Woff2.R20240808.program]

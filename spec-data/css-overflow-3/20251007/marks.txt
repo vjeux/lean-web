@@ -1,0 +1,44 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  In CSS Level 1, placing more content than would fit inside an element
+intro/prose-2 reader
+  CSS Level 2 introduced the overflow property, which allows authors to
+intro/prose-3 reader
+  This specification introduces the long-standing de-facto overflow-x and
+intro/prose-4 reader
+  [Something something max-lines.]
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+placement/prose-1 reader
+  This module replaces (supersedes) and extends features defined in section
+overflow reader
+  CSS uses the term overflow to describe the contents of a box that extend
+overflow-concepts/prose-1 head
+  There are two different types of overflow, which are used for different
+overflow-concepts/prose-2 head
+  ink overflow
+overflow-concepts/prose-3 head
+  scrollable overflow
+scrollable/prose-1 head
+  The scrollable overflow area is the union of:
+overflow-control/prose-1 reader
+  These properties specify whether a box's overflow is clipped, and if so,
+overflow-control/prose-6 head
+  Values have the following meanings:
+corner-clipping/prose-1 head
+  As mentioned in CSS Backgrounds 3 § 4.3 Corner Clipping, the clipping
+static-media/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Since scrolling is not possible in static media (such as print) authors
+overflow-clip-margin/prose-1 head
+  Values are defined as follows:
+scrollbar-gutter-property/prose-1 reader
+  The scrollbar-gutter property gives control to the author over the
+overlay-scrollbars reader
+  Scrollbars which by default are placed over the content box and do not
+classic-scrollbars reader
+  Scrollbars which are always placed in a scrollbar gutter, consuming space
+scrollbar-gutter-property/prose-6 head
+  The values of this property have the following meaning:

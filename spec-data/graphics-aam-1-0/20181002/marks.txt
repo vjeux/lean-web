@@ -1,0 +1,70 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 reader
+  The main content of this specification is normative and defines
+x2-conformance/requirement-1 out it says how standards are to be written
+  Normative sections provide requirements that user agents must follow for
+x2-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that authors, user agents and
+x2-conformance/requirement-3 out it says how standards are to be written
+  Non-normative (informative) sections provide information useful to
+x3-important-terms/prose-1 reader
+  While some terms are defined in place, the following definitions are used
+x3-important-terms/prose-2 reader
+  Operating systems and other platforms provide a set of interfaces that
+x3-important-terms/prose-3 reader
+  Hardware and/or software that:
+x3-important-terms/prose-4 reader
+  relies on services provided by a user agent to retrieve and render Web
+x3-important-terms/prose-5 reader
+  works with a user agent or web content itself through the use of APIs,
+x3-important-terms/prose-6 reader
+  provides services beyond those offered by the user agent to facilitate
+x3-important-terms/requirement-1 reader
+  This definition may differ from that used in other documents.
+x3-important-terms/prose-7 reader
+  Examples of assistive technologies that are important in the context of
+x3-important-terms/prose-8 reader
+  screen magnifiers, which are used to enlarge and improve the visual
+x3-important-terms/prose-9 reader
+  screen readers, which are most-often used to convey information through
+x3-important-terms/prose-10 reader
+  text-to-speech software, which is used to convert text into synthetic
+x3-important-terms/prose-11 reader
+  speech recognition software, which is used to allow spoken control and
+x3-important-terms/prose-12 reader
+  alternate input technologies (including head pointers, on-screen
+x3-important-terms/prose-13 reader
+  alternate pointing devices, which are used to simulate mouse pointing and
+x3-important-terms/prose-14 reader
+  In this specification, attribute is used as it is in markup languages.
+x3-important-terms/prose-15 reader
+  A set of instance objects that share similar characteristics.
+x3-important-terms/prose-16 reader
+  In this specification, element is used as it is in markup languages.
+x3-important-terms/prose-17 reader
+  A programmatic message used to communicate discrete changes in the state
+x3-important-terms/requirement-2 out it says how standards are to be written
+  Content provided for information purposes and not required for
+x3-important-terms/requirement-3 out it says how standards are to be written
+  Required for conformance. By contrast, content identified as informative
+x3-important-terms/prose-18 reader
+  In the context of user interfaces, an item in the perceptual user
+x3-important-terms/requirement-4 reader
+  In the context of programming, the instantiation of one or more classes
+x3-important-terms/requirement-5 reader
+  Attributes that are essential to the nature of a given object, or that
+x3-important-terms/prose-19 reader
+  Main indicator of type. This semantic association allows tools to present
+x3-important-terms/prose-20 reader
+  The meaning of something as understood by a human, defined in a way that
+x3-important-terms/requirement-6 reader
+  A state is a dynamic property expressing characteristics of an object
+x3-important-terms/requirement-7 reader
+  Any software that retrieves, renders and facilitates end user interaction
+x3-important-terms/prose-21 reader
+  Discrete user interface object with which the user can interact. Widgets
+x7-role-mapping/requirement-1 reader
+  Platform accessibility APIs traditionally have had a finite set of
+x7-2-role-mapping-table/prose-1 reader
+  This section defines how roles in graphics map to platform accessibility

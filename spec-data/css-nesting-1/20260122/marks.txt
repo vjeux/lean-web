@@ -1,0 +1,30 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+syntax/prose-1 reader
+  The contents of style rules now accepts nested style rules and at-rules,
+syntax/prose-2 head
+  Nested style rules differ from non-nested rules in the following ways:
+syntax/prose-5 reader
+  The precise details of how nested style rules are parsed are defined in.
+conditionals/prose-4 reader
+  The meanings and behavior of such nested group rules is otherwise
+mixing/prose-3 reader
+  For example:
+mixing/prose-4 reader
+  Both declarations have the same specificity (0,0,1), but the nested rule
+mixing/prose-5 reader
+  On the other hand, in this example:
+mixing/prose-6 reader
+  The:where() pseudoclass reduces the specificity of the nesting selector
+nested-declarations/prose-1 reader
+  For somewhat-technical reasons, it's important to be able to distinguish
+nested-declarations/prose-2 reader
+  To accomplish this, CSS parsing automatically wraps such properties in a
+nested-declarations/prose-3 reader
+  Similarly, child declarations in nested non-style rules need to be
+the-cssnestrule/prose-1 reader
+  The `CSSNestedDeclarations` interface represents a nested declarations
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

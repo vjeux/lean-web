@@ -1,0 +1,28 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  Today, users of the web are often distracted by content moving around due
+intro/prose-2 reader
+  Historically the browser's default behavior has been to preserve the
+intro/prose-3 reader
+  Scroll anchoring aims to minimize surprising content shifts. It does this
+intro/prose-4 reader
+  The explainer document gives an informal overview of scroll anchoring.
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+scroll-anchoring-anchor-node reader
+  Scroll anchoring attempts to keep the user's view of the document stable
+anchor-node-selection/requirement-1 reader
+  Each scrolling box aims to select an anchor node that is deep in the DOM
+suppression-windows/requirement-1 reader
+  More than one anchor node movement may occur within the same suppression
+suppression-triggers/prose-1 head
+  Any change to the computed value of any of the following properties, on
+exclusion-api/prose-1 reader
+  Scroll anchoring aims to be the default mode of behavior when launched,
+exclusion-api/prose-2 head
+  Values are defined as follows:
+priv-sec/prose-1 reader
+  This specification, as it only adjusts how we compute scroll positions,

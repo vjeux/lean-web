@@ -1,0 +1,25 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-box-4-productions: what the text says of each in its table
+
+  table css-box-4-productions ("Id", "Name", "Definition")
+    "typedef-visual-box" => "<visual-box>" => "content-box | padding-box | border-box"
+    "typedef-layout-box" => "<layout-box>" => "<visual-box> | margin-box"
+    "typedef-paint-box" => "<paint-box>" => "<visual-box> | fill-box | stroke-box"
+    "typedef-coord-box" => "<coord-box>" => "<paint-box> | view-box"
+
+data css-box-4-properties: what the text says of each in its table
+
+  table css-box-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type", "Logical property group")
+    "propdef-margin-top" => "margin-top" => "<length-percentage> | auto" => "0" => "all elements except internal table elements, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "margin"
+    "propdef-margin-right" => "margin-right" => "<length-percentage> | auto" => "0" => "all elements except internal table elements, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "margin"
+    "propdef-margin-bottom" => "margin-bottom" => "<length-percentage> | auto" => "0" => "all elements except internal table elements, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "margin"
+    "propdef-margin-left" => "margin-left" => "<length-percentage> | auto" => "0" => "all elements except internal table elements, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "margin"
+    "propdef-margin" => "margin" => "<'margin-top'>{1,4}" => "0" => "all elements except internal table elements, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "see individual properties" => "per grammar" => "by computed value type" => ~empty~
+    "propdef-margin-trim" => "margin-trim" => "none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]" => "none" => "block containers, multi-column containers, flex containers, grid containers" => "no" => "N/A" => "a set of zero to four keywords indicating which sides to trim" => "per grammar" => "discrete" => ~empty~
+    "propdef-padding-top" => "padding-top" => "<length-percentage [0,∞]>" => "0" => "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "a computed <length-percentage> value" => "per grammar" => "by computed value type" => "padding"
+    "propdef-padding-right" => "padding-right" => "<length-percentage [0,∞]>" => "0" => "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "a computed <length-percentage> value" => "per grammar" => "by computed value type" => "padding"
+    "propdef-padding-bottom" => "padding-bottom" => "<length-percentage [0,∞]>" => "0" => "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "a computed <length-percentage> value" => "per grammar" => "by computed value type" => "padding"
+    "propdef-padding-left" => "padding-left" => "<length-percentage [0,∞]>" => "0" => "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "a computed <length-percentage> value" => "per grammar" => "by computed value type" => "padding"
+    "propdef-padding" => "padding" => "<'padding-top'>{1,4}" => "0" => "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers" => "no" => "refer to logical width of containing block" => "see individual properties" => "per grammar" => "by computed value type" => ~empty~

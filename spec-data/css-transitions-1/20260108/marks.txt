@@ -1,0 +1,18 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+transitions/prose-1 reader
+  Normally when the value of a CSS property changes, the rendered result is
+transitions/prose-2 reader
+  For example, suppose that transitions of one second have been defined on
+transitions/prose-5 reader
+  The transition for a property is defined using a number of new
+transitions/prose-7 out it asks something of authors, and nothing of who reads what they make
+  While authors can use transitions to create dynamically changing content,
+starting/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Since this specification does not define when a style change event
+interface-transitionevent/prose-1 reader
+  The `TransitionEvent` interface provides specific contextual information
+event-transitionevent/prose-1 head
+  The different types of transition events that can occur are:
+interface-dom/prose-1 head
+  This specification extends the `GlobalEventHandlers` interface mixin from

@@ -1,0 +1,30 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+interaction/prose-1 reader
+  This module depends on the Infra Standard and on WebIDL.
+interaction/prose-2 reader
+  It assumes general familiarity with CSS and with the DOM Standard, and
+interaction/prose-3 reader
+  See References for a full list of dependencies.
+creation/prose-1 reader
+  See § 4.2.5 Priority of Overlapping Highlights for more information on
+creation/prose-2 reader
+  See § 4.2.6 Highlight types for more information on the `type`
+registration/prose-1 reader
+  In order to have any effect, custom highlights need to be registered into
+registration/prose-2 reader
+  To register a custom highlight, invoke the `set` method of the highlight
+custom-highlight-name reader
+  The custom highlight name assigned to a custom highlight when it is
+applicable-properties/prose-1 reader
+  Custom highlight pseudo-elements, like the built-in highlight
+highlight-types/prose-1 reader
+  A custom highlight's `type` attribute is used by authors to specify the
+range-invalidation/prose-1 reader
+  Authors can build custom highlights using either `Range`s or
+range-invalidation/prose-2 reader
+  The resulting custom highlight represents the same parts of the document,
+range-invalidation/prose-4 reader
+  Updating all `Range` objects as the DOM is modified has a significant
+range-invalidation/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Conversely, authors who use `StaticRange`s should observe and react to

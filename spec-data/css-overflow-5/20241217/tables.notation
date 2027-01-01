@@ -1,0 +1,8 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-overflow-5-properties: what the text says of each in its table
+
+  table css-overflow-5-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-scroll-marker-group" => "scroll-marker-group" => "none | before | after" => ~empty~ => "none" => "scroll containers" => "no" => "n/a" => "specified value" => "per grammar" => "discrete"
+    "" => "continue" => ~empty~ => "overflow | paginate | fragments" => "auto" => "block containers [CSS2], flex containers [CSS3-FLEXBOX], and grid containers [CSS3-GRID-LAYOUT]" => "no" => "N/A" => "see below" => ~empty~ => "discrete"

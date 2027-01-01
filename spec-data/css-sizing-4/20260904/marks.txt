@@ -1,0 +1,26 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+placement/prose-1 reader
+  This module extends the width, height, min-width, min-height, max-width,
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+sizing-values/prose-2 head
+  Level 4 adds the ability to use the contain, fit-content(), and
+sizing-values/prose-7 reader
+  See CSS Values 5 § 10. Calculating With Intrinsic Sizes: the calc-size()
+ratios/prose-1 reader
+  Images often have a natural aspect ratio, which the CSS layout algorithms
+ratios/prose-2 reader
+  The aspect-ratio property allows specifying this behavior for
+last-remembered/prose-1 reader
+  Size containment is very valuable for ensuring a page can render
+last-remembered/prose-2 reader
+  The auto keyword of contain-intrinsic-size allows a middle-ground: if an
+last-remembered/prose-4 head
+  The last remembered size of an element is determined by:
+priv-sec/prose-1 reader
+  This specification introduces no new privacy considerations.
+sec/prose-1 reader
+  This specification introduces no new security considerations.

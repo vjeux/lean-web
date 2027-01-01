@@ -1,0 +1,80 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+media-query reader
+  A media query is a method of testing certain aspects of the user agent or
+media/requirement-1 head
+  The syntax of a media query consists of an optional media query modifier,
+media/prose-1 reader
+  media condition only not media type and media condition
+mq-only/prose-1 reader
+  The concept of media queries originates from HTML4. That specification
+mq-only/prose-2 reader
+  Unfortunately, this means that legacy user agents using this
+media-type reader
+  A media type is a broad category of user-agent devices on which a
+media-types/prose-1 reader
+  Unfortunately, media types have proven insufficient as a way of
+media-types/prose-2 head
+  As such, the following media types are defined for use in media queries:
+media-types/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  In addition, the following deprecated media types are defined. Authors
+media-feature reader
+  A media feature is a more fine-grained test than media types, testing a
+mq-features/requirement-1 reader
+  Syntactically, media features resemble CSS properties: they consist of a
+mq-features/prose-1 reader
+  ( feature name: feature value feature name range form (see below) )
+mq-features/prose-2 reader
+  There are, however, several important differences between properties and
+mq-features/prose-3 reader
+  Properties are used to give information about how to present a document.
+mq-features/prose-4 reader
+  Media features are always wrapped in parentheses and combined with the
+mq-features/requirement-2 reader
+  A media feature may be given with only its name (omitting the colon and
+mq-features/prose-5 reader
+  Media features with “range” type can be written in a range context,
+mq-features/prose-6 reader
+  Properties sometimes accept complex values, e.g., calculations that
+mq-ranges/requirement-1 reader
+  “Discrete” media features, like pointer take their values from a set.
+mq-boolean-context/prose-1 reader
+  While media features normally have a syntax similar to CSS properties,
+mq-range-context/prose-1 head
+  ( feature name/value > <= < = >= feature value/name value < <= feature
+mq-range-context/requirement-1 reader
+  This is a behavior change compared to Media Queries Level 3, where
+mq-min-max/prose-1 head
+  This is equivalent to evaluating the feature in a range context, as
+media-condition reader
+  Multiple media features can be combined together into a media condition
+media-conditions/requirement-1 reader
+  Alternately, two or more media features can be chained together, such
+mq-syntax/prose-1 reader
+  Informal descriptions of the media query syntax appear in the prose and
+evaluating/prose-1 head
+  Each of the major subexpression of <media-condition> or
+evaluating/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors must not use <general-enclosed> in their stylesheets.
+scan/prose-2 reader
+  CRT and some types of plasma TV screens used “interlaced” rendering,
+scan/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  When displaying on interlaced screens, authors should avoid very fast
+scan/prose-3 reader
+  A screen using “progressive” rendering displays each screen fully,
+scan/prose-4 reader
+  Most modern screens, and all computer screens, use progressive rendering.
+color-gamut/prose-5 reader
+  The following table lists the primary colors of these color spaces in
+dynamic-range/prose-2 head
+  The user agent and the output device fulfill all of the following
+peak-brightness reader
+  Peak brightness refers to how bright the brightest point a light-emitting
+contrast-ratio reader
+  The contrast ratio is the ratio of the luminance of the brightest color
+mf-interaction/prose-1 reader
+  The “interaction” media features reflect various aspects of how the
+video-prefixed-features/prose-1 reader
+  Some user agents, including many TVs, render video and graphics in two
+prefers-color-scheme/prose-3 reader
+  The method by which the user expresses their preference can vary. It

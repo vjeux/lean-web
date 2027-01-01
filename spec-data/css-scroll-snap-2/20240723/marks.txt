@@ -1,0 +1,16 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+scrollsnapchange-and-scrollsnapchanging/prose-1 reader
+  CSS scroll snap points are often used as a mechanism to create scroll
+scrollsnapchanging/prose-1 head
+  `scrollsnapchanging` is dispatched:
+snap-events-on-layout-changes/prose-1 head
+  When a snap container, _snapcontainer_, re-snaps, run these steps:
+event-handlers-on-elements-document-and-window-objects/requirement-1 head
+  The following are additional event handlers (and their corresponding
+interface-globaleventhandlers/prose-1 reader
+  This specification extends the `GlobalEventHandlers` interface mixin from
+privacy/prose-1 reader
+  The features in this spec have no known privacy implications.
+security/prose-1 reader
+  The features in this spec have no known security implications.

@@ -1,0 +1,30 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+using/prose-1 reader
+  The will-change property, like all performance hints, can be somewhat
+dont-global/prose-1 reader
+  A common initial response to seeing will-change is to assume that code
+dont-global/prose-2 reader
+  After all, this tells the browser to go ahead and optimize everything,
+dont-global/prose-3 reader
+  Wrong. The browser already tries as hard as it can to optimize
+dont-global/prose-4 reader
+  In addition, will-change does have some side-effects, and it's very
+css-sparingly/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Using will-change directly in a stylesheet implies that the targeted
+give-time/prose-1 reader
+  Another common bad pattern is to apply will-change to an element
+dont-waste/prose-1 reader
+  Because the optimizations browsers use for changing some properties are
+dont-waste/prose-2 reader
+  As such, whenever you add will-change to an element, especially via
+will-change/prose-2 head
+  Values have the following meanings:
+security/prose-1 reader
+  No Security concerns have been raised against this document
+privacy/prose-1 reader
+  No Privacy concerns have been raised against this document

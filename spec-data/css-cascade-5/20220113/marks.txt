@@ -1,0 +1,60 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+css-property reader
+  CSS defines a finite set of parameters, called properties, that direct
+intro/requirement-1 reader
+  One of the fundamental design principles of CSS is cascading, which
+intro/prose-1 reader
+  The opposite problem arises when no declarations try to set a value for
+intro/prose-2 reader
+  The cascading and defaulting process takes a set of declarations as
+intro/prose-3 reader
+  The rules for finding the specified value for all properties on all
+placement/prose-1 out it says how standards are to be written
+  This section is normative.
+placement/prose-2 reader
+  This module replaces and extends the rules for assigning property values,
+placement/requirement-1 reader
+  Other CSS modules may expand the definitions of some of the syntax and
+at-import/prose-2 head
+  where:
+conditional-import/prose-2 reader
+  The evaluation and full syntax of the import conditions are defined by
+content-type/prose-1 head
+  The processing of imported style sheets depends on the actual type of the
+aliasing/prose-1 reader
+  Properties sometimes change names after being supported for a while, such
+value-stages/prose-1 head
+  The final value of a CSS property for a given element or box is the
+declared/prose-1 reader
+  These values are then processed by the cascade to choose a single
+cascading-origins/requirement-1 reader
+  The author specifies style sheets for a source document according to the
+cascading-origins/requirement-2 reader
+  The user may be able to specify style information for a particular
+cascading-origins/prose-1 head
+  Extensions to CSS define the following additional origins:
+importance/prose-1 reader
+  CSS attempts to create a balance of power between author and user style
+cascade-layers reader
+  In the same way that cascade origins provide a balance of power between
+layering/prose-1 reader
+  Authors can create layers to represent element defaults, third-party
+layer-declaration/prose-1 head
+  Cascade layers can be declared:
+at-ruledef-layer reader
+  The @layer rule declares a cascade layer, with the option to assign style
+inheriting/prose-2 reader
+  A property can also be explicitly inherited. See the inherit keyword.
+defaulting-keywords/prose-1 head
+  Several CSS-wide property values are defined below; declaring a property
+extensions-to-cssimportrule-interface/prose-1 head
+  The `CSSImportRule` interface is extended as follows:
+priv-sec/prose-1 reader
+  The cascade process does not distinguish between same-origin and
+priv-sec/prose-2 reader
+  User preferences and UA defaults expressed via application of style rules
+priv-sec/prose-3 reader
+  The @import rule does not apply the CORS protocol to loading cross-origin
+priv-sec/prose-4 reader
+  The @import rule assumes that resources without `Content-Type` metadata

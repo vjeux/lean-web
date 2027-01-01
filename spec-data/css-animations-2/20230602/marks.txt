@@ -1,0 +1,26 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+delta/prose-1 reader
+  This is a delta specification, meaning that it currently contains only
+animations/prose-2 head
+  However, if the author modifies the animation using the Web Animations
+animations/prose-5 reader
+  For example, calling `cssAnimation.effect.updateTiming({ duration: 1000
+animations/prose-8 reader
+  The requirement for a change to or from the paused play state ensures
+keyframe-rules/prose-1 reader
+  See CSS Animations 1 § 3 Keyframes.
+animation-definition/prose-2 reader
+  See CSS Values 4 § A Coordinating List-Valued Properties for how the
+animation-timeline/prose-2 reader
+  The animation-timeline property is similar to properties like
+animation-timeline/prose-3 head
+  Each value has type <single-animation-timeline>, whose possible values
+animation-shorthand/prose-1 head
+  The animation shorthand property syntax is as follows:
+event-dispatch/prose-4 head
+  For calculating the `elapsedTime` of each event, the following
+priv/prose-1 reader
+  No privacy concerns have been reported on this specification.
+sec/prose-1 reader
+  No security concerns have been reported on this specification.

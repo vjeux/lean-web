@@ -1,0 +1,50 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+interaction/prose-1 reader
+  This document defines new features not present in earlier specifications.
+interaction/prose-2 reader
+  The CSS Multi-Column Layout Module Level 1
+the-number-and-width-of-columns/prose-1 head
+  Finding the number and width of columns is fundamental when laying out
+the-number-and-width-of-columns/prose-2 head
+  column-count
+the-number-and-width-of-columns/prose-3 head
+  column-width
+the-number-and-width-of-columns/prose-4 reader
+  A third property, columns, is a shorthand property which sets both
+the-number-and-width-of-columns/requirement-1 reader
+  Other factors, such as explicit column breaks, content, and height
+cw/prose-1 reader
+  This property describes the width of columns in multicol containers.
+cw/prose-2 reader
+  means that the column width will be determined by other properties (e.g.,
+cw/prose-3 reader
+  To ensure that column-width can be used with vertical text, column width
+cc/prose-1 reader
+  This property describes the number of columns of a multicol container.
+pseudo-algorithm/prose-3 head
+  And:
+column-pseudo/prose-3 head
+  The::column pseudo-element accepts only a very limited set of properties:
+cg/prose-1 reader
+  The column-gap property is defined in.
+column-breaks/prose-1 reader
+  Three new properties are introduced to allow column breaks to be
+break-before-break-after-break-inside/prose-1 reader
+  break-before, break-after, and break-inside are defined in.
+spanning-columns/prose-1 reader
+  The column-span property makes it possible for an element to span across
+column-span/prose-1 head
+  This property describes how many columns an element spans across. Values
+cf/prose-2 head
+  The values are:
+pagination-and-overflow-outside-multicol/prose-1 reader
+  Content and column rules that extend outside column boxes at the edges of
+pagination-and-overflow-outside-multicol/prose-2 head
+  A multicol container can have more columns than it has room for due to:
+privacy/prose-1 reader
+  Multicol introduces no new privacy leaks.
+security/prose-1 reader
+  Multicol introduces no new security considerations.
+a11y/prose-1 out it asks something of authors, and nothing of who reads what they make
+  Setting container height and line length can pose challenges for people

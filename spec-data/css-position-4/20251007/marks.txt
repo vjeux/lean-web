@@ -1,0 +1,20 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This is an early delta spec over.
+scrollable-cb/prose-1 head
+  When a scroll container establishes an absolute positioning containing
+top-layer/requirement-1 out it says how standards are to be written
+  The top layer (and the pending top layer removals) should not be
+top-styling/prose-1 head
+  Every element rendered in the top layer, as well as its
+backdrop/prose-4 reader
+  See § 3.1 Top Layer Styling for additional details on how::backdrop
+painting-order/prose-1 reader
+  This chapter describes the painting order of CSS's box tree.
+painting-order/prose-3 reader
+  Painting order is defined in terms of a *"painter's model"*, where
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

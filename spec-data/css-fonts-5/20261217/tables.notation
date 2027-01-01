@@ -1,0 +1,24 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-fonts-5-productions: what the text says of each in its table
+
+  table css-fonts-5-productions ("Id", "Name", "Definition")
+    "font-format-values" => "<font-format>" => "[<string> | collection | embedded-opentype | opentype | svg | truetype | woff | woff2 ]"
+    "font-tech-values" => "<font-tech>" => "[<font-features-tech> | <color-font-tech> | variations | palettes | incremental ]"
+    "font-features-tech-values" => "<font-features-tech>" => "[features-opentype | features-aat | features-graphite]"
+    "color-font-tech-values" => "<color-font-tech>" => "[color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT ]"
+
+data css-fonts-5-properties: what the text says of each in its table
+
+  table css-fonts-5-properties ("Id", "Name", "For", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-font-size-adjust" => "font-size-adjust" => ~empty~ => "none | [ ex-height | cap-height | ch-width | ic-width | ic-height ]? [ from-font | <number [0,∞]> ]" => "none" => "all elements and text" => "yes" => "N/A" => "the keyword none, or a pair of a metric keyword and a <number>" => "per grammar" => "discrete if the keywords differ, otherwise by computed value type"
+    "descdef-font-face-font-size" => "font-size" => "@font-face" => "auto | [<number>]{1,2}" => "auto" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-size-adjust" => "size-adjust" => "@font-face" => "<percentage [0,∞]>" => "100%" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-ascent-override" => "ascent-override" => "@font-face" => "[ normal | <percentage [0,∞]> ]{1,2}" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-descent-override" => "descent-override" => "@font-face" => "[ normal | <percentage [0,∞]> ]{1,2}" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-line-gap-override" => "line-gap-override" => "@font-face" => "[ normal | <percentage [0,∞]> ]{1,2}" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-superscript-position-override" => "superscript-position-override" => "@font-face" => "[ normal | from-font | <percentage> ]{1,2}" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-subscript-position-override" => "subscript-position-override" => "@font-face" => "[ normal | from-font | <percentage> ]{1,2}" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-superscript-size-override" => "superscript-size-override" => "@font-face" => "[ normal | from-font | <percentage [0,∞]> ]{1,2}" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-subscript-size-override" => "subscript-size-override" => "@font-face" => "[ normal | from-font | <percentage [0,∞]> ]{1,2}" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~

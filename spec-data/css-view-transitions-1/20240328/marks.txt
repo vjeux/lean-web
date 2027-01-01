@@ -1,0 +1,26 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+named-and-transitioning/prose-1 head
+  Elements captured in a view transition during a view transition or whose
+named-view-transition-pseudo/prose-1 head
+  where <pt-name-selector> selects a view transition name, and has the
+the-domtransition-interface/prose-2 head
+  A `ViewTransition` has the following:
+the-domtransition-interface/prose-4 head
+  One of the following ordered phases, initially *"pending-capture"*:
+the-domtransition-interface/prose-5 head
+  *"pending-capture"*.
+the-domtransition-interface/prose-6 head
+  *"update-callback-called"*.
+the-domtransition-interface/prose-7 head
+  *"animating"*.
+the-domtransition-interface/prose-8 head
+  *"done"*.
+additions-to-document/prose-1 head
+  A `Document` additionally has:
+captured-element-style-definitions head
+  In addition, a captured element has the following style definitions:
+capture-rendering-characteristics head
+  The capture rendering characteristics are as follows:
+priv/prose-1 reader
+  This specification introduces no new privacy considerations.

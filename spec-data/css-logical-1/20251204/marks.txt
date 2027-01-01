@@ -1,0 +1,22 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  Because different writing systems are written in different directions, a
+intro/prose-2 reader
+  Since CSS was originally designed with only physical coordinates in its
+intro/prose-3 reader
+  CSS Writing Modes' Abstract Box Terminology section defines how to map
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+directional-keywords/prose-1 reader
+  A property's effect can be either 1-dimensional or 2-dimensional. When
+caption-side/prose-1 reader
+  These two values are added only for implementations that support left and
+text-align/prose-1 reader
+  These values are normatively defined in.
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

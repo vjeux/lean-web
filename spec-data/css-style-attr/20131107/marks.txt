@@ -1,0 +1,18 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+conformance/prose-1 reader
+  A document or implementation cannot conform to CSS Style Attributes
+conformance/prose-2 head
+  Conformance to CSS Style Attributes is defined for two classes:
+conformance/prose-3 head
+  A document represented in a document language that defines a style
+conformance/prose-4 head
+  Someone or something that interprets the semantics of a document and its
+conformance/requirement-1 out it says how standards are to be written
+  The conformance requirements are expressed with a combination of
+conformance/prose-5 out it says how standards are to be written
+  Examples in this specification are introduced with the words *"for
+conformance/prose-6 out it says how standards are to be written
+  Informative notes begin with the word *"Note"* and are set apart from the
+interpret/requirement-3 out it says how standards are to be written
+  The CSS Working Group strongly recommends that document languages do not

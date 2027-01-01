@@ -1,0 +1,2098 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x3-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x3-conformance/requirement-1 out it says how standards are to be written
+  The key words MAY, MUST, MUST NOT, SHOULD, and SHOULD NOT in this
+x3-conformance/prose-2 out it says how standards are to be written
+  The main content of this specification is *"normative"* and defines
+x3-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that authors, user agents and
+x3-conformance/requirement-3 out it says how standards are to be written
+  Non-normative (informative) sections provide information useful to
+x3-2-all-wai-aria-in-dom/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  A conforming user agent which implements a document object model that
+x3-3-assistive-technology-notifications-communicated-to-web-applications/prose-1 reader
+  Assistive technologies, such as speech recognition systems and alternate
+x3-4-conformance-checkers/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Any application or script verifying document conformance or validity
+x3-5-deprecated-requirements/requirement-1 out it says how standards are to be written
+  As the technology evolves, sometimes new ways to meet a use case become
+x4-using-wai-aria/prose-1 reader
+  Complex web applications become inaccessible when assistive technologies
+x4-using-wai-aria/prose-2 out it asks something of authors, and nothing of who reads what they make
+  Authors need to associate elements in the document to a WAI-ARIA role and
+x4-1-wai-aria-roles/prose-1 reader
+  A WAI-ARIA role is set on an element using a `role` attribute, similar to
+x4-1-wai-aria-roles/prose-2 head
+  The definition of each role in the model provides the following
+x4-1-wai-aria-roles/prose-3 reader
+  an informative description of the role;
+x4-1-wai-aria-roles/prose-4 reader
+  hierarchical information about related roles (e.g., a `searchbox` is a
+x4-1-wai-aria-roles/prose-5 reader
+  context of the role (e.g., a `listitem` is contained inside a `list`);
+x4-1-wai-aria-roles/prose-6 reader
+  references to related concepts in other specifications;
+x4-1-wai-aria-roles/prose-7 reader
+  supported states and properties for each role (e.g., a `checkbox`
+x4-1-wai-aria-roles/prose-8 reader
+  Attaching a role gives assistive technologies information about how to
+x4-2-wai-aria-states-and-properties/prose-1 reader
+  WAI-ARIA provides a collection of accessibility states and properties
+x4-2-wai-aria-states-and-properties/prose-2 reader
+  In the following example, a list item (`html:li`) has been used to create
+x4-2-wai-aria-states-and-properties/prose-3 reader
+  Some accessibility states, called managed states, are controlled by the
+x4-2-wai-aria-states-and-properties/prose-4 reader
+  Most modern user agents support CSS attribute selectors ([SELECTORS-4])
+x4-2-wai-aria-states-and-properties/prose-5 reader
+  If CSS is not used to toggle the visual representation of the check mark,
+x4-3-managing-focus-and-supporting-keyboard-navigation/prose-1 reader
+  When using standard HTML interactive elements and simple WAI-ARIA
+x4-3-managing-focus-and-supporting-keyboard-navigation/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  WAI-ARIA includes a number of *"managing container"* widgets, also known
+x4-3-managing-focus-and-supporting-keyboard-navigation/prose-2 reader
+  Usable keyboard navigation in a rich internet application is different
+x4-3-1-information-for-authors/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If the author removes the element with focus, the author SHOULD move
+x4-3-1-information-for-authors/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure that all interactive elements are focusable and
+x4-3-1-information-for-authors/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST manage focus for the expected interactive elements of the
+x4-3-1-information-for-authors/prose-1 out it asks something of authors, and nothing of who reads what they make
+  `grid`
+x4-3-1-information-for-authors/prose-2 out it asks something of authors, and nothing of who reads what they make
+  `listbox`
+x4-3-1-information-for-authors/prose-3 out it asks something of authors, and nothing of who reads what they make
+  `menu`
+x4-3-1-information-for-authors/prose-4 out it asks something of authors, and nothing of who reads what they make
+  `menubar`
+x4-3-1-information-for-authors/prose-5 out it asks something of authors, and nothing of who reads what they make
+  `radiogroup`
+x4-3-1-information-for-authors/prose-6 out it asks something of authors, and nothing of who reads what they make
+  `tree`
+x4-3-1-information-for-authors/prose-7 out it asks something of authors, and nothing of who reads what they make
+  `treegrid`
+x4-3-1-information-for-authors/prose-8 out it asks something of authors, and nothing of who reads what they make
+  `tablist`
+x4-3-1-information-for-authors/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  User agents that support WAI-ARIA expand the usage of host language
+x4-3-1-information-for-authors/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY use `aria-activedescendant` to inform assistive technologies
+x4-3-1-information-for-authors/prose-9 out it asks something of authors, and nothing of who reads what they make
+  Typically, the author will use host language semantics to put the widget
+x4-3-1-information-for-authors/prose-10 reader
+  More information on managing focus can be found in the Developing a
+x5-the-roles-model/prose-1 head
+  This section defines WAI-ARIA roles and describes their characteristics
+x5-the-roles-model/requirement-1 out it says how standards are to be written
+  The roles, their characteristics, the states and properties they support,
+x5-1-relationships-between-concepts/prose-1 head
+  The Roles Model uses the following relationships to relate WAI-ARIA roles
+x5-1-2-subclass-roles/prose-1 reader
+  Informative list of roles for which this role is the superclass. This is
+x5-1-3-related-concepts/prose-1 reader
+  Informative data about a similar or related idea from other
+x5-1-3-related-concepts/prose-2 reader
+  For example, a progress bar is like a status indicator. Therefore, the
+x5-1-4-base-concept/prose-1 reader
+  Informative data about objects that are considered prototypes for the
+x5-1-4-base-concept/prose-2 reader
+  For example, the `checkbox` defined in this document has similar
+x5-2-characteristics-of-roles/requirement-1 reader
+  Roles are defined and described by their characteristics. Characteristics
+x5-2-characteristics-of-roles/prose-1 head
+  Roles define the following characteristics.
+x5-2-1-abstract-roles/prose-1 reader
+  Organize the Roles Model and provide roles with a meaning in the context
+x5-2-1-abstract-roles/prose-2 reader
+  Streamline the addition of roles that include necessary features.
+x5-2-2-required-states-and-properties/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  States and properties specifically required for the role and subclass
+x5-2-4-inherited-states-and-properties/prose-1 reader
+  Informative list of properties that are inherited by a role from
+x5-2-5-prohibited-states-and-properties/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  List of states and properties that are prohibited on a role. Authors MUST
+x5-2-6-allowed-accessibility-child-roles/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  A list of roles which are allowed on an accessibility child of the
+x5-2-6-allowed-accessibility-child-roles/prose-1 out it asks something of authors, and nothing of who reads what they make
+  Descendants which are not children of an element ancestor are not
+x5-2-7-required-accessibility-parent-role/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Lists all roles that are allowed for the accessibility parent of an
+x5-2-8-name-from/prose-1 reader
+  Determines which content contributes to the Accessible Name and
+x5-2-8-name-from/prose-2 head
+  One of the following values:
+x5-2-9-children-presentational/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT specify `aria-owns` on an element which has
+x5-3-categorization-of-roles/prose-1 reader
+  To support the current user scenario, this specification categorizes
+x5-3-categorization-of-roles/prose-2 reader
+  A visual description of the relationships among roles is available in the
+x5-3-categorization-of-roles/prose-3 head
+  Roles are categorized as follows:
+x5-3-categorization-of-roles/prose-4 reader
+  Abstract Roles
+x5-3-categorization-of-roles/prose-5 reader
+  Widget Roles
+x5-3-categorization-of-roles/prose-6 reader
+  Document Structure Roles
+x5-3-categorization-of-roles/prose-7 reader
+  Landmark Roles
+x5-3-categorization-of-roles/prose-8 reader
+  Live Region Roles
+x5-3-categorization-of-roles/prose-9 reader
+  Window Roles
+x5-3-1-abstract-roles/prose-1 head
+  The following roles are used to support the WAI-ARIA Roles Model for the
+x5-3-1-abstract-roles/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Abstract roles are used for the ontology. Authors MUST NOT use abstract
+x5-3-2-widget-roles/prose-1 head
+  The following roles act as standalone user interface widgets or as part
+x5-3-2-widget-roles/prose-2 reader
+  `button`
+x5-3-2-widget-roles/prose-3 reader
+  `checkbox`
+x5-3-2-widget-roles/prose-4 reader
+  `gridcell`
+x5-3-2-widget-roles/prose-5 reader
+  `link`
+x5-3-2-widget-roles/prose-6 reader
+  `menuitem`
+x5-3-2-widget-roles/prose-7 reader
+  `menuitemcheckbox`
+x5-3-2-widget-roles/prose-8 reader
+  `menuitemradio`
+x5-3-2-widget-roles/prose-9 reader
+  `option`
+x5-3-2-widget-roles/prose-10 reader
+  `progressbar`
+x5-3-2-widget-roles/prose-11 reader
+  `radio`
+x5-3-2-widget-roles/prose-12 reader
+  `scrollbar`
+x5-3-2-widget-roles/prose-13 reader
+  `searchbox`
+x5-3-2-widget-roles/prose-14 reader
+  `separator` (when focusable)
+x5-3-2-widget-roles/prose-15 reader
+  `slider`
+x5-3-2-widget-roles/prose-16 reader
+  `spinbutton`
+x5-3-2-widget-roles/prose-17 reader
+  `switch`
+x5-3-2-widget-roles/prose-18 reader
+  `tab`
+x5-3-2-widget-roles/prose-19 reader
+  `tabpanel`
+x5-3-2-widget-roles/prose-20 reader
+  `textbox`
+x5-3-2-widget-roles/prose-21 reader
+  `treeitem`
+x5-3-2-widget-roles/prose-22 head
+  The following roles act as composite user interface widgets. These roles
+x5-3-2-widget-roles/prose-23 reader
+  `combobox`
+x5-3-2-widget-roles/prose-24 reader
+  `grid`
+x5-3-2-widget-roles/prose-25 reader
+  `listbox`
+x5-3-2-widget-roles/prose-26 reader
+  `menu`
+x5-3-2-widget-roles/prose-27 reader
+  `menubar`
+x5-3-2-widget-roles/prose-28 reader
+  `radiogroup`
+x5-3-2-widget-roles/prose-29 reader
+  `tablist`
+x5-3-2-widget-roles/prose-30 reader
+  `tree`
+x5-3-2-widget-roles/prose-31 reader
+  `treegrid`
+x5-3-3-document-structure-roles/prose-1 head
+  The following roles describe structures that organize content in a page.
+x5-3-3-document-structure-roles/prose-2 reader
+  `application`
+x5-3-3-document-structure-roles/prose-3 reader
+  `article`
+x5-3-3-document-structure-roles/prose-4 reader
+  `blockquote`
+x5-3-3-document-structure-roles/prose-5 reader
+  `caption`
+x5-3-3-document-structure-roles/prose-6 reader
+  `cell`
+x5-3-3-document-structure-roles/prose-7 reader
+  `code`
+x5-3-3-document-structure-roles/prose-8 reader
+  `columnheader`
+x5-3-3-document-structure-roles/prose-9 reader
+  `comment`
+x5-3-3-document-structure-roles/prose-10 reader
+  `definition`
+x5-3-3-document-structure-roles/prose-11 reader
+  `deletion`
+x5-3-3-document-structure-roles/prose-12 reader
+  `directory`
+x5-3-3-document-structure-roles/prose-13 reader
+  `document`
+x5-3-3-document-structure-roles/prose-14 reader
+  `emphasis`
+x5-3-3-document-structure-roles/prose-15 reader
+  `feed`
+x5-3-3-document-structure-roles/prose-16 reader
+  `figure`
+x5-3-3-document-structure-roles/prose-17 reader
+  `generic`
+x5-3-3-document-structure-roles/prose-18 reader
+  `group`
+x5-3-3-document-structure-roles/prose-19 reader
+  `heading`
+x5-3-3-document-structure-roles/prose-20 reader
+  `img`
+x5-3-3-document-structure-roles/prose-21 reader
+  `insertion`
+x5-3-3-document-structure-roles/prose-22 reader
+  `list`
+x5-3-3-document-structure-roles/prose-23 reader
+  `listitem`
+x5-3-3-document-structure-roles/prose-24 reader
+  `mark`
+x5-3-3-document-structure-roles/prose-25 reader
+  `math`
+x5-3-3-document-structure-roles/prose-26 reader
+  `meter`
+x5-3-3-document-structure-roles/prose-27 reader
+  `none`
+x5-3-3-document-structure-roles/prose-28 reader
+  `note`
+x5-3-3-document-structure-roles/prose-29 reader
+  `paragraph`
+x5-3-3-document-structure-roles/prose-30 reader
+  `presentation`
+x5-3-3-document-structure-roles/prose-31 reader
+  `row`
+x5-3-3-document-structure-roles/prose-32 reader
+  `rowgroup`
+x5-3-3-document-structure-roles/prose-33 reader
+  `rowheader`
+x5-3-3-document-structure-roles/prose-34 reader
+  `separator` (when not focusable)
+x5-3-3-document-structure-roles/prose-35 reader
+  `strong`
+x5-3-3-document-structure-roles/prose-36 reader
+  `subscript`
+x5-3-3-document-structure-roles/prose-37 reader
+  `suggestion`
+x5-3-3-document-structure-roles/prose-38 reader
+  `superscript`
+x5-3-3-document-structure-roles/prose-39 reader
+  `table`
+x5-3-3-document-structure-roles/prose-40 reader
+  `term`
+x5-3-3-document-structure-roles/prose-41 reader
+  `time`
+x5-3-3-document-structure-roles/prose-42 reader
+  `toolbar`
+x5-3-3-document-structure-roles/prose-43 reader
+  `tooltip`
+x5-3-4-landmark-roles/prose-1 reader
+  The following roles are regions of the page intended as navigational
+x5-3-4-landmark-roles/prose-2 reader
+  `banner`
+x5-3-4-landmark-roles/prose-3 reader
+  `complementary`
+x5-3-4-landmark-roles/prose-4 reader
+  `contentinfo`
+x5-3-4-landmark-roles/prose-5 reader
+  `form`
+x5-3-4-landmark-roles/prose-6 reader
+  `main`
+x5-3-4-landmark-roles/prose-7 reader
+  `navigation`
+x5-3-4-landmark-roles/prose-8 reader
+  `region`
+x5-3-4-landmark-roles/prose-9 reader
+  `search`
+x5-3-5-live-region-roles/prose-1 head
+  The following roles are live regions and can be modified by live region
+x5-3-5-live-region-roles/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Typically, assistive technology will only convey changes to a live
+x5-3-5-live-region-roles/prose-2 reader
+  `alert`
+x5-3-5-live-region-roles/prose-3 reader
+  `log`
+x5-3-5-live-region-roles/prose-4 reader
+  `status`
+x5-3-6-window-roles/prose-1 head
+  The following roles act as windows within the browser or application.
+x5-3-6-window-roles/prose-2 reader
+  `alertdialog`
+x5-3-6-window-roles/prose-3 reader
+  `dialog`
+x5-4-definition-of-roles/prose-1 head
+  Below is an alphabetical list of WAI-ARIA roles.
+x5-4-definition-of-roles/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Abstract roles are used for the ontology. Authors MUST NOT use abstract
+x5-4-definition-of-roles/prose-3 reader
+  A type of live region with important, and usually time-sensitive,
+x5-4-definition-of-roles/prose-5 reader
+  A type of dialog that contains an alert message, where initial focus goes
+x5-4-definition-of-roles/prose-7 reader
+  A `structure` containing one or more focusable elements requiring user
+x5-4-definition-of-roles/prose-9 reader
+  A section of a page that consists of a composition that forms an
+x5-4-definition-of-roles/prose-11 reader
+  A `landmark` that contains mostly site-oriented content, rather than
+x5-4-definition-of-roles/prose-13 reader
+  A section of content that is quoted from another source.
+x5-4-definition-of-roles/prose-15 reader
+  An input that allows for user-triggered actions when clicked or pressed.
+x5-4-definition-of-roles/prose-17 reader
+  Visible content that names, or describes a `figure`, `grid`, `group`,
+x5-4-definition-of-roles/prose-19 reader
+  A cell in a tabular container. See related `gridcell`.
+x5-4-definition-of-roles/prose-21 reader
+  A checkable input that has three possible values: `true`, `false`, or
+x5-4-definition-of-roles/prose-23 reader
+  A section whose content represents a fragment of computer code.
+x5-4-definition-of-roles/prose-25 reader
+  A cell containing header information for a column.
+x5-4-definition-of-roles/prose-27 reader
+  An `input` that controls another element, such as a `listbox` or `grid`,
+x5-4-definition-of-roles/prose-29 reader
+  A form of widget that performs an action but does not receive input data.
+x5-4-definition-of-roles/prose-31 reader
+  A comment contains content expressing reaction to other content.
+x5-4-definition-of-roles/prose-33 reader
+  A `landmark` that is designed to be complementary to the main content
+x5-4-definition-of-roles/prose-35 reader
+  A widget that can contain navigable accessibility descendants.
+x5-4-definition-of-roles/prose-37 reader
+  A `landmark` that contains information about the parent document.
+x5-4-definition-of-roles/prose-39 reader
+  A definition of a term or concept. See related `term`.
+x5-4-definition-of-roles/prose-41 reader
+  A deletion represents content that is marked as removed, content that is
+x5-4-definition-of-roles/prose-43 reader
+  A dialog is a descendant window of the primary window of a web
+x5-4-definition-of-roles/prose-45 reader
+  [Deprecated in ARIA 1.2] A list of references to members of a group, such
+x5-4-definition-of-roles/prose-47 reader
+  An element containing content that assistive technology users might want
+x5-4-definition-of-roles/prose-49 reader
+  One or more emphasized characters. See related `strong`.
+x5-4-definition-of-roles/prose-51 reader
+  A scrollable `list` of `articles` where scrolling might cause `articles`
+x5-4-definition-of-roles/requirement-2 reader
+  A perceivable `section` of content that typically contains a graphical
+x5-4-definition-of-roles/prose-54 reader
+  A `landmark` region that contains a collection of items and objects that,
+x5-4-definition-of-roles/prose-56 reader
+  A nameless container element that has no semantic meaning on its own.
+x5-4-definition-of-roles/prose-58 reader
+  A composite `widget` containing a collection of one or more rows with one
+x5-4-definition-of-roles/prose-60 reader
+  A `cell` in a `grid` or `treegrid`.
+x5-4-definition-of-roles/prose-62 reader
+  A set of user interface objects and information that is not intended to
+x5-4-definition-of-roles/prose-64 reader
+  A heading for a section of the page.
+x5-4-definition-of-roles/prose-66 reader
+  A container for a collection of elements that form an image. See synonym
+x5-4-definition-of-roles/prose-68 reader
+  A container for a collection of elements that form an image. See synonym
+x5-4-definition-of-roles/prose-70 reader
+  A generic type of widget that allows user input.
+x5-4-definition-of-roles/prose-72 reader
+  An insertion contains content that is marked as added or content that is
+x5-4-definition-of-roles/prose-74 reader
+  A perceivable `section` containing content that is relevant to a
+x5-4-definition-of-roles/prose-76 reader
+  An interactive reference to an internal or external resource that, when
+x5-4-definition-of-roles/prose-78 reader
+  A `section` containing `listitem` elements. See related `listbox`.
+x5-4-definition-of-roles/prose-80 reader
+  A widget that allows the user to select one or more items from a list of
+x5-4-definition-of-roles/prose-82 reader
+  A single item in a list or directory.
+x5-4-definition-of-roles/prose-84 reader
+  A type of live region where new information is added in meaningful order
+x5-4-definition-of-roles/prose-86 reader
+  A `landmark` containing the main content of a document.
+x5-4-definition-of-roles/prose-88 reader
+  Content which is marked or highlighted for reference or notation
+x5-4-definition-of-roles/prose-90 reader
+  A section of content where non-essential information changes frequently.
+x5-4-definition-of-roles/prose-92 reader
+  Content that represents a mathematical expression.
+x5-4-definition-of-roles/prose-94 reader
+  A type of widget that offers a list of choices to the user.
+x5-4-definition-of-roles/prose-96 reader
+  A presentation of `menu` that usually remains visible and is usually
+x5-4-definition-of-roles/prose-98 reader
+  An option in a set of choices contained by a `menu` or `menubar`.
+x5-4-definition-of-roles/prose-100 reader
+  A `menuitem` with a checkable state whose possible values are `true`,
+x5-4-definition-of-roles/prose-102 reader
+  A checkable `menuitem` in a set of elements with the same role, only one
+x5-4-definition-of-roles/prose-104 reader
+  An element that represents a scalar measurement within a known range, or
+x5-4-definition-of-roles/prose-106 reader
+  A `landmark` containing a collection of navigational elements (usually
+x5-4-definition-of-roles/prose-108 reader
+  An element whose implicit native role semantics will not be mapped to the
+x5-4-definition-of-roles/prose-110 reader
+  A `section` whose content represents additional information or
+x5-4-definition-of-roles/prose-112 reader
+  An item in a `listbox`.
+x5-4-definition-of-roles/prose-114 reader
+  A paragraph of content.
+x5-4-definition-of-roles/prose-116 reader
+  An element whose implicit native role semantics will not be mapped to the
+x5-4-definition-of-roles/prose-118 reader
+  An element that displays the progress status for tasks that take a long
+x5-4-definition-of-roles/prose-120 reader
+  A checkable input in a group of elements with the same role, only one of
+x5-4-definition-of-roles/prose-122 reader
+  A group of `radio` buttons.
+x5-4-definition-of-roles/prose-124 reader
+  An element representing a range of values.
+x5-4-definition-of-roles/prose-126 reader
+  A `landmark` containing content that is relevant to a specific,
+x5-4-definition-of-roles/prose-128 reader
+  The base role from which all other roles inherit.
+x5-4-definition-of-roles/prose-130 reader
+  A row of cells in a tabular container.
+x5-4-definition-of-roles/prose-132 reader
+  A structure containing one or more row elements in a tabular container.
+x5-4-definition-of-roles/prose-134 reader
+  A cell containing header information for a row.
+x5-4-definition-of-roles/prose-136 reader
+  A graphical object that controls the scrolling of content within a
+x5-4-definition-of-roles/prose-138 reader
+  A `landmark` region that contains a collection of items and objects that,
+x5-4-definition-of-roles/prose-140 reader
+  A type of textbox intended for specifying search criteria. See related
+x5-4-definition-of-roles/prose-142 reader
+  A renderable structural containment unit on a page.
+x5-4-definition-of-roles/prose-144 reader
+  A set of user interface objects and information representing information
+x5-4-definition-of-roles/prose-146 reader
+  A structure that labels or summarizes the topic of its related section.
+x5-4-definition-of-roles/prose-148 reader
+  A set of user interface objects and information that represents a
+x5-4-definition-of-roles/prose-150 reader
+  A form widget that allows the user to make selections from a set of
+x5-4-definition-of-roles/prose-152 reader
+  A divider that separates and distinguishes sections of content or groups
+x5-4-definition-of-roles/prose-154 reader
+  An input where the user selects a value from within a given range.
+x5-4-definition-of-roles/prose-156 reader
+  A form of `range` that expects the user to select from among discrete
+x5-4-definition-of-roles/prose-158 reader
+  A type of live region whose content is advisory information for the user
+x5-4-definition-of-roles/prose-160 reader
+  Content that is important, serious, or urgent. See related `emphasis`.
+x5-4-definition-of-roles/prose-162 reader
+  A document structural element.
+x5-4-definition-of-roles/prose-164 reader
+  One or more subscripted characters. See related `superscript`.
+x5-4-definition-of-roles/prose-166 reader
+  A single proposed change to content.
+x5-4-definition-of-roles/prose-168 reader
+  One or more superscripted characters. See related `subscript`.
+x5-4-definition-of-roles/prose-170 reader
+  A type of checkbox that represents on/off values, as opposed to
+x5-4-definition-of-roles/prose-172 reader
+  A grouping label providing a mechanism for selecting the tab content that
+x5-4-definition-of-roles/prose-174 reader
+  A `section` containing data arranged in rows and columns. See related
+x5-4-definition-of-roles/prose-176 reader
+  A list of `tab` elements, which are references to `tabpanel` elements.
+x5-4-definition-of-roles/prose-178 reader
+  A container for the resources associated with a `tab`, where each `tab`
+x5-4-definition-of-roles/requirement-3 reader
+  A word or phrase with an optional corresponding definition. See related
+x5-4-definition-of-roles/prose-181 reader
+  A type of input that allows free-form text as its value.
+x5-4-definition-of-roles/prose-183 reader
+  An element that represents a specific point in time.
+x5-4-definition-of-roles/prose-185 reader
+  A section of content containing a numerical counter which indicates an
+x5-4-definition-of-roles/prose-187 reader
+  A collection of commonly used function buttons or controls represented in
+x5-4-definition-of-roles/prose-189 reader
+  A contextual popup that displays a description for an element.
+x5-4-definition-of-roles/prose-191 reader
+  A `widget` that allows the user to select one or more items from a
+x5-4-definition-of-roles/prose-193 reader
+  A `grid` whose rows can be expanded and collapsed in the same manner as
+x5-4-definition-of-roles/prose-195 reader
+  An item in a `tree`.
+x5-4-definition-of-roles/prose-197 reader
+  An interactive component of a graphical user interface (GUI).
+x5-4-definition-of-roles/prose-199 reader
+  A browser or application window.
+alert/prose-1 reader
+  A type of live region with important, and usually time-sensitive,
+alert/prose-2 reader
+  Alerts are used to convey messages that will be immediately important to
+alert/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Neither authors nor user agents are required to set or manage focus to an
+alertdialog/prose-1 reader
+  A type of dialog that contains an alert message, where initial focus goes
+alertdialog/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Alert dialogs are used to convey messages to alert the user. The
+alertdialog/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide an accessible name for an `alertdialog`, which can
+alertdialog/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD use `aria-describedby` on an `alertdialog` to reference
+application/prose-1 reader
+  A `structure` containing one or more focusable elements requiring user
+application/prose-2 reader
+  Some user agents and assistive technologies have a browse mode where
+application/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  When there is a need to create an element with an interaction model that
+application/prose-3 reader
+  For example, a presentation slide editor uses arrow keys to change the
+article/prose-1 reader
+  A section of a page that consists of a composition that forms an
+article/prose-2 reader
+  An article is not a navigational landmark, but can be nested to form a
+article/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When the user navigates to an element assigned the role of `article`,
+article/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When an `article` is in the context of a `feed`, the author MAY specify
+banner/prose-1 reader
+  A `landmark` that contains mostly site-oriented content, rather than
+banner/prose-2 reader
+  Site-oriented content typically includes things such as the logo or
+banner/requirement-1 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+banner/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The author SHOULD mark no more than one element on a page with the
+blockquote/prose-1 reader
+  A section of content that is quoted from another source.
+button/prose-1 reader
+  An input that allows for user-triggered actions when clicked or pressed.
+button/prose-2 reader
+  Buttons are mostly used for discrete actions. Standardizing the
+caption/prose-1 reader
+  Visible content that names, or describes a `figure`, `grid`, `group`,
+caption/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  When using `caption` authors SHOULD ensure:
+caption/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  If the `caption` represents an accessible name for its containing
+caption/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  If a `caption` contains content that serves as both a name and
+caption/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  If the `caption` represents a long-form description, or if the
+caption/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  If a `caption` contains only a description, without a suitable text
+cell/prose-1 reader
+  A cell in a tabular container. See related `gridcell`.
+cell/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role cell are the accessibility
+checkbox/prose-1 reader
+  A checkable input that has three possible values: `true`, `false`, or
+checkbox/prose-2 reader
+  The `aria-checked` attribute of a `checkbox` indicates whether the input
+code/prose-1 reader
+  A section whose content represents a fragment of computer code.
+code/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The primary purpose of the code role is to inform assistive technologies
+columnheader/prose-1 reader
+  A cell containing header information for a column.
+columnheader/prose-2 reader
+  `columnheader` can be used as a column header in a table or grid. It
+columnheader/prose-3 reader
+  The `columnheader` establishes a relationship between it and all cells in
+columnheader/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `columnheader` are the
+combobox/prose-1 reader
+  An `input` that controls another element, such as a `listbox` or `grid`,
+combobox/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  A `combobox` functionally combines a named input field with the ability
+combobox/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Typically, the initial state of a `combobox` is collapsed. In the
+combobox/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  If the user interface includes an additional icon that allows the
+combobox/prose-4 reader
+  The features and behaviors of combobox implementations vary widely.
+command/prose-1 reader
+  A form of widget that performs an action but does not receive input data.
+command/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `command` is an abstract role used for the ontology. Authors MUST NOT use
+comment/prose-1 reader
+  A comment contains content expressing reaction to other content.
+complementary/prose-1 reader
+  A `landmark` that is designed to be complementary to the main content
+complementary/prose-2 reader
+  There are various types of content that would appropriately have this
+complementary/requirement-1 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+composite/prose-1 reader
+  A widget that can contain navigable accessibility descendants.
+composite/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure that a composite widget exists as a single
+composite/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  `composite` is an abstract role used for the ontology. Authors MUST NOT
+contentinfo/prose-1 reader
+  A `landmark` that contains information about the parent document.
+contentinfo/prose-2 reader
+  Examples of information included in this region of the page are
+contentinfo/requirement-1 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+contentinfo/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The author SHOULD mark no more than one element on a page with the
+definition/prose-1 reader
+  A definition of a term or concept. See related `term`.
+definition/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST identify the element being defined and assign that element a
+definition/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use the `definition` role on interactive elements such
+deletion/prose-1 reader
+  A deletion represents content that is marked as removed, content that is
+deletion/prose-2 reader
+  Deletions are typically used to either mark differences between two
+dialog/prose-1 reader
+  A dialog is a descendant window of the primary window of a web
+dialog/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Dialogs are often used to prompt the user to enter or respond to
+dialog/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide an accessible name for a dialog, which can be done
+dialog/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure that all dialogs (both modal and non-modal) have at
+dialog/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide a dialog an accessible description, with the
+directory/prose-1 reader
+  [Deprecated in ARIA 1.2] A list of references to members of a group, such
+directory/prose-2 reader
+  A `directory` is a static table of contents, whether linked or unlinked.
+document/prose-1 reader
+  An element containing content that assistive technology users might want
+document/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When user agent focus moves to an element assigned the role of
+document/prose-2 reader
+  Because assistive technologies that have a reading mode default to that
+emphasis/prose-1 reader
+  One or more emphasized characters. See related `strong`.
+emphasis/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The purpose of the `emphasis` role is to stress or emphasize content. It
+emphasis/prose-2 reader
+  The `emphasis` role is not intended to convey importance; for that
+feed/prose-1 reader
+  A scrollable `list` of `articles` where scrolling might cause `articles`
+feed/prose-2 reader
+  A `feed` enables users of assistive technologies that have a document
+feed/prose-3 reader
+  For example, a `feed` could be used to present a stream of news stories
+feed/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  A `feed` is a container element whose children have role `article`. When
+feed/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD make each `article` in a `feed` focusable and ensure that
+feed/requirement-3 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When an assistive technology reading cursor moves from one `article` to
+feed/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Because the ability to scroll to another `article` with an assistive
+feed/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  In addition to providing a brief label, authors MAY apply
+feed/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide keyboard commands for moving focus among
+feed/requirement-7 out it asks something of authors, and nothing of who reads what they make
+  If the number of articles available in a `feed` supply is static, authors
+feed/prose-4 reader
+  See the ARIA Authoring Practices Guide for additional details on
+figure/requirement-1 reader
+  A perceivable `section` of content that typically contains a graphical
+figure/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide a reference to the `figure` from the main text,
+figure/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY provide a `figure` an accessible name using `aria-label` or
+figure/prose-1 reader
+  Please refer to the `caption` role for more information on how to
+figure/requirement-4 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+form/prose-1 reader
+  A `landmark` region that contains a collection of items and objects that,
+form/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  A form can contain a mix of host language form controls, scripted
+form/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD give each element with role `form` a brief label that
+form/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  If an author uses a script to submit a form based on a user action that
+form/requirement-4 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+generic/prose-1 reader
+  A nameless container element that has no semantic meaning on its own.
+generic/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `generic` role is intended for use as the implicit role of generic
+generic/prose-2 reader
+  Like an element with role `presentation`, an element with role `generic`
+grid/prose-1 reader
+  A composite `widget` containing a collection of one or more rows with one
+grid/prose-2 reader
+  The `grid` role does not imply a specific visual, e.g., tabular,
+grid/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The cell elements of a `grid` have role `gridcell`. Authors MAY designate
+grid/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors MUST manage focus of descendants of a
+grid/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  If a `gridcell` contains a single interactive `widget` that will not
+grid/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Otherwise, authors SHOULD ensure the element that receives focus is a
+grid/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide a mechanism for changing to an interaction or edit
+grid/prose-3 out it asks something of authors, and nothing of who reads what they make
+  a widget that requires arrow keys to operate, e.g., a `combobox` or
+grid/prose-4 out it asks something of authors, and nothing of who reads what they make
+  multiple interactive elements
+grid/prose-5 out it asks something of authors, and nothing of who reads what they make
+  editable content
+grid/prose-6 reader
+  For example, if a cell in a spreadsheet contains a `combobox` or editable
+grid/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY use a `gridcell` to display the result of a formula, which
+grid/requirement-8 out it asks something of authors, and nothing of who reads what they make
+  In a `grid` that provides cell content editing functions, if the content
+grid/prose-7 reader
+  An unspecified value for `aria-readonly` does not imply that a `grid` or
+grid/requirement-9 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY indicate that a focusable `gridcell` is selectable as the
+grid/requirement-10 out it asks something of authors, and nothing of who reads what they make
+  Since WAI-ARIA can augment an element of the host language, a `grid` can
+grid/requirement-11 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide an accessible name for a `grid`, which can be done
+grid/prose-8 reader
+  See the ARIA Authoring Practices Guide for additional details on
+gridcell/prose-1 reader
+  A `cell` in a `grid` or `treegrid`.
+gridcell/prose-2 reader
+  A `gridcell` can be focusable, editable, and selectable. A `gridcell` can
+gridcell/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If an author intends a `gridcell` to have a row header, column header, or
+gridcell/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  In a `treegrid`, authors MAY define a `gridcell` as expandable by using
+gridcell/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role gridcell are accessibility
+group/prose-1 reader
+  A set of user interface objects and information that is not intended to
+group/prose-2 reader
+  Contrast with `region`, which is a grouping of user interface objects and
+group/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD use a `group` to form a logical collection of items in a
+group/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY nest `group` elements. If a section is significant enough to
+heading/prose-1 reader
+  A heading for a section of the page.
+heading/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  To ensure elements with a role of `heading` are organized into a logical
+image/prose-1 reader
+  A container for a collection of elements that form an image. See synonym
+image/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  An `img` can contain captions and descriptive text, as well as multiple
+img/prose-1 reader
+  A container for a collection of elements that form an image. See synonym
+input/prose-1 reader
+  A generic type of widget that allows user input.
+input/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `input` is an abstract role used for the ontology. Authors MUST NOT use
+insertion/prose-1 reader
+  An insertion contains content that is marked as added or content that is
+insertion/prose-2 reader
+  Insertions are typically used to either mark differences between two
+landmark/prose-1 reader
+  A perceivable `section` containing content that is relevant to a
+landmark/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `landmark` is an abstract role used for the ontology. Authors MUST NOT
+landmark/prose-2 reader
+  Authors designate the purpose of the content by assigning a role that is
+landmark/prose-3 reader
+  Elements with a role that is a subclass of the landmark role are known as
+landmark/requirement-2 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+link/prose-1 reader
+  An interactive reference to an internal or external resource that, when
+link/prose-2 reader
+  If this is a native link in the host language (such as an HTML anchor
+list/prose-1 reader
+  A `section` containing `listitem` elements. See related `listbox`.
+list/prose-2 reader
+  Lists contain children whose role is `listitem`.
+listbox/prose-1 reader
+  A widget that allows the user to select one or more items from a list of
+listbox/prose-2 reader
+  Items within the list are static and, unlike standard HTML `select`
+listbox/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors MUST manage focus of `option`
+listitem/prose-1 reader
+  A single item in a list or directory.
+listitem/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements whose role is `listitem` are accessibility
+log/prose-1 reader
+  A type of live region where new information is added in meaningful order
+log/prose-2 reader
+  Examples include chat logs, messaging history, game log, or an error log.
+main/prose-1 reader
+  A `landmark` containing the main content of a document.
+main/prose-2 reader
+  This marks the content that is directly related to or expands upon the
+main/requirement-1 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+main/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The author SHOULD mark no more than one element on a page with the `main`
+mark/prose-1 reader
+  Content which is marked or highlighted for reference or notation
+mark/prose-2 head
+  Example uses for `mark` include:
+mark/prose-3 reader
+  Highlighting text in a quotation which is of special interest but is not
+mark/prose-4 reader
+  Indicating portions of the content that are relevant to the user's
+mark/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use `mark` for purely decorative styling such as
+marquee/prose-1 reader
+  A section of content where non-essential information changes frequently.
+marquee/prose-2 reader
+  Common usages of `marquee` include stock tickers and ad banners.
+math/prose-1 reader
+  Content that represents a mathematical expression.
+math/prose-2 out it asks something of authors, and nothing of who reads what they make
+  Content with the role `math` is intended to be marked up in an accessible
+math/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  While it is not ideal to use an image of a mathematical expression, there
+plain-html-or-polyfill-dom-result-of-the-mathml-quadratic-formula/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If a rendering engine does not support a native math format such as
+menu/prose-1 reader
+  A type of widget that offers a list of choices to the user.
+menu/prose-2 reader
+  A menu is a container, generally rendered as a popup or overlay, for a
+menu/prose-3 reader
+  The `menu` role is appropriate when a set of menu items is presented in a
+menu/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors MUST manage focus of descendants for
+menubar/prose-1 reader
+  A presentation of `menu` that usually remains visible and is usually
+menubar/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `menubar` role is used to create a menu bar similar to those found in
+menubar/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors MUST manage focus of descendants for
+menuitem/prose-1 reader
+  An option in a set of choices contained by a `menu` or `menubar`.
+menuitem/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `menuitem` are accessibility
+menuitem/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY disable a menu item with the `aria-disabled` attribute. If
+menuitem/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  In order to identify that they are related widgets, authors MUST ensure
+menuitemcheckbox/prose-1 reader
+  A `menuitem` with a checkable state whose possible values are `true`,
+menuitemcheckbox/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `menuitemcheckbox` are
+menuitemcheckbox/prose-2 reader
+  The `aria-checked` attribute of a `menuitemcheckbox` indicates whether
+menuitemcheckbox/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  In order to identify that they are related widgets, authors MUST ensure
+menuitemradio/prose-1 reader
+  A checkable `menuitem` in a set of elements with the same role, only one
+menuitemradio/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `menuitemradio` are accessibility
+menuitemradio/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD enforce that only one `menuitemradio` in a group can be
+menuitemradio/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  In order to identify that they are related widgets, authors MUST ensure
+menuitemradio/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  If a `menu` or `menubar` contains more than one group of `menuitemradio`
+meter/prose-1 reader
+  An element that represents a scalar measurement within a known range, or
+meter/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-valuenow` MUST NOT fall below or exceed the computed
+meter/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use the `meter` role to indicate progress; the
+navigation/prose-1 reader
+  A `landmark` containing a collection of navigational elements (usually
+navigation/requirement-1 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+none/prose-1 reader
+  An element whose implicit native role semantics will not be mapped to the
+none/prose-2 reader
+  The intended use is when an element is used to change the look of the
+none/prose-3 head
+  Example use cases:
+none/prose-4 reader
+  An element whose content is completely presentational (like a spacer
+none/prose-5 reader
+  An image that is in a container with the `img` role and where the full
+none/prose-6 reader
+  An element used as an additional markup *"hook"* for CSS; or
+none/prose-7 reader
+  A layout table and/or any of its associated rows, cells, etc.
+none/prose-8 reader
+  For example, the following two markup snippets will be exposed similarly
+none/prose-9 reader
+  In HTML, the `<img>` element is treated as a single entity regardless of
+none/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT provide a non-empty text alternative when the
+none/prose-10 reader
+  In the following code sample, the containing `img` and is appropriately
+none/prose-11 reader
+  In the following code sample, because the anchor (HTML `a` element) is
+presentational-role-inheritance/prose-1 reader
+  The `none`/`presentation` role is used on an element that has implicit
+presentational-role-inheritance/prose-2 reader
+  For example, according to an accessibility API, the following markup
+note/prose-1 reader
+  A `section` whose content represents additional information or
+note/prose-2 reader
+  A `note` is content provided by the author of the page or document, it is
+note/prose-3 reader
+  When used within the normal flow of a page's content, a `note` has an
+note/prose-4 out it asks something of authors, and nothing of who reads what they make
+  In cases where an element with role `note` has been determined to need a
+note/prose-5 out it asks something of authors, and nothing of who reads what they make
+  If the `note` contains structured or interactive content (for example, a
+note/prose-6 out it asks something of authors, and nothing of who reads what they make
+  If the `note` is brief and consists of static text, use
+option/prose-1 reader
+  An item in a `listbox`.
+option/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `option` are accessibility
+option/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD indicate selection for `option` elements using one of the
+option/prose-4 out it asks something of authors, and nothing of who reads what they make
+  An `aria-selected` value of `true` on the selected option within a
+option/prose-5 out it asks something of authors, and nothing of who reads what they make
+  Either `aria-selected` or `aria-checked` on all options within a
+option/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT specify both `aria-selected` and `aria-checked` on
+option/prose-6 out it asks something of authors, and nothing of who reads what they make
+  The meaning and purpose of `aria-selected` is different from the meaning
+option/prose-7 out it asks something of authors, and nothing of who reads what they make
+  The user interface makes the meaning and purpose of each state apparent.
+option/prose-8 out it asks something of authors, and nothing of who reads what they make
+  The user interface provides a separate method for controlling each state.
+paragraph/prose-1 reader
+  A paragraph of content.
+presentation/prose-1 reader
+  An element whose implicit native role semantics will not be mapped to the
+progressbar/prose-1 reader
+  An element that displays the progress status for tasks that take a long
+progressbar/prose-2 reader
+  A progressbar indicates that the user's request has been received and the
+progressbar/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The author SHOULD supply a value for `aria-valuenow` unless the value is
+radio/prose-1 reader
+  A checkable input in a group of elements with the same role, only one of
+radio/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure that elements with role `radio` are explicitly
+radiogroup/prose-1 reader
+  A group of `radio` buttons.
+radiogroup/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  A `radiogroup` is a type of `select` list that can only have a single
+radiogroup/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide an accessible name for a `radiogroup`, which can
+range/prose-1 reader
+  An element representing a range of values.
+range/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `range` is an abstract role used for the ontology. Authors MUST NOT use
+region/prose-1 reader
+  A `landmark` containing content that is relevant to a specific,
+region/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD limit use of the region role to sections containing
+region/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST give each element with role region a brief label that
+region/requirement-3 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+roletype/prose-1 reader
+  The base role from which all other roles inherit.
+roletype/prose-2 reader
+  Properties of this role describe the structural and functional purpose of
+roletype/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `roletype` is an abstract role used for the ontology. Authors MUST NOT
+row/prose-1 reader
+  A row of cells in a tabular container.
+row/prose-2 reader
+  Rows contain `cell` or `gridcell` elements, and thus serve to organize a
+row/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `row` are accessibility children
+rowgroup/prose-1 reader
+  A structure containing one or more row elements in a tabular container.
+rowgroup/prose-2 reader
+  The `rowgroup` role establishes a relationship with its accessibility
+rowgroup/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `rowgroup` are accessibility
+rowheader/prose-1 reader
+  A cell containing header information for a row.
+rowheader/prose-2 reader
+  The `rowheader` role can be used to identify a cell as a header for a row
+rowheader/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `rowheader` are accessibility
+scrollbar/prose-1 reader
+  A graphical object that controls the scrolling of content within a
+scrollbar/prose-2 reader
+  A scrollbar represents the current value and range of possible values via
+scrollbar/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY set the `aria-controls` attribute on the scrollbar element to
+scrollbar/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the `aria-valuenow` attribute to indicate the current
+search/prose-1 reader
+  A `landmark` region that contains a collection of items and objects that,
+search/prose-2 reader
+  A search region can be a mix of host language form controls, scripted
+search/requirement-1 out it is about a user interface, which no program can see
+  Assistive technologies SHOULD enable users to quickly navigate to
+searchbox/prose-1 reader
+  A type of textbox intended for specifying search criteria. See related
+section/prose-1 reader
+  A renderable structural containment unit on a page.
+section/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `section` is an abstract role used for the ontology. Authors MUST NOT use
+sectionfooter/prose-1 reader
+  A set of user interface objects and information representing information
+sectionfooter/prose-2 reader
+  A `sectionfooter` does not represent information about the parent
+sectionhead/prose-1 reader
+  A structure that labels or summarizes the topic of its related section.
+sectionhead/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `sectionhead` is an abstract role used for the ontology. Authors MUST NOT
+sectionheader/prose-1 reader
+  A set of user interface objects and information that represents a
+sectionheader/prose-2 reader
+  A `sectionheader` does not represent site-oriented or globally repeating
+select/prose-1 reader
+  A form widget that allows the user to make selections from a set of
+select/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `select` is an abstract role used for the ontology. Authors MUST NOT use
+separator/prose-1 reader
+  A divider that separates and distinguishes sections of content or groups
+separator/prose-2 reader
+  There are two types of separators: a static `structure` that provides
+separator/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY make a `separator` focusable to create a `widget` that both
+separator/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  In applications where there is more than one focusable `separator`,
+slider/prose-1 reader
+  An input where the user selects a value from within a given range.
+slider/prose-2 reader
+  A slider represents the current value and range of possible values via
+slider/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the `aria-valuenow` attribute. If aria-valuenow is
+spinbutton/prose-1 reader
+  A form of `range` that expects the user to select from among discrete
+spinbutton/prose-2 reader
+  A `spinbutton` typically allows users to change its displayed value by
+spinbutton/prose-3 reader
+  Although a `spinbutton` is similar in appearance to many presentations of
+spinbutton/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY create a `spinbutton` with accessibility children, but MUST
+spinbutton/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors SHOULD manage focus of descendants for
+spinbutton/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD set the `aria-valuenow` attribute when the `spinbutton`
+status/prose-1 reader
+  A type of live region whose content is advisory information for the user
+status/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure an element with role `status` does not receive
+status/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Status is a form of live region. If another part of the page controls
+status/requirement-3 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Assistive technologies MAY reserve some cells of a Braille display to
+strong/prose-1 reader
+  Content that is important, serious, or urgent. See related `emphasis`.
+strong/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The purpose of the `strong` role is to communicate strong importance,
+strong/prose-2 reader
+  The `strong` role is not intended to convey stress or emphasis; for that
+structure/prose-1 reader
+  A document structural element.
+structure/prose-2 reader
+  Roles for document structure support the accessibility of dynamic web
+structure/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `structure` is an abstract role used for the ontology. Authors MUST NOT
+subscript/prose-1 reader
+  One or more subscripted characters. See related `superscript`.
+subscript/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `subscript` role is intended to be used only to mark up typographical
+suggestion/prose-1 reader
+  A single proposed change to content.
+suggestion/prose-2 reader
+  For example, in an editing system that supports multiple users, one user
+suggestion/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure that a `suggestion` contains either one `insertion`
+suggestion/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY use `aria-details` or `aria-description` to associate the
+suggestion/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  When a suggestion is accepted, authors SHOULD remove the `suggestion`
+superscript/prose-1 reader
+  One or more superscripted characters. See related `subscript`.
+superscript/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `superscript` role is intended to be used only to mark up
+switch/prose-1 reader
+  A type of checkbox that represents on/off values, as opposed to
+tab/prose-1 reader
+  A grouping label providing a mechanism for selecting the tab content that
+tab/prose-2 reader
+  If a `tabpanel` or item in a `tabpanel` has focus, the associated `tab`
+tab/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `tab` are accessibility children
+tab/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure that if a `tab` is active, a corresponding `tabpanel`
+tab/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD associate a `tabpanel` element with its `tab`, by using
+tab/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure the `tabpanel` associated with the currently active
+tab/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  For a single-selectable `tablist`, authors SHOULD hide from all users
+tab/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure that a selected tab has its `aria-selected`
+table/prose-1 reader
+  A `section` containing data arranged in rows and columns. See related
+table/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `table` role is intended for tabular containers which are not
+table/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide an accessible name for a `table`, which can be
+table/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD prefer the use of the host language's semantics for table
+tablist/prose-1 reader
+  A list of `tab` elements, which are references to `tabpanel` elements.
+tablist/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors MUST manage focus of descendants for
+tablist/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  For a single-selectable `tablist`, authors SHOULD hide from all users
+tablist/prose-2 reader
+  `tablist` elements are typically placed near, and usually preceding, a
+tabpanel/prose-1 reader
+  A container for the resources associated with a `tab`, where each `tab`
+tabpanel/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure that if a `tab` is active, a corresponding `tabpanel`
+tabpanel/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD associate a `tabpanel` element with its `tab`, by using
+tabpanel/prose-2 reader
+  `tablist` elements are typically placed near, and usually preceding, a
+term/requirement-1 reader
+  A word or phrase with an optional corresponding definition. See related
+term/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The `term` role is used to explicitly identify a word or phrase for which
+term/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use the `term` role on interactive elements such as
+textbox/prose-1 reader
+  A type of input that allows free-form text as its value.
+textbox/prose-2 reader
+  If the `aria-multiline` attribute is `true`, the widget accepts line
+textbox/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST limit the children of a textbox to non-interactive, entirely
+textbox/prose-3 reader
+  an error icon, where the containing textbox has been provided an
+textbox/prose-4 reader
+  an icon of a user silhouette, where the textbox is also visibly labeled
+textbox/prose-5 reader
+  a graphical status indicator, such as a gauge to represent characters
+time/prose-1 reader
+  An element that represents a specific point in time.
+time/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD limit text contents to a valid date- or time-related
+timer/prose-1 reader
+  A section of content containing a numerical counter which indicates an
+timer/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The text contents of the timer object indicate the current time
+toolbar/prose-1 reader
+  A collection of commonly used function buttons or controls represented in
+toolbar/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The toolbar is often a subset of functions found in a `menubar`, designed
+toolbar/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY manage focus of descendants for all instances of this role,
+tooltip/prose-1 reader
+  A contextual popup that displays a description for an element.
+tooltip/prose-2 reader
+  The `tooltip` typically becomes visible, after a short delay, in response
+tooltip/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure that elements with the role `tooltip` are
+tree/prose-1 reader
+  A `widget` that allows the user to select one or more items from a
+tree/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors MUST manage focus of descendants for
+treegrid/prose-1 reader
+  A `grid` whose rows can be expanded and collapsed in the same manner as
+treegrid/prose-2 reader
+  When the `aria-readonly` attribute is applied to a focusable `gridcell`,
+treegrid/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  In a `treegrid` that provides content editing functions, if the content
+treegrid/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  To be keyboard accessible, authors MUST manage focus of descendants for
+treeitem/prose-1 reader
+  An item in a `tree`.
+treeitem/prose-2 reader
+  A `treeitem` element can contain a sub-level group of elements that can
+treeitem/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure elements with role `treeitem` are accessibility
+treeitem/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY indicate selection for `treeitem` elements using either
+treeitem/prose-5 out it asks something of authors, and nothing of who reads what they make
+  The meaning and purpose of `aria-selected` is different from the meaning
+treeitem/prose-6 out it asks something of authors, and nothing of who reads what they make
+  The user interface makes the meaning and purpose of each state apparent.
+treeitem/prose-7 out it asks something of authors, and nothing of who reads what they make
+  The user interface provides a separate method for controlling each state.
+widget/prose-1 reader
+  An interactive component of a graphical user interface (GUI).
+widget/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Widgets are discrete user interface objects with which the user can
+widget/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  `widget` is an abstract role used for the ontology. Authors MUST NOT use
+window/prose-1 reader
+  A browser or application window.
+window/prose-2 reader
+  Elements with this role have a window-like behavior in a graphical user
+window/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  `window` is an abstract role used for the ontology. Authors MUST NOT use
+x6-1-clarification-of-states-versus-properties/prose-1 reader
+  The terms *"states"* and *"properties"* refer to similar features. Both
+x6-2-characteristics-of-states-and-properties/prose-1 head
+  States and properties have the characteristics described in the following
+x6-2-1-related-concepts/prose-1 reader
+  Advisory information about features from this or other languages that
+x6-2-2-used-in-roles/prose-1 reader
+  Advisory information about roles that use this state or property. This
+x6-2-3-inherits-into-roles/prose-1 reader
+  Advisory information about roles that inherit the state or property from
+x6-2-4-value/prose-1 head
+  Value type of the state or property. The value is one of the following
+x6-2-4-value/prose-21 reader
+  These are generic types for states and properties, but do not define
+x6-3-4-aria-nullable-domstring-attributes/prose-1 reader
+  As noted in A. Mapping WAI-ARIA Value types to languages, attributes are
+x6-3-4-aria-nullable-domstring-attributes/requirement-1 head
+  The following algorithm should be used for ARIA nullable `DOMString`
+x6-4-translatable-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  To be understandable by assistive technology users, the values of the
+x6-6-taxonomy-of-wai-aria-states-and-properties/prose-1 head
+  States and properties are categorized as follows:
+x6-6-taxonomy-of-wai-aria-states-and-properties/prose-2 reader
+  Widget Attributes
+x6-6-taxonomy-of-wai-aria-states-and-properties/prose-3 reader
+  Live Region Attributes
+x6-6-taxonomy-of-wai-aria-states-and-properties/prose-4 reader
+  Relationship Attributes
+x6-6-1-widget-attributes/prose-1 reader
+  This section contains attributes specific to common user interface
+x6-6-1-widget-attributes/prose-2 reader
+  `aria-autocomplete`
+x6-6-1-widget-attributes/prose-3 reader
+  `aria-checked`
+x6-6-1-widget-attributes/prose-4 reader
+  `aria-disabled`
+x6-6-1-widget-attributes/prose-5 reader
+  `aria-errormessage`
+x6-6-1-widget-attributes/prose-6 reader
+  `aria-expanded`
+x6-6-1-widget-attributes/prose-7 reader
+  `aria-haspopup`
+x6-6-1-widget-attributes/prose-8 reader
+  `aria-hidden`
+x6-6-1-widget-attributes/prose-9 reader
+  `aria-invalid`
+x6-6-1-widget-attributes/prose-10 reader
+  `aria-label`
+x6-6-1-widget-attributes/prose-11 reader
+  `aria-level`
+x6-6-1-widget-attributes/prose-12 reader
+  `aria-modal`
+x6-6-1-widget-attributes/prose-13 reader
+  `aria-multiline`
+x6-6-1-widget-attributes/prose-14 reader
+  `aria-multiselectable`
+x6-6-1-widget-attributes/prose-15 reader
+  `aria-orientation`
+x6-6-1-widget-attributes/prose-16 reader
+  `aria-placeholder`
+x6-6-1-widget-attributes/prose-17 reader
+  `aria-pressed`
+x6-6-1-widget-attributes/prose-18 reader
+  `aria-readonly`
+x6-6-1-widget-attributes/requirement-1 reader
+  `aria-required`
+x6-6-1-widget-attributes/prose-19 reader
+  `aria-selected`
+x6-6-1-widget-attributes/prose-20 reader
+  `aria-sort`
+x6-6-1-widget-attributes/prose-21 reader
+  `aria-valuemax`
+x6-6-1-widget-attributes/prose-22 reader
+  `aria-valuemin`
+x6-6-1-widget-attributes/prose-23 reader
+  `aria-valuenow`
+x6-6-1-widget-attributes/prose-24 reader
+  `aria-valuetext`
+x6-6-1-widget-attributes/prose-25 reader
+  Widget attributes might be mapped by a user agent to platform
+x6-6-2-live-region-attributes/prose-1 reader
+  `aria-atomic`
+x6-6-2-live-region-attributes/prose-2 reader
+  `aria-busy`
+x6-6-2-live-region-attributes/prose-3 reader
+  `aria-live`
+x6-6-2-live-region-attributes/prose-4 reader
+  `aria-relevant`
+x6-6-3-relationship-attributes/prose-1 reader
+  This section lists attributes that indicate relationships or associations
+x6-6-3-relationship-attributes/prose-2 reader
+  `aria-activedescendant`
+x6-6-3-relationship-attributes/prose-3 reader
+  `aria-colcount`
+x6-6-3-relationship-attributes/prose-4 reader
+  `aria-colindex`
+x6-6-3-relationship-attributes/prose-5 reader
+  `aria-colindextext`
+x6-6-3-relationship-attributes/prose-6 reader
+  `aria-colspan`
+x6-6-3-relationship-attributes/prose-7 reader
+  `aria-controls`
+x6-6-3-relationship-attributes/prose-8 reader
+  `aria-describedby`
+x6-6-3-relationship-attributes/prose-9 reader
+  `aria-details`
+x6-6-3-relationship-attributes/prose-10 reader
+  `aria-errormessage`
+x6-6-3-relationship-attributes/prose-11 reader
+  `aria-flowto`
+x6-6-3-relationship-attributes/prose-12 reader
+  `aria-labelledby`
+x6-6-3-relationship-attributes/prose-13 reader
+  `aria-owns`
+x6-6-3-relationship-attributes/prose-14 reader
+  `aria-posinset`
+x6-6-3-relationship-attributes/prose-15 reader
+  `aria-rowcount`
+x6-6-3-relationship-attributes/prose-16 reader
+  `aria-rowindex`
+x6-6-3-relationship-attributes/prose-17 reader
+  `aria-rowindextext`
+x6-6-3-relationship-attributes/prose-18 reader
+  `aria-rowspan`
+x6-6-3-relationship-attributes/prose-19 reader
+  `aria-setsize`
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-1 head
+  Below is an alphabetical list of WAI-ARIA states and properties to be
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-3 reader
+  Identifies the currently active element when DOM focus is on a
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-5 reader
+  Indicates whether assistive technologies will present all, or only parts
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-7 reader
+  Indicates whether inputting text could trigger display of one or more
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-9 reader
+  Defines a string value that labels the current element, which is intended
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-11 reader
+  Defines a human-readable, author-localized abbreviated description for
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-13 reader
+  Indicates an element is being modified and that assistive technologies
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-15 reader
+  Indicates the current *"checked"* state of checkboxes, radio buttons, and
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-17 reader
+  Defines the total number of columns in a `table`, `grid`, or `treegrid`.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-19 reader
+  Defines an element's column index or position with respect to the total
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-21 reader
+  Defines a human readable text alternative of `aria-colindex`. See related
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-23 reader
+  Defines the number of columns spanned by a cell or gridcell within a
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-25 reader
+  Identifies the element (or elements) whose contents or presence are
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-27 reader
+  Indicates the element that represents the current item within a container
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-29 reader
+  Identifies the element (or elements) that describes the object. See
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-31 reader
+  Defines a string value that describes or annotates the current element.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-33 reader
+  Identifies the element (or elements) that provide additional information
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-35 reader
+  Indicates that the element is perceivable but disabled, so it is not
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-37 reader
+  [Deprecated in ARIA 1.1] Indicates what functions can be performed when a
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-39 reader
+  Identifies the element (or elements) that provides an error message for
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-41 reader
+  Indicates whether a related element is expanded (shown) or collapsed
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-43 reader
+  Identifies the next element (or elements) in an alternate reading order
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-45 reader
+  [Deprecated in ARIA 1.1] Indicates an element's *"grabbed"* state in a
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-47 reader
+  Indicates the availability and type of interactive popup element, such as
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-49 reader
+  Indicates, when set to `true`, that an element and its entire subtree are
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-51 reader
+  Indicates the entered value does not conform to the format expected by
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-53 reader
+  Defines keyboard shortcuts that an author has implemented to activate or
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-55 reader
+  Defines a string value that labels the current element. See related
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-57 reader
+  Identifies the element (or elements) that labels the current element. See
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-59 reader
+  Defines the hierarchical level of an element within a structure.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-61 reader
+  Indicates that an element will be updated or modified, and defines the
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-63 reader
+  Indicates whether an element is modal when displayed.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-65 reader
+  Indicates whether a text box accepts multiple lines of input or only a
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-67 reader
+  Indicates that the user can select more than one item from the current
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-69 reader
+  Indicates whether the element's orientation is horizontal, vertical, or
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-71 reader
+  Identifies an element (or elements) in order to define a visual,
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-73 reader
+  Defines a short hint (a word or short phrase) intended to aid the user
+x6-8-definitions-of-states-and-properties-all-aria-attributes/requirement-1 reader
+  Defines an element's number or position in the current set of listitems
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-76 reader
+  Indicates the current *"pressed"* state of toggle buttons. See related
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-78 reader
+  Indicates that the element is not editable, but is otherwise operable.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-80 reader
+  Indicates what notifications the user agent will trigger when the
+x6-8-definitions-of-states-and-properties-all-aria-attributes/requirement-2 reader
+  aria-required
+x6-8-definitions-of-states-and-properties-all-aria-attributes/requirement-3 reader
+  Indicates that user input is required on the element before a form can be
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-82 reader
+  Defines a human-readable, author-localized description for the role of an
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-84 reader
+  Defines the total number of rows in a `table`, `grid`, or `treegrid`. See
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-86 reader
+  Defines an element's row index or position with respect to the total
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-88 reader
+  Defines a human readable text alternative of `aria-rowindex`. See related
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-90 reader
+  Defines the number of rows spanned by a cell or gridcell within a
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-92 reader
+  Indicates the current *"selected"* state of various widgets. See related
+x6-8-definitions-of-states-and-properties-all-aria-attributes/requirement-4 reader
+  Defines the number of items in the current set of listitems or treeitems.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-95 reader
+  Indicates if items in a table or grid are sorted in ascending or
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-97 reader
+  Defines the maximum allowed value for a range widget.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-99 reader
+  Defines the minimum allowed value for a range widget.
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-101 reader
+  Defines the current value for a range widget. See related
+x6-8-definitions-of-states-and-properties-all-aria-attributes/prose-103 reader
+  Defines the human readable text alternative of `aria-valuenow` for a
+aria-activedescendant/prose-1 reader
+  Identifies the currently active element when DOM focus is on a
+aria-activedescendant/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-activedescendant` property provides an alternative method of
+aria-activedescendant/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure that one of the following two sets of conditions is
+aria-activedescendant/prose-2 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-activedescendant` refers to an accessibility
+aria-activedescendant/prose-3 out it asks something of authors, and nothing of who reads what they make
+  The element with DOM focus is a `combobox`, `textbox` or `searchbox` with
+aria-activedescendant/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD also ensure that the currently active descendant is
+aria-atomic/prose-1 reader
+  Indicates whether assistive technologies will present all, or only parts
+aria-atomic/prose-2 reader
+  Both accessibility APIs and the Document Object Model [DOM] provide
+aria-atomic/prose-3 reader
+  When `aria-atomic` is `true`, assistive technologies can choose to
+aria-autocomplete/prose-1 reader
+  Indicates whether inputting text could trigger display of one or more
+aria-autocomplete/prose-2 reader
+  The `aria-autocomplete` property describes the type of interaction model
+aria-autocomplete/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-autocomplete` property is limited to describing predictive
+aria-autocomplete/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When an inline suggestion is made as a user types in an input, suggested
+aria-autocomplete/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  If an element has `aria-autocomplete` set to `list` or `both`, authors
+aria-autocomplete/prose-3 out it asks something of authors, and nothing of who reads what they make
+  The element has a value specified for `aria-controls` that refers to the
+aria-autocomplete/prose-4 out it asks something of authors, and nothing of who reads what they make
+  The element has a value for `aria-haspopup` that matches the role of the
+aria-autocomplete/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Some implementations of the list model require the user to perform an
+aria-autocomplete/prose-5 out it asks something of authors, and nothing of who reads what they make
+  The collection of suggestions is presented in an element with a role that
+aria-autocomplete/prose-6 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-activedescendant` set on the input field is
+aria-autocomplete/prose-7 out it asks something of authors, and nothing of who reads what they make
+  DOM focus remains on the text input while the suggestions are displayed.
+aria-autocomplete/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  The `aria-autocomplete` property is not intended to indicate the presence
+aria-braillelabel/prose-1 reader
+  Defines a string value that labels the current element, which is intended
+aria-braillelabel/prose-2 reader
+  The purpose of `aria-braillelabel` is similar to that of `aria-label`. It
+aria-braillelabel/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-braillelabel` property gives authors the ability to override
+aria-braillelabel/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When using `aria-braillelabel`, authors SHOULD also ensure that:
+aria-braillelabel/prose-3 out it asks something of authors, and nothing of who reads what they make
+  The element to which `aria-braillelabel` is applied has a valid
+aria-braillelabel/prose-4 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-braillelabel` is not empty or does not contain only
+aria-braillelabel/prose-5 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-braillelabel` does not contain any characters in
+aria-braillelabel/prose-6 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-braillelabel` is not identical to the element's
+aria-braillelabel/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT specify `aria-braillelabel` on an element which has an
+aria-braillelabel/requirement-4 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Assistive technologies SHOULD use the value of `aria-braillelabel` when
+aria-braillelabel/prose-7 reader
+  The following example shows the use of `aria-braillelabel` to customize a
+aria-braillelabel/prose-8 reader
+  In the previous example, a braille display would display *"btn ****"* in
+aria-brailleroledescription/prose-1 reader
+  Defines a human-readable, author-localized abbreviated description for
+aria-brailleroledescription/prose-2 reader
+  Some assistive technologies, such as screen readers, present the role of
+aria-brailleroledescription/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-brailleroledescription` property gives authors the ability to
+aria-brailleroledescription/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT use `aria-brailleroledescription` without providing
+aria-brailleroledescription/prose-3 reader
+  In general, `aria-brailleroledescription` is only meant to be used in
+aria-brailleroledescription/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  When using `aria-brailleroledescription`, authors SHOULD also ensure
+aria-brailleroledescription/prose-4 out it asks something of authors, and nothing of who reads what they make
+  The element to which `aria-brailleroledescription` is applied has a valid
+aria-brailleroledescription/prose-5 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-brailleroledescription` is not empty or does not
+aria-brailleroledescription/prose-6 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-brailleroledescription` does not contain any
+aria-brailleroledescription/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-brailleroledescription` should not be identical to the
+aria-brailleroledescription/requirement-6 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Assistive technologies SHOULD use the value of
+aria-brailleroledescription/prose-10 reader
+  The following two examples show the use of `aria-brailleroledescription`
+aria-brailleroledescription/prose-11 reader
+  In the previous examples, a braille screen reader user would read *"sld
+aria-busy/prose-1 reader
+  Indicates an element is being modified and that assistive technologies
+aria-busy/prose-2 reader
+  The default value of `aria-busy` is `false` for all elements. When
+aria-busy/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If it is necessary to make multiple additions, modifications, or removals
+aria-busy/prose-3 reader
+  If an element with role `feed` is marked busy, assistive technologies
+aria-busy/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  If changes to a rendered `widget` would create a state where the `widget`
+aria-checked/prose-1 reader
+  Indicates the current *"checked"* state of checkboxes, radio buttons, and
+aria-checked/prose-2 reader
+  The `aria-checked` attribute indicates whether the element is checked
+aria-checked/prose-3 reader
+  Examples using the `mixed` value of tri-state inputs are covered in the
+aria-colcount/prose-1 reader
+  Defines the total number of columns in a `table`, `grid`, or `treegrid`.
+aria-colcount/prose-2 reader
+  If all of the columns are present in the DOM, it is not necessary to set
+aria-colcount/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the value of `aria-colcount` to an integer equal to the
+aria-colcount/prose-3 reader
+  The following example shows a grid with 16 columns, of which columns 2,
+aria-colindex/prose-1 reader
+  Defines an element's column index or position with respect to the total
+aria-colindex/prose-2 reader
+  If all of the columns are present in the DOM, it is not necessary to set
+aria-colindex/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the value for `aria-colindex` to an integer greater than
+aria-colindex/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  If the set of columns which is present in the DOM is contiguous, and if
+aria-colindex/prose-3 reader
+  The following example shows a grid with 16 columns, of which columns 2
+aria-colindex/prose-4 reader
+  The following example shows a grid with 16 columns, of which columns 2
+aria-colindex/prose-5 reader
+  The following example shows a grid with 16 columns, of which columns 2,
+aria-colindextext/prose-1 reader
+  Defines a human readable text alternative of `aria-colindex`. See related
+aria-colindextext/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD only use `aria-colindextext` when the provided or
+aria-colindextext/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use `aria-colindextext` as a replacement for
+aria-colspan/prose-1 reader
+  Defines the number of columns spanned by a cell or gridcell within a
+aria-colspan/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the value of `aria-colspan` to an integer greater than
+aria-controls/prose-1 reader
+  Identifies the element (or elements) whose contents or presence are
+aria-controls/prose-2 reader
+  The `aria-controls` property is for referencing elements that are
+aria-controls/prose-3 head
+  Instance where an `aria-controls` association could be made:
+aria-controls/prose-4 reader
+  Interacting with a text field or editable combobox results in the display
+aria-controls/prose-5 reader
+  A tree view representing a table of contents where choosing a treeitem
+aria-controls/prose-6 reader
+  A series of checkboxes can each control what commodity prices are tracked
+aria-controls/prose-7 reader
+  An interactive element reveals associated content when selected. For
+aria-controls/prose-8 reader
+  Radio buttons allow for filtering to a listing of search results.
+aria-controls/requirement-1 out it is about a user interface, which no program can see
+  Additionally, the `aria-controls` property supports multiple ID
+aria-current/prose-1 reader
+  Indicates the element that represents the current item within a container
+aria-current/prose-2 reader
+  The `aria-current` attribute is used when an element within a set of
+aria-current/prose-3 reader
+  A `page` token used to indicate a page within a set of pages, where the
+aria-current/prose-4 reader
+  A `step` token used to indicate a step within a step-based process, where
+aria-current/prose-5 reader
+  A `location` token used to indicate the element that is visually styled
+aria-current/prose-6 reader
+  A `date` token used to indicate the current date within a calendar or
+aria-current/prose-7 reader
+  A `time` token used to indicate the current time within a timetable or
+aria-current/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD only mark one element in a set of elements as current with
+aria-current/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use the `aria-current` attribute as a substitute for
+aria-describedby/prose-1 reader
+  Identifies the element (or elements) that describes the object. See
+aria-describedby/prose-2 reader
+  The `aria-labelledby` attribute is similar to `aria-describedby` in that
+aria-describedby/prose-3 reader
+  The element or elements referenced by the aria-describedby comprise the
+aria-description/prose-1 reader
+  Defines a string value that describes or annotates the current element.
+aria-description/prose-2 reader
+  The `aria-description` attribute is similar to `aria-label` in that both
+aria-description/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  In cases where providing a visible description is not the desired user
+aria-description/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD use `aria-describedby` when the related description or
+aria-description/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD use `aria-details` when the related description or
+aria-details/prose-1 reader
+  Identifies the element (or elements) that provide additional information
+aria-details/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-details` property is for referencing elements that provide more
+aria-details/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Assistive technologies can use the role of elements referenced by the
+aria-details/prose-2 reader
+  Comment: `aria-details` refers to an element with role `comment`.
+aria-details/prose-3 reader
+  Definition: `aria-details` is applied to an element with role `term` and
+aria-details/prose-4 reader
+  Caption: `aria-details` is applied to an element with role `figure` and
+aria-details/prose-5 reader
+  Footnote: `aria-details` refers to an element with role `doc-footnote`.
+aria-details/prose-6 reader
+  Endnote: `aria-details` refers to an element with role `doc-endnote`.
+aria-details/prose-7 reader
+  Description or general annotation: `aria-details` refers to an element
+aria-details/prose-8 reader
+  Unlike elements referenced by `aria-describedby`, elements referenced by
+aria-details/prose-9 reader
+  A common use for `aria-details` is in digital publishing where an
+aria-details/prose-10 reader
+  Alternatively, `aria-details` can refer to a link to a web page having
+aria-disabled/prose-1 reader
+  Indicates that the element is perceivable but disabled, so it is not
+aria-disabled/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  For example, irrelevant options in a radio group can be disabled.
+aria-dropeffect/prose-1 reader
+  [Deprecated in ARIA 1.1] Indicates what functions can be performed when a
+aria-dropeffect/prose-2 reader
+  This property allows assistive technologies to convey the possible drag
+aria-dropeffect/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  More than one drop effect can be supported for a given element.
+aria-errormessage/prose-1 reader
+  Identifies the element (or elements) that provides an error message for
+aria-errormessage/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-errormessage` attribute references other elements that contain
+aria-errormessage/prose-2 reader
+  When the value of an object is not valid, `aria-invalid` is set to
+aria-errormessage/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When an object is in a valid state, it has either `aria-invalid` set to
+aria-errormessage/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  When `aria-errormessage` is pertinent, authors MUST ensure the content is
+aria-errormessage/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Authors MAY call attention to a new error message with a live region by
+aria-errormessage/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  A typical message describes what is wrong and informs users what is
+aria-expanded/prose-1 reader
+  Indicates whether a related element is expanded (shown) or collapsed
+aria-expanded/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-expanded` attribute is applied to a focusable, interactive
+aria-expanded/prose-2 reader
+  For example, `aria-expanded` is applied to a parent `treeitem` to
+aria-expanded/prose-3 reader
+  Similarly, it can be applied to a `button` to control the visibility of
+aria-flowto/prose-1 reader
+  Identifies the next element (or elements) in an alternate reading order
+aria-flowto/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When `aria-flowto` has a single ID reference, it allows assistive
+aria-flowto/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  In the case of one or more ID references, user agents or assistive
+aria-grabbed/prose-1 reader
+  [Deprecated in ARIA 1.1] Indicates an element's *"grabbed"* state in a
+aria-grabbed/prose-2 reader
+  Setting `aria-grabbed` to `true` indicates that the element has been
+aria-grabbed/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  When `aria-grabbed` is set to `true`, authors SHOULD update the
+aria-haspopup/prose-1 reader
+  Indicates the availability and type of interactive popup element, such as
+aria-haspopup/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  A popup element usually appears as a block of content that is on top of
+aria-haspopup/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  For the popup element to be keyboard accessible, authors SHOULD ensure
+aria-hidden/prose-1 reader
+  Indicates, when set to `true`, that an element and its entire subtree are
+aria-hidden/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT use `aria-hidden` to hide the root element or the host
+aria-invalid/prose-1 reader
+  Indicates the entered value does not conform to the format expected by
+aria-invalid/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If the value is computed to be invalid or out-of-range, the author SHOULD
+aria-invalid/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When the user attempts to submit data involving a field for which
+aria-keyshortcuts/prose-1 reader
+  Defines keyboard shortcuts that an author has implemented to activate or
+aria-keyshortcuts/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The value of the `aria-keyshortcuts` attribute is a space-separated list
+aria-keyshortcuts/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST specify modifier keys exactly according to the UI Events
+aria-keyshortcuts/prose-2 out it asks something of authors, and nothing of who reads what they make
+  The valid names for non-modifier keys are any printable character such as
+aria-keyshortcuts/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure modifier keys come first when they are part of a
+aria-keyshortcuts/prose-3 out it asks something of authors, and nothing of who reads what they make
+  When specifying an alphabetic key, both the uppercase and lowercase
+aria-keyshortcuts/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  When implementing keyboard shortcuts authors should consider the
+aria-keyshortcuts/prose-4 out it asks something of authors, and nothing of who reads what they make
+  For many supported keyboards, authors can prevent conflicts by avoiding
+aria-keyshortcuts/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  If the character used is determined by a modifier key, the author MUST
+aria-keyshortcuts/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  If the key that needs to be specified is illegal in the host language or
+aria-keyshortcuts/prose-5 head
+  Examples of valid keyboard shortcuts include:
+aria-keyshortcuts/prose-6 reader
+  *"A"*
+aria-keyshortcuts/prose-7 reader
+  *"Shift+Space"*
+aria-keyshortcuts/prose-8 reader
+  *"Control+Alt+."*
+aria-keyshortcuts/prose-9 reader
+  *"Control+Shift+&#39;"*
+aria-keyshortcuts/prose-10 reader
+  *"Alt+Shift+P Control+F"*
+aria-keyshortcuts/prose-11 reader
+  *"Meta+C Meta+Shift+C"*
+aria-keyshortcuts/requirement-8 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD provide a way to expose keyboard shortcuts so that all
+aria-keyshortcuts/requirement-9 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD avoid implementing shortcut keys that inhibit operating
+aria-keyshortcuts/requirement-10 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD consider whether the keyboard shortcut will be valid in
+aria-label/prose-1 reader
+  Defines a string value that labels the current element. See related
+aria-label/prose-2 reader
+  The purpose of `aria-label` is the same as that of `aria-labelledby`. It
+aria-label/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Most host languages provide an attribute that could be used to name the
+aria-labelledby/prose-1 reader
+  Identifies the element (or elements) that labels the current element. See
+aria-labelledby/prose-2 reader
+  The purpose of `aria-labelledby` is the same as that of `aria-label`. It
+aria-labelledby/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If the interface is such that it is not possible to have a visible label
+aria-labelledby/prose-3 reader
+  The `aria-labelledby` attribute is similar to `aria-describedby` in that
+aria-level/prose-1 reader
+  Defines the hierarchical level of an element within a structure.
+aria-level/prose-2 reader
+  This can be applied inside trees to tree items, to headings inside a
+aria-level/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Levels increase with depth. If the DOM ancestry does not accurately
+aria-level/prose-3 reader
+  This attribute is applied to elements that act as leaf nodes within the
+aria-live/prose-1 reader
+  Indicates that an element will be updated or modified, and defines the
+aria-live/prose-2 reader
+  The values of this attribute are expressed in degrees of importance. When
+aria-live/prose-3 reader
+  Priority levels (`off`, `polite`, `assertive`) act as an ordering
+aria-live/prose-4 reader
+  Since different users have different needs, it is up to the user to tweak
+aria-live/prose-6 reader
+  The `aria-live` attribute is the primary determination for the order of
+aria-live/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When live regions are marked as `polite`, assistive technologies SHOULD
+aria-live/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Typically, assistive technology will only convey changes to a live
+aria-modal/prose-1 reader
+  Indicates whether an element is modal when displayed.
+aria-modal/prose-2 reader
+  The `aria-modal` attribute is used to indicate that the presence of a
+aria-modal/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When a modal element is displayed, assistive technologies SHOULD navigate
+aria-modal/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When a modal element is displayed, authors MUST ensure the interface can
+aria-multiline/prose-1 reader
+  Indicates whether a text box accepts multiple lines of input or only a
+aria-multiselectable/prose-1 reader
+  Indicates that the user can select more than one item from the current
+aria-multiselectable/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD ensure that selected descendants have the `aria-selected`
+aria-orientation/prose-1 reader
+  Indicates whether the element's orientation is horizontal, vertical, or
+aria-owns/prose-1 reader
+  Identifies an element (or elements) in order to define a visual,
+aria-owns/prose-2 reader
+  The value of the `aria-owns` attribute is a space-separated ID reference
+aria-owns/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT specify `aria-owns` on an element which has
+aria-owns/prose-4 reader
+  In the following example, “(opens in a new window)” is included in
+aria-owns/prose-5 reader
+  In the following example, “(opens in a new window)” remains excluded
+aria-owns/prose-6 reader
+  In the following example, `<div id=*"instructions"*>` and its text
+aria-placeholder/prose-1 reader
+  Defines a short hint (a word or short phrase) intended to aid the user
+aria-placeholder/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use `aria-placeholder` instead of a label as their
+aria-placeholder/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD present this hint to the user by displaying the hint text
+aria-placeholder/prose-2 reader
+  The following example shows a `searchbox` in which the user has entered a
+aria-placeholder/prose-3 reader
+  The following example shows the same `searchbox` in which the user has
+aria-posinset/requirement-1 reader
+  Defines an element's number or position in the current set of listitems
+aria-posinset/prose-1 reader
+  If all items in a set are present in the document structure, it is not
+aria-posinset/prose-2 reader
+  The following example shows items 5 through 8 in a set of 16.
+aria-posinset/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When specifying `aria-posinset`, authors MUST specify a value that is an
+aria-posinset/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  When specifying `aria-posinset` on a `menuitem`, `menuitemcheckbox`, or
+aria-pressed/prose-1 reader
+  Indicates the current *"pressed"* state of toggle buttons. See related
+aria-pressed/prose-2 reader
+  Toggle buttons require a full press-and-release cycle to change their
+aria-pressed/prose-3 reader
+  The `aria-pressed` attribute is similar but not identical to the
+aria-readonly/prose-1 reader
+  Indicates that the element is not editable, but is otherwise operable.
+aria-readonly/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  This means the user can read but not set the value of the widget.
+aria-readonly/prose-2 head
+  Examples include:
+aria-readonly/prose-3 reader
+  A form element which represents a constant.
+aria-readonly/prose-4 reader
+  Row or column headers in a spreadsheet grid.
+aria-readonly/prose-5 reader
+  The result of a calculation such as a shopping cart total.
+aria-relevant/prose-1 reader
+  Indicates what notifications the user agent will trigger when the
+aria-relevant/prose-3 reader
+  This is used to describe semantically meaningful changes, as opposed to
+aria-relevant/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  `aria-relevant` is an optional attribute of live regions. This is a
+aria-required/requirement-1 reader
+  Indicates that user input is required on the element before a form can be
+aria-required/requirement-2 reader
+  For example, if the user needs to fill in an address field, the author
+aria-required/requirement-3 out it says how standards are to be written
+  Unless an exactly equivalent native attribute is available, host
+aria-roledescription/prose-1 reader
+  Defines a human-readable, author-localized description for the role of an
+aria-roledescription/prose-2 reader
+  Some assistive technologies, such as screen readers, present the role of
+aria-roledescription/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `aria-roledescription` property gives authors the ability to override
+aria-roledescription/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  When using `aria-roledescription`, authors SHOULD also ensure that:
+aria-roledescription/prose-3 out it asks something of authors, and nothing of who reads what they make
+  The element to which `aria-roledescription` is applied has a valid
+aria-roledescription/prose-4 out it asks something of authors, and nothing of who reads what they make
+  The value of `aria-roledescription` is not empty or does not contain only
+aria-roledescription/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Additionally, authors MUST NOT specify `aria-roledescription` on an
+aria-roledescription/requirement-5 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Assistive technologies SHOULD use the value of `aria-roledescription`
+aria-roledescription/prose-7 reader
+  The following two examples show the use of `aria-roledescription` to
+aria-roledescription/prose-8 reader
+  In the previous examples, a screen reader user might hear *"Quarterly
+aria-rowcount/prose-1 reader
+  Defines the total number of rows in a `table`, `grid`, or `treegrid`. See
+aria-rowcount/prose-2 reader
+  If all of the rows are present in the DOM, it is not necessary to set
+aria-rowcount/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the value of `aria-rowcount` to an integer equal to the
+aria-rowcount/prose-3 reader
+  The following example shows a grid with 2000 rows, of which the first row
+aria-rowindex/prose-1 reader
+  Defines an element's row index or position with respect to the total
+aria-rowindex/prose-2 reader
+  If all of the rows are present in the DOM, it is not necessary to set
+aria-rowindex/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the value for `aria-rowindex` to an integer greater than
+aria-rowindex/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD place `aria-rowindex` on each row. Authors MAY also place
+aria-rowindex/prose-3 reader
+  The following example shows a grid with 2000 rows, of which the first row
+aria-rowindex/prose-4 reader
+  The following example shows the grid from the previous example with
+aria-rowindextext/prose-1 reader
+  Defines a human readable text alternative of `aria-rowindex`. See related
+aria-rowindextext/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD only use `aria-rowindextext` when the provided or
+aria-rowindextext/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT use `aria-rowindextext` as a replacement for
+aria-rowindextext/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD place `aria-rowindextext` on each row. Authors MAY also
+aria-rowspan/prose-1 reader
+  Defines the number of rows spanned by a cell or gridcell within a
+aria-rowspan/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST set the value of `aria-rowspan` to an integer greater than
+aria-selected/prose-1 reader
+  Indicates the current *"selected"* state of various widgets. See related
+aria-selected/prose-2 reader
+  This attribute is used to indicate which elements within single-selection
+aria-setsize/requirement-1 reader
+  Defines the number of items in the current set of listitems or treeitems.
+aria-setsize/prose-1 reader
+  This property is marked on the members of a set, not the container
+aria-setsize/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  If all items up to the current item in a set are present in the document
+aria-setsize/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  When specifying `aria-setsize`, authors MUST set the value to an integer
+aria-setsize/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  When specifying `aria-setsize` on a `menuitem`, `menuitemcheckbox`, or
+aria-setsize/prose-2 reader
+  The following example shows items 5 through 8 in a set of 16.
+aria-setsize/prose-3 reader
+  The following example shows items 5 through 8 in a set whose total size
+aria-sort/prose-1 reader
+  Indicates if items in a table or grid are sorted in ascending or
+aria-sort/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD only apply this property to table headers or grid headers.
+aria-valuemax/prose-1 reader
+  Defines the maximum allowed value for a range widget.
+aria-valuemax/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure the value of `aria-valuemax` is greater than or equal
+aria-valuemin/prose-1 reader
+  Defines the minimum allowed value for a range widget.
+aria-valuemin/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure the value of `aria-valuemin` is less than or equal to
+aria-valuenow/prose-1 reader
+  Defines the current value for a range widget. See related
+aria-valuenow/prose-2 reader
+  This property is used, for example, on a range widget such as a slider or
+aria-valuenow/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If the current value is not known (for example, an indeterminate progress
+aria-valuenow/prose-3 reader
+  The value of `aria-valuenow` is a decimal number. If the range is a set
+aria-valuenow/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  For `progressbar` elements and `scrollbar` elements, assistive
+aria-valuenow/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  When the rendered value cannot be accurately represented as a number,
+aria-valuetext/prose-1 reader
+  Defines the human readable text alternative of `aria-valuenow` for a
+aria-valuetext/prose-2 reader
+  This property is used, for example, on a range widget such as a slider or
+aria-valuetext/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If the `aria-valuetext` attribute is set, authors SHOULD also set the
+aria-valuetext/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD only set the `aria-valuetext` attribute when the rendered
+aria-valuetext/requirement-3 out it asks something of tools that check or write documents, or of user agents that are no browser
+  If `aria-valuetext` is specified, assistive technologies SHOULD render
+x7-accessibility-tree/requirement-1 reader
+  The accessibility tree and the DOM tree are parallel structures. The
+x7-1-excluding-elements-from-the-accessibility-tree/prose-5 head
+  Elements with the following roles have the characteristic *"Children
+x7-3-relationships-in-the-accessibility-tree/prose-1 head
+  The following terms are used to describe relationships between DOM
+x7-3-relationships-in-the-accessibility-tree/prose-6 head
+  And excludes the following:
+x7-3-relationships-in-the-accessibility-tree/prose-9 reader
+  In the following example, the `list` element has four accessibility
+x7-3-relationships-in-the-accessibility-tree/prose-10 reader
+  In the following example, the first `list` element has no accessibility
+x7-3-relationships-in-the-accessibility-tree/prose-15 reader
+  The following four examples all contain a `listitem` element with an
+x8-implementation-in-host-languages/prose-1 reader
+  The roles, state, and properties defined in this specification do not
+dfn-host-language reader
+  A host language is a markup-based language in which ARIA can be used as
+x8-implementation-in-host-languages/prose-2 reader
+  Although markup languages look alike superficially, they do not share
+x8-implementation-in-host-languages/prose-3 reader
+  WAI-ARIA roles, states, and properties are implemented as attributes of
+x8-1-role-attribute/prose-1 out it says how standards are to be written
+  An implementing host language will provide a `role` attribute with the
+x8-1-role-attribute/requirement-1 out it says how standards are to be written
+  The attribute value MUST allow a token list as the value;
+x8-1-role-attribute/requirement-2 out it says how standards are to be written
+  The appearance of the name literal of any concrete WAI-ARIA role as one
+x8-2-state-and-property-attributes/requirement-1 out it says how standards are to be written
+  An implementing host language MUST allow attributes with the following
+x8-2-state-and-property-attributes/prose-1 out it says how standards are to be written
+  The attribute name is the name of any state or property identified in the
+x8-2-state-and-property-attributes/prose-2 out it says how standards are to be written
+  The syntax does NOT prevent the attribute from appearing anywhere that it
+x8-2-state-and-property-attributes/prose-3 out it says how standards are to be written
+  When these attributes appear in a document instance, the attributes will
+x8-2-state-and-property-attributes/requirement-2 out it says how standards are to be written
+  Host languages that support XML Namespaces [XML-NAMES] MAY require that
+x8-2-state-and-property-attributes/prose-4 reader
+  Some host languages do not use namespaces with WAI-ARIA state and
+x8-3-focus-navigation/requirement-1 out it says how standards are to be written
+  An implementing host language MUST provide support for the author to make
+x8-4-implicit-wai-aria-semantics/prose-1 reader
+  WAI-ARIA is designed to provide semantic information about objects when
+x8-4-implicit-wai-aria-semantics/requirement-1 reader
+  These host language features can be viewed as having *"implicit WAI-ARIA
+x8-4-implicit-wai-aria-semantics/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  For example, if an element with the functionality already exists, such as
+x8-4-implicit-wai-aria-semantics/prose-2 reader
+  Implicit WAI-ARIA semantics affect the conflict resolution procedures in
+x8-5-conflicts-with-host-language-semantics/requirement-2 out it says how standards are to be written
+  In addition to these normal situations in which WAI-ARIA is expected to
+x8-5-conflicts-with-host-language-semantics/requirement-6 out it says how standards are to be written
+  The opportunity for host languages to create exceptions to the WAI-ARIA
+x8-5-conflicts-with-host-language-semantics/requirement-7 out it says how standards are to be written
+  Certain ARIA features are critical to building a complete model in the
+x8-6-state-and-property-attribute-processing/requirement-1 out it says how standards are to be written
+  State and property attributes are included in host languages, and
+x8-6-state-and-property-attribute-processing/requirement-4 reader
+  However, required states and properties that are absent are an author
+x8-6-state-and-property-attribute-processing/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Elements that have implicit WAI-ARIA semantics support the full set of
+x9-1-roles/prose-1 head
+  User agents are expected to perform validation of WAI-ARIA roles.
+x9-2-states-and-properties/prose-7 head
+  When asked for the numeric version:
+x9-2-states-and-properties/prose-10 head
+  When exposing as a platform API Boolean state:
+x9-2-states-and-properties/prose-11 head
+  For values of *""* (empty string), *"undefined"* or no attribute present:
+x9-3-presentational-roles-conflict-resolution/prose-1 head
+  There are a number of ways presentational role conflicts are resolved.
+x9-3-presentational-roles-conflict-resolution/prose-2 reader
+  For example, `aria-describedby` is a global attribute and would always be
+x9-3-presentational-roles-conflict-resolution/requirement-5 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT use `presentation` and `none` on elements where user
+x10-idl-interfaces/requirement-1 head
+  Conforming user agents MUST implement the following IDL interfaces.
+x10-3-aria-attribute-correspondence/prose-1 head
+  The following table provides a correspondence between IDL attribute names

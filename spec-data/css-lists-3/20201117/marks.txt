@@ -1,0 +1,44 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This specification defines the::marker pseudo-element, the list-item
+intro/prose-2 reader
+  It also defines counters, which are special numerical objects often used
+intro/prose-3 reader
+  With descendant selectors and child selectors, it's possible to specify
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+marker-properties/prose-2 head
+  the text-combine-upright, unicode-bidi, and direction properties (see )
+marker-properties/prose-3 head
+  the content property (see § 3.2 Generating Marker Contents, below)
+marker-properties/prose-4 head
+  all animation and transition properties (see and )
+list-style-position-property/prose-1 head
+  This property dictates whether the::marker is rendered inline, or
+list-style-property/prose-1 reader
+  The list-style property is a shorthand notation for setting the three
+auto-numbering/prose-1 head
+  Resolving counter values on a given element is a multi-step process:
+auto-numbering/prose-2 reader
+  Existing counters are inherited from previous elements.
+auto-numbering/prose-3 reader
+  New counters are instantiated (counter-reset).
+auto-numbering/prose-4 reader
+  Counter values are incremented (counter-increment).
+auto-numbering/prose-5 reader
+  Counter values are explicitly set (counter-set).
+auto-numbering/prose-6 reader
+  Counter values are used (counter()/counters()).
+nested-counters/prose-1 reader
+  Counters are “self-nesting”; instantiating a new counter on an
+nested-counters/prose-2 reader
+  See § 4.4 Creating and Inheriting Counters for the exact rules governing
+counters-without-boxes/prose-1 reader
+  Whether a replaced element's descendants (such as HTML `option`, or SVG
+counter-functions/prose-1 reader
+  Counters have no visible effect by themselves, but their values can be
+counter-functions/prose-2 head
+  where <counter-style> specifies the counter style for generating a

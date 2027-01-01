@@ -1,0 +1,142 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  CSS 1 defined a handful of useful counter styles based on the styles that
+intro/prose-2 reader
+  This module introduces the @counter-style rule which allows CSS to
+counter-style head
+  A counter style defines how to convert a counter value into a string.
+the-counter-style-rule/prose-1 head
+  The general form of an @counter-style rule is:
+counter-style-system/prose-1 reader
+  The system descriptor specifies which algorithm will be used to construct
+symbolic-system/prose-1 head
+  To construct the representation, run the following algorithm:
+counter-style-negative/prose-1 reader
+  The negative descriptor defines how to alter the representation when the
+counter-style-range/prose-2 head
+  The range depends on the counter system:
+counter-style-speak-as/requirement-1 reader
+  A counter style can be constructed with a meaning that is obvious
+counter-style-speak-as/prose-5 reader
+  For example, lower-greek in English would be read out as *"alpha"*,
+symbols-function/prose-1 reader
+  The symbols() function allows a counter style to be defined inline in a
+simple-numeric/prose-1 reader
+  Western decimal numbers (e.g., 1, 2, 3,..., 98, 99, 100).
+simple-numeric/prose-2 reader
+  Decimal numbers padded by initial zeros (e.g., 01, 02, 03,..., 98, 99,
+simple-numeric/prose-3 reader
+  Arabic-indic numbering (e.g., ١‎, ٢‎, ٣‎, ٤‎,..., ٩٨‎,
+simple-numeric/prose-4 reader
+  Traditional uppercase Armenian numbering (e.g., Ա, Բ, Գ,..., ՂԸ,
+simple-numeric/prose-5 reader
+  Lowercase Armenian numbering (e.g., ա, բ, գ,..., ղը, ղթ, ճ).
+simple-numeric/prose-6 reader
+  Bengali numbering (e.g., ১, ২, ৩,..., ৯৮, ৯৯, ১০০).
+simple-numeric/prose-7 reader
+  Cambodian/Khmer numbering (e.g., ១, ២, ៣,..., ៩៨, ៩៩,
+simple-numeric/prose-8 reader
+  Han decimal numbers (e.g., 一, 二, 三,..., 九八, 九九, 一〇〇).
+simple-numeric/prose-9 reader
+  devanagari numbering (e.g., १, २, ३,..., ९८, ९९,
+simple-numeric/prose-10 reader
+  Traditional Georgian numbering (e.g., ა, ბ, გ,..., ჟჱ, ჟთ,
+simple-numeric/prose-11 reader
+  Gujarati numbering (e.g., ૧, ૨, ૩,..., ૯૮, ૯૯, ૧૦૦).
+simple-numeric/prose-12 reader
+  Gurmukhi numbering (e.g., ੧, ੨, ੩,..., ੯੮, ੯੯, ੧੦੦).
+simple-numeric/prose-13 reader
+  Traditional Hebrew numbering (e.g., א‎, ב‎, ג‎,..., צח‎,
+simple-numeric/prose-14 reader
+  Kannada numbering (e.g., ೧, ೨, ೩,..., ೯೮, ೯೯, ೧೦೦).
+simple-numeric/prose-15 reader
+  Laotian numbering (e.g., ໑, ໒, ໓,..., ໙໘, ໙໙, ໑໐໐).
+simple-numeric/prose-16 reader
+  Malayalam numbering (e.g., ൧, ൨, ൩,..., ൯൮, ൯൯, ൧൦൦).
+simple-numeric/prose-17 reader
+  Mongolian numbering (e.g., ᠑, ᠒, ᠓,..., ᠙᠘, ᠙᠙, ᠑᠐᠐).
+simple-numeric/prose-18 reader
+  Myanmar (Burmese) numbering (e.g., ၁, ၂, ၃,..., ၉၈, ၉၉,
+simple-numeric/prose-19 reader
+  Oriya numbering (e.g., ୧, ୨, ୩,..., ୯୮, ୯୯, ୧୦୦).
+simple-numeric/prose-20 reader
+  Persian numbering (e.g., ۱, ۲, ۳, ۴,..., ۹۸, ۹۹, ۱۰۰).
+simple-numeric/prose-21 reader
+  Lowercase ASCII Roman numerals (e.g., i, ii, iii,..., xcviii, xcix, c).
+simple-numeric/prose-22 reader
+  Uppercase ASCII Roman numerals (e.g., I, II, III,..., XCVIII, XCIX, C).
+simple-numeric/prose-23 reader
+  Tamil numbering (e.g., ௧, ௨, ௩,..., ௯௮, ௯௯, ௧௦௦).
+simple-numeric/prose-24 reader
+  Telugu numbering (e.g., ౧, ౨, ౩,..., ౯౮, ౯౯, ౧౦౦).
+simple-numeric/prose-25 reader
+  Thai (Siamese) numbering (e.g., ๑, ๒, ๓,..., ๙๘, ๙๙,
+simple-numeric/prose-26 reader
+  Tibetan numbering (e.g., ༡, ༢, ༣,..., ༩༨, ༩༩, ༡༠༠).
+simple-numeric/prose-27 head
+  The following stylesheet fragment provides the normative definition of
+simple-alphabetic/prose-1 reader
+  Lowercase ASCII letters (e.g., a, b, c,..., z, aa, ab).
+simple-alphabetic/prose-2 reader
+  Uppercase ASCII letters (e.g., A, B, C,..., Z, AA, AB).
+simple-alphabetic/prose-3 reader
+  Lowercase classical Greek (e.g., α, β, γ,..., ω, αα, αβ).
+simple-alphabetic/prose-4 reader
+  Dictionary-order hiragana lettering (e.g., あ, い, う,..., ん,
+simple-alphabetic/prose-5 reader
+  Iroha-order hiragana lettering (e.g., い, ろ, は,..., す, いい,
+simple-alphabetic/prose-6 reader
+  Dictionary-order katakana lettering (e.g., ア, イ, ウ,..., ン,
+simple-alphabetic/prose-7 reader
+  Iroha-order katakana lettering (e.g., イ, ロ, ハ,..., ス, イイ,
+simple-alphabetic/prose-8 head
+  The following stylesheet fragment provides the normative definition of
+simple-symbolic/prose-1 reader
+  A filled circle, similar to • U+2022 BULLET.
+simple-symbolic/prose-2 reader
+  A hollow circle, similar to ◦ U+25E6 WHITE BULLET.
+simple-symbolic/prose-3 reader
+  A filled square, similar to ▪ U+25AA BLACK SMALL SQUARE.
+simple-symbolic/prose-4 reader
+  Symbols appropriate for indicating an open or closed disclosure widget,
+simple-symbolic/prose-5 head
+  The following stylesheet fragment provides the normative definition of
+simple-fixed/prose-1 reader
+  Han *"Earthly Branch"* ordinals (e.g., 子, 丑, 寅,..., 亥).
+simple-fixed/prose-2 reader
+  Han *"Heavenly Stem"* ordinals (e.g., 甲, 乙, 丙,..., 癸)
+simple-fixed/prose-3 head
+  The following stylesheet fragment provides the normative definition of
+complex-predefined-counters/requirement-1 reader
+  While authors may define their own counter styles using the
+complex-cjk/prose-1 reader
+  Chinese, Japanese, and Korean have counter styles which have a
+limited-japanese/prose-1 reader
+  Informal Japanese Kanji numbering (e.g., 千百十一)
+limited-japanese/prose-2 reader
+  Formal Japanese Kanji numbering (e.g. 壱阡壱百壱拾壱)
+limited-korean/prose-1 reader
+  Korean Hangul numbering (e.g., 일천일백일십일)
+limited-korean/prose-2 reader
+  Informal Korean Hanja numbering (e.g., 千百十一)
+limited-korean/prose-3 reader
+  Formal Korean Han (Hanja) numbering (e.g., 壹仟壹百壹拾壹)
+limited-chinese/prose-1 reader
+  Simplified Chinese informal numbering (e.g., 一千一百一十一)
+limited-chinese/prose-2 reader
+  Simplified Chinese formal numbering (e.g. 壹仟壹佰壹拾壹)
+limited-chinese/prose-3 reader
+  Traditional Chinese informal numbering (e.g., 一千一百一十一)
+limited-chinese/prose-4 reader
+  Traditional Chinese formal numbering (e.g., 壹仟壹佰壹拾壹)
+limited-chinese/prose-7 head
+  The following tables define the characters used in these styles:
+additional-predefined/prose-1 reader
+  The Internationalization Working Group maintains a large list of
+additional-predefined/prose-2 reader
+  These additional counter styles are not intended to be supported by
+extensions-to-cssrule-interface/prose-1 head
+  The `CSSRule` interface is extended as follows:
+priv-sec/prose-1 reader
+  This specification introduces no new privacy or security considerations.

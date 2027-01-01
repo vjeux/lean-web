@@ -1,0 +1,29 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-images-productions: what the text says of each in its table
+
+  table css-images-productions ("Id", "Name", "Definition")
+    "typedef-image" => "<image>" => "<url> | <gradient>"
+    "typedef-gradient" => "<gradient>" => "<linear-gradient()> | <repeating-linear-gradient()> | <radial-gradient()> | <repeating-radial-gradient()>"
+    "" => "<linear-gradient()>" => "linear-gradient( [ <linear-gradient-syntax> ] )"
+    "typedef-linear-gradient-syntax" => "<linear-gradient-syntax>" => "[ <angle> | to <side-or-corner> ]? , <color-stop-list>"
+    "typedef-side-or-corner" => "<side-or-corner>" => "[left | right] || [top | bottom]"
+    "" => "<radial-gradient()>" => "radial-gradient( [ <radial-gradient-syntax> ] )"
+    "typedef-radial-gradient-syntax" => "<radial-gradient-syntax>" => "[ <radial-shape> || <radial-size> ]? [ at <position> ]? , <color-stop-list>"
+    "typedef-radial-size" => "<radial-size>" => "<radial-extent> | <length [0,∞]> | <length-percentage [0,∞]>{2}"
+    "typedef-radial-extent" => "<radial-extent>" => "closest-corner | closest-side | farthest-corner | farthest-side"
+    "typedef-radial-shape" => "<radial-shape>" => "circle | ellipse"
+    "" => "<repeating-linear-gradient()>" => "repeating-linear-gradient( [ <linear-gradient-syntax> ] )"
+    "" => "<repeating-radial-gradient()>" => "repeating-radial-gradient( [ <radial-gradient-syntax> ] )"
+    "typedef-color-stop-list" => "<color-stop-list>" => "<linear-color-stop> , [ <linear-color-hint>? , <linear-color-stop> ]#"
+    "typedef-linear-color-stop" => "<linear-color-stop>" => "<color> <length-percentage>?"
+    "typedef-linear-color-hint" => "<linear-color-hint>" => "<length-percentage>"
+
+data css-images-properties: what the text says of each in its table
+
+  table css-images-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-object-fit" => "object-fit" => "fill | contain | cover | none | scale-down" => "fill" => "replaced elements" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-object-position" => "object-position" => "<position>" => "50% 50%" => "replaced elements" => "no" => "refer to width and height of element itself" => "as for background-position" => "the horizontal component of the <position>, followed by the vertical component" => "as for background-position"
+    "propdef-image-orientation" => "image-orientation" => "from-image | none | [ <angle> || flip ]" => "from-image" => "all elements" => "yes" => "n/a" => "the specified keyword, or an <angle>, rounded and normalized (see text), plus optionally a flip keyword" => "per grammar" => "discrete"
+    "propdef-image-rendering" => "image-rendering" => "auto | smooth | high-quality | pixelated | crisp-edges" => "auto" => "all elements" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"

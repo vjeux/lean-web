@@ -1,0 +1,114 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+grid-layout reader
+  In grid layout, the content of a grid container is laid out by
+grid reader
+  In grid layout, the content of a grid container is laid out by
+grid-column reader
+  In grid layout, the content of a grid container is laid out by
+grid-row reader
+  In grid layout, the content of a grid container is laid out by
+grid-line reader
+  Grid lines are the horizontal and vertical dividing lines of the grid. A
+grid-track reader
+  Grid track is a generic term for a grid column or grid row—in other
+grid-cell reader
+  A grid cell is the intersection of a grid row and a grid column. It is
+nested-grid reader
+  A grid item can itself be a grid container by giving it display: grid. In
+parent-grid reader
+  A grid item can itself be a grid container by giving it display: grid. In
+order-accessibility/prose-1 out it asks something of authors, and nothing of who reads what they make
+  Grid layout gives authors great powers of rearrangement over the
+order-accessibility/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors must use order and the grid-placement properties only for visual,
+order-accessibility/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  In order to preserve the author's intended ordering in all presentation
+grid-containers/prose-4 head
+  Grid containers are not block containers, and so some properties that
+intrinsic-sizes/prose-1 reader
+  Note see for a definition of the terms in this section.
+intrinsic-sizes/prose-2 head
+  A grid container is sized using the rules of the formatting context in
+grid-item-sizing/prose-2 head
+  Grid item calculations for automatic sizes in a given dimensions vary by
+order-property/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  As with reordering flex items, the order property must only be used when
+track-sizing/prose-1 head
+  Values have the following meanings:
+track-sizing/prose-5 head
+  The syntax of a track list is:
+track-sizing/prose-6 head
+  Where the component values are defined as follows…
+repeat-syntax/prose-1 head
+  The generic form of the repeat() syntax is, approximately,
+repeat-syntax/prose-5 head
+  Thus the precise syntax of the repeat() notation has several forms:
+fr-unit/prose-1 reader
+  The distribution of leftover space occurs after all non-flexible track
+fr-unit/prose-2 reader
+  Each column or row's share of the leftover space can be computed as the
+grid-template-areas-property/prose-1 head
+  Values have the following meanings:
+grid-template-areas-property/prose-4 head
+  Tokenize the string into a list of the following tokens, using
+explicit-grid-shorthand/prose-7 reader
+  This syntax allows the author to align track names and sizes inline with
+implicit-grids/prose-1 reader
+  The grid-auto-flow property controls auto-placement of grid items without
+grid-auto-flow-property/prose-1 reader
+  Grid items that aren't explicitly placed are automatically placed into an
+grid-shorthand/prose-2 head
+  Its syntax matches grid-template, plus an additional syntax form for
+placement-a11y/prose-1 reader
+  “With great power comes great responsibility.”
+placement-a11y/prose-2 reader
+  The abilities of the grid-placement properties allow content to be freely
+placement-a11y/prose-3 out it asks something of authors, and nothing of who reads what they make
+  Correct source order is important for speech, for sequential navigation
+line-placement/prose-1 reader
+  The grid-row-start, grid-column-start, grid-row-end, and grid-column-end
+line-placement/prose-2 head
+  Values have the following meanings:
+grid-item-placement-algorithm head
+  The following grid item placement algorithm resolves automatic positions
+subgrids/prose-1 head
+  A subgrid behaves just like a normal grid container except that:
+alignment/prose-1 reader
+  After a grid container's grid tracks have been sized, and the dimensions
+alignment/prose-2 reader
+  The margin properties can be used to align items in a manner similar to
+auto-margins/prose-1 head
+  Auto margins on grid items have an effect very similar to auto margins in
+row-align/prose-1 reader
+  Grid items can be aligned in the inline dimension by using the
+column-align/prose-1 reader
+  Grid items can also be aligned in the block dimension (perpendicular to
+grid-baselines/prose-2 reader
+  See CSS Writing Modes 3 § 4.1 Introduction to Baselines and CSS Box
+algo-grid-sizing/prose-1 head
+  This section defines the grid sizing algorithm, which determines the size
+algo-grid-sizing/requirement-1 head
+  Each track has specified minimum and maximum sizing functions (which may
+algo-terms/prose-3 head
+  Independently in each dimension, the available grid space is:
+extra-space/prose-1 head
+  To distribute extra space, perform the following steps, with these
+extra-space/prose-2 head
+  whether to affect base sizes or growth limits (the _affectedSize_s).
+extra-space/prose-3 head
+  which tracks to affect (the _affectedTrack_s).
+extra-space/prose-4 head
+  what intrinsic size contributions are being accommodated (the
+algo-flex-tracks/prose-1 reader
+  This step sizes flexible tracks using the largest value it can assign to
+algo-flex-tracks/prose-2 head
+  First, find the grid's used flex fraction:
+algo-flex-tracks/prose-8 head
+  The used flex fraction is the maximum of:
+pagination/prose-2 reader
+  The following breaking rules refer to the fragmentation container as the
+privacy/prose-1 reader
+  Grid Layout introduces no new privacy leaks.
+security/prose-1 reader
+  Grid Layout introduces no new security considerations.

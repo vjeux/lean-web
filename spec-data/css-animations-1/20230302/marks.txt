@@ -1,0 +1,72 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+animations/prose-4 out it asks something of authors, and nothing of who reads what they make
+  While authors can use animations to create dynamically changing content,
+keyframes/requirement-1 reader
+  Keyframes are used to specify the values for the animating properties at
+at-ruledef-keyframes head
+  Keyframes are specified using the @keyframes at-rule, defined as follows:
+timing-functions/prose-2 reader
+  See the animation-timing-function property for more information.
+animation-name/prose-2 head
+  The values of animation-name have the following meanings:
+animation-duration/prose-1 reader
+  The animation-duration property defines duration of a single animation
+animation-timing-function/prose-1 reader
+  The animation-timing-function property describes how the animation will
+animation-iteration-count/prose-1 reader
+  The animation-iteration-count property specifies the number of times an
+animation-play-state/prose-1 reader
+  The animation-play-state property defines whether the animation is
+animation-delay/prose-1 reader
+  The animation-delay property defines when the animation will start. It
+animation-fill-mode/prose-1 reader
+  The animation-fill-mode property defines what values are applied by the
+events/prose-1 reader
+  Several animation-related events are available through the DOM Event
+interface-animationevent/prose-1 reader
+  The `AnimationEvent` interface provides specific contextual information
+event-animationevent/prose-1 head
+  The different types of animation events that can occur are:
+interface-dom/prose-1 reader
+  CSS animations are exposed to the CSSOM through a pair of new interfaces
+interface-cssrule/prose-1 reader
+  The following two rule types are added to the `CSSRule` interface. They
+interface-csskeyframerule/prose-1 reader
+  The `CSSKeyframeRule` interface represents the style rule for a single
+interface-csskeyframesrule/prose-1 reader
+  The `CSSKeyframesRule` interface represents a complete set of keyframes
+interface-csskeyframesrule-indexed-property-getter/prose-1 head
+  Parameters:
+interface-csskeyframesrule-indexed-property-getter/prose-2 reader
+  The zero-based index of the rule to return.
+interface-csskeyframesrule-indexed-property-getter/prose-3 head
+  Return Value:
+interface-csskeyframesrule-indexed-property-getter/prose-6 reader
+  No Exceptions
+interface-csskeyframesrule-appendrule/prose-1 head
+  Parameters:
+interface-csskeyframesrule-appendrule/prose-3 reader
+  No Return Value
+interface-csskeyframesrule-appendrule/prose-4 reader
+  No Exceptions
+interface-csskeyframesrule-deleterule/prose-1 head
+  Parameters:
+interface-csskeyframesrule-deleterule/prose-3 reader
+  No Return Value
+interface-csskeyframesrule-deleterule/prose-4 reader
+  No Exceptions
+interface-csskeyframesrule-findrule/prose-1 head
+  Parameters:
+interface-csskeyframesrule-findrule/prose-3 head
+  Return Value:
+interface-csskeyframesrule-findrule/prose-5 reader
+  The found rule.
+interface-csskeyframesrule-findrule/prose-6 reader
+  No Exceptions
+interface-globaleventhandlers/prose-1 reader
+  This specification extends the `GlobalEventHandlers` interface mixin from
+priv/prose-1 reader
+  No privacy concerns have been reported on this specification.
+sec/prose-1 reader
+  No security concerns have been reported on this specification.

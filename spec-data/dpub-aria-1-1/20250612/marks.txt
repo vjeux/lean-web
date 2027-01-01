@@ -1,0 +1,220 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x2-conformance/requirement-1 out it says how standards are to be written
+  The key words MAY, MUST, MUST NOT, and SHOULD in this document are to be
+x2-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that authors, user agents and
+x2-conformance/requirement-3 out it says how standards are to be written
+  Non-normative sections provide information useful to understanding the
+x3-digital-publishing-roles/prose-1 reader
+  This section defines additions to the WAI-ARIA roles model and describes
+x3-1-definition-of-roles/prose-1 reader
+  Below is an alphabetical list of WAI-ARIA roles to be used by rich
+x3-1-definition-of-roles/prose-3 reader
+  A short summary of the principal ideas, concepts, and conclusions of the
+x3-1-definition-of-roles/prose-5 reader
+  A section or statement that acknowledges significant contributions by
+x3-1-definition-of-roles/prose-7 reader
+  A closing statement from the author or a person of importance, typically
+x3-1-definition-of-roles/prose-9 reader
+  A section of supplemental information located after the primary content
+x3-1-definition-of-roles/prose-11 reader
+  A link that allows the user to return to a related location in the
+x3-1-definition-of-roles/prose-13 reader
+  [Deprecated in DPUB-ARIA 1.1] A single reference to an external source in
+x3-1-definition-of-roles/prose-15 reader
+  A list of external references cited in the work, which could be to print
+x3-1-definition-of-roles/prose-17 reader
+  A reference to a bibliography entry.
+x3-1-definition-of-roles/prose-19 reader
+  A major thematic section of content in a work.
+x3-1-definition-of-roles/prose-21 reader
+  A short section of production notes particular to the edition (e.g.,
+x3-1-definition-of-roles/prose-23 reader
+  A concluding section or statement that summarizes the work or wraps up
+x3-1-definition-of-roles/prose-25 reader
+  An image that sets the mood or tone for the work and typically includes
+x3-1-definition-of-roles/prose-27 reader
+  An acknowledgment of the source of integrated content from third-party
+x3-1-definition-of-roles/prose-29 reader
+  A collection of credits.
+x3-1-definition-of-roles/prose-31 reader
+  An inscription at the front of the work, typically addressed in tribute
+x3-1-definition-of-roles/prose-33 reader
+  [Deprecated in DPUB-ARIA 1.1] One of a collection of notes that occur at
+x3-1-definition-of-roles/prose-35 reader
+  A collection of notes at the end of a work or a section within it.
+x3-1-definition-of-roles/prose-37 reader
+  A quotation set at the start of the work or a section that establishes
+x3-1-definition-of-roles/prose-39 reader
+  A concluding section of narrative that wraps up or comments on the
+x3-1-definition-of-roles/prose-41 reader
+  A set of corrections discovered after initial publication of the work,
+x3-1-definition-of-roles/prose-43 reader
+  An illustration of a key concept of the work, such as a code listing,
+x3-1-definition-of-roles/prose-45 reader
+  Ancillary information, such as a citation or commentary, that provides
+x3-1-definition-of-roles/prose-47 reader
+  An introductory section that precedes the work, typically not written by
+x3-1-definition-of-roles/prose-49 reader
+  A brief dictionary of new, uncommon, or specialized terms used in the
+x3-1-definition-of-roles/prose-51 reader
+  A reference to a glossary definition.
+x3-1-definition-of-roles/prose-53 reader
+  A navigational aid that provides a detailed list of links to key
+x3-1-definition-of-roles/prose-55 reader
+  A preliminary section that typically introduces the scope or nature of
+x3-1-definition-of-roles/prose-57 reader
+  A reference to a footnote or endnote, typically appearing as a
+x3-1-definition-of-roles/prose-59 reader
+  Notifies the user of consequences that might arise from an action or
+x3-1-definition-of-roles/prose-61 reader
+  A separator denoting the position before which a break occurs between two
+x3-1-definition-of-roles/prose-63 reader
+  A section of text appearing at the bottom of a page that provides context
+x3-1-definition-of-roles/prose-65 reader
+  A section of text appearing at the top of a page that provides context
+x3-1-definition-of-roles/prose-67 reader
+  A navigational aid that provides a list of links to the page breaks in
+x3-1-definition-of-roles/prose-69 reader
+  A major structural division in a work that contains a set of related
+x3-1-definition-of-roles/prose-71 reader
+  An introductory section that precedes the work, typically written by the
+x3-1-definition-of-roles/prose-73 reader
+  An introductory section that sets the background to a work, typically
+x3-1-definition-of-roles/prose-75 reader
+  A distinctively placed or highlighted quotation from the current content
+x3-1-definition-of-roles/prose-77 reader
+  A section of content structured as a series of questions and answers,
+x3-1-definition-of-roles/prose-79 reader
+  An explanatory or alternate title for the work, or a section or component
+x3-1-definition-of-roles/prose-81 reader
+  Helpful information that clarifies some aspect of the content or assists
+x3-1-definition-of-roles/prose-83 reader
+  A navigational aid that provides an ordered list of links to the major
+doc-abstract/prose-1 reader
+  A short summary of the principal ideas, concepts, and conclusions of the
+doc-acknowledgments/prose-1 reader
+  A section or statement that acknowledges significant contributions by
+doc-afterword/prose-1 reader
+  A closing statement from the author or a person of importance, typically
+doc-appendix/prose-1 reader
+  A section of supplemental information located after the primary content
+doc-backlink/prose-1 reader
+  A link that allows the user to return to a related location in the
+doc-biblioentry/prose-1 reader
+  [Deprecated in DPUB-ARIA 1.1] A single reference to an external source in
+doc-bibliography/prose-1 reader
+  A list of external references cited in the work, which could be to print
+doc-bibliography/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The element carrying the `doc-bibliography` role MUST contain at least
+doc-bibliography/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT apply the `doc-bibliography` role directly to the list
+doc-biblioref/prose-1 reader
+  A reference to a bibliography entry.
+doc-chapter/prose-1 reader
+  A major thematic section of content in a work.
+doc-colophon/prose-1 reader
+  A short section of production notes particular to the edition (e.g.,
+doc-conclusion/prose-1 reader
+  A concluding section or statement that summarizes the work or wraps up
+doc-cover/prose-1 reader
+  An image that sets the mood or tone for the work and typically includes
+doc-credit/prose-1 reader
+  An acknowledgment of the source of integrated content from third-party
+doc-credits/prose-1 reader
+  A collection of credits.
+doc-dedication/prose-1 reader
+  An inscription at the front of the work, typically addressed in tribute
+doc-endnote/prose-1 reader
+  [Deprecated in DPUB-ARIA 1.1] One of a collection of notes that occur at
+doc-endnotes/prose-1 reader
+  A collection of notes at the end of a work or a section within it.
+doc-endnotes/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The element carrying the `doc-endnotes` role MUST contain at least one
+doc-endnotes/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT declare elements with the role `doc-footnote` within the
+doc-endnotes/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST NOT apply the `doc-endnotes` role directly to the list
+doc-epigraph/prose-1 reader
+  A quotation set at the start of the work or a section that establishes
+doc-epilogue/prose-1 reader
+  A concluding section of narrative that wraps up or comments on the
+doc-errata/prose-1 reader
+  A set of corrections discovered after initial publication of the work,
+doc-example/prose-1 reader
+  An illustration of a key concept of the work, such as a code listing,
+doc-footnote/prose-1 reader
+  Ancillary information, such as a citation or commentary, that provides
+doc-footnote/prose-2 reader
+  The `doc-footnote` role is only for representing individual notes that
+doc-foreword/prose-1 reader
+  An introductory section that precedes the work, typically not written by
+doc-glossary/prose-1 reader
+  A brief dictionary of new, uncommon, or specialized terms used in the
+doc-glossary/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The structure of a glossary SHOULD make it possible for end users to
+doc-glossref/prose-1 reader
+  A reference to a glossary definition.
+doc-index/prose-1 reader
+  A navigational aid that provides a detailed list of links to key
+doc-introduction/prose-1 reader
+  A preliminary section that typically introduces the scope or nature of
+doc-noteref/prose-1 reader
+  A reference to a footnote or endnote, typically appearing as a
+doc-notice/prose-1 reader
+  Notifies the user of consequences that might arise from an action or
+doc-notice/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD include a label when the notice needs to be navigable to.
+doc-pagebreak/prose-1 reader
+  A separator denoting the position before which a break occurs between two
+doc-pagebreak/prose-2 reader
+  Page break locators are also commonly used to provide static markers in
+doc-pagebreak/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors MUST ensure the name of the page break is an end user-consumable
+doc-pagebreak/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The page break locator MUST precede the content of the page it
+doc-pagebreak/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  When reproducing page break locators from a static page equivalent, it is
+doc-pagefooter/prose-1 reader
+  A section of text appearing at the bottom of a page that provides context
+doc-pagefooter/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `doc-pagefooter` role MUST be used on every instance of the page
+doc-pagefooter/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The `doc-pagefooter` MUST NOT contain the `doc-pagebreak`.
+doc-pagefooter/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  The `doc-pagefooter` MUST NOT contain footnotes (`doc-footnote`).
+doc-pagefooter/requirement-4 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Assistive technologies MAY allow the user to read the document content
+doc-pageheader/prose-1 reader
+  A section of text appearing at the top of a page that provides context
+doc-pageheader/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The `doc-pageheader` role MUST be used on every instance of the page
+doc-pageheader/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Assistive technologies MAY allow the user to read the document content
+doc-pagelist/prose-1 reader
+  A navigational aid that provides a list of links to the page breaks in
+doc-part/prose-1 reader
+  A major structural division in a work that contains a set of related
+doc-preface/prose-1 reader
+  An introductory section that precedes the work, typically written by the
+doc-prologue/prose-1 reader
+  An introductory section that sets the background to a work, typically
+doc-pullquote/prose-1 reader
+  A distinctively placed or highlighted quotation from the current content
+doc-pullquote/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Unlike a passage quoted from another source, a pullquote is a direct
+doc-pullquote/prose-2 reader
+  The following example shows the identification of a pullquote that will
+doc-pullquote/prose-3 reader
+  The next example shows a pullquote that duplicates the text. This quote
+doc-qna/prose-1 reader
+  A section of content structured as a series of questions and answers,
+doc-subtitle/prose-1 reader
+  An explanatory or alternate title for the work, or a section or component
+doc-tip/prose-1 reader
+  Helpful information that clarifies some aspect of the content or assists
+doc-toc/prose-1 reader
+  A navigational aid that provides an ordered list of links to the major

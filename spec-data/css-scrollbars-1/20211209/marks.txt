@@ -1,0 +1,26 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+scrollbar-color/prose-1 reader
+  This property allows the author to set colors of an element's scrollbars.
+scrollbar-color/prose-3 reader
+  Details:
+scrollbar-color/prose-4 reader
+  Track refers to the background of the scrollbar, which is generally fixed
+scrollbar-color/prose-5 reader
+  Thumb refers to the moving part of the scrollbar, which usually floats on
+scrollbar-color/prose-6 reader
+  (Note: add diagram showing the different named pieces - something like
+scrollbar-color/prose-7 reader
+  (Note: add example of an overflow element with colorized scrollbars to
+scrollbar-width/prose-1 reader
+  This property allows the author to specify the desired thickness of an
+scrollbar-width/prose-2 reader
+  The primary purpose of this property is not to allow authors to chose a
+scrollbar-width/prose-3 reader
+  Scrollbars are a UI mechanism essential to interact with the page.
+scrollbar-width/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  While using this property in support of specific UX goals is appropriate,
+scrollbar-width/requirement-6 out it asks something of authors, and nothing of who reads what they make
+  Using this value can prevent mouse-only users from being able to scroll.
+scrollbar-width/requirement-7 out it asks something of authors, and nothing of who reads what they make
+  Authors that use none should provide an alternative/equivalent visual

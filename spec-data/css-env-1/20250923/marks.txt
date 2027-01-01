@@ -1,0 +1,26 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  The specification defined the concept of *"cascading variables"*,
+intro/prose-2 reader
+  This specification defines a related, but simpler, concept of environment
+intro/prose-3 reader
+  These *"global"* variables have both benefits and downsides versus
+intro/prose-4 reader
+  Many variables aren't meant to change over the course of a page; they set
+intro/prose-5 reader
+  Because environment variables don't depend on the value of anything drawn
+intro/prose-6 reader
+  Information from the user agent itself, such as the margin of the
+text-zoom/prose-2 reader
+  For example, if text-size-adjust:auto would cause text sizes to double,
+env-function/prose-1 head
+  In order to substitute the value of an environment variable into a CSS
+priv/prose-1 reader
+  The environment variables defined by this specification are potentially
+priv/prose-2 reader
+  So far, the environment variables defined by this specifcation have been
+sec/prose-1 reader
+  This specification provides read-only access to some new types of
+sec/prose-2 reader
+  The environment variables defined by this specification do not expose any

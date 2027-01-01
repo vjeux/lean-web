@@ -1,0 +1,24 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x3-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x3-conformance/requirement-1 out it says how standards are to be written
+  The key words MAY, MUST, and MUST NOT in this document are to be
+x3-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that authors, user agents and
+x3-conformance/requirement-3 out it says how standards are to be written
+  Non-normative (informative) sections provide information useful to
+x4-name-and-description/prose-1 reader
+  The starting point of the name and description computation is a DOM
+x4-name-and-description/prose-2 head
+  An important factor is the element's role, that determines which content
+x4-name-and-description/prose-4 reader
+  name is generated from values provided by the author in explicit markup
+x4-name-and-description/prose-7 reader
+  The Accessible Rich Internet Applications (WAI-ARIA) 1.2 [WAI-ARIA]
+x4-3-text-equivalent-computation/prose-1 reader
+  The text equivalent computation is used by both the accessible name and
+x4-3-text-equivalent-computation/prose-2 reader
+  The purpose of the computation is to create a perceivable label or
+x5-accessible-name-and-description-mapping/prose-1 reader
+  Information concerning name and description accessibility API mappings,

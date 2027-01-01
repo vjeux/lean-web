@@ -1,0 +1,34 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data selectors-4-productions: what the text says of each in its table
+
+  table selectors-4-productions ("Id", "Name", "Definition")
+    "typedef-selector-list" => "<selector-list>" => "<complex-selector-list>"
+    "typedef-complex-selector-list" => "<complex-selector-list>" => "<complex-selector>#"
+    "typedef-complex-real-selector-list" => "<complex-real-selector-list>" => "<complex-real-selector>#"
+    "typedef-compound-selector-list" => "<compound-selector-list>" => "<compound-selector>#"
+    "typedef-simple-selector-list" => "<simple-selector-list>" => "<simple-selector>#"
+    "typedef-relative-selector-list" => "<relative-selector-list>" => "<relative-selector>#"
+    "typedef-relative-real-selector-list" => "<relative-real-selector-list>" => "<relative-real-selector>#"
+    "typedef-complex-selector" => "<complex-selector>" => "<complex-selector-unit> [ <combinator>? <complex-selector-unit> ]*"
+    "typedef-complex-selector-unit" => "<complex-selector-unit>" => "[ <compound-selector>? <pseudo-compound-selector>* ]!"
+    "typedef-complex-real-selector" => "<complex-real-selector>" => "<compound-selector> [ <combinator>? <compound-selector> ]*"
+    "typedef-relative-selector" => "<relative-selector>" => "<combinator>? <complex-selector>"
+    "typedef-relative-real-selector" => "<relative-real-selector>" => "<combinator>? <complex-real-selector>"
+    "typedef-compound-selector" => "<compound-selector>" => "[ <type-selector>? <subclass-selector>* ]!"
+    "typedef-pseudo-compound-selector" => "<pseudo-compound-selector>" => "<pseudo-element-selector> <pseudo-class-selector>*"
+    "typedef-simple-selector" => "<simple-selector>" => "<type-selector> | <subclass-selector>"
+    "typedef-combinator" => "<combinator>" => "'>' | '+' | '~' | [ '|' '|' ]"
+    "typedef-wq-name" => "<wq-name>" => "<ns-prefix>? <ident-token>"
+    "typedef-ns-prefix" => "<ns-prefix>" => "[ <ident-token> | '*' ]? '|'"
+    "typedef-type-selector" => "<type-selector>" => "<wq-name> | <ns-prefix>? '*'"
+    "typedef-subclass-selector" => "<subclass-selector>" => "<id-selector> | <class-selector> | <attribute-selector> | <pseudo-class-selector>"
+    "typedef-id-selector" => "<id-selector>" => "<hash-token>"
+    "typedef-class-selector" => "<class-selector>" => "'.' <ident-token>"
+    "typedef-attribute-selector" => "<attribute-selector>" => "'[' <wq-name> ']' | '[' <wq-name> <attr-matcher> [ <string-token> | <ident-token> ] <attr-modifier>? ']'"
+    "typedef-attr-matcher" => "<attr-matcher>" => "[ '~' | '|' | '^' | '$' | '*' ]? '='"
+    "typedef-attr-modifier" => "<attr-modifier>" => "i | s"
+    "typedef-pseudo-class-selector" => "<pseudo-class-selector>" => ": <ident-token> | : <function-token> <any-value> )"
+    "typedef-pseudo-element-selector" => "<pseudo-element-selector>" => ": <pseudo-class-selector> | <legacy-pseudo-element-selector>"
+    "typedef-legacy-pseudo-element-selector" => "<legacy-pseudo-element-selector>" => ": [before | after | first-line | first-letter]"

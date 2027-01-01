@@ -1,0 +1,25 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-speech-1-properties: what the text says of each in its table
+
+  table css-speech-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order")
+    "propdef-voice-volume" => "voice-volume" => "silent | [[x-soft | soft | medium | loud | x-loud] || <decibel>]" => "medium" => "all elements" => "yes" => "N/A" => "silent, or a keyword value and optionally also a decibel offset (if not zero)" => "per grammar"
+    "propdef-voice-balance" => "voice-balance" => "<number> | left | center | right | leftwards | rightwards" => "center" => "all elements" => "yes" => "N/A" => "the specified value resolved to a <number> between -100 and 100 (inclusive)" => "per grammar"
+    "propdef-speak" => "speak" => "auto | never | always" => "auto" => "all elements" => "yes" => "N/A" => "specified value" => "per grammar"
+    "propdef-speak-as" => "speak-as" => "normal | spell-out || digits || [ literal-punctuation | no-punctuation ]" => "normal" => "all elements" => "yes" => "N/A" => "specified value" => "per grammar"
+    "propdef-pause-before" => "pause-before" => "<time> | none | x-weak | weak | medium | strong | x-strong" => "none" => "all elements" => "no" => "N/A" => "specified value" => "per grammar"
+    "propdef-pause-after" => "pause-after" => "<time> | none | x-weak | weak | medium | strong | x-strong" => "none" => "all elements" => "no" => "N/A" => "specified value" => "per grammar"
+    "propdef-pause" => "pause" => "<'pause-before'> <'pause-after'>?" => "N/A (see individual properties)" => "all elements" => "no" => "N/A" => "N/A (see individual properties)" => "per grammar"
+    "propdef-rest-before" => "rest-before" => "<time> | none | x-weak | weak | medium | strong | x-strong" => "none" => "all elements" => "no" => "N/A" => "specified value" => "per grammar"
+    "propdef-rest-after" => "rest-after" => "<time> | none | x-weak | weak | medium | strong | x-strong" => "none" => "all elements" => "no" => "N/A" => "specified value" => "per grammar"
+    "propdef-rest" => "rest" => "<'rest-before'> <'rest-after'>?" => "N/A (see individual properties)" => "all elements" => "no" => "N/A" => "N/A (see individual properties)" => "per grammar"
+    "propdef-cue-before" => "cue-before" => "<uri> <decibel>? | none" => "none" => "all elements" => "no" => "N/A" => "specified value" => "per grammar"
+    "propdef-cue-after" => "cue-after" => "<uri> <decibel>? | none" => "none" => "all elements" => "no" => "N/A" => "specified value" => "per grammar"
+    "propdef-cue" => "cue" => "<'cue-before'> <'cue-after'>?" => "N/A (see individual properties)" => "all elements" => "no" => "N/A" => "N/A (see individual properties)" => "per grammar"
+    "propdef-voice-family" => "voice-family" => "[[<family-name> | <generic-voice>],]* [<family-name> | <generic-voice>] | preserve" => "implementation-dependent" => "all elements" => "yes" => "N/A" => "specified value" => "per grammar"
+    "propdef-voice-rate" => "voice-rate" => "[normal | x-slow | slow | medium | fast | x-fast] || <percentage>" => "normal" => "all elements" => "yes" => "refer to default value" => "a keyword value, and optionally also a percentage relative to the keyword (if not 100%)" => "per grammar"
+    "propdef-voice-pitch" => "voice-pitch" => "<frequency> && absolute | [[x-low | low | medium | high | x-high] || [<frequency> | <semitones> | <percentage>]]" => "medium" => "all elements" => "yes" => "refer to inherited value" => "one of the predefined pitch keywords if only the keyword is specified by itself, otherwise an absolute frequency calculated by converting the keyword value (if any) to a fixed frequency based on the current voice-family and by applying the specified relative offset (if any)" => "per grammar"
+    "propdef-voice-range" => "voice-range" => "<frequency> && absolute | [[x-low | low | medium | high | x-high] || [<frequency> | <semitones> | <percentage>]]" => "medium" => "all elements" => "yes" => "refer to inherited value" => "one of the predefined pitch keywords if only the keyword is specified by itself, otherwise an absolute frequency calculated by converting the keyword value (if any) to a fixed frequency based on the current voice-family and by applying the specified relative offset (if any)" => "per grammar"
+    "propdef-voice-stress" => "voice-stress" => "normal | strong | moderate | none | reduced" => "normal" => "all elements" => "yes" => "N/A" => "specified value" => "per grammar"
+    "propdef-voice-duration" => "voice-duration" => "auto | <time>" => "auto" => "all elements" => "no" => "N/A" => "specified value" => "per grammar"

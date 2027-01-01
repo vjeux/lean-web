@@ -1,0 +1,178 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This module describes the typesetting controls of CSS; that is, the
+intro/prose-2 reader
+  Further information about the typesetting requirements of various
+placement/prose-1 reader
+  This module, together with the CSS Text Decoration Module, replaces and
+placement/prose-2 reader
+  In addition to the terms defined below, other terminology and concepts
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+languages/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors should accurately language-tag their content for the best
+languages/prose-1 reader
+  Many typographic effects vary by linguistic context. Language and writing
+character reader
+  The basic unit of typesetting is the character. However, because writing
+characters/prose-1 reader
+  A basic unit of computer text encoding, for any given encoding, is also
+characters/prose-2 reader
+  In turn, a single encoding character can be represented in the data
+characters/requirement-1 reader
+  Therefore the term character is fairly ambiguous where technical
+text-transform-property/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors must not rely on text-transform for semantic purposes; rather the
+text-transform-property/prose-1 head
+  Values have the following meanings:
+text-transform-property/prose-7 reader
+  See MathML Core § 4.2 The math-auto transform.
+text-transform-mapping/prose-1 reader
+  The mappings for small Kana to full-size Kana are defined in Appendix G:
+text-transform-order/prose-1 head
+  When multiple transformations need to be applied, they are applied in the
+white-space-property/prose-1 head
+  This property is a shorthand for white-space-collapse, text-wrap-mode,
+white-space-property/prose-2 reader
+  whether and how white space is collapsed; see White Space Processing
+white-space-property/requirement-1 reader
+  whether lines may wrap at unforced soft wrap opportunities; see § 5 Text
+white-space-property/prose-4 head
+  The following table gives the normative mapping of the values of the
+white-space-property/prose-5 head
+  The following informative table summarizes the behavior of various
+white-space-processing/prose-1 reader
+  The source text of a document often contains formatting that is not
+white-space-collapsing/requirement-2 head
+  This property specifies whether and how white space is collapsed. Values
+white-space-trim/prose-1 head
+  This property allows authors to specify trimming behavior at the
+text-wrapping/prose-1 reader
+  Where text is allowed to wrap is controlled by the line-breaking rules
+text-wrap-mode/prose-2 head
+  Possible values:
+text-wrap-style/prose-1 reader
+  When wrapping is allowed (see text-wrap-mode), this property selects
+text-wrap-style/requirement-7 out it asks something of authors, and nothing of who reads what they make
+  The necessary computations may be expensive, especially when applied to
+line-breaking/prose-1 reader
+  In most writing systems, in the absence of hyphenation a soft wrap
+line-breaking/prose-2 reader
+  Scripts such as Thai, Lao, and Khmer, however, do not use spaces or
+line-breaking/prose-3 reader
+  In some other writing systems, notably Brahmic scripts such as Javanese
+line-breaking/prose-4 reader
+  In others such as Chinese (as well as Japanese, Yi, and sometimes also
+line-breaking/prose-5 head
+  While CSS does not fully define where soft wrap opportunities occur, some
+line-breaking/prose-6 reader
+  The line-break property allows choosing various levels of
+line-breaking/prose-7 reader
+  The word-break property controls what types of letters are glommed
+line-breaking/prose-8 reader
+  The hyphens property controls whether automatic hyphenation is allowed to
+line-breaking/prose-9 reader
+  The overflow-wrap property allows the UA to take a break anywhere in
+word-break-property/requirement-1 reader
+  This property specifies soft wrap opportunities between and within
+word-break-property/prose-2 head
+  Values have the following meanings:
+word-break-property/prose-4 reader
+  Some writing systems require specific processing to obtain the
+line-break-property/prose-1 head
+  This property specifies the strictness of line-breaking rules applied
+hyphens-property/prose-2 head
+  This property controls whether hyphenation is allowed to create more soft
+hyphens-property/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors should correctly tag their content's language (e.g. using the
+hyphenate-character/prose-1 head
+  This property specifies the string that is shown between parts of
+line-break-details/prose-1 head
+  When determining line breaks:
+line-break-details/prose-2 reader
+  The interaction of line breaking and bidirectional text is defined by CSS
+line-break-details/prose-6 reader
+  Line breaking in/around Ruby is defined in CSS Ruby Annotation Layout 1
+justification/prose-1 reader
+  Alignment and justification controls how inline content is distributed
+text-align-property/prose-2 head
+  Values have the following meanings:
+text-align-property/prose-14 reader
+  See § 9.3 Bidirectionality and Line Boxes for details on how to
+text-justify-property/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Since optimal justification is language-sensitive, authors should
+justify-algos/prose-7 reader
+  Further information on text justification can be found in (or submitted
+spacing/prose-1 reader
+  CSS offers control over regular text spacing via the word-spacing,
+word-spacing-property/prose-1 head
+  This property specifies additional spacing between “words”. Values
+letter-spacing-property/prose-1 head
+  Values have the following meanings:
+text-autospace-property/prose-1 head
+  Values are defined as follows:
+inter-script-spacing/prose-2 head
+  In the context of the text-autospace property the following definitions
+text-spacing-trim-property/prose-2 head
+  Values are defined as follows:
+fullwidth-collapsing/prose-1 reader
+  Typically, fullwidth characters have glyphs with the same advance width
+fullwidth-collapsing/prose-2 head
+  In order to set the text as specified, the UA will need to either
+text-spacing-classes/prose-1 head
+  In the context of the text-spacing-trim property the following
+edge-effects/prose-1 reader
+  Edge effects control the indentation of lines with respect to other lines
+text-indent-property/prose-3 head
+  Values have the following meanings:
+hanging-punctuation-property/prose-1 head
+  Values have the following meanings:
+order/prose-1 out it says how standards are to be written
+  This appendix is normative.
+order/prose-2 head
+  The following list defines the order of text operations. (Implementations
+plaintext/prose-1 out it says how standards are to be written
+  This appendix is normative for the purpose of plaintext copy-paste
+plaintext/prose-2 head
+  When a CSS-rendered document is converted to a plaintext format, it is
+script-groups/prose-1 out it says how standards are to be written
+  This appendix is normative.
+script-groups/prose-2 reader
+  Typographic behavior varies somewhat by language, but varies drastically
+script-groups/requirement-1 out it says what others may consider
+  User agents should update this list as they update their Unicode support
+character-properties/prose-1 out it says how standards are to be written
+  This appendix is normative.
+character-properties/prose-2 head
+  Unicode defines four code point-level properties that are referenced in
+script-tagging/prose-1 out it says how standards are to be written
+  This appendix is normative.
+script-tagging/requirement-1 reader
+  While most languages have a preferred writing system, some have multiple,
+script-tagging/prose-2 reader
+  In HTML or any other document language using BCP47 tags for identifying
+script-tagging/prose-3 reader
+  However, BCP47 script subtags are not typically used (and are in fact
+small-kana/prose-1 out it says how standards are to be written
+  This appendix is normative.
+word-phrase-detection/prose-1 out it says how standards are to be written
+  This appendix is normative.
+word-boundary-detection reader
+  A few operations in this specification depend on automated word boundary
+phrase-boundary-detection reader
+  A few operations in this specification depend on automated word boundary
+word-phrase-detection/prose-2 reader
+  Both operations are similar: the user agent performs linguistic analysis
+word-phrase-detection/prose-3 reader
+  While easily understood in a broad sense, both concepts of word and
+word-phrase-detection/requirement-1 reader
+  A word is a recognizable semantic unit which may comprise one or more
+word-phrase-detection/requirement-3 head
+  The following constraints must nevertheless be respected:
+priv/prose-1 reader
+  This specification leaks the user's installed hyphenation and
+sec/prose-1 reader
+  This specification introduces no new security considerations.

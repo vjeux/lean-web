@@ -1,0 +1,58 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/requirement-1 reader
+  When elements are rendered according to the CSS box model, each element
+intro/prose-2 reader
+  The properties of this module deal with the background of the content,
+intro/prose-3 reader
+  If an element is broken into multiple box fragments, box-decoration-break
+intro/prose-4 reader
+  The relative stacking order of backgrounds, borders, and shadows is given
+placement/prose-1 reader
+  This specification extends the parts related to backgrounds of CSS
+placement/prose-2 reader
+  It provides specifications for the added background-repeat-* and
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+backgrounds/requirement-1 reader
+  Each box has a background layer that may be fully transparent (the
+backgrounds/prose-1 reader
+  The background properties are not inherited, but the parent box's
+background-image/prose-1 reader
+  See § 3 Layering Multiple Background Images for how background-image
+background-image/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  When setting a background image, authors should also specify a
+background-image/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  For accessibility reasons, authors should not use background images as
+background-attachment/prose-4 reader
+  See § 3 Layering Multiple Background Images for how
+background-position-longhands/prose-13 reader
+  See § 3 Layering Multiple Background Images for how background-position
+background-position/prose-1 reader
+  If background images have been specified, this property specifies their
+background-clip/prose-5 reader
+  See CSS Borders and Box Decorations 4 § 3.3 Corner Shaping: the
+background-clip/prose-6 reader
+  See § 3 Layering Multiple Background Images for how background-clip
+background-origin/prose-5 reader
+  See § 3 Layering Multiple Background Images for how background-origin
+background-size/prose-1 head
+  This property specifies the size of each background image. The property's
+background-size/prose-2 head
+  Values have the following meanings:
+background-size/prose-12 reader
+  See § 3 Layering Multiple Background Images for how background-size
+background-layers/prose-1 reader
+  Not Ready For Implementation
+background-layers/prose-2 reader
+  This section is not yet ready for implementation. It exists in this
+background-layers/prose-3 out it says how standards are to be written
+  Before attempting to implement anything of this section, please contact
+background/prose-2 head
+  This property's value is given as a comma-separated list of values where
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

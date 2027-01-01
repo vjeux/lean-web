@@ -1,0 +1,37 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data animation-triggers-1-productions: what the text says of each in its table
+
+  table animation-triggers-1-productions ("Id", "Name", "Definition")
+    "typedef-event-function" => "<event-function>" => "<click()> | <dblclick()> | <pointerenter()> | <pointerleave()> | <pointerup()> | <pointerdown()> | <keypress()> | <focusin()> | <focusout()> | <input()> | <change()>"
+    "funcdef-click" => "click()" => "click()"
+    "funcdef-dblclick" => "dblclick()" => "dblclick()"
+    "funcdef-pointerenter" => "pointerenter()" => "pointerenter()"
+    "funcdef-pointerleave" => "pointerleave()" => "pointerleave()"
+    "funcdef-pointerup" => "pointerup()" => "pointerup()"
+    "funcdef-pointerdown" => "pointerdown()" => "pointerdown()"
+    "funcdef-focusin" => "focusin()" => "focusin()"
+    "funcdef-focusout" => "focusout()" => "focusout()"
+    "funcdef-input" => "input()" => "input()"
+    "funcdef-change" => "change()" => "change()"
+    "funcdef-event-function-keypress" => "keypress()" => "keypress( <string>? )"
+
+data animation-triggers-1-properties: what the text says of each in its table
+
+  table animation-triggers-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-trigger-scope" => "trigger-scope" => "none | all | <dashed-ident>#" => "none" => "all elements" => "no" => "n/a" => "as specified" => "per grammar" => "not animatable"
+    "propdef-timeline-trigger-name" => "timeline-trigger-name" => "none | <dashed-ident>#" => "none" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "not animatable"
+    "propdef-timeline-trigger-source" => "timeline-trigger-source" => "[ none | auto | [ <dashed-ident> | <scroll()> | <view()> ]+ ]#" => "auto" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "not animatable"
+    "propdef-timeline-trigger-activation-range" => "timeline-trigger-activation-range" => "[ <'timeline-trigger-activation-range-start'> <'timeline-trigger-activation-range-end'>? ]#" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-timeline-trigger-activation-range-start" => "timeline-trigger-activation-range-start" => "[ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]#" => "normal" => "all elements" => "no" => "relative to the specified named timeline range if one was specified, else to the entire timeline" => "list, each item either the keyword normal or a timeline range and progress percentage" => "per grammar" => "not animatable"
+    "propdef-timeline-trigger-activation-range-end" => "timeline-trigger-activation-range-end" => "[ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]#" => "normal" => "all elements" => "no" => "relative to the specified named timeline range if one was specified, else to the entire timeline" => "list, each item either the keyword normal or a timeline range and progress percentage" => "per grammar" => "not animatable"
+    "propdef-timeline-trigger-active-range" => "timeline-trigger-active-range" => "[ <'timeline-trigger-active-range-start'> <'timeline-trigger-active-range-end'>? ]#" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-timeline-trigger-active-range-start" => "timeline-trigger-active-range-start" => "[ auto | normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]#" => "auto" => "all elements" => "no" => "relative to the specified named timeline range if one was specified, else to the entire timeline" => "list, each item either the keyword normal or a timeline range and progress percentage" => "per grammar" => "not animatable"
+    "propdef-timeline-trigger-active-range-end" => "timeline-trigger-active-range-end" => "[ auto | normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]#" => "auto" => "all elements" => "no" => "relative to the specified named timeline range if one was specified, else to the entire timeline" => "list, each item either the keyword normal or a timeline range and progress percentage" => "per grammar" => "not animatable"
+    "propdef-timeline-trigger-range" => "timeline-trigger-range" => "[ <'timeline-trigger-activation-range'> [ / <'timeline-trigger-active-range'> ]? ]#" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-timeline-trigger" => "timeline-trigger" => "none | [ <'timeline-trigger-name'> <'timeline-trigger-source'> [ <'timeline-trigger-range'> ]? ]#" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-event-trigger-name" => "event-trigger-name" => "none | <dashed-ident>#" => "none" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "not animatable"
+    "propdef-event-trigger-source" => "event-trigger-source" => "[ none | <event-function>+ [ / <event-function>+ ]? ]#" => "none" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "not animatable"
+    "propdef-event-trigger" => "event-trigger" => "none | [ <'event-trigger-name'> <'event-trigger-source'> ]#" => "none" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "not animatable"
+    "propdef-animation-trigger" => "animation-trigger" => "[ none | [ <dashed-ident> <animation-action>+ ]+ ]#" => "none" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "not animatable"

@@ -1,0 +1,10 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data mathml-core-properties: what the text says of each in its table
+
+  table mathml-core-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animation type")
+    "" => "display" => ~empty~ => "<display-outside> || [ <display-inside> | math ]" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-math-style" => "math-style" => "normal | compact" => ~empty~ => "normal" => "All elements" => "yes" => "n/a" => "visual" => "specified keyword" => "n/a" => "not animatable"
+    "propdef-math-shift" => "math-shift" => "normal | compact" => ~empty~ => "normal" => "All elements" => "yes" => "n/a" => "visual" => "specified keyword" => "n/a" => "not animatable"
+    "propdef-math-depth" => "math-depth" => "auto-add | add(<integer>) | <integer>" => ~empty~ => "0" => "All elements" => "yes" => "n/a" => "visual" => "an integer, see below" => "n/a" => "not animatable"

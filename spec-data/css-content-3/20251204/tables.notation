@@ -1,0 +1,26 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-content-3-productions: what the text says of each in its table
+
+  table css-content-3-productions ("Id", "Name", "Definition")
+    "" => "<content-list>" => "[ <string> | <image> | <attr()> | contents | <quote> | <leader()> | <target> | <string()> | <content()> | <counter> ]+"
+    "typedef-quote" => "<quote>" => "open-quote | close-quote | no-open-quote | no-close-quote"
+    "funcdef-leader" => "leader()" => "leader( <leader-type> )"
+    "typedef-leader-type" => "<leader-type>" => "dotted | solid | space | <string>"
+    "typedef-target" => "<target>" => "<target-counter()> | <target-counters()> | <target-text()>"
+    "funcdef-target-counter" => "target-counter()" => "target-counter( [ <string> | <url> ] , <custom-ident> , <counter-style>? )"
+    "funcdef-target-counters" => "target-counters()" => "target-counters( [ <string> | <url> ] , <custom-ident> , <string> , <counter-style>? )"
+    "target-text-function" => "target-text()" => "target-text( [ <string> | <url> ] , [ content | before | after | first-letter ]? )"
+    "funcdef-string" => "string()" => "string( <custom-ident> , [ first | start | last | first-except ]? )"
+    "funcdef-content" => "content()" => "content( [ text | before | after | first-letter | marker ]? )"
+
+data css-content-3-properties: what the text says of each in its table
+
+  table css-content-3-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-content" => "content" => "normal | none | [ <content-replacement> | <content-list> ] [/ [ <string> | <counter> | <attr()> ]+ ]?" => "normal" => "all elements, tree-abiding pseudo-elements, and page margin boxes" => "no" => "n/a" => "See prose below" => "per grammar" => "discrete"
+    "propdef-quotes" => "quotes" => "auto | none | match-parent | [ <string> <string> ]+" => "auto" => "all elements" => "yes" => "n/a" => "the keyword none, the keyword auto or match-parent, or a list, each item a pair of string values" => "per grammar" => "discrete"
+    "propdef-string-set" => "string-set" => "none | [ <custom-ident> <string>+ ]#" => "none" => "all elements, but not pseudo-elements" => "no" => "N/A" => "the keyword none or a list, each item an identifier paired with a list of string values" => "per grammar" => "discrete"
+    "propdef-bookmark-level" => "bookmark-level" => "none | <integer [1,∞]>" => "none" => "all elements" => "no" => "N/A" => "the keyword none or the specified integer" => "per grammar" => "by computed value type"
+    "propdef-bookmark-label" => "bookmark-label" => "<content-list>" => "content(text)" => "all elements" => "no" => "N/A" => "specified value" => "per grammar" => "discrete"
+    "propdef-bookmark-state" => "bookmark-state" => "open | closed" => "open" => "block-level elements" => "no" => "N/A" => "specified keyword" => "per grammar" => "discrete"

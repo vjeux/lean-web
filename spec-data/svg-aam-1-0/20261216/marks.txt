@@ -1,0 +1,48 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x2-conformance/requirement-1 out it says how standards are to be written
+  The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED,
+x2-1-normative-user-agent-implementation-requirements-for-svg/prose-1 out it says how standards are to be written
+  This specification marks certain sections as non-normative, also called
+x2-1-normative-user-agent-implementation-requirements-for-svg/requirement-1 out it says how standards are to be written
+  Normative sections provide requirements that user agents must follow for
+x2-1-normative-user-agent-implementation-requirements-for-svg/requirement-2 out it says how standards are to be written
+  Informative sections and notes provide information useful to
+x3-supporting-keyboard-navigation/prose-1 reader
+  Enabling keyboard navigation in web applications is a necessary step
+x3-supporting-keyboard-navigation/prose-2 reader
+  The Scalable Vector Graphics (SVG) 1 [SVG1] and 1.1 [SVG11]
+x4-mapping-wai-aria-to-accessibility-apis/prose-1 reader
+  WAI-ARIA support was formally introduced to SVG in Scalable Vector
+x4-1-1-excluding-elements-from-the-accessibility-tree/requirement-2 reader
+  The SVG language defines numerous elements that fit this criteria. Many
+x4-1-1-excluding-elements-from-the-accessibility-tree/prose-1 reader
+  For example, elements that represent filters, gradients, or gradient
+x4-1-1-excluding-elements-from-the-accessibility-tree/requirement-4 reader
+  Elements that are excluded from the accessibility tree might still be
+x4-1-1-excluding-elements-from-the-accessibility-tree/requirement-5 reader
+  In addition, SVG 1.1 [SVG11] defines the conditional processing
+x4-1-2-including-elements-in-the-accessibility-tree/requirement-2 reader
+  However, any rendered SVG element may have semantic meaning. Authors
+x5-role-mapping/requirement-1 reader
+  Platform accessibility APIs traditionally have had a finite set of
+x5-role-mapping/requirement-2 reader
+  WAI-ARIA only supports one active role at a time. However, multiple roles
+x5-2-svg-element-mapping-tables/requirement-1 head
+  This section defines how elements in SVG2 map to WAI-ARIA roles and
+x6-state-and-property-mapping/prose-1 head
+  In addition, the following attributes on SVG elements require special
+x6-state-and-property-mapping/requirement-3 reader
+  The effective attribute for a given element, and therefore the state and
+x7-5-use-element-shadow-trees/prose-1 reader
+  This specification uses the terms shadow tree and host as defined by the
+x7-6-svg-views/prose-1 reader
+  SVG provides authors with the means of specifying a particular view of
+x7-6-svg-views/requirement-2 head
+  In particular, the following changes should be made:
+x7-7-declarative-animation/requirement-1 reader
+  SVG animation elements may modify element attributes and style
+x11-security-and-privacy-considerations/prose-1 reader
+  Implementation of this specification is not expected to add any new

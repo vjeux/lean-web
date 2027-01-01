@@ -1,0 +1,58 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x2-conformance/requirement-1 out it says how standards are to be written
+  The key words MAY, MUST, MUST NOT, SHOULD, and SHOULD NOT in this
+x2-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that user agents and assistive
+x2-conformance/requirement-3 out it says how standards are to be written
+  Non-normative (informative) sections provide information useful to
+x2-1-features-deprecated-in-wai-aria/prose-1 reader
+  The WAI-ARIA specification lists some features as deprecated. Although
+x3-1-general-rules-for-exposing-wai-aria-semantics/prose-2 reader
+  With respect to WAI-ARIA 1.0 and 1.1, accessibility APIs operate in one
+x3-1-general-rules-for-exposing-wai-aria-semantics/prose-3 reader
+  The terms *"exposing"*, *"mapping"*, and *"including"* refer to the
+x3-3-exposing-attributes-that-do-not-directly-map-to-accessibility-api-properties/prose-3 out it says what others may consider
+  Browser implementers are advised to publicly document their API methods
+x3-5-state-and-property-mapping/prose-1 head
+  This section describes how to expose WAI-ARIA states and properties.
+dfn-accessibility-node reader
+  The term accessibility node will be used to refer to a node with the
+x3-5-3-1-not-mapped/prose-1 reader
+  In other cases, it is mandatory that the state/property not be mapped,
+x3-6-1-name-and-description/prose-1 reader
+  For information on how to compute an accessible name or accessible
+x3-6-2-relations/prose-1 reader
+  Often in a GUI, there are relationships between the widgets that can be
+x3-6-3-group-position/prose-4 out it asks something of authors, and nothing of who reads what they make
+  If the author provides one or more of `aria-setsize` and `aria-posinset`,
+x3-8-events/prose-1 head
+  User agents fire events for user actions, WAI-ARIA state changes, changes
+x3-8-2-changes-to-document-content-or-node-visibility/prose-1 reader
+  When firing any of the above-mentioned change events, it is very useful
+x3-8-2-changes-to-document-content-or-node-visibility/prose-2 head
+  To expose whether a change occurred from user input:
+x3-8-2-changes-to-document-content-or-node-visibility/prose-5 head
+  Exposing additional useful information about the context of the change:
+x3-8-2-changes-to-document-content-or-node-visibility/requirement-8 reader
+  Menu events may need to be fired. See Special Events for Menus.
+x3-8-3-focus-changes/prose-1 head
+  The following table defines the accessibility API keyboard focus states
+x3-8-4-selection/prose-1 head
+  There are two cases for selection:
+x3-8-4-selection/prose-2 head
+  Single selection
+x3-8-4-selection/prose-3 head
+  Multiple selection
+x4-algorithms/prose-1 head
+  Some APIs provide methods which require specific algorithms to be
+x4-1-arianotifymixin-algorithm-mapping-tables/prose-1 head
+  The `ARIANotifyMixin` provides a method for announcing content to
+arianotifymixin-map-arianotify/prose-1 head
+  To `aria notify` given _node_, _announcement_, and _priority_:
+x5-privacy-considerations/prose-1 reader
+  In accordance with Web Platform Design Principles, this specification
+x6-security-considerations/prose-1 reader
+  This specification introduces no new security considerations.

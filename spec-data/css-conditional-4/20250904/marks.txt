@@ -1,0 +1,14 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-2 reader
+  This level adds extensions to the @supports rule to allow testing for
+at-supports-ext/prose-1 head
+  This level of the specification extends the <supports-feature> syntax as
+security/prose-1 reader
+  No Security issues have been raised against this document
+privacy/requirement-1 reader
+  The selector() function may provide information about the user's software
+privacy/prose-1 reader
+  This information can also be determined through other APIs. However, the
+privacy/prose-2 reader
+  This information can also, in aggregate, be used to improve the accuracy

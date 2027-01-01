@@ -1,0 +1,6 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x10-3-ariamixin-mixed-in-to-element/requirement-1 head
+  User agents MUST include `ARIAMixin` on `Element`:
+x10-3-ariamixin-mixed-in-to-element/prose-1 head
+  For `Element`:

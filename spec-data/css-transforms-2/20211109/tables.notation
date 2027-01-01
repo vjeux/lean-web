@@ -1,0 +1,13 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-transforms-2-properties: what the text says of each in its table
+
+  table css-transforms-2-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Used value", "Canonical order", "Animation type")
+    "propdef-translate" => "translate" => "none | <length-percentage> [ <length-percentage> <length>? ]?" => "none" => "transformable elements" => "no" => "relative to the width of the reference box (for the first value) or the height (for the second value)" => "the keyword none or a pair of computed <length-percentage> values and an absolute length" => ~empty~ => "per grammar" => "by computed value, but see below for none"
+    "propdef-rotate" => "rotate" => "none | <angle> | [ x | y | z | <number>{3} ] && <angle>" => "none" => "transformable elements" => "no" => "n/a" => "the keyword none, or an <angle> with an axis consisting of a list of three <number>s" => ~empty~ => "per grammar" => "as SLERP, but see below for none"
+    "propdef-scale" => "scale" => "none | [ <number> | <percentage> ]{1,3}" => "none" => "transformable elements" => "no" => "n/a" => "the keyword none, or a list of 3 <number>s" => ~empty~ => "per grammar" => "by computed value, but see below for none"
+    "propdef-transform-style" => "transform-style" => "flat | preserve-3d" => "flat" => "transformable elements" => "no" => "N/A" => "specified keyword" => "flat if a grouping property is present, specified keyword otherwise" => "per grammar" => "discrete"
+    "propdef-perspective" => "perspective" => "none | <length [0,∞]>" => "none" => "transformable elements" => "no" => "N/A" => "the keyword none or an absolute length" => ~empty~ => "per grammar" => "by computed value"
+    "propdef-perspective-origin" => "perspective-origin" => "<position>" => "50% 50%" => "transformable elements" => "no" => "refer to the size of the reference box" => "see background-position" => ~empty~ => "per grammar" => "by computed value"
+    "propdef-backface-visibility" => "backface-visibility" => "visible | hidden" => "visible" => "transformable elements" => "no" => "N/A" => "specified keyword" => ~empty~ => "per grammar" => "discrete"

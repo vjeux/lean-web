@@ -1,0 +1,122 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  CSS Levels 1 and 2 allowed for the alignment of text via text-align and
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+box-alignment-properties reader
+  The box alignment properties in CSS are a set of 6 properties that
+overview/prose-1 reader
+  which dimension they apply to (main/inline vs. cross/block), and
+overview/prose-2 reader
+  whether they control the position of the box within its parent, or the
+overview/prose-3 head
+  The following table summarizes the box alignment properties and the
+terms/prose-1 head
+  Since this module defines alignment properties for all layout modes in
+alignment-values/prose-1 head
+  All of the alignment properties use a common set of keyword values, which
+alignment-values/prose-3 reader
+  These keywords define alignment as an absolute position within the
+alignment-values/prose-5 reader
+  These keywords define alignment as a relationship among the baselines of
+alignment-values/prose-7 reader
+  These keywords define alignment as a distribution of space among
+positional-alignment reader
+  The positional alignment keywords specify a position for an alignment
+positional-values/prose-1 head
+  Values have the following meanings:
+positional-values/prose-15 head
+  Two grammar terms are used to denote certain subsets of these values:
+positional-values/prose-17 reader
+  This set is used by justify-self and align-self to align the box within
+positional-values/prose-19 reader
+  This set is used by justify-content and align-content to align the box's
+baseline-values/prose-1 reader
+  See CSS Writing Modes 3 § 4.1 Introduction to Baselines.
+baseline-values/prose-2 head
+  The baseline alignment keywords are represented with the
+baseline-values/prose-3 head
+  Values have the following meanings:
+distributed-alignment reader
+  The distributed alignment values are used by justify-content and
+distribution-values/prose-10 head
+  These values are represented with the <content-distribution> grammar
+overflow-values/prose-1 reader
+  In some situations, aligning exactly as specified would cause the
+overflow-values/prose-4 reader
+  If the overflow alignment isn't explicitly specified, the default
+auto-safety/prose-1 reader
+  If no overflow alignment mode is specified for a property, the default
+auto-safety-position/prose-7 reader
+  (For absolutely-positioned alignment subjects that fail the above
+content-distribute reader
+  Content distribution controls alignment of the box's content within its
+content-distribution-properties reader
+  Content distribution controls alignment of the box's content within its
+distribution-flex/prose-1 reader
+  See for details.
+distribution-grid/prose-1 reader
+  See for details.
+baseline-align-content/prose-2 head
+  The set of boxes that participate in baseline content-alignment depends
+baseline-align-content/prose-9 reader
+  See § 9.3 Aligning Boxes by Baseline for additional details. Baseline
+self-align reader
+  Self-alignment controls alignment of the box within its containing block.
+self-alignment-properties reader
+  Self-alignment controls alignment of the box within its containing block.
+justify-self-property/prose-3 reader
+  Represents the “default” alignment for the layout mode. Its behavior
+justify-self-property/prose-5 reader
+  Shifts the position of the box as specified, see § 4 Alignment Keywords.
+justify-self-property/prose-7 reader
+  Controls how the box aligns when it overflows, see § 4.4 Overflow
+justify-self-property/prose-11 reader
+  Indicates baseline self-alignment, as defined in § 4.2 Baseline
+justify-abspos/prose-1 reader
+  This section describes the effect of justify-self on how the margin box
+justify-grid/prose-1 reader
+  See for details.
+align-self-property/prose-3 reader
+  Represents the “default” alignment for the layout mode, as defined
+align-self-property/prose-5 reader
+  Shifts the position of the box as specified, see § 4 Alignment Keywords.
+align-self-property/prose-7 reader
+  Controls how the box aligns when it overflows, see § 4.4 Overflow
+align-self-property/prose-10 reader
+  Indicates baseline self-alignment, as defined in § 4.2 Baseline
+align-abspos/prose-1 reader
+  This section describes the effect of align-self on how the margin box of
+align-flex/prose-1 reader
+  See for details.
+align-grid/prose-1 reader
+  See for details.
+baseline-align-self/prose-1 head
+  The set of boxes that participate in baseline self-alignment depends on
+baseline-align-self/prose-6 reader
+  See § 9.3 Aligning Boxes by Baseline for exact details. Baseline
+default-alignment/prose-1 reader
+  The align-items and justify-items properties (and their place-items
+justify-items-property/prose-5 reader
+  Other values have no special handling and are merely referenced by
+align-items-property/prose-2 reader
+  Values have no special handling and are merely referenced by align-self.
+gaps/prose-1 reader
+  This section has been moved to CSS Gaps 1 § 2 Gaps Between Boxes.
+baseline-export/prose-1 head
+  The first and last baseline sets of a box are determined differently
+baseline-export/prose-18 reader
+  See Flex Baselines in.
+baseline-export/prose-20 reader
+  See Grid Baselines in.
+baseline-export/prose-22 head
+  Otherwise:
+staticpos-rect/prose-1 head
+  The static-position rectangle and the static positions to which it
+privacy/prose-1 reader
+  As a simple layout spec, this introduces no new privacy considerations.
+security/prose-1 reader
+  As a simple layout spec, this introduces no new security considerations.

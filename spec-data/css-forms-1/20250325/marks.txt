@@ -1,0 +1,12 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+appearance/prose-2 reader
+  A control that has basic appearance is consistently styleable using
+pseudo-elements/requirement-1 reader
+  Form controls are composed of many parts that authors may want to style
+pseudo-elements/prose-1 reader
+  The section below introduces a set of pseudo-elements that attempts to
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

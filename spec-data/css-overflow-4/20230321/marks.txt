@@ -1,0 +1,36 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This specification extends. It contains several primary sections:
+intro/prose-3 reader
+  This section defines relatively simple extensions to the overflow-*
+intro/prose-5 reader
+  This section defines some experimental extensions to the *-ellipsis
+intro/prose-7 reader
+  This section definse a highly experimental, exploratory new model for
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+placement/prose-1 reader
+  This module extends features defined in.
+block-overflow-ellipsis head
+  The inserted content is called the block overflow ellipsis. Values have
+line-clamp/prose-1 reader
+  The line-clamp property is a shorthand for the max-lines, block-ellipsis,
+line-clamp/prose-3 reader
+  It allows limiting the contents of a block container to the specified
+line-clamp/prose-4 head
+  The values have the following meaning:
+line-clamp/prose-7 reader
+  See the corresponding longhand properties for details about how this
+webkit-line-clamp/prose-1 head
+  Like line-clamp, -webkit-line-clamp is a shorthand of max-lines,
+continue/requirement-1 reader
+  The continue property gives authors the ability to turn a box into a
+continue/prose-3 head
+  Content that is “not rendered” due to continue: discard is discarded,
+privclass=nonum/prose-1 reader
+  This specification introduces no new privacy considerations.
+sec/prose-1 reader
+  This specification introduces no new security considerations.

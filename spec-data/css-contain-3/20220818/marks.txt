@@ -1,0 +1,4 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+containment-inline-size/prose-2 head
+  Giving an element inline-size containment has no effect if any of the

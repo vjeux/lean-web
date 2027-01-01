@@ -1,0 +1,16 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+viewport-fit-descriptor/requirement-1 reader
+  The initial layout viewport seen through the physical screen of the
+viewport-fit-descriptor/prose-3 reader
+  viewport-fit can control the clipped area by setting the size of the
+viewport-fit-descriptor/prose-4 head
+  Values have the following meanings:
+viewport-fit-descriptor/prose-6 reader
+  When setting the size of the bounding box for the viewport on the
+viewport-fit-descriptor/prose-7 reader
+  Clipped area which is caused because the area of the viewport bounding
+viewport-fit-descriptor/prose-8 reader
+  Gap between the bounding box for the viewport and the area of the display
+viewport-fit-descriptor/prose-9 reader
+  The author can decide which factor is more critical than another. If it

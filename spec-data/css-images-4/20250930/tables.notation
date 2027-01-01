@@ -1,0 +1,43 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-images-4-productions: what the text says of each in its table
+
+  table css-images-4-productions ("Id", "Name", "Definition")
+    "typedef-image" => "<image>" => "<url> | <image()> | <image-set()> | <cross-fade()> | <element()> | <gradient>"
+    "" => "<image-set()>" => "image-set( <image-set-option># )"
+    "typedef-image-set-option" => "<image-set-option>" => "[ <image> | <string> ] [ <resolution> || type(<string>) ]?"
+    "funcdef-image" => "image()" => "image( <image-tags>? [ <image-src>? , <color>? ]! )"
+    "typedef-image-tags" => "<image-tags>" => "[ ltr | rtl ]"
+    "typedef-image-src" => "<image-src>" => "[ <url> | <string> ]"
+    "funcdef-cross-fade" => "cross-fade()" => "cross-fade( <cf-image># )"
+    "typedef-cf-image" => "<cf-image>" => "[ <image> | <color> ] && <percentage [0,100]>?"
+    "funcdef-element" => "element()" => "element( <id-selector> )"
+    "typedef-gradient" => "<gradient>" => "[ <linear-gradient()> | <repeating-linear-gradient()> | <radial-gradient()> | <repeating-radial-gradient()> | <conic-gradient()> | <repeating-conic-gradient()> ]"
+    "typedef-linear-gradient-syntax" => "<linear-gradient-syntax>" => "[ [ <angle> | <zero> | to <side-or-corner> ] || <color-interpolation-method> ]? , <color-stop-list>"
+    "typedef-side-or-corner" => "<side-or-corner>" => "[left | right] || [top | bottom]"
+    "typedef-radial-gradient-syntax" => "<radial-gradient-syntax>" => "[ [ [ <radial-shape> || <radial-size> ]? [ at <position> ]? ] || <color-interpolation-method>]? , <color-stop-list>"
+    "" => "<radial-size>" => "<radial-extent>{1,2} | <length-percentage [0,∞]>{1,2}"
+    "funcdef-conic-gradient" => "conic-gradient()" => "conic-gradient( [ <conic-gradient-syntax> ] )"
+    "typedef-conic-gradient-syntax" => "<conic-gradient-syntax>" => "[ [ [ from [ <angle> | <zero> ] ]? [ at <position> ]? ] || <color-interpolation-method> ]? , <angular-color-stop-list>"
+    "" => "<repeating-conic-gradient()>" => "repeating-conic-gradient( [ <conic-gradient-syntax> ] )"
+    "" => "<repeating-linear-gradient()>" => "repeating-linear-gradient( [ <linear-gradient-syntax> ] )"
+    "" => "<repeating-radial-gradient()>" => "repeating-radial-gradient( [ <radial-gradient-syntax> ] )"
+    "typedef-color-stop-list" => "<color-stop-list>" => "<linear-color-stop> , [ <linear-color-hint>? , <linear-color-stop> ]#?"
+    "typedef-linear-color-stop" => "<linear-color-stop>" => "<color> <color-stop-length>?"
+    "typedef-linear-color-hint" => "<linear-color-hint>" => "<length-percentage>"
+    "typedef-color-stop-length" => "<color-stop-length>" => "<length-percentage>{1,2}"
+    "typedef-angular-color-stop-list" => "<angular-color-stop-list>" => "<angular-color-stop> , [ <angular-color-hint>? , <angular-color-stop> ]#?"
+    "typedef-angular-color-stop" => "<angular-color-stop>" => "<color> <color-stop-angle>?"
+    "typedef-angular-color-hint" => "<angular-color-hint>" => "<angle-percentage> | <zero>"
+    "typedef-color-stop-angle" => "<color-stop-angle>" => "[ <angle-percentage> | <zero> ]{1,2}"
+    "typedef-color-stop" => "<color-stop>" => "<color-stop-length> | <color-stop-angle>"
+    "" => "<image-1D>" => "<stripes()>"
+    "" => "<stripes()>" => "stripes( <color-stripe># )"
+    "" => "<color-stripe>" => "<color> && [ <length-percentage> | <flex> ]?"
+
+data css-images-4-properties: what the text says of each in its table
+
+  table css-images-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-object-fit" => "object-fit" => "fill | none | [contain | cover] || scale-down" => "fill" => "replaced elements" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-image-resolution" => "image-resolution" => "[ from-image || <resolution> ] && snap?" => "1dppx" => "all elements" => "yes" => "n/a" => "specified keyword(s) and/or <resolution> (possibly adjusted for snap, see below)" => "per grammar" => "discrete"

@@ -1,0 +1,19 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-grid-3-productions: what the text says of each in its table
+
+  table css-grid-3-productions ("Id", "Name", "Definition")
+    "typedef-auto-repeat" => "<auto-repeat>" => "repeat( [ auto-fill | auto-fit ] , [ <line-names>? <track-size> ]+ <line-names>? )"
+
+data css-grid-3-properties: what the text says of each in its table
+
+  table css-grid-3-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "" => "display" => ~empty~ => "grid-lanes | inline-grid-lanes" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-flow-tolerance" => "flow-tolerance" => "normal | <length-percentage> | infinite" => ~empty~ => "normal" => "grid lanes containers" => "no" => "relative to the grid-axis content box size of the grid lanes container" => "a computed <length-percentage> value" => "per grammar" => "as length"
+    "propdef-item-direction" => "item-direction" => "auto | row | column | row-reverse | column-reverse" => ~empty~ => "auto" => "flex containers, grid containers, grid lanes containers" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-item-track" => "item-track" => "auto | row | column | row-reverse | column-reverse" => ~empty~ => "auto" => "flex containers, grid containers, grid lanes containers" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-item-wrap" => "item-wrap" => "[ auto | nowrap | wrap ] || [ normal | reverse ] | wrap-reverse" => ~empty~ => "auto" => "flex containers, grid containers, grid lanes containers" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-item-cross" => "item-cross" => "[ auto | nowrap | wrap ] || [ normal | reverse ] | wrap-reverse" => ~empty~ => "auto" => "flex containers, grid containers, grid lanes containers" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-item-pack" => "item-pack" => "normal | dense || balance" => ~empty~ => "normal" => "flex containers, grid containers, grid lanes containers" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-item-flow" => "item-flow" => "<'item-direction'> || <'item-wrap'> || <'item-pack'> || <'flow-tolerance'>" => ~empty~ => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"

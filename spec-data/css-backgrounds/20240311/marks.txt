@@ -1,0 +1,12 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+background-repeat/prose-1 head
+  This property specifies how background images are tiled after they have
+background-repeat/prose-2 head
+  Single values for <repeat-style> have the following meanings:
+background-repeat/prose-13 head
+  If a <repeat-style> value has two keywords, the first one applies to the
+background-repeat/prose-19 reader
+  See § 2.1 Layering Multiple Background Images for how background-repeat
+box-shadow/prose-1 head
+  The components of each <shadow> are interpreted as follows:

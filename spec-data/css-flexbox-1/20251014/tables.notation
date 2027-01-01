@@ -1,0 +1,18 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-flexbox-1-properties: what the text says of each in its table
+
+  table css-flexbox-1-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "" => "display" => ~empty~ => "flex | inline-flex" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-flex-direction" => "flex-direction" => "row | row-reverse | column | column-reverse" => ~empty~ => "row" => "flex containers" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-flex-wrap" => "flex-wrap" => "nowrap | wrap | wrap-reverse" => ~empty~ => "nowrap" => "flex containers" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-flex-flow" => "flex-flow" => "<'flex-direction'> || <'flex-wrap'>" => ~empty~ => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-flex" => "flex" => "none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ]" => ~empty~ => "0 1 auto" => "flex items" => "no" => "see individual properties" => "see individual properties" => "per grammar" => "by computed value type"
+    "propdef-flex-grow" => "flex-grow" => "<number [0,∞]>" => ~empty~ => "0" => "flex items" => "no" => "n/a" => "specified number" => "per grammar" => "by computed value type"
+    "propdef-flex-shrink" => "flex-shrink" => "<number [0,∞]>" => ~empty~ => "1" => "flex items" => "no" => "n/a" => "specified value" => "per grammar" => "number"
+    "propdef-flex-basis" => "flex-basis" => "content | <'width'>" => ~empty~ => "auto" => "flex items" => "no" => "relative to the flex container’s inner main size" => "specified keyword or a computed <length-percentage> value" => "per grammar" => "by computed value type"
+    "propdef-justify-content" => "justify-content" => "flex-start | flex-end | center | space-between | space-around" => ~empty~ => "flex-start" => "flex containers" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-align-items" => "align-items" => "flex-start | flex-end | center | baseline | stretch" => ~empty~ => "stretch" => "flex containers" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-align-self" => "align-self" => "auto | flex-start | flex-end | center | baseline | stretch" => ~empty~ => "auto" => "flex items" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-align-content" => "align-content" => "flex-start | flex-end | center | space-between | space-around | stretch" => ~empty~ => "stretch" => "multi-line flex containers" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"

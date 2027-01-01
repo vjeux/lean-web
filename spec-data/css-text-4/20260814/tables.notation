@@ -1,0 +1,46 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-text-4-productions: what the text says of each in its table
+
+  table css-text-4-productions ("Id", "Name", "Definition")
+    "typedef-autospace" => "<autospace>" => "no-autospace | [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ]"
+    "typedef-spacing-trim" => "<spacing-trim>" => "space-all | normal | space-first | trim-start | trim-both | trim-all"
+
+data css-text-4-properties: what the text says of each in its table
+
+  table css-text-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-text-transform" => "text-transform" => "none | [capitalize | uppercase | lowercase ] || full-width || full-size-kana | math-auto" => "none" => "text" => "yes" => "n/a" => "specified keyword" => "n/a" => "discrete"
+    "propdef-word-space-transform" => "word-space-transform" => "none | [ space | ideographic-space ] && auto-phrase?" => "none" => "text" => "yes" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-white-space" => "white-space" => "normal | pre | pre-wrap | pre-line | <'white-space-collapse'> || <'text-wrap-mode'> || <'white-space-trim'>" => "normal" => "text" => "see individual properties" => "n/a" => "specified keyword" => "n/a" => "discrete"
+    "propdef-white-space-collapse" => "white-space-collapse" => "collapse | discard | preserve | preserve-breaks | preserve-spaces | break-spaces" => "collapse" => "text" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-white-space-trim" => "white-space-trim" => "none | discard-before || discard-after || discard-inner" => "none" => "inline boxes and block containers" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-tab-size" => "tab-size" => "<number [0,∞]> | <length [0,∞]>" => "8" => "text" => "yes" => "n/a" => "the specified number or absolute length" => "n/a" => "by computed value type"
+    "propdef-text-wrap-mode" => "text-wrap-mode" => "wrap | nowrap" => "wrap" => "text" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-wrap-inside" => "wrap-inside" => "auto | avoid" => "auto" => "inline boxes" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-wrap-before" => "wrap-before" => "auto | avoid | avoid-line | avoid-flex | line | flex" => "auto" => "inline-level boxes and flex items" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-wrap-after" => "wrap-after" => "auto | avoid | avoid-line | avoid-flex | line | flex" => "auto" => "inline-level boxes and flex items" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-text-wrap-style" => "text-wrap-style" => "auto | balance | stable | pretty | avoid-short-last-line" => "auto" => "block containers hat establish an inline formatting context" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-text-wrap" => "text-wrap" => "<'text-wrap-mode'> || <'text-wrap-style'>" => "wrap" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-word-break" => "word-break" => "normal | break-all | keep-all | manual | auto-phrase | break-word" => "normal" => "text" => "yes" => "n/a" => "specified keyword" => "n/a" => "discrete"
+    "propdef-line-break" => "line-break" => "auto | loose | normal | strict | anywhere" => "auto" => "text" => "yes" => "n/a" => "specified keyword" => "n/a" => "discrete"
+    "propdef-hyphens" => "hyphens" => "none | manual | auto" => "manual" => "text" => "yes" => "n/a" => "specified keyword" => "n/a" => "discrete"
+    "propdef-hyphenate-character" => "hyphenate-character" => "auto | <string>" => "auto" => "text" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-hyphenate-limit-zone" => "hyphenate-limit-zone" => "<length-percentage>" => "0" => "block containers" => "yes" => "refers to length of the line box" => "computed <length-percentage> value" => "per grammar" => "by computed value type"
+    "propdef-hyphenate-limit-chars" => "hyphenate-limit-chars" => "[ auto | <integer [0,∞]> ]{1,3}" => "auto" => "text" => "yes" => "n/a" => "three values, each either the auto keyword or an integer" => "per grammar" => "by computed value type"
+    "propdef-hyphenate-limit-lines" => "hyphenate-limit-lines" => "no-limit | <integer [0,∞]>" => "no-limit" => "block containers" => "yes" => "n/a" => "specified keyword or integer" => "per grammar" => "by computed value type"
+    "propdef-hyphenate-limit-last" => "hyphenate-limit-last" => "none | always | column | page | spread" => "none" => "block containers" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-overflow-wrap" => "overflow-wrap" => "normal | break-word | anywhere" => "normal" => "text" => "yes" => "n/a" => "specified keyword" => "n/a" => "discrete"
+    "propdef-text-align" => "text-align" => "start | end | left | right | center | <string> | justify | match-parent | justify-all" => "start" => "block containers" => "yes" => "see individual properties" => "see individual properties" => "n/a" => "discrete"
+    "propdef-text-align-all" => "text-align-all" => "start | end | left | right | center | <string> | justify | match-parent" => "start" => "block containers" => "yes" => "n/a" => "keyword as specified, except for match-parent which computes as defined above" => "n/a" => "discrete"
+    "propdef-text-align-last" => "text-align-last" => "auto | start | end | left | right | center | justify | match-parent" => "auto" => "block containers" => "yes" => "n/a" => "keyword as specified, except for match-parent which computes as defined above" => "n/a" => "discrete"
+    "propdef-text-justify" => "text-justify" => "[ auto | none | inter-word | inter-character | ruby ] || no-compress" => "auto" => "text" => "yes" => "n/a" => "specified keyword (except for the distribute legacy value)" => "n/a" => "discrete"
+    "propdef-text-group-align" => "text-group-align" => "none | start | end | left | right | center" => "none" => "block containers" => "no" => "N/A" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-word-spacing" => "word-spacing" => "normal | <length-percentage>" => "normal" => "text" => "yes" => "relative to used font-size" => "an absolute length and/or a percentage" => "n/a" => "by computed value type"
+    "propdef-letter-spacing" => "letter-spacing" => "normal | <length-percentage>" => "normal" => "inline boxes and text" => "yes" => "relative to used font-size" => "an absolute length and/or a percentage" => "n/a" => "by computed value type"
+    "propdef-line-padding" => "line-padding" => "<length>" => "0" => "inline boxes" => "yes" => "N/A" => "absolute length" => "per grammar" => "by computed value type"
+    "propdef-text-autospace" => "text-autospace" => "normal | <autospace> | auto" => "normal" => "text" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-spacing-trim" => "text-spacing-trim" => "<spacing-trim> | auto" => "normal" => "text" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-spacing" => "text-spacing" => "none | auto | <spacing-trim> || <autospace>" => "see individual properties" => "text" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-text-indent" => "text-indent" => "[ <length-percentage> ] && hanging? && each-line?" => "0" => "block containers" => "yes" => "refers to block container’s own inline-axis inner size" => "computed <length-percentage> value, plus any specified keywords" => "per grammar" => "by computed value type"
+    "propdef-hanging-punctuation" => "hanging-punctuation" => "none | [ first || [ force-end | allow-end ] || last ]" => "none" => "text" => "yes" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"

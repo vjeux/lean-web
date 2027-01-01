@@ -1,0 +1,14 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-lists-3-properties: what the text says of each in its table
+
+  table css-lists-3-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-list-style-image" => "list-style-image" => "<image> | none" => "none" => "list items" => "yes" => "n/a" => "the keyword noneor the computed <image>" => "per grammar" => "discrete"
+    "propdef-list-style-type" => "list-style-type" => "<counter-style> | <string> | none" => "disc" => "list items" => "yes" => "n/a" => "specified value" => "per grammar" => "discrete"
+    "propdef-list-style-position" => "list-style-position" => "inside | outside" => "outside" => "list items" => "yes" => "n/a" => "keyword, but see prose" => "per grammar" => "discrete"
+    "propdef-list-style" => "list-style" => "<'list-style-position'> || <'list-style-image'> || <'list-style-type'>" => "see individual properties" => "list items" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-marker-side" => "marker-side" => "match-self | match-parent" => "match-self" => "list items" => "yes" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-counter-reset" => "counter-reset" => "[ <counter-name> <integer>? ]+ | none" => "none" => "all elements" => "no" => "n/a" => "the keyword none or a list, each item an identifier paired with an integer" => "per grammar" => "by computed value type"
+    "propdef-counter-increment" => "counter-increment" => "[ <counter-name> <integer>? ]+ | none" => "none" => "all elements" => "no" => "n/a" => "the keyword none or a list, each item an identifier paired with an integer" => "per grammar" => "by computed value type"
+    "propdef-counter-set" => "counter-set" => "[ <counter-name> <integer>? ]+ | none" => "none" => "all elements" => "no" => "n/a" => "the keyword none or a list, each item an identifier paired with an integer" => "per grammar" => "by computed value type"

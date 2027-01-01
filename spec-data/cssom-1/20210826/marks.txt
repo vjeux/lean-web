@@ -1,0 +1,100 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-1 reader
+  This document formally specifies the core features of the CSS Object
+introduction/prose-2 reader
+  The core features of the CSSOM are oriented towards providing basic
+introduction/prose-3 reader
+  The features defined below are fundamentally based on prior
+terminology/prose-1 reader
+  This specification employs certain terminology from the following
+terminology/prose-2 reader
+  When this specification talks about object _A_ where _A_ is actually an
+set reader
+  The terms set and unset to refer to the true and false values of binary
+unset reader
+  The terms set and unset to refer to the true and false values of binary
+supported-styling-language reader
+  The term supported styling language refers to CSS.
+cssomstring-type/prose-1 head
+  Or, alternatively:
+media-queries/prose-1 reader
+  Media queries are defined by. This section defines various concepts
+serializing-media-feature-values/prose-1 out it says how standards are to be written
+  Other specifications can extend this table and vendor-prefixed media
+selectors/prose-1 reader
+  Selectors are defined in the Selectors specification. This section mainly
+css-style-sheets/prose-2 head
+  A CSS style sheet has a number of associated state items:
+the-stylesheet-interface/prose-1 reader
+  The `StyleSheet` interface represents an abstract, base style sheet.
+the-cssstylesheet-interface/prose-1 reader
+  The `CSSStyleSheet` interface represents a CSS style sheet.
+legacy-css-style-sheet-members/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors should not use these members and should instead use and teach the
+css-style-sheet-collections/prose-1 reader
+  Below various new concepts are defined that are associated with each
+css-style-sheet-collections/prose-6 reader
+  If the origin-clean flag is unset, this can expose information from the
+the-stylesheetlist-interface/prose-1 reader
+  The `StyleSheetList` interface represents an ordered collection of CSS
+style-sheet-association/prose-1 head
+  This section defines the interface an owner node of a CSS style sheet has
+requirements-on-specifications/requirement-1 out it says how standards are to be written
+  Specifications introducing new ways of associating style sheets through
+css-rules/requirement-1 reader
+  In addition to the above state, each CSS rule may be associated with
+the-cssrulelist-interface/prose-1 reader
+  The `CSSRuleList` interface represents an ordered collection of CSS style
+the-cssrule-interface/prose-1 reader
+  The `CSSRule` interface represents an abstract, base CSS style rule. Each
+the-cssstylerule-interface/prose-1 reader
+  The `CSSStyleRule` interface represents a style rule.
+the-cssimportrule-interface/prose-1 reader
+  The `CSSImportRule` interface represents an `@import` at-rule.
+the-cssgroupingrule-interface/prose-1 reader
+  The `CSSGroupingRule` interface represents an at-rule that contains other
+the-cssmediarule-interface/prose-1 reader
+  The `CSSMediaRule` interface is defined in CSS Conditional Rules.
+the-csspagerule-interface/prose-1 reader
+  The `CSSPageRule` interface represents an `@page` at-rule.
+the-cssmarginrule-interface/prose-1 reader
+  The `CSSMarginRule` interface represents a margin at-rule (e.g.
+the-cssnamespacerule-interface/prose-1 reader
+  The `CSSNamespaceRule` interface represents an `@namespace` at-rule.
+serializing-css-values/prose-1 head
+  <absolute-size>, <border-width>, <border-style>, <bottom>,
+serializing-css-values-examples/prose-1 reader
+  Here are some examples of before and after results on specified values.
+the-elementcssinlinestyle-mixin/prose-1 reader
+  The `ElementCSSInlineStyle` mixin provides access to inline style
+the-elementcssinlinestyle-mixin/prose-2 head
+  If the user agent supports HTML, the following IDL applies:
+the-elementcssinlinestyle-mixin/prose-3 head
+  If the user agent supports SVG, the following IDL applies:
+the-elementcssinlinestyle-mixin/prose-4 head
+  If the user agent supports MathML, the following IDL applies:
+extensions-to-the-window-interface/prose-3 reader
+  The `getComputedStyle()` method exposes information from CSS style sheets
+the-css.escape()-method/prose-1 reader
+  The `CSS` namespace holds useful CSS-related functions that do not belong
+the-css.escape()-method/requirement-1 out it says how standards are to be written
+  Specifications that define operations on the `CSS` namespace and want to
+resolved-values/prose-1 reader
+  `getComputedStyle()` was historically defined to return the *"computed
+default-style/prose-1 out it says how standards are to be written
+  This section describes a header field for registration in the Permanent
+http-default-style reader
+  Default-Style
+default-style/prose-4 out it says how standards are to be written
+  http
+default-style/prose-6 out it says how standards are to be written
+  standard
+default-style/prose-8 out it says how standards are to be written
+  W3C
+default-style/prose-10 out it says how standards are to be written
+  This document is the relevant specification.
+default-style/prose-12 out it says how standards are to be written
+  None.
+security-and-privacy-considerations/prose-1 reader
+  No new security or privacy considerations have been reported on this

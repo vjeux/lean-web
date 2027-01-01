@@ -1,0 +1,52 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  As the page is loading and while the user is interacting with the page
+intro/requirement-1 reader
+  However, some tasks can take a long time (multiple frames) and if/when
+intro/prose-3 reader
+  while the page is loading, or even completely visually rendered, long
+intro/prose-5 reader
+  critical user-interaction events (e.g. tap, click, scroll, wheel, etc.)
+intro/prose-7 reader
+  like input, processing event callbacks (e.g. onload events, etc.) delay
+intro/prose-9 reader
+  some animation and scrolling interactions require coordination between
+intro/prose-10 reader
+  Some applications (and RUM vendors) are already attempting to identify
+intro/requirement-2 reader
+  The RAIL performance model suggests that applications should respond to
+loaf-vs-longtasks/prose-1 reader
+  While both long tasks and long animation frames measure congestion and
+loaf-vs-longtasks/prose-2 reader
+  The task term is somewhat of an implementation detail, and the long
+loaf-vs-longtasks/prose-3 reader
+  Because long animation frames are guaranteed to have a maximum of one
+sec-loaf-timing/prose-3 head
+  Long Animation Frame timing involves the following new interfaces:
+webidl-monkey-patches/prose-1 head
+  Append the following steps to creating a new promise, before returning
+priv-sec/prose-1 reader
+  The Long Animation Frames API adheres to the same-origin policy by
+priv-sec/prose-2 reader
+  The Long Animation Frames API provides timing information about the
+what-is-exposed/requirement-1 reader
+  All observers within the top level page (i.e. all iframes in the page and
+attack-scenarios/prose-1 head
+  The following are the timing attacks considered:
+attack-scenarios/prose-2 reader
+  Traditional timing attacks: using external resource load time to reveal
+attack-scenarios/prose-3 reader
+  Side-channel timing attacks: using time for video parsing, script
+attack-scenarios/prose-4 reader
+  These scenarios are addressed by the 50ms threshold AND respecting
+loaf-sec-priv/prose-1 reader
+  Since several cross-origin documents can share the same event loop, they
+loaf-sec-priv/prose-2 reader
+  To mitigate this, long animation frames are only reported to
+loaf-opaque-scripts-sec/prose-1 reader
+  Since `PerformanceScriptTiming` exposes information about script
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  Requirements phrased in the imperative as part of algorithms (such as
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  Conformance requirements phrased as algorithms or specific steps can be

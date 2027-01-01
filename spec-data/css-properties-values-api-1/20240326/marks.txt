@@ -1,0 +1,58 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  CSS defines a comprehensive set of properties that can be manipulated in
+intro/requirement-1 reader
+  provides primitive means for defining user-controlled properties, however
+intro/prose-2 reader
+  This specification extends, allowing the registration of properties that
+intro/prose-3 reader
+  A JS API, the `registerProperty()` method
+intro/prose-4 reader
+  A CSS at-rule, the @property rule
+intro/prose-5 reader
+  This specification is complementary to and, which allow custom properties
+behavior-of-custom-properties/prose-2 reader
+  A registered custom property acts similarly to an unregistered custom
+calculation-of-computed-values/prose-1 reader
+  The computed value of a registered custom property is determined by the
+calculation-of-computed-values/prose-4 head
+  For *"<length>"*, *"<length-percentage>"*, *"<angle>"*, *"<time>"*,
+calculation-of-computed-values/prose-10 head
+  For *"<url>"* values, the computed value is one of the following:
+conditional-rules/prose-1 reader
+  As stated in § 2.2 Parse-Time Behavior, both unregistered and registered
+conditional-rules/prose-2 reader
+  So, all custom properties, regardless of whether they're registered or
+dependency-cycles/prose-1 head
+  Registered custom properties follow the same rules for dependency cycle
+dependency-cycles/prose-2 head
+  For any registered custom property with a <length> or <length-percentage>
+shadow-dom/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  If a custom property is intended for private internal usage for a
+at-property-rule/prose-2 head
+  The syntax of @property is:
+registering-custom-properties/prose-1 head
+  To register a custom property via JS, the `CSS` object is extended with a
+the-registerproperty-function/prose-1 reader
+  When a custom property is registered with a given type, the process via
+syntax-strings/prose-1 head
+  A syntax string can be parsed into a syntax definition, which is either:
+syntax-strings/prose-4 reader
+  The remainder of this chapter describes the internal grammar of the
+css-supported-syntax-component-name head
+  This section defines the supported syntax component names, and the
+consume-syntax-component/prose-3 head
+  Consume the next input code point in _stream_:
+consume-data-type-name/prose-2 head
+  Repeatedly consume the next input code point:
+the-css-property-rule-interface/prose-1 reader
+  The `CSSPropertyRule` interface represents an @property rule.
+css-style-value-reification/prose-1 head
+  To reify a registered custom property value given a property _property_
+css-style-value-reification/prose-3 head
+  For computed values:
+security-considerations/prose-1 reader
+  There are no known security issues introduced by these features.
+privacy-considerations/prose-1 reader
+  There are no known privacy issues introduced by these features.

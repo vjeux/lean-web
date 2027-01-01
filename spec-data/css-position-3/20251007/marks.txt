@@ -1,0 +1,14 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+original-cb/prose-1 head
+  Some features can alter the effective containing block rectangle of
+stacking/prose-4 reader
+  See CSS2 § 9.9 Layered presentation and Appendix E: Elaborate
+coords/prose-1 head
+  The interpretation of these inset properties varies by positioning
+stickypos-insets/prose-1 reader
+  Sticky positioning is similar to relative positioning except the offsets
+privacy/prose-1 reader
+  This specification introduces no new privacy considerations.
+security/prose-1 reader
+  If an attacker is able to inject arbitrary CSS, positioned layout can

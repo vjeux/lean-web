@@ -1,0 +1,26 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data scroll-animations-1-productions: what the text says of each in its table
+
+  table scroll-animations-1-productions ("Id", "Name", "Definition")
+    "" => "<scroll()>" => "scroll( [ <scroller> || <axis> ]? )"
+    "typedef-axis" => "<axis>" => "block | inline | x | y"
+    "typedef-scroller" => "<scroller>" => "root | nearest | self"
+    "" => "<view()>" => "view( [ <axis> || <'view-timeline-inset'> ]? )"
+    "" => "<keyframe-selector>" => "from | to | <percentage [0,100]> | <timeline-range-name> <percentage>"
+
+data scroll-animations-1-properties: what the text says of each in its table
+
+  table scroll-animations-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-scroll-timeline-name" => "scroll-timeline-name" => "none | <dashed-ident>#" => "none" => "all elements" => "no" => "n/a" => "the keyword none or a list of CSS identifiers" => "per grammar" => "not animatable"
+    "propdef-scroll-timeline-axis" => "scroll-timeline-axis" => "[ block | inline | x | y ]#" => "block" => "all elements" => "no" => "n/a" => "a list of the keywords specified" => "per grammar" => "not animatable"
+    "propdef-scroll-timeline" => "scroll-timeline" => "[ <'scroll-timeline-name'> <'scroll-timeline-axis'>? ]#" => "see individual properties" => "all elements" => "no" => "see individual properties" => "see individual properties" => "per grammar" => "not animatable"
+    "propdef-view-timeline-name" => "view-timeline-name" => "none | <dashed-ident>#" => "none" => "all elements" => "no" => "n/a" => "the keyword none or a list of CSS identifiers" => "per grammar" => "not animatable"
+    "propdef-view-timeline-axis" => "view-timeline-axis" => "[ block | inline | x | y ]#" => "block" => "all elements" => "no" => "n/a" => "a list of the keywords specified" => "per grammar" => "not animatable"
+    "propdef-view-timeline-inset" => "view-timeline-inset" => "[ [ auto | <length-percentage> ]{1,2} ]#" => "auto" => "all elements" => "no" => "relative to the corresponding dimension of the relevant scrollport" => "a list consisting of two-value pairs representing the start and end insets each as either the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type"
+    "propdef-view-timeline" => "view-timeline" => "[ <'view-timeline-name'> <'view-timeline-axis'>? ]#" => "see individual properties" => "all elements" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-animation-range" => "animation-range" => "[ <'animation-range-start'> <'animation-range-end'>? ]#" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-animation-range-start" => "animation-range-start" => "[ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]#" => "normal" => "all elements" => "no" => "relative to the specified named timeline range if one was specified, else to the entire timeline" => "list, each item either the keyword normal or a timeline range and progress percentage" => "per grammar" => "not animatable"
+    "propdef-animation-range-end" => "animation-range-end" => "[ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]#" => "normal" => "all elements" => "no" => "relative to the specified named timeline range if one was specified, else to the entire timeline" => "list, each item either the keyword normal or a timeline range and progress percentage" => "per grammar" => "not animatable"
+    "propdef-timeline-scope" => "timeline-scope" => "none | <dashed-ident>#" => "none" => "all elements" => "no" => "n/a" => "the keyword none or a list of CSS identifiers" => "per grammar" => "not animatable"

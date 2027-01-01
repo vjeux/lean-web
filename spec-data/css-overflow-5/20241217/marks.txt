@@ -1,0 +1,26 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This specification extends. It is currently a diff specification,
+intro/prose-3 reader
+  This section defines the ability to associate scroll markers with
+intro/prose-4 reader
+  It also defines::scroll-button() pseudo-elements, which can be activated
+intro/prose-6 reader
+  This section defines a highly experimental, exploratory new model for
+scrolling/prose-1 head
+  The following is added to the concepts in scrolling overflow:
+scroll-markers/prose-1 reader
+  This specification adds a mechanism for creating groups of scroll
+scroll-markers/prose-2 reader
+  Use cases include a table of contents with links to relevant contents,
+scroll-marker-group-property/requirement-1 reader
+  The scroll-marker-group property specifies whether the scroll container
+typedef-scroll-button-direction head
+  The four::scroll-button() pseudo-elements are individually selected by
+focus-order/prose-2 head
+  Instead, focus navigation between a scroll container and the various
+privacy/prose-1 reader
+  This specification introduces no new privacy considerations.
+security/prose-1 reader
+  This specification introduces no new security considerations.

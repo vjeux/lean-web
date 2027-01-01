@@ -1,0 +1,15 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-anchor-position-2-productions: what the text says of each in its table
+
+  table css-anchor-position-2-productions ("Id", "Name", "Definition")
+    "" => "<query-in-parens>" => "... | anchored( <anchored-query> )"
+    "typedef-anchored-query" => "<anchored-query>" => "not <anchored-in-parens> | <anchored-in-parens> [ [ and <anchored-in-parens> ]* | [ or <anchored-in-parens> ]* ] | <anchored-feature>"
+    "typedef-anchored-in-parens" => "<anchored-in-parens>" => "( <anchored-query> ) | ( <anchored-feature> ) | <general-enclosed>"
+    "typedef-position-area-query" => "<position-area-query>" => "[ [ left | center | right | span-left | span-right | x-start | x-end | span-x-start | span-x-end | self-x-start | self-x-end | span-self-x-start | span-self-x-end | span-all | any ] || [ top | center | bottom | span-top | span-bottom | y-start | y-end | span-y-start | span-y-end | self-y-start | self-y-end | span-self-y-start | span-self-y-end | span-all | any ] | [ block-start | center | block-end | span-block-start | span-block-end | span-all | any ] || [ inline-start | center | inline-end | span-inline-start | span-inline-end | span-all | any ] | [ self-block-start | center | self-block-end | span-self-block-start | span-self-block-end | span-all | any ] || [ self-inline-start | center | self-inline-end | span-self-inline-start | span-self-inline-end | span-all | any ] | [ start | center | end | span-start | span-end | span-all | any ]{1,2} | [ self-start | center | self-end | span-self-start | span-self-end | span-all | any ]{1,2} ]"
+
+data css-anchor-position-2-properties: what the text says of each in its table
+
+  table css-anchor-position-2-properties ("Id", "Name", "For", "Value", "Type")
+    "descdef-container-fallback" => "fallback" => "@container" => "none | [ [<dashed-ident> || <try-tactic>] | <position-area-query> ]" => "discrete"

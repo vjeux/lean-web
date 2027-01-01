@@ -1,0 +1,14 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-transforms-productions: what the text says of each in its table
+
+  table css-transforms-productions ("Id", "Name", "Definition")
+    "typedef-transform-list" => "<transform-list>" => "<transform-function>+"
+
+data css-transforms-properties: what the text says of each in its table
+
+  table css-transforms-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-transform" => "transform" => "none | <transform-list>" => "none" => "transformable elements" => "no" => "refer to the size of reference box" => "as specified, but with lengths made absolute" => "per grammar" => "transform list, see interpolation rules"
+    "propdef-transform-origin" => "transform-origin" => "[ left | center | right | top | bottom | <length-percentage> ] | [ left | center | right | <length-percentage> ] [ top | center | bottom | <length-percentage> ] <length>? | [[ center | left | right ] && [ center | top | bottom ]] <length>?" => "50% 50%" => "transformable elements" => "no" => "refer to the size of reference box" => "see background-position" => "per grammar" => "by computed value"
+    "propdef-transform-box" => "transform-box" => "content-box | border-box | fill-box | stroke-box | view-box" => "view-box" => "transformable elements" => "no" => "N/A" => "specified keyword" => "per grammar" => "discrete"

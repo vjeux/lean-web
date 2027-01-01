@@ -1,0 +1,10 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-round-display-1-properties: what the text says of each in its table
+
+  table css-round-display-1-properties ("Id", "Name", "For", "Value", "Type", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animation type", "Animatable")
+    "descdef-media-shape" => "shape" => "@media" => "rect | round" => "discrete" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-viewport-viewport-fit" => "viewport-fit" => "@viewport" => "auto | contain | cover" => ~empty~ => "auto" => ~empty~ => ~empty~ => "N/A" => "visual, continuous" => "as specified" => ~empty~ => ~empty~ => ~empty~
+    "propdef-shape-inside" => "shape-inside" => ~empty~ => "auto | outside-shape | [ <basic-shape> || shape-box ] | <image> | display" => ~empty~ => "auto" => "block-level elements" => "no" => "n/a" => "visual" => "computed lengths for <basic-shape>, the absolute URI for <uri>, otherwise as specified" => "per grammar" => ~empty~ => "as specified for <basic-shape>, otherwise no"
+    "propdef-border-boundary" => "border-boundary" => ~empty~ => "none | parent | display" => ~empty~ => "none" => "all elements" => "yes" => "n/a" => "visual" => "as specified" => "per grammar" => "discrete" => ~empty~

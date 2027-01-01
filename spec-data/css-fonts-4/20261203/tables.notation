@@ -1,0 +1,82 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-fonts-4-productions: what the text says of each in its table
+
+  table css-fonts-4-productions ("Id", "Name", "Definition")
+    "" => "<font-family-name>" => "<string> | <custom-ident>+"
+    "typedef-generic-font-family" => "<generic-font-family>" => "<generic-font-script-specific>| <generic-font-complete> | <generic-font-incomplete>"
+    "typedef-generic-font-script-specific" => "<generic-font-script-specific>" => "generic(fangsong) | generic(kai) | generic(khmer-mul) | generic(nastaliq)"
+    "typedef-generic-font-complete" => "<generic-font-complete>" => "serif | sans-serif | system-ui | cursive | fantasy | math | monospace"
+    "typedef-generic-font-incomplete" => "<generic-font-incomplete>" => "ui-serif | ui-sans-serif | ui-monospace | ui-rounded"
+    "" => "<system-font-family-name>" => "caption | icon | menu | message-box | small-caption | status-bar"
+    "font-weight-absolute-values" => "<font-weight-absolute>" => "[ normal | bold | <number [1,1000]> ]"
+    "font-variant-css21-values" => "<font-variant-css2>" => "normal | small-caps"
+    "font-width-css3-values" => "<font-width-css3>" => "normal | ultra-condensed | extra-condensed | condensed | semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded"
+    "typedef-font-src" => "<font-src>" => "<url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]? | local( <font-family-name> )"
+    "font-format-values" => "<font-format>" => "[ <string> | collection | embedded-opentype | opentype | svg | truetype | woff | woff2 ]"
+    "font-tech-values" => "<font-tech>" => "[ <font-features-tech> | <color-font-tech> | variations | palettes | incremental ]"
+    "font-features-tech-values" => "<font-features-tech>" => "[ features-opentype | features-aat | features-graphite ]"
+    "color-font-tech-values" => "<color-font-tech>" => "[ color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT ]"
+    "common-lig-values" => "<common-lig-values>" => "[ common-ligatures | no-common-ligatures ]"
+    "discretionary-lig-values" => "<discretionary-lig-values>" => "[ discretionary-ligatures | no-discretionary-ligatures ]"
+    "historical-lig-values" => "<historical-lig-values>" => "[ historical-ligatures | no-historical-ligatures ]"
+    "contextual-alt-values" => "<contextual-alt-values>" => "[ contextual | no-contextual ]"
+    "numeric-figure-values" => "<numeric-figure-values>" => "[ lining-nums | oldstyle-nums ]"
+    "numeric-spacing-values" => "<numeric-spacing-values>" => "[ proportional-nums | tabular-nums ]"
+    "numeric-fraction-values" => "<numeric-fraction-values>" => "[ diagonal-fractions | stacked-fractions ]"
+    "font-feature-index-value" => "<font-feature-index>" => "<integer>"
+    "font-feature-value-name-value" => "<font-feature-value-name>" => "<ident>"
+    "east-asian-variant-values" => "<east-asian-variant-values>" => "[ jis78 | jis83 | jis90 | jis04 | simplified | traditional ]"
+    "east-asian-width-values" => "<east-asian-width-values>" => "[ full-width | proportional-width ]"
+    "feature-tag-value" => "<feature-tag-value>" => "<opentype-tag> [ <integer [0,∞]> | on | off ]?"
+    "typedef-opentype-tag" => "<opentype-tag>" => "<string>"
+    "" => "<palette-mix()>" => "palette-mix( <color-interpolation-method>? , [ <'font-palette'> && <percentage [0,100]>? ]# )"
+
+data css-fonts-4-properties: what the text says of each in its table
+
+  table css-fonts-4-properties ("Id", "Name", "For", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animation type")
+    "propdef-font-family" => "font-family" => ~empty~ => "[ <font-family-name> | <generic-font-family> ]#" => "depends on user agent" => "all elements and text" => "yes" => "n/a" => ~empty~ => "list, each item a string and/or <generic-font-family> keywords" => "per grammar" => "discrete"
+    "propdef-font-weight" => "font-weight" => ~empty~ => "<font-weight-absolute> | bolder | lighter" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "a number, see below" => "per grammar" => "by computed value type"
+    "propdef-font-width" => "font-width" => ~empty~ => "normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed | semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded" => "normal" => "all elements and text" => "yes" => "Not resolved" => ~empty~ => "a percentage, see below" => "per grammar" => "by computed value type"
+    "propdef-font-style" => "font-style" => ~empty~ => "normal | italic | left | right | oblique <angle [-90deg,90deg]>?" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "the keyword specified, plus angle in degrees if specified" => "per grammar" => "by computed value type; normal animates as oblique 0deg"
+    "propdef-font-size" => "font-size" => ~empty~ => "<absolute-size> | <relative-size> | <length-percentage [0,∞]> | math" => "medium" => "all elements and text" => "yes" => "refer to parent element’s font size" => ~empty~ => "an absolute length" => "per grammar" => "by computed value type"
+    "propdef-font-size-adjust" => "font-size-adjust" => ~empty~ => "none | <number [0,∞]>" => "none" => "all elements and text" => "yes" => "N/A" => ~empty~ => "a number or the keyword none" => "per grammar" => "by computed value type"
+    "propdef-font" => "font" => ~empty~ => "[ [ <'font-style'> || <font-variant-css2> || <'font-weight'> || <font-width-css3> ]? <'font-size'> [ / <'line-height'> ]? <'font-family'># ] | <system-font-family-name>" => "see individual properties" => "all elements and text" => "yes" => "see individual properties" => ~empty~ => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-font-synthesis-weight" => "font-synthesis-weight" => ~empty~ => "auto | none" => "auto" => "all elements and text" => "yes" => "N/A" => "visual" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-font-synthesis-style" => "font-synthesis-style" => ~empty~ => "auto | none | oblique-only" => "auto" => "all elements and text" => "yes" => "N/A" => "visual" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-font-synthesis-small-caps" => "font-synthesis-small-caps" => ~empty~ => "auto | none" => "auto" => "all elements and text" => "yes" => "N/A" => ~empty~ => "specified keyword" => "per grammar" => "discrete"
+    "propdef-font-synthesis-position" => "font-synthesis-position" => ~empty~ => "auto | none" => "auto" => "all elements and text" => "yes" => "N/A" => ~empty~ => "specified keyword" => "per grammar" => "discrete"
+    "propdef-font-synthesis" => "font-synthesis" => ~empty~ => "none | [ weight || [ style | oblique-only ] || small-caps || position ]" => "weight style small-caps position" => "all elements and text" => "yes" => "N/A" => ~empty~ => "specified keyword(s)" => "per grammar" => "discrete"
+    "descdef-font-face-font-family" => "font-family" => "@font-face" => "<font-family-name>" => "N/A" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-src" => "src" => "@font-face" => "<font-src-list>" => "N/A" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-style" => "font-style" => "@font-face" => "auto | normal | italic | left | right | oblique [ <angle [-90deg,90deg]>{1,2} ]?" => "auto" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-weight" => "font-weight" => "@font-face" => "auto | <font-weight-absolute>{1,2}" => "auto" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-width" => "font-width" => "@font-face" => "auto | <'font-width'>{1,2}" => "auto" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-unicode-range" => "unicode-range" => "@font-face" => "<unicode-range-token>#" => "U+0-10FFFF" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-feature-settings" => "font-feature-settings" => "@font-face" => "normal | <feature-tag-value>#" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-variation-settings" => "font-variation-settings" => "@font-face" => "normal | [ <string> <number>]#" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-named-instance" => "font-named-instance" => "@font-face" => "auto | <string>" => "auto" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-display" => "font-display" => "@font-face" => "auto | block | swap | fallback | optional" => "auto" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-feature-values-font-display" => "font-display" => "@font-feature-values" => "auto | block | swap | fallback | optional" => "auto" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-font-language-override" => "font-language-override" => "@font-face" => "normal | <string>" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-ascent-override" => "ascent-override" => "@font-face" => "normal | <percentage [0,∞]>" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-descent-override" => "descent-override" => "@font-face" => "normal | <percentage [0,∞]>" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-face-line-gap-override" => "line-gap-override" => "@font-face" => "normal | <percentage [0,∞]>" => "normal" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-font-kerning" => "font-kerning" => ~empty~ => "auto | normal | none" => "auto" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-variant-ligatures" => "font-variant-ligatures" => ~empty~ => "normal | none | [ <common-lig-values> || <discretionary-lig-values> || <historical-lig-values> || <contextual-alt-values> ]" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-variant-position" => "font-variant-position" => ~empty~ => "normal | sub | super" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-variant-caps" => "font-variant-caps" => ~empty~ => "normal | small-caps | all-small-caps | petite-caps | all-petite-caps | unicase | titling-caps" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-variant-numeric" => "font-variant-numeric" => ~empty~ => "normal | [ <numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal || slashed-zero ]" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-variant-alternates" => "font-variant-alternates" => ~empty~ => "normal | [ stylistic(<font-feature-value-name>) || historical-forms || styleset(<font-feature-value-name>#) || character-variant(<font-feature-value-name>#) || swash(<font-feature-value-name>) || ornaments(<font-feature-value-name>) || annotation(<font-feature-value-name>) ]" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-variant-east-asian" => "font-variant-east-asian" => ~empty~ => "normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby ]" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-variant" => "font-variant" => ~empty~ => "normal | none | [ [ <common-lig-values> || <discretionary-lig-values> || <historical-lig-values> || <contextual-alt-values> ] || [ small-caps | all-small-caps | petite-caps | all-petite-caps | unicase | titling-caps ] || [ stylistic(<font-feature-value-name>) || historical-forms || styleset(<font-feature-value-name>#) || character-variant(<font-feature-value-name>#) || swash(<font-feature-value-name>) || ornaments(<font-feature-value-name>) || annotation(<font-feature-value-name>) ] || [ <numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal || slashed-zero ] || [ <east-asian-variant-values> || <east-asian-width-values> || ruby ] || [ sub | super ] || [ text | emoji | unicode ] ]" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-feature-settings" => "font-feature-settings" => ~empty~ => "normal | <feature-tag-value>#" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "as specified" => "per grammar" => "discrete"
+    "propdef-font-language-override" => "font-language-override" => ~empty~ => "normal | <string>" => "normal" => "all elements and text" => "yes" => "N/A" => ~empty~ => "specified string or the keyword none" => "per grammar" => "discrete"
+    "propdef-font-optical-sizing" => "font-optical-sizing" => ~empty~ => "auto | none" => "auto" => "all elements and text" => "yes" => "n/a" => ~empty~ => "specified keyword" => "per grammar" => "discrete"
+    "propdef-font-variation-settings" => "font-variation-settings" => ~empty~ => "normal | [ <opentype-tag> <number> ]#" => "normal" => "all elements and text" => "yes" => "n/a" => ~empty~ => "the keyword normal or a list, each item a string paired with a number" => "per grammar" => "see prose"
+    "propdef-font-palette" => "font-palette" => ~empty~ => "normal | light | dark | <palette-identifier> | <palette-mix()>" => "normal" => "all elements and text" => "yes" => "N/a" => ~empty~ => "specified keyword, identifier or <palette-mix()> function. <palette-mix()> must be simplified to a single keyword or identifier if resulting palette is equivalent." => "per grammar" => "by computed value"
+    "descdef-font-palette-values-font-family" => "font-family" => "@font-palette-values" => "<font-family-name>#" => "N/A" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-palette-values-base-palette" => "base-palette" => "@font-palette-values" => "light | dark | <integer [0,∞]>" => "N/A" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-font-palette-values-override-colors" => "override-colors" => "@font-palette-values" => "[ <integer [0,∞]> <color> ]#" => "N/A" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-font-variant-emoji" => "font-variant-emoji" => ~empty~ => "normal | text | emoji | unicode" => "normal" => "all elements and text" => "yes" => "N/a" => ~empty~ => "specified keyword" => "per grammar" => "discrete"

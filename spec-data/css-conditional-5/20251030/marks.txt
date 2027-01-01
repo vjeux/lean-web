@@ -1,0 +1,38 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-2 reader
+  CSS Conditional Level 5 extends the @supports rule and supports query
+introduction/requirement-1 reader
+  It also adds an @when rule, which generalizes the concept of a
+introduction/prose-3 reader
+  It also adds @else rules, which immediately follow other conditional
+introduction/prose-4 reader
+  It also adds Container Queries. They are conceptually similar to Media
+at-supports-ext/prose-1 head
+  This level of the specification extends the <supports-feature> syntax as
+container-queries/prose-1 reader
+  While media queries provide a method to query aspects of the user agent
+container-type/prose-1 head
+  The container-type property establishes the element as a query container
+container-type/prose-2 head
+  Values have the following meanings:
+container-rule/prose-1 head
+  The syntax of the @container rule is:
+container-rule/prose-2 head
+  where:
+scroll-state-container/prose-1 reader
+  Scroll-state features can either match state of the scroller itself, or
+updating-scroll-state/requirement-1 reader
+  Scroll state may cause layout cycles since queried scroll state may cause
+updating-scroll-state/prose-1 reader
+  To avoid such layout cycles, scroll-state query containers update their
+container-lengths/prose-1 head
+  The container query length units are:
+security/prose-1 reader
+  No security issues have been raised against this document
+privacy/requirement-1 reader
+  The font-tech() and font-format() functions may provide information about
+privacy/prose-1 reader
+  This information can also be determined through other APIs. However, the
+privacy/prose-2 reader
+  This information can also, in aggregate, be used to improve the accuracy

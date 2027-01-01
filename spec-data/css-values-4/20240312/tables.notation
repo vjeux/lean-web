@@ -1,0 +1,37 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-values-4-productions: what the text says of each in its table
+
+  table css-values-4-productions ("Id", "Name", "Definition")
+    "url-value" => "<url>" => "<url()> | <src()>"
+    "" => "<url()>" => "url( <string> <url-modifier>* ) | <url-token>"
+    "" => "<src()>" => "src( <string> <url-modifier>* )"
+    "" => "<ratio>" => "<number [0,∞]> [ / <number [0,∞]> ]?"
+    "" => "<position>" => "[ [ left | center | right | top | bottom | <length-percentage> ] | [ left | center | right ] && [ top | center | bottom ] | [ left | center | right | <length-percentage> ] [ top | center | bottom | <length-percentage> ] | [ [ left | right ] <length-percentage> ] && [ [ top | bottom ] <length-percentage> ] ]"
+    "" => "<calc()>" => "calc( <calc-sum> )"
+    "" => "<min()>" => "min( <calc-sum># )"
+    "" => "<max()>" => "max( <calc-sum># )"
+    "" => "<clamp()>" => "clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )"
+    "" => "<round()>" => "round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )"
+    "" => "<mod()>" => "mod( <calc-sum>, <calc-sum> )"
+    "" => "<rem()>" => "rem( <calc-sum>, <calc-sum> )"
+    "" => "<sin()>" => "sin( <calc-sum> )"
+    "" => "<cos()>" => "cos( <calc-sum> )"
+    "" => "<tan()>" => "tan( <calc-sum> )"
+    "" => "<asin()>" => "asin( <calc-sum> )"
+    "" => "<acos()>" => "acos( <calc-sum> )"
+    "" => "<atan()>" => "atan( <calc-sum> )"
+    "" => "<atan2()>" => "atan2( <calc-sum>, <calc-sum> )"
+    "" => "<pow()>" => "pow( <calc-sum>, <calc-sum> )"
+    "" => "<sqrt()>" => "sqrt( <calc-sum> )"
+    "" => "<hypot()>" => "hypot( <calc-sum># )"
+    "" => "<log()>" => "log( <calc-sum>, <calc-sum>? )"
+    "" => "<exp()>" => "exp( <calc-sum> )"
+    "" => "<abs()>" => "abs( <calc-sum> )"
+    "" => "<sign()>" => "sign( <calc-sum> )"
+    "typedef-calc-sum" => "<calc-sum>" => "<calc-product> [ [ '+' | '-' ] <calc-product> ]*"
+    "typedef-calc-product" => "<calc-product>" => "<calc-value> [ [ '*' | '/' ] <calc-value> ]*"
+    "typedef-calc-value" => "<calc-value>" => "<number> | <dimension> | <percentage> | <calc-keyword> | ( <calc-sum> )"
+    "typedef-calc-keyword" => "<calc-keyword>" => "e | pi | infinity | -infinity | NaN"
+    "" => "<rounding-strategy>" => "nearest | up | down | to-zero"

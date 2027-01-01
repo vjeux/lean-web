@@ -1,0 +1,28 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x2-conformance/requirement-1 out it says how standards are to be written
+  The key words MUST and SHOULD in this document are to be interpreted as
+x2-1-normative-and-informative-sections/prose-1 reader
+  The indication whether a section is normative or non-normative
+x2-1-normative-and-informative-sections/requirement-1 out it says how standards are to be written
+  Informative sections provide information useful to understanding the
+x2-2-roles-deprecated-in-dpub-aria/prose-1 reader
+  The DPUB-ARIA specification [dpub-aria-1.1] lists some roles as
+x7-role-mapping/requirement-1 reader
+  Platform accessibility APIs traditionally have had a finite set of
+x7-2-role-mapping-tables/prose-1 reader
+  This section defines how WAI-ARIA digital publishing roles map to
+x8-translatable-values/prose-1 reader
+  The HTML specification states that other specifications can define
+x8-translatable-values/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  To be understandable by assistive technology users, the following `role`
+x8-translatable-values/prose-2 reader
+  AXRoleDescription
+x8-translatable-values/prose-3 reader
+  the `value` property of AXCustomContent
+x8-translatable-values/prose-4 reader
+  Localized Control Type
+x8-translatable-values/prose-5 reader
+  Localized Landmark Type

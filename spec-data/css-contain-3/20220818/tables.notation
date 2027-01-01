@@ -1,0 +1,26 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-contain-3-productions: what the text says of each in its table
+
+  table css-contain-3-productions ("Id", "Name", "Definition")
+    "typedef-container-name" => "<container-name>" => "<custom-ident>"
+    "typedef-container-condition" => "<container-condition>" => "not <query-in-parens> | <query-in-parens> [ [ and <query-in-parens> ]* | [ or <query-in-parens> ]* ]"
+    "typedef-query-in-parens" => "<query-in-parens>" => "( <container-condition> ) | ( <size-feature> ) | style( <style-query> ) | <general-enclosed>"
+    "typedef-style-query" => "<style-query>" => "<style-condition> | <style-feature>"
+    "typedef-style-condition" => "<style-condition>" => "not <style-in-parens> | <style-in-parens> [ [ and <style-in-parens> ]* | [ or <style-in-parens> ]* ]"
+    "typedef-style-in-parens" => "<style-in-parens>" => "( <style-condition> ) | ( <style-feature> ) | <general-enclosed>"
+
+data css-contain-3-properties: what the text says of each in its table
+
+  table css-contain-3-properties ("Id", "Name", "For", "Value", "New values", "Type", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "" => "contain" => ~empty~ => ~empty~ => "layout || style || paint || [ size | inline-size ]" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-container-type" => "container-type" => ~empty~ => "normal || [ size | inline-size ]" => ~empty~ => ~empty~ => "normal" => "all elements" => "no" => "n/a" => "the keyword normal or one or more of size, inline-size" => "per grammar" => "not animatable"
+    "propdef-container-name" => "container-name" => ~empty~ => "none | <custom-ident>+" => ~empty~ => ~empty~ => "none" => "all elements" => "no" => "n/a" => "the keyword none, or an ordered list of identifiers" => "per grammar" => "not animatable"
+    "propdef-container" => "container" => ~empty~ => "<'container-name'> [ / <'container-type'> ]?" => ~empty~ => ~empty~ => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "descdef-container-width" => "width" => "@container" => "<length>" => ~empty~ => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-height" => "height" => "@container" => "<length>" => ~empty~ => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-inline-size" => "inline-size" => "@container" => "<length>" => ~empty~ => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-block-size" => "block-size" => "@container" => "<length>" => ~empty~ => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-aspect-ratio" => "aspect-ratio" => "@container" => "<ratio>" => ~empty~ => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-orientation" => "orientation" => "@container" => "portrait | landscape" => ~empty~ => "discrete" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~

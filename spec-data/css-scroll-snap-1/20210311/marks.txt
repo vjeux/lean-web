@@ -1,0 +1,50 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+scroll-snap-position reader
+  This module defines controls for scroll snap positions, which are scroll
+snap-strictness/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors should use mandatory snap positions with consideration of
+scroll-snap-align/prose-2 head
+  Values are defined as follows:
+scroll-snap-stop/prose-2 head
+  Values are defined as follows:
+snap-concepts/prose-1 reader
+  The precise model algorithm to select a snap position to snap to is
+snap-concepts/prose-2 reader
+  This section defines some useful concepts to aid in discussing
+scroll-types/prose-1 reader
+  When a page is scrolled, the action is performed with an intended end
+choosing/requirement-1 head
+  A scroll container can have many snap areas scattered throughout its
+longhands/prose-1 reader
+  The physical and logical longhands (and their shorthands) interact as
+priv-sec/prose-1 reader
+  This specification does not expose any information whatsoever that is not
+w3c-conformance-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+w3c-conformance-classes/prose-2 head
+  style sheet
+w3c-conformance-classes/prose-3 head
+  A CSS style sheet.
+w3c-conformance-classes/prose-4 head
+  renderer
+w3c-conformance-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+w3c-conformance-classes/prose-6 head
+  authoring tool
+w3c-conformance-classes/prose-7 head
+  A UA that writes a style sheet.
+w3c-conformance-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+w3c-conformance-classes/requirement-1 reader
+  A renderer is conformant to this specification if, in addition to
+w3c-conformance-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+w3c-conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+w3c-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+w3c-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+w3c-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

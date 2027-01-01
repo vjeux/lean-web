@@ -1,0 +1,88 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This module defines inline layout, the CSS model for laying out a mixed
+placement/prose-1 reader
+  This module replaces and extends the CSS inline layout model and features
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+line-boxes/requirement-1 reader
+  The logical height of a line box is fitted to its contents once they have
+baseline reader
+  A baseline is a line along the inline axis of a line box along which
+baseline-intro/prose-2 reader
+  Different writing systems prefer different baselines.
+baseline-table reader
+  A well-constructed font contains a baseline table, which indicates the
+baseline-intro/prose-5 reader
+  The baseline table is a property of the font, and the positions of the
+baseline-types/prose-1 head
+  CSS uses the following text-based metrics as baselines for inline layout
+alignment/prose-1 reader
+  While most CSS formatting contexts position content by aligning boxes
+dominant-baseline-property/prose-2 head
+  Values have the following meanings:
+dominant-baseline-property/prose-13 reader
+  See for an introduction to dominant baselines.
+transverse-alignment/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors should use this shorthand (vertical-align) instead of its
+baseline-source/prose-4 reader
+  See CSS Box Alignment 3 § 9.1 Determining the Baselines of a Box for how
+alignment-baseline-property/prose-1 head
+  Values are defined as follows:
+baseline-shift-property/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors should use the vertical-align shorthand, which has existed since
+baseline-shift-property/prose-1 head
+  Values have the following meanings:
+line-height/prose-1 reader
+  The block-axis sizing of a line box depends on the sizes and alignment of
+line-height-property/prose-1 head
+  Values for this property have the following meanings:
+text-edges/prose-5 head
+  Values have the following meanings:
+leading-trim/prose-1 reader
+  To ensure consistent spacing in the basic case of running text, CSS line
+leading-trim/prose-2 reader
+  The text-box property allows trimming this additional space above and
+text-box-trim/prose-3 head
+  Values have the following meanings:
+sizing-drop-initials/prose-1 reader
+  This property specifies the size and sink for dropped, raised, and sunken
+sizing-drop-initials/prose-2 head
+  It takes the following values:
+aligning-initial-letter/prose-1 reader
+  As mentioned earlier, the alignment of initial letters depends on the
+aligning-initial-letter/prose-3 head
+  Values have the following meanings:
+initial-letter-layout/prose-1 head
+  There are two types of initial letter boxes: those that arise from
+initial-letter-box/requirement-1 reader
+  When padding and borders are zero, the initial letter may be kerned; see
+sizing-initial-letter/prose-2 reader
+  For an _N_-line drop initial in a Western script, the cap-height of the
+initial-letter-box-size/prose-1 head
+  Otherwise it is considered to have an automatic size in that dimension
+initial-letter-block-position/requirement-1 head
+  In the block axis, the initial letter is positioned with respect to the
+initial-letter-floats/prose-1 head
+  Initial letters are not floats: they are in-flow inline-level content
+initial-letter-floats/prose-6 reader
+  See CSS2§9.5 for more information about the layout of floats and
+baseline-synthesis-em/prose-1 head
+  The em-over and em-under metrics are calculated as follows:
+baseline-synthesis-fonts/requirement-1 head
+  Some fonts might not contain the metrics information necessary to align
+baseline-synthesis-fonts/prose-8 head
+  The following fallback values are suggested:
+baseline-synthesis-box/prose-1 head
+  These baselines are assumed to be at its line-under margin edge:
+baseline-synthesis-box/prose-6 head
+  These baselines are assumed to be halfway between its line-under and
+baseline-synthesis-box/prose-10 head
+  These baselines are assumed to be at its line-over margin edge:
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

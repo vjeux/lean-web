@@ -1,0 +1,134 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+page-terms/prose-1 head
+  The following terminology and accompanying diagrams help to describe the
+page-terms/prose-2 reader
+  The page sheet is one surface of the physical medium. The illustration to
+page-terms/prose-3 reader
+  The page orientation is defined by comparing the length of the edges of a
+page-terms/prose-4 reader
+  A portrait page's height is greater than or equal to its width.
+page-terms/prose-5 reader
+  A landscape page's width is greater than or equal to its height.
+page-terms/prose-6 reader
+  Duplex printing prints one page box per side of a page sheet and uses
+page-terms/prose-7 reader
+  The binding edge is the edge of the page box that is toward the binding
+page-terms/prose-8 reader
+  Facing pages are two sequential pages such that when the document is
+page-model/prose-1 reader
+  As with other CSS boxes, a page box consists of margin, border, padding,
+painting/prose-1 reader
+  When drawing a page of content, the page layers are painted in the
+painting/prose-2 head
+  page background
+painting/prose-3 head
+  document canvas
+painting/prose-4 head
+  page borders
+painting/prose-5 head
+  document contents
+painting/prose-6 head
+  page-margin boxes
+painting/prose-10 head
+  The default painting order, or CSS2.1 Appendix E *"tree order"*, of
+painting/prose-11 head
+  @top-left-corner
+painting/prose-12 head
+  @top-left
+painting/prose-13 head
+  @top-center
+painting/prose-14 head
+  @top-right
+painting/prose-15 head
+  @top-right-corner
+painting/prose-16 head
+  @right-top
+painting/prose-17 head
+  @right-middle
+painting/prose-18 head
+  @right-bottom
+painting/prose-19 head
+  @bottom-right-corner
+painting/prose-20 head
+  @bottom-right
+painting/prose-21 head
+  @bottom-center
+painting/prose-22 head
+  @bottom-left
+painting/prose-23 head
+  @bottom-left-corner
+painting/prose-24 head
+  @left-bottom
+painting/prose-25 head
+  @left-middle
+painting/prose-26 head
+  @left-top
+content-outside-box/requirement-1 reader
+  When formatting content in the page model, some content may end up
+content-outside-box/requirement-2 head
+  A specification for the exact formatting of such elements lies outside
+content-outside-box/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  Authors SHOULD NOT position elements in inconvenient locations just to
+content-outside-box/prose-1 reader
+  To suppress box generation entirely, set the display property to none.
+content-outside-box/prose-2 reader
+  To make a box invisible, set the visibility property.
+progression/prose-2 head
+  The page progression direction is determined as follows:
+spread-pseudos/prose-1 reader
+  When printing double-sided documents, left and right pages are often
+syntax-page-selector/prose-1 head
+  @page rules are parsed according to the following grammar, plus the
+syntax-page-selector/prose-2 head
+  In addition, the following rules apply:
+margin-boxes/prose-1 reader
+  Page-margin boxes are boxes within the page margin that, like
+margin-boxes/prose-2 reader
+  Page-margin boxes can be used to create page headers and footers, which
+margin-boxes/prose-3 reader
+  Page-margin boxes are positioned with respect to the page area and are
+margin-dimension/prose-1 head
+  The width and height of each page-margin box is determined by the rules
+margin-box-terms/prose-1 reader
+  In addition to the box model definitions in CSS2.1, and the sizing terms
+variable-sizing/prose-1 head
+  The following rules apply to @top-left, @top-center and @top-right
+variable-auto-sizing/prose-2 head
+  If the middle box (B) is not generated, distribute the available width to
+variable-auto-sizing/prose-4 head
+  If A and C both have 'width: auto', distribute the space to each box as
+variable-position/prose-1 head
+  Once the dimensions of the boxes are determined, they are positioned as
+margin-box-ex/prose-1 reader
+  The following is a collection of examples of page-margin box usage.
+page-properties/prose-4 head
+  The normal rules for CSS properties apply with the following exceptions:
+page-based-counters/prose-1 reader
+  Counters can be defined and controlled within an @page rule, and used as
+page-size/requirement-1 reader
+  People around the world use many different paper sizes. It is a goal of
+page-size/requirement-2 reader
+  However, in some situations it is important that a certain page size
+page-orientation-prop/prose-1 reader
+  High-quality printing implementations can handle pages of varying sizes
+page-orientation-prop/prose-2 reader
+  However, handling content flowing across pages of differing widths is a
+page-orientation-prop/prose-3 head
+  Its values are defined as:
+page-breaks/requirement-1 reader
+  The CSS Fragmentation Module module defines how and where CSS boxes can
+using-named-pages/requirement-1 reader
+  Because a previous version of this specification indicated that the page
+using-named-pages/prose-3 reader
+  See for additional details on page breaks.
+page-property head
+  This list defines the page properties. They are further described in § 6
+page-margin-property head
+  This list defines the page-margin properties. They are further described
+priv-sec/prose-1 reader
+  This specification introduces no new privacy or security considerations.

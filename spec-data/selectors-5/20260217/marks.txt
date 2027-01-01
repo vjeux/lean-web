@@ -1,0 +1,14 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+placement/prose-1 reader
+  This module extends the set of selectors defined for CSS in.
+interest-source reader
+  A common UI feature is the ability for the user to *"show interest"* in
+interest-target reader
+  A common UI feature is the ability for the user to *"show interest"* in
+time-pseudos/prose-1 reader
+  These pseudo-classes classify elements with respect to the
+privacy/requirement-1 reader
+  Should be copied from Level 4 when appropriate.
+security/requirement-1 reader
+  Should be copied from Level 4 when appropriate.

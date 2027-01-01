@@ -1,0 +1,11 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-overscroll-1-properties: what the text says of each in its table
+
+  table css-overscroll-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animation type")
+    "propdef-overscroll-behavior" => "overscroll-behavior" => "[ contain | none | auto ]{1,2}" => "auto auto" => "scroll container elements" => "no" => "n/a" => "visual" => "see individual properties" => "per grammar" => ": discrete"
+    "propdef-overscroll-behavior-x" => "overscroll-behavior-x" => "contain | none | auto" => "auto" => "scroll container elements" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => ": discrete"
+    "propdef-overscroll-behavior-y" => "overscroll-behavior-y" => "contain | none | auto" => "auto" => "scroll container elements" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => ": discrete"
+    "propdef-overscroll-behavior-inline" => "overscroll-behavior-inline" => "contain | none | auto" => "auto" => "scroll container elements" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => ": discrete"
+    "propdef-overscroll-behavior-block" => "overscroll-behavior-block" => "contain | none | auto" => "auto" => "scroll container elements" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => ": discrete"

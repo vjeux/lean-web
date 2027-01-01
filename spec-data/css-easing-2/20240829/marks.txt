@@ -1,0 +1,30 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+easing-functions/prose-1 reader
+  Some types of easing functions also take an additional boolean before
+easing-functions/prose-2 head
+  This specification defines four types of easing functions whose
+easing-functions/prose-3 head
+  The syntax for specifying an easing function is as follows:
+linear-easing-function-syntax/prose-1 head
+  A linear easing function has the following syntax:
+cubic-bezier-easing-functions/prose-2 head
+  A cubic Bézier easing function has the following syntax (using notation
+cubic-bezier-easing-functions/prose-3 head
+  The meaning of each value is as follows:
+cubic-bezier-easing-functions/prose-8 reader
+  The keyword values listed above are illustrated below.
+step-easing-functions/prose-1 head
+  The meaning of each value is as follows:
+step-easing-functions/requirement-2 head
+  The second parameter, which is optional, specifies the step position
+step-easing-functions/prose-12 reader
+  These values are illustrated below:
+serialization/prose-1 head
+  Easing functions are serialized using the common serialization patterns
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+privacy/requirement-1 reader
+  This specification does not directly introduce any new capabilities to
+security/requirement-1 out it says how standards are to be written
+  Specifications referencing the features defined in this specification

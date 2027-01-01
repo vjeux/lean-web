@@ -1,0 +1,24 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-align-3-productions: what the text says of each in its table
+
+  table css-align-3-productions ("Id", "Name", "Definition")
+    "typedef-self-position" => "<self-position>" => "center | start | end | self-start | self-end | flex-start | flex-end"
+    "typedef-content-position" => "<content-position>" => "center | start | end | flex-start | flex-end"
+    "typedef-baseline-position" => "<baseline-position>" => "[ first | last ]? && baseline"
+    "typedef-content-distribution" => "<content-distribution>" => "space-between | space-around | space-evenly | stretch"
+    "typedef-overflow-position" => "<overflow-position>" => "unsafe | safe"
+
+data css-align-3-properties: what the text says of each in its table
+
+  table css-align-3-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-align-content" => "align-content" => "normal | <baseline-position> | <content-distribution> | <overflow-position>? <content-position>" => "normal" => "block containers, multicol containers, flex containers, and grid containers" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-justify-content" => "justify-content" => "normal | <content-distribution> | <overflow-position>? [ <content-position> | left | right ]" => "normal" => "multicol containers, flex containers, and grid containers" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-place-content" => "place-content" => "<'align-content'> <'justify-content'>?" => "normal" => "see individual properties" => "no" => "n/a" => "see individual properties" => "per grammar" => "discrete"
+    "propdef-justify-self" => "justify-self" => "auto | <overflow-position>? [ normal | <self-position> | left | right ] | stretch | <baseline-position>" => "auto" => "block-level boxes, absolutely-positioned boxes, and grid items" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-align-self" => "align-self" => "auto | <overflow-position>? [ normal | <self-position> ] | stretch | <baseline-position>" => "auto" => "flex items, grid items, and absolutely-positioned boxes" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-place-self" => "place-self" => "<'align-self'> <'justify-self'>?" => "auto" => "see individual properties" => "no" => "n/a" => "see individual properties" => "per grammar" => "discrete"
+    "propdef-justify-items" => "justify-items" => "normal | stretch | <baseline-position> | <overflow-position>? [ <self-position> | left | right ] | legacy | legacy && [ left | right | center ]" => "legacy" => "all elements" => "no" => "n/a" => "specified keyword(s), except for legacy (see prose)" => "per grammar" => "discrete"
+    "propdef-align-items" => "align-items" => "normal | stretch | <baseline-position> | <overflow-position>? <self-position>" => "normal" => "all elements" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-place-items" => "place-items" => "<'align-items'> <'justify-items'>?" => "see individual properties" => "all elements" => "no" => "n/a" => "see individual properties" => "per grammar" => "discrete"

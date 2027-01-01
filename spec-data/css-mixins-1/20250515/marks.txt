@@ -1,0 +1,18 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+defining-custom-functions/prose-1 reader
+  A custom function can be thought of as an advanced custom property, which
+function-body/prose-1 head
+  The body of a @function rule accepts conditional group rules, such as
+using-custom-functions/prose-1 reader
+  Similar to how the value of a custom property can be substituted into the
+execution-model/prose-1 reader
+  Like the rest of CSS, custom functions adhere to a declarative model.
+the-function-interface/prose-1 reader
+  The `CSSFunctionRule` interface represents a @function rule.
+the-function-declarations-interface/prose-1 reader
+  The `CSSFunctionDeclarations` interface represents a run of consecutive
+privacy/prose-1 reader
+  The constructs defined by this specification are defined and used
+security/prose-1 reader
+  No issues have been opened against this specification.

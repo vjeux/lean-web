@@ -1,0 +1,12 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-writing-modes-4-properties: what the text says of each in its table
+
+  table css-writing-modes-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type", "Animatable")
+    "propdef-direction" => "direction" => "ltr | rtl" => "ltr" => "all elements" => "yes" => "n/a" => "specified value" => "n/a" => "not animatable" => ~empty~
+    "propdef-unicode-bidi" => "unicode-bidi" => "normal | embed | isolate | bidi-override | isolate-override | plaintext" => "normal" => "all elements, but see prose" => "no" => "n/a" => "specified value" => "per grammar" => "not animatable" => ~empty~
+    "propdef-writing-mode" => "writing-mode" => "horizontal-tb | vertical-rl | vertical-lr | sideways-rl | sideways-lr" => "horizontal-tb" => "All elements except table row groups, table column groups, table rows, table columns, ruby base container, ruby annotation container" => "yes" => "n/a" => "specified value" => "n/a" => "not animatable" => ~empty~
+    "propdef-text-orientation" => "text-orientation" => "mixed | upright | sideways" => "mixed" => "all elements except table row groups, rows, column groups, and columns" => "yes" => "n/a" => "specified value" => "n/a" => "not animatable" => ~empty~
+    "propdef-glyph-orientation-vertical" => "glyph-orientation-vertical" => "auto | 0deg | 90deg | 0 | 90" => "n/a" => "n/a" => "na/" => "n/a" => "n/a" => "n/a" => ~empty~ => "n/a"
+    "propdef-text-combine-upright" => "text-combine-upright" => "none | all | [ digits <integer>? ]" => "none" => "non-replaced inline elements" => "yes" => "n/a" => "specified keyword, plus integer if digits" => "n/a" => "not animatable" => ~empty~

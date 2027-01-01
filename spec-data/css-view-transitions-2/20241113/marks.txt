@@ -1,0 +1,70 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+at-view-transition-rule head
+  2.3.1. The @view-transition rule
+view-transition-rule/requirement-1 reader
+  The @view-transition rule is used by a document to indicate that
+view-transition-rule/prose-1 head
+  The @view-transition rule has the following syntax:
+view-transitions-extension-types/prose-1 head
+  The `ViewTransition` interface is extended as follows:
+view-transition-class-prop/requirement-1 reader
+  The view-transition-class can be used to apply the same style rule to
+view-transition-class-prop/prose-1 reader
+  Note that view-transition-class by itself doesn't mark an element for
+pseudo-element-class-additions/prose-2 head
+  where <pt-name-selector> works as previously defined, and
+pseudo-element-class-additions/prose-3 head
+  When interpreting the above grammar, white space is forbidden:
+pseudo-element-class-additions/prose-7 head
+  The specificity of a named view transition pseudo-element selector with
+layered-captured-css-properties/prose-1 head
+  background
+layered-captured-css-properties/prose-2 head
+  border-left
+layered-captured-css-properties/prose-3 head
+  border-top
+layered-captured-css-properties/prose-4 head
+  border-bottom
+layered-captured-css-properties/prose-5 head
+  border-right
+layered-captured-css-properties/prose-6 head
+  border-radius
+layered-captured-css-properties/prose-7 head
+  border-image
+layered-captured-css-properties/prose-8 head
+  box-shadow
+layered-captured-css-properties/prose-9 head
+  box-sizing
+layered-captured-css-properties/prose-10 head
+  clip-path
+layered-captured-css-properties/prose-11 head
+  filter
+layered-captured-css-properties/prose-12 head
+  mask
+layered-captured-css-properties/prose-13 head
+  opacity
+layered-captured-css-properties/prose-14 head
+  outline
+layered-captured-css-properties/prose-15 head
+  padding
+cross-doc-data-structure-document/prose-1 head
+  A `Document` additionaly has:
+cross-doc-data-structure-vt/prose-1 head
+  A `ViewTransition` additionally has:
+capture-classes-data-structure/requirement-1 head
+  The captured element struct should contain these fields, in addition to
+priv/prose-1 reader
+  This specification introduces no new privacy considerations.
+sec/prose-1 reader
+  To prevent cross-origin issues, at this point cross-document view
+sec/prose-2 reader
+  The cross-origin isolated capability in both documents might be
+sec/prose-3 reader
+  A same-origin navigation might still occur via a cross-origin redirect,
+sec/prose-4 reader
+  This can cause a (minor) situation where the cross-origin party would
+sec/requirement-1 reader
+  This feature exposes more information to CSS, as so far CSS was not aware
+sec/prose-5 reader
+  See Issue #8684 and WICG/view-transitions#200 for detailed discussion.

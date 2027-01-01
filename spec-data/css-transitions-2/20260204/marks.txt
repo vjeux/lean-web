@@ -1,0 +1,22 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+delta/prose-1 reader
+  This is a delta specification, meaning that it currently contains only
+transition-behavior-property/prose-2 head
+  The syntax for specifying transition-behavior is as follows:
+transition-shorthand-property/prose-1 head
+  The syntax for specifying an item in the transition shorthand is as
+defining-before-change-style/prose-1 reader
+  In Level 1 of this specification, transitions can only start during a
+defining-before-change-style/prose-2 reader
+  In some cases it makes sense to start transitions on newly inserted
+the-cssstartingstylerule-interface/prose-1 reader
+  The `CSSStartingStyleRule` interface represents a @starting-style rule.
+event-dispatch/prose-2 reader
+  To avoid firing redundant events, the set of events to dispatch is based
+event-dispatch/prose-3 head
+  For calculating the `elapsedTime` of each event, the following
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

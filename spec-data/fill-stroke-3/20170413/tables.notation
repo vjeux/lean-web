@@ -1,0 +1,40 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data fill-stroke-3-productions: what the text says of each in its table
+
+  table fill-stroke-3-productions ("Id", "Name", "Definition")
+    "typedef-paint" => "<paint>" => "none | <image> | <svg-paint>"
+    "typedef-svg-paint" => "<svg-paint>" => "child | child( <integer> )"
+
+data fill-stroke-3-properties: what the text says of each in its table
+
+  table fill-stroke-3-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animatable")
+    "propdef-fill-rule" => "fill-rule" => "nonzero | evenodd" => "nonzero" => "SVG shapes" => "yes" => "N/A" => "visual" => "as specified" => "per grammar" => "no"
+    "propdef-fill-break" => "fill-break" => "bounding-box | slice | clone" => "bounding-box" => "all elements" => "yes?" => "N/A" => "visual" => "as specified" => "per grammar" => "No"
+    "propdef-fill-color" => "fill-color" => "<color>" => "currentcolor" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "the computed color" => "per grammar" => "as color"
+    "propdef-fill-image" => "fill-image" => "<paint>#" => "none" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "as specified, with URLs made absolute" => "per grammar" => "as repeatable list of images"
+    "propdef-fill-origin" => "fill-origin" => "match-parent | fill-box | stroke-box | content-box | padding-box | border-box" => "match-parent" => "all elements" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => "no"
+    "propdef-fill-position" => "fill-position" => "<position>#" => "0% 0%" => "inline boxes and SVG shapes" => "yes" => "n/a" => "visual" => "A list, each item consisting of: a pair of offsets (horizontal and vertical) from the top left origin each given as a combination of an absolute length and a percentage" => "per grammar" => "as repeatable list of simple list of length, percentage, or calc"
+    "propdef-fill-size" => "fill-size" => "<bg-size>#" => "auto" => "inline boxes and SVG shapes" => "yes" => "n/a" => "visual" => "as specified, but with lengths made absolute and omitted auto keywords filled in" => "per grammar" => "as repeatable list of simple list of length, percentage, or calc"
+    "propdef-fill-repeat" => "fill-repeat" => "<repeat-style>#" => "repeat" => "inline boxes and SVG shapes" => "yes" => "n/a" => "visual" => "A list, each item consisting of: two keywords, one per dimension" => "per grammar" => "no"
+    "propdef-fill" => "fill" => "<background> with modifications" => "See individual properties" => "See individual properties" => "See individual properties" => "N/A" => "visual" => "See individual properties" => "per grammar" => "See individual properties"
+    "propdef-fill-opacity" => "fill-opacity" => "<‘opacity’>" => "1" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "the specified value converted to a <number>, clamped to the range [0,1]" => "per grammar" => "as number"
+    "propdef-stroke-width" => "stroke-width" => "<length-percentage>#" => "1px" => "inline boxes and SVG shapes" => "yes" => "relative to the scaled viewport size" => "visual" => "the absolute length, or percentage" => "per grammar" => "as <length-percentage>"
+    "propdef-stroke-align" => "stroke-align" => "center | inset | outset" => "center" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "as specified" => "per grammar" => "no"
+    "propdef-stroke-linecap" => "stroke-linecap" => "butt | round | square" => "butt" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "as specified" => "per grammar" => "no"
+    "propdef-stroke-linejoin" => "stroke-linejoin" => "[ crop | arcs | miter ] || [ bevel | round | stupid ]" => "miter" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "as specified" => "per grammar" => "no"
+    "propdef-stroke-miterlimit" => "stroke-miterlimit" => "<number>" => "4" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "a number" => "per grammar" => "no"
+    "propdef-stroke-break" => "stroke-break" => "bounding-box | slice | clone" => "bounding-box" => "all elements" => "?" => "N/A" => "visual" => "as specified" => "per grammar" => "No"
+    "propdef-stroke-dasharray" => "stroke-dasharray" => "none | <length-percentage>+#" => "none" => "inline boxes and SVG shapes" => "yes" => "relative to the scaled viewport size" => "visual" => "as specified" => "per grammar" => "as repeated list of length, percentage or calc"
+    "propdef-stroke-dashoffset" => "stroke-dashoffset" => "<length-percentage>" => "0" => "inline boxes and SVG shapes" => "yes" => "relative to the scaled viewport size" => "visual" => "as specified" => "per grammar" => "as repeated list of integers"
+    "propdef-stroke-dash-corner" => "stroke-dash-corner" => "none | <length>" => "none" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "specified value, with lengths made absolute" => "per grammar" => "yes, if <length>"
+    "propdef-stroke-dash-justify" => "stroke-dash-justify" => "none | [ stretch | compress ] || [ dashes || gaps ]" => "none" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "specified value, with lengths made absolute" => "per grammar" => "no"
+    "propdef-stroke-color" => "stroke-color" => "<color>#" => "transparent" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "the computed color" => "per grammar" => "as color"
+    "propdef-stroke-image" => "stroke-image" => "<paint>#" => "none" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "as specified, with URLs made absolute" => "per grammar" => "as repeatable list of images"
+    "propdef-stroke-origin" => "stroke-origin" => "match-parent | fill-box | stroke-box | content-box | padding-box | border-box" => "match-parent" => "all elements" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => "no"
+    "propdef-stroke-position" => "stroke-position" => "<position>#" => "0% 0%" => "inline boxes and SVG shapes" => "yes" => "n/a" => "visual" => "A list, each item consisting of: a pair of offsets (horizontal and vertical) from the top left origin each given as a combination of an absolute length and a percentage" => "per grammar" => "as repeatable list of simple list of length, percentage, or calc"
+    "propdef-stroke-size" => "stroke-size" => "<bg-size>#" => "auto" => "inline boxes and SVG shapes" => "yes" => "n/a" => "visual" => "as specified, but with lengths made absolute and omitted auto keywords filled in" => "per grammar" => "as repeatable list of simple list of length, percentage, or calc"
+    "propdef-stroke-repeat" => "stroke-repeat" => "<repeat-style>#" => "repeat" => "inline boxes and SVG shapes" => "yes" => "n/a" => "visual" => "A list, each item consisting of: two keywords, one per dimension" => "per grammar" => "no"
+    "propdef-stroke" => "stroke" => "<background> with modifications" => "See individual properties" => "See individual properties" => "See individual properties" => "N/A" => "visual" => "See individual properties" => "per grammar" => "See individual properties"
+    "propdef-stroke-opacity" => "stroke-opacity" => "<‘opacity’>" => "1" => "inline boxes and SVG shapes" => "yes" => "N/A" => "visual" => "the specified value converted to a <number>, clamped to the range [0,1]" => "per grammar" => "as number"

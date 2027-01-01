@@ -1,0 +1,32 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+cascade-sort/prose-1 head
+  The cascade sorts declarations according to the following criteria, in
+encapsulation-contexts reader
+  A document language can provide for blending declarations sourced from
+origin reader
+  cascade origin
+important reader
+  important normal
+normal reader
+  important normal
+at-ruledef-scope reader
+  Scoped styles are described in CSS using the @scope block at-rule, which
+scope-effects/prose-1 head
+  The @scope at-rule has three primary effects on the style rules it
+scope-syntax/prose-1 head
+  The syntax of the @scope rule is:
+scope-syntax/prose-2 head
+  where:
+scoped-style-rules head
+  Scoped style rules differ from non-scoped rules in the following ways:
+scope-limits/prose-1 head
+  A @scope rule produces one or more scopes as follows:
+privacy/prose-1 reader
+  User preferences and UA defaults expressed via application of style rules
+security/prose-1 reader
+  The cascade process does not distinguish between same-origin and
+security/prose-2 reader
+  The @import rule does not apply the CORS protocol to loading cross-origin
+security/prose-3 reader
+  The @import rule assumes that resources without `Content-Type` metadata

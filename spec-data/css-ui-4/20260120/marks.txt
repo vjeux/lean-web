@@ -1,0 +1,90 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This module describes CSS properties which enable authors to style user
+intro/prose-2 reader
+  Section 2.1 of CSS1 and Chapter 18 of CSS2 introduced several user
+intro/prose-3 reader
+  was later introduced to incorporate, extend, and supersede these. This
+purpose/prose-1 reader
+  The purpose of this specification is to achieve the following objectives:
+purpose/prose-2 reader
+  Extend the user interface features in and
+purpose/prose-3 reader
+  Provide additional CSS mechanisms to augment or replace other dynamic
+purpose/prose-4 reader
+  Introduce directional navigation properties to assist in the construction
+interaction/prose-1 reader
+  This document defines new features not present in earlier specifications.
+interaction/prose-2 reader
+  Section 18.1, section 18.4, and Information on the stacking of outlines
+interaction/prose-3 reader
+  User Interface for CSS3 (16 February 2000)
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+outline-props/requirement-1 head
+  At times, style sheet authors may want to create outlines around visual
+outline-props/requirement-2 reader
+  Outlines may be non-rectangular.
+outline-props/prose-3 reader
+  UAs often render outlines on elements in the:focus-visible state.
+outline-props/prose-4 reader
+  The outline properties control the style of these dynamic outlines.
+outline-props/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Keyboard users, in particular people with disabilities who may not be
+resizing/prose-1 reader
+  CSS2.1 provides a mechanism for controlling the appearance of a scrolling
+resize/prose-14 reader
+  Currently it is possible to control the appearance of the scrolling
+cursor/prose-3 head
+  Values have the following meanings:
+cursor/prose-4 head
+  A <cursor-image> has the following syntax:
+cursor/prose-12 reader
+  See § 5.1.1.1 Predefined Cursors for the full set of <cursor-predefined>
+predefined-cursors/prose-1 head
+  The <cursor-predefined> production encompasses a broad selection of
+predefined-cursors/prose-2 head
+  The <cursor-predefined> keywords have the following meanings and likely
+insertion-caret reader
+  The insertion caret (or “caret” for short) is a visible indicator of
+caret-animation/requirement-3 out it is about a user interface, which no program can see
+  UAs that do not have an editable user stylesheet should provide a setting
+input-method-editor/prose-1 reader
+  ime-mode is a property somewhat implemented in some browsers that is
+input-method-editor/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors must not use the ime-mode property.
+input-method-editor/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Users may use the ime-mode property only for repair use cases where they
+input-method-editor/requirement-4 reader
+  This example CSS may be placed into a user style sheet file to force
+input-method-editor/prose-2 reader
+  This specification deliberately does not attempt to document the
+content-selection/prose-1 reader
+  The user-select property enables authors to specify which elements in the
+content-selection/requirement-2 out it is about a user interface, which no program can see
+  When generated content in pseudo-elements becomes selectable through this
+content-selection/prose-3 head
+  The used value of auto is determined as follows:
+content-selection/prose-12 head
+  The following additions are made to the UA stylesheet for HTML:
+pointer-events-control/prose-1 head
+  The pointer-events property defines whether an element's boxes can be
+interest/prose-1 reader
+  Some host language features can be activated when a user *"shows
+widget-accent/prose-1 head
+  The accent-color CSS property allows the author to specify the accent
+appearance-switching/prose-1 reader
+  While the way most elements in a document look can be fully controlled by
+appearance-switching/prose-4 reader
+  The host language is responsible for defining which elements represent
+appearance-switching/prose-5 head
+  The effect of base depends on the element it is applied to:
+appearance-switching/prose-9 head
+  The effect of base-select depends on the element it is applied to:
+appearance-switching/prose-18 head
+  In more detail, the rules for disregarding properties for natively
+appearance-decorative/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors may find it convenient to use all: unset to get fully unstyled

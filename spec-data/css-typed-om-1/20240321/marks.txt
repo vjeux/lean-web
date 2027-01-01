@@ -1,0 +1,82 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+css-internal-representation reader
+  CSS stylesheets are parsed into abstract UA-internal data structures, the
+intro/prose-1 reader
+  Internal representations can't be directly manipulated, as they are
+intro/prose-2 reader
+  Previously, the only way to read or write to the internal representations
+intro/prose-3 reader
+  This specification introduces a new way to interact with internal
+stylevalue-objects/prose-1 reader
+  `CSSStyleValue` objects are the base class of all CSS values accessible
+stylevalue-objects/prose-2 reader
+  The stringification behavior of `CSSStyleValue` objects is defined in §
+the-stylepropertymap/prose-18 reader
+  CSS properties express their valid inputs with grammars, which are
+computed-stylepropertymap reader
+  Computed StylePropertyMap objects represent the computed values of an
+declared-stylepropertymap reader
+  Declared StylePropertyMap objects represent style property-value pairs
+unparsedvalue-objects/prose-1 reader
+  `CSSUnparsedValue` objects represent property values that reference
+keywordvalue-objects/prose-1 reader
+  `CSSKeywordValue` objects represent CSS keywords and other idents.
+keywordvalue-objects/prose-2 head
+  Any place that accepts a `CSSKeywordValue` also accepts a raw
+numeric-objects/prose-1 reader
+  `CSSNumericValue` objects represent CSS values that are numeric in nature
+numeric-objects/prose-2 reader
+  `CSSUnitValue` objects represent values that contain a single unit type
+numeric-objects/prose-3 reader
+  `CSSMathValue` objects represent math expressions, which can contain more
+numeric-objects/prose-5 head
+  Any place that accepts a `CSSNumericValue` also accepts a raw `double`,
+numeric-value/prose-1 reader
+  All numeric CSS values (<number>s, <percentage>s, and <dimension>s) are
+numeric-value/prose-2 reader
+  The methods on the `CSSNumericValue` superclass represent operations that
+numeric-value/prose-3 head
+  The following are the arithmetic operations you can perform on
+numeric-value/requirement-1 head
+  When called, it must perform the following steps:
+numeric-value/requirement-2 head
+  When called, it must perform the following steps:
+simple-numeric/prose-1 reader
+  Numeric values that can be expressed as a single unit (or a naked number
+complex-numeric/prose-1 reader
+  Numeric values that are more complicated than a single value+unit are
+numeric-factory/prose-1 head
+  The following factory functions can be used to create new numeric values
+transformvalue-objects/prose-1 reader
+  `CSSTransformValue` objects represent <transform-list> values, used by
+imagevalue-objects/prose-1 reader
+  `CSSImageValue` objects represent values for properties that take <image>
+css-reify reader
+  This section describes how Typed OM objects are constructed from internal
+reify-stylevalue/prose-1 head
+  Some general principles apply to all reification, and so aren't stated in
+reify-tokens/prose-1 reader
+  Regardless of what the property's grammar is otherwise, a property value
+reify-var/prose-1 reader
+  var() references become `CSSVariableReferenceValue`s in the Typed OM.
+reify-ident/prose-1 reader
+  CSS identifiers become `CSSKeywordValue`s in the Typed OM.
+reify-numeric/prose-1 reader
+  CSS <number>, <percentage>, and <dimension> values become
+reify-color/prose-1 reader
+  CSS <color> values become either `CSSColorValue`s (if they can be
+reify-transformvalue/prose-1 reader
+  CSS <transform-list> values become `CSSTransformValue`s in the Typed OM,
+stylevalue-serialization/prose-1 head
+  The way that a `CSSStyleValue` serializes is dependent on how the value
+stylevalue-serialization/prose-5 reader
+  the serialization is specified in the sections below.
+stylevalue-serialization/prose-7 reader
+  the serialization is specified in § 6.7 Serialization from CSSOM Values
+cssom-serialization/prose-1 head
+  `CSSStyleValue` objects produced by the user agent from values in the
+security-considerations/prose-1 reader
+  There are no known security issues introduced by these features.
+privacy-considerations/prose-1 reader
+  There are no known privacy issues introduced by these features.

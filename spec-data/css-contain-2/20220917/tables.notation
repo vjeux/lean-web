@@ -1,0 +1,8 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-contain-2-properties: what the text says of each in its table
+
+  table css-contain-2-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-contain" => "contain" => "none | strict | content | [ size || layout || style || paint ]" => "none" => "See below" => "no" => "n/a" => "the keyword none or one or more of size, layout, paint" => "per grammar" => "not animatable"
+    "propdef-content-visibility" => "content-visibility" => "visible | auto | hidden" => "visible" => "elements for which layout containment can apply" => "no" => "n/a" => "as specified" => "per grammar" => "not animatable"

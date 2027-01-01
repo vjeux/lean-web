@@ -1,0 +1,7 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-scroll-snap-2-properties: what the text says of each in its table
+
+  table css-scroll-snap-2-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-scroll-start-target" => "scroll-start-target" => "[ none | auto ]" => "none" => "all elements" => "no" => "N/A" => "see individual properties" => "per grammar" => "none"

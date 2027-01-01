@@ -1,0 +1,30 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+first-line-styling/prose-1 head
+  The::first-line pseudo-element's generated box behaves similar to that of
+first-letter-pattern/requirement-2 head
+  Preceding and following punctuation must also be included as part of the
+first-letter-pattern/prose-3 reader
+  See CSS Text 3 § 1.4 Characters and Letters and CSS Text 3 § E
+first-letter-styling/prose-1 head
+  In CSS a::first-letter pseudo-element (and its::prefix and::suffix
+highlight-selectors/prose-5 reader
+  The highlight pseudo-elements do not necessarily fit into the element
+highlight-styling/requirement-1 head
+  The highlight pseudo-elements can only be styled by a limited set of
+highlight-styling/prose-1 head
+  The following properties apply to the highlight pseudo-elements:
+highlight-cascade/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors wanting multiple selections styles should use:root::selection for
+highlight-cascade/prose-5 reader
+  The following example demonstrates the inheritance of custom properties.
+selectordef-before reader
+  ::before
+selectordef-after reader
+  ::after
+window-interface/prose-1 head
+  A new method is added to the `Element` interface to retrieve
+security/prose-1 reader
+  For highlighting, see § 3.7 Security Considerations for Highlighting.
+privacy/prose-1 reader
+  No new privacy considerations have been raised against this module.

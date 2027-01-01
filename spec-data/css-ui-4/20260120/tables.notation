@@ -1,0 +1,37 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-ui-4-productions: what the text says of each in its table
+
+  table css-ui-4-productions ("Id", "Name", "Definition")
+    "typedef-cursor-cursor-image" => "<cursor-image>" => "[ <url> | <url-set> ] <number>{2}?"
+    "typedef-cursor-predefined" => "<cursor-predefined>" => "auto | default | none | context-menu | help | pointer | progress | wait | cell | crosshair | text | vertical-text | alias | copy | move | no-drop | not-allowed | grab | grabbing | e-resize | n-resize | ne-resize | nw-resize | s-resize | se-resize | sw-resize | w-resize | ew-resize | ns-resize | nesw-resize | nwse-resize | col-resize | row-resize | all-scroll | zoom-in | zoom-out"
+    "" => "<compat-auto>" => "searchfield | textarea | checkbox | radio | menulist | listbox | meter | progress-bar | button"
+    "" => "<compat-special>" => "textfield | menulist-button"
+
+data css-ui-4-properties: what the text says of each in its table
+
+  table css-ui-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-outline" => "outline" => "<'outline-width'> || <'outline-style'> || <'outline-color'>" => "see individual properties" => "all elements" => "no" => "N/A" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-outline-width" => "outline-width" => "<line-width>" => "medium" => "all elements" => "no" => "N/A" => "absolute length, snapped as a border width" => "per grammar" => "by computed value"
+    "propdef-outline-style" => "outline-style" => "auto | <outline-line-style>" => "none" => "all elements" => "no" => "N/A" => "specified keyword" => "per grammar" => "by computed value"
+    "propdef-outline-color" => "outline-color" => "auto | <'border-top-color'>" => "auto" => "all elements" => "no" => "N/A" => "see below" => "per grammar" => "by computed value"
+    "propdef-outline-offset" => "outline-offset" => "<length>" => "0" => "all elements" => "no" => "N/A" => "absolute length" => "per grammar" => "by computed value"
+    "propdef-resize" => "resize" => "none | both | horizontal | vertical | block | inline" => "none" => "elements that are scroll containers and optionally replaced elements such as images, videos, and iframes" => "no" => "N/A" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-cursor" => "cursor" => "[<cursor-image>,]* <cursor-predefined>" => "auto" => "all elements" => "yes" => "N/A" => "as specified, except with any relative URLs converted to absolute" => "per grammar" => "discrete"
+    "propdef-caret-color" => "caret-color" => "auto | <color>" => "auto" => "text or elements that accept text input" => "yes" => "N/A" => "The computed value for auto is auto. For <color> values, see CSS Color 4 § 14. Resolving <color> Values." => "per grammar" => "by computed value"
+    "propdef-caret-animation" => "caret-animation" => "auto | manual" => "auto" => "text or elements that accept text input" => "yes" => "N/A" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-caret-shape" => "caret-shape" => "auto | bar | block | underscore" => "auto" => "text or elements that accept text input" => "yes" => "N/A" => "specified keyword" => "per grammar" => "by computed value"
+    "propdef-caret" => "caret" => "<'caret-color'> || <'caret-animation'> || <'caret-shape'>" => "auto" => "text or elements that accept text input" => "yes" => "N/A" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-nav-up" => "nav-up" => "auto | <id> [ current | root | <target-name> ]?" => "auto" => "all enabled elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-nav-right" => "nav-right" => "auto | <id> [ current | root | <target-name> ]?" => "auto" => "all enabled elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-nav-down" => "nav-down" => "auto | <id> [ current | root | <target-name> ]?" => "auto" => "all enabled elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-nav-left" => "nav-left" => "auto | <id> [ current | root | <target-name> ]?" => "auto" => "all enabled elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-user-select" => "user-select" => "auto | text | none | contain | all" => "auto" => "all elements, and optionally to the ::before and ::after pseudo-elements" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-pointer-events" => "pointer-events" => "auto | none" => "auto" => "all elements" => "yes" => "N/A" => "specified keyword" => "per grammar" => "by computed value type"
+    "propdef-interactivity" => "interactivity" => "auto | inert" => "auto" => "all elements" => "yes" => "N/A" => "as specified" => "per grammar" => "discrete"
+    "propdef-interest-delay-start" => "interest-delay-start" => "normal | <time>" => "normal" => "all elements" => "yes" => "n/a" => "the keyword normal or a computed time" => "per grammar" => "by computed value type"
+    "propdef-interest-delay-end" => "interest-delay-end" => "normal | <time>" => "normal" => "all elements" => "yes" => "n/a" => "the keyword normal or a computed time" => "per grammar" => "by computed value type"
+    "propdef-interest-delay" => "interest-delay" => "<'interest-delay-start'>{1,2}" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-accent-color" => "accent-color" => "auto | <color>" => "auto" => "all elements" => "yes" => "N/A" => "the keyword auto or a computed color" => "per grammar" => "by computed value type"
+    "propdef-appearance" => "appearance" => "none | auto | base | base-select | <compat-auto> | <compat-special>" => "none" => "all elements" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"

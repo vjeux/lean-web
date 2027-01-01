@@ -1,0 +1,10 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-easing-2-productions: what the text says of each in its table
+
+  table css-easing-2-productions ("Id", "Name", "Definition")
+    "typedef-linear-easing-function" => "<linear-easing-function>" => "linear(<linear-stop-list>)"
+    "typedef-linear-stop-list" => "<linear-stop-list>" => "[ <linear-stop> ]#"
+    "typedef-linear-stop" => "<linear-stop>" => "<number> && <linear-stop-length>?"
+    "typedef-linear-stop-length" => "<linear-stop-length>" => "<percentage>{1,2}"

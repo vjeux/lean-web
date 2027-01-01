@@ -1,0 +1,34 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+order-accessibility/requirement-1 reader
+  Although grid lanes layout generally progresses in a forwards fashion
+order-accessibility/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors should be aware of these possibilities and design layouts where
+order-accessibility/prose-1 reader
+  As with grid layout and flex layout authors can use the order property to
+valdef-grid-auto-flow-normal head
+  The initial value of this property is normal, which determines the
+grid-lanes-track-templates/prose-1 head
+  In the grid axis, the full power of grid layout is available for track
+grid-lanes-track-templates/prose-5 reader
+  However, auto-placed items contribute sizing to all tracks, not just the
+grid-lanes-subgrid reader
+  A subgrid that is a grid lanes container can be referred to as a grid
+repeat-notation/prose-1 reader
+  This specification introduces new keywords and grid-lanes–specific
+repeat-auto-fit/prose-1 head
+  In grid lanes containers (as in regular grid containers) auto-fit acts
+track-sizing/prose-1 head
+  Track sizing works the same as in CSS Grid, except that when considering
+track-sizing-subgrid/prose-1 head
+  When sizing the tracks of either a regular grid container or a grid lanes
+grid-lanes-track-placement/prose-1 reader
+  In the grid axis, items can be explicitly placed into tracks and span
+placement-tolerance/prose-1 reader
+  Grid lanes containers are filled by placing each grid item in whichever
+graceful-degradation/prose-1 reader
+  Typically, a grid lanes design can be expected to degrade quite nicely in
+security/prose-1 reader
+  As a layout specification, this spec introduces no new security
+privacy/prose-1 reader
+  As a layout specification, this spec introduces no new privacy

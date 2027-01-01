@@ -1,0 +1,32 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+offset-path-property/prose-1 head
+  Values have the following meanings:
+ray-function/prose-1 head
+  The ray() function defines an offset path as a straight line emerging
+ray-function/prose-2 head
+  Its arguments are:
+ray-function/prose-6 head
+  Individual keywords are:
+path-distance/prose-1 head
+  Processing the distance along an offset path operates differently
+path-distance/prose-6 reader
+  References to SVG circles, ellipses, images, polygons and rects are
+offset-position-property/prose-1 head
+  Values are defined as follows:
+offset-anchor-property/prose-1 head
+  Values have the following meanings:
+offset-rotate-property/prose-1 head
+  Defines a rotation component of the offset transform, possibly based on
+transform/prose-1 head
+  The offset transform is a 2d transform, a translation followed by a
+paths/prose-1 reader
+  The <basic-shape> definition given by defines each function as producing
+paths/prose-2 reader
+  This specification instead uses <basic-shape> as producing a path—​a
+basic-shape-equivalent-path head
+  The equivalent path for all the <basic-shape> values are:
+privacy/prose-1 reader
+  This specification introduces no new privacy considerations.
+security/prose-1 reader
+  This specification introduces no new security considerations.

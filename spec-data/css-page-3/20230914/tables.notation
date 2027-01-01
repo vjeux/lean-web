@@ -1,0 +1,11 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-page-3-properties: what the text says of each in its table
+
+  table css-page-3-properties ("Id", "Name", "For", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "descdef-page-size" => "size" => "@page" => "<length>{1,2} | auto | [ <page-size> || [ portrait | landscape ] ]" => "auto" => ~empty~ => ~empty~ => ~empty~ => "specified value, with <length>s made absolute." => ~empty~ => ~empty~
+    "descdef-page-page-orientation" => "page-orientation" => "@page" => "upright | rotate-left | rotate-right" => "upright" => ~empty~ => ~empty~ => ~empty~ => "as specified" => ~empty~ => ~empty~
+    "descdef-page-marks" => "marks" => "@page" => "none | [ crop || cross ]" => "none" => ~empty~ => ~empty~ => ~empty~ => "as specified" => ~empty~ => ~empty~
+    "descdef-page-bleed" => "bleed" => "@page" => "auto | <length>" => "auto" => ~empty~ => ~empty~ => ~empty~ => "as specified" => ~empty~ => ~empty~
+    "propdef-page" => "page" => ~empty~ => "auto | <custom-ident>" => "auto" => "boxes that create class A break points" => "no (but see prose)" => "n/a" => "specified value" => "per grammar" => "discrete"

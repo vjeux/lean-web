@@ -1,0 +1,9 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-properties-values-api-1-properties: what the text says of each in its table
+
+  table css-properties-values-api-1-properties ("Id", "Name", "For", "Value", "Initial")
+    "descdef-property-syntax" => "syntax" => "@property" => "<string>" => "n/a (see prose)"
+    "descdef-property-inherits" => "inherits" => "@property" => "true | false" => "n/a (see prose)"
+    "descdef-property-initial-value" => "initial-value" => "@property" => "<declaration-value>?" => "the guaranteed-invalid value (but see prose)"

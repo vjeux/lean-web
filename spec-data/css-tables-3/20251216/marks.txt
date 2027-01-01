@@ -1,0 +1,128 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+table-structure/requirement-1 reader
+  The CSS table model is based on the HTML4 table model, in which the
+table-structure/requirement-2 reader
+  In addition, adjacent rows and columns may be grouped structurally and
+table-structure/prose-1 reader
+  The table model is said to be *"row primary"* since authors specify rows,
+table-structure/prose-2 head
+  To summarize, an instance of the table model consists of:
+table-structure/prose-3 reader
+  Its table-root containing:
+table-structure/prose-4 reader
+  Zero, one or more table rows, optionally in row groups,
+table-structure/prose-5 reader
+  Each of them containing one or more table cells
+table-structure/prose-6 reader
+  Optionally: one or more table columns, optionally in column groups
+table-structure/prose-7 reader
+  Optionally: one or more table caption.
+table-structure/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  The CSS model does not require that the document language include
+table-structure/prose-9 head
+  The following display values assign table formatting rules to an
+terminology/prose-1 head
+  In addition to the table structure display types, the following wording
+terminology/prose-13 reader
+  Each row of the grid might correspond to a table-row, and each column to
+layout-modes/requirement-1 reader
+  This section covers the flags which modify the way tables are being laid
+border-spacing-property/prose-2 reader
+  See § 3.8.1 Computing Undistributable Space for details on how this
+caption-side-property/prose-1 head
+  This property specifies the position of the caption box with respect to
+style-overrides/prose-1 head
+  Some css properties behave differently inside css tables. The following
+global-style-overrides/prose-1 head
+  The following rules apply to all tables, irrespective of the layout mode
+collapsed-style-overrides/prose-1 head
+  When a table is laid out in collapsed-borders mode, the following rules
+conflict-resolution-for-collapsed-borders/prose-1 reader
+  When they are laid out in collapsed-borders mode, table-root and
+border-specificity/prose-1 head
+  Given two borders styles, the border style having the most specificity is
+computing-cell-measures/prose-1 reader
+  The following terms are parameters of tables or table cells. These
+computing-cell-measures/prose-14 reader
+  Testcase. Testcase. Testcase.
+computing-column-measures/prose-1 reader
+  This subsection defines three important values associated with each
+computing-column-measures/prose-5 head
+  The largest of:
+computing-column-measures/prose-12 head
+  The largest of:
+computing-column-measures/prose-26 head
+  the smaller of:
+computing-the-table-width/prose-1 reader
+  Before deciding on the final width of all columns, it is necessary to
+width-distribution-algorithm/prose-1 head
+  Then, valid sizing methods are to be assigned to the columns by sizing
+width-distribution-algorithm/prose-2 head
+  each percent-column is assigned the larger of:
+width-distribution-algorithm/prose-6 head
+  each percent-column is assigned the larger of:
+width-distribution-algorithm/prose-11 head
+  each percent-column is assigned the larger of:
+width-distribution-algorithm/prose-16 reader
+  Legend
+width-distribution-algorithm/requirement-3 reader
+  Sizing algorithms: Each drawing of the table represents a way of sizing
+width-distribution-algorithm/requirement-4 reader
+  Choice of sizing method: The sizing method selection always starts at the
+width-distribution-algorithm/prose-17 reader
+  Columns types: Each type of column (auto, px, %) has its own color in the
+width-distribution-in-fixed-mode/prose-1 head
+  The following changes to previous algorithm apply in fixed mode:
+distributing-width-to-columns/prose-3 reader
+  The rules for these two cases are largely the same, but there are slight
+computing-the-table-height/prose-2 head
+  The minimum height of a row is the maximum of:
+row-layout/prose-4 head
+  In the context of table cells, values for vertical-align have the
+row-layout/prose-5 reader
+  Testcase !!Testcase
+row-layout/prose-6 head
+  To avoid ambiguous situations, the alignment of cells proceeds in the
+height-distribution-algorithm/prose-1 head
+  The first step is to attribute to each row its base size and its
+height-distribution-algorithm/prose-3 head
+  Its reference size is the largest of
+height-distribution-algorithm/prose-6 head
+  The second step is to compute the final height of each row based on those
+bounding-box-assignment/prose-5 head
+  The position of any table-caption having *"top"* as caption-side within
+bounding-box-assignment/prose-6 head
+  width/height is:
+bounding-box-assignment/prose-8 head
+  top location is the sum of:
+bounding-box-assignment/prose-11 head
+  left location is the sum of:
+bounding-box-assignment/prose-14 head
+  The position of any table-cell, table-track, or table-track-group box
+bounding-box-assignment/prose-15 head
+  width/height is the sum of:
+bounding-box-assignment/prose-18 head
+  left/top location is the sum of:
+bounding-box-assignment/prose-23 head
+  The position of any table-caption having *"bottom"* as caption-side
+bounding-box-assignment/prose-24 head
+  width/height is:
+bounding-box-assignment/prose-26 head
+  top location is the sum of:
+bounding-box-assignment/prose-33 head
+  left location is the sum of:
+drawing-table-backgrounds-and-borders/prose-2 head
+  Painting areas:
+drawing-table-backgrounds-and-borders/prose-6 reader
+  !Testcase
+drawing-collapsed-borders-1/prose-1 head
+  When a table is laid out in collapsed-borders mode, the rendering of its
+border-style-overrides/prose-1 head
+  Some of the values of the border-style have different meanings for tables
+security/prose-1 reader
+  Using CSS Tables does not incur any security risk to mitigate.
+privacy/prose-1 reader
+  Using CSS Tables does not incur any privacy risk to mitigate.
+mapping/prose-1 head
+  The default style sheet for HTML4 illustrates how its model maps to css

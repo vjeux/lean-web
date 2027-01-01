@@ -1,0 +1,16 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-view-transitions-2-productions: what the text says of each in its table
+
+  table css-view-transitions-2-productions ("Id", "Name", "Definition")
+    "typedef-pt-name-and-class-selector" => "<pt-name-and-class-selector>" => "<pt-name-selector> <pt-class-selector>? | <pt-class-selector>"
+    "typedef-pt-class-selector" => "<pt-class-selector>" => "['.' <custom-ident>]+"
+
+data css-view-transitions-2-properties: what the text says of each in its table
+
+  table css-view-transitions-2-properties ("Id", "Name", "For", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "descdef-view-transition-navigation" => "navigation" => "@view-transition" => "auto | none" => "none" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-view-transition-types" => "types" => "@view-transition" => "none | <custom-ident>+" => "none" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-view-transition-class" => "view-transition-class" => ~empty~ => "none | <custom-ident>+" => "none" => "all elements" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"
+    "propdef-view-transition-group" => "view-transition-group" => ~empty~ => "normal | contain | nearest | <custom-ident>" => "normal" => "all elements" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"

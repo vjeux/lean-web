@@ -1,0 +1,22 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-display-4-productions: what the text says of each in its table
+
+  table css-display-4-productions ("Id", "Name", "Definition")
+    "typedef-display-outside" => "<display-outside>" => "block | inline | run-in"
+    "typedef-display-inside" => "<display-inside>" => "flow | flow-root | table | flex | grid | ruby"
+    "typedef-display-listitem" => "<display-listitem>" => "<display-outside>? && [ flow | flow-root ]? && list-item"
+    "typedef-display-internal" => "<display-internal>" => "table-row-group | table-header-group | table-footer-group | table-row | table-cell | table-column-group | table-column | table-caption | ruby-base | ruby-text | ruby-base-container | ruby-text-container"
+    "typedef-display-box" => "<display-box>" => "contents | none"
+    "typedef-display-legacy" => "<display-legacy>" => "inline-block | inline-table | inline-flex | inline-grid"
+
+data css-display-4-properties: what the text says of each in its table
+
+  table css-display-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animation type")
+    "propdef-display" => "display" => "[ <display-outside> || <display-inside> ] | <display-listitem> | <display-internal> | <display-box> | <display-legacy>" => "inline" => "all elements" => "no" => "n/a" => ~empty~ => "a pair of keywords representing the inner and outer display types plus optional list-item flag, or a <display-internal> or <display-box> keyword; see prose in a variety of specs for computation rules" => "per grammar" => "see § 2.9 Animating and Interpolating display"
+    "propdef-display-visibility" => "display-visibility" => "normal | none" => "normal" => "all elements" => "no" => "n/a" => ~empty~ => "as specified" => "per grammar" => "see § 2.9 Animating and Interpolating display"
+    "propdef-order" => "order" => "<integer>" => "0" => "flex items and grid items" => "no" => "n/a" => ~empty~ => "specified integer" => "per grammar" => "by computed value type"
+    "propdef-reading-flow" => "reading-flow" => "normal | source-order | flex-visual | flex-flow | grid-rows | grid-columns | grid-order" => "normal" => "block, flex and grid containers" => "no" => "n/a" => ~empty~ => "as specified" => "per grammar" => "not animatable"
+    "propdef-reading-order" => "reading-order" => "<integer>" => "0" => "Direct block-level, grid item, or flex item children of a reading flow container." => "no" => "n/a" => ~empty~ => "specified integer" => "per grammar" => "by computed value type"
+    "propdef-visibility" => "visibility" => "visible | hidden | force-hidden | collapse" => "visible" => "all elements" => "yes" => "N/A" => "visual" => "as specified" => "per grammar" => "discrete"

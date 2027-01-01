@@ -1,0 +1,16 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-mixins-1-productions: what the text says of each in its table
+
+  table css-mixins-1-productions ("Id", "Name", "Definition")
+    "" => "<@function>" => "@function <function-token> <function-parameter>#? ) [ returns <css-type> ]? { <declaration-rule-list> }"
+    "typedef-function-parameter" => "<function-parameter>" => "<custom-property-name> <css-type>? [ : <declaration-value> ]?"
+    "typedef-css-type" => "<css-type>" => "<syntax-component> | <type()>"
+    "funcdef-function-type" => "<type()>" => "type( <syntax> )"
+    "" => "<dashed-function>" => "--*( <declaration-value>#? )"
+
+data css-mixins-1-properties: what the text says of each in its table
+
+  table css-mixins-1-properties ("Id", "Name", "For", "Value", "Initial")
+    "descdef-function-result" => "result" => "@function" => "<declaration-value>?" => "n/a (see prose)"

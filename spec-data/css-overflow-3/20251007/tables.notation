@@ -1,0 +1,15 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-overflow-3-properties: what the text says of each in its table
+
+  table css-overflow-3-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type", "Logical property group")
+    "propdef-overflow-x" => "overflow-x" => "visible | hidden | clip | scroll | auto" => "visible" => "block containers [CSS2], flex containers [CSS3-FLEXBOX], grid containers [CSS3-GRID-LAYOUT]" => "no" => "N/A" => "usually specified value, but see text" => "per grammar" => "discrete" => "overflow"
+    "propdef-overflow-y" => "overflow-y" => "visible | hidden | clip | scroll | auto" => "visible" => "block containers [CSS2], flex containers [CSS3-FLEXBOX], grid containers [CSS3-GRID-LAYOUT]" => "no" => "N/A" => "usually specified value, but see text" => "per grammar" => "discrete" => "overflow"
+    "propdef-overflow-block" => "overflow-block" => "visible | hidden | clip | scroll | auto" => "visible" => "block containers [CSS2], flex containers [CSS3-FLEXBOX], grid containers [CSS3-GRID-LAYOUT]" => "no" => "N/A" => "usually specified value, but see text" => "per grammar" => "discrete" => "overflow"
+    "propdef-overflow-inline" => "overflow-inline" => "visible | hidden | clip | scroll | auto" => "visible" => "block containers [CSS2], flex containers [CSS3-FLEXBOX], grid containers [CSS3-GRID-LAYOUT]" => "no" => "N/A" => "usually specified value, but see text" => "per grammar" => "discrete" => "overflow"
+    "propdef-overflow" => "overflow" => "<'overflow-block'>{1,2}" => "visible" => "block containers [CSS2], flex containers [CSS3-FLEXBOX], and grid containers [CSS3-GRID-LAYOUT]" => "no" => "N/A" => "see individual properties" => "per grammar" => "discrete" => ~empty~
+    "propdef-overflow-clip-margin" => "overflow-clip-margin" => "<visual-box> || <length [0,∞]>" => "0px" => "boxes to which overflow applies" => "no" => "n/a" => "the computed <length> and a <visual-box> keyword" => "per grammar" => "per computed value if the <visual-box> values match; otherwise discrete" => ~empty~
+    "propdef-scroll-behavior" => "scroll-behavior" => "auto | smooth" => "auto" => "scroll containers" => "no" => "n/a" => "specified value" => "per grammar" => "not animatable" => ~empty~
+    "propdef-scrollbar-gutter" => "scrollbar-gutter" => "auto | stable && both-edges?" => "auto" => "scroll containers" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete" => ~empty~
+    "propdef-text-overflow" => "text-overflow" => "clip | ellipsis" => "clip" => "block containers" => "no" => "N/A" => "specified keyword" => "per grammar" => "discrete" => ~empty~

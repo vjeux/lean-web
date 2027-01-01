@@ -1,0 +1,28 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+sec-PerformancePaintTiming/prose-1 head
+  `PerformancePaintTiming` extends the following attributes of
+sec-security/prose-1 reader
+  This specification defines paint and presentation timestamps exposed via
+sec-security-coarsening/prose-1 reader
+  Exposing paint and presentation timestamps—both directly via first
+sec-security-coarsening/prose-2 reader
+  Per-resource checks such as `Timing-Allow-Origin` are not an effective
+sec-security-coarsening/prose-3 reader
+  Instead, mark paint timing relies on timestamp coarsening and the
+sec-security-coarsening/prose-7 reader
+  `renderTime` returns `presentationTime` when non-null and falls back to
+sec-security-coarsening/prose-8 reader
+  Documents that are cross-origin isolated opt into cross-origin resource
+sec-security-platform/requirement-1 reader
+  `presentationTime` approximates when a frame is presented by the platform
+sec-security-load-time/prose-1 reader
+  Process an image that finished loading records each pending image
+sec-security-isolation/prose-1 reader
+  Paint timing entries are scoped to their own Document: a parent frame
+sec-security-isolation/prose-2 reader
+  Finally, exposed for paint timing ensures that elements exposed by
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  Requirements phrased in the imperative as part of algorithms (such as
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  Conformance requirements phrased as algorithms or specific steps can be

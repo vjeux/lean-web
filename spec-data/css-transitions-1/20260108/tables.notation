@@ -1,0 +1,11 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-transitions-1-properties: what the text says of each in its table
+
+  table css-transitions-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-transition-property" => "transition-property" => "none | <single-transition-property>#" => "all" => "all elements" => "no" => "N/A" => "the keyword none else a list of identifiers" => "per grammar" => "not animatable"
+    "propdef-transition-duration" => "transition-duration" => "<time [0s,∞]>#" => "0s" => "all elements" => "no" => "N/A" => "list, each item a duration" => "per grammar" => "not animatable"
+    "propdef-transition-timing-function" => "transition-timing-function" => "<easing-function>#" => "ease" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "not animatable"
+    "propdef-transition-delay" => "transition-delay" => "<time>#" => "0s" => "all elements" => "no" => "N/A" => "list, each item a duration" => "per grammar" => "not animatable"
+    "propdef-transition" => "transition" => "<single-transition>#" => "see individual properties" => "all elements" => "no" => "N/A" => "see individual properties" => "per grammar" => "not animatable"

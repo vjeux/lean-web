@@ -1,0 +1,80 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  As the page is loading and while the user is interacting with the page
+intro/requirement-1 reader
+  However, some tasks can take a long time (multiple frames) and if/when
+intro/prose-3 reader
+  while the page is loading, or even completely visually rendered, long
+intro/prose-5 reader
+  critical user-interaction events (e.g. tap, click, scroll, wheel, etc.)
+intro/prose-7 reader
+  like input, processing event callbacks (e.g. onload events, etc.) delay
+intro/prose-9 reader
+  some animation and scrolling interactions require coordination between
+intro/prose-10 reader
+  Some applications (and RUM vendors) are already attempting to identify
+intro/requirement-2 reader
+  The RAIL performance model suggests that applications should respond to
+attribution reader
+  Attribution refers to identifying the type of work (such as script,
+sec-longtask-timing/prose-1 head
+  Long Task timing involves the following new interfaces:
+sec-PerformanceLongTaskTiming/prose-1 reader
+  The values of the attributes of a `PerformanceLongTaskTiming` are set in
+sec-PerformanceLongTaskTiming/prose-2 head
+  The `name` attribute's getter will return one of the following strings:
+unknown reader
+  *"unknown"*
+self reader
+  *"self"*
+same-origin-ancestor reader
+  *"same-origin-ancestor"*
+same-origin-descendant reader
+  *"same-origin-descendant"*
+same-origin reader
+  *"same-origin"*
+cross-origin-ancestor reader
+  *"cross-origin-ancestor"*
+cross-origin-descendant reader
+  *"cross-origin-descendant"*
+cross-origin-unreachable reader
+  *"cross-origin-unreachable"*
+multiple-contexts reader
+  *"multiple-contexts"*
+sec-TaskAttributionTiming/prose-1 reader
+  The values of the attributes of a `TaskAttributionTiming` are set in the
+sec-processing-model/prose-1 reader
+  This allows developers to detect support for long tasks.
+priv-sec/prose-1 reader
+  Long Tasks API adheres to the same-origin policy by including origin-safe
+priv-sec/prose-2 reader
+  The Long Tasks API provides timing information about the duration and
+priv-sec/prose-3 reader
+  While the API doesn't introduce any new privacy attacks, it could make
+priv-sec/prose-4 reader
+  Further clamp or add random jitter to the long task duration provided by
+priv-sec/prose-5 reader
+  Limit the number of origins for which longtasks are exposed by the API,
+priv-sec/prose-6 reader
+  Allow dropping the culprit/attribution information after a certain
+priv-sec/prose-7 reader
+  Add a built-in delay to the timing information exposed to make attacks
+what-is-exposed/requirement-1 reader
+  All observers within the top level page (i.e. all iframes in the page and
+what-is-exposed/prose-1 head
+  Cross origin rules for what is exposed:
+what-is-exposed/requirement-2 reader
+  Cross-origin observers may see the direction of the culprit e.g if the
+attack-scenarios/prose-1 reader
+  The following are the timing attacks considered:
+attack-scenarios/prose-2 reader
+  Traditional timing attacks: using external resource load time to reveal
+attack-scenarios/prose-3 reader
+  Side-channel timing attacks: using time for video parsing, script
+attack-scenarios/prose-4 reader
+  These scenarios are addressed by the 50ms threshold AND respecting
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  Requirements phrased in the imperative as part of algorithms (such as
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  Conformance requirements phrased as algorithms or specific steps can be

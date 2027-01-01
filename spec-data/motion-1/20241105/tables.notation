@@ -1,0 +1,19 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data motion-1-productions: what the text says of each in its table
+
+  table motion-1-productions ("Id", "Name", "Definition")
+    "typedef-offset-path" => "<offset-path>" => "<ray()> | <url> | <basic-shape>"
+    "funcdef-ray" => "ray()" => "ray( <angle> && <ray-size>? && contain? && [at <position>]? )"
+    "typedef-ray-size" => "<ray-size>" => "closest-side | closest-corner | farthest-side | farthest-corner | sides"
+
+data motion-1-properties: what the text says of each in its table
+
+  table motion-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animation type")
+    "propdef-offset-path" => "offset-path" => "none | <offset-path> || <coord-box>" => "none" => "transformable elements" => "no" => "n/a" => "visual" => "as specified" => "per grammar" => "by computed value"
+    "propdef-offset-distance" => "offset-distance" => "<length-percentage>" => "0" => "transformable elements" => "no" => "relative to the offset path length" => "visual" => "a computed <length-percentage> value" => "per grammar" => "by computed value"
+    "propdef-offset-position" => "offset-position" => "normal | auto | <position>" => "normal" => "transformable elements" => "no" => "Refer to the size of containing block" => "visual" => "The normal or auto keywords, or a computed <position>" => "per grammar" => "by computed value"
+    "propdef-offset-anchor" => "offset-anchor" => "auto | <position>" => "auto" => "transformable elements" => "no" => "relative to the width and the height of the element’s reference box" => "visual" => "the auto keyword or a computed <position>" => "per grammar" => "by computed value"
+    "propdef-offset-rotate" => "offset-rotate" => "[ auto | reverse ] || <angle>" => "auto" => "transformable elements" => "no" => "n/a" => "visual" => "computed <angle> value, optionally preceded by auto" => "per grammar" => "by computed value"
+    "propdef-offset" => "offset" => "[ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]? ]! [ / <'offset-anchor'> ]?" => "see individual properties" => "transformable elements" => "see individual properties" => "see individual properties" => ~empty~ => "see individual properties" => "per grammar" => "see individual properties"

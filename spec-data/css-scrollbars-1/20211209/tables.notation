@@ -1,0 +1,8 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-scrollbars-1-properties: what the text says of each in its table
+
+  table css-scrollbars-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-scrollbar-color" => "scrollbar-color" => "auto | <color>{2}" => "auto" => "scroll containers" => "yes" => "n/a" => "specified keyword or two computed colors" => "per grammar" => "by computed value"
+    "propdef-scrollbar-width" => "scrollbar-width" => "auto | thin | none" => "auto" => "scroll containers" => "no" => "n/a" => "specified keyword" => "per grammar" => "by computed value"

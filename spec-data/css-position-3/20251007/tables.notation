@@ -1,0 +1,18 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-position-3-properties: what the text says of each in its table
+
+  table css-position-3-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type", "Logical property group")
+    "propdef-position" => "position" => "static | relative | absolute | sticky | fixed" => "static" => "all elements except table-column-group and table-column" => "no" => "N/A" => "specified keyword" => "per grammar" => "discrete" => ~empty~
+    "propdef-top" => "top" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-right" => "right" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-bottom" => "bottom" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-left" => "left" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-inset-block-start" => "inset-block-start" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-inset-inline-start" => "inset-inline-start" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-inset-block-end" => "inset-block-end" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-inset-inline-end" => "inset-inline-end" => "auto | <length-percentage>" => "auto" => "positioned elements" => "no" => "refer to size of containing block; see prose" => "the keyword auto or a computed <length-percentage> value" => "per grammar" => "by computed value type" => "inset"
+    "propdef-inset-block" => "inset-block" => "<'top'>{1,2}" => "auto" => "positioned elements" => "no" => "see individual properties" => "see individual properties" => "per grammar" => "by computed value type" => ~empty~
+    "propdef-inset-inline" => "inset-inline" => "<'top'>{1,2}" => "auto" => "positioned elements" => "no" => "see individual properties" => "see individual properties" => "per grammar" => "by computed value type" => ~empty~
+    "propdef-inset" => "inset" => "<'top'>{1,4}" => "auto" => "positioned elements" => "no" => "see individual properties" => "see individual properties" => "per grammar" => "by computed value type" => ~empty~

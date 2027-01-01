@@ -1,0 +1,12 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-link-params-1-productions: what the text says of each in its table
+
+  table css-link-params-1-productions ("Id", "Name", "Definition")
+    "" => "<param()>" => "param( <dashed-ident> , <declaration-value>? )"
+
+data css-link-params-1-properties: what the text says of each in its table
+
+  table css-link-params-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-link-parameters" => "link-parameters" => "none | <param()>#" => "none" => "all elements and pseudo-elements" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"

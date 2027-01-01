@@ -1,0 +1,30 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+supported-basic-shapes/prose-1 head
+  The <basic-shape> functions are:
+supported-basic-shapes/prose-22 reader
+  See The shape() function.
+shape-function/prose-1 reader
+  While the path() function allows reuse of the SVG path syntax to define
+shape-function/prose-2 reader
+  The shape() function uses a set of commands roughly equivalent to the
+shape-function/prose-3 reader
+  In that sense, shape() is a superset of path(). A path() can be easily
+shape-function/prose-12 reader
+  This draws nothing, and merely *"moves the pen"* for the next command.
+shape-function/prose-14 reader
+  This draws a straight line from the command's starting point to its
+basic-shape-computed-values/prose-1 head
+  The values in a <basic-shape> function are computed as specified, with
+shapes-from-box-values/prose-1 reader
+  Shapes can be defined by reference to edges in the CSS Box Model. These
+shapes-from-box-values/prose-2 head
+  The definitions of the values are:
+declaring-shapes/prose-1 reader
+  Shapes are declared with the shape-outside property, with possible
+shape-outside-property/prose-1 head
+  The values of this property have the following meanings:
+shape-image-threshold-property/prose-2 head
+  The values of this property have the following meanings:
+privacy/prose-1 reader
+  No privacy concerns have been raised against this specification.

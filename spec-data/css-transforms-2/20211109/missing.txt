@@ -1,0 +1,3 @@
+# What is missing here (spec 004 FR17, FR25): the steps that are left out, by algorithm and place, the operations that the algorithms
+# call and nothing defines, and the words of the text that neither a step nor a unit has. A run that gets to such a step or
+# operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.

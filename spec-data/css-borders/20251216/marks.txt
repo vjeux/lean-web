@@ -1,0 +1,44 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  The properties of this module deal with the decoration of the border
+placement/prose-1 reader
+  This specification extends the parts related to borders and box
+placement/prose-2 reader
+  It provides specifications for the added corner-*-shape and border-shape
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+borders/prose-1 reader
+  The border can either be a predefined style (solid line, double line,
+border-style/prose-4 head
+  The style is specified as a <line-style> keyword, where
+border-style/prose-5 head
+  Values have the following meanings:
+border-shorthands/prose-4 reader
+  Since, to some extent, the properties have overlapping functionality, the
+border-radius/prose-1 head
+  The radius is specified as a <border-radius> value, where
+corner-shaping/prose-2 reader
+  To allow full expression as well as interpolation, the corner-shape
+corner-shaping/prose-11 reader
+  See the note in § 3.7 Corner Shaping: the corner-*-shape properties for
+corner-shape-rendering/prose-1 reader
+  When rendering elements with shaped corners, the element's path needs to
+corner-shape-constrain-radii/prose-1 reader
+  When concave corner-shape values are present (the superellipse parameter
+corner-shape-constrain-radii/prose-2 reader
+  To prevent this, the four radii are constrained to prevent overlaps. This
+border-image-width/prose-2 head
+  Values have the following meanings:
+border-image-repeat/prose-6 reader
+  The exact process for scaling and tiling the border-image parts is given
+border-shape/prose-1 reader
+  While corner-shape and border-radius allow some expressiveness to styling
+border-shape/prose-2 reader
+  The border-shape function augments these capabilities, by enabling the
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

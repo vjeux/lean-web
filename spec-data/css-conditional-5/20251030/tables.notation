@@ -1,0 +1,43 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-conditional-5-productions: what the text says of each in its table
+
+  table css-conditional-5-productions ("Id", "Name", "Definition")
+    "typedef-supports-feature" => "<supports-feature>" => "<supports-selector-fn> | <supports-font-tech-fn> | <supports-font-format-fn> | <supports-at-rule-fn> | <supports-decl>"
+    "typedef-supports-decl" => "<supports-decl>" => "( [ <declaration> | <supports-condition-name> ] )"
+    "typedef-supports-font-tech-fn" => "<supports-font-tech-fn>" => "font-tech( <font-tech> )"
+    "typedef-supports-font-format-fn" => "<supports-font-format-fn>" => "font-format( <font-format> )"
+    "typedef-supports-at-rule-fn" => "<supports-at-rule-fn>" => "at-rule( <at-keyword-token> )"
+    "funcdef-media" => "media()" => "media( [ <mf-plain> | <mf-boolean> | <mf-range> ] )"
+    "funcdef-supports" => "supports()" => "supports( <declaration> )"
+    "typedef-container-condition" => "<container-condition>" => "[ <container-name>? <container-query>? ]!"
+    "typedef-container-name" => "<container-name>" => "<custom-ident>"
+    "typedef-container-query" => "<container-query>" => "not <query-in-parens> | <query-in-parens> [ [ and <query-in-parens> ]* | [ or <query-in-parens> ]* ]"
+    "typedef-query-in-parens" => "<query-in-parens>" => "( <container-query> ) | ( <size-feature> ) | style( <style-query> ) | scroll-state( <scroll-state-query> ) | <general-enclosed>"
+    "typedef-style-query" => "<style-query>" => "not <style-in-parens> | <style-in-parens> [ [ and <style-in-parens> ]* | [ or <style-in-parens> ]* ] | <style-feature>"
+    "typedef-style-in-parens" => "<style-in-parens>" => "( <style-query> ) | ( <style-feature> ) | <general-enclosed>"
+    "typedef-style-feature" => "<style-feature>" => "<style-feature-plain> | <style-feature-boolean> | <style-range>"
+    "typedef-style-feature-plain" => "<style-feature-plain>" => "<style-feature-name> : <style-feature-value>"
+    "typedef-style-feature-boolean" => "<style-feature-boolean>" => "<style-feature-name>"
+    "typedef-style-range" => "<style-range>" => "<style-range-value> <mf-comparison> <style-range-value> | <style-range-value> <mf-lt> <style-range-value> <mf-lt> <style-range-value> | <style-range-value> <mf-gt> <style-range-value> <mf-gt> <style-range-value>"
+    "typedef-style-range-value" => "<style-range-value>" => "<custom-property-name> | <style-feature-value>"
+    "typedef-scroll-state-query" => "<scroll-state-query>" => "not <scroll-state-in-parens> | <scroll-state-in-parens> [ [ and <scroll-state-in-parens> ]* | [ or <scroll-state-in-parens> ]* ] | <scroll-state-feature>"
+    "typedef-scroll-state-in-parens" => "<scroll-state-in-parens>" => "( <scroll-state-query> ) | ( <scroll-state-feature> ) | <general-enclosed>"
+
+data css-conditional-5-properties: what the text says of each in its table
+
+  table css-conditional-5-properties ("Id", "Name", "For", "Value", "Type", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-container-type" => "container-type" => ~empty~ => "normal | [ [ size | inline-size ] || scroll-state ]" => ~empty~ => "normal" => "all elements" => "no" => "n/a" => "specified keyword" => "per grammar" => "not animatable"
+    "propdef-container-name" => "container-name" => ~empty~ => "none | <custom-ident>+" => ~empty~ => "none" => "all elements" => "no" => "n/a" => "the keyword none, or an ordered list of identifiers" => "per grammar" => "not animatable"
+    "propdef-container" => "container" => ~empty~ => "<'container-name'> [ / <'container-type'> ]?" => ~empty~ => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "descdef-container-width" => "width" => "@container" => "<length>" => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-height" => "height" => "@container" => "<length>" => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-inline-size" => "inline-size" => "@container" => "<length>" => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-block-size" => "block-size" => "@container" => "<length>" => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-aspect-ratio" => "aspect-ratio" => "@container" => "<ratio>" => "range" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-orientation" => "orientation" => "@container" => "portrait | landscape" => "discrete" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-stuck" => "stuck" => "@container" => "none | top | right | bottom | left | block-start | inline-start | block-end | inline-end" => "discrete" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-snapped" => "snapped" => "@container" => "none | x | y | block | inline | both" => "discrete" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-scrollable" => "scrollable" => "@container" => "none | top | right | bottom | left | block-start | inline-start | block-end | inline-end | x | y | block | inline" => "discrete" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "descdef-container-scrolled" => "scrolled" => "@container" => "none | top | right | bottom | left | block-start | inline-start | block-end | inline-end | x | y | block | inline" => "discrete" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~

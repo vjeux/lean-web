@@ -1,0 +1,36 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-1 reader
+  CSS allows authors to load custom fonts from the web via the @font-face
+introduction/prose-2 reader
+  Further, CSS allows the user agent to choose when to actually load a
+introduction/prose-3 reader
+  This specification defines a scripting interface to font faces in CSS,
+values/prose-1 reader
+  This specification uses `Promise`s, which are defined in ECMAScript 6.
+fontface-interface/prose-1 reader
+  The `FontFace` interface represents a single usable font face. CSS
+fontface-interface/prose-4 reader
+  For example, a `FontFace` with a `style` of *"italic"* represents an
+fontface-interface/prose-8 reader
+  They turn on or off specific features in fonts that support them. Unlike
+fontface-interface/prose-11 reader
+  It can change due to an author explicitly requesting a font face to load,
+font-face-constructor/prose-1 reader
+  A `FontFace` can be constructed either from a URL pointing to a font face
+font-face-load/prose-1 reader
+  The `load()` method of `FontFace` forces a url-based font face to request
+FontFaceSet-interface/prose-2 reader
+  See § 3.4 The ready attribute for more details on this `Promise` and its
+FontFaceSet-interface/prose-8 reader
+  Because font families are loaded only when they are used, content
+FontFaceSet-events/requirement-1 head
+  The following are the event handlers (and their corresponding event
+font-face-set-load/prose-1 reader
+  The `load()` method of `FontFaceSet` will determine whether all fonts in
+font-face-set-check/prose-1 reader
+  The `check()` method of `FontFaceSet` will determine whether you can
+privacy/prose-1 reader
+  The `FontFaceSet` object leaks information about the user's installed
+security/prose-1 reader
+  No security considerations have been raised against this specification.

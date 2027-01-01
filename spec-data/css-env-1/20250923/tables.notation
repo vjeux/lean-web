@@ -1,0 +1,7 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-env-1-productions: what the text says of each in its table
+
+  table css-env-1-productions ("Id", "Name", "Definition")
+    "funcdef-env" => "env()" => "env( <custom-ident> <integer [0,∞]>*, <declaration-value>? )"

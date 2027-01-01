@@ -1,0 +1,38 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-backgrounds-4-productions: what the text says of each in its table
+
+  table css-backgrounds-4-productions ("Id", "Name", "Definition")
+    "typedef-bg-image" => "<bg-image>" => "<image> | none"
+    "typedef-repetition" => "<repetition>" => "repeat | space | round | no-repeat"
+    "typedef-repeat-style" => "<repeat-style>" => "repeat-x | repeat-y | repeat-block | repeat-inline | <repetition>{1,2}"
+    "typedef-attachment" => "<attachment>" => "scroll | fixed | local"
+    "" => "<bg-position>" => "<position> | <position-three>"
+    "typedef-position-three" => "<position-three>" => "[ [ left | center | right ] && [ [ top | bottom ] <length-percentage> ] | [ [ left | right ] <length-percentage> ] && [ top | center | bottom ] ]"
+    "typedef-bg-clip" => "<bg-clip>" => "<visual-box> | [ border-area || text ]"
+    "typedef-bg-size" => "<bg-size>" => "[ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain"
+    "typedef-bg-layer" => "<bg-layer>" => "<bg-image> || <bg-position> [ / <bg-size> ]? || <repeat-style> || <attachment> || <bg-clip> || <visual-box>"
+    "typedef-final-bg-layer" => "<final-bg-layer>" => "<bg-image> || <bg-position> [ / <bg-size> ]? || <repeat-style> || <attachment> || <bg-clip> || <visual-box> || <'background-color'>"
+
+data css-backgrounds-4-properties: what the text says of each in its table
+
+  table css-backgrounds-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type", "Logical property group")
+    "propdef-background-color" => "background-color" => "<color>" => "transparent" => "all elements" => "no" => "N/A" => "computed color" => "per grammar" => "by computed value" => ~empty~
+    "propdef-background-image" => "background-image" => "<bg-image>#" => "none" => "all elements" => "no" => "N/A" => "list, each item either an <image> or the keyword none" => "per grammar" => "discrete" => ~empty~
+    "propdef-background-repeat-x" => "background-repeat-x" => "<repetition>#" => "repeat" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete" => "background-repeat"
+    "propdef-background-repeat-y" => "background-repeat-y" => "<repetition>#" => "repeat" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete" => "background-repeat"
+    "propdef-background-repeat-block" => "background-repeat-block" => "<repetition>#" => "repeat" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete" => "background-repeat"
+    "propdef-background-repeat-inline" => "background-repeat-inline" => "<repetition>#" => "repeat" => "all elements" => "no" => "N/A" => "as specified" => "per grammar" => "discrete" => "background-repeat"
+    "propdef-background-repeat" => "background-repeat" => "<repeat-style>#" => "repeat" => "all elements" => "no" => "N/A" => "list, each item a pair of keywords, one per dimension" => "per grammar" => "discrete" => ~empty~
+    "propdef-background-attachment" => "background-attachment" => "<attachment>#" => "scroll" => "all elements" => "no" => "N/A" => "list, each item the keyword as specified" => "per grammar" => "discrete" => ~empty~
+    "propdef-background-position-x" => "background-position-x" => "[ center | [ [ left | right | x-start | x-end ]? <length-percentage>? ]! ]#" => "0%" => "all elements" => "no" => "refer to width of background positioning area minus width of background image" => "A list, each item consisting of: an offset given as a computed <length-percentage> value, plus an origin keyword" => "per grammar" => "repeatable list" => "background-position"
+    "propdef-background-position-y" => "background-position-y" => "[ center | [ [ top | bottom | y-start | y-end ]? <length-percentage>? ]! ]#" => "0%" => "all elements" => "no" => "refer to height of background positioning area minus height of background image" => "A list, each item consisting of: an offset given as a computed <length-percentage> value, plus an origin keyword" => "per grammar" => "repeatable list" => "background-position"
+    "propdef-background-position-inline" => "background-position-inline" => "[ center | [ [ start | end ]? <length-percentage>? ]! ]#" => "0%" => "all elements" => "no" => "refer to inline-size of background positioning area minus inline-size of background image" => "A list, each item consisting of: an offset given as a computed <length-percentage> value, plus an origin keyword" => "per grammar" => "repeatable list" => "background-position"
+    "propdef-background-position-block" => "background-position-block" => "[ center | [ [ start | end ]? <length-percentage>? ]! ]#" => "0%" => "all elements" => "no" => "refer to size of background positioning area minus size of background image" => "A list, each item consisting of: an offset given as a computed <length-percentage> value, plus an origin keyword" => "per grammar" => "repeatable list" => "background-position"
+    "propdef-background-position" => "background-position" => "<bg-position>#" => "0% 0%" => "all elements" => "no" => "refer to size of background positioning area minus size of background image; see text" => "a list, each item a pair of offsets (horizontal and vertical) from the top left origin, each offset given as a computed <length-percentage> value" => "per grammar" => "repeatable list" => ~empty~
+    "propdef-background-clip" => "background-clip" => "<bg-clip>#" => "border-box" => "all elements" => "no" => "n/a" => "as specified" => "per grammar" => "repeatable list" => ~empty~
+    "propdef-background-origin" => "background-origin" => "<visual-box>#" => "padding-box" => "all elements" => "no" => "N/A" => "list, each item a keyword as specified" => "per grammar" => "repeatable list" => ~empty~
+    "propdef-background-size" => "background-size" => "<bg-size>#" => "auto" => "all elements" => "no" => "see text" => "list, each item a pair of sizes (one per axis) each represented as either a keyword or a computed <length-percentage> value" => "per grammar" => "repeatable list" => ~empty~
+    "propdef-background-tbd" => "background-tbd" => "<bg-layer>#" => "see individual properties" => "all elements" => "no" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties" => ~empty~
+    "propdef-background" => "background" => "<bg-layer>#? , <final-bg-layer>" => "see individual properties" => "all elements" => "no" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties" => ~empty~

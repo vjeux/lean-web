@@ -1,0 +1,14 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-animations-2-productions: what the text says of each in its table
+
+  table css-animations-2-productions ("Id", "Name", "Definition")
+    "typedef-single-animation-timeline" => "<single-animation-timeline>" => "auto | none | <custom-ident> | <scroll()> | <view()>"
+
+data css-animations-2-properties: what the text says of each in its table
+
+  table css-animations-2-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-animation-duration" => "animation-duration" => "[ auto | <time [0s,∞]> ]#" => "auto" => "all elements" => "no" => "N/A" => "list, each item either a time or the keyword auto" => "per grammar" => "not animatable"
+    "propdef-animation-composition" => "animation-composition" => "<single-animation-composition>#" => "replace" => "all elements" => "no" => "N/A" => "list, each item a keyword as specified" => "per grammar" => "not animatable"
+    "propdef-animation-timeline" => "animation-timeline" => "<single-animation-timeline>#" => "auto" => "all elements" => "no" => "N/A" => "list, each item either a case-sensitive css identifier or the keywords none, auto." => "per grammar" => "not animatable"

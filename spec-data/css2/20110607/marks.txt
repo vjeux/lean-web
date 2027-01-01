@@ -1,0 +1,452 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+start/prose-1 reader
+  Cascading Style Sheets Level 2 Revision 1 (CSS 2.1) Specification
+start/prose-2 reader
+  next contents properties index
+1/prose-1 reader
+  Contents
+1/prose-2 reader
+  (hide)
+1/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+1/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+1.4.2/prose-1 head
+  Each CSS property definition begins with a summary of key information
+1.4.2.1/prose-1 reader
+  This part specifies the set of valid values for the property whose name
+1.4.2.1/prose-2 reader
+  keyword values (e.g., auto, disc, etc.)
+1.4.2.1/prose-3 reader
+  basic data types, which appear between *"<"* and *">"* (e.g., <length>,
+1.4.2.1/prose-4 reader
+  types that have the same range of values as a property bearing the same
+1.4.2.1/prose-5 reader
+  non-terminals that do not share the same name as a property. In this
+1.4.2.1/requirement-1 reader
+  Other words in these definitions are keywords that must appear literally,
+1.4.2.1/requirement-2 reader
+  Component values may be arranged into property values as follows:
+1.4.2.1/requirement-3 reader
+  Several juxtaposed words mean that all of them must occur, in the given
+1.4.2.1/requirement-4 reader
+  A bar (|) separates two or more alternatives: exactly one of them must
+1.4.2.1/requirement-5 reader
+  A double bar (||) separates two or more options: one or more of them must
+1.4.2.1/requirement-6 reader
+  A double ampersand (&&) separates two or more components, all of which
+1.4.2.1/prose-6 reader
+  Brackets ([ ]) are for grouping.
+1.4.2.1/prose-7 reader
+  Juxtaposition is stronger than the double ampersand, the double ampersand
+1.4.2.1/requirement-7 reader
+  Every type, keyword, or bracketed group may be followed by one of the
+1.4.2.1/prose-8 reader
+  An asterisk (*) indicates that the preceding type, word, or group occurs
+1.4.2.1/prose-9 reader
+  A plus (+) indicates that the preceding type, word, or group occurs one
+1.4.2.1/requirement-8 reader
+  A question mark (?) indicates that the preceding type, word, or group is
+1.4.2.1/prose-10 reader
+  A pair of numbers in curly braces ({A,B}) indicates that the preceding
+1.4.2.1/prose-11 reader
+  The following examples illustrate different value types:
+1.4.2.1/prose-12 reader
+  Value: N | NW | NE Value: [ <length> | thick | thin ]{1,4} Value:
+1.4.2.1/requirement-9 reader
+  Component values are specified in terms of tokens, as described in
+1.4.2.2/prose-1 reader
+  This part specifies the property's initial value. Please consult the
+1.4.2.3/prose-1 reader
+  This part lists the elements to which the property applies. All elements
+1.4.2.4/prose-1 reader
+  This part indicates whether the value of the property is inherited from
+1.4.2.5/requirement-1 reader
+  This part indicates how percentages should be interpreted, if they occur
+1.4.2.6/prose-1 reader
+  This part indicates the media groups to which the property applies.
+1.4.2.7/prose-1 reader
+  This part describes the computed value for the property. See the section
+1.4.3/prose-1 reader
+  Some properties are shorthand properties, meaning that they allow authors
+1.4.3/prose-2 reader
+  For instance, the 'font' property is a shorthand property for setting
+3/prose-1 reader
+  Contents
+3/prose-2 reader
+  (hide)
+3/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+3/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+3.1/requirement-1 out it says how standards are to be written
+  The key words *"MUST"*, *"MUST NOT"*, *"REQUIRED"*, *"SHALL"*, *"SHALL
+3.1/prose-1 out it says how standards are to be written
+  At times, this specification recommends good practice for authors and
+3.1/requirement-2 reader
+  The fact that a feature is marked as deprecated (namely the 'aural'
+3.1/prose-2 out it says how standards are to be written
+  All sections of this specification, including appendices, are normative
+3.1/prose-3 out it says how standards are to be written
+  Examples and notes are not normative.
+3.1/prose-4 out it says how standards are to be written
+  Figures are for illustration only. They are not reference renderings,
+3.1/prose-6 reader
+  A set of statements that specify presentation of a document.
+3.1/requirement-3 reader
+  Style sheets may have three different origins: author, user, and user
+3.1/prose-8 out it asks something of authors, and nothing of who reads what they make
+  The validity of a style sheet depends on the level of CSS used for the
+3.1/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  A valid CSS 2.1 style sheet must be written according to the grammar of
+3.1/prose-10 reader
+  The document to which one or more style sheets apply. This is encoded in
+3.1/prose-12 reader
+  The encoding language of the source document (e.g., HTML, XHTML, or SVG).
+3.1/requirement-5 reader
+  (An SGML term, see [ISO8879].) The primary syntactic constructs of the
+3.1/requirement-6 reader
+  An element whose content is outside the scope of the CSS formatting
+3.1/prose-18 reader
+  A value associated with an element, consisting of a name, and an
+3.1/requirement-9 reader
+  The content associated with an element in the source document. Some
+3.1/requirement-10 reader
+  This term has two slightly different meanings in this specification.
+3.1/requirement-11 reader
+  The content of an element after the rendering that applies to it
+3.1/prose-23 reader
+  The tree of elements encoded in the source document. Each element in this
+3.1/prose-36 reader
+  An author is a person who writes documents and associated style sheets.
+3.1/requirement-12 reader
+  A user is a person who interacts with a user agent to view, hear, or
+3.1/requirement-13 reader
+  A user agent is any program that interprets a document written in the
+3.1/prose-37 reader
+  An HTML user agent is one that supports one or more of the HTML
+3.1/prose-39 reader
+  CSS defines a finite set of parameters, called properties, that direct
+3.1/prose-40 reader
+  Here is an example of a source document written in HTML:
+3.1/prose-41 reader
+  This results in the following tree:
+3.1/prose-42 reader
+  [D]
+3.1/prose-43 reader
+  According to the definition of HTML 4, HEAD elements will be inferred
+3.1/requirement-14 reader
+  Documents written in XHTML (and other XML-based languages) behave
+3.2/requirement-1 out it says how standards are to be written
+  This section defines conformance with the CSS 2.1 specification only.
+3.2/requirement-2 head
+  Not every user agent must observe every point, however:
+3.2/requirement-3 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An application that reads style sheets without rendering any content
+3.2/requirement-4 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is only required to output valid style sheets
+3.2/prose-1 reader
+  The inability of a user agent to implement part of this specification due
+3.3/prose-1 reader
+  In general, this document specifies error handling behavior throughout
+3.4/prose-1 reader
+  CSS style sheets that exist in separate files are sent over the Internet
+3.4/prose-2 reader
+  previous next contents properties index
+3.4/prose-3 reader
+  previous next contents properties index
+8/prose-1 reader
+  Contents
+8/prose-2 reader
+  (hide)
+8/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+8/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+8/prose-5 reader
+  The CSS box model describes the rectangular boxes that are generated for
+8.3.1/prose-2 head
+  Adjoining vertical margins collapse, except:
+8.3.1/prose-6 head
+  Two margins are adjoining if and only if:
+9/prose-1 reader
+  Contents
+9/prose-2 reader
+  (hide)
+9/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+9/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+9.1/prose-1 reader
+  This chapter and the next describe the visual formatting model: how user
+9.1/prose-2 head
+  In the visual formatting model, each element in the document tree
+9.1/prose-3 reader
+  box dimensions and type.
+9.1/prose-4 reader
+  positioning scheme (normal flow, float, and absolute positioning).
+9.1/prose-5 reader
+  relationships between elements in the document tree.
+9.1/prose-6 reader
+  external information (e.g., viewport size, intrinsic dimensions of
+9.1/prose-7 reader
+  The properties defined in this chapter and the next apply to both
+9.2/requirement-1 reader
+  The following sections describe the types of boxes that may be generated
+9.2.1/prose-3 reader
+  The three terms *"block-level box,"* *"block container box,"* and *"block
+9.2.1.1/prose-1 reader
+  In a document like this:
+9.2.1.1/prose-2 reader
+  (and assuming the DIV and the P both have 'display: block'), the DIV
+9.2.1.1/prose-3 reader
+  [D]
+9.2.1.1/requirement-1 reader
+  Some user agents have implemented borders on inlines containing blocks in
+9.2.2.1/prose-1 reader
+  In a document with HTML markup like this:
+9.2.2.1/prose-2 reader
+  the `<p>` generates a block box, with several inline boxes inside it. The
+9.2.2.1/prose-5 reader
+  If it is clear from the context which type of anonymous box is meant,
+9.2.2.1/prose-6 reader
+  There are more types of anonymous boxes that arise when formatting
+9.2.3/prose-1 reader
+  [This section exists so that the section numbers are the same as in
+9.4.1/prose-3 reader
+  For information about page breaks in paged media, please consult the
+9.4.2/prose-4 reader
+  Here is an example of inline box construction. The following paragraph
+9.4.2/prose-5 reader
+  The P element generates a block box that contains five inline boxes,
+9.4.2/prose-6 reader
+  Anonymous: *"Several"*
+9.4.2/prose-7 reader
+  EM: *"emphasized words"*
+9.4.2/prose-8 reader
+  Anonymous: *"appear"*
+9.4.2/prose-9 reader
+  STRONG: *"in this"*
+9.4.2/prose-10 reader
+  Anonymous: *"sentence, dear."*
+9.4.2/prose-11 reader
+  To format the paragraph, the user agent flows the five boxes into line
+9.4.2/prose-12 reader
+  If not, the inline boxes will be split up and distributed across several
+9.4.2/prose-13 reader
+  or like this:
+9.4.2/prose-14 reader
+  In the previous example, the EM box was split into two EM boxes (call
+9.4.2/prose-15 reader
+  Consider the following example:
+9.4.2/requirement-7 reader
+  Depending on the width of the P, the boxes may be distributed as follows:
+9.4.2/prose-16 reader
+  [D]
+9.4.2/prose-17 reader
+  The margin is inserted before *"emphasized"* and after *"words"*.
+9.4.2/prose-18 reader
+  The padding is inserted before, above, and below *"emphasized"* and
+9.5/prose-6 reader
+  Consider the following HTML source and style sheet:
+9.5/prose-7 reader
+  The IMG box is floated to the left. The content that follows is formatted
+9.5/prose-8 reader
+  [D]
+9.5/prose-9 reader
+  Formatting would have been exactly the same if the document had been:
+9.5/prose-10 reader
+  because the content to the left of the float is displaced by the float
+9.5/prose-11 reader
+  As stated in section 8.3.1, the margins of floating boxes never collapse
+9.5/prose-13 reader
+  The following example illustrates the use of the 'clear' property to
+9.5.2/prose-2 head
+  Values have the following meanings when applied to non-floating
+9.5.2/prose-14 head
+  Then the amount of clearance is set to the greater of:
+9.5.2/prose-18 head
+  When the property is set on floating elements, it results in a
+9.9.1/prose-2 head
+  For a positioned box, the 'z-index' property specifies:
+9.9.1/prose-5 head
+  Values have the following meanings:
+9.9.1/prose-10 reader
+  In this section, the expression *"in front of"* means closer to the user
+9.9.1/prose-11 head
+  Within each stacking context, the following layers are painted in
+9.9.1/prose-20 reader
+  This painting order is applied recursively to each stacking context. This
+9.9.1/prose-21 reader
+  In the following example, the stack levels of the boxes (named with their
+9.9.1/prose-22 reader
+  This example demonstrates the notion of transparency. The default
+10/prose-1 reader
+  Contents
+10/prose-2 reader
+  (hide)
+10/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+10/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+10.2/prose-3 head
+  Values have the following meanings:
+10.2/prose-9 reader
+  The width depends on the values of other properties. See the sections
+10.4/prose-3 head
+  These two properties allow authors to constrain content widths to a
+10.5/prose-4 head
+  Values have the following meanings:
+10.5/prose-10 reader
+  The height depends on the values of other properties. See the prose
+10.6.6/prose-1 head
+  This section applies to:
+10.6.7/prose-1 head
+  In certain cases (see, e.g., sections 10.6.4 and 10.6.6 above), the
+10.7/prose-1 head
+  It is sometimes useful to constrain the height of elements to a certain
+10.7/prose-4 head
+  These two properties allow authors to constrain box heights to a certain
+11/prose-1 reader
+  Contents
+11/prose-2 reader
+  (hide)
+11/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+11/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+11.1/requirement-1 reader
+  Generally, the content of a block box is confined to the content edges of
+11.1/prose-1 reader
+  A line cannot be broken, causing the line box to be wider than the block
+11.1/requirement-2 reader
+  A block-level box is too wide for the containing block. This may happen
+11.1/prose-2 reader
+  An element's height exceeds an explicit height assigned to the containing
+11.1/prose-4 reader
+  A descendant box has negative margins, causing it to be positioned partly
+11.1/prose-5 reader
+  The 'text-indent' property causes an inline box to hang off either the
+11.1/prose-6 reader
+  Whenever overflow occurs, the 'overflow' property specifies whether a box
+12/prose-1 reader
+  Contents
+12/prose-2 reader
+  (hide)
+12/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+12/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+12/requirement-1 reader
+  In some cases, authors may want user agents to render content that does
+12/requirement-2 head
+  In CSS 2.1, content may be generated by two mechanisms:
+12/prose-5 reader
+  The 'content' property, in conjunction with the:before and:after
+12/prose-6 reader
+  Elements with a value of 'list-item' for the 'display' property.
+12.5/requirement-1 reader
+  The list properties describe basic visual formatting of lists: they allow
+17/prose-1 reader
+  Contents
+17/prose-2 reader
+  (hide)
+17/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+17/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+17.1/prose-1 reader
+  This chapter defines the processing model for tables in CSS. Part of this
+17.1/prose-2 reader
+  For the automatic table layout algorithm, some widely deployed
+17.1/prose-3 reader
+  Table layout can be used to represent tabular relationships between data.
+17.1/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  In a visual medium, CSS tables can also be used to achieve specific
+17.1/requirement-2 reader
+  Authors may specify the visual formatting of a table as a rectangular
+17.1/requirement-3 reader
+  The preceding example shows how CSS works with HTML 4 elements; in HTML
+17.2/requirement-1 reader
+  The CSS table model is based on the HTML4 table model, in which the
+17.2/prose-1 reader
+  Thus, the table model consists of tables, captions, rows, row groups
+17.2/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The CSS model does not require that the document language include
+17.2/prose-20 head
+  The default style sheet for HTML4 in the appendix illustrates the use of
+17.2.1/prose-1 head
+  For the purposes of these rules, the following terms are defined:
+17.3/requirement-1 reader
+  Table cells may belong to two contexts: rows and columns. However, in the
+17.3/prose-1 head
+  The following properties apply to column and column-group elements:
+17.4.1/prose-2 head
+  This property specifies the position of the caption box with respect to
+17.4.1/prose-7 out it asks something of authors, and nothing of who reads what they make
+  To align caption content horizontally within the caption box, use the
+17.5/prose-6 reader
+  Here is an example illustrating rule 5. The following illegal (X)HTML
+17.5/prose-8 reader
+  [D]
+17.5.1/prose-1 reader
+  [D]
+17.5.1/prose-4 reader
+  In the following example, the first row contains four non-empty cells,
+17.5.1/prose-5 reader
+  might be formatted as follows:
+17.5.1/prose-6 reader
+  [D]
+17.5.2/requirement-2 reader
+  Future updates of CSS may introduce ways of making tables automatically
+17.5.2/prose-3 head
+  The 'table-layout' property controls the algorithm used to lay out the
+17.5.2/prose-8 head
+  The two algorithms are described below.
+17.5.2.1/prose-1 reader
+  With this (fast) algorithm, the horizontal layout of the table does not
+17.5.3/prose-14 reader
+  [D]
+17.5.3/prose-16 reader
+  Cell boxes 1 and 2 are aligned at their baselines. Cell box 2 has the
+17.5.4/prose-1 reader
+  The horizontal alignment of inline-level content within a cell box can be
+17.6/prose-1 reader
+  There are two distinct models for setting borders on table cells in CSS.
+17.6.2/prose-1 reader
+  In the collapsing border model, it is possible to specify borders that
+17.6.2/prose-7 reader
+  [D]
+17.6.3/prose-1 reader
+  Some of the values of the 'border-style' have different meanings in
+17.6.3/prose-22 reader
+  previous next contents properties index
+17.6.3/prose-23 reader
+  previous next contents properties index
+appendix-a/prose-1 reader
+  Contents
+appendix-a/prose-2 reader
+  (hide)
+appendix-a/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+appendix-a/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+appendix-e/prose-1 reader
+  Contents
+appendix-e/prose-2 reader
+  (hide)
+appendix-e/prose-3 reader
+  Note: Several sections of this specification have been updated by other
+appendix-e/prose-4 reader
+  The CSS Working Group is also developing CSS level 2 revision 2 (CSS
+appendix-e/prose-5 reader
+  This chapter defines the CSS 2.1 painting order in more detail than
+e.2/prose-1 reader
+  The bottom of the stack is the furthest from the user, the top of the
+e.2/prose-2 reader
+  The stacking context background and most negative positioned stacking
+e.3/prose-2 reader
+  previous next contents properties index
+e.3/prose-3 reader
+  previous next contents properties index

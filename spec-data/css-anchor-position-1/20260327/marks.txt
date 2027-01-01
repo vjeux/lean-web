@@ -1,0 +1,84 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+anchor-positioning reader
+  CSS absolute positioning allows authors to place boxes anywhere on the
+anchor-functions reader
+  CSS absolute positioning allows authors to place boxes anywhere on the
+anchor-reference reader
+  CSS absolute positioning allows authors to place boxes anywhere on the
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+name/prose-4 reader
+  Anchor names do not need to be unique. Not all elements are capable of
+anchor-scope/prose-1 reader
+  This property scopes the specified anchor names, and lookups for these
+anchor-scope/prose-2 head
+  Values have the following meanings:
+implicit/prose-1 reader
+  Implicit anchor elements can be referenced with the auto keyword in
+positioning/prose-1 reader
+  An absolutely positioned box can position itself relative to one or more
+positioning/prose-2 reader
+  The position-area property offers a convenient grid-based concept for
+position-area/prose-1 reader
+  Most common use-cases of anchor positioning are only concerned with the
+position-area/prose-6 head
+  Values other than none have the following additional effects:
+position-area-syntax/prose-1 head
+  Positions are specified as a pair of values, which can be expressed in
+position-area-syntax/prose-2 head
+  The <position-area> value selects a region of the position-area grid by
+position-area-syntax/prose-7 reader
+  (For example, span-top spans the first two rows—​the center row and
+anchor-pos/prose-1 head
+  The anchor() function has three arguments:
+anchor-pos/prose-2 head
+  the <anchor-name> value specifies how to find the anchor element it will
+anchor-pos/prose-6 reader
+  See target anchor element for details.
+anchor-pos/prose-7 head
+  the <anchor-side> value refers to the position of the corresponding side
+scroll/prose-1 reader
+  For performance reasons, implementations usually perform scrolling on a
+scroll/prose-2 reader
+  If scrolling just causes an anchor-positioned element to move, there is
+scroll/prose-3 reader
+  To compensate for this, while still allowing as much freedom to anchor to
+scroll/prose-7 reader
+  The above allows a positioned element to respond to the scroll positions
+position-area-alignment/prose-1 head
+  When position-area is not none, the used value of normal self-alignment
+anchor-center/prose-1 reader
+  The self-alignment properties allow an absolutely positioned box to align
+fallback/prose-1 reader
+  Anchor positioning, while powerful, can also be unpredictable. The anchor
+fallback/prose-2 reader
+  To ameliorate this, an absolutely positioned box can use the
+position-try-fallbacks/prose-2 head
+  Values have the following meanings:
+position-try-order-property/prose-1 reader
+  This property allows an element to sort its position options by the
+fallback-rule/prose-1 head
+  The syntax of the @position-try rule is:
+last-successful-recording/prose-1 head
+  In order to maintain layout stability as much as possible, determining
+position-visibility/prose-1 reader
+  There are some conditions in which it might not make sense to display an
+accessibility/prose-1 reader
+  Because it can be used in many different ways for many different use
+accessibility/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  Authors must not rely on the visual connections implied by CSS
+accessibility/prose-2 reader
+  Many features on the web platform, both existing and upcoming, allow
+accessibility/prose-4 reader
+  In more general cases, ARIA features such as the `aria-details` or
+accessibility/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  However, authors should not overuse such features either, since
+style--layout-interleave reader
+  Style & layout interleaving is a technique where a style update can occur
+sec/prose-1 reader
+  No Security issues have been raised against this document.
+priv/prose-1 reader
+  No Privacy issues have been raised against this document.

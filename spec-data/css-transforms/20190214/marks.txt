@@ -1,0 +1,102 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+terminology/prose-1 reader
+  When used in this specification, terms have the meanings assigned in this
+terminology/prose-2 head
+  A transformable element is an element in one of these categories:
+transform-rendering/prose-1 out it says how standards are to be written
+  This section is normative.
+transform-rendering/prose-7 reader
+  From the perspective of the user, an element effectively accumulates all
+transform-property/prose-2 reader
+  Any computed value other than none for the transform affects containing
+transform-origin-property/prose-1 reader
+  The values of the transform and transform-origin properties are used to
+svg-syntax/prose-2 head
+  The following list uses the Backus-Naur Form (BNF) to define values for
+svg-syntax/prose-3 reader
+  *: 0 or more
+svg-syntax/prose-4 reader
+  +: 1 or more
+svg-syntax/prose-5 reader
+  ?: 0 or 1
+svg-syntax/prose-6 reader
+  (): grouping
+svg-syntax/prose-7 reader
+  |: separates alternatives
+svg-syntax/prose-8 reader
+  double quotes surround literals. Literals consists of letters, left
+svg-syntax/prose-18 reader
+  space space \t \t \r \r \f \f
+svg-syntax/prose-20 reader
+  wsp wsp comma comma wsp wsp comma comma wsp wsp
+svg-syntax/prose-22 reader
+  translate translate wsp wsp ( ( wsp wsp <number-token> <number-token>
+svg-syntax/prose-24 reader
+  scale scale wsp wsp ( ( wsp wsp <number-token> <number-token> comma-wsp
+svg-syntax/prose-26 reader
+  rotate rotate wsp wsp ( ( wsp wsp <number-token> <number-token> comma-wsp
+svg-syntax/prose-28 reader
+  skewX skewX wsp wsp ( ( wsp wsp <number-token> <number-token> wsp wsp ) )
+svg-syntax/prose-30 reader
+  skewX skewX wsp wsp ( ( wsp wsp <number-token> <number-token> wsp wsp ) )
+svg-syntax/prose-32 reader
+  matrix matrix wsp wsp ( ( wsp wsp <number-token> <number-token> comma-wsp
+svg-syntax/prose-34 reader
+  translate translate scale scale rotate rotate skewX skewX skewY skewY
+svg-syntax/prose-36 reader
+  transform transform transform transform comma-wsp comma-wsp transforms
+svg-syntax/prose-38 reader
+  wsp wsp transforms transforms wsp wsp
+two-d-transform-functions/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  skew() exists for compatibility reasons, and should not be used in new
+interpolation-of-transforms/prose-1 head
+  Interpolation of transform function lists is performed as follows:
+matrix-interpolation/prose-2 reader
+  In the following we differ between the interpolation of two 2D matrices
+supporting-functions/prose-1 head
+  The pseudo code in the next subsections make use of the following
+decomposing-a-2d-matrix/prose-1 reader
+  The pseudo code below is based upon the *"unmatrix"* method in *"Graphics
+decomposing-a-2d-matrix/prose-2 reader
+  Matrices in the pseudo code use the column-major order. The first index
+interpolation-of-decomposed-2d-matrix-values/prose-1 head
+  Before two decomposed 2D matrix values can be interpolated, the following
+recomposing-to-a-2d-matrix/prose-2 reader
+  Matrices in the pseudo code use the column-major order. The first index
+mathematical-description/prose-1 head
+  Mathematically, all transform functions can be represented as 4x4
+priv-sec/requirement-1 out how long something takes is not part of what a program does
+  UAs must implement transform operations in a way attackers can not infer
+priv-sec/prose-1 reader
+  A timing attack is a method of obtaining information about content that
+priv-sec/prose-2 reader
+  At this point there are no information about potential privacy or
+conform-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+conform-classes/prose-2 head
+  style sheet
+conform-classes/prose-3 head
+  A CSS style sheet.
+conform-classes/prose-4 head
+  renderer
+conform-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+conform-classes/prose-6 head
+  authoring tool
+conform-classes/prose-7 head
+  A UA that writes a style sheet.
+conform-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+conform-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+conform-responsible/prose-1 head
+  The following sections define several conformance requirements for
+conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+conform-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+conform-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+conform-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

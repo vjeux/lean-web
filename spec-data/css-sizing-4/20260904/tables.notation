@@ -1,0 +1,29 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-sizing-4-productions: what the text says of each in its table
+
+  table css-sizing-4-productions ("Id", "Name", "Definition")
+    "typedef-box-size" => "<box-size>" => "<length-percentage> | stretch | contain | min-content | max-content | fit-content | fit-content() | calc-size()"
+
+data css-sizing-4-properties: what the text says of each in its table
+
+  table css-sizing-4-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type", "Logical property group")
+    "propdef-size" => "size" => "<'width'> <'height'>?" => ~empty~ => "auto" => "all elements" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties" => ~empty~
+    "propdef-min-size" => "min-size" => "<'min-width'> <'min-height'>?" => ~empty~ => "auto" => "all elements" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties" => ~empty~
+    "propdef-max-size" => "max-size" => "<'max-width'> <'max-height'>?" => ~empty~ => "none" => "all elements" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties" => ~empty~
+    "" => "width" => ~empty~ => "contain | fit-content(<length-percentage [0,∞]>)" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "height" => ~empty~ => "contain | fit-content(<length-percentage [0,∞]>)" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "min-width" => ~empty~ => "contain | fit-content(<length-percentage [0,∞]>)" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "min-height" => ~empty~ => "contain | fit-content(<length-percentage [0,∞]>)" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "max-width" => ~empty~ => "contain | fit-content(<length-percentage [0,∞]>)" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "max-height" => ~empty~ => "contain | fit-content(<length-percentage [0,∞]>)" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-aspect-ratio" => "aspect-ratio" => "auto || <ratio>" => ~empty~ => "auto" => "all elements except inline boxes and internal ruby or table boxes" => "no" => "n/a" => "specified keyword or a pair of numbers" => "per grammar" => "by computed value" => ~empty~
+    "propdef-contain-intrinsic-width" => "contain-intrinsic-width" => "auto? [ none | <length [0,∞]> ]" => ~empty~ => "none" => "elements with size containment" => "no" => "n/a" => "as specified, with <length> values computed" => "per grammar" => "by computed value type" => "contain-intrinsic-size"
+    "propdef-contain-intrinsic-height" => "contain-intrinsic-height" => "auto? [ none | <length [0,∞]> ]" => ~empty~ => "none" => "elements with size containment" => "no" => "n/a" => "as specified, with <length> values computed" => "per grammar" => "by computed value type" => "contain-intrinsic-size"
+    "propdef-contain-intrinsic-block-size" => "contain-intrinsic-block-size" => "auto? [ none | <length [0,∞]> ]" => ~empty~ => "none" => "elements with size containment" => "no" => "n/a" => "as specified, with <length> values computed" => "per grammar" => "by computed value type" => "contain-intrinsic-size"
+    "propdef-contain-intrinsic-inline-size" => "contain-intrinsic-inline-size" => "auto? [ none | <length [0,∞]> ]" => ~empty~ => "none" => "elements with size containment" => "no" => "n/a" => "as specified, with <length> values computed" => "per grammar" => "by computed value type" => "contain-intrinsic-size"
+    "propdef-contain-intrinsic-size" => "contain-intrinsic-size" => "[ auto? [ none | <length [0,∞]> ] ]{1,2}" => ~empty~ => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties" => ~empty~
+    "propdef-frame-sizing" => "frame-sizing" => "auto | content-width | content-height | content-block-size | content-inline-size" => ~empty~ => "auto" => "replaced elements (but see below for details)" => "no" => "n/a" => "as specified" => "per grammar" => "discrete" => ~empty~
+    "propdef-min-intrinsic-sizing" => "min-intrinsic-sizing" => "legacy | zero-if-scroll || zero-if-extrinsic" => ~empty~ => "legacy" => "all elements except inline boxes" => "no" => "n/a" => "as specified" => "per grammar" => "discrete" => ~empty~
+    "" => "column-width" => ~empty~ => "<box-size>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => "as specified, with <length-percentage> values computed" => ~empty~ => "by computed value type" => ~empty~

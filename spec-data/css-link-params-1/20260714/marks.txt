@@ -1,0 +1,28 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  SVG is stylable with CSS, and when used inline in HTML, this capability
+intro/prose-2 reader
+  When the SVG is referenced in a way that doesn't allow selectors or CSS
+setting/prose-2 head
+  There are three ways to specify a link parameter:
+setting/prose-6 head
+  If specified in multiple of these ways, all of the link parameters are
+setting/prose-11 reader
+  How to access link parameters in the linked resource is defined in the
+url-frag/prose-1 reader
+  A special *"fragment identifier"* can be used in the fragment of a URL
+svg-parameter-fragment-identifier head
+  The syntax of an SVG parameter fragment identifier is:
+url-frag/prose-2 reader
+  (using the CSS value definition syntax; TODO define an actual parser for
+setting-url/prose-1 reader
+  When referencing an external resource via CSS, the param() function can
+priv/prose-1 reader
+  This specification introduces no new privacy considerations.
+sec/prose-1 reader
+  This specification introduces a new way to pass information to a linked
+sec/prose-2 reader
+  While no explicit handshake is established for this channel, the use of
+sec/prose-3 reader
+  Any hostile information can also only affect individual CSS properties

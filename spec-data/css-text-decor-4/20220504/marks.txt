@@ -1,0 +1,36 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+text-decoration-line-property/prose-2 head
+  Values have the following meanings:
+text-decoration-thickness-property/prose-2 head
+  Values have the following meanings:
+underline-offset/prose-2 head
+  Values have the following meanings:
+text-line-constancy/prose-1 reader
+  vs.
+text-decoration-skipping/prose-3 head
+  The following addition is made to the default UA stylesheet for HTML:
+emphasis-marks/prose-1 reader
+  East Asian documents traditionally use small symbols next to each glyph
+emphasis-marks/prose-3 reader
+  The text-emphasis shorthand, and its text-emphasis-style and
+painting-order/prose-1 head
+  As in, text decorations are drawn immediately over/under the text they
+acknowledgements/prose-1 reader
+  This specification would not have been possible without the help from:
+additions-l3/prose-1 reader
+  The following features have been added since Level 3:
+additions-l3/prose-2 reader
+  Added spelling-error and grammar-error values to text-decoration-line.
+additions-l3/prose-3 reader
+  Added text-decoration-thickness and text-underline-offset properties.
+additions-l3/prose-4 reader
+  Added from-font value to text-underline-position.
+additions-l3/prose-5 reader
+  Drafted text-decoration-skip property and its longhands.
+additions-l3/prose-6 reader
+  Drafted text-emphasis-skip property.
+additions-l3/prose-7 reader
+  Added spread distance and inset to text-shadow.
+priv-sec/prose-1 reader
+  This specification introduces no new privacy or security considerations.

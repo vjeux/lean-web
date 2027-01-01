@@ -1,0 +1,64 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+parallel-flows/prose-1 head
+  The following are examples of parallel flows whose contents will fragment
+breaking-controls/prose-1 reader
+  See the section on rules for breaking for the exact rules on how these
+break-within/prose-1 head
+  This property specifies page/column/region break behavior within the
+possible-breaks/requirement-1 head
+  Fragmentation splits boxes in the block flow dimension. In
+break-types/prose-1 head
+  There are different types of breaks in CSS, defined based on the type of
+varying-size-boxes/prose-1 head
+  When a flow is fragmented into varying-size fragmentainers, the following
+varying-size-boxes/prose-4 head
+  Below are listed (informatively) some implications of these rules:
+varying-size-boxes/requirement-3 reader
+  Boxes (including tables) fullfilling layout constraints at their
+varying-size-boxes/prose-5 reader
+  Boxes (including tables) fulfilling layout constraints at their
+varying-size-boxes/requirement-4 reader
+  A block-level continuation fragment may be placed below the top of the
+varying-size-boxes/requirement-5 reader
+  An element adjacent to a preceding float on one page may wind up above
+break-margins/prose-1 head
+  Controls whether the box's block-axis margins are discarded or kept at a
+break-decoration/prose-1 reader
+  When a break (page/column/region/line) splits a box, the
+break-decoration/prose-2 reader
+  whether the box's margins, borders, padding, and other decorations wrap
+break-decoration/prose-3 reader
+  how the background positioning area (and mask positioning area, shape
+break-decoration/prose-4 head
+  Values have the following meanings:
+conform-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+conform-classes/prose-2 head
+  style sheet
+conform-classes/prose-3 head
+  A CSS style sheet.
+conform-classes/prose-4 head
+  renderer
+conform-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+conform-classes/prose-6 head
+  authoring tool
+conform-classes/prose-7 head
+  A UA that writes a style sheet.
+conform-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+conform-classes/requirement-1 reader
+  A renderer is conformant to this specification if, in addition to
+conform-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+conform-responsible/prose-1 head
+  The following sections define several conformance requirements for
+conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+conform-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+conform-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+conform-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

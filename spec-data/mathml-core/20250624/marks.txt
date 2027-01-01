@@ -1,0 +1,334 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-1-elements-and-attributes/prose-1 head
+  `annotation`
+x2-1-elements-and-attributes/prose-2 head
+  `annotation-xml`
+x2-1-elements-and-attributes/prose-3 head
+  `maction`
+x2-1-elements-and-attributes/prose-4 head
+  `math`
+x2-1-elements-and-attributes/prose-5 head
+  `merror`
+x2-1-elements-and-attributes/prose-6 head
+  `mfrac`
+x2-1-elements-and-attributes/prose-7 head
+  `mi`
+x2-1-elements-and-attributes/prose-8 head
+  `mmultiscripts`
+x2-1-elements-and-attributes/prose-9 head
+  `mn`
+x2-1-elements-and-attributes/prose-10 head
+  `mo`
+x2-1-elements-and-attributes/prose-11 head
+  `mover`
+x2-1-elements-and-attributes/prose-12 head
+  `mpadded`
+x2-1-elements-and-attributes/prose-13 head
+  `mphantom`
+x2-1-elements-and-attributes/prose-14 head
+  `mprescripts`
+x2-1-elements-and-attributes/prose-15 head
+  `mroot`
+x2-1-elements-and-attributes/prose-16 head
+  `mrow`
+x2-1-elements-and-attributes/prose-17 head
+  `ms`
+x2-1-elements-and-attributes/prose-18 head
+  `mspace`
+x2-1-elements-and-attributes/prose-19 head
+  `msqrt`
+x2-1-elements-and-attributes/prose-20 head
+  `mstyle`
+x2-1-elements-and-attributes/prose-21 head
+  `msub`
+x2-1-elements-and-attributes/prose-22 head
+  `msubsup`
+x2-1-elements-and-attributes/prose-23 head
+  `msup`
+x2-1-elements-and-attributes/prose-24 head
+  `mtable`
+x2-1-elements-and-attributes/prose-25 head
+  `mtd`
+x2-1-elements-and-attributes/prose-26 head
+  `mtext`
+x2-1-elements-and-attributes/prose-27 head
+  `mtr`
+x2-1-elements-and-attributes/prose-28 head
+  `munder`
+x2-1-elements-and-attributes/prose-29 head
+  `munderover`
+x2-1-elements-and-attributes/prose-30 head
+  `semantics`
+x2-1-elements-and-attributes/prose-31 head
+  Global attributes
+x2-1-elements-and-attributes/prose-32 head
+  Legacy `maction` attributes
+x2-1-elements-and-attributes/prose-33 head
+  `mo` attributes
+x2-1-elements-and-attributes/prose-34 head
+  `mpadded` attributes
+x2-1-elements-and-attributes/prose-35 head
+  `mspace` attributes
+x2-1-elements-and-attributes/prose-36 head
+  `munderover` attributes
+x2-1-elements-and-attributes/prose-37 head
+  `mtd` attributes
+x2-1-elements-and-attributes/prose-38 head
+  `encoding`
+x2-1-elements-and-attributes/prose-39 head
+  `display`
+x2-1-elements-and-attributes/prose-40 head
+  `linethickness`
+x2-1-1-the-top-level-math-element/prose-1 head
+  The `<math>` element accepts the attributes described in 2.1.3 Global
+x2-1-1-the-top-level-math-element/prose-2 head
+  `display`
+x2-1-1-the-top-level-math-element/prose-3 head
+  `alttext`
+x2-1-2-types-for-mathml-attribute-values/prose-1 head
+  In addition to CSS data types, some MathML attributes rely on the
+x2-1-3-global-attributes/requirement-1 head
+  The following attributes are common to and may be specified on all MathML
+x2-1-3-global-attributes/prose-1 head
+  `autofocus`
+x2-1-3-global-attributes/prose-2 head
+  `class`
+x2-1-3-global-attributes/prose-3 head
+  `data-*`
+x2-1-3-global-attributes/prose-4 head
+  `dir`
+x2-1-3-global-attributes/prose-5 head
+  `displaystyle`
+x2-1-3-global-attributes/prose-6 head
+  `id`
+x2-1-3-global-attributes/prose-7 head
+  `mathbackground`
+x2-1-3-global-attributes/prose-8 head
+  `mathcolor`
+x2-1-3-global-attributes/prose-9 head
+  `mathsize`
+x2-1-3-global-attributes/prose-10 head
+  `nonce`
+x2-1-3-global-attributes/prose-11 head
+  `scriptlevel`
+x2-1-3-global-attributes/prose-12 head
+  `style`
+x2-1-3-global-attributes/prose-13 head
+  `tabindex`
+x2-1-3-global-attributes/prose-14 head
+  `on*` event handler attributes
+x2-1-3-global-attributes/prose-15 head
+  additional attributes, as described in 2.1.7 Attributes Reserved as Valid
+x2-1-7-attributes-reserved-as-valid/prose-1 reader
+  This specification does not define any observable behavior that is
+x2-2-1-html-and-svg/prose-1 reader
+  MathML can be mixed with HTML and SVG as described in the relevant
+dfn-htmlorforeignelement reader
+  The `GlobalEventHandlers` and `HTMLOrForeignElement` interfaces are
+x3-1-1-box-model/prose-1 head
+  The default `display` property is described in A. User Agent Stylesheet:
+x3-1-1-box-model/prose-6 head
+  In order to specify math layout in different writing modes, this
+x3-1-1-box-model/prose-7 head
+  abstract dimensions: block dimension, inline dimension, block axis,
+x3-1-1-box-model/prose-8 head
+  flow-relative directions: inline-start, inline-end, block-start.
+x3-1-1-box-model/prose-9 head
+  line-relative directions: line-left, line-over, line-under.
+x3-1-1-box-model/prose-13 head
+  Given a MathML box, the following offsets are defined:
+x3-1-2-layout-algorithms/prose-2 head
+  Box layout:
+x3-1-2-layout-algorithms/prose-3 head
+  Layout of in-flow child boxes.
+x3-1-2-layout-algorithms/prose-4 head
+  Calculation of inline size, ink line-ascent, ink line-descent,
+x3-1-2-layout-algorithms/prose-5 head
+  Calculation of offsets of child boxes within the math content box as well
+x3-1-2-layout-algorithms/prose-6 head
+  Layout and positioning of absolutely-positioned and fixed-positioned
+x3-1-2-layout-algorithms/requirement-1 head
+  The following extra steps must be performed:
+x3-2-token-elements/prose-1 reader
+  Token elements in presentation markup are broadly intended to represent
+dfn-mtext reader
+  The mtext element is used to represent arbitrary text that should be
+x3-2-1-text-mtext/prose-1 head
+  The `<mtext>` element accepts the attributes described in 2.1.3 Global
+dfn-mi reader
+  The mi element represents a symbolic name or arbitrary text that should
+x3-2-2-identifier-mi/prose-1 head
+  The `<mi>` element accepts the attributes described in 2.1.3 Global
+x3-2-2-identifier-mi/prose-2 head
+  `mathvariant`
+dfn-mn reader
+  The mn element represents a *"numeric literal"* or other data that should
+dfn-mo reader
+  The mo element represents an operator or anything that should be rendered
+x3-2-4-operator-fence-separator-or-accent-mo/requirement-1 reader
+  As a consequence, in MathML the list of things that should *"render as an
+x3-2-4-operator-fence-separator-or-accent-mo/prose-1 head
+  The `<mo>` element accepts the attributes described in 2.1.3 Global
+x3-2-4-operator-fence-separator-or-accent-mo/prose-2 head
+  `form`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-3 head
+  `fence`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-4 head
+  `separator`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-5 head
+  `lspace`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-6 head
+  `rspace`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-7 head
+  `stretchy`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-8 head
+  `symmetric`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-9 head
+  `maxsize`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-10 head
+  `minsize`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-11 head
+  `largeop`
+x3-2-4-operator-fence-separator-or-accent-mo/prose-12 head
+  `movablelimits`
+x3-2-5-space-mspace/prose-1 head
+  The `<mspace>` element accepts the attributes described in 2.1.3 Global
+x3-2-5-space-mspace/prose-2 head
+  `width`
+x3-2-5-space-mspace/prose-3 head
+  `height`
+x3-2-5-space-mspace/prose-4 head
+  `depth`
+x3-2-5-1-definition-of-space-like-elements/prose-1 reader
+  A number of MathML presentation elements are *"space-like"* in the sense
+x3-3-general-layout-schemata/prose-1 reader
+  Besides tokens there are several families of MathML presentation
+x3-3-2-fractions-mfrac/prose-2 head
+  The `<mfrac>` element accepts the attributes described in 2.1.3 Global
+x3-3-2-fractions-mfrac/prose-3 head
+  `linethickness`
+x3-3-2-1-fraction-with-nonzero-line-thickness/prose-5 head
+  `NumeratorShift` is the maximum between:
+x3-3-2-1-fraction-with-nonzero-line-thickness/prose-8 head
+  `DenominatorShift` is the maximum between:
+x3-3-2-1-fraction-with-nonzero-line-thickness/prose-11 head
+  The line-ascent of the math content is the maximum between:
+x3-3-2-1-fraction-with-nonzero-line-thickness/prose-15 head
+  The line-descent of the math content is the maximum between:
+x3-3-2-2-fraction-with-zero-line-thickness/prose-7 head
+  The line-ascent of the math content is the maximum between:
+x3-3-2-2-fraction-with-zero-line-thickness/prose-10 head
+  The line-descent of the math content is the maximum between:
+x3-3-3-radicals-msqrt-mroot/prose-1 head
+  The `<msqrt>` and `<mroot>` elements accept the attributes described in
+x3-3-3-2-square-root/prose-5 head
+  The line-ascent of the math content is the maximum between:
+x3-3-3-2-square-root/prose-8 head
+  The line-descent of the math content is the maximum between:
+x3-3-3-2-square-root/prose-13 head
+  Finally, the painting of the surd is performed:
+x3-3-3-3-root-with-index/prose-5 head
+  The line-ascent of the math content is the maximum between:
+x3-3-3-3-root-with-index/prose-8 head
+  The line-descent of the math content is the maximum between:
+x3-3-6-adjust-space-around-content-mpadded/prose-1 head
+  The `<mpadded>` element accepts the attributes described in 2.1.3 Global
+x3-3-6-adjust-space-around-content-mpadded/prose-2 head
+  `width`
+x3-3-6-adjust-space-around-content-mpadded/prose-3 head
+  `height`
+x3-3-6-adjust-space-around-content-mpadded/prose-4 head
+  `depth`
+x3-3-6-adjust-space-around-content-mpadded/prose-5 head
+  `lspace`
+x3-3-6-adjust-space-around-content-mpadded/prose-6 head
+  `voffset`
+x3-3-6-1-inner-box-and-requested-parameters/prose-1 head
+  The requested `<mpadded>` parameters are determined as follows:
+x3-4-script-and-limit-schemata/prose-1 reader
+  The elements described in this section position one or more scripts
+x3-4-script-and-limit-schemata/prose-2 reader
+  In addition to sub-/superscript elements, MathML has overscript and
+x3-4-1-2-base-with-subscript/prose-6 head
+  `SubShift` is the maximum between:
+x3-4-1-2-base-with-subscript/prose-10 head
+  The line-ascent of the math content is the maximum between:
+x3-4-1-2-base-with-subscript/prose-13 head
+  The line-descent of the math content is the maximum between:
+x3-4-1-3-base-with-superscript/prose-6 head
+  `SuperShift` is the maximum between:
+x3-4-1-3-base-with-superscript/prose-10 head
+  The line-ascent of the math content is the maximum between:
+x3-4-1-3-base-with-superscript/prose-13 head
+  The line-descent of the math content is the maximum between:
+x3-4-2-underscripts-and-overscripts-munder-mover-munderover/prose-1 head
+  The `<munderover>` element accepts the attribute described in 2.1.3
+x3-4-2-underscripts-and-overscripts-munder-mover-munderover/prose-2 head
+  `accent`
+x3-4-2-underscripts-and-overscripts-munder-mover-munderover/prose-3 head
+  `accentunder`
+x3-4-2-3-base-with-underscript/prose-5 head
+  The inline size of the math content is calculated by determining the
+x3-4-2-3-base-with-underscript/prose-6 head
+  The maximum of:
+x3-4-2-3-base-with-underscript/prose-9 head
+  The minimum of:
+x3-4-2-3-base-with-underscript/prose-13 head
+  The line-ascent of the math content is the maximum between:
+x3-4-2-3-base-with-underscript/prose-16 head
+  The line-descent of the math content is the maximum between:
+x3-4-2-4-base-with-overscript/prose-7 head
+  The maximum of:
+x3-4-2-4-base-with-overscript/prose-10 head
+  The minimum of:
+x3-4-2-4-base-with-overscript/prose-14 head
+  The line-ascent of the math content is the maximum between:
+x3-4-2-4-base-with-overscript/prose-17 head
+  The line-descent of the math content is the maximum between:
+x3-4-3-prescripts-and-tensor-indices-mmultiscripts/prose-3 head
+  A valid `<mmultiscripts>` element contains the following in-flow
+x3-5-tabular-math/prose-1 reader
+  Matrices, arrays and other table-like mathematical notation are marked up
+x3-5-1-table-or-matrix-mtable/prose-2 head
+  The `<mtable>` accepts the attributes described in 2.1.3 Global
+x3-5-2-row-in-table-or-matrix-mtr/prose-1 head
+  The `<mtr>` accepts the attributes described in 2.1.3 Global Attributes.
+x3-5-3-entry-in-table-or-matrix-mtd/prose-1 head
+  The `<mtd>` accepts the attributes described in 2.1.3 Global Attributes
+x3-5-3-entry-in-table-or-matrix-mtd/prose-2 head
+  `columnspan`
+x3-5-3-entry-in-table-or-matrix-mtd/prose-3 head
+  `rowspan`
+x3-6-enlivening-expressions/prose-1 head
+  The `<maction>` element accepts the attributes described in 2.1.3 Global
+x3-6-enlivening-expressions/prose-2 head
+  `actiontype`
+x3-6-enlivening-expressions/prose-3 head
+  `selection`
+x3-7-semantics-and-presentation/prose-1 head
+  The `<annotation-xml>` and `<annotation>` element accepts the attributes
+x3-7-semantics-and-presentation/prose-2 head
+  `encoding`
+x4-1-the-display-block-math-and-display-inline-math-value/prose-1 head
+  The `display` property from CSS Display Module Level 3 is extended with a
+x4-3-the-math-style-property/prose-1 head
+  When `math-style` is `compact`, the math layout on descendants tries to
+x4-5-the-math-depth-property/prose-1 reader
+  A new math-depth property is introduced to describe a notion of *"depth"*
+x4-5-the-math-depth-property/prose-2 head
+  The computed value of the math-depth value is determined as follows:
+x5-1-layout-constants-mathconstants/prose-1 head
+  These are global layout constants for the first available font:
+x5-2-glyph-information-mathglyphinfo/prose-1 head
+  These are per-glyph tables for the first available font:
+x5-3-size-variants-for-operators-mathvariants/prose-1 reader
+  This section describes how to handle stretchy glyphs of arbitrary size
+x5-3-1-the-glyphassembly-table/prose-1 head
+  This section is based on [OPEN-TYPE-MATH-IN-HARFBUZZ]. For convenience,
+g-conformance/prose-1 out it says how standards are to be written
+  All of the text of this specification is normative except sections
+g-conformance/prose-2 out it says how standards are to be written
+  Examples in this specification are introduced with the words “for
+g-conformance/prose-3 out it says how standards are to be written
+  Informative notes begin with the word “Note” and are set apart from

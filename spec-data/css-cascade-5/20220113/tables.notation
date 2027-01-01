@@ -1,0 +1,12 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-cascade-5-productions: what the text says of each in its table
+
+  table css-cascade-5-productions ("Id", "Name", "Definition")
+    "typedef-layer-name" => "<layer-name>" => "<ident> [ '.' <ident> ]*"
+
+data css-cascade-5-properties: what the text says of each in its table
+
+  table css-cascade-5-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-all" => "all" => "initial | inherit | unset | revert | revert-layer" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"

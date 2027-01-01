@@ -1,0 +1,34 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x2-conformance/requirement-1 out it says how standards are to be written
+  The key words MAY, MUST, MUST NOT, and SHOULD in this document are to be
+x2-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that user agents and assistive
+x2-conformance/requirement-3 out it says how standards are to be written
+  Non-normative (informative) sections provide information useful to
+x2-1-deprecated/prose-1 reader
+  There are currently no deprecated requirements.
+minimum-role/prose-1 head
+  A minimum role is provided when all of the following conditions are true:
+platform-api-mapping-requirements/prose-1 head
+  IAccessible2:
+platform-api-mapping-requirements/prose-2 head
+  UIA:
+platform-api-mapping-requirements/prose-5 head
+  AXAPI:
+x3-6-html-attribute-state-and-property-mappings/prose-1 reader
+  A '?' in a cell indicates the data has yet to be provided.
+x3-6-html-attribute-state-and-property-mappings/prose-2 reader
+  *"Not mapped"* (Not Applicable) means the attribute does not need to be
+x3-6-html-attribute-state-and-property-mappings/prose-3 reader
+  All elements having an accessible object in IAccessible2 mapping are
+x4-accessible-name-and-description-computation/requirement-1 reader
+  The terms accessible name and accessible description are properties
+x4-accessible-name-and-description-computation/prose-1 reader
+  The text alternative computation is used to generate both the accessible
+x5-privacy-considerations/prose-1 reader
+  In accordance with Web Platform Design Principles, this specification
+x6-security-considerations/prose-1 reader
+  This specification introduces no new security considerations.

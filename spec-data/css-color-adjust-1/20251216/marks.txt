@@ -1,0 +1,60 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  This specification introduces three new features related to controlling
+intro/prose-2 reader
+  Color schemes and the color-scheme property, which controls whether or
+intro/prose-3 reader
+  Forced colors mode and the forced-color-adjust property, which controls
+intro/prose-4 reader
+  The print-color-adjust property, which controls whether the browser is
+intro/prose-5 reader
+  Together with the prefers-color-scheme, prefers-contrast, and
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+preferred-color-scheme reader
+  Operating systems and user agents often give users the ability to choose
+color-scheme reader
+  Operating systems and user agents often give users the ability to choose
+preferred/prose-1 head
+  The most common color scheme preferences are:
+preferred/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  The light and dark color schemes don't represent an exact color palette
+preferred/prose-2 reader
+  To enable pages to adapt to the user's preferred color scheme, user
+preferred/requirement-3 out it says what others may consider
+  User agents may support additional color schemes, however CSS does not
+color-scheme-prop/prose-1 head
+  Values are defined as follows:
+forced-colors-mode reader
+  Forced colors mode is an accessibility feature intended to increase the
+forced/prose-1 reader
+  Operating systems can provide built-in color themes, such as Windows'
+forced-color-adjust-prop/prose-1 head
+  The forced-color-adjust property allows authors to opt particular
+forced-color-adjust-prop/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Authors should only use this value when they are themselves adjusting the
+forced-color-adjust-prop/prose-6 head
+  In order to not break SVG content, UAs are expected to add the following
+perf/prose-1 reader
+  On most monitors, the color choices that authors make have no significant
+perf/prose-2 reader
+  However, some devices have limitations and other qualities that make this
+perf/requirement-1 reader
+  As a result, in some circumstances user agents will alter the styles an
+print-color-adjust/prose-1 reader
+  For example, if the document is being printed, a user agent might ignore
+print-color-adjust/prose-2 reader
+  For example, a mapping website offering printed directions might
+color-adjust/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  The color-adjust shorthand is currently deprecated. Authors should use
+color-adjust-emulation/prose-1 head
+  For the purposes of user agent automation and application testing, this
+forced-colors-mode-emulation-color-palettes head
+  For the purposes of user agent automation and application testing, this
+privacy/prose-1 reader
+  Applying user color preferences via color schemes or forced colors mode
+security/requirement-1 reader
+  It may be possible for an embedded document to use timing attacks to

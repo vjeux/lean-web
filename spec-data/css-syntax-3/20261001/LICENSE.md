@@ -2,7 +2,7 @@
 
 This software or document includes material copied from or derived from [CSS Syntax Module Level 3](https://www.w3.org/TR/2026/CRD-css-syntax-3-20261001/), a W3C Candidate Recommendation Draft of October 1 2026. Copyright © 2026 World Wide Web Consortium.
 
-`phrasebook.txt` has the ids of definitions of this text and what steps of other texts call them; pages and comments of this repository quote sentences of it, each with its section. Nothing in them is changed.
+`phrasebook.txt` has the ids of definitions of this text and what steps of other texts call them. Sentences and wordings of this text are quoted in this repository: in comments, pages and tests, each with its section, and under the marks of its paragraphs (`marks.txt`), each by its first words. Nothing in them is changed but that a name in a quotation can stand for another one.
 
 The material is under the notice and license below, and not under the MIT license of the rest of the repository.
 

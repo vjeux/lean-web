@@ -1,0 +1,12 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 out it says how standards are to be written
+  As well as sections marked as non-normative, all authoring guidelines,
+x2-conformance/requirement-1 out it says how standards are to be written
+  The key word MUST in this document is to be interpreted as described in
+x2-conformance/requirement-2 out it says how standards are to be written
+  Normative sections provide requirements that user agents and assistive
+x2-conformance/requirement-3 out it says how standards are to be written
+  Non-normative (informative) sections provide information useful to
+x2-1-deprecated/prose-1 reader
+  There are currently no deprecated requirements.

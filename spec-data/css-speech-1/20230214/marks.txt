@@ -1,0 +1,6 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+speaking-props-speak/prose-1 reader
+  The speak property determines whether or not to render text aurally.
+speaking-props-speak-as/prose-1 reader
+  The speak-as property determines in what manner text gets rendered

@@ -1,0 +1,6 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+stroke-linecap/prose-6 reader
+  See the definition of the cap shape below for a more precise description
+stroke-miterlimit/prose-3 head
+  Values have the following meanings:

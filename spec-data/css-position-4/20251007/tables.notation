@@ -1,0 +1,7 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-position-4-properties: what the text says of each in its table
+
+  table css-position-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-overlay" => "overlay" => "none | auto" => "none" => "all elements" => "no" => "n/a" => "as specified" => "per grammar" => "see prose"

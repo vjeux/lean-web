@@ -1,0 +1,13 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-break-4-properties: what the text says of each in its table
+
+  table css-break-4-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-break-before" => "break-before" => "auto | avoid | always | all | avoid-page | page | left | right | recto | verso | avoid-column | column | avoid-region | region" => "auto" => "block-level boxes, grid items, flex items, table row groups, table rows (but see prose)" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-break-after" => "break-after" => "auto | avoid | always | all | avoid-page | page | left | right | recto | verso | avoid-column | column | avoid-region | region" => "auto" => "block-level boxes, grid items, flex items, table row groups, table rows (but see prose)" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-break-inside" => "break-inside" => "auto | avoid | avoid-page | avoid-column | avoid-region" => "auto" => "all elements except inline-level boxes, internal ruby boxes, table column boxes, table column group boxes, absolutely-positioned boxes" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-orphans" => "orphans" => "<integer>" => "2" => "block containers that establish an inline formatting context" => "yes" => "n/a" => "specified integer" => "per grammar" => "by computed value type"
+    "propdef-widows" => "widows" => "<integer>" => "2" => "block containers that establish an inline formatting context" => "yes" => "n/a" => "specified integer" => "per grammar" => "by computed value type"
+    "propdef-margin-break" => "margin-break" => "auto | keep | discard" => "auto" => "all elements" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-box-decoration-break" => "box-decoration-break" => "slice | clone" => "slice" => "all elements" => "no" => "n/a" => "specified keyword" => "per grammar" => "discrete"

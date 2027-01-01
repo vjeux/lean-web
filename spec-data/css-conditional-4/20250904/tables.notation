@@ -1,0 +1,8 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-conditional-4-productions: what the text says of each in its table
+
+  table css-conditional-4-productions ("Id", "Name", "Definition")
+    "typedef-supports-feature" => "<supports-feature>" => "<supports-selector-fn> | <supports-decl>"
+    "typedef-supports-selector-fn" => "<supports-selector-fn>" => "selector( <complex-selector> )"

@@ -1,0 +1,54 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  Efficiently rendering a website relies on the user agent being able to
+intro/requirement-1 reader
+  There are various heuristics that can be used to guess when a given
+intro/prose-2 reader
+  To alleviate these problems and allow strong, predictable isolation of a
+intro/prose-3 reader
+  To allow even further optimization of off-screen contents, this spec also
+interaction/prose-1 reader
+  This document defines new features not present in earlier specifications.
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+contain-property/prose-1 reader
+  User agents are expected to support this property on all media, including
+contain-property/prose-2 reader
+  The contain property allows an author to indicate that an element and its
+containment reader
+  There are several varieties of containment that an element can be subject
+containment-types/prose-1 out it says how standards are to be written
+  Specification authors introducing new properties or mechanisms need to
+containment-size/prose-1 head
+  However, giving an element size containment has no effect if any of the
+containment-layout/prose-1 head
+  However, giving an element layout containment has no effect if any of the
+style-containment head
+  Giving an element style containment has the following effects:
+paint-containment head
+  Giving an element paint containment makes its principal box a paint
+paint-containment-box head
+  Giving an element paint containment makes its principal box a paint
+containment-paint/prose-4 head
+  However, giving an element paint containment has no effect if any of the
+content-visibility/prose-1 head
+  The content-visibility property controls whether or not an element
+content-visibility/requirement-3 out how long something takes is not part of what a program does
+  The user agent should additionally avoid as much layout/rendering work as
+content-visibility-auto-state-changed/prose-2 head
+  Description of ContentVisibilityAutoStateChangedEvent attributes:
+content-visibility-auto-state-changed/prose-4 head
+  Description of ContentVisibilityAutoStateChangedEventInit members:
+content-visibility-auto-state-changed/prose-5 reader
+  See the description of the `skipped` attribute.
+content-visibility-auto-state-changed/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Note that elements in content-visibility: auto subtrees remain
+privacy/prose-1 reader
+  There are no known privacy impacts of the features in this specification.
+security/prose-1 reader
+  There are no known security impacts of the features in this
+security/prose-2 reader
+  Like any other CSS specification, it affects the rendering of the

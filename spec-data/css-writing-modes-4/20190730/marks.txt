@@ -1,0 +1,124 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+text-flow/prose-1 reader
+  CSS Writing Modes Level 4 defines CSS features to support for various
+writing-mode head
+  A writing mode in CSS is determined by the writing-mode, direction, and
+text-flow/prose-5 reader
+  Writing systems typically have one or two native writing modes. Some
+text-flow/prose-6 reader
+  Latin-based systems are typically written using a left-to-right inline
+text-flow/prose-7 reader
+  Arabic-based systems are typically written using a right-to-left inline
+text-flow/prose-8 reader
+  Mongolian-based systems are typically written using a top-to-bottom
+text-flow/prose-9 reader
+  Han-based systems are commonly written using a left-to-right inline
+text-flow/prose-10 reader
+  The text-orientation component of the writing mode controls the glyph
+placement/prose-1 reader
+  This module replaces and extends the unicode-bidi and direction features
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from.
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+values/prose-2 reader
+  Other important terminology and concepts used in this specification are
+bidirectionality reader
+  While the characters in most scripts are written from left to right,
+text-direction/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Two CSS properties, direction and unicode-bidi, provide explicit
+text-direction/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  If a document language provides markup features to control bidi, authors
+direction/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Because HTML UAs can turn off CSS styling, we recommend HTML authors to
+direction/prose-2 head
+  Values for this property have the following meanings:
+unicode-bidi/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Because HTML UAs can turn off CSS styling, we recommend HTML authors to
+unicode-bidi/prose-2 reader
+  The following informative table summarizes the box-internal and
+unicode-bidi/prose-3 head
+  Values for this property have the following (normative) meanings:
+bidi-example/requirement-1 reader
+  The following example shows an XML document with bidirectional text. It
+vertical-modes/prose-1 reader
+  In addition to extensions to CSS2.1's support for bidirectional text,
+block-flow/prose-8 head
+  If a box has a different writing-mode value than its parent box (i.e.
+svg-writing-mode-css/requirement-1 head
+  UAs that wish to support these values in the context of CSS must compute
+baseline-alignment/prose-1 reader
+  Aligning glyphs from different fonts within the same inline box. The
+intro-text-layout/prose-1 reader
+  Each writing system has one or more native orientations. Modern scripts
+intro-text-layout/prose-2 reader
+  Scripts that have horizontal, but not vertical, native orientation.
+intro-text-layout/prose-3 reader
+  Scripts that have vertical, but not horizontal, native orientation.
+intro-text-layout/prose-4 reader
+  Scripts that have both vertical and horizontal native orientation.
+intro-text-layout/prose-6 reader
+  Rotate the glyph from horizontal to vertical
+intro-text-layout/prose-8 reader
+  Translate the glyph from horizontal to vertical
+intro-text-layout/prose-9 reader
+  Scripts with a native vertical orientation have an intrinsic
+intro-text-layout/prose-10 reader
+  Scripts without a native vertical orientation can be either rotated (set
+text-orientation/prose-2 head
+  Values have the following meanings:
+vertical-font-features/prose-1 head
+  When typesetting text in vertical-rl and vertical-lr modes, text is
+abstract-box/prose-1 reader
+  This section defines abstract directional and dimensional terms and their
+abstract-box/prose-2 head
+  There are three sets of directional terms in CSS:
+abstract-dimensions head
+  The abstract dimensions are defined below:
+logical-to-physical/prose-1 reader
+  The following table summarizes the abstract-to-physical mappings (based
+vertical-layout/prose-1 head
+  CSS box layout in vertical writing modes is analogous to layout in the
+vertical-layout/prose-8 reader
+  The details of these mappings are provided below.
+dimension-mapping/prose-1 head
+  Certain properties behave logically as follows:
+orthogonal-flows/prose-1 head
+  When a box has a different writing-mode from its containing block two
+orthogonal-auto/prose-6 reader
+  See for further details on CSS sizing terminology and concepts.
+logical-direction-layout/prose-2 reader
+  For example, the margin that is dropped when a box's inline dimension is
+physical-only/prose-1 head
+  The following values are purely physical in their definitions and do not
+priv-sec/prose-1 reader
+  This specification introduces no new privacy leaks, or security
+conform-classes/prose-1 head
+  Conformance to this specification is defined for three conformance
+conform-classes/prose-2 head
+  style sheet
+conform-classes/prose-3 head
+  A CSS style sheet.
+conform-classes/prose-4 head
+  renderer
+conform-classes/prose-5 head
+  A UA that interprets the semantics of a style sheet and renders documents
+conform-classes/prose-6 head
+  authoring tool
+conform-classes/prose-7 head
+  A UA that writes a style sheet.
+conform-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
+  A style sheet is conformant to this specification if all of its
+conform-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
+  An authoring tool is conformant to this specification if it writes style
+conform-responsible/prose-1 head
+  The following sections define several conformance requirements for
+conform-future-proofing/prose-1 out it says how standards are to be written
+  To avoid clashes with future stable CSS features, the CSSWG recommends
+conform-testing/requirement-1 out it says how standards are to be written
+  Once a specification reaches the Candidate Recommendation stage,
+conform-testing/prose-1 out it says how standards are to be written
+  To establish and maintain the interoperability of CSS across
+conform-testing/requirement-2 out it says how standards are to be written
+  Further information on submitting testcases and implementation reports

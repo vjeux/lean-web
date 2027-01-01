@@ -1,0 +1,52 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+gaps/prose-1 reader
+  While margin and padding can be used to specify visual spacing around
+gaps/prose-2 reader
+  The gap property, and its row-gap and column-gap sub-properties, provide
+gaps/requirement-1 reader
+  Gutters effect a minimum spacing between items: additional spacing may be
+column-row-gap/prose-1 head
+  Values have the following meanings:
+gap-percent/requirement-1 reader
+  In general, gaps introduced by the gap properties are intended to act
+gap-decoration reader
+  Gaps may contain a gap decoration, which is a visible separator (such as
+gap-decorations/prose-3 reader
+  Properties in this specification whose names begin with *"column"* apply
+segment-endpoint head
+  A segment endpoint is a point on a gap's centerline where a gap
+segment-endpoints/prose-1 reader
+  The following examples illustrate the locations of segment endpoints,
+segments-definitions/prose-1 reader
+  In this section, we represent a gap decoration segment _s_ as `_s_ =
+break/prose-1 head
+  These properties set the behavior for breaking decorations within a given
+break/prose-12 reader
+  The following examples illustrate various settings for the *-rule-break
+insets-start-end/prose-1 reader
+  These shorthands allow authors to achieve uniform asymmetric decorations.
+insets-cap-junction/prose-1 reader
+  These shorthands allow authors to achieve different treatments at cap
+insets-universal/prose-1 reader
+  These shorthands allow authors to achieve uniform treatments throughout a
+insets-universal/prose-2 head
+  These shorthands set the corresponding cap and junction start and end
+visibility/prose-1 reader
+  These properties control whether a gap decoration segment is painted in
+overlap/prose-1 reader
+  This property sets the paint order for overlapping gap decorations.
+color-style-width/prose-1 reader
+  Property definitions in this section supersede the definitions of
+column-row-rule-color/prose-1 reader
+  These properties set the color of gap decorations.
+lists-repeat/prose-1 reader
+  Each of the properties in this section accepts a comma-separated list of
+lists-repeat/prose-2 head
+  The generic form of the repeat() syntax is, approximately,
+interpolation-behavior/prose-1 head
+  When interpolating repeat() values, or lists of values for rule-color or
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

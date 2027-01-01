@@ -1,0 +1,41 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-grid-2-productions: what the text says of each in its table
+
+  table css-grid-2-productions ("Id", "Name", "Definition")
+    "typedef-track-list" => "<track-list>" => "[ <line-names>? [ <track-size> | <track-repeat> ] ]+ <line-names>?"
+    "typedef-auto-track-list" => "<auto-track-list>" => "[ <line-names>? [ <fixed-size> | <fixed-repeat> ] ]* <line-names>? <auto-repeat> [ <line-names>? [ <fixed-size> | <fixed-repeat> ] ]* <line-names>?"
+    "typedef-explicit-track-list" => "<explicit-track-list>" => "[ <line-names>? <track-size> ]+ <line-names>?"
+    "typedef-line-name-list" => "<line-name-list>" => "[ <line-names> | <name-repeat> ]+"
+    "typedef-track-size" => "<track-size>" => "<track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) | fit-content( <length-percentage [0,∞]> )"
+    "typedef-fixed-size" => "<fixed-size>" => "<fixed-breadth> | minmax( <fixed-breadth> , <track-breadth> ) | minmax( <inflexible-breadth> , <fixed-breadth> )"
+    "typedef-track-breadth" => "<track-breadth>" => "<length-percentage [0,∞]> | <flex [0,∞]> | min-content | max-content | auto"
+    "typedef-inflexible-breadth" => "<inflexible-breadth>" => "<length-percentage [0,∞]> | min-content | max-content | auto"
+    "typedef-fixed-breadth" => "<fixed-breadth>" => "<length-percentage [0,∞]>"
+    "typedef-line-names" => "<line-names>" => "'[' <custom-ident>* ']'"
+    "typedef-track-repeat" => "<track-repeat>" => "repeat( [ <integer [1,∞]> ] , [ <line-names>? <track-size> ]+ <line-names>? )"
+    "typedef-auto-repeat" => "<auto-repeat>" => "repeat( [ auto-fill | auto-fit ] , [ <line-names>? <fixed-size> ]+ <line-names>? )"
+    "typedef-fixed-repeat" => "<fixed-repeat>" => "repeat( [ <integer [1,∞]> ] , [ <line-names>? <fixed-size> ]+ <line-names>? )"
+    "typedef-name-repeat" => "<name-repeat>" => "repeat( [ <integer [1,∞]> | auto-fill ], <line-names>+)"
+    "typedef-grid-row-start-grid-line" => "<grid-line>" => "auto | <custom-ident> | [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ] | [ span && [ <integer [1,∞]> || <custom-ident> ] ]"
+
+data css-grid-2-properties: what the text says of each in its table
+
+  table css-grid-2-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "" => "display" => ~empty~ => "grid | inline-grid" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-grid-template-columns" => "grid-template-columns" => "none | <track-list> | <auto-track-list> | subgrid <line-name-list>?" => ~empty~ => "none" => "grid containers" => "no" => "refer to corresponding dimension of the content area" => "the keyword none or a computed track list" => "per grammar" => "if the list lengths match, by computed value type per item in the computed track list (see § 7.2.5 Computed Value of a Track Listing and § 7.2.3.3 Interpolation/Combination of repeat()); discrete otherwise"
+    "propdef-grid-template-rows" => "grid-template-rows" => "none | <track-list> | <auto-track-list> | subgrid <line-name-list>?" => ~empty~ => "none" => "grid containers" => "no" => "refer to corresponding dimension of the content area" => "the keyword none or a computed track list" => "per grammar" => "if the list lengths match, by computed value type per item in the computed track list (see § 7.2.5 Computed Value of a Track Listing and § 7.2.3.3 Interpolation/Combination of repeat()); discrete otherwise"
+    "propdef-grid-template-areas" => "grid-template-areas" => "none | <string>+" => ~empty~ => "none" => "grid containers" => "no" => "n/a" => "the keyword none or a list of string values" => "per grammar" => "discrete"
+    "propdef-grid-template" => "grid-template" => "none | [ <'grid-template-rows'> / <'grid-template-columns'> ] | [ <line-names>? <string> <track-size>? <line-names>? ]+ [ / <explicit-track-list> ]?" => ~empty~ => "none" => "grid containers" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-grid-auto-columns" => "grid-auto-columns" => "<track-size>+" => ~empty~ => "auto" => "grid containers" => "no" => "see Track Sizing" => "see Track Sizing" => "per grammar" => "if the list lengths match, by computed value type per item; discrete otherwise"
+    "propdef-grid-auto-rows" => "grid-auto-rows" => "<track-size>+" => ~empty~ => "auto" => "grid containers" => "no" => "see Track Sizing" => "see Track Sizing" => "per grammar" => "if the list lengths match, by computed value type per item; discrete otherwise"
+    "propdef-grid-auto-flow" => "grid-auto-flow" => "[ row | column ] || dense" => ~empty~ => "row" => "grid containers" => "no" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+    "propdef-grid" => "grid" => "<'grid-template'> | <'grid-template-rows'> / [ auto-flow && dense? ] <'grid-auto-columns'>? | [ auto-flow && dense? ] <'grid-auto-rows'>? / <'grid-template-columns'>" => ~empty~ => "none" => "grid containers" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-grid-row-start" => "grid-row-start" => "<grid-line>" => ~empty~ => "auto" => "grid items and absolutely-positioned boxes whose containing block is a grid container" => "no" => "n/a" => "specified keyword, identifier, and/or integer" => "per grammar" => "discrete"
+    "propdef-grid-column-start" => "grid-column-start" => "<grid-line>" => ~empty~ => "auto" => "grid items and absolutely-positioned boxes whose containing block is a grid container" => "no" => "n/a" => "specified keyword, identifier, and/or integer" => "per grammar" => "discrete"
+    "propdef-grid-row-end" => "grid-row-end" => "<grid-line>" => ~empty~ => "auto" => "grid items and absolutely-positioned boxes whose containing block is a grid container" => "no" => "n/a" => "specified keyword, identifier, and/or integer" => "per grammar" => "discrete"
+    "propdef-grid-column-end" => "grid-column-end" => "<grid-line>" => ~empty~ => "auto" => "grid items and absolutely-positioned boxes whose containing block is a grid container" => "no" => "n/a" => "specified keyword, identifier, and/or integer" => "per grammar" => "discrete"
+    "propdef-grid-row" => "grid-row" => "<grid-line> [ / <grid-line> ]?" => ~empty~ => "auto" => "grid items and absolutely-positioned boxes whose containing block is a grid container" => "no" => "N/A" => "see individual properties" => "per grammar" => "discrete"
+    "propdef-grid-column" => "grid-column" => "<grid-line> [ / <grid-line> ]?" => ~empty~ => "auto" => "grid items and absolutely-positioned boxes whose containing block is a grid container" => "no" => "N/A" => "see individual properties" => "per grammar" => "discrete"
+    "propdef-grid-area" => "grid-area" => "<grid-line> [ / <grid-line> ]{0,3}" => ~empty~ => "auto" => "grid items and absolutely-positioned boxes whose containing block is a grid container" => "no" => "N/A" => "see individual properties" => "per grammar" => "discrete"

@@ -1,0 +1,38 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+intro/prose-1 reader
+  Authors sometimes want user agents to render content that does not come
+intro/requirement-1 reader
+  Similarly, authors may want the user agent to insert the word *"Figure"*
+intro/requirement-2 reader
+  Another common effect is replacing elements with images or other
+values/requirement-1 head
+  This specification follows the CSS property definition conventions from
+values/prose-1 head
+  In addition to the property-specific values listed in their definitions,
+content-property/prose-1 reader
+  User agents are expected to support this property on all media, including
+content-property/prose-2 reader
+  The content property dictates what is rendered inside an element or
+content-property/prose-3 reader
+  For elements, it has only one purpose: specifying that the element
+content-property/prose-4 reader
+  For pseudo-elements and margin boxes, it is more powerful. It controls
+alt/prose-1 reader
+  This allows, for example, purely decorative text to be elided in speech
+content-values/prose-1 reader
+  The <content-list> value is used in content to fill an element with one
+content-values/prose-2 head
+  The syntax of <content-list> is defined as:
+quotes/prose-1 reader
+  The quotes property, which defines the quotation mark system of an
+quotes-property/prose-1 reader
+  User agents are expected to support this property on all media, including
+quotation-mark-system reader
+  This property specifies the quotation mark system for the element,
+counters/prose-1 reader
+  See CSS Lists 3 § 4 Automatic Numbering With Counters.
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/prose-1 reader
+  No new security considerations have been reported on this specification.

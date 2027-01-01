@@ -1,0 +1,50 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-values-5-productions: what the text says of each in its table
+
+  table css-values-5-productions ("Id", "Name", "Definition")
+    "typedef-syntax" => "<syntax>" => "'*' | <syntax-component> [ <syntax-combinator> <syntax-component> ]* | <syntax-string>"
+    "typedef-syntax-component" => "<syntax-component>" => "<syntax-single-component> <syntax-multiplier>? | '<' transform-list '>'"
+    "typedef-syntax-single-component" => "<syntax-single-component>" => "'<' <syntax-type-name> '>' | <ident>"
+    "typedef-syntax-type-name" => "<syntax-type-name>" => "angle | color | custom-ident | image | integer | length | length-percentage | number | percentage | resolution | string | time | url | transform-function"
+    "typedef-syntax-combinator" => "<syntax-combinator>" => "'|'"
+    "typedef-syntax-multiplier" => "<syntax-multiplier>" => "[ '#' | '+' ]"
+    "typedef-syntax-string" => "<syntax-string>" => "<string>"
+    "" => "<request-url-modifier>" => "<crossorigin-modifier> | <integrity-modifier> | <referrerpolicy-modifier>"
+    "" => "<crossorigin-modifier>" => "crossorigin(anonymous | use-credentials)"
+    "" => "<integrity-modifier>" => "integrity(<string>)"
+    "" => "<referrerpolicy-modifier>" => "referrerpolicy(no-referrer | no-referrer-when-downgrade | same-origin | origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url)"
+    "" => "<position>" => "<position-one> | <position-two> | <position-four>"
+    "typedef-position-one" => "<position-one>" => "[ left | center | right | top | bottom | x-start | x-end | y-start | y-end | block-start | block-end | inline-start | inline-end | <length-percentage> ]"
+    "typedef-position-two" => "<position-two>" => "[ [ left | center | right | x-start | x-end ] && [ top | center | bottom | y-start | y-end ] | [ left | center | right | x-start | x-end | <length-percentage> ] [ top | center | bottom | y-start | y-end | <length-percentage> ] | [ block-start | center | block-end ] && [ inline-start | center | inline-end ] | [ start | center | end ]{2} ]"
+    "typedef-position-four" => "<position-four>" => "[ [ [ left | right | x-start | x-end ] <length-percentage> ] && [ [ top | bottom | y-start | y-end ] <length-percentage> ] | [ [ block-start | block-end ] <length-percentage> ] && [ [ inline-start | inline-end ] <length-percentage> ] | [ [ start | end ] <length-percentage> ]{2} ]"
+    "" => "progress-function()" => "progress-function( progress value from start value to end value )"
+    "typedef-progress-fn" => "<progress()>" => "progress(<calc-sum>, <calc-sum>, <calc-sum>)"
+    "typedef-media-progress" => "<media-progress()>" => "media-progress(<mf-name>, <calc-sum>, <calc-sum>)"
+    "typedef-container-progress" => "<container-progress()>" => "container-progress(<mf-name> [ of <container-name> ]?, <calc-sum>, <calc-sum>)"
+    "" => "mix-function()" => "mix-function( <progress>, [=mix start value|start-value=], [=mix end value|end-value=] )"
+    "" => "<progress>" => "[ <percentage> | <number> | <'animation-timeline'> ] && [ by <easing-function> ]?"
+    "typedef-calc-mix" => "<calc-mix()>" => "calc-mix( <progress>, <calc-sum>, <calc-sum> )"
+    "" => "<color-mix()>" => "color-mix( [ <progress> && <color-interpolation-method>? ] , <color>, <color> ) | color-mix( <color-interpolation-method>, [<color> && <percentage [0,100]>?]#{2} )"
+    "" => "<cross-fade()>" => "cross-fade( <progress>, [ <image> | <color> ], [ <image> | <color> ] ) | cross-fade( <cf-image># )"
+    "typedef-transform-mix" => "<transform-mix()>" => "transform-mix( <progress>, <transform-list>, <transform-list> )"
+    "typedef-mix" => "<mix()>" => "mix( <progress> , <whole-value> , <whole-value> ) | mix( <progress> && of <keyframes-name> )"
+    "typedef-first-valid" => "<first-valid()>" => "first-valid( <declaration-value># )"
+    "typedef-if" => "<if()>" => "if( [ <if-condition> : <declaration-value>? ; ]* <if-condition> : <declaration-value>? ;? )"
+    "typedef-if-condition" => "<if-condition>" => "<boolean-expr[ <if-test> ]> | else"
+    "typedef-if-test" => "<if-test>" => "supports( [ <supports-condition> | <ident> : <declaration-value> ] ) | media( <media-query> ) | style( <style-query> )"
+    "typedef-toggle" => "<toggle()>" => "toggle( <whole-value># )"
+    "typedef-inherit" => "<inherit()>" => "inherit( <custom-property-name>, <declaration-value>? )"
+    "" => "attr()" => "attr( <attr-name> <syntax>? , <declaration-value>?)"
+    "typedef-attr-name" => "<attr-name>" => "[ <ident-token> '|' ]? <ident-token>"
+    "" => "<random()>" => "random( <random-caching-options>? , <calc-sum>, <calc-sum>, [by <calc-sum>]? )"
+    "typedef-random-caching-options" => "<random-caching-options>" => "<dashed-ident> || per-element"
+    "" => "<random-item()>" => "random-item( <random-caching-options> , [ <declaration-value>? ]# )"
+    "funcdef-calc-size" => "<calc-size()>" => "calc-size( <calc-size-basis>, <calc-sum> )"
+    "typedef-calc-size-basis" => "<calc-size-basis>" => "[ <intrinsic-size-keyword> | <calc-size()> | any | <calc-sum> ]"
+
+data css-values-5-properties: what the text says of each in its table
+
+  table css-values-5-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-interpolate-size" => "interpolate-size" => "numeric-only | allow-keywords" => "numeric-only" => "all elements" => "yes" => "n/a" => "as specified" => "per grammar" => "not animatable"

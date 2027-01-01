@@ -1,0 +1,46 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-anchor-position-1-productions: what the text says of each in its table
+
+  table css-anchor-position-1-productions ("Id", "Name", "Definition")
+    "typedef-anchor-name" => "<anchor-name>" => "<dashed-ident>"
+    "typedef-position-area" => "<position-area>" => "[ [ left | center | right | span-left | span-right | x-start | x-end | span-x-start | span-x-end | self-x-start | self-x-end | span-self-x-start | span-self-x-end | span-all ] || [ top | center | bottom | span-top | span-bottom | y-start | y-end | span-y-start | span-y-end | self-y-start | self-y-end | span-self-y-start | span-self-y-end | span-all ] | [ block-start | center | block-end | span-block-start | span-block-end | span-all ] || [ inline-start | center | inline-end | span-inline-start | span-inline-end | span-all ] | [ self-block-start | center | self-block-end | span-self-block-start | span-self-block-end | span-all ] || [ self-inline-start | center | self-inline-end | span-self-inline-start | span-self-inline-end | span-all ] | [ start | center | end | span-start | span-end | span-all ]{1,2} | [ self-start | center | self-end | span-self-start | span-self-end | span-all ]{1,2} ]"
+    "" => "<anchor()>" => "anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )"
+    "typedef-anchor-side" => "<anchor-side>" => "inside | outside | top | left | right | bottom | start | end | self-start | self-end | <percentage> | center"
+    "" => "anchor-size()" => "anchor-size( [ <anchor-name> || <anchor-size> ]? , <length-percentage>? )"
+    "typedef-anchor-size" => "<anchor-size>" => "width | height | block | inline | self-block | self-inline"
+    "typedef-position-try-fallbacks-try-tactic" => "<try-tactic>" => "flip-block || flip-inline || flip-start || flip-x || flip-y"
+    "typedef-try-size" => "<try-size>" => "most-width | most-height | most-block-size | most-inline-size"
+
+data css-anchor-position-1-properties: what the text says of each in its table
+
+  table css-anchor-position-1-properties ("Id", "Name", "Value", "New values", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-anchor-name" => "anchor-name" => "none | <anchor-name>#" => ~empty~ => "none" => "all elements that generate a principal box" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"
+    "propdef-anchor-scope" => "anchor-scope" => "none | all | <anchor-name>#" => ~empty~ => "none" => "all elements" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"
+    "propdef-position-anchor" => "position-anchor" => "normal | none | auto | <anchor-name> | match-parent" => ~empty~ => "normal" => "absolutely positioned boxes" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"
+    "propdef-position-area" => "position-area" => "none | <position-area>" => ~empty~ => "none" => "positioned boxes with a default anchor box" => "no" => "n/a" => "the keyword none or a pair of keywords, see § 3.1.3 Computed Value and Serialization of <position-area>" => "per grammar" => "discrete"
+    "" => "top" => ~empty~ => "<anchor()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "left" => ~empty~ => "<anchor()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "right" => ~empty~ => "<anchor()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "bottom" => ~empty~ => "<anchor()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-justify-self" => "justify-self" => ~empty~ => "anchor-center" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-align-self" => "align-self" => ~empty~ => "anchor-center" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "width" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "height" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "min-width" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "min-height" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "max-width" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "max-height" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "top" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "left" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "right" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "bottom" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "margin-top" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "margin-left" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "margin-right" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "" => "margin-bottom" => ~empty~ => "<anchor-size()>" => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~ => ~empty~
+    "propdef-position-try-fallbacks" => "position-try-fallbacks" => "none | [ [<dashed-ident> || <try-tactic>] | <position-area> ]#" => ~empty~ => "none" => "absolutely positioned boxes" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"
+    "propdef-position-try-order" => "position-try-order" => "normal | <try-size>" => ~empty~ => "normal" => "absolutely positioned boxes" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"
+    "propdef-position-try" => "position-try" => "<'position-try-order'>? <'position-try-fallbacks'>" => ~empty~ => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
+    "propdef-position-visibility" => "position-visibility" => "always | [ anchors-valid || anchors-visible || no-overflow ]" => ~empty~ => "anchors-visible" => "absolutely positioned boxes" => "no" => "n/a" => "as specified" => "per grammar" => "discrete"

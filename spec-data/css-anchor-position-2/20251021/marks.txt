@@ -1,0 +1,16 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+delta/prose-1 reader
+  This is a delta specification, meaning that it currently contains only
+anchored-container-queries/prose-1 reader
+  This section extends container queries from to allow querying certain
+container-rule-anchored/prose-1 head
+  To query an anchored container, a new `anchored()` function is added to
+position-area-query-syntax/prose-1 head
+  Values for querying position-area fallbacks have the same syntax as
+position-area-query-syntax/prose-3 reader
+  See respective definitions for '<position-area>'.
+sec/prose-1 reader
+  No Security issues have been raised against this document.
+priv/prose-1 reader
+  No Privacy issues have been raised against this document.

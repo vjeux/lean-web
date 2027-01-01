@@ -1,0 +1,10 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data css-color-adjust-1-properties: what the text says of each in its table
+
+  table css-color-adjust-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")
+    "propdef-color-scheme" => "color-scheme" => "normal | [ light | dark | <custom-ident> ]+ && only?" => "normal" => "all elements and text" => "yes" => "n/a" => "the keyword normal, or an ordered list of specified color scheme keywords" => "per grammar" => "discrete"
+    "propdef-forced-color-adjust" => "forced-color-adjust" => "auto | none | preserve-parent-color" => "auto" => "all elements and text" => "yes" => "n/a" => "as specified" => "per grammar" => "not animatable"
+    "propdef-print-color-adjust" => "print-color-adjust" => "economy | exact" => "economy" => "all elements" => "yes" => "N/A" => "specified keyword" => "per grammar" => "discrete"
+    "propdef-color-adjust" => "color-adjust" => "<'print-color-adjust'>" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "see individual properties" => "per grammar" => "see individual properties"
