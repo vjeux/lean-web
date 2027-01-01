@@ -2373,12 +2373,9 @@ Figure_84 Pdf.Annotation.quadrilaterals, Pdf.Annotation.drawnMarks
 12.5.6.23/3 e14358e2 reader
 12.5.6.23/5 021703c5 reader
 12.5.6.23/6 2099a664 reader
-12.5.6.23/7 a3acc4c9 Pdf.Annotation.withoutRegions
 12.5.6.23/8 10575b35 Pdf.Annotation.overlay
-12.5.6.23/9 03641ee4 Pdf.Annotation.withoutRegions
 12.5.6.23/10 96589f1f reader
 12.5.6.23/11 4eb1bab5 reader
-12.5.6.23/13 978d9556 Pdf.Annotation.withoutRegions
 12.5.6.23/17 0d735e57 head
 12.5.6.24/1 1cde126c reader
 12.5.6.24/4 37de40cb head

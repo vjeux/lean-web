@@ -146,6 +146,20 @@ def redactions_change_images : Bool :=
 
 #guard redactions_change_images
 
+/-- spec 070 FR16: a file that is written with its redactions applied has nothing of what was there in any byte (12.5.6.23), and can't be an update, which would keep it. -/
+def redactions_are_written : Bool :=
+  let file := file? [] [("Annots", .array [.reference 10 0])] [dict [("Type", name "Annot"), ("Subtype", name "Redact"), ("Rect", integers [20, 0, 30, 100])]]
+    "BT /F 10 Tf 0 50 Td (aabbaa) Tj ET"
+  let bytes (request : Json) : Option ByteArray := file.bind fun file => match Written.written request file with
+    | .ok (.ok answer) => (answer.field? "bytes").bind fun own => own.str?.bind bytes?
+    | _ => none
+  let has (bytes : Option ByteArray) (words : String) : Bool := bytes.any fun bytes => (List.range bytes.size).any fun i => bytes.extract i (i + words.utf8ByteSize) == words.toUTF8
+  let after := bytes (.obj [("redact", nats [0])])
+  has (bytes (.obj [])) "bb" && after.isSome && !has after "bb" && !has after "Redact" && (bytes (.obj [("redact", nats [0]), ("as", .str "update")])).isNone
+    && (after.bind fun bytes => (File.read bytes).toOption).any (·.faults.isEmpty)
+
+#guard redactions_are_written
+
 /-! ## What plays (clause 13) -/
 
 /-- spec 070 FR24: what a system plays of a document is its own: of two renditions for a screen the first is for a faster way than it has

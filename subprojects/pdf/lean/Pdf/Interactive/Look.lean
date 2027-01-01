@@ -80,6 +80,8 @@ inductive Setting where
   /-- One line, or with `cells` one character in each of so many cells of the same width. -/
   | line (text : String) (cells : Option Nat := none)
   | lines (text : String)
+  /-- The same text again and again, until the rectangle is full (table 195, 0xeab956e1). -/
+  | filled (text : String)
   /-- The options of a list, and which of them are chosen. -/
   | options (all : List (String × Bool))
 deriving Repr, DecidableEq
@@ -105,6 +107,15 @@ def Setting.content (setting : Setting) (context : Context) (resources : Diction
   | .options all =>
     return content { lines := ← all.mapM fun (text, isChosen) => do return lineOf isChosen (← set text), isMultiline := true }
       (if appearance.size = 0 then 12 else appearance.size)
+  | .filled text =>
+    let size := if appearance.size = 0 then 12 else appearance.size
+    -- A space between one and the next, where the font has it.
+    let one := (← set (" ".intercalate (ended text))) ++ (set " ").toOption.getD []
+    let across := max 1 (width / (size * (one.map (·.width)).sum)).ceil.toNat
+    let many := (height / (leading * size)).ceil.toNat * across
+    if context.limits.operators < many * one.length then throw (.limit "a text that fills a rectangle")
+    let all := (List.replicate many one).flatten
+    return content { lines := (brokenLines (width / size) all).map (lineOf false), isMultiline := true } size
   | .lines text =>
     let all ← (ended text).mapM set
     let at' (size : Rat) : List TextLine := (all.flatMap (brokenLines ((width - 2 * padding) / size))).map (lineOf false)
@@ -179,8 +190,8 @@ def iconContent? (place : Place) (icon : Object) (fit : Dictionary) (whole : Rec
   return ([("XObject", .dictionary [("Icon", icon)])],
     s!"q {decimal m.a} 0 0 {decimal m.d} {decimal m.e} {decimal m.f} cm /Icon Do Q\n".toUTF8)
 
-/-- What a screen looks like that has no appearance: the icon `I` of its `MK`, which its appearance is made of (table 190: 0x509e09f7, 0x53cd3615).
-What a viewer draws then is its own, and both browsers' viewers draw nothing (`docs/open-points.md`). -/
+/-- What a screen looks like that has no appearance: the icon `I` of its `MK`, which its appearance is made of (table 190: 0x509e09f7,
+0x53cd3615). What a viewer draws then is its own, and both browsers' viewers draw nothing (`docs/open-points.md`). -/
 def Annotation.screenLook? (annotation : Annotation) (place : Place) : Option (Dictionary × ByteArray) := do
   let own := (((place.find? annotation.entries "MK").map place.follow).map Object.entries).getD []
   let get := Gen.AppearanceCharacteristics.get place own
@@ -256,9 +267,9 @@ def markedText? (place : Place) (bytes : ByteArray) (limits : Limits) : (fuel po
       | "EMC", some (start, depth + 1) => markedText? place bytes limits fuel next (some (start, depth))
       | _, _ => markedText? place bytes limits fuel next open'
 
-/-- The document with the looks of some fields of its form made anew after their values have changed (0x023a523b, 0x730fe2c8, 0x7fde5e8f, 0xe8c24332):
-in the appearance that a widget has, the text and the resources that it needs, and for one without any the whole form. The buttons have
-their states already, and those of them that look as their values say keep their appearances. -/
+/-- The document with the looks of some fields of its form made anew after their values have changed (0x023a523b, 0x730fe2c8, 0x7fde5e8f,
+0xe8c24332): in the appearance that a widget has, the text and the resources that it needs, and for one without any the whole form. The
+buttons have their states already, and those of them that look as their values say keep their appearances. -/
 def File.withLooks (file : File) (context : Context) (form : Form) (isChanged : Field → Bool) : Except Stop File := do
   form.fields.foldlM (init := file) fun file field => do
     if !isChanged field || field.type file.place == "Btn" then return file

@@ -54,7 +54,7 @@ echo '{"print": {"file": "vp9.pdf", "resolution": 6, "device": {"space": "gray",
 ```
 
 - `bytes` says whether the file is made for a slow connection and which bytes each page needs then, and with `"same"` which objects are in it twice.
-- `write` gives the file back as bytes: anew, with its objects in streams (`compressed`), or as a change behind the old ones (`update`), and encrypted for whoever asks.
+- `write` gives the file back as bytes: anew, with its objects in streams (`compressed`), or as a change behind the old ones (`update`), and encrypted for whoever asks. With `"redact": [0]` the redactions of the first page are applied before: what its annotations mark is gone from the file, text, lines, parts of images and what says the same in another way. A page where a pattern or a soft mask takes part in that is refused.
 - `print` makes a page for a device that has few grays, or inks in place of light, dot by dot. It is slow: the page above took 26 seconds.
 - `send` says what a form sends when somebody presses its button, and `data` reads such data.
 

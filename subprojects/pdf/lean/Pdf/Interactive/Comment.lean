@@ -1,3 +1,4 @@
+import Pdf.Interactive.Cutting
 import Pdf.Interactive.Form
 import Pdf.Interactive.Measure
 
@@ -174,8 +175,8 @@ def externalData? (annotation : Annotation) (place : Place) : Option (String × 
   | some (.dictionary entries) => some (nameIn ((place.find? entries "Subtype").map place.follow), entries)
   | _ => none
 
-/-- The measure of a line or a polygon, by which it says how long it is or how much it has inside (tables 178 and 181: 0xb71e11d5, 0x065a2a19).
-Its coordinates begin at the corner below on the left of the annotation, where it says no other origin. -/
+/-- The measure of a line or a polygon, by which it says how long it is or how much it has inside (tables 178 and 181: 0xb71e11d5,
+0x065a2a19). Its coordinates begin at the corner below on the left of the annotation, where it says no other origin. -/
 def measure? (annotation : Annotation) (place : Place) : Option Measure := do
   guard (["Line", "Polygon", "PolyLine"].contains annotation.type)
   let entries := (← annotation.value? place "Measure").entries
@@ -234,8 +235,8 @@ def attachment? (annotation : Annotation) (place : Place) : Option FileSpecifica
 def title? (annotation : Annotation) (place : Place) : Option String :=
   textOf? (Gen.ScreenAnnotation.get place annotation.entries Gen.ScreenAnnotation.T)
 
-/-- A text with a style of its own, as XHTML (table 172, `RC`, 0x76b71fda), and the style that holds where it says nothing (table 177, 0x51495324). What
-they mean is in the specification of XFA 3.3, and nobody reads that here: a viewer shows the plain text beside it. -/
+/-- A text with a style of its own, as XHTML (table 172, `RC`, 0x76b71fda), and the style that holds where it says nothing (table 177,
+0x51495324). What they mean is in the specification of XFA 3.3, and nobody reads that here: a viewer shows the plain text beside it. -/
 def richText? (annotation : Annotation) (place : Place) (limits : Limits := {}) : Except Stop (Option (String × String)) := do
   let some text ← Action.longText? place (place.find? annotation.entries "RC") limits | return none
   return some (text, (textOf? (Gen.FreeTextAnnotation.get place annotation.entries Gen.FreeTextAnnotation.DS)).getD "")
@@ -264,32 +265,48 @@ def redacted (annotation : Annotation) (place : Place) (profile : Profile) : Lis
   | [] => [annotation.area.corners]
   | quads => quads
 
-/-- An image without what some regions have of it (0x81ceba19): its samples themselves are 0 there, whatever they have been, and nothing
-hides them. `toPage` leads from the unit square to the page. -/
-def withoutRegions (image : Image) (toPage : Transform) (regions : List (List Point)) : Image :=
+/-- Bits of some bytes, from one place up to another, all the same. -/
+def withBits (isOne : Bool) (data : ByteArray) (first last : Nat) : ByteArray :=
+  let bytes := (last + 7) / 8 - first / 8
+  bytes.fold (init := data) fun k _ data =>
+    let i := first / 8 + k
+    if h : i < data.size then
+      -- The bits of this byte that count, the first one of them the highest.
+      let from' := if k = 0 then first % 8 else 0
+      let to := min 8 (last - 8 * i)
+      let mask : UInt8 := (2 ^ (8 - from') - 2 ^ (8 - to) : Nat).toUInt8
+      data.set i (if isOne then data[i] ||| mask else data[i] &&& (255 - mask)) h
+    else data
+
+/-- The samples of a row that a polygon without a bend inwards has anything of, from one up to another, where each of them is a square of
+the size 1. What the polygon has of the row has a point above every place between its ends. -/
+def inRow (region : List Point) (y width : Nat) : Option (Nat × Nat) :=
+  let inside := Cutting.clipped ⟨0, -1, -(y + 1 : Nat)⟩ (Cutting.clipped ⟨0, 1, y⟩ region)
+  match (inside.map (·.x)).min?, (inside.map (·.x)).max? with
+  | some least, some greatest =>
+    let (first, last) := (least.floor.toNat, min width greatest.ceil.toNat)
+    if Cutting.isFlat inside || last ≤ first then none else some (first, last)
+  | _, _ => none
+
+/-- An image without what some regions have of it (0x81ceba19): its samples themselves are 0 there, or all ones, whatever they have been,
+and nothing hides them. `toPage` leads from the unit square to the page. An image that has no area there shows nothing, and all of it goes.
+What becomes of all else is in `File.redacted`. -/
+def withoutRegions (image : Image) (toPage : Transform) (regions : List (List Point)) (isOne : Bool := false) : Image :=
   let samples := image.samples
-  let edges := regions.map fun region => (polyline region {} true).flatten 0
-  let isIn (x y : Nat) : Bool :=
-    let corner (a b : Nat) : Point := toPage.apply ⟨((x + a : Nat) : Rat) / (max samples.width 1 : Nat),
-        1 - ((y + b : Nat) : Rat) / (max samples.height 1 : Nat)⟩
-    let middle : Point := toPage.apply ⟨((2 * x + 1 : Nat) : Rat) / (2 * max samples.width 1 : Nat),
-        1 - ((2 * y + 1 : Nat) : Rat) / (2 * max samples.height 1 : Nat)⟩
-    edges.any fun edges => [corner 0 0, corner 1 0, corner 0 1, corner 1 1, middle].any (Raster.inside .nonzero edges)
-  let bits := samples.width * samples.components * samples.bits
-  let rowBytes := (bits + 7) / 8
-  let data := ByteArray.mk ((List.range (rowBytes * samples.height)).map fun i =>
-    let (y, at') := (i / max rowBytes 1, i % max rowBytes 1)
-    let byte := samples.data[i]?.getD 0
-    (List.range 8).foldl (init := (0 : UInt8)) fun all bit =>
-      let place := 8 * at' + bit
-      let x := place / max (samples.components * samples.bits) 1
-      let isKept := bits ≤ place || !isIn x y
-      if isKept && byte.toNat.testBit (7 - bit) then all ||| (1 <<< (7 - bit).toUInt8) else all).toArray
+  let size := samples.components * samples.bits
+  let whole : List Point := [⟨0, 0⟩, ⟨samples.width, 0⟩, ⟨samples.width, samples.height⟩, ⟨0, samples.height⟩]
+  let own : List (List Point) := match Matrix.inverse? toPage with
+    | none => [whole]
+    | some back => (regions.flatMap Cutting.convexParts).map fun region => region.map fun p =>
+      let p := back.apply p
+      ⟨p.x * samples.width, (1 - p.y) * samples.height⟩
+  let data := samples.height.fold (init := samples.data) fun y _ data => own.foldl (init := data) fun data region =>
+    match inRow region y samples.width with
+    | some (first, last) => withBits isOne data (8 * samples.rowSize * y + size * first) (8 * samples.rowSize * y + size * last)
+    | none => data
   { image with samples := { samples with data } }
 
-/-- Whether a mark of the page has anything in some regions, so that it has to go or to be made anew (0xb126af7b, 0x67fb4836): a glyph, a
-path or an image is out of the document only if nothing of it is left in any stream, and that is for whoever writes the document again, for
-all of its content. -/
+/-- Whether the box of a mark of the page has anything in some regions, so that it has to go or to be made anew. -/
 def touches (regions : List (List Point)) (corners : List Point) : Bool := match Rectangle.around corners with
   | none => false
   | some box => regions.any fun region => match Rectangle.around region with

@@ -1,6 +1,7 @@
 import Pdf.Compare
 import Pdf.Encrypt
 import Pdf.Filter.Encode
+import Pdf.Interactive.Redaction
 import Pdf.Interactive.Session
 import Pdf.Interchange.WebCapture
 import Pdf.Linearized
@@ -12,7 +13,9 @@ import Pdf.Run.Files
 `{"bytes": {"file": "<path>"}}` asks how a file lies in its bytes: whether it is made for a slow way and which bytes each page needs, and
 which of its objects are the same. `{"write": {"file": "<path>", "as": …}}` writes it again, all of it as a new file, `plain` or
 `compressed`, or only what is changed behind it, `update`, and answers with the bytes. `"encrypt"` encrypts it, and `"filter"` puts the data
-of its streams into another filter. `{"send": …}` says what a form of it sends.
+of its streams into another filter. `"redact"` has the places of the pages whose redactions are applied first (12.5.6.23), and such a file
+can only be written as a whole, since an update keeps what was there. Then `"look"` names where else the document can say what stood there,
+which nothing connects with a place of a page. `{"send": …}` says what a form of it sends.
 -/
 
 namespace Pdf.Run.Written
@@ -164,6 +167,16 @@ else needs what nobody can know. -/
 def chanceOf (seed : ByteArray) : Encrypt.Chance := fun object use =>
   .read (Crypto.Md5.digest { bytes := seed ++ s!"{object} {use}".toUTF8 }) 0
 
+/-- The document with the redactions of some pages applied, each by its place. Where a glyph is follows from the widths in the file, also
+for a font whose outlines nobody has here. -/
+def redactedOn (pages : List Nat) (file : File) : Except Stop File :=
+  let reading := { reading with program := fun font => match reading.program font with
+    | .ok program => .ok program
+    | .error _ => Program.forText font (cutsMaps := true) }
+  pages.foldlM (init := file) fun file index => do match (← file.pages)[index]? with
+    | some page => file.redacted page reading
+    | none => throw (.wrong ⟨0, .node⟩)
+
 /-- A file as it is written again. -/
 def written (request : Json) (file : File) : Except String (Except Stop Json) := do
   let (changed, gone) ← changesOf (request.field? "change")
@@ -173,6 +186,11 @@ def written (request : Json) (file : File) : Except String (Except Stop Json) :=
   let known := ["ASCIIHexDecode", "ASCII85Decode", "RunLengthDecode", "LZWDecode", "LZWDecode with rows of PNG",
     "LZWDecode with rows of TIFF", "none", ""]
   if !known.contains filter then throw s!"no filter `{filter}` is written here"
+  let pages := match request.field? "redact" with | some (.arr pages) => pages.filterMap Json.nat? | _ => []
+  if !pages.isEmpty && as == "update" then throw "an update keeps what was there, so redactions need a file that is written as a whole"
+  let file ← match if pages.isEmpty then Except.ok file else redactedOn pages file with
+    | .ok file => pure file
+    | .error stop => return .error stop
   let version := versionAfter place.version (if as == "compressed" then ⟨1, 5⟩ else ⟨1, 0⟩)
   let isOld (number : Nat) : Bool := !changed.any (·.1 = number) && !gone.contains number
   let all : List (Nat × Object) := (file.objects.toList.filterMap fun ((number, _), object) =>
@@ -198,7 +216,8 @@ def written (request : Json) (file : File) : Except String (Except Stop Json) :=
     | _, none => match Write.file? version all trailer with
       | some bytes => .ok bytes
       | none => .error (.wrong ⟨0, .object⟩)
-  return out.map fun bytes => .obj [("size", .num bytes.size), ("bytes", .str (digits bytes))]
+  let others := if pages.isEmpty then [] else [("look", Json.arr ((Redaction.otherPlaces file).map .str))]
+  return out.map fun bytes => .obj ([("size", .num bytes.size), ("bytes", .str (digits bytes))] ++ others)
 
 /-! ## What a form sends (12.7.6.2, 12.7.8) -/
 
