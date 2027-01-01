@@ -918,6 +918,8 @@ mod tests {
             added: Vec::new(),
             expected: 0,
             time: 0,
+            author: String::new(),
+            committer: String::new(),
             proved: Vec::new(),
         }
     }

@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyhow::{Context as _, Result};
+use anyhow::{Context as _, Result, bail};
 use conformance::Expectations;
 
 use crate::citations::{self, Item};
@@ -15,7 +15,7 @@ use crate::tree::{Finding, Tree};
 use crate::{gates, generate, layout, same};
 
 /// One commit of a branch.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Commit {
     pub hash: String,
     pub message: String,
@@ -29,6 +29,9 @@ pub struct Commit {
     pub time: u64,
     /// Whether somebody else has written it than who has made this commit of it: a contributor's change, which a lane brings here.
     pub is_from_outside: bool,
+    /// Who has written it and who has made the commit, each as `Name <address>`.
+    pub author: String,
+    pub committer: String,
     /// The theorems that a row of a spec asked for with `TODO` before it and names as proved now, by the names that the `TODO` had.
     pub proved: Vec<String>,
 }
@@ -39,16 +42,17 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
     let log = repo::output(repo.command("git").args([
         "log",
         "--reverse",
-        "--format=%h%x00%p%x00%ct%x00%ae%x00%ce%x00%B%x01",
+        "--format=%h%x00%p%x00%ct%x00%ae%x00%ce%x00%an <%ae>%x00%cn <%ce>%x00%B%x01",
         &range,
     ]))?;
     let mut commits = Vec::new();
     for entry in log.split('\u{1}').map(str::trim_start).filter(|e| !e.is_empty()) {
-        let mut parts = entry.splitn(6, '\0');
+        let mut parts = entry.splitn(8, '\0');
         let mut next = || parts.next().context("reading the commit log");
         let (hash, parents) = (next()?.to_string(), next()?);
         let time = next()?.parse().context("reading a commit's time")?;
         let is_from_outside = next()? != next()?;
+        let (author, committer) = (next()?.to_string(), next()?.to_string());
         let message = next()?.trim().to_string();
         let show = ["show", "--format=", "--name-only", "--no-renames", "-z", &hash];
         let changed = repo::output(repo.command("git").args(show))?;
@@ -67,10 +71,51 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
             expected,
             time,
             is_from_outside,
+            author,
+            committer,
             proved,
         });
     }
     Ok(commits)
+}
+
+/// Who may have written and made a commit (spec 002 FR9): the one name that the project's history has. A contributor's change keeps its author when one of the project brings it, which the coordinator does.
+const WHO: &str = "Christopher Chedeau <vjeuxx@gmail.com>";
+
+/// How the address of a contributor ends, which hides where they work.
+const OF_A_CONTRIBUTOR: &str = "@users.noreply.github.com>";
+
+/// What is wrong with who has written or made the commits since `base`, each with its commit.
+pub fn of_people_since(repo: &Repo, base: &str) -> Result<Vec<String>> {
+    let range = format!("{base}..HEAD");
+    let format = "--format=%h%x00%an <%ae>%x00%cn <%ce>%x00%(trailers:key=Lane,valueonly,separator=%x2C)";
+    let log = repo::output(repo.command("git").args(["log", format, &range]))?;
+    let mut found = Vec::new();
+    for line in log.lines().filter(|line| !line.is_empty()) {
+        let [hash, author, committer, lanes] = line.splitn(4, '\0').collect::<Vec<_>>()[..] else {
+            bail!("reading the commit log")
+        };
+        let message = lanes.split(',').map(|lane| format!("Lane: {}\n", lane.trim())).collect();
+        let commit =
+            Commit { author: author.into(), committer: committer.into(), message, ..Commit::default() };
+        found.extend(of_people(&commit).map(|why| format!("commit {hash} {why}")));
+    }
+    Ok(found)
+}
+
+/// What is wrong with who has written or made a commit. What is there is not said, for it may be what no file and no message may have.
+fn of_people(commit: &Commit) -> Option<String> {
+    let is_contributor = commit.author.ends_with(OF_A_CONTRIBUTOR)
+        && labelled(&commit.message, "Lane:").iter().any(|lane| lane == "coordinator");
+    match (commit.author == WHO || is_contributor, commit.committer == WHO) {
+        (true, true) => None,
+        (false, _) => Some(format!(
+            "has an author who is not `{WHO}`: write it again with `git commit --amend --reset-author` and `git config user.email vjeuxx@gmail.com` (spec 002 FR9); a contributor's change keeps its author in a commit with `Lane: coordinator`"
+        )),
+        (true, false) => Some(format!(
+            "was made by somebody who is not `{WHO}`: write it again with `git commit --amend --no-edit` after `git config user.name` and `user.email` (spec 002 FR9)"
+        )),
+    }
 }
 
 /// How many runs a commit adds to the expectations. The lines say it only together: when one test of a
@@ -143,6 +188,9 @@ pub fn check(commits: &[Commit], specs: &BTreeMap<u16, Spec>) -> Vec<Finding> {
         if commit.parents > 1 {
             find("is a merge: rebase the branch on main instead (spec 002 FR15)".to_string());
             continue;
+        }
+        if let Some(why) = of_people(commit) {
+            find(why);
         }
         let cited = citations::citations(&commit.message);
         for citation in &cited {
@@ -620,9 +668,36 @@ mod tests {
             expected,
             time: 0,
             is_from_outside: false,
+            author: WHO.to_string(),
+            committer: WHO.to_string(),
             proved: Vec::new(),
         };
         check(&[commit], &specs).into_iter().map(|f| f.message).collect()
+    }
+
+    /// spec 002 FR9: a commit is written and made by the project's one name, or it keeps a contributor's address that hides where they work when the coordinator brings their change. A refusal does
+    /// not say the address that it refuses.
+    #[test]
+    fn only_the_projects_name_writes_commits() {
+        let of = |author: &str, committer: &str, lane: &str| {
+            let message = format!("A\n\nLane: {lane}\nRead-by: nobody yet\nRan: all\nNot-run: nothing");
+            let commit = Commit { author: author.into(), committer: committer.into(), ..commit(&message, 0) };
+            of_people(&commit)
+        };
+        let outside = "Someone <1+someone@users.noreply.github.com>";
+        assert_eq!(of(WHO, WHO, "pdf"), None);
+        assert_eq!(of(outside, WHO, "coordinator"), None);
+        for (author, committer, lane) in [
+            ("Someone <someone@work.example>", WHO, "pdf"),
+            ("Christopher Chedeau <someone@work.example>", WHO, "pdf"),
+            ("Someone <vjeuxx@gmail.com>", WHO, "pdf"),
+            (outside, WHO, "pdf"),
+            (WHO, "Someone <someone@work.example>", "coordinator"),
+            (outside, outside, "coordinator"),
+        ] {
+            let why = of(author, committer, lane).unwrap_or_else(|| panic!("{author} {committer} {lane}"));
+            assert!(!why.contains("someone") && !why.contains("Someone"), "{why}");
+        }
     }
 
     fn commit(message: &str, time: u64) -> Commit {
@@ -637,6 +712,8 @@ mod tests {
             expected: 0,
             time,
             is_from_outside,
+            author: WHO.to_string(),
+            committer: WHO.to_string(),
             proved: Vec::new(),
         }
     }

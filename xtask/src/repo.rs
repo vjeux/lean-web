@@ -119,7 +119,12 @@ impl Scratch {
     }
 
     pub fn git(&self, args: &[&str]) -> String {
-        let config = ["user.name=T", "user.email=t@example.org", "commit.gpgsign=false", "core.hooksPath="];
+        let config = [
+            "user.name=Christopher Chedeau",
+            "user.email=vjeuxx@gmail.com",
+            "commit.gpgsign=false",
+            "core.hooksPath=",
+        ];
         let mut command = self.0.command("git");
         for setting in config {
             command.args(["-c", setting]);

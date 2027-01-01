@@ -245,6 +245,9 @@ pub fn push(repo: &Repo, args: &Args) -> Result<Verdict> {
     if branch.starts_with(HANDED) {
         can_land(repo)?;
     }
+    // Even what is not handed over goes nowhere with another name in it: a place that has it keeps it.
+    let people = commits::of_people_since(repo, &repo.merge_base()?)?;
+    ensure!(people.is_empty(), "nothing of it is pushed:\n{}", people.join("\n"));
     let input = File::from(std::io::stdin().as_fd().try_clone_to_owned().context("its input")?);
     let output = File::from(std::io::stdout().as_fd().try_clone_to_owned().context("its output")?);
     let said = push_over(repo, (&remote, branch), args.flag("over"), (input, output), ANSWERS)?;
@@ -451,8 +454,8 @@ mod tests {
         here.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
         here.git(&["update-ref", "refs/remotes/hub/main", "HEAD"]);
         // Git writes this down for the commits that `commit-tree` makes, too.
-        here.git(&["config", "user.name", "T"]);
-        here.git(&["config", "user.email", "t@example.org"]);
+        here.git(&["config", "user.name", "Christopher Chedeau"]);
+        here.git(&["config", "user.email", "vjeuxx@gmail.com"]);
         there.git(&["fetch", "--quiet", here.0.root.to_str().unwrap(), "+HEAD:refs/heads/main"]);
         (here, there)
     }
@@ -636,8 +639,8 @@ mod tests {
             "+HEAD:refs/heads/x",
         ]);
         second.git(&["checkout", "--quiet", "x"]);
-        second.git(&["config", "user.name", "T"]);
-        second.git(&["config", "user.email", "t@example.org"]);
+        second.git(&["config", "user.name", "Christopher Chedeau"]);
+        second.git(&["config", "user.email", "vjeuxx@gmail.com"]);
         write(&second, "d.txt", "d\n");
         let why = pushed(&second, &there, "state/net-c", false).unwrap_err().to_string();
         assert!(why.contains(SNAPSHOT), "{why}");
