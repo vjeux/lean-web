@@ -85,8 +85,8 @@ def lessNarrow (id : Locale.LanguageId) : List Locale.LanguageId :=
 /-- The locales of a release: the documents of `main/`, each by its canonical identifier, and the less narrow ones that §9.1 asks for with them. One without its script has the data of that script where it is the likely one,
 and any other has what it inherits: `ku-IQ` that of `ku`, which is in Latin letters, although the likely ones are Arabic. `en_US_POSIX` is `en-US-u-va-posix`, which only V8 has among its locales: by §9.1 none has an
 extension. -/
-def localesOf (g : Grammar) (r : Release) (aliases : Locale.Aliases) : List (String × String) :=
-  let names := (r.paths.filter (·.startsWith "main/")).map (·.drop 5 |>.toString)
+def localesOf (g : Grammar) (r : Release) (aliases : Locale.Aliases) (directory : String := "main/") : List (String × String) :=
+  let names := (r.paths.filter (·.startsWith directory)).map (·.drop directory.length |>.toString)
   let read := names.filterMap fun name => do
     let id ← Locale.canonical aliases Locale.fuel (Locale.withoutPosix (← Locale.Id.read g (Locale.normal name)))
     if name == "root" || !id.extensions.isEmpty then none else some (id.language, name)

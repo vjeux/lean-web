@@ -149,7 +149,7 @@ def model (p : EcmaEngine.Profile) (I : Implementation) (zones : EcmaEngine.Answ
 | FR8 | `suite test262/intl402/Intl` (`supportedValuesOf`), `TODO time_zone_identifiers_match_tzdata` | conformance, unit |
 | FR9 | `suite test262/intl402/Intl` | conformance |
 | FR10 | `suite test262/intl402` (read order, getters once) | conformance |
-| FR11 | `TODO suite test262/intl402/Collator`; `TODO suite unicode/collation` (spec 061) | conformance |
+| FR11 | `suite test262/intl402/Collator`; `Intl.CollatorsTest.localesAndTypes`, `Intl.CollatorsTest.eachSlot`, `Intl.CollatorsTest.formsAndSearches`, `Intl.CollatorsTest.choicesOfEngines`; `suite unicode/collation` (spec 061) | conformance, unit |
 | FR12 | `Intl.BehaviourTest.erasOfAnotherCalendar`, `Intl.BehaviourTest.oldYears`; `suite test262/intl402/DateTimeFormat`, `suite test262/intl402/Date`; `xtask differential locales` | unit, conformance, differential |
 | FR13 | `Intl.BehaviourTest.choices`; `suite test262/intl402/DisplayNames`; `xtask differential locales` | unit, conformance, differential |
 | FR14 | `suite test262/intl402/DurationFormat` | conformance |

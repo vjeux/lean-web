@@ -85,6 +85,16 @@ inductive MoneyDigits where
   | ofList (also : List (String × Nat))
 deriving DecidableEq, Repr
 
+/-- What becomes of a number of more than 254 digits where numbers are sorted by their value (`long-numbers`). -/
+inductive LongNumbers where
+  /-- It is one number, as others are. -/
+  | whole
+  /-- After 254 digits, without the zeros in front, another number begins. -/
+  | cut
+  /-- The same, but where two strings begin with the same digits and then differ, only what is behind these counts. The last of them that is not 0 stands in front of it if a 0 or the end of a number is next. -/
+  | cutBehindEqualDigits
+deriving DecidableEq, Repr
+
 /-- What an engine chooses where ECMA-402 leaves the texts of a locale to it. ECMA-262 alone reads nothing of it. What a field has by default is what the texts say. -/
 structure LocaleChoices where
   /-- Whether Intl.DisplayNames gives names as they stand alone, with a capital where the language has one then (`names-that-stand-alone`). Those of currencies have none in any engine. -/
@@ -112,6 +122,23 @@ structure LocaleChoices where
   /-- Whether a sign in the pattern of a number has its type from the number, which is not negative or is, and not from the pattern (`signs-inside-of-names`). -/
   signsByNumber : Bool := false
   moneyDigits : MoneyDigits := .ofLocaleData
+  /-- Whether ideographs that no rule is about are sorted by their code points, and not by radical and stroke (`order-of-ideographs`). -/
+  sortsHanByCodePoint : Bool := false
+  /-- Whether half a surrogate pair is sorted as U+FFFD, and not as a code point that is not assigned (`order-of-surrogates`). -/
+  sortsSurrogatesAsUnknown : Bool := false
+  /-- Whether a collator takes `false` for the order of cases where nobody asks for one, whatever the locale has (`cases-of-a-locale`). -/
+  asksForNoCaseFirst : Bool := false
+  /-- The locales of `Intl.Collator` that this engine has beside those of the others, and those that it lacks (`locales-of-collators`). -/
+  collatorAlso : List String := []
+  collatorWithout : List String := []
+  /-- Types of collations that it does not know. -/
+  withoutCollations : List String := []
+  /-- Whether a string is searched for by the order of the root where neither the locale nor its parents have a collation for that, and without the rules for parts of Korean syllables (`collations-for-searching`). The parents are then those that a locale
+  has for everything else: `bs-Cyrl` doesn't search as `bs` does. -/
+  searchesByOwnRules : Bool := false
+  /-- Types of collations that it names and has no rules for, so that it sorts by the order of the root (`collations-of-the-root`). -/
+  collationsByName : List String := []
+  longNumbers : LongNumbers := .whole
 deriving DecidableEq, Repr
 
 end EcmaEngine

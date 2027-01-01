@@ -1,3 +1,4 @@
+import Intl.Answers.Collators
 import Intl.Answers.Dates
 import Intl.Answers.Texts
 
@@ -30,7 +31,7 @@ def typesOf (I : Implementation) (key : String) : List String :=
   ((keys.filter fun e => e.attribute? "name" == some key).flatMap (·.all "type")).filterMap fun e =>
     if e.attribute? "deprecated" == some "true" || (e.attribute? "preferred").isSome then none else e.attribute? "name"
 
-/-- `AvailableCanonicalCollations ( )` (§6.8): those that a locale has a tailoring for, by their names for `-u-co-`. -/
+/-- `AvailableCanonicalCollations ( )` (§6.8): those that a locale has a tailoring for, by their names for `-u-co-`, without what the engine does not know. -/
 def collations (I : Implementation) : List String :=
   let used := ((I.data.paths.filter (·.startsWith "collation/")).flatMap fun path => (I.data.root path).path ["collations", "collation"]).filterMap
     (·.attribute? "type")
@@ -39,7 +40,7 @@ def collations (I : Implementation) : List String :=
     if names.contains type then some type
     else (I.aliases.keys.find? fun k => k.key == "co" && k.extension == "u").bind fun k => k.names.lookup type
   -- "standard" and "search" are no choices (§10.2.3).
-  sorted ((used.eraseDups.filterMap canonical).filter fun name => name != "standard" && name != "search")
+  sorted ((used.eraseDups.filterMap canonical).filter fun name => name != "standard" && name != "search" && !I.choices.withoutCollations.contains name)
 
 /-- The services that have a List of locales and data for them. -/
 def services : List String :=
@@ -60,13 +61,22 @@ def localeData (I : Implementation) (service locale : String) (path : List Strin
     | "%Intl.PluralRules%" | "%Intl.Segmenter%" => .record n%"Record" []
     | _ => .missing (token service ("LocaleData" :: locale :: path))
 
+/-- The [[AvailableLocales]] of a service constructor (§9.1): for Intl.Collator the locales with a collation, and for all others the same ones. -/
+def availableLocales (I : Implementation) (service : String) : List String := match service, I.collators with
+  | "%Intl.Collator%", some all => all.locales.map (·.1)
+  | _, _ => I.locales.map (·.1)
+
 /-- What a slot of a service constructor has: its value when it is asked for, and a field of it. -/
 def slot (I : Implementation) (service : String) (path : List String) (field : Option String) : Option (Answer O) :=
   match path, field with
-  | ["AvailableLocales"], none => some (.texts (I.locales.map (·.1)))
+  | ["AvailableLocales"], none => some (.texts (availableLocales I service))
   | "LocaleData" :: path, some field => match path ++ [field] with
     | locale :: rest => some (localeData I service locale rest)
     | [] => none
+  -- The two slots of `Intl.Collator` are each a Record with a field for each locale (§10.2.3).
+  | ["SortLocaleData"], none | ["SearchLocaleData"], none => if service == "%Intl.Collator%" then some (.asked service path) else none
+  | ["SortLocaleData"], some locale | ["SearchLocaleData"], some locale =>
+    if service == "%Intl.Collator%" then some (((I.collators.bind fun all => (all.nameOf locale).bind all.find?).map (collatorField I (path == ["SearchLocaleData"]))).getD .absent) else none
   | _, _ => none
 
 def ofServices (I : Implementation) : List (Name × Operation O) :=

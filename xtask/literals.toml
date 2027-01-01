@@ -156,6 +156,12 @@
 "Remapped" = "our name for an operation of Filter Effects, section 9.7"
 "omponentTransferFunctionElement." = "a part of the interface SVGComponentTransferFunctionElement of Filter Effects 1 and the point behind it, which begins a member"
 
+# Of ECMA-402 (spec 017): locales that Intl.Collator has in Node 26.15.1, SpiderMonkey 162.0.2 and JavaScriptCore 331672 without a collation in CLDR's `collation/`, and one that it lacks there, as `resolvedOptions()` of each says.
+"pa-Guru-IN" = "a locale of Intl.Collator in all three engines, by `resolvedOptions()`"
+"sr-Cyrl-BA" = "the same"
+"sr-Cyrl-ME" = "the same"
+"bal-Latn" = "a locale with a document in CLDR's `collation/`, `bal_Latn.xml`, that none of the three engines has for Intl.Collator"
+
 # Of network protocols (spec 069).
 'Content-Disposition: attachment; filename="' = "RFC 6266 §5, where a line of the page ends behind the semicolon"
 

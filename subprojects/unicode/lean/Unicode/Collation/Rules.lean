@@ -46,7 +46,7 @@ inductive Rule where
   /-- `[keyword value]`, whose words are separated by one space each. -/
   | setting (words : List String)
   | importing (tag : String)
-  /-- The characters of the set, whose syntax is that of sets of characters and not of rules. -/
+  /-- A set of characters as it is written: its syntax is that of sets, and not of rules. -/
   | suppressContractions (set : List Nat)
   | optimize (set : List Nat)
 deriving Repr, DecidableEq, Inhabited
@@ -70,7 +70,7 @@ def skipSpace (text : List Nat) : List Nat := text.dropWhile db.isPatternWhiteSp
 
 /-! ## Escapes
 
-They are resolved before the rules are read, so an escaped character of the syntax still needs apostrophes. -/
+They are resolved before the rules are read, so an escaped character of the syntax still needs apostrophes. The text goes to the documentation of ICU's `UnicodeString::unescape()` for the details. -/
 
 def hexDigit? (c : Nat) : Option Nat :=
   if Nat.ble 0x30 c && Nat.ble c 0x39 then some (c - 0x30)
@@ -78,35 +78,60 @@ def hexDigit? (c : Nat) : Option Nat :=
   else if Nat.ble 0x61 c && Nat.ble c 0x66 then some (c - 0x57)
   else none
 
-/-- The number that `count` hexadecimal digits at the beginning of a text are. -/
-def hexNumber? : (count : Nat) → (text : List Nat) → (value : Nat) → Option Nat
-  | 0, _, value => some value
-  | _, [], _ => none
-  | count + 1, c :: rest, value => match hexDigit? c with
-    | some digit => hexNumber? count rest (16 * value + digit)
-    | none => none
+/-- The number that the digits at the beginning of a text are, `most` of them at most; how many there are, and what is behind them. -/
+def digitsFrom (base : Nat) : (most : Nat) → (text : List Nat) → (value : Nat) → Nat × Nat × List Nat
+  | 0, text, value => (value, 0, text)
+  | _, [], value => (value, 0, [])
+  | most + 1, c :: rest, value => match (hexDigit? c).filter (· < base) with
+    | some digit => let (value, count, rest) := digitsFrom base most rest (base * value + digit); (value, count + 1, rest)
+    | none => (value, 0, c :: rest)
 
 /-- The characters that a letter after a backslash stands for. -/
 def namedEscape? : Nat → Option Nat
+  | 0x61 => some 0x7
+  | 0x62 => some 0x8
   | 0x74 => some 0x9
   | 0x6E => some 0xA
+  | 0x76 => some 0xB
+  | 0x66 => some 0xC
   | 0x72 => some 0xD
+  | 0x65 => some 0x1B
   | _ => none
 
-/-- A text with its escapes resolved. Any other character behind a backslash is itself. -/
-def unescape : (fuel : Nat) → (text : List Nat) → List Nat
-  | 0, text => text
-  | _, [] => []
-  | fuel + 1, 0x5C :: c :: rest =>
-    let digits := match c with
-      | 0x75 => 4
-      | 0x55 => 8
-      | _ => 0
-    match digits, hexNumber? digits rest 0 with
-    | 0, _ => (namedEscape? c).getD c :: unescape fuel rest
-    | _, some value => value :: unescape fuel (rest.drop digits)
-    | _, none => c :: unescape fuel rest
-  | fuel + 1, c :: rest => c :: unescape fuel rest
+/-- What stands behind a backslash, and what is left: `\uhhhh`, `\Uhhhhhhhh`, `\xhh` with one digit or two, `\x{h…}`, `\ooo` with up to three octal digits, `\cX`, a letter with a meaning, and else the character itself. `none` for one that has
+too few digits, or a number that is no code point. -/
+def escape? (text : List Nat) : Option (Nat × List Nat) := do
+  let (value, rest) ← match text with
+    | [] => none
+    | 0x75 :: rest => let (value, count, rest) := digitsFrom 16 4 rest 0; if count == 4 then some (value, rest) else none
+    | 0x55 :: rest => let (value, count, rest) := digitsFrom 16 8 rest 0; if count == 8 then some (value, rest) else none
+    | 0x78 :: 0x7B :: rest => match digitsFrom 16 8 rest 0 with
+      | (value, _ + 1, 0x7D :: rest) => some (value, rest)
+      | _ => none
+    | 0x78 :: rest => let (value, count, rest) := digitsFrom 16 2 rest 0; if count == 0 then none else some (value, rest)
+    | 0x63 :: c :: rest => some (c % 32, rest)
+    | c :: rest => match digitsFrom 8 3 (c :: rest) 0 with
+      | (value, _ + 1, rest) => some (value, rest)
+      | _ => some ((namedEscape? c).getD c, rest)
+  if value ≤ 0x10FFFF then some (value, rest) else none
+
+/-- Two halves of a surrogate pair that came from escapes as one character. -/
+def joinSurrogates : List Nat → List Nat
+  | [] => []
+  | c :: rest => match joinSurrogates rest with
+    | d :: more => if 0xD800 ≤ c && c < 0xDC00 && 0xDC00 ≤ d && d < 0xE000 then (0x10000 + (c - 0xD800) * 0x400 + (d - 0xDC00)) :: more else c :: d :: more
+    | [] => [c]
+
+/-- A text with its escapes resolved. Every step takes a character or more, so `fuel` is as many as there are. -/
+def unescape (text : List Nat) : Except RuleError (List Nat) := joinSurrogates <$> go text.length text
+where
+  go : (fuel : Nat) → (text : List Nat) → Except RuleError (List Nat)
+    | 0, text => .ok text
+    | _, [] => .ok []
+    | fuel + 1, c :: rest => match c == 0x5C, escape? rest with
+      | true, some (c, rest) => (c :: ·) <$> go fuel rest
+      | true, none => .error ⟨"no escape is like this", rest.length⟩
+      | false, _ => (c :: ·) <$> go fuel rest
 
 /-! ## Strings -/
 
@@ -123,12 +148,15 @@ def takeString : (fuel : Nat) → (isQuoted : Bool) → (found text : List Nat) 
       | true => takeString fuel isQuoted (c :: found) rest
       | false => .ok (found.reverse, c :: rest)
 
-/-- A string that has to be there, and the text behind the white space that follows. U+FFFD to U+FFFF are in no rule. -/
+/-- Whether a character can be in a rule: U+FFFD to U+FFFF have fixed places (`#tailored_noncharacter_weights`), and half a surrogate pair is no character. -/
+def isAllowed (c : Nat) : Bool := !(Nat.ble 0xFFFD c && Nat.ble c 0xFFFF) && !(Nat.ble 0xD800 c && Nat.blt c 0xE000)
+
+/-- A string that has to be there, and the text behind the white space that follows. -/
 def string (text : List Nat) : Except RuleError (List Nat × List Nat) := do
   let text := skipSpace db text
   let (own, rest) ← takeString db (text.length + 1) false [] text
   if own.isEmpty then throw ⟨"a string is missing", text.length⟩
-  if own.any fun c => Nat.ble 0xFFFD c && Nat.ble c 0xFFFF then throw ⟨"U+FFFD, U+FFFE and U+FFFF have fixed places", text.length⟩
+  if !own.all isAllowed then throw ⟨"U+FFFD, U+FFFE, U+FFFF and half a surrogate pair are in no rule", text.length⟩
   return (own, skipSpace db rest)
 
 /-! ## Relations -/
@@ -192,6 +220,7 @@ def takeSet : (depth : Nat) → (found text : List Nat) → Except RuleError (Li
     | 0x5D, depth + 1 => takeSet depth (c :: found) rest
     | _, _ => takeSet depth (c :: found) rest
 
+/-- The positions with a name (`#Logical_Reset_Positions`). -/
 def position? : List String → Option Anchor
   | [which, "variable"] => named which .variable
   | [which, "regular"] => named which .regular
@@ -270,6 +299,7 @@ def rulesFrom : (fuel : Nat) → Place → (text : List Nat) → Except RuleErro
       | .behindReset _ => true
       | _ => false
     match text, operator? text with
+    -- A comment stands behind a whole reset, a relation, a setting or a command, and at the beginning.
     | 0x23 :: rest, _ => rulesFrom fuel place (rest.dropWhile (!endsLine ·))
     | _, some (strength, isStarred, rest) =>
       match place with
@@ -281,6 +311,7 @@ def rulesFrom : (fuel : Nat) → Place → (text : List Nat) → Except RuleErro
       | false => let (own, rest) ← relation db strength rest; return own :: (← rulesFrom fuel .inChain rest)
       | true =>
         let (all, rest) ← starredFrom db rest.length (rest.length + 1) none (skipSpace db rest)
+        if !all.all isAllowed then throw ⟨"U+FFFD, U+FFFE, U+FFFF and half a surrogate pair are in no rule", text.length⟩
         -- Each has to stand for itself, whatever is beside it.
         if all.any fun c => db.normalize .nfd [c] != [c] || !db.isStarter c then
           throw ⟨"a character of a list decomposes or moves", text.length⟩
@@ -299,9 +330,8 @@ def rulesFrom : (fuel : Nat) → Place → (text : List Nat) → Except RuleErro
       | _ => throw ⟨"no rule begins like this", text.length⟩
 
 /-- The rules of a text as the locale data has it. -/
-def read (text : String) : Except RuleError (List Rule) :=
-  let points := text.toList.map Char.toNat
-  let points := unescape points.length points
+def read (text : String) : Except RuleError (List Rule) := do
+  let points ← unescape (text.toList.map Char.toNat)
   rulesFrom db (points.length + 1) .outside points
 
 end Rules

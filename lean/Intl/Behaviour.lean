@@ -119,9 +119,7 @@ def Implementation.behaviour (I : Implementation) : Behaviour where
   collations := collations I
   calendars := tableOfCalendars
   calendarAliases := (I.aliases.keys.filter fun k => k.key == "ca").flatMap fun k => (k.preferred ++ k.names).filter fun (old, _) => I.grammars.core.accepts n%"type" (old.toList.map (·.toNat))
-  available service := match slot (O := Exact) I ("%Intl." ++ service ++ "%") ["AvailableLocales"] none with
-    | some _ => I.locales.map (·.1)
-    | none => []
+  available service := availableLocales I ("%Intl." ++ service ++ "%")
   data := dataOf I
   extension tag := (I.grammars.core.longestPart? n%"unicode_locale_extensions" (tag.toList.map (·.toNat))).bind textOfUnits
   -- None, where a run stops, is an empty list here, which breaks the law.

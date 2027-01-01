@@ -28,15 +28,20 @@ def Source.of (r : Release) (likely : Locale.LikelySubtags) (keys : List Locale.
 /-- The locales in which a collation is looked for. -/
 def Source.chain (d : Source) (locale : String) : List String := Data.chain d.parents d.likely 16 locale
 
-/-- The default type of a locale: that of the first of its parents that says one, and `standard`. -/
+/-- The default type of a locale: that of the first of its parents that says one, by the name that the data have for it, and `standard`. -/
 def Source.defaultType (d : Source) (locale : String) : String :=
   ((d.chain locale).findSome? fun name => (d.document name).bind fun e =>
-    ((e.path ["collations", "defaultCollation"]).head?).map (·.text)).getD "standard"
+    ((e.path ["collations", "defaultCollation"]).head?).map fun own => d.dataName own.text).getD "standard"
+
+/-- The collation of a type in a document. Chinese has two forms of each, a long one with every ideograph and a short one with those that are in use (`#Collation_Types`). Which one is taken is left to the implementation, and all three engines have the
+short one. -/
+def collationIn? (document : Element) (type : String) : Option Element :=
+  let own := (document.path ["collations", "collation"]).filter fun c => c.attribute? "type" == some type
+  own.find? (·.attribute? "alt" == some "short") <|> own.head?
 
 /-- The locale that has a collation of a type, the locale itself or one of its parents, with the collation. -/
 def Source.find? (d : Source) (locale type : String) : Option (String × Element) :=
-  (d.chain locale).findSome? fun name => (d.document name).bind fun e =>
-    ((e.path ["collations", "collation"]).find? fun c => c.attribute? "type" == some type).map (name, ·)
+  (d.chain locale).findSome? fun name => (d.document name).bind fun e => (collationIn? e type).map (name, ·)
 
 /-- Which types are tried for a request, in this order. A type can be there twice: the second time finds nothing new. -/
 def typesFor (default_ : String) (requested : Option String) : List String :=

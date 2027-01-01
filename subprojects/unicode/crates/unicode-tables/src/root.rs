@@ -8,6 +8,9 @@ use anyhow::{Context as _, Result, ensure};
 
 use crate::sequences::{Element, Keys, elements_of};
 
+/// An entry that counts only behind certain characters: these, its string and its elements.
+type Prefixed = (Vec<u32>, Vec<u32>, Vec<Element>);
+
 /// The root collation of a release.
 pub struct Root {
     pub release: String,
@@ -21,8 +24,14 @@ pub struct Root {
     pub marks: (u32, u32),
     /// The entries that the default table does not have, or has with other weights.
     pub own: BTreeMap<Vec<u32>, Vec<Element>>,
+    /// The entries that count only behind certain characters, each with these, its string and its elements: the lines `006C | 00B7; …` of `FractionalUCA.txt`.
+    pub prefixes: Vec<Prefixed>,
     /// The ideographs by radical and stroke: the `[radical …]` lines of `FractionalUCA.txt`.
     pub ideographs: Vec<u32>,
+    /// The codes of scripts that the release has in `validity/script.xml` and no Character Database here, in small letters, without the reserved and the private ones.
+    pub scripts: BTreeSet<String>,
+    /// The scripts of the Character Databases here that the release has no code for: those of a newer one.
+    pub without_scripts: BTreeSet<String>,
 }
 
 fn points(text: &str) -> Result<Vec<u32>> {
@@ -81,6 +90,32 @@ fn groups(text: &str) -> Result<Vec<(u32, u32)>> {
     Ok(found)
 }
 
+/// The entries behind certain characters. A line has its weights as `allkeys_CLDR.txt` has them in its comment, and there the characters in front and the string are one contraction, whose elements are those of the characters in front
+/// and these.
+fn prefixes(text: &str, all: &BTreeMap<Vec<u32>, Vec<Element>>) -> Result<Vec<Prefixed>> {
+    let mut found = Vec::new();
+    for line in text.lines().filter(|line| line.starts_with(|c: char| c.is_ascii_hexdigit())) {
+        let Some((before, string)) = line.split(';').next().and_then(|own| own.split_once('|')) else {
+            continue;
+        };
+        let (before, string) = (points(before)?, points(string)?);
+        let comment = line.split_once('#').map_or("", |(_, comment)| comment);
+        let weights = comment.split('\t').nth(1).with_context(|| format!("no weights: {line}"))?;
+        // Without the points in front that `allkeys_CLDR.txt` has.
+        let own = elements_of(&weights.replace('[', "[.")).with_context(|| line.to_string())?;
+        let whole: Vec<u32> = before.iter().chain(&string).copied().collect();
+        let front: Vec<&Element> = before.iter().filter_map(|c| all.get(&vec![*c])).flatten().collect();
+        let there = all.get(&whole).with_context(|| format!("no contraction has both parts: {line}"))?;
+        let both: Vec<[u32; 3]> = front.into_iter().chain(&own).map(|own| own.weights).collect();
+        ensure!(
+            there.iter().map(|own| own.weights).eq(both),
+            "the contraction has other elements than both parts: {line}"
+        );
+        found.push((before, string, own));
+    }
+    Ok(found)
+}
+
 /// `[radical 5=⼄乙:乙-乛𠃉-𠃎]`: behind the colon are the characters of a radical in their order, single ones and ranges. The order of the
 /// lines counts, and what stands in front of the colon is for readers. The last line ends the list.
 fn ideographs(text: &str) -> Result<Vec<u32>> {
@@ -118,8 +153,38 @@ fn ideographs(text: &str) -> Result<Vec<u32>> {
     Ok(found)
 }
 
+/// The codes of `<id type='script' idStatus='…'>` with the status `regular`, `special` or `deprecated`. `Brah~i` is a range of the last letter: `Brah` and `Brai`.
+fn scripts(text: &str) -> Result<BTreeSet<String>> {
+    let mut found = BTreeSet::new();
+    for own in text.split("<id type='script' idStatus='").skip(1) {
+        let (status, own) = own.split_once("'>").context("an `id` without its status")?;
+        if !["regular", "special", "deprecated"].contains(&status) {
+            continue;
+        }
+        let (own, _) = own.split_once("</id>").context("an `id` without an end")?;
+        // In front of the codes, a comment says how many there are.
+        let own = own.split_once("-->").map_or(own, |(_, own)| own);
+        for code in own.split_whitespace() {
+            let (first, last) = code.split_once('~').unwrap_or((code, &code[code.len() - 1..]));
+            let (front, from) = first.split_at(first.len() - 1);
+            let (from, to) =
+                (from.bytes().next().context("no code")?, last.bytes().next().context("no end")?);
+            ensure!(first.len() == 4 && last.len() == 1 && from <= to, "`{code}` is no code of a script");
+            found.extend((from..=to).map(|letter| format!("{front}{}", letter as char).to_lowercase()));
+        }
+    }
+    ensure!(!found.is_empty(), "no script is valid");
+    Ok(found)
+}
+
 impl Root {
-    pub fn read(release: &str, directory: &Path, keys: &BTreeMap<String, Keys>) -> Result<Root> {
+    /// Read a release. `keys` has the elements of the default table for each version of Unicode, and `named` the short names of the scripts of all of them.
+    pub fn read(
+        release: &str,
+        directory: &Path,
+        keys: &BTreeMap<String, Keys>,
+        named: &BTreeSet<String>,
+    ) -> Result<Root> {
         let read = |name: &str| {
             let path = directory.join("data/common/uca").join(name);
             std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
@@ -155,8 +220,23 @@ impl Root {
             .filter(|(string, own)| default.get(*string).is_none_or(|old| weights(old) != weights(own)));
         let own = own.map(|(string, own)| (string.clone(), own.clone())).collect();
         let fractional = read("FractionalUCA.txt")?;
-        let (groups, ideographs) = (groups(&fractional)?, ideographs(&fractional)?);
-        Ok(Root { release: release.to_string(), unicode, groups, last_variable, marks, own, ideographs })
+        let (groups, prefixes) = (groups(&fractional)?, prefixes(&fractional, &all)?);
+        let ideographs = ideographs(&fractional)?;
+        let path = directory.join("data/common/validity/script.xml");
+        let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+        let valid = scripts(&text)?;
+        Ok(Root {
+            release: release.to_string(),
+            unicode,
+            groups,
+            last_variable,
+            marks,
+            own,
+            prefixes,
+            ideographs,
+            scripts: valid.difference(named).cloned().collect(),
+            without_scripts: named.difference(&valid).cloned().collect(),
+        })
     }
 }
 
@@ -169,19 +249,28 @@ pub fn table_name(release: &str) -> String {
 pub fn body(roots: &[Root]) -> Result<String> {
     let mut lean = String::new();
     let name = |root: &Root| format!("root{}", root.release.replace(['-', '.'], "_"));
+    let string =
+        |own: &[u32]| format!("[{}]", own.iter().map(|c| format!("0x{c:X}")).collect::<Vec<_>>().join(", "));
+    let numbers = |elements: &[Element]| -> Result<String> {
+        let all = elements.iter().map(|own| Ok(own.number()?.to_string())).collect::<Result<Vec<_>>>()?;
+        Ok(format!("[{}]", all.join(", ")))
+    };
+    let codes =
+        |own: &BTreeSet<String>| own.iter().map(|code| format!("{code:?}")).collect::<Vec<_>>().join(", ");
     for root in roots {
         let groups: Vec<String> =
             root.groups.iter().map(|(own, weight)| format!("(0x{own:X}, 0x{weight:X})")).collect();
         let mut entries = Vec::new();
-        for (string, elements) in &root.own {
-            let string: Vec<String> = string.iter().map(|c| format!("0x{c:X}")).collect();
-            let elements =
-                elements.iter().map(|own| Ok(own.number()?.to_string())).collect::<Result<Vec<_>>>()?;
-            entries.push(format!("([{}], [{}])", string.join(", "), elements.join(", ")));
+        for (own, elements) in &root.own {
+            entries.push(format!("({}, {})", string(own), numbers(elements)?));
+        }
+        let mut prefixes = Vec::new();
+        for (before, own, elements) in &root.prefixes {
+            prefixes.push(format!("({}, {}, {})", string(before), string(own), numbers(elements)?));
         }
         lean += &format!(
             "/-- CLDR {}, made of Unicode {}. -/\ndef {} : RootData where\n  release := {:?}\n  unicode := {:?}\n  \
-             lastVariable := 0x{:X}\n  marks := (0x{:X}, 0x{:X})\n  groups := [{}]\n  own := [{}]\n  ideographs := Gen.{}\n\n",
+             lastVariable := 0x{:X}\n  marks := (0x{:X}, 0x{:X})\n  groups := [{}]\n  own := [{}]\n  prefixes := [{}]\n  ideographs := Gen.{}\n  scripts := [{}]\n  withoutScripts := [{}]\n\n",
             root.release,
             root.unicode,
             name(root),
@@ -192,7 +281,10 @@ pub fn body(roots: &[Root]) -> Result<String> {
             root.marks.1,
             groups.join(", "),
             entries.join(", "),
-            table_name(&root.release)
+            prefixes.join(", "),
+            table_name(&root.release),
+            codes(&root.scripts),
+            codes(&root.without_scripts)
         );
     }
     let all: Vec<String> = roots.iter().map(name).collect();
@@ -218,6 +310,19 @@ mod tests {
         assert!(groups(&FRACTIONAL.replace("[48D6.", "[0100.")).is_err());
     }
 
+    /// spec 061 FR5: an entry behind a character says what the contraction of both says; one that no contraction has, or that says something else, is refused.
+    #[test]
+    fn entries_behind_characters_are_contractions() {
+        let table = "@version 1.0.0\n\n006C ; [.25DB.0020.0002]\n00B7 ; [*0298.0020.0002]\n006C 00B7 ; [.25DB.0020.0002][.0000.011F.0002]\n";
+        let all = entries(table).unwrap();
+        let line = "006C | 00B7; [, FB B6, 05]\t# Zyyy Po\t[0000.011F.0002]\t* MIDDLE DOT\n";
+        let found = prefixes(&format!("{FRACTIONAL}{line}"), &all).unwrap();
+        let elements = vec![Element { is_variable: false, weights: [0, 0x11F, 2] }];
+        assert_eq!(found, [(vec![0x6C], vec![0xB7], elements)]);
+        assert!(prefixes(&line.replace("011F", "0120"), &all).is_err());
+        assert!(prefixes(&line.replace("006C", "006D"), &all).is_err());
+    }
+
     /// spec 061 FR5: ideographs are read in the order of the lines, ranges as all that is in them, and a list that is cut off, has one twice or a
     /// range without a beginning is refused.
     #[test]
@@ -231,6 +336,22 @@ mod tests {
             "[radical 1=⼀:丂-丁]\n[radical end]\n",
         ] {
             assert!(ideographs(wrong).is_err(), "{wrong}");
+        }
+    }
+
+    /// spec 061 FR5: the codes of scripts are those that have one of three states, with ranges of the last letter.
+    #[test]
+    fn scripts_are_those_in_use() {
+        let list = "<id type='script' idStatus='regular'>\t\t<!-- 4 items -->\n\t\tBrah~i Latf~g\n</id>\n<id type='script' idStatus='reserved'>Qaaa~f</id>\n<id type='script' idStatus='deprecated'>\n\tQaai\n</id>";
+        let own: Vec<String> = scripts(list).unwrap().into_iter().collect();
+        assert_eq!(own, ["brah", "brai", "latf", "latg", "qaai"]);
+        for wrong in [
+            "",
+            "<id type='script' idStatus='regular'>Brah",
+            "<id type='script' idStatus='regular'>Brai~h</id>",
+            "<id type='script' idStatus='regular'>Bra</id>",
+        ] {
+            assert!(scripts(wrong).is_err(), "{wrong}");
         }
     }
 

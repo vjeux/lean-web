@@ -9,15 +9,15 @@ import Unicode.Collation.TailoredElements
 UTS #35 Part 5, `#Orderings` to `#Special_Purpose_Commands`: rules change the root collation one after the other, each on what
 the ones before it made.
 
-A weight of the root stays a number below 10000. One that a rule makes has the number 10000 + n while rules are read, and
+A weight of the root stays a number below `tailored`. One that a rule makes has the number `tailored + n` while rules are read, and
 stands in a chain: the chain of a root weight has all that were put behind it and in front of the next one, in order. So there
 is always room for another one. At the end every weight becomes a number that says where it stands, `place`.
 -/
 
 namespace Unicode.Collation
 
-/-- The number that every new weight is above. -/
-def tailored : Nat := 0x40000
+/-- The number that new weights begin with. It is above every weight of a root, also when ideographs are sorted by radical and stroke, whose weights go on behind 0x8000 for more than a hundred thousand of them. -/
+def tailored : Nat := 0x100000000
 
 /-- What a chain hangs on: a level, the weights at the levels before it, and a weight of the root. -/
 structure Chain where
@@ -44,8 +44,8 @@ structure Tailored where
   ends : Std.HashMap Chain (Nat × Nat) := {}
   /-- What strings are mapped to behind a prefix, both in NFD. -/
   own : Std.HashMap (List Nat × List Nat) (List TailoredElement) := {}
-  /-- The characters whose contractions in the root are turned off. -/
-  suppressed : List Nat := []
+  /-- The characters whose contractions and prefixes in the root are turned off. -/
+  isSuppressed : Nat → Bool := fun _ => false
   longest : Nat := 3
   longestPrefix : Nat := 0
   /-- The elements that the next relation begins with. -/
@@ -61,6 +61,12 @@ def caseOf (tertiary : Nat) : Nat :=
 def doubled (e : CollationElement) : TailoredElement :=
   { isVariable := e.isVariable, primary := 2 * e.primary, secondary := 2 * e.secondary, tertiary := 2 * e.tertiary, letterCase := caseOf e.tertiary }
 
+/-- Where a group of characters begins: U+FDD1 and the character that stands for the group are a contraction with a weight in front of all that the group has (`#File_Format_FractionalUCA_txt`), so a rule can put something at the edge of a group. With U+FDD0 it is
+the group of what is not assigned. The string is normalized, so that of Hangul has the two parts of its syllable. -/
+def boundary? (db : Database) (root : RootData) : List Nat → Option (List TailoredElement)
+  | 0xFDD1 :: string => (if string == [0xFDD0] then some 0xFBC0 else (root.groups.find? fun (c, _) => db.normalize .nfd [c] == string).map (·.2)).map fun weight => [⟨false, 2 * weight - 1, 0x40, 4, 0, 0⟩]
+  | _ => none
+
 /-- The table so far. Its new weights are only told apart here, and not ordered yet. -/
 def table (t : Tailored) : TailoredTable :=
   let root := t.root.table t.db t.isByRadical
@@ -71,9 +77,9 @@ def table (t : Tailored) : TailoredTable :=
     implicit := fun c => (root.implicit c).map doubled
     find? := fun before string => match t.own[(before, string)]?, before, string with
       | some elements, _, _ => some elements
-      | none, _ :: _, _ => none
-      | none, [], c :: _ :: _ => if t.suppressed.contains c then none else (root.find? string).map (·.map doubled)
-      | none, [], _ => (root.find? string).map (·.map doubled) }
+      | none, _ :: _, c :: _ => if t.isSuppressed c then none else (t.root.behind? before string).map (·.map doubled)
+      | none, [], c :: _ :: _ => if t.isSuppressed c || t.root.isByPrefix string then none else (root.find? string).map (·.map doubled) <|> boundary? t.db t.root string
+      | none, _, _ => (root.find? string).map (·.map doubled) }
 
 /-! ## Weights -/
 
@@ -126,6 +132,13 @@ def withWeight (level : Strength) (weight : Nat) : List TailoredElement → List
     | .tertiary, _ => { e with tertiary := weight, quaternary := 0 } :: rest
     | _, _ => { e with quaternary := weight } :: rest
 
+/-- Where the weights begin that are made behind what has none at a level. What has no first weight is above all others at the second level, and what has neither a first nor a second one at the third (UTS #10 §6.1.1, WF2): so these stand
+in front of the first mark of the root, and in front of the position that stands for elements with a third weight alone. -/
+def behindIgnored (t : Tailored) : Strength → Nat
+  | .secondary => 2 * t.root.marks.1 - 1
+  | .tertiary => 0x3F
+  | _ => 0
+
 /-- A new weight right behind a weight of the root, in front of all others of its chain. -/
 def insertFirst (t : Tailored) (chain : Chain) : Tailored × Nat :=
   let links := t.links
@@ -141,7 +154,7 @@ def insertFirst (t : Tailored) (chain : Chain) : Tailored × Nat :=
 /-- A new weight right behind another one of the same level. -/
 def insertAfter (t : Tailored) (level : Strength) (above : List Nat) (weight : Nat) : Tailored × Nat :=
   match if weight < tailored then none else t.links[weight - tailored]? with
-  | none => t.insertFirst { level, above, root := weight }
+  | none => t.insertFirst { level, above, root := if weight == 0 then t.behindIgnored level else weight }
   | some link =>
     let links := t.links
     let t := { t with links := #[] }
@@ -166,29 +179,43 @@ def weightBefore (t : Tailored) (level : Strength) (above : List Nat) (weight : 
 
 /-! ## Rules -/
 
-/-- What a position stands for, with what the rules before put there. -/
+/-- The element of a position with what rules have put there so far: for a last one what stands behind it, as far as no stronger difference than that of its own level begins, and for a first one what stands in front of it. -/
+def adjusted (t : Tailored) (isLast : Bool) (level : Strength) (own : List TailoredElement) : List TailoredElement :=
+  let levels : List Strength := if isLast then [.primary, .secondary, .tertiary, .quaternary] else [.primary, .secondary, .tertiary]
+  (levels.dropWhile (rank · < rank level)).foldl (init := own) fun own at_ =>
+    let (weight, above) := weightAt at_ own
+    let found : Option Nat := match isLast with
+      | false => (t.ends[({ level := at_, above, root := weight - 1 } : Chain)]?).map (·.1)
+      | true => if at_ == level then (t.ends[({ level, above, root := weight } : Chain)]?).map (·.2)
+        -- The differences that are weaker than the position's own can hang on any weight of the root from this one on.
+        else (t.ends.fold (init := (weight, none)) fun (root, last) chain (_, own) =>
+          if chain.level == at_ && chain.above == above && root ≤ chain.root then (chain.root, some own) else (root, last)).2
+    match found with
+    | some weight => withWeight at_ weight own
+    | none => own
+
+/-- What a position stands for (`#Logical_Reset_Positions`), with what the rules before put there. -/
 def positionElement (t : Tailored) (isLast : Bool) (position : Position) : Except String (List TailoredElement) :=
-  -- The last weight behind one of the root, or the first one in front of it.
-  let around (level : Strength) (above : List Nat) (weight : Nat) : Nat := match isLast with
-    | true => ((t.ends[({ level, above, root := weight } : Chain)]?).map (·.2)).getD weight
-    | false => ((t.ends[({ level, above, root := weight - 1 } : Chain)]?).map (·.1)).getD weight
-  let primary (weight : Nat) : Except String (List TailoredElement) := .ok [⟨false, around .primary [] weight, 0x40, 4, 0, 0⟩]
+  let primary (weight : Nat) : Except String (List TailoredElement) := .ok (t.adjusted isLast .primary [⟨false, weight, 0x40, 4, 0, 0⟩])
   let beginningOf (c : Nat) : Except String Nat := match t.root.groups.find? (·.1 == c) with
     | some (_, weight) => .ok (2 * weight)
     | none => .error "a group has no beginning"
   match position, isLast with
   | .tertiaryIgnorable, _ => .ok [⟨false, 0, 0, 0, 0, 0⟩]
-  -- No element of the root has only a third weight. One that has is above the third weights of all others (WF2).
-  | .secondaryIgnorable, _ => .ok [⟨false, 0, 0, around .tertiary [0, 0] 0x40, 0, 0⟩]
-  | .primaryIgnorable, _ => .ok [⟨false, 0, around .secondary [0] (2 * if isLast then t.root.marks.2 else t.root.marks.1), 4, 0, 0⟩]
+  -- No element of the root has only a third weight, so the two positions are one: above the third weights of all others (WF2).
+  | .secondaryIgnorable, _ => .ok (t.adjusted isLast .tertiary [⟨false, 0, 0, 0x40, 0, 0⟩])
+  | .primaryIgnorable, _ => .ok (t.adjusted isLast .secondary [⟨false, 0, 2 * if isLast then t.root.marks.2 else t.root.marks.1, 4, 0, 0⟩])
   | .variable, true => primary (2 * t.root.lastVariable)
   | .variable, false => do primary (← beginningOf 0xA0)
   | .regular, false => do primary (← beginningOf 0x263A)
   -- The place in front of the ideographs, where long lists of them are put.
   | .regular, true => do primary ((← beginningOf 0x5B57) - 1)
-  | .implicit, false => .ok (t.table.elements [0x4E00])
-  | .implicit, true => .error "nothing can be put behind code points that are not assigned"
-  | .trailing, _ => .error "nothing can be put beside U+FFFD and U+FFFF"
+  -- The first ideograph as the root has it, wherever rules have put it. What rules put in front of it has no weight that is made from a code point, so the position stays.
+  | .implicit, false => .ok (((t.root.table t.db t.isByRadical).elements [0x4E00]).map doubled)
+  -- Behind the weights of the last code point that is not assigned, U+10FFFF (UTS #10 §10.1.3).
+  | .implicit, true => primary (2 * (0xFBC0 + 0x10FFFF / 0x8000) + 1)
+  | .trailing, false => primary (2 * 0xFFFD)
+  | .trailing, true => .error "nothing can be put behind U+FFFF"
 
 /-- `&`: what the next relation begins with. -/
 def reset (t : Tailored) (before : Option Strength) (anchor : Anchor) : Except String Tailored := do
@@ -241,7 +268,7 @@ def relation (t : Tailored) (strength : Strength) (before string extension : Lis
     longest := max t.longest key.2.length
     longestPrefix := max t.longestPrefix key.1.length }
 
-/-- The characters of a set in a command, when it is a list of characters and ranges and nothing else. -/
+/-- The characters of a set that is a list of characters and ranges and nothing else. -/
 def charactersOf : (fuel : Nat) → (last : Option Nat) → List Nat → Option (List Nat)
   | 0, _, _ | _, _, [] => some []
   | fuel + 1, last, c :: rest => match c, last, rest with
@@ -250,25 +277,31 @@ def charactersOf : (fuel : Nat) → (last : Option Nat) → List Nat → Option 
     | 0x2D, _, _ | 0x26, _, _ | 0x5E, _, _ | 0x3A, _, _ | 0x7B, _, _ => none
     | c, _, rest => (charactersOf fuel (some c) rest).map (c :: ·)
 
-/-- One rule after the others. `rulesOf` gives the rules that a language tag names, for `[import …]`. -/
-def apply (rulesOf : String → Except String (List Rule)) : (depth : Nat) → Tailored → List Rule → Except String Tailored
+/-- What rules ask of whoever has them: the rules that a language tag names, for `[import …]`, and what a set of characters has, for `[suppressContractions …]`. The syntax of sets is that of UTS #35 Part 1, and without somebody who reads all of it
+a set is a list of characters and ranges. -/
+structure Sources where
+  rulesOf : String → Except String (List Rule)
+  setOf? : List Nat → Option (Nat → Bool) := fun set => (charactersOf set.length none set).map fun all => all.contains
+
+/-- One rule after the others. -/
+def apply (sources : Sources) : (depth : Nat) → Tailored → List Rule → Except String Tailored
   | _, t, [] => .ok t
   | depth, t, rule :: rest => do
     let t ← match rule, depth with
       | .reset before anchor, _ => t.reset before anchor
       | .relation strength before string extension, _ => t.relation strength before string extension
-      | .setting words, _ => match t.options.set? words with
+      | .setting words, _ => match t.options.set? t.root words with
         | some options => pure { t with options }
         | none => throw s!"no setting `{" ".intercalate words}`"
-      | .importing tag, depth + 1 => apply rulesOf depth t (← rulesOf tag)
+      | .importing tag, depth + 1 => apply sources depth t (← sources.rulesOf tag)
       | .importing tag, 0 => throw s!"`{tag}` is imported too deep"
-      | .suppressContractions set, _ => match charactersOf set.length none set with
-        | some own => pure { t with
-          suppressed := own ++ t.suppressed
-          own := t.own.filter fun (before, string) _ => !((string.head?.any own.contains) && (string.length > 1 || !before.isEmpty)) }
-        | none => throw "a set with more than characters and ranges"
+      | .suppressContractions set, _ => match sources.setOf? set with
+        | some has => pure { t with
+          isSuppressed := fun c => has c || t.isSuppressed c
+          own := t.own.filter fun (before, string) _ => !((string.head?.any has) && (string.length > 1 || !before.isEmpty)) }
+        | none => throw "no set of characters is written like this"
       | .optimize _, _ => pure t
-    apply rulesOf depth t rest
+    apply sources depth t rest
 termination_by depth _ rules => (depth, rules.length)
 
 /-! ## Reordering (`#Script_Reordering`) -/
@@ -331,7 +364,8 @@ def places (t : Tailored) : Array Nat := t.ends.fold (init := Array.replicate t.
 /-- The table with weights that are ordered: that of a root weight, and right behind it those of its chain. -/
 def finished (t : Tailored) : TailoredTable :=
   let places := t.places
-  let step := t.links.size + 1
+  -- Each weight of the root has room behind it for all that rules have made, and for one more.
+  let step := t.links.size + 2
   let place (weight : Nat) : Nat := match if weight < tailored then none else t.links[weight - tailored]? with
     | some link => link.chain.root * step + (places[weight - tailored]?.getD 0)
     | none => weight * step
@@ -343,6 +377,7 @@ def finished (t : Tailored) : TailoredTable :=
     | _ => 0x34
   let limit := (t.root.groups.lookup representative).map fun weight => place (2 * weight - 1)
   let separator := place (2 * t.root.separator t.db)
+  let digits := t.root.groups.lookup 0x34
   -- Where each group begins now, and how far it is moved. The place in front of a weight belongs to the group that begins
   -- with it.
   let edge (weight : Nat) : Nat := place (2 * weight - 1)
@@ -371,17 +406,17 @@ def finished (t : Tailored) : TailoredTable :=
     find? := fun before string => (table.find? before string).map (·.map ordered)
     implicit := fun c => (table.implicit c).map ordered
     separator := some separator
-    numbers := match t.options.isNumeric, t.root.groups.lookup 0x34 with
-      | true, some weight => some (ordered ⟨false, 2 * weight - 1, 0x40, 4, 0, 0⟩)
-      | _, _ => none }
+    -- Whether numbers count by their value is a setting, which a collator can have otherwise than its rules (`TailoredCollator.keyLevels`). They stand behind the edge of the digits and all that rules have put there, and in front of every digit.
+    numbers := digits.map fun weight => let edge := ordered ⟨false, 2 * weight - 1, 0x40, 4, 0, 0⟩; { edge with primary := edge.primary + t.links.size + 1 } }
 
 end Tailored
 
-/-- The table of a rule text on top of a root collation, with its settings. -/
-def tailoring (root : RootData) (rulesOf : String → Except String (List Rule)) (rules : List Rule) (isByRadical : Bool := false) :
-    Except String (TailoredTable × Options) := do
+/-- The table of a rule text on top of a root collation, with its settings. A list for reordering names no group twice, also not by two codes: those of Hiragana and Katakana are one. -/
+def tailoring (root : RootData) (sources : Tailored.Sources) (rules : List Rule) (isByRadical : Bool := false) : Except String (TailoredTable × Options) := do
   let some db := root.database? | throw s!"no Unicode {root.unicode}"
-  let t ← Tailored.apply rulesOf 8 { root, db, isByRadical } rules
+  let t ← Tailored.apply sources 8 { root, db, isByRadical, longestPrefix := (root.prefixes.map (·.1.length)).foldl max 0 } rules
+  let named := t.options.reorder.filterMap t.beginning?
+  if named.eraseDups.length != named.length then throw "a group is named twice"
   return (t.finished, t.options)
 
 end Unicode.Collation

@@ -22,7 +22,13 @@ structure RootData where
   /-- The entries that the default table does not have, or has with other weights, each element as the number that the tables
   of the library have for it. -/
   own : List (List Nat × List Nat)
+  /-- The entries that count only behind certain characters, each with these, its string and its elements. They say what contractions of the default table say that begin with these characters, and a text without them is read faster. -/
+  prefixes : List (List Nat × List Nat × List Nat) := []
   /-- Where each ideograph stands in the order by radical and stroke, from 1 on. -/
   ideographs : Table
+  /-- The codes of scripts that the release has and no Character Database here, in small letters: those of `validity/script.xml` that are in use, special ones or given up, and none that are reserved or private. -/
+  scripts : List String
+  /-- The scripts of a newer Character Database, which the release has no code for. -/
+  withoutScripts : List String := []
 
 end Unicode.Collation

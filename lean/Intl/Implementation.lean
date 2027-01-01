@@ -1,4 +1,5 @@
 import EcmaEngine.Calendars.Dates
+import Intl.Collation.Collators
 import Intl.Dates.Choices
 import Intl.Dates.Fields
 import Intl.Dates.Formats
@@ -33,6 +34,8 @@ structure Implementation extends Locales where
   zoneChoices : Zones.Choices := {}
   /-- The rules of a locale for `GraphemeClusterBreak`, `WordBreak` or `SentenceBreak`. -/
   segments : (name kind : String) → Segments.Rules
+  /-- The collators of the locales, where the root collation of the release is known. -/
+  collators : Option Collation.Collators := none
 
 instance : CoeOut Implementation Locales := ⟨Implementation.toLocales⟩
 
@@ -69,6 +72,7 @@ def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones
     defaultLocale, choices, directory, calendarData, zones
     formats := fun name calendar => (formats[(name, calendar)]?).elim [] Thunk.get
     eras := fun calendar => (eras.lookup calendar).elim [] Thunk.get
-    segments := fun name kind => (rules[(name, kind)]?).elim (source.rules name kind) Thunk.get }
+    segments := fun name kind => (rules[(name, kind)]?).elim (source.rules name kind) Thunk.get
+    collators := Collation.Collators.of I choices }
 
 end Intl

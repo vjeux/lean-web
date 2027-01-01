@@ -16,7 +16,7 @@ open Ecma
 
 /-- Every operation that an implementation answers. -/
 def Answers.operations {O : Ops} (I : Implementation) : List (Name × Operation O) :=
-  ofLocales I ++ ofNumbers I ++ ofDates I ++ ofZones I ++ ofTexts I ++ ofRegions I ++ ofSegments I ++ ofServices I
+  ofLocales I ++ ofNumbers I ++ ofDates I ++ ofZones I ++ ofTexts I ++ ofRegions I ++ ofSegments I ++ ofCollators I ++ ofServices I
 
 /-- What an implementation answers to an operation, by its name, or for a slot of a service constructor. -/
 def Implementation.answer {O : Ops} (I : Implementation) (alg : Name) (args : List (Val O.toSorts)) (σ : O.Store) :

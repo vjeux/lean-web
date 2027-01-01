@@ -1272,6 +1272,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 31 2026.
 - **Tests**: `corrections_have_a_page_and_fit`; test262: `intl402/TypedArray/prototype/toLocaleString/calls-toLocaleString-number-elements.js` fails without the correction and passes with it.
 
+### Punctuation is ignored after the letters are found (§10.3.3.2)
+
+- **The reference**: with `ignorePunctuation`, two strings that differ in their punctuation alone are equal.
+- **Here** ([intl-punctuation-inside-a-letter](docs/spec-issues/intl-punctuation-inside-a-letter.md)): punctuation still parts the characters of one letter: `c-h` and `ch` are not equal in Czech, and neither are a letter with its accent and the two with a hyphen between them.
+- **Why**: by UTS #10 (§4) a collation finds the letters first, and then ignores what is variable. All engines have that from ICU.
+- **All three engines** do so: `new Intl.Collator("cs", { ignorePunctuation: true }).compare("c-h", "ch")` is `-1` in Node 26.15.1, SpiderMonkey 162.0.2 and JavaScriptCore 331672@main, and by the text it is 0.
+- **Approval**: vjeux's rule above, Dec 28 2026. Coordinator's decision that it covers this case: Jan 1 2027.
+- **Tests**: `tests/profiles/punctuation-inside-a-letter.js`; `Intl.LawfulCollator.ignores_punctuation` says what is asked where nothing is parted.
+
 ## Unicode's locale data as every engine reads them
 
 UTS #35 says how a value is found in the locale data. ICU finds some by other rules, and all three engines have ICU: V8 (Node 26.15.1) with 78.3, JavaScriptCore 331672@main with 78.2 and SpiderMonkey 162.0.2. Nothing of test262 says otherwise. "By the text" always means by the text with the data that the engine has: where two have CLDR 48.2 and one has 48.1, an engine contradicts the text only if the text gives something else from its own data. Here the rules of UTS #35 are what `Intl.Locales` has by itself, and every profile sets `asIcu` (`Run.implementation`), with which these are as in ICU:

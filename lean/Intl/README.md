@@ -110,7 +110,8 @@ UTS #35 says how Unicode's locale data (CLDR) are read and what they mean. It is
 - `Numbers/`: patterns with their digits, compact and scientific numbers, currencies, units and quotients of two, ranges, plural rules with their samples, and numbers by rules (`Rbnf`).
 - `Dates/`: patterns, the best one for a request, intervals, what each letter of a pattern writes, eras, periods of the day, and names such as "tomorrow".
 - `Zones/`: the time zone database, its rules as transitions, and names of zones.
-- `Regions/`, `Collation/`, `Lists.lean`, `Segments.lean`: what regions prefer, which collation a locale has, lists, and breaks by language.
+- `Regions/`, `Lists.lean`, `Segments.lean`: what regions prefer, lists, and breaks by language.
+- `Collation/`: which collation a locale has, and a collator from its rules, which is made when somebody asks for it (`Collators`). The order itself is in `subprojects/unicode`.
 - `Matching.lean`: which tags a range such as `de-*-DE` is for (RFC 4647).
 
 The words of ECMA-402 are not in this repository, so what is said about a step names its section. `lake build Intl` makes the library.

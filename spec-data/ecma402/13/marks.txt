@@ -144,23 +144,23 @@ sec-collapsenumberrange/requirement-1 Intl.Answers.rangeInLocale, Intl.Numbers.V
 sec-collapsenumberrange/requirement-2 choice
 sec-collapsenumberrange/requirement-3 choice
 sec-collation-types/definition-1 Intl.isName, Intl.Lawful.collations
-sec-collator-comparestrings/prose-2 Intl.LawfulCollator.compares_by_sensitivity
-sec-collator-comparestrings/prose-3 Intl.LawfulCollator.ignores_punctuation; issue intl-punctuation-inside-a-letter
+sec-collator-comparestrings/prose-2 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity
+sec-collator-comparestrings/prose-3 Intl.Answers.settingsFor, Intl.LawfulCollator.ignores_punctuation; issue intl-punctuation-inside-a-letter
 sec-collator-comparestrings/prose-4 choice
-sec-collator-comparestrings/requirement-1 Intl.Comparison.compare, Intl.LawfulCollator.compares_consistently; choice
-sec-collator-comparestrings/requirement-2 Intl.Comparison.compare, Intl.LawfulCollator.compares_consistently; choice
-sec-collator-comparestrings/table-1/cell-1-2 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-1-3 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-1-4 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-2-2 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-2-3 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-2-4 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-3-2 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-3-3 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-3-4 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-4-2 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-4-3 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
-sec-collator-comparestrings/table-1/cell-4-4 Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/requirement-1 Intl.Answers.compareStrings, Intl.Comparison.compare, Intl.LawfulCollator.compares_consistently; choice
+sec-collator-comparestrings/requirement-2 Intl.Answers.compareStrings, Intl.Comparison.compare, Intl.LawfulCollator.compares_consistently; choice
+sec-collator-comparestrings/table-1/cell-1-2 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-1-3 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-1-4 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-2-2 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-2-3 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-2-4 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-3-2 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-3-3 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-3-4 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-4-2 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-4-3 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
+sec-collator-comparestrings/table-1/cell-4-4 Intl.Answers.settingsFor, Intl.LawfulCollator.compares_by_sensitivity, Intl.Levels.same_by_sensitivity
 sec-computeexponent/prose-2 steps
 sec-computeexponentformagnitude/prose-2 steps; choice
 sec-computefractionaldigits/prose-2 steps
@@ -287,10 +287,10 @@ sec-internal-slots/requirement-1 Intl.LawfulService.available_locales, Intl.Lawf
 sec-internal-slots/requirement-2 Intl.LawfulService.fallbacks
 sec-internal-slots/requirement-3 Intl.LawfulService.fallbacks
 sec-intl-collator-constructor/prose-1 reader
-sec-intl-collator-internal-slots/requirement-4 Intl.isListOfTypes, Intl.LawfulCollator.service
-sec-intl-collator-internal-slots/requirement-5 Intl.isListOfTypes, Intl.LawfulCollator.service
-sec-intl-collator-internal-slots/requirement-6 Intl.LawfulCollator.collator_data
-sec-intl-collator-internal-slots/requirement-7 Intl.LawfulCollator.collator_data
+sec-intl-collator-internal-slots/requirement-4 Intl.Answers.collatorField, Intl.isListOfTypes, Intl.LawfulCollator.service
+sec-intl-collator-internal-slots/requirement-5 Intl.Answers.collatorField, Intl.isListOfTypes, Intl.LawfulCollator.service
+sec-intl-collator-internal-slots/requirement-6 Intl.Answers.collatorField, Intl.LawfulCollator.collator_data
+sec-intl-collator-internal-slots/requirement-7 Intl.Answers.collatorField, Intl.LawfulCollator.collator_data
 sec-intl-datetimeformat-constructor/prose-1 reader
 sec-intl-displaynames-constructor/prose-1 reader
 sec-intl-durationformat-constructor/prose-1 reader

@@ -110,7 +110,7 @@ def v8 : Profile where
   timeZones := .v8
   locales := {
     scriptNames := .beside, hasFixedBrackets := true, currencyNames := .names, oldRegions := .listed, japaneseEras := .own, beforeHijra := .none, beforeMartyrs := .noName
-    hasJulianDays := true, stylesByFields := true, regionsAsData := true }
+    hasJulianDays := true, stylesByFields := true, regionsAsData := true, longNumbers := .cut }
 
 /-- SpiderMonkey, as Firefox runs it. It has no proper tail calls either. Where a call does not fit on the stack or a String is too long
 it throws an *InternalError*, which the standard does not have; only repeating and padding throw a *RangeError* for the String. -/
@@ -134,7 +134,10 @@ def spidermonkey : Profile where
   timeZones := .spidermonkey
   locales := {
     scriptNames := .longAlone, hasFixedBrackets := true, currencyNames := .orCode false, oldRegions := .all, japaneseEras := .sinceMeiji, beforeHijra := .none, rangesByRequest := true
-    stylesByFields := true, keepsWidthOfHours := false, hasThinSpaces := false, signsByNumber := true, moneyDigits := .ofList [] }
+    stylesByFields := true, keepsWidthOfHours := false, hasThinSpaces := false, signsByNumber := true, moneyDigits := .ofList []
+    sortsHanByCodePoint := true, sortsSurrogatesAsUnknown := true, collatorAlso := ["en-GB"], collatorWithout := ["dz", "sa", "wae"], withoutCollations := ["searchjl"], searchesByOwnRules := true
+    collationsByName := ["emoji", "eor"]
+    longNumbers := .cutBehindEqualDigits }
 
 /-- JavaScriptCore, as WebKit runs it. -/
 def javascriptcore : Profile where
@@ -156,7 +159,8 @@ def javascriptcore : Profile where
   timeZones := .javascriptcore
   locales := {
     namesStandAlone := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .orCode true, oldRegions := .listed, japaneseEras := .own, beforeHijra := .inEnglish
-    beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true, signsByNumber := true, moneyDigits := .ofList [("BYR", 0), ("UYW", 2)] }
+    beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true, signsByNumber := true, moneyDigits := .ofList [("BYR", 0), ("UYW", 2)]
+    asksForNoCaseFirst := true, longNumbers := .cut }
 
 /-- What test262 asserts: ECMA-262 as it is written, with Annex B (spec 002 FR1). -/
 def test262 : Profile where

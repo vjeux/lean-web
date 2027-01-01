@@ -6498,57 +6498,57 @@ Context_Sensitive_Mappings/prose-1 reader
   #bf1a71ea6a710f7a
 Context_Sensitive_Mappings/prose-2 reader
   #838aaab3f2e94c6a
-Context_Sensitive_Mappings/prose-3 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-3 Unicode.Collation.TailoredTable.next
   #cf8a7ac91e96c7d6
-Context_Sensitive_Mappings/prose-4 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-4 Unicode.Collation.TailoredTable.next
   #b9b2968a33736cd8
-Context_Sensitive_Mappings/prose-5 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-5 Unicode.Collation.TailoredTable.next
   #2188726052ec424e
-Context_Sensitive_Mappings/prose-6 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-6 Unicode.Collation.TailoredTable.next
   #3788238c63a0e820
 Context_Sensitive_Mappings/requirement-1 Unicode.Collation.TailoredTable.extended
   #e478ecda39645736
 Context_Sensitive_Mappings/requirement-2 Unicode.Collation.TailoredTable.elementsFrom
   #23f881c78b083a77
-Context_Sensitive_Mappings/requirement-3 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/requirement-3 Unicode.Collation.TailoredTable.next
   #7d7a9dae61427908
-Context_Sensitive_Mappings/prose-7 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-7 Unicode.Collation.TailoredTable.next
   #280642d689b0d6f6
 Context_Sensitive_Mappings/prose-8 head
   #f5ee2ddced8c4565
-Context_Sensitive_Mappings/prose-9 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-9 Unicode.Collation.TailoredTable.next
   #02223b968540a4ca
-Context_Sensitive_Mappings/prose-10 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-10 Unicode.Collation.TailoredTable.next
   #06d288c2174a129a
-Context_Sensitive_Mappings/prose-11 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-11 Unicode.Collation.TailoredTable.next
   #7b7994cb54e63400
-Context_Sensitive_Mappings/prose-12 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-12 Unicode.Collation.TailoredTable.next
   #58bdf27edbb88693
-Context_Sensitive_Mappings/prose-13 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-13 Unicode.Collation.TailoredTable.next
   #f31068728c4c5036
-Context_Sensitive_Mappings/prose-14 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-14 Unicode.Collation.TailoredTable.next
   #d7be2eb9eb7bf51a
-Context_Sensitive_Mappings/prose-15 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-15 Unicode.Collation.TailoredTable.next
   #468a5fef685533ec
-Context_Sensitive_Mappings/prose-16 Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-16 Unicode.Collation.TailoredTable.next
   #75f27261c3d93f19
 Context_Sensitive_Mappings/prose-17 head
   #b3dc8cf083dfaf49
-Context_Sensitive_Mappings/prose-18 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-18 Unicode.Collation.TailoredTable.next
   #d925a00caf16c115
-Context_Sensitive_Mappings/prose-19 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-19 Unicode.Collation.TailoredTable.next
   #7e05188101ffa353
-Context_Sensitive_Mappings/prose-20 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-20 Unicode.Collation.TailoredTable.next
   #5d824d4e3c18644c
-Context_Sensitive_Mappings/prose-21 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-21 Unicode.Collation.TailoredTable.next
   #e43b0ee41a47f3cf
-Context_Sensitive_Mappings/prose-22 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-22 Unicode.Collation.TailoredTable.next
   #6199ee4dd514c511
-Context_Sensitive_Mappings/prose-23 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-23 Unicode.Collation.TailoredTable.next
   #7179662e88f5e40c
-Context_Sensitive_Mappings/prose-24 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-24 Unicode.Collation.TailoredTable.next
   #775fbd68e976bfc7
-Context_Sensitive_Mappings/prose-25 Unicode.Collation.TailoredTable.next; Unicode.Collation.prefixes
+Context_Sensitive_Mappings/prose-25 Unicode.Collation.TailoredTable.next
   #fb18c7a122467067
 Algorithm_Case/prose-1 reader
   #e4fa6dbc030c76cd
@@ -6700,7 +6700,7 @@ fractionalucatxt/prose-19 reader
   #bfe0e9ec0ef83de6
 fractionalucatxt/prose-20 Unicode.Collation.implicitElements
   #14b7c8d57aeba93b
-fractionalucatxt/prose-21 Unicode.Collation.RootData.groups
+fractionalucatxt/prose-21 Unicode.Collation.Tailored.boundary?
   #5fbedd2f69d9a4cd
 fractionalucatxt/prose-22 Unicode.Collation.RootData.groups
   #57fab1c28e82ebf7
@@ -6740,7 +6740,7 @@ Collation_Types/prose-2 reader
   #356ab1b682cda55e
 Collation_Types/prose-3 reader
   #f85d8e0b7118c66d
-Collation_Types/prose-4 reader
+Collation_Types/prose-4 Intl.Collation.collationIn?
   #b61ae1031f7a29eb
 Collation_Types/requirement-2 Intl.Collation.Source.types; Intl.Collation.isVisible
   #8fba576714d0fdd8
@@ -6790,19 +6790,19 @@ Setting_Options/prose-1 Unicode.Collation.Options.set?
   #9c598d09a006a7e7
 Setting_Options/requirement-1 Unicode.Collation.Options
   #a436122da155aa01
-Setting_Options/table-1 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels; Unicode.Collation.settings
+Setting_Options/table-1 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels
   #ca2d848462b526d9
 Common_Settings/prose-1 head
   #2168b1d234d44caf
-Common_Settings/prose-2 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels; Unicode.Collation.settings
+Common_Settings/prose-2 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels
   #5c303d9ca9104dad
-Common_Settings/prose-3 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels; Unicode.Collation.settings
+Common_Settings/prose-3 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels
   #381dbb04a06ae258
-Common_Settings/prose-4 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels; Unicode.Collation.settings
+Common_Settings/prose-4 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels
   #9e3732ed65130a06
-Common_Settings/prose-5 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels; Unicode.Collation.settings
+Common_Settings/prose-5 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels
   #e18ed8b7d635a67f
-Common_Settings/prose-6 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels; Unicode.Collation.settings
+Common_Settings/prose-6 Unicode.Collation.Options.set?; Unicode.Collation.TailoredCollator.keyLevels
   #4e5a076a356d43f4
 Normalization_Setting/prose-1 reader
   #5b6aaa3adb244c8a
@@ -6834,27 +6834,27 @@ Rules/prose-7 Unicode.Collation.Rules.rulesFrom
   #267c116d54a31e09
 Rules/prose-8 Unicode.Collation.Rules.rulesFrom
   #363213ef618f8313
-Orderings/requirement-1 Unicode.Collation.Tailored.apply; Unicode.Collation.eachOperator
+Orderings/requirement-1 Unicode.Collation.Tailored.apply
   #186e0276ded16189
-Orderings/prose-1 Unicode.Collation.Tailored.relation; Unicode.Collation.eachOperator
+Orderings/prose-1 Unicode.Collation.Tailored.relation
   #c294ccf05d292c91
-Orderings/table-1 Unicode.Collation.Tailored.relation; Unicode.Collation.eachOperator
+Orderings/table-1 Unicode.Collation.Tailored.relation
   #aa1032209ccd544a
 Orderings/prose-2 head
   #90cd74a8829abb9c
-Orderings/table-2 Unicode.Collation.Tailored.apply; Unicode.Collation.eachOperator
+Orderings/table-2 Unicode.Collation.Tailored.apply
   #4eaee586b52d937b
-Orderings/prose-3 Unicode.Collation.Tailored.apply; Unicode.Collation.eachOperator
+Orderings/prose-3 Unicode.Collation.Tailored.apply
   #08c1aa41b3b178cd
-Orderings/prose-4 Unicode.Collation.Tailored.apply; Unicode.Collation.eachOperator
+Orderings/prose-4 Unicode.Collation.Tailored.apply
   #03ee594604a8477a
 Orderings/prose-5 head
   #c27dc998602cdc61
-Orderings/table-3 Unicode.Collation.Tailored.apply; Unicode.Collation.eachOperator
+Orderings/table-3 Unicode.Collation.Tailored.apply
   #5a36300ae996ae8b
-Orderings/prose-6 Unicode.Collation.Tailored.apply; Unicode.Collation.eachOperator
+Orderings/prose-6 Unicode.Collation.Tailored.apply
   #b252695358dd7bcc
-Orderings/prose-7 Unicode.Collation.Tailored.relation; Unicode.Collation.eachOperator
+Orderings/prose-7 Unicode.Collation.Tailored.relation
   #f0391db406ce4dc0
 Orderings/requirement-2 Unicode.Collation.Tailored.lastOf
   #066e1911cec42899
@@ -6868,25 +6868,25 @@ Orderings/requirement-5 Unicode.Collation.Tailored.withWeight
   #cc591711107c0caf
 Orderings/prose-9 Unicode.Collation.Tailored.withCases
   #69564ece8340a98a
-Orderings/prose-10 Unicode.Collation.Tailored.relation; Unicode.Collation.eachOperator
+Orderings/prose-10 Unicode.Collation.Tailored.relation
   #85b6e53904c3f9d7
-Orderings/requirement-6 Unicode.Collation.Rules.starredFrom; Unicode.Collation.listsAndStrings
+Orderings/requirement-6 Unicode.Collation.Rules.starredFrom
   #3c317b5ab394b358
-Orderings/prose-11 Unicode.Collation.Rules.starredFrom; Unicode.Collation.listsAndStrings
+Orderings/prose-11 Unicode.Collation.Rules.starredFrom
   #f66b9161a4b979ad
-Orderings/table-4 Unicode.Collation.Rules.starredFrom; Unicode.Collation.listsAndStrings
+Orderings/table-4 Unicode.Collation.Rules.starredFrom
   #8b0d77488cb5cbf0
-Contractions/prose-1 Unicode.Collation.Tailored.relation; Unicode.Collation.listsAndStrings
+Contractions/prose-1 Unicode.Collation.Tailored.relation
   #d0e81d95f3ce2ba9
-Contractions/table-1 Unicode.Collation.Tailored.relation; Unicode.Collation.listsAndStrings
+Contractions/table-1 Unicode.Collation.Tailored.relation
   #117f7b343c4db153
-Expansions/prose-1 Unicode.Collation.Tailored.relation; Unicode.Collation.listsAndStrings
+Expansions/prose-1 Unicode.Collation.Tailored.relation
   #0f6de04e250644d9
-Expansions/prose-2 Unicode.Collation.Tailored.relation; Unicode.Collation.listsAndStrings
+Expansions/prose-2 Unicode.Collation.Tailored.relation
   #3ef702e1055aa734
 Expansions/prose-3 Unicode.Collation.Tailored.relation; issue uts35-slips
   #ad9ef4d5d22bb4d0
-Expansions/prose-4 Unicode.Collation.Tailored.relation; Unicode.Collation.listsAndStrings
+Expansions/prose-4 Unicode.Collation.Tailored.relation
   #675516924c5cf3ec
 Expansions/prose-5 Unicode.Collation.Tailored.withCases
   #18286f3a74e41eb8
@@ -6908,41 +6908,41 @@ Context_Before/prose-6 Unicode.Collation.Rules.relation; Unicode.Collation.Tailo
   #7bc919f4a844ddce
 Placing_Characters_Before_Others/prose-1 head
   #5dd8a2976b96a181
-Placing_Characters_Before_Others/prose-2 Unicode.Collation.Rules.reset; Unicode.Collation.Tailored.weightBefore; Unicode.Collation.positions
+Placing_Characters_Before_Others/prose-2 Unicode.Collation.Rules.reset; Unicode.Collation.Tailored.weightBefore
   #b0531519deace9ec
-Placing_Characters_Before_Others/prose-3 Unicode.Collation.Rules.reset; Unicode.Collation.Tailored.weightBefore; Unicode.Collation.positions
+Placing_Characters_Before_Others/prose-3 Unicode.Collation.Rules.reset; Unicode.Collation.Tailored.weightBefore
   #5046467c39a8a10a
-Placing_Characters_Before_Others/prose-4 Unicode.Collation.Rules.rulesFrom; Unicode.Collation.positions
+Placing_Characters_Before_Others/prose-4 Unicode.Collation.Rules.rulesFrom
   #21b629613ee5dd3c
-Placing_Characters_Before_Others/prose-5 Unicode.Collation.Rules.rulesFrom; Unicode.Collation.positions
+Placing_Characters_Before_Others/prose-5 Unicode.Collation.Rules.rulesFrom
   #c2d68199382c7a13
-Placing_Characters_Before_Others/prose-6 Unicode.Collation.Rules.rulesFrom; Unicode.Collation.positions
+Placing_Characters_Before_Others/prose-6 Unicode.Collation.Rules.rulesFrom
   #9926f25ad33650d3
-Logical_Reset_Positions/prose-1 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-1 Unicode.Collation.Tailored.positionElement
   #2748ad409392b516
-Logical_Reset_Positions/table-1 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/table-1 Unicode.Collation.Tailored.positionElement
   #a3f04d0ff6d11dcd
-Logical_Reset_Positions/prose-2 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-2 Unicode.Collation.Tailored.positionElement
   #88d0fa9934135b27
 Logical_Reset_Positions/prose-3 reader
   #2fcd382d8940cfd6
-Logical_Reset_Positions/prose-4 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-4 Unicode.Collation.Tailored.positionElement
   #608cc9a0664b853f
 Logical_Reset_Positions/prose-5 head
   #70a2cf4c09117e7b
-Logical_Reset_Positions/prose-6 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-6 Unicode.Collation.Tailored.positionElement
   #80e3fd0722cc6fe5
 Logical_Reset_Positions/prose-7 reader
   #eea851d6619ab168
-Logical_Reset_Positions/prose-8 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-8 Unicode.Collation.Tailored.positionElement
   #e912b11a0d3c9f48
-Logical_Reset_Positions/requirement-1 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/requirement-1 Unicode.Collation.Tailored.positionElement
   #3ede16ba0c1ac10a
-Logical_Reset_Positions/prose-9 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-9 Unicode.Collation.Tailored.positionElement
   #b6bb6772f3ad0cad
-Logical_Reset_Positions/prose-10 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-10 Unicode.Collation.Tailored.positionElement
   #3f7240cbdf03bf78
-Logical_Reset_Positions/prose-11 Unicode.Collation.Tailored.positionElement; Unicode.Collation.positions
+Logical_Reset_Positions/prose-11 Unicode.Collation.Tailored.positionElement
   #da4a5314d9610dab
 Logical_Reset_Positions/prose-12 Unicode.Collation.Tailored.finished; Unicode.Collation.Tailored.positionElement
   #0347812a67fff679
@@ -6958,9 +6958,9 @@ Special_Purpose_Commands/requirement-2 Unicode.Collation.Tailored.apply; Unicode
   #28df3bbcf54c3613
 Special_Purpose_Commands/table-1 Unicode.Collation.Tailored.apply; Unicode.Collation.Rules.command
   #d4f644c36ed99a89
-Special_Purpose_Commands/prose-4 Unicode.Collation.Tailored.apply; Unicode.Collation.commands
+Special_Purpose_Commands/prose-4 Unicode.Collation.Tailored.apply
   #793f98049a116a7b
-Special_Purpose_Commands/prose-5 Unicode.Collation.Tailored.apply; Unicode.Collation.commands
+Special_Purpose_Commands/prose-5 Unicode.Collation.Tailored.apply
   #33d7322780442a6a
 Special_Purpose_Commands/requirement-3 out how long something takes is not part of what a program does
   #1625a30a62bca4c9
@@ -6970,29 +6970,29 @@ Special_Purpose_Commands/prose-7 head
   #c27dc998602cdc61
 Special_Purpose_Commands/prose-8 head
   #0658a207fa965f45
-Script_Reordering/prose-1 Unicode.Collation.Options.set?; Unicode.Collation.settings
+Script_Reordering/prose-1 Unicode.Collation.Options.set?
   #37278416ad9a807a
-Script_Reordering/table-1 Unicode.Collation.Options.set?; Unicode.Collation.settings
+Script_Reordering/table-1 Unicode.Collation.Options.set?
   #8d24442974f473f6
-Script_Reordering/prose-2 Unicode.Collation.Options.set?; Unicode.Collation.settings
+Script_Reordering/prose-2 Unicode.Collation.Options.set?
   #9bfbebe363a0dc68
 Script_Reordering/prose-3 head
   #b6a4af48b84e7b77
 Script_Reordering/prose-4 Unicode.Collation.Options.reorderCode?
   #32b9a05b550e978c
-Script_Reordering/prose-5 Unicode.Collation.Options.reorderCode?
+Script_Reordering/prose-5 Unicode.Collation.Options.isScript
   #6392633110370dd6
 Script_Reordering/prose-6 Unicode.Collation.Tailored.beginning?
   #499443ccc7864ecc
 Script_Reordering/requirement-1 Unicode.Collation.Options.reorderCode?
   #3f2dadce9763f806
-Script_Reordering/prose-7 Unicode.Collation.Options.set?; Unicode.Collation.settings
+Script_Reordering/prose-7 Unicode.Collation.Options.set?
   #c64cc5da5b5c36c9
-Script_Reordering/requirement-2 Unicode.Collation.Options.set?; Unicode.Collation.settings
+Script_Reordering/requirement-2 Unicode.Collation.Options.set?
   #f85a8f2bd2943bc6
 Script_Reordering/prose-8 Unicode.Collation.Tailored.finished
   #b87d9a7ba790b2bd
-Interpretation_reordering/requirement-1 Unicode.Collation.Options.set?; Unicode.Collation.settings
+Interpretation_reordering/requirement-1 Unicode.Collation.Options.set?
   #279474ed886c3b05
 Interpretation_reordering/prose-1 head
   #a954eeeb6cd96c04

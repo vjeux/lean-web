@@ -64,11 +64,14 @@ fn run(arguments: &[String]) -> Result<bool> {
         ),
     ];
     let mut modules = lean::modules(&versions, &roles)?;
+    // A root collation needs the default table of the version that it is made of, and the names of all scripts that the library has.
+    let scripts = versions.iter().flat_map(|data| data.values.get("sc").into_iter().flatten());
+    let scripts = scripts.map(|value| value.short.to_lowercase()).collect();
     let keys = versions.into_iter().map(|data| (data.version, data.keys)).collect();
     let mut roots = Vec::new();
     for (release, directory) in known.every("cldr")? {
         roots.push(
-            root::Root::read(release, &directory, &keys)
+            root::Root::read(release, &directory, &keys, &scripts)
                 .with_context(|| format!("the root collation of CLDR {release}"))?,
         );
     }

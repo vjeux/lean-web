@@ -39,7 +39,8 @@ def caseWeight (first : CaseFirst) (letterCase : Nat) : Nat := match first with
 /-- The levels of the key of a text. -/
 def keyLevels (c : TailoredCollator) (text : List Nat) : List (List Nat) :=
   let o := c.options
-  let all := weights o.isShifted false (c.table.elements text)
+  let table := if o.isNumeric then c.table else { c.table with numbers := none }
+  let all := weights o.isShifted false (table.elements text)
   let plain := all.map (·.1)
   let strength := Tailored.rank o.strength
   let counted (f : Weights × Nat → Nat) : List Nat := (all.map f).filter (· != 0)

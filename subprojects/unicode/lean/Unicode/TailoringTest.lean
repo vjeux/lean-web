@@ -21,7 +21,7 @@ def pointsOfText (s : String) : List Nat := s.toList.map Char.toNat
 def collator (rules : String) : Except String TailoredCollator := do
   let some db := latestRoot.database? | throw "no database"
   let rules ← (Rules.read db rules).mapError (·.why)
-  let (table, options) ← tailoring latestRoot (fun tag => .error s!"nothing is called {tag}") rules
+  let (table, options) ← tailoring latestRoot { rulesOf := fun tag => .error s!"nothing is called {tag}" } rules
   return { table, options }
 
 /-- Strings with the relation between each two of them, at which level they differ: `a <₁ b` is `[("a", none), ("b", some .primary)]`. -/
@@ -94,10 +94,116 @@ def commands : Bool :=
   ((do
     let some db := latestRoot.database? | throw "no database"
     let read (s : String) : Except String (List Rule) := (Rules.read db s).mapError RuleError.why
-    let (table, options) ← tailoring latestRoot (fun tag => if tag == "x" then read "&a<z2" else .error "no") (← read "[import x]&z2<z3")
+    let (table, options) ← tailoring latestRoot { rulesOf := fun tag => if tag == "x" then read "&a<z2" else .error "no" } (← read "[import x]&z2<z3")
     let c : TailoredCollator := { table, options }
     return levelOf c "a" "z2" == some (1, Ordering.lt) && levelOf c "z2" "z3" == some (1, Ordering.lt) && levelOf c "z3" "b" == some (1, Ordering.lt)).toOption.getD false)
 
+/-- Rules, two strings, and how these compare by ICU 78.3 (in Node 26.15.1, by its sort keys): the level at which they differ, 0 for none. `none` stands for rules that ICU refuses. They were written for what a reader had found wrong here: the middle dot
+behind an L, what stands behind ignored characters and behind positions, characters that no rule can have, marks between the parts of a contraction, and codes and settings that there are not. ICU also refuses `&[last implicit]<z2`, which the text allows, and takes
+U+0387, which is canonically a middle dot, for another character in `[suppressContractions …]`. -/
+def asIcuHasThem : List (String × String × String × Option (Nat × Ordering)) := [
+  ("&l<ll<<<Ll<<<LL", "ll\\u00B7z", "lla", some (1, .gt)),
+  ("&l<ll<<<Ll<<<LL", "ll\\u00B7", "ll", some (2, .gt)),
+  ("&k<cl", "cl\\u00B7z", "cla", some (1, .gt)),
+  ("&x=l|\\u00B7", "l\\u00B7", "lx", some (0, .eq)),
+  ("[suppressContractions [\\u00B7]]", "l\\u00B7z", "la", some (1, .lt)),
+  ("[suppressContractions [\\u00B7]]", "l\\u00B7", "l", some (1, .gt)),
+  ("[suppressContractions [l]]", "l\\u00B7z", "la", some (1, .gt)),
+  ("&[first tertiary ignorable]<<\\u00E0", "\\u00E0b", "b", some (2, .gt)),
+  ("&[last tertiary ignorable]<<<x2", "x2b", "b", some (3, .gt)),
+  ("[reorder Arab]&[last tertiary ignorable]<<<\\u0610<<<\\u0611", "\\u0627\\u0610\\u0628", "\\u0627\\u0628", some (3, .gt)),
+  ("&[first secondary ignorable]=\\u0487<<\\u0485<<\\u0486", "\\u0430\\u0485\\u0431", "\\u0430\\u0431", some (2, .gt)),
+  ("&[last variable]<<x2 &[last variable]<<y2", "x2", "y2", some (2, .lt)),
+  ("&[last variable]<<<x2 &[last variable]<<<y2", "x2", "y2", some (3, .lt)),
+  ("&[last variable]<<<<x2 &[last variable]<<<<y2", "x2", "y2", some (4, .lt)),
+  ("&[last variable]<<x2 &[last variable]<<<y2", "x2", "y2", some (3, .lt)),
+  ("&[last variable]<<<x2 &[last variable]<<y2", "x2", "y2", some (2, .lt)),
+  ("&[last variable]<x2 &[last variable]<<y2", "x2", "y2", some (2, .lt)),
+  ("&[last primary ignorable]<<<x2 &[last primary ignorable]<<<y2", "ax2", "ay2", some (3, .lt)),
+  ("&[last primary ignorable]<<x2<<<y2 &[last primary ignorable]<<<w2", "ay2", "aw2", some (3, .lt)),
+  ("&[last secondary ignorable]<<<x2 &[last secondary ignorable]<<<y2", "ax2", "ay2", some (3, .lt)),
+  ("&[first variable]<<x2 &[first variable]<<y2", "x2", "y2", some (2, .gt)),
+  ("&[before 1][first regular]<x2 &[first regular]<<y2", "x2", "y2", some (2, .lt)),
+  ("&[before 1][first regular]<x2 &[first regular]<y2", "y2", "`", some (1, .lt)),
+  ("&[first trailing]<z2", "a", "z2", some (1, .lt)),
+  ("&[first trailing]<z2", "z2", "\\uFFFD", some (1, .gt)),
+  ("&[last trailing]<z2", "", "", none),
+  ("&a<\\u4E00 &[first implicit]<z2", "z2", "b", some (1, .gt)),
+  ("&a<\\u4E00 &[first implicit]<z2", "z2", "\\u4E01", some (1, .lt)),
+  ("&a<*\\uFFFE", "", "", none),
+  ("&a<*\\uFFFD", "", "", none),
+  ("&a<*x\\uFFFFy", "", "", none),
+  ("&a<x\\uFFFFy", "", "", none),
+  ("&a<x\\uDC00", "", "", none),
+  ("&a<\\uD83D\\uDE00", "\\uD83D\\uDE00", "b", some (1, .lt)),
+  ("&d=c\\u0302 &q=c\\u0323\\u0302|x", "c\\u0323\\u0302x", "d\\u0323q", some (0, .eq)),
+  ("&a<一\\u0345", "一\\u0345\\u0323b", "b", some (1, .lt)),
+  ("&a<一\\u0345", "一\\u0323\\u0345b", "b", some (1, .lt)),
+  ("[reorder Abcd]", "", "", none),
+  ("[reorder Chis]", "", "", none),
+  ("[reorder Hira Kana]", "", "", none),
+  ("[reorder Hani Hans]", "", "", none),
+  ("[reorder Aran]", "a", "1", some (1, .gt)),
+  ("[reorder Jpan]", "a", "1", some (1, .gt)),
+  ("[hiraganaQ off]", "a", "b", some (1, .lt)),
+  ("[hiraganaQ on]", "", "", none),
+  ("&[before 2]a<<x2<<<y2", "y2", "a", some (2, .lt)),
+  ("&[before 3]a<<<x2<<<<y2", "y2", "a", some (3, .lt))]
+
+/-- spec 061 FR5 (UTS #35 Part 5, `#Context_Sensitive_Mappings`, `#Logical_Reset_Positions`, `#tailored_noncharacter_weights`, `#Script_Reordering`, `#Special_Purpose_Commands`): the same relations here. -/
+def likeIcu : Bool := asIcuHasThem.all fun (rules, a, b, relation) => match collator s!"{rules}[strength 4]", relation with
+  | .error _, none => true
+  | .ok c, some (level, sign) =>
+    let keys (s : String) : List (List Nat) := c.keyLevels (((Rules.unescape (pointsOfText s)).toOption).getD [])
+    let (a, b) := (keys a, keys b)
+    (((List.range a.length).zip (a.zip b)).findSome? fun (n, a, b) => if a == b then none else some (n + 1, Ord.compare a b)).getD (0, .eq) == (level, sign)
+  | _, _ => false
+
+/-- spec 061 FR5 (`#Rules`, which goes to ICU's `UnicodeString::unescape()`): every kind of escape, and those that are none. -/
+def escapes : Bool :=
+  let of (s : String) : Option (List Nat) := (Rules.unescape (pointsOfText s)).toOption
+  [("\\x41", [0x41]), ("\\x{1F600}", [0x1F600]), ("\\x4z", [4, 0x7A]), ("\\x414", [0x41, 0x34]), ("\\a\\b\\e\\f\\v\\n\\r\\t", [7, 8, 0x1B, 0xC, 0xB, 0xA, 0xD, 9]), ("\\101", [0x41]), ("\\1012", [0x41, 0x32]), ("\\19", [1, 0x39]), ("\\8", [0x38]), ("\\400", [0x100]),
+    ("\\u0041z", [0x41, 0x7A]), ("\\U0001F600", [0x1F600]), ("\\uD83D\\uDE00\\uDE00", [0x1F600, 0xDE00]), ("\\uD83Dx", [0xD83D, 0x78]), ("\\cA\\c?", [1, 0x1F]), ("\\N\\\\\\\"\\'", [0x4E, 0x5C, 0x22, 0x27])].all (fun (s, points) => of s == some points) &&
+    ["\\x{}", "\\x{110000}", "\\x{41", "\\xz", "\\u41", "\\U00110000", "\\U1F600", "a\\"].all fun s => of s == none
+
+/-- spec 061 FR5 (`#File_Format_FractionalUCA_txt`): by radical and stroke ideographs keep their order whatever the rules are, for the numbers of new weights are above those of all ideographs in every root. U+2CDC5 to U+2CDC7 have three places in a row
+in the list of CLDR 49.1, the first of which was once the number of the first new weight. -/
+def ideographsStay : Bool :=
+  let highest (root : RootData) : Nat := (List.range 0x34000).foldl (fun most c => max most (root.ideographs.get c)) 0
+  let made (rules : String) : Except String (TailoredTable × Options) := do
+    let some db := latestRoot.database? | throw "no database"
+    let rules ← (Rules.read db rules).mapError RuleError.why
+    tailoring latestRoot { rulesOf := .error } rules (isByRadical := true)
+  let inOrder (rules : String) : Bool := match made rules with
+    | .error _ => false
+    | .ok (table, options) =>
+      let c : TailoredCollator := { table, options }
+      let all := [0x4E00, 0x2CDC5, 0x2CDC6, 0x2CDC7, 0x2A6D6]
+      (all.zip (all.drop 1)).all fun (a, b) => c.compare [a] [b] == .lt
+  roots.all (fun root => 100000 < highest root && 2 * (0x8000 + highest root) < tailored) && inOrder "" && inOrder "&a<b2<b3<b4"
+
+/-- spec 061 FR5 (`#Script_Reordering`): a code is that of a script in the release itself. Small Seal is one in CLDR 49 and none in 48; `Latf` is a code of the locale data alone; the long name of a script, one for private use and what stands for no script of its own are none.
+The codes of the core groups and `others` are words of their own, and `Zzzz` is `others`. -/
+def codesOfScripts : Bool :=
+  let takes (root : RootData) (words : List String) : List Bool := words.map fun word => (Options.reorderCode? root word).isSome
+  takes root48_2 ["Seal", "Latf", "Latn", "latn", "Latin", "Qaaa", "Zyyy", "Zinh", "Abcd", "Lat", ""] == [false, true, true, true, false, false, false, false, false, false, false] &&
+    takes latestRoot ["Seal", "Latf", "Latn", "Zyyy", "Zinh"] == [true, true, true, false, false] &&
+    ["Zzzz", "others", "digit", "Grek"].map (Options.reorderCode? root48_2) == [some .others, some .others, some (.group .digit), some (.script "grek")]
+
+/-- spec 061 FR5 (`#File_Format_FractionalUCA_txt`, contractions of U+FDD1): a group begins at a place of its own, behind all of the group before it. So the emoji of CLDR's collation for them stand between the symbols and the currencies, and go with the symbols when these are
+moved. Alone, or with a character that stands for no group, U+FDD1 is what is not assigned. -/
+def edgesOfGroups : Bool :=
+  isInOrder "" "+" [(1, "\uFDD1€"), (1, "¤"), (1, "$"), (1, "\uFDD14"), (1, "0"), (1, "9"), (1, "\uFDD1L"), (1, "a"), (1, "z"), (1, "\uFDD1字"), (1, "一"), (1, "\uFDD1\uFDD0"), (1, "\uFDD1"), (1, "\uFDD1a")] &&
+    isInOrder "&[before 1]\uFDD1€<😀<😃" "+" [(1, "😀"), (1, "😃"), (1, "$"), (1, "0")] &&
+    isInOrder "[reorder digit symbol]&[before 1]\uFDD1€<😀<😃" "$" [(1, "0"), (1, "+"), (1, "😀"), (1, "😃"), (1, "a")] &&
+    -- The place of Hangul is found by the parts of its syllable, and a number that counts by its value stands behind the edge of the digits and what a rule has put there.
+    isInOrder "" "𐴉" [(1, "\uFDD1가"), (1, "가"), (1, "\uFDD1か")] && isInOrder "[numericOrdering on]&\uFDD14<z2" "\uFDD14" [(1, "z2"), (1, "0"), (1, "9"), (1, "10"), (1, "a")]
+
+#guard edgesOfGroups
+#guard codesOfScripts
+#guard ideographsStay
+#guard likeIcu
+#guard escapes
 #guard eachOperator
 #guard listsAndStrings
 #guard prefixes

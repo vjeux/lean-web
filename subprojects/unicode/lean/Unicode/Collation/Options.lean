@@ -1,4 +1,5 @@
 import Unicode.Collation.Keys
+import Unicode.Collation.RootData
 import Unicode.Collation.Rules
 
 /-!
@@ -70,20 +71,24 @@ def group? : String → Option CoreGroup
   | "digit" => some .digit
   | _ => none
 
-/-- A script code is four letters; `Zzzz` is another name of `others`. `Zyyy` and `Zinh` are no scripts that can be moved. -/
-def reorderCode? (word : String) : Option ReorderCode := match group? word with
+/-- Whether a word in small letters is the code of a script that a release of the locale data has (`validity/script.xml`): the short name of a script, or one of a few others. -/
+def isScript (root : RootData) (word : String) : Bool :=
+  root.scripts.contains word || ((Unicode.Named.all (α := Unicode.Script)).any fun (_, names) => names.head?.any (·.toLower == word)) && !root.withoutScripts.contains word
+
+/-- What a word of `[reorder …]` names. `Zzzz` is another name of `others`. `Zyyy` and `Zinh` are no scripts that can be moved. -/
+def reorderCode? (root : RootData) (word : String) : Option ReorderCode := match group? word with
   | some group => some (.group group)
   | none =>
     let own := word.toLower
     if own == "others" || own == "zzzz" then some .others
-    else if own.length == 4 && own.toList.all Char.isAlpha && own != "zyyy" && own != "zinh" then some (.script own)
+    else if isScript root own && own != "zyyy" && own != "zinh" then some (.script own)
     else none
 
 /-- The settings after one more: `none` when there is no such setting, or none with this value. A list for reordering takes
-the place of the one before, is not empty and names nothing twice. -/
-def set? (options : Options) : List String → Option Options
+the place of the one before, is not empty and names nothing twice. `root` says which scripts there are. -/
+def set? (root : RootData) (options : Options) : List String → Option Options
   | "reorder" :: codes => do
-    let codes ← codes.mapM reorderCode?
+    let codes ← codes.mapM (reorderCode? root)
     if codes.isEmpty || codes.eraseDups.length != codes.length then none else some { options with reorder := codes }
   | ["strength", value] => (strength? value).map fun strength => { options with strength }
   | ["alternate", "shifted"] => some { options with isShifted := true }
@@ -98,6 +103,8 @@ def set? (options : Options) : List String → Option Options
   | ["maxVariable", value] => match group? value with
     | some .digit | none => none
     | some lastVariable => some { options with lastVariable }
+  -- The text has given up `[hiraganaQ on]` for rules with a fourth weight, and no locale and no engine has it.
+  | ["hiraganaQ", "off"] => some options
   | _ => none
 
 end Options

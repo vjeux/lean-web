@@ -13,8 +13,8 @@ const compare = (locale, a, b) => new Intl.Collator(locale, { ignorePunctuation:
 print(compare("en", "c-h", "ch"), compare("cs", "c-h", "ch"), compare("en", "a-\u0301", "a\u0301"));
 ```
 
-**What the transcription does.** The law for a collation asks for the sentence only where the punctuation doesn't part what belongs together (`Intl.LawfulCollator.ignores_punctuation`, whose `joins` says so of two strings). Nothing compares strings by `Intl.Collator` here yet.
+**What the transcription does.** The law for a collation asks for the sentence only where the punctuation doesn't part what belongs together (`Intl.LawfulCollator.ignores_punctuation`, whose `joins` says so of two strings). `Intl.Collator` finds the letters first and ignores punctuation afterwards, so every profile prints what the engines print.
 
-**What engines do.** All three print `0 -1 -1`: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main were run on Dec 31 2026. [disagreements.md](../disagreements.md) has more of these, `punctuation-inside-a-letter`.
+**What engines do.** All three print `0 -1 -1`: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main were run on Dec 31 2026. `tests/profiles/punctuation-inside-a-letter.js` has more of these, and [DIFFERENCES.md](../../DIFFERENCES.md) says that every profile does so.
 
 **Known elsewhere.** No report was looked for.

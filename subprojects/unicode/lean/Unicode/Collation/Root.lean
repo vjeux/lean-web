@@ -19,6 +19,13 @@ def RootData.entry? (root : RootData) (db : Database) (string : List Nat) : Opti
   | some numbers => some (numbers.map .ofNumber)
   | none => db.collationEntry? string
 
+/-- The elements of a string behind some characters, if the root has an entry for it there. -/
+def RootData.behind? (root : RootData) (before string : List Nat) : Option (List CollationElement) :=
+  (root.prefixes.find? fun (own, of, _) => own == before && of == string).map fun (_, _, elements) => elements.map .ofNumber
+
+/-- Whether a string is a contraction of the default table that the root has as an entry behind some characters. -/
+def RootData.isByPrefix (root : RootData) (string : List Nat) : Bool := root.prefixes.any fun (before, own, _) => before ++ own == string
+
 /-- The first weight of U+FFFE, which is below those of all variable elements. -/
 def RootData.separator (root : RootData) (db : Database) : Nat := match root.entry? db [0xFFFE] with
   | some (e :: _) => e.primary
