@@ -7,8 +7,8 @@
 //! processes share. A process also says which module needs how much, and which one was killed.
 //!
 //! In a landing it goes on beside the build that it looks at (`--while`), since the last modules of a build can take minutes in which most processors have nothing to do. A module is replayed as soon as
-//! stock Lean has written it, and with it all that it imports. When the build is over, each one is replayed that was not yet, and once more each one of whose files any was written since its replay began: what
-//! is accepted is what is in the files at the end.
+//! stock Lean has written it, and with it all that it imports; and those that the build will leave alone, by the times of their files, from the first second on. When the build is over, each one is replayed that was not
+//! yet, and once more each one of whose files any was written since its replay began: what is accepted is what is in the files at the end.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
@@ -70,7 +70,8 @@ fn beside(repo: &Repo, named: &[String], word: &Path) -> Result<Vec<String>> {
         false => named.to_vec(),
     };
     // What is there now counts as something of an earlier build, so this comes before the look at stock Lean, which takes seconds.
-    let begun = Builds::of(&sources, &asked, &directory, word, Room::here(UNSEEN));
+    let begun = Builds::of(&repo.root, &sources, &asked, &directory, word, Room::here(UNSEEN));
+    println!("replay: {} of {} modules are as their build left them before", begun.quiet.len(), asked.len());
     let stock = Stock::find(repo)?;
     let kernel: Kernel =
         Box::new(|module, gives_way| of_the_kernel(repo, &stock, &directory, module, gives_way));
@@ -107,6 +108,8 @@ struct Builds<'a> {
     /// The trace of each when this began. Lake takes it away before it builds a module, and writes it when all else of the module is there, once in a build and after those of all that it imports: when there is another
     /// one, the module can be replayed.
     traces: BTreeMap<String, Stamp>,
+    /// Those that the build will leave alone, as it seems: their sources are older than what was made of them. Whoever is taken for one and is written all the same is replayed once more, like any other.
+    quiet: BTreeSet<String>,
     /// What the files of each were, as one number, when its last replay was about to begin.
     replayed: BTreeMap<String, u64>,
     /// How many were replayed before the build was over.
@@ -119,7 +122,14 @@ struct Builds<'a> {
 }
 
 impl<'a> Builds<'a> {
-    fn of(sources: &[Module], asked: &[String], directory: &Path, word: &'a Path, room: Room) -> Builds<'a> {
+    fn of(
+        root: &Path,
+        sources: &[Module],
+        asked: &[String],
+        directory: &Path,
+        word: &'a Path,
+        room: Room,
+    ) -> Builds<'a> {
         let imports: BTreeMap<&str, Vec<String>> = sources
             .iter()
             .map(|module| {
@@ -144,6 +154,7 @@ impl<'a> Builds<'a> {
             directory: directory.to_path_buf(),
             modules: asked.iter().map(|module| (module.clone(), below(module))).collect(),
             traces: BTreeMap::new(),
+            quiet: BTreeSet::new(),
             replayed: BTreeMap::new(),
             beside: 0,
             word,
@@ -152,6 +163,19 @@ impl<'a> Builds<'a> {
             kernel: Box::new(|_, _| Command::new("false")),
         };
         builds.traces = asked.iter().map(|module| (module.clone(), builds.stamp(module, "trace"))).collect();
+        // When each was made, if that was after its source was written.
+        let made = |module: &Module| {
+            let (at, _) = builds.stamp(&module.name, "trace")?;
+            let (written, _) = stamp(&root.join(&module.path))?;
+            (written <= at).then(|| (module.name.clone(), at))
+        };
+        let made: BTreeMap<String, SystemTime> = sources.iter().filter_map(made).collect();
+        // And all that it imports before it.
+        let is_quiet = |(module, below): &(&String, &Vec<String>)| {
+            let own = made.get(*module);
+            own.is_some_and(|own| below.iter().all(|other| made.get(other).is_some_and(|at| at <= own)))
+        };
+        builds.quiet = builds.modules.iter().filter(is_quiet).map(|(module, _)| module.clone()).collect();
         builds
     }
 
@@ -195,7 +219,9 @@ impl Source for Builds<'_> {
                 ensure!(parent_id() == self.parent, "whoever has started this and the build is gone");
                 let is_written = |module: &&String| {
                     let now = self.stamp(module, "trace");
-                    !self.replayed.contains_key(*module) && now.is_some() && now != self.traces[*module]
+                    !self.replayed.contains_key(*module)
+                        && now.is_some()
+                        && (now != self.traces[*module] || self.quiet.contains(*module))
                 };
                 let written: Vec<&String> = self.modules.keys().filter(is_written).collect();
                 let numbers = self.numbers(&written);
@@ -218,9 +244,10 @@ impl Source for Builds<'_> {
         }
     }
 
-    /// A build is reserved more than it takes, for nobody knows before which modules come together: a third of that is for the modules beside it. When it is over, they have all.
+    /// A build is reserved more than it takes, for nobody knows before which modules come together: of 130 GB it had 57 at the most (Dec 31 2026). The modules beside it have two thirds of their own, and all
+    /// when it is over.
     fn room(&self) -> Room {
-        let memory = if self.is_over { self.room.memory } else { self.room.memory / 3 };
+        let memory = if self.is_over { self.room.memory } else { self.room.memory / 3 * 2 };
         Room { memory, ..self.room }
     }
 
@@ -404,7 +431,7 @@ mod tests {
     }
 
     /// spec 005 FR3, spec 004 FR9: beside a build a module is replayed as soon as it is written, and what is accepted is what is there when the build is over. One that was written again after its replay is
-    /// replayed once more, with what imports it, and its first replay says nothing; one that the build found up to date is replayed too.
+    /// replayed once more, with what imports it, and its first replay says nothing; one that the build leaves alone is replayed while it goes on, and one that looks as if it would be built again, and is not, behind it.
     #[test]
     fn a_module_that_is_written_again_is_replayed_again() {
         let place = std::env::temp_dir().join(format!("lean-web-again-{}", std::process::id()));
@@ -414,8 +441,15 @@ mod tests {
             ("lean/B.lean", "import A\n"),
             ("lean/C.lean", "import Init\n"),
             ("lean/Old.lean", ""),
+            ("lean/OnOld.lean", "import Old\n"),
+            ("lean/Quiet.lean", ""),
         ]
         .map(|(path, text)| Module::new(path, text));
+        std::fs::create_dir_all(place.join("lean")).unwrap();
+        let written_at = |path: &str, seconds: u64| {
+            let file = std::fs::File::options().create(true).append(true).open(place.join(path)).unwrap();
+            file.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds)).unwrap();
+        };
         let asked = sources.each_ref().map(|module| module.name.clone());
         let write = |module: &str, text: &str| {
             for ending in ["olean", "trace"] {
@@ -436,7 +470,7 @@ mod tests {
         let word = place.join("ended");
         let builds = |script| {
             let room = Room { processors: 4, memory: 900, unseen: 1 };
-            let mut builds = Builds::of(&sources, &asked, &place, &word, room);
+            let mut builds = Builds::of(&place, &sources, &asked, &place, &word, room);
             builds.kernel = kernel(script);
             builds
         };
@@ -446,16 +480,21 @@ mod tests {
                 std::thread::sleep(std::time::Duration::from_millis(5));
             }
         };
-        // All but one are there from an earlier build, as they were then.
-        ["A", "B", "Old"].iter().for_each(|module| write(module, "wrong, for it was before"));
+        // All but one are there from an earlier build, as they were then; and somebody has written the sources of `A` and of `Old` since.
+        for (module, source) in [("A", 9), ("B", 1), ("Old", 9), ("OnOld", 1), ("Quiet", 1)] {
+            write(module, if module == "Quiet" { "right" } else { "wrong, for it was before" });
+            written_at(&format!("{module}.trace"), 5);
+            written_at(&format!("lean/{module}.lean"), source);
+        }
         let mut own = builds(looks);
+        assert_eq!(own.quiet, ["Quiet".to_string()].into());
         let done = std::thread::scope(|scope| {
             let build = scope.spawn(|| {
                 // Lake takes the trace away before it builds a module again.
                 for module in ["A", "B"] {
                     std::fs::remove_file(place.join(module).with_extension("trace")).unwrap();
                 }
-                std::thread::sleep(std::time::Duration::from_millis(300));
+                wait(&|| order().contains("Quiet right beside"));
                 for module in ["A", "B", "C"] {
                     write(module, "right");
                     wait(&|| order().contains(&format!("{module} right beside")));
@@ -470,14 +509,17 @@ mod tests {
         let lines = order();
         let (before, after): (Vec<&str>, Vec<&str>) =
             lines.lines().partition(|line| line.ends_with("beside"));
-        assert_eq!(before, ["A right beside", "B right beside", "C right beside"]);
-        let of_old = "Old wrong, for it was before after";
-        assert_eq!(BTreeSet::from_iter(after), ["A is wrong now after", "B right after", of_old].into());
-        assert_eq!((own.beside, done.len()), (3, 6));
+        assert_eq!(before, ["Quiet right beside", "A right beside", "B right beside", "C right beside"]);
+        let of_old = ["Old wrong, for it was before after", "OnOld wrong, for it was before after"];
+        assert_eq!(
+            BTreeSet::from_iter(after),
+            ["A is wrong now after", "B right after", of_old[0], of_old[1]].into()
+        );
+        assert_eq!((own.beside, done.len()), (4, 8));
         let done = last_of_each(done);
-        assert_eq!(done.len(), 4);
+        assert_eq!(done.len(), 6);
         let refused: Vec<&str> = refused(&done).into_iter().map(|(module, _)| module).collect();
-        assert_eq!(refused, ["A", "Old"]);
+        assert_eq!(refused, ["A", "Old", "OnOld"]);
 
         // What is written when the build is over is of nobody that says so; and of a build that has failed nothing is accepted.
         let changing = builds("echo more >> C.olean; echo replaying $1").say_why(&place);
