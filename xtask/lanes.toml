@@ -30,8 +30,8 @@ steps = [
     # Written together: what is left of Encoding is operations of Web IDL that all of them call, and the hosts of URLs are brought into ASCII by UTS #46 and its RFCs, which count here for that
     # (spec 006 DEC-20).
     ["encoding", "infra", "webidl", "url", "uts46", "rfc3492", "rfc5891", "rfc5892", "rfc5893"],
-    "dom",
-    "fetch",
+    # None of these five is whole without the others: DOM declares the members of XPath's and XSLT's interfaces, whose steps are in those two texts, and the body of a Fetch is a stream (Jan 1 2027).
+    ["dom", "fetch", "streams", "xpath-1", "xslt-1"],
     # Without HTML, which parser writes.
     "Web platform: *",
 ]
