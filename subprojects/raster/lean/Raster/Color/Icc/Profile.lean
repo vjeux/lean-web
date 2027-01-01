@@ -18,7 +18,7 @@ namespace Raster.Icc
 def code (own : String) : Nat := bigEndian own.toUTF8 0 4
 
 /-- The characters of such a number. -/
-def characters (n : Nat) : String := .ofList ((bigEndianBytes 4 n).toList.map fun b => Char.ofNat b.toNat)
+def characters (n : Nat) : String := .ofList ((bigEndianBytes 4 n).data.toList.map fun b => Char.ofNat b.toNat)
 
 /-- `s15Fixed16Number`, in two's complement (4.6; version 2, 5.3.3). -/
 def fixed (data : ByteArray) (i : Nat) : Rat :=
@@ -97,12 +97,11 @@ def Header.major (own : Header) : Nat := own.version / 2 ^ 24
 
 /-- How many channels a color space has (Table 19 and 10.10, Table 41; version 2, Tables 13 and 48): `GRAY` one, `CMYK` four, those of three names of letters three, and for the others their first character says it. -/
 def channels? (space : Nat) : Option Nat :=
-  let name := characters space
-  if name = "GRAY" then some 1
-  else if name = "CMYK" then some 4
-  else if ["XYZ ", "Lab ", "Luv ", "YCbr", "Yxy ", "RGB ", "HSV ", "HLS ", "CMY "].contains name then some 3
-  else if name.endsWith "CLR" then ("23456789ABCDEF".toList.idxOf? (name.toList.headD ' ')).map (· + 2)
-  else none
+  let isOne (names : List String) : Bool := names.any fun name => Nat.beq space (code name)
+  if isOne ["GRAY"] then some 1
+  else if isOne ["CMYK"] then some 4
+  else if isOne ["XYZ ", "Lab ", "Luv ", "YCbr", "Yxy ", "RGB ", "HSV ", "HLS ", "CMY "] then some 3
+  else (["2CLR", "3CLR", "4CLR", "5CLR", "6CLR", "7CLR", "8CLR", "9CLR", "ACLR", "BCLR", "CCLR", "DCLR", "ECLR", "FCLR"].findIdx? fun name => Nat.beq space (code name)).map (· + 2)
 
 /-! ## The tags (7.3; version 2, 6.2) -/
 

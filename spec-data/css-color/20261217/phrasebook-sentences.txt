@@ -98,3 +98,7 @@ SerializeADeclaredColor: cssom-1#serialize-a-css-value
 SerializeADeclaredOpacity: cssom-1#serialize-a-css-value
 TheQuirkyColorOf: css-syntax-3#css-parse-something-according-to-a-css-grammar
 TakesAQuirkyColor: css-syntax-3#css-parse-something-according-to-a-css-grammar
+
+[host]
+# “If the color profile of an image is valid”, for the bytes of an ICC profile (`lean/Web/Ops.lean`).
+tagged-images: host operation IsAProfileValid(profile)

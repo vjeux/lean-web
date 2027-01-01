@@ -214,7 +214,20 @@ def «EstablishesAStackingContextByAnotherSpecification» : Alg :=
         .if_ 0x01
           (.is (.call n%"DoesBlendingEstablishAStackingContext" [.var n%"element"])
             (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.call n%"HasATransformInThreeDimensions" [.var n%"element"])] }
+        .if_ 0x02
+          (.exists_ n%"name"
+            (.list
+              [
+                .lit (.string u%"opacity"),
+                .lit (.string u%"filter"),
+                .lit (.string u%"clip-path"),
+                .lit (.string u%"mask"),
+                .lit (.string u%"mask-image"),
+                .lit (.string u%"mix-blend-mode"),
+                .lit (.string u%"isolation")])
+            (.is (.call n%"IsNamedByWillChange" [.var n%"element", .var n%"name"])
+              (.lit (.bool true)))) [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.call n%"HasATransformInThreeDimensions" [.var n%"element"])] }
 
 def «TheLayersOfTheBackgroundAndTheBordersOf» : Alg :=
   { id := n%"TheLayersOfTheBackgroundAndTheBordersOf",
@@ -267,7 +280,39 @@ def «ParseADocumentFrom» : Alg :=
     params := [{ name := n%"body" }, { name := n%"type" }, { name := n%"url" }],
     quantities := true,
     body := .steps
-      [.return_ 0x01 (.call n%"ParseAnXMLDocument" [.var n%"body", .var n%"type", .var n%"url"])] }
+      [
+        .let_ 0x01 n%"document"
+          (.call n%"NewDocumentWith" [.call n%"Essence" [.var n%"type"], .var n%"url"]),
+        .if_ 0x02
+          (.is
+            (.call n%"ParseXML"
+              [
+                .call n%"NewXMLParser" [.var n%"document"],
+                .call n%"TheTextOfAnXMLFile" [.var n%"body", .var n%"type"]]) (.lit (.bool false)))
+          [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
+        .return_ 0x03 (.var n%"document")] }
+
+def «TheTextOfAnXMLFile» : Alg :=
+  { id := n%"TheTextOfAnXMLFile",
+    clause := n%"processingURL-parsing",
+    params := [{ name := n%"body" }, { name := n%"type" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"encoding" (.call n%"GetAnXMLEncoding" [.call n%"BytesOf" [.var n%"body"]]),
+        .if_ 0x02
+          (.is
+            (.call n%"MapHas" [.field (.var n%"type") n%"parameters", .lit (.string u%"charset")])
+            (.lit (.bool true)))
+          [
+            .set 0x0200 (.var n%"encoding")
+              (.call n%"GetAnEncoding"
+                [
+                  .call n%"ItemAt"
+                    [.field (.var n%"type") n%"parameters", .lit (.string u%"charset")]])] [],
+        .if_ 0x03 (.is (.var n%"encoding") (.lit (.enum n%"failure")))
+          [.set 0x0300 (.var n%"encoding") (.lit (.enum n%"UTF-8"))] [],
+        .return_ 0x04 (.call n%"DecodeInEncoding" [.var n%"body", .var n%"encoding"])] }
 
 def «TheMIMETypeOf» : Alg :=
   { id := n%"TheMIMETypeOf",
@@ -526,8 +571,10 @@ def «TheDecodedImageOf» : Alg :=
                   .field (.var n%"resource") n%"body",
                   .call n%"TheMIMETypeOf" [.var n%"resource"],
                   .call n%"URLOfAResponse" [.var n%"resource"]]),
-            .set 0x0202 (.field (.var n%"document") n%"processing mode") (.var n%"mode"),
-            .return_ 0x0203 (.record n%"Record" [n%"document"] [.var n%"document"])] [],
+            .if_ 0x0202 (.is (.var n%"document") (.lit (.enum n%"failure")))
+              [.return_ 0x020200 (.lit (.enum n%"none"))] [],
+            .set 0x0203 (.field (.var n%"document") n%"processing mode") (.var n%"mode"),
+            .return_ 0x0204 (.record n%"Record" [n%"document"] [.var n%"document"])] [],
         .let_ 0x03 n%"media" (.call n%"TheMediaDataOf" [.var n%"resource"]),
         .if_ 0x04 (.is (.call n%"HasDecodingErrors" [.var n%"media"]) (.lit (.bool true)))
           [.return_ 0x0400 (.lit (.enum n%"none"))] [],
@@ -810,7 +857,30 @@ def «insertion steps of svg2» : Alg :=
               .is (.call n%"IsConnected" [.var n%"insertedNode"]) (.lit (.bool true))])
           [.perform 0x0300 (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"insertedNode"])]
           [],
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .if_ 0x04
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"insertedNode", .lit (.string u%"svg")])
+            (.lit (.bool true)))
+          [
+            .if_ 0x0401
+              (.is (.call n%"IsTheOutermostSVGElement" [.var n%"insertedNode"]) (.lit (.bool true)))
+              [
+                .perform 0x040100
+                  (.call n%"UpdateTheCurrentTranslationOfADocument" [.var n%"insertedNode"])]
+              [
+                .perform 0x040100
+                  (.call n%"WhenAnSVGElementIsNoLongerOutermost" [.var n%"insertedNode"])]] [],
+        .perform 0x05 (.call n%"UpdateAnSVGStyleElement" [.var n%"insertedNode"]),
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «removing steps of svg2» : Alg :=
+  { id := n%"removing steps of svg2",
+    clause := n%"StyleElement",
+    params := [{ name := n%"removedNode" }, { name := n%"oldAncestor" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01 (.call n%"UpdateAnSVGStyleElement" [.var n%"removedNode"]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «children changed steps of svg2» : Alg :=
   { id := n%"children changed steps of svg2",
@@ -819,10 +889,12 @@ def «children changed steps of svg2» : Alg :=
     quantities := true,
     body := .steps
       [
-        .perform 0x01
+        .if_ 0x01 (.is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true)))
+          [.perform 0x0100 (.call n%"UpdateAnSVGStyleElement" [.var n%"node"])] [],
+        .perform 0x02
           (.call n%"WhenTheElementsOfADocumentChange" [.field (.var n%"node") n%"node document"]),
-        .perform 0x02 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"node"]),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .perform 0x03 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"node"]),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 set_option exponentiation.threshold 16777216 in
 def «attribute change steps of svg2» : Alg :=
@@ -867,6 +939,38 @@ def «attribute change steps of svg2» : Alg :=
                 [.field (.var n%"element") n%"node document"])] [],
         .perform 0x05 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"element"]),
         .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «activation behavior of svg2» : Alg :=
+  { id := n%"activation behavior of svg2",
+    clause := n%"processingURL-absolute",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsAnElement" [.var n%"element"]) (.lit (.bool false)),
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"a")])
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02
+          (.closure false [{ name := n%"event" }] [n%"element"]
+            [
+              .return_ 0x0200
+                (.call n%"WhenALinkIsActivated"
+                  [.var n%"element", .call n%"TheUserInvolvementOf" [.var n%"event"]])])] }
+
+def «TheUserInvolvementOf» : Alg :=
+  { id := n%"TheUserInvolvementOf",
+    clause := n%"processingURL-absolute",
+    params := [{ name := n%"event" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"event") n%"isTrusted") (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.string u%"activation"))]
+          [.return_ 0x0100 (.lit (.string u%"none"))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «WhenTheElementsOfADocumentChange» : Alg :=
   { id := n%"WhenTheElementsOfADocumentChange",

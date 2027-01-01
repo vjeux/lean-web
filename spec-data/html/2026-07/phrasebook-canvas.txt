@@ -767,8 +767,6 @@ PushTheBitmapToThePlaceholder: html#update-the-rendering
 
 [definitions]
 current-default-path: field path
-xml-parser: operation ParseAnXMLDocument(body, type, url)
-dom-navigator-languages: operation get NavigatorLanguage.languages(thisObject)
 concept-canvas-none: value ~none~
 concept-canvas-placeholder: value ~placeholder~
 concept-canvas-2d: value ~2d~

@@ -237,6 +237,80 @@ prose csscompositingrules_CSS: Everything in CSS that creates a stacking context
   operation IsAnIsolatedGroupInCSS(element)
     return EstablishesAStackingContextInCSS(element)
 
+helper csscompositingrules_CSS: “Everything in CSS that creates a stacking context”: the root, a box with a stack level, and what a property of these texts says of it. What a `will-change` names counts as if it were there
+
+  operation EstablishesAStackingContextInCSS(element)
+    if element is DocumentElement(element.[[node document]]) or IsInTheTopLayer(element) is true then return true
+    if HasAStackLevel(element) is true or DoesATransformEstablishAStackingContext(element) is true or DoesContainmentEstablishAStackingContext(element) is true then return true
+    for each name in « "opacity", "filter", "backdrop-filter", "clip-path", "mask-image", "mask-border-source", "mix-blend-mode", "isolation", "view-transition-name" »
+      if HasAValueThatMakesAStackingContext(element, name) is true or IsNamedByWillChange(element, name) is true then return true
+    return IsNamedByWillChange(element, "mask")
+
+helper csscompositingrules_CSS: “any positioned element … having a computed value of `z-index` other than `auto`” (CSS 2, 9.9.1), a box that is fixed or sticky with any (CSS Positioned Layout 3, 2.2), and an item of a flex or a grid container, which needs no position (CSS Flexbox 1, 4.3; CSS Grid 2, 6.5)
+
+  operation HasAStackLevel(element)
+    let position = TheComputedValueOf(element, "position")
+    if position is one of (~fixed~, ~sticky~) or IsNamedByWillChange(element, "position") is true then return true
+    if TheComputedValueOf(element, "z-index") is ~auto~ then return false
+    if position is not ~static~ then return true
+    let around = TheParentInTheRenderedTreeOf(element)
+    if around is null or IsAnElement(around) is false then return false
+    return IsAFlexOrAGridContainer(around)
+
+helper csscompositingrules_CSS: whether the boxes of its children are items
+
+  operation IsAFlexOrAGridContainer(element)
+    let display = TheComputedValueOf(element, "display")
+    if display is one of (~flex~, ~inline-flex~, ~grid~, ~inline-grid~) then return true
+    return false
+
+helper csscompositingrules_CSS: “any value other than none for the transform property results in the creation of a stacking context” (CSS Transforms 1, 3), and the same for `translate`, `rotate`, `scale`, `perspective` and `transform-style: preserve-3d` (CSS Transforms 2, 4, 5 and 7) and for a place on a path (CSS Motion Path, 2.1): of a box that can be transformed
+
+  operation DoesATransformEstablishAStackingContext(element)
+    if IsANonReplacedInlineBox(element) is true then return false
+    for each name in « "transform", "translate", "rotate", "scale", "perspective", "offset-path" »
+      if TheComputedValueOf(element, name) is not ~none~ or IsNamedByWillChange(element, name) is true then return true
+    if TheComputedValueOf(element, "transform-style") is ~preserve-3d~ or IsNamedByWillChange(element, "transform-style") is true then return true
+    return false
+
+helper csscompositingrules_CSS: “all elements whose layout is governed by the CSS box model except for non-replaced inline boxes, table-column boxes, and table-column-group boxes” (CSS Transforms 1, 2)
+
+  operation IsANonReplacedInlineBox(element)
+    let display = TheComputedValueOf(element, "display")
+    if display is one of (~table-column~, ~table-column-group~) then return true
+    if display is not ~inline~ then return false
+    if IsAnHTMLElementNamedOneOf(element, « "img", "canvas", "video", "audio", "iframe", "embed", "object", "input", "textarea", "select" ») is true or IsAnSVGElementNamed(element, "svg") is true then return false
+    return true
+
+helper csscompositingrules_CSS: “The layout containment box creates a stacking context”, and that of paint containment too (CSS Containment 2, 3.2 and 3.4): of a box that isn't an inline one, and for `content-visibility` as for `contain`
+
+  operation DoesContainmentEstablishAStackingContext(element)
+    if TheComputedValueOf(element, "display") is ~inline~ then return false
+    if TheComputedValueOf(element, "content-visibility") is one of (~auto~, ~hidden~) or IsNamedByWillChange(element, "contain") is true then return true
+    for each word in TheListOfAProperty(element, "contain")
+      if word is one of (~layout~, ~paint~, ~content~, ~strict~) then return true
+    return false
+
+helper csscompositingrules_CSS: whether a property has a value with which it makes a stacking context of any element
+
+  operation HasAValueThatMakesAStackingContext(element, name)
+    let value = TheComputedValueOf(element, name)
+    if name is "opacity" then
+      if value is 1 then return false else return true
+    if name is "mask-image" then return IsMasked(element)
+    if value is one of (~none~, ~auto~, "normal") then return false
+    return true
+
+helper csscompositingrules_CSS: “If any non-initial value of a property would create a stacking context on the element, specifying that property in will-change must create a stacking context on the element” (CSS Will Change 1, 2)
+
+  operation IsNamedByWillChange(element, name)
+    let names = TheComputedValueOf(element, "will-change")
+    if names is not a List then return false
+    for each one in names
+      let word = AsciiLowercase(one)
+      if word is name or TheLegacyNameAliasOf(word) is name then return true
+    return false
+
 prose csscompositingrules_SVG: By default, every element must create a non-isolated group.
 
   operation IsAnIsolatedGroup(element)

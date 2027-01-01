@@ -1052,20 +1052,20 @@ def «TheQuirkyColorOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"token") n%"kind") (.lit (.enum n%"ident")))
+        .if_ 0x01 (.is (.field (.var n%"token") n%"type") (.lit (.string u%"ident-token")))
           [.return_ 0x0100 (.call n%"TheQuirkyColorOfLetters" [.field (.var n%"token") n%"value"])]
           [],
         .if_ 0x02
           (.or
             [
               .not
-                (.isOneOf (.field (.var n%"token") n%"kind")
-                  [.lit (.enum n%"number"), .lit (.enum n%"dimension")]),
-              .is (.field (.var n%"token") n%"is an integer") (.lit (.bool false))])
+                (.isOneOf (.field (.var n%"token") n%"type")
+                  [.lit (.string u%"number-token"), .lit (.string u%"dimension-token")]),
+              .not (.is (.field (.var n%"token") n%"type flag") (.lit (.string u%"integer")))])
           [.return_ 0x0200 (.lit (.enum n%"invalid"))] [],
         .let_ 0x03 n%"digits"
           (.mustBeNormal (.call n%"ToString" [.prim .toNumber [.field (.var n%"token") n%"value"]])),
-        .if_ 0x04 (.is (.field (.var n%"token") n%"kind") (.lit (.enum n%"dimension")))
+        .if_ 0x04 (.is (.field (.var n%"token") n%"type") (.lit (.string u%"dimension-token")))
           [
             .set 0x0400 (.var n%"digits")
               (.prim .stringConcat [.var n%"digits", .field (.var n%"token") n%"unit"])] [],

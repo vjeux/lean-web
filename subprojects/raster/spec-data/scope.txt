@@ -92,7 +92,7 @@ h273 without 8.6: in h264: its E.2.1 has the same table, for the streams that ha
 # SVG 2: what none of the three engines has (`tests/profiles/svg/svg2-checks`).
 svg2 without mimereg: it only introduces, compares or registers: the media type `image/svg+xml`; which files have it is in HTML and the MIME Sniffing Standard
 svg2 without VectorEffectsCalculation, NestedVectorEffectsCalculation: refused by chromium 159.0.8154.112: `vector-effect: non-scaling-size`, `fixed-position` and `non-scaling-stroke viewport`, by Firefox 162.0.2 and WebKit 27.2 too; `non-scaling-stroke` is in VectorEffects, and counts
-svg2 without InterfaceShadowAnimation: refused by chromium 159.0.8154.112: `ShadowAnimation` isn't there, nor in Firefox 162.0.2 and WebKit 27.2, and `shadowRoot` of a `use` is null in all three
+svg2 without InterfaceShadowAnimation, operations:get ShadowAnimation.sourceAnimation: refused by chromium 159.0.8154.112: `ShadowAnimation` isn't there, nor in Firefox 162.0.2 and WebKit 27.2, and `shadowRoot` of a `use` is null in all three
 svg2 without TextLayoutAuto, TextLayoutAutoNotes, TextLayoutContentArea, InlineSize, TextOverflowProperty: refused by chromium 159.0.8154.112: text that breaks its own lines, `inline-size`, `shape-inside` and `text-overflow`: the picture is the same without them, in Firefox 162.0.2 and WebKit 27.2 too
 
 # SVG fonts are in for what WebKit draws of them. It asks its own numbers for these.

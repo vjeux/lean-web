@@ -188,6 +188,12 @@ def «IsPlatformObjectSameOrigin» : Alg :=
               .apply (.field (.call n%"TheCurrentSettingsObject" []) n%"origin") [],
               .apply (.field (.field (.field (.var n%"O") n%"Realm") n%"HostDefined") n%"origin") []])] }
 
+def «the first owner set of WorkerGlobalScope» : Alg :=
+  { id := n%"the first owner set of WorkerGlobalScope",
+    clause := n%"concept-WorkerGlobalScope-owner-set",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.list [])] }
+
 set_option exponentiation.threshold 16777216 in
 def «IsASecureContext» : Alg :=
   { id := n%"IsASecureContext",

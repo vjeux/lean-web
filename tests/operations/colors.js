@@ -48,7 +48,7 @@ internal("system colors", () => ["accentcolor", "accentcolortext", "activetext",
   "marktext", "selecteditem", "selecteditemtext", "visitedtext"].map((name) => ask("SerializeAColor", { name }) + ["~light~", "~dark~"].map((scheme) => ask("TheCurrentSystemColor", name, scheme)).join("")).join("\n"));
 internal("a deprecated system color", () => ["activeborder", "buttonhighlight", "infobackground", "windowtext", "red"].map((name) => ask("TheSystemColorFor", name)).join(" "));
 internal("without quirks and with them", () => [["color", "ident", "abc"], ["background-color", "ident", "00ff00"], ["border-color", "number", 123456], ["color", "dimension", 0]].map(([property, type, value]) =>
-  ask("TakesAQuirkyColor", property) + ask("TheQuirkyColorOf", { kind: `~${type}~`, value, unit: "ff", "is an integer": true })).join(" "));
+  ask("TakesAQuirkyColor", property) + ask("TheQuirkyColorOf", { type: `${type}-token`, value, unit: "ff", "type flag": "integer" })).join(" "));
 internal("the space of an image", () => [{ width: 10, height: 10 }, { width: 720, height: 480, "is a video": true }, { width: 720, height: 576, "is a video": true }, { width: 1920, height: 1080, "is a video": true },
   { width: 3840, height: 2160, "is a video": true }].map((image) => ask("TheSpaceOfAnImage", image)).join(" "));
 internal("opacity", () => [.5, 2, -1, { percentage: 25 }].map((value) => ask("TheOpacityFor", value) + ask("TheComputedOpacityFor", value) + ask("SerializeADeclaredOpacity", value)).join(" "));

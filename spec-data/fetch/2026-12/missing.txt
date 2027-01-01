@@ -78,7 +78,6 @@ SliceBlob: SchemeFetch
 StaleWhileRevalidateLifetime: IsAStaleWhileRevalidateResponse
 StartANewParallelQueue: Fetch, FullyReadABody, IncrementallyRead
 StoreAResponseInACache: HTTPNetworkOrCacheFetch
-TheLanguagesOfTheUser: AnAppropriateAcceptLanguageValue
 TheSizeOfABlob: ExtractABodyWithTypeFrom
 TheTypeOfABlob: ExtractABodyWithTypeFrom
 TheUserAgentOfTheHost: DefaultUserAgentValue

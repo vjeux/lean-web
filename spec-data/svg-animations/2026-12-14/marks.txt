@@ -144,7 +144,7 @@ syncbase text smil-animation#3.2.1
   #dcf4d5e63ea5a4ca
 TimingAttributes/prose-12 text smil-animation#3.2.1
   #95c1bc3009cb1d2f
-TimingAttributes/requirement-3 text smil-animation#3.2.1
+TimingAttributes/requirement-3 issue any-event-begins-an-animation; text smil-animation#3.2.1
   #1e531646f57fcdde
 TimingAttributes/prose-13 text smil-animation#3.2.1
   #a2c1c86c98fec13b
@@ -366,7 +366,7 @@ ValueAttributes/prose-31 reader
   #053ff2cae3862a8d
 ValueAttributes/prose-32 reader
   #c63b5ce7efe3b1fa
-ValueAttributes/requirement-8 text smil-animation#3.2.2
+ValueAttributes/requirement-8 issue white-space-in-from-and-to; text smil-animation#3.2.2
   #8c39c6f988e553b9
 ValueAttributes/requirement-9 text smil-animation#3.2.2
   #cbf41b3b685e076d
@@ -484,6 +484,8 @@ AnimateMotionElement/prose-24 steps AnimateMotionElement/prose-23
   #fcc8c002363d2c5f
 AnimateMotionElement/prose-25 text smil-animation#3.2.3
   #ead6b2c2f4ef1532
+AnimateMotionElement/prose-26 issue moveto-in-a-discrete-motion
+  #c2ce6b04ab360275
 AnimateMotionElement/prose-27 steps AnimateMotionElement/prose-26
   #64a571a6b8aa8b83
 AnimateMotionElement/prose-29 steps AnimateMotionElement/prose-5
@@ -664,7 +666,7 @@ InterfaceSVGAnimationElement/requirement-1 reader
   SMIL Animation supports several methods for controlling the behavior of
 InterfaceSVGAnimationElement/data-1 reader
   #4be48c1def0a70db
-InterfaceSVGAnimationElement/prose-3 text smil-animation#6.2
+InterfaceSVGAnimationElement/prose-3 issue an-end-before-the-begin; text smil-animation#6.2
   #e7c97e0c5620ed0a
 InterfaceSVGAnimationElement/prose-4 text smil-animation#6.2
   #0879f9b0957c5121

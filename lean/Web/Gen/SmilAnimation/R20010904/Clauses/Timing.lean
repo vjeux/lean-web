@@ -1115,22 +1115,6 @@ def «BeginTheIntervalOf» : Alg :=
             [.var n%"timing", .lit (.string u%"beginEvent"), .lit (.math 0 1)]),
         .return_ 0x09 (.lit (.enum n%"unused"))] }
 
-def «EndAtTheNextBegin» : Alg :=
-  { id := n%"EndAtTheNextBegin",
-    clause := n%"heading-84",
-    params := [{ name := n%"timing" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"interval" (.field (.var n%"timing") n%"current interval"),
-        .let_ 0x02 n%"before" (.field (.var n%"interval") n%"end"),
-        .perform 0x03 (.call n%"CutShortByARestart" [.var n%"timing", .var n%"interval"]),
-        .if_ 0x04 (.not (.is (.field (.var n%"interval") n%"end") (.var n%"before")))
-          [
-            .perform 0x0400
-              (.call n%"PropagateAChangeOf" [.var n%"timing", .list [.var n%"timing"]])] [],
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
-
 def «ResetTheStateOf» : Alg :=
   { id := n%"ResetTheStateOf",
     clause := n%"heading-50",
@@ -1365,15 +1349,23 @@ def «ListenForAnEvent» : Alg :=
         .let_ 0x02 n%"steps"
           (.closure false [{ name := n%"event" }] [n%"target", n%"timing"]
             [
-              .perform 0x0201
-                (.call n%"TakeAnEvent"
-                  [
-                    .var n%"timing",
-                    .closure false [{ name := n%"condition" }] [n%"event", n%"target", n%"timing"]
+              .if_ 0x0201
+                (.is (.call n%"DoesAnEventResolveATime" [.var n%"event"]) (.lit (.bool true)))
+                [
+                  .perform 0x020100
+                    (.call n%"TakeAnEvent"
                       [
-                        .return_ 0x020100
-                          (.call n%"IsAnEventConditionFor"
-                            [.var n%"condition", .var n%"timing", .var n%"target", .var n%"event"])]]),
+                        .var n%"timing",
+                        .closure false [{ name := n%"condition" }]
+                          [n%"event", n%"target", n%"timing"]
+                          [
+                            .return_ 0x02010000
+                              (.call n%"IsAnEventConditionFor"
+                                [
+                                  .var n%"condition",
+                                  .var n%"timing",
+                                  .var n%"target",
+                                  .var n%"event"])]])] [],
               .return_ 0x0202 (.lit .undefined)]),
         .let_ 0x03 n%"function"
           (.call n%"CreateBuiltinFunction"
@@ -1416,7 +1408,9 @@ def «TheTypeOfTheEventOf» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.is (.field (.var n%"condition") n%"kind") (.lit (.enum n%"event")))
-          [.return_ 0x0100 (.field (.var n%"condition") n%"symbol")] [],
+          [
+            .return_ 0x0100
+              (.call n%"TheNameForEventListeners" [.field (.var n%"condition") n%"symbol"])] [],
         .if_ 0x02 (.is (.field (.var n%"condition") n%"kind") (.lit (.enum n%"repeat")))
           [.return_ 0x0200 (.lit (.string u%"repeatEvent"))] [],
         .return_ 0x03 (.lit (.enum n%"none"))] }
@@ -1514,7 +1508,7 @@ def «TakeAnEvent» : Alg :=
 def «IsOverWhenResolved» : Alg :=
   { id := n%"IsOverWhenResolved",
     clause := n%"heading-19",
-    params := [{ name := n%"element" }, { name := n%"begin" }, { name := n%"now" }],
+    params := [{ name := n%"timing" }, { name := n%"begin" }, { name := n%"now" }],
     quantities := true,
     body := .steps
       [
@@ -1525,13 +1519,19 @@ def «IsOverWhenResolved» : Alg :=
               .compare .ge (.var n%"begin") (.var n%"now")]) [.return_ 0x0100 (.lit (.bool false))]
           [],
         .let_ 0x02 n%"end"
-          (.call n%"TheActiveEnd" [.var n%"element", .var n%"begin", .lit (.enum n%"none")]),
-        .if_ 0x03
+          (.call n%"TheEndForABegin"
+            [
+              .var n%"timing",
+              .var n%"begin",
+              .call n%"TheSortedTimesOf" [.field (.var n%"timing") n%"end instances"],
+              .list []]),
+        .note 0x03,
+        .if_ 0x04
           (.and
             [
               .isA (.var n%"end") (.kind .mathematicalValue),
-              .compare .le (.var n%"end") (.var n%"now")]) [.return_ 0x0300 (.lit (.bool true))] [],
-        .return_ 0x04 (.lit (.bool false))] }
+              .compare .lt (.var n%"end") (.var n%"now")]) [.return_ 0x0400 (.lit (.bool true))] [],
+        .return_ 0x05 (.lit (.bool false))] }
 
 def «LookAtTheBeginsOf» : Alg :=
   { id := n%"LookAtTheBeginsOf",
@@ -1553,7 +1553,7 @@ def «LookAtTheBeginsOf» : Alg :=
                 .set 0x010202 (.field (.var n%"instance") n%"is over")
                   (.call n%"IsOverWhenResolved"
                     [
-                      .field (.var n%"timing") n%"element",
+                      .var n%"timing",
                       .var n%"time",
                       .field (.field (.var n%"timing") n%"timeline") n%"time"])] []],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
@@ -1569,10 +1569,8 @@ def «AddABeginInstance» : Alg :=
         .if_ 0x02
           (.is
             (.call n%"IsOverWhenResolved"
-              [
-                .field (.var n%"timing") n%"element",
-                .prim .add [.var n%"now", .var n%"offset"],
-                .var n%"now"]) (.lit (.bool true))) [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+              [.var n%"timing", .prim .add [.var n%"now", .var n%"offset"], .var n%"now"])
+            (.lit (.bool true))) [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
         .act 0x03 .append
           [
             .call n%"AnInstanceTime"

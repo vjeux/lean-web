@@ -106,10 +106,24 @@ Namespace/data-3 reader
   #9621e665d78a5345
 Namespace/prose-5 reader
   Namespace prefixes can be specified on ancestor elements (illustrated in
+TermStructuralElement data svg2-elements
+  #4f7804483080bf86
 Definitions/prose-1 reader
   #4116af686e89367c
+TermStructurallyExternalElement steps Definitions/prose-2
+  #a170c8c52f2412f8
+TermCurrentSVGDocumentFragment steps Definitions/prose-4
+  #2aa9414f53e14c7f
 Definitions/prose-3 steps Definitions/prose-4
   #7778e592d868f476
+TermOutermostSVGElement steps Definitions/prose-4
+  #e35c1f098d791d91
+TermSVGDocumentFragment steps Definitions/prose-5
+  #ef52a2f4726a55f2
+graphics-element steps Definitions/prose-7
+  #1ea63e0d80476120
+graphics-referencing-element data svg2-elements
+  #45f12e116053e662
 Definitions/prose-8 reader
   #0ad2cb4e5d730c0f
 SVGElement/table-1 reader
@@ -128,6 +142,8 @@ SVGElement/prose-25 head
   DOM Interfaces:
 SVGElement/prose-29 reader
   If an SVG document is likely to be referenced as a component of another
+container-element steps GroupsOverview/prose-1
+  #af9a53b044b4d2d0
 GroupsOverview/prose-2 reader
   The 'g' element is a container element for grouping together related
 GroupsOverview/prose-3 reader
@@ -212,14 +228,26 @@ UseShadowTree/requirement-1 steps UseElement/requirement-6
   #cc4c1a34dc73cf35
 UseShadowTree/prose-3 head
   The following definitions apply when discussing 'use' elements and their
+TermReferencedDocumentSubtree steps UseShadowTree/prose-6
+  #fa5731d977be80f1
 UseShadowTree/prose-5 head
   referenced graphics
+TermShadowHost text dom#element-shadow-host
+  #3d2c33b4a855109d
 UseShadowTree/prose-7 head
   host
 UseShadowTree/prose-8 text dom#element-shadow-host
   #1db6fbea449ae0e4
+TermShadowTree steps UseShadowTree/prose-9
+  #e6ef430e02ff17cf
+TermUseElementShadowTree steps UseShadowTree/prose-10
+  #53b28c2a8033f5bd
+TermElementInstance steps UseShadowTree/prose-12
+  #bf4557c0a5e29162
 UseShadowTree/prose-11 head
   instance
+TermInstanceRoot steps UseShadowTree/prose-13
+  #826ba00572823322
 UseShadowTree/prose-14 reader
   The following example and diagram illustrate how these definitions relate
 UseShadowTree/prose-15 reader
@@ -254,6 +282,8 @@ ConditionalProcessingOverview/prose-4 head
   In consequence:
 ConditionalProcessingOverview/prose-7 steps ConditionalProcessingOverview/prose-3
   #52eff7fff000d46c
+TermConditionalProcessingAttribute steps ConditionalProcessingOverview/prose-2
+  #1289442ac115297a
 ConditionalProcessingDefinitions/requirement-1 steps ConditionalProcessingOverview/prose-2
   #38289c3f8634b089
 SwitchElement/prose-1 head
@@ -290,6 +320,8 @@ ConditionalProcessingSystemLanguageAttribute/requirement-3 out it says what othe
   However, just because multiple languages are present within the object on
 ConditionalProcessingSystemLanguageAttribute/prose-2 steps ConditionalProcessingOverview/prose-3
   #556bcd77945877fb
+TermDescriptiveElement steps DescriptionDefinitions/prose-1
+  #66bfe243f2b55521
 DescriptionDefinitions/prose-2 reader
   New in SVG 2. Adding 'lang' resolved at Rigi Kaltbad face-to-face.
 DescriptionDefinitions/requirement-1 steps DefsElement/requirement-2
@@ -372,6 +404,8 @@ ForeignNamespaces/requirement-3 reader
   Supplemental data for extensibility. For example, suppose there is an
 ForeignNamespaces/prose-4 reader
   For example, a business graphics authoring application might want to
+TermCoreAttribute data svg2-groups
+  #317dc9a4d52eb08f
 CommonAttributeDefinitions/prose-1 reader
   #d240989770365284
 Core.attrib/prose-1 head
@@ -404,6 +438,8 @@ autofocusattribute/prose-1 text html#attr-fe-autofocus
   This content attribute allows authors to ask a focusable element to be
 DataAttributes/prose-1 text html#custom-data-attribute
   #752f7bd4c690be3e
+TermARIAAttribute data svg2-groups
+  #711ef64b47ccf061
 WAIARIA-definitions/requirement-1 data svg2-groups
   These are the attributes defined in WAI-ARIA, consisting of WAI-ARIA
 roleattribute/requirement-2 out it says what others may consider
@@ -462,10 +498,26 @@ HeadOverview/prose-1 reader
   On the Internet, resources are identified using URLs (Internationalized
 HeadOverview/requirement-1 reader
   An URL can also address a particular element within an XML document by
+TermURLReference steps definitions/prose-1
+  #09e743dabe25238f
+TermURLReferenceWithFragmentIdentifier steps definitions/prose-2
+  #8bfa55ebc0df3152
+TermExternalReference steps processingURL-absolute/requirement-4
+  #0442a6e3bcb82e45
 definitions/prose-3 steps processingURL-absolute/requirement-4
   #c42bc8959b07f225
+TermSameDocumentURL steps definitions/prose-4
+  #3937f8f3bb261607
+TermDataURL steps definitions/prose-5
+  #b0d782079ca47318
+TermCircularReference steps definitions/requirement-1
+  #2c74a9415be4803d
+TermUnresolvedReference steps processingURL/requirement-4
+  #98aedd0f2b71348b
 definitions/prose-6 steps processingURL/requirement-4
   #3fee0cae75b6db3d
+TermInvalidReference steps processingURL/requirement-3
+  #adfe8db85bd6c70d
 definitions/prose-7 head
   Any of the following are invalid references:
 definitions/prose-8 steps definitions/requirement-1
@@ -598,6 +650,8 @@ SVGFragmentIdentifiers/table-1 reader
   | SVG 2 Requirement: | Merge the SVG 1.1 SE text and the SVG Tiny 1.2
 SVGFragmentIdentifiers/prose-1 head
   An SVG fragment identifier can come in the following forms:
+SVGViewSpecification data SVGFragmentIdentifiersDefinitions/production-1; steps SVGFragmentIdentifiersDefinitions/prose-9
+  #3661fb1e1f2ad78e
 SVGFragmentIdentifiersDefinitions/prose-1 head
   An SVG fragment identifier is defined as follows:
 SVGFragmentIdentifiersDefinitions/prose-2 head
@@ -720,8 +774,16 @@ Units/requirement-1 out it says how standards are to be written
   SVG follows the description and definition of common values and units
 Units/prose-1 head
   For <percentage> values that are defined to be relative to the size of
+bounding-box steps BoundingBoxes/prose-1
+  #a8660922cb311888
 BoundingBoxes/prose-2 head
   Three kinds of bounding boxes can be computed for an element:
+TermObjectBoundingBox steps BoundingBoxes/1
+  #0d97139a1e592cb0
+TermStrokeBoundingBox steps BoundingBoxes/1
+  #bf77038eeaa2a562
+TermDecoratedBoundingBox steps BoundingBoxes/1
+  #576921221540a18c
 BoundingBoxes/requirement-1 steps BoundingBoxes/1
   #c61901ac070fd3d2
 BoundingBoxes/prose-3 reader
@@ -972,18 +1034,32 @@ ErrorProcessing/requirement-4 steps RenderingOrder/prose-3
   #5dfd9f7988227fa8
 SoftwareConformanceClasses/prose-1 head
   For software, the requirements for conformance depend on the category of
+TermSVGGenerator reader
+  #6820d6fc3234c0f1
 SoftwareConformanceClasses/prose-2 reader
   Any software that creates or makes available SVG content, either as
+TermSVGAuthoringTool reader
+  #dc1b1a0cfb992267
 SoftwareConformanceClasses/prose-3 reader
   Any software that provides an interface for human content creators to
+TermSVGServer reader
+  #c7d24131144da879
 SoftwareConformanceClasses/prose-4 reader
   Any network or file server that makes available SVG content in response
+TermSVGInterpreter reader
+  #4b10066ae908ce1c
 SoftwareConformanceClasses/prose-5 reader
   Any software that parses or processes SVG documents or markup fragments.
+TermSVGViewer reader
+  #858f8d95497aac36
 SoftwareConformanceClasses/prose-6 reader
   Any software that creates a rendered graphical representation after
+TermSVGUserAgent reader
+  #c23a649eb66778d1
 SoftwareConformanceClasses/prose-7 reader
   An SVG user agent is a user agent that is able to retrieve and render SVG
+TermUserAgent reader
+  #ce6aa2096a6dd463
 SoftwareConformanceClasses/requirement-1 reader
   The general definition of a user agent is an application that retrieves
 SoftwareConformanceClasses/requirement-2 reader
@@ -1126,10 +1202,22 @@ RenderingTree/requirement-1 reader
   Many elements in the SVG namespace do not directly represent a component
 RenderingTree/requirement-2 reader
   Because SVG supports the reuse of graphical sub-components, some elements
+TermRenderingTree steps RenderingOrder/prose-3
+  #603b8edb092eaa61
 Definitions/requirement-1 steps RenderingOrder/prose-3
   #36d6a9d3dbd2935f
+TermRenderedElement steps Definitions/prose-9
+  #8b74c5e9e9370764
+TermNonRenderedElement steps Definitions/requirement-2
+  #fbdccc9138e777ca
+TermReusedGraphics steps UseElement/requirement-2
+  #930f257e6471708f
 Definitions/requirement-3 steps UseElement/requirement-2
   #34e2003c89a2da2f
+TermNeverRenderedElement steps Definitions/prose-10
+  #3c5554e2471ab8d9
+TermRenderableElement steps Definitions/prose-11
+  #13f73da3ae874679
 Definitions/requirement-4 steps Definitions/prose-9
   #b5d8d920612860cd
 Rendered-vs-NonRendered/prose-1 reader
@@ -1232,8 +1320,12 @@ OverflowAndClipProperties/prose-1 head
   The overflow property has the same parameter values and has the same
 OverflowAndClipProperties/requirement-1 out it is about a user interface, which no program can see
   #ba539c8a060ea933
+TermInitialValue steps ReflectingAttributes/prose-4
+  #4f872f61e4420c06
 definitions/prose-11 steps ReflectingAttributes/prose-4
   #dfb71e7c54334ad0
+TermInvalidValue steps presentation-attribute-css-value
+  #df74d446895ce261
 definitions/prose-12 steps presentation-attribute-css-value
   #e1daede4aad68cd2
 syntax/prose-1 reader
@@ -1674,8 +1766,12 @@ PathLengthProperty/prose-8 steps PathLengthAttribute/prose-3
   path-length has no effect on percentage distance-along-a-path
 InterfaceSVGPathElement/prose-1 reader
   An SVGPathElement object represents a 'path' in the DOM.
+basic-shape steps Introduction/prose-10
+  #eb2ffdea6818d710
 Introduction/prose-9 head
   shape
+TermShapeElement steps Introduction/prose-10
+  #9cd4e2692a74ffbb
 Introduction/prose-11 head
   SVG contains the following set of basic shape elements:
 Introduction/requirement-3 reader
@@ -1932,22 +2028,50 @@ Introduction/requirement-6 out it says what others may consider
   For accessibility reasons, it is recommended that text that is included
 Definitions/prose-12 reader
   #6bd9911dd1ee57f9
+TermAddressableCharacter steps Definitions/prose-13
+  #55d6493b5cc03748
 Definitions/prose-14 reader
   The SVG working group is interested in implementer feedback on the
+TermTypographicCharacterUnit text css-text-3#typographic-character-unit
+  #b97146314bc815de
 Definitions/prose-15 text css-text-3#typographic-character-unit
   A unit of a writing system— such as a Latin alphabetic letter
 Definitions/prose-16 reader
   A font represents an organized collection of glyphs in which the various
 Definitions/prose-17 reader
   A glyph represents a unit of rendered content within a font. Often, there
+TermTextContentElement steps Definitions/prose-18
+  #6e662e1777c577cb
+TermTextContentChildElement steps Definitions/prose-19
+  #1239d27da6bc758d
+TermTextContentBlockElement steps Definitions/requirement-5
+  #7916a02ec224d552
+TermContentArea steps Definitions/prose-20
+  #be3190551b38dea3
+TermWrappingArea steps Definitions/prose-21
+  #6d5c904fc8a73556
+TermLineBox text css-inline-3#line-box
+  #550a3f26e6fef692
 Definitions/prose-22 reader
   #0056070433907ae9
 Definitions/prose-23 reader
   Although various CSS 3 text layout specs use the term, none current
+TermInlineBaseDirection steps Definitions/prose-24
+  #b9349a1e7d538a67
+TermBlockFlowDirection steps Definitions/prose-25
+  #2c82316b969460c0
+TermAlignmentPoint steps TextLayoutAlgorithm/1
+  #e63e40006de1264c
 Definitions/requirement-6 steps TextLayoutAlgorithm/1
   #f2faa5215b64d097
+TermCurrentTextPosition steps TextLayoutAlgorithm/1
+  #34d0e0c9f17137a4
 Definitions/requirement-7 steps TextLayoutAlgorithm/1
   #c6c9576c43616ff1
+TermTextChunk steps Definitions/prose-26
+  #a901a26a36ce04ff
+TermWhiteSpaceCharacter steps Definitions/prose-27
+  #1897b1d0c0c0bfb8
 FontsGlyphs/prose-1 reader
   A font consists of a collection of glyphs together with other information
 FontsGlyphs/requirement-1 reader
@@ -1974,6 +2098,8 @@ GlyphsMetrics/prose-4 reader
   An 'M' inside an Em box (blue square). The 'M' sits on the baseline (blue
 GlyphsMetrics/prose-6 steps Definitions/requirement-6
   Glyphs are positioned relative to a particular point on each glyph known
+TermBaseline steps TermBaselineTable
+  #b58020a805ea1ead
 GlyphsMetrics/prose-7 reader
   Example baselines (red lines) in three different scripts. From left to
 GlyphsMetrics/prose-8 reader
@@ -2366,8 +2492,16 @@ TextpathLayoutRules/prose-6 reader
   The next picture zooms in further to demonstrate the detailed layout
 TextpathLayoutRules/prose-7 head
   For left-to-right horizontal text layout along a path (i.e., when the
+StartPointOnPath steps TextPathAttributes/prose-2, TextLayoutAlgorithm/1
+  #cd36bf1dd8c1a54d
 TextpathLayoutRules/prose-8 steps CharWidth
   Determine the glyph's charwidth (i.e., the amount which the current text
+EndPointOnPath steps TextLayoutAlgorithm/1
+  #edbee3ed4e8879e7
+MidPointOnPath steps TextLayoutAlgorithm/1
+  #43c48542d486bb08
+GlyphMidline steps TextLayoutAlgorithm/1
+  #0b07b38d55d29877
 TextpathLayoutRules/prose-9 steps TextLayoutAlgorithm/1
   #8e5576b5f09222d0
 TextpathLayoutRules/prose-10 steps TextLayoutAlgorithm/1
@@ -2712,6 +2846,10 @@ InterfaceSVGImageElement/prose-1 reader
   An SVGImageElement object represents an 'image' element in the DOM.
 InterfaceSVGForeignObjectElement/prose-1 reader
   An SVGForeignObjectElement object represents a 'foreignObject' in the
+TermFill steps Definitions/prose-28
+  #aad01878f02a7608
+TermStroke steps Definitions/prose-29
+  #a5f3e8d9198de095
 Definitions/prose-30 reader
   Graphical elements that define a shape – 'path' elements, basic shapes,
 Definitions/prose-31 reader
@@ -3120,6 +3258,8 @@ Gradients/prose-14 steps Gradients/prose-8
   O<sub>1</sub> is the offset of C<sub>1</sub>
 Gradients/prose-15 steps Gradients/prose-8
   D is the distance along the gradient vector
+TermGradientElement steps TermPaintServerElement
+  #bc871ebc44b490c1
 Definitions/prose-39 steps TermPaintServerElement
   #fc4e409e0f8e9f76
 LinearGradients/prose-1 reader
@@ -3622,6 +3762,8 @@ PointerEvents/prose-2 reader
   Many systems support pointer devices such as a mouse or trackball. On
 PointerEvents/prose-4 steps PointerEvents/requirement-1, hit-testing/requirement-1
   If a target element for the pointer event does not exist, then the event
+TermHitTesting steps hit-testing/prose-1
+  #c57ac80b4f0001fb
 pointer-processing/prose-1 steps hit-testing/prose-1
   The process of determining whether a pointer intersects a given graphics
 pointer-processing/prose-2 head
@@ -3726,6 +3868,8 @@ Focus/prose-7 steps Focus/prose-5
   For documents that contain a mix of inline HTML and SVG, focus is handled
 Focus/prose-8 reader
   Note that SVG elements do not have an equivalent of HTML's accesskey
+TermEventAttribute text html#event-handler-attributes
+  #94e06843e5aeaeb7
 EventAttributes/prose-1 text html#event-handler-attributes
   #7dc96d090497fcb8
 EventAttributes/prose-2 steps RelationshipWithUIEVENTS/prose-2

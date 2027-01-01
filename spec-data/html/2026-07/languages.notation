@@ -179,3 +179,11 @@ prose directionality-capable-attribute: The following attributes are directional
     if name is "placeholder" then return IsAnHTMLElementNamedOneOf(element, « "input", "textarea" »)
     if name is "content" and IsAnHTMLElementNamed(element, "meta") is true then return IsAMetadataNameForPeople(AttributeValue(element, "name"))
     return false
+
+# The languages of the user (§8.10.1.2).
+
+open language-preferences: To avoid introducing any more fingerprinting vectors, user agents should use the same list for the APIs defined in this function as for the HTTP ``Accept-Language`` header.
+  chosen: one language, “en-US”, which the text suggests where nothing else is known, and which Chromium and WebKit have by themselves; Firefox has “en” behind it
+
+  operation TheLanguagesOfTheUser()
+    return « "en-US" »

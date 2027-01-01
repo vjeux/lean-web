@@ -488,4 +488,10 @@ def «IsADirectionalityCapableAttribute» : Alg :=
                 [.call n%"AttributeValue" [.var n%"element", .lit (.string u%"name")]])] [],
         .return_ 0x09 (.lit (.bool false))] }
 
+def «TheLanguagesOfTheUser» : Alg :=
+  { id := n%"TheLanguagesOfTheUser",
+    clause := n%"language-preferences",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.list [.lit (.string u%"en-US")])] }
+
 end Web.Gen.Html.R202607

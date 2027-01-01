@@ -4270,14 +4270,14 @@ def «TheSumOfTwoArguments» : Alg :=
               (.record n%"Record" [n%"color", n%"offset-x", n%"offset-y", n%"blur"]
                 [
                   .var n%"color",
-                  .call n%"TheSumOfTwoLengths"
+                  .call n%"AddedValue"
                     [.field (.var n%"a") n%"offset-x", .field (.var n%"b") n%"offset-x"],
-                  .call n%"TheSumOfTwoLengths"
+                  .call n%"AddedValue"
                     [.field (.var n%"a") n%"offset-y", .field (.var n%"b") n%"offset-y"],
-                  .call n%"TheSumOfTwoLengths"
-                    [.field (.var n%"a") n%"blur", .field (.var n%"b") n%"blur"]])] [],
+                  .call n%"AddedValue" [.field (.var n%"a") n%"blur", .field (.var n%"b") n%"blur"]])]
+          [],
         .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"blur")))
-          [.return_ 0x0200 (.call n%"TheSumOfTwoLengths" [.var n%"a", .var n%"b"])] [],
+          [.return_ 0x0200 (.call n%"AddedValue" [.var n%"a", .var n%"b"])] [],
         .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"hue-rotate")))
           [
             .return_ 0x0300

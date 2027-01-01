@@ -46,7 +46,8 @@ prose AnimationAttributesAndProperties: Animatable: no.
     if element is null then return false
     if IsAPresentationAttribute(name) is true then return IsAPropertyAnimatable(name)
     let row = TheRowOfAnAttributeFor(element, name)
-    if row is null or name is "result" then return false
+    if row is null then return false
+    note "Filter Effects doesn't say of `result` whether it can be animated, and SVG 1.1 says that it can (15.7.2)."
     if row.[[Animatable]] is not ~empty~ and StartsWith(row.[[Animatable]], "no") is true then return false
     return true
 
@@ -126,13 +127,13 @@ prose ValueAttributes: All three attributes must be parsed using the rules for p
       if isOfAll is false and ParseAnAttributeValue(target, name, text) is ~failure~ then return ~failure~
       return text
     if isOfAll is true then
-      let word = AsciiLowercase(text)
+      let word = AsciiLowercase(WithoutWhiteSpaceAround(text))
       if word is "inherit" then return TheNumbersOfAValue(target, name, kind, TheInheritedValueOf(target, name))
       note "No geometry property goes to or from another word: docs/spec-issues/words-for-an-animated-size.md."
       if IsAGeometryPropertyOrAPath(name) is true then return ~failure~
       return TheNumbersOfAValue(target, name, kind, TheValueOfAWordOfAllProperties(target, name, word))
     note "`none` is no path that is animated: docs/spec-issues/none-for-an-animated-path.md."
-    if kind is ~path~ and text is "none" then return ~failure~
+    if kind is ~path~ and WithoutWhiteSpaceAround(text) is "none" then return ~failure~
     if kind is ~path~ then return TheNumbersOfAValue(target, name, kind, text)
     let value = ParseAnAttributeValue(target, name, text)
     if value is ~failure~ then return ~failure~
@@ -143,7 +144,7 @@ prose ValueAttributes: All three attributes must be parsed using the rules for p
 helper ValueAttributes: what every property takes: the keywords of CSS Cascading 5 (§7.3) and its `revert` and `revert-layer`
 
   operation IsAWordOfAllProperties(text)
-    if AsciiLowercase(text) is one of ("inherit", "initial", "unset", "revert", "revert-layer") then return true
+    if AsciiLowercase(WithoutWhiteSpaceAround(text)) is one of ("inherit", "initial", "unset", "revert", "revert-layer") then return true
     return false
 
 helper ValueAttributes: `initial` is the initial value and `unset` the inherited one of an inherited property and the initial one of another (CSS Cascading 5, 7.3); nothing is below an animation to go back to, so `revert` and `revert-layer` are as `unset`
@@ -182,6 +183,7 @@ helper AnimationAttributesAndProperties: a presentation attribute of this elemen
 
   operation IsAnimatedAsAProperty(element, name)
     if IsATransformAttribute(name) is true then return true
+    if TheTargetOfAnAnimatedAttribute(name).[[kind]] is ~attribute~ then return false
     return IsAPresentationAttributeOf(Record { [[namespace]]: null, [[local name]]: name }, element)
 
 helper ValueAttributes: the numbers of a value: lengths and angles with the unit that they had, colors as red, green, blue and opacity, a path as its commands; a value that has none, as `none` for a color, stays as it is
@@ -310,9 +312,26 @@ prose DOMAnimationExample: If scripts are modifying the same attributes or prope
     if name is "the motion" then return Matrix2D(1, 0, 0, 1, 0, 0)
     if IsATransformAttribute(name) is true then return TheFunctionsOfATransformAttribute(element)
     let kind = TheKindOfAnAttribute(element, name)
-    let value = TheValueWithoutAnimations(element, name)
+    let value = TheValueToAnimateFrom(element, name)
     if kind is ~other~ then return value
+    note "No text says from which number an animation goes where nobody gives a length: 0, as in all three engines (docs/open-points.md)."
+    if value is ~auto~ then return « 0 »
     return TheNumbersOfAValue(element, name, kind, value)
+
+helper TargetAttributes: the layers of an `href`: one for the attribute in the XLink namespace counts only where nothing gives the one without a namespace, which “shall be used” when both are there (SVG 2, 16.1.6)
+
+  operation TheLayersThatCountFor(element, name, layers)
+    if name is not "href" then return layers
+    let own = all timing in layers satisfying (IsAnAttributeWithAPrefixNamed(timing.[[element]]) is false)
+    if AttributeWith(element, null, "href") is null and #isEmpty(own) then return layers
+    return own
+
+helper TargetAttributes: whether `attributeName` has “an XMLNS prefix”
+
+  operation IsAnAttributeWithAPrefixNamed(element)
+    let attribute = AttributeWith(element, null, "attributeName")
+    if attribute is null then return false
+    return ContainsTheString(attribute.[[value]], ":")
 
 helper Inheritance: whether an animation has an effect on an attribute now
 
@@ -705,6 +724,22 @@ helper RelationshipToSMILAnimation: the offset of the local time from UTC, in se
 
   operation TheOffsetOfTheLocalTimeZoneAt(time)
     return (#toMath(LocalTime(time)) - #toMath(time)) / 1000
+
+helper DOMAnimationExample: “the base value for the animation”: of a geometry property what its attribute says, whatever a style says: docs/spec-issues/the-base-value-of-a-geometry-property.md
+
+  operation TheValueToAnimateFrom(element, name)
+    if name is "d" or IsAGeometryPropertyOrAPath(name) is false or IsAnimatedAsAProperty(element, name) is false then return TheValueWithoutAnimations(element, name)
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return ~auto~
+    let value = ParseAnAttributeValue(element, name, attribute.[[value]])
+    if value is a Record or value is a mathematical value then return TheValueOfAGeometryProperty(name, value)
+    return ~auto~
+
+helper DOMAnimationExample: a list that isn't there, for an animation with `to` alone: no shift of a character is one of 0 (SVG 2, 11.4.3), and the lists of filters begin with zeros too, as in Chromium and WebKit; the others have nothing to begin with, so `to` comes at the half (docs/open-points.md)
+
+  operation IsAListThatGrowsFromZeros(name)
+    if name is one of ("dx", "dy", "values", "tableValues", "kernelMatrix") then return true
+    return false
 
 helper DOMAnimationExample: “the base value” of a property: its computed value without what animations add, which the cascade keeps in an origin of its own
 

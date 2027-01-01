@@ -84,6 +84,11 @@ def ownSteps : List Alg := [
   /- There is no network here: what an element refers to in another file is asked for, and never arrives. -/
   step n%"CreateAPotentialCORSRequest" [n%"url", n%"destination", n%"corsAttributeState"] [.return_ 1 (.record n%"request" [n%"URL", n%"destination", n%"client", n%"origin"] [var n%"url", var n%"destination", null, null])],
   step n%"ShouldRequestBeBlockedByContentSecurityPolicy" [n%"request"] [.return_ 1 (.lit (.enum n%"allowed"))],
+  /- The object that CSSOM makes for a `style`, which its node has then, and that it takes away again. Nothing here asks for its rules. -/
+  step n%"CreateACSSStyleSheet" [n%"properties"] [
+    .let_ 1 n%"node" (at_ n%"properties" n%"owner node"),
+    .set 2 (at_ n%"node" n%"associated CSS style sheet") (.record n%"CSS style sheet" [n%"owner node", n%"disabled flag"] [var n%"node", no])],
+  step n%"RemoveACSSStyleSheet" [n%"sheet"] [.set 1 (.field (at_ n%"sheet" n%"owner node") n%"associated CSS style sheet") null],
   step n%"Operations.Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [.return_ 1 unused],
   /- What `navigator.languages` gives in the browsers that answer. -/
   step n%"Operations.TheLanguagePreferencesOfTheUser" [n%"document"] [.return_ 1 (.list [.lit (.string u%"en-US"), .lit (.string u%"en")])],
@@ -143,6 +148,7 @@ def ownSteps : List Alg := [
     .forEach 5 n%"attribute" (at_ n%"element" n%"attribute list") [
       .if_ 0x0501 (.is (.call n%"IsAPresentationAttributeOf" [var n%"attribute", var n%"element"]) yes) [
         .perform 0x050101 (.call n%"Operations.DeclareWithItsColor" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])] []],
+    .perform 13 (.call n%"Operations.DeclareTheRules" [var n%"style", var n%"element", var n%"above"]),
     .perform 6 (.call n%"Operations.DeclareTheStyleAttribute" [var n%"style", var n%"element", var n%"above"]),
     .forEach 7 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
       .let_ 0x0701 n%"color" (.call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]),
@@ -150,7 +156,8 @@ def ownSteps : List Alg := [
     .perform 8 (.call n%"Operations.Keep" [var n%"element", var n%"style"]),
     /- What animations do to a property is above all other declarations; the value below stays under a name of its own (`TheValueWithoutAnimations`). -/
     .forEach 9 n%"animated" (.call n%"PairsOf" [.call n%"TheAnimatedDeclarationsFor" [var n%"element"]]) [
-      .perform 0x0901 (.call n%"Operations.PutTheAnimatedValue" [var n%"style", .index (var n%"animated") (.lit (.math 0 1)), .index (var n%"animated") (.lit (.math 1 1)), var n%"above"])],
+      .if_ 0x0902 (.is (.call n%"Operations.IsImportant" [var n%"element", .index (var n%"animated") (.lit (.math 0 1))]) yes) [] [
+        .perform 0x0901 (.call n%"Operations.PutTheAnimatedValue" [var n%"style", .index (var n%"animated") (.lit (.math 0 1)), .index (var n%"animated") (.lit (.math 1 1)), var n%"above"])]],
     .forEach 11 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
       .perform 0x0B01 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]])],
     .return_ 12 (var n%"style")],
@@ -217,6 +224,21 @@ def ownSteps : List Alg := [
     .return_ 5 (var n%"text")],
   /- `activate(element)`: what a click does to a link, whose event a page makes. -/
   Host.Test.function n%"Operations.activate" [n%"element"] [.perform 1 (.call n%"WhenALinkIsActivated" [var n%"element", str u%"activation"]), .return_ 2 (.lit .undefined)],
+  /- `stacks(around, tag, style)`: whether an element of HTML with this style is a stacking context, in another one that has the style `around`. -/
+  Host.Test.function n%"Operations.stacks" [n%"around", n%"tag", n%"style"] [
+    .let_ 1 n%"document" (.call n%"CreateADocument" [.call n%"TheInterface" [str u%"Document"], realm]),
+    .let_ 2 n%"root" (.call n%"CreateAnElement" [var n%"document", str u%"html", str u%"http://www.w3.org/1999/xhtml"]),
+    .perform 3 (.call n%"Insert" [var n%"root", var n%"document", null]),
+    .let_ 4 n%"outer" (.call n%"CreateAnElement" [var n%"document", str u%"div", str u%"http://www.w3.org/1999/xhtml"]),
+    -- A `div` is a block by the style sheet of HTML, which nobody reads here.
+    .perform 5 (.call n%"SetAnAttributeValue" [var n%"outer", str u%"style", .prim .stringConcat [str u%"display: block; ", var n%"around"]]),
+    .perform 6 (.call n%"AppendAChild" [var n%"outer", var n%"root"]),
+    .let_ 7 n%"element" (.call n%"CreateAnElement" [var n%"document", var n%"tag", str u%"http://www.w3.org/1999/xhtml"]),
+    .let_ 11 n%"own" (str u%""),
+    .if_ 12 (.is (var n%"tag") (str u%"div")) [.set 0x0C00 (var n%"own") (str u%"display: block; ")] [],
+    .perform 8 (.call n%"SetAnAttributeValue" [var n%"element", str u%"style", .prim .stringConcat [var n%"own", var n%"style"]]),
+    .perform 9 (.call n%"AppendAChild" [var n%"element", var n%"outer"]),
+    .return_ 10 (.call n%"IsAnIsolatedGroup" [var n%"element"])],
   /- `focusable(element)`: whether it can have the focus. -/
   Host.Test.function n%"Operations.focusable" [n%"element"] [.return_ 1 (.call n%"IsAFocusableElement" [var n%"element"])],
   /- `languageOf(element)` and `directionOf(element)`: its language tag, and `ltr` or `rtl` (HTML §3.2.6.2, §3.2.6.4). -/
@@ -247,9 +269,10 @@ def ownAtoms : List Alg := ([
   (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.Keep", [n%"element", n%"style"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
   (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
   (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]), (n%"Operations.TheColorWordOf", [n%"name", n%"text"]), (n%"Operations.TheResolvedLengthAsText", [n%"name", n%"value"]),
+  (n%"Operations.IsImportant", [n%"element", n%"name"]), (n%"Operations.DeclareTheRules", [n%"style", n%"element", n%"above"]),
   (n%"DocumentBaseURL", [n%"document"]), (n%"TheDefaultURLSearchVariance", []),
   (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"SerializeACSSValue", [n%"value"]),
-  (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]), (n%"EstablishesAStackingContextInCSS", [n%"element"]),
+  (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]),
   (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
   (n%"TheColorOfTheBackgroundAt", [n%"element", n%"place"]), (n%"TheColorOfTheBordersAt", [n%"element", n%"place"]), (n%"TheColorOfTheContentAt", [n%"element", n%"block", n%"place"]),
   (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"ThePathOfABasicShape", [n%"shape", n%"referenceBox", n%"element"]), (n%"TheFillRuleOfABasicShape", [n%"shape"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"]),
@@ -315,6 +338,33 @@ def qualified? (σ : M.Store) (element : Value M) (name : String) : Option (Valu
     let own := stringOf (field σ n%"local name" one)
     (match field σ n%"namespace prefix" one with | .str p => Host.Test.textOf p ++ ":" ++ own | _ => own) == name
 
+/-- The root of an element's tree. -/
+def rootOf (σ : M.Store) : (fuel : Nat) → Value M → Value M
+  | 0, one => one
+  | fuel + 1, one => match field σ n%"parent" one with | .obj p => rootOf σ fuel (.obj p) | _ => one
+
+/-- The text of every style sheet of a `style` element below a node, in the order of the tree. -/
+def sheetsBelow (σ : M.Store) : (fuel : Nat) → Value M → List String
+  | 0, _ => []
+  | fuel + 1, one =>
+    let children := elems σ (field σ n%"children" one)
+    let own := match field σ n%"associated CSS style sheet" one with
+      | .record r => if M.field σ r n%"disabled flag" matches .bool true then [] else [String.join (children.map fun text => stringOf (field σ n%"data" text))]
+      | _ => []
+    own ++ children.flatMap (sheetsBelow σ fuel)
+
+/-- The declarations of the rules for an element, the one that counts last, for the few cases of animations that have a style sheet: a selector is a type, `*`, an ID or a class, alone. `cascadedValue` runs the steps of Selectors 4 and of
+CSS Cascade 5; they come here when SVG 2's steps take a value in the form that CSS Values 4 gives it. -/
+def rulesFor (σ : M.Store) (element : Value M) : List (String × String × Bool) :=
+  let wordsIn (name : String) : List String := ((qualified? σ element name).map fun one => (stringOf (field σ n%"value" one)).splitOn " ").getD []
+  let weight (selector : String) : Option Nat :=
+    if selector == "*" then some 0 else if selector == stringOf (field σ n%"local name" element) then some 1
+    else if selector.startsWith "." && (wordsIn "class").contains (selector.drop 1).toString then some 2 else if selector.startsWith "#" && (wordsIn "id").contains (selector.drop 1).toString then some 3 else none
+  let rules := (sheetsBelow σ 64 (rootOf σ 64 element)).flatMap fun sheet => (sheet.splitOn "}").flatMap fun one => match one.splitOn "{" with
+    | [selectors, declarations] => (selectors.splitOn ",").filterMap fun selector => (weight selector.trimAscii.toString).map (·, allDeclarationsOf declarations)
+    | _ => []
+  [0, 1, 2, 3].flatMap fun weight => (rules.filter (·.1 == weight)).flatMap (·.2)
+
 
 /-! ### Markup -/
 
@@ -351,6 +401,8 @@ where
   given (name value : String) : CV := match name.splitOn ":" with
     | ["xlink", own] => .r "attribute" [("namespace", .s "http://www.w3.org/1999/xlink"), ("namespace prefix", .s "xlink"), ("local name", .s own), ("value", .s value), ("element", .null)]
     | ["xml", own] => .r "attribute" [("namespace", .s "http://www.w3.org/XML/1998/namespace"), ("namespace prefix", .s "xml"), ("local name", .s own), ("value", .s value), ("element", .null)]
+    | ["xmlns", own] => .r "attribute" [("namespace", .s "http://www.w3.org/2000/xmlns/"), ("namespace prefix", .s "xmlns"), ("local name", .s own), ("value", .s value), ("element", .null)]
+    | ["xmlns"] => .r "attribute" [("namespace", .s "http://www.w3.org/2000/xmlns/"), ("namespace prefix", .null), ("local name", .s "xmlns"), ("value", .s value), ("element", .null)]
     | _ => .r "attribute" [("namespace", .null), ("namespace prefix", .null), ("local name", .s name), ("value", .s value), ("element", .null)]
 
 /-! ### Styles -/
@@ -630,6 +682,11 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
         | some v => made (make v σ)
         | none => value .null
     | _, _ => value .null
+  /- Whether the `style` attribute declares a property with `!important`, which stands above animations (CSS Cascading 5, §6.1). -/
+  | n%"Operations.IsImportant", [element, name] =>
+    let own := ((qualified? σ element "style").map fun one => allDeclarationsOf (stringOf (field σ n%"value" one))).getD []
+    value (.bool ((rulesFor σ element ++ own).any fun (one, _, isImportant) => isImportant && one == stringOf name))
+  | n%"Operations.DeclareTheRules", [style, element, above] => give (.enum n%"unused") ((rulesFor σ element).foldl (fun σ (name, text, _) => declare style above name text false σ) σ) s
   | n%"Operations.PutTheAnimatedValue", [style, name, v, above] => match entryOf σ style (stringOf name), field σ n%"entries" style with
     | some e, .list l =>
       let (r, σ) := M.alloc σ n%"map entry" [(n%"key", .str (M.strLit (.ofString s!"without animations: {stringOf name}"))), (n%"value", M.field σ e n%"value")]
@@ -693,7 +750,6 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | some (q, _) => made (make (.n q) σ)
     | none => value (.enum n%"error")
   | n%"ContentDocument", [_] => value .null
-  | n%"EstablishesAStackingContextInCSS", [_] => value (.bool false)
   | n%"TheUsedColorSchemeOf", [_] => value (.str (M.strLit u%"light"))
   | n%"IsAScrollContainer", [_] => value (.bool false)
   | n%"TheRectangleOfABox", [_, _] | n%"TheInkOverflowAreaOf", [_] => made (make (.r "Record" [("x", .n 0), ("y", .n 0), ("width", .n 8), ("height", .n 8)]) σ)
@@ -731,7 +787,7 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
 /-- The global functions of a case. -/
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
   ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
-      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.cascadedValue", u%"cascadedValue"), (n%"Operations.computedValue", u%"computedValue"), (n%"Operations.wait", u%"wait"),
+      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.cascadedValue", u%"cascadedValue"), (n%"Operations.computedValue", u%"computedValue"), (n%"Operations.stacks", u%"stacks"), (n%"Operations.wait", u%"wait"),
       (n%"Operations.mixed", u%"mixed"), (n%"Operations.languageOf", u%"languageOf"), (n%"Operations.directionOf", u%"directionOf")].filterMap fun (id, name) =>
       (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
   [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])

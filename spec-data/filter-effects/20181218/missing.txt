@@ -4,7 +4,5 @@
 
 [operations]
 InterpolatedAsAnImage: InterpolateFilterImages
-IsSameOrigin: IsTheImagePrivate
 SerializeACSSValue: SerializeAFilterFunction
 TheInkOverflowAreaOf: TheVisualContentBoxOf
-TheSumOfTwoLengths: TheSumOfTwoArguments

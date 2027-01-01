@@ -17,6 +17,7 @@ prose 3.5: Note that if an animation is restarted (see also Restarting animation
     for each timeline in element.[[node document]].[[animation timelines]]
       for each timing in timeline.[[timings]]
         if DoesAnAnimationElementAffect(timing.[[element]], element) is true and TheAttributeNameOf(timing.[[element]]) is name and HasAnEffectNow(timing) is true then #append(timing, layers)
+    set layers = TheLayersThatCountFor(element, name, layers)
     return InTheOrderOfPriority(SortInAscendingOrder(layers, steps(given a, b: return BeginsEarlier(a, b))))
 
 prose 3.5: If one animation is a time dependent of another (e.g., it is specified to begin when another begins), then the time dependent is considered to activate after the syncbase element, and so has higher priority. Time dependency is further discussed in Propagating changes to times. This rule applies independent of the timing described for the syncbase element - i.e., it does not matter whether the syncbase element begins on an offset, relative to another syncbase, relative to an event-base, or via hyperlinking. In all cases, the syncbase is begun before any time dependents are begun, and so the syncbase has lower priority than the time dependent.
@@ -85,7 +86,7 @@ prose 3.5: Each additive animation adds its effect to the result of all sandwich
     let below = underlying
     let sample = TheSampleOf(timing, interval, d)
     note "Also when it is frozen, as in all three engines: docs/spec-issues/a-to-animation-that-is-frozen.md."
-    if function.[[form]] is ~to~ then set below = TheNumbersBelow(element, below)
+    if function.[[form]] is ~to~ then set below = TheNumbersBelow(element, below, function.[[values]][0])
     let value = TheValueAt(function, sample.[[progress]], below)
     if value is ~no effect~ then return underlying
     if IsCumulative(element, function) is true and sample.[[iteration]] > 0 and TheAttributeNameOf(element) is not "the motion" then set value = AddMultipleTimes(function.[[kind]], value, #last(function.[[values]]), sample.[[iteration]])
@@ -168,12 +169,12 @@ prose 3.2.2: If a list of values is used, the animation will apply the values in
     if sum is ~no effect~ then return ~failure~
     return Record { [[form]]: ~from-by~, [[values]]: « from, sum » }
 
-helper 3.2.2: the value in `from`, `to` or `by`
+helper 3.2.2: the value in `from`, `to` or `by`. White space around it is for the rules of the attribute, and not ignored as in `values`: docs/spec-issues/white-space-in-from-and-to.md
 
   operation TheValueInAnAttribute(element, kind, name)
     let attribute = AttributeWith(element, null, name)
     if attribute is null then return ~not specified~
-    return ParseAnAnimatedValue(element, kind, WithoutWhiteSpaceAround(attribute.[[value]]))
+    return ParseAnAnimatedValue(element, kind, attribute.[[value]])
 
 prose 3.2.3: Specifies the interpolation mode for the animation. This can take any of the following values. The default mode is *"linear"*, however if the attribute does not support linear interpolation (e.g. for strings), the `calcMode` attribute is ignored and discrete interpolation is used.
 
@@ -391,9 +392,10 @@ prose 3: The time model depends upon several definitions for the host document: 
 
 helper heading-46: “the current base value” as the numbers that a to animation begins with
 
-  operation TheNumbersBelow(element, below)
+  operation TheNumbersBelow(element, below, to)
     if IsAnSVGElementNamed(element, "animateMotion") is true then return « 0, 0 »
     if IsAnSVGElementNamed(element, "animateTransform") is true then return TheNumbersOfTheTransformBelow(element, below)
+    if below is a List and #isEmpty(below) and IsAListThatGrowsFromZeros(TheAttributeNameOf(element)) is true then return TheMultipleOf(~numbers~, to, 0)
     return below
 
 helper heading-46: the type that a transform function has

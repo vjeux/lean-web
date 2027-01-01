@@ -46,14 +46,16 @@ def «TheSandwichFor» : Alg :=
                         (.var n%"name"),
                       .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
                   [.act 0x02010100 .append [.var n%"timing", .var n%"layers"]] []]],
-        .return_ 0x03
+        .set 0x03 (.var n%"layers")
+          (.call n%"TheLayersThatCountFor" [.var n%"element", .var n%"name", .var n%"layers"]),
+        .return_ 0x04
           (.call n%"InTheOrderOfPriority"
             [
               .call n%"SortInAscendingOrder"
                 [
                   .var n%"layers",
                   .closure false [{ name := n%"a" }, { name := n%"b" }] []
-                    [.return_ 0x0300 (.call n%"BeginsEarlier" [.var n%"a", .var n%"b"])]]])] }
+                    [.return_ 0x0400 (.call n%"BeginsEarlier" [.var n%"a", .var n%"b"])]]])] }
 
 def «BeginsEarlier» : Alg :=
   { id := n%"BeginsEarlier",
@@ -241,7 +243,11 @@ def «TheEffectOf» : Alg :=
         .if_ 0x0A (.is (.field (.var n%"function") n%"form") (.lit (.enum n%"to")))
           [
             .set 0x0A00 (.var n%"below")
-              (.call n%"TheNumbersBelow" [.var n%"element", .var n%"below"])] [],
+              (.call n%"TheNumbersBelow"
+                [
+                  .var n%"element",
+                  .var n%"below",
+                  .call n%"ItemAt" [.field (.var n%"function") n%"values", .lit (.math 0 1)]])] [],
         .let_ 0x0B n%"value"
           (.call n%"TheValueAt"
             [.var n%"function", .field (.var n%"sample") n%"progress", .var n%"below"]),
@@ -513,10 +519,7 @@ def «TheValueInAnAttribute» : Alg :=
           [.return_ 0x0200 (.lit (.enum n%"not specified"))] [],
         .return_ 0x03
           (.call n%"ParseAnAnimatedValue"
-            [
-              .var n%"element",
-              .var n%"kind",
-              .call n%"WithoutWhiteSpaceAround" [.field (.var n%"attribute") n%"value"]])] }
+            [.var n%"element", .var n%"kind", .field (.var n%"attribute") n%"value"])] }
 
 def «TheCalcModeOf» : Alg :=
   { id := n%"TheCalcModeOf",
@@ -1094,7 +1097,7 @@ def «TheTimelineOf» : Alg :=
 def «TheNumbersBelow» : Alg :=
   { id := n%"TheNumbersBelow",
     clause := n%"heading-46",
-    params := [{ name := n%"element" }, { name := n%"below" }],
+    params := [{ name := n%"element" }, { name := n%"below" }, { name := n%"to" }],
     quantities := true,
     body := .steps
       [
@@ -1108,7 +1111,19 @@ def «TheNumbersBelow» : Alg :=
           [
             .return_ 0x0200
               (.call n%"TheNumbersOfTheTransformBelow" [.var n%"element", .var n%"below"])] [],
-        .return_ 0x03 (.var n%"below")] }
+        .if_ 0x03
+          (.and
+            [
+              .isA (.var n%"below") (.kind .list),
+              .is (.call n%"HasNoItems" [.var n%"below"]) (.lit (.bool true)),
+              .is
+                (.call n%"IsAListThatGrowsFromZeros"
+                  [.call n%"TheAttributeNameOf" [.var n%"element"]]) (.lit (.bool true))])
+          [
+            .return_ 0x0300
+              (.call n%"TheMultipleOf" [.lit (.enum n%"numbers"), .var n%"to", .lit (.math 0 1)])]
+          [],
+        .return_ 0x04 (.var n%"below")] }
 
 def «TheNameOfATransformType» : Alg :=
   { id := n%"TheNameOfATransformType",

@@ -12,7 +12,7 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"SVGMatrix.translate" «SVGMatrix.translate»
+  .node n%"TheAngleOfOtherText" «TheAngleOfOtherText»
     (.node n%"get SVGMatrix.f" «get SVGMatrix.f»
       (.node n%"get SVGPoint.y" «get SVGPoint.y»
         (.node n%"TheTypeBefore" «TheTypeBefore»
@@ -82,7 +82,7 @@ def algs : NameMap Alg :=
               (.node n%"initial SVGPoint" «initial SVGPoint»
                 (.node n%"WithTheKerningOf" «WithTheKerningOf» .leaf .leaf) .leaf)
               (.node n%"IsInTheFirstSetOf" «IsInTheFirstSetOf» .leaf .leaf))))
-        (.node n%"IsForTheArabicForm" «IsForTheArabicForm»
+        (.node n%"IsInTheSecondSetOf" «IsInTheSecondSetOf»
           (.node n%"get SVGRect.width" «get SVGRect.width»
             (.node n%"TheKerningValueOf" «TheKerningValueOf»
               (.node n%"TheKerningBetween" «TheKerningBetween»
@@ -92,90 +92,93 @@ def algs : NameMap Alg :=
             (.node n%"DoesAFormatHintFit" «DoesAFormatHintFit»
               (.node n%"set SVGRect.width" «set SVGRect.width»
                 (.node n%"initial SVGMatrix" «initial SVGMatrix» .leaf .leaf) .leaf)
-              (.node n%"IsAFormatSupported" «IsAFormatSupported» .leaf .leaf)))
-          (.node n%"TheTextInAnSVGFont" «TheTextInAnSVGFont»
-            (.node n%"TheKindOfTheViewOf" «TheKindOfTheViewOf»
-              (.node n%"SVGMatrix.multiply" «SVGMatrix.multiply»
-                (.node n%"IsInTheSecondSetOf" «IsInTheSecondSetOf» .leaf .leaf) .leaf)
-              (.node n%"TheParentElementOf" «TheParentElementOf»
-                (.node n%"TheMatrixForAGlyph" «TheMatrixForAGlyph» .leaf .leaf) .leaf))
-            (.node n%"set SVGRect.height" «set SVGRect.height»
-              (.node n%"get SVGRect.height" «get SVGRect.height»
-                (.node n%"TheUnicodeRangesOf" «TheUnicodeRangesOf» .leaf .leaf) .leaf)
-              (.node n%"IsForTheOrientation" «IsForTheOrientation» .leaf .leaf))))))
-    (.node n%"TheVariantsOfAFontFace" «TheVariantsOfAFontFace»
-      (.node n%"TheVerticalOriginYOf" «TheVerticalOriginYOf»
-        (.node n%"IsAmongTheCharacters" «IsAmongTheCharacters»
-          (.node n%"TheGlyphOfAnSVGFont" «TheGlyphOfAnSVGFont»
-            (.node n%"TheDefaultAdvanceOf" «TheDefaultAdvanceOf»
-              (.node n%"TheCharacterDataFor" «TheCharacterDataFor»
-                (.node n%"TheAngleOfOtherText" «TheAngleOfOtherText» .leaf .leaf) .leaf)
-              (.node n%"TheEastAsianWidthOf" «TheEastAsianWidthOf»
-                (.node n%"TheDocumentForAFont" «TheDocumentForAFont» .leaf .leaf) .leaf))
-            (.node n%"TheRangeOfAFontFace" «TheRangeOfAFontFace»
-              (.node n%"TheNumbersOfAMatrix" «TheNumbersOfAMatrix»
-                (.node n%"TheNameOfALocalFont" «TheNameOfALocalFont» .leaf .leaf) .leaf)
-              (.node n%"IsAWeightOfAFontFace" «IsAWeightOfAFontFace»
-                (.node n%"initial SVGViewSpec" «initial SVGViewSpec» .leaf .leaf) .leaf)))
-          (.node n%"TheKerningOfThePairs" «TheKerningOfThePairs»
-            (.node n%"TheClosestRightAngle" «TheClosestRightAngle»
-              (.node n%"TheAngleByTheWidthOf" «TheAngleByTheWidthOf»
-                (.node n%"IsAnAttributeOfAView" «IsAnAttributeOfAView» .leaf .leaf) .leaf)
-              (.node n%"TheFamilyOfAFontFace" «TheFamilyOfAFontFace»
-                (.node n%"TheDescribedValuesOf" «TheDescribedValuesOf» .leaf .leaf) .leaf))
-            (.node n%"TheTargetByXLinkShow" «TheTargetByXLinkShow»
-              (.node n%"TheStylesOfAFontFace" «TheStylesOfAFontFace»
-                (.node n%"TheNumberOfHexDigits" «TheNumberOfHexDigits» .leaf .leaf) .leaf)
-              (.node n%"TheVerticalOriginXOf" «TheVerticalOriginXOf» .leaf .leaf))))
-        (.node n%"TheViewOfAViewElement" «TheViewOfAViewElement»
-          (.node n%"TheCharactersOfAGlyph" «TheCharactersOfAGlyph»
-            (.node n%"IsAStretchOfAFontFace" «IsAStretchOfAFontFace»
-              (.node n%"IsAFullwidthCharacter" «IsAFullwidthCharacter»
-                (.node n%"TheZoomAndPanInAView" «TheZoomAndPanInAView» .leaf .leaf) .leaf)
-              (.node n%"SetAnElementOfAMatrix" «SetAnElementOfAMatrix»
-                (.node n%"IsAmongTheSecondNames" «IsAmongTheSecondNames» .leaf .leaf) .leaf))
-            (.node n%"TheItemsBetweenCommas" «TheItemsBetweenCommas»
-              (.node n%"TheFontAtAFontFaceURI" «TheFontAtAFontFaceURI»
-                (.node n%"TheFirstFontOfASource" «TheFirstFontOfASource» .leaf .leaf) .leaf)
-              (.node n%"TheMetricsOfAnSVGFont" «TheMetricsOfAnSVGFont» .leaf .leaf)))
-          (.node n%"TheHorizontalOriginXOf" «TheHorizontalOriginXOf»
-            (.node n%"IsAKerningPairComplete" «IsAKerningPairComplete»
-              (.node n%"DoesAFontHaveTheWeight" «DoesAFontHaveTheWeight»
-                (.node n%"TheWeightsOfAFontFace" «TheWeightsOfAFontFace» .leaf .leaf) .leaf)
-              (.node n%"TheFormForVerticalText" «TheFormForVerticalText»
-                (.node n%"TheAdvanceOfAnSVGGlyph" «TheAdvanceOfAnSVGGlyph» .leaf .leaf) .leaf))
-            (.node n%"ThePredominantScriptOf" «ThePredominantScriptOf»
-              (.node n%"TheOutlineOfAnSVGGlyph" «TheOutlineOfAnSVGGlyph»
-                (.node n%"TheHorizontalOriginYOf" «TheHorizontalOriginYOf» .leaf .leaf) .leaf)
-              (.node n%"TheTargetOfTheLinkInto" «TheTargetOfTheLinkInto» .leaf .leaf)))))
-      (.node n%"get SVGViewSpec.viewTarget" «get SVGViewSpec.viewTarget»
-        (.node n%"TheElementThatATRefNames" «TheElementThatATRefNames»
-          (.node n%"TheStretchesOfAFontFace" «TheStretchesOfAFontFace»
-            (.node n%"DoesAFontHaveTheStretch" «DoesAFontHaveTheStretch»
-              (.node n%"DoesAFontHaveEveryValue" «DoesAFontHaveEveryValue»
-                (.node n%"TheViewSpecificationOf" «TheViewSpecificationOf» .leaf .leaf) .leaf)
-              (.node n%"TheNumberOfTheCommandAt" «TheNumberOfTheCommandAt»
-                (.node n%"TheConstantOfZoomAndPan" «TheConstantOfZoomAndPan» .leaf .leaf) .leaf))
-            (.node n%"SVGPoint.matrixTransform" «SVGPoint.matrixTransform»
-              (.node n%"TheViewOfAnotherElement" «TheViewOfAnotherElement»
-                (.node n%"TheViewOfASpecification" «TheViewOfASpecification» .leaf .leaf) .leaf)
-              (.node n%"TheBaselineByTheScriptOf" «TheBaselineByTheScriptOf»
-                (.node n%"TheAdvanceOfATurnedGlyph" «TheAdvanceOfATurnedGlyph» .leaf .leaf) .leaf)))
-          (.node n%"TheVerticalKerningBetween" «TheVerticalKerningBetween»
-            (.node n%"SVGMatrix.scaleNonUniform" «SVGMatrix.scaleNonUniform»
-              (.node n%"DoesAFontHaveEveryStretch" «DoesAFontHaveEveryStretch»
-                (.node n%"AReadOnlyListOfTransforms" «AReadOnlyListOfTransforms» .leaf .leaf) .leaf)
-              (.node n%"TheBaselineWithoutAChange" «TheBaselineWithoutAChange»
-                (.node n%"TheBaselineForAnOlderName" «TheBaselineForAnOlderName» .leaf .leaf) .leaf))
-            (.node n%"TheVerticalOriginXOfAGlyph" «TheVerticalOriginXOfAGlyph»
-              (.node n%"SVGMatrix.rotateFromVector" «SVGMatrix.rotateFromVector»
-                (.node n%"get SVGViewSpec.transform" «get SVGViewSpec.transform» .leaf .leaf) .leaf)
-              (.node n%"TheVerticalOriginYOfAGlyph" «TheVerticalOriginYOfAGlyph» .leaf .leaf))))
+              (.node n%"IsForTheArabicForm" «IsForTheArabicForm»
+                (.node n%"IsAFormatSupported" «IsAFormatSupported» .leaf .leaf) .leaf)))
+          (.node n%"TheUnicodeRangesOf" «TheUnicodeRangesOf»
+            (.node n%"TheMatrixForAGlyph" «TheMatrixForAGlyph»
+              (.node n%"TheKindOfTheViewOf" «TheKindOfTheViewOf»
+                (.node n%"SVGMatrix.multiply" «SVGMatrix.multiply» .leaf .leaf) .leaf)
+              (.node n%"TheTextInAnSVGFont" «TheTextInAnSVGFont»
+                (.node n%"TheParentElementOf" «TheParentElementOf» .leaf .leaf) .leaf))
+            (.node n%"IsForTheOrientation" «IsForTheOrientation»
+              (.node n%"set SVGRect.height" «set SVGRect.height»
+                (.node n%"get SVGRect.height" «get SVGRect.height» .leaf .leaf) .leaf)
+              (.node n%"SVGMatrix.translate" «SVGMatrix.translate» .leaf .leaf))))))
+    (.node n%"DoesAFontHaveEveryValue" «DoesAFontHaveEveryValue»
+      (.node n%"TheZoomAndPanInAView" «TheZoomAndPanInAView»
+        (.node n%"IsAnAttributeOfAView" «IsAnAttributeOfAView»
+          (.node n%"TheNameOfALocalFont" «TheNameOfALocalFont»
+            (.node n%"TheDocumentForAFont" «TheDocumentForAFont»
+              (.node n%"TheDefaultAdvanceOf" «TheDefaultAdvanceOf»
+                (.node n%"TheCharacterDataFor" «TheCharacterDataFor» .leaf .leaf) .leaf)
+              (.node n%"TheGlyphOfAnSVGFont" «TheGlyphOfAnSVGFont»
+                (.node n%"TheEastAsianWidthOf" «TheEastAsianWidthOf» .leaf .leaf) .leaf))
+            (.node n%"initial SVGViewSpec" «initial SVGViewSpec»
+              (.node n%"TheRangeOfAFontFace" «TheRangeOfAFontFace»
+                (.node n%"TheNumbersOfAMatrix" «TheNumbersOfAMatrix» .leaf .leaf) .leaf)
+              (.node n%"IsAmongTheCharacters" «IsAmongTheCharacters»
+                (.node n%"IsAWeightOfAFontFace" «IsAWeightOfAFontFace» .leaf .leaf) .leaf)))
+          (.node n%"TheNumberOfHexDigits" «TheNumberOfHexDigits»
+            (.node n%"TheDescribedValuesOf" «TheDescribedValuesOf»
+              (.node n%"TheClosestRightAngle" «TheClosestRightAngle»
+                (.node n%"TheAngleByTheWidthOf" «TheAngleByTheWidthOf» .leaf .leaf) .leaf)
+              (.node n%"TheKerningOfThePairs" «TheKerningOfThePairs»
+                (.node n%"TheFamilyOfAFontFace" «TheFamilyOfAFontFace» .leaf .leaf) .leaf))
+            (.node n%"TheVerticalOriginXOf" «TheVerticalOriginXOf»
+              (.node n%"TheTargetByXLinkShow" «TheTargetByXLinkShow»
+                (.node n%"TheStylesOfAFontFace" «TheStylesOfAFontFace» .leaf .leaf) .leaf)
+              (.node n%"TheVerticalOriginYOf" «TheVerticalOriginYOf» .leaf .leaf))))
+        (.node n%"DoesAFontHaveTheWeight" «DoesAFontHaveTheWeight»
+          (.node n%"TheFirstFontOfASource" «TheFirstFontOfASource»
+            (.node n%"IsAmongTheSecondNames" «IsAmongTheSecondNames»
+              (.node n%"IsAStretchOfAFontFace" «IsAStretchOfAFontFace»
+                (.node n%"IsAFullwidthCharacter" «IsAFullwidthCharacter» .leaf .leaf) .leaf)
+              (.node n%"TheCharactersOfAGlyph" «TheCharactersOfAGlyph»
+                (.node n%"SetAnElementOfAMatrix" «SetAnElementOfAMatrix» .leaf .leaf) .leaf))
+            (.node n%"TheMetricsOfAnSVGFont" «TheMetricsOfAnSVGFont»
+              (.node n%"TheItemsBetweenCommas" «TheItemsBetweenCommas»
+                (.node n%"TheFontAtAFontFaceURI" «TheFontAtAFontFaceURI» .leaf .leaf) .leaf)
+              (.node n%"TheWeightsOfAFontFace" «TheWeightsOfAFontFace»
+                (.node n%"TheViewOfAViewElement" «TheViewOfAViewElement» .leaf .leaf) .leaf)))
+          (.node n%"TheOutlineOfAnSVGGlyph" «TheOutlineOfAnSVGGlyph»
+            (.node n%"TheFormForVerticalText" «TheFormForVerticalText»
+              (.node n%"TheAdvanceOfAnSVGGlyph" «TheAdvanceOfAnSVGGlyph»
+                (.node n%"IsAKerningPairComplete" «IsAKerningPairComplete» .leaf .leaf) .leaf)
+              (.node n%"TheHorizontalOriginYOf" «TheHorizontalOriginYOf»
+                (.node n%"TheHorizontalOriginXOf" «TheHorizontalOriginXOf» .leaf .leaf) .leaf))
+            (.node n%"TheVariantsOfAFontFace" «TheVariantsOfAFontFace»
+              (.node n%"TheTargetOfTheLinkInto" «TheTargetOfTheLinkInto»
+                (.node n%"ThePredominantScriptOf" «ThePredominantScriptOf» .leaf .leaf) .leaf)
+              (.node n%"TheViewSpecificationOf" «TheViewSpecificationOf» .leaf .leaf)))))
+      (.node n%"TheDefaultVerticalAdvanceOf" «TheDefaultVerticalAdvanceOf»
+        (.node n%"AReadOnlyListOfTransforms" «AReadOnlyListOfTransforms»
+          (.node n%"TheViewOfAnotherElement" «TheViewOfAnotherElement»
+            (.node n%"TheNumberOfTheCommandAt" «TheNumberOfTheCommandAt»
+              (.node n%"TheConstantOfZoomAndPan" «TheConstantOfZoomAndPan»
+                (.node n%"DoesAFontHaveTheStretch" «DoesAFontHaveTheStretch» .leaf .leaf) .leaf)
+              (.node n%"TheViewOfASpecification" «TheViewOfASpecification»
+                (.node n%"TheStretchesOfAFontFace" «TheStretchesOfAFontFace» .leaf .leaf) .leaf))
+            (.node n%"TheBaselineByTheScriptOf" «TheBaselineByTheScriptOf»
+              (.node n%"TheAdvanceOfATurnedGlyph" «TheAdvanceOfATurnedGlyph»
+                (.node n%"SVGPoint.matrixTransform" «SVGPoint.matrixTransform» .leaf .leaf) .leaf)
+              (.node n%"TheReadOnlyObjectOfAView" «TheReadOnlyObjectOfAView»
+                (.node n%"TheElementThatATRefNames" «TheElementThatATRefNames» .leaf .leaf) .leaf)))
+          (.node n%"get SVGViewSpec.transform" «get SVGViewSpec.transform»
+            (.node n%"TheBaselineForAnOlderName" «TheBaselineForAnOlderName»
+              (.node n%"SVGMatrix.scaleNonUniform" «SVGMatrix.scaleNonUniform»
+                (.node n%"DoesAFontHaveEveryStretch" «DoesAFontHaveEveryStretch» .leaf .leaf) .leaf)
+              (.node n%"TheVerticalKerningBetween" «TheVerticalKerningBetween»
+                (.node n%"TheBaselineWithoutAChange" «TheBaselineWithoutAChange» .leaf .leaf) .leaf))
+            (.node n%"TheVerticalOriginYOfAGlyph" «TheVerticalOriginYOfAGlyph»
+              (.node n%"TheVerticalOriginXOfAGlyph" «TheVerticalOriginXOfAGlyph»
+                (.node n%"SVGMatrix.rotateFromVector" «SVGMatrix.rotateFromVector» .leaf .leaf)
+                .leaf)
+              (.node n%"get SVGViewSpec.viewTarget" «get SVGViewSpec.viewTarget» .leaf .leaf))))
         (.node n%"TheBaselineForAnotherOlderName" «TheBaselineForAnotherOlderName»
           (.node n%"CheckThatAVectorHasADirection" «CheckThatAVectorHasADirection»
             (.node n%"get SVGZoomAndPan.zoomAndPan" «get SVGZoomAndPan.zoomAndPan»
               (.node n%"TheGlyphForTheNextCharacters" «TheGlyphForTheNextCharacters»
-                (.node n%"TheDefaultVerticalAdvanceOf" «TheDefaultVerticalAdvanceOf» .leaf .leaf)
+                (.node n%"AnElementWithTheAttributesOf" «AnElementWithTheAttributesOf» .leaf .leaf)
                 .leaf)
               (.node n%"CheckThatAMatrixCanBeInverted" «CheckThatAMatrixCanBeInverted»
                 (.node n%"set SVGZoomAndPan.zoomAndPan" «set SVGZoomAndPan.zoomAndPan» .leaf .leaf)

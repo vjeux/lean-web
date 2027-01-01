@@ -720,16 +720,24 @@ def «TheTextWithItsInlineElements» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"parts" (.list []),
-        .forEach 0x02 n%"node" (.call n%"TheTextNodesIn" [.var n%"text"])
+        .let_ 0x02 n%"index" (.lit (.math 0 1)),
+        .forEach 0x03 n%"node" (.call n%"TheTextNodesIn" [.var n%"text"])
           [
-            .act 0x0200 .append
+            .if_ 0x0301 (.is (.call n%"IsATextNodeRendered" [.var n%"node"]) (.lit (.bool true)))
               [
-                .record n%"Record" [n%"characters", n%"style"]
+                .let_ 0x030101 n%"characters" (.call n%"TheCharactersOfATextNode" [.var n%"node"]),
+                .forEach 0x030102 n%"character" (.var n%"characters")
                   [
-                    .call n%"TheCharactersOfATextNode" [.var n%"node"],
-                    .call n%"TheComputedStyleOf" [.field (.var n%"node") n%"parent"]],
-                .var n%"parts"]],
-        .return_ 0x03 (.var n%"parts")] }
+                    .set 0x03010201 (.field (.var n%"character") n%"global index") (.var n%"index"),
+                    .set 0x03010202 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
+                .act 0x030103 .append
+                  [
+                    .record n%"Record" [n%"characters", n%"style"]
+                      [
+                        .var n%"characters",
+                        .call n%"TheComputedStyleOf" [.field (.var n%"node") n%"parent"]],
+                    .var n%"parts"]] []],
+        .return_ 0x04 (.var n%"parts")] }
 
 def «TheUsedValueOnText» : Alg :=
   { id := n%"TheUsedValueOnText",

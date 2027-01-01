@@ -44,6 +44,11 @@ clause isplatformobjectsameorigin-(-o-): IsPlatformObjectSameOrigin ( _O_ )
   operation IsPlatformObjectSameOrigin(O)
     return SameOriginDomain(TheCurrentSettingsObject().[[origin]].(), O.[[Realm]].[[HostDefined]].[[origin]].())
 
+prose concept-WorkerGlobalScope-owner-set: A `WorkerGlobalScope` object has an associated owner set (a set of `Document` and `WorkerGlobalScope` objects). It is initially empty and populated when the worker is created or obtained.
+
+  fields WorkerGlobalScope
+    [[owner set]]: List of Object default « »
+
 # Whether an environment is a secure context (§8.1.3.5). Its last step asks Secure Contexts, which nobody has written yet: `IsUrlPotentiallyTrustworthy` stops a run with that name.
 
 clause secure-context: An environment _environment_ is a secure context if the following algorithm returns true:

@@ -3844,16 +3844,17 @@ def «IsAReadOnlyPart» : Alg :=
           [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
-def «TheSupportedPropertyIndicesOfAList» : Alg :=
-  { id := n%"TheSupportedPropertyIndicesOfAList",
+def «supported property indices of SVGLengthList» : Alg :=
+  { id := n%"supported property indices of SVGLengthList",
     clause := n%"ListInterfaces",
-    params := [{ name := n%"list" }],
+    params := [{ name := n%"thisObject" }],
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"supported property indices of SVGNumberList" (.prim .activeFunction []),
         .return_ 0x01
           (.call n%"TheExclusiveRange"
-            [.lit (.math 0 1), .call n%"SizeOf" [.field (.var n%"list") n%"list"]])] }
+            [.lit (.math 0 1), .call n%"SizeOf" [.field (.var n%"thisObject") n%"list"]])] }
 
 def «get SVGLengthList.length» : Alg :=
   { id := n%"get SVGLengthList.length",
@@ -3873,17 +3874,21 @@ def «get SVGLengthList.numberOfItems» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.call n%"SizeOf" [.field (.var n%"thisObject") n%"list"])] }
 
-def «SetTheValueOfAnIndexedProperty» : Alg :=
-  { id := n%"SetTheValueOfAnIndexedProperty",
+def «set the value of an existing indexed property of SVGLengthList» : Alg :=
+  { id := n%"set the value of an existing indexed property of SVGLengthList",
     clause := n%"ListInterfaces",
-    params := [{ name := n%"list" }, { name := n%"index" }, { name := n%"value" }],
+    params := [{ name := n%"thisObject" }, { name := n%"index" }, { name := n%"value" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
+        .let_ 0x01 n%"set the value of an existing indexed property of SVGNumberList"
+          (.prim .activeFunction []),
         .return_ 0x01
           (.returnIfAbrupt
             (.apply (.lit (.algorithm n%"SVGLengthList.replaceItem"))
-              [.var n%"list", .var n%"value", .var n%"index"]))] }
+              [.var n%"thisObject", .var n%"value", .var n%"index"]))] }
 
 def «set SVGAnimatedBoolean.baseVal» : Alg :=
   { id := n%"set SVGAnimatedBoolean.baseVal",
@@ -4187,13 +4192,9 @@ def «get SVGTests.requiredExtensions» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"AListReflecting"
+          (.call n%"TheListThatReflects"
             [
-              .call n%"AnAnimatedObjectReflecting"
-                [
-                  .var n%"thisObject",
-                  .lit (.string u%"SVGStringList"),
-                  .lit (.string u%"requiredExtensions")],
+              .call n%"TheListsKeptFor" [.var n%"thisObject", .lit (.string u%"requiredExtensions")],
               .lit (.string u%"SVGStringList"),
               .lit (.enum n%"base value")])] }
 
@@ -4207,13 +4208,9 @@ def «get SVGTests.systemLanguage» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"AListReflecting"
+          (.call n%"TheListThatReflects"
             [
-              .call n%"AnAnimatedObjectReflecting"
-                [
-                  .var n%"thisObject",
-                  .lit (.string u%"SVGStringList"),
-                  .lit (.string u%"systemLanguage")],
+              .call n%"TheListsKeptFor" [.var n%"thisObject", .lit (.string u%"systemLanguage")],
               .lit (.string u%"SVGStringList"),
               .lit (.enum n%"base value")])] }
 
@@ -4226,7 +4223,15 @@ def «get SVGFitToViewBox.viewBox» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .if_ 0x01 (.isA (.var n%"thisObject") (.withSlot n%"SVGViewSpec"))
+          [
+            .return_ 0x0100
+              (.call n%"TheReadOnlyObjectOfAView"
+                [
+                  .var n%"thisObject",
+                  .lit (.string u%"SVGAnimatedRect"),
+                  .lit (.string u%"viewBox")])] [],
+        .return_ 0x02
           (.call n%"AnAnimatedObjectReflecting"
             [.var n%"thisObject", .lit (.string u%"SVGAnimatedRect"), .lit (.string u%"viewBox")])] }
 
@@ -4240,7 +4245,15 @@ def «get SVGFitToViewBox.preserveAspectRatio» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .if_ 0x01 (.isA (.var n%"thisObject") (.withSlot n%"SVGViewSpec"))
+          [
+            .return_ 0x0100
+              (.call n%"TheReadOnlyObjectOfAView"
+                [
+                  .var n%"thisObject",
+                  .lit (.string u%"SVGAnimatedPreserveAspectRatio"),
+                  .lit (.string u%"preserveAspectRatio")])] [],
+        .return_ 0x02
           (.call n%"AnAnimatedObjectReflecting"
             [
               .var n%"thisObject",
@@ -4353,14 +4366,45 @@ def «UpdateAnSVGStyleElement» : Alg :=
     body := .steps
       [
         .if_ 0x01
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"style")])
+            (.lit (.bool true))) [.perform 0x0100 (.call n%"UpdateAStyleBlock" [.var n%"element"])]
+          [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «get SVGStyleElement.disabled» : Alg :=
+  { id := n%"get SVGStyleElement.disabled",
+    clause := n%"StyleElement",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"sheet" (.field (.var n%"thisObject") n%"associated CSS style sheet"),
+        .if_ 0x02
           (.or
             [
-              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"style")])
-                (.lit (.bool false)),
-              .is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool false))])
-          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
-        .perform 0x02 (.call n%"UpdateAStyleBlock" [.var n%"element"]),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+              .is (.var n%"sheet") (.lit .null),
+              .is (.field (.var n%"sheet") n%"disabled flag") (.lit (.bool false))])
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03 (.lit (.bool true))] }
+
+def «set SVGStyleElement.disabled» : Alg :=
+  { id := n%"set SVGStyleElement.disabled",
+    clause := n%"StyleElement",
+    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not (.is (.field (.var n%"thisObject") n%"associated CSS style sheet") (.lit .null)))
+          [
+            .set 0x0100
+              (.field (.field (.var n%"thisObject") n%"associated CSS style sheet")
+                n%"disabled flag") (.var n%"givenValue")] [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «TheStyleSheetsOfTheDocument» : Alg :=
   { id := n%"TheStyleSheetsOfTheDocument",

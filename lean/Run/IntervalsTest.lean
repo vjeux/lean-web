@@ -291,8 +291,64 @@ def wrongOrderCounts (_ : Unit) : List (List Nat) :=
 /-- spec 023 FR11, spec 005 FR13: both are noticed. -/
 def wrong_orders_are_noticed (_ : Unit) : Bool := wrongOrderCounts () == [[165, 112], [0, 18]]
 
+/-! ## A begin that comes late -/
+
+/-- At the second 6 `beginElementAt` gives an animation that waits for it a begin that is some seconds ago: the begin and the end of its interval, or nothing when it doesn't begin. -/
+def beginsLate : Alg := DrawingTest.alg n%"BeginsLate" [n%"attributes", n%"late"] [
+  .let_ 1 n%"a" (.record n%"Record" [n%"id", n%"attribute list", n%"timing"] [text u%"a", x n%"attributes", none_]),
+  .set 2 (.field (x n%"a") n%"elements") (.list [x n%"a"]),
+  .let_ 3 n%"timeline" (.record n%"animation timeline"
+    [n%"elements", n%"timings", n%"time", n%"has begun", n%"is paused", n%"is advancing", n%"is seeking", n%"events to raise"] [.list [x n%"a"], .list [], int 0, no, no, no, yes, .list []]),
+  .perform 4 (.call n%"StartTheTimeline" [x n%"timeline"]),
+  .perform 5 (.call n%"AdvanceTheTimelineTo" [x n%"timeline", int 6]),
+  .perform 6 (.call n%"AddABeginTime" [.field (x n%"a") n%"timing", .prim .sub [int 0, x n%"late"]]),
+  .let_ 7 n%"interval" (.field (.field (x n%"a") n%"timing") n%"current interval"),
+  .if_ 8 (.is (x n%"interval") none_) [.return_ 0x0801 (.list [])] [],
+  .return_ 9 (.list [.field (x n%"interval") n%"begin", .field (x n%"interval") n%"end"])]
+
+/-- “If ABS(o) >= AD then the element does not begin” (3.2.1), where the active duration AD comes from `dur` and the end that counts for this begin (3.3.4). One that ends at the very moment is taken, as in Chromium and Firefox
+(docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md). -/
+def Given.lateInterval (g : Given) (late : Int) : Option (Int × Time) := do
+  let e ← g.endFor (6 - late) fun _ => false
+  if e.isBefore (.second 6) then none else some (6 - late, e)
+
+/-- Every begin up to 7 seconds ago, with three durations, without an end, with an end at each second up to 8, and with two of them. -/
+def lateCases : List (Int × Given) :=
+  let ends : List (Option (List Time)) :=
+    none :: ((List.range 9).map fun (e : Nat) => some [Time.second (Int.ofNat e)]) ++ [some [Time.second 2, Time.second 6], some [Time.second 3, Time.second 8], some [Time.indefinite]]
+  let durs : List (Option Int) := [some 1, some 3, none]
+  (List.range 8).flatMap fun (late : Nat) => durs.flatMap fun dur => ends.map fun ends => (Int.ofNat late, { begins := [], ends, dur, restart := .always })
+
+/-- How many of them have another interval. -/
+def wrongLateOnes (program : Machine.Program) : Nat :=
+  (lateCases.filter fun (late, g) =>
+    let attributes := attr "begin" (.ofString "indefinite") :: g.attributes.filter fun | .r _ fields => !(fields.any fun (_, v) => match v with | .s name => name == .ofString "begin" | _ => false) | _ => true
+    match g.lateInterval late, gives program n%"BeginsLate" [.xs attributes, .n late] with
+    | none, .xs [] => false
+    | some (b, .second e), .xs [.n begin, .n end_] => !(decide (b = begin) && decide (e = end_))
+    | some (b, .indefinite), .xs [.n begin, .e name] => !(decide (b = begin) && name == n%"indefinite")
+    | _, _ => true).length
+
+/-- spec 023 FR11 (SMIL Animation §3.2.1, §3.3.4): a begin that comes too late is none, and how long the element would play is said by `dur` and by `end`. -/
+def late_begins_are_those_of_the_text (_ : Unit) : Bool := lateCases.length == 312 && wrongLateOnes (programWith (beginsLate :: given)) == 0
+
+/-- In how many cases it shows that `end` is left out, and that an interval that ends now counts as one that is over. -/
+def wrongLateCounts (_ : Unit) : List Nat :=
+  let over (end_ : Expr) (isOver : Expr → Expr → Cond) : Alg := DrawingTest.alg n%"IsOverWhenResolved" [n%"timing", n%"begin", n%"now"] [
+    .if_ 1 (.compare .ge (x n%"begin") (x n%"now")) [.return_ 0x0101 no] [],
+    .let_ 2 n%"end" end_,
+    .if_ 3 (.and [.isA (x n%"end") (.kind .mathematicalValue), isOver (x n%"end") (x n%"now")]) [.return_ 0x0301 yes] [],
+    .return_ 4 no]
+  [over (.call n%"TheActiveEnd" [.field (x n%"timing") n%"element", x n%"begin", .lit (.enum n%"unresolved")]) (.compare .lt),
+    over (.call n%"TheEndForABegin" [x n%"timing", x n%"begin", .call n%"TheSortedTimesOf" [.field (x n%"timing") n%"end instances"], .list []]) (.compare .le)].map fun wrong =>
+    wrongLateOnes (programWith (wrong :: beginsLate :: given.filter (·.id != wrong.id)))
+
+/-- spec 023 FR11, spec 005 FR13: both are noticed. -/
+def wrong_late_begins_are_noticed (_ : Unit) : Bool := wrongLateCounts () == [42, 27]
+
 /-- What the program answers for by its name, as those of `Run.DrawingTest`. -/
 def all : List (String × (Unit → Bool)) := [("intervals_are_those_of_the_text", intervals_are_those_of_the_text), ("intervals_stay_when_they_are_looked_at_again", intervals_stay_when_they_are_looked_at_again),
-  ("wrong_intervals_are_noticed", wrong_intervals_are_noticed), ("those_that_begin_together_have_an_order", those_that_begin_together_have_an_order), ("wrong_orders_are_noticed", wrong_orders_are_noticed)]
+  ("wrong_intervals_are_noticed", wrong_intervals_are_noticed), ("those_that_begin_together_have_an_order", those_that_begin_together_have_an_order), ("wrong_orders_are_noticed", wrong_orders_are_noticed),
+  ("late_begins_are_those_of_the_text", late_begins_are_those_of_the_text), ("wrong_late_begins_are_noticed", wrong_late_begins_are_noticed)]
 
 end Run.IntervalsTest

@@ -12,7 +12,7 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"LookAtTheBeginsOf" «LookAtTheBeginsOf»
+  .node n%"ParseAListOfTimes" «ParseAListOfTimes»
     (.node n%"AnInstanceTime" «AnInstanceTime»
       (.node n%"AddTheTimeOf" «AddTheTimeOf»
         (.node n%"ParseADate" «ParseADate»
@@ -77,56 +77,55 @@ def algs : NameMap Alg :=
               (.node n%"TheSortedTimesOf" «TheSortedTimesOf» .leaf .leaf))
             (.node n%"CanBeInterpolated" «CanBeInterpolated»
               (.node n%"AddABeginInstance" «AddABeginInstance» .leaf .leaf)
-              (.node n%"EndAtTheNextBegin" «EndAtTheNextBegin» .leaf .leaf))))))
-    (.node n%"QueueTheTimeEventsOf" «QueueTheTimeEventsOf»
-      (.node n%"TheNumbersListedIn" «TheNumbersListedIn»
-        (.node n%"GetTheNextInterval" «GetTheNextInterval»
-          (.node n%"TheElementNamedBy" «TheElementNamedBy»
-            (.node n%"RewindTheTimeline" «RewindTheTimeline»
-              (.node n%"ParseARepeatValue" «ParseARepeatValue»
-                (.node n%"ParseAListOfTimes" «ParseAListOfTimes» .leaf .leaf) .leaf)
-              (.node n%"SampleTheTimeline" «SampleTheTimeline» .leaf .leaf))
-            (.node n%"BeginTheIntervalOf" «BeginTheIntervalOf»
-              (.node n%"TheZoneAtTheEndOf" «TheZoneAtTheEndOf» .leaf .leaf)
-              (.node n%"CutShortByARestart" «CutShortByARestart» .leaf .leaf)))
-          (.node n%"PropagateAChangeOf" «PropagateAChangeOf»
-            (.node n%"ParseATokenOfATime" «ParseATokenOfATime»
-              (.node n%"IsOverWhenResolved" «IsOverWhenResolved»
-                (.node n%"IsATimeDependentOf" «IsATimeDependentOf» .leaf .leaf) .leaf)
-              (.node n%"ParseAnOffsetValue" «ParseAnOffsetValue» .leaf .leaf))
-            (.node n%"TheAttributeNameOf" «TheAttributeNameOf»
-              (.node n%"ReconsiderTheEndOf" «ReconsiderTheEndOf» .leaf .leaf)
-              (.node n%"TheEndOfTheRepeats" «TheEndOfTheRepeats» .leaf .leaf))))
-        (.node n%"WithoutTheEscapesIn" «WithoutTheEscapesIn»
-          (.node n%"TheIntervalPlayedBy" «TheIntervalPlayedBy»
-            (.node n%"GetTheFirstInterval" «GetTheFirstInterval»
-              (.node n%"DeleteTheIntervalOf" «DeleteTheIntervalOf»
-                (.node n%"TheShownIntervalOf" «TheShownIntervalOf» .leaf .leaf) .leaf)
-              (.node n%"TheFirstInstancesOf" «TheFirstInstancesOf» .leaf .leaf))
-            (.node n%"TheTimeOfAnInstance" «TheTimeOfAnInstance»
-              (.node n%"TheSimpleDurationOf" «TheSimpleDurationOf» .leaf .leaf)
-              (.node n%"TheTypeOfTheEventOf" «TheTypeOfTheEventOf» .leaf .leaf)))
-          (.node n%"ListenForTheEventsOf" «ListenForTheEventsOf»
-            (.node n%"InTheOrderOfPriority" «InTheOrderOfPriority»
-              (.node n%"AdvanceTheTimelineTo" «AdvanceTheTimelineTo» .leaf .leaf)
-              (.node n%"IsANumberOfTwoDigits" «IsANumberOfTwoDigits» .leaf .leaf))
-            (.node n%"ParseATimecountValue" «ParseATimecountValue»
-              (.node n%"MovedByTheIterations" «MovedByTheIterations» .leaf .leaf)
-              (.node n%"ParseAWallclockValue" «ParseAWallclockValue» .leaf .leaf)))))
+              (.node n%"LookAtTheBeginsOf" «LookAtTheBeginsOf» .leaf .leaf))))))
+    (.node n%"RepeatTheAnimationOf" «RepeatTheAnimationOf»
+      (.node n%"TheShownIntervalOf" «TheShownIntervalOf»
+        (.node n%"IsATimeDependentOf" «IsATimeDependentOf»
+          (.node n%"TheZoneAtTheEndOf" «TheZoneAtTheEndOf»
+            (.node n%"SampleTheTimeline" «SampleTheTimeline»
+              (.node n%"RewindTheTimeline" «RewindTheTimeline»
+                (.node n%"ParseARepeatValue" «ParseARepeatValue» .leaf .leaf) .leaf)
+              (.node n%"TheElementNamedBy" «TheElementNamedBy» .leaf .leaf))
+            (.node n%"CutShortByARestart" «CutShortByARestart»
+              (.node n%"BeginTheIntervalOf" «BeginTheIntervalOf» .leaf .leaf)
+              (.node n%"GetTheNextInterval" «GetTheNextInterval» .leaf .leaf)))
+          (.node n%"ReconsiderTheEndOf" «ReconsiderTheEndOf»
+            (.node n%"ParseAnOffsetValue" «ParseAnOffsetValue»
+              (.node n%"ParseATokenOfATime" «ParseATokenOfATime»
+                (.node n%"IsOverWhenResolved" «IsOverWhenResolved» .leaf .leaf) .leaf)
+              (.node n%"PropagateAChangeOf" «PropagateAChangeOf» .leaf .leaf))
+            (.node n%"TheEndOfTheRepeats" «TheEndOfTheRepeats»
+              (.node n%"TheAttributeNameOf" «TheAttributeNameOf» .leaf .leaf)
+              (.node n%"TheNumbersListedIn" «TheNumbersListedIn» .leaf .leaf))))
+        (.node n%"AdvanceTheTimelineTo" «AdvanceTheTimelineTo»
+          (.node n%"TheSimpleDurationOf" «TheSimpleDurationOf»
+            (.node n%"TheFirstInstancesOf" «TheFirstInstancesOf»
+              (.node n%"GetTheFirstInterval" «GetTheFirstInterval»
+                (.node n%"DeleteTheIntervalOf" «DeleteTheIntervalOf» .leaf .leaf) .leaf)
+              (.node n%"TheIntervalPlayedBy" «TheIntervalPlayedBy» .leaf .leaf))
+            (.node n%"TheTypeOfTheEventOf" «TheTypeOfTheEventOf»
+              (.node n%"TheTimeOfAnInstance" «TheTimeOfAnInstance» .leaf .leaf)
+              (.node n%"WithoutTheEscapesIn" «WithoutTheEscapesIn» .leaf .leaf)))
+          (.node n%"MovedByTheIterations" «MovedByTheIterations»
+            (.node n%"IsANumberOfTwoDigits" «IsANumberOfTwoDigits»
+              (.node n%"InTheOrderOfPriority" «InTheOrderOfPriority» .leaf .leaf)
+              (.node n%"ListenForTheEventsOf" «ListenForTheEventsOf» .leaf .leaf))
+            (.node n%"ParseAWallclockValue" «ParseAWallclockValue»
+              (.node n%"ParseATimecountValue" «ParseATimecountValue» .leaf .leaf)
+              (.node n%"QueueTheTimeEventsOf" «QueueTheTimeEventsOf» .leaf .leaf)))))
       (.node n%"TheAnimationFunctionOf" «TheAnimationFunctionOf»
-        (.node n%"ParseAnAccessKeyValue" «ParseAnAccessKeyValue»
-          (.node n%"InitializeTheTimingOf" «InitializeTheTimingOf»
-            (.node n%"ThePresentationValue" «ThePresentationValue»
-              (.node n%"TheEndOfTheRepeatsOf" «TheEndOfTheRepeatsOf»
-                (.node n%"RepeatTheAnimationOf" «RepeatTheAnimationOf» .leaf .leaf) .leaf)
-              (.node n%"AddAnAnimationElement" «AddAnAnimationElement» .leaf .leaf))
-            (.node n%"IsTheAnimationInError" «IsTheAnimationInError»
-              (.node n%"IsAnEventConditionFor" «IsAnEventConditionFor» .leaf .leaf)
-              (.node n%"ParseATimingSpecifier" «ParseATimingSpecifier» .leaf .leaf)))
+        (.node n%"RaiseTheEventsOfASeek" «RaiseTheEventsOfASeek»
+          (.node n%"IsAnEventConditionFor" «IsAnEventConditionFor»
+            (.node n%"AddAnAnimationElement" «AddAnAnimationElement»
+              (.node n%"ThePresentationValue" «ThePresentationValue»
+                (.node n%"TheEndOfTheRepeatsOf" «TheEndOfTheRepeatsOf» .leaf .leaf) .leaf)
+              (.node n%"InitializeTheTimingOf" «InitializeTheTimingOf» .leaf .leaf))
+            (.node n%"ParseATimingSpecifier" «ParseATimingSpecifier»
+              (.node n%"IsTheAnimationInError" «IsTheAnimationInError» .leaf .leaf)
+              (.node n%"ParseAnAccessKeyValue" «ParseAnAccessKeyValue» .leaf .leaf)))
           (.node n%"TheValueInAnAttribute" «TheValueInAnAttribute»
             (.node n%"TheKeyTimesOrEvenOnes" «TheKeyTimesOrEvenOnes»
-              (.node n%"ResolveTheSyncbasesOf" «ResolveTheSyncbasesOf»
-                (.node n%"RaiseTheEventsOfASeek" «RaiseTheEventsOfASeek» .leaf .leaf) .leaf)
+              (.node n%"ResolveTheSyncbasesOf" «ResolveTheSyncbasesOf» .leaf .leaf)
               (.node n%"ThePositionOfTheDotIn" «ThePositionOfTheDotIn» .leaf .leaf))
             (.node n%"AConditionOrIndefinite" «AConditionOrIndefinite»
               (.node n%"WhenACharacterIsInput" «WhenACharacterIsInput» .leaf .leaf)

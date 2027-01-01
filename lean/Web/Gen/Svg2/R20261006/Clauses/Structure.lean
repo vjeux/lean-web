@@ -592,7 +592,7 @@ def «IsTheDocumentOfAUseElementRestricted» : Alg :=
           [.return_ 0x0100 (.lit (.bool true))] [],
         .if_ 0x02
           (.is
-            (.call n%"IsSameOrigin"
+            (.call n%"SameOrigin"
               [
                 .call n%"OriginOfURL" [.var n%"url"],
                 .field (.field (.var n%"use") n%"node document") n%"origin"]) (.lit (.bool false)))
@@ -1857,6 +1857,33 @@ def «SVGSVGElement.suspendRedraw» : Alg :=
     completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit (.math 1 1))] }
+
+def «SVGSVGElement.unsuspendRedraw» : Alg :=
+  { id := n%"SVGSVGElement.unsuspendRedraw",
+    clause := n%"InterfaceSVGSVGElement",
+    params := [{ name := n%"thisObject" }, { name := n%"suspendHandleID" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.note 0x01, .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «SVGSVGElement.unsuspendRedrawAll» : Alg :=
+  { id := n%"SVGSVGElement.unsuspendRedrawAll",
+    clause := n%"InterfaceSVGSVGElement",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.note 0x01, .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «SVGSVGElement.forceRedraw» : Alg :=
+  { id := n%"SVGSVGElement.forceRedraw",
+    clause := n%"InterfaceSVGSVGElement",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.note 0x01, .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «SVGSVGElement.deselectAll» : Alg :=
   { id := n%"SVGSVGElement.deselectAll",

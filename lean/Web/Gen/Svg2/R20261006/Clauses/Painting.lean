@@ -3033,7 +3033,8 @@ def «TheNameForEventListeners» : Alg :=
                     .prim .stringConcat [.var n%"name", .lit (.string u%" ")]]) (.lit (.bool true)))
               [
                 .if_ 0x010101
-                  (.is (.field (.var n%"row") n%"UI Event name") (.lit (.string u%"(same)")))
+                  (.isOneOf (.field (.var n%"row") n%"UI Event name")
+                    [.lit (.string u%"(same)"), .lit (.string u%"none")])
                   [.return_ 0x01010100 (.var n%"name")]
                   [.return_ 0x01010100 (.field (.var n%"row") n%"UI Event name")]] []],
         .return_ 0x02 (.call n%"TheEventTypeOfAnotherText" [.var n%"name"])] }

@@ -92,10 +92,11 @@ helper DescriptionDefinitions: the element whose language best matches: the same
     if IsAnASCIICaseInsensitivePrefix(#stringConcat(preference, "-"), language) is true then return true
     return false
 
-helper ConditionalProcessingSystemLanguageAttribute: “the user's ordered list of preferred languages”: what `navigator.languages` gives
+helper ConditionalProcessingSystemLanguageAttribute: “the user's ordered list of preferred languages”: what `navigator.languages` gives, whatever the document is
+  ignores document: a user has one list for all
 
   operation TheLanguagePreferencesOfTheUser(document)
-    return ? algorithm "get NavigatorLanguage.languages".(algorithm "get Window.navigator".(document.[[Realm]].[[GlobalObject]]))
+    return TheLanguagesOfTheUser()
 
 helper ConditionalProcessingRequiredExtensionsAttribute: “the given extensions are supported”: no engine has any, and HTML's and MathML's names are those of what a `foreignObject` can have
 
@@ -496,7 +497,8 @@ helper SVGObjectInitialization: the interface that a member of an object with a 
     if attribute.[[name]] is "preserveAspectRatio" then return "SVGPreserveAspectRatio"
     if attribute.[[name]] is "orient" then return "SVGAngle"
     if ContainsTheString(grammar, "]+ ]#") is true and ContainsTheString(grammar, "<length") is true then return "SVGLengthList"
-    if ContainsTheString(grammar, "]+") is true and ContainsTheString(grammar, "<number>") is true then return "SVGNumberList"
+    if ContainsTheString(grammar, "<number>") is true and (ContainsTheString(grammar, "]+") is true or ContainsTheString(grammar, "+ ]#") is true or ContainsTheString(grammar, "list of ") is true) then return "SVGNumberList"
+    if grammar is "<list of numbers>" then return "SVGNumberList"
     if StartsWith(grammar, "set of") is true then return "SVGStringList"
     if ContainsTheString(grammar, "<length") is true then return "SVGLength"
     if ContainsTheString(grammar, "<number>") is true then return "float"

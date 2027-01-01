@@ -388,10 +388,10 @@ prose untagged: At 720p, it is SMPTE ST 296 (same colorimetry as 709)
 prose quirky-color: A <quirky-color> can be represented as a <number-token>, <dimension-token>, or <ident-token>, according to the following rules:
 
   operation TheQuirkyColorOf(token)
-    if token.[[kind]] is ~ident~ then return TheQuirkyColorOfLetters(token.[[value]])
-    if token.[[kind]] is not one of (~number~, ~dimension~) or token.[[is an integer]] is false then return ~invalid~
+    if token.[[type]] is "ident-token" then return TheQuirkyColorOfLetters(token.[[value]])
+    if token.[[type]] is not one of ("number-token", "dimension-token") or token.[[type flag]] is not "integer" then return ~invalid~
     let digits = ! ToString(#toNumber(token.[[value]]))
-    if token.[[kind]] is ~dimension~ then set digits = #stringConcat(digits, token.[[unit]])
+    if token.[[type]] is "dimension-token" then set digits = #stringConcat(digits, token.[[unit]])
     return TheColorOfHexDigits(WithZerosInFront(digits))
 
 prose quirky-color: If it's an <ident-token>, the token's representation must contain exactly 3 or 6 characters, all hexadecimal digits. It represents a <hex-color> with the same value.

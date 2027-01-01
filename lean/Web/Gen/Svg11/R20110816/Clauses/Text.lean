@@ -210,13 +210,17 @@ def «TheBaselineByTheScriptOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"table"
+        .let_ 0x01 n%"script"
+          (.call n%"ThePredominantScriptOf" [.call n%"DescendantTextContent" [.var n%"element"]]),
+        .let_ 0x02 n%"table"
           (.call n%"TheBaselineTableOf"
             [
               .call n%"TheFirstAvailableFontOf" [.var n%"element"],
-              .call n%"ThePredominantScriptOf" [.call n%"DescendantTextContent" [.var n%"element"]],
+              .var n%"script",
               .call n%"IsTheWritingModeHorizontal" [.var n%"element"]]),
-        .return_ 0x02 (.field (.var n%"table") n%"dominant baseline")] }
+        .if_ 0x03 (.is (.var n%"table") (.lit (.enum n%"none"))) [.return_ 0x0300 (.var n%"script")]
+          [.return_ 0x0300 (.field (.var n%"table") n%"dominant baseline")],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «TheBaselineWithoutAChange» : Alg :=
   { id := n%"TheBaselineWithoutAChange",

@@ -34,3 +34,16 @@ get SVGStringList.length: get SVGLengthList.length
 get SVGStringList.numberOfItems: get SVGLengthList.numberOfItems
 get SVGTransformList.length: get SVGLengthList.length
 get SVGTransformList.numberOfItems: get SVGLengthList.numberOfItems
+set the value of a new indexed property of SVGLengthList: set the value of an existing indexed property of SVGLengthList
+set the value of a new indexed property of SVGNumberList: set the value of an existing indexed property of SVGLengthList
+set the value of a new indexed property of SVGPointList: set the value of an existing indexed property of SVGLengthList
+set the value of a new indexed property of SVGStringList: set the value of an existing indexed property of SVGLengthList
+set the value of a new indexed property of SVGTransformList: set the value of an existing indexed property of SVGLengthList
+set the value of an existing indexed property of SVGNumberList: set the value of an existing indexed property of SVGLengthList
+set the value of an existing indexed property of SVGPointList: set the value of an existing indexed property of SVGLengthList
+set the value of an existing indexed property of SVGStringList: set the value of an existing indexed property of SVGLengthList
+set the value of an existing indexed property of SVGTransformList: set the value of an existing indexed property of SVGLengthList
+supported property indices of SVGNumberList: supported property indices of SVGLengthList
+supported property indices of SVGPointList: supported property indices of SVGLengthList
+supported property indices of SVGStringList: supported property indices of SVGLengthList
+supported property indices of SVGTransformList: supported property indices of SVGLengthList

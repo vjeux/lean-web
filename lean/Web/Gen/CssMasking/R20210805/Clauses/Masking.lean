@@ -69,24 +69,36 @@ def «TheClipPathOf» : Alg :=
 def «TheClippingPathOfAShape» : Alg :=
   { id := n%"TheClippingPathOfAShape",
     clause := n%"the-clip-path",
-    params := [{ name := n%"value" }, { name := n%"element" }],
+    params := [{ name := n%"values" }, { name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"name" (.field (.var n%"value") n%"box"),
-        .if_ 0x02 (.is (.var n%"name") (.lit (.enum n%"none")))
-          [.set 0x0200 (.var n%"name") (.lit (.enum n%"border-box"))] [],
-        .if_ 0x03 (.is (.field (.var n%"value") n%"shape") (.lit (.enum n%"none")))
-          [.return_ 0x0300 (.call n%"TheShapeOfAReferenceBox" [.var n%"element", .var n%"name"])] [],
-        .let_ 0x04 n%"path"
+        .let_ 0x01 n%"name" (.lit (.enum n%"border-box")),
+        .let_ 0x02 n%"shape" (.lit (.enum n%"none")),
+        .forEach 0x03 n%"one" (.var n%"values")
+          [
+            .if_ 0x0301
+              (.isOneOf (.var n%"one")
+                [
+                  .lit (.enum n%"border-box"),
+                  .lit (.enum n%"padding-box"),
+                  .lit (.enum n%"content-box"),
+                  .lit (.enum n%"margin-box"),
+                  .lit (.enum n%"fill-box"),
+                  .lit (.enum n%"stroke-box"),
+                  .lit (.enum n%"view-box")]) [.set 0x030100 (.var n%"name") (.var n%"one")]
+              [.set 0x030100 (.var n%"shape") (.var n%"one")]],
+        .if_ 0x04 (.is (.var n%"shape") (.lit (.enum n%"none")))
+          [.return_ 0x0400 (.call n%"TheShapeOfAReferenceBox" [.var n%"element", .var n%"name"])] [],
+        .let_ 0x05 n%"path"
           (.call n%"ThePathOfABasicShape"
             [
-              .field (.var n%"value") n%"shape",
+              .var n%"shape",
               .call n%"TheReferenceBoxOf" [.var n%"element", .var n%"name"],
               .var n%"element"]),
-        .return_ 0x05
+        .return_ 0x06
           (.call n%"TheShapeOfAPath"
-            [.var n%"path", .call n%"TheFillRuleOfABasicShape" [.field (.var n%"value") n%"shape"]])] }
+            [.var n%"path", .call n%"TheFillRuleOfABasicShape" [.var n%"shape"]])] }
 
 def «TheShapeOfAReferenceBox» : Alg :=
   { id := n%"TheShapeOfAReferenceBox",
@@ -179,7 +191,8 @@ def «TheShapeOfAClipPath» : Alg :=
             .if_ 0x0501
               (.and
                 [
-                  .is (.call n%"IsLeftOutItself" [.var n%"child"]) (.lit (.bool false)),
+                  .is (.call n%"ContributesToAClippingPathOrMask" [.var n%"child", .var n%"clip"])
+                    (.lit (.bool true)),
                   .is (.call n%"IsAnIndirectReference" [.var n%"child"]) (.lit (.bool false))])
               [
                 .set 0x050100 (.var n%"shape")
@@ -408,41 +421,42 @@ def «TheClipRectangleOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"clip"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"clip")]),
+        .let_ 0x01 n%"offsets"
+          (.field (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"clip")])
+            n%"arguments"),
         .if_ 0x02 (.is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool true)))
           [.let_ 0x0200 n%"box" (.call n%"TheViewportThatAnElementEstablishes" [.var n%"element"])]
           [
             .let_ 0x0200 n%"box"
               (.call n%"TheRectangleOfABox" [.var n%"element", .lit (.enum n%"border-box")])],
-        .let_ 0x03 n%"left"
+        .let_ 0x03 n%"top"
           (.call n%"TheEdgeOfAClip"
             [
-              .field (.var n%"clip") n%"left",
-              .lit (.math 0 1),
-              .var n%"element",
-              .lit (.enum n%"horizontal")]),
-        .let_ 0x04 n%"top"
-          (.call n%"TheEdgeOfAClip"
-            [
-              .field (.var n%"clip") n%"top",
+              .call n%"ItemAt" [.var n%"offsets", .lit (.math 0 1)],
               .lit (.math 0 1),
               .var n%"element",
               .lit (.enum n%"vertical")]),
-        .let_ 0x05 n%"right"
+        .let_ 0x04 n%"right"
           (.call n%"TheEdgeOfAClip"
             [
-              .field (.var n%"clip") n%"right",
+              .call n%"ItemAt" [.var n%"offsets", .lit (.math 1 1)],
               .field (.var n%"box") n%"width",
               .var n%"element",
               .lit (.enum n%"horizontal")]),
-        .let_ 0x06 n%"bottom"
+        .let_ 0x05 n%"bottom"
           (.call n%"TheEdgeOfAClip"
             [
-              .field (.var n%"clip") n%"bottom",
+              .call n%"ItemAt" [.var n%"offsets", .lit (.math 2 1)],
               .field (.var n%"box") n%"height",
               .var n%"element",
               .lit (.enum n%"vertical")]),
+        .let_ 0x06 n%"left"
+          (.call n%"TheEdgeOfAClip"
+            [
+              .call n%"ItemAt" [.var n%"offsets", .lit (.math 3 1)],
+              .lit (.math 0 1),
+              .var n%"element",
+              .lit (.enum n%"horizontal")]),
         .return_ 0x07
           (.call n%"Rectangle"
             [

@@ -498,6 +498,19 @@ pub fn is_run_by_web_idl(name: &str) -> bool {
     RUN.iter().any(|start| name.starts_with(start))
 }
 
+/// The algorithms that Web IDL runs for their value, or for what they do: no step has a `?` in front of them.
+const ASKED: &[&str] = &[
+    "supported property names of ",
+    "supported property indices of ",
+    "value pairs to iterate over of ",
+    "after creating ",
+];
+
+/// Whether an algorithm is one of these, which answers with its value also where another interface has it under a name of its own.
+pub fn is_asked_by_web_idl(name: &str) -> bool {
+    ASKED.iter().any(|start| name.starts_with(start))
+}
+
 /// The algorithms of a text that have the steps of a member and not its name.
 pub fn algorithms_of_members(data: &Path) -> Result<BTreeSet<String>> {
     let path = data.join(MEMBERS);
@@ -861,6 +874,22 @@ mod tests {
             "# not A.b: nobody has it\n",
         ] {
             assert!(more_in(wrong).is_err(), "{wrong}");
+        }
+    }
+
+    /// spec 020 FR2 (Web IDL §2.5.6): the setter of an indexed property gives a Completion Record, and the supported indices are a List for whoever asks, also where several interfaces share one algorithm.
+    #[test]
+    fn what_web_idl_asks_is_no_member() {
+        for one in [
+            "supported property indices of SVGPointList",
+            "supported property names of A",
+            "value pairs to iterate over of A",
+            "after creating A",
+        ] {
+            assert!(is_asked_by_web_idl(one) && !is_run_by_web_idl(one), "{one}");
+        }
+        for one in ["set the value of an existing indexed property of SVGPointList", "A.b", "new A"] {
+            assert!(!is_asked_by_web_idl(one), "{one}");
         }
     }
 

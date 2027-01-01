@@ -413,14 +413,6 @@ prose 6.1: This event is raised when the element local timeline begins to play. 
     perform ReconsiderTheEndOf(timing, « timing »)
     perform RaiseATimeEvent(timing, "beginEvent", 0)
 
-prose heading-84: If restart is set to *"always"*, then the current interval will end early if there is an instance time in the begin list that is before (i.e. earlier than) the defined end for the current interval. Ending in this manner will also send a changed time notice to all time dependents for the current interval end. See also Interaction with restart semantics.
-
-  operation EndAtTheNextBegin(timing)
-    let interval = timing.[[current interval]]
-    let before = interval.[[end]]
-    perform CutShortByARestart(timing, interval)
-    if interval.[[end]] is not before then perform PropagateAChangeOf(timing, « timing »)
-
 prose heading-50: Any instance times associated with past event-values, repeat-values, accessKey-values or added via DOM method calls are removed from the dependent begin and end instance times lists. In effect, all events and DOM methods calls in the past are cleared. This does not apply to an instance time that defines the begin of the current interval.
 
   operation ResetTheStateOf(timing)
@@ -487,7 +479,7 @@ helper 3.6.4: “the notification of the event is delivered to the timing elemen
   operation ListenForAnEvent(timing, target, type)
     if some one in timing.[[event listeners]] satisfies (one.[[target]] is target and one.[[type]] is type) then return ~unused~
     let steps = closure(event)
-      perform TakeAnEvent(timing, steps(given condition: return IsAnEventConditionFor(condition, timing, target, event)))
+      if DoesAnEventResolveATime(event) is true then perform TakeAnEvent(timing, steps(given condition: return IsAnEventConditionFor(condition, timing, target, event)))
       return undefined
     let function = CreateBuiltinFunction(steps, 1, "", « », target.[[Realm]])
     let callback = Record { [[object]]: function, [[callback context]]: target.[[Realm]].[[HostDefined]], [[type]]: TheInterface("EventListener").[[type]] }
@@ -498,7 +490,7 @@ helper 3.6.4: “the notification of the event is delivered to the timing elemen
 helper heading-74: “the name of the event that is raised on the Event-base element”; a repeat value is a variant of it
 
   operation TheTypeOfTheEventOf(condition)
-    if condition.[[kind]] is ~event~ then return condition.[[symbol]]
+    if condition.[[kind]] is ~event~ then return TheNameForEventListeners(condition.[[symbol]])
     if condition.[[kind]] is ~repeat~ then return "repeatEvent"
     return ~none~
 
@@ -533,10 +525,11 @@ prose 3.6.4/1: The semantics of element sensitivity to events are described by t
 
 helper heading-19: “If ABS(o) >= AD then the element does not begin.”: a time that is resolved so late that its active duration is over already: docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md
 
-  operation IsOverWhenResolved(element, begin, now)
+  operation IsOverWhenResolved(timing, begin, now)
     if begin is not a mathematical value or begin >= now then return false
-    let end = TheActiveEnd(element, begin, ~none~)
-    if end is a mathematical value and end <= now then return true
+    let end = TheEndForABegin(timing, begin, TheSortedTimesOf(timing.[[end instances]]), « »)
+    note "An end that is now is none that is over: docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md."
+    if end is a mathematical value and end < now then return true
     return false
 
 helper heading-19: “A begin time may be specified with a negative offset relative to an event or to a syncbase”: each time of a syncbase when it is resolved, and when it changes
@@ -546,13 +539,13 @@ helper heading-19: “A begin time may be specified with a negative offset relat
       let time = TheTimeOfAnInstance(instance)
       if instance.[[interval]] is not ~none~ and time is not instance.[[time]] then
         set instance.[[time]] = time
-        set instance.[[is over]] = IsOverWhenResolved(timing.[[element]], time, timing.[[timeline]].[[time]])
+        set instance.[[is over]] = IsOverWhenResolved(timing, time, timing.[[timeline]].[[time]])
 
 helper heading-19: a begin of an event or a method
 
   operation AddABeginInstance(timing, offset, origin)
     let now = timing.[[timeline]].[[time]]
-    if IsOverWhenResolved(timing.[[element]], now + offset, now) is true then return ~unused~
+    if IsOverWhenResolved(timing, now + offset, now) is true then return ~unused~
     #append(AnInstanceTime(now + offset, origin, now), timing.[[begin instances]])
 
 prose heading-76: AccessKey values allow an author to tie a begin or end time to a particular keypress, independent of focus issues. It is modeled on the HTML accessKey support. Unlike with HTML, user agents should not require that a modifier key (such as *"ALT"*) be required to activate an access key.

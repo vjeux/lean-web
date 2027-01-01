@@ -38,6 +38,8 @@ helper TermSynchronizeList: the initial value of the reflected attribute (or, if
 helper __svg__SVGAnimatedString__baseVal: “the reflected attribute has an initial value”
 
   operation HasAnInitialValue(attribute)
+    note "A link without a target shows none: docs/spec-issues/the-target-of-a-link-that-names-none.md."
+    if attribute.[[name]] is "target" then return false
     if TheInitialValueOfAnAttribute(attribute.[[element]], attribute.[[name]]) is ~none~ then return false
     return true
 
@@ -134,7 +136,10 @@ helper TermSynchronize: “update the object's value to be the base value of the
 helper TermReserialize: the value of the reflecting IDL attribute
 
   operation TheValueOfTheReflectingIDLAttributeOf(attribute)
-    return TheObjectKeptFor(attribute.[[element]], attribute.[[name]])
+    let kept = TheObjectKeptFor(attribute.[[element]], attribute.[[name]])
+    note "These members give a list, and no object with a `baseVal`."
+    if attribute.[[name]] is one of ("points", "requiredExtensions", "systemLanguage") then return TheObjectKeptIn(kept, ~base value~)
+    return kept
 
 helper TermSynchronizeList: “the list element type”
 

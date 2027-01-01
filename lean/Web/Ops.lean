@@ -1,6 +1,7 @@
 import Ecma.Machine.Eval
 import Intl.Matching
 import Web.Assembly.Ops
+import Raster.Color.Icc.Transform
 import Web.Domains
 import Web.State
 import Web.Suffixes
@@ -476,6 +477,13 @@ label in front of its public suffix; for one that has none it is null, which the
 def registrableDomainByTheList (host : M.Str) : Op M (State M) := fun _ σ s =>
   .value ((Suffixes.registrableDomain (M.strUnits host)).elim .null fun d => .str (M.strOfUnits d)) σ s
 
+/-! ## The profiles of images -/
+
+/-- `IsAProfileValid ( profile )`: “if the color profile … is valid” (CSS Color 4 §3.1), for the bytes of an ICC profile: they can be read, and the profile has a way from the numbers of its device to the space that all profiles are connected by. -/
+def isAProfileValid (profile : Value M) : Op M (State M) := fun _ σ s => match bytesOf profile with
+  | some bs => .value (.bool ((Raster.Icc.Profile.read? (.mk (bs.map UInt8.ofNat).toArray)).any fun own => (own.way? .forward .relative).isSome)) σ s
+  | none => .stop (.stuck n%"IsAProfileValid" 0 n%"not a byte sequence")
+
 /-! ## The page -/
 
 mutual
@@ -557,7 +565,7 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
    (n%"TakeTheFirstRunnableTask", match a with
       | .enum source => takeTheFirstRunnableTask source
       | _ => wrong n%"TakeTheFirstRunnableTask" n%"not a task queue"),
-   (n%"WaitUntilSomebodyMakesItTrue", waitUntilSomebodyMakesItTrue),
+   (n%"WaitUntilSomebodyMakesItTrue", waitUntilSomebodyMakesItTrue), (n%"IsAProfileValid", isAProfileValid a),
    (n%"PublicSuffixByTheList", match a with | .str host => publicSuffixByTheList host | _ => wrong n%"PublicSuffixByTheList" n%"not a String"),
    (n%"RegistrableDomainByTheList", match a with | .str host => registrableDomainByTheList host | _ => wrong n%"RegistrableDomainByTheList" n%"not a String"),
    (n%"TheBidirectionalCharacterType", match a with

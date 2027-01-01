@@ -890,6 +890,29 @@ helper drawing-rectangles-to-the-bitmap: “Paint the specified rectangular area
   operation PaintTheRectangle(context, x, y, w, h, style)
     perform FillAPath(context, TheRectangleAsAPath(context, x, y, w, h), style, "nonzero")
 
+# The pictures that a canvas takes from elements (§4.8.4.3, §4.8.11).
+
+prose current-request: An `img` element has a current request and a pending request. The current request is initially set to a new image request. The pending request is initially set to null.
+
+  operation initial HTMLImageElement(object)
+    set object.[[current request]] = ANewImageRequest()
+    set object.[[pending request]] = null
+
+prose image-request: An image request has a state, current URL, and image data.
+
+  operation ANewImageRequest()
+    return image request { [[state]]: ~Unavailable~, [[current URL]]: "", [[image data]]: null, [[current pixel density]]: 1, [[preferred density-corrected dimensions]]: null }
+
+prose dom-media-networkstate: As media elements interact with the network, their current network activity is represented by the `networkState` attribute. On getting, it must return the current network state of the element, which must be one of the following values:
+
+  fields HTMLMediaElement
+    [[networkState]]: integer default 0
+
+prose ready-states: Media elements have a ready state, which describes to what degree they are ready to be rendered at the current playback position. The possible values are as follows; the ready state of a media element at any particular time is the greatest value describing the state of the element:
+
+  fields HTMLMediaElement
+    [[readyState]]: integer default 0
+
 # Measuring text.
 
 helper dom-textmetrics-width: the numbers of a `TextMetrics`, which `measureText` gives it

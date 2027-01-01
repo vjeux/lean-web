@@ -31,12 +31,14 @@ prose the-clip-path: If the URI reference is not valid (e.g it points to an obje
 
 prose the-clip-path: If specified in combination with a <basic-shape> it provides the reference box for the <basic-shape>.
 
-  operation TheClippingPathOfAShape(value, element)
-    let name = value.[[box]]
-    if name is ~none~ then set name = ~border-box~
-    if value.[[shape]] is ~none~ then return TheShapeOfAReferenceBox(element, name)
-    let path = ThePathOfABasicShape(value.[[shape]], TheReferenceBoxOf(element, name), element)
-    return TheShapeOfAPath(path, TheFillRuleOfABasicShape(value.[[shape]]))
+  operation TheClippingPathOfAShape(values, element)
+    let name = ~border-box~
+    let shape = ~none~
+    for each one in values
+      if one is one of (~border-box~, ~padding-box~, ~content-box~, ~margin-box~, ~fill-box~, ~stroke-box~, ~view-box~) then set name = one else set shape = one
+    if shape is ~none~ then return TheShapeOfAReferenceBox(element, name)
+    let path = ThePathOfABasicShape(shape, TheReferenceBoxOf(element, name), element)
+    return TheShapeOfAPath(path, TheFillRuleOfABasicShape(shape))
 
 prose the-clip-path: If specified by itself, uses the edges of the specified box, including any corner shaping (e.g. defined by border-radius ), as clipping path. See also “Shapes from box values”.
 
@@ -73,7 +75,7 @@ prose ClipPathElement: The raw geometry of each child element exclusive of rende
     let system = Multiplied(TheTransformPropertyAsAMatrix(clip), TheSystemInUnitsOfABox(units, element))
     for each child in TheChildrenThatContributeTo(clip)
       note "A child that refers indirectly gives nothing, and the `clipPath` isn't ignored: docs/spec-issues/clip-path-of-an-indirect-use.md."
-      if IsLeftOutItself(child) is false and IsAnIndirectReference(child) is false then set shape = TheUnionOf(shape, TheShapeOfAChildOfAClipPath(child, system, seen))
+      if ContributesToAClippingPathOrMask(child, clip) is true and IsAnIndirectReference(child) is false then set shape = TheUnionOf(shape, TheShapeOfAChildOfAClipPath(child, system, seen))
     return IntersectedWithTheClipOfAClipPath(shape, clip, element, seen)
 
 prose ClipPathElement: A clipPath element can contain path elements, text elements, basic shapes (such as circle) or a use element. If a use element is a child of a clipPath element, it must directly reference path, text or basic shapes elements. Indirect references are an error and the clipPath element must be ignored.
@@ -151,12 +153,12 @@ prose clip-property: The clip property applies only to absolutely positioned ele
 prose clip-property: <top> and <bottom> specify offsets from the top border edge of the box, and <right>, and <left> specify offsets from the left border edge of the box. Authors should separate offset values with commas. User agents must support separation with commas, but may also support separation without commas (but not a combination), because a previous revision of this specification was ambiguous in this respect.
 
   operation TheClipRectangleOf(element)
-    let clip = TheComputedValueOf(element, "clip")
+    let offsets = TheComputedValueOf(element, "clip").[[arguments]]
     if IsAnSVGElement(element) is true then let box = TheViewportThatAnElementEstablishes(element) else let box = TheRectangleOfABox(element, ~border-box~)
-    let left = TheEdgeOfAClip(clip.[[left]], 0, element, ~horizontal~)
-    let top = TheEdgeOfAClip(clip.[[top]], 0, element, ~vertical~)
-    let right = TheEdgeOfAClip(clip.[[right]], box.[[width]], element, ~horizontal~)
-    let bottom = TheEdgeOfAClip(clip.[[bottom]], box.[[height]], element, ~vertical~)
+    let top = TheEdgeOfAClip(offsets[0], 0, element, ~vertical~)
+    let right = TheEdgeOfAClip(offsets[1], box.[[width]], element, ~horizontal~)
+    let bottom = TheEdgeOfAClip(offsets[2], box.[[height]], element, ~vertical~)
+    let left = TheEdgeOfAClip(offsets[3], 0, element, ~horizontal~)
     return Rectangle(box.[[x]] + left, box.[[y]] + top, #max(right - left, 0), #max(bottom - top, 0))
 
 helper clip-property: “the value auto means that a given edge of the clipping region will be the same as the edge of the element's generated border box”

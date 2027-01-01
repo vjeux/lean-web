@@ -205,14 +205,7 @@ def «TheLanguagePreferencesOfTheUser» : Alg :=
     clause := n%"ConditionalProcessingSystemLanguageAttribute",
     params := [{ name := n%"document" }],
     quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.returnIfAbrupt
-            (.apply (.lit (.algorithm n%"get NavigatorLanguage.languages"))
-              [
-                .apply (.lit (.algorithm n%"get Window.navigator"))
-                  [.field (.field (.var n%"document") n%"Realm") n%"GlobalObject"]]))] }
+    body := .steps [.return_ 0x01 (.call n%"TheLanguagesOfTheUser" [])] }
 
 set_option exponentiation.threshold 16777216 in
 def «IsTheExtensionSupported» : Alg :=
@@ -2013,20 +2006,28 @@ def «TheTypeOfAnAttribute» : Alg :=
         .if_ 0x0C
           (.and
             [
-              .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"]+")])
-                (.lit (.bool true)),
               .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"<number>")])
-                (.lit (.bool true))]) [.return_ 0x0C00 (.lit (.string u%"SVGNumberList"))] [],
-        .if_ 0x0D
-          (.is (.call n%"StartsWith" [.var n%"grammar", .lit (.string u%"set of")])
-            (.lit (.bool true))) [.return_ 0x0D00 (.lit (.string u%"SVGStringList"))] [],
+                (.lit (.bool true)),
+              .or
+                [
+                  .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"]+")])
+                    (.lit (.bool true)),
+                  .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"+ ]#")])
+                    (.lit (.bool true)),
+                  .is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"list of ")])
+                    (.lit (.bool true))]]) [.return_ 0x0C00 (.lit (.string u%"SVGNumberList"))] [],
+        .if_ 0x0D (.is (.var n%"grammar") (.lit (.string u%"<list of numbers>")))
+          [.return_ 0x0D00 (.lit (.string u%"SVGNumberList"))] [],
         .if_ 0x0E
-          (.is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"<length")])
-            (.lit (.bool true))) [.return_ 0x0E00 (.lit (.string u%"SVGLength"))] [],
+          (.is (.call n%"StartsWith" [.var n%"grammar", .lit (.string u%"set of")])
+            (.lit (.bool true))) [.return_ 0x0E00 (.lit (.string u%"SVGStringList"))] [],
         .if_ 0x0F
+          (.is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"<length")])
+            (.lit (.bool true))) [.return_ 0x0F00 (.lit (.string u%"SVGLength"))] [],
+        .if_ 0x10
           (.is (.call n%"ContainsTheString" [.var n%"grammar", .lit (.string u%"<number>")])
-            (.lit (.bool true))) [.return_ 0x0F00 (.lit (.string u%"float"))] [],
-        .return_ 0x10 (.lit (.string u%"DOMString"))] }
+            (.lit (.bool true))) [.return_ 0x1000 (.lit (.string u%"float"))] [],
+        .return_ 0x11 (.lit (.string u%"DOMString"))] }
 
 def «TheImplicitSecondValueOf» : Alg :=
   { id := n%"TheImplicitSecondValueOf",

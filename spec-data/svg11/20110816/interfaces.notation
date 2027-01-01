@@ -365,8 +365,25 @@ prose InterfaceSVGSVGElement: The object itself and its contents are both read o
     if thisObject.[[view object]] is ~none~ then
       let made = NewObject(TheInterface("SVGViewSpec"))
       set made.[[view]] = TheViewShownBy(thisObject)
+      set made.[[element with its attributes]] = AnElementWithTheAttributesOf(made.[[view]], thisObject.[[node document]])
       set thisObject.[[view object]] = made
     return thisObject.[[view object]]
+
+prose InterfaceSVGSVGElement: The object itself and its contents are both read only.
+
+  operation TheReadOnlyObjectOfAView(view, type, name)
+    let object = AnAnimatedObjectReflecting(view.[[element with its attributes]], type, name)
+    if name is "viewBox" then let base = TheRectanglesOf(object)[0] else let base = TheObjectThatReflects(object, "SVGPreserveAspectRatio", ~base value~)
+    set base.[[read only]] = true
+    return object
+
+helper InterfaceSVGSVGElement: “the values for viewBox, preserveAspectRatio and zoomAndPan within currentView”: an element in no tree that has them as attributes, whose objects are those of every element
+
+  operation AnElementWithTheAttributesOf(view, document)
+    let element = CreateAnElement(document, "svg", "http://www.w3.org/2000/svg")
+    if view.[[viewBox]] is not "" then perform SetAnAttributeValue(element, "viewBox", view.[[viewBox]])
+    if view.[[preserveAspectRatio]] is not "" then perform SetAnAttributeValue(element, "preserveAspectRatio", view.[[preserveAspectRatio]])
+    return element
 
 helper InterfaceSVGSVGElement: “The definition of the initial view”, by the situation
 
@@ -461,6 +478,7 @@ helper InterfaceSVGViewSpec: a list of transforms that nobody can change
 
   operation initial SVGViewSpec(object)
     set object.[[view]] = ~none~
+    set object.[[element with its attributes]] = ~none~
     set object.[[transform list]] = ~none~
 
 helper InterfaceSVGViewSpec: a list of transforms that nobody can change

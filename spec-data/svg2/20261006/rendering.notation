@@ -153,12 +153,10 @@ prose ViewportSpace: If the width or height presentation attributes on the outer
 
   operation TheLengthInPixelsOf(length, element)
     if length is a mathematical value or length is a Number then return length
+    if length is a math function then return TheLengthInPixelsOf(TheComputedValueOfAMathFunction(length, element, null, null), element)
     let unit = AsciiLowercase(length.[[unit]])
-    if unit is "em" then return length.[[value]] * TheComputedFontSizeOf(element)
-    if unit is "ex" then return length.[[value]] * TheComputedFontSizeOf(element) / 2
-    if unit is "rem" then return length.[[value]] * TheComputedFontSizeOf(DocumentElement(element.[[node document]]))
-    if ThePixelsInTheAbsoluteUnit(unit) is ~none~ then return ResolvedToAnAbsoluteLength(length, element)
-    return length.[[value]] * ThePixelsInTheAbsoluteUnit(unit)
+    if ThePixelsInTheAbsoluteUnit(unit) is not ~none~ then return length.[[value]] * ThePixelsInTheAbsoluteUnit(unit)
+    return length.[[value]] * TheUsedLengthOfOne(unit, element, null)
 
 prose ViewBoxAttribute: The value of the 'viewBox' attribute is a list of four numbers <min-x>, <min-y>, <width> and <height>, separated by whitespace and/or a comma, that specify a rectangle in user space that should be mapped to the bounds of the SVG viewport established by the given element, taking into account the 'preserveAspectRatio' attribute. The presence of the 'viewBox' attribute results in a transformation being applied to the viewport coordinate system as described in Computing the equivalent transform of an SVG viewport.
 

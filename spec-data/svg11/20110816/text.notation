@@ -89,8 +89,9 @@ prose GlyphOrientation: This reorientation rule applies only to the first-level 
 prose BaselineAlignmentProperties: The dominant-baseline and the baseline-table components are set by determining the predominant script of the character data content. The 'writing-mode', whether horizontal or vertical, is used to select the appropriate set of baseline-tables and the dominant baseline is used to select the baseline-table that corresponds to that baseline. The baseline-table font-size component is set to the value of the 'font-size' property on the element on which the 'dominant-baseline' property occurs.
 
   operation TheBaselineByTheScriptOf(element)
-    let table = TheBaselineTableOf(TheFirstAvailableFontOf(element), ThePredominantScriptOf(DescendantTextContent(element)), IsTheWritingModeHorizontal(element))
-    return table.[[dominant baseline]]
+    let script = ThePredominantScriptOf(DescendantTextContent(element))
+    let table = TheBaselineTableOf(TheFirstAvailableFontOf(element), script, IsTheWritingModeHorizontal(element))
+    if table is ~none~ then return script else return table.[[dominant baseline]]
 
 prose BaselineAlignmentProperties: The dominant-baseline, the baseline-table, and the baseline-table font-size remain the same as that of the parent text content element.
 

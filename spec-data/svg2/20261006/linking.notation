@@ -269,7 +269,8 @@ prose processingURL-parsing: Otherwise, the subresource must be parsed to identi
   operation TheSubresourceDocumentOf(response, body, parent)
     let type = TheMIMETypeOf(response)
     if IsATypeWithADocumentObjectModel(type) is false then return ~invalid~
-    let document = ParseADocumentFrom(body, type, response.[[url]])
+    let document = ParseADocumentFrom(body, type, URLOfAResponse(response))
+    if document is ~failure~ then return ~invalid~
     set document.[[processing mode]] = ~secure static mode~
     set document.[[immutable]] = true
     set document.[[parent document]] = parent

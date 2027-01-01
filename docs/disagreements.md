@@ -1175,7 +1175,8 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 | – | `getStartPositionOfChar` gives a character inside of a ligature the place of the glyph (§11.13.1; liga) | spreads the characters over the glyph | as the text says | spreads the characters over the glyph | |
 | – | `white-space: pre` keeps line breaks, and `line-height` says how far apart the lines are (§11.6.1; `svg2-text`, white-space: pre, line-height) | shows a space for a break | as the text says | shows a space for a break | |
 | – | `textPath` can name a basic shape (§11.8; `svg2-behavior`, shape) | places nothing | as the text says | as the text says | |
-| – | `currentTranslate` of an `svg` that isn't the outermost one is read only (§5.13.2; `svg2-checks`, inner currentTranslate.x) | takes a new `x` | as the text says | takes a new `x` | |
+| – | `currentTranslate` of an `svg` that isn't the outermost one is read only, and its numbers are those of the identity (§5.13.2; `svg2-checks`, inner currentTranslate.x, `operations/lists`, the translation of an svg that is no longer the outermost) | takes a new `x`, and keeps the old one when the element comes into another `svg` | as the text says | as Chromium | |
+| – | The items of a list of points, lengths, numbers or transforms are the same objects each time (§4.5.4, "list element object"; `operations/lists`, the objects of a list, the objects of a list of lengths) | another object each time, for the same item | as the text says | as the text says | |
 | – | `SVGAElement` has `ping` and the members of an address (§16.4.1; SVGAElement.ping, SVGAElement.hash) | has `ping`, and no `hash`, `host`, `origin`, `pathname`, `protocol`, `search`, `username` | as the text says | has the members of an address, and no `ping` | |
 | – | `checkIntersection`, `checkEnclosure`, `getIntersectionList` and `getEnclosureList` (§5.13.2) | has them | has none | has them | |
 | – | `orient` of an `SVGMarkerElement` is a string (§13.12.1; SVGMarkerElement.orient) | has none | has none | has it | |
@@ -1301,6 +1302,8 @@ What the browsers do otherwise than the Candidate Recommendation Draft of March 
 | – | In SVG a filter isolates a group (§3.3; filter) | as the text says | as the text says | doesn't | |
 | – | In SVG masking isolates a group (§3.3; mask, a gradient as the `mask-image` of a `g`) | as the text says | draws nothing of the group | as the text says | |
 | – | `plus-lighter` adds both, each with its opacity (Compositing 2, “Plus-lighter”; `operations/blending`, plus-lighter) | as the text says | as the text says | white, where the text has 0, 136, 255 | |
+| – | `isolation: isolate` makes an inline box a stacking context, too (§2.2, "Everything in CSS that creates a stacking context"; a `span` in a page, asked with `elementFromPoint` on Jan 1 2027) | as the text says | as the text says | not for an inline box | |
+| – | What `will-change` names counts only where the property itself would: `transform` and `contain` not for an inline box, and `z-index` not for a box without a position (CSS Will Change 1, 2; a `span` with `will-change: transform`, a `div` with `will-change: z-index`, in the same page) | as the text says | as the text says | always | |
 
 ## CSS Syntax 3
 
@@ -1437,14 +1440,17 @@ What the browsers still have of what SVG 2 left out. The same three ran `tests/p
 
 ## SVG Animations 2, SMIL Animation
 
-What the browsers do otherwise than the text of Dec 14 2026 and the Recommendation of Sep 4 2001, whose sections are given with “SMIL”. The same three ran `tests/profiles/svg/animations` and `paced` on Dec 31 2026, and `tests/operations/animation.js`, `attributes.js` and `timing.js` on Jan 1 2027 (WebKit is Playwright's build 2413).
+What the browsers do otherwise than the text of Dec 14 2026 and the Recommendation of Sep 4 2001, whose sections are given with “SMIL”. The same three ran `tests/profiles/svg/animations` and `paced` on Dec 31 2026, and `tests/operations/animation.js`, `attributes.js`, `timing.js` and `sandwich.js` on Jan 1 2027 (WebKit is Playwright's build 2413).
 
 | Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
 |---|---|---|---|---|---|
-| – | `1.s`, `5.s` and `1e0s` are no clock values, nor is `+2s` for `dur` (SMIL §3.2.1, §3.6.7; clock, `operations/animation`, dur="5.s") | takes them | as the text says | takes them | |
+| – | `1.s`, `5.s` and `1e0s` are no clock values, nor is `+2s` for `dur`, `repeatDur`, `min` and `max` (SMIL §3.2.1, §3.6.7; clock, `operations/animation`, dur="5.s", `operations/sandwich`, repeatDur "+6s", max "+2s", min "+2s") | takes them | as the text says | takes them | |
+| – | `2.` is no number of repeats (SMIL §3.3.1; `operations/sandwich`, repeatCount="2.") | takes it for 2 | as the text says | takes it for 2 | |
 | – | White space can stand around the sign: `+ 1s`, `-  1s` (SMIL §3.2.1; clock, begin="+ 1s") | takes neither | as the text says | takes neither | |
 | – | White space around a number of repeats is left out, `repeatCount=" 2 "`, and around `indefinite` (SMIL §3.3.1 with SVG 2 §4.2; dur="2s" repeatCount=" 2 ", repeatCount=" indefinite ") | repeats once | as the text says | repeats once | |
 | – | `repeatDur="0"` is a clock value, so the animation ends where it begins, and a frozen one keeps its first value (SMIL §3.3.1, §3.3.4; dur="2s" repeatDur="0", and two more) | as if it weren't there | as the text says | as if it weren't there | |
+| – | An interval from 0 to 0 is none, for its end must be behind the begin of the document (SMIL §3.6.8, `getFirstInterval`; begin="0s" end="0s", and begin="0s" repeatDur="0") | as the text says; `repeatDur="0"` is as if it weren't there | plays it, and a frozen one keeps its first value | plays `end="0s"`, and a frozen one has its last value; `repeatDur="0"` is as if it weren't there | |
+| – | An interval from 1 to 1 is one, and a frozen one keeps its first value (SMIL §3.6.8, §3.3.5; begin="1s" end="1s") | as if there were none | as the text says | the last value | |
 | – | A wrong value in `end` counts as `indefinite`, so the other ones go on (SMIL §3.2.1, `heading-18`; end="1s;b c") | as the text says | none of the list counts | as the text says | |
 | – | With `restart="never"` the first interval is the only one that is looked at, and there is none when it ends before the document begins (SMIL §3.6.8; begin="-2s;1s" restart="never") | goes on to the next one | as the text says | goes on to the next one | |
 | – | An animation has no current interval any more once its last one has ended (SMIL §3.6.8; begin="1s" dur="2s") | as the text says | as the text says | the last one stays, and `getStartTime()` gives its begin | |
@@ -1524,8 +1530,11 @@ What the browsers do otherwise than the text of Dec 14 2026 and the Recommendati
 | – | `meet` and `slice` are animated too (SVG 2 §8.7; the outermost svg, preserveAspectRatio="xMinYMin") | stays `meet` | as the text says | stays `meet` | |
 | – | A `viewBox` that isn't there has nothing for `to` to begin with, so it comes at the half (SMIL §3.3.6; the outermost svg, viewBox="null" to="4 4 4 4") | grows from 0 0 0 0 | as the text says | grows from 0 0 0 0 | |
 | – | A value with something behind it is wrong, and the animation in error (SMIL §3.2.2; web-platform-tests, `svg/animations/svgrect-animation-invalid-value-2.html`; the outermost svg, viewBox with five numbers, preserveAspectRatio="null" values="xMaxYMin;a", edgeMode="wrap" values="duplicate;no") | as the text says | as the text says | takes what it can read | |
-| – | A list that goes to one with more values changes at the half (SMIL §3.2.3; text x="1" to="3 6", points="0,0 4,0 4,4" to="1,1 2,2") | as the text says | as the text says | takes the first one to be longer, or keeps what is too much | |
+| – | A list that goes to one with more values changes at the half (SMIL §3.2.3; text x="1" to="3 6", points="0,0 4,0 4,4" to="1,1 2,2") | as the text says | as the text says; `dx` and `dy` have zeros where nothing is | takes the first one to be longer, or keeps what is too much | |
 | – | Of a list that is longer than what is added to it, the rest stays (points="0,0 4,0 4,4" by="1,1 2,2") | as here | only what is added is there | as here | |
+| – | `to` alone over a list that isn't there has nothing to begin with, so it comes at the half, in `x`, `y`, `rotate` and `points` ([open points](open-points.md); `operations/sandwich`, a list: text without x, to="3", and 15 more) | grows from zeros | as here | grows from zeros | |
+| – | The `animVal` of a filter's element goes on with the animation ([the page](spec-issues/animval-shows-the-animation.md); `operations/sandwich`, a list: feFuncR tableValues="5", to="3", and 20 more lists and numbers of filters) | as here | keeps the value that it had when it was first read | as here | |
+| – | `by` adds to a list that is shorter, and what is below stays in it (SMIL §3.3.6; `operations/sandwich`, a list: text x="5", by="3 6") | as the text says | only what is added is there | as the text says | |
 | – | An odd number behind the last point is dropped (SVG 2 §10.6; points="0,0 4,0" from="0 0 2" to="2 2 4") | the base value's point takes its place | as the text says | the base value's point takes its place | |
 | – | A `set` can give a transform (SVG Animations, `SetElement`: "It supports all attribute types"; a transform by set, and three more) | does nothing | does nothing | as the text says | |
 | – | `none` and a color have nothing between them, and `set` can give `none` (SVG Animations, `AnimationAttributesAndProperties`, `SetElement`; fill="lime" from="none" to="red", and two more, set fill to="none") | does nothing; `to` begins with black | as the text says | does nothing; `to` begins with a transparent black | |
@@ -1554,9 +1563,10 @@ What the browsers do otherwise than the text of Dec 14 2026 and the Recommendati
 | – | One that depends on another is above it when both begin together, also behind a third ([the page](spec-issues/priority-of-animations-that-begin-together.md); the order of three, the second begins with the third, the order of two, the first begins with the second) | the order in the document alone | as the text says | the order in the document alone | |
 | – | A link to an animation seeks to the first of its begins, or to the one that it plays (SMIL §3.6.5; a link to one that begins 5 seconds behind another, a link to one that plays, and three more) | begins it now | as the text says | begins it now, also beside an interval that plays | |
 | – | An event whose interval is over counts again behind a seek to an earlier time, also when another one has begun the element since (SMIL §3.6.5: "resolved begin times … are not cleared"; back behind two clicks, and four more) | as the text says | only the first one counts | as the text says; not with `restart="whenNotActive"` | |
-| – | `keyTimes` of a `to` animation has two values (SVG Animations, `KeyTimesAttribute`; a to animation with one of keyTimes, discrete) | takes one | as the text says | takes one | |
+| – | `keyTimes` counts beside `from` and `to`, beside `from` and `by` and beside `to` alone as for two `values`, and a wrong one is an error (SMIL §3.2.3, SVG Animations, `KeyTimesAttribute`, `ToAttribute`; a to animation with one of keyTimes, discrete, `operations/sandwich`, discrete keyTimes="0;.25" from="0" to="8", and 20 more) | leaves it out, right or wrong | as the text says | leaves it out, right or wrong | |
+| – | `keySplines` beside `from` and `to` counts without `keyTimes`, too (SMIL §3.2.3: "The times associated to the `keySplines` values are determined"; splines in the table, and ten more). With `keyTimes="0;1"` all three have it | goes in a straight line | as the text says | goes in a straight line | |
 | – | `1.` and `100%` are no numbers of `keyTimes` (SMIL §3.2.3; keyTimes="0;1.", keyTimes="0;100%") | takes them for 1 | as the text says | takes them for 1 | |
-| – | `keySplines=".5 0 .5.9"` has four numbers (SVG Animations, `KeySplinesAttribute`) | as the text says | an error | as the text says | |
+| – | `keySplines=".5 0 .5.9"` has four numbers, and so have `.5 0 .5+1` and `.5-0 .5 1` (SVG Animations, `KeySplinesAttribute`; `operations/sandwich`, keySplines no separators, keySplines .5 0 .5+1) | as the text says | an error | as the text says | |
 | – | An empty value between two of `values` is an error (SMIL §3.2.2; values="0;8;;4", ";0;8", "0; ;8") | as the text says | as the text says | leaves it out | |
 | – | `b.begin 1s`, `b.begin+-1s` and `b.begin+ +1s` are no times (SMIL §3.6.7, `heading-73`; begin="b.begin 1s", and two more) | takes the last | takes the first | takes the other two | |
 | – | `-` has a meaning only behind a dot or a name, so a backslash in front of it is left out (SMIL §3.6.7; an id with a hyphen behind a backslash) | as the text says | isn't found | as the text says | |
@@ -1572,6 +1582,18 @@ What the browsers do otherwise than the text of Dec 14 2026 and the Recommendati
 | – | `baseline-shift` can be animated (SVG 2 §11.10.2; baseline-shift="3px" values="super") | as the text says | has no such property | as the text says | |
 | – | A wrong `from` leaves the whole animation without an effect (SMIL §3.2.2; text-anchor="start" from="x" to="end", fill="lime" from="" to="red") | the base value takes its place | as the text says | the base value takes its place | |
 | – | The values of a motion can have units and percentages (SVG Animations, `AnimateMotionElement`; a motion from="0 0" to="10mm 0", to="10%,0", and two more) | does nothing | as the text says | does nothing | |
+| – | `by` beside `to` is left out, also a wrong one (SMIL §3.2.2, "only the `to` attribute will be used"; `operations/sandwich`, to and a wrong by, what is beside: to="5" by="", from="0" to="8" by="x") | as the text says | does nothing | as the text says | |
+| – | A wrong `to` leaves the animation without an effect, also beside `by` (SMIL §3.2.2; what is beside: by="4" to="") | as the text says | as the text says | goes by `by` | |
+| – | A wrong `path` beside `from` and `to` counts, and nothing moves (SVG Animations, `AnimateMotionElement`; motion path with an error beside from and to) | goes by `from` and `to` | as the text says | goes by `from` and `to` | |
+| – | `begin="x y"` names no event (SMIL §3.6.7; begin="x y", and an event of that name) | begins with an event whose name is `x y` | as the text says | begins with an event whose name is `x y` | |
+| – | A sum goes beyond the largest red, and a `to` animation above it begins there (SMIL §3.5, "as late as possible"; `operations/sandwich`, colors: a sum out of range, and to above it) | as the text says | as the text says | takes 255 for 400 first | |
+| – | A transform with `to` alone begins with the transform below it ([open points](open-points.md); to transform over another transform) | as here | as here | begins with the attribute's | |
+| – | A begin that is late by as much as the element plays: whether `end` is over counts too (SMIL §3.2.1, §3.3.4; `operations/sandwich`, late begin, an absolute end that is over, frozen, late click, no duration, an end that is over, frozen, and four more) | as the text says | freezes the last value, and raises both events | freezes the last value when the clock moves, and raises `endEvent` | |
+| – | `xlink:href` in `attributeName` beside `href` ([open points](open-points.md); `operations/sandwich`, a use href="#p" with xlink:href #q, and nine more) | the same attribute as `href` | as here; its `xlink:href` alone shows an empty `baseVal` once it was animated | the same attribute as `href` | |
+| – | The words of an attribute with white space around them in `from` or `to` ([the page](spec-issues/white-space-in-from-and-to.md); white space: linearGradient gradientUnits to=" userSpaceOnUse ", and five more) | as if the animation weren't there | as if the animation weren't there | 0, the number of an unknown value | |
+| – | A list of lengths with white space around it is one (SVG 2 §4.2; white space: text x from=" 1 " to=" 3 ") | is empty | as the text says | as the text says | |
+| – | Two numbers of `values` with white space around each are numbers for `orient` too (SVG Animations, `ValueAttributes`; white space: marker orient values=" 0 ; 90 ") | as the text says | as the text says | 0 all the way | |
+| – | A click that gives a begin some seconds ago is no end for the same element (SMIL §3.6.4, "in no case is a single event occurrence used to resolve both a begin and end time on the same element"; `operations/sandwich`, late click, an end by a click) | ends it with the same click | as the text says | ends it with the same click when the clock moves | |
 
 ## SVG Paths
 

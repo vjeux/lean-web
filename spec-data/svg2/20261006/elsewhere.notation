@@ -56,6 +56,21 @@ helper event-processing: the text can be selected: a button that goes down over 
     if event.[[type]] is one of ("mousedown", "pointerdown") then return true
     return false
 
+helper event-processing: where the pointer is in an event of the mouse, and whether the control key is down with it (UI Events 3.3.1; CSSOM View 9)
+
+  fields MouseEvent
+    [[clientX]]: mathematical value default 0
+
+helper event-processing: as `clientX`
+
+  fields MouseEvent
+    [[clientY]]: mathematical value default 0
+
+helper event-processing: as `clientX`
+
+  fields MouseEvent
+    [[ctrlKey]]: Boolean default false
+
 helper event-processing: “text selection”: where it begins
 
   operation SelectText(element, event)
@@ -82,6 +97,26 @@ helper hit-testing: user agent-specific window behavior (such as a presenting a 
   operation EvokeAUserAgentSpecificBehavior(document, event)
     set document.[[last event without a target]] = event
 
+helper TextLayoutAlgorithm: “The CSS renderer returns a set of typographic characters with their positions”: which characters one has, by their places in the `text`, whether a line begins with it, and where it stands
+
+  fields typographic character
+    [[characters]]: List
+    [[starts a line]]: Boolean
+    [[element]]: Object with slot [[Element]]
+    [[x]]: mathematical value
+    [[y]]: mathematical value
+
+helper TermBaselineTable: the baseline tables of a font, by the baseline that each script has for its own, for lines in both directions. A font that says nothing of them has none
+
+  fields font
+    [[horizontal baseline tables]]: ordered map
+    [[vertical baseline tables]]: ordered map
+
+helper TermBaselineTable: a table with the baseline that it is for
+
+  fields baseline table
+    [[dominant baseline]]: Enum
+
 helper referencing-modes: secure animated glyphs, where a font has them
 
   operation AreAnimatedGlyphsSupported(font)
@@ -98,6 +133,7 @@ helper EstablishingStackingContex: stacking contexts are established by other mo
 
   operation EstablishesAStackingContextByAnotherSpecification(element)
     if DoesBlendingEstablishAStackingContext(element) is true then return true
+    if some name in « "opacity", "filter", "clip-path", "mask", "mask-image", "mix-blend-mode", "isolation" » satisfies (IsNamedByWillChange(element, name) is true) then return true
     return HasATransformInThreeDimensions(element)
 
 helper RenderingOrder: backgrounds and borders of the outermost `svg`, which is a box of CSS
@@ -120,10 +156,20 @@ helper processingURL-parsing: “a document object model can be generated from t
     if type is ~failure~ then return false
     return IsAnXMLMIMEType(type)
 
-helper processingURL-parsing: “a document”, parsed as XML with an address
+helper processingURL-parsing: “a document object model can be generated from the fetched file”: the document that a file of XML is, and ~failure~ for one that isn't well-formed
 
   operation ParseADocumentFrom(body, type, url)
-    return ParseAnXMLDocument(body, type, url)
+    let document = NewDocumentWith(Essence(type), url)
+    if ParseXML(NewXMLParser(document), TheTextOfAnXMLFile(body, type)) is false then return ~failure~
+    return document
+
+helper processingURL-parsing: the characters of a file of XML: by its byte order mark, by the `charset` of its type, by what its declaration says, or as UTF-8 (XML 1.0, 4.3.3; RFC 7303, 3)
+
+  operation TheTextOfAnXMLFile(body, type)
+    let encoding = GetAnXMLEncoding(BytesOf(body))
+    if MapHas(type.[[parameters]], "charset") is true then set encoding = GetAnEncoding(type.[[parameters]]["charset"])
+    if encoding is ~failure~ then set encoding = ~UTF-8~
+    return DecodeInEncoding(body, encoding)
 
 helper processingURL-parsing: the MIME type
 
@@ -214,6 +260,7 @@ helper ImageElement: “the contents of a complete file”: a document is the im
       return Record { [[document]]: resource }
     if IsATypeWithADocumentObjectModel(TheMIMETypeOf(resource)) is true then
       let document = ParseADocumentFrom(resource.[[body]], TheMIMETypeOf(resource), URLOfAResponse(resource))
+      if document is ~failure~ then return ~none~
       set document.[[processing mode]] = mode
       return Record { [[document]]: document }
     let media = TheMediaDataOf(resource)
@@ -321,10 +368,20 @@ helper processingURL: “at the time the element is connected to a document”
     if IsAnSVGElement(insertedNode) is false then return ~unused~
     perform WhenAnElementIsConnectedOrItsReferenceIsSet(insertedNode)
     if IsAnSVGElementNamed(insertedNode, "use") is true and IsConnected(insertedNode) is true then perform WhenTheReferenceOfAUseElementIsSet(insertedNode)
+    if IsAnSVGElementNamed(insertedNode, "svg") is true then
+      if IsTheOutermostSVGElement(insertedNode) is true then perform UpdateTheCurrentTranslationOfADocument(insertedNode) else perform WhenAnSVGElementIsNoLongerOutermost(insertedNode)
+    perform UpdateAnSVGStyleElement(insertedNode)
+
+helper StyleElement: “The semantics and processing of a ‘style’ and its attributes must be the same as is defined for the HTML ‘style’ element”, whose block is updated when it “becomes connected or disconnected”
+  ignores oldAncestor: the element knows that it is in no document
+
+  operation removing steps of svg2(removedNode, oldAncestor)
+    perform UpdateAnSVGStyleElement(removedNode)
 
 helper UseShadowTree: “all mutations to the referenced document subtree are reflected in the shadow tree. This includes changes to elements, attributes, and text and other nodes.”
 
   operation children changed steps of svg2(node)
+    if IsAnElement(node) is true then perform UpdateAnSVGStyleElement(node)
     perform WhenTheElementsOfADocumentChange(node.[[node document]])
     perform WhenAReferencedDocumentSubtreeChanges(node)
 
@@ -340,6 +397,17 @@ helper processingURL: “at the time when the attribute is set”: `href`, and `
     if namespace is null then perform WhenAReflectedAttributeChanges(element, localName)
     if localName is "id" then perform WhenTheElementsOfADocumentChange(element.[[node document]])
     perform WhenAReferencedDocumentSubtreeChanges(element)
+
+helper processingURL-absolute: “following the activation of a link”: what a click on an `a` does. The user is involved when the event is one of the user agent, as HTML defines it for an `Event`
+
+  operation activation behavior of svg2(element)
+    if IsAnElement(element) is false or IsAnSVGElementNamed(element, "a") is false then return null
+    return steps(given event: return WhenALinkIsActivated(element, TheUserInvolvementOf(event)))
+
+helper processingURL-absolute: “the user navigation involvement for an `Event`” (HTML, `event-uni`)
+
+  operation TheUserInvolvementOf(event)
+    if event.[[isTrusted]] is true then return "activation" else return "none"
 
 helper processingURL: “modifications … of attributes or properties, or removal of elements from the DOM, may cause an URL reference to return to the unresolved state”: each reference into the document is processed again
 

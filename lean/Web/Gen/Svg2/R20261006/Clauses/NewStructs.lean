@@ -7,6 +7,13 @@ namespace Web.Gen.Svg2.R20261006
 
 open Ecma Ecma.Notation
 
+def «a new baseline table» : Alg :=
+  { id := n%"a new baseline table",
+    clause := n%"TermBaselineTable",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
 def «a new character information» : Alg :=
   { id := n%"a new character information",
     clause := n%"TextLayoutAlgorithm",

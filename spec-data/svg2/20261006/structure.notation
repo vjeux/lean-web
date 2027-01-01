@@ -200,7 +200,7 @@ open UseElement: User agents may restrict external resource documents for securi
 
   operation IsTheDocumentOfAUseElementRestricted(use, url)
     if url.[[scheme]] is "data" then return true
-    if IsSameOrigin(OriginOfURL(url), use.[[node document]].[[origin]]) is false then return true
+    if SameOrigin(OriginOfURL(url), use.[[node document]].[[origin]]) is false then return true
     return false
 
 prose UseElement: When the 'href' attribute is set (or, in the absence of an 'href' attribute, an 'xlink:href' attribute), the user agent must process the URL. The target element that results from URL processing is the referenced element of the 'use'.
@@ -714,6 +714,24 @@ prose InterfaceSVGSVGElement: The suspendRedraw, unsuspendRedraw, unsuspendRedra
 
   operation SVGSVGElement.suspendRedraw(thisObject, maxWaitMilliseconds)
     return 1
+
+prose InterfaceSVGSVGElement: The suspendRedraw, unsuspendRedraw, unsuspendRedrawAll and forceRedraw methods are all deprecated and defined to have no effect. When the suspendRedraw method is called, it must return 1.
+  ignores thisObject, suspendHandleID: the method is defined to have no effect
+
+  operation SVGSVGElement.unsuspendRedraw(thisObject, suspendHandleID)
+    note "nothing"
+
+prose InterfaceSVGSVGElement: The suspendRedraw, unsuspendRedraw, unsuspendRedrawAll and forceRedraw methods are all deprecated and defined to have no effect. When the suspendRedraw method is called, it must return 1.
+  ignores thisObject: the method is defined to have no effect
+
+  operation SVGSVGElement.unsuspendRedrawAll(thisObject)
+    note "nothing"
+
+prose InterfaceSVGSVGElement: The suspendRedraw, unsuspendRedraw, unsuspendRedrawAll and forceRedraw methods are all deprecated and defined to have no effect. When the suspendRedraw method is called, it must return 1.
+  ignores thisObject: the method is defined to have no effect
+
+  operation SVGSVGElement.forceRedraw(thisObject)
+    note "nothing"
 
 prose InterfaceSVGSVGElement: The deselectAll method is used to remove any selections from the document. When deselectAll() is called, all ranges from the document's selection are removed and the selection's direction is set to forwards. [DOM][EDITING] This method is deprecated, as it duplicates functionality from the Selection API.
 

@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,timing,markup").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,timing,markup,lists,sandwich").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -89,6 +89,16 @@ globalThis.focusable = (element) => { element.focus(); const has = document.acti
 // What each step gives once its events have come: a browser raises those of an animation some time behind what a script does.
 globalThis.later = async (steps, read) => { const said = []; for (const step of steps) { step(); await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 20))); said.push(read()); } return said.join(" | "); };
 globalThis.style = (element, name) => getComputedStyle(element).getPropertyValue(name);
+// Whether an element of HTML with a style, inside of one with another style, is a stacking context: what has `z-index: 1` in it goes above what stands behind it with `z-index: 0`, or it doesn't.
+globalThis.stacks = (around, tag, style) => {
+  const page = document.createElement("div");
+  page.style.cssText = "position: fixed; left: 0; top: 0; width: 100px; height: 100px; z-index: 5";
+  page.innerHTML = `<div style="${around}"><${tag} style="${style}"><b id="inside" style="position: absolute; left: 0; top: 0; width: 50px; height: 50px; z-index: 1"></b></${tag}></div><b id="behind" style="position: absolute; left: 0; top: 0; width: 50px; height: 50px; z-index: 0"></b>`;
+  document.body.append(page);
+  const found = document.elementFromPoint(25, 25).id;
+  page.remove();
+  return found === "behind";
+};
 (async () => {
   const lines = [];
   // What is written in Ahem needs it beside this page: it is `resources/fonts/ahem.ttf` of Skia.

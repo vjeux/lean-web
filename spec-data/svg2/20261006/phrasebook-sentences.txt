@@ -1343,20 +1343,12 @@ else if value is an Object with slot [[SVGNumberList]] or value is an Object wit
 # Whoever writes these texts calls these.
 [callers]
 UpdateHrefOfAnSVGAElement: html#update-href
-UpdateTheCurrentTranslationOfADocument: dom#concept-node-insert-ext
-WhenAnSVGElementIsNoLongerOutermost: dom#concept-node-insert-ext
 TheDeclarationOfAPresentationAttribute: css-cascade-5#preshint
 IsXLinkHrefAnimatable: svg-animations#TargetElement
-TheNameForEventListeners: svg-animations#TimingAttributes
-DoesAnEventResolveATime: svg-animations#TimingAttributes
-TheTargetOfAnAnimatedAttribute: svg-animations#AnimationAttributesAndProperties
-UpdateAnSVGStyleElement: dom#concept-node-children-changed-ext
-WhenALinkIsActivated: dom#eventtarget-activation-behavior
 TheProcessingModeFor: html#navigate
 TheLonghandsOfMarker: css-cascade-5#shorthand
 DispatchAPointerEvent: uievents#events-uievent-types
 TheSequentialFocusOrder: html#sequential-focus-navigation
-ContributesToAClippingPathOrMask: css-masking#ClipPathElement
 IsInTheAccessibilityTree: svg-aam-1-0#exclude_elements
 TheBackdropOfAnSVGDocument: compositing#pagebackdrop
 TheSizeThatAnSVGElementAsksFor: css-sizing-3#intrinsic-sizes
@@ -1376,8 +1368,6 @@ TheBoundariesWithinACluster: selection-api#user-interactions
 TheOrderOfASelection: selection-api#user-interactions
 TheTextForTheClipboard: clipboard-apis#copy-action
 TheTextFound: html#find-in-page
-TheSupportedPropertyIndicesOfAList: webidl#dfn-supported-property-indices
-SetTheValueOfAnIndexedProperty: webidl#dfn-set-the-value-of-an-existing-indexed-property
 TheDeclarationsOfTheStyleAttribute: css-style-attr#interpret
 TheStyleSheetsOfProcessingInstructions: cssom-1#the-stylesheet-interface
 TheConstrainedSize: css-sizing-3#min-size-properties

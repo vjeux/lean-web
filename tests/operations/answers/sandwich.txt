@@ -1,0 +1,1314 @@
+[discrete to]
+= 1 | 1 | 5 | 5
+[discrete to, frozen at the end]
+= 5 | 5
+[discrete to, keyTimes of one]
+= 1 | 1 | 5  (chromium, webkit)
+= 1 | 1 | 1  (firefox)
+[discrete to, keyTimes of two]
+= 1 | 1 | 5  (chromium, webkit)
+= 1 | 5 | 5  (firefox)
+[to, keyTimes of two]
+= 1 | 2 | 4
+[by, accumulated, over another]
+= 2 | 4.5 | 9.5 | 14.5 | 5.5
+[from by, accumulated]
+= 2 | 4 | 10 | 16 | 18
+[values, accumulated and added, frozen at an end]
+= 3 | 7 | 11 | 15 | 13
+[to, accumulate ignored]
+= 3 | 3 | 3
+[frozen at 2.5 repeats]
+= 4 | 4
+[frozen at 2 repeats]
+= 8 | 8
+[cut by an end at a multiple]
+= 8 | 8
+[cut by an end at 0]
+= 1 | 1  (chromium)
+= 3 | 3  (firefox)
+= 8 | 8  (webkit)
+[max cuts, min prolongs]
+= 6 | 8 | 4  (chromium, webkit)
+= 6 | 8 | 8  (firefox)
+[max cuts]
+= 2 | 4 | 4
+[splines: one value only]
+= 1  (chromium, webkit)
+= 5  (firefox)
+[splines: none given]
+= 1  (chromium, webkit)
+= 4  (firefox)
+[splines: outside 0 and 1]
+= 1
+[splines: a trailing semicolon]
+= 4
+[splines in the table]
+= 12.5 | 15 | 17.5  (chromium, webkit)
+= 11.0589 | 15 | 18.9411  (firefox)
+[splines in the table, 2]
+= 12.5 | 15 | 17.5  (chromium, webkit)
+= 18.1018 | 19.4134 | 19.8865  (firefox)
+[splines in the table, 3]
+= 12.5 | 15 | 17.5  (chromium, webkit)
+= 10.0769 | 10.6444 | 16.9087  (firefox)
+[paced of three]
+= 2 | 4 | 6
+[paced with equal values]
+= 3 | 3 | 3
+[linear with equal keyTimes]
+= 3.5 | 5 | 6.5
+[discrete keyTimes that end early]
+= 2 | 8 | 8
+[discrete keyTimes of a list, last is 1]
+= 2 | 2 | 8
+[repeat(1) of another]
+= 1 | 1 | 1 | 1
+[an interval that goes]
+= 1 5 | 1 5 | 2 5 | 4 5
+[whenNotActive, a second click with an end]
+= 1 InvalidStateError | 0 2 | 0 3 | 0.8889 3  (chromium, firefox)
+= 1 InvalidStateError | 1 2 | 1 3 | 1 2  (webkit)
+[never, a second click]
+= 1 InvalidStateError | 0 2 | 1 2 | 1 2  (chromium)
+= 1 InvalidStateError | 0 2 | 1 InvalidStateError | 1 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1 2 | 1 2 | 4 5  (webkit)
+[late begin, an absolute end that is over, frozen]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium)
+= 1 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 1.6 1 | 1.6 1  (webkit)
+[late begin, an absolute end that is over]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (webkit)
+[late begin of a syncbase, an absolute end that is over, frozen]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium)
+= 1 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 1.6 1 | 1.6 1  (webkit)
+[late begin, an absolute end still to come]
+= 1 InvalidStateError | 1*2 | 1*2 | 5.6 InvalidStateError  (chromium)
+= 1 InvalidStateError | 0 1 | 4.4 1 | 5.6 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 4.4 1 | 5.6 1  (webkit)
+[events: late begin, an absolute end that is over, frozen]
+= 1  | 1  | 1  | 1  | 1   (chromium)
+= 1  | 1  | 1.6 begin end | 1.6 begin end | 1.6 begin end  (firefox)
+= 1  | 1  | 1  | 1.6 end | 1.6 end*2  (webkit)
+[to motion over another motion]
+= 0,0 | 0,2 | 0,4 | 0,8
+[to motion alone]
+= 0,0 | 0,2 | 0,4 | 0,8
+[by motion over another motion]
+= 2.5,0 | 5,2 | 7.5,4 | 10,8
+[to transform over another transform]
+= 2.5,0 | 3.75,2 | 3.75,4 | 0,8  (chromium, firefox)
+= 0,0 | 0,2 | 0,4 | 0,8  (webkit)
+[motion accumulated, with rotate]
+= 4,0 | 8,4 | 12,8
+[keySplines .5 0 .5 1]
+= 2  (chromium, webkit)
+= 0.8471  (firefox)
+[keySplines .5,0,.5,1]
+= 2  (chromium, webkit)
+= 0.8471  (firefox)
+[keySplines .5 , 0 , .5 , 1]
+= 2  (chromium, webkit)
+= 0.8471  (firefox)
+[keySplines .5,,0 .5 1]
+= 1
+[keySplines .5 0 .5 1,]
+= 1
+[keySplines ,.5 0 .5 1]
+= 1
+[keySplines .5 0 .5+1]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[keySplines .5 0.5.9]
+= 1
+[keySplines 0.5-0 .5 1]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[keySplines 1e0 0 .5 1]
+= 2  (chromium, webkit)
+= 0.2094  (firefox)
+[keySplines 5e-1 0 .5 1]
+= 2  (chromium, webkit)
+= 0.8471  (firefox)
+[keySplines +.5 0 .5 1]
+= 2  (chromium, webkit)
+= 0.8471  (firefox)
+[keySplines 50% 0 .5 1]
+= 1
+[keySplines .5 0 .5]
+= 1
+[keyTimes 0;1]
+= 2
+[keyTimes 0;1;]
+= 2
+[keyTimes ;0;1]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[keyTimes 0 ; 1]
+= 2
+[keyTimes 0;;1]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[keyTimes 0;1e0]
+= 2
+[keyTimes +0;+1]
+= 2
+[keyTimes -0;1]
+= 2
+[keyTimes 0;1.0]
+= 2
+[keyTimes 0;100%]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[keyTimes 0,1]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[values "0;8"]
+= 2 | 6
+[values "0;8;"]
+= 2 | 6
+[values ";0;8"]
+= 1 | 1  (chromium, firefox)
+= 0 | 4  (webkit)
+[values "0;;8"]
+= 1 | 1  (chromium, firefox)
+= 1 | 4  (webkit)
+[values ""]
+= 1 | 1
+[values ";"]
+= 1 | 1
+[values " 0 ; 8 "]
+= 2 | 6
+[values "0;8;;"]
+= 1 | 1
+[values empty beside from and to]
+= 1 | 1
+[from alone]
+= 1 | 1
+[to and a wrong by]
+= 2 | 4  (chromium, webkit)
+= 1 | 1  (firefox)
+[by and a wrong from]
+= 1 | 1
+[from and a wrong to beside by]
+= 1 | 1
+[late click, an end of the list that is over]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (webkit)
+[late click, an end of the list that is over, frozen]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium)
+= 1 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 1.6 1 | 1.6 1  (webkit)
+[late click, an end just over]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (webkit)
+[late click, an end just over, frozen]
+= 1 InvalidStateError | 4 InvalidStateError | 4 InvalidStateError | 4 InvalidStateError  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 4 1 | 4 1  (webkit)
+[late click, an end still to come]
+= 1 InvalidStateError | 1*2 | 1 InvalidStateError | 1 InvalidStateError  (chromium)
+= 1 InvalidStateError | 0 1 | 1 InvalidStateError | 1 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (webkit)
+[late click, an end still to come, frozen]
+= 1 InvalidStateError | 1*2 | 4.2 InvalidStateError | 4.2 InvalidStateError  (chromium)
+= 1 InvalidStateError | 0 1 | 4.2 InvalidStateError | 4.2 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 4.2 1 | 4.2 1  (webkit)
+[late click, an end before the begin]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError
+[late click, an end before the begin, frozen]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError
+[late click, a second end that is to come]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (webkit)
+[late click, a second end that is to come, frozen]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium)
+= 1 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError | 1.6 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 1.6 1 | 1.6 1  (webkit)
+[late click, an end by a click]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium)
+= 1 InvalidStateError | 0 1 | 4.4 1 | 6.4 1  (firefox)
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (webkit)
+[late click, an end by a click, frozen]
+= 1 InvalidStateError | 4 InvalidStateError | 4 InvalidStateError | 4 InvalidStateError  (chromium)
+= 1 InvalidStateError | 0 1 | 4.4 1 | 6.4 1  (firefox)
+= 1 InvalidStateError | 1*2 | 4 1 | 4 1  (webkit)
+[late click, no duration, an end that is over]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (webkit)
+[late click, no duration, an end that is over, frozen]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium)
+= 1 InvalidStateError | 0 InvalidStateError | 0 InvalidStateError | 0 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 0 1 | 0 1  (webkit)
+[keySplines no separators]
+= 2  (chromium, webkit)
+= 1  (firefox)
+[an unsupported event symbol]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[a cycle of two]
+= 1 | 1 | 1
+[a cycle with a way in]
+= 0 | 4 | 1 | 4 | 1
+[frozen to over one that goes on]
+= 5.5 | 6 | 5 | 5
+[calcMode="discrete"]
+= 0 | 8
+[calcMode=" discrete"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[calcMode="discrete "]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[calcMode="\tdiscrete\n"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[calcMode="Discrete"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[additive="sum"]
+= 3 | 7
+[accumulate="sum"]
+= 2 | 10
+[additive=" sum"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[accumulate=" sum"]
+= 2 | 2  (chromium, webkit)
+= 1 | 1  (firefox)
+[additive="sum "]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[accumulate="sum "]
+= 2 | 2  (chromium, webkit)
+= 1 | 1  (firefox)
+[additive="Sum"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[accumulate="Sum"]
+= 2 | 2  (chromium, webkit)
+= 1 | 1  (firefox)
+[fill="freeze"]
+= 2 | 8
+[fill=" freeze"]
+= 2 | 1
+[fill="freeze "]
+= 2 | 1
+[fill="Freeze"]
+= 2 | 1
+[restart="never"]
+= 2 | 6 | 1  (chromium, firefox)
+= 2 | 2 | 6  (webkit)
+[restart=" never"]
+= 2 | 2 | 6
+[restart="never "]
+= 2 | 2 | 6
+[restart="Never"]
+= 2 | 2 | 6
+[repeatCount="2"]
+= 2 | 2 | 1
+[repeatCount=" 2"]
+= 2 | 2 | 1
+[repeatCount="2 "]
+= 2 | 1 | 1  (chromium, webkit)
+= 2 | 2 | 1  (firefox)
+[repeatCount="+2"]
+= 2 | 2 | 1
+[repeatCount="2e0"]
+= 2 | 2 | 1
+[repeatCount="2."]
+= 2 | 2 | 1  (chromium, webkit)
+= 2 | 1 | 1  (firefox)
+[repeatCount="02"]
+= 2 | 2 | 1
+[repeatCount="-2"]
+= 2 | 1 | 1
+[repeatCount="0"]
+= 2 | 1 | 1
+[repeatCount="2 2"]
+= 2 | 1 | 1
+[dur=" 4s"]
+= 2 | 1
+[dur="4s "]
+= 2 | 1
+[dur="4S"]
+= 0 | 0
+[dur="+4s"]
+= 2 | 1  (chromium, webkit)
+= 0 | 0  (firefox)
+[dur=" indefinite"]
+= 0 | 0
+[dur="media"]
+= 0 | 0
+[attributeName=" x"]
+= 1 | 1
+[attributeName="x "]
+= 1 | 1
+[attributeName="X"]
+= 1 | 1
+[endElementAt(-1)]
+= 0*2 | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 0*2 | 2 0 | 1 0 | 1 0  (webkit)
+[endElementAt(-1), frozen]
+= 0*2 | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 0*2 | 2 0 | 1 0 | 1 0  (webkit)
+[beginElementAt(-1)]
+= 1 InvalidStateError | 1*2 | 1*2 | 1*2  (chromium)
+= 1 InvalidStateError | 1*2 | 1.5 1 | 3 1  (firefox, webkit)
+[endElementAt(-3)]
+= 0*2 | 2 0 | 2.5 0 | 4 0  (chromium, firefox)
+= 0*2 | 2 0 | 1 InvalidStateError | 1 InvalidStateError  (webkit)
+[endElementAt(-3), frozen]
+= 0*2 | 2 0 | 2.5 0 | 4 0  (chromium, firefox)
+= 0*2 | 2 0 | 1 InvalidStateError | 1 InvalidStateError  (webkit)
+[beginElementAt(-3)]
+= 1 InvalidStateError | 1 -1 | 1 -1 | 1 -1  (chromium)
+= 1 InvalidStateError | 2 0 | 2.5 0 | 4 0  (firefox)
+= 1 InvalidStateError | 1 -1 | 3.5 -1 | 5 -1  (webkit)
+[endElementAt(0)]
+= 0*2 | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (chromium, firefox)
+= 0*2 | 2 0 | 1 0 | 1 0  (webkit)
+[endElementAt(0), frozen]
+= 0*2 | 2 InvalidStateError | 2 InvalidStateError | 2 InvalidStateError  (chromium, firefox)
+= 0*2 | 2 0 | 2 0 | 2 0  (webkit)
+[beginElementAt(0)]
+= 1 InvalidStateError | 0 2 | 0.5 2 | 2*2  (chromium, firefox)
+= 1 InvalidStateError | 1 2 | 0.5 2 | 2*2  (webkit)
+[endElementAt(1)]
+= 0*2 | 2 0 | 2.5 0 | 1 InvalidStateError  (chromium, firefox)
+= 0*2 | 2 0 | 2.5 0 | 1 0  (webkit)
+[endElementAt(1), frozen]
+= 0*2 | 2 0 | 2.5 0 | 3 InvalidStateError  (chromium, firefox)
+= 0*2 | 2 0 | 2.5 0 | 3 0  (webkit)
+[beginElementAt(1)]
+= 1 InvalidStateError | 1 3 | 1 3 | 1 3
+[begin="nobody.begin;1s"]
+= 1 | 2 | 1
+[begin="1s;nobody.begin"]
+= 1 | 2 | 1
+[begin="x y;1s"]
+= 1 | 2 | 1
+[begin="1s;x y"]
+= 1 | 2 | 1
+[begin="nobody.begin"]
+= 1 | 1 | 1
+[begin="x y"]
+= 1 | 1 | 1
+[begin="indefinite;1s"]
+= 1 | 2 | 1
+[begin="1s;indefinite"]
+= 1 | 2 | 1
+[end="nobody.begin;3s"]
+= 0 | 4 | 1 | 1
+[end="x y;3s"]
+= 0 | 4 | 1 | 1
+[end="nobody.begin"]
+= 0 | 4 | 7 | 1
+[end="x y"]
+= 0 | 4 | 7 | 1
+[end="indefinite;3s"]
+= 0 | 4 | 1 | 1
+[property: nothing else]
+= 2px | 3px | 1px
+[property: a presentation attribute]
+= 2px | 3px | 9px
+[property: style attribute]
+= 2px | 3px | 9px
+[property: style attribute, important]
+= 9px | 9px | 9px
+[property: a rule]
+= 2px | 3px | 9px
+[property: a rule, important]
+= 9px | 9px | 9px
+[property: a rule, important, by]
+= 9px | 9px | 9px
+[begin="foo", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="onclick", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="click", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="Click", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="beginEvent", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="DOMActivate", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="a-b", and an event of that name]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError
+[begin="x y", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium)
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError  (firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="focusin", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[begin="my:event", and an event of that name]
+= 1 InvalidStateError | 0 1 | 2 1 | 4 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1 | 4 1  (webkit)
+[what is beside: to="5" by="2"]
+= 2 | 4
+[what is beside: to="5" by=""]
+= 2 | 4  (chromium, webkit)
+= 1 | 1  (firefox)
+[what is beside: from="0" to="8" by="x"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[what is beside: values="0;8" from="x"]
+= 2 | 6
+[what is beside: values="0;8" to="x"]
+= 2 | 6
+[what is beside: values="0;8" by="x"]
+= 2 | 6
+[what is beside: values="0;8" from="x" to="x"]
+= 2 | 6
+[what is beside: by="4" to=""]
+= 1 | 1  (chromium, firefox)
+= 2 | 4  (webkit)
+[repeatCount "2 "]
+= 2 | 1 | 1  (chromium, webkit)
+= 2 | 2 | 1  (firefox)
+[repeatCount " 2"]
+= 2 | 2 | 1
+[repeatCount "2\n"]
+= 2 | 1 | 1  (chromium, webkit)
+= 2 | 2 | 1  (firefox)
+[repeatCount "indefinite "]
+= 2 | 1 | 1  (chromium, webkit)
+= 2 | 2 | 2  (firefox)
+[repeatCount " indefinite"]
+= 2 | 1 | 1  (chromium, webkit)
+= 2 | 2 | 2  (firefox)
+[repeatDur "6s "]
+= 2 | 2 | 1
+[repeatDur " 6s"]
+= 2 | 2 | 1
+[repeatDur "+6s"]
+= 2 | 2 | 1  (chromium, webkit)
+= 2 | 1 | 1  (firefox)
+[repeatDur "indefinite "]
+= 2 | 2 | 2
+[max "2s "]
+= 2 | 1
+[min "2s "]
+= 2 | 1
+[max " 2s"]
+= 2 | 1
+[min " 2s"]
+= 2 | 1
+[max "+2s"]
+= 2 | 1  (chromium, webkit)
+= 2 | 6  (firefox)
+[min "+2s"]
+= 2 | 1  (chromium, webkit)
+= 1 | 1  (firefox)
+[max "media"]
+= 2 | 6
+[min "media"]
+= 1 | 1
+[max "0s"]
+= 2 | 6
+[min "0s"]
+= 1 | 1
+[a string, values=" a ; b "]
+= "a" | "a" | "b"
+[a string, from=" a " to=" b "]
+= " a " | " a " | " b "
+[a string, from="a" to="b"]
+= "a" | "a" | "b"
+[a string, to=" b "]
+= "SourceAlpha" | "SourceAlpha" | " b "  (chromium, firefox)
+= "" | "" | " b "  (webkit)
+[a string, set with white space]
+= " b "
+[a number, from=" 0 " to=" 8 "]
+= 2 | 6
+[a number, by=" 4 "]
+= 2 | 4
+[style="width: 9px"]
+= 2 | 6 | 9
+[style="width: 9px", by]
+= 4 | 8 | 9
+[style="width: 9px !important"]
+= 9 | 9 | 9
+[style="width: 9px !important", by]
+= 9 | 9 | 9
+[no duration: begin="0s" repeatDur="0"]
+= 3 | 5.5 | 8 | 8  (chromium, webkit)
+= 3 | 3 | 3 | 3  (firefox)
+[no duration: begin="0s" end="0s"]
+= 1 | 1 | 1 | 1  (chromium)
+= 3 | 3 | 3 | 3  (firefox)
+= 8 | 8 | 8 | 8  (webkit)
+[no duration: begin="0s" dur="0"]
+= 3 | 3 | 3 | 3
+[no duration: begin="1s" repeatDur="0"]
+= 1 | 3 | 5.5 | 8  (chromium, webkit)
+= 1 | 3 | 3 | 3  (firefox)
+[no duration: begin="1s" end="1s"]
+= 1 | 1 | 1 | 1  (chromium)
+= 1 | 3 | 3 | 3  (firefox)
+= 1 | 8 | 8 | 8  (webkit)
+[no duration: begin="1s" dur="0"]
+= 1 | 3 | 3 | 3
+[set, repeated]
+= 5 | 5 | 1
+[set, frozen]
+= 5 | 5 | 5
+[set, additive and accumulate]
+= 5 | 5
+[the table under to]
+= 0 | 0.1 | 0.4 | 0.9 | 1.6 | 2.5 | 3.6 | 4.9 | 6.4 | 8.1 | 10
+[attributeType=XML]
+= 2
+[attributeType=CSS]
+= 2
+[attributeType=auto]
+= 2
+[attributeType=x]
+= 2
+[colors, the layers from before the page: a sum out of range, and to above it]
+= rgb(100, 0, 0)
+[colors, the layers from before the page: a sum out of range]
+= rgb(200, 0, 0)
+[animateColor of a color]
+= rgb(200, 0, 0)
+[both, by="8"]
+= 4 | 8 | 9
+[both, to="8"]
+= 3.5 | 6.5 | 9
+[both, from="0" to="8" additive="sum"]
+= 4 | 8 | 9
+[both, from="0" to="8"]
+= 2 | 6 | 9
+[style alone, by="8"]
+= 2 | 6 | 9
+[style alone, to="8"]
+= 2 | 6 | 9
+[style alone, from="0" to="8" additive="sum"]
+= 2 | 6 | 9
+[style alone, from="0" to="8"]
+= 2 | 6 | 9
+[attribute alone, by="8"]
+= 4 | 8 | 2
+[attribute alone, to="8"]
+= 3.5 | 6.5 | 2
+[attribute alone, from="0" to="8" additive="sum"]
+= 4 | 8 | 2
+[attribute alone, from="0" to="8"]
+= 2 | 6 | 2
+[neither, by="8"]
+= 2 | 6 | 0
+[neither, to="8"]
+= 2 | 6 | 0
+[neither, from="0" to="8" additive="sum"]
+= 2 | 6 | 0
+[neither, from="0" to="8"]
+= 2 | 6 | 0
+[stroke-width, both, by="8"]
+= 11px | 15px | 9px
+[stroke-width, both, to="8"]
+= 8.75px | 8.25px | 9px
+[stroke-width, style alone, by="8"]
+= 11px | 15px | 9px
+[stroke-width, style alone, to="8"]
+= 8.75px | 8.25px | 9px
+[attributeName=xlink:href]
+= "#q"  (chromium, webkit)
+= "#p"  (firefox)
+[attributeName=href]
+= "#q"
+[attributeName=foo:href]
+= "#p"
+[attributeName=xml:lang]
+= "#p"
+[motion path="M0,0 L8,0"]
+= 2,0 | 6,0
+[motion path="M0,0 L8,0 x"]
+= 2,0 | 6,0
+[motion path="M0,0 L8,0 L"]
+= 2,0 | 6,0
+[motion path="L8,0"]
+= 0,0 | 0,0
+[motion path=""]
+= 0,0 | 0,0
+[motion path="x"]
+= 0,0 | 0,0
+[motion path="M0,0 L8,0 L8,x"]
+= 2,0 | 6,0
+[motion path with an error beside from and to]
+= 0,2 | 0,6  (chromium, webkit)
+= 0,0 | 0,0  (firefox)
+[splines of values, no keyTimes]
+= 15 | 20 | 25
+[splines of from and to, keyTimes]
+= 11.0589 | 15 | 18.9411
+[splines of from and by, no keyTimes]
+= 12.5 | 15 | 17.5  (chromium, webkit)
+= 11.0589 | 15 | 18.9411  (firefox)
+[use xlink:href="#p", attributeName=xlink:href]
+= #q
+[use xlink:href="#p", attributeName=href]
+= #q
+[use xlink:href="#p", attributeName=q:href]
+= #q
+[use href="#p", attributeName=xlink:href]
+= #q  (chromium, webkit)
+= #p  (firefox)
+[use href="#p", attributeName=href]
+= #q
+[use href="#p", attributeName=q:href]
+= #q  (chromium, webkit)
+= #p  (firefox)
+[use href="#p" xlink:href="#p", attributeName=xlink:href]
+= #q  (chromium, webkit)
+= #p  (firefox)
+[use href="#p" xlink:href="#p", attributeName=href]
+= #q
+[use href="#p" xlink:href="#p", attributeName=q:href]
+= #q  (chromium, webkit)
+= #p  (firefox)
+[use without, attributeName=xlink:href]
+= #q
+[use without, attributeName=href]
+= #q
+[use without, attributeName=q:href]
+= #q
+[animateColor]
+= 1
+[no width, to="8"]
+= 2 | 6 | 0
+[no width, by="8"]
+= 2 | 6 | 0
+[no width, from="0" to="8" additive="sum"]
+= 2 | 6 | 0
+[no width, from="2" to="8"]
+= 3.5 | 6.5 | 0
+[no x, to="8"]
+= 2 | 6 | 0
+[no x, by="8"]
+= 2 | 6 | 0
+[a click list with a wrong one]
+= 1 InvalidStateError | 0 1 | 2 1  (chromium, firefox)
+= 1 InvalidStateError | 1*2 | 2 1  (webkit)
+[keyTimes="0;1" from="0" to="8"]
+= 2 | 6
+[keyTimes="0;1" values="0;8"]
+= 2 | 6
+[keyTimes="0;.5" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="0;.5" values="0;8"]
+= 1 | 1
+[keyTimes=".5;1" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes=".5;1" values="0;8"]
+= 1 | 1
+[keyTimes="0;0" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="0;0" values="0;8"]
+= 1 | 1
+[keyTimes="0;.5;1" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="0;.5;1" values="0;8"]
+= 1 | 1
+[keyTimes="x" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="x" values="0;8"]
+= 1 | 1
+[keyTimes="0;x" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="0;x" values="0;8"]
+= 1 | 1
+[keyTimes="" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="" values="0;8"]
+= 1 | 1
+[keyTimes="0" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="0" values="0;8"]
+= 1 | 1
+[keyTimes="1;0" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="1;0" values="0;8"]
+= 1 | 1
+[keyTimes="-1;1" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="-1;1" values="0;8"]
+= 1 | 1
+[keyTimes="0;2" from="0" to="8"]
+= 2 | 6  (chromium, webkit)
+= 1 | 1  (firefox)
+[keyTimes="0;2" values="0;8"]
+= 1 | 1
+[discrete keyTimes="0;.25" from="0" to="8"]
+= 0 | 8  (chromium, webkit)
+= 8 | 8  (firefox)
+[discrete keyTimes="0;.25" values="0;8"]
+= 8 | 8
+[discrete keyTimes="0;.25" from="0" by="8"]
+= 0 | 8  (chromium, webkit)
+= 8 | 8  (firefox)
+[discrete keyTimes="0;1" from="0" to="8"]
+= 0 | 0
+[discrete keyTimes="0;1" values="0;8"]
+= 0 | 0
+[discrete keyTimes="0;1" from="0" by="8"]
+= 0 | 8  (chromium, webkit)
+= 0 | 0  (firefox)
+[discrete keyTimes="0;.5;1" from="0" to="8"]
+= 0 | 8  (chromium, webkit)
+= 1 | 1  (firefox)
+[discrete keyTimes="0;.5;1" values="0;8"]
+= 1 | 1
+[discrete keyTimes="0;.5;1" from="0" by="8"]
+= 0 | 8  (chromium, webkit)
+= 1 | 1  (firefox)
+[discrete keyTimes="x" from="0" to="8"]
+= 0 | 8  (chromium, webkit)
+= 1 | 1  (firefox)
+[discrete keyTimes="x" values="0;8"]
+= 1 | 1
+[discrete keyTimes="x" from="0" by="8"]
+= 0 | 8  (chromium, webkit)
+= 1 | 1  (firefox)
+[colors: a sum out of range]
+= rgb(255, 0, 0)
+[colors: a sum out of range, and to above it]
+= rgb(200, 0, 0)  (chromium, firefox)
+= rgb(128, 0, 0)  (webkit)
+[colors: a sum out of range, and a negative one above it]
+= rgb(255, 0, 0)
+[rect without height, to="8"]
+= 2 | 6
+[rect without height, by="8"]
+= 2 | 6
+[circle without r, to="8"]
+= 4 | 12
+[circle without r, by="8"]
+= 4 | 12
+[ellipse without rx, to="8"]
+= 4 | 12
+[ellipse without rx, by="8"]
+= 4 | 12
+[ellipse without ry, to="8"]
+= 4 | 12
+[ellipse without ry, by="8"]
+= 4 | 12
+[svg without width, to="8"]
+= 0 | 0
+[svg without width, by="8"]
+= 0 | 0
+[image without width, to="8"]
+= 2 | 6
+[image without width, by="8"]
+= 2 | 6
+[width by a rule of a style sheet, from="0" to="8"]
+= 2 | 6 | 9
+[width by a rule of a style sheet, by="8"]
+= 4 | 8 | 9
+[begin="b. click"]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError
+[begin="b .click"]
+= 1 InvalidStateError | 1 InvalidStateError | 1 InvalidStateError
+[the namespaces of markup]
+= http://www.w3.org/1999/xlink ; http://www.w3.org/1999/xlink ; xmlns|null|xmlns|http://www.w3.org/2000/xmlns/ xmlns:xlink|xmlns|xlink|http://www.w3.org/2000/xmlns/ xmlns:q|xmlns|q|http://www.w3.org/2000/xmlns/ width|null|width|null height|null|height|null
+[made by a script, attributeName=xlink:href]
+= #q
+[made by a script, attributeName=href]
+= #q
+[made by a script, attributeName=q:href]
+= #p
+[white space: linearGradient gradientUnits from=" objectBoundingBox " to=" userSpaceOnUse "]
+= 2 | 2  (chromium, firefox)
+= 0 | 0  (webkit)
+[white space: linearGradient gradientUnits to=" userSpaceOnUse "]
+= 2 | 2  (chromium, firefox)
+= 0 | 0  (webkit)
+[white space: linearGradient gradientUnits values=" objectBoundingBox ; userSpaceOnUse "]
+= 2 | 1
+[white space: linearGradient spreadMethod from=" pad " to=" repeat "]
+= 1 | 1  (chromium, firefox)
+= 0 | 0  (webkit)
+[white space: linearGradient spreadMethod to=" repeat "]
+= 1 | 1  (chromium, firefox)
+= 0 | 0  (webkit)
+[white space: linearGradient spreadMethod values=" pad ; repeat "]
+= 1 | 3
+[white space: text lengthAdjust from=" spacing " to=" spacingAndGlyphs "]
+= 1 | 1  (chromium, firefox)
+= 0 | 0  (webkit)
+[white space: text lengthAdjust to=" spacingAndGlyphs "]
+= 1 | 1  (chromium, firefox)
+= 0 | 0  (webkit)
+[white space: text lengthAdjust values=" spacing ; spacingAndGlyphs "]
+= 1 | 2
+[white space: marker orient from=" 0 " to=" 90 "]
+= 22.5 | 67.5
+[white space: marker orient to=" 90 "]
+= 22.5 | 67.5
+[white space: marker orient values=" 0 ; 90 "]
+= 22.5 | 67.5  (chromium, firefox)
+= 0 | 0  (webkit)
+[white space: text rotate from=" 1 " to=" 3 "]
+= [1.5] | [2.5]
+[white space: text rotate to=" 3 "]
+= [0.75] | [2.25]  (chromium, webkit)
+= [] | [3]  (firefox)
+[white space: text rotate values=" 1 ; 3 "]
+= [1.5] | [2.5]
+[white space: polygon points from=" 1,1 " to=" 3,3 "]
+= [1.5 1.5] | [2.5 2.5]
+[white space: polygon points to=" 3,3 "]
+= [0.75 0.75] | [2.25 2.25]  (chromium, webkit)
+= [] | [3 3]  (firefox)
+[white space: polygon points values=" 1,1 ; 3,3 "]
+= [1.5 1.5] | [2.5 2.5]
+[white space: text x from=" 1 " to=" 3 "]
+= [] | []  (chromium)
+= [1.5] | [2.5]  (firefox, webkit)
+[white space: text x to=" 3 "]
+= [] | []  (chromium)
+= [] | [3]  (firefox)
+= [0.75] | [2.25]  (webkit)
+[white space: text x values=" 1 ; 3 "]
+= [1.5] | [2.5]
+[white space: rect x from=" 1 " to=" 3 "]
+= 1.5 | 2.5
+[white space: rect x to=" 3 "]
+= 0.75 | 2.25
+[white space: rect x values=" 1 ; 3 "]
+= 1.5 | 2.5
+[white space: rect class from=" a " to=" b "]
+= " a " | " b "
+[white space: rect class to=" b "]
+= "" | " b "
+[white space: rect class values=" a ; b "]
+= "a" | "b"
+[white space: a target from=" a " to=" b "]
+= " a " | " b "
+[white space: a target to=" b "]
+= "" | " b "
+[white space: a target values=" a ; b "]
+= "a" | "b"
+[white space: use href from=" #a " to=" #b "]
+= " #a " | " #b "
+[white space: use href to=" #b "]
+= "" | " #b "
+[white space: use href values=" #a ; #b "]
+= "#a" | "#b"
+[white space: feOffset result from=" a " to=" b "]
+= " a " | " b "
+[white space: feOffset result to=" b "]
+= "" | " b "
+[white space: feOffset result values=" a ; b "]
+= "a" | "b"
+[white space: fill from=" red " to=" lime "]
+= rgb(191, 64, 0) | rgb(64, 191, 0)
+[white space: fill to=" lime "]
+= rgb(0, 64, 0) | rgb(0, 191, 0)
+[white space: visibility from=" visible " to=" hidden "]
+= visible | hidden
+[white space: visibility to=" hidden "]
+= visible | hidden
+[white space: fill-opacity from=" .25 " to=" .75 "]
+= 0.375 | 0.625
+[white space: fill-opacity to=" .75 "]
+= 0.9375 | 0.8125
+[white space: type="translate" from=" 1 " to=" 3 "]
+= 1.5 | 2.5
+[white space: type="translate" to=" 3 "]
+= 0.75 | 2.25
+[white space: a motion from=" 1,1 " to=" 3,3 "]
+= 1.5 | 2.5
+[white space: a motion to=" 3,3 "]
+= 0.75 | 2.25
+[white space: a motion by=" 4,4 "]
+= 1 | 3
+[rect with x="2" style="x: 9px", by="4"]
+= 3,0,3,3 | 5,0,3,3 | 9,0,3,3
+[rect with x="2" style="x: 9px", to="4"]
+= 2.5,0,3,3 | 3.5,0,3,3 | 9,0,3,3
+[rect with style="x: 9px", by="4"]
+= 1,0,3,3 | 3,0,3,3 | 9,0,3,3
+[rect with style="x: 9px", to="4"]
+= 1,0,3,3 | 3,0,3,3 | 9,0,3,3
+[rect with y="2" style="y: 9px", by="4"]
+= 0,3,3,3 | 0,5,3,3 | 0,9,3,3
+[rect with y="2" style="y: 9px", to="4"]
+= 0,2.5,3,3 | 0,3.5,3,3 | 0,9,3,3
+[rect with style="y: 9px", by="4"]
+= 0,1,3,3 | 0,3,3,3 | 0,9,3,3
+[rect with style="y: 9px", to="4"]
+= 0,1,3,3 | 0,3,3,3 | 0,9,3,3
+[rect with width="2" style="width: 9px", by="4"]
+= 0,0,3,3 | 0,0,5,3 | 0,0,9,3
+[rect with width="2" style="width: 9px", to="4"]
+= 0,0,2.5,3 | 0,0,3.5,3 | 0,0,9,3
+[rect with style="width: 9px", by="4"]
+= 0,0,1,3 | 0,0,3,3 | 0,0,9,3
+[rect with style="width: 9px", to="4"]
+= 0,0,1,3 | 0,0,3,3 | 0,0,9,3
+[rect with height="2" style="height: 9px", by="4"]
+= 0,0,3,3 | 0,0,3,5 | 0,0,3,9
+[rect with height="2" style="height: 9px", to="4"]
+= 0,0,3,2.5 | 0,0,3,3.5 | 0,0,3,9
+[rect with style="height: 9px", by="4"]
+= 0,0,3,1 | 0,0,3,3 | 0,0,3,9
+[rect with style="height: 9px", to="4"]
+= 0,0,3,1 | 0,0,3,3 | 0,0,3,9
+[circle with cx="2" style="cx: 9px", by="4"]
+= 0,-3,6,6 | 2,-3,6,6 | 6,-3,6,6
+[circle with cx="2" style="cx: 9px", to="4"]
+= -0.5,-3,6,6 | 0.5,-3,6,6 | 6,-3,6,6
+[circle with style="cx: 9px", by="4"]
+= -2,-3,6,6 | 0,-3,6,6 | 6,-3,6,6
+[circle with style="cx: 9px", to="4"]
+= -2,-3,6,6 | 0,-3,6,6 | 6,-3,6,6
+[circle with cy="2" style="cy: 9px", by="4"]
+= -3,0,6,6 | -3,2,6,6 | -3,6,6,6
+[circle with cy="2" style="cy: 9px", to="4"]
+= -3,-0.5,6,6 | -3,0.5,6,6 | -3,6,6,6
+[circle with style="cy: 9px", by="4"]
+= -3,-2,6,6 | -3,0,6,6 | -3,6,6,6
+[circle with style="cy: 9px", to="4"]
+= -3,-2,6,6 | -3,0,6,6 | -3,6,6,6
+[circle with r="2" style="r: 9px", by="4"]
+= -3,-3,6,6 | -5,-5,10,10 | -9,-9,18,18
+[circle with r="2" style="r: 9px", to="4"]
+= -2.5,-2.5,5,5 | -3.5,-3.5,7,7 | -9,-9,18,18
+[circle with style="r: 9px", by="4"]
+= -1,-1,2,2 | -3,-3,6,6 | -9,-9,18,18
+[circle with style="r: 9px", to="4"]
+= -1,-1,2,2 | -3,-3,6,6 | -9,-9,18,18
+[ellipse with rx="2" style="rx: 9px", by="4"]
+= -3,-3,6,6 | -5,-3,10,6 | -9,-3,18,6
+[ellipse with rx="2" style="rx: 9px", to="4"]
+= -2.5,-3,5,6 | -3.5,-3,7,6 | -9,-3,18,6
+[ellipse with style="rx: 9px", by="4"]
+= -1,-3,2,6 | -3,-3,6,6 | -9,-3,18,6
+[ellipse with style="rx: 9px", to="4"]
+= -1,-3,2,6 | -3,-3,6,6 | -9,-3,18,6
+[ellipse with ry="2" style="ry: 9px", by="4"]
+= -3,-3,6,6 | -3,-5,6,10 | -3,-9,6,18
+[ellipse with ry="2" style="ry: 9px", to="4"]
+= -3,-2.5,6,5 | -3,-3.5,6,7 | -3,-9,6,18
+[ellipse with style="ry: 9px", by="4"]
+= -3,-1,6,2 | -3,-3,6,6 | -3,-9,6,18
+[ellipse with style="ry: 9px", to="4"]
+= -3,-1,6,2 | -3,-3,6,6 | -3,-9,6,18
+[ellipse with cx="2" style="cx: 9px", by="4"]
+= 0,-3,6,6 | 2,-3,6,6 | 6,-3,6,6
+[ellipse with cx="2" style="cx: 9px", to="4"]
+= -0.5,-3,6,6 | 0.5,-3,6,6 | 6,-3,6,6
+[ellipse with style="cx: 9px", by="4"]
+= -2,-3,6,6 | 0,-3,6,6 | 6,-3,6,6
+[ellipse with style="cx: 9px", to="4"]
+= -2,-3,6,6 | 0,-3,6,6 | 6,-3,6,6
+[image with width="2" style="width: 9px", by="4"]
+= 0,0,3,3 | 0,0,5,3 | 0,0,9,3
+[image with width="2" style="width: 9px", to="4"]
+= 0,0,2.5,3 | 0,0,3.5,3 | 0,0,9,3
+[image with style="width: 9px", by="4"]
+= 0,0,1,3 | 0,0,3,3 | 0,0,9,3
+[image with style="width: 9px", to="4"]
+= 0,0,1,3 | 0,0,3,3 | 0,0,9,3
+[a rect with x="1em", by="4"]
+= 18,0,1,1 | 16,0,1,1
+[a rect with x="1em" style="x: 9px", by="4"]
+= 18,0,1,1 | 9,0,1,1
+[a rect with x="q", by="4"]
+= 2,0,1,1 | 0,0,1,1
+[a rect with x="q" style="x: 9px", by="4"]
+= 2,0,1,1 | 9,0,1,1
+[a rect with x="", by="4"]
+= 2,0,1,1 | 0,0,1,1
+[a rect with x="" style="x: 9px", by="4"]
+= 2,0,1,1 | 9,0,1,1
+[a rect with width="-3", by="4"]
+= 0 | 0  (chromium)
+= 2 | 0  (firefox, webkit)
+[a rect with width="q", by="4"]
+= 2 | 0
+[a rect with width="auto", by="4"]
+= 2 | 0
+[a rect with fill="red" style="fill: blue", by="#020000"]
+= rgb(1, 0, 255) | rgb(0, 0, 255)
+[a rect with style="fill: blue", by="#020000"]
+= rgb(1, 0, 255) | rgb(0, 0, 255)
+[a list: text without rotate, to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: text without rotate, by="3"]
+= 0.75 | 2.25
+[a list: text without rotate, to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: text without rotate, by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text rotate="", to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: text rotate="", by="3"]
+= 0.75 | 2.25
+[a list: text rotate="", to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: text rotate="", by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text rotate="5", to="3"]
+= 4.5 | 3.5
+[a list: text rotate="5", by="3"]
+= 5.75 | 7.25
+[a list: text rotate="5", to="3 6"]
+= 5 | 3,6  (chromium, firefox)
+= 4.5,1.5 | 3.5,4.5  (webkit)
+[a list: text rotate="5", by="3 6"]
+= 5.75,1.5 | 7.25,4.5  (chromium, webkit)
+= 0.75,1.5 | 2.25,4.5  (firefox)
+[a list: text without x, to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: text without x, by="3"]
+= 0.75 | 2.25
+[a list: text without x, to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: text without x, by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text x="", to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: text x="", by="3"]
+= 0.75 | 2.25
+[a list: text x="", to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: text x="", by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text x="5", to="3"]
+= 4.5 | 3.5
+[a list: text x="5", by="3"]
+= 5.75 | 7.25
+[a list: text x="5", to="3 6"]
+= 5 | 3,6  (chromium, firefox)
+= 4.5,1.5 | 3.5,4.5  (webkit)
+[a list: text x="5", by="3 6"]
+= 5.75,1.5 | 7.25,4.5  (chromium, webkit)
+= 0.75,1.5 | 2.25,4.5  (firefox)
+[a list: text without dx, to="3"]
+= 0.75 | 2.25
+[a list: text without dx, by="3"]
+= 0.75 | 2.25
+[a list: text without dx, to="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text without dx, by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text dx="", to="3"]
+= 0.75 | 2.25
+[a list: text dx="", by="3"]
+= 0.75 | 2.25
+[a list: text dx="", to="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text dx="", by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: text dx="5", to="3"]
+= 4.5 | 3.5
+[a list: text dx="5", by="3"]
+= 5.75 | 7.25
+[a list: text dx="5", to="3 6"]
+= 5 | 3,6  (chromium)
+= 4.5,1.5 | 3.5,4.5  (firefox, webkit)
+[a list: text dx="5", by="3 6"]
+= 5.75,1.5 | 7.25,4.5
+[a list: text without dy, to="3"]
+= 0.75 | 2.25
+[a list: text without dy, by="3"]
+= 0.75 | 2.25
+[a list: text dy="", to="3"]
+= 0.75 | 2.25
+[a list: text dy="", by="3"]
+= 0.75 | 2.25
+[a list: text dy="5", to="3"]
+= 4.5 | 3.5
+[a list: text dy="5", by="3"]
+= 5.75 | 7.25
+[a list: polygon without points, to="3,3"]
+= 0.75*2 | 2.25*2  (chromium, webkit)
+=  | 3*2  (firefox)
+[a list: polygon without points, by="3,3"]
+= 0.75*2 | 2.25*2
+[a list: polygon without points, to="3,3 6,6"]
+= 0.75 0.75,1.5 1.5 | 2.25 2.25,4.5 4.5  (chromium, webkit)
+=  | 3 3,6 6  (firefox)
+[a list: polygon without points, by="3,3 6,6"]
+= 0.75 0.75,1.5 1.5 | 2.25 2.25,4.5 4.5
+[a list: polygon points="", to="3,3"]
+= 0.75*2 | 2.25*2  (chromium, webkit)
+=  | 3*2  (firefox)
+[a list: polygon points="", by="3,3"]
+= 0.75*2 | 2.25*2
+[a list: polygon points="", to="3,3 6,6"]
+= 0.75 0.75,1.5 1.5 | 2.25 2.25,4.5 4.5  (chromium, webkit)
+=  | 3 3,6 6  (firefox)
+[a list: polygon points="", by="3,3 6,6"]
+= 0.75 0.75,1.5 1.5 | 2.25 2.25,4.5 4.5
+[a list: polygon points="5,5", to="3,3"]
+= 4.5*2 | 3.5*2
+[a list: polygon points="5,5", by="3,3"]
+= 5.75*2 | 7.25*2
+[a list: polygon points="5,5", to="3,3 6,6"]
+= 5*2 | 3 3,6 6  (chromium, firefox)
+= 4.5 4.5,1.5 1.5 | 3.5 3.5,4.5 4.5  (webkit)
+[a list: polygon points="5,5", by="3,3 6,6"]
+= 5.75 5.75,1.5 1.5 | 7.25 7.25,4.5 4.5  (chromium, webkit)
+= 0.75 0.75,1.5 1.5 | 2.25 2.25,4.5 4.5  (firefox)
+[a list: feFuncR without tableValues, to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: feFuncR without tableValues, by="3"]
+= 0.75 | 2.25
+[a list: feFuncR without tableValues, to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: feFuncR without tableValues, by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: feFuncR tableValues="", to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: feFuncR tableValues="", by="3"]
+= 0.75 | 2.25
+[a list: feFuncR tableValues="", to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: feFuncR tableValues="", by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: feFuncR tableValues="5", to="3"]
+= 4.5 | 3.5
+[a list: feFuncR tableValues="5", by="3"]
+= 5.75 | 7.25
+[a list: feFuncR tableValues="5", to="3 6"]
+= 5 | 3,6  (chromium, firefox)
+= 4.5,1.5 | 3.5,4.5  (webkit)
+[a list: feFuncR tableValues="5", by="3 6"]
+= 5.75,1.5 | 7.25,4.5  (chromium, webkit)
+= 0.75,1.5 | 2.25,4.5  (firefox)
+[a list: feColorMatrix without values, to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: feColorMatrix without values, by="3"]
+= 0.75 | 2.25
+[a list: feColorMatrix without values, to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: feColorMatrix without values, by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: feColorMatrix values="", to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: feColorMatrix values="", by="3"]
+= 0.75 | 2.25
+[a list: feColorMatrix values="", to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: feColorMatrix values="", by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: feColorMatrix values="5", to="3"]
+= 4.5 | 3.5
+[a list: feColorMatrix values="5", by="3"]
+= 5.75 | 7.25
+[a list: feColorMatrix values="5", to="3 6"]
+= 5 | 3,6  (chromium, firefox)
+= 4.5,1.5 | 3.5,4.5  (webkit)
+[a list: feColorMatrix values="5", by="3 6"]
+= 5.75,1.5 | 7.25,4.5  (chromium, webkit)
+= 0.75,1.5 | 2.25,4.5  (firefox)
+[a list: feConvolveMatrix without kernelMatrix, to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: feConvolveMatrix without kernelMatrix, by="3"]
+= 0.75 | 2.25
+[a list: feConvolveMatrix without kernelMatrix, to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: feConvolveMatrix without kernelMatrix, by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: feConvolveMatrix kernelMatrix="", to="3"]
+= 0.75 | 2.25  (chromium, webkit)
+=  | 3  (firefox)
+[a list: feConvolveMatrix kernelMatrix="", by="3"]
+= 0.75 | 2.25
+[a list: feConvolveMatrix kernelMatrix="", to="3 6"]
+= 0.75,1.5 | 2.25,4.5  (chromium, webkit)
+=  | 3,6  (firefox)
+[a list: feConvolveMatrix kernelMatrix="", by="3 6"]
+= 0.75,1.5 | 2.25,4.5
+[a list: feConvolveMatrix kernelMatrix="5", to="3"]
+= 4.5 | 3.5
+[a list: feConvolveMatrix kernelMatrix="5", by="3"]
+= 5.75 | 7.25
+[a list: feConvolveMatrix kernelMatrix="5", to="3 6"]
+= 5 | 3,6  (chromium, firefox)
+= 4.5,1.5 | 3.5,4.5  (webkit)
+[a list: feConvolveMatrix kernelMatrix="5", by="3 6"]
+= 5.75,1.5 | 7.25,4.5  (chromium, webkit)
+= 0.75,1.5 | 2.25,4.5  (firefox)
+[a use without either with href #q]
+= #q  4
+[a use without either with xlink:href #q]
+= #q  4
+[a use without either with href #q, xlink:href #r]
+= #r  6  (chromium)
+= #q  4  (firefox, webkit)
+[a use without either with xlink:href #r, href #q]
+= #q  4
+[a use href="#p" with href #q]
+= #q #p 4
+[a use href="#p" with xlink:href #q]
+= #q #p 4  (chromium, webkit)
+= #p*2 2  (firefox)
+[a use href="#p" with href #q, xlink:href #r]
+= #r #p 6  (chromium, webkit)
+= #q #p 4  (firefox)
+[a use href="#p" with xlink:href #r, href #q]
+= #q #p 4
+[a use xlink:href="#p" with href #q]
+= #q  4  (chromium, firefox)
+= #q #p 4  (webkit)
+[a use xlink:href="#p" with xlink:href #q]
+= #q  4  (chromium)
+= #q #p 4  (firefox, webkit)
+[a use xlink:href="#p" with href #q, xlink:href #r]
+= #r  6  (chromium)
+= #q  4  (firefox)
+= #q #p 4  (webkit)
+[a use xlink:href="#p" with xlink:href #r, href #q]
+= #q  4  (chromium, firefox)
+= #r #p 6  (webkit)
+[a use href="#p" xlink:href="#r" with href #q]
+= #q #p 4
+[a use href="#p" xlink:href="#r" with xlink:href #q]
+= #q #p 4  (chromium, webkit)
+= #p*2 2  (firefox)
+[a use href="#p" xlink:href="#r" with href #q, xlink:href #r]
+= #r #p 6  (chromium)
+= #q #p 4  (firefox, webkit)
+[a use href="#p" xlink:href="#r" with xlink:href #r, href #q]
+= #q #p 4  (chromium, firefox)
+= #r #p 6  (webkit)

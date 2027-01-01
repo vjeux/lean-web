@@ -2232,6 +2232,38 @@ def «PaintTheRectangle» : Alg :=
               .lit (.string u%"nonzero")]),
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
+def «initial HTMLImageElement» : Alg :=
+  { id := n%"initial HTMLImageElement",
+    clause := n%"current-request",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"object") n%"current request") (.call n%"ANewImageRequest" []),
+        .set 0x02 (.field (.var n%"object") n%"pending request") (.lit .null),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «ANewImageRequest» : Alg :=
+  { id := n%"ANewImageRequest",
+    clause := n%"image-request",
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.record n%"image request"
+            [
+              n%"state",
+              n%"current URL",
+              n%"image data",
+              n%"current pixel density",
+              n%"preferred density-corrected dimensions"]
+            [
+              .lit (.enum n%"Unavailable"),
+              .lit (.string u%""),
+              .lit .null,
+              .lit (.math 1 1),
+              .lit .null])] }
+
 set_option exponentiation.threshold 16777216 in
 def «CanvasText.measureText» : Alg :=
   { id := n%"CanvasText.measureText",

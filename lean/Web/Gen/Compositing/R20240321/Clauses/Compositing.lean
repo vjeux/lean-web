@@ -798,6 +798,250 @@ def «IsAnIsolatedGroupInCSS» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.call n%"EstablishesAStackingContextInCSS" [.var n%"element"])] }
 
+set_option exponentiation.threshold 16777216 in
+def «EstablishesAStackingContextInCSS» : Alg :=
+  { id := n%"EstablishesAStackingContextInCSS",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.var n%"element")
+                (.call n%"DocumentElement" [.field (.var n%"element") n%"node document"]),
+              .is (.call n%"IsInTheTopLayer" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"HasAStackLevel" [.var n%"element"]) (.lit (.bool true)),
+              .is (.call n%"DoesATransformEstablishAStackingContext" [.var n%"element"])
+                (.lit (.bool true)),
+              .is (.call n%"DoesContainmentEstablishAStackingContext" [.var n%"element"])
+                (.lit (.bool true))]) [.return_ 0x0200 (.lit (.bool true))] [],
+        .forEach 0x03 n%"name"
+          (.list
+            [
+              .lit (.string u%"opacity"),
+              .lit (.string u%"filter"),
+              .lit (.string u%"backdrop-filter"),
+              .lit (.string u%"clip-path"),
+              .lit (.string u%"mask-image"),
+              .lit (.string u%"mask-border-source"),
+              .lit (.string u%"mix-blend-mode"),
+              .lit (.string u%"isolation"),
+              .lit (.string u%"view-transition-name")])
+          [
+            .if_ 0x0301
+              (.or
+                [
+                  .is
+                    (.call n%"HasAValueThatMakesAStackingContext" [.var n%"element", .var n%"name"])
+                    (.lit (.bool true)),
+                  .is (.call n%"IsNamedByWillChange" [.var n%"element", .var n%"name"])
+                    (.lit (.bool true))]) [.return_ 0x030100 (.lit (.bool true))] []],
+        .return_ 0x04 (.call n%"IsNamedByWillChange" [.var n%"element", .lit (.string u%"mask")])] }
+
+def «HasAStackLevel» : Alg :=
+  { id := n%"HasAStackLevel",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"position"
+          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"position")]),
+        .if_ 0x02
+          (.or
+            [
+              .isOneOf (.var n%"position") [.lit (.enum n%"fixed"), .lit (.enum n%"sticky")],
+              .is (.call n%"IsNamedByWillChange" [.var n%"element", .lit (.string u%"position")])
+                (.lit (.bool true))]) [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03
+          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"z-index")])
+            (.lit (.enum n%"auto"))) [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04 (.not (.is (.var n%"position") (.lit (.enum n%"static"))))
+          [.return_ 0x0400 (.lit (.bool true))] [],
+        .let_ 0x05 n%"around" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"element"]),
+        .if_ 0x06
+          (.or
+            [
+              .is (.var n%"around") (.lit .null),
+              .is (.call n%"IsAnElement" [.var n%"around"]) (.lit (.bool false))])
+          [.return_ 0x0600 (.lit (.bool false))] [],
+        .return_ 0x07 (.call n%"IsAFlexOrAGridContainer" [.var n%"around"])] }
+
+def «IsAFlexOrAGridContainer» : Alg :=
+  { id := n%"IsAFlexOrAGridContainer",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"display"
+          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")]),
+        .if_ 0x02
+          (.isOneOf (.var n%"display")
+            [
+              .lit (.enum n%"flex"),
+              .lit (.enum n%"inline-flex"),
+              .lit (.enum n%"grid"),
+              .lit (.enum n%"inline-grid")]) [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «DoesATransformEstablishAStackingContext» : Alg :=
+  { id := n%"DoesATransformEstablishAStackingContext",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsANonReplacedInlineBox" [.var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .forEach 0x02 n%"name"
+          (.list
+            [
+              .lit (.string u%"transform"),
+              .lit (.string u%"translate"),
+              .lit (.string u%"rotate"),
+              .lit (.string u%"scale"),
+              .lit (.string u%"perspective"),
+              .lit (.string u%"offset-path")])
+          [
+            .if_ 0x0201
+              (.or
+                [
+                  .not
+                    (.is (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])
+                      (.lit (.enum n%"none"))),
+                  .is (.call n%"IsNamedByWillChange" [.var n%"element", .var n%"name"])
+                    (.lit (.bool true))]) [.return_ 0x020100 (.lit (.bool true))] []],
+        .if_ 0x03
+          (.or
+            [
+              .is
+                (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform-style")])
+                (.lit (.enum n%"preserve-3d")),
+              .is
+                (.call n%"IsNamedByWillChange"
+                  [.var n%"element", .lit (.string u%"transform-style")]) (.lit (.bool true))])
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
+
+def «IsANonReplacedInlineBox» : Alg :=
+  { id := n%"IsANonReplacedInlineBox",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"display"
+          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")]),
+        .if_ 0x02
+          (.isOneOf (.var n%"display")
+            [.lit (.enum n%"table-column"), .lit (.enum n%"table-column-group")])
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03 (.not (.is (.var n%"display") (.lit (.enum n%"inline"))))
+          [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04
+          (.or
+            [
+              .is
+                (.call n%"IsAnHTMLElementNamedOneOf"
+                  [
+                    .var n%"element",
+                    .list
+                      [
+                        .lit (.string u%"img"),
+                        .lit (.string u%"canvas"),
+                        .lit (.string u%"video"),
+                        .lit (.string u%"audio"),
+                        .lit (.string u%"iframe"),
+                        .lit (.string u%"embed"),
+                        .lit (.string u%"object"),
+                        .lit (.string u%"input"),
+                        .lit (.string u%"textarea"),
+                        .lit (.string u%"select")]]) (.lit (.bool true)),
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"svg")])
+                (.lit (.bool true))]) [.return_ 0x0400 (.lit (.bool false))] [],
+        .return_ 0x05 (.lit (.bool true))] }
+
+set_option exponentiation.threshold 16777216 in
+def «DoesContainmentEstablishAStackingContext» : Alg :=
+  { id := n%"DoesContainmentEstablishAStackingContext",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")])
+            (.lit (.enum n%"inline"))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.or
+            [
+              .isOneOf
+                (.call n%"TheComputedValueOf"
+                  [.var n%"element", .lit (.string u%"content-visibility")])
+                [.lit (.enum n%"auto"), .lit (.enum n%"hidden")],
+              .is (.call n%"IsNamedByWillChange" [.var n%"element", .lit (.string u%"contain")])
+                (.lit (.bool true))]) [.return_ 0x0200 (.lit (.bool true))] [],
+        .forEach 0x03 n%"word"
+          (.call n%"TheListOfAProperty" [.var n%"element", .lit (.string u%"contain")])
+          [
+            .if_ 0x0301
+              (.isOneOf (.var n%"word")
+                [
+                  .lit (.enum n%"layout"),
+                  .lit (.enum n%"paint"),
+                  .lit (.enum n%"content"),
+                  .lit (.enum n%"strict")]) [.return_ 0x030100 (.lit (.bool true))] []],
+        .return_ 0x04 (.lit (.bool false))] }
+
+def «HasAValueThatMakesAStackingContext» : Alg :=
+  { id := n%"HasAValueThatMakesAStackingContext",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"value" (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"opacity")))
+          [
+            .if_ 0x0201 (.is (.var n%"value") (.lit (.math 1 1)))
+              [.return_ 0x020100 (.lit (.bool false))] [.return_ 0x020100 (.lit (.bool true))]] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"mask-image")))
+          [.return_ 0x0300 (.call n%"IsMasked" [.var n%"element"])] [],
+        .if_ 0x04
+          (.isOneOf (.var n%"value")
+            [.lit (.enum n%"none"), .lit (.enum n%"auto"), .lit (.string u%"normal")])
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .return_ 0x05 (.lit (.bool true))] }
+
+def «IsNamedByWillChange» : Alg :=
+  { id := n%"IsNamedByWillChange",
+    clause := n%"csscompositingrules_CSS",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"names"
+          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"will-change")]),
+        .if_ 0x02 (.not (.isA (.var n%"names") (.kind .list)))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .forEach 0x03 n%"one" (.var n%"names")
+          [
+            .let_ 0x0301 n%"word" (.call n%"AsciiLowercase" [.var n%"one"]),
+            .if_ 0x0302
+              (.or
+                [
+                  .is (.var n%"word") (.var n%"name"),
+                  .is (.call n%"TheLegacyNameAliasOf" [.var n%"word"]) (.var n%"name")])
+              [.return_ 0x030200 (.lit (.bool true))] []],
+        .return_ 0x04 (.lit (.bool false))] }
+
 def «IsAnIsolatedGroup» : Alg :=
   { id := n%"IsAnIsolatedGroup",
     clause := n%"csscompositingrules_SVG",

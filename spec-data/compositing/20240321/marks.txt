@@ -1,5 +1,13 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+blendingnonseparable/intro head
+  #3c15117fff191347
+blendingnonseparable/item-1 steps helper:TheNonseparableBlend
+  #901f2b9d7d8a144d
+blendingnonseparable/item-2 steps helper:TheNonseparableBlend
+  #ae791f2254f64d09
+blendingnonseparable/item-3 steps helper:TheNonseparableBlend
+  #f8bb5560499c79af
 reading-this-document/prose-1 reader
   Each section of this document is normative unless otherwise specified.
 module-interactions/prose-1 reader

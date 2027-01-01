@@ -4,17 +4,17 @@
 
 [operations]
 ContentDocument: TheDocumentReferencedBy
+Essence: ParseADocumentFrom
 FollowTheHyperlink: WhenALinkIsActivated
 GetTrustedTypeCompliantString: set SVGAnimatedString.baseVal
 HasDecodingErrors: TheDecodedImageOf
 IsAJavaScriptMIMETypeEssenceMatch: IsAScriptThatCanRun
 IsAScrollContainer: IsAFocusableElement
 IsAnXMLMIMEType: IsATypeWithADocumentObjectModel
-IsSameOrigin: IsTheDocumentOfAUseElementRestricted
 LayOutAsIfAbsolutelyPositioned: TheCSSLayoutOf
+NewXMLParser: ParseADocumentFrom
 ParseACSSDeclarationBlock: TheDeclarationsOfTheStyleAttribute
-ParseAnXMLDocument: ParseADocumentFrom
-ResolvedToAnAbsoluteLength: TheLengthInPixelsOf
+ParseXML: ParseADocumentFrom
 Selection.addRange: AddARangeToTheSelectionOf
 Selection.removeAllRanges: RemoveAllRangesOfTheSelection, RemoveAllRangesOfTheSelectionOf
 SerializeACSSValue: ALengthInCSSSyntaxClosestTo
@@ -24,8 +24,6 @@ TheColorOfTheBordersAt: TheColorAt
 TheColorOfTheContentAt: TheColorAt
 TheDefaultSizingAlgorithm: TheConcreteObjectOf, TheConcreteObjectSizeOf, TheSizeByTheDefaultSizingAlgorithm
 TheMediaDataOf: TheDecodedImageOf
-get NavigatorLanguage.languages: TheLanguagePreferencesOfTheUser
-get Window.navigator: TheLanguagePreferencesOfTheUser
 
 # The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.
 [begun with set]

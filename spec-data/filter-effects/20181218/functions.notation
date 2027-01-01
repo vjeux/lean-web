@@ -278,8 +278,8 @@ helper accumulation: what both add to the initial value for interpolation, insid
   operation TheSumOfTwoArguments(name, a, b)
     if name is "drop-shadow" then
       let color = TheSumOfTwoColors(ThePremultiplied(TheSRGBComponentsOf(a.[[color]])), ThePremultiplied(TheSRGBComponentsOf(b.[[color]])))
-      return Record { [[color]]: color, [[offset-x]]: TheSumOfTwoLengths(a.[[offset-x]], b.[[offset-x]]), [[offset-y]]: TheSumOfTwoLengths(a.[[offset-y]], b.[[offset-y]]), [[blur]]: TheSumOfTwoLengths(a.[[blur]], b.[[blur]]) }
-    if name is "blur" then return TheSumOfTwoLengths(a, b)
+      return Record { [[color]]: color, [[offset-x]]: AddedValue(a.[[offset-x]], b.[[offset-x]]), [[offset-y]]: AddedValue(a.[[offset-y]], b.[[offset-y]]), [[blur]]: AddedValue(a.[[blur]], b.[[blur]]) }
+    if name is "blur" then return AddedValue(a, b)
     if name is "hue-rotate" then return ACSSAngle(InDegrees(a) + InDegrees(b), "deg")
     let sum = #max(a + b - TheInitialArgumentOf(name), 0)
     if name is one of ("grayscale", "invert", "opacity", "sepia") then return #min(sum, 1)

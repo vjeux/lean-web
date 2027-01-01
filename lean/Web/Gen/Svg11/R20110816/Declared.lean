@@ -35,6 +35,6 @@ def firstStates : List (Name × Name × List Name) :=
     (n%"SVGMatrix", n%"initial SVGMatrix", [n%"is 2D", n%"m11 element", n%"m12 element", n%"m13 element", n%"m14 element", n%"m21 element", n%"m22 element", n%"m23 element", n%"m24 element", n%"m31 element", n%"m32 element", n%"m33 element", n%"m34 element", n%"m41 element", n%"m42 element", n%"m43 element", n%"m44 element", n%"read only", n%"reflected SVGTransform", n%"reflects"]),
     (n%"SVGPoint", n%"initial SVGPoint", [n%"x coordinate", n%"y coordinate"]),
     (n%"SVGRect", n%"initial SVGRect", [n%"animated rect", n%"height dimension", n%"read only", n%"width dimension", n%"x coordinate", n%"y coordinate"]),
-    (n%"SVGViewSpec", n%"initial SVGViewSpec", [n%"transform list", n%"view"])]
+    (n%"SVGViewSpec", n%"initial SVGViewSpec", [n%"element with its attributes", n%"transform list", n%"view"])]
 
 end Web.Gen.Svg11.R20110816.Declared

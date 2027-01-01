@@ -4,6 +4,7 @@ import Web.Gen.CssColor.R20261217.Clauses.Converting
 import Web.Gen.CssColor.R20261217.Clauses.Reading
 import Web.Gen.CssColor.R20261217.Clauses.Tables
 import Web.Gen.CssColor.R20261217.Clauses.Writing
+import Web.Gen.CssColor.R20261217.Clauses.HostOperations
 
 /-! The tables of CSS Color Module Level 4, 20261217, and its program. -/
 
@@ -14,7 +15,7 @@ open Ecma Ecma.Notation
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"TheDegreesOfAUnit" «TheDegreesOfAUnit»
-    (.node n%"TheColorOfLab" «TheColorOfLab»
+    (.node n%"TheColorOfRGB" «TheColorOfRGB»
       (.node n%"AnSRGBColor" «AnSRGBColor»
         (.node n%"RgbToHsl" «RgbToHsl»
           (.node n%"HwbToRgb" «HwbToRgb»
@@ -31,35 +32,37 @@ def algs : NameMap Alg :=
             (.node n%"WithTheHue" «WithTheHue»
               (.node n%"TheAlphaOf" «TheAlphaOf» (.node n%"OklabToXYZ" «OklabToXYZ» .leaf .leaf)
                 .leaf) (.node n%"XYZToOklab" «XYZToOklab» .leaf .leaf))))
-        (.node n%"HslComponent" «HslComponent»
-          (.node n%"MatrixTimes" «MatrixTimes»
+        (.node n%"TheNumberFor" «TheNumberFor»
+          (.node n%"OpaqueBlack" «OpaqueBlack»
             (.node n%"InEightBits" «InEightBits»
               (.node n%"FixedUpHues" «FixedUpHues» (.node n%"AsDisplayed" «AsDisplayed» .leaf .leaf)
-                .leaf) (.node n%"IsACSSColor" «IsACSSColor» .leaf .leaf))
-            (.node n%"TheColorFor" «TheColorFor»
-              (.node n%"TheChromaOf" «TheChromaOf» (.node n%"OpaqueBlack" «OpaqueBlack» .leaf .leaf)
-                .leaf) (.node n%"ZeroForNone" «ZeroForNone» .leaf .leaf)))
-          (.node n%"ScaledByAlpha" «ScaledByAlpha»
-            (.node n%"InLinearLight" «InLinearLight»
-              (.node n%"TwoHexDigits" «TwoHexDigits»
-                (.node n%"TheNumberFor" «TheNumberFor» .leaf .leaf) .leaf)
-              (.node n%"LinearLightOf" «LinearLightOf» .leaf .leaf))
-            (.node n%"TheColorOfHWB" «TheColorOfHWB»
-              (.node n%"TheColorOfHSL" «TheColorOfHSL»
-                (.node n%"TheCategoryOf" «TheCategoryOf» .leaf .leaf) .leaf)
-              (.node n%"TheColorOfLCH" «TheColorOfLCH» .leaf .leaf)))))
+                .leaf)
+              (.node n%"MatrixTimes" «MatrixTimes» (.node n%"IsACSSColor" «IsACSSColor» .leaf .leaf)
+                .leaf))
+            (.node n%"ZeroForNone" «ZeroForNone»
+              (.node n%"TheColorFor" «TheColorFor» (.node n%"TheChromaOf" «TheChromaOf» .leaf .leaf)
+                .leaf) (.node n%"HslComponent" «HslComponent» .leaf .leaf)))
+          (.node n%"TheCategoryOf" «TheCategoryOf»
+            (.node n%"LinearLightOf" «LinearLightOf»
+              (.node n%"InLinearLight" «InLinearLight»
+                (.node n%"TwoHexDigits" «TwoHexDigits» .leaf .leaf) .leaf)
+              (.node n%"ScaledByAlpha" «ScaledByAlpha» .leaf .leaf))
+            (.node n%"TheColorOfLCH" «TheColorOfLCH»
+              (.node n%"TheColorOfHWB" «TheColorOfHWB»
+                (.node n%"TheColorOfHSL" «TheColorOfHSL» .leaf .leaf) .leaf)
+              (.node n%"TheColorOfLab" «TheColorOfLab» .leaf .leaf)))))
       (.node n%"ReadyForTheSpace" «ReadyForTheSpace»
-        (.node n%"GammaEncodingOf" «GammaEncodingOf»
-          (.node n%"TimesTheAlpha" «TimesTheAlpha»
-            (.node n%"TheCurveOfLab" «TheCurveOfLab»
-              (.node n%"TheCubeRootOf" «TheCubeRootOf»
-                (.node n%"TheColorOfRGB" «TheColorOfRGB» .leaf .leaf) .leaf)
-              (.node n%"TheTransferOf" «TheTransferOf»
-                (.node n%"TheOpacityFor" «TheOpacityFor» .leaf .leaf) .leaf))
-            (.node n%"TheMatrixToXYZ" «TheMatrixToXYZ»
-              (.node n%"InThePolarForm" «InThePolarForm»
-                (.node n%"EachDigitTwice" «EachDigitTwice» .leaf .leaf) .leaf)
-              (.node n%"TheUsedColorOf" «TheUsedColorOf» .leaf .leaf)))
+        (.node n%"IsAProfileValid" «IsAProfileValid»
+          (.node n%"EachDigitTwice" «EachDigitTwice»
+            (.node n%"TheOpacityFor" «TheOpacityFor»
+              (.node n%"TheCurveOfLab" «TheCurveOfLab»
+                (.node n%"TheCubeRootOf" «TheCubeRootOf» .leaf .leaf) .leaf)
+              (.node n%"TimesTheAlpha" «TimesTheAlpha»
+                (.node n%"TheTransferOf" «TheTransferOf» .leaf .leaf) .leaf))
+            (.node n%"TheUsedColorOf" «TheUsedColorOf»
+              (.node n%"TheMatrixToXYZ" «TheMatrixToXYZ»
+                (.node n%"InThePolarForm" «InThePolarForm» .leaf .leaf) .leaf)
+              (.node n%"GammaEncodingOf" «GammaEncodingOf» .leaf .leaf)))
           (.node n%"TheSaturationOf" «TheSaturationOf»
             (.node n%"TheColorOfOklab" «TheColorOfOklab»
               (.node n%"TheColorOfOkLCh" «TheColorOfOkLCh»

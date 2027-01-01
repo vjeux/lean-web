@@ -322,7 +322,9 @@ def properties : List (String × String × Bool × String) := [
   ("text-orientation", "mixed", true, "word"), ("writing-mode", "horizontal-tb", true, "word"), ("direction", "ltr", true, "word"), ("unicode-bidi", "normal", false, "word"),
   ("white-space-collapse", "collapse", true, "word"), ("inline-size", "auto", false, "length"), ("letter-spacing", "normal", true, "length"), ("word-spacing", "normal", true, "length"),
   ("dominant-baseline", "auto", true, "word"), ("alignment-baseline", "baseline", false, "word"), ("baseline-shift", "0", false, "length"), ("glyph-orientation-vertical", "auto", true, "word"),
-  ("accent-color", "auto", true, "word"), ("shape-inside", "none", false, "word"), ("shape-subtract", "none", false, "word"), ("line-height", "normal", true, "length")]
+  ("accent-color", "auto", true, "word"), ("shape-inside", "none", false, "word"), ("shape-subtract", "none", false, "word"), ("line-height", "normal", true, "length"),
+  ("z-index", "auto", false, "number or word"), ("translate", "none", false, "none or more"), ("rotate", "none", false, "none or more"), ("scale", "none", false, "none or more"), ("perspective", "none", false, "length"),
+  ("offset-path", "none", false, "none or more"), ("transform-style", "flat", false, "word"), ("contain", "none", false, "words"), ("content-visibility", "visible", false, "word"), ("view-transition-name", "none", false, "none or more")]
 
 /-- Whether a function of a transform has the number of arguments that its production asks for (CSS Transforms 1, §8; 2, §12), and angles with a unit in a style sheet. -/
 def isATransform (units : Bool) : CV → Bool
@@ -395,6 +397,11 @@ def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Opti
       -- The old words of SVG 1.1 compute to the new ones (CSS Writing Modes 4, §3.2.1.1).
       else some (if name == "writing-mode" then (if ["lr", "lr-tb", "rl", "rl-tb"].contains s.toLower then .e "horizontal-tb" else if ["tb", "tb-rl"].contains s.toLower then .e "vertical-rl" else word s) else word s)
     | "words", ts => some (.l (ts.filterMap fun | .ident s => some (word s) | _ => none))
+    -- `none`, one word, or several values of which a case asks only whether they are there.
+    | "none or more", [.ident s] => some (word s)
+    | "none or more", _ => some (.l [])
+    | "number or word", [.num q] => some (.n q)
+    | "number or word", [.ident s] => some (word s)
     | "string", [.ident s] => some (.s s.toLower)
     | "strings", ts => some (.l (ts.filterMap fun | .ident s | .str s => some (.s s.toLower) | _ => none))
     | "names", [.ident "auto"] => some (.e "auto")
@@ -419,12 +426,12 @@ def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Opti
     | "paint", [t] => rawColor t
     | "url", [.ident s] | "clip-path", [.ident s] | "images", [.ident s] =>
       if s.toLower == "none" then some (if kind == "images" then .l [.e "none"] else .e "none")
-      else if kind == "clip-path" && ["border-box", "padding-box", "content-box", "margin-box", "fill-box", "stroke-box", "view-box"].contains s.toLower then some (.r "Record" [("shape", .e "none"), ("box", word s)]) else none
+      else if kind == "clip-path" && ["border-box", "padding-box", "content-box", "margin-box", "fill-box", "stroke-box", "view-box"].contains s.toLower then some (.l [word s]) else none
     | "url", [.url u] | "clip-path", [.url u] => some (.r "Record" [("url function", .s u)])
     | "clip-path", ts => if !ts.any (fun t => match t with | .fn name _ => ["inset", "xywh", "rect", "circle", "ellipse", "polygon", "path", "shape"].contains name.toLower | _ => false) then none else
-      let box := (ts.filterMap fun | .ident s => some (word s) | _ => none).head?.getD (.e "none")
+      let box := (ts.filterMap fun | .ident s => some (word s) | _ => none).take 1
       (ts.filterMap fun | .fn name args => some (CV.r "basic shape" [("name", .s name.toLower), ("arguments", .l (args.filterMap length)), ("is evenodd", .b (args.any fun | .ident "evenodd" => true | _ => false))]) | _ => none).head?.map
-        fun shape => .r "Record" [("shape", shape), ("box", box)]
+        fun shape => .l (shape :: box)
     | "images", ts => some (.l (ts.filterMap fun | .url u => some (CV.r "Record" [("url function", .s u)]) | .ident s => some (word s) | _ => none))
     | "filter", [.ident s] | "transform", [.ident s] => if s.toLower == "none" then some (word s) else none
     | "filter", ts => (ts.mapM filterFunction?).map .l
@@ -435,7 +442,7 @@ def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Opti
     | "order", ts => (ts.mapM fun (t : Tok) => match t with | .ident s => if ["fill", "stroke", "markers"].contains s.toLower then some (word s) else none | _ => none).map .l
     | "clip", [.ident s] => some (word s)
     | "clip", [.fn "rect" args] => match (args.filter fun | .comma => false | _ => true).mapM length with
-      | some [t, r, b, l] => some (.r "Record" [("top", t), ("right", r), ("bottom", b), ("left", l)])
+      | some [t, r, b, l] => some (.r "function value" [("name", .e "rect"), ("arguments", .l [t, r, b, l])])
       | _ => none
     | _, _ => none
 
@@ -456,10 +463,20 @@ def valueByGrammar (text grammar : String) : Option CV :=
 def longhands (name value : String) : List (String × String) :=
   if name == "mask" then [("mask-image", value)] else if name == "marker" then [("marker-start", value), ("marker-mid", value), ("marker-end", value)] else [(name, value)]
 
-/-- The declarations of a `style` attribute: names and values. -/
-def declarationsOf (style : String) : List (String × String) :=
+/-- The declarations of a `style` attribute: names, values, and whether `!important` stands behind them. -/
+def allDeclarationsOf (style : String) : List (String × String × Bool) :=
   (style.splitOn ";").flatMap fun one => match one.splitOn ":" with
-    | name :: more => if more.isEmpty then [] else longhands name.trimAscii.toString.toLower (":".intercalate more).trimAscii.toString
+    | name :: more => if more.isEmpty then [] else
+      let text := (":".intercalate more).trimAscii.toString
+      let parts := text.splitOn "!"
+      let isImportant := 1 < parts.length && parts.getLast?.any fun last => last.trimAscii.toString.toLower == "important"
+      (longhands name.trimAscii.toString.toLower (if isImportant then ("!".intercalate parts.dropLast).trimAscii.toString else text)).map fun (name, value) => (name, value, isImportant)
     | [] => []
+
+/-- The names and values alone. -/
+def declarationsOf (style : String) : List (String × String) := (allDeclarationsOf style).map fun (name, value, _) => (name, value)
+
+/-- The names of those with `!important`. -/
+def importantIn (style : String) : List String := (allDeclarationsOf style).filterMap fun (name, _, isImportant) => if isImportant then some name else none
 
 end Run.Operations

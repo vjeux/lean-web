@@ -260,8 +260,9 @@ prose ListInterfaces: A list interface object can be designated as read only, wh
 
 prose ListInterfaces: The supported property indices of a list interface object is the set of all non-negative integers less than the length of the list.
 
-  operation TheSupportedPropertyIndicesOfAList(list)
-    return TheExclusiveRange(0, #listLength(list.[[list]]))
+  operation supported property indices of SVGLengthList(thisObject)
+    where called("supported property indices of SVGNumberList", "supported property indices of SVGPointList", "supported property indices of SVGStringList", "supported property indices of SVGTransformList")
+    return TheExclusiveRange(0, #listLength(thisObject.[[list]]))
 
 prose ListInterfaces: The length and numberOfItems IDL attributes represents the length of the list, and on getting simply return the length of the list.
 
@@ -277,8 +278,9 @@ prose ListInterfaces: The length and numberOfItems IDL attributes represents the
 
 prose ListInterfaces: The behavior of the indexed property setter is the same as that for the replaceItem method.
 
-  operation SetTheValueOfAnIndexedProperty(list, index, value)
-    return ? algorithm "SVGLengthList.replaceItem".(list, value, index)
+  operation set the value of an existing indexed property of SVGLengthList(thisObject, index, value): normal | throw
+    where called("set the value of an existing indexed property of SVGNumberList", "set the value of an existing indexed property of SVGPointList", "set the value of an existing indexed property of SVGStringList", "set the value of an existing indexed property of SVGTransformList", "set the value of a new indexed property of SVGLengthList", "set the value of a new indexed property of SVGNumberList", "set the value of a new indexed property of SVGPointList", "set the value of a new indexed property of SVGStringList", "set the value of a new indexed property of SVGTransformList")
+    return ? algorithm "SVGLengthList.replaceItem".(thisObject, value, index)
 
 # What `baseVal` and `animVal` give.
 
@@ -396,21 +398,23 @@ prose InterfaceSVGAnimatedLengthList: The baseVal or animVal IDL attributes repr
 prose InterfaceSVGTests: The requiredExtensions IDL attribute reflects the 'requiredExtensions' content attribute.
 
   operation get SVGTests.requiredExtensions(thisObject)
-    return AListReflecting(AnAnimatedObjectReflecting(thisObject, "SVGStringList", "requiredExtensions"), "SVGStringList", ~base value~)
+    return TheListThatReflects(TheListsKeptFor(thisObject, "requiredExtensions"), "SVGStringList", ~base value~)
 
 prose InterfaceSVGTests: The systemLanguage IDL attribute reflects the 'systemLanguage' content attribute.
 
   operation get SVGTests.systemLanguage(thisObject)
-    return AListReflecting(AnAnimatedObjectReflecting(thisObject, "SVGStringList", "systemLanguage"), "SVGStringList", ~base value~)
+    return TheListThatReflects(TheListsKeptFor(thisObject, "systemLanguage"), "SVGStringList", ~base value~)
 
 prose InterfaceSVGFitToViewBox: The viewBox IDL attribute reflects the 'viewBox' content attribute.
 
   operation get SVGFitToViewBox.viewBox(thisObject)
+    if thisObject is an Object with slot [[SVGViewSpec]] then return TheReadOnlyObjectOfAView(thisObject, "SVGAnimatedRect", "viewBox")
     return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedRect", "viewBox")
 
 prose InterfaceSVGFitToViewBox: The preserveAspectRatio IDL attribute reflects the 'preserveAspectRatio' content attribute.
 
   operation get SVGFitToViewBox.preserveAspectRatio(thisObject)
+    if thisObject is an Object with slot [[SVGViewSpec]] then return TheReadOnlyObjectOfAView(thisObject, "SVGAnimatedPreserveAspectRatio", "preserveAspectRatio")
     return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedPreserveAspectRatio", "preserveAspectRatio")
 
 prose InterfaceSVGURIReference: The href IDL attribute represents the value of the 'href' attribute, and, on elements that are defined to support it, the deprecated 'xlink:href' attribute. On getting href, an SVGAnimatedString object is returned that:
@@ -432,8 +436,20 @@ prose TermPresentationAttribute: Some styling properties can be specified not on
 prose StyleElement: The 'style' element allows style sheets to be embedded directly within SVG content. SVG's 'style' element has the same attributes as the corresponding element in HTML.
 
   operation UpdateAnSVGStyleElement(element)
-    if IsAnSVGElementNamed(element, "style") is false or IsConnected(element) is false then return ~unused~
-    perform UpdateAStyleBlock(element)
+    if IsAnSVGElementNamed(element, "style") is true then perform UpdateAStyleBlock(element)
+    return ~unused~
+
+prose StyleElement: The semantics and processing of a 'style' and its attributes must be the same as is defined for the HTML 'style' element.
+
+  operation get SVGStyleElement.disabled(thisObject)
+    let sheet = thisObject.[[associated CSS style sheet]]
+    if sheet is null or sheet.[[disabled flag]] is false then return false
+    return true
+
+prose StyleElement: The semantics and processing of a 'style' and its attributes must be the same as is defined for the HTML 'style' element.
+
+  operation set SVGStyleElement.disabled(thisObject, givenValue)
+    if thisObject.[[associated CSS style sheet]] is not null then set thisObject.[[associated CSS style sheet]].[[disabled flag]] = givenValue
 
 prose LinkElement: An HTML 'link' element in an SVG document (that is, an element in the HTML namespace with local name *"link"*) with its 'rel' attribute set to 'stylesheet' must be processed as defined in the HTML specification and cause external style sheets to be loaded and applied to the document. Such elements in HTML documents outside of an inline SVG fragment must also apply to the SVG content.
 

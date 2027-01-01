@@ -2161,12 +2161,14 @@ def «TheSubresourceDocumentOf» : Alg :=
           [.return_ 0x0200 (.lit (.enum n%"invalid"))] [],
         .let_ 0x03 n%"document"
           (.call n%"ParseADocumentFrom"
-            [.var n%"body", .var n%"type", .field (.var n%"response") n%"url"]),
-        .set 0x04 (.field (.var n%"document") n%"processing mode")
+            [.var n%"body", .var n%"type", .call n%"URLOfAResponse" [.var n%"response"]]),
+        .if_ 0x04 (.is (.var n%"document") (.lit (.enum n%"failure")))
+          [.return_ 0x0400 (.lit (.enum n%"invalid"))] [],
+        .set 0x05 (.field (.var n%"document") n%"processing mode")
           (.lit (.enum n%"secure static mode")),
-        .set 0x05 (.field (.var n%"document") n%"immutable") (.lit (.bool true)),
-        .set 0x06 (.field (.var n%"document") n%"parent document") (.var n%"parent"),
-        .return_ 0x07 (.var n%"document")] }
+        .set 0x06 (.field (.var n%"document") n%"immutable") (.lit (.bool true)),
+        .set 0x07 (.field (.var n%"document") n%"parent document") (.var n%"parent"),
+        .return_ 0x08 (.var n%"document")] }
 
 def «TheKnownDocumentOf» : Alg :=
   { id := n%"TheKnownDocumentOf",

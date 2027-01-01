@@ -21,8 +21,8 @@ With `dur="2s" fill="freeze"` and a begin that is over when it is resolved, Chro
 
 ## What we do
 
-An element does not begin when the end of its active duration is not behind the moment at which its begin is resolved. That is the condition for an event, and for a syncbase it is the same with the time that has gone by in the place of the offset. A begin of a syncbase that changes is looked at in the same way. A begin that was known in time counts, whatever its offset: `begin="b.begin-2.5s" dur="2s"` with `b` at 2 seconds begins before the document does, and a frozen value stays.
+An element does not begin when the end of its active duration is in front of the moment at which its begin is resolved. That is the condition for an event but for one case, and for a syncbase it is the same with the time that has gone by in the place of the offset. The case is an active duration that ends at that very moment, `begin="click-5s" dur="5s" fill="freeze"`: by the text's ">=" the element does not begin, and in all three browsers it begins, ends and shows the frozen value. The end of the active duration is the one of 3.3.4, which also looks at `end`. A begin of a syncbase that changes is looked at in the same way. A begin that was known in time counts, whatever its offset: `begin="b.begin-2.5s" dur="2s"` with `b` at 2 seconds begins before the document does, and a frozen value stays.
 
 ## What we suggest
 
-Write the condition with the time that has gone by: "If rAt - (rTo + o) >= AD then the element does not begin."
+Write the condition with the time that has gone by, and with a ">": "If rAt - (rTo + o) > AD then the element does not begin."

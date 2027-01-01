@@ -741,21 +741,21 @@ prose InterfaceSVGLineElement: The x1, y1, x2 and y2 IDL attributes reflect the 
 prose InterfaceSVGAnimatedPoints: The points IDL attribute represents the current non-animated value of the reflected attribute. On getting points, an SVGPointList object is returned that reflects the base value of the reflected attribute.
 
   operation get SVGAnimatedPoints.points(thisObject)
-    return TheListThatReflects(TheObjectWithTwoListsOfPoints(thisObject), "SVGPointList", ~base value~)
+    return TheListThatReflects(TheListsKeptFor(thisObject, "points"), "SVGPointList", ~base value~)
 
 prose InterfaceSVGAnimatedPoints: The animatedPoints IDL attribute represents the current non-animated value of the reflected attribute. On getting animatedPoints, an SVGPointList object is returned that reflects the animated value of the reflected attribute.
 
   operation get SVGAnimatedPoints.animatedPoints(thisObject)
-    return TheListThatReflects(TheObjectWithTwoListsOfPoints(thisObject), "SVGPointList", ~animated value~)
+    return TheListThatReflects(TheListsKeptFor(thisObject, "points"), "SVGPointList", ~animated value~)
 
 helper InterfaceSVGAnimatedPoints: “The objects returned from `points` and `animatedPoints` must be distinct”: both belong to the element itself, for `SVGAnimatedPoints` is a mixin, so the element keeps them as an object for another attribute keeps its two values
 
-  operation TheObjectWithTwoListsOfPoints(element)
-    let kept = TheObjectKeptFor(element, "points")
+  operation TheListsKeptFor(element, name)
+    let kept = TheObjectKeptFor(element, name)
     if kept is not null then return kept
-    let both = Record { [[kept objects]]: MapOf(), [[reflected attribute]]: TheReflectedAttributeOf(element, "points"), [[associated element]]: element }
-    perform KeepAnObjectFor(element, "points", both)
-    return both
+    let lists = Record { [[kept objects]]: MapOf(), [[reflected attribute]]: TheReflectedAttributeOf(element, name), [[associated element]]: element }
+    perform KeepAnObjectFor(element, name, lists)
+    return lists
 
 prose InterfaceSVGPointList: A SVGPoint object can be designated as read only, which means that attempts to modify the object will result in an exception being thrown. When assigning to a read only SVGPoint's x, y, w or z IDL attribute, a NoModificationAllowedError must be thrown instead of updating the internal coordinate value.
 

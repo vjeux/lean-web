@@ -614,6 +614,12 @@ theorem good_matchesByExtendedFiltering (tag range : M.Str) : Good (matchesByExt
 
 theorem good_unicodeToUnicode (domain : M.Str) (flags : Unicode.Idna.Flags) : Good (unicodeToUnicode domain flags) := .same fun _ _ _ => .inr ⟨_, _, rfl⟩
 
+theorem good_isAProfileValid (profile : Value M) : Good (isAProfileValid profile) := .same fun _ _ _ => by
+  unfold isAProfileValid
+  split
+  · exact .inr ⟨_, _, rfl⟩
+  · exact .inl ⟨_, rfl⟩
+
 theorem good_collectGarbageBetweenTasks {need : M.Store → Need} : Good (M := M) collectGarbageBetweenTasks need where
   keeps hl := by cases hl; exact .refl _
   event hf := nomatch hf
@@ -653,7 +659,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_waited _
   · refine good_named ?_ h
     simp only [oneArg, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_hostReferences _
     · exact good_garbageToTake _
     · exact good_enqueueAMicrotask _
@@ -672,6 +678,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
       · exact good_takeTheFirstRunnableTask _
       · exact .wrong _ _
     · exact .unsupported _
+    · exact good_isAProfileValid _
     · dsimp only; split
       · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
       · exact .wrong _ _

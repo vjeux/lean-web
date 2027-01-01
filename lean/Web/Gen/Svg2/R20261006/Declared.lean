@@ -138,7 +138,20 @@ def otherNames : List (Name × Name) :=
     (n%"get SVGStringList.length", n%"get SVGLengthList.length"),
     (n%"get SVGStringList.numberOfItems", n%"get SVGLengthList.numberOfItems"),
     (n%"get SVGTransformList.length", n%"get SVGLengthList.length"),
-    (n%"get SVGTransformList.numberOfItems", n%"get SVGLengthList.numberOfItems")]
+    (n%"get SVGTransformList.numberOfItems", n%"get SVGLengthList.numberOfItems"),
+    (n%"set the value of a new indexed property of SVGLengthList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of a new indexed property of SVGNumberList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of a new indexed property of SVGPointList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of a new indexed property of SVGStringList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of a new indexed property of SVGTransformList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of an existing indexed property of SVGNumberList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of an existing indexed property of SVGPointList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of an existing indexed property of SVGStringList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"set the value of an existing indexed property of SVGTransformList", n%"set the value of an existing indexed property of SVGLengthList"),
+    (n%"supported property indices of SVGNumberList", n%"supported property indices of SVGLengthList"),
+    (n%"supported property indices of SVGPointList", n%"supported property indices of SVGLengthList"),
+    (n%"supported property indices of SVGStringList", n%"supported property indices of SVGLengthList"),
+    (n%"supported property indices of SVGTransformList", n%"supported property indices of SVGLengthList")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

@@ -420,42 +420,28 @@ def «TheLengthInPixelsOf» : Alg :=
         .if_ 0x01
           (.or [.isA (.var n%"length") (.kind .mathematicalValue), .isA (.var n%"length") .number])
           [.return_ 0x0100 (.var n%"length")] [],
-        .let_ 0x02 n%"unit" (.call n%"AsciiLowercase" [.field (.var n%"length") n%"unit"]),
-        .if_ 0x03 (.is (.var n%"unit") (.lit (.string u%"em")))
+        .if_ 0x02 (.isA (.var n%"length") (.record n%"math function"))
           [
-            .return_ 0x0300
-              (.prim .mul
+            .return_ 0x0200
+              (.call n%"TheLengthInPixelsOf"
                 [
-                  .field (.var n%"length") n%"value",
-                  .call n%"TheComputedFontSizeOf" [.var n%"element"]])] [],
-        .if_ 0x04 (.is (.var n%"unit") (.lit (.string u%"ex")))
+                  .call n%"TheComputedValueOfAMathFunction"
+                    [.var n%"length", .var n%"element", .lit .null, .lit .null],
+                  .var n%"element"])] [],
+        .let_ 0x03 n%"unit" (.call n%"AsciiLowercase" [.field (.var n%"length") n%"unit"]),
+        .if_ 0x04
+          (.not (.is (.call n%"ThePixelsInTheAbsoluteUnit" [.var n%"unit"]) (.lit (.enum n%"none"))))
           [
             .return_ 0x0400
-              (.prim .div
-                [
-                  .prim .mul
-                    [
-                      .field (.var n%"length") n%"value",
-                      .call n%"TheComputedFontSizeOf" [.var n%"element"]],
-                  .lit (.math 2 1)])] [],
-        .if_ 0x05 (.is (.var n%"unit") (.lit (.string u%"rem")))
-          [
-            .return_ 0x0500
               (.prim .mul
                 [
                   .field (.var n%"length") n%"value",
-                  .call n%"TheComputedFontSizeOf"
-                    [.call n%"DocumentElement" [.field (.var n%"element") n%"node document"]]])] [],
-        .if_ 0x06
-          (.is (.call n%"ThePixelsInTheAbsoluteUnit" [.var n%"unit"]) (.lit (.enum n%"none")))
-          [
-            .return_ 0x0600
-              (.call n%"ResolvedToAnAbsoluteLength" [.var n%"length", .var n%"element"])] [],
-        .return_ 0x07
+                  .call n%"ThePixelsInTheAbsoluteUnit" [.var n%"unit"]])] [],
+        .return_ 0x05
           (.prim .mul
             [
               .field (.var n%"length") n%"value",
-              .call n%"ThePixelsInTheAbsoluteUnit" [.var n%"unit"]])] }
+              .call n%"TheUsedLengthOfOne" [.var n%"unit", .var n%"element", .lit .null]])] }
 
 def «TheViewBoxOf» : Alg :=
   { id := n%"TheViewBoxOf",

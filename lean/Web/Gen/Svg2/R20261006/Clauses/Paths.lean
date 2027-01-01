@@ -2704,7 +2704,7 @@ def «get SVGAnimatedPoints.points» : Alg :=
         .return_ 0x01
           (.call n%"TheListThatReflects"
             [
-              .call n%"TheObjectWithTwoListsOfPoints" [.var n%"thisObject"],
+              .call n%"TheListsKeptFor" [.var n%"thisObject", .lit (.string u%"points")],
               .lit (.string u%"SVGPointList"),
               .lit (.enum n%"base value")])] }
 
@@ -2720,29 +2720,27 @@ def «get SVGAnimatedPoints.animatedPoints» : Alg :=
         .return_ 0x01
           (.call n%"TheListThatReflects"
             [
-              .call n%"TheObjectWithTwoListsOfPoints" [.var n%"thisObject"],
+              .call n%"TheListsKeptFor" [.var n%"thisObject", .lit (.string u%"points")],
               .lit (.string u%"SVGPointList"),
               .lit (.enum n%"animated value")])] }
 
-def «TheObjectWithTwoListsOfPoints» : Alg :=
-  { id := n%"TheObjectWithTwoListsOfPoints",
+def «TheListsKeptFor» : Alg :=
+  { id := n%"TheListsKeptFor",
     clause := n%"InterfaceSVGAnimatedPoints",
-    params := [{ name := n%"element" }],
+    params := [{ name := n%"element" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"kept"
-          (.call n%"TheObjectKeptFor" [.var n%"element", .lit (.string u%"points")]),
+        .let_ 0x01 n%"kept" (.call n%"TheObjectKeptFor" [.var n%"element", .var n%"name"]),
         .if_ 0x02 (.not (.is (.var n%"kept") (.lit .null))) [.return_ 0x0200 (.var n%"kept")] [],
-        .let_ 0x03 n%"both"
+        .let_ 0x03 n%"lists"
           (.record n%"Record" [n%"kept objects", n%"reflected attribute", n%"associated element"]
             [
               .call n%"MapOf" [],
-              .call n%"TheReflectedAttributeOf" [.var n%"element", .lit (.string u%"points")],
+              .call n%"TheReflectedAttributeOf" [.var n%"element", .var n%"name"],
               .var n%"element"]),
-        .perform 0x04
-          (.call n%"KeepAnObjectFor" [.var n%"element", .lit (.string u%"points"), .var n%"both"]),
-        .return_ 0x05 (.var n%"both")] }
+        .perform 0x04 (.call n%"KeepAnObjectFor" [.var n%"element", .var n%"name", .var n%"lists"]),
+        .return_ 0x05 (.var n%"lists")] }
 
 set_option exponentiation.threshold 16777216 in
 def «CheckThatAPointCanBeModified» : Alg :=

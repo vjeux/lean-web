@@ -3307,8 +3307,9 @@ fn check_entry(language: Language, page: Option<&Standard>, entry: &Entry) -> Re
     // The default of what a host defines can be one answer, where its words say that it is the default. And a method answers for the kind of Record that it is of.
     let is_default = header.kind == Kind::Host && entry.words.contains("default");
     let is_of_a_kind = header.kind == Kind::Method;
-    // “must do nothing”: the words themselves have the only answer.
-    let does_nothing = ["must do nothing", "are to do nothing"].iter().any(|says| entry.words.contains(says));
+    // “must do nothing”, “defined to have no effect”: the words themselves have the only answer.
+    let nothing = ["must do nothing", "are to do nothing", "defined to have no effect"];
+    let does_nothing = nothing.iter().any(|says| entry.words.contains(says));
     if is_answer && !is_default && !is_of_a_kind && is_constant(lines) && !says_so && !does_nothing {
         found.wrong.push(format!(
             "it answers the same whatever it is asked: write what the words say, or `{UNTRANSCRIBED}`"
@@ -3895,7 +3896,7 @@ impl Web {
                     give_the_defaults(header, lines);
                     let is_run = is_member(&header.name)
                         || declared::is_run_by_web_idl(&header.name)
-                        || others.contains(&header.name);
+                        || others.contains(&header.name) && !declared::is_asked_by_web_idl(&header.name);
                     if is_run && header.returns.is_none() {
                         // Its caller is an algorithm of Web IDL, which expects what a step that can throw gives.
                         header.returns = file::header("operation X(): normal(anything) | throw")?.returns;
@@ -4673,6 +4674,8 @@ mod tests {
         // The words can say that it has only one answer.
         let nothing = "prose root: The root of a node must do nothing.\n\n  operation Root(node)\n    note \"nothing\"\n";
         assert!(!wrong(nothing).contains("answers the same"), "{}", wrong(nothing));
+        let without_effect = nothing.replace("must do nothing", "is now defined to have no effect");
+        assert!(!wrong(&without_effect).contains("answers the same"), "{}", wrong(&without_effect));
         assert!(wrong(&nothing.replace("must do nothing", "is one")).contains("answers the same"));
         assert_eq!(wrong(&root("", "    return Record { [[parent]]: null }\n")), "");
         assert!(

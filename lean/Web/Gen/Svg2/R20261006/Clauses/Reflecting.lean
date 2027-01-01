@@ -100,12 +100,15 @@ def «HasAnInitialValue» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
+        .note 0x01,
+        .if_ 0x02 (.is (.field (.var n%"attribute") n%"name") (.lit (.string u%"target")))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
           (.is
             (.call n%"TheInitialValueOfAnAttribute"
               [.field (.var n%"attribute") n%"element", .field (.var n%"attribute") n%"name"])
-            (.lit (.enum n%"none"))) [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02 (.lit (.bool true))] }
+            (.lit (.enum n%"none"))) [.return_ 0x0300 (.lit (.bool false))] [],
+        .return_ 0x04 (.lit (.bool true))] }
 
 def «TheInitialValueOf» : Alg :=
   { id := n%"TheInitialValueOf",
@@ -327,6 +330,7 @@ def «TheValueForAnObject» : Alg :=
           [.return_ 0x0100 (.call n%"ACSSNumber" [.lit (.math 0 1)])] [],
         .return_ 0x02 (.var n%"value")] }
 
+set_option exponentiation.threshold 16777216 in
 def «TheValueOfTheReflectingIDLAttributeOf» : Alg :=
   { id := n%"TheValueOfTheReflectingIDLAttributeOf",
     clause := n%"TermReserialize",
@@ -334,9 +338,19 @@ def «TheValueOfTheReflectingIDLAttributeOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .let_ 0x01 n%"kept"
           (.call n%"TheObjectKeptFor"
-            [.field (.var n%"attribute") n%"element", .field (.var n%"attribute") n%"name"])] }
+            [.field (.var n%"attribute") n%"element", .field (.var n%"attribute") n%"name"]),
+        .note 0x02,
+        .if_ 0x03
+          (.isOneOf (.field (.var n%"attribute") n%"name")
+            [
+              .lit (.string u%"points"),
+              .lit (.string u%"requiredExtensions"),
+              .lit (.string u%"systemLanguage")])
+          [.return_ 0x0300 (.call n%"TheObjectKeptIn" [.var n%"kept", .lit (.enum n%"base value")])]
+          [],
+        .return_ 0x04 (.var n%"kept")] }
 
 def «TheElementTypeOf» : Alg :=
   { id := n%"TheElementTypeOf",

@@ -941,8 +941,67 @@ def «get SVGSVGElement.currentView» : Alg :=
                   .field (.var n%"thisObject") n%"Realm"]),
             .set 0x0102 (.field (.var n%"made") n%"view")
               (.call n%"TheViewShownBy" [.var n%"thisObject"]),
-            .set 0x0103 (.field (.var n%"thisObject") n%"view object") (.var n%"made")] [],
+            .set 0x0103 (.field (.var n%"made") n%"element with its attributes")
+              (.call n%"AnElementWithTheAttributesOf"
+                [.field (.var n%"made") n%"view", .field (.var n%"thisObject") n%"node document"]),
+            .set 0x0104 (.field (.var n%"thisObject") n%"view object") (.var n%"made")] [],
         .return_ 0x02 (.field (.var n%"thisObject") n%"view object")] }
+
+set_option exponentiation.threshold 16777216 in
+def «TheReadOnlyObjectOfAView» : Alg :=
+  { id := n%"TheReadOnlyObjectOfAView",
+    clause := n%"InterfaceSVGSVGElement",
+    params := [{ name := n%"view" }, { name := n%"type" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"object"
+          (.call n%"AnAnimatedObjectReflecting"
+            [.field (.var n%"view") n%"element with its attributes", .var n%"type", .var n%"name"]),
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"viewBox")))
+          [
+            .let_ 0x0200 n%"base"
+              (.call n%"ItemAt" [.call n%"TheRectanglesOf" [.var n%"object"], .lit (.math 0 1)])]
+          [
+            .let_ 0x0200 n%"base"
+              (.call n%"TheObjectThatReflects"
+                [
+                  .var n%"object",
+                  .lit (.string u%"SVGPreserveAspectRatio"),
+                  .lit (.enum n%"base value")])],
+        .set 0x03 (.field (.var n%"base") n%"read only") (.lit (.bool true)),
+        .return_ 0x04 (.var n%"object")] }
+
+set_option exponentiation.threshold 16777216 in
+def «AnElementWithTheAttributesOf» : Alg :=
+  { id := n%"AnElementWithTheAttributesOf",
+    clause := n%"InterfaceSVGSVGElement",
+    params := [{ name := n%"view" }, { name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"element"
+          (.call n%"CreateAnElement"
+            [
+              .var n%"document",
+              .lit (.string u%"svg"),
+              .lit (.string u%"http://www.w3.org/2000/svg")]),
+        .if_ 0x02 (.not (.is (.field (.var n%"view") n%"viewBox") (.lit (.string u%""))))
+          [
+            .perform 0x0200
+              (.call n%"SetAnAttributeValue"
+                [.var n%"element", .lit (.string u%"viewBox"), .field (.var n%"view") n%"viewBox"])]
+          [],
+        .if_ 0x03
+          (.not (.is (.field (.var n%"view") n%"preserveAspectRatio") (.lit (.string u%""))))
+          [
+            .perform 0x0300
+              (.call n%"SetAnAttributeValue"
+                [
+                  .var n%"element",
+                  .lit (.string u%"preserveAspectRatio"),
+                  .field (.var n%"view") n%"preserveAspectRatio"])] [],
+        .return_ 0x04 (.var n%"element")] }
 
 def «TheViewShownBy» : Alg :=
   { id := n%"TheViewShownBy",
@@ -1213,8 +1272,9 @@ def «initial SVGViewSpec» : Alg :=
     body := .steps
       [
         .set 0x01 (.field (.var n%"object") n%"view") (.lit (.enum n%"none")),
-        .set 0x02 (.field (.var n%"object") n%"transform list") (.lit (.enum n%"none")),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .set 0x02 (.field (.var n%"object") n%"element with its attributes") (.lit (.enum n%"none")),
+        .set 0x03 (.field (.var n%"object") n%"transform list") (.lit (.enum n%"none")),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «AReadOnlyListOfTransforms» : Alg :=
   { id := n%"AReadOnlyListOfTransforms",

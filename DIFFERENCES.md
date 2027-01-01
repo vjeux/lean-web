@@ -2860,10 +2860,21 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 
 - **The reference**: `keyTimes` is ignored when an animation has no duration, also a wrong one; `.5s` is no time; `b.c.begin` is the begin of the element `b.c`, and `wallclock.begin` a wrong date; `initial`, `auto` and the other words of a geometry property are values to go from and to.
 - **Here** ([keytimes-without-a-duration](docs/spec-issues/keytimes-without-a-duration.md), [times-without-a-first-digit](docs/spec-issues/times-without-a-first-digit.md), [dots-in-the-id-of-an-animation](docs/spec-issues/dots-in-the-id-of-an-animation.md), [words-for-an-animated-size](docs/spec-issues/words-for-an-animated-size.md)): `keyTimes` counts as with a duration, and an error there leaves the animation without an effect; `.5s` is half a second; a dot of an ID needs a backslash, and only `wallclock(` begins a date; an animation from or to such a word has no effect. It is in the steps of `spec-data/smil-animation/20010904/` and `spec-data/svg-animations/2026-12-14/`, and holds in every profile.
+- **Also here** ([a-motion-path-with-an-error](docs/spec-issues/a-motion-path-with-an-error.md), [an-end-in-the-past](docs/spec-issues/an-end-in-the-past.md), [an-invalid-time-in-a-list](docs/spec-issues/an-invalid-time-in-a-list.md), [any-event-begins-an-animation](docs/spec-issues/any-event-begins-an-animation.md), [important-rules-of-authors-and-animations](docs/spec-issues/important-rules-of-authors-and-animations.md)): an animation goes along a `path` up to an error in it, where the text has no effect; `endElementAt` takes a negative offset, which the text doesn't allow; the times behind one that names nobody count, where they “will not be processed normally”; any event can be named in `begin`, and not only one with an event attribute; and every `!important` rule stands above an animation, not only those of a user.
+- **And** ([a-begin-that-is-over-when-it-is-resolved](docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md), [the-base-value-of-a-geometry-property](docs/spec-issues/the-base-value-of-a-geometry-property.md), [white-space-in-from-and-to](docs/spec-issues/white-space-in-from-and-to.md)): an element whose active duration ends at the very moment at which its begin is known begins and ends, where the text has “If ABS(o) >= AD then the element does not begin”; `x`, `width` and the other geometry properties are animated from their attribute, or from 0 without one, also where a style gives the value; and white space around `from`, `to` and `by` is for the rules of the attribute, so a string keeps it.
 - **Why**: the three engines agree against the text.
-- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/timing.js`, `animation.js` and `attributes.js` on Jan 1 2027. Web-platform-tests doesn't ask it.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/timing.js`, `animation.js`, `attributes.js` and `sandwich.js` on Jan 1 2027. Web-platform-tests doesn't ask it.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
-- **Tests**: `suite operations/timing`, `operations/animation`, `operations/attributes`.
+- **Tests**: `suite operations/timing`, `operations/animation`, `operations/attributes`, `operations/sandwich`.
+
+### `target` of a link that names none (SVG 2 §4.6.7, §16.2)
+
+- **The reference**: `target.baseVal` of an `a` without the attribute is `"_self"`, the initial value of its table.
+- **Here** ([the-target-of-a-link-that-names-none](docs/spec-issues/the-target-of-a-link-that-names-none.md)): it is the empty string, in every profile. The step is in `spec-data/svg2/20261006/reflecting.notation`.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/sandwich.js` on Jan 1 2027. Web-platform-tests doesn't ask it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/sandwich`.
 
 ### An attribute of SVG with a wrong value, or with a word in capitals (SVG 2 §4.2)
 

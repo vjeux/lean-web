@@ -11,46 +11,55 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheSeparableBlend" «TheSeparableBlend»
-    (.node n%"ColorDodge" «ColorDodge»
-      (.node n%"Multiply" «Multiply»
-        (.node n%"Screen" «Screen» (.node n%"Sat" «Sat» (.node n%"Lum" «Lum» .leaf .leaf) .leaf)
-          (.node n%"SetSat" «SetSat» (.node n%"SetLum" «SetLum» .leaf .leaf) .leaf))
-        (.node n%"HardLight" «HardLight»
-          (.node n%"ColorBurn" «ColorBurn» (.node n%"ClipColor" «ClipColor» .leaf .leaf) .leaf)
-          (.node n%"SoftLight" «SoftLight» .leaf .leaf)))
-      (.node n%"TheFractionsOf" «TheFractionsOf»
-        (.node n%"IsABlendMode" «IsABlendMode»
-          (.node n%"CompositedBy" «CompositedBy» (.node n%"BlendedOver" «BlendedOver» .leaf .leaf)
-            .leaf)
-          (.node n%"TheBackdropOf" «TheBackdropOf»
-            (.node n%"TheRootGroup" «TheRootGroup» .leaf .leaf) .leaf))
-        (.node n%"NotPremultiplied" «NotPremultiplied»
-          (.node n%"TheBlendedColor" «TheBlendedColor»
-            (.node n%"TheBackgroundOf" «TheBackgroundOf» .leaf .leaf) .leaf)
-          (.node n%"IsAnIsolatedGroup" «IsAnIsolatedGroup» .leaf .leaf))))
-    (.node n%"TheAlphaAfterCompositing" «TheAlphaAfterCompositing»
-      (.node n%"TheElementInItsGroup" «TheElementInItsGroup»
-        (.node n%"TheInitialBackdrop" «TheInitialBackdrop»
+  .node n%"TheInitialBackdrop" «TheInitialBackdrop»
+    (.node n%"CompositedBy" «CompositedBy»
+      (.node n%"ClipColor" «ClipColor»
+        (.node n%"SetLum" «SetLum»
+          (.node n%"Sat" «Sat» (.node n%"Lum" «Lum» .leaf .leaf)
+            (.node n%"Screen" «Screen» .leaf .leaf))
+          (.node n%"Multiply" «Multiply» (.node n%"SetSat" «SetSat» .leaf .leaf) .leaf))
+        (.node n%"SoftLight" «SoftLight»
+          (.node n%"HardLight" «HardLight» (.node n%"ColorBurn" «ColorBurn» .leaf .leaf) .leaf)
+          (.node n%"BlendedOver" «BlendedOver» (.node n%"ColorDodge" «ColorDodge» .leaf .leaf) .leaf)))
+      (.node n%"TheBlendedColor" «TheBlendedColor»
+        (.node n%"HasAStackLevel" «HasAStackLevel»
+          (.node n%"TheRootGroup" «TheRootGroup» (.node n%"IsABlendMode" «IsABlendMode» .leaf .leaf)
+            (.node n%"TheBackdropOf" «TheBackdropOf» .leaf .leaf))
+          (.node n%"TheBackgroundOf" «TheBackgroundOf»
+            (.node n%"TheFractionsOf" «TheFractionsOf» .leaf .leaf) .leaf))
+        (.node n%"TheSeparableBlend" «TheSeparableBlend»
+          (.node n%"IsAnIsolatedGroup" «IsAnIsolatedGroup»
+            (.node n%"NotPremultiplied" «NotPremultiplied» .leaf .leaf) .leaf)
           (.node n%"IsIsolatedByItself" «IsIsolatedByItself»
-            (.node n%"InTheRangeOfColors" «InTheRangeOfColors» .leaf .leaf) .leaf)
-          (.node n%"TheRootElementGroup" «TheRootElementGroup»
-            (.node n%"TheBlendedComponent" «TheBlendedComponent» .leaf .leaf) .leaf))
-        (.node n%"TheSourceAfterTheBlend" «TheSourceAfterTheBlend»
+            (.node n%"InTheRangeOfColors" «InTheRangeOfColors» .leaf .leaf) .leaf))))
+    (.node n%"TheModeOfABackgroundLayer" «TheModeOfABackgroundLayer»
+      (.node n%"TheSourceAfterTheBlend" «TheSourceAfterTheBlend»
+        (.node n%"TheElementInItsGroup" «TheElementInItsGroup»
+          (.node n%"TheBlendedComponent" «TheBlendedComponent»
+            (.node n%"IsNamedByWillChange" «IsNamedByWillChange» .leaf .leaf)
+            (.node n%"TheRootElementGroup" «TheRootElementGroup» .leaf .leaf))
           (.node n%"IsAnIsolatedGroupInCSS" «IsAnIsolatedGroupInCSS»
-            (.node n%"TheNonseparableBlend" «TheNonseparableBlend» .leaf .leaf) .leaf)
-          (.node n%"HasAFeatureThatIsolates" «HasAFeatureThatIsolates» .leaf .leaf)))
-      (.node n%"TheComponentAfterCompositing" «TheComponentAfterCompositing»
-        (.node n%"DoBlendingPropertiesApplyTo" «DoBlendingPropertiesApplyTo»
-          (.node n%"TheModeOfABackgroundLayer" «TheModeOfABackgroundLayer»
-            (.node n%"TheColorAfterCompositing" «TheColorAfterCompositing» .leaf .leaf) .leaf)
-          (.node n%"IsABlendModeOrACompositeMode" «IsABlendModeOrACompositeMode» .leaf .leaf))
-        (.node n%"TheValueAfterTheBackgroundShorthand" «TheValueAfterTheBackgroundShorthand»
-          (.node n%"TheInitialBackdropOfAnIsolatedGroup" «TheInitialBackdropOfAnIsolatedGroup»
+            (.node n%"TheNonseparableBlend" «TheNonseparableBlend» .leaf .leaf) .leaf))
+        (.node n%"IsANonReplacedInlineBox" «IsANonReplacedInlineBox»
+          (.node n%"IsAFlexOrAGridContainer" «IsAFlexOrAGridContainer»
+            (.node n%"HasAFeatureThatIsolates" «HasAFeatureThatIsolates» .leaf .leaf) .leaf)
+          (.node n%"TheColorAfterCompositing" «TheColorAfterCompositing»
+            (.node n%"TheAlphaAfterCompositing" «TheAlphaAfterCompositing» .leaf .leaf) .leaf)))
+      (.node n%"HasAValueThatMakesAStackingContext" «HasAValueThatMakesAStackingContext»
+        (.node n%"TheComponentAfterCompositing" «TheComponentAfterCompositing»
+          (.node n%"IsABlendModeOrACompositeMode" «IsABlendModeOrACompositeMode»
+            (.node n%"DoBlendingPropertiesApplyTo" «DoBlendingPropertiesApplyTo» .leaf .leaf) .leaf)
+          (.node n%"EstablishesAStackingContextInCSS" «EstablishesAStackingContextInCSS»
             (.node n%"HasATransformInThreeDimensions" «HasATransformInThreeDimensions» .leaf .leaf)
-            .leaf)
-          (.node n%"DoesBlendingEstablishAStackingContext" «DoesBlendingEstablishAStackingContext»
-            .leaf .leaf))))
+            .leaf))
+        (.node n%"DoesBlendingEstablishAStackingContext" «DoesBlendingEstablishAStackingContext»
+          (.node n%"TheValueAfterTheBackgroundShorthand" «TheValueAfterTheBackgroundShorthand»
+            (.node n%"TheInitialBackdropOfAnIsolatedGroup" «TheInitialBackdropOfAnIsolatedGroup»
+              .leaf .leaf) .leaf)
+          (.node n%"DoesContainmentEstablishAStackingContext"
+            «DoesContainmentEstablishAStackingContext»
+            (.node n%"DoesATransformEstablishAStackingContext"
+              «DoesATransformEstablishAStackingContext» .leaf .leaf) .leaf))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

@@ -1,0 +1,166 @@
+[the names of the places of a list]
+= 0,1,2 | true,true,false,true | undefined | 3 4 | false  (chromium)
+= 0,1,2 | true,true,false,true | undefined | 3 4 | true  (firefox, webkit)
+[the objects of a list]
+= false | false | true | 8  (chromium)
+= true | true | true | 8  (firefox, webkit)
+[the objects of a list of lengths]
+= false,true,false  (chromium)
+= true,true,false  (firefox, webkit)
+[a place of a list that is set]
+= 1 2 9 8 5 6 | 3 | 1 2 7 8 5 6
+[place 3 of a list of three that is set]
+= IndexSizeError | 3 1 2 3 4 5 6
+[place 9 of a list of three that is set]
+= IndexSizeError | 3 1 2 3 4 5 6
+[a place of a list that is set to a number]
+= TypeError | 1 2 3 4 5 6
+[a place of a list that is set to the point of another one]
+= 7*2 3 4 5 6 7*2 false
+[places of lists of lengths, numbers and transforms]
+= 7 2 3 | 4 8 | 4 | 90 | 0,1 | 0,1,2 | NoModificationAllowedError
+[the places of the languages of an element]
+= 0,1 | fr | it,fr
+[the methods without an effect]
+= 1,,,,TypeError,TypeError
+[a style that is disabled]
+= false,true,false
+[a style of another type that is disabled]
+= false,false
+[a style in no document that is disabled]
+= false,false
+[a style that is taken out]
+= false,false
+[the translation of an svg that is no longer the outermost]
+= 3,4,0,4,set,3  (chromium, webkit)
+= 3,4,0,0,NoModificationAllowedError,3  (firefox)
+[a div with “”]
+= false
+[a div with “opacity: .5”]
+= true
+[a div with “opacity: 1”]
+= false
+[a div with “position: relative”]
+= false
+[a div with “position: relative; z-index: 0”]
+= true
+[a div with “position: absolute; z-index: 0”]
+= true
+[a div with “position: fixed”]
+= true
+[a div with “position: sticky”]
+= true
+[a div with “z-index: 0”]
+= false
+[a div with “transform: translate(0)”]
+= true
+[a div with “translate: 0”]
+= true
+[a div with “rotate: 0deg”]
+= true
+[a div with “scale: 1”]
+= true
+[a div with “translate: none”]
+= false
+[a div with “transform-style: preserve-3d”]
+= true
+[a div with “perspective: 10px”]
+= true
+[a div with “filter: blur(0)”]
+= true
+[a div with “filter: none”]
+= false
+[a div with “clip-path: inset(0)”]
+= true
+[a div with “clip-path: none”]
+= false
+[a div with “mix-blend-mode: multiply”]
+= true
+[a div with “mix-blend-mode: normal”]
+= false
+[a div with “isolation: isolate”]
+= true
+[a div with “will-change: opacity”]
+= true
+[a div with “will-change: transform”]
+= true
+[a div with “will-change: position”]
+= true
+[a div with “will-change: top”]
+= false
+[a div with “will-change: mask”]
+= true
+[a div with “will-change: contain”]
+= true
+[a div with “will-change: contents”]
+= false
+[a div with “will-change: view-transition-name”]
+= true
+[a div with “will-change: -webkit-transform”]
+= true
+[a div with “will-change: -webkit-position”]
+= false
+[a div with “will-change: TRANSFORM”]
+= true
+[a div with “will-change: auto”]
+= false
+[a div with “will-change: top, opacity”]
+= true
+[a div with “contain: layout”]
+= true
+[a div with “contain: paint”]
+= true
+[a div with “contain: size”]
+= false
+[a div with “contain: style”]
+= false
+[a div with “contain: content”]
+= true
+[a div with “contain: strict”]
+= true
+[a div with “content-visibility: auto”]
+= true
+[a div with “view-transition-name: a”]
+= true
+[a div with “offset-path: path('M0,0 L1,1')”]
+= true
+[a div with “overflow: hidden”]
+= false
+[a div with “display: flow-root”]
+= false
+[a span with “transform: translate(0)”]
+= false
+[a span with “opacity: .5”]
+= true
+[a span with “contain: paint”]
+= false
+[a span with “contain: layout”]
+= false
+[a span with “will-change: opacity”]
+= true
+[a span with “perspective: 10px”]
+= false
+[a span with “filter: blur(0)”]
+= true
+[a span with “clip-path: inset(0)”]
+= true
+[a span with “translate: 0”]
+= false
+[a span with “offset-path: path('M0,0 L1,1')”]
+= false
+[a span with “transform-style: preserve-3d”]
+= false
+[a span with “view-transition-name: a”]
+= true
+[a span with “z-index: 0”]
+= false
+[a div with “z-index: 0” in one with “display: flex”]
+= true
+[a div with “” in one with “display: flex”]
+= false
+[a div with “z-index: 0” in one with “display: grid”]
+= true
+[a div with “z-index: 0” in one with “display: inline-flex”]
+= true
+[a div with “z-index: 0” in one with “display: block”]
+= false

@@ -107,17 +107,16 @@ def «IsAnimatable» : Alg :=
         .if_ 0x02 (.is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true)))
           [.return_ 0x0200 (.call n%"IsAPropertyAnimatable" [.var n%"name"])] [],
         .let_ 0x03 n%"row" (.call n%"TheRowOfAnAttributeFor" [.var n%"element", .var n%"name"]),
-        .if_ 0x04
-          (.or [.is (.var n%"row") (.lit .null), .is (.var n%"name") (.lit (.string u%"result"))])
-          [.return_ 0x0400 (.lit (.bool false))] [],
-        .if_ 0x05
+        .if_ 0x04 (.is (.var n%"row") (.lit .null)) [.return_ 0x0400 (.lit (.bool false))] [],
+        .note 0x05,
+        .if_ 0x06
           (.and
             [
               .not (.is (.field (.var n%"row") n%"Animatable") (.lit (.enum n%"empty"))),
               .is
                 (.call n%"StartsWith" [.field (.var n%"row") n%"Animatable", .lit (.string u%"no")])
-                (.lit (.bool true))]) [.return_ 0x0500 (.lit (.bool false))] [],
-        .return_ 0x06 (.lit (.bool true))] }
+                (.lit (.bool true))]) [.return_ 0x0600 (.lit (.bool false))] [],
+        .return_ 0x07 (.lit (.bool true))] }
 
 def «CanHaveAMotion» : Alg :=
   { id := n%"CanHaveAMotion",
@@ -357,7 +356,8 @@ def «ParseAnAnimatedValue» : Alg :=
             .return_ 0x0802 (.var n%"text")] [],
         .if_ 0x09 (.is (.var n%"isOfAll") (.lit (.bool true)))
           [
-            .let_ 0x0901 n%"word" (.call n%"AsciiLowercase" [.var n%"text"]),
+            .let_ 0x0901 n%"word"
+              (.call n%"AsciiLowercase" [.call n%"WithoutWhiteSpaceAround" [.var n%"text"]]),
             .if_ 0x0902 (.is (.var n%"word") (.lit (.string u%"inherit")))
               [
                 .return_ 0x090200
@@ -384,7 +384,7 @@ def «ParseAnAnimatedValue» : Alg :=
           (.and
             [
               .is (.var n%"kind") (.lit (.enum n%"path")),
-              .is (.var n%"text") (.lit (.string u%"none"))])
+              .is (.call n%"WithoutWhiteSpaceAround" [.var n%"text"]) (.lit (.string u%"none"))])
           [.return_ 0x0B00 (.lit (.enum n%"failure"))] [],
         .if_ 0x0C (.is (.var n%"kind") (.lit (.enum n%"path")))
           [
@@ -418,7 +418,7 @@ def «IsAWordOfAllProperties» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.isOneOf (.call n%"AsciiLowercase" [.var n%"text"])
+          (.isOneOf (.call n%"AsciiLowercase" [.call n%"WithoutWhiteSpaceAround" [.var n%"text"]])
             [
               .lit (.string u%"inherit"),
               .lit (.string u%"initial"),
@@ -527,7 +527,10 @@ def «IsAnimatedAsAProperty» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
           [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02
+        .if_ 0x02
+          (.is (.field (.call n%"TheTargetOfAnAnimatedAttribute" [.var n%"name"]) n%"kind")
+            (.lit (.enum n%"attribute"))) [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03
           (.call n%"IsAPresentationAttributeOf"
             [
               .record n%"Record" [n%"namespace", n%"local name"] [.lit .null, .var n%"name"],
@@ -948,12 +951,52 @@ def «TheBaseValueForAnAnimation» : Alg :=
         .if_ 0x02 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
           [.return_ 0x0200 (.call n%"TheFunctionsOfATransformAttribute" [.var n%"element"])] [],
         .let_ 0x03 n%"kind" (.call n%"TheKindOfAnAttribute" [.var n%"element", .var n%"name"]),
-        .let_ 0x04 n%"value" (.call n%"TheValueWithoutAnimations" [.var n%"element", .var n%"name"]),
+        .let_ 0x04 n%"value" (.call n%"TheValueToAnimateFrom" [.var n%"element", .var n%"name"]),
         .if_ 0x05 (.is (.var n%"kind") (.lit (.enum n%"other"))) [.return_ 0x0500 (.var n%"value")]
           [],
-        .return_ 0x06
+        .note 0x06,
+        .if_ 0x07 (.is (.var n%"value") (.lit (.enum n%"auto")))
+          [.return_ 0x0700 (.list [.lit (.math 0 1)])] [],
+        .return_ 0x08
           (.call n%"TheNumbersOfAValue"
             [.var n%"element", .var n%"name", .var n%"kind", .var n%"value"])] }
+
+def «TheLayersThatCountFor» : Alg :=
+  { id := n%"TheLayersThatCountFor",
+    clause := n%"TargetAttributes",
+    params := [{ name := n%"element" }, { name := n%"name" }, { name := n%"layers" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.is (.var n%"name") (.lit (.string u%"href"))))
+          [.return_ 0x0100 (.var n%"layers")] [],
+        .let_ 0x02 n%"own" (.list []),
+        .forEach 0x02 n%"timing" (.var n%"layers")
+          [
+            .if_ 0x02
+              (.is (.call n%"IsAnAttributeWithAPrefixNamed" [.field (.var n%"timing") n%"element"])
+                (.lit (.bool false))) [.act 0x02 .append [.var n%"timing", .var n%"own"]] []],
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"href")])
+                (.lit .null),
+              .is (.call n%"HasNoItems" [.var n%"own"]) (.lit (.bool true))])
+          [.return_ 0x0300 (.var n%"layers")] [],
+        .return_ 0x04 (.var n%"own")] }
+
+def «IsAnAttributeWithAPrefixNamed» : Alg :=
+  { id := n%"IsAnAttributeWithAPrefixNamed",
+    clause := n%"TargetAttributes",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"attribute"
+          (.call n%"AttributeWith" [.var n%"element", .lit .null, .lit (.string u%"attributeName")]),
+        .if_ 0x02 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03
+          (.call n%"ContainsTheString" [.field (.var n%"attribute") n%"value", .lit (.string u%":")])] }
 
 def «IsAnimatedNow» : Alg :=
   { id := n%"IsAnimatedNow",
@@ -2132,6 +2175,55 @@ def «TheOffsetOfTheLocalTimeZoneAt» : Alg :=
               .prim .sub
                 [.prim .toMath [.call n%"LocalTime" [.var n%"time"]], .prim .toMath [.var n%"time"]],
               .lit (.math 1000 1)])] }
+
+def «TheValueToAnimateFrom» : Alg :=
+  { id := n%"TheValueToAnimateFrom",
+    clause := n%"DOMAnimationExample",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.var n%"name") (.lit (.string u%"d")),
+              .is (.call n%"IsAGeometryPropertyOrAPath" [.var n%"name"]) (.lit (.bool false)),
+              .is (.call n%"IsAnimatedAsAProperty" [.var n%"element", .var n%"name"])
+                (.lit (.bool false))])
+          [.return_ 0x0100 (.call n%"TheValueWithoutAnimations" [.var n%"element", .var n%"name"])]
+          [],
+        .let_ 0x02 n%"attribute"
+          (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"]),
+        .if_ 0x03 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0300 (.lit (.enum n%"auto"))]
+          [],
+        .let_ 0x04 n%"value"
+          (.call n%"ParseAnAttributeValue"
+            [.var n%"element", .var n%"name", .field (.var n%"attribute") n%"value"]),
+        .if_ 0x05
+          (.or
+            [
+              .isA (.var n%"value") (.kind .record),
+              .isA (.var n%"value") (.kind .mathematicalValue)])
+          [.return_ 0x0500 (.call n%"TheValueOfAGeometryProperty" [.var n%"name", .var n%"value"])]
+          [],
+        .return_ 0x06 (.lit (.enum n%"auto"))] }
+
+def «IsAListThatGrowsFromZeros» : Alg :=
+  { id := n%"IsAListThatGrowsFromZeros",
+    clause := n%"DOMAnimationExample",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"name")
+            [
+              .lit (.string u%"dx"),
+              .lit (.string u%"dy"),
+              .lit (.string u%"values"),
+              .lit (.string u%"tableValues"),
+              .lit (.string u%"kernelMatrix")]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheValueWithoutAnimations» : Alg :=

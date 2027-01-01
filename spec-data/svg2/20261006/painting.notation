@@ -1064,7 +1064,7 @@ prose SVGEvents: The Event name in the first column is the name to use within SV
   operation TheNameForEventListeners(name)
     for each row in #tableRows(~SVGEvents/table-5~)
       if StartsWith(row.[[Event name and description]], #stringConcat(name, " ")) is true then
-        if row.[[UI Event name]] is "(same)" then return name else return row.[[UI Event name]]
+        if row.[[UI Event name]] is one of ("(same)", "none") then return name else return row.[[UI Event name]]
     return TheEventTypeOfAnotherText(name)
 
 prose SVGEvents: For events not listed in the table, such as events introduced in HTML or UI Events, the respective event type is the name to use within SVG's animation elements.

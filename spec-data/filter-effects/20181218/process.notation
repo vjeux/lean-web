@@ -526,7 +526,7 @@ prose tainted-filter-primitives: feImage, when the <url> reference points to an 
     let setting = AttributeWith(element, null, "crossorigin")
     if setting is not null then return false
     let url = TheAbsoluteURLOf(TheURLReferenceAttributeOf(element))
-    if url is ~failure~ or IsSameOrigin(OriginOfURL(url), element.[[node document]].[[origin]]) is true then return false
+    if url is ~failure~ or SameOrigin(OriginOfURL(url), element.[[node document]].[[origin]]) is true then return false
     return true
 
 open ColorInterpolationFiltersProperty: Indicates that the user agent can choose either the sRGB or linearRGB spaces for filter effects color operations. This option indicates that the author doesn't require that color operations occur in a particular color space.

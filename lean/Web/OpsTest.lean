@@ -1,5 +1,6 @@
 import Ecma.Meta.Reducible
 import EcmaEngine.Model
+import Raster.Color.IccTest
 import Web.Ops
 
 /-!
@@ -54,7 +55,7 @@ def operations : List (Name × List (Value M)) :=
    (n%"UnicodeToASCII", [s, b, b, b, b, b, b, b]), (n%"UnicodeToUnicode", [s, b, b, b, b, b, b]), (n%"#currentTime", []), (n%"#currentTimeInNanoseconds", []),
    (n%"#random", []), (n%"#registersForCleanup", []), (n%"CollectGarbageBetweenTasks", []), (n%"BytesOf", [.text (M.strOfUnits [0x61])]),
    (n%"ByteSequenceOf", [.list 0]), (n%"WaitUntilSomebodyMakesItTrue", [.undefined]), (n%"PublicSuffixByTheList", [s]), (n%"RegistrableDomainByTheList", [s]), (n%"MatchesByExtendedFiltering", [s, s]), (n%"TheBidirectionalCharacterType", [n]),
-   (n%"#hostReferences", [b]), (n%"#garbageToTake", [.list 0]), (n%"WaitUntilItHasBeenActiveFor", [.obj 0, n]), (n%"WaitForTheEarlierOnes", [.obj 0, s, n]), (n%"WaitAWhile", [])]
+   (n%"#hostReferences", [b]), (n%"#garbageToTake", [.list 0]), (n%"WaitUntilItHasBeenActiveFor", [.obj 0, n]), (n%"WaitForTheEarlierOnes", [.obj 0, s, n]), (n%"WaitAWhile", []), (n%"IsAProfileValid", [.text (M.strOfUnits [0x61])])]
 
 /-- Each is there by its name, and with another number of arguments it is not. -/
 theorem operations_by_name :
@@ -455,6 +456,22 @@ theorem page_is_given_as_its_tree :
         | .str url, .list l => text url :: (M.elems σ l).map (shown σ 9)
         | _, _ => []
       | _ => []) = ["https://a.test/", "<!html p s>", "<!   quirks>", "<html lang=en id=a><body>b<p>"] := by decide +kernel
+
+/-! ## The profiles of images -/
+
+/-- spec 023 FR15 (CSS Color 4 §3.1): a profile is valid when its bytes can be read and it says how to go from the numbers of its device to the space between profiles. One that is cut short, one without its curves and no bytes at all
+aren't, and what is no byte sequence stops the run. -/
+def valid_profiles : Bool :=
+  let answer (v : Value M) : Option Bool := match isAProfileValid v 0 M.empty {} with | .value (.bool b) _ _ => some b | _ => none
+  let bytes (data : ByteArray) : Value M := .text (M.strOfUnits (data.data.toList.map (·.toNat)))
+  let whole := Raster.IccTest.made {} Raster.IccTest.display
+  let gray := Raster.IccTest.made { space := "GRAY" } (Raster.IccTest.common ++ [("kTRC", Raster.IccTest.gamma 2)])
+  let withoutCurves := Raster.IccTest.made {} (Raster.IccTest.common ++ Raster.IccTest.columns)
+  [whole, gray].all (fun data => answer (bytes data) == some true) &&
+    [withoutCurves, whole.extract 0 (whole.size - 1), Raster.IccTest.changed whole 36 "acsq".toUTF8, .empty].all (fun data => answer (bytes data) == some false) &&
+    answer (.text (M.strOfUnits [256])) == none
+
+#guard valid_profiles
 
 /-! ## Text -/
 

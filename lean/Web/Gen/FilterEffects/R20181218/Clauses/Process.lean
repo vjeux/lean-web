@@ -2784,7 +2784,7 @@ def «IsTheImagePrivate» : Alg :=
             [
               .is (.var n%"url") (.lit (.enum n%"failure")),
               .is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .call n%"OriginOfURL" [.var n%"url"],
                     .field (.field (.var n%"element") n%"node document") n%"origin"])
