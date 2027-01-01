@@ -1,0 +1,24 @@
+# A magenta square with a wide cyan line around it, both with `Multiply` on yellow, by one operator. They are a knockout group, so that the line alone is there where both are (11.7.4.4).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 8 9]/Parent 2 0 R/Resources<</ExtGState<</M<</BM/Multiply>>>>>>/Type/Page>> endobj 4 0 obj <</Length 62>> stream 1 1 0 rg 0 1 8 8 re f /M gs 1 0 1 rg 0 1 1 RG 2 w 2 3 4 4 re B endstream endobj
+
+standard, chromium:
+yyyyyyyy
+yggggggy
+yggggggy
+yggrrggy
+yggrrggy
+yggggggy
+yggggggy
+yyyyyyyy
+........
+firefox:
+yyyyyyyy
+yggggggy
+yg####gy
+yg#rr#gy
+yg#rr#gy
+yg####gy
+yggggggy
+yyyyyyyy
+........

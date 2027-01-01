@@ -1,0 +1,10 @@
+# Two glyphs, each three wide and two further on, that multiply cyan and then yellow onto a yellow page. The text object is a knockout group, so that the second glyph takes the place of the first one where both are (9.3.8).
+# Both viewers paint one on the other, and the fourth column is green, as in all profiles (docs/spec-issues/pdf-glyphs-that-overlap.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 7 4]/Parent 2 0 R/Resources<</ExtGState<</M<</BM/Multiply>>>>/Font<</T 5 0 R>>>>/Type/Page>> endobj 4 0 obj <</Length 80>> stream 1 1 0 rg 0 1 7 3 re f /M gs BT /T 1 Tf 1 2 Td 0 1 1 rg (a) Tj 1 1 0 rg (a) Tj ET endstream endobj 5 0 obj <</Subtype/Type3/Type/Font/FontBBox[0 0 3 1]/FontMatrix[1 0 0 1 0 0]/FirstChar 97/LastChar 97/Widths[2]/CharProcs<</a 6 0 R>>/Encoding<</Differences[97/a]>>>> endobj 6 0 obj <</Length 27>> stream 2 0 0 0 3 1 d1 0 0 3 1 re f endstream endobj
+
+standard, chromium, firefox:
+yyyyyyy
+ygggyyy
+yyyyyyy
+.......

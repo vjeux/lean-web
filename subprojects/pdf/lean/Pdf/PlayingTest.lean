@@ -24,6 +24,16 @@ def renditions_ask_for_a_language : Bool :=
 
 #guard renditions_ask_for_a_language
 
+/-- spec 070 FR24: a criterion for the size or the colors of a monitor is met by the monitor that `M` says, without `M` by the one that has most of the window, and by none where `M` is a
+value that the table doesn't have (tables 280 and 281, 13.2.7.5). -/
+def monitors_are_those_of_the_table : Bool :=
+  let isGood (more : Dictionary) : Bool := place?.any fun place =>
+    let system : System := { language := "en", monitor? := fun n => if n = 0 then some (8, 800, 600) else if n = 1 then some (24, 1600, 1200) else none }
+    meetsCriteria place system [("MH", dict [("C", dict [("D", dict ([("V", .integer 8)] ++ more)), ("Z", dict ([("V", integers [800, 600])] ++ more))])])]
+  isGood [] && isGood [("M", .integer 0)] && isGood [("M", .integer 1)] && !isGood [("M", .integer 7)] && !isGood [("M", .integer (-1))] && !isGood [("M", name "A")]
+
+#guard monitors_are_those_of_the_table
+
 private def span (type : String) (time : Int) : Object := dict [("S", name type), ("V", .integer time)]
 
 /-- spec 070 FR24: a beginning that nobody can read makes a section of a clip unplayable where it has to be honored, and says nothing where it is only wished

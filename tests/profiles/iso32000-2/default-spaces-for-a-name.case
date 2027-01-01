@@ -1,0 +1,14 @@
+# The same `DefaultRGB`, for a red that comes behind `cs` with the name `DeviceRGB`, and for an image that has the name.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 7 4]/Parent 2 0 R/Resources<</ColorSpace<</DefaultRGB[/DeviceN[/a/b/c]/DeviceRGB 5 0 R]>>/XObject<</I 6 0 R>>>>/Type/Page>> endobj 4 0 obj <</Length 60>> stream /DeviceRGB cs 1 0 0 sc 1 1 2 2 re f q 2 0 0 2 4 1 cm /I Do Q endstream endobj 5 0 obj <</FunctionType 4/Domain[0 1 0 1 0 1]/Range[0 1 0 1 0 1]/Length 10>> stream {3 1 roll} endstream endobj 6 0 obj <</Subtype/Image/Width 1/Height 1/BitsPerComponent 8/ColorSpace/DeviceRGB/Filter/ASCIIHexDecode/Length 7>> stream FF0000> endstream endobj
+
+standard, chromium:
+.......
+.gg.gg.
+.gg.gg.
+.......
+firefox:
+.......
+.rr.rr.
+.rr.rr.
+.......

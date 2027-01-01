@@ -1318,7 +1318,7 @@ theorem cut_points_nonempty :
   | fuel + 1, p, (q, isInCurve) :: rest, (left, isDash) :: ts, open', done, ho, hd, d, hmem => by
     unfold cut at hmem
     dsimp only at hmem
-    have hgoing_ne : ∀ g ∈ (if isDash then some (open'.getD ⟨[(p, false)], minus q p⟩) else none).toList,
+    have hgoing_ne : ∀ g ∈ (if isDash then some (open'.getD { points := [(p, false)], direction := minus q p }) else none).toList,
         g.points ≠ [] := by
       intro g hg
       by_cases hdash : isDash = true
@@ -1334,7 +1334,7 @@ theorem cut_points_nonempty :
     split at hmem
     · apply cut_points_nonempty fuel q rest ((left - distance p q, isDash) :: ts) _ done _ hd d hmem
       intro g hg
-      cases hgo : (if isDash then some (open'.getD ⟨[(p, false)], minus q p⟩) else none) with
+      cases hgo : (if isDash then some (open'.getD { points := [(p, false)], direction := minus q p }) else none) with
       | none => simp [hgo] at hg
       | some o =>
         simp only [hgo, Option.map_some, Option.toList_some, List.mem_singleton] at hg
@@ -1343,7 +1343,7 @@ theorem cut_points_nonempty :
       intro g hg
       simp only [List.mem_append] at hg
       rcases hg with hge | hgd
-      · cases hgo : (if isDash then some (open'.getD ⟨[(p, false)], minus q p⟩) else none) with
+      · cases hgo : (if isDash then some (open'.getD { points := [(p, false)], direction := minus q p }) else none) with
         | none => simp [hgo] at hge
         | some o =>
           simp only [hgo, Option.map_some, Option.toList_some, List.mem_singleton] at hge
@@ -1394,18 +1394,21 @@ theorem strokes_singular_matrix_pos_width (pen : Pen) (matrix : Transform)
 
 /-- What a pen without a width and without dashes follows: it is one pixel wide in the space of the device itself. -/
 private theorem traced?_zero_width (pen : Pen) (matrix : Transform) (path : Raster.Path) (hw : pen.width = 0) (hd : pen.dashes = []) :
-    pen.traced? matrix path = some ({ pen with width := 1 }, {}, {}, path.flatMap (Stroke.traces { pen with width := 1 } {})) := by
-  simp [Pen.traced?, Pen.inOwnSpace, hw, hd, rat_inv_transform_id, rat_transform_id_path]
+    pen.traced? matrix path = some (pen.hairline, {}, {}, path.flatMap (Stroke.traces pen.hairline {})) := by
+  have none' : pen.hairline.dashes = [] := hd
+  simp [Pen.traced?, Pen.inOwnSpace, hw, none', rat_inv_transform_id, rat_transform_id_path]
 
-/-- A zero-width pen without dashes strokes as a 1-pixel device hairline independently of the CTM (Clause 8.4.3.2). -/
+/-- A zero-width pen without dashes strokes as a 1-pixel device hairline independently of the CTM (Clause 8.4.3.2), whose corners have no miter
+(8.4.3.5, 0xf92533e8). -/
 theorem strokes_zero_width_eq_unit (pen : Pen) (matrix : Transform) (path : Raster.Path)
     (x : Point) (hw : pen.width = 0) (hd : pen.dashes = []) (hs : pen.stretch = (1, 1)) :
-    pen.strokes matrix path x = ({ pen with width := 1 } : Pen).strokes {} path x := by
-  have own : ({ pen with width := 1 } : Pen).traced? {} path
-      = some ({ pen with width := 1 }, {}, {}, path.flatMap (Stroke.traces { pen with width := 1 } {})) := by
+    pen.strokes matrix path x = pen.hairline.strokes {} path x := by
+  have own : pen.hairline.traced? {} path = some (pen.hairline, {}, {}, path.flatMap (Stroke.traces pen.hairline {})) := by
     have same : ({ a := 1 * 1, b := 1 * 0, c := 1 * 0, d := 1 * 1, e := 0, f := 0 } : Transform) = {} := by decide +kernel
-    have one : (1 : Rat) ≠ 0 := by decide
-    simp [Pen.traced?, Pen.inOwnSpace, hd, hs, one, rat_inv_transform_id, rat_transform_id_path]
+    have one : pen.hairline.width ≠ 0 := by simp [Pen.hairline]
+    have none' : pen.hairline.dashes = [] := hd
+    have stretch : pen.hairline.stretch = (1, 1) := hs
+    simp [Pen.traced?, Pen.inOwnSpace, none', stretch, one, rat_inv_transform_id, rat_transform_id_path]
   simp only [Pen.strokes, traced?_zero_width pen matrix path hw hd, own]
 
 /-- spec 070 FR12: a line of the width 0 is as thin on every page, whatever its transformation is. Its dashes are another matter: these are
@@ -1418,7 +1421,7 @@ theorem strokes_zero_width_ignores_matrix (pen : Pen) (m₁ m₂ : Transform)
 theorem pieces?_zero_width_eq_unit (pen : Pen) (matrix : Transform) (path : Raster.Path)
     (hw : pen.width = 0) (hd : pen.dashes = []) :
     pen.pieces? matrix path =
-      some ({ pen with width := 1 }, {}, path.flatMap (Stroke.contourPieces { pen with width := 1 } {})) := by
+      some (pen.hairline, {}, path.flatMap (Stroke.contourPieces pen.hairline {})) := by
   simp only [Pen.pieces?, traced?_zero_width pen matrix path hw hd, Option.map_some, List.flatMap_assoc]
   rfl
 

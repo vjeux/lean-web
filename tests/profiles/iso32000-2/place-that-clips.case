@@ -1,0 +1,10 @@
+# A subpath of one place that is only closed, in red, and a clip with such a subpath, for red on the whole page. By the text each leaves the pixel under its place (8.5.3.3.1, 8.5.4). Both viewers show neither, and so do all profiles
+# (docs/spec-issues/pdf-subpath-of-one-place.md). The blue square is what comes behind.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 6 4]/Parent 2 0 R/Type/Page>> endobj 4 0 obj <</Length 85>> stream 1 0 0 rg 0.5 2.5 m h f q 2.5 2.5 m 2.5 2.5 l W n 0 0 6 4 re f Q 0 0 1 rg 4 1 1 1 re f endstream endobj
+
+standard, chromium, firefox:
+......
+......
+....b.
+......

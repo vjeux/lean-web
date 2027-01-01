@@ -108,13 +108,17 @@ def isInvisible : ColorSpace → Bool
   | deviceN names .. => names.all (· == "None")
   | _ => false
 
+/-- A color of a table as one of the space below that, and any other one as it is. That space has no table itself (`readFrom`), and can be one of inks. -/
+def unindexed (space : ColorSpace) (color : List Rat) : ColorSpace × List Rat := match space with
+  | indexed base last table => (base, base.entryAt table (((indexed base last table).nearest color).headD 0).floor.toNat)
+  | space => (space, color)
+
 /-- A color in a space of a device or of CIE: what a special space makes of it with its table or its function (8.6.6.4: 0xab9c670c,
 0xae86626e, 0x7225547d, 0x3e0690d9, 0x653ec30a; 8.6.6.5: 0xee96645e, 0x2baf2468, 0x19dd9945, 0x07eed90b, 0x1fcf5542, 0x3642e305,
-0xe05e95df). A screen has no ink, so an ink is always painted in its other space there (8.6.6.4). The ink `All` is all light that there is,
-and what it covers is taken from that (0x2eb701f2, 0x3ce7bd5e, 0x32f0867c, 0x1d736f11). -/
+0xe05e95df). A screen has no ink, so an ink is always painted in its other space there (8.6.6.4), and so is `All` in both viewers
+(`docs/spec-issues/pdf-inks-none-and-all.md`). -/
 def resolved : ColorSpace → List Rat → Except FunctionFailure (ColorSpace × List Rat)
   | indexed base last table, color => base.resolved (base.entryAt table (((indexed base last table).nearest color).headD 0).floor.toNat)
-  | separation "All" _ _, color => .ok (.gray, [1 - color.headD 0])
   | separation _ alternate tint, color | deviceN _ alternate tint _, color => do
     alternate.resolved (alternate.nearest (← tint.values color))
   | pattern (some underlying), color => underlying.resolved color
@@ -174,19 +178,29 @@ def whiteAndBlack (place : Place) (white black : Option Object) : Except Stop (X
     if 0 < white.x && white.y = 1 && 0 < white.z && 0 ≤ black.x && 0 ≤ black.y && 0 ≤ black.z then .ok (white, black) else .error wrong
   | _, _ => .error wrong
 
-/-- The number of components that an ICC profile is for, by its header (table 67: 0x3dfa0bf2, 0x87ef9e46), if it is one that the text asks
-for: of version 2 or 4 (table 66: 0x5e6d1f3f; 0x1a25febc, 0x6c8165fe), and of a class and a space that tables 67 and 68 have (0xaaf94fea).
-Table 65: 0x0762bfa5, 0x3b885a2c, 0xd612eddd, 0x87bad705. -/
-def iccComponents? (profile : ByteArray) : Option Nat := do
+/-- How many components the colors of an ICC profile have, by its header (table 67: 0x3dfa0bf2, 0x87ef9e46), if it is of a class and a space that
+tables 67 and 68 have (0xaaf94fea). -/
+def iccChannels? (profile : ByteArray) : Option Nat := do
   let word (at' : Nat) := text (profile.extract at' (at' + 4)).toList
   let has (field value : String) := Gen.iccFields.any fun one => one.name == field && one.values.any (·.2 == value)
-  let version ← profile[8]?
-  guard (Gen.iccVersions.any (·.number = version.toNat) && has "deviceClass" (word 12) && has "colorSpace" (word 16))
+  guard (has "deviceClass" (word 12) && has "colorSpace" (word 16))
   match word 16 with
   | "GRAY" => some 1
   | "RGB " | "Lab " => some 3
   | "CMYK" => some 4
   | _ => none
+
+/-- The same for a profile that the text asks for: one of version 2 or 4 (table 66: 0x5e6d1f3f; 0x1a25febc, 0x6c8165fe). Table 65: 0x0762bfa5,
+0x87bad705. -/
+def iccComponents? (profile : ByteArray) : Option Nat := do
+  let (version, minor) := (← profile[8]?, ← profile[9]?)
+  -- Both viewers also take those of the versions 1, 3 and 5.0 (`docs/open-points.md`).
+  guard (Gen.iccVersions.any (·.number = version.toNat) || version = 1 || version = 3 || version = 5 && minor = 0)
+  iccChannels? profile
+
+/-- The values that the components of a profile's colors can have (table 68; table 65: 0x3b885a2c, 0xd612eddd), whatever `Range` says. -/
+def iccRanges (profile : ByteArray) (size : Nat) : List Range :=
+  if text (profile.extract 16 20).toList = "Lab " then [(0, 100), (-128, 127), (-128, 127)] else List.replicate size unit
 
 /-- Whether a space can stand below a special one: only one of a device or of CIE can (8.6.6.4, 0x89a8fbd7; 8.6.6.5, 0x7b1442ce). -/
 def isBasic : ColorSpace → Bool
@@ -238,9 +252,10 @@ def readFrom (place : Place) (limits : Limits) : (depth : Nat) → (defaults : D
         | .name name => pure (name, parameters)
         | _ => throw wrong
       | _ => throw wrong
+    -- What is named there is asked for, and not what stands in for it, which can be a space of inks (8.6.5.6, 0x8ed038ec).
     let alternate (object : Object) : Except Stop ColorSpace := do
-      let space ← readFrom place limits depth defaults object
-      if space.isBasic then pure space else throw wrong
+      let space ← readFrom place limits depth [] object
+      if space.isBasic then readFrom place limits depth defaults object else throw wrong
     match family, parameters with
     | "DeviceGray", [] => device .gray "DefaultGray"
     | "DeviceRGB", [] => device .rgb "DefaultRGB"
@@ -291,7 +306,9 @@ def readFrom (place : Place) (limits : Limits) : (depth : Nat) → (defaults : D
         | none, 4 => pure .cmyk
         | none, _ => throw wrong
       if ranges.length ≠ n.toNat || other.size ≠ n.toNat || other matches .pattern _ then throw wrong
-      return .icc (← decoded place entries data limits) other ranges
+      let profile ← decoded place entries data limits
+      -- Table 65: 0x0762bfa5, 0xd612eddd: a profile with other components is none for this space, and its own ranges are those that count.
+      return .icc profile other (if iccComponents? profile = some n.toNat then iccRanges profile n.toNat else ranges)
     | "Indexed", [base, last, table] =>
       let base ← readFrom place limits depth defaults base
       -- 0x8ee2cb22, 0x96d1aa2c, 0xca4bd3e2, 0xdc6c5c12; 7.4.9, 0x69b8f822
@@ -307,8 +324,17 @@ def readFrom (place : Place) (limits : Limits) : (depth : Nat) → (defaults : D
     | "Separation", [name, other, tint] =>
       -- 0xee0a3149
       let .name name := place.follow name | throw wrong
-      let (other, tint) := (← alternate other, ← Function.read place tint limits)
-      if tint.domain.length = 1 && tint.outputs? = some other.size then return .separation name other tint else throw wrong
+      let own : Except Stop ColorSpace := do
+        let (other, tint) := (← alternate other, ← Function.read place tint limits)
+        if tint.domain.length = 1 && tint.outputs? = some other.size then return .separation name other tint else throw wrong
+      -- 0xe9b18d98: for these two nothing of both parameters counts.
+      if name = "None" || name = "All" then
+        return match own with
+          | .ok own => own
+          | .error _ => match alternate other with
+            | .ok other => .separation name other (.exponential [unit] none (other.ranges.map fun _ => 0) (other.ranges.map fun _ => 1) 1)
+            | .error _ => .separation name .gray (.exponential [unit] none [1] [0] 1)
+      else own
     | "DeviceN", names :: other :: tint :: rest =>
       -- 0xb2715d19, 0xd788bc57, 0x2290e2dc
       let .array names := place.follow names | throw wrong

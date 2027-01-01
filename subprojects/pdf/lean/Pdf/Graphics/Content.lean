@@ -42,7 +42,8 @@ def setColor (context : Context) (machine : Machine) (operator : String) (operan
   match operator, operands with
   -- Table 73: 0x1b61d2e6, 0x245826cb; 8.6.3: 0x02044ad9, 0x35fb2a95
   | "CS", [.name name] | "cs", [.name name] =>
-    let space ← ColorSpace.named context.place context.spaces name context.limits
+    let isNamed := ["DeviceGray", "DeviceRGB", "DeviceCMYK"].contains name
+    let space ← ColorSpace.named context.place (context.spacesFor isNamed) name context.limits
     color (operator == "CS") { space, values := space.initial }
   -- 0xbc636dcc, 0x0f42aa81
   | "SC", _ | "SCN", _ => color true (← withColor context operator operands machine.state.stroking)
@@ -115,9 +116,13 @@ def paintImage (context : Context) (machine : Machine) (entries : Dictionary) (d
     | none => return machine
   else if machine.isUncolored then return machine
   else
-    let image ← Image.readImage context.place context.spaces entries data context.limits
-    -- 11.6.4.3: 0x859fe4fe; table 87, 0xe135c7e6
-    let look := if image.soft.isSome then { state.look with softMask := none } else state.look
+    let isNamed := (context.place.find? entries "ColorSpace").any context.place.isName
+    let image ← Image.readImage context.place (context.spacesFor isNamed) entries data context.limits
+    let some space := context.spaceFor image.space | return machine
+    let image := { image with space }
+    -- 11.6.4.3: 0x859fe4fe, 0xb18dc470; table 87, 0xe135c7e6. In Chromium's viewer only a soft mask takes the place of the other one.
+    let hasOwn := image.soft.isSome || context.profile != .chromium && !(image.masking matches .nothing)
+    let look := if hasOwn then { state.look with softMask := none } else state.look
     return machine.paint (.object (.image image state.matrix) .own { look with intent := image.intent.getD look.intent })
 
 /-- The alternate image to show for one with `Alternates` (8.9.5.4: 0x3747c473, 0x05e0ef63, 0x6eb5e25e, 0x434cf069, 0x1ad2d96d, 0x0fc69269,
@@ -188,10 +193,10 @@ def finished (machine : Machine) (pairing : Pairing) : Except Stop (List Mark) :
   | .nested, [], _ => .error (.wrong ⟨0, .unbalanced "m"⟩)
 
 /-- The end of a text object, `inner` being the pairs that began in it: marked content that is still open goes on behind it. -/
-def closeText (machine : Machine) (inner : List OpenPair) (before : List Mark) (outer : List OpenPair) : Machine :=
-  match OpenPair.rebased (fun own => (endText { machine with marks := own } before).marks) inner with
+def closeText (machine : Machine) (inner : List OpenPair) (before : List Mark) (outer : List OpenPair) (isForScreen : Bool := false) : Machine :=
+  match OpenPair.rebased (fun own => (endText { machine with marks := own } before isForScreen).marks) inner with
   | some inner => { (endText { machine with marks := [] } []) with marks := machine.marks, pairs := inner ++ outer }
-  | none => endText { machine with pairs := inner ++ outer } before
+  | none => endText { machine with pairs := inner ++ outer } before isForScreen
 
 /-- The end of a marked-content sequence, where a text object that began in it goes on behind it. -/
 def closeContent (machine : Machine) (inner : List OpenPair) (tag : String) (properties : Option (Object × Dictionary)) (isShown : Bool)
@@ -204,6 +209,13 @@ def closeContent (machine : Machine) (inner : List OpenPair) (tag : String) (pro
 /-- Whether a compatibility section is open (7.8.2: 0x1c025364, 0x2d9bc01c, 0x932b22bc; table 33: 0x2220f0d0, 0x3d005ec0). -/
 def isCompatible (machine : Machine) : Bool := machine.pairs.any fun | .compatibility => true | _ => false
 
+/-- The space in which a group mixes its colors, for the one that it names (`ColorSpace.canBlend`). A group with one in which none can be
+mixed is wrong, and both viewers show it all the same: as if it had a space of the device with as many components. -/
+def blendingSpace (profile : Profile) (own : ColorSpace) : Except Stop ColorSpace :=
+  if own.canBlend then .ok own
+  else if profile = .standard then .error (.wrong ⟨0, .colorSpace⟩)
+  else .ok (if own.size = 1 then .gray else if own.size = 4 then .cmyk else .rgb)
+
 /-- The group that a dictionary makes of a form or of a page (8.10.3: 0x841ccca6, 0x48124dcb, 0x3f9d8904; 11.6.6: 0x36a8cd8b, 0x93f95a5e;
 table 145: 0x87fd1257, 0x2a07996d, 0x31b83d34): whether it is isolated and a knockout group, and its space. -/
 def groupOf (context : Context) (resources : Dictionary) (object : Option Object) : Except Stop
@@ -213,8 +225,8 @@ def groupOf (context : Context) (resources : Dictionary) (object : Option Object
   if (context.place.find? entries "S").map context.place.follow != some (.name "Transparency") then return none
   let get := Gen.TransparencyGroup.get context.place entries
   let spaces := ((context.place.find? resources "ColorSpace").map fun object => (context.place.follow object).entries).getD []
-  let space ← (get Gen.TransparencyGroup.CS).mapM (ColorSpace.read context.place spaces · context.limits)
-  if space.any (!·.canBlend) then throw (.wrong ⟨0, .colorSpace⟩)
+  let space ← (get Gen.TransparencyGroup.CS).mapM fun object => do
+    blendingSpace context.profile (← ColorSpace.read context.place spaces object context.limits)
   return some (get Gen.TransparencyGroup.I == some (.boolean true), get Gen.TransparencyGroup.K == some (.boolean true), space)
 
 /-- All operators of a content stream from a place on (7.8.2: 0x2c709310, 0xf21e5aa2, 0x8c8a5731; 7.8.3, 0x9c501778). An unknown one is an
@@ -313,7 +325,7 @@ def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machin
     let stroke ← context.paintOf state.stroking
     glyphs.foldlM (init := (machine, budget)) fun (machine, budget) glyph => match glyph with
       | .outline path =>
-        let machine := (markOf state fill stroke path).foldl paint machine
+        let machine := (markOf context.overprints context.profile state fill stroke path).foldl paint machine
         return (if 4 ≤ mode then { machine with textClip := machine.textClip ++ path } else machine, budget)
       -- What is neither painted nor a part of the clip isn't needed.
       | .unread stop => if mode = 3 then return (machine, budget) else throw stop
@@ -349,7 +361,7 @@ def step (context : Context) : (depth budget : Nat) → (machine : Machine) → 
     | "BT", [] => return ({ machine with pairs := .text machine.marks :: machine.pairs, marks := [], textMatrix := {}, lineMatrix := {}
                                          textClip := [] }, budget)
     | "ET", [] => match machine.opened? context.pairing fun | .text before => some before | _ => none with
-      | some (inner, before, outer) => return (machine.closeText inner before outer, budget)
+      | some (inner, before, outer) => return (machine.closeText inner before outer context.isForScreen, budget)
       | none => (·, budget) <$> machine.unopened context.pairing "ET"
     | "BX", [] => return ({ machine with pairs := .compatibility :: machine.pairs }, budget)
     | "EX", [] => match machine.opened? context.pairing fun | .compatibility => some () | _ => none with
@@ -376,8 +388,9 @@ def step (context : Context) : (depth budget : Nat) → (machine : Machine) → 
     -- 8.7.4.2; table 76: 0xf1daed80, 0x6a161193, 0x6054db74, 0xe9118849, 0x27b90423, 0x3e001f55
     | "sh", [.name name] =>
       if machine.isUncolored then return (machine, budget)
-      let shading ← Shading.read context.place context.spaces (← context.resource "Shading" name) context.limits
-      return (machine.paint (.object (.shading { shading with background := none } machine.state.matrix) .own machine.state.look), budget)
+      let shading ← Shading.read context.place (context.spacesFor false) (← context.resource "Shading" name) context.limits
+      let some space := context.spaceFor shading.space | return (machine, budget)
+      return (machine.paint (.object (.shading { shading with space, background := none } machine.state.matrix) .own machine.state.look), budget)
     | "Do", [.name name] => paintObject context depth budget machine (← context.resource "XObject" name)
     -- Table 111: 0x88b73711, 0xbf513fdb, 0x19f432c6, 0x3b5f44a5, 0x29247de4, 0x1143fc05, 0xcd36f52c, 0xe36ef23f, 0xb882b329, 0x078d3e30,
     -- 0x50a4521a, 0x0b5f58ba, 0xaa2b510f, 0x853ed881; 9.6.4, 0x7fc9f3ba; table 110, 0x8f2d16ae

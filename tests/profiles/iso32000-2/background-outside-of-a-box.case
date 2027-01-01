@@ -1,0 +1,10 @@
+# A shading pattern with a green background and a box, for the whole page. By the text all that the shading leaves out is green (table 77, 11.6.7). Both viewers paint nothing outside of the box, and so do all profiles
+# (docs/spec-issues/pdf-background-of-a-shading.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 8 4]/Parent 2 0 R/Resources<</Pattern<</P<</PatternType 2/Shading<</ShadingType 2/ColorSpace/DeviceRGB/BBox[2 1 6 3]/Background[0 1 0]/Coords[3 0 5 0]/Function<</FunctionType 2/Domain[0 1]/N 2/C0[1 0 0]/C1[1 0 0]>>>>>>>>>>/Type/Page>> endobj 4 0 obj <</Length 31>> stream /Pattern cs /P scn 0 0 8 4 re f endstream endobj
+
+standard, chromium, firefox:
+........
+..grrg..
+..grrg..
+........

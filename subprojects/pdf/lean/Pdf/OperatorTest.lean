@@ -456,16 +456,12 @@ def recovery : List (String × Wrong) := [
   ("0 0 10 10 re", .unbalanced "m"),
   ("0 0 10 10 re W", .unbalanced "m"),
   ("l 10 10", .misplaced "l"),
-  ("S", .misplaced "S"),
-  ("f", .misplaced "f"),
-  ("n", .misplaced "n"),
   ("W", .misplaced "W"),
   ("W*", .misplaced "W*"),
   ("h", .misplaced "h"),
   ("c 1 2 3 4 5 6", .misplaced "c"),
   ("BT m 0 0 ET", .misplaced "m"),
   ("BT re 0 0 1 1 ET", .misplaced "re"),
-  ("BT f ET", .misplaced "f"),
   ("BT Do /Im ET", .misplaced "Do"),
   ("BT sh /Sh ET", .misplaced "sh"),
   ("Tj (a)", .misplaced "Tj"),
@@ -487,6 +483,8 @@ def recovery : List (String × Wrong) := [
 def every_wrong_operand_is_said : Bool :=
   wrongOperands.all (fun (draws, wrong) => fails draws wrong)
     && recovery.all (fun (draws, wrong) => fails draws wrong)
+    -- 8.5.3.1, 0xa41cf5ed: what paints a path does nothing without one.
+    && ["S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "n f S", "BT f ET", "BT n ET f"].all succeeds && fails "1 f" (.operands "f")
     && succeeds "BX zz EX"
     && succeeds "BX 1 /A (x) [0] << /K 1 >> unknown EX"
 

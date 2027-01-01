@@ -106,13 +106,8 @@ def OutputIntent.read (place : Place) (entries : Dictionary) : OutputIntent :=
     profileElsewhere := (part Gen.OutputIntent.DestOutputProfileRef).map (.read place)
     mixing := (part Gen.OutputIntent.MixingHints).getD [], spectra := (part Gen.OutputIntent.SpectralData).getD [] }
 
-/-- The output intents that count for a page (0xbb3bc879, 0x83565b7a): its own, and those of the document for one without any. Tables 29 and
-31: 0xd5663212, 0xaa2e1bd7. -/
-def outputIntents (file : File) (page : Dictionary) : List OutputIntent :=
-  let list (entries : Dictionary) : List OutputIntent := match (file.place.find? entries "OutputIntents").map file.place.follow with
-    | some (.array items) => items.map fun item => .read file.place (file.place.follow item).entries
-    | _ => []
-  match list page with | [] => list file.catalog | own => own
+/-- The output intents that count for a page (`intentsFor`), read. -/
+def outputIntents (file : File) (page : Dictionary) : List OutputIntent := (intentsFor file page).map (.read file.place)
 
 /-- Traps of a page (14.11.6.2: 0x034e3482, 0x557e9d4e, 0xfccf0889, 0xebcf4166; tables 403 and 404): the last annotation of its page has
 them, so that they are painted on all else. -/

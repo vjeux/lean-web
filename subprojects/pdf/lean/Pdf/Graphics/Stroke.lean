@@ -195,6 +195,8 @@ def turns (dashes : List Rat) (phase : Rat) (count : Nat) : List (Rat × Bool) :
 structure Dash where
   points : List (Point × Bool)
   direction : Point
+  /-- It goes once around a closed subpath, so that its end is joined with its beginning. -/
+  isClosed : Bool := false
 deriving Inhabited
 
 /-- Go along a line and give the dashes in it (0x0ba433a4, 0x3810753f), the last first. `open'` is the dash that is not done, its points the
@@ -204,7 +206,7 @@ def cut : (fuel : Nat) → (from_ : Point) → (rest : List (Point × Bool)) →
   | fuel + 1, p, (q, isInCurve) :: rest, (left, isDash) :: turns, open', done =>
     let length := distance p q
     let direction := minus q p
-    let going := if isDash then some (open'.getD ⟨[(p, false)], direction⟩) else none
+    let going := if isDash then some (open'.getD { points := [(p, false)], direction }) else none
     if length ≤ left then
       cut fuel q rest ((left - length, isDash) :: turns) (going.map fun dash => { dash with points := (q, isInCurve) :: dash.points }) done
     else
@@ -214,7 +216,7 @@ def cut : (fuel : Nat) → (from_ : Point) → (rest : List (Point × Bool)) →
   | _, _, _, _, open', done => open'.toList ++ done
 
 /-- The dashes of a line (8.4.3.6). Each subpath begins with the phase (0xc283948c). In a closed one a last dash that goes on until the end
-and a first one from the beginning on are one (8.4.3.4, 0xffd9d491). -/
+and a first one from the beginning on are one (8.4.3.4, 0xffd9d491), also where there is only one dash, which is both. -/
 def dashed (pen : Pen) (points : List (Point × Bool)) (isClosed : Bool) : List Dash :=
   let points := points ++ (if isClosed then points.take 1 else [])
   let length := ((points.zip (points.drop 1)).map fun ((p, _), q, _) => distance p q).sum
@@ -228,7 +230,8 @@ def dashed (pen : Pen) (points : List (Point × Bool)) (isClosed : Bool) : List 
   | last :: rest, true =>
     match rest.getLast?, (last.points.getLast?.map (·.1)) == some start with
     | some first, true => { first with points := last.points ++ first.points.drop 1 } :: rest.dropLast
-    | _, _ => dashes
+    | none, true => if last.points.length > 2 then [{ last with points := last.points.dropLast, isClosed := true }] else dashes
+    | _, false => dashes
   | _, _ => dashes
 
 /-- What a pen follows: a line, or a place with the direction of the path there, or without one. -/
@@ -249,7 +252,7 @@ def traces (pen : Pen) (matrix : Transform) (contour : Contour) : List Trace :=
     if pen.dashes.isEmpty then [.line ⟨points, contour.closed⟩]
     else (dashed pen points contour.closed).map fun dash => match dash.points with
       | [(p, _)] => .place p (some dash.direction)
-      | points => .line ⟨points, false⟩
+      | points => .line ⟨points, dash.isClosed⟩
 
 /-- Whether a pen has a point where it follows this. A dash without a length has all caps (0x30ce85ed, 0xf874a98b): they lie along the
 path. -/
@@ -328,10 +331,14 @@ def contourPieces (pen : Pen) (matrix : Transform) (contour : Contour) : List Pi
 
 end Stroke
 
+/-- A pen without a width, as it is on the device: one pixel wide (8.4.3.2, 0x8b71bf48). A miter of it has no length, so its corners are bevels
+(8.4.3.5, 0xf92533e8). -/
+def Pen.hairline (pen : Pen) : Pen := { pen with width := 1, join := if pen.join = .miter then .bevel else pen.join }
+
 /-- The space in which a pen is round, with where that leads on the device, for the transformation from user space: that space itself, unless lines are as
 thick as some pixels (`stretch`). A width of 0 is one pixel of the device, whatever that is (8.4.3.2, 0x8b71bf48). -/
 def Pen.inOwnSpace (pen : Pen) (matrix : Transform) : Pen × Transform :=
-  if pen.width = 0 then ({ pen with width := 1 }, {})
+  if pen.width = 0 then (pen.hairline, {})
   else (pen, ⟨pen.stretch.1 * matrix.a, pen.stretch.2 * matrix.b, pen.stretch.1 * matrix.c, pen.stretch.2 * matrix.d, matrix.e, matrix.f⟩)
 
 /-- What a pen follows along a path that is on the device: the pen, the transformations from its own space and back, and the traces there. Dashes are

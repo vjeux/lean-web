@@ -111,7 +111,7 @@ theorem winding_outside (path : Raster.Path) {q : Point} (hq : (boxAround (point
 structure Region where
   rule : FillRule
   sides : List Side
-  /-- Subpaths of nothing but one place. Each has its pixel where it is filled (8.5.3.3.1, 0x7352efc7), and nothing in a clip. -/
+  /-- Subpaths of nothing but one place. Each has its pixel (8.5.3.3.1, 0x7352efc7), also in a clip (8.5.4, 0x06e01969). -/
   places : List Point := []
   /-- Outside of it there is nothing but the places. -/
   box : Raster.Box
@@ -121,9 +121,17 @@ namespace Region
 def ofClip (rule : FillRule) (path : Raster.Path) : Region :=
   { rule, sides := Raster.sidesOf (linesOf path), box := boxAround (pointsIn path) }
 
+/-- What a path has where it is filled, or as a clip by the text. -/
 def ofFill (rule : FillRule) (path : Raster.Path) : Region :=
   let isPlace (contour : Raster.Contour) : Bool := contour.segments.all fun segment => segment.stop == contour.start
   { ofClip rule path with places := (path.filter isPlace).map (·.start) }
+
+/-- What a path has on a screen, where a subpath of one place has nothing in Firefox's viewer, and in no viewer if it is only closed or a clip
+(`docs/spec-issues/pdf-subpath-of-one-place.md`). -/
+def ofFillOn (isForScreen : Bool) (profile : Profile) (rule : FillRule) (path : Raster.Path) : Region :=
+  if !isForScreen then ofFill rule path
+  else if profile = .firefox then ofClip rule path
+  else ofFill rule (path.filter fun contour => !contour.segments.isEmpty)
 
 /-- Whether a point is in it. -/
 def has (region : Region) (p : Point) : Bool :=

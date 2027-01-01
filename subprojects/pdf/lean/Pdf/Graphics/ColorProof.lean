@@ -15,7 +15,7 @@ Machine-checked domain invariants over `Pdf.ColorSpace`, `Pdf.Intent`, and
    reads) map to the range endpoints.
 3. `ColorSpace.isInvisible` and `ColorSpace.resolved`: exact invisibility
    characterizations for `separation`, `deviceN`, and basic/device spaces; exact
-   resolution behavior for `separation "All"`, basic spaces, `indexed`, `pattern`, and
+   resolution behavior for `separation`, basic spaces, `indexed`, `pattern`, and
    `deviceN`; and termination into either a basic space or `pattern none` (hence
    idempotence of `resolved`).
 4. `ColorSpace.labCurve`: agreement of both branches at `x = 6 / 29`, exact values at
@@ -552,9 +552,9 @@ theorem isInvisible_of_isBasic {space : ColorSpace} (h : space.isBasic = true) :
     space.isInvisible = false := by
   cases space <;> simp_all [isBasic, isInvisible]
 
-/-- spec 070 FR13, FR22: the `All` separation maps tint `t` to `1 - t` in `DeviceGray`. -/
-theorem resolved_separation_all (alt : ColorSpace) (tint : Function) (color : List Rat) :
-    (separation "All" alt tint).resolved color = .ok (.gray, [1 - color.headD 0]) := rfl
+/-- spec 070 FR13, FR22: whatever its ink is, a tint of a `Separation` space is a color of its other space by its tint transformation. -/
+theorem resolved_separation (name : String) (alt : ColorSpace) (tint : Function) (color : List Rat) :
+    (separation name alt tint).resolved color = (tint.values color).bind fun own => alt.resolved (alt.nearest own) := rfl
 
 /-- Basic spaces are already resolved. -/
 theorem resolved_of_isBasic {space : ColorSpace} (h : space.isBasic = true) (color : List Rat) :
@@ -590,19 +590,12 @@ theorem resolved_isBasic_or_pattern_none {space outSpace : ColorSpace}
   | indexed base last table =>
     exact resolved_isBasic_or_pattern_none (by simpa [resolved] using h)
   | separation name alt tint =>
-    unfold resolved at h
-    split at h
-    · contradiction
-    · cases h; left; rfl
-    · cases ‹separation name alt tint = separation _ _ _›
-      simp only [bind, Except.bind] at h
-      split at h
-      · cases h
-      · exact resolved_isBasic_or_pattern_none h
-    · contradiction
-    · contradiction
-    · rename_i _ _ hnotSep _ _
-      exact absurd rfl (hnotSep name alt tint)
+    simp only [resolved] at h
+    cases hv : tint.values color with
+    | error e => simp [hv, bind, Except.bind] at h
+    | ok vals =>
+      simp [hv, bind, Except.bind] at h
+      exact resolved_isBasic_or_pattern_none h
   | deviceN names alt tint attrs =>
     simp only [resolved] at h
     cases hv : tint.values color with

@@ -126,6 +126,10 @@ structure Reading where
   /-- The page is shown as on the device of its output intent, whoever shows it: a program can choose to (14.11.5, 0xbb3bc879; 11.4.7, 0xfbf624a5; P,
   0x7709416f), and no viewer of a browser does. -/
   followsIntents : Bool := false
+  /-- The device can leave inks as they are, which whoever makes a sheet for it says (`Device.supportsOverprint`). -/
+  overprints : Bool := false
+  /-- And that it is a screen (`Device.isScreen`). -/
+  isForScreen : Bool := false
   hasImages : Bool := true
   limits : Limits := {}
 
@@ -170,7 +174,7 @@ def context (page : Page) (file : File) (reading : Reading) (matrix : Transform)
     predefined := reading.predefined
     optional := viewing? file reading
     occasion := reading.occasion, elsewhere := reading.elsewhere, pairing := reading.pairing, profile := reading.profile
-    hasImages := reading.hasImages }
+    overprints := reading.overprints, isForScreen := reading.isForScreen, hasImages := reading.hasImages }
 
 /-- The marks of a page, and how many operators remain in its budget. -/
 def marks (page : Page) (file : File) (reading : Reading) (matrix : Transform) (box : Rectangle) (clip : Option Clip := none) : Except Stop
@@ -190,14 +194,19 @@ structure Sheet where
   width : Nat
   height : Nat
 
-/-- The space of the device that the output intents describe (14.11.5): that of the first one with a profile, of the page itself or else of the document
-(0xbb3bc879). The space is the profile's (table 401, 0x5c81e1e1), so colors can be mixed in it. -/
+/-- The output intents that count for a page (0xbb3bc879, 0x83565b7a): its own, and those of the document for one without any. Tables 29 and
+31: 0xd5663212, 0xaa2e1bd7. -/
+def _root_.Pdf.intentsFor (file : File) (page : Dictionary) : List Dictionary :=
+  let list (entries : Dictionary) : List Dictionary := match (file.place.find? entries "OutputIntents").map file.place.follow with
+    | some (.array items) => items.map fun item => (file.place.follow item).entries
+    | _ => []
+  match list page with | [] => list file.catalog | own => own
+
+/-- The space of the device that the output intents of a page describe (14.11.5): that of the first one with a profile. The space is the
+profile's (table 401, 0x5c81e1e1), so colors can be mixed in it. -/
 def intendedSpace? (page : Page) (file : File) (limits : Limits) : Except Stop (Option ColorSpace) := do
   let place := file.place
-  let profiles (entries : Dictionary) : List Object := match (place.find? entries "OutputIntents").map place.follow with
-    | some (.array items) => items.filterMap fun item => place.find? (place.follow item).entries "DestOutputProfile"
-    | _ => []
-  match profiles page.entries ++ profiles file.catalog with
+  match (intentsFor file page.entries).filterMap (place.find? · "DestOutputProfile") with
   | [] => return none
   | profile :: _ => (ColorSpace.read place [] (.array [.name "ICCBased", profile]) limits).map some
 
@@ -208,7 +217,8 @@ def sheet (page : Page) (file : File) (reading : Reading) (device : Device) (pix
     : Except Stop Sheet := do
   let some (box, clip) := page.shownBoxes? file reading.occasion | throw (.wrong ⟨0, .node⟩)
   let (matrix, width, height) := toDevice box (page.quarters file reading.profile) (pixelsPerPoint * page.userUnit file reading.profile)
-  let (machine, context, marks, left) ← page.marks file reading matrix clip
+  let (machine, context, marks, left) ←
+    page.marks file { reading with overprints := device.supportsOverprint, isForScreen := device.isScreen } matrix clip
   let (others, left) ← more matrix clip machine context left
   let group ← Machine.groupOf context context.resources (page.get file Gen.Page.Group)
   -- A group that says no space has that of the device, or of the one that an output intent describes (P, 0x7709416f).
@@ -218,7 +228,7 @@ def sheet (page : Page) (file : File) (reading : Reading) (device : Device) (pix
   return {
     layers := (← Layer.ofMarks context reading.limits.depth left (marks ++ others)).1, isKnockout := (group.map (·.2.1)).getD false
     space
-    target := { device, place := context.place, limits := reading.limits, asPixels }, width := width.ceil.toNat, height := height.ceil.toNat }
+    target := { device, place := context.place, limits := reading.limits, profile := reading.profile, asPixels }, width := width.ceil.toNat, height := height.ceil.toNat }
 
 /-- The color of a point of the device, or of the pixel that has it. -/
 def Sheet.at (sheet : Sheet) (medium : List Rat) (p : Point) : Except FunctionFailure (List Rat) :=
@@ -240,7 +250,7 @@ def isPlain (look : LayerLook) (mask : Option Masking) : Bool := look.alpha = 1 
 /-- Whether all of an object is so (0x3c8a46f2): no image among those in it has a soft mask of its own (0xb2772385), and all objects of a
 pattern's cell are so as well. -/
 def isOpaque : Layer → Bool
-  | .object shape (.tiling _ _ layers) look mask => isPlain look mask && isWhole shape && layers.all isOpaque
+  | .object shape (.tiling _ _ layers _) look mask => isPlain look mask && isWhole shape && layers.all isOpaque
   | .object shape _ look mask => isPlain look mask && isWhole shape
   | .group _ _ _ layers look mask => isPlain look mask && layers.all isOpaque
 where
@@ -253,7 +263,7 @@ a group with another space each component of the process has something of every 
 def leftAlone (sheet : Sheet) (mixing : Mixing) (look : LayerLook) (source : Source) (sample : Sample)
     : Except FunctionFailure (Nat → Bool) := do
   let (color, inking) ← Render.inkingOf sheet.target mixing look source sample
-  let leaves (i : Nat) : Bool := leavesInk inking look.overprintMode (mixing.space matches .cmyk) (i < mixing.space.size) i (color.getD i 0)
+  let leaves (i : Nat) : Bool := leavesInk inking look.overprintMode mixing.isCmyk (i < mixing.space.size) i (color.getD i 0)
   let n := sheet.target.device.space.size
   return fun i => if n ≤ i then leaves (mixing.space.size + (i - n))
     else if mixing.space.size = n && Mixing.isOfDevice mixing.space then leaves i
@@ -277,7 +287,7 @@ def topmost? (sheet : Sheet) (p : Point) (mixing : Mixing) (isAlone : Bool) (lay
     | .group isIsolated _ space layers look mask, isThere =>
       have := List.sizeOf_lt_of_mem isThere
       if Render.clipHas sheet.target.asPixels look.regions p then
-        topmost? sheet p (mixing.below isIsolated space) (isAlone && isPlain look mask) layers
+        topmost? sheet p (mixing.below isIsolated (sheet.target.spaceOf space)) (isAlone && isPlain look mask) layers
       else return none
 termination_by layers
 decreasing_by simp at this; omega
@@ -304,7 +314,7 @@ def seenAt (sheet : Sheet) (p : Point) (mixing : Mixing) (isInKnockout : Bool) (
       if !Render.clipHas sheet.target.asPixels look.regions p then return []
       let own ← Render.inputs sheet.target mixing p look mask
       if own.maskShape * own.constantShape = 0 then return []
-      seenAt sheet p (mixing.below isIsolated space) (isInKnockout || isKnockout) layers
+      seenAt sheet p (mixing.below isIsolated (sheet.target.spaceOf space)) (isInKnockout || isKnockout) layers
 termination_by layers
 decreasing_by simp at this; omega
 
@@ -321,7 +331,7 @@ deriving Repr, DecidableEq, Inhabited
 0xc7e968d2), and one that nothing marks has that of the topmost object (N.3, 0xdd1d0233). -/
 def Sheet.workerAt? (sheet : Sheet) (approach : Approach) (p : Point) (component : Nat) : Except FunctionFailure (Option Topmost) := do
   let device := sheet.target.device
-  let mixing : Mixing := { space := sheet.space.getD device.space, inks := device.inks }
+  let mixing : Mixing := { space := (sheet.target.spaceOfPage sheet.space).getD device.space, inks := device.inks }
   match approach with
   | .topmost => return (← topmost? sheet p mixing true sheet.layers).filter (·.isOpaque component)
   | .byObject =>

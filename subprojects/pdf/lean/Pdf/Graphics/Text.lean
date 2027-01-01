@@ -64,26 +64,27 @@ def adjusted (machine : Machine) (isVertical : Bool) (amount : Rat) : Machine :=
 
 /-- What a glyph with an outline paints in a mode (table 104; 9.3.6: 0x2657b20c, 0x0011df52, 0x83cea708, 0x0a1a099c, 0xb7ac4756, 0xb9b52103;
 9.2.3: 0x0919958f, 0x2f4c09d6, 0x806f670f). -/
-def markOf (state : GraphicsState) (fill stroke : Option Paint) (path : Raster.Path) : List Mark :=
+def markOf (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill stroke : Option Paint) (path : Raster.Path) : List Mark :=
   let fills := [0, 2, 4, 6].contains state.text.mode
   let strokes := [1, 2, 5, 6].contains state.text.mode
   let filled := if fills then fill.map fun paint => Mark.object (.fill .nonzero path) paint state.look else none
   let stroked := if strokes then stroke.map fun paint => Mark.object (.stroke state.pen state.matrix path) paint (state.look true) else none
   match filled, stroked with
   -- 9.3.6: 0xd5c938db, 0xa0abab55
-  | some filled, some stroked => [paintPath.both state filled stroked]
+  | some filled, some stroked => [paintPath.both overprints profile state filled stroked]
   | some mark, none | none, some mark => [mark]
   | none, none => []
 
 /-- The end of a text object (table 105, 0x6cefa690). If glyphs overlap, the later ones replace the earlier ones, unless `TK` is off: so the
 whole object is a group that does that (9.3.8: 0xbbaaf00a, 0x71d3e20d, 0x1555fe29, 0x3e0d8af4, 0x79ad336c, 0x0dd0995a, 0xa8e23a4e,
 0xf922c734, 0x1d70cf38), and what was set in it stays (0x337c0f59). Outlines for the clip count now, all together (9.3.6: 0x005c490f,
-0x7c3d2996, 0x4e3b1242, 0xe59b6c79), and without any there is no clip (0xa976da3b). -/
-def endText (machine : Machine) (before : List Mark) : Machine :=
+0x7c3d2996, 0x4e3b1242, 0xe59b6c79), and without any there is no clip (0xa976da3b). On a screen `TK` says nothing, and glyphs are always painted over
+each other, as in both viewers (`docs/spec-issues/pdf-glyphs-that-overlap.md`). -/
+def endText (machine : Machine) (before : List Mark) (isForScreen : Bool := false) : Machine :=
   let state := machine.state
   let marks := match machine.marks with
     | [] => before
-    | own => if state.text.knockout then
+    | own => if state.text.knockout && !isForScreen then
         .group false true none own.reverse { state.look with clip := [], alpha := 1, blend := .normal
                                                              softMask := none, alphaIsShape := false, overprint := false } :: before
       else own ++ before

@@ -1,0 +1,10 @@
+# A group that is to mix its colors in `DeviceCMYK`, with `Screen` for a red square on a black one: white there, and red in the space of the screen. Beside it a magenta square that multiplies a yellow one on a page
+# that is a knockout group: magenta by the text, and red where the page is none. Both viewers show red for both, and so do all profiles (docs/spec-issues/pdf-blending-space-of-a-group.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 7 4]/Parent 2 0 R/Resources<</ExtGState<</M<</BM/Multiply>>>>/XObject<</F 5 0 R>>>>/Type/Page/Group<</S/Transparency/K true>>>> endobj 4 0 obj <</Length 55>> stream /F Do 1 1 0 rg 4 1 2 2 re f /M gs 1 0 1 rg 4 1 2 2 re f endstream endobj 5 0 obj <</Subtype/Form/BBox[0 0 7 4]/Group<</S/Transparency/I true/CS/DeviceCMYK>>/Resources<</ExtGState<</S<</BM/Screen>>>>>>/Length 44>> stream 0 g 1 1 2 2 re f /S gs 1 0 0 rg 1 1 2 2 re f endstream endobj
+
+standard, chromium, firefox:
+.......
+.rr.rr.
+.rr.rr.
+.......

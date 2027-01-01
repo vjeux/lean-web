@@ -774,6 +774,7 @@ Figure_12 Pdf.Machine.renderingMatrix, Pdf.Matrix.concatenated, Pdf.Context.pain
 8.5.3.2/11 af95d64a Pdf.Stroke.joinPieces
 8.5.3.2/12 12035f2e reader
 8.5.3.2/13 d614c37c Pdf.Look.adjusted
+8.5.3.3.1/4 7352efc7 issue pdf-subpath-of-one-place; Pdf.Region.ofFillOn
 8.5.3.3.1/5 bb2c7fe5 reader
 8.5.3.3.1/6 a5e49160 reader
 8.5.3.3.1/7 fc5211dd head
@@ -783,7 +784,7 @@ Figure_18 Raster.winding, Raster.FillRule.fills
 8.5.3.3.3 Raster.FillRule.fills
 Figure_19 Raster.FillRule.fills
 8.5.4/4 9582c949 head
-8.5.4/5 06e01969 Pdf.Machine.paintPath, Pdf.Clip
+8.5.4/5 06e01969 issue pdf-subpath-of-one-place; Pdf.Region.ofFillOn
 8.5.4/6 a4f5021a Pdf.Render.element
 8.5.4/10 f6d81066 Pdf.Machine.paintPath
 8.6.1/1 807774fe reader
@@ -883,22 +884,28 @@ Figure_27 reader
 8.6.5.5/20 1153d9e7 Pdf.ColorSpace.initial
 8.6.5.5/21 c046bf6d reader
 8.6.5.5/22 cbbd8638 head
+8.6.5.5/24 f2d2a8bf issue pdf-rendering-intents-in-viewers; Pdf.Screen.intentOf
 8.6.5.5/25 ed92d7fd reader
 8.6.5.5/28 79c97add head
 8.6.5.5/29 6635f55a head
 8.6.5.5/30 d073d8b8 reader
 8.6.5.6/1 aff36448 reader
+8.6.5.6/2 c85db545 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
 8.6.5.6/3 fa8acb20 reader
 8.6.5.6/4 f202e681 reader
 8.6.5.6/5 1a2e3d14 reader
 8.6.5.6/6 4b1542f1 reader
 8.6.5.6/7 f0730608 Pdf.Image.readImage, Pdf.Context.spaces
 8.6.5.6/8 5442af33 Pdf.Image.readImage, Pdf.Context.spaces
-8.6.5.6/10 7f573449 Pdf.ColorSpace.family, Pdf.ColorSpace.readFrom
+8.6.5.6/9 b8e57c46 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
+8.6.5.6/10 7f573449 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
+8.6.5.6/11 720d6a63 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
 8.6.5.6/13 2f07d591 out it is for whoever writes a file, and a reader takes any
-8.6.5.6/18 90372ead Pdf.ColorSpace.family, Pdf.ColorSpace.readFrom
-8.6.5.6/19 5eb44a96 Pdf.ColorSpace.family, Pdf.ColorSpace.readFrom
-8.6.5.6/20 4a5b9a47 Pdf.ColorSpace.family, Pdf.ColorSpace.readFrom
+8.6.5.6/16 e7bd8a26 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
+8.6.5.6/17 6ce997b7 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
+8.6.5.6/18 90372ead issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
+8.6.5.6/19 5eb44a96 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
+8.6.5.6/20 4a5b9a47 issue pdf-default-spaces-in-viewers; Pdf.Context.spacesFor
 8.6.5.6/21 2b657b78 head
 8.6.5.6/22 4ad50b59 Pdf.ColorSpace.readFrom
 8.6.5.6/23 d6cebfec Pdf.ColorSpace.nearest
@@ -935,6 +942,11 @@ Figure_28 reader
 8.6.6.4/10 6f2397ba Pdf.InkContext.colorOf
 8.6.6.4/13 0ea6520f Pdf.Image.colorAt
 8.6.6.4/15 a9019f31 Pdf.InkContext.has
+8.6.6.4/16 2eb701f2 issue pdf-inks-none-and-all; Pdf.InkContext.colorOf
+8.6.6.4/17 3ce7bd5e issue pdf-inks-none-and-all; Pdf.InkContext.colorOf
+8.6.6.4/18 32f0867c issue pdf-inks-none-and-all; Pdf.InkContext.colorOf
+8.6.6.4/21 1d736f11 Pdf.InkContext.colorOf, Pdf.ColorSpace.isInvisible
+8.6.6.4/22 e9b18d98 issue pdf-inks-none-and-all; Pdf.InkContext.colorOf
 8.6.6.4/25 788a742a Pdf.InkContext.has, Pdf.InkContext.converted
 8.6.6.4/26 c17ce73e Pdf.InkContext.has, Pdf.InkContext.converted
 8.6.6.4/27 4f133ca1 Pdf.InkContext.has, Pdf.InkContext.converted
@@ -957,6 +969,8 @@ Figure_28 reader
 8.6.6.5/23 19fb4d19 reader
 8.6.6.5/27 687dd87f reader
 8.6.6.5/31 e1976989 Pdf.Mixing.isOfDevice
+8.6.6.5/42 32648799 issue pdf-inks-none-and-all; Pdf.InkContext.apart
+8.6.6.5/48 6194fa15 issue pdf-inks-none-and-all; Pdf.Context.discards
 8.6.6.5/51 67eac7c3 reader
 8.6.6.5/54 751d6cc4 Pdf.Inks.read
 8.6.6.5/55 94e9e940 reader
@@ -1468,6 +1482,8 @@ Figure_59 Pdf.Machine.nextLine, Pdf.Machine.next_line_with_leading
 Figure_60 Pdf.Machine.renderingMatrix
 9.3.8/2 a125c028 Pdf.GraphicsState.apply
 9.3.8/5 883f9aaa Pdf.Machine.paintGlyphs
+9.3.8/8 1555fe29 issue pdf-glyphs-that-overlap; Pdf.Machine.endText
+9.3.8/9 3e0d8af4 issue pdf-glyphs-that-overlap; Pdf.Machine.endText
 9.4.1/1 26b01c68 reader
 9.4.1/3 4cde361c Pdf.Machine
 9.4.1/4 a44f75a9 Pdf.Machine
@@ -1891,7 +1907,7 @@ Figure_71 Pdf.composite
 11.3.4/1 f814e7a7 Pdf.basicColor
 11.3.4/3 1c3ddd2d Pdf.basicColor
 11.3.4/4 bb7481b2 Pdf.basicColor
-11.3.4/5 a1055cbc Pdf.InkContext.colorOf
+11.3.4/5 a1055cbc issue pdf-blending-space-of-a-group; Pdf.Target.spaceOf
 11.3.4/7 4b398dd1 Pdf.ColorSpace.canBlend
 11.3.4/8 bf1ba763 Pdf.ColorSpace.canBlend
 11.3.4/9 9bdb1d3e Pdf.ColorSpace.canBlend
@@ -2032,7 +2048,9 @@ Figure_74 Pdf.composite, Pdf.Pile.add
 11.4.7/13 9914e1bf Pdf.Render.pageAt, Pdf.onMedium
 11.4.7/14 3b0ffc24 Pdf.Render.pageAt, Pdf.onMedium
 11.4.7/15 471851e7 Pdf.Page.context
+11.4.7/16 fb14e2bc issue pdf-blending-space-of-a-group; Pdf.Target.spaceOfPage
 11.4.7/18 f0636049 out it is for whoever writes a file, and a reader takes any
+11.4.7/19 94ecf99f issue pdf-blending-space-of-a-group; Pdf.Target.spaceOfPage
 11.4.7/21 51bdc31a choice
 11.4.8 Pdf.composite, Pdf.Pile.add, Pdf.Pile.result, Pdf.add_is_basic
 11.5.1 head
@@ -2074,14 +2092,17 @@ Figure_74 Pdf.composite, Pdf.Pile.add
 11.6.6/3 67f3bd41 Pdf.Machine.groupOf
 11.6.6/4 b8f9b42a Pdf.Machine.groupOf
 11.6.6/5 55993366 head
-11.6.6/6 dbc389c3 Pdf.Page.sheet, Pdf.Page.isTransparent
+11.6.6/6 dbc389c3 issue pdf-blending-space-of-a-group; Pdf.Render.pageAt
 11.6.6/7 abfc1b44 Pdf.Page.sheet, Pdf.Page.isTransparent
 11.6.6/16 1ded7604 Pdf.Mixing.below
+11.6.6/17 a78b1575 issue pdf-blending-space-of-a-group; Pdf.Target.spaceOf
 11.6.6/19 5cd5ea5d head
 11.6.7/1 88cfe009 Pdf.Layer.cellMarks
 11.6.7/2 24892006 Pdf.Layer.cellMarks
 11.6.7/3 f04c8d5f Pdf.Layer.sourceOf
+11.6.7/4 1eb010bf issue pdf-cell-on-what-is-below; Pdf.Layer.standsAlone
 11.6.7/9 6a009b34 Pdf.Pattern.read
+11.6.7/12 09918fa8 issue pdf-background-of-a-shading; Pdf.Shading.behind?
 11.6.7/14 9f32eab2 Pdf.Layer.cellMarks
 11.6.7/15 0e4efcd6 reader
 11.6.7/17 81fc590f reader
@@ -4647,8 +4668,10 @@ table_66/2 c0ffe4b0 reader
 table_68 Pdf.ColorSpace.ranges
 table_68/1 89f738cc Pdf.ColorSpace.ranges
 table_69 Pdf.Intent.of
+table_69/1 4c651dac issue pdf-rendering-intents-in-viewers; Pdf.Intent.absolute
 table_69/2 c8a3e78b reader
 table_69/5 ab47853e reader
+table_69/7 cfeca4d9 issue pdf-rendering-intents-in-viewers; Pdf.Intent.saturation
 table_69/8 bab6ccf1 reader
 table_70/1 df5e3fc8 Pdf.Inks.read
 table_70/2 f1db0f0b Pdf.Inks.read
@@ -4692,6 +4715,7 @@ table_77/8 f277de9e Pdf.Shading.read
 table_77/10 c528e048 Pdf.Shading.read
 table_77/11 ca62427a head
 table_77/12 53135f40 Pdf.Shading.read
+table_77/13 7d96bd90 issue pdf-background-of-a-shading; Pdf.Shading.behind?
 table_77/15 1740157b Pdf.Shading.read
 table_77/18 ddb4f127 choice
 table_78/1 032dd0d3 Pdf.Shading.read
@@ -5107,10 +5131,13 @@ table_143/18 4120027f Pdf.Image.readSoft
 table_143/19 67a84fd6 Pdf.Image.readSoft
 table_143/20 4120027f Pdf.Image.readSoft
 table_145/1 225df6f1 Pdf.Mixing.below
+table_145/2 33be61ee issue pdf-blending-space-of-a-group; Pdf.Target.spaceOf
+table_145/3 cf0e4c5c issue pdf-blending-space-of-a-group; Pdf.Target.spaceOf
 table_145/4 954638ea Pdf.Render.element
 table_145/6 3959fef3 Pdf.ColorSpace.canBlend
 table_145/8 730bf264 Pdf.Mixing.below
 table_145/10 e22adb3e Pdf.Mixing.below
+table_145/11 1c115343 issue pdf-blending-space-of-a-group; Pdf.Target.spaceOfPage
 table_145/12 945648b8 Pdf.Mixing.below
 table_145/13 3c36748f Pdf.Mixing.below
 table_145/15 b9cbf96d Pdf.Machine.groupOf

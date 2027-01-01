@@ -35,20 +35,20 @@ def isIn (operator : String) (category : Category) : Bool := Gen.operatorCategor
 
 /-- The box after an operator, or nothing where it can't stand (8.5.2.1, 0xa719a0dc; 9.4.2, 0xd6fa49a0; 9.4.3, 0xb7a2e802; table 105,
 0xf924239b). `d0` and `d1` are for the beginning of a glyph (9.6.4, 0xf4d1ca6d). `q` and `Q` can stand in a text object, too, as the
-corrections say. -/
+corrections say. An operator that paints a path and has none stands between objects or in a text object, where it is left out (`Machine.paintPath`). -/
 def after (level : Level) (operator : String) : Option Level :=
   let isPainting := isIn operator .pathPainting
   match level with
   | page =>
     if operator == "m" || operator == "re" then some path
     else if operator == "BT" then some text
-    else if ["sh", "Do", "BI", "d0", "d1"].contains operator || page.allowed.any (isIn operator) then some page
+    else if isPainting || ["sh", "Do", "BI", "d0", "d1"].contains operator || page.allowed.any (isIn operator) then some page
     else none
   | path => if isPainting then some page else if isIn operator .clippingPath then some clippingPath
     else if path.allowed.any (isIn operator) then some path else none
   | clippingPath => if isPainting then some page else none
-  | text => if operator == "ET" then some page else if ["q", "Q"].contains operator || text.allowed.any (isIn operator) then some text
-    else none
+  | text => if operator == "ET" then some page
+    else if isPainting || ["q", "Q"].contains operator || text.allowed.any (isIn operator) then some text else none
 
 /-- spec 070 FR12: every operator of the text can stand somewhere, but for `ID` and `EI`, which an image has in it. -/
 theorem every_operator_has_a_place :

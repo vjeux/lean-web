@@ -107,8 +107,8 @@ def answerFor (file : File) (index : Nat) (request : Json) (occasion : OptionalC
   if isTextOnly then return .obj texts
   let isTransparent ← Page.areTransparent context left own (annotations.map fun (annotation, marks) => (annotation.entries, marks))
   let resolution : Rat := match request.field? "resolution" with | some (.num n) => n | _ => 72
-  let sheet ← if has request "bare" then page.sheet file reading Screen.device (resolution / 72) (!has request "middles")
-    else page.sheetOfAll file reading Screen.device (resolution / 72) (!has request "middles")
+  let sheet ← if has request "bare" then page.sheet file reading (Screen.device reading.profile) (resolution / 72) (!has request "middles")
+    else page.sheetOfAll file reading (Screen.device reading.profile) (resolution / 72) (!has request "middles")
   let picture ← sheet.picture
   return .obj (texts ++ [("isTransparent", .bool isTransparent), ("width", .num picture.width), ("height", .num picture.height),
     ("pixels", .str (digits picture.bytes))])

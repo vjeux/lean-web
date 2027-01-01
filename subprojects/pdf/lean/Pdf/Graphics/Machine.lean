@@ -144,6 +144,10 @@ structure Context where
     fun _ _ _ budget => .ok (none, budget)
   pairing : Pairing := .nested
   profile : Profile := .standard
+  /-- Whether the device that the page is for can leave inks as they are (`Device.supportsOverprint`). -/
+  overprints : Bool := false
+  /-- Whether it is a screen, on which a page looks as the viewers of both browsers show it (`Device.isScreen`). -/
+  isForScreen : Bool := false
   /-- Whether images are painted. Who only wants to know what a page says needs none. -/
   hasImages : Bool := true
   /-- The glyphs that are content streams and are being painted now, by their objects: one that refers to itself is not painted in itself (remark 4134). -/
@@ -361,12 +365,37 @@ def _root_.Pdf.Context.resource (context : Context) (kind name : String) : Excep
 def _root_.Pdf.Context.spaces (context : Context) : Dictionary :=
   ((context.place.find? context.resources "ColorSpace").map fun object => (context.place.follow object).entries).getD []
 
+/-- The spaces among the resources, without those that stand in for the device's where these don't count. By the text they do wherever a space of
+the device is used (8.6.5.6). On a screen they never do for `g`, `rg`, `k` and the like, for a shading, and below another space, as in both viewers;
+for what `cs` names itself and for images they don't in Firefox's (`docs/spec-issues/pdf-default-spaces-in-viewers.md`). -/
+def _root_.Pdf.Context.spacesFor (context : Context) (isNamed : Bool) : Dictionary :=
+  if !context.isForScreen || isNamed && context.profile != .firefox then context.spaces
+  else context.spaces.filter fun (key, _) => !["DefaultGray", "DefaultRGB", "DefaultCMYK"].contains key
+
+/-- Whether an object is the name of a color space and nothing more. -/
+def _root_.Pdf.Place.isName (place : Place) (object : Object) : Bool := match place.follow object with | .name _ | .array [_] => true | _ => false
+
+/-- Whether a color of this space paints nothing: one of the ink `None`, also through a table. On a screen both viewers paint the colors of a `DeviceN`
+space with nothing but such inks by its tint transformation, and Firefox's those of a `Separation` as well
+(`docs/spec-issues/pdf-inks-none-and-all.md`). -/
+def _root_.Pdf.Context.discards (context : Context) (space : ColorSpace) : Bool :=
+  let own := match space with | .indexed base .. => base | _ => space
+  own.isInvisible && (!context.isForScreen || match own with | .separation .. => context.profile != .firefox | _ => false)
+
+/-- The space of an image or of a shading as it is painted, or nothing where nothing is. In Chromium's viewer the ink `None` is black there. -/
+def _root_.Pdf.Context.spaceFor (context : Context) (space : ColorSpace) : Option ColorSpace :=
+  if !context.discards space then some space
+  else if context.isForScreen && context.profile = .chromium then
+    let black : ColorSpace := .separation "None" .gray (.exponential [ColorSpace.unit] none [0] [0] 1)
+    some (match space with | .indexed _ last table => .indexed black last table | _ => black)
+  else none
+
 /-- What the current color paints with (8.7.3.1, 0xf8fbbb66; 8.7.2, 0xd89d04c4), or nothing for a pattern space without a pattern, and for
 the ink `None`. A pattern without colors gets the one that came with it. -/
 def _root_.Pdf.Context.paintOf (context : Context) (color : Color) : Except Stop (Option Paint) := do
   match color.space, color.pattern with
   | .pattern underlying, some object =>
-    match ← Pattern.read context.place context.spaces object context.limits with
+    match ← Pattern.read context.place (context.spacesFor false) object context.limits with
     | .tiling cell =>
       let own ← match cell.isColored, underlying with
         | true, _ => pure none
@@ -377,9 +406,10 @@ def _root_.Pdf.Context.paintOf (context : Context) (color : Color) : Except Stop
       return some (.tiling cell context.first own)
     | .shading shading matrix own =>
       let state := context.first.apply context.place context.atPage false false own
-      return some (.shading shading (Matrix.concatenated matrix context.first.matrix) state.intent state.blackPoint)
+      let some space := context.spaceFor shading.space | return none
+      return some (.shading { shading with space } (Matrix.concatenated matrix context.first.matrix) state.intent state.blackPoint)
   | .pattern _, none => return none
-  | space, _ => return if space.isInvisible then none else some (.color space color.values)
+  | space, _ => return if context.discards space then none else some (.color space color.values)
 
 def number? : Object → Option Rat := Object.number?
 
@@ -397,14 +427,16 @@ def withColor (context : Context) (operator : String) (operands : List Object) (
 0xa1ff1cfb; 8.6.3, 0x7f25d2fb; 8.6.4.2: 0x47c0950f, 0x978c37d3; 8.6.4.3: 0x9bb67342, 0xa708a41b; 8.6.4.4: 0x907fee69, 0xc8cf9b07; 8.6.5.6,
 0xc85db545). -/
 def deviceColor (context : Context) (name : String) (numbers : List Rat) : Except Stop Color := do
-  let space ← ColorSpace.named context.place context.spaces name context.limits
+  let space ← ColorSpace.named context.place (context.spacesFor false) name context.limits
   return { space, values := space.nearest numbers }
 
 /-! ## Paths (8.5) -/
 
-/-- An operator that paints the path, and ends it (8.5.3.1: 0xb51fe798, 0xa41cf5ed; 8.5.2.1, 0xd4c3a7e4; table 59). Behind it the clip is
-what `W` asked for (8.5.4: 0x52e1a702, 0x0c7e888d, 0x652ee9b5; table 60: 0x86d93998, 0x60815e46). Table 59: 0x0495f607, 0x1b983c30. -/
+/-- An operator that paints the path, and ends it (8.5.3.1, 0xb51fe798; 8.5.2.1, 0xd4c3a7e4; table 59). Behind it the clip is
+what `W` asked for (8.5.4: 0x52e1a702, 0x0c7e888d, 0x652ee9b5; table 60: 0x86d93998, 0x60815e46). Table 59: 0x0495f607, 0x1b983c30. Without a
+path it is left out (0xa41cf5ed). -/
 def paintPath (context : Context) (machine : Machine) (operator : String) : Except Stop Machine := do
+  if machine.path = {} then return machine
   let state := machine.state
   -- Table 59: 0x4358c2c5, 0x25c2d16f, 0xf03be7ac, 0xc5029cf2, 0xe10dcb79, 0xdc4be0c0
   let path := if ["s", "b", "b*"].contains operator then machine.path.close else machine.path
@@ -420,7 +452,7 @@ def paintPath (context : Context) (machine : Machine) (operator : String) : Exce
   let stroke ← if strokes then (context.paintOf state.stroking).map (·.map fun paint =>
     Mark.object (.stroke state.pen state.matrix contours) paint (state.look true)) else pure none
   let machine := if contours.isEmpty then machine else match fill, stroke with
-    | some fill, some stroke => machine.paint (both state fill stroke)
+    | some fill, some stroke => machine.paint (both context.overprints context.profile state fill stroke)
     | some mark, none | none, some mark => machine.paint mark
     | none, none => machine
   -- 8.5.3.3.1, 0x08174b8a; 8.5.4, 0x959db14a
@@ -430,15 +462,16 @@ def paintPath (context : Context) (machine : Machine) (operator : String) : Exce
   return { machine with path := {}, clipRule := none }
 where
   /-- A fill and a stroke in one are one object (11.7.4.4: 0x517fb2ee, 0x442b84ec, 0xbb2c365a, 0xbfb5a056, 0x33fe2d52, 0xc4787038,
-  0x49eb6df4; table 59, 0xb19af2da). -/
-  both (state : GraphicsState) (fill stroke : Mark) : Mark :=
+  0x49eb6df4; table 59, 0xb19af2da). On a device that can't overprint nobody asks whether it is to (8.6.7, 0x7f40278d). Firefox's viewer paints both one
+  after the other. -/
+  both (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill stroke : Mark) : Mark :=
     let look := state.look
     let plain : Mark → Mark
       | .object shape paint look => .object shape paint { look with alpha := 1, blend := .normal, softMask := none }
       | mark => mark
-    if state.strokingOverprint && state.nonstrokingOverprint && state.strokingAlpha = state.nonstrokingAlpha then
+    if overprints && state.strokingOverprint && state.nonstrokingOverprint && state.strokingAlpha = state.nonstrokingAlpha then
       .group false false none [plain fill, plain stroke] look
-    else .group false true none [fill, stroke] { look with alpha := 1, blend := .normal, softMask := none }
+    else .group false (profile != .firefox) none [fill, stroke] { look with alpha := 1, blend := .normal, softMask := none }
 
 /-- An operator that makes the path (table 58; 8.5.2.1, 0xbbbd2666): its points are moved to the device at once. -/
 def makePath (machine : Machine) (operator : String) (numbers : List Rat) : Option CurrentPath :=

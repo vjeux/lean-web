@@ -97,9 +97,9 @@ def deviceOf (json : Json) : Except String (Device × Nat) := do
   let inks := (((json.field? "inks").bind Json.arr?).getD []).filterMap Json.str?
   let steps := ((json.field? "steps").bind Json.nat?).getD 1
   let device ← match json.field? "space" with
-    | some (.str "gray") => pure { Screen.device with space := .gray, inks, supportsOverprint := !inks.isEmpty }
-    | some (.str "rgb") => pure { Screen.device with inks, supportsOverprint := !inks.isEmpty }
-    | some (.str "cmyk") | none => pure (Plate.press Screen.device inks)
+    | some (.str "gray") => pure { Screen.byText with space := .gray, inks, supportsOverprint := !inks.isEmpty }
+    | some (.str "rgb") => pure { Screen.byText with inks, supportsOverprint := !inks.isEmpty }
+    | some (.str "cmyk") | none => pure (Plate.press Screen.byText inks)
     | _ => throw "`space` is none of `gray`, `rgb` and `cmyk`"
   return (device, max steps 1)
 
@@ -114,7 +114,7 @@ def halftoneOf (json : Json) : Except Stop Halftone := do
 /-- The light that an amount of an ink of the process leaves on the white of the screen: what the screen gives for it alone. -/
 def lightOfInk (inks : Nat) (which : Nat) (amount : Rat) : Except FunctionFailure Xyz := do
   let color := (List.range inks).map fun i => if i = which then amount else 0
-  let rgb ← Screen.device.convert {} .rgb .cmyk color
+  let rgb ← Screen.byText.convert {} .rgb .cmyk color
   lightOfScreen rgb
 where
   /-- From the values of a screen to its light: the lights of its three colors, each by the curve of T.800, I.5.3.3. -/
@@ -157,7 +157,7 @@ def dots (page : Page) (file : File) (others : List (String × File)) (request o
           let light : Rat := if device.space.isSubtractive then 1 - value else value
           (light * steps + 1 / 2).floor.toNat)
         | _ => (sheet.pixel [Except.ok] halftone resolution x y color steps approach).mapError wrong
-      let proof ← if device.space.isSubtractive then (Plate.shown Screen.device Screen.white plates given).mapError wrong else pure []
+      let proof ← if device.space.isSubtractive then (Plate.shown Screen.byText Screen.white plates given).mapError wrong else pure []
       return (made, proof)
     let rows ← (List.range sheet.height).mapM fun (y : Nat) =>
       let colorAt := sheet.colorsOf y

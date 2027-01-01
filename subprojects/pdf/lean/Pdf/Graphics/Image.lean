@@ -211,7 +211,7 @@ theorem withColors_ok {colors : Option Nat} {space found : ColorSpace} (h : with
   · cases h
   · cases h; rfl
 
-/-- An image with colors (table 87). A soft mask of its own comes before any other mask (0xa03660b6, 0x3ec9649d; 11.6.5.2). Its space says
+/-- An image with colors (table 87). A soft mask of its own comes before any other mask (0xa03660b6, 0x3ec9649d; 11.6.5.2; 11.6.4.3: 0x2f9b7720, 0xb18dc470). Its space says
 how many components a sample has (8.9.3, 0xb80ccae9). JPEG 2000 can say its space, its bits and its mask itself (0x7366cce8, 0x966b9bc2, 0x5ed6f2b9,
 0x100a4c78, 0x04c3ca5e; 7.4.9). -/
 def readImage (place : Place) (resources : Dictionary) (entries : Dictionary) (data : ByteArray) (limits : Limits := {})

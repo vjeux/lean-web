@@ -1,3 +1,4 @@
+import Pdf.Graphics.Bounds
 import Pdf.Graphics.Content
 import Pdf.Graphics.Device
 import Pdf.Graphics.Region
@@ -29,8 +30,10 @@ def Look.toneOf (place : Place) (limits : Limits) (object : Object) : Tone :=
     | .ok function => function.single
     | .error stop => fun _ => .error (.wrong stop)
 
-def Look.read (look : Look) (place : Place) (limits : Limits) : LayerLook :=
-  { toLook := look, blackTone := look.blackGeneration.map (toneOf place limits)
+/-- On a screen a place in the path of a clip leaves nothing (`Region.ofFillOn`). -/
+def Look.read (look : Look) (place : Place) (limits : Limits) (isForScreen : Bool := false) : LayerLook :=
+  { toLook := look, regions := look.clip.map fun (rule, path) => if isForScreen then .ofClip rule path else .ofFill rule path
+    blackTone := look.blackGeneration.map (toneOf place limits)
     undercolorTone := look.undercolorRemoval.map (toneOf place limits)
     transferTones := look.transfer.map fun object => match place.follow object with
       | .array items => items.map (toneOf place limits)
@@ -46,8 +49,9 @@ inductive Layer where
 /-- Where the color of an object comes from (11.6.2, 0xc74b5723). -/
 inductive Source where
   | color (space : ColorSpace) (values : List Rat)
-  /-- The cell at the origin of its pattern space, in the space of the device. -/
-  | tiling (cell : TilingPattern) (matrix : Transform) (layers : List Layer)
+  /-- The cell at the origin of its pattern space, in the space of the device. It is a group that isn't isolated, whose objects meet what is below them
+  (11.6.7, 0x1eb010bf), unless it stands alone (`Layer.standsAlone`). -/
+  | tiling (cell : TilingPattern) (matrix : Transform) (layers : List Layer) (isAlone : Bool)
   | shading (shading : Shading) (matrix : Transform) (intent : Intent) (blackPoint : String)
   /-- From the image or the shading itself. -/
   | own
@@ -120,8 +124,8 @@ def Look.adjusted (look : Look) (pen : Pen) (matrix : Transform) (path : Raster.
     ({ pen with stretch := (stretch up, stretch along) }, path.map (Stroke.contourOnGrid (pixels up) (pixels along)))
 
 /-- A shape with what asking it takes. -/
-def Shape.placed (look : Look) : Shape → Placed
-  | .fill rule path => .fill (.ofFill rule path)
+def Shape.placed (look : Look) (isForScreen : Bool := false) (profile : Profile := .standard) : Shape → Placed
+  | .fill rule path => .fill (.ofFillOn isForScreen profile rule path)
   | .stroke pen matrix path => let (pen, path) := look.adjusted pen matrix path; .stroke (Stroked.of? pen matrix path)
   | .image own matrix => .image own matrix
   | .stencil own matrix => .stencil own matrix
@@ -134,7 +138,8 @@ def wrong : Stop := .wrong ⟨0, .softMask⟩
 
 /-- The space of a pattern's cells on the device (table 74): cells of the types 1 and 3 are a whole number of pixels from each other, for
 which the steps and with them the cells become larger or smaller by less than a pixel (0xd6697dde, 0xe832b286, 0x917128ad), and those of
-type 2 stay as they are (0x4a657816). Steps that would come to nothing stay as well. -/
+type 2 stay as they are (0x4a657816). Steps that would come to nothing stay as well, and so does a cell of type 1 that would become larger or
+smaller by more than a pixel, as one can that is larger than its steps: only its steps change then (`cellSteps`). -/
 def cellMatrix (cell : TilingPattern) (first : GraphicsState) : Transform :=
   let matrix := Matrix.concatenated cell.matrix first.matrix
   if cell.tilingType = 2 then matrix
@@ -142,7 +147,43 @@ def cellMatrix (cell : TilingPattern) (first : GraphicsState) : Transform :=
     let whole (x : Rat) : Rat := (x + 1 / 2).floor
     let own : Transform := { matrix with a := whole (matrix.a * cell.xStep) / cell.xStep, b := whole (matrix.b * cell.xStep) / cell.xStep
                                          c := whole (matrix.c * cell.yStep) / cell.yStep, d := whole (matrix.d * cell.yStep) / cell.yStep }
-    if (Matrix.inverse? own).isSome then own else matrix
+    let (w, h) := (cell.box.width, cell.box.height)
+    let size (x : Rat) : Rat := if x < 0 then -x else x
+    let isNear := size (own.a - matrix.a) * w + size (own.c - matrix.c) * h ≤ 1 && size (own.b - matrix.b) * w + size (own.d - matrix.d) * h ≤ 1
+    if (Matrix.inverse? own).isSome && (isNear || cell.tilingType = 3) then own else matrix
+
+/-- A pattern with the steps that its cells have on the device: a whole number of pixels for type 1, also where `cellMatrix` leaves the cell as it
+is, if it stands upright or on its side. -/
+def cellSteps (cell : TilingPattern) (first : GraphicsState) : TilingPattern :=
+  let matrix := cellMatrix cell first
+  let step (size own : Rat) : Rat := let pixels : Rat := (size * own + 1 / 2).floor; if size = 0 || pixels = 0 then own else pixels / size
+  if cell.tilingType ≠ 1 then cell
+  else if matrix.b = 0 && matrix.c = 0 then { cell with xStep := step matrix.a cell.xStep, yStep := step matrix.d cell.yStep }
+  else if matrix.a = 0 && matrix.d = 0 then { cell with xStep := step matrix.b cell.xStep, yStep := step matrix.c cell.yStep }
+  else cell
+
+/-- How far a shape can reach on the device with its clip, in whole pixels. -/
+def reach? (shape : Shape) (look : Look) : Option Rectangle := do
+  let own ← match shape with
+    | .fill _ path => pathExtent? path
+    | .stroke pen matrix path => let (pen, path) := look.adjusted pen matrix path; pen.extent? matrix path
+    | .image _ matrix | .stencil _ matrix => Rectangle.around ((Rectangle.mk 0 0 1 1).corners.map matrix.apply)
+    | .shading .. => look.clip.extent?
+  let r := (look.clip.extent?.map own.intersection).getD own
+  return ⟨r.left.floor, r.bottom.floor, r.right.ceil, r.top.ceil⟩
+
+/-- Whether the cell of a pattern is painted for itself, on nothing. On a screen it always is in Firefox's viewer, and in Chromium's where the cell is no wider
+and no higher than what it is painted on. Every profile does so where both do (`docs/spec-issues/pdf-cell-on-what-is-below.md`). -/
+def standsAlone (context : Context) (shape : Shape) (look : Look) (cell : TilingPattern) (matrix : Transform) : Bool :=
+  context.isForScreen && (context.profile = .firefox || match shape, reach? shape look, Rectangle.around (cell.box.corners.map matrix.apply) with
+    | .stencil .., _, _ => true
+    | _, some area, some own => (own.width.ceil : Rat) ≤ area.width && (own.height.ceil : Rat) ≤ area.height
+    | _, _, _ => true)
+
+/-- The source of a shape, which says of a cell whether it stands alone. -/
+def _root_.Pdf.Source.painted (context : Context) (shape : Shape) (look : Look) : Source → Source
+  | .tiling cell matrix layers _ => .tiling cell matrix layers (standsAlone context shape look cell matrix)
+  | source => source
 
 /-- The marks of the cell of a pattern (8.7.3.1, 0xabe2651c; 11.6.7: 0x32423eaa, 0xfe3ed464, 0xd74c49c2, 0x4cfa0318; 8.7.3.3, 0xd05441dc):
 its content with the state that its parent stream began with, clipped to its box. One without colors of its own gets the one that came with
@@ -194,12 +235,13 @@ def onto (context : Context) (depth budget : Nat) (before : List Layer) : List M
   | .object shape paint look :: rest => do
     let (source, budget) ← sourceOf context depth budget paint
     let (mask, budget) ← maskOf context depth budget look
-    onto context depth budget (.object (shape.placed look) source (look.read context.place context.limits) mask :: before) rest
+    let placed := shape.placed look context.isForScreen context.profile
+    onto context depth budget (.object placed (source.painted context shape look) (look.read context.place context.limits context.isForScreen) mask :: before) rest
   | .group isIsolated isKnockout space marks look :: rest => do
     let (layers, budget) ← onto context depth budget [] marks
     let (mask, budget) ← maskOf context depth budget look
     onto context depth budget
-      (.group isIsolated isKnockout space layers.reverse (look.read context.place context.limits) mask :: before) rest
+      (.group isIsolated isKnockout space layers.reverse (look.read context.place context.limits context.isForScreen) mask :: before) rest
 termination_by marks => (depth, sizeOf marks)
 
 /-- Where a color comes from. The cell of a pattern is a content stream of its own. -/
@@ -211,7 +253,7 @@ def sourceOf (context : Context) : (depth budget : Nat) → Paint → Except Sto
   | depth + 1, budget, .tiling cell first color => do
     let (marks, budget) ← cellMarks context context.limits.depth budget cell first color
     let (layers, budget) ← onto context depth budget [] marks
-    return (.tiling cell (cellMatrix cell first) layers.reverse, budget)
+    return (.tiling (cellSteps cell first) (cellMatrix cell first) layers.reverse false, budget)
 termination_by depth _ _ => (depth, 0)
 
 /-- The soft mask of a look, if it has one. -/

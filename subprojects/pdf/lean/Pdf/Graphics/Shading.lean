@@ -1,5 +1,6 @@
 import Pdf.Graphics.Color
 import Pdf.Graphics.Geometry
+import Pdf.Profile
 
 /-!
 # Shadings (ISO 32000-2, 8.7.4)
@@ -81,7 +82,8 @@ def circlesThrough (start : Point) (r₀ : Rat) (stop : Point) (r₁ : Rat) (p :
   let (x, y) := (p.x - start.x, p.y - start.y)
   -- a s² - 2 b s + c = 0
   let (a, b, c) := (dx * dx + dy * dy - dr * dr, x * dx + y * dy + r₀ * dr, x * x + y * y - r₀ * r₀)
-  if a = 0 then if b = 0 then [] else [c / (2 * b)]
+  -- Where all circles touch each other in one point, all of them go through that, and the last one is that at the end.
+  if a = 0 then if b = 0 then if c = 0 then [1] else [] else [c / (2 * b)]
   else
     let root := b * b - a * c
     if root < 0 then []
@@ -186,6 +188,40 @@ def colorAt? (shading : Shading) (p : Point) : Except FunctionFailure (Option (L
     -- 0x72df9d60; table 81, 0x5ec9d137
     | .triangles all => color (all.reverse.findSome? fun (a, b, c) => inTriangle? a b c p)
     | .patches all => color (all.reverse.findSome? (·.valuesOf? cells p))
+
+/-! ## The color behind a shading -/
+
+/-- The least rectangle with whole numbers around all places of a shading, or nothing for one along an axis or between circles. -/
+def extent? (shading : Shading) : Option Rectangle :=
+  let points : List Point := match shading.shape with
+    | .function x y matrix => (Rectangle.mk x.1 y.1 x.2 y.2).corners.map matrix.apply
+    | .axial .. | .radial .. => []
+    | .triangles all => all.flatMap fun (a, b, c) => [a.point, b.point, c.point]
+    | .patches all => all.flatMap fun patch => ([0, 1, 2, 3] : List (Fin 4)).flatMap fun i => ([0, 1, 2, 3] : List (Fin 4)).map (patch.point i)
+  (Rectangle.around points).map fun r => ⟨r.left.floor, r.bottom.floor, r.right.ceil, r.top.ceil⟩
+
+/-- Whether Chromium's viewer hands a shading to Skia as one of its gradients (`CFX_SkiaDeviceDriver::DrawShading` of PDFium): along an axis or
+between circles, in red, green and blue, with one function that is a table which it takes as it is, or whose parts are all straight. -/
+def isGradient (shading : Shading) : Bool :=
+  let isStraight : Function → Bool
+    | .exponential _ _ first _ n => n = 1 && first.length = 3
+    | _ => false
+  (shading.shape matches .axial .. | .radial ..) && (shading.space matches .rgb | .gray) && match shading.functions with
+    | [.sampled domain range cells encode _ bits _] =>
+      domain.length = 1 && range.length = 3 && cells = [2 ^ bits] && encode = [((0 : Rat), (2 : Rat) ^ bits - 1)]
+    | [.stitching _ _ functions _ _] => functions.all isStraight
+    | [own] => isStraight own
+    | _ => false
+
+/-- The color at a place that a shading pattern leaves out (table 77, 0x7d96bd90; 11.6.7, 0x09918fa8): everywhere by the text. On a screen the box of the shading cuts it
+as well, as in both viewers (`docs/spec-issues/pdf-background-of-a-shading.md`). Beside that Firefox's viewer has it only around the places of the
+shading, and Chromium's leaves it out for a gradient of Skia. -/
+def behind? (shading : Shading) (isScreen : Bool) (profile : Profile) (p : Point) : Option (List Rat) :=
+  let isThere := !isScreen || !shading.box.any (!·.has p) && match profile with
+    | .standard => true
+    | .chromium => !shading.isGradient
+    | .firefox => !shading.extent?.any (!·.has p)
+  if isThere then shading.background else none
 
 /-! ## Reading -/
 

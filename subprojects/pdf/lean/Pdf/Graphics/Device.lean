@@ -1,5 +1,6 @@
 import Pdf.Gen.Rendering
 import Pdf.Graphics.Color
+import Raster.Color.Icc.Transform
 
 /-!
 # Colors on a device (ISO 32000-2, 10.2 to 10.5)
@@ -98,8 +99,11 @@ structure Device where
   /-- What stands for the functions of black where a page has none (10.4.2.4, 0x56b4b9b1; table 52, 0xc782ba58). -/
   blackGeneration : Tone := Except.ok
   undercolorRemoval : Tone := Except.ok
-  /-- The device can leave inks as they are (8.6.7, 0x7f40278d). -/
+  /-- The device can leave inks as they are (8.6.7). -/
   supportsOverprint : Bool := false
+  /-- It is a screen that shows a page as the viewers of both browsers do wherever these agree, also against the text (`DIFFERENCES.md`). For any
+  other device the text counts alone. -/
+  isScreen : Bool := false
   /-- Inks with names that it has beside those of its own space (10.2, 0x824c84c9). A screen has none. -/
   inks : List String := []
 
@@ -173,7 +177,12 @@ end Device
 0x54cb26bf, 0x4f7c6eb9; table 145: 0x33be61ee, 0xcf0e4c5c, 0xd9ddce17; 8.6.5.5: 0x42f553a9, 0x4d5ef43b). -/
 def ColorSpace.canBlend : ColorSpace → Bool
   | .gray | .rgb | .cmyk | .calGray .. | .calRgb .. => true
-  | .icc profile _ _ => text (profile.extract 16 20).toList != "Lab "
+  | .icc profile _ ranges =>
+    ["GRAY", "RGB ", "CMYK"].contains (text (profile.extract 16 20).toList)
+      -- One that nobody here can read is as good as the space that stands for it. Any other one has to lead both ways (0x4f7c6eb9, 0x42f553a9).
+      && (ColorSpace.iccComponents? profile != some ranges.length || match Raster.Icc.Profile.read? profile with
+        | some own => (own.way? .forward .relative).isNone || (own.way? .backward .relative).isSome
+        | none => true)
   | _ => false
 
 /-- Whether the numbers of a space are amounts of ink (11.3.4, 0x6644ed2b). -/

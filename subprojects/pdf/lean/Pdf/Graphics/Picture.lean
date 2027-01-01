@@ -78,7 +78,11 @@ theorem clipHas_within (asPixels : Bool) (clip : List Region) (x y : Int) :
     congr 1
     funext region
     exact Region.has_within region y (y + 1) (middle x y) (by simp only [middle]; grind) (by simp only [middle]; grind)
-  · simp only [ite_true, touchesAll_within, List.isEmpty_map]
+  · have same : (clip.map (·.within y (y + 1))).filter (!placeTouches · (middle x y))
+        = (clip.filter (!placeTouches · (middle x y))).map (·.within y (y + 1)) := by
+      rw [List.filter_map]
+      rfl
+    simp only [ite_true, same, touchesAll_within, List.isEmpty_map]
 
 theorem fillTouches_within (region : Region) (x y : Int) :
     fillTouches (region.within y (y + 1)) (middle x y) = fillTouches region (middle x y) := by
@@ -124,14 +128,16 @@ theorem clip_missed {asPixels : Bool} {clip : List Region} {x y : Int} (own : �
     have some' : clip.isEmpty = false := by cases clip <;> simp_all
     have all : clip.all (!·.misses (pixelAround (middle x y))) = false :=
       List.all_eq_false.2 ⟨region, isThere, by simp [misses_of_band misses]⟩
-    simp [clipHas, touchesAll, some', all]
+    have paths : clip.filter (!placeTouches · (middle x y)) = clip :=
+      List.filter_eq_self.2 fun region isThere => by simp [placeTouches, own region isThere]
+    simp [clipHas, touchesAll, paths, some', all]
   | false =>
     exact List.all_eq_false.2 ⟨region, isThere, by simp [Region.has, box_has_not misses, own region isThere]⟩
 
 theorem fill_missed {asPixels : Bool} {region : Region} {x y : Int} (h : (region.places.isEmpty && region.missesBand y (y + 1)) = true) :
     (if asPixels then fillTouches region (middle x y) else region.has (middle x y)) = false := by
   simp only [Bool.and_eq_true, List.isEmpty_iff] at h
-  cases asPixels <;> simp [fillTouches, touchesAll, Region.has, box_has_not h.2, misses_of_band h.2, h.1]
+  cases asPixels <;> simp [fillTouches, placeTouches, touchesAll, Region.has, box_has_not h.2, misses_of_band h.2, h.1]
 
 /-- What a layer needs for this: a clip has only what its paths have, and no places of their own. -/
 def _root_.Pdf.Layer.ClipsArePaths : Layer → Prop
@@ -212,9 +218,9 @@ theorem element_within (target : Target) (mixing : Mixing) (x y : Int) (layer : 
       have clip : clipHas target.asPixels (look.within y (y + 1)).regions (middle x y) = clipHas target.asPixels look.regions (middle x y) :=
         clipHas_within target.asPixels look.regions x y
       have own := filterMapM_of_some (f := Layer.within? y (y + 1))
-        (g := fun layer => element target (mixing.below isIsolated space) (middle x y) layer) layers fun layer isThere =>
+        (g := fun layer => element target (mixing.below isIsolated (target.spaceOf space)) (middle x y) layer) layers fun layer isThere =>
           have := List.sizeOf_lt_of_mem isThere
-          element_within target (mixing.below isIsolated space) x y layer (h.2 layer isThere)
+          element_within target (mixing.below isIsolated (target.spaceOf space)) x y layer (h.2 layer isThere)
       rw [element, element, clip]
       simp only [inputs_within, own]
       rfl

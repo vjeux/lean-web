@@ -263,7 +263,9 @@ theorem circlesThrough_length_le_two (start : Point) (r₀ : Rat) (stop : Point)
   unfold circlesThrough
   dsimp only
   split
-  · split <;> simp
+  · split
+    · split <;> simp
+    · simp
   · split
     · simp
     · split <;> simp
@@ -274,7 +276,9 @@ theorem circlesThrough_sorted_desc {start : Point} {r₀ : Rat} {stop : Point} {
   unfold circlesThrough at h
   dsimp only at h
   split at h
-  · split at h <;> cases h
+  · split at h
+    · split at h <;> cases h
+    · cases h
   · split at h
     · cases h
     · split at h
@@ -292,7 +296,12 @@ theorem circlesThrough_linear_satisfies {start : Point} {r₀ : Rat} {stop : Poi
   dsimp only at h
   rw [ite_eq_left hlin] at h
   split at h
-  · cases h
+  · rename_i hb
+    split at h
+    · rename_i hc
+      cases h
+      grind
+    · cases h
   · rename_i hb
     cases h
     have h2b : 2 * ((p.x - start.x) * (stop.x - start.x) + (p.y - start.y) * (stop.y - start.y) + r₀ * (r₁ - r₀)) ≠ 0 := by grind

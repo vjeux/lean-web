@@ -2977,6 +2977,87 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite pdf/viewers`, `Pdf.EventsTest.texts_are_typed`.
 
+### On a screen the tint transformation of a space of inks counts, also for `All`, for `NChannel` and for `None` among others (ISO 32000-2, 8.6.6.4 and 8.6.6.5)
+
+- **The reference**: a tint of the ink `All` takes as much of all light away, a `DeviceN` space with no ink but `None` paints nothing, and each ink of an `NChannel` space that the device doesn't have is painted by the space that the document has for it.
+- **Here** ([pdf-inks-none-and-all](docs/spec-issues/pdf-inks-none-and-all.md)): on a screen the color of all three is that of their tint transformation. A device that prints goes by the text. What a `Separation` of `None` paints is each viewer's own.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/inks-of-a-screen.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.PaintTest.all_and_none_need_no_function`, `Pdf.InksTest.inks_are_taken_one_by_one`.
+
+### On a screen the rendering intent of a page doesn't count (ISO 32000-2, 8.6.5.8)
+
+- **The reference**: `ri`, `RI` and the `Intent` of an image say which way of an ICC profile a color goes, and with `AbsoluteColorimetric` the white of a page keeps its tint.
+- **Here** ([pdf-rendering-intents-in-viewers](docs/spec-issues/pdf-rendering-intents-in-viewers.md)): on a screen each color goes the way for the perceptual intent, and white is white. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/rendering-intents.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.PaintTest.intents_choose_the_way_of_a_profile`.
+
+### On a screen colors are mixed in red, green and blue, and a page is no knockout group (ISO 32000-2, 11.6.6)
+
+- **The reference**: the colors of a group, of a page and of a soft mask are mixed in the space that its `CS` names, and `K` makes a page a knockout group.
+- **Here** ([pdf-blending-space-of-a-group](docs/spec-issues/pdf-blending-space-of-a-group.md)): on a screen they are mixed in the space of the screen, and the `K` of a page doesn't count. What a space with one component does is each viewer's own. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/blending-space-of-a-group.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`.
+
+### On a screen the background of a shading is cut to its box (ISO 32000-2, table 77)
+
+- **The reference**: the background of a shading pattern fills all of the area that the shading leaves out, also outside of its `BBox`.
+- **Here** ([pdf-background-of-a-shading](docs/spec-issues/pdf-background-of-a-shading.md)): on a screen nothing is painted outside of the box. Where there is none each viewer's own way is in its profile. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/background-outside-of-a-box.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`.
+
+### On a screen a small cell of a pattern begins with nothing (ISO 32000-2, 11.6.7)
+
+- **The reference**: the cell of a tiling pattern is a group that isn't isolated, so that what multiplies its color in it meets the page below the pattern.
+- **Here** ([pdf-cell-on-what-is-below](docs/spec-issues/pdf-cell-on-what-is-below.md)): on a screen a cell that is no wider and no higher than what it is painted on is isolated. A larger one is so only in Firefox's profile. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/cell-on-what-is-below.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.PaintTest.cells_meet_what_is_below`.
+
+### On a screen the default color spaces count only for a space by its name (ISO 32000-2, 8.6.5.6)
+
+- **The reference**: `DefaultGray`, `DefaultRGB` and `DefaultCMYK` stand in for the spaces of the device wherever these are used.
+- **Here** ([pdf-default-spaces-in-viewers](docs/spec-issues/pdf-default-spaces-in-viewers.md)): on a screen they don't for `g`, `rg`, `k` and their like, for a shading, and below another space. Where `cs`, `CS` or an image has the name of the space they do, but not in Firefox's profile. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/default-spaces.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.PageTest.default_spaces_stand_in`.
+
+### On a screen glyphs that overlap are painted on each other (ISO 32000-2, 9.3.8)
+
+- **The reference**: a text object is a knockout group, in which a later glyph takes the place of an earlier one, unless `TK` is *false*.
+- **Here** ([pdf-glyphs-that-overlap](docs/spec-issues/pdf-glyphs-that-overlap.md)): on a screen each glyph is painted by itself, whatever `TK` says. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/glyphs-that-overlap.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`.
+
+### On a screen a subpath of one place leaves nothing of a clip (ISO 32000-2, 8.5.3.3.1 and 8.5.4)
+
+- **The reference**: a subpath whose points are all at one place encloses the pixel under it, for `f` and for a clip.
+- **Here** ([pdf-subpath-of-one-place](docs/spec-issues/pdf-subpath-of-one-place.md)): on a screen it has nothing in a clip, and nothing where it is only closed. A segment without a length has its pixel, but not in Firefox's profile. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/place-that-clips.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.PaintTest.clips_have_what_fills_have`.
+
+### A group with a profile for four inks has the ink `Cyan` (ISO 32000-2, 11.7.2 and 11.7.3)
+
+- **The reference**: by 11.7.2 `Cyan` and the three others are components of a group whose space is an ICC profile for CMYK. By 11.7.3 a group whose space is `ICCBased` has no component `Cyan` that could be painted.
+- **Here** ([pdf-inks-of-a-group-with-a-profile](docs/spec-issues/pdf-inks-of-a-group-with-a-profile.md)): they are its components, on every device but a screen, where both viewers mix colors in red, green and blue.
+- **Why**: with the other reading the sentence of 11.7.2 says nothing.
+- **Who does so**: nobody was asked. On a screen both viewers take the tint transformation of such an ink.
+- **Approval**: the rule above for a text that contradicts itself, which the decisions inbox gave on Dec 31 2026. Three other statements hold with 11.7.2: a profile that stands for `DeviceCMYK` has all that this means, with the names of the inks (8.6.5.7), 11.7.3 itself leaves out groups that are converted to `DeviceCMYK`, and what it says of other profiles holds for those with one and three components.
+- **Tests**: `Pdf.PaintTest.profiles_for_four_inks_keep_their_meaning`.
+
 ### The second light of a `CalRGB` space has the other sign (ISO 32000-2, 8.6.5.3)
 
 - **The reference**: a formula for each of the three lights of such a space, by their chromaticities and those of its white. The one for the second light gives it with the wrong sign.

@@ -2,11 +2,13 @@
 
 PDF documents as browsers show them: the file and its objects, decryption, the stream filters and the decoders PDF adds (CCITT fax, JBIG2, JPEG 2000), fonts, content streams drawn as a display list, annotations and forms, and each browser's viewer as a profile.
 
-**What is here today:** files are read and written: their objects, streams, pages and trees, encrypted ones too, and each dictionary can be checked by the standard's own tables. What a page draws is worked out as the standard says it, and you can ask for its color at any point or in any pixel: paths, colors, patterns, shadings, images, forms and transparency, and the fields and texts that a file has no picture of. A document can be opened, clicked and filled in: its actions, its forms with the data that come in and go out, its groups, and what a URL with a fragment asks for. Annotations, outlines, the structure of a document and its text are read as well.
+**What is here today:** files are read and written: their objects, streams, pages and trees, encrypted ones too, and each dictionary can be checked by the standard's own tables. What a page draws is worked out as the standard says it, and you can ask for its color at any point or in any pixel: paths, colors, also those by an ICC profile, patterns, shadings, images, forms and transparency, and the fields and texts that a file has no picture of. A document can be opened, clicked and filled in: its actions, its forms with the data that come in and go out, its groups, and what a URL with a fragment asks for. Annotations, outlines, the structure of a document and its text are read as well.
 
 `lean-web-pdf` shows a page of a file, and says what is on it: each glyph with its text and its place, and what the document has around its pages.
 
-**What is still to come:** fonts of Type 1, and those that a file only names: a page with one of these is refused with a reason. Hints of fonts and smooth edges aren't there, for these are each viewer's own, and no browser's viewer has been compared with any of this. ICC profiles aren't read, so the space that a file has beside one counts. Colors that JPEG 2000 says itself stop by name but for the plain ones.
+The viewers of Chromium and Firefox were shown small pages for most of this, and `tests/profiles/iso32000-2/` in the root of the repository has each page with what they showed. On a screen it does what both of them do, also where the standard has it otherwise ([DIFFERENCES.md](../../DIFFERENCES.md), *PDF*), and a profile for each has what only one of them does. Paper goes by the standard alone.
+
+**What is still to come:** fonts of Type 1, and those that a file only names: a page with one of these is refused with a reason. Hints of fonts and smooth edges aren't there, for these are each viewer's own. Colors that JPEG 2000 says itself stop by name but for the plain ones.
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)).
 
@@ -37,7 +39,7 @@ echo '{"page": {"file": "vp9.pdf", "index": 0, "resolution": 48}}' | .lake/build
 echo '{"document": {"file": "vp9.pdf", "about": ["information", "outline"]}}' | .lake/build/bin/lean-web-pdf
 ```
 
-It takes two mistakes of real files as other programs do: `q … Q` and marked content that cross each other, as the viewers of Chromium and Firefox, and a font whose `cmap` says that it is longer than it is, as FreeType and Firefox's viewer. Everything else is by the standard. A glyph that has to be painted and can't be read stops the page with its name, and so does a font of Type 1 or one that isn't in the file. An ICC profile isn't read, and the space beside it is used without a word.
+It takes two mistakes of real files as other programs do: `q … Q` and marked content that cross each other, as the viewers of Chromium and Firefox, and a font whose `cmap` says that it is longer than it is, as FreeType and Firefox's viewer. Any other mistake stops the page. With `"profile": "chromium"` or `"firefox"` a page is as that browser's viewer has it, and without one only what both do counts beside the standard. A glyph that has to be painted and can't be read stops the page with its name, and so does a font of Type 1 or one that isn't in the file. Where an ICC profile can't be read, the space beside it is used without a word.
 
 ## Ask about a document
 

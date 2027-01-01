@@ -260,7 +260,7 @@ private def color_spaces_and_profiles_cases : Bool :=
       && ColorSpace.iccComponents? (iccHeader 4 "mntr" "RGB ") == some 3
       && ColorSpace.iccComponents? (iccHeader 4 "prtr" "CMYK") == some 4
       && ColorSpace.iccComponents? (iccHeader 2 "spac" "Lab ") == some 3
-      && ColorSpace.iccComponents? (iccHeader 3 "mntr" "RGB ") == none
+      && [1, 2, 3, 4, 5, 6].map (fun version => ColorSpace.iccComponents? (iccHeader version "mntr" "RGB ")) == [some 3, some 3, some 3, some 3, some 3, none]
       && ColorSpace.iccComponents? (iccHeader 4 "zzzz" "RGB ") == none
       && (ColorSpace.icc (iccHeader 4 "mntr" "RGB ") .rgb [(0, 1), (0, 1), (0, 1)]).canBlend == true
       && (ColorSpace.icc (iccHeader 4 "spac" "Lab ") .rgb [(0, 100), (-128, 127), (-128, 127)]).canBlend == false
@@ -345,7 +345,7 @@ private def color_spaces_and_profiles_cases : Bool :=
         | some (.rgb, [1, r, g]) => r == 1 / 2 && g == 1 / 2
         | _ => false
       let allOk := match ((ColorSpace.separation "All" .rgb (.exponential [(0, 1)] none [1, 1, 1] [0, 0, 0] 1)).resolved [1 / 4]).toOption with
-        | some (.gray, [g]) => g == 3 / 4
+        | some (.rgb, color) => color == [3 / 4, 3 / 4, 3 / 4]
         | _ => false
       cs.initial == [1] && cs.isInvisible == false && spotOk && allOk
         && (ColorSpace.separation "None" .rgb (.exponential [(0, 1)] none [1, 1, 1] [0, 0, 0] 1)).isInvisible == true

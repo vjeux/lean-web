@@ -1,0 +1,14 @@
+# A red square in a group that mixes its colors in `DeviceGray`, so that it is a gray one. On the page lies black with `ColorBurn`, which leaves red as it is and makes any darker gray black.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 4 4]/Parent 2 0 R/Resources<</ExtGState<</B<</BM/ColorBurn>>>>/XObject<</F 5 0 R>>>>/Type/Page>> endobj 4 0 obj <</Length 45>> stream 1 g 0 0 4 4 re f /F Do /B gs 0 g 0 0 4 4 re f endstream endobj 5 0 obj <</Subtype/Form/BBox[0 0 4 4]/Group<</S/Transparency/I true/CS/DeviceGray>>/Length 21>> stream 1 0 0 rg 1 1 2 2 re f endstream endobj
+
+standard, firefox:
+....
+.##.
+.##.
+....
+chromium:
+....
+.rr.
+.rr.
+....

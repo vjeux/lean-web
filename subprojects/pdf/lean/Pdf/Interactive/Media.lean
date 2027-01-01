@@ -180,7 +180,11 @@ def meetsCriteria (place : Place) (system : System) (rendition : Dictionary) : B
   let is (isRequired : Bool) : String × Object → Bool := fun (key, value) =>
     let value := place.follow value
     let entries := value.entries
-    let monitor := match (place.find? entries "M").map place.follow with | some (.integer n) => n.toNat | _ => 0
+    -- Without `M` it is the one that has most of the window (tables 280 and 281), and a value that none of them has means no monitor.
+    let monitor? : Option (Nat × Nat × Nat) := match (place.find? entries "M").map place.follow with
+      | none => system.monitor? 0
+      | some (.integer n) => if 0 ≤ n then system.monitor? n.toNat else none
+      | some _ => none
     let list : List Object := match value with | .array items => items | _ => []
     match key, value with
     | "Type", _ => true
@@ -189,10 +193,10 @@ def meetsCriteria (place : Place) (system : System) (rendition : Dictionary) : B
     | "O", .boolean b => b == system.hearsOverdubs
     | "S", .boolean b => b == system.seesSubtitles
     | "R", .integer n => n ≤ system.bitsPerSecond
-    | "D", _ => match (place.find? entries "V").map place.follow, system.monitor? monitor with
+    | "D", _ => match (place.find? entries "V").map place.follow, monitor? with
       | some (.integer n), some (bits, _, _) => n ≤ bits
       | _, _ => false
-    | "Z", _ => match (place.find? entries "V").bind (Function.numbers? place), system.monitor? monitor with
+    | "Z", _ => match (place.find? entries "V").bind (Function.numbers? place), monitor? with
       | some [w, h], some (_, width, height) => w ≤ width && h ≤ height
       | _, _ => false
     | "V", _ =>

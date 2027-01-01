@@ -1,0 +1,10 @@
+# Three squares in spaces of inks: `All`, a `DeviceN` space whose only ink is `None`, and an `NChannel` space of `Red` and `Blue`, which has a space for each of both. By the text the first one is black, the
+# second one isn't there, and the third one is the red of its one ink (8.6.6.4, 8.6.6.5). Both viewers take the tint transformation of each space, and so do all profiles (docs/spec-issues/pdf-inks-none-and-all.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 10 4]/Parent 2 0 R/Resources<</ColorSpace<</A[/Separation/All/DeviceRGB 5 0 R]/D[/DeviceN[/None]/DeviceRGB 5 0 R]/N[/DeviceN[/Red/Blue]/DeviceRGB 6 0 R<</Subtype/NChannel/Colorants<</Red[/Separation/Red/DeviceRGB 5 0 R]/Blue[/Separation/Blue/DeviceRGB 7 0 R]>>>>]>>>>/Type/Page>> endobj 4 0 obj <</Length 76>> stream /A cs 1 scn 1 1 2 2 re f /D cs 1 scn 4 1 2 2 re f /N cs 1 0 scn 7 1 2 2 re f endstream endobj 5 0 obj <</FunctionType 2/Domain[0 1]/N 1/C0[1 1 1]/C1[1 0 0]>> endobj 6 0 obj <</FunctionType 4/Domain[0 1 0 1]/Range[0 1 0 1 0 1]/Length 15>> stream {pop pop 0 1 0} endstream endobj 7 0 obj <</FunctionType 2/Domain[0 1]/N 1/C0[1 1 1]/C1[0 0 1]>> endobj
+
+standard, chromium, firefox:
+..........
+.rr.rr.gg.
+.rr.rr.gg.
+..........

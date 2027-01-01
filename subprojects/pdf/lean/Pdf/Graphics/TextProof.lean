@@ -548,54 +548,54 @@ theorem strokes_mode_iff (m : Nat) :
     [1, 2, 5, 6].contains m = true ↔ m = 1 ∨ m = 2 ∨ m = 5 ∨ m = 6 := by
   simp [List.contains_eq_mem]
 
-theorem markOf_mode0_fill (state : GraphicsState) (fp : Paint) (stroke : Option Paint)
+theorem markOf_mode0_fill (overprints : Bool) (profile : Profile) (state : GraphicsState) (fp : Paint) (stroke : Option Paint)
     (path : Raster.Path) (h : state.text.mode = 0) :
-    markOf state (some fp) stroke path = [Mark.object (.fill .nonzero path) fp state.look] := by
+    markOf overprints profile state (some fp) stroke path = [Mark.object (.fill .nonzero path) fp state.look] := by
   simp [markOf, h]
 
-theorem markOf_mode1_stroke (state : GraphicsState) (fill : Option Paint) (sp : Paint)
+theorem markOf_mode1_stroke (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill : Option Paint) (sp : Paint)
     (path : Raster.Path) (h : state.text.mode = 1) :
-    markOf state fill (some sp) path =
+    markOf overprints profile state fill (some sp) path =
     [Mark.object (.stroke state.pen state.matrix path) sp (state.look true)] := by
   simp [markOf, h]
 
-theorem markOf_mode2_fill_stroke (state : GraphicsState) (fp sp : Paint) (path : Raster.Path)
+theorem markOf_mode2_fill_stroke (overprints : Bool) (profile : Profile) (state : GraphicsState) (fp sp : Paint) (path : Raster.Path)
     (h : state.text.mode = 2) :
-    markOf state (some fp) (some sp) path =
-    [paintPath.both state
+    markOf overprints profile state (some fp) (some sp) path =
+    [paintPath.both overprints profile state
       (Mark.object (.fill .nonzero path) fp state.look)
       (Mark.object (.stroke state.pen state.matrix path) sp (state.look true))] := by
   simp [markOf, h]
 
 /-- Mode 2 with no stroke paint falls back to just the fill mark. -/
-theorem markOf_mode2_fill_only (state : GraphicsState) (fp : Paint) (path : Raster.Path)
+theorem markOf_mode2_fill_only (overprints : Bool) (profile : Profile) (state : GraphicsState) (fp : Paint) (path : Raster.Path)
     (h : state.text.mode = 2) :
-    markOf state (some fp) none path = [Mark.object (.fill .nonzero path) fp state.look] := by
+    markOf overprints profile state (some fp) none path = [Mark.object (.fill .nonzero path) fp state.look] := by
   simp [markOf, h]
 
 /-- Mode 2 with no fill paint falls back to just the stroke mark. -/
-theorem markOf_mode2_stroke_only (state : GraphicsState) (sp : Paint) (path : Raster.Path)
+theorem markOf_mode2_stroke_only (overprints : Bool) (profile : Profile) (state : GraphicsState) (sp : Paint) (path : Raster.Path)
     (h : state.text.mode = 2) :
-    markOf state none (some sp) path =
+    markOf overprints profile state none (some sp) path =
     [Mark.object (.stroke state.pen state.matrix path) sp (state.look true)] := by
   simp [markOf, h]
 
 /-- Mode 3 (invisible) produces no painted marks regardless of fill and stroke paints. -/
-theorem markOf_mode3_invisible (state : GraphicsState) (fill stroke : Option Paint)
+theorem markOf_mode3_invisible (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill stroke : Option Paint)
     (path : Raster.Path) (h : state.text.mode = 3) :
-    markOf state fill stroke path = [] := by
+    markOf overprints profile state fill stroke path = [] := by
   simp [markOf, h]
 
 /-- Mode 7 (clip-only) produces no painted marks regardless of fill and stroke paints. -/
-theorem markOf_mode7_invisible (state : GraphicsState) (fill stroke : Option Paint)
+theorem markOf_mode7_invisible (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill stroke : Option Paint)
     (path : Raster.Path) (h : state.text.mode = 7) :
-    markOf state fill stroke path = [] := by
+    markOf overprints profile state fill stroke path = [] := by
   simp [markOf, h]
 
 /-- Any mode outside 0–7 produces no painted marks. -/
-theorem markOf_invalid_mode_empty (state : GraphicsState) (fill stroke : Option Paint)
+theorem markOf_invalid_mode_empty (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill stroke : Option Paint)
     (path : Raster.Path) (h : 7 < state.text.mode) :
-    markOf state fill stroke path = [] := by
+    markOf overprints profile state fill stroke path = [] := by
   have hf : [0, 2, 4, 6].contains state.text.mode = false := by
     rw [Bool.eq_false_iff]
     intro hc
@@ -610,11 +610,11 @@ theorem markOf_invalid_mode_empty (state : GraphicsState) (fill stroke : Option 
   simp only [hf, hs, Bool.false_eq_true, ↓reduceIte]
 
 /-- Clipping modes 4–7 emit the exact same painted marks as non-clipping modes 0–3. -/
-theorem markOf_mode_add_four (state : GraphicsState) (fill stroke : Option Paint)
+theorem markOf_mode_add_four (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill stroke : Option Paint)
     (path : Raster.Path) (h : state.text.mode < 4) :
-    markOf { state with text := { state.text with mode := state.text.mode + 4 } }
+    markOf overprints profile { state with text := { state.text with mode := state.text.mode + 4 } }
       fill stroke path =
-    markOf state fill stroke path := by
+    markOf overprints profile state fill stroke path := by
   have hm : state.text.mode = 0 ∨ state.text.mode = 1 ∨ state.text.mode = 2 ∨ state.text.mode = 3 :=
     by omega
   rcases hm with h0 | h1 | h2 | h3
@@ -624,14 +624,14 @@ theorem markOf_mode_add_four (state : GraphicsState) (fill stroke : Option Paint
   · simp only [markOf, h3]; rfl
 
 /-- Without fill or stroke paint, `markOf` emits no marks in any mode. -/
-theorem markOf_none_none (state : GraphicsState) (path : Raster.Path) :
-    markOf state none none path = [] := by
+theorem markOf_none_none (overprints : Bool) (profile : Profile) (state : GraphicsState) (path : Raster.Path) :
+    markOf overprints profile state none none path = [] := by
   simp [markOf]
 
 /-- Every glyph outline emits at most one top-level mark in any rendering mode. -/
-theorem markOf_length_le_one (state : GraphicsState) (fill stroke : Option Paint)
+theorem markOf_length_le_one (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill stroke : Option Paint)
     (path : Raster.Path) :
-    (markOf state fill stroke path).length ≤ 1 := by
+    (markOf overprints profile state fill stroke path).length ≤ 1 := by
   unfold markOf
   dsimp only
   split <;> simp

@@ -24,9 +24,20 @@ def isOfDevice : ColorSpace → Bool
   | .gray | .rgb | .cmyk => true
   | _ => false
 
+/-- Whether colors are mixed in the four inks of a process, by the space of the device or by a profile for these: `DeviceCMYK` keeps all that it
+means then (11.7.2, 0x7bbc39cb; 8.6.5.7: 0x1b992416, 0x6436e112). -/
+def isCmyk (mixing : Mixing) : Bool := match mixing.space with
+  | .cmyk => true
+  | .icc _ _ ranges => ranges.length = 4
+  | _ => false
+
+/-- Whether colors are mixed in the space of this profile, so that one of its colors needs no conversion (8.6.5.7, 0x1268296d). -/
+def hasProfile (mixing : Mixing) (profile : ByteArray) : Bool := match mixing.space with
+  | .icc own _ _ => own == profile
+  | _ => false
+
 /-- The space that stands for one of the device in a group that has a space of CIE with as many components, or is below such a one
-(0xa0abd537, 0x489012ec; it is only for mixing: 0x7bbc39cb). It has all that the space of the device means (8.6.5.7: 0x1b992416,
-0x6436e112). -/
+(0xa0abd537, 0x489012ec). That is only for mixing, and it has all that the space of the device means (`isCmyk`). -/
 def standsFor (mixing : Mixing) (space : ColorSpace) : ColorSpace :=
   if isOfDevice space then ((mixing.space :: mixing.around).find? fun other => !isOfDevice other && other.size = space.size).getD space
   else space
@@ -71,8 +82,10 @@ def converted (context : InkContext) (space : ColorSpace) (color : List Rat) : E
 through. -/
 def together (isSubtractive : Bool) (a b : List Rat) : List Rat := (a.zip b).map fun (a, b) => if isSubtractive then union a b else a * b
 
-/-- Whether the device has an ink by its name, so that it is painted with that. A screen has none (8.6.6.5, 0xee96645e). -/
-def has (context : InkContext) (name : String) : Bool := context.device.space.isSubtractive && (context.mixing.place? name).isSome
+/-- Whether the device has an ink by its name, so that it is painted with that. A screen has none (8.6.6.5, 0xee96645e). A group that mixes its colors by
+a profile for four inks has those four on any other device (11.7.2, 0xa0abd537; `docs/spec-issues/pdf-inks-of-a-group-with-a-profile.md`). -/
+def has (context : InkContext) (name : String) : Bool :=
+  !context.device.isScreen && (context.device.space.isSubtractive || context.mixing.space matches .icc ..) && (context.mixing.place? name).isSome
 
 /-- A color with names, some of which the device does not have, in a space of the subtype `NChannel` (8.6.6.5: 0xbb3c033e, 0x32648799,
 0xc278832a, 0x6cf2e418): each ink that is not there by its own space, the components of a process together by the space of that. All spaces
@@ -100,6 +113,7 @@ def apart (context : InkContext) (names : List String) (color : List Rat) (attri
 (0x32648799). -/
 def colorOf (context : InkContext) (space : ColorSpace) (color : List Rat) : Except FunctionFailure (List Rat × Option (List Nat)) := do
   let mixing := context.mixing
+  let (space, color) := space.unindexed color
   let plain : Except FunctionFailure (List Rat × Option (List Nat)) := do
     return ((← context.converted space color) ++ mixing.inks.map fun _ => 0, none)
   let direct (names : List String) (first : List Rat) : List Rat × Option (List Nat) :=
@@ -107,14 +121,16 @@ def colorOf (context : InkContext) (space : ColorSpace) (color : List Rat) : Exc
     (first.mapIdx fun i x => (places.lookup i).getD x, some (places.map (·.1)))
   match space with
   | .separation "All" .. =>
-    if !context.device.space.isSubtractive then plain
+    if context.device.isScreen then plain
     else
       let tint := color.headD 0
       return ((List.range mixing.space.size).map (fun _ => if mixing.space.isSubtractive then tint else 1 - tint)
           ++ mixing.inks.map fun _ => tint, some (List.range (mixing.space.size + mixing.inks.length)))
   | .separation name .. => if context.has name then return direct [name] mixing.nothing else plain
   | .deviceN names _ _ attributes =>
-    if names.all fun name => name == "None" || context.has name then return direct names mixing.nothing
+    -- On a screen both viewers take its tint transformation, whatever its inks are and its subtype is (`docs/spec-issues/pdf-inks-none-and-all.md`).
+    if context.device.isScreen then plain
+    else if names.all fun name => name == "None" || context.has name then return direct names mixing.nothing
     else if attributes.lookup "Subtype" == some (.name "NChannel") then
       let own := (← context.apart names color attributes) ++ mixing.inks.map fun _ => 0
       return if names.any context.has then direct names own else (own, none)
@@ -136,11 +152,10 @@ def blendingWith (mixing : Mixing) (mode : BlendMode) : Blending := fun b s =>
 ink, for each component. -/
 def overprinting (mixing : Mixing) (inking : Inking) (mode : Int) : Blending := fun b s =>
   let n := mixing.space.size
-  let isCmyk := mixing.space matches .cmyk
   (b.zip s).mapIdx fun i (b, s) =>
     let isInk := n ≤ i || mixing.space.isSubtractive
     let turned (x : Rat) := if isInk then x else 1 - x
-    turned (overprinted inking true mode isCmyk (i < n) i (turned b) (turned s))
+    turned (overprinted inking true mode mixing.isCmyk (i < n) i (turned b) (turned s))
 
 /-- spec 070 FR13: with `Darken` an ink that a color says nothing of stays as it is on something opaque (11.7.4.2: 0x273f9eac,
 0x8d292edb). -/

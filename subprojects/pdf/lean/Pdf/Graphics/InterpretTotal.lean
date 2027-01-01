@@ -971,7 +971,7 @@ theorem sheet_of_no_depth (page : Page) (file : File) (reading : Reading) (devic
     match page.content file reading.limits with
     | .error stop => page.sheet file reading device pixelsPerPoint asPixels = .error stop
     | .ok _ => page.sheet file reading device pixelsPerPoint asPixels = .error nestLimit := by
-  have hmarks := marks_of_no_depth page file reading
+  have hmarks := marks_of_no_depth page file { reading with overprints := device.supportsOverprint, isForScreen := device.isScreen }
     (toDevice box (page.quarters file reading.profile) (pixelsPerPoint * page.userUnit file reading.profile)).1 clipBox none hdepth
   unfold sheet
   cases hc : page.content file reading.limits with
@@ -992,7 +992,7 @@ theorem sheet_of_no_budget (page : Page) (file : File) (reading : Reading) (devi
     (hbudget : reading.limits.operators = 0)
     (hobj : objectsAt bytes 0 false reading.limits.depth = .ok ((operands, .word operator), next)) :
     page.sheet file reading device pixelsPerPoint asPixels = .error operatorLimit := by
-  have hmarks := marks_of_no_budget page file reading
+  have hmarks := marks_of_no_budget page file { reading with overprints := device.supportsOverprint, isForScreen := device.isScreen }
     (toDevice box (page.quarters file reading.profile) (pixelsPerPoint * page.userUnit file reading.profile)).1 clipBox none
     bytes operands operator next hcontent hdepth hbudget hobj
   unfold sheet
