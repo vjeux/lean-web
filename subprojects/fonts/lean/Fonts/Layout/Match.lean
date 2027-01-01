@@ -65,6 +65,8 @@ structure Item where
   components : Nat := 1
   /-- Whether a lookup made it. -/
   isMade : Bool := false
+  /-- Whether Apple's rules deleted it at some time, for an engine in which it stays so whatever its glyph becomes afterwards (`Apple.MorphManner.staysDeleted`). -/
+  isDeleted : Bool := false
   /-- Whether it is a ligature: a virama that became part of one is no longer seen. -/
   isLigature : Bool := false
   /-- Whether it is the main consonant of its syllable, or a ligature with it, for script models that look for one. -/

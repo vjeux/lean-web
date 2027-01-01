@@ -46,9 +46,12 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some (.str tag) := request.field? "whole" then return ← ofFont tag wholeTable
   if let some (.str tag) := request.field? "table" then return ← ofFont tag tableLines
   if (request.field? "shape").isSome || (request.field? "described").isSome then
-    let some (.str path) := request.field? "of" | throw "a text has a font"
+    let file : IO ByteArray ← match (request.field? "font").bind Json.hex?, request.field? "of" with
+      | some file, _ => pure (pure file)
+      | none, some (.str path) => pure (IO.FS.readBinFile path)
+      | _, _ => throw "a text has a font"
     return do
-      match Font.ofFile (← IO.FS.readBinFile path) (((request.field? "index").bind Json.nat?).getD 0) with
+      match Font.ofFile (← file) (((request.field? "index").bind Json.nat?).getD 0) with
       | .error fault => return .obj [("fault", .str (words fault))]
       | .ok font => match (if (request.field? "shape").isSome then shape else described) font request with
         | .ok answer => return answer

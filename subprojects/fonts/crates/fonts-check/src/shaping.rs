@@ -1,4 +1,5 @@
-//! `fonts/shaping`: the shaping tests that HarfBuzz has, its own, Adobe's `aots` and Unicode's `text-rendering-tests` (spec 064 FR6, FR9).
+//! `fonts/shaping`: the shaping tests that HarfBuzz has, its own, Adobe's `aots` and Unicode's `text-rendering-tests` (spec 064 FR6, FR9); and the cases of `tests/profiles/apple-truetype/`, which are
+//! small fonts with which HarfBuzz does something else than Apple's manual says. Each of these has the font in hexadecimal digits, and what comes of its text for the manual and for HarfBuzz.
 //!
 //! A line of a `.tests` file is a font, the options of HarfBuzz's program, a text and what it makes of it: `[A=0+500|B=1@10,20+600]`, each glyph with its name, its
 //! cluster, how far it is moved and how far the pen goes on. The Lean program gives numbers of the font's units as they are, and HarfBuzz whole numbers at the size of
@@ -8,7 +9,7 @@ use std::io::{BufRead as _, Write as _};
 use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Case, Cause, Inputs, Suite, Verdict};
+use conformance::{Case, Cause, GIVEN, Given, Inputs, Suite, Verdict};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -17,6 +18,10 @@ pub struct Shaping;
 const DIRECTORY: &str = "test/shape/data";
 /// Adobe's tests are of the lookups of OpenType, and Unicode's of what a font looks like; HarfBuzz's own, `in-house`, are of what its engine does where the text says something else or nothing.
 const PARTS: [&str; 3] = ["aots", "in-house", "text-rendering-tests"];
+
+/// Where our own cases are, from the root of the checkout, and the directories of texts in it.
+const PROFILES: &str = "tests/profiles";
+const TEXTS: [&str; 1] = ["apple-truetype"];
 
 /// What a test expects, and what is needed to compare it.
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -60,7 +65,11 @@ impl Suite for Shaping {
     }
 
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
-        Ok(read(inputs.directory("harfbuzz")?)?.0)
+        let mut all = read(inputs.directory("harfbuzz")?)?.0;
+        for text in TEXTS {
+            all.extend(given(&inputs.own().join("../../..").join(PROFILES).join(text), text)?);
+        }
+        Ok(all)
     }
 
     fn left_out(&self, inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
@@ -86,6 +95,40 @@ impl Suite for Shaping {
             Err(why) => Verdict::fail(format!("{why:#}")),
         }
     }
+}
+
+/// The cases of a directory, one for each profile that a file has an answer for: `standard`, which is the text, and `harfbuzz`.
+fn given(directory: &Path, text: &str) -> Result<Vec<Case>> {
+    let entries = std::fs::read_dir(directory).with_context(|| format!("reading {}", directory.display()))?;
+    let mut paths = entries.map(|entry| Ok(entry?.path())).collect::<Result<Vec<_>>>()?;
+    paths.retain(|path| path.extension().is_some_and(|end| end == GIVEN));
+    paths.sort();
+    let mut all = Vec::new();
+    for path in paths {
+        let name = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
+        let given = Given::read(&std::fs::read_to_string(&path)?).with_context(|| name.clone())?;
+        let asked: Value = serde_json::from_str(&given.input).with_context(|| name.clone())?;
+        for (profile, lines) in &given.gives {
+            ensure!(matches!(&profile[..], "standard" | "harfbuzz"), "{name}: nobody is called {profile}");
+            let [line] = &lines[..] else { bail!("{name}: {lines:?} are not one line") };
+            let mut request = asked.clone();
+            request["client"] = json!(profile);
+            let expected = Expected {
+                glyphs: line.clone(),
+                has_clusters: true,
+                has_positions: true,
+                has_advances: true,
+                ..Expected::default()
+            };
+            glyphs(&expected).with_context(|| name.clone())?;
+            all.push(Case {
+                id: format!("profiles/{text}/{name}/{profile}"),
+                request,
+                expected: serde_json::to_value(expected)?,
+            });
+        }
+    }
+    Ok(all)
 }
 
 /// The cases of all files, and what is none with why.
@@ -292,8 +335,10 @@ fn case(directory: &Path, line: &str) -> Result<Result<(Value, Expected), String
             "--bot" => request["begins"] = json!(true),
             "--eot" => request["ends"] = json!(true),
             "--font-ppem" => request["size"] = json!(value()?.parse::<u32>()?),
+            // In 1/65536 of a point.
+            "--font-ptem" => request["points"] = json!((value()?.parse::<f64>()? * 65536.0).round() as i64),
             "--show-extents" => {}
-            "--font-ptem" | "--font-slant" | "--font-bold" | "--not-found-variation-selector-glyph" => {
+            "--font-slant" | "--font-bold" | "--not-found-variation-selector-glyph" => {
                 needs.push(format!("the option {name}={}", value()?))
             }
             other => return Ok(Err(format!("the option {other}"))),
@@ -442,8 +487,11 @@ pub fn show(arguments: &[String]) -> Result<()> {
         .filter(|path| path.is_dir())
         .max()
         .context("no HarfBuzz in external")?;
-    let cases: Vec<Case> = read(&root.canonicalize()?)?
-        .0
+    let mut cases = read(&root.canonicalize()?)?.0;
+    for text in TEXTS {
+        cases.extend(given(&Path::new(PROFILES).join(text), text)?);
+    }
+    let cases: Vec<Case> = cases
         .into_iter()
         .filter(|case| names.is_empty() || names.iter().any(|name| case.id.starts_with(name.as_str())))
         .collect();

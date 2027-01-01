@@ -14,144 +14,16 @@
 
 run aots
 run in-house
+run profiles
 run text-rendering-tests
 
 fail: glyphs are missing
-  in-house/aat-morx/3
   in-house/use-syllable/17
   in-house/variation-selectors/3
-  text-rendering-tests/MORX-29/2
-  text-rendering-tests/MORX-29/3
-  text-rendering-tests/MORX-29/4
-  text-rendering-tests/MORX-29/5
-  text-rendering-tests/MORX-30/2
-  text-rendering-tests/MORX-30/3
-  text-rendering-tests/MORX-30/4
-  text-rendering-tests/MORX-30/5
-  text-rendering-tests/MORX-31/2
-  text-rendering-tests/MORX-31/3
-  text-rendering-tests/MORX-31/4
-  text-rendering-tests/MORX-31/5
-  text-rendering-tests/MORX-31/6
-  text-rendering-tests/MORX-31/7
-  text-rendering-tests/MORX-31/8
-  text-rendering-tests/MORX-31/9
-  text-rendering-tests/MORX-32/2
-  text-rendering-tests/MORX-32/3
-  text-rendering-tests/MORX-32/4
-  text-rendering-tests/MORX-32/5
-  text-rendering-tests/MORX-33/2
-  text-rendering-tests/MORX-33/3
-  text-rendering-tests/MORX-35/2
-  text-rendering-tests/MORX-35/3
   text-rendering-tests/SHKNDA-3/32
 
-fail: other advances
-  in-house/aat-trak/13
-  in-house/aat-trak/14
-
 fail: other advances and other places
-  in-house/aat-kerx/102
-  in-house/aat-kerx/104
-  in-house/aat-kerx/106
-  in-house/aat-kerx/108
-  in-house/aat-kerx/109
-  in-house/aat-kerx/113
-  in-house/aat-kerx/114
-  in-house/aat-kerx/117
-  in-house/aat-kerx/118
-  in-house/aat-kerx/121
-  in-house/aat-kerx/122
-  in-house/aat-kerx/125
-  in-house/aat-kerx/126
-  in-house/aat-kerx/147
-  in-house/aat-kerx/148
-  in-house/aat-kerx/150
-  in-house/aat-kerx/151
-  in-house/aat-kerx/152
-  in-house/aat-kerx/154
-  in-house/aat-kerx/155
-  in-house/aat-kerx/156
-  in-house/aat-kerx/158
-  in-house/aat-kerx/159
-  in-house/aat-kerx/160
-  in-house/aat-kerx/162
-  in-house/aat-kerx/190
-  in-house/aat-kerx/191
-  in-house/aat-kerx/193
-  in-house/aat-kerx/194
-  in-house/aat-kerx/196
-  in-house/aat-kerx/197
-  in-house/aat-kerx/199
-  in-house/aat-kerx/200
-  in-house/aat-kerx/202
-  in-house/aat-kerx/203
-  in-house/aat-kerx/205
-  in-house/aat-kerx/206
-  in-house/aat-kerx/208
-  in-house/aat-kerx/209
-  in-house/aat-kerx/211
-  in-house/aat-kerx/212
-  in-house/aat-kerx/216
-  in-house/aat-kerx/217
-  in-house/aat-kerx/218
-  in-house/aat-kerx/222
-  in-house/aat-kerx/223
-  in-house/aat-kerx/224
-  in-house/aat-kerx/228
-  in-house/aat-kerx/229
-  in-house/aat-kerx/23
-  in-house/aat-kerx/230
-  in-house/aat-kerx/234
-  in-house/aat-kerx/235
-  in-house/aat-kerx/236
-  in-house/aat-kerx/24
-  in-house/aat-kerx/240
-  in-house/aat-kerx/243
-  in-house/aat-kerx/247
-  in-house/aat-kerx/248
-  in-house/aat-kerx/249
-  in-house/aat-kerx/25
-  in-house/aat-kerx/26
-  in-house/aat-kerx/27
-  in-house/aat-kerx/28
-  in-house/aat-kerx/29
-  in-house/aat-kerx/40
-  in-house/aat-kerx/42
-  in-house/aat-kerx/44
-  in-house/aat-kerx/46
-  in-house/aat-kerx/48
-  in-house/aat-kerx/5
-  in-house/aat-kerx/50
-  in-house/aat-kerx/52
-  in-house/aat-kerx/54
-  in-house/aat-kerx/56
-  in-house/aat-kerx/58
-  in-house/aat-kerx/6
-  in-house/aat-kerx/60
-  in-house/aat-kerx/62
-  in-house/aat-kerx/64
-  in-house/aat-kerx/66
-  in-house/aat-kerx/68
-  in-house/aat-kerx/7
-  in-house/aat-kerx/70
-  in-house/aat-kerx/72
-  in-house/aat-kerx/74
-  in-house/aat-kerx/76
-  in-house/aat-kerx/78
-  in-house/aat-kerx/80
-  in-house/aat-kerx/82
-  in-house/aat-kerx/84
-  in-house/aat-kerx/86
-  in-house/aat-kerx/88
-  in-house/aat-kerx/90
-  in-house/aat-kerx/92
-  in-house/aat-kerx/94
-  in-house/aat-kerx/96
   in-house/cursive-positioning/5
-  in-house/kern-format1/1
-  in-house/kern-format2/1
-  in-house/kern-format2/3
   in-house/myanmar-zawgyi/1
   in-house/nested-mark-filtering-sets/1
   in-house/nested-mark-filtering-sets/2
@@ -159,20 +31,7 @@ fail: other advances and other places
   in-house/nested-mark-filtering-sets/4
 
 fail: other advances and other places, in vertical text
-  in-house/aat-kerx/250
-  in-house/kern-vertical/11
-  in-house/kern-vertical/12
-  in-house/kern-vertical/15
-  in-house/kern-vertical/16
   in-house/vertical/24
-
-fail: other advances, in vertical text
-  in-house/aat-trak/11
-  in-house/aat-trak/12
-  in-house/aat-trak/15
-  in-house/aat-trak/16
-  in-house/aat-trak/17
-  in-house/aat-trak/18
 
 fail: other clusters
   in-house/cluster/5
@@ -181,34 +40,6 @@ fail: other clusters
   in-house/indic-syllable/16
 
 fail: other glyphs
-  in-house/aat-kerx/100
-  in-house/aat-kerx/15
-  in-house/aat-kerx/16
-  in-house/aat-kerx/98
-  in-house/aat-morx/10
-  in-house/aat-morx/11
-  in-house/aat-morx/15
-  in-house/aat-morx/16
-  in-house/aat-morx/19
-  in-house/aat-morx/20
-  in-house/aat-morx/21
-  in-house/aat-morx/22
-  in-house/aat-morx/24
-  in-house/aat-morx/26
-  in-house/aat-morx/29
-  in-house/aat-morx/30
-  in-house/aat-morx/31
-  in-house/aat-morx/32
-  in-house/aat-morx/8
-  in-house/aat-morx/9
-  in-house/aat-trak/1
-  in-house/aat-trak/2
-  in-house/aat-trak/3
-  in-house/aat-trak/4
-  in-house/aat-trak/5
-  in-house/aat-trak/6
-  in-house/aat-trak/7
-  in-house/aat-trak/8
   in-house/arabic-fallback-shaping/11
   in-house/arabic-fallback-shaping/12
   in-house/arabic-fallback-shaping/14
@@ -245,35 +76,6 @@ fail: other glyphs
   text-rendering-tests/CMAP-3/7
   text-rendering-tests/CMAP-3/8
   text-rendering-tests/CMAP-3/9
-  text-rendering-tests/MORT-1/2
-  text-rendering-tests/MORX-1/2
-  text-rendering-tests/MORX-18/2
-  text-rendering-tests/MORX-18/3
-  text-rendering-tests/MORX-18/4
-  text-rendering-tests/MORX-19/2
-  text-rendering-tests/MORX-19/3
-  text-rendering-tests/MORX-20/2
-  text-rendering-tests/MORX-20/3
-  text-rendering-tests/MORX-20/4
-  text-rendering-tests/MORX-20/5
-  text-rendering-tests/MORX-20/7
-  text-rendering-tests/MORX-21/2
-  text-rendering-tests/MORX-22/2
-  text-rendering-tests/MORX-23/2
-  text-rendering-tests/MORX-25/2
-  text-rendering-tests/MORX-25/4
-  text-rendering-tests/MORX-25/5
-  text-rendering-tests/MORX-25/7
-  text-rendering-tests/MORX-26/3
-  text-rendering-tests/MORX-37/2
-  text-rendering-tests/MORX-37/5
-  text-rendering-tests/MORX-38/2
-  text-rendering-tests/MORX-38/4
-  text-rendering-tests/MORX-39/3
-  text-rendering-tests/MORX-39/4
-  text-rendering-tests/MORX-40/3
-  text-rendering-tests/MORX-40/5
-  text-rendering-tests/MORX-42/2
   text-rendering-tests/SHLANA-10/31
   text-rendering-tests/SHLANA-10/43
   text-rendering-tests/SHLANA-10/46
@@ -282,46 +84,12 @@ fail: other glyphs
   text-rendering-tests/SHLANA-5/12
 
 fail: other places
-  in-house/aat-kern-cross-stream/15
-  in-house/aat-kern-cross-stream/16
-  in-house/aat-kern-cross-stream/17
-  in-house/aat-kern-cross-stream/18
-  in-house/aat-kern-cross-stream/19
-  in-house/aat-kern-cross-stream/20
-  in-house/aat-kern-cross-stream/21
-  in-house/aat-kern-cross-stream/22
-  in-house/aat-kern-cross-stream/23
-  in-house/aat-kern-cross-stream/24
-  in-house/aat-kern-cross-stream/25
-  in-house/aat-kern-cross-stream/26
-  in-house/aat-kern-cross-stream/29
-  in-house/aat-kern-cross-stream/30
-  in-house/aat-kern-cross-stream/31
-  in-house/aat-kern-cross-stream/32
-  in-house/aat-kern-cross-stream/33
-  in-house/aat-kern-cross-stream/34
-  in-house/aat-kern-cross-stream/35
-  in-house/aat-kern-cross-stream/36
-  in-house/aat-kern-cross-stream/37
-  in-house/aat-kern-cross-stream/38
-  in-house/aat-kern-cross-stream/39
-  in-house/aat-kern-cross-stream/40
-  in-house/aat-kerx/13
-  in-house/aat-kerx/14
-  in-house/aat-kerx/19
-  in-house/aat-kerx/192
-  in-house/aat-kerx/198
-  in-house/aat-kerx/20
-  in-house/aat-kerx/204
-  in-house/aat-kerx/210
   in-house/arabic-stch/11
   in-house/arabic-stch/12
   in-house/arabic-stch/32
   in-house/arabic-stch/47
   in-house/arabic-stch/6
   in-house/fallback-positioning/1
-  in-house/kern-format0/5
-  in-house/kern-format0/6
   in-house/mark-attachment/2
   in-house/mark-attachment/31
   in-house/mark-attachment/4
@@ -359,51 +127,8 @@ fail: the font cannot be read: no table where the standard has one
 fail: the glyphs are in another order
   in-house/indic-pref-blocking/2
   in-house/indic-zero-context/2
-  text-rendering-tests/MORX-10/2
-  text-rendering-tests/MORX-11/2
-  text-rendering-tests/MORX-12/2
-  text-rendering-tests/MORX-12/3
-  text-rendering-tests/MORX-12/4
-  text-rendering-tests/MORX-13/2
-  text-rendering-tests/MORX-14/2
-  text-rendering-tests/MORX-16/2
-  text-rendering-tests/MORX-17/2
-  text-rendering-tests/MORX-2/10
-  text-rendering-tests/MORX-2/11
-  text-rendering-tests/MORX-2/12
-  text-rendering-tests/MORX-2/13
-  text-rendering-tests/MORX-2/14
-  text-rendering-tests/MORX-2/15
-  text-rendering-tests/MORX-2/16
-  text-rendering-tests/MORX-2/17
-  text-rendering-tests/MORX-2/3
-  text-rendering-tests/MORX-2/4
-  text-rendering-tests/MORX-2/5
-  text-rendering-tests/MORX-2/6
-  text-rendering-tests/MORX-2/7
-  text-rendering-tests/MORX-2/8
-  text-rendering-tests/MORX-2/9
-  text-rendering-tests/MORX-4/10
-  text-rendering-tests/MORX-4/11
-  text-rendering-tests/MORX-4/12
-  text-rendering-tests/MORX-4/13
-  text-rendering-tests/MORX-4/14
-  text-rendering-tests/MORX-4/15
-  text-rendering-tests/MORX-4/16
-  text-rendering-tests/MORX-4/4
-  text-rendering-tests/MORX-4/6
-  text-rendering-tests/MORX-4/8
-  text-rendering-tests/MORX-4/9
-  text-rendering-tests/MORX-6/2
-  text-rendering-tests/MORX-7/2
-  text-rendering-tests/MORX-8/3
-  text-rendering-tests/MORX-8/4
-  text-rendering-tests/MORX-9/2
 
 fail: there are too many glyphs
-  in-house/aat-morx/1
-  in-house/aat-morx/4
-  in-house/aat-morx/5
   in-house/arabic-fallback-shaping/10
   in-house/arabic-fallback-shaping/13
   in-house/arabic-fallback-shaping/15
@@ -415,16 +140,6 @@ fail: there are too many glyphs
   in-house/khmer-misc/92
   in-house/ligature-id/36
   in-house/use-syllable/21
-  text-rendering-tests/MORX-27/2
-  text-rendering-tests/MORX-27/3
-  text-rendering-tests/MORX-27/4
-  text-rendering-tests/MORX-28/2
-  text-rendering-tests/MORX-28/3
-  text-rendering-tests/MORX-28/4
-  text-rendering-tests/MORX-28/5
-  text-rendering-tests/MORX-28/6
-  text-rendering-tests/MORX-41/2
-  text-rendering-tests/MORX-41/3
   text-rendering-tests/SHLANA-1/25
   text-rendering-tests/SHLANA-1/26
   text-rendering-tests/SHLANA-1/27

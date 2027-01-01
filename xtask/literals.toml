@@ -194,6 +194,10 @@ why = "the name of an algorithm for certificates (RFC 8879 §3), and the name of
 modules = ["lean/Intl/Data/Element.lean"]
 why = "the first word of the file with the locale data, as `cldr data` writes it (spec 017 FR3)"
 
+[suites.harfbuzz]
+modules = ["subprojects/fonts/lean/Fonts/Run/Shaping.lean"]
+why = "the name of a client that a request of `lean-web-fonts` can ask for: the shaper that Chromium, Firefox and WebKit for Linux have, whose choices are `Fonts.HarfBuzz` (spec 064 FR6)"
+
 [suites.test262]
 modules = ["lean/EcmaEngine/Profile.lean", "lean/Host/Test/Program.lean", "lean/Run/Test262.lean"]
 why = "the name of a profile, for what test262 asserts (spec 002 FR1), and of the host of the runner (spec 004 FR18)"

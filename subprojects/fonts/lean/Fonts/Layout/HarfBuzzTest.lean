@@ -56,6 +56,29 @@ def first_of_all_with_every_type : Bool :=
 def characters_with_all_others : Bool :=
   both "Arab" "arab" [0x628, 0x62A] 2 [⟨"init", [3], [4]⟩, ⟨"cv01", [1], [3]⟩] [0x628, 0x62A] { direction := .leftToRight, features := [("cv01", 1)] } = (some [4, 2], some [3, 2])
 
+/-- `withoutThose` as it is meant: one glyph that goes after the other, whose number its neighbors take. -/
+def withoutEach (isMonotone : Bool) (line : List (Bool × Nat × Nat)) : List (Bool × Nat × Nat) := go line.length line []
+where
+  number (x : Bool × Nat × Nat) : Nat := x.2.1
+  renumbered (old new : Nat) (l : List (Bool × Nat × Nat)) : List (Bool × Nat × Nat) := (l.takeWhile (number · = old)).map (fun (gone, _, name) => (gone, new, name)) ++ l.dropWhile (number · = old)
+  go : Nat → List (Bool × Nat × Nat) → List (Bool × Nat × Nat) → List (Bool × Nat × Nat)
+    | 0, _, done => done.reverse
+    | _, [], done => done.reverse
+    | left + 1, x :: rest, done =>
+      if !x.1 then go left rest (x :: done)
+      else match done, rest with
+        | y :: _, _ => go left rest (if number x < number y && !rest.head?.any (number · = number x) then renumbered (number y) (number x) done else done)
+        | [], z :: _ => go left (if isMonotone then renumbered (number z) (min (number z) (number x)) rest else rest) done
+        | [], [] => []
+
+/-- spec 064 FR6: glyphs that go are taken out in one pass, and what is left is the same as when they go one after the other: every line of up to five glyphs, of which any can go, with any of three numbers. -/
+def glyphs_that_go : Bool :=
+  let rec lines : Nat → List (List (Bool × Nat × Nat))
+    | 0 => [[]]
+    | n + 1 => (lines n).flatMap fun l => [false, true].flatMap fun gone => [0, 1, 2].map fun number => (gone, number, n) :: l
+  [true, false].all fun isMonotone => (List.range 6).all fun n => (lines n).all fun l => Shaping.withoutThose (·.1) (·.2.1) (fun (gone, _, name) number => (gone, number, name)) isMonotone l == withoutEach isMonotone l
+
+#guard glyphs_that_go
 #guard mirrored_by_unicode
 #guard a_form_for_every_letter
 #guard what_a_user_cannot_change
@@ -113,7 +136,7 @@ def a_glyph_that_goes_away : Bool :=
 def heights (data : ByteArray) (o : TextOptions) (text : List Nat) : Option (List (Nat × Rat × Rat)) :=
   (do (← Font.ofFile data).layout #[] text o : Read (List PlacedGlyph)).toOption.map fun line => line.map fun g => (g.glyph, g.y, g.advance)
 
-/-- spec 064 FR6: a pair of `kern` for vertical lines is an upper glyph and the one below it, and a value above 0 moves them apart (`kern#format-0`). `kernsUpwards`: in HarfBuzz it moves them together, half of it on each of the
+/-- spec 064 FR6: a pair of `kern` for vertical lines is an upper glyph and the one below it, and a value above 0 moves them apart (`kern#format-0`). `KernManner.isUpwards`: in HarfBuzz it moves them together, half of it on each of the
 two. -/
 def kerning_of_a_vertical_line : Bool :=
   -- one subtable without the bit for horizontal text: 100 between glyph 1 and glyph 2

@@ -229,6 +229,32 @@ where
     | "myanmar" => ["rphf", "pref", "blwf", "pstf"] ++ presentation
     | "universal" => ["nukt", "akhn", "rphf", "pref", "rkrf", "abvf", "blwf", "half", "pstf", "vatu", "cjct", "haln"] ++ presentation
     | _ => []
+/-- Which settings of Apple's registry the tags of OpenType stand for: the type, the setting for on, and the one for off. The program was asked with each of OpenType's registered tags, on and off, in fonts whose `morx` has one rule for each of the 46 settings of a type, for 46 types: 79 tags have a setting. -/
+def HarfBuzz.meanings : List Apple.Meaning :=
+  ([("afrc", 11, 1, 0), ("c2pc", 38, 2, 0), ("c2sc", 38, 1, 0), ("calt", 36, 0, 1), ("case", 33, 0, 1), ("clig", 1, 18, 19), ("cpsp", 33, 2, 3), ("cswh", 36, 4, 5), ("dlig", 1, 4, 5), ("expt", 20, 10, 16),
+    ("frac", 11, 2, 0), ("fwid", 22, 1, 7), ("halt", 22, 6, 7), ("hist", 40, 0, 1), ("hkna", 34, 0, 1), ("hlig", 1, 20, 21), ("hngl", 23, 1, 0), ("hojo", 20, 12, 16), ("hwid", 22, 2, 7), ("ital", 32, 2, 3),
+    ("jp04", 20, 11, 16), ("jp78", 20, 2, 16), ("jp83", 20, 3, 16), ("jp90", 20, 4, 16), ("liga", 1, 2, 3), ("lnum", 21, 1, 2), ("mgrk", 15, 10, 11), ("nlck", 20, 13, 16), ("onum", 21, 0, 2), ("ordn", 10, 3, 0),
+    ("palt", 22, 5, 7), ("pcap", 37, 2, 0), ("pkna", 22, 0, 7), ("pnum", 6, 1, 4), ("pwid", 22, 0, 7), ("qwid", 22, 4, 7), ("rlig", 1, 0, 1), ("ruby", 28, 2, 3), ("sinf", 10, 4, 0), ("smcp", 37, 1, 0),
+    ("smpl", 20, 1, 16), ("subs", 10, 2, 0), ("sups", 10, 1, 0), ("swsh", 36, 2, 3), ("titl", 19, 4, 0), ("tnam", 20, 14, 16), ("tnum", 6, 0, 4), ("trad", 20, 0, 16), ("twid", 22, 3, 7), ("unic", 3, 14, 15),
+    ("valt", 22, 5, 7), ("vert", 4, 0, 1), ("vhal", 22, 6, 7), ("vkna", 34, 2, 3), ("vpal", 22, 5, 7), ("vrt2", 4, 0, 1), ("vrtr", 4, 2, 3), ("zero", 14, 4, 5)].map fun (tag, type, on, off) => { tag, type, on, off }) ++
+  Apple.stylisticSets
+
+/-- What HarfBuzz does with Apple's tables. -/
+def HarfBuzz.apple : Apple.Manner where
+  morph := { putsZero := true, changesLastAtEnd := true, needsNextForLigature := true, hasOneLigature := true, mostComponents := 64, marksFirst := true, forgetsMoved := true, lacksFormat10 := true, ignoresCoverage := true,
+             mostRearranged? := some 64, skipsIdle := true, givesClassOn := true, staysDeleted := true, hasInsertionTable := true, staysBeforeInserted := true }
+  kern := { isSplit := true, isUpwards := true, addsAll := true, replacesAcross := true, keepsStack := true, clearsWhenFull := true, skipsIdle := true, needsClasses := true, lacksFormat10 := true, addsOrigins := true, halvesOffsets := true, chainsAll := true, putsAtOnce := true, pushesEnd := true, pairsFirstMark := true, countsFromSubtable := true, skipsBackwardPairs := true, lacksTuples := true, hasOriginForNone := true, ignoresCoverage := true, lacksOutlines := true, mostApart? := some 32767 }
+  meanings := HarfBuzz.meanings
+  hasAlternatives := true
+  readsLooseTags := true
+  prefersGsubInColumns := true
+  tracksModernFonts := true
+  tracksGraphemes := true
+  holdsTracks := true
+  hidesChanged := true
+  isSimpleBesideGpos := true
+  cancelsWidths := true
+  keepsWidthsForMachines := true
 
 /-- HarfBuzz 15.2.0. -/
 def Profile.harfBuzz : Profile where
@@ -255,8 +281,7 @@ def Profile.harfBuzz : Profile where
     0xFCDB, 0xFCDC, 0xFCDD, 0xFD30, 0xFD88, 0xFEF5, 0xFEF6, 0xFEF7, 0xFEF8, 0xFEF9, 0xFEFA, 0xFEFB, 0xFEFC]
   ownLigatures := [(0xF201, [0x0644, 0x0644, 0x0647])]
   usesKern := ["standard", "arabic", "syriac", "hebrew", "thaana", "hangul"].contains
-  splitsKerning := true
-  kernsUpwards := true
+  apple := HarfBuzz.apple
   amPasses := [(0x0E31, 0x0E31), (0x0E34, 0x0E37), (0x0E3B, 0x0E3B), (0x0E47, 0x0E4E), (0x0EB1, 0x0EB1), (0x0EB4, 0x0EB7), (0x0EBB, 0x0EBB), (0x0EC7, 0x0ECE)]
   joining script := { joinersHaveForms := true, hasIsolated := false, follows := fun c => script = "mong" && (0x180B ≤ c && c ≤ 0x180D || c = 0x180F) }
   splitsAllAm := true

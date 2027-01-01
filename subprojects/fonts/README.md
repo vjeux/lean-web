@@ -259,6 +259,7 @@ def fitted (data : ByteArray) (glyph : Nat) (size : Rat) : Read (List (Rat × Ra
 | Layout, its beginning: which glyphs a table is about, and their classes; the registered scripts, languages, features, baselines and axes | `Fonts.Layout.Glyphs`, `Fonts.Layout.Registry`, `Fonts.Gen.Registry` |
 | Which glyph a character has, by all formats of `cmap`, and the names of glyphs | `Fonts.Characters`, `Fonts.Names` |
 | **Text as glyphs with their places**: features, all lookups of `GSUB` and `GPOS`, `kern`, language systems, baselines and the ends of a line; and what HarfBuzz does otherwise, as a profile | `Fonts.Layout.*`, with `Font.layout` in `Fonts.Layout.Shape` and `Profile.harfBuzz` in `Fonts.Layout.HarfBuzz` |
+| **Apple's tables for the same**: `morx` and `mort`, `kerx` with `ankr`, the older `kern`, `trak`, `feat` and `ltag`, by Apple's manual; and what HarfBuzz does otherwise. `Font.layout` uses them where a font has them | `Fonts.Apple.*` |
 | The scripts that need more than a font says: Arabic and its relatives, Hebrew, Hangul, Thai, Lao, Tibetan, Myanmar, Khmer, nine Indic scripts, and the Universal engine for all others | `Fonts.Script.*` |
 | **The instructions of TrueType**: the interpreter with all its instructions, the programs of a font and a glyph, what ClearType does with older fonts, and the scan converter | `Fonts.Interpreter.*` |
 | What a font says of its lines, its strokes, its classes and where it can be used | `Fonts.Metrics` |

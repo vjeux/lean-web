@@ -7,7 +7,8 @@ import Fonts.Run.Metrics
 /-!
 # Texts for the suite of shaping
 
-`{"shape": "<text in hexadecimal numbers>", "of": "<path>", …}`: a text laid out with a font, each glyph with its number, its name, its cluster and its place. A text
+`{"shape": [97, 98], "of": "<path>", …}`: a text laid out with a font, each glyph with its number, its name, its cluster and its place. The font itself can be there in hexadecimal digits as `font`. With `"client": "standard"` it is
+laid out as the texts say, and else as HarfBuzz does it. A text
 without a script or a direction gets them as HarfBuzz's test program gives them (`hb_buffer_guess_segment_properties`): the script of its first character that has
 one, and the direction in which that script is written.
 -/
@@ -92,9 +93,16 @@ def shape (f : Font) (request : Json) : Except String Json := do
   -- a feature that is for all of the text is one that somebody asks for, and any other one is for a part
   -- the last word counts: one for all of the text takes back what was said before
   let (whole, parts) := features.foldl (init := (([] : List (String × Nat)), ([] : List (Nat × Nat × String × Nat)))) fun (whole, parts) (tag, value, first, last?) =>
-    if first = 0 ∧ last?.isNone then ((tag, value) :: whole.filter (·.1 ≠ tag), parts.filter fun (_, _, own, _) => own ≠ tag) else (whole, parts ++ [(first, last?.getD text.length, tag, value)])
+    if first = 0 ∧ last?.isNone then (whole.filter (·.1 ≠ tag) ++ [(tag, value)], parts.filter fun (_, _, own, _) => own ≠ tag) else (whole, parts ++ [(first, last?.getD text.length, tag, value)])
   let around (name : String) : List Nat := ((request.field? name).bind numbers?).getD []
-  let options : TextOptions := { isAtStart := request.field? "begins" == some (.bool true), before := around "before", after := around "after", script, language := (text? "language").getD "", direction, features := whole, parts, removesInvisible := text? "ignorables" == some "remove", clusters := clusters? ((request.field? "clusters").bind Json.nat?), profile := .harfBuzz, size? := (request.field? "size").bind Json.nat? }
+  let points : Option Rat := match request.field? "points" with
+    | some (.num n) => some ((n : Rat) / 0x10000)
+    | _ => none
+  let profile : Profile ← match text? "client" with
+    | none | some "harfbuzz" => pure .harfBuzz
+    | some "standard" => pure {}
+    | some other => throw s!"nobody is called {other}"
+  let options : TextOptions := { isAtStart := request.field? "begins" == some (.bool true), before := around "before", after := around "after", script, language := (text? "language").getD "", direction, features := whole, parts, removesInvisible := text? "ignorables" == some "remove", clusters := clusters? ((request.field? "clusters").bind Json.nat?), profile, size? := (request.field? "size").bind Json.nat?, points? := points }
   let result : Read (List PlacedGlyph × Nat × List (Option String)) := do
     let instance_ ← f.instance axes
     let glyphs ← f.layout instance_ text options db

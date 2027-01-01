@@ -1,7 +1,7 @@
 import Fonts.Layout.Clusters
 import Fonts.Layout.Position
 import Fonts.Layout.Features
-import Fonts.Layout.Features
+import Fonts.Apple.Manner
 import Fonts.Script.Indic
 import Unicode.Normalization.Forms
 
@@ -94,10 +94,8 @@ structure Profile where
   ownLigatures : List (Nat × List Nat) := []
   /-- By the name of a model: whether the table `kern` counts. The page has it for each font whose `GPOS` has no kerning (`recom#kern-table:2`). -/
   usesKern : String → Bool := fun _ => true
-  /-- Whether the kerning of `kern` between two glyphs is on both of them, half on each side. The page changes the space behind the first one. -/
-  splitsKerning : Bool := false
-  /-- Whether the values of `kern` for a vertical line count upwards, so that one below 0 moves two glyphs apart. By the page such a value moves them "closer together" (`kern#format-0`). -/
-  kernsUpwards : Bool := false
+  /-- What it does with Apple's tables, and with `kern`, which both have. By the page a value of `kern` changes the space behind the first of two glyphs, and one below 0 moves them "closer together" (`kern#format-0`). -/
+  apple : Apple.Manner := {}
   /-- Whether two joined glyphs both end at the joint (`Setting.cutsAtJoints`), and how marks follow their bases (`Setting.attachesAtOnce`). -/
   cutsAtJoints : Bool := false
   attachesAtOnce : Bool := false

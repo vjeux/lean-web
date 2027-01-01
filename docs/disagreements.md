@@ -363,8 +363,62 @@ What HarfBuzz 15.2.0 does otherwise than OpenType 1.9.1 and Microsoft's pages ab
 | – | A mark is put on an anchor of its base, wherever that is in the end (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning`) | It follows its base along the line. Across the line it goes with what the base had been moved by when the mark was attached, but for a base that `curs` moved | `attachesAtOnce`: `in-house/khmer-misc/46` |
 | – | Two joined glyphs stand with their points on each other (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`) | Both also end at the joint, so that the line gets shorter. One that a second lookup joins again turns its chain round | `cutsAtJoints`: `in-house/cursive-positioning/1` |
 | – | Glyphs that came of one glyph are glyphs like others | A mark hangs on any of them that the lookup covers, the last one first, and marks on two components of a ligature neither become one nor stand on each other | `positioningManner`: `in-house/ligature-id/37` |
-| – | `kern` counts in every font whose `GPOS` has no kerning (`recom#kern-table:2`), and changes the space behind the first glyph | only in the standard model, Arabic, Syriac, Hebrew, Thaana and Hangul, half on each of the two glyphs. In a vertical line its values count upwards, so one below 0 moves two glyphs apart, and one above 0 closer together (`kern#format-0` has it the other way round) | `usesKern`, `splitsKerning`, `kernsUpwards`: `in-house/per-script-kern-fallback/14`, `in-house/fallback-positioning/4`, `kerning_of_a_vertical_line` |
+| – | `kern` counts in every font whose `GPOS` has no kerning (`recom#kern-table:2`), and changes the space behind the first glyph | only in the standard model, Arabic, Syriac, Hebrew, Thaana and Hangul, half on each of the two glyphs. In a vertical line its values count upwards, so one below 0 moves two glyphs apart, and one above 0 closer together (`kern#format-0` has it the other way round) | `usesKern`, `apple.kern.isSplit`, `apple.kern.isUpwards`: `in-house/per-script-kern-fallback/14`, `in-house/fallback-positioning/4`, `kerning_of_a_vertical_line` |
 | – | A vertical line has the advances of `vmtx`, and the glyphs their places by `VORG` or their top side bearings (`vorg#`) | A glyph stands half of its width to the left. In a font without `vmtx` each has the height from the ascender to the descender, and stands in the middle of it | `hasVerticalOrigins`: `in-house/kern-vertical/1` |
+
+## Apple's TrueType manual
+
+What HarfBuzz 15.2.0 does otherwise with `morx`, `mort`, `kerx`, `ankr`, the older `kern`, `trak`, `feat` and `ltag` than Apple's pages about them say. `apple/<page>#<number>` is a heading of a page, counted from 1 behind its title, and `F` is the manual's appendix F. Each choice is a field of `Fonts.Apple.Manner`, and `HarfBuzz.apple` in `Fonts.Layout.HarfBuzz` has them all. They come from its source, from its tests, and from asking the program with fonts that nobody made. Of 6,000 others for each table, which nothing was repaired with, none differs for `kern` in either version, 4 for `trak`, 21 for `kerx`, 32 for `mort`, 52 for `morx` and 82 where a font has several of these tables, and those are still to be looked at; 37, 41 and 34 more of these last three were not compared, since the library stopped at its limit of work or, for two of them, HarfBuzz's answer was too long. Six choices are shown by HarfBuzz's own tests only, and two, `lacksTuples` and `mostRearranged?`, by nothing yet: they were read in its source. A case has such a font in hexadecimal digits, with what comes of it for the manual (`standard`) and for HarfBuzz, and `fonts/shaping` holds the library to both.
+
+| Case | What the manual says | What HarfBuzz does | Not yet here |
+|---|---|---|---|
+| `apple-truetype/a-value-of-zero` | A value of 0 in a lookup table leaves the glyph as it is (`apple/morx#14`) | puts glyph 0 there (`putsZero`) | |
+| `apple-truetype/a-substitution-at-the-end` | – | Behind the last glyph an entry for the current one changes the last one again, if some glyph is marked, and does nothing if none is (`changesLastAtEnd`) | |
+| `apple-truetype/a-ligature-at-the-end` | Actions are done wherever an entry has them (`apple/morx#10`) | makes no ligature behind the last glyph (`needsNextForLigature`) | |
+| `apple-truetype/two-ligatures-in-a-list` | Each action that stores makes a ligature of what was popped since the last one (`apple/mort#8`) | adds up over the whole list, and a second ligature takes the first one in (`hasOneLigature`) | |
+| `apple-truetype/seventeen-components` | The stack has 16 places (`apple/mort#8`) | has 64 places (`mostComponents`) | |
+| `apple-truetype/a-rule-for-no-marked-glyph` | – | An entry for the marked glyph is for the first one when none was marked (`marksFirst`) | |
+| `apple-truetype/a-mark-that-moves` | – | Glyphs that are inserted at the marked one do not move the mark that the same entry sets (`forgetsMoved`) | |
+| `apple-truetype/a-lookup-table-of-format-10` | A lookup table of format 10 is one like the others (`apple/Tables#9`) | reads none of that format in `morx` (`morph.lacksFormat10`) | |
+| `apple-truetype/classes-in-a-lookup-table-of-format-10` | A lookup table of format 10 is one like the others (`apple/Tables#9`) | takes class 0 for each glyph that one of format 10 has, in format 2 of `kerx` (`kern.lacksFormat10`) | |
+| `apple-truetype/bits-for-glyphs` | A subtable none of whose bits is among those of the glyphs can be left out (`apple/morx#6`, `apple/kerx#8`) | is never left out for that (`morph.ignoresCoverage`, and `kern.ignoresCoverage`, which `apple-truetype/values-for-a-ring-of-glyphs` shows) | |
+| – | – | No more than 64 glyphs change their order together (`mostRearranged?`; read in its source, and no test shows it yet) | |
+| `apple-truetype/a-machine-that-looks-idle` | A machine goes over every line, and does something for glyphs without a class, too, which are out of bounds (`apple/Tables#10`) | is not started when no glyph has a class in the font that leads out of the first state or does something there, or none for which something is done in any state (`morph.skipsIdle`) | |
+| `apple-truetype/a-machine-of-kerning-that-looks-idle` | A machine goes over every line, and does something for glyphs without a class, too, which are out of bounds (`apple/Tables#10`) | does not start one of `kern` and `kerx` either when it looks idle for the glyphs of the line (`kern.skipsIdle`) | |
+| `apple-truetype/the-class-of-an-inserted-glyph` | – | A glyph before which others are inserted has the class of `GDEF` of the last one of these from then on, and is deleted with one of them (`givesClassOn`) | |
+| `apple-truetype/a-deleted-glyph-with-a-new-number` | The deleted glyph is taken away in the end (`apple/morx#10`) | takes away every glyph that was deleted once, though a later subtable gives it another number (`staysDeleted`) | |
+| `apple-truetype/the-glyphs-of-an-old-insertion` | An entry of `mort` has an offset to the glyphs that it inserts, and 0 for none (`apple/mort#10`) | reads a table of them, as `morx` has it, whose place is behind the header, and 0xFFFF for none (`hasInsertionTable`) | |
+| `apple-truetype/a-machine-that-stays-behind-an-insertion` | It goes on with the first glyph that was inserted behind the current one (`apple/morx#12`) | looks at the current one again (`staysBeforeInserted`) | |
+| `apple-truetype/the-halves-of-a-pair` | The value of a pair is for the space behind the first glyph (`apple/kern#1`) | One half of it, rounded down, goes behind the first glyph, and the other half before the second one (`isSplit`) | |
+| – | A value above 0 moves the glyphs of a vertical line apart (`apple/kern#1`) | moves them closer together (`isUpwards`; its own test `in-house/kern-vertical/3`) | |
+| `apple-truetype/a-least-value` | A subtable of `kern` can set the least value of a pair, or take the place of what others gave (`kern#:1`) | adds all of them (`addsAll`) | |
+| `apple-truetype/two-values-across-the-line` | Values of pairs across the line add up (`apple/kern#1`) | A later one takes the place of an earlier one; and a glyph that was put on the line again stays there, whatever a state table says of it later (`replacesAcross`) | |
+| `apple-truetype/values-for-a-ring-of-glyphs` | Each value of `kerx` takes a glyph from the stack, and a flag clears it (`apple/kerx#4`) | takes none away and does not look at the flag: the values go round over the last eight glyphs as long as there are some (`keepsStack`) | |
+| – | An action can put points of two outlines on each other (`apple/kerx#6`) | does nothing with points of outlines, for its program has none at this place (`lacksOutlines`; its own test `in-house/aat-kerx/247`) | |
+| `apple-truetype/a-column-with-values-across-it` | – | In a vertical line with values across it half of all widths so far add up, and a glyph that is on the line again stands beside it (`addsOrigins`) | |
+| `apple-truetype/an-odd-offset-of-a-value` | – | An odd offset into the values of format 2 of `kerx` counts as the even one before it (`halvesOffsets`) | |
+| `apple-truetype/a-point-and-a-value-across` | A glyph is put where two points meet (`apple/kerx#6`) | The next subtable with values across the line lets every glyph hang on the one before it, also one on a point (`chainsAll`) | |
+| `apple-truetype/a-point-of-a-glyph-that-moves-later` | The two points are on each other (`apple/kerx#6`) | A glyph on a point is as far across the line as the other one was when it was put there, and one on a point of its own twice as far (`putsAtOnce`) | |
+| `apple-truetype/nine-glyphs-on-the-stack` | The stack has eight places (`apple/kern#4`) | A ninth glyph clears it in `kern` (`clearsWhenFull`) | |
+| `apple-truetype/the-place-behind-the-last-glyph` | – | An entry for the end pushes that place, too, and the next value is for no glyph (`pushesEnd`) | |
+| `apple-truetype/a-line-that-begins-with-a-mark` | A pair is two letters (`docs/open-points.md`) | A mark at the start of a line makes a pair with the letter behind it (`pairsFirstMark`) | |
+| `apple-truetype/classes-from-the-start-of-a-subtable` | The classes of both glyphs are added to the address of the array (`kern#format-2`) | That of the glyph on the left counts from the start of the subtable, as Apple's `kern` has it (`countsFromSubtable`) | |
+| `apple-truetype/pairs-in-the-other-direction` | The flag for the direction counts only for state tables (`apple/kerx#1`) | A subtable of pairs with this flag is left out (`skipsBackwardPairs`) | |
+| – | A value can be one for the default and one for each global tuple (`apple/kerx#9`) | takes the one for the default only (`lacksTuples`; read in its source, and no test shows it yet) | |
+| `apple-truetype/an-anchor-that-is-missing` | – | An anchor that `ankr` doesn't have is at the origin of its glyph (`hasOriginForNone`) | |
+| `apple-truetype/a-glyph-without-a-class` | A glyph that a table of classes doesn't have is of class 0, whose values are 0 in a font as it should be (`apple/kern#5`, `apple/kerx#5`) | It makes no pair, whatever class 0 has (`needsClasses`) | |
+| – | – | A glyph on a point of one more than 32,767 places away hangs on none (`mostApart?`; its own test `in-house/aat-kerx/109`) | |
+| `apple-truetype/tags-of-opentype` | `ss01` to `ss20` are the settings of one type (`apple/F#37`), and no other tag of OpenType is named | 79 tags stand for settings, `smcp` for two; all 243 tags that OpenType registers were asked for, and 235 others, with a rule for each of 2,116 settings (`meanings`) | |
+| – | – | The value of `aalt` is a setting of type 17 (`hasAlternatives`; its own test `in-house/aat-morx/33`) | |
+| – | A tag of `ltag` is one of a language (`apple/ltag#1`) | is read up to its first character that is no letter, digit, `-` or `_`, and no further than 63 characters (`readsLooseTags`; its own test `in-house/aat-morx/15`) | |
+| `apple-truetype/a-column-in-a-font-with-both` | – | Vertical text has the rules of `GSUB` in a font that has these and `morx` (`prefersGsubInColumns`) | |
+| `apple-truetype/tracking-without-stat` | `trak` is for every font that has it (`apple/trak#1`) | counts only in a font that has `STAT` (`tracksModernFonts`) | |
+| `apple-truetype/tracking-of-marks` | Every glyph gets what the table says (`apple/trak#1`) | only the first glyph of what a reader sees as one character gets it (`tracksGraphemes`) | |
+| `apple-truetype/a-size-beyond-the-table` | Below the first size and above the last one the line through the nearest two goes on (`apple/trak#1`) | the value of the nearest size counts, in whole units and with the roundings of 32 bits on the way (`holdsTracks`) | |
+| – | – | A character that nobody sees stays unseen when a rule has changed its glyph (`hidesChanged`; its own test `in-house/aat-kerx/109`) | |
+| `apple-truetype/a-state-table-beside-gpos` | – | Beside `GPOS` only pairs along the line are kerned (`isSimpleBesideGpos`) | |
+| `apple-truetype/the-width-of-a-mark` | Nothing is said of the widths of marks, which the font has in its own hands | They lose them in a font with `morx` and without `kerx`, in scripts without a model of their own (`cancelsWidths`) | |
+| `apple-truetype/the-width-of-a-mark-beside-a-state-table` | The same | They keep them in a font whose `kern` has a state table (`keepsWidthsForMachines`) | |
 
 ## WOFF 1.0 and 2.0
 
@@ -373,7 +427,7 @@ What the W3C's own test suites ask for otherwise than the two texts say, of 1,10
 | Case | What the text says | What the suites say | Not yet here |
 |---|---|---|---|
 | `woff/item-without-a-name` | An item of an extension without a name or without a value "is invalid and SHOULD be ignored" (WOFF 1.0 §7, WOFF 2.0 §6), so what else the metadata says stays | All of the metadata is invalid, and nothing of it is shown: `metadata-schema-extension-028` and `-029` of `Format`, in both versions, and `metadatadisplay-schema-extension-028` and `-029` of `UserAgent` | |
-| `woff/zeros-behind-the-metadata` | "There SHOULD be no additional padding after the end" of metadata that ends a file (WOFF 1.0 §7, WOFF 2.0 §6), and up to three null bytes are no reason to refuse one | The file isn't valid: `blocks-metadata-padding-001` of `Format`, in both versions. The suites are for tools here, and no browser refuses it: `UserAgent` has no such case | |
+| `woff/zeros-behind-the-metadata` | "There SHOULD be no additional padding after the end" of metadata that ends a file (WOFF 1.0 §7, WOFF 2.0 §6), and up to three null bytes are no reason to refuse one | The file isn't valid: `blocks-metadata-padding-001` of `Format`, in both versions. The suites are for tools here: `UserAgent`, the one for browsers, has no such case | |
 | `woff2/loca-before-glyf` | "The loca table MUST follow the glyf table in the table directory" (WOFF 2.0 §5.5) | `directory-table-order-002` is called "An invalid WOFF2 font with loca before glyf in the table directory", and its line says that it is valid. The same file is `validation-off-012` of `Decoder`, among those whose font has to be a good one | |
 
 And what the decoder of the browsers does, Google's `woff2`, which Chromium, Firefox and WebKit have:
@@ -385,7 +439,7 @@ And what the decoder of the browsers does, Google's `woff2`, which Chromium, Fir
 ## Incremental Font Transfer
 
 What the client of Chromium 159 does otherwise than the W3C's Candidate Recommendation Draft of October 13 2026 says: fontations' `incremental-font-transfer` 0.10.0 with a loop around it, behind the flag `IncrementalFontTransfer`. Each is a field of
-`Fonts.Incremental.Client`, and `chromium` has them all; with them it and Chromium end alike on every font that `cargo xtask differential fonts/ift` makes. The other browsers have no client.
+`Fonts.Incremental.Client`, and `chromium` has them all; with them it and Chromium end alike on every font that `cargo xtask differential fonts/ift` makes. Nobody has looked yet whether Firefox and WebKit have a client.
 
 | Case | What the text says | Chromium | Not yet here |
 |---|---|---|---|
