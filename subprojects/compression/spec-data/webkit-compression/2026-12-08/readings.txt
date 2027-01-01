@@ -1,0 +1,31 @@
+# What a second agent has read, a mark (`marks.txt`) or the Lean beside the comments that account for a sentence: the unit or its part, the number of
+# the words, the mark and the Lean, and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it
+# has to be read again.
+CompressionStreamEncoder::CompressionStreamEncoder/1 a4c67a9daf328ac4 coordinator
+CompressionStreamEncoder::compress/1 3b49213489bdbf37 coordinator
+CompressionStreamEncoder::compressZlib/1 b00360c0f5e0a1b7 coordinator
+CompressionStreamEncoder::create/1 922ade0e6ea55d97 coordinator
+CompressionStreamEncoder::didDeflateFinish/1 b48445098b43794d coordinator
+CompressionStreamEncoder::encode/1 8e008c42743b539d coordinator
+CompressionStreamEncoder::flush/1 a28cf34ba118da36 coordinator
+CompressionStreamEncoder::maxAllocationSize/1 b4463cf7e5b814d5 coordinator
+CompressionStreamEncoder::startingAllocationSize/1 362899208ca76803 coordinator
+DecompressionStreamDecoder::DecompressionStreamDecoder/1 51a0ba7f3f491322 coordinator
+DecompressionStreamDecoder::create/1 8684581d0e120ace coordinator
+DecompressionStreamDecoder::decode/1 8f30f20555c9e328 coordinator
+DecompressionStreamDecoder::decompress/1 2ee5094f42d7cd65 coordinator
+DecompressionStreamDecoder::decompressZlib/1 21df21bdbe5bc6fb coordinator
+DecompressionStreamDecoder::didDetectExtraBytes/1 1a7b5d83e2e24145 coordinator
+DecompressionStreamDecoder::didInflateContainExtraBytes/1 b4e49e8f6986feff coordinator
+DecompressionStreamDecoder::didInflateFinish/1 85272eb055a25065 coordinator
+DecompressionStreamDecoder::flush/1 ac5cc7208dde6d9f coordinator
+DecompressionStreamDecoder::maxAllocationSize/1 d8a86ab8f0e44047 coordinator
+DecompressionStreamDecoder::startingAllocationSize/1 d2e83604472b064f coordinator
+ZStream::getPlatformStream/1 00c0047786356c92 coordinator
+ZStream::getPlatformStream_(2)/1 e276374d294d5e1a coordinator
+ZStream::initializeIfNecessary/1 874421f8a5ccaccf coordinator
+compressionAlgorithm/1 9acee8e7c18964d6 coordinator
+decompressionAlgorithm/1 83705fccbda55ba0 coordinator
+didDeflateFail/1 ddb06e2a5ab51027 coordinator
+didInflateFail/1 a2ef4029ab75317a coordinator
+didInflateIncompleteInput/1 fff7f9fd27969993 coordinator

@@ -1,0 +1,44 @@
+# What a second agent has read, a mark (`marks.txt`) or the Lean beside the comments that account for a sentence: the unit or its part, the number of
+# the words, the mark and the Lean, and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it
+# has to be read again.
+BIT_endOfDStream/1 c0d043b8528ffbbb coordinator
+BIT_initDStream/1 c84ba520a13596ba coordinator
+BIT_lookBits/1 dab1a5f6666acd2f coordinator
+BIT_lookBitsFast/1 979b6c6920ecaac1 coordinator
+BIT_reloadDStream/1 2778a617a04291a7 coordinator
+BIT_reloadDStreamFast/1 9763f57fd047577f coordinator
+BIT_reloadDStream_internal/1 a4b3a1b6bead7a87 coordinator
+BIT_skipBits/1 224d40a98ae280fe coordinator
+FSE_readNCount_body/1 c754fc7dc0703996 coordinator
+HUF_4X1_DECODE_SYMBOL/1 c29725a7d409e563 coordinator
+HUF_4X2_DECODE_SYMBOL/1 b1ce375eccb79ded coordinator
+HUF_4X_FOR_EACH_STREAM/1 67f46f3677902f11 coordinator
+HUF_4X_FOR_EACH_STREAM_WITH_VAR/1 533c1b1e81b13333 coordinator
+HUF_5X1_RELOAD_STREAM/1 cce838a69eda7f64 coordinator
+HUF_5X2_RELOAD_STREAM/1 f483068b3c962f20 coordinator
+HUF_DECODER_FAST_TABLELOG/1 e0aae00297188419 coordinator
+HUF_DECODE_SYMBOLX1_0/1 3359fe6be7baf256 coordinator
+HUF_DECODE_SYMBOLX1_1/1 bfbd2a5daf82b499 coordinator
+HUF_DECODE_SYMBOLX1_2/1 b3a4d5bd2f67c46a coordinator
+HUF_DECODE_SYMBOLX2_0/1 f263bd2c9eba3d1f coordinator
+HUF_DECODE_SYMBOLX2_1/1 9f59a8f4a77b32f4 coordinator
+HUF_DECODE_SYMBOLX2_2/1 78570eeb66fbb28f coordinator
+HUF_DecompressFastArgs_init/1 d61059268eb45fdd coordinator
+HUF_decodeLastSymbolX2/1 fd5fc22b2674df6d coordinator
+HUF_decodeStreamX1/1 ea35d5b4914d8f8e coordinator
+HUF_decodeStreamX2/1 8c02efbece1665f4 coordinator
+HUF_decodeSymbolX1/1 f7d2dc37d1d482b6 coordinator
+HUF_decodeSymbolX2/1 5300071ca8eeb780 coordinator
+HUF_decompress1X1_usingDTable_internal_body/1 05b98e180de7affa coordinator
+HUF_decompress1X2_usingDTable_internal_body/1 07ea7413bd40e55f coordinator
+HUF_decompress4X1_usingDTable_internal_body/1 149ae66d9de09f08 coordinator
+HUF_decompress4X1_usingDTable_internal_fast/1 47f6ffcdbf391ccf coordinator
+HUF_decompress4X1_usingDTable_internal_fast_c_loop/1 e18eb8f276cdf250 coordinator
+HUF_decompress4X2_usingDTable_internal_body/1 97f385f58cdbbd31 coordinator
+HUF_decompress4X2_usingDTable_internal_fast/1 4b21744624995423 coordinator
+HUF_decompress4X2_usingDTable_internal_fast_c_loop/1 bec18421da94e39f coordinator
+HUF_initFastDStream/1 272c13b9f68c58ed coordinator
+HUF_initRemainingDStream/1 d3a7d85055087304 coordinator
+HUF_selectDecoder/1 8199752e939ad2e7 coordinator
+ZSTD_checkContinuity/1 0bb1add932729e68 coordinator
+algoTime/1 a6a9799555267c35 coordinator
