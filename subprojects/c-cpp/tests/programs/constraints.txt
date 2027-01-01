@@ -1,0 +1,203 @@
+# <name, the paragraph that the program breaks> | <options> | <how it ends> | <the program>
+# One program at least for each paragraph of C23 that stands under `Constraints`. Where the program breaks one by way of another one, the end has that.
+6.4.1p2 | - | refused: 6.4.1p2 | int x = 1 @ 2;
+6.4.4p2 | - | refused: 6.4.4p2 | int \u0041;
+6.4.4p2-surrogate | - | refused: 6.4.4p2 | const char *s = "\uD800";
+6.4.5.1p2 | - | refused: 6.4.5.1p2 | int x = 999999999999999999999999999;
+6.4.5.3p2 | - | refused: 6.4.5.3p2 | _Decimal32 x = 0x1p0DF;
+6.4.5.5p9 | - | refused: 6.4.5.5p9 | int x = '\400';
+6.4.5.5p9-string | - | refused: 6.4.5.5p9 | char s[] = "\xfff";
+6.4.5.5p10 | - | refused: 6.4.5.5p10 | int x = u8'é';
+6.4.5.5p10-two | - | refused: 6.4.5.5p10 | int x = u'ab';
+6.4.6p2 | - | refused: 6.4.6p2 | auto p = L"a" u8"b";
+6.5.2p2 | - | refused: 6.5.2p2 | int f(void) { return x; }
+6.5.2.1p2 | - | refused: 6.5.2.1p2 | int x = _Generic(1, default: 0, default: 1);
+6.5.2.1p2-twice | - | refused: 6.5.2.1p2 | int x = _Generic(1, int: 0, signed: 1);
+6.5.2.1p2-none | - | refused: 6.5.2.1p2 | int x = _Generic(1, float: 0);
+6.5.3.2p1 | - | refused: 6.5.3.2p1 | int f(int a, int b) { return a[b]; }
+6.5.3.3p1 | - | refused: 6.5.3.3p1 | int f(int a) { return a(); }
+6.5.3.3p2 | - | refused: 6.5.3.3p2 | int g(int); int f(void) { return g(); }
+6.5.3.3p2-type | - | refused: 6.5.3.3p2 | int g(int *); int f(void) { return g(1.5); }
+6.5.3.4p1 | - | refused: 6.5.3.4p1 | struct S { int a; }; int f(struct S s) { return s.b; }
+6.5.3.4p1-pointer | - | refused: 6.5.3.4p1 | struct S { int a; }; int f(struct S *s) { return s.a; }
+6.5.3.4p2 | - | refused: 6.5.3.4p2 | struct S { int a; }; int f(struct S s) { return s->a; }
+6.5.3.5p1 | - | refused: 6.5.3.5p1 | void f(void) { 1++; }
+6.5.3.5p1-const | - | refused: 6.5.3.5p1 | void f(const int x) { x--; }
+6.5.3.6p2 | - | refused: 6.5.3.6p2 | void f(int n) { (int [n]){}; }
+6.5.3.6p3 | - | refused: 6.7.11p3 | int *p = (int [1]){1, 2};
+6.5.3.6p4 | - | refused: 6.7.11p5 | void f(int x) { int *p = &(static int){x}; }
+6.5.4.2p1 | - | refused: 6.5.4.2p1 | void f(void) { ++1; }
+6.5.4.3p1 | - | refused: 6.5.4.3p1 | void f(void) { register int x; &x; }
+6.5.4.3p1-field | - | refused: 6.5.4.3p1 | struct S { int a : 3; }; void f(struct S s) { &s.a; }
+6.5.4.3p1-value | - | refused: 6.5.4.3p1 | void f(void) { &1; }
+6.5.4.3p2 | - | refused: 6.5.4.3p2 | int f(int x) { return *x; }
+6.5.4.4p1 | - | refused: 6.5.4.4p1 | int f(int *p) { return -p; }
+6.5.4.4p1-complement | - | refused: 6.5.4.4p1 | int f(void) { return ~1.5; }
+6.5.4.4p1-not | - | refused: 6.5.4.4p1 | struct S { int a; }; int f(struct S s) { return !s; }
+6.5.4.5p1 | - | refused: 6.5.4.5p1 | int f(void) { return sizeof(f); }
+6.5.4.5p1-incomplete | - | refused: 6.5.4.5p1 | struct S; int x = sizeof(struct S);
+6.5.4.5p1-align | - | refused: 6.5.4.5p1 | int x = alignof(void);
+6.5.4.5p1-field | - | refused: 6.5.4.5p1 | struct S { int a : 3; }; int f(struct S s) { return sizeof s.a; }
+6.5.5p2 | - | refused: 6.5.5p2 | struct S { int a; }; struct S f(int x) { return (struct S)x; }
+6.5.5p3 | - | refused: 6.5.17.2p1 | int f(int *p) { int x = 0; x = p; return x; }
+6.5.5p4 | - | refused: 6.5.5p4 | float f(int *p) { return (float)p; }
+6.5.5p4-floating | - | refused: 6.5.5p4 | int *f(float x) { return (int *)x; }
+6.5.5p4-nullptr | - | refused: 6.5.5p4 | int f(void) { return (int)nullptr; }
+6.5.6p2 | - | refused: 6.5.6p2 | void f(int *p) { p * 2; }
+6.5.6p2-remainder | - | refused: 6.5.6p2 | int f(double x) { return x % 2; }
+6.5.6p3 | - | refused: 6.5.6p3 | void f(_Decimal64 x) { x * 1.5; }
+6.5.7p2 | - | refused: 6.5.7p2 | void f(int *p, int *q) { p + q; }
+6.5.7p2-void | - | refused: 6.5.7p2 | void f(void *p) { p + 1; }
+6.5.7p3 | - | refused: 6.5.7p3 | void f(int *p, char *q) { p - q; }
+6.5.7p4 | - | refused: 6.5.7p4 | void f(_Decimal64 x) { x + 1.5; }
+6.5.8p2 | - | refused: 6.5.8p2 | void f(double x) { x << 1; }
+6.5.9p2 | - | refused: 6.5.9p2 | void f(int *p, char *q) { p < q; }
+6.5.9p2-zero | - | refused: 6.5.9p2 | void f(int *p) { p > 0; }
+6.5.9p3 | - | refused: 6.5.9p3 | void f(_Decimal64 x) { x < 1.5; }
+6.5.10p2 | - | refused: 6.5.10p2 | void f(int *p, char *q) { p == q; }
+6.5.10p2-number | - | refused: 6.5.10p2 | void f(int *p) { p != 1; }
+6.5.10p3 | - | refused: 6.5.10p3 | void f(_Decimal64 x) { x == 1.5; }
+6.5.11p2 | - | refused: 6.5.11p2 | void f(double x) { x & 1; }
+6.5.12p2 | - | refused: 6.5.12p2 | void f(double x) { x ^ 1; }
+6.5.13p2 | - | refused: 6.5.13p2 | void f(double x) { x | 1; }
+6.5.14p2 | - | refused: 6.5.14p2 | struct S { int a; }; void f(struct S s) { s && 1; }
+6.5.15p2 | - | refused: 6.5.15p2 | struct S { int a; }; void f(struct S s) { 1 || s; }
+6.5.16p2 | - | refused: 6.5.16p2 | struct S { int a; }; void f(struct S s) { s ? 1 : 2; }
+6.5.16p3 | - | refused: 6.5.16p3 | void f(int x, int *p) { x ? p : 1.5; }
+6.5.16p3-pointers | - | refused: 6.5.16p3 | void f(int x, int *p, char *q) { x ? p : q; }
+6.5.16p4 | - | refused: 6.5.16p4 | void f(int x, _Decimal64 y) { x ? y : 1.5; }
+6.5.17.1p2 | - | refused: 6.5.17.1p2 | void f(void) { 1 = 2; }
+6.5.17.1p2-const | - | refused: 6.5.17.1p2 | struct S { const int a; }; void f(struct S s, struct S t) { s = t; }
+6.5.17.2p1 | - | refused: 6.5.17.2p1 | void f(int *p) { p = 1; }
+6.5.17.2p1-qualifier | - | refused: 6.5.17.2p1 | void f(int *p, const int *q) { p = q; }
+6.5.17.2p1-initializer | - | refused: 6.7.11p12 | int *p = 1;
+6.5.17.3p1 | - | refused: 6.5.17.3p1 | void f(int *p) { p += p; }
+6.5.17.3p2 | - | refused: 6.5.17.3p2 | void f(int *p) { p *= 2; }
+6.5.17.3p2-remainder | - | refused: 6.5.17.3p2 | void f(double x) { x %= 2; }
+6.5.17.3p3 | - | refused: 6.5.17.3p3 | void f(_Decimal64 x) { x += 1.5; }
+6.6p3 | - | refused: 6.6p3 | #if (1, 2)⏎#endif
+6.6p4 | - | refused: 6.6p4 | enum { A = 2147483647 + 1 };
+6.7.1p2 | - | refused: 6.7.1p2 | int;
+6.7.1p4 | - | refused: 6.7.1p4 | void f(void) { int x; int x; }
+6.7.1p4-typedef | - | refused: 6.7.1p4 | typedef int T; typedef long T;
+6.7.1p5 | - | refused: 6.7.1p5 | extern int x; extern long x;
+6.7.2p2 | - | refused: 6.7.2p2 | static extern int x;
+6.7.2p3 | - | refused: 6.7.2p3 | void f(void) { thread_local int x; }
+6.7.2p3-every | - | refused: 6.7.2p3 | extern thread_local int x; extern int x;
+6.7.2p4 | - | refused: 6.7.2p4 | thread_local int f(void);
+6.7.2p5 | - | refused: 6.7.2p5 | constexpr int x;
+6.7.2p5-volatile | - | refused: 6.7.2p5 | constexpr volatile int x = 1;
+6.7.2p5-value | - | refused: 6.7.2p5 | constexpr unsigned char c = 256;
+6.7.2p6 | - | refused: 6.7.2p6 | constexpr int *p = (int *)4;
+6.7.3.1p2 | - | refused: 6.7.3.1p2 | long float x;
+6.7.3.1p2-three | - | refused: 6.7.3.1p2 | long long long x;
+6.7.3.1p4 | - | refused: 6.7.3.1p4 | _BitInt(1) x;
+6.7.3.1p4-none | - | refused: 6.7.3.1p4 | unsigned _BitInt(0) x;
+6.7.3.2p2 | - | refused: 6.7.3.2p2 | struct S { int; };
+6.7.3.2p3 | - | refused: 6.7.3.2p3 | struct S { struct S s; };
+6.7.3.2p3-function | - | refused: 6.7.3.2p3 | struct S { int f(void); };
+6.7.3.2p3-flexible | - | refused: 6.7.3.2p3 | struct S { int a[]; int b; };
+6.7.3.2p4 | - | refused: 6.7.3.2p4 | struct S { int a : 33; };
+6.7.3.2p4-zero | - | refused: 6.7.3.2p4 | struct S { int a : 0; };
+6.7.3.2p5 | - | refused: 6.7.3.2p5 | struct S { float a : 3; };
+6.7.3.2p6 | - | refused: 6.7.3.4p3 | struct [[deprecated]] S *p;
+6.7.3.3p3 | - | refused: 6.7.3.3p3 | enum E : unsigned char { A = 256 };
+6.7.3.3p3-next | - | refused: 6.7.3.3p3 | enum E : unsigned char { A = 255, B };
+6.7.3.3p4 | - | refused: 6.7.3.3p4 | enum { A = 1.5 };
+6.7.3.3p5 | - | refused: 6.7.3.3p5 | enum E : float { A };
+6.7.3.3p6 | - | refused: 6.7.3.3p6 | enum E : int x;
+6.7.3.3p7 | - | refused: 6.7.3.3p7 | enum E : int; enum E : long;
+6.7.3.3p8 | - | refused: 6.7.3.3p8 | enum E { A }; enum E : int { A };
+6.7.3.4p1 | - | refused: 6.7.3.4p1 | struct S { int a; }; union S x;
+6.7.3.4p1-again | - | refused: 6.7.3.4p1 | struct S { int a; }; struct S { long a; };
+6.7.3.4p2 | - | refused: 6.7.3.4p2 | enum E x;
+6.7.3.4p3 | - | refused: 6.7.3.4p3 | struct [[deprecated]] S f(void);
+6.7.3.5p3 | - | refused: 6.7.3.5p3 | _Atomic(const int) x;
+6.7.3.6p3 | - | refused: 6.7.3.6p3 | struct { int a : 3; } s; typeof(s.a) x;
+6.7.4.1p2 | - | refused: 6.7.4.1p2 | int restrict x;
+6.7.4.1p4 | - | refused: 6.7.4.1p4 | typedef int A[2]; _Atomic A x;
+6.7.5p2 | - | refused: 6.7.5p2 | inline int x;
+6.7.5p3 | - | refused: 6.7.5p3 | static int s; inline int f(void) { return s; }
+6.7.5p4 | - | refused: 6.7.5p4 | inline int main(void) { return 0; }
+6.7.6p2 | - | refused: 6.7.6p2 | typedef alignas(8) int T;
+6.7.6p3 | - | refused: 6.7.6p3 | alignas(3) int x;
+6.7.6p5 | - | refused: 6.7.6p5 | alignas(1) int x;
+6.7.7.3p1 | - | refused: 6.7.7.3p1 | int a[0];
+6.7.7.3p1-type | - | refused: 6.7.7.3p1 | int a[1.5];
+6.7.7.3p1-element | - | refused: 6.7.7.3p1 | struct S; struct S a[2];
+6.7.7.3p1-static | - | refused: 6.7.7.3p1 | void f(void) { int a[static 2]; }
+6.7.7.3p2 | - | refused: 6.7.7.3p2 | int n; int a[n];
+6.7.7.3p2-static | - | refused: 6.7.7.3p2 | void f(int n) { static int a[n]; }
+6.7.7.4p1 | - | refused: 6.7.7.4p1 | int f(void)[2];
+6.7.7.4p2 | - | refused: 6.7.7.4p2 | int f(static int x);
+6.7.7.4p3 | - | refused: 6.7.7.4p3 | struct S; void f(struct S s) { }
+6.7.9p2 | - | refused: 6.7.7.3p2 | int n; typedef int A[n];
+6.7.10p1 | - | refused: 6.7.10p1 | static x = 1;
+6.7.11p3 | - | refused: 6.7.11p3 | int a[1] = {1, 2};
+6.7.11p4 | - | refused: 6.7.11p4 | int a[] = {};
+6.7.11p4-variable | - | refused: 6.7.11p4 | void f(int n) { int a[n] = {1}; }
+6.7.11p5 | - | refused: 6.7.11p5 | int x; int y = x;
+6.7.11p6 | - | refused: 6.7.11p6 | void f(void) { extern int x = 1; }
+6.7.11p7 | - | refused: 6.7.11p7 | int a[] = {[-1] = 2};
+6.7.11p7-structure | - | refused: 6.7.11p7 | struct { int a; } s = {[0] = 2};
+6.7.11p8 | - | refused: 6.7.11p8 | struct { int a; } s = {.b = 1};
+6.7.12p2 | - | refused: 6.7.12p2 | static_assert(1 > 2, "no");
+6.7.13.2p2 | - | refused: 6.7.13.2p2 | [[foo]] int x;
+6.7.13.3p1 | - | refused: 6.7.13.3p1 | [[nodiscard]] int x;
+6.7.13.3p1-argument | - | refused: 6.7.13.3p1 | [[nodiscard(1)]] int f(void);
+6.7.13.4p1 | - | refused: 6.7.13.4p1 | [[maybe_unused(1)]] int x;
+6.7.13.5p1 | - | refused: 6.7.13.5p1 | void f(void) { [[deprecated]] a: ; }
+6.7.13.5p2 | - | refused: 6.7.13.5p2 | [[deprecated(1)]] int x;
+6.7.13.6p1 | - | refused: 6.7.13.6p1 | void f(void) { [[fallthrough]]; }
+6.7.13.6p1-next | - | refused: 6.7.13.6p1 | void f(int x) { switch (x) { case 1: [[fallthrough]]; x = 2; } }
+6.7.13.7p2 | - | refused: 6.7.13.7p2 | [[noreturn]] int x;
+6.7.13.8.1p2 | - | refused: 6.7.13.8.1p2 | int x [[unsequenced]];
+6.7.13.8.1p2-argument | - | refused: 6.7.13.8.1p2 | int f(void) [[reproducible(1)]];
+6.8.2p2 | - | refused: 6.8.2p2 | void f(void) { case 1: ; }
+6.8.2p3 | - | refused: 6.8.2p3 | void f(void) { a: ; a: ; }
+6.8.5.2p1 | - | refused: 6.8.5.2p1 | struct S { int a; }; void f(struct S s) { if (s) ; }
+6.8.5.3p1 | - | refused: 6.8.5.3p1 | void f(double x) { switch (x) ; }
+6.8.5.3p2 | - | refused: 6.8.5.3p2 | void f(int n) { switch (n) { int a[n]; case 1: ; } }
+6.8.5.3p3 | - | refused: 6.8.5.3p3 | void f(int n) { switch (n) { case 1: case 1: ; } }
+6.8.5.3p3-default | - | refused: 6.8.5.3p3 | void f(int n) { switch (n) { default: default: ; } }
+6.8.6.1p2 | - | refused: 6.8.6.1p2 | struct S { int a; }; void f(struct S s) { while (s) ; }
+6.8.7.2p1 | - | refused: 6.8.7.2p1 | void f(void) { goto a; }
+6.8.7.2p1-into | - | refused: 6.8.7.2p1 | void f(int n) { goto a; int b[n]; a: ; }
+6.8.7.3p1 | - | refused: 6.8.7.3p1 | void f(int n) { switch (n) { case 1: continue; } }
+6.8.7.4p1 | - | refused: 6.8.7.4p1 | void f(void) { if (1) break; }
+6.8.7.5p1 | - | refused: 6.8.7.5p1 | void f(void) { return 1; }
+6.8.7.5p1-none | - | refused: 6.8.7.5p1 | int f(void) { return; }
+6.9.1p2 | - | refused: 6.9.1p2 | register int x;
+6.9.1p3 | - | refused: 6.9.1p3 | static int x = 1; static int x = 2;
+6.9.1p3-used | - | refused: 6.9.1p3 | static int f(void); int g(void) { return f(); }
+6.9.2p2 | - | refused: 6.9.2p2 | typedef int F(void); F f { return 0; }
+6.9.2p3 | - | refused: 6.9.2p3 | struct S; struct S f(void) { }
+6.9.2p4 | - | refused: 6.9.2p4 | typedef int f(void) { return 0; }
+6.9.2p5 | - | refused: 6.9.2p5 | int f(void x) { return 0; }
+6.9.2p6 | - | refused: 6.9.2p6 | int f(int a[*]) { return 0; }
+6.10.1p8-replaced | - | exits 1 | #define␋A 1⏎int main(void) { return A; }
+6.10.1p9 | - | refused: 6.10.1p9 | #embed "main.c" foo(1)
+6.10.2p3 | - | refused: 6.10.2p3 | #if 1.5⏎#endif
+6.10.2p3-empty | - | refused: 6.10.2p3 | #if⏎#endif
+6.10.2p6 | - | refused: 6.10.2p6 | #if __has_include(foo)⏎#endif
+6.10.2p7 | - | refused: 6.10.2p7 | #if __has_embed(foo)⏎#endif
+6.10.2p9 | - | refused: 6.10.2p9 | #if __has_c_attribute(1)⏎#endif
+6.10.2p10 | - | refused: 6.10.2p10 | #if 1 @ 2⏎#endif
+6.10.3p1 | - | refused: 6.10.3p1 | #include <nothing.h>
+6.10.4.1p3 | - | refused: 6.10.4.1p3 | #embed "nothing"
+6.10.4.2p1 | - | refused: 6.10.4.2p1 | #embed "main.c" limit(-1)
+6.10.4.2p2 | - | refused: 6.10.4.2p2 | #embed "main.c" limit(defined A)
+6.10.4.3p1 | - | refused: 6.10.4.3p1 | #embed "main.c" suffix
+6.10.4.4p1 | - | refused: 6.10.4.4p1 | #embed "main.c" prefix(1) __prefix__(2)
+6.10.4.5p1 | - | refused: 6.10.4.5p1 | #embed "main.c" if_empty(1) if_empty(2)
+6.10.5.1p2 | - | refused: 6.10.5.1p2 | #define A 1⏎#define A 2
+6.10.5.1p2-space | - | refused: 6.10.5.1p2 | #define A(x) (x)⏎#define A(x) ( x )
+6.10.5.1p3 | - | refused: 6.10.5.1p3 | #define A+1
+6.10.5.1p4 | - | refused: 6.10.5.1p4 | #define F(x) x⏎int x = F(1, 2);
+6.10.5.1p4-few | - | refused: 6.10.5.1p4 | #define F(x, y) x⏎int x = F(1);
+6.10.5.1p5 | - | refused: 6.10.5.1p5 | #define F(x) __VA_ARGS__
+6.10.5.1p6 | - | refused: 6.10.5.1p6 | #define F(x, x) x
+6.10.5.2p3 | - | refused: 6.10.5.2p3 | #define F(...) __VA_OPT__ x⏎int y = F(1);
+6.10.5.3p1 | - | refused: 6.10.5.3p1 | #define F(x) #y
+6.10.5.4p1 | - | refused: 6.10.5.4p1 | #define F(x) ## x
+6.10.6p1 | - | refused: 6.10.6p1 | #line 1 L"a"
