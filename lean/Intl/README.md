@@ -39,7 +39,7 @@ open Intl Intl.LawsTest
 -- [true, true, false]
 ```
 
-**Prove that an implementation is right.** `Lawful` is what the text asks of the data of one and of its answers about names, weeks, plural categories and letters, and `LawfulCollator` what it asks of the comparison of strings. `Intl.LawsTest` has a very small one, English alone, with the proof that it fulfils all of it, so you can begin with that. For the one with Unicode's data, `Implementation.is_lawful` says that it does when its data pass, and `cargo xtask conformance locales` looks at every locale. Of the texts that a run writes for numbers and ranges nothing is proved here. What follows from the requirements holds for each implementation that has such a proof:
+**Prove that an implementation is right.** `Lawful` is what the text asks of the data of one and of its answers about names, weeks, plural categories and letters, and `LawfulCollator` what it asks of the comparison of strings. `Intl.LawsTest` has a very small one, English alone, with the proof that it fulfils all of it, so you can begin with that. For the one with Unicode's data, `Implementation.is_lawful` says that it does when its data pass, and `cargo xtask conformance locales` looks at every locale. `Implementation.compares_consistently` says that strings can be sorted by it in every locale, whatever the data are. Of the texts that a run writes for numbers and ranges nothing is proved here. What follows from the requirements holds for each implementation that has such a proof:
 
 ```lean
 import Intl.LawsTest

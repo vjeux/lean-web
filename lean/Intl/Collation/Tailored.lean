@@ -38,18 +38,18 @@ def withoutJamo (db : Unicode.Database) (rules : List Rule) : List Rule :=
     | .relation .., true => (true, found)
     | _, _ => (false, rule :: found)).2.reverse
 
-/-- The collator of a collation on top of a root, with the settings that its rules have; without one it is the root as it is. `sets` is the grammar of sets of characters, `isByRadical` is how ideographs are sorted that no rule is about, and
-`change` what somebody makes of all rules, also of those that are taken from elsewhere. -/
-def Source.collator (d : Source) (sets : Syntax.Grammar) (root : RootData) (isByRadical : Bool) (collation : Option Element) (change : Unicode.Database → List Rule → List Rule := fun _ rules => rules) :
-    Except String TailoredCollator := do
+/-- The collator of rules on top of a root, where the locale data have what the rules ask for beside themselves. `sets` is the grammar of sets of characters, `isByRadical` is how ideographs are sorted that no rule is about, and `change` what somebody makes of all
+rules, also of those that are taken from elsewhere. -/
+def Source.byRules (d : Source) (sets : Syntax.Grammar) (root : RootData) (isByRadical : Bool) (read : Unicode.Database → Except String (List Rule)) (change : Unicode.Database → List Rule → List Rule := fun _ rules => rules) : Except String TailoredCollator := do
   let some db := root.database? | throw s!"no Unicode {root.unicode}"
-  let rules ← match collation with
-    | none => pure []
-    | some own => change db <$> rulesOf db own
   let sources : Unicode.Collation.Tailored.Sources := {
     rulesOf := fun tag => change db <$> d.imported db tag
     setOf? := fun set => (Syntax.readSet sets { database := db } set).map (·.has) }
-  let (table, options) ← tailoring root sources rules isByRadical
+  let (table, options) ← tailoring root sources (change db (← read db)) isByRadical
   return { table, options }
+
+/-- The collator of a collation, with the settings that its rules have; without one it is the root as it is. -/
+def Source.collator (d : Source) (sets : Syntax.Grammar) (root : RootData) (isByRadical : Bool) (collation : Option Element) (change : Unicode.Database → List Rule → List Rule := fun _ rules => rules) : Except String TailoredCollator :=
+  d.byRules sets root isByRadical (fun db => (collation.map (rulesOf db)).getD (.ok [])) change
 
 end Intl.Collation

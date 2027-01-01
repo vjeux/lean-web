@@ -15,8 +15,11 @@ structure RootData where
   unicode : String
   /-- The highest first weight of a variable element. All from the lowest one up to it are variable. -/
   lastVariable : Nat
-  /-- The lowest and the highest second weight of an element without a first one. -/
+  /-- The lowest and the highest second weight of an element without a first one that stands by itself. -/
   marks : Nat × Nat
+  /-- From which second weight on an element without a first one tells a variant of a letter from it, as `æ` from `ae`. In `FractionalUCA.txt` it is a part of this letter then, but in the strings of `apart`. -/
+  variants : Nat
+  apart : List (List Nat)
   /-- Each group of characters that can be moved, by one character of it, with the lowest first weight that it has. -/
   groups : List (Nat × Nat)
   /-- The entries that the default table does not have, or has with other weights, each element as the number that the tables

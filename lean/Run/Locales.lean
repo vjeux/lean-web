@@ -1,4 +1,5 @@
 import Intl.Behaviour
+import Intl.Collation.Tailored
 import Protocol.Batch
 import Run.Profiles
 
@@ -12,7 +13,12 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
   locales, `<service>: <law>`. Another list of services than that of the text is an error, and so are documents and tags that leave a locale out, so that all are asked about (`each_is_asked_about`);
 * `locale`, with a `"service"` such as `NumberFormat` and a `"document"` of the data such as `de_AT`: `{"wrong": […]}`, those that do not hold of the data of a locale that has this document, `<locale>: <law>`. A locale
   can be there by two tags, with its script and without it;
-* `tag`, with a `"service"` and a `"tag"` such as `ku-IQ`: the same for this locale. Some have no document, since §9.1 asks for less narrow tags with those that have one.
+* `tag`, with a `"service"` and a `"tag"` such as `ku-IQ`: the same for this locale. Some have no document, since §9.1 asks for less narrow tags with those that have one;
+* `collators`, with a number of `"parts"` and a `"part"` from 0 on: the same for the locales of Intl.Collator, which has others than the services with data of their own. It looks at the list of them, and at those whose place in it leaves `part` when it
+  is divided by `parts`, so that all parts together have each (`each_is_in_a_part`);
+* `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have `-u-co-` and a type at its end, or that of `"rules"` on top of the root. `"settings"` such as `strength 2` hold after those of the rules.
+  `{"relations": […]}` says how each string but the first one stands to the one before it: `=`, or `<` or `>` with the level that makes the difference, where `c` is the one for cases and `i` that of the strings themselves. Rules that are none give
+  `{"refused": "<why>"}`.
 
 The profile is that of test262, with the time zones that it has.
 -/
@@ -22,6 +28,15 @@ namespace Run.Locales
 open Protocol (Json)
 
 def texts (all : List String) : Json := .arr (all.map .str)
+
+/-- Of a list, what stands at the places that leave `part` when they are divided by `parts`. -/
+def every {α : Type} (parts part : Nat) (all : List α) : List α := (all.zipIdx.filter fun (_, i) => i % parts == part).map (·.1)
+
+/-- spec 017 FR4: all parts together have each locale. -/
+theorem each_is_in_a_part {α : Type} {parts : Nat} (h : 0 < parts) {all : List α} {a : α} (ha : a ∈ all) : ∃ part < parts, a ∈ every parts part all := by
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 ha
+  refine ⟨i % parts, Nat.mod_lt _ h, List.mem_map.2 ⟨(all[i], i), List.mem_filter.2 ⟨?_, by simp⟩, rfl⟩⟩
+  exact List.mem_zipIdx_iff_getElem?.2 (List.getElem?_eq_getElem hi)
 
 /-- The locales that have a document. -/
 def localesWith (I : Intl.Implementation) (document : String) : List String := (I.locales.filter fun (_, name) => name == document).map (·.1)
@@ -41,13 +56,50 @@ theorem each_is_asked_about {I : Intl.Implementation} {documents tags : List Str
 /-- What is wrong with the data of some locales for a service. -/
 def wrongInEach (I : Intl.Implementation) (service : String) (locales : List String) : Except String Json :=
   let A := I.behaviour
-  if !Intl.services.contains service then .error s!"{service} is none of the services {Intl.services}"
+  if !("Collator" :: Intl.services).contains service then .error s!"{service} is not Collator and none of the services {Intl.services}"
   else if !locales.all (A.available service).contains then .error s!"{service} does not have all of {locales}"
   else .ok (.obj [("wrong", texts (locales.flatMap fun locale => (A.wrongIn Intl.isDecimal service locale).map (locale ++ ": " ++ ·)))])
 
 /-- The texts of a request under a name. -/
 def textsAt (name : String) (request : Json) : Except String (List String) := do
   (← request.get name Json.arr?).mapM fun s => s.str?.elim (.error s!"something in {name} is no text") .ok
+
+/-! ## Comparing by rules -/
+
+open Unicode.Collation
+
+/-- The names of the levels that a collator compares, in their order. -/
+def levelsOf (o : Options) : List String :=
+  let is (level : Nat) (name : String) : List String := if level ≤ Tailored.rank o.strength then [name] else []
+  is 1 "1" ++ is 2 "2" ++ (if o.hasCaseLevel then ["c"] else []) ++ is 3 "3" ++ is 4 "4" ++ is 5 "i"
+
+/-- spec 061 FR5: each level of a key has its name. -/
+theorem length_keyLevels (c : TailoredCollator) (text : List Nat) : (c.keyLevels text).length = (levelsOf c.options).length := by
+  have one {α : Type} (p : Prop) [Decidable p] (a : α) : (if p then [a] else []).length = if p then 1 else 0 := by split <;> rfl
+  simp only [TailoredCollator.keyLevels, levelsOf, List.length_append, one]
+
+/-- How a string stands to the one behind it. -/
+def relation (c : TailoredCollator) (a b : List Nat) : String :=
+  match ((levelsOf c.options).zip ((c.keyLevels a).zip (c.keyLevels b))).find? fun (_, a, b) => a != b with
+  | none => "="
+  | some (level, a, b) => (if Ord.compare a b == .lt then "<" else ">") ++ level
+
+/-- The collator that a request asks for, with the ideographs by radical and stroke. -/
+def collatorOf (I : Intl.Implementation) (request : Json) : Except String TailoredCollator := do
+  let some root := roots.find? (·.release == I.data.version) | .error s!"the root collation of {I.data.version} is not known"
+  let source := Intl.Collation.Source.of I.data I.aliases.likely I.aliases.keys
+  let rulesOf (db : Unicode.Database) : Except String (List Rule) := match request.get "rules" Json.str?, request.get "locale" Json.str? with
+    | .ok rules, _ => (Rules.read db rules).mapError fun e => s!"{e.why}, with {e.left} characters left"
+    | _, .error why => .error why
+    | _, .ok tag =>
+      let (locale, type) := match tag.splitOn "-u-co-" with
+        | [locale, type] => (locale, some type)
+        | _ => (tag, none)
+      match source.collation? (if locale == "und" then "root" else locale.map fun c => if c == '-' then '_' else c) type with
+      | none => .ok []
+      | some (_, _, collation) => Intl.Collation.rulesOf db collation
+  let settings ← textsAt "settings" request
+  source.byRules I.grammars.sets root true fun db => return (← rulesOf db) ++ settings.map fun setting => .setting (setting.splitOn " ")
 
 /-- The answer to a request about an implementation. -/
 def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
@@ -65,6 +117,18 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
     if locales.isEmpty then .error s!"no locale has the document {document}"
     else wrongInEach I (← request.get "service" Json.str?) locales
   | "tag" => wrongInEach I (← request.get "service" Json.str?) [← request.get "tag" Json.str?]
+  | "collators" =>
+    let parts ← request.get "parts" Json.nat?
+    if parts == 0 then .error "no parts"
+    else
+      let own := every parts (← request.get "part" Json.nat?) (A.available "Collator")
+      if own.isEmpty then .error "no locale is in this part"
+      else return .obj [("wrong", texts ((A.wrongOfService "Collator").map ("Collator: " ++ ·) ++ own.flatMap fun locale => (A.wrongIn Intl.isDecimal "Collator" locale).map (locale ++ ": " ++ ·)))]
+  | "compare" =>
+    let strings ← (← request.get "strings" Json.arr?).mapM fun s => (s.arr?.bind (·.mapM Json.nat?)).elim (.error "something in strings is no list of code points") .ok
+    match collatorOf I request with
+    | .error why => return .obj [("refused", .str why)]
+    | .ok c => return .obj [("relations", texts ((strings.zip (strings.drop 1)).map fun (a, b) => relation c a b))]
   | other => return Protocol.unsupported other
 
 /-- The implementation of the file that was asked about last. -/

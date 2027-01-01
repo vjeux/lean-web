@@ -1,6 +1,7 @@
 import Protocol.Batch
 import Unicode.Casing.Mappings
-import Unicode.Collation.Keys
+import Unicode.Collation.Tailored
+import Unicode.Gen.Roots
 import Unicode.Idna.Derivation
 import Unicode.Idna.Idna2008
 
@@ -25,6 +26,7 @@ says what is asked. Values are written as the files of the Character Database wr
 * `sortKeys`, with `"texts"` and `"variables"` that is `shifted` or `non-ignorable`: `{"keys": […], "orders": "<=>…"}`, the
   key of each text by the default table with four levels and the text itself, and how each one after the first compares with
   the one before it;
+* `rootKeys`, with the `"release"` of the locale data, `"texts"` and `"variables"`: the same by the root collation of this release, and `"tailored"`, the orders once more by the collator that a locale without rules gets;
 * `convert`, with `"texts"` and `"to"` that is `upper` or `lower`, and a `"language"`: `{"texts": […]}` in that case;
 * `domainNames`, with `"domains"`, `"to"` that is `ascii` or `text`, and `"transitional"`: `{"results": [{"domain", "errors"}, …]}`, each domain with all other flags of UTS #46 as
   `IdnaTestV2.txt` has them, and what is wrong with it by the names of that file.
@@ -161,14 +163,25 @@ def ofCases (db : Database) (language : Option String) : Json :=
   let value (c : Nat) : Option (List (List Nat)) := let own := own c; if own.all (· = [c]) then none else some own
   runs value fun | none => "#" | some texts => ";".intercalate (texts.map fun text => spaced (text.map hex))
 
-def ofSortKeys (db : Database) (variables : Collation.VariableWeighting) (texts : List (List Nat)) : Json :=
-  let collator : Collation.Collator := { table := Collation.ofDatabase db, settings := { variables, strength := 4, isIdentical := true } }
-  let key (text : List Nat) : Json := .arr ((Collation.sortKey collator.table collator.settings text).map fun (n : Nat) => .num n)
-  let sign (a b : List Nat) : Char := match collator.compare a b with
+/-- How each text after the first compares with the one before it. -/
+def ordersOf (compare : List Nat → List Nat → Ordering) (texts : List (List Nat)) : Json :=
+  let sign (a b : List Nat) : Char := match compare a b with
     | .lt => '<'
     | .eq => '='
     | .gt => '>'
-  .obj [("keys", .arr (texts.map key)), ("orders", .str (.ofList (List.zipWith sign (texts.drop 1) texts)))]
+  .str (.ofList (List.zipWith sign (texts.drop 1) texts))
+
+/-- The keys of texts by a table, with four levels and the text itself, and their orders. -/
+def ofSortKeys (table : Collation.ElementTable) (variables : Collation.VariableWeighting) (texts : List (List Nat)) : List (String × Json) :=
+  let collator : Collation.Collator := { table, settings := { variables, strength := 4, isIdentical := true } }
+  let key (text : List Nat) : Json := .arr ((Collation.sortKey collator.table collator.settings text).map fun (n : Nat) => .num n)
+  [("keys", .arr (texts.map key)), ("orders", ordersOf collator.compare texts)]
+
+/-- The same by the root collation of some locale data, and the orders by the collator that a locale without rules gets, whose table has room between the weights. -/
+def ofRootKeys (root : Collation.RootData) (db : Database) (variables : Collation.VariableWeighting) (texts : List (List Nat)) : Except String Json := do
+  let (table, options) ← Collation.tailoring root { rulesOf := .error } []
+  let collator : Collation.TailoredCollator := { table, options := { options with isShifted := variables matches .shifted, strength := .identical } }
+  return .obj (ofSortKeys (root.table db) variables texts ++ [("tailored", ordersOf collator.compare texts)])
 
 /-- What some domains become by UTS #46. ToUnicode has the note of the test file on empty labels, which is no step (`Idna.emptyLabelErrors`). -/
 def ofDomainNames (db : Database) (isAscii isTransitional : Bool) (domains : List (List Nat)) : Json :=
@@ -187,6 +200,10 @@ def respond (request : Json) : Except String (IO Json) := do
     (← request.get name Json.arr?).mapM fun string => match string.arr?.bind (·.mapM Json.nat?) with
       | some string => .ok string
       | none => .error "a string is a list of numbers"
+  let variables : Except String Collation.VariableWeighting := do match ← request.get "variables" Json.str? with
+    | "shifted" => .ok .shifted
+    | "non-ignorable" => .ok .nonIgnorable
+    | other => .error s!"no way to weigh variable elements `{other}`"
   match ← request.get "ask" Json.str? with
   | "property" =>
     let name ← request.get "name" Json.str?
@@ -208,12 +225,12 @@ def respond (request : Json) : Except String (IO Json) := do
   | "normalize" => return pure (ofTexts db (← strings "texts"))
   | "changed" => pure (pure (.obj [("changed", .arr (changedBelow db codePoints []))]))
   | "cases" => pure (pure (ofCases db ((request.field? "language").bind Json.str?)))
-  | "sortKeys" =>
-    let texts ← strings "texts"
-    match ← request.get "variables" Json.str? with
-    | "shifted" => return pure (ofSortKeys db .shifted texts)
-    | "non-ignorable" => return pure (ofSortKeys db .nonIgnorable texts)
-    | other => .error s!"no way to weigh variable elements `{other}`"
+  | "sortKeys" => return pure (.obj (ofSortKeys (Collation.ofDatabase db) (← variables) (← strings "texts")))
+  | "rootKeys" =>
+    let release ← request.get "release" Json.str?
+    let some root := Collation.roots.find? (·.release == release) | .error s!"no root collation of {release}"
+    if root.unicode != version then .error s!"the root collation of {release} is made of Unicode {root.unicode}"
+    else return pure (← ofRootKeys root db (← variables) (← strings "texts"))
   | "convert" =>
     let language := (request.field? "language").bind Json.str?
     let to ← request.get "to" Json.str?

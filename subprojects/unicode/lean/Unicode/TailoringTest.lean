@@ -196,9 +196,22 @@ def edgesOfGroups : Bool :=
   isInOrder "" "+" [(1, "\uFDD1€"), (1, "¤"), (1, "$"), (1, "\uFDD14"), (1, "0"), (1, "9"), (1, "\uFDD1L"), (1, "a"), (1, "z"), (1, "\uFDD1字"), (1, "一"), (1, "\uFDD1\uFDD0"), (1, "\uFDD1"), (1, "\uFDD1a")] &&
     isInOrder "&[before 1]\uFDD1€<😀<😃" "+" [(1, "😀"), (1, "😃"), (1, "$"), (1, "0")] &&
     isInOrder "[reorder digit symbol]&[before 1]\uFDD1€<😀<😃" "$" [(1, "0"), (1, "+"), (1, "😀"), (1, "😃"), (1, "a")] &&
+    -- What rules put at an edge itself is the first one of the group, and what stands in front of it belongs to the group before.
+    isInOrder "&[before 2]\uFDD1☺<<x2 &[before 3][first regular]<<<y2 &[before 1][first regular]<z2 &[last variable]<w2" "𞗿" [(1, "z2"), (1, "w2"), (1, "y2"), (3, "x2"), (1, "`")] &&
+    isInOrder "&\uFDD1☺<<x2 &[first regular]<<<y2" "𞗿" [(1, "x2"), (3, "y2"), (1, "`")] &&
     -- The place of Hangul is found by the parts of its syllable, and a number that counts by its value stands behind the edge of the digits and what a rule has put there.
     isInOrder "" "𐴉" [(1, "\uFDD1가"), (1, "가"), (1, "\uFDD1か")] && isInOrder "[numericOrdering on]&\uFDD14<z2" "\uFDD14" [(1, "z2"), (1, "0"), (1, "9"), (1, "10"), (1, "a")]
 
+/-- spec 061 FR5 (`#File_Format_FractionalUCA_txt`): what tells `æ`, `ſ` and `ꝺ` from `ae`, `s` and `d` is a part of the letter, above the letter itself and what rules put behind it, and below every letter with a mark behind it. `ŀ` has a middle dot by itself, the highest
+mark of all. -/
+def variantsOfLetters : Bool :=
+  isInOrder "" "ae" [(2, "aé"), (2, "áe"), (2, "æ")] && isInOrder "[backwards 2]" "ae" [(2, "æ"), (2, "áe"), (2, "aé")] && isInOrder "[backwards 2]" "ss" [(2, "ſs"), (2, "šs"), (2, "sſ"), (2, "sš")] &&
+    isInOrder "&d<<đ<<<Đ" "dd" [(2, "dđ"), (3, "dĐ"), (2, "dꝺ"), (2, "ḋd")] && isInOrder "&[before 2]ſ<<x2&s<<y2" "s" [(2, "ṡ"), (2, "y2"), (2, "x2"), (2, "ſ")] &&
+    isInOrder "" "l" [(2, "ĺ"), (2, "ŀ"), (0, "l·")] && isInOrder "&[last primary ignorable]<<x2" "ŀ" [(2, "lx2")] &&
+    -- The radicals of U+4E36, which have its weight in two halves.
+    isInOrder "" "丶" [(3, "⼂"), (2, "⼂\u0301"), (2, "⺀"), (2, "⺀\u0301"), (1, "丷")]
+
+#guard variantsOfLetters
 #guard edgesOfGroups
 #guard codesOfScripts
 #guard ideographsStay

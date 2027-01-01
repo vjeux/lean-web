@@ -27,7 +27,7 @@ const LEFT_OUT: [(&str, &str); 2] = [
     ),
 ];
 
-/// The service constructors with data (ECMA-402 §9.1), but Intl.Collator, whose data go with the comparison of strings. The program refuses another list of them.
+/// The service constructors with data (ECMA-402 §9.1), but Intl.Collator, which has other locales. The program refuses another list of them.
 const SERVICES: [&str; 8] = [
     "DateTimeFormat",
     "DisplayNames",
@@ -38,6 +38,9 @@ const SERVICES: [&str; 8] = [
     "RelativeTimeFormat",
     "Segmenter",
 ];
+
+/// In how many cases the locales of Intl.Collator are asked about, each of which makes the collators of its own ones. Only the program knows which locales these are.
+const PARTS: usize = 16;
 
 impl Suite for Locales {
     fn name(&self) -> &str {
@@ -74,6 +77,10 @@ impl Suite for Locales {
                     let request = json!({ "ask": "tag", "service": service, "tag": tag });
                     add(format!("{service}/{tag}"), request);
                 }
+            }
+            for part in 0..PARTS {
+                let request = json!({ "ask": "collators", "parts": PARTS, "part": part });
+                add(format!("Collator/{part}"), request);
             }
         }
         Ok(cases)
@@ -130,7 +137,7 @@ fn without_documents(documents: &[&str]) -> BTreeSet<String> {
 }
 
 /// The file with the locale data of a version, written if it is not there as it is now.
-fn written(version: &str, text: &str) -> Result<PathBuf> {
+pub fn written(version: &str, text: &str) -> Result<PathBuf> {
     let file = std::path::absolute(Path::new(DIRECTORY).join(format!("{version}.txt")))?;
     if std::fs::read_to_string(&file).ok().as_deref() != Some(text) {
         std::fs::create_dir_all(DIRECTORY).with_context(|| format!("creating {DIRECTORY}"))?;

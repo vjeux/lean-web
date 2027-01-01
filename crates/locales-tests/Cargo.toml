@@ -17,6 +17,13 @@ seconds = 600
 megabytes = 1000
 landing = ["all", "NumberFormat/he", "PluralRules", "ListFormat/es", "RelativeTimeFormat/pl", "DurationFormat/fa", "DisplayNames/en"]
 
+[package.metadata.suites.tailorings]
+runner = "lean-web-locales"
+subsystem = "Intl"
+inputs = ["icu", "cldr"]
+seconds = 120
+megabytes = 1000
+
 [dependencies]
 anyhow.workspace = true
 cldr = { path = "../cldr" }

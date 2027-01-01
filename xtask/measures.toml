@@ -75,7 +75,8 @@ locales = "every name of a currency beside a number of each category, every name
 lean = ["Unicode"]
 
 [uts10.suites]
-"unicode/collation" = "862 cases, each of 2,000 lines at most, of `CollationTest`: 434 for the default table of 17.0.0 and 18.0.0, with 862,062 lines, and 428 for CLDR's root of 48.2 and 49.1, with 854,479"
+"unicode/collation" = "1,082 cases, each of 2,000 lines at most, of `CollationTest`: 434 for the default table of 17.0.0 and 18.0.0, with 862,062 lines, and 648 for CLDR's root of 48.1, 48.2 and 49.1, with 1,288,586, each by its table and by the collator that Intl has for a locale without rules"
+tailorings = "404 cases: the 202 sections of ICU's `collationtest.txt`, each with a collator by rules or of a locale, on the locale data of CLDR 48.2 and of 49.1"
 
 [uts10.comparisons]
 "unicode/collator" = "strings in Node's `Intl.Collator`, with and without `ignorePunctuation`: by CLDR's root, for no engine sorts by the default table"

@@ -20,8 +20,12 @@ pub struct Root {
     pub groups: Vec<(u32, u32)>,
     /// The highest first weight of a variable element.
     pub last_variable: u32,
-    /// The lowest and the highest second weight of an element without a first one.
+    /// The lowest and the highest second weight of an element without a first one that stands by itself.
     pub marks: (u32, u32),
+    /// From which second weight on an element without a first one tells a variant of a letter from it, and is a part of this letter.
+    pub variants: u32,
+    /// The strings in which such an element stands by itself all the same.
+    pub apart: Vec<Vec<u32>>,
     /// The entries that the default table does not have, or has with other weights.
     pub own: BTreeMap<Vec<u32>, Vec<Element>>,
     /// The entries that count only behind certain characters, each with these, its string and its elements: the lines `006C | 00B7; …` of `FractionalUCA.txt`.
@@ -116,6 +120,51 @@ fn prefixes(text: &str, all: &BTreeMap<Vec<u32>, Vec<Element>>) -> Result<Vec<Pr
     Ok(found)
 }
 
+/// Which elements of `allkeys_CLDR.txt` are a part of the letter in front of them in `FractionalUCA.txt`: for U+00E6, `[2B, 70, 05][33, 05, 13]` has two elements and `[.23EC.0020.0004][.0000.011F.0004][.2453.0020.0004]` three. They are those without a first
+/// weight from one second weight on, but in some strings. What is given is this weight and these strings, and every line of the file is held to both.
+fn variants(text: &str, all: &BTreeMap<Vec<u32>, Vec<Element>>) -> Result<(u32, Vec<Vec<u32>>)> {
+    let (mut lowest, mut whole) = (None::<u32>, Vec::new());
+    for line in text.lines().filter(|line| line.starts_with(|c: char| c.is_ascii_hexdigit())) {
+        let (string, own) = line.split_once(';').with_context(|| line.to_string())?;
+        // Contractions with U+FDD0 and U+FDD1 are of this file alone, and what stands behind certain characters is an element by itself.
+        if string.starts_with("FDD") || string.contains('|') {
+            continue;
+        }
+        let string = points(string)?;
+        let Some(there) = all.get(&string) else { continue };
+        // The second element of an implicit weight is none of the file.
+        let there: Vec<&Element> =
+            there.iter().filter(|own| own.weights[0] == 0 || own.weights[1] > 0).collect();
+        let count = own.split('#').next().unwrap_or_default().matches('[').count();
+        let behind = |i: usize| i > 0 && there[i].weights[0] == 0 && there[i].weights[1] > 0;
+        let last = (0..there.len()).filter(|&i| behind(i) && there[i - 1].weights[0] > 0);
+        let parts: Vec<u32> = last.map(|i| there[i].weights[1]).collect();
+        ensure!(count <= there.len(), "the line has more elements than `allkeys_CLDR.txt`: {line}");
+        // So many of them, the highest ones, are a part of their letters.
+        let mut highest = parts.clone();
+        highest.sort_unstable_by(|a, b| b.cmp(a));
+        highest.truncate(there.len() - count);
+        ensure!(
+            highest.len() == there.len() - count,
+            "an element is missing that is no part of a letter: {line}"
+        );
+        lowest = highest.iter().copied().chain(lowest).min();
+        whole.push((string, parts, highest));
+    }
+    let lowest = lowest.context("no element is a part of a letter")?;
+    let mut apart = Vec::new();
+    for (string, parts, highest) in whole {
+        let of: Vec<u32> = parts.into_iter().filter(|&own| own >= lowest).collect();
+        match highest.len() {
+            0 if !of.is_empty() => apart.push(string),
+            own => {
+                ensure!(own == of.len(), "{string:X?} has a mark that is a part of a letter in other strings")
+            }
+        }
+    }
+    Ok((lowest, apart))
+}
+
 /// `[radical 5=⼄乙:乙-乛𠃉-𠃎]`: behind the colon are the characters of a radical in their order, single ones and ranges. The order of the
 /// lines counts, and what stands in front of the colon is for readers. The last line ends the list.
 fn ideographs(text: &str) -> Result<Vec<u32>> {
@@ -208,18 +257,19 @@ impl Root {
             firsts(false).all(|own| own < first_variable || own > last_variable),
             "variable elements are not together"
         );
-        let marks = all
-            .values()
-            .flatten()
-            .filter(|own| own.weights[0] == 0 && own.weights[1] > 0)
-            .map(|own| own.weights[1]);
+        let fractional = read("FractionalUCA.txt")?;
+        let (variants, apart) = variants(&fractional, &all)?;
+        let marks = all.iter().flat_map(|(string, own)| own.iter().map(move |own| (string, own.weights)));
+        let marks = marks.filter(|(string, own)| {
+            own[0] == 0 && own[1] > 0 && (own[1] < variants || apart.contains(string))
+        });
+        let marks = marks.map(|(_, own)| own[1]);
         let marks = (marks.clone().min().context("no marks")?, marks.max().context("no marks")?);
         let weights = |own: &[Element]| own.iter().map(|own| own.weights).collect::<Vec<_>>();
         let own = all
             .iter()
             .filter(|(string, own)| default.get(*string).is_none_or(|old| weights(old) != weights(own)));
         let own = own.map(|(string, own)| (string.clone(), own.clone())).collect();
-        let fractional = read("FractionalUCA.txt")?;
         let (groups, prefixes) = (groups(&fractional)?, prefixes(&fractional, &all)?);
         let ideographs = ideographs(&fractional)?;
         let path = directory.join("data/common/validity/script.xml");
@@ -231,6 +281,8 @@ impl Root {
             groups,
             last_variable,
             marks,
+            variants,
+            apart,
             own,
             prefixes,
             ideographs,
@@ -270,7 +322,7 @@ pub fn body(roots: &[Root]) -> Result<String> {
         }
         lean += &format!(
             "/-- CLDR {}, made of Unicode {}. -/\ndef {} : RootData where\n  release := {:?}\n  unicode := {:?}\n  \
-             lastVariable := 0x{:X}\n  marks := (0x{:X}, 0x{:X})\n  groups := [{}]\n  own := [{}]\n  prefixes := [{}]\n  ideographs := Gen.{}\n  scripts := [{}]\n  withoutScripts := [{}]\n\n",
+             lastVariable := 0x{:X}\n  marks := (0x{:X}, 0x{:X})\n  variants := 0x{:X}\n  apart := [{}]\n  groups := [{}]\n  own := [{}]\n  prefixes := [{}]\n  ideographs := Gen.{}\n  scripts := [{}]\n  withoutScripts := [{}]\n\n",
             root.release,
             root.unicode,
             name(root),
@@ -279,6 +331,8 @@ pub fn body(roots: &[Root]) -> Result<String> {
             root.last_variable,
             root.marks.0,
             root.marks.1,
+            root.variants,
+            root.apart.iter().map(|own| string(own)).collect::<Vec<_>>().join(", "),
             groups.join(", "),
             entries.join(", "),
             prefixes.join(", "),
@@ -321,6 +375,41 @@ mod tests {
         assert_eq!(found, [(vec![0x6C], vec![0xB7], elements)]);
         assert!(prefixes(&line.replace("011F", "0120"), &all).is_err());
         assert!(prefixes(&line.replace("006C", "006D"), &all).is_err());
+    }
+
+    /// spec 061 FR5: a variant of a letter is an element less in `FractionalUCA.txt`, by one second weight for all strings, and the strings where that is not so are named. A line that no such weight explains is refused.
+    #[test]
+    fn variants_are_a_part_of_their_letters() {
+        let table = "@version 1.0.0\n\n0061 ; [.0100.0020.0002]\n00E1 ; [.0100.0020.0002][.0000.0024.0002]\n00E6 ; [.0100.0020.0004][.0000.011F.0004][.0200.0020.0004]\n\
+            01FD ; [.0100.0020.0004][.0000.011F.0004][.0200.0020.0004][.0000.0024.0002]\n0140 ; [.0300.0020.0002][.0000.011F.0002]\n";
+        let all = entries(table).unwrap();
+        let lines = [
+            "0061; [2B, 05, 05]\t# [0100.0020.0002]",
+            "00E1; [2B, 05, 05][, 88, 05]\t# [0100.0020.0002][0000.0024.0002]",
+            "00E6; [2B, 70, 05][33, 05, 13]\t# [0100.0020.0004][0000.011F.0004][0200.0020.0004]",
+            "01FD; [2B, 70, 05][33, 05, 13][, 88, 05]\t# all of it",
+            "006C | 00B7; [, FB B6, 05]\t# [0000.011F.0002]",
+            "0140; [41, 05, 05][, FB B6, 05]\t# [0300.0020.0002][0000.011F.0002]",
+        ];
+        assert_eq!(variants(&lines.join("\n"), &all).unwrap(), (0x11F, vec![vec![0x140]]));
+        let without = |n: usize, line: &str| {
+            lines
+                .iter()
+                .enumerate()
+                .map(|(i, own)| if i == n { line } else { own })
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        for (n, wrong) in [
+            (0, "0061; [2B, 05, 05][, 88, 05]"),
+            (1, "00E1; [2B, 70, 05]"),
+            (2, "00E6; [2B, 70, 05]"),
+            (0, "0061;"),
+        ] {
+            let found = variants(&without(n, wrong), &all);
+            assert!(found.is_err() || n == 1 && found.unwrap().0 == 0x24, "{wrong}");
+        }
+        assert!(variants(lines[0], &all).is_err());
     }
 
     /// spec 061 FR5: ideographs are read in the order of the lines, ranges as all that is in them, and a list that is cut off, has one twice or a

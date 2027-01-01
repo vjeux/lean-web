@@ -21,7 +21,7 @@ inputs = ["unicode"]
 
 [package.metadata.suites.collation]
 runner = "lean-web-unicode"
-inputs = ["unicode-tests"]
+inputs = ["unicode-tests", "cldr"]
 
 [package.metadata.suites.idna]
 runner = "lean-web-unicode"

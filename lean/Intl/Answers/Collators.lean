@@ -89,6 +89,12 @@ def compareUnits (choices : LocaleChoices) (c : TailoredCollator) (x y : List Na
     c.compare x y
   else c.compare x y
 
+/-- The number that says an order. -/
+def signOf : Ordering → Int
+  | .lt => -1
+  | .eq => 0
+  | .gt => 1
+
 /-- `CompareStrings ( _collator_, _x_, _y_ )`: -1, 0 or 1. -/
 def compareStrings (I : Implementation) : Operation O
   | [collator, .str x, .str y] => fun σ => orMissing n%"CompareStrings" (do
@@ -98,11 +104,7 @@ def compareStrings (I : Implementation) : Operation O
     let c ← collatorFor I {
       locale := ← textField σ collator n%"Locale", usage := ← textField σ collator n%"Usage", collation := ← textField σ collator n%"Collation", sensitivity := ← textField σ collator n%"Sensitivity"
       caseFirst := ← textField σ collator n%"CaseFirst", isNumeric := ← is n%"Numeric", ignoresPunctuation := ← is n%"IgnorePunctuation" }
-    let sign : Int := match compareUnits I.choices c (O.strUnits x) (O.strUnits y) with
-      | .lt => -1
-      | .eq => 0
-      | .gt => 1
-    some (.pure (.num (O.numOf (.int sign))))) σ
+    some (.pure (.num (O.numOf (.int (signOf (compareUnits I.choices c (O.strUnits x) (O.strUnits y)))))))) σ
   | _ => .missing n%"CompareStrings"
 
 def ofCollators (I : Implementation) : List (Name × Operation O) := [(n%"CompareStrings", compareStrings I)]

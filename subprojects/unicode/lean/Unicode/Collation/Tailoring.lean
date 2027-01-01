@@ -57,9 +57,31 @@ namespace Tailored
 def caseOf (tertiary : Nat) : Nat :=
   if (Nat.ble 8 tertiary && Nat.ble tertiary 0xC) || [0xE, 0x11, 0x12, 0x1D].contains tertiary then 2 else 0
 
+/-- What is added to the second weight of a mark, so that it is above those of all letters with their variants (UTS #10 §6.1.1, WF2). -/
+def aboveLetters : Nat := 0x200
+
 /-- An element of the root with its weights doubled, and with its case. -/
 def doubled (e : CollationElement) : TailoredElement :=
-  { isVariable := e.isVariable, primary := 2 * e.primary, secondary := 2 * e.secondary, tertiary := 2 * e.tertiary, letterCase := caseOf e.tertiary }
+  let secondary := if e.primary == 0 && e.secondary != 0 then aboveLetters + e.secondary else e.secondary
+  { isVariable := e.isVariable, primary := 2 * e.primary, secondary := 2 * secondary, tertiary := 2 * e.tertiary, letterCase := caseOf e.tertiary }
+
+/-- Elements of the root where what tells a variant of a letter from it is a part of the letter: it has the second weight of the element behind it. A radical of an ideograph has a first weight in two halves, and its second weight is that of the first one. -/
+def joined (variants : Nat) (elements : List CollationElement) : List TailoredElement :=
+  let isVariant (e : CollationElement) : Bool := e.primary == 0 && Nat.ble variants e.secondary
+  let isHalf (e : CollationElement) : Bool := e.primary != 0 && e.secondary == 0
+  let rec go (isBehindLetter : Bool) : List CollationElement → List TailoredElement
+    | [] => []
+    | e :: rest =>
+      let own := match rest.dropWhile isHalf with
+        | next :: _ => if e.primary != 0 && !isHalf e && isVariant next then { doubled e with secondary := 2 * next.secondary } else doubled e
+        | [] => doubled e
+      if isBehindLetter && isVariant e then go false rest else own :: go (e.primary != 0) rest
+  go false elements
+
+/-- The elements that a string of the root has in `FractionalUCA.txt`, with their weights doubled. In the default table `æ` is an `a`, a mark and an `e`; there it is a variant of `a` and an `e`, and so it stands in front of every `a` with a mark, where a rule or
+accents that are compared from the end ask for that. -/
+def ofRoot (root : RootData) (string : List Nat) (elements : List CollationElement) : List TailoredElement :=
+  if root.apart.contains string then elements.map doubled else joined root.variants elements
 
 /-- Where a group of characters begins: U+FDD1 and the character that stands for the group are a contraction with a weight in front of all that the group has (`#File_Format_FractionalUCA_txt`), so a rule can put something at the edge of a group. With U+FDD0 it is
 the group of what is not assigned. The string is normalized, so that of Hangul has the two parts of its syllable. -/
@@ -78,8 +100,8 @@ def table (t : Tailored) : TailoredTable :=
     find? := fun before string => match t.own[(before, string)]?, before, string with
       | some elements, _, _ => some elements
       | none, _ :: _, c :: _ => if t.isSuppressed c then none else (t.root.behind? before string).map (·.map doubled)
-      | none, [], c :: _ :: _ => if t.isSuppressed c || t.root.isByPrefix string then none else (root.find? string).map (·.map doubled) <|> boundary? t.db t.root string
-      | none, _, _ => (root.find? string).map (·.map doubled) }
+      | none, [], c :: _ :: _ => if t.isSuppressed c || t.root.isByPrefix string then none else (root.find? string).map (ofRoot t.root string) <|> boundary? t.db t.root string
+      | none, _, _ => (root.find? string).map (ofRoot t.root string) }
 
 /-! ## Weights -/
 
@@ -135,7 +157,7 @@ def withWeight (level : Strength) (weight : Nat) : List TailoredElement → List
 /-- Where the weights begin that are made behind what has none at a level. What has no first weight is above all others at the second level, and what has neither a first nor a second one at the third (UTS #10 §6.1.1, WF2): so these stand
 in front of the first mark of the root, and in front of the position that stands for elements with a third weight alone. -/
 def behindIgnored (t : Tailored) : Strength → Nat
-  | .secondary => 2 * t.root.marks.1 - 1
+  | .secondary => 2 * (aboveLetters + t.root.marks.1) - 1
   | .tertiary => 0x3F
   | _ => 0
 
@@ -194,22 +216,32 @@ def adjusted (t : Tailored) (isLast : Bool) (level : Strength) (own : List Tailo
     | some weight => withWeight at_ weight own
     | none => own
 
+/-- The first element of a group, whose first weight in the root is given. The edge in front of it is no such element, but what rules have put beside the edge is (`#Logical_Reset_Positions`): in front of it at a weaker level than the first, and else the nearest one behind it. -/
+def firstOfGroup (t : Tailored) (weight : Nat) : List TailoredElement :=
+  let edge : List TailoredElement := [⟨false, 2 * weight - 1, 0x40, 4, 0, 0⟩]
+  let before (level : Strength) : Bool := let (own, above) := weightAt level edge; t.ends.contains ({ level, above, root := own - 1 } : Chain)
+  let behind (level : Strength) : Option (List TailoredElement) :=
+    let (own, above) := weightAt level edge
+    (t.ends[({ level, above, root := own } : Chain)]?).map fun (first, _) => withWeight level first edge
+  let first := if before .secondary || before .tertiary then edge else ([.quaternary, .tertiary, .secondary, .primary].findSome? behind).getD [⟨false, 2 * weight, 0x40, 4, 0, 0⟩]
+  t.adjusted false .secondary first
+
 /-- What a position stands for (`#Logical_Reset_Positions`), with what the rules before put there. -/
 def positionElement (t : Tailored) (isLast : Bool) (position : Position) : Except String (List TailoredElement) :=
   let primary (weight : Nat) : Except String (List TailoredElement) := .ok (t.adjusted isLast .primary [⟨false, weight, 0x40, 4, 0, 0⟩])
   let beginningOf (c : Nat) : Except String Nat := match t.root.groups.find? (·.1 == c) with
-    | some (_, weight) => .ok (2 * weight)
+    | some (_, weight) => .ok weight
     | none => .error "a group has no beginning"
   match position, isLast with
   | .tertiaryIgnorable, _ => .ok [⟨false, 0, 0, 0, 0, 0⟩]
   -- No element of the root has only a third weight, so the two positions are one: above the third weights of all others (WF2).
   | .secondaryIgnorable, _ => .ok (t.adjusted isLast .tertiary [⟨false, 0, 0, 0x40, 0, 0⟩])
-  | .primaryIgnorable, _ => .ok (t.adjusted isLast .secondary [⟨false, 0, 2 * if isLast then t.root.marks.2 else t.root.marks.1, 4, 0, 0⟩])
+  | .primaryIgnorable, _ => .ok (t.adjusted isLast .secondary [⟨false, 0, 2 * (aboveLetters + if isLast then t.root.marks.2 else t.root.marks.1), 4, 0, 0⟩])
   | .variable, true => primary (2 * t.root.lastVariable)
-  | .variable, false => do primary (← beginningOf 0xA0)
-  | .regular, false => do primary (← beginningOf 0x263A)
-  -- The place in front of the ideographs, where long lists of them are put.
-  | .regular, true => do primary ((← beginningOf 0x5B57) - 1)
+  | .variable, false => t.firstOfGroup <$> beginningOf 0xA0
+  | .regular, false => t.firstOfGroup <$> beginningOf 0x263A
+  -- The edge in front of the ideographs, where long lists of them are put.
+  | .regular, true => do primary (2 * (← beginningOf 0x5B57) - 1)
   -- The first ideograph as the root has it, wherever rules have put it. What rules put in front of it has no weight that is made from a code point, so the position stays.
   | .implicit, false => .ok (((t.root.table t.db t.isByRadical).elements [0x4E00]).map doubled)
   -- Behind the weights of the last code point that is not assigned, U+10FFFF (UTS #10 §10.1.3).

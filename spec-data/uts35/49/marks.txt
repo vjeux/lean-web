@@ -7338,7 +7338,7 @@ Logical_Reset_Positions/prose-7 reader
   #eea851d6619ab168
 Logical_Reset_Positions/prose-8 Unicode.Collation.Tailored.positionElement
   #e912b11a0d3c9f48
-Logical_Reset_Positions/requirement-1 Unicode.Collation.Tailored.positionElement
+Logical_Reset_Positions/requirement-1 Unicode.Collation.Tailored.firstOfGroup
   #3ede16ba0c1ac10a
 Logical_Reset_Positions/prose-9 Unicode.Collation.Tailored.positionElement
   #b6bb6772f3ad0cad

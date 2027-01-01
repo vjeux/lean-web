@@ -13,4 +13,5 @@
 # run says the same.
 
 run non-ignorable
+run root
 run shifted

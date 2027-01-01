@@ -244,6 +244,10 @@ why = "the first word of the file with the locale data, as `cldr data` writes it
 modules = ["subprojects/fonts/lean/Fonts/Run/Shaping.lean"]
 why = "the name of a client that a request of `lean-web-fonts` can ask for: the shaper that Chromium, Firefox and WebKit for Linux have, whose choices are `Fonts.HarfBuzz` (spec 064 FR6)"
 
+[suites.icu]
+modules = ["lean/NodeProgram/Gen/Variables*.lean", "lean/Web/Gen/Url/R202608/Suffixes.lean"]
+why = "a name in `process.versions`, by Node's `node_metadata.h`, and a top-level domain of the Public Suffix List"
+
 [suites.test262]
 modules = ["lean/EcmaEngine/Profile.lean", "lean/Host/Test/Program.lean", "lean/Run/Test262.lean"]
 why = "the name of a profile, for what test262 asserts (spec 002 FR1), and of the host of the runner (spec 004 FR18)"

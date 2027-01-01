@@ -1,4 +1,5 @@
 import EcmaEngine.Model
+import Intl.Answers.CollatorsOrder
 import Intl.Answers.Locale
 import Intl.Answers.Segments
 import Intl.Answers.Services
@@ -178,7 +179,9 @@ def hasFallback (service tag : String) : Bool := match subtags tag with
 def wrongIn (isDigit : Char → Bool) (service tag : String) : List String :=
   let d := A.data service "LocaleData" tag
   wrong ([("available_locales", A.isMatchedBy "unicode_bcp47_locale_id" tag && A.canonical tag == tag && (A.extension tag).isNone), ("fallbacks", A.hasFallback service tag),
-    ("locale_data", (relevantKeys service).all fun key => d.has key (isListOfTypes A key)), ("week_info", (A.week tag).isSome)] ++ match service with
+    ("locale_data", (slotsOf service).all fun slot => (relevantKeys service).all fun key => (A.data service slot tag).has key (isListOfTypes A key)), ("week_info", (A.week tag).isSome)] ++ match service with
+    | "Collator" => [("collator_data", (slotsOf "Collator").all (fun slot => (A.data "Collator" slot tag).has "ignorePunctuation" (·.isBool)) &&
+      (A.data "Collator" "SearchLocaleData" tag).has "sensitivity" (·.isOneOf ["base", "accent", "case", "variant"]))]
     | "DateTimeFormat" => [("date_time_data", d.has "hourCycle" (·.isOneOf ["h11", "h12", "h23", "h24"]) && d.has "hourCycle12" (·.isOneOf ["h11", "h12"]) && d.has "hourCycle24" (·.isOneOf ["h23", "h24"])),
       ("formats", d.has "formats" (·.hasAll (calendarsWith A d) isListOfFormats)), ("date_time_styles", d.has "styles" (·.hasAll (calendarsWith A d) isStyles))]
     | "DisplayNames" => [("display_names", isDisplayNamesData A d)]
@@ -219,7 +222,7 @@ theorem fallbacks_of_hasFallback {service tag : String} (h : A.hasFallback servi
     simp only [h₁, h₂, Bool.and_self, Bool.not_true, Bool.false_eq_true, false_or, Bool.or_eq_true, List.any_eq_true, beq_iff_eq] at hs
     exact hs
 
-theorem lawfulService_of_checks {isDigit : Char → Bool} {s : String} (hs : s ∈ services) (all : A.wrongOfService s = [])
+theorem lawfulService_of_checks {isDigit : Char → Bool} {s : String} (all : A.wrongOfService s = [])
     (each : ∀ t ∈ A.available s, A.wrongIn isDigit s t = []) : LawfulService A s where
   available_locales := by
     have h := holds_of_wrong all (List.mem_singleton.2 rfl)
@@ -230,11 +233,15 @@ theorem lawfulService_of_checks {isDigit : Char → Bool} {s : String} (hs : s �
   fallbacks t ht := fallbacks_of_hasFallback (holds_of_wrong (each t ht) (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self)))
   locale_data slot hslot t ht key hkey := by
     have h := holds_of_wrong (each t ht) (List.mem_append_left _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
-    have e : slot = "LocaleData" := by
-      have : ∀ s ∈ services, ∀ slot ∈ slotsOf s, slot = "LocaleData" := by decide
-      exact this s hs slot hslot
-    subst e
-    exact List.all_eq_true.1 h key hkey
+    exact List.all_eq_true.1 (List.all_eq_true.1 h slot hslot) key hkey
+
+/-- spec 017 FR4, FR11 (§10.2.3): what passes has the data of `Intl.Collator` as the text asks for them: the fields `service` and `collator_data` of `LawfulCollator`. -/
+theorem collatorData_of_checks {isDigit : Char → Bool} (all : A.wrongOfService "Collator" = []) (each : ∀ t ∈ A.available "Collator", A.wrongIn isDigit "Collator" t = []) :
+    LawfulService A "Collator" ∧ ∀ t ∈ A.available "Collator", (∀ slot ∈ slotsOf "Collator", (A.data "Collator" slot t).has "ignorePunctuation" (·.isBool)) ∧
+      (A.data "Collator" "SearchLocaleData" t).has "sensitivity" (·.isOneOf ["base", "accent", "case", "variant"]) := by
+  refine ⟨lawfulService_of_checks all each, fun t ht => ?_⟩
+  have h := holds_of_wrong (each t ht) (List.mem_append_right _ List.mem_cons_self)
+  simpa only [Bool.and_eq_true, List.all_eq_true] using h
 
 /-- What the checks do not look at, since it is about every number and every text. -/
 structure Holds (A : Behaviour) : Prop where
@@ -266,7 +273,7 @@ theorem lawful_of_checks {isDigit : Char → Bool} (rest : A.Holds) (all : A.wro
     calendars := by
       have h := holds_of_wrong all (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ List.mem_cons_self)))))
       simpa [and_assoc] using h
-    each_service := fun s hs => lawfulService_of_checks hs (each s hs).1 (each s hs).2
+    each_service := fun s hs => lawfulService_of_checks (each s hs).1 (each s hs).2
     date_time_data := fun t ht => by simpa [and_assoc] using at_ (s := "DateTimeFormat") (by decide) ht List.mem_cons_self
     formats := fun t ht => at_ (s := "DateTimeFormat") (by decide) ht (List.mem_cons_of_mem _ List.mem_cons_self)
     date_time_styles := fun t ht => at_ (s := "DateTimeFormat") (by decide) ht (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
@@ -286,6 +293,35 @@ theorem lawful_of_checks {isDigit : Char → Bool} (rest : A.Holds) (all : A.wro
       exact ⟨by simpa using h, rest.case_mapping⟩ }
 
 end Behaviour
+
+/-! ## The comparison of strings -/
+
+/-- How `Intl.Collator` compares, without numbers by their value. A locale that it doesn't have has no order, and there everything is equal. `joins` says more than it has to: in every locale, and of all strings. -/
+def Implementation.comparison (I : Implementation) : Comparison where
+  compare o x y := match collatorFor I { locale := o.locale, sensitivity := o.sensitivity.name, ignoresPunctuation := o.ignorePunctuation } with
+    | some c => signOf (compareUnits I.choices c x y)
+    | none => 0
+  joins _ _ _ := true
+
+theorem signOf_eq_zero {o : Ordering} : signOf o = 0 ↔ o = .eq := by cases o <;> decide
+theorem signOf_lt {o : Ordering} : signOf o < 0 ↔ o = .lt := by cases o <;> decide
+theorem lt_signOf {o : Ordering} : 0 < signOf o ↔ o = .gt := by cases o <;> decide
+theorem signOf_le {o : Ordering} : signOf o ≤ 0 ↔ o.isLE := by cases o <;> decide
+
+/-- spec 017 FR4, FR11 (§10.3.3.2; ECMA-262 §23.1.3.30.1): whatever the locale data are, the comparison is a consistent comparator, in every profile: the field `compares_consistently` of `LawfulCollator` without what it says of equivalent strings, which is
+`compareUnits_of_areEquivalent`. -/
+theorem Implementation.compares_consistently (I : Implementation) (o : CollatorOptions) (x y z : List Nat) :
+    I.comparison.compare o x x = 0 ∧ (I.comparison.compare o x y < 0 ↔ 0 < I.comparison.compare o y x) ∧
+      (I.comparison.compare o x y ≤ 0 → I.comparison.compare o y z ≤ 0 → I.comparison.compare o x z ≤ 0) := by
+  simp only [Implementation.comparison]
+  cases h : collatorFor I { locale := o.locale, sensitivity := o.sensitivity.name, ignoresPunctuation := o.ignorePunctuation } with
+  | none => exact ⟨rfl, by simp, fun _ _ => Int.le_refl 0⟩
+  | some c =>
+    have plain : c.options.isNumeric = false ∨ I.choices.longNumbers ≠ .cutBehindEqualDigits := .inl (isNumeric_of_collatorFor h)
+    simp only [signOf_eq_zero, signOf_lt, lt_signOf, signOf_le]
+    refine ⟨compareUnits_self plain x, ?_, compareUnits_trans plain⟩
+    rw [← compareUnits_swap plain y x]
+    cases compareUnits I.choices c y x <;> decide
 
 /-! ## The implementation -/
 
@@ -317,7 +353,7 @@ theorem Implementation.holds (I : Implementation) : I.behaviour.Holds where
     simp only [Implementation.behaviour, inCase, h', u, Bool.false_eq_true, ↓reduceIte]
 
 /-- spec 017 FR4: an implementation whose data pass keeps to the laws of `Lawful`. These are about its data and the answers that `behaviour` has, and not about the texts that a run writes for numbers and ranges, nor about
-the comparison of strings, whose laws are `LawfulCollator`. -/
+the comparison of strings, whose laws are `LawfulCollator`: of these, `Behaviour.collatorData_of_checks` and `Implementation.compares_consistently` have three. -/
 theorem Implementation.is_lawful (I : Implementation) (all : I.behaviour.wrongInAll = [])
     (each : ∀ s ∈ services, I.behaviour.wrongOfService s = [] ∧ ∀ t ∈ I.behaviour.available s, I.behaviour.wrongIn isDecimal s t = []) :
     Lawful I.behaviour isDecimal := Behaviour.lawful_of_checks I.holds all each

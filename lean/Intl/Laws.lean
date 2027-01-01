@@ -155,6 +155,13 @@ inductive Sensitivity where
   | base | accent | case | variant
 deriving Repr, DecidableEq
 
+/-- Its name for a program (§10.1.1). -/
+def Sensitivity.name : Sensitivity → String
+  | .base => "base"
+  | .accent => "accent"
+  | .case => "case"
+  | .variant => "variant"
+
 /-- What a comparison looks at in a string: its base letters, their accents and other marks, their case, and whatever else there is. -/
 structure Levels where
   base : List Nat
