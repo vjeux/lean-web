@@ -1,11 +1,13 @@
 //! Checks made of other checks: each step runs even when one before it failed, and the end says how
 //! long each took, how much memory its largest process had, and what failed.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result};
+use serde::{Deserialize, Serialize};
 
 use crate::cli::Verdict;
 use crate::processes::{self, Largest, Took};
@@ -21,10 +23,21 @@ struct Step {
     name: String,
     time: Duration,
     largest: Option<Largest>,
-    /// What all of its processes had together at the most, in MiB, and what it says that it takes.
+    /// What all of its processes had together at the most, in MiB, and what somebody has said that it takes, if that is all that was known of it.
     together: u64,
     says: Option<u64>,
+    /// How long processors worked for it, all of them together, and how many it had.
+    busy: Option<Duration>,
+    processors: Option<usize>,
     ended: Ended,
+}
+
+impl Step {
+    /// How many processors it kept busy, and of how many that it was told: `12.3 of 32`.
+    fn kept_busy(&self) -> String {
+        let (Some(busy), Some(had)) = (self.busy, self.processors) else { return String::new() };
+        format!("{:.1} of {had}", busy.as_secs_f64() / self.time.as_secs_f64().max(0.001))
+    }
 }
 
 /// How a step ended.
@@ -49,6 +62,12 @@ pub struct Job {
     pub beside: Option<&'static str>,
     /// How many processors it can keep busy: more of them do not make it quicker.
     pub processors: usize,
+    /// It does many things that need nothing of each other, as the cases of a suite, so that it is quicker with more processors as long as there is work for each.
+    has_many: bool,
+    /// How many seconds go by from its beginning to the end of what comes after it, as the last ones took; for ever when nobody knows.
+    way: f64,
+    /// Whether it has run here before, so that what it takes is known and not only said.
+    is_known: bool,
     pub memory: Memory,
 }
 
@@ -69,13 +88,48 @@ impl Job {
         processors: usize,
         memory: Memory,
     ) -> Job {
-        let name = name.to_string();
-        Job { name, command, after: after.to_vec(), behind: None, beside: None, processors, memory }
+        let (name, after) = (name.to_string(), after.to_vec());
+        let (behind, beside, has_many) = (None, None, false);
+        let (way, is_known) = (f64::INFINITY, false);
+        Job { name, command, after, behind, beside, processors, has_many, way, is_known, memory }
+    }
+
+    /// The same by how it went the last time. One that does many things does the same ones each time: it gets enough processors to be over after `SOON`, and no more than half of them, if what it takes of the memory with so many is no more than a quarter of all, and it takes of that what it had. What another one does depends on
+    /// what has changed, so it takes what somebody has said, or what it had when that was more.
+    fn by_the_last_time(mut self, went: &Went, all: Share) -> Job {
+        // What it has of memory for each processor, with some air.
+        let takes = |processors: usize| {
+            let had = went.megabytes * processors.max(went.processors) as u64 / went.processors.max(1) as u64;
+            had + had / 4
+        };
+        if let Some(busy) = went.busy.filter(|_| self.has_many) {
+            let mut enough = ((busy / SOON).ceil() as usize).min(all.processors / 2);
+            while enough > self.processors && takes(enough) > all.megabytes / 4 {
+                enough -= 1;
+            }
+            self.processors = self.processors.max(enough);
+        }
+        // One that had fewer the last time is over sooner now.
+        let quicker =
+            if self.has_many { went.processors as f64 / self.processors.max(1) as f64 } else { 1.0 };
+        self.way = went.seconds * quicker.min(1.0);
+        self.is_known = true;
+        if let Memory::Takes(said) = self.memory {
+            let had = takes(self.processors);
+            self.memory =
+                Memory::Takes(if self.has_many && went.megabytes > 0 { had } else { said.max(had) });
+        }
+        self
     }
 
     /// The same behind another step.
     pub fn behind(self, step: &'static str) -> Job {
         Job { behind: Some(step), ..self }
+    }
+
+    /// The same as one that does many things.
+    pub fn of_many(self) -> Job {
+        Job { has_many: true, ..self }
     }
 
     /// The same beside another step.
@@ -94,11 +148,40 @@ struct Running {
     together: u64,
 }
 
-/// How many processors a step has, and how much memory is kept free for it.
+/// How many processors a step is told that it may keep busy, and how much memory is kept free for it.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Share {
     pub processors: usize,
     pub megabytes: u64,
+}
+
+/// How many times the processors that there are the steps that run beside each other may be told together. Most keep what they are told busy for a part of their time only. While each had its processors for itself, 80 of 174 worked on average, and steps of two minutes waited as long for a place (Jan 1 2027). The system
+/// divides them better than any number that is said before, and gives less to who has less to go (`gives_way`). On a machine where the steps come one after the other it is 1.
+pub const CROWD: usize = 3;
+
+/// How much a step gives way to the others, as `nice` counts it, when the longest of those that run or wait has so many seconds to go: one with as many gives way to nobody, and one that is over long before gives way to all of them.
+fn gives_way(way: f64, longest: f64) -> u32 {
+    let part = if longest > 0.0 && way.is_finite() { (way / longest).clamp(0.0, 1.0) } else { 1.0 };
+    ((1.0 - part) * f64::from(LEAST_CLAIM)).round() as u32
+}
+
+/// What one with no time at all would give way by. By the system's weights a program with 10 has a tenth of what one with 0 has where both want a processor, and all of it where nobody else does.
+const LEAST_CLAIM: u32 = 10;
+
+/// The same command, as one that gives way.
+fn giving_way(command: &Command, by: u32) -> Command {
+    let mut nice = Command::new("nice");
+    nice.args(["-n", &by.to_string()]).arg(command.get_program()).args(command.get_args());
+    for (name, value) in command.get_envs() {
+        match value {
+            Some(value) => nice.env(name, value),
+            None => nice.env_remove(name),
+        };
+    }
+    if let Some(directory) = command.get_current_dir() {
+        nice.current_dir(directory);
+    }
+    nice
 }
 
 impl Share {
@@ -120,13 +203,11 @@ impl Share {
         })
     }
 
-    /// What a step has that starts beside another one: no more than that one, whose place it takes later.
-    fn beside(job: &Job, other: Share) -> Share {
+    /// What a step has that starts beside another one: no more of the memory than that one, whose place it takes later.
+    fn beside(job: &Job, all: Share, other: Share) -> Share {
         let (Memory::Takes(megabytes) | Memory::Fills(megabytes)) = job.memory;
-        Share {
-            processors: job.processors.clamp(1, other.processors.max(1)),
-            megabytes: megabytes.min(other.megabytes),
-        }
+        let processors = job.processors.clamp(1, all.processors.max(1));
+        Share { processors, megabytes: megabytes.min(other.megabytes) }
     }
 }
 
@@ -160,19 +241,36 @@ impl Steps {
             }
         };
         let time = started.elapsed();
-        self.done.push(Step { name: name.to_string(), time, largest, together: 0, says: None, ended });
+        let name = name.to_string();
+        let (together, says, busy, processors) = (0, None, None, None);
+        self.done.push(Step { name, time, largest, together, says, busy, processors, ended });
         ended
     }
 
+    /// What somebody does between two steps, as one of them: what has no name in the end takes time that nobody looks for. Of a landing of 370 s, 61 were over before the first of its jobs, and its steps said 17 of them (Jan 1 2027).
+    pub fn between<T>(&mut self, name: &str, work: impl FnOnce() -> Result<T>) -> Result<T> {
+        let mut made = None;
+        let ended = self.step(name, || {
+            made = Some(work()?);
+            Ok(Verdict::Pass)
+        });
+        made.with_context(|| format!("{name}: {ended:?}"))
+    }
+
     /// Run jobs side by side on so many processors and in so much memory: each as soon as what it comes after has passed, and as there are both for it. It is told how
-    /// many processors it has, and together they never have more than there are, so that each is about as quick as alone, and a limit on its time means what
-    /// it says. One that fills its memory is told how much that is. What one writes is shown when it is over, in one piece, so that nobody has to take lines apart; while
+    /// many processors it may keep busy, and all of them together no more than `crowd` times what there is; those with the longest way to go have the first claim to a processor. Together they never have more memory than there is. One that fills its memory is told how much that is. What one writes is shown when it is over, in one piece, so that nobody has to take lines apart; while
     /// it runs, that is in a file of `logs`. One that cannot run, for whatever reason, is a step that could not, and the others go on.
-    pub fn at_once(&mut self, jobs: Vec<Job>, all: Share, logs: &Path) -> Result<()> {
+    pub fn at_once(&mut self, jobs: Vec<Job>, all: Share, crowd: usize, logs: &Path) -> Result<()> {
         std::fs::create_dir_all(logs).with_context(|| format!("creating {}", logs.display()))?;
         let names: Vec<String> = jobs.iter().map(|job| job.name.clone()).collect();
         let before = self.done.len();
-        let mut waiting = jobs;
+        let times = logs.join(TIMES);
+        let mut known = read_times(&times);
+        let by_the_last_time = |job: Job| match known.get(&job.name) {
+            Some(went) => job.by_the_last_time(went, all),
+            None => job,
+        };
+        let mut waiting = longest_first(jobs.into_iter().map(by_the_last_time).collect());
         for name in &names {
             // One that is left from before would say of this step what is so of another one.
             let word = word(logs, name);
@@ -197,14 +295,17 @@ impl Steps {
             let is_running = |name: &str| running.iter().any(|one| one.job.name == name);
             let has = |one: &&Running| !one.job.beside.is_some_and(is_running);
             let mut free = Share {
-                processors: all
-                    .processors
-                    .max(1)
+                processors: (all.processors.max(1) * crowd)
                     .saturating_sub(running.iter().filter(has).map(|one| one.has.processors).sum()),
                 megabytes: all
                     .megabytes
                     .saturating_sub(running.iter().filter(has).map(|one| one.has.megabytes).sum()),
             };
+            let to_go = running.iter().map(|one| one.job.way - one.started.elapsed().as_secs_f64());
+            let longest = to_go
+                .chain(waiting.iter().map(|job| job.way))
+                .filter(|way| way.is_finite())
+                .fold(0.0, f64::max);
             for job in std::mem::take(&mut waiting) {
                 let ended = |name: &&str| {
                     self.done[before..].iter().find(|step| step.name == *name).map(|step| step.ended)
@@ -222,14 +323,14 @@ impl Steps {
                     left.push(job);
                     continue;
                 }
-                let own = other.map(|other| Share::beside(&job, other));
+                let own = other.map(|other| Share::beside(&job, all, other));
                 let Some(has) = own.or_else(|| Share::of(&job, all, free)) else {
                     free = Share::default();
                     left.push(job);
                     continue;
                 };
                 let name = job.name.clone();
-                match started(job, has, logs) {
+                match started(job, has, longest, logs) {
                     Ok(one) => running.push(one),
                     Err(why) => self.could_not_run(name, &format!("{why:#}"), logs)?,
                 }
@@ -257,9 +358,14 @@ impl Steps {
                 looked_at = Instant::now();
             }
             for mut one in std::mem::take(&mut running) {
+                // What the system has counted for those that are over is more by this one afterwards, and by nobody else: only here is anybody waited for.
+                let before = processes::time_of_ended();
                 match one.child.try_wait() {
                     Ok(None) => running.push(one),
-                    Ok(Some(status)) => self.is_over(one, status, logs)?,
+                    Ok(Some(status)) => {
+                        let busy = processes::time_of_ended().zip(before).map(|(now, before)| now - before);
+                        self.is_over(one, status, busy, logs)?;
+                    }
                     Err(why) => {
                         let why = format!("nobody knows how it ended: {why}");
                         self.could_not_run(one.job.name, &why, logs)?;
@@ -269,6 +375,11 @@ impl Steps {
         }
         // As they were asked for, so that two runs can be compared line by line.
         self.done[before..].sort_by_key(|step| names.iter().position(|name| *name == step.name));
+        // One that could not run or found something wrong may have stopped early.
+        let passed = self.done[before..].iter().filter(|step| step.ended == Ended::Passed);
+        known.extend(passed.map(|step| (step.name.clone(), Went::of(step))));
+        // It is only for the order of the next ones.
+        let _ = serde_json::to_string(&known).map(|text| std::fs::write(&times, text));
         Ok(())
     }
 
@@ -276,12 +387,19 @@ impl Steps {
         println!("== {name}\n{name}: could not run: {why}");
         let ended = Ended::CouldNotRun;
         say(logs, &name, ended)?;
-        self.done.push(Step { name, time: Duration::ZERO, largest: None, together: 0, says: None, ended });
+        let (time, largest, together, says) = (Duration::ZERO, None, 0, None);
+        self.done.push(Step { name, time, largest, together, says, busy: None, processors: None, ended });
         Ok(())
     }
 
     /// Show what a job wrote, and how it ended: 0 for all is well, 1 for something wrong, and anything else for one that could not run.
-    fn is_over(&mut self, one: Running, status: ExitStatus, logs: &Path) -> Result<()> {
+    fn is_over(
+        &mut self,
+        one: Running,
+        status: ExitStatus,
+        busy: Option<Duration>,
+        logs: &Path,
+    ) -> Result<()> {
         let Running { job, has, started, largest, together, .. } = one;
         println!("== {}", job.name);
         let said = std::fs::read(log(logs, &job.name)).unwrap_or_default();
@@ -297,9 +415,12 @@ impl Steps {
         };
         let is_said_again = |line: &&str| SAID_AGAIN.iter().any(|start| line.starts_with(start));
         self.left_out.extend(said.lines().filter(is_said_again).map(str::to_string));
-        let says = Some(has.megabytes);
-        say(logs, &job.name, ended)?;
-        self.done.push(Step { name: job.name, time: started.elapsed(), largest, together, says, ended });
+        let (name, time) = (job.name, started.elapsed());
+        // What the last run had is kept free the next time, and nobody has to say another number for it.
+        let says = (!job.is_known).then_some(has.megabytes);
+        let processors = Some(has.processors);
+        say(logs, &name, ended)?;
+        self.done.push(Step { name, time, largest, together, says, busy, processors, ended });
         Ok(())
     }
 
@@ -319,9 +440,10 @@ impl Steps {
             let verdict = if step.ended == Ended::Passed { "ok    " } else { "FAILED" };
             let together = if step.together == 0 { String::new() } else { format!("{} MB", step.together) };
             println!(
-                "{verdict} {:>6.1} s  {:<32} {together:>10}  {largest}",
+                "{verdict} {:>6.1} s  {:<32} {:>13} {together:>10}  {largest}",
                 step.time.as_secs_f64(),
-                step.name
+                step.name,
+                step.kept_busy()
             );
         }
         for step in self.done.iter().filter(|step| step.says.is_some_and(|says| step.together > says)) {
@@ -351,6 +473,57 @@ impl Steps {
         Verdict::pass_if(good)
     }
 }
+
+/// How each step went the last time that it passed, beside what they wrote.
+const TIMES: &str = "times.json";
+
+/// How long a step took, how long processors worked for it, all of them together, how many it was told that it may keep busy, and the memory that it had with all that it started, in MiB.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+struct Went {
+    seconds: f64,
+    busy: Option<f64>,
+    processors: usize,
+    megabytes: u64,
+}
+
+/// After how many seconds a step that does many things is to be over, if it had its processors for itself.
+const SOON: f64 = 40.0;
+
+impl Went {
+    fn of(step: &Step) -> Went {
+        Went {
+            seconds: step.time.as_secs_f64(),
+            busy: step.busy.map(|busy| busy.as_secs_f64()),
+            processors: step.processors.unwrap_or(1),
+            megabytes: step.together,
+        }
+    }
+}
+
+fn read_times(path: &Path) -> BTreeMap<String, Went> {
+    std::fs::read_to_string(path).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default()
+}
+
+/// The jobs in the order in which they are done soonest: first the one with which, and with what comes after it, most time goes by, as the last ones took. In the order in which somebody wrote them down a step of two minutes waited for a
+/// minute and a half behind some of a second, for whoever waits for processors or memory keeps what is free from those behind it. One that nobody knows comes before the others, and of two alike the one that was asked for first.
+fn longest_first(jobs: Vec<Job>) -> Vec<Job> {
+    fn with_what_follows(job: &Job, jobs: &[Job], depth: usize) -> f64 {
+        let follows = |other: &&Job| {
+            let of = other.after.iter().chain(&other.behind).chain(&other.beside);
+            depth > 0 && of.into_iter().any(|name| *name == job.name)
+        };
+        let after = jobs.iter().filter(follows).map(|other| with_what_follows(other, jobs, depth - 1));
+        job.way + after.fold(0.0, f64::max)
+    }
+    let all: Vec<f64> =
+        jobs.iter().map(|job| with_what_follows(job, &jobs, jobs.len().min(DEEPEST))).collect();
+    let mut jobs: Vec<Job> = all.into_iter().zip(jobs).map(|(way, job)| Job { way, ..job }).collect();
+    jobs.sort_by(|one, other| other.way.total_cmp(&one.way));
+    jobs
+}
+
+/// How many steps can come one after the other, for the sum of their times: two that wait for each other have no end.
+const DEEPEST: usize = 8;
 
 fn names_of(jobs: &[Job]) -> String {
     jobs.iter().map(|job| job.name.as_str()).collect::<Vec<_>>().join(", ")
@@ -383,9 +556,13 @@ fn say(logs: &Path, name: &str, ended: Ended) -> Result<()> {
         .with_context(|| format!("writing {}", word.display()))
 }
 
-fn started(mut job: Job, has: Share, logs: &Path) -> Result<Running> {
+fn started(mut job: Job, has: Share, longest: f64, logs: &Path) -> Result<Running> {
     let output = std::fs::File::create(log(logs, &job.name))
         .with_context(|| format!("writing in {}", logs.display()))?;
+    let by = gives_way(job.way, longest);
+    if by > 0 {
+        job.command = giving_way(&job.command, by);
+    }
     job.command.stdin(Stdio::null()).stdout(output.try_clone()?).stderr(output);
     // Whoever starts threads or programs goes by one of these: our own tools and what they start, cargo with its compilers, and Lean.
     for name in [processors::SHARE, "CARGO_BUILD_JOBS", "RUST_TEST_THREADS", lake::THREADS] {
@@ -448,7 +625,7 @@ mod tests {
         let run = |jobs: Vec<Job>, processors: usize| {
             let _ = std::fs::remove_file(place.join("order"));
             let mut steps = Steps::start();
-            let done = steps.at_once(jobs, Share { processors, megabytes: 1000 }, &place.join("logs"));
+            let done = steps.at_once(jobs, Share { processors, megabytes: 1000 }, 1, &place.join("logs"));
             let ended: Vec<(String, Ended)> =
                 steps.done.iter().map(|step| (step.name.clone(), step.ended)).collect();
             let order = std::fs::read_to_string(place.join("order")).unwrap_or_default();
@@ -514,6 +691,124 @@ mod tests {
         std::fs::remove_dir_all(&place).unwrap();
     }
 
+    /// spec 004 FR10: the step with which, and with what comes after it, most time goes by starts first, as the last ones took; where nobody knows, the one that was asked for first. What passed says how long it took for the next time, and what
+    /// failed doesn't.
+    #[test]
+    fn what_takes_longest_starts_first() {
+        let job = |name: &str, after: &[&'static str]| {
+            Job::new(name, Command::new("true"), after, 1, Memory::Takes(1))
+        };
+        let all = Share { processors: 9, megabytes: 9 };
+        let names = |known: &[(&str, f64)], jobs: Vec<Job>| -> Vec<String> {
+            let went = |seconds: f64| Went { seconds, busy: None, processors: 1, megabytes: 0 };
+            let of = |job: Job| match known.iter().find(|(name, _)| *name == job.name) {
+                Some((_, time)) => job.by_the_last_time(&went(*time), all),
+                None => job,
+            };
+            longest_first(jobs.into_iter().map(of).collect()).into_iter().map(|job| job.name).collect()
+        };
+        let all =
+            || vec![job("a", &[]), job("b", &[]), job("c", &["a"]), job("d", &[]).behind("c"), job("e", &[])];
+        assert_eq!(names(&[], all()), ["a", "b", "c", "d", "e"]);
+        // One after the other, `a`, `c` and `d` take 9 s, and nobody knows `e`.
+        let known = [("a", 1.0), ("b", 8.0), ("c", 3.0), ("d", 5.0)];
+        assert_eq!(names(&known, all()), ["e", "a", "b", "c", "d"]);
+        assert_eq!(
+            names(&[("a", 1.0), ("b", 10.0), ("c", 3.0), ("d", 5.0), ("e", 6.0)], all()),
+            ["b", "a", "c", "e", "d"]
+        );
+        // One that runs beside another has to be there when that one starts.
+        assert_eq!(
+            names(
+                &[("guest", 9.0), ("host", 2.0), ("x", 5.0)],
+                vec![job("x", &[]), job("guest", &[]).beside("host"), job("host", &[])]
+            ),
+            ["host", "guest", "x"]
+        );
+        // Two that wait for each other are in some order.
+        assert_eq!(names(&[("a", 1.0), ("b", 2.0)], vec![job("a", &["b"]), job("b", &["a"])]).len(), 2);
+
+        let place = std::env::temp_dir().join(format!("lean-web-longest-{}", std::process::id()));
+        let run = |name: &str, script: &str| {
+            let mut command = Command::new("sh");
+            command.args(["-c", script]);
+            let jobs = vec![Job::new(name, command, &[], 1, Memory::Takes(1))];
+            Steps::start().at_once(jobs, Share { processors: 1, megabytes: 9 }, 1, &place).unwrap();
+            let times = read_times(&place.join(TIMES)).into_iter();
+            times.map(|(name, went)| (name, went.seconds)).collect::<BTreeMap<String, f64>>()
+        };
+        assert!(run("a", "sleep 0.1")["a"] >= 0.1);
+        assert!(run("a", "exit 1")["a"] >= 0.1);
+        let both = run("b", "true");
+        assert!(both["a"] >= 0.1 && both["b"] < both["a"]);
+        std::fs::remove_dir_all(&place).unwrap();
+    }
+
+    /// spec 004 FR10: a step that does many things, each by itself, gets more processors when it had work for them the last time, as long as there is memory for what it starts on them. What one takes of the memory is never less than what somebody has said, nor than what it had.
+    #[test]
+    fn a_step_gets_processors_for_its_work() {
+        let all = Share { processors: 174, megabytes: 100_000 };
+        let job = |memory| Job::new("a", Command::new("true"), &[], 32, memory);
+        let went = |busy| Went { seconds: 100.0, busy, processors: 32, megabytes: 1_000 };
+        let next = |job: Job, went: Went| {
+            let job = job.by_the_last_time(&went, all);
+            (job.processors, job.memory)
+        };
+        let one = || job(Memory::Takes(1));
+        assert_eq!(next(one(), went(Some(3_000.0))), (32, Memory::Takes(1_250)));
+        assert_eq!(next(one().of_many(), went(Some(2_560.0))), (64, Memory::Takes(2_500)));
+        assert_eq!(next(one().of_many(), went(Some(90_000.0))), (87, Memory::Takes(3_397)));
+        assert_eq!(next(one().of_many(), went(Some(50.0))), (32, Memory::Takes(1_250)));
+        assert_eq!(next(one().of_many(), went(None)), (32, Memory::Takes(1_250)));
+        // What somebody has said stands for one that does something else each time.
+        assert_eq!(next(job(Memory::Takes(4_000)), went(Some(50.0))), (32, Memory::Takes(4_000)));
+        assert_eq!(next(job(Memory::Takes(4_000)).of_many(), went(Some(50.0))), (32, Memory::Takes(1_250)));
+        assert_eq!(next(job(Memory::Fills(500)).of_many(), went(Some(50.0))), (32, Memory::Fills(500)));
+        // With twice as many it is over in half of the time; and one that does a single thing is as quick as it was.
+        assert_eq!(one().of_many().by_the_last_time(&went(Some(2_560.0)), all).way, 50.0);
+        assert_eq!(one().by_the_last_time(&went(Some(2_560.0)), all).way, 100.0);
+        // With a quarter of all of the memory it has as many as fit in that, and never fewer than somebody has said.
+        let heavy = |megabytes| Went { megabytes, ..went(Some(90_000.0)) };
+        assert_eq!(next(one().of_many(), heavy(16_000)), (40, Memory::Takes(25_000)));
+        assert_eq!(next(one().of_many(), heavy(40_000)), (32, Memory::Takes(50_000)));
+    }
+
+    /// spec 004 FR10: together the steps that run are told of more processors than there are, for most keep theirs busy for a part of their time only; and who has less to go than the longest gives way to others where they want the same processor.
+    #[test]
+    fn a_crowd_of_steps_has_the_longest_first() {
+        assert_eq!([gives_way(100.0, 100.0), gives_way(50.0, 100.0), gives_way(1.0, 100.0)], [0, 5, 10]);
+        // One that nobody knows, and all of them when nobody knows any.
+        assert_eq!(
+            [gives_way(f64::INFINITY, 100.0), gives_way(f64::INFINITY, 0.0), gives_way(0.0, 0.0)],
+            [0; 3]
+        );
+        let place = std::env::temp_dir().join(format!("lean-web-crowd-{}", std::process::id()));
+        std::fs::create_dir_all(&place).unwrap();
+        let went = |seconds| Went { seconds, busy: None, processors: 4, megabytes: 1 };
+        let known: BTreeMap<String, Went> =
+            [("long", 9.0), ("short", 0.9)].map(|(name, time)| (name.to_string(), went(time))).into();
+        std::fs::write(place.join(TIMES), serde_json::to_string(&known).unwrap()).unwrap();
+        // Each says what it is told, by how much it gives way, and something that only its own command was told; and both wait until the other one is there.
+        let job = |name: &str, other: &str| {
+            let mut command = Command::new("sh");
+            let script = format!(
+                "touch {name}.is; n=0; until [ -e {other}.is ]; do sleep 0.01; n=$((n+1)); [ $n -lt 9000 ] || exit 7; done; echo $LEAN_WEB_PROCESSORS $(nice) $OWN"
+            );
+            command.args(["-c", &script]).current_dir(&place).env("OWN", name);
+            Job::new(name, command, &[], 4, Memory::Takes(1))
+        };
+        let mut steps = Steps::start();
+        let all = Share { processors: 4, megabytes: 9 };
+        steps.at_once(vec![job("short", "long"), job("long", "short")], all, 2, &place).unwrap();
+        assert!(steps.done.iter().all(|step| step.ended == Ended::Passed));
+        let said = |name: &str| std::fs::read_to_string(place.join(format!("{name}.txt"))).unwrap();
+        let own: u32 =
+            String::from_utf8_lossy(&Command::new("nice").output().unwrap().stdout).trim().parse().unwrap();
+        assert_eq!(said("long"), format!("4 {own} long\n"));
+        assert_eq!(said("short"), format!("4 {} short\n", (own + 9).min(19)));
+        std::fs::remove_dir_all(&place).unwrap();
+    }
+
     /// spec 004 FR10: a step can run beside another one that it looks at, also when that one has all processors, and is told when that one is over. Then it has the place of that one, and nobody else gets it. When
     /// that one fails, it is told as well, and one that has not started yet cannot run.
     #[test]
@@ -545,7 +840,7 @@ mod tests {
         let run = |jobs: Vec<Job>| {
             let _ = std::fs::remove_file(place.join("order"));
             let mut steps = Steps::start();
-            steps.at_once(jobs, Share { processors: 2, megabytes: 1000 }, &logs).unwrap();
+            steps.at_once(jobs, Share { processors: 2, megabytes: 1000 }, 1, &logs).unwrap();
             let ended: Vec<Ended> = steps.done.iter().map(|step| step.ended).collect();
             let order = std::fs::read_to_string(place.join("order")).unwrap_or_default();
             (ended, order.lines().map(str::to_string).collect::<Vec<_>>())
@@ -587,7 +882,7 @@ mod tests {
         let wants: Vec<(String, usize)> =
             jobs.iter().map(|job| (job.name.clone(), job.processors.min(10))).collect();
         let mut steps = Steps::start();
-        steps.at_once(jobs, Share { processors: 10, megabytes: 1000 }, &place.join("logs")).unwrap();
+        steps.at_once(jobs, Share { processors: 10, megabytes: 1000 }, 1, &place.join("logs")).unwrap();
         assert!(steps.done.iter().all(|step| step.ended == Ended::Passed) && steps.done.len() == 12);
         let order = std::fs::read_to_string(place.join("order")).unwrap();
         std::fs::remove_dir_all(&place).unwrap();
@@ -634,7 +929,7 @@ mod tests {
             job("c", Memory::Takes(600)),
         ];
         let mut steps = Steps::start();
-        steps.at_once(jobs, Share { processors: 9, megabytes: 1000 }, &place.join("logs")).unwrap();
+        steps.at_once(jobs, Share { processors: 9, megabytes: 1000 }, 1, &place.join("logs")).unwrap();
         assert!(steps.done.iter().all(|step| step.ended == Ended::Passed) && steps.done.len() == 5);
         let order = std::fs::read_to_string(place.join("order")).unwrap();
         std::fs::remove_dir_all(&place).unwrap();

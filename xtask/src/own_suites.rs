@@ -25,6 +25,9 @@ use crate::{answers, counts, fetch, lake, layout, mutate, processes, programs, s
 /// What the name of the suite ends with that runs the examples of a part's texts (`crypto/examples`, spec 006 FR17). They are in its `spec-data/`.
 const OF_EXAMPLES: &str = "/examples";
 
+/// How much more time a case has in a landing than its crate says: there every processor is busy, and its two threads do less than two processors would. A case that took 28 s by itself took 50 of its 60 then (Jan 1 2027). The limit is for a runner that hangs, and one that got slower is found by the cycle.
+const IN_A_CROWD: u64 = 2;
+
 /// Where the answers of suites are kept that were run for none of their cases.
 const KEPT: &str = "target/coverage/suites";
 
@@ -277,7 +280,8 @@ impl OwnSuite {
         command.args(["--origin", &suites::origin(repo)]);
         command.arg("--runner").arg(repo.path(".lake/build/bin").join(runner));
         command.arg("--log").arg(&settings.log);
-        let seconds = settings.seconds.unwrap_or(*seconds).to_string();
+        let crowd = if settings.occasion == Occasion::Landing { IN_A_CROWD } else { 1 };
+        let seconds = settings.seconds.unwrap_or(*seconds * crowd).to_string();
         let jobs = settings.jobs.min(processes::jobs(*megabytes)).to_string();
         command.args(["--seconds", &seconds, "--megabytes", &megabytes.to_string(), "--jobs", &jobs]);
         let flags = [

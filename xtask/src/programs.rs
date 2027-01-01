@@ -14,6 +14,7 @@ use std::sync::{Condvar, Mutex};
 
 use anyhow::{Context as _, Result, ensure};
 
+use crate::cli::Verdict;
 use crate::reach::{self, TOOLS};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
@@ -34,7 +35,7 @@ const BUILT: &str = "target/debug";
 const KEEPER: &str = "LEAN_WEB_KEEPER";
 
 /// Says to a step of a landing that the programs of the crates of this checkout are built, and that nothing changes them while it runs.
-const THERE: &str = "LEAN_WEB_BUILT_IN";
+pub const THERE: &str = "LEAN_WEB_BUILT_IN";
 
 /// The checkout that has started this program in another tree with the programs that it keeps; none for a program that somebody has started by cargo.
 fn keeper() -> Option<Repo> {
@@ -87,6 +88,18 @@ pub fn build_for(repo: &Repo, packages: &BTreeSet<String>) -> Result<bool> {
     let mut build = repo::cargo(repo);
     build.args(["build", "--quiet"]).args(packages.iter().flat_map(|package| ["--package", package]));
     repo::run(&mut build)
+}
+
+/// `cargo xtask build --programs [<crate>…]`: the generators, the readers of the texts and what finds words, which are kept for the commit that starts from this one, and the programs of these crates, which a suite or a comparison starts. Whoever starts several
+/// commands beside each other has this built first, and says so to them (`are_there`): cargo lets one process at a time build.
+pub fn build(repo: &Repo, packages: &[String]) -> Result<Verdict> {
+    Programs::build(repo)?.keep(repo)?;
+    Ok(Verdict::pass_if(build_for(repo, &packages.iter().cloned().collect())?))
+}
+
+/// Say to a command of this program that it is the one that builds them.
+pub fn are_to_be_built(command: &mut Command) -> &mut Command {
+    command.env_remove(THERE)
 }
 
 /// Say to a command of this program that those are built.
@@ -219,8 +232,7 @@ impl Programs {
         Ok(Programs { root: other.root.clone(), kept: kept.collect() })
     }
 
-    /// Nothing is built: for a test that starts none, or that puts its own there.
-    #[cfg(test)]
+    /// Where they are in this checkout, and nothing is built: for whoever says what is started when they are, and for a test that starts none or puts its own there.
     pub fn as_they_are(repo: &Repo) -> Programs {
         Programs { root: repo.root.clone(), kept: BTreeMap::new() }
     }

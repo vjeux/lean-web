@@ -117,7 +117,7 @@ fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
 /// The steps for what a change since this commit can affect.
 fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Result<Verdict> {
     let map = Map::load(repo)?;
-    let changed = reach::since(repo, base, changed(repo, base)?)?;
+    let changed = steps.between("what is another one", || reach::since(repo, base, changed(repo, base)?))?;
     let finish = |steps: Steps| match what {
         For::Landing => steps.finish("full-check --landing", Some(LANDING_LIMIT)),
         For::HandOff => steps.finish("pre-push", None),
@@ -127,15 +127,16 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
     if steps.step("gen", || written(repo)) != Ended::Passed {
         return Ok(finish(steps));
     }
-    let plan = if changed.files.is_empty() {
-        println!("nothing changed since {base}: every check of {MAP} runs");
-        map.everything()
-    } else {
+    let plan = steps.between("the plan", || {
+        if changed.files.is_empty() {
+            println!("nothing changed since {base}: every check of {MAP} runs");
+            return Ok(map.everything());
+        }
         // Of what is not committed nobody knows whether it was the same before.
         let modules = modules::present(repo)?;
         let generated = generate::not_committed(&Tree::load(repo)?, &changed.generators, &modules)?;
-        map.plan(&changed, &generated, &modules)?
-    };
+        map.plan(&changed, &generated, &modules)
+    })?;
     let lacking = generate::lacking(repo)?;
     let plan = plan.without(&lacking.libraries);
     if let Some(without) = lacking.says() {
@@ -168,18 +169,6 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
     if let Some(others) = changed.show() {
         println!("what else is another one: {others}");
     }
-    let programs = &Programs::build(repo)?;
-    // The next landing starts from this commit, and counts it by them.
-    programs.keep(repo)?;
-    // What the suites and the profiles run, too, in one call: beside clippy and the tests each of them would wait for cargo.
-    let of_steps = plan.crates(&own);
-    if !of_steps.is_empty()
-        && steps
-            .step("programs of the suites", || Ok(Verdict::pass_if(programs::build_for(repo, &of_steps)?)))
-            != Ended::Passed
-    {
-        return Ok(finish(steps));
-    }
     let all = Share { processors: processors::all(), megabytes: processes::free_memory() };
     let has_room = has_room(all);
     let mut plan = plan;
@@ -199,9 +188,11 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
             plan.test262.clear();
         }
     }
-    let jobs = Jobs { repo, programs, plan: &plan, tree: &tree, own: &own, base, set, has_room, what };
-    let jobs = jobs.all(&changed)?;
-    steps.at_once(jobs, all, &repo.path(LOGS))?;
+    let jobs = Jobs { repo, plan: &plan, tree: &tree, own: &own, base, set, has_room, what };
+    let jobs = steps.between("the steps of the plan", || jobs.all(&changed))?;
+    // Where each of them has the whole machine, one comes after the other.
+    let crowd = if has_room { steps::CROWD } else { 1 };
+    steps.at_once(jobs, all, crowd, &repo.path(LOGS))?;
     if !left.is_empty() {
         let left: Vec<&str> = left.iter().map(|suite| suite.name.as_str()).collect();
         println!("left to the cycle, which the change reaches too: {}", left.join(", "));
@@ -281,7 +272,7 @@ fn ready(repo: &Repo) -> Result<Verdict> {
                 Memory::Takes(takes::COUNTS),
             ),
         ];
-        steps.at_once(jobs, all, &repo.path(LOGS))?;
+        steps.at_once(jobs, all, 1, &repo.path(LOGS))?;
     }
     Ok(steps.finish("full-check --ready", None))
 }
@@ -300,6 +291,9 @@ const BY_STOCK: &str = "lean: stock Lean builds";
 
 /// The step in which stock Lean's kernel looks at that once more.
 const REPLAY: &str = "lean: replay";
+
+/// The step in which cargo builds what others start.
+const PROGRAMS: &str = "programs";
 
 /// The step that counts the units of the texts, here and at the base.
 const COUNTS: &str = "coverage --check";
@@ -322,13 +316,15 @@ mod takes {
     /// when that has other ones: 30 GB for everything anew, measured on Dec 31 2026.
     pub const COUNTS: u64 = 31_000;
     /// The check of ECMA-262 and the web, which holds both to their texts at the same time. Those of other generators take what their manifests say (`takes`).
-    pub const NOTATION: u64 = 7_000;
+    pub const NOTATION: u64 = 7_400;
+    /// Compilers.
+    pub const PROGRAMS: u64 = 8_000;
     /// Compilers, and then the programs of the tests.
     pub const TESTS: u64 = 10_000;
     pub const CLIPPY: u64 = 6_000;
     pub const PROFILES: u64 = 9_000;
     /// Each example is a program of its own, with all of its system.
-    pub const EXAMPLES: u64 = 8_000;
+    pub const EXAMPLES: u64 = 9_500;
     /// All that is built here in one process, and a process for each program.
     pub const CALLERS: u64 = 18_000;
     /// The runner of test262 for each of many processors, and what looks at all that is built.
@@ -337,8 +333,8 @@ mod takes {
     pub const SUITE: u64 = 3_000;
     /// The texts of all tests, and what all modules say.
     pub const KNOWLEDGE: u64 = 4_000;
-    /// slean's build of everything with a third of 174 processors, some more than was measured with 80 threads (Dec 30 2026).
-    pub const BUILD: u64 = 27_000;
+    /// slean's build of everything with a third of 160 processors, but for the libraries that are built by their name (Jan 1 2027: 31,175 and 32,243).
+    pub const BUILD: u64 = 34_000;
     /// Stock Lean's: with more than this it is not quicker.
     pub const MOST_OF_STOCK: u64 = 100_000;
     /// `replay` of everything, all modules of which take 405 GB one after the other (Jan 1 2027): with 140 GB in all it takes 107 s and with 70 it takes 116, and everything else waits for what it keeps.
@@ -349,7 +345,6 @@ mod takes {
 /// was written before they start.
 struct Jobs<'a> {
     repo: &'a Repo,
-    programs: &'a Programs,
     plan: &'a Plan,
     tree: &'a Tree,
     own: &'a [OwnSuite],
@@ -363,7 +358,7 @@ impl Jobs<'_> {
     /// What others wait for comes first, and then what takes longest. The number of each says how many processors it can keep busy: with the double of
     /// them it is hardly quicker (measured on Dec 30 2026, with everything built).
     fn all(&self, changed: &Differences) -> Result<Vec<Job>> {
-        let Jobs { repo, programs, plan, tree, own, base, set, has_room, what } = *self;
+        let Jobs { repo, plan, tree, own, base, set, has_room, what } = *self;
         let is_landing = what == For::Landing;
         let has = |check: Check| plan.checks.contains(&check);
         let of_memory =
@@ -374,7 +369,13 @@ impl Jobs<'_> {
             |name: &str, command: Command, after: &[&'static str], processors: usize, megabytes: u64| {
                 of_memory(name, command, after, processors, Memory::Takes(megabytes))
             };
-        let mut jobs = Vec::new();
+        // What the others start and is built by cargo: the generators, the readers of the texts, and the programs of the suites and the profiles. Lean's builds need none of it, and begin beside it.
+        let of_suites = plan.crates(own);
+        let words: Vec<&str> =
+            ["build", "--programs"].into_iter().chain(of_suites.iter().map(String::as_str)).collect();
+        let mut programs = self.xtask(&words)?;
+        programs::are_to_be_built(&mut programs);
+        let mut jobs = vec![job(PROGRAMS, programs, &[], 48, takes::PROGRAMS)];
         let libraries = plan.libraries();
         let examples = readmes::of_plan(tree, changed, &|module| plan.reaches(module));
         // What slean builds besides: whatever a later step runs or imports, so that none of them builds while others read what is built.
@@ -399,7 +400,7 @@ impl Jobs<'_> {
         let is_counted = has(Check::Coverage);
         if is_counted {
             let counts = self.xtask(&["coverage", "--check", "--base", base])?;
-            jobs.push(job(COUNTS, counts, &[], 12, takes::COUNTS));
+            jobs.push(job(COUNTS, counts, &[PROGRAMS], 12, takes::COUNTS));
         }
         // Of the same counts, which `coverage --check` keeps; but a text with its first marks is counted again at the base.
         let is_counting = units_first::needs_counts(repo, base, is_counted)?;
@@ -407,25 +408,26 @@ impl Jobs<'_> {
         let units_first = self.xtask(&["units-first", "--base", base])?;
         // What nothing uses is not written, and `callers` finds that.
         let first = if is_counted { CALLERS } else { COUNTS };
-        jobs.push(job("units first", units_first, &[], processors, memory).behind(first));
+        jobs.push(job("units first", units_first, &[PROGRAMS], processors, memory).behind(first));
         if is_counted {
             // Of all libraries, whichever are built anew, also when no module is another one: a program that is another one can ask for less of any of them, and a mark can name Lean that was
             // there before.
             let callers = self.xtask(&["callers", "--base", base])?;
-            jobs.push(job(CALLERS, callers, &[BUILDS], 16, takes::CALLERS).behind(COUNTS));
+            jobs.push(job(CALLERS, callers, &[PROGRAMS, BUILDS], 16, takes::CALLERS).behind(COUNTS));
         }
         for (package, needs, command) in plan
             .generators()
-            .map(|these| generate::checks(repo, programs, these))
+            .map(|these| generate::checks(repo, &Programs::as_they_are(repo), these))
             .transpose()?
             .into_iter()
             .flatten()
         {
             let memory = if package == "notation" { takes::NOTATION } else { needs };
-            jobs.push(job(&format!("gen --check: {package}"), command, &[], 16, memory));
+            jobs.push(job(&format!("gen --check: {package}"), command, &[PROGRAMS], 16, memory));
         }
+        // Two calls of cargo that build in one directory wait for each other.
         if has(Check::Rust) {
-            jobs.push(job("rust: tests", self.xtask(TESTS)?, &[], 24, takes::TESTS));
+            jobs.push(job("rust: tests", self.xtask(TESTS)?, &[PROGRAMS], 24, takes::TESTS));
             // In a directory of its own: cargo lets one process at a time use one, and clippy has nothing of what the others build.
             let mut clippy = self.cargo(CLIPPY);
             clippy.env("CARGO_TARGET_DIR", self.repo.path(OF_CLIPPY));
@@ -433,17 +435,18 @@ impl Jobs<'_> {
             jobs.push(job("rust: format", self.cargo(FORMAT), &[], 1, takes::LITTLE));
         } else {
             // They look at files of every kind.
-            jobs.push(job("rust: tests of the tools", self.xtask(TESTS_OF_TOOLS)?, &[], 24, takes::TESTS));
+            let tests = self.xtask(TESTS_OF_TOOLS)?;
+            jobs.push(job("rust: tests of the tools", tests, &[PROGRAMS], 24, takes::TESTS));
         }
         // A lane has the inputs of its own texts, and a landing has all. A line that nothing needs is no fault of who lands.
         let here = if is_landing { &["--landing"][..] } else { &["--here"] };
         let words = self.xtask(&[&["words", "--base", base], here].concat())?;
-        jobs.push(job("words", words, &[], 12, takes::LITTLE));
+        jobs.push(job("words", words, &[PROGRAMS], 12, takes::LITTLE));
         if has(Check::TestKnowledge) {
             let knowledge = ["test-knowledge", "--versions", set, "--base", base];
             let knowledge = self.xtask(&[&knowledge, here].concat())?;
             // 25 s with 32 processors, and no quicker with all of them; with 8 it takes 42 (Jan 1 2027, 174 processors).
-            jobs.push(job("test-knowledge", knowledge, &[], 24, takes::KNOWLEDGE));
+            jobs.push(job("test-knowledge", knowledge, &[PROGRAMS], 24, takes::KNOWLEDGE));
         }
         jobs.push(job("deps --external", self.xtask(&["deps", "--external"])?, &[], 1, takes::LITTLE));
         if plan.has_lean() {
@@ -479,17 +482,20 @@ impl Jobs<'_> {
         }
         if has(Check::Profiles) {
             let profiles = self.xtask(&["profiles", "--versions", set])?;
-            jobs.push(job("profiles", profiles, &[BUILDS], 48, takes::PROFILES));
+            jobs.push(job("profiles", profiles, &[PROGRAMS, BUILDS], 48, takes::PROFILES));
         }
         let suite = ["conformance", "--landing", "--versions", set];
         if !plan.test262.is_empty() {
             let mut run = self.xtask(&suite)?;
             run.arg("test262").args(&plan.test262);
-            jobs.push(job("test262", run, &[BUILDS], 32, takes::ENGINES));
+            let suite = job("test262", run, &[PROGRAMS, BUILDS], 32, takes::ENGINES);
+            jobs.push(suite.of_many());
         }
         for own in own {
             let run = self.xtask(&[&suite[..], &[&own.name]].concat())?;
-            jobs.push(job(&own.name, run, &[BUILDS], 32, own.together().unwrap_or(takes::SUITE)));
+            let memory = own.together().unwrap_or(takes::SUITE);
+            let suite = job(&own.name, run, &[PROGRAMS, BUILDS], 32, memory);
+            jobs.push(suite.of_many());
         }
         Ok(jobs)
     }
@@ -1004,13 +1010,13 @@ mod tests {
     #[test]
     fn each_step_is_a_command() {
         let repo = Repo::find().unwrap();
-        let (tree, programs) = (Tree::load(&repo).unwrap(), Programs::as_they_are(&repo));
+        let tree = Tree::load(&repo).unwrap();
         let own = own_suites::all(&tree).unwrap();
         let own: Vec<OwnSuite> = own.into_iter().filter(OwnSuite::is_in_landings).collect();
         let with = |plan: &Plan, own: &[OwnSuite], changed: &Differences, has_room: bool| -> Vec<Job> {
-            let (repo, programs, tree) = (&repo, &programs, &tree);
+            let (repo, tree) = (&repo, &tree);
             let what = For::Landing;
-            let jobs = Jobs { repo, programs, plan, tree, own, base: "HEAD", set: "latest", has_room, what };
+            let jobs = Jobs { repo, plan, tree, own, base: "HEAD", set: "latest", has_room, what };
             jobs.all(changed).unwrap()
         };
         let words = |command: &Command| -> Vec<String> {
@@ -1037,11 +1043,14 @@ mod tests {
                     "{words:?}"
                 );
             }
-            // What stock Lean has built is for what judges, and nothing else waits for it.
+            // What stock Lean has built is for what judges, and nothing else waits for it. Lean's builds wait for nothing, and whoever starts a program that cargo builds waits for that.
             let needs = match words[0].as_str() {
                 "axioms" | "replay" => &[BY_STOCK][..],
-                "callers" | "readmes" | "profiles" | "conformance" => &[BUILDS],
-                _ => &[],
+                "readmes" => &[BUILDS],
+                "callers" | "profiles" | "conformance" => &[PROGRAMS, BUILDS],
+                "gen" | "coverage" | "units-first" | "tests" | "words" | "test-knowledge" => &[PROGRAMS],
+                "build" | "deps" | "fmt" | "clippy" => &[],
+                other => panic!("nobody has said what `{other}` waits for"),
             };
             assert_eq!(after, needs, "{name}");
         }
@@ -1051,6 +1060,7 @@ mod tests {
                 "words",
                 "deps --external",
                 "rust: tests",
+                PROGRAMS,
                 BUILDS,
                 "lean: replay",
                 COUNTS,
@@ -1063,6 +1073,19 @@ mod tests {
         assert!(own.iter().all(|suite| has(&suite.name)));
         let (_, build, _) = all.iter().find(|(name, ..)| name == BUILDS).unwrap();
         assert!(own.iter().all(|suite| build.iter().any(|word| word == suite.runner())), "{build:?}");
+        // The programs of every suite are built by one call, and that call alone builds them: nobody has told it that they are there.
+        let (_, build, _) = all.iter().find(|(name, ..)| name == PROGRAMS).unwrap();
+        assert_eq!(build[..2], ["build", "--programs"]);
+        assert!(own.iter().all(|suite| build.contains(&suite.package)), "{build:?}");
+        let steps = with(&everything, &own, &is_all, true);
+        let builds = |job: &&Job| {
+            let says = |(name, value): (&std::ffi::OsStr, Option<&std::ffi::OsStr>)| {
+                name == programs::THERE && value.is_some()
+            };
+            !job.command.get_envs().any(says)
+        };
+        let builds: Vec<&str> = steps.iter().filter(builds).map(|job| job.name.as_str()).collect();
+        assert!(builds.contains(&PROGRAMS) && !builds.contains(&"rust: tests"), "{builds:?}");
         assert_eq!(all.iter().map(|(name, ..)| name).collect::<BTreeSet<_>>().len(), all.len());
         // Without a module that is another one, a suite's program is built, and no library is judged.
         let nothing =
@@ -1072,6 +1095,7 @@ mod tests {
         assert_eq!(
             names,
             [
+                PROGRAMS,
                 BUILDS,
                 "units first",
                 "rust: tests of the tools",
@@ -1080,7 +1104,8 @@ mod tests {
                 own[0].name.as_str()
             ]
         );
-        assert_eq!(none[0].1, ["build", "--no-library", "--also", own[0].runner()]);
+        assert_eq!(none[0].1, ["build", "--programs", own[0].package.as_str()]);
+        assert_eq!(none[1].1, ["build", "--no-library", "--also", own[0].runner()]);
         // Of a library, the modules that the change reaches are replayed, and the others not; and when it reaches none that is there, as when a
         // module is gone, none is.
         let replayed = |module: &str| {
@@ -1114,13 +1139,12 @@ mod tests {
     #[test]
     fn a_hand_off_runs_what_its_landing_runs() {
         let repo = Repo::find().unwrap();
-        let (tree, programs) = (Tree::load(&repo).unwrap(), Programs::as_they_are(&repo));
+        let tree = Tree::load(&repo).unwrap();
         let own = own_suites::all(&tree).unwrap();
         let steps = |plan: &Plan, what: For| -> Vec<(String, Vec<String>)> {
-            let (repo, programs, tree, own) = (&repo, &programs, &tree, &own[..]);
+            let (repo, tree, own) = (&repo, &tree, &own[..]);
             let changed = Differences { files: vec!["README.md".to_string()], ..Differences::default() };
-            let jobs =
-                Jobs { repo, programs, plan, tree, own, base: "HEAD", set: "latest", has_room: true, what };
+            let jobs = Jobs { repo, plan, tree, own, base: "HEAD", set: "latest", has_room: true, what };
             let words = |command: &Command| {
                 command.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect()
             };

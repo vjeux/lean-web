@@ -528,9 +528,19 @@ fn own_time(pid: u32) -> Option<u64> {
     own_time_in(&fs::read_to_string(format!("/proc/{pid}/stat")).ok()?)
 }
 
-/// The system counts in hundredths of a second, for programs and for itself. The name of the program is in brackets in front, and can have spaces and brackets in it.
+/// The same for all processes that this one has started and seen end, with those that they have: what this is more behind the end of one is what that one took.
+pub fn time_of_ended() -> Option<Duration> {
+    let stat = fs::read_to_string("/proc/self/stat").ok()?;
+    time_in(&stat, 13).map(Duration::from_millis)
+}
+
 fn own_time_in(stat: &str) -> Option<u64> {
-    let mut fields = stat.rsplit_once(')')?.1.split_whitespace().skip(11);
+    time_in(stat, 11)
+}
+
+/// The system counts in hundredths of a second, for programs and for itself. The name of the program is in brackets in front, and can have spaces and brackets in it.
+fn time_in(stat: &str, first: usize) -> Option<u64> {
+    let mut fields = stat.rsplit_once(')')?.1.split_whitespace().skip(first);
     let mut next = || fields.next()?.parse::<u64>().ok();
     Some((next()? + next()?) * 10)
 }

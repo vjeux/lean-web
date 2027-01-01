@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
 use crate::stock::{self, Toolchain};
-use crate::{deps, generate, processes, pushed};
+use crate::{deps, generate, processes, programs, pushed};
 
 /// Every Lean library, warnings refused.
 pub fn build_all(repo: &Repo) -> Result<Verdict> {
@@ -39,6 +39,13 @@ fn build_what(repo: &Repo, args: &Args) -> Result<Verdict> {
     let targets: Vec<&str> = args.positional.iter().map(String::as_str).collect();
     let also: BTreeSet<&str> = args.values("also").iter().map(String::as_str).collect();
     let is_of_slean = !also.is_empty() || args.flag("no-library");
+    if args.flag("programs") {
+        ensure!(
+            !is_of_slean && !args.flag("stock") && !args.flag("times"),
+            "`--programs` is for what cargo builds"
+        );
+        return programs::build(repo, &args.positional);
+    }
     if args.flag("stock") {
         ensure!(!args.flag("allow-warnings"), "what judges the theorems takes no warnings");
         ensure!(!is_of_slean, "`--also` and `--no-library` are for slean's build: what runs is built by it");

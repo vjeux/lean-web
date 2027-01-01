@@ -63,6 +63,7 @@ impl Line {
 }
 
 /// One check of the cycle.
+#[derive(Clone, Debug)]
 struct Check {
     /// `refs/cycle/<id>` is the last commit that passed it here.
     id: String,

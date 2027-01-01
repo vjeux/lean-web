@@ -499,9 +499,13 @@ pub const COMMANDS: &[Command] = &[
                 help: "what slean builds too, a program or `+` with a module; it can be there more than once",
             },
             Arg::Flag { name: "no-library", help: "with `--also`: only that" },
+            Arg::Flag {
+                name: "programs",
+                help: "no Lean: what cargo builds for other commands to start, the generators and the readers of the texts, and the crates that are named",
+            },
             Arg::Positional {
                 name: "target",
-                help: "Lake targets, such as `Ecma` or `Ecma.Machine.Step`; all libraries without one",
+                help: "Lake targets, such as `Ecma` or `Ecma.Machine.Step`; all libraries without one; with `--programs`, crates",
                 min: 0,
                 max: usize::MAX,
                 one_of: &[],
