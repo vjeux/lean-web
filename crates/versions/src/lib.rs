@@ -272,10 +272,24 @@ impl Versions {
         })
     }
 
-    /// Where a version of an input is after `cargo xtask fetch`: `external/<input>/<version>`.
+    /// Where a version of an input is after `cargo xtask fetch`: `external/<input>/<version>`. A pin can get more files under the same version, and then two commits mean two trees by one name. So
+    /// where another tree has that place, one with the hash that is pinned here is taken from beside it (`beside`).
     pub fn directory(&self, input: &str, version: &str) -> PathBuf {
         asks_for(input);
-        asked::place(self.root.join("external").join(input).join(version))
+        let place = asked::place(self.root.join("external").join(input).join(version));
+        let pin = self.inputs.get(input).and_then(|found| found.versions.get(version));
+        let is_of = |directory: &Path, pin: &Version| stamp(directory).is_some_and(|hash| hash == pin.hash);
+        match pin {
+            Some(pin) if !is_of(&place, pin) => {
+                Some(beside(&place, &pin.hash)).filter(|own| is_of(own, pin)).unwrap_or(place)
+            }
+            _ => place,
+        }
+    }
+
+    /// Where `fetch` puts a version, whatever is there.
+    pub fn own_place(&self, input: &str, version: &str) -> PathBuf {
+        self.root.join("external").join(input).join(version)
     }
 
     /// The same for whoever reads it: an error when it has not been fetched, and when what is there is something else than what is pinned.
@@ -310,6 +324,18 @@ pub fn to_get(input: &str, pin: &Version) -> String {
         }
     }
 }
+
+/// Where a tree of a version is while another one has the place `external/<input>/<version>`, for checkouts that share `external/` are at many commits: `external/.others/<input>/<hash>/<version>`,
+/// with its hash beside it like any other. Its directory is called by the version there too, for that is how readers know which one they have.
+pub fn beside(place: &Path, hash: &str) -> PathBuf {
+    let name = |path: Option<&Path>| path.and_then(Path::file_name).unwrap_or_default().to_os_string();
+    let external = place.parent().and_then(Path::parent).unwrap_or(Path::new(""));
+    let hash = hash.trim_start_matches("sha256:");
+    external.join(OTHERS).join(name(place.parent())).join(hash).join(name(Some(place)))
+}
+
+/// The directory of these, in `external/`.
+const OTHERS: &str = ".others";
 
 /// The file beside a version's directory that has the hash of what was brought there.
 pub fn stamp_path(directory: &Path) -> PathBuf {
@@ -685,6 +711,21 @@ mod tests {
                 Err(why) => assert!(!is_read && why.contains("cargo xtask fetch spec"), "{why}"),
             }
         }
+        // Another commit means another tree by the same name. Each reads its own, whichever of the two has the place, and nobody takes one that says another hash.
+        let external = EXTERNAL.replace(&pinned[..], &old);
+        let other = Versions::parse(&root, &external, SETS).unwrap();
+        let read = |versions: &Versions| {
+            versions.set("latest").unwrap().directory("spec").map_err(|why| why.to_string())
+        };
+        assert!(read(&other).unwrap_err().contains("not as external.toml pins it"));
+        let others = beside(&directory, &old);
+        assert_eq!(others, root.join("external/.others/spec").join("f".repeat(64)).join("es2026"));
+        std::fs::create_dir_all(&others).unwrap();
+        assert!(read(&other).is_err());
+        std::fs::write(stamp_path(&others), format!("{pinned}\n")).unwrap();
+        assert!(read(&other).is_err());
+        std::fs::write(stamp_path(&others), format!("{old}\n")).unwrap();
+        assert_eq!((read(&other).unwrap(), read(&versions).unwrap()), (others, directory));
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

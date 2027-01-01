@@ -571,7 +571,7 @@ fn put(repo: &Repo, pinned: &Pinned, tree: &Path) -> Result<()> {
     let sets = with_line(&read("versions.toml")?, &pinned.name, &pinned.version)?;
     // Both hold together before either is written.
     let new = Versions::parse(&repo.root, &external, &sets)?;
-    fetch::put_in_place(tree, &new.directory(&pinned.name, &pinned.version))?;
+    fetch::put_in_place(tree, &new.own_place(&pinned.name, &pinned.version))?;
     fs::write(repo.path("external.toml"), external).context("writing external.toml")?;
     fs::write(repo.path("versions.toml"), sets).context("writing versions.toml")
 }

@@ -154,7 +154,7 @@ fn take(versions: &Versions, name: &str, version: &str, from: &Path) -> Result<V
         tried.iter().for_each(|line| println!("  {line}"));
         return Ok(Verdict::Fail);
     }
-    let directory = versions.directory(name, version);
+    let directory = versions.own_place(name, version);
     let work = directory.with_file_name(format!(".taking-{}", std::process::id()));
     fs::create_dir_all(&work).with_context(|| format!("creating {}", work.display()))?;
     let put = || -> Result<()> {
@@ -255,7 +255,7 @@ pub fn bring_set(
     }
     let mut good = true;
     for (name, version, pin) in chosen {
-        let directory = versions.directory(name, version);
+        let mut directory = versions.directory(name, version);
         let kept_for = versions.inputs().find(|(n, _)| *n == name).and_then(|(_, i)| i.kept_for.as_deref());
         let state = if is_for_a_person(versions, name, version, pin) {
             State::Wrong(not_here(versions, name, version))
@@ -264,6 +264,7 @@ pub fn bring_set(
         } else if is_here(&directory, pin)? {
             State::Good("already here".to_string())
         } else {
+            directory = versions.own_place(name, version);
             match bring(repo, &directory, pin) {
                 Ok(()) => State::Good("fetched".to_string()),
                 Err(why) if why.is::<NotThere>() && kept_for.is_some() => {
@@ -363,28 +364,38 @@ fn is_here(directory: &Path, pin: &Version) -> Result<bool> {
     Ok(is_pinned)
 }
 
-/// Where files are that another branch pins for a version of which this commit pins others: `<input>/<version>-<hash>`, each as `fetch` would have it at its own place,
-/// with its hash beside it. Whoever counts all branches puts them there (spec 006 FR15).
-const OTHERS: &str = "external/.others";
-
 /// Give another checkout the inputs that its commit pins, as links to the ones that are here. `fetch` brings
 /// it the others, in their own place: the same version can have another hash on another commit, and what is
-/// here must stay as this commit pins it. What is in `OTHERS` is given too.
+/// here must stay as this commit pins it. What lies beside that is given too (`versions::beside`). A link from an earlier commit goes where nothing here is as this one pins it: then it is not here,
+/// which whoever reads it can say of it alone, and not here in another way, which is an error of the whole checkout.
 pub fn lend(repo: &Repo, other: &Repo) -> Result<()> {
     let ours = Versions::load(&repo.root)?;
     let theirs = Versions::load(&other.root)?;
     for (name, input) in theirs.inputs() {
         for (version, pin) in &input.versions {
-            let (from, to) = (ours.directory(name, version), theirs.directory(name, version));
+            let (from, to) = (ours.own_place(name, version), theirs.own_place(name, version));
             let is_pinned = |directory: &Path| stamp(directory).is_some_and(|hash| hash == pin.hash);
+            let of_others = versions::beside(&ours.own_place(name, version), &pin.hash);
+            // As somebody has called it until Jan 1 2027, `<version>-<hash>`: machines that count have such.
             let hash = pin.hash.trim_start_matches("sha256:");
-            let of_others = repo.path(OTHERS).join(name).join(format!("{version}-{hash}"));
-            let Some(from) = [from, of_others].into_iter().find(|from| is_pinned(from)) else { continue };
-            if is_pinned(&to) {
+            let as_before =
+                of_others.parent().and_then(Path::parent).map(|all| all.join(format!("{version}-{hash}")));
+            // What a link leads to can have been replaced since the hash was written beside the link.
+            let leads_to = fs::read_link(&to).ok();
+            let is_there = is_pinned(&to) && leads_to.as_deref().is_none_or(is_pinned);
+            if is_there {
                 continue;
             }
-            // Of a link, this removes the link.
-            if fs::symlink_metadata(&to).is_ok() {
+            // What an earlier commit had there goes: a link, or what `fetch` has brought for it, which goes beside it.
+            if leads_to.is_some() {
+                fs::remove_file(&to).with_context(|| format!("removing {}", to.display()))?;
+                let _ = fs::remove_file(stamp_path(&to));
+            } else {
+                set_aside(&to)?;
+            }
+            let places = [from, of_others].into_iter().chain(as_before);
+            let Some(from) = places.into_iter().find(|from| is_pinned(from)) else { continue };
+            if to.exists() {
                 fs::remove_dir_all(&to).with_context(|| format!("removing {}", to.display()))?;
             }
             fs::create_dir_all(to.parent().context("a version's directory has a parent")?)?;
@@ -495,8 +506,9 @@ fn own(repo: &Repo, directory: &Path) -> PathBuf {
     names.iter().rev().fold(repo.path(OWN), |path, name| path.join(name))
 }
 
-/// Make what was brought the version's directory, with its hash beside it.
+/// Make what was brought the version's directory, with its hash beside it. Another tree that was brought there before goes beside it, for another commit still means that one (`versions::beside`).
 pub fn put_in_place(tree: &Path, directory: &Path) -> Result<()> {
+    set_aside(directory)?;
     if directory.exists() {
         fs::remove_dir_all(directory).with_context(|| format!("removing {}", directory.display()))?;
     }
@@ -504,6 +516,20 @@ pub fn put_in_place(tree: &Path, directory: &Path) -> Result<()> {
     let (hash, _) = tree_hash(tree)?;
     fs::rename(tree, directory).with_context(|| format!("creating {}", directory.display()))?;
     fs::write(stamp_path(directory), format!("{hash}\n")).context("writing the hash")
+}
+
+/// Move a version's directory to where its tree is found by its hash, when it is still what came and nothing is there yet.
+fn set_aside(directory: &Path) -> Result<()> {
+    let Some(hash) = stamp(directory) else { return Ok(()) };
+    let others = versions::beside(directory, &hash);
+    if others.is_dir() || tree_hash(directory)?.0 != hash {
+        return Ok(());
+    }
+    fs::create_dir_all(others.parent().context("a version's directory has a parent")?)?;
+    fs::rename(directory, &others).with_context(|| format!("moving {}", directory.display()))?;
+    fs::write(stamp_path(&others), format!("{hash}\n")).context("writing the hash")?;
+    let _ = fs::remove_file(stamp_path(directory));
+    Ok(())
 }
 
 /// The network, for `fetch --pin`.
@@ -1336,8 +1362,22 @@ mod tests {
         fs::create_dir_all(&tree).unwrap();
         let hash = network.bring(&pin, &tree).unwrap();
         assert_eq!(tree_hash(&tree).unwrap(), (hash.clone(), 1));
-        put_in_place(&tree, &base.join("external/x/1")).unwrap();
-        assert_eq!(stamp(&base.join("external/x/1")), Some(hash));
+        let place = base.join("external/x/1");
+        put_in_place(&tree, &place).unwrap();
+        assert_eq!(stamp(&place), Some(hash.clone()));
+        // The same version with more files: the one from before goes beside it, as long as it is still what came, and nothing else does.
+        let bring = |files: &[(&str, &str)]| {
+            fs::create_dir_all(&tree).unwrap();
+            files.iter().for_each(|(name, text)| fs::write(tree.join(name), text).unwrap());
+            put_in_place(&tree, &place).unwrap();
+            stamp(&place).unwrap()
+        };
+        let more = bring(&[("a", "1"), ("b", "2")]);
+        let old = versions::beside(&place, &hash);
+        assert_eq!((stamp(&old), tree_hash(&old).unwrap().0), (Some(hash.clone()), hash.clone()));
+        fs::write(place.join("a"), "somebody has changed it").unwrap();
+        let again = bring(&[("c", "3")]);
+        assert!(again != more && !versions::beside(&place, &more).exists() && old.is_dir());
         fs::remove_dir_all(&base).unwrap();
     }
 
@@ -1441,7 +1481,7 @@ mod tests {
         assert_eq!(read(&theirs, "same"), (Some("1".into()), Some(hash("1"))));
         assert_eq!(read(&theirs, "other"), (None, None));
         // Unless somebody has put these files beside the ones that are pinned here.
-        let beside = ours.path(OTHERS).join("other").join(format!("v1-{}", "3".repeat(64)));
+        let beside = versions::beside(&ours.path("external/other/v1"), &hash("3"));
         fs::create_dir_all(&beside).unwrap();
         fs::write(beside.join("x"), "3").unwrap();
         lend(&ours, &theirs).unwrap();
@@ -1450,6 +1490,32 @@ mod tests {
         lend(&ours, &theirs).unwrap();
         assert_eq!(read(&theirs, "other"), (Some("3".into()), Some(hash("3"))));
         assert_eq!(read(&ours, "other"), (Some("2".into()), Some(hash("2"))));
+        // As such trees were called first.
+        let before = ours.path("external/.others/other").join(format!("v1-{}", "6".repeat(64)));
+        fs::create_dir_all(&before).unwrap();
+        fs::write(before.join("x"), "6").unwrap();
+        fs::write(stamp_path(&before), hash("6")).unwrap();
+        checkout("theirs", ["1", "6"]);
+        lend(&ours, &theirs).unwrap();
+        assert_eq!(read(&theirs, "other"), (Some("6".into()), Some(hash("6"))));
+
+        // A commit that pins what nobody here has: a link from before would be an error of the whole checkout, and what it leads to another tree under the old hash.
+        checkout("theirs", ["1", "4"]);
+        lend(&ours, &theirs).unwrap();
+        assert_eq!(read(&theirs, "other"), (None, None));
+        assert_eq!(
+            (read(&theirs, "same"), read(&ours, "other")),
+            ((Some("1".into()), Some(hash("1"))), (Some("2".into()), Some(hash("2"))))
+        );
+        checkout("theirs", ["1", "2"]);
+        lend(&ours, &theirs).unwrap();
+        assert_eq!(read(&theirs, "other"), (Some("2".into()), Some(hash("2"))));
+        bring(&ours, "other", "5");
+        lend(&ours, &theirs).unwrap();
+        assert_eq!(read(&theirs, "other"), (None, None));
+        bring(&ours, "other", "2");
+        checkout("theirs", ["1", "3"]);
+        lend(&ours, &theirs).unwrap();
 
         // The commit's own is brought in the place of what is not pinned, a link or not.
         bring(&theirs, "other", "3");
