@@ -1,0 +1,40 @@
+# Written by `cargo xtask mutate rfc9841` (spec 004 FR13), and by nobody else.
+lean = "e4b7120c22994a62d2cc08ea6e3f0d6b"
+seed = "1, for the cases of the comparisons: every change was tried"
+broken = 1
+same = 0
+waits = 66
+of-theorems = 44
+not-reached = 0
+survived = 0
+time = 1798820342
+
+[inputs]
+autobahn-testsuite = "25.10.1 sha256:32ff203bc4403fa798e4fe43ebceab4ca57d8abebaf348e9dfee2dbd3cfd7747"
+brotli = "1.2.1 sha256:0b73f8f3206557edb163d46b155ebc5a27709633578ccbd22b1181d06327100e"
+brotli-source = "1.2.1 sha256:8cdbedce29dee2578c20e8a71817a831f001fd877bcd10f4461a76069411a5ba"
+chromium = "159.0.8154.112 sha256:030b6920141bad181d4f7909220246a34c70465cac5ac4479a58ea043c17ebc8"
+firefox = "162.0.2 sha256:5b9d1307037ba244711b02a81fe4f6b4d80305a5eb6db15c3065a0edb30149d9"
+mbrotli = "0.5.23 sha256:5682cc9db07c31c1ac31f25182b57f21a3ad8e2328e25bd343799b9be613f3de"
+node = "26.15.1 sha256:c08b73ed949ffec918cf7e0748d1f93121af1e7d6fdc7471506739c64c6a586d"
+rfc7692 = "2015-12 sha256:03e39142218a907cb3377eb7756feeb040b9200b1dd4b07a0e58e43b663b5a1e"
+ubuntu-zlib = "1.3-3.1ubuntu2.3 sha256:c79f6f54b17f11a1a9febf1e2f88c5a7b9188ce39b80b3e9f0f3dd7e5de15b33"
+webkit = "2413 sha256:9e255c16db9f230945ad7abff593baee5eb080034e83030fdcc9ed951c0567e7"
+wpt-dictionaries = "2026-12-28 sha256:01e171b154d80433489e5cfc7a285d0bb2d54aa354b1d59dc5823503c1903bff"
+wuffs = "0.3.6 sha256:0e9cb4c28eb909f5438ee7fba48b8a45086cf47af8694e52ba701560f59f936a"
+zlib = "1.4 sha256:ad103082dfceb7567cc864c3f60dee2432dad0df11c92ffd785c6842544e3fbc"
+zlib-source = "1.4 sha256:cf919ea85a24935a88a537ecee25616a53bc28c3f52a0c028f52328a258d5c3f"
+zstd = "1.6.0 sha256:0dd899deeec5a4f640abcacfed9c865969aa949b4932eae812d2ed135d085332"
+
+[places]
+bang = 6
+condition = 193
+early = 47
+exchange = 298
+neighbor = 583
+production = 0
+return = 13
+step = 43
+
+[noticed]
+"rfc9841, its tests" = 1072

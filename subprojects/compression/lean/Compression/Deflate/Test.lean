@@ -1,4 +1,5 @@
 import Compression.Gzip
+import Compression.Test
 import Compression.Zlib
 
 /-!
@@ -77,6 +78,42 @@ theorem every_error_has_a_name :
     ending ⟨#[0x1B, 0x07, 0x00]⟩ = (.error .literalCode, 0) ∧
     ending ⟨#[0x03, 0x7E]⟩ = (.error .distanceCode, 0) ∧
     ending ⟨#[0xF3, 0x48, 0x05, 0x52]⟩ = (.error .distanceTooFar, 2) := by
+  decide +kernel
+
+/-- spec 062 FR1: which codes of a block the text has (§3.2.7): a whole one, with lengths up to 15; a single code "of one bit", which leaves the other bit unused; and none at all, "One distance code of zero bits". A code that leaves more unused is none, be it one of two bits or
+two codes, and neither is one with too many symbols. -/
+theorem codes_of_a_block :
+    let taken (lengths : List Nat) := (codeOf lengths).isSome
+    -- 1, 2, … 14, 15 and 15 once more: a whole code.
+    let long := (List.range 15).map (· + 1) ++ [15]
+    [long, [1, 1], [2, 2, 2, 2], [0, 1], [1], [0, 0], []].map taken = [true, true, true, true, true, true, true] ∧
+    [[2], [1, 2], [1, 3], [2, 2, 2], [1, 1, 1], (List.range 15).map (· + 1)].map taken = [false, false, false, false, false, false] := by
+  decide +kernel
+
+/-- spec 062 FR1: the code for lengths (§3.2.7): "3-bit integers (0-7)", so one whose lengths are 1 to 7 and 7 once more is whole. One that leaves bits unused is none, also when it has one symbol. And when every length is 0 each bit is a length of 0, which is what zlib does
+(`docs/open-points.md`): a block then ends with its code for the end missing. -/
+theorem codes_for_lengths :
+    let read (lengths : List Nat) (data : ByteArray) : Option (Option Nat × Nat) := match (do (← codeLengthCode lengths).read : Reader Error (Option Nat)) data 0 with
+      | .ok s pos => some (s, pos)
+      | _ => none
+    read [1, 2, 3, 4, 5, 6, 7, 7] ⟨#[0x7F]⟩ = some (some 7, 7) ∧ read [1, 2, 3, 4, 5, 6, 7, 7] ⟨#[0x3F]⟩ = some (some 6, 7) ∧ read [1, 2, 3, 4, 5, 6, 7, 7] ⟨#[0]⟩ = some (some 0, 1) ∧
+    read [1] ⟨#[0]⟩ = none ∧ read [1, 2] ⟨#[0]⟩ = none ∧ read [1, 1, 1] ⟨#[0]⟩ = none ∧
+    read [0, 0, 0] ⟨#[0]⟩ = some (some 0, 1) ∧ read [0, 0, 0] ⟨#[1]⟩ = some (some 0, 1) := by
+  decide +kernel
+
+/-- spec 062 FR1: a sequence of lengths by a code in which 15, 16, 17 and 18 have two bits each: "16: Copy the previous code length 3 - 6 times", "17: Repeat a code length of 0 for 3 - 10 times" and "18: Repeat a code length of 0 for 11 - 138 times" (§3.2.7), each with the fewest and the most, and a
+repeat that there is nothing before or that goes over the end. -/
+theorem lengths_of_a_block :
+    let read (left : Nat) (fields : List (Nat × Nat)) : Option (List Nat) :=
+      match (do readLengths (← codeLengthCode (List.replicate 15 0 ++ [2, 2, 2, 2])) left 0 [] : Reader Error (List Nat)) (Test.stream fields) 0 with
+      | .ok lengths _ => some lengths
+      | _ => none
+    -- The codes of two bits, whose first bit is the lowest: 15 is 00, 16 is 01, 17 is 10, 18 is 11.
+    let (l15, l16, l17, l18) := ((0, 2), (2, 2), (1, 2), (3, 2))
+    read 4 [l15, l16, (0, 2)] = some (List.replicate 4 15) ∧ read 7 [l15, l16, (3, 2)] = some (List.replicate 7 15) ∧ read 4 [l17, (0, 3), l15] = some [0, 0, 0, 15] ∧
+    read 10 [l17, (7, 3)] = some (List.replicate 10 0) ∧ read 11 [l18, (0, 7)] = some (List.replicate 11 0) ∧ read 139 [l18, (127, 7), l15] = some (List.replicate 138 0 ++ [15]) ∧
+    read 7 [l17, (0, 3), l16, (0, 2), l15] = some [0, 0, 0, 0, 0, 0, 15] ∧
+    read 4 [l16, (0, 2)] = none ∧ read 3 [l15, l16, (0, 2)] = none ∧ read 9 [l17, (7, 3)] = none := by
   decide +kernel
 
 /-- spec 062 FR13: a block with 30, 31 and 32 distance codes, of which the first one is used: "aaaa". The text allows all three,

@@ -32,7 +32,7 @@ use crate::own_comparisons::{self, OwnComparison};
 use crate::own_suites::{self, OwnSuite};
 use crate::repo::Repo;
 use crate::room::{self, Needs};
-use crate::same::{self, Same, Stands};
+use crate::same::{self, Definitions, Same, Stands};
 use crate::stock::Toolchain;
 use crate::tree::Tree;
 use crate::{callers, deps, generate, keep, lake, layout, lean, mutate_tests, mutated, processes, suites};
@@ -88,20 +88,82 @@ struct Reported {
     said: Option<Said>,
 }
 
+/// An entry that has a module in common with the one that is asked for, which is one of them too. A change there is noticed when a run of any of them notices it, and a line about one is in the file of any.
+struct Sharing<'a> {
+    entry: &'a str,
+    measure: &'a Measure,
+    /// The modules of it that have places.
+    modules: BTreeSet<&'a str>,
+    /// Whether these are all among those of the one that is asked for: then it has a record of the same runs.
+    is_inside: bool,
+    /// Its lines, and the lanes whose entry it is, which sign none of them.
+    same: Same,
+    lanes: BTreeSet<String>,
+}
+
+impl<'a> Sharing<'a> {
+    fn with(repo: &Repo, measures: &'a Measures, entry: &str, all: &'a [Module]) -> Result<Vec<Sharing<'a>>> {
+        let asked = modules_of(measures.get_entry(entry)?, all);
+        let (lanes, texts) = (Lanes::of(repo)?, Texts::of(repo)?);
+        let mut found = Vec::new();
+        for (entry, measure) in measures.entries() {
+            let modules = modules_of(measure, all);
+            if modules.is_disjoint(&asked) {
+                continue;
+            }
+            let is_inside = modules.is_subset(&asked);
+            let (same, lanes) = (Same::of(repo, entry)?, measures.lanes_of(entry, &lanes, &texts));
+            found.push(Sharing { entry, measure, modules, is_inside, same, lanes });
+        }
+        Ok(found)
+    }
+
+    /// Whether a change is in one of its modules.
+    fn has(&self, own: &Mutation) -> bool {
+        self.modules.contains(module_of(own).as_str())
+    }
+}
+
+/// The module that a change is in, by its place, `Compression/Kraft.lean:12`.
+fn module_of(own: &Mutation) -> String {
+    let path = own.place.rsplit_once(':').map_or(own.place.as_str(), |(path, _)| path);
+    path.trim_end_matches(".lean").replace('/', ".")
+}
+
+/// The modules of an entry that somebody has written, without tests and programs.
+fn modules_of<'a>(measure: &Measure, all: &'a [Module]) -> BTreeSet<&'a str> {
+    let is_own = |module: &&Module| {
+        measure.lean.iter().any(|start| measures::is_within(&module.name, start))
+            && !generate::is_generated(&module.path)
+            && !deps::is_test(&module.name)
+            && !deps::is_of_a_program(&module.name)
+    };
+    all.iter().filter(is_own).map(|module| module.name.as_str()).collect()
+}
+
+/// How a change stands by the lines of several entries: one that is signed is enough.
+fn stands(all: &[Sharing<'_>], own: &Mutation, definitions: &Definitions) -> Stands {
+    let each: Vec<Stands> = all.iter().map(|of| of.same.stands(own, definitions, &of.lanes)).collect();
+    [Stands::Same, Stands::Waits].into_iter().find(|how| each.contains(how)).unwrap_or(Stands::Open)
+}
+
 pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
     let measures = Measures::of(&Tree::load(repo)?)?.with_context(|| format!("no {}", measures::FILE))?;
     let [entry] = &args.positional[..] else { bail!("which entry of {}?", measures::FILE) };
-    let measure = measures.get_entry(entry)?;
+    measures.get_entry(entry)?;
     if args.flag("show") || args.value("sign").is_some() {
-        return read_lines(repo, args, &measures, entry, measure);
+        return read_lines(repo, args, &measures, entry);
     }
     let most = args.value("most").map_or(Ok(MOST), str::parse).context("`--most` is a number of runs")?;
     generate::write_silently(repo)?;
     // The tests of the library alone take seconds, and have the places that all runners come to.
     let is_of_tests = args.value("suite") == Some(ITS_TESTS);
     let only = args.value("suite").filter(|_| !is_of_tests);
-    let mut suites = suites_of(repo, measure, only)?;
-    let (mut comparisons, is_without) = comparisons_of(repo, measure, only.is_some())?;
+    let all = all_modules(repo)?;
+    let mut sharing = Sharing::with(repo, &measures, entry, all)?;
+    let entries: Vec<&Measure> = sharing.iter().map(|of| of.measure).collect();
+    let mut suites = suites_of(repo, &entries, only)?;
+    let (mut comparisons, is_without) = comparisons_of(repo, &entries, only.is_some())?;
     ensure!(
         !suites.is_empty() || !comparisons.is_empty(),
         "{entry} has no suite and no comparison of a crate, and only these can be asked yet"
@@ -112,7 +174,11 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
     if is_of_tests {
         (suites, comparisons) = (Vec::new(), Vec::new());
     }
-    let copy = Copy::of(repo, entry, measure, &runners)?;
+    let lean = |entries: &[&Measure]| -> Vec<String> {
+        entries.iter().flat_map(|own| own.lean.iter().cloned()).collect()
+    };
+    let (own, tests) = (lean(&[measures.get_entry(entry)?]), lean(&entries));
+    let copy = Copy::of(repo, entry, all, (&own, &tests), &runners)?;
     let started = Instant::now();
     let (mut found, places) = copy.build()?;
     let is_all = args.value("suite").is_none() && args.value("most").is_none() && !is_without;
@@ -165,17 +231,13 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
         let started = Instant::now();
         let runner = Program { path: copy.program(mutate_tests::PROGRAM), args: Vec::new() };
         let jobs = usize::try_from(suites::default_jobs().min(processes::jobs(OF_ONE)))?;
-        let asks = Asks { runner: &runner, limits: OF_A_CASE, jobs, most };
+        // All that come to it: one of a definition is no better known for a hundred shorter ones that come there too.
+        let asks = Asks { runner: &runner, limits: OF_A_CASE, jobs, most: usize::MAX };
         let name = format!("{entry}, its tests");
         let tried = OfAComparison { name: &name, cases: &tests }.try_all(&asks, &left(&report))?;
         take(&mut report, &name, "tests hold", tried, started);
     }
-    for (suite, slices) in &suites {
-        let started = Instant::now();
-        let program = copy.program(suite.runner());
-        let tried = suite.try_mutations(repo, DEFAULT_SET, &program, slices, &left(&report), most)?;
-        take(&mut report, &suite.name, "runs pass", tried, started);
-    }
+    // Then the comparisons, whose cases are small, and the suites at last: what is noticed by then is asked of no large file.
     for comparison in &comparisons {
         let started = Instant::now();
         let cases = copy.cases(comparison)?;
@@ -187,11 +249,18 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
         let tried = OfAComparison { name: &name, cases: &cases }.try_all(&asks, &left(&report))?;
         take(&mut report, &name, "cases have the same answer", tried, started);
     }
-    let lanes = measures.lanes_of(entry, &Lanes::of(repo)?, &Texts::of(repo)?);
-    let mut same = Same::of(repo, entry)?;
+    for (suite, slices) in &suites {
+        let started = Instant::now();
+        let program = copy.program(suite.runner());
+        let tried = suite.try_mutations(repo, DEFAULT_SET, &program, slices, &left(&report), most)?;
+        take(&mut report, &suite.name, "runs pass", tried, started);
+    }
     let definitions = found.definitions();
+    let there = same::by_name(report.iter().map(|own| &own.own));
     for own in report.iter_mut().filter(|own| own.own.broken.is_none() && own.noticed.is_none()) {
-        own.said = match same.stands(&own.own, &definitions, &lanes) {
+        let has_a_name = there.contains_key(&own.own.name());
+        let how = if has_a_name { stands(&sharing, &own.own, &definitions) } else { Stands::Open };
+        own.said = match how {
             Stands::Same => Some(Said::Same),
             Stands::Waits => Some(Said::Waits),
             // A run that comes to it says that something does run it, whatever this has made of its callers.
@@ -229,19 +298,28 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
             own.noticed.as_ref().map(|(suite, by)| (own.own.name(), format!("{} of {suite}", by.run)))
         })
         .collect();
-    let wrong = same.wrong(&same::by_name(report.iter().map(|own| &own.own)), &noticed);
-    for (name, why) in &wrong {
-        let goes = if is_all { ", so that the line goes" } else { "" };
-        println!("{}: {name}: {why}{goes}", same::file(entry));
-    }
-    if is_all && !wrong.is_empty() {
-        same.forget(&wrong);
-        same.write(repo, entry)?;
+    // What is not here of an entry with other modules too, nothing is known of.
+    for of in &mut sharing {
+        let wrong: Vec<(String, String)> = of.same.wrong(&there, &noticed);
+        let wrong: Vec<_> =
+            wrong.into_iter().filter(|(name, _)| of.is_inside || there.contains_key(name)).collect();
+        for (name, why) in &wrong {
+            let goes = if is_all { ", so that the line goes" } else { "" };
+            println!("{}: {name}: {why}{goes}", same::file(of.entry));
+        }
+        if is_all && !wrong.is_empty() {
+            of.same.forget(&wrong);
+            of.same.write(repo, of.entry)?;
+        }
     }
     let open = report.iter().filter(|own| own.is_open()).count();
     if is_all && unlike.is_empty() {
-        let record = record(repo, entry, measure, &report)?;
-        println!("{}", measures::write_mutated(repo, entry, &record)?);
+        let inputs = inputs_of(repo, &entries)?;
+        for of in sharing.iter().filter(|of| of.is_inside) {
+            let own: Vec<&Reported> = report.iter().filter(|own| of.has(&own.own)).collect();
+            let record = record(repo, of, &inputs, &own)?;
+            println!("{}", measures::write_mutated(repo, of.entry, &record)?);
+        }
     } else if is_all {
         println!("no record, for the copy is another program than the project's");
     }
@@ -269,40 +347,45 @@ enum Said {
     OfTheorems,
 }
 
-/// `--show`: the lines about what nobody can tell from the original that wait for a second agent, each with the Lean that it rests on. `--sign <lane>`: sign them, and say so in the record.
-fn read_lines(
-    repo: &Repo,
-    args: &Args,
-    measures: &Measures,
-    entry: &str,
-    measure: &Measure,
-) -> Result<Verdict> {
+/// `--show`: the lines about what nobody can tell from the original that wait for a second agent, each with the Lean that it rests on. `--sign <lane>`: sign them, and say so in the record of each entry that has these modules.
+fn read_lines(repo: &Repo, args: &Args, measures: &Measures, entry: &str) -> Result<Verdict> {
     generate::write_silently(repo)?;
-    let all = Lanes::of(repo)?;
-    let lanes = measures.lanes_of(entry, &all, &Texts::of(repo)?);
-    let mut same = Same::of(repo, entry)?;
-    let runners = suites_of(repo, measure, None)?.into_iter().map(|(suite, _)| suite.runner().to_string());
-    let (comparisons, _) = comparisons_of(repo, measure, false)?;
+    let all = all_modules(repo)?;
+    let mut sharing = Sharing::with(repo, measures, entry, all)?;
+    let entries: Vec<&Measure> = sharing.iter().map(|of| of.measure).collect();
+    let runners = suites_of(repo, &entries, None)?.into_iter().map(|(suite, _)| suite.runner().to_string());
+    let (comparisons, _) = comparisons_of(repo, &entries, false)?;
     let runners = runners.chain(comparisons.iter().map(|own| own.runner().to_string())).collect();
-    let copy = Copy::of(repo, entry, measure, &runners)?;
+    let lean: Vec<String> = entries.iter().flat_map(|own| own.lean.iter().cloned()).collect();
+    let copy = Copy::of(repo, entry, all, (&lean, &lean), &runners)?;
     let found = copy.found_as_built(&Toolchain::pinned(repo)?)?;
     let definitions = found.definitions();
     let there = same::by_name(&found.mutations(&Left::default()));
-    let waits = |same: &Same, name: &str| {
-        there.get(name).is_some_and(|own| same.stands(own, &definitions, &lanes) == Stands::Waits)
+    let waits = |of: &Sharing<'_>, name: &str| {
+        there.get(name).is_some_and(|own| of.same.stands(own, &definitions, &of.lanes) == Stands::Waits)
     };
+    let at =
+        sharing.iter().position(|of| of.entry == entry).context("an entry shares its modules with itself")?;
     if let Some(by) = args.value("sign") {
-        ensure!(by == COORDINATOR || all.names().contains(by), "no lane is called `{by}`");
-        let signed = same.sign(by, &lanes, args.values("but"), &there, &definitions)?;
-        same.write(repo, entry)?;
-        let left = same.lines().filter(|(name, _)| waits(&same, name)).count();
+        ensure!(by == COORDINATOR || Lanes::of(repo)?.names().contains(by), "no lane is called `{by}`");
+        let of = &mut sharing[at];
+        let signed = of.same.sign(by, &of.lanes, args.values("but"), &there, &definitions)?;
+        of.same.write(repo, entry)?;
+        let left = of.same.lines().filter(|(name, _)| waits(of, name)).count();
         println!("{}: {} lines signed by {by}, {} wait", same::file(entry), grouped(signed), grouped(left));
-        return sign_in_record(repo, entry, measure, (same.lines().count() - left, left));
+        for of in &sharing {
+            let own = there.values().filter(|own| of.has(own));
+            let how: Vec<Stands> = own.map(|own| stands(&sharing, own, &definitions)).collect();
+            let count = |one: Stands| how.iter().filter(|how| **how == one).count();
+            sign_in_record(repo, of, (count(Stands::Same), count(Stands::Waits)))?;
+        }
+        return Ok(Verdict::Pass);
     }
-    let wrong = same.wrong(&there, &BTreeMap::new());
+    let of = &sharing[at];
+    let wrong = of.same.wrong(&there, &BTreeMap::new());
     wrong.iter().for_each(|(name, why)| println!("{name}: {why}"));
     let mut shown: BTreeSet<String> = BTreeSet::new();
-    let waiting: Vec<_> = same.lines().filter(|(name, _)| waits(&same, name)).collect();
+    let waiting: Vec<_> = of.same.lines().filter(|(name, _)| waits(of, name)).collect();
     for (name, line) in &waiting {
         let own = &there[*name];
         for (name, text) in same::rests_on(&own.declaration, line, &definitions) {
@@ -319,36 +402,45 @@ fn read_lines(
 /// Who reads for every lane, and is none of those that write texts.
 const COORDINATOR: &str = "coordinator";
 
-/// Say in the record of an entry how many of its lines are signed now, and how many wait. It has to be about this Lean and these lines, for nothing is asked again here.
-fn sign_in_record(
-    repo: &Repo,
-    entry: &str,
-    measure: &Measure,
-    (same, waits): (usize, usize),
-) -> Result<Verdict> {
-    let mut record = match measures::mutated_of(repo, entry)? {
-        Some(own)
-            if own.lean == measures::number_of(repo, measure)? && own.same + own.waits == same + waits =>
+/// Say in the record of an entry how many of its changes have a line that is signed now, and how many one that waits. It has to be about this Lean and these lines, for nothing is asked again here.
+fn sign_in_record(repo: &Repo, of: &Sharing<'_>, (same, waits): (usize, usize)) -> Result<()> {
+    let entry = of.entry;
+    match measures::mutated_of(repo, entry)? {
+        Some(mut record)
+            if record.lean == measures::number_of(repo, of.measure)?
+                && record.same + record.waits == same + waits =>
         {
-            own
+            if (record.same, record.waits) != (same, waits) {
+                (record.same, record.waits) = (same, waits);
+                println!("{}", measures::write_mutated(repo, entry, &record)?);
+            }
         }
-        _ => {
-            println!(
-                "no record is about this Lean with these lines: `cargo xtask mutate {entry}` writes one"
-            );
-            return Ok(Verdict::Pass);
-        }
-    };
-    (record.same, record.waits) = (same, waits);
-    println!("{}", measures::write_mutated(repo, entry, &record)?);
-    Ok(Verdict::Pass)
+        _ => println!(
+            "{entry}: no record is about this Lean with these lines: `cargo xtask mutate {entry}` writes one"
+        ),
+    }
+    Ok(())
 }
 
-/// The suites of an entry that a crate has, each with the slices of it that are this entry's, or the one that is asked for.
-fn suites_of(repo: &Repo, measure: &Measure, only: Option<&str>) -> Result<Vec<(OwnSuite, Vec<String>)>> {
+/// What the runs of some entries read, each with its version and hash.
+fn inputs_of(repo: &Repo, entries: &[&Measure]) -> Result<BTreeMap<String, String>> {
+    let tree = Tree::load(repo)?;
+    let each = entries.iter().map(|measure| measures::inputs_that_are_read(&tree, measure));
+    Ok(each.collect::<Result<Vec<_>>>()?.into_iter().flatten().collect())
+}
+
+/// Each of these once, for two entries can have the same.
+fn once<'a>(names: impl Iterator<Item = &'a String>) -> impl Iterator<Item = &'a String> {
+    let mut seen = BTreeSet::new();
+    names.filter(move |name| seen.insert(*name))
+}
+
+/// The suites of some entries that a crate has, each with the slices of it that are theirs, or the one that is asked for.
+fn suites_of(repo: &Repo, entries: &[&Measure], only: Option<&str>) -> Result<Vec<(OwnSuite, Vec<String>)>> {
     let all = own_suites::all(&Tree::load(repo)?)?;
     let mut found = Vec::new();
-    for (name, _) in measure.suites.named().filter(|(name, _)| only.is_none_or(|only| only == *name)) {
+    let names = once(entries.iter().flat_map(|own| own.suites.named()).map(|(name, _)| name));
+    for name in names.filter(|name| only.is_none_or(|only| only == *name)) {
         let Some(suite) = all.iter().find(|suite| conformance::is_in(name, &suite.name)) else {
             println!(
                 "  without {name}: no crate has it, or it is the main project's, whose programs are data"
@@ -363,8 +455,8 @@ fn suites_of(repo: &Repo, measure: &Measure, only: Option<&str>) -> Result<Vec<(
     Ok(found)
 }
 
-/// The comparisons of an entry that a crate has, none when only a suite is asked for; and whether one cannot run here, so that this is not all.
-fn comparisons_of(repo: &Repo, measure: &Measure, is_part: bool) -> Result<(Vec<OwnComparison>, bool)> {
+/// The comparisons of some entries that a crate has, none when only a suite is asked for; and whether one cannot run here, so that this is not all.
+fn comparisons_of(repo: &Repo, entries: &[&Measure], is_part: bool) -> Result<(Vec<OwnComparison>, bool)> {
     if is_part {
         return Ok((Vec::new(), false));
     }
@@ -372,7 +464,7 @@ fn comparisons_of(repo: &Repo, measure: &Measure, is_part: bool) -> Result<(Vec<
     let (versions, lacking) = (Versions::load(&repo.root)?, generate::lacking(repo)?);
     let all = own_comparisons::all(&tree)?;
     let (mut found, mut is_without) = (Vec::new(), false);
-    for (name, _) in measure.comparisons.named() {
+    for name in once(entries.iter().flat_map(|own| own.comparisons.named()).map(|(name, _)| name)) {
         let Some(own) = all.iter().find(|own| own.name == *name) else {
             println!(
                 "  without {name}: no crate has it, or it is the main project's, whose programs are data"
@@ -431,8 +523,14 @@ fn all_modules(repo: &Repo) -> Result<&'static [Module]> {
 }
 
 impl<'a> Copy<'a> {
-    fn of(repo: &'a Repo, entry: &str, measure: &Measure, runners: &BTreeSet<String>) -> Result<Copy<'a>> {
-        let all = all_modules(repo)?;
+    /// With the places of the modules that begin with the first of these, and with the tests of those that begin with the second.
+    fn of(
+        repo: &'a Repo,
+        entry: &str,
+        all: &'a [Module],
+        (lean, of_tests): (&[String], &[String]),
+        runners: &BTreeSet<String>,
+    ) -> Result<Copy<'a>> {
         let by_name: BTreeMap<&str, &Module> =
             all.iter().map(|module| (module.name.as_str(), module)).collect();
         let mut open: Vec<&str> = Vec::new();
@@ -444,13 +542,13 @@ impl<'a> Copy<'a> {
         }
         // And the tests of its Lean, which `lean-web-tests` asks (`mutate_tests`).
         for module in all {
-            let is_of = measure.lean.iter().any(|start| measures::is_within(&module.name, start));
+            let is_of = of_tests.iter().any(|start| measures::is_within(&module.name, start));
             if is_of && mutate_tests::is_tests(module) {
                 open.push(module.name.as_str());
             }
         }
         let is_own = |module: &Module| {
-            measure.lean.iter().any(|start| measures::is_within(&module.name, start))
+            lean.iter().any(|start| measures::is_within(&module.name, start))
                 && !generate::is_generated(&module.path)
                 && !deps::is_test(&module.name)
                 && !deps::is_of_a_program(&module.name)
@@ -767,9 +865,12 @@ impl<'a> Copy<'a> {
         for module in &self.modules {
             let name = module.name.as_str();
             let what = match (self.changed.contains(name), self.about.contains(name)) {
-                (true, _) => "places",
-                (_, true) if mutate_tests::is_tests(module) => "tests",
-                (_, true) => "proofs",
+                (true, _) => "places".to_string(),
+                (_, true) if mutate_tests::is_tests(module) => {
+                    let cases = mutate_tests::cases_of(module).into_iter();
+                    format!("tests {}", cases.map(|case| case.name).collect::<Vec<_>>().join(" "))
+                }
+                (_, true) => "proofs".to_string(),
                 _ => continue,
             };
             let _ = writeln!(input, "{}\t{name}\t{what}", self.repo.path(&module.path).display());
@@ -942,8 +1043,13 @@ fn shown(report: &[Reported], is_all: bool) -> String {
     out
 }
 
-/// What is written down of an entry.
-fn record(repo: &Repo, entry: &str, measure: &Measure, report: &[Reported]) -> Result<Mutated> {
+/// What is written down of an entry, by what came of the changes in its modules.
+fn record(
+    repo: &Repo,
+    of: &Sharing<'_>,
+    inputs: &BTreeMap<String, String>,
+    report: &[&Reported],
+) -> Result<Mutated> {
     let count = |is_so: &dyn Fn(&Reported) -> bool| report.iter().filter(|own| is_so(own)).count();
     let mut noticed: BTreeMap<String, usize> = BTreeMap::new();
     report
@@ -955,8 +1061,8 @@ fn record(repo: &Repo, entry: &str, measure: &Measure, report: &[Reported]) -> R
     let versions = Versions::load(&repo.root)?;
     let _ = versions.set(DEFAULT_SET)?;
     Ok(Mutated {
-        lean: measures::number_of(repo, measure)?,
-        inputs: measures::inputs_that_are_read(&Tree::load(repo)?, measure)?,
+        lean: measures::number_of(repo, of.measure)?,
+        inputs: inputs.clone(),
         seed: format!("{SEED}, for the cases of the comparisons: every change was tried"),
         places: Kind::ALL
             .iter()
@@ -969,7 +1075,7 @@ fn record(repo: &Repo, entry: &str, measure: &Measure, report: &[Reported]) -> R
         of_theorems: count(&is_said(Said::OfTheorems)),
         not_reached: count(&|own| is_open(own) && own.reach == 0),
         survived: count(&|own| is_open(own) && own.reach > 0),
-        time: measures::now().with_context(|| format!("the record of {entry}"))?,
+        time: measures::now().with_context(|| format!("the record of {}", of.entry))?,
     })
 }
 
@@ -990,6 +1096,58 @@ pub fn write_places(path: &Path, places: &[Mutation]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 004 FR13: entries that have a module in common share what is asked of it. One whose modules are all there gets a record of the same runs, one with others too gets none, and a line that is signed in the file of one counts for each.
+    #[test]
+    fn entries_share_what_is_asked_of_a_module() {
+        let all = ["A/One.lean", "A/Two.lean", "A/TwoTest.lean", "B/Three.lean"];
+        let all = all.map(|path| Module::new(&format!("lean/{path}"), "def a := 1\n"));
+        let entry =
+            |lean: &str| format!("lean = [{lean}]\nsuites = \"none: no\"\ncomparisons = \"none: no\"\n");
+        let text = format!(
+            "[a]\n{}[two]\n{}[more]\n{}[other]\n{}",
+            entry("\"A\""),
+            entry("\"A.Two\""),
+            entry("\"A.Two\", \"B\""),
+            entry("\"B\"")
+        );
+        let measures = Measures::read(&text).unwrap();
+        let of = |entry: &str| modules_of(measures.get_entry(entry).unwrap(), &all);
+        assert_eq!(of("a"), ["A.One", "A.Two"].into());
+        assert_eq!(of("more"), ["A.Two", "B.Three"].into());
+        let sharing = |same: &str, lane: &str| Sharing {
+            entry: "two",
+            measure: measures.get_entry("two").unwrap(),
+            modules: of("two"),
+            is_inside: of("two").is_subset(&of("a")),
+            same: Same::read(same).unwrap(),
+            lanes: BTreeSet::from([lane.to_string()]),
+        };
+        let change = |place: &str| Mutation {
+            number: 1,
+            declaration: "A.f".into(),
+            kind: Kind::Step,
+            at: 1,
+            was: "a".into(),
+            now: String::new(),
+            place: place.into(),
+            texts: None,
+            broken: None,
+        };
+        let own = change("A/Two.lean:3");
+        let of_two = sharing("", "net");
+        assert!(of_two.is_inside && of_two.has(&own) && !of_two.has(&change("A/One.lean:3")));
+        assert!(!of("more").is_subset(&of("a")) && of("other").is_disjoint(&of("a")));
+        let definitions = Definitions::from([("A.f".to_string(), "def f := 1\n".to_string())]);
+        let line = "\"A.f step/1\" = { was = \"a\", now = \"\", why = \"b\" }\n";
+        let mut signed = sharing(line, "net");
+        let there = same::by_name([&own]);
+        signed.same.sign("crypto", &signed.lanes, &[], &there, &definitions).unwrap();
+        let how = |all: &[Sharing<'_>]| stands(all, &own, &definitions);
+        assert_eq!(how(&[of_two]), Stands::Open);
+        assert_eq!(how(&[sharing("", "net"), sharing(line, "net")]), Stands::Waits);
+        assert_eq!(how(&[sharing(line, "net"), signed]), Stands::Same);
+    }
 
     /// spec 004 FR13, spec 006 FR16: what is noticed, survives, is reached by no run and is no program is counted for each kind, and together these are all; and what nothing notices is named with the units whose marks name the definition, but for what
     /// another lane has signed and what only theorems use.

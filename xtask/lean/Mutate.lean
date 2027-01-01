@@ -7,8 +7,8 @@ import Std
 `cargo xtask mutate` runs this program on modules that are built. It parses each with Lean's own parser, which knows the syntax that the modules it imports declare, and says where one change can be made, and where a proof stands. That command
 writes a copy then in which every such place asks `Mutate.at <number>` which of the two is meant, so that one build has all changes, and a variable of the environment chooses one while the program runs (`Choose.lean`).
 
-Its standard input has a line for each file: its path, a tab, its module, a tab, and `places`, or `proofs` for one that only has to have its proofs put aside, for it is about what has places, or `tests` for such a one whose definitions and theorems are asked whether they hold. It
-prints lines with tabs between the fields, in which `\t`, `\n` and `\\` stand for what they say. `<from>` and `<to>` are bytes of the file.
+Its standard input has a line for each file: its path, a tab, its module, a tab, and `places`, or `proofs` for one that only has to have its proofs put aside, for it is about what has places, or `tests <name> …` for such a one with the definitions and theorems of it that are asked whether they
+hold. It prints lines with tabs between the fields, in which `\t`, `\n` and `\\` stand for what they say. `<from>` and `<to>` are bytes of the file.
 
 * `place  <number>  <module>  <declaration>  <kind>  <which of its kind there>  <line>  <from>  <to>  <step or value>  <was>  <now>`. A step that is left out has nothing there `now`.
 * `other  <module>  <from>  <to>  <now>`: a proof, and what stands there in the copy.
@@ -16,7 +16,7 @@ prints lines with tabs between the fields, in which `\t`, `\n` and `\\` stand fo
   of these modules, with `;` between them.
 * `constant  <module>  <declaration>  <behind its name>  <behind the command>  <its name>  <words in front of its name>  <its type>`: a declaration that the compiler takes for a value and no function. A program works it out while it starts, whatever it is asked, unless it
   is made a function that whoever needs it calls: with `_now (_ : Unit)` behind its name, and behind the command `<words> <its name> <its type> := <its name>_now ()`.
-* `of-theorems  <module>  <declaration>`: one that only theorems use: no program of these modules comes to it from its `main`, and no test uses it, and a statement or a proof has it. A run can't notice what is changed there.
+* `of-theorems  <module>  <declaration>`: one that only theorems use: no program of these modules comes to it from its `main`, and no test that is asked does, and a statement or a proof has it. A run can't notice what is changed there.
 * `not-parsed  <module>  <why>`
 
 The kinds, each with what it is made of:
@@ -365,21 +365,23 @@ def comesTo (env : Environment) (isHere : Name → Bool) (roots : List Name) : N
     | _ => pure ()
   return seen
 
-/-- The declarations of these modules that only theorems use, by their names as they are written (spec 004 FR13). `isTest` says it of a module. -/
-def ofTheorems (env : Environment) (modules : List (Name × Bool)) : NameSet := Id.run do
-  let here : NameSet := modules.foldl (fun all (module, _) => all.insert module) {}
+/-- The declarations of these modules that only theorems use, by their names as they are written (spec 004 FR13). `cases` are the tests that are asked whether they hold; any other theorem of a test is one like those of a library. -/
+def ofTheorems (env : Environment) (modules cases : List Name) : NameSet := Id.run do
+  let here : NameSet := modules.foldl (fun all module => all.insert module) {}
   let of (name : Name) : Option Name := (env.getModuleIdxFor? name).bind fun index => env.header.moduleNames[index.toNat]?
   let isHere (name : Name) : Bool := (of name).any here.contains
-  let constants (isOne : Name × Bool → Bool) : List (Name × ConstantInfo) := (modules.filter isOne).flatMap fun (module, _) =>
+  let constants : List (Name × ConstantInfo) := modules.flatMap fun module =>
     match (env.getModuleIdx? module).bind fun index => env.header.moduleData[index.toNat]? with
     | some data => data.constNames.toList.zip data.constants.toList
     | none => []
-  -- A test is asked whether it holds, and its statement is what runs then.
-  let ofTests := (constants (·.2)).flatMap fun (name, own) => name :: (if own matches .thmInfo _ then own.type.getUsedConstants.toList else [])
-  let mains := (constants fun _ => true).filterMap fun (name, _) => if name == `main then some name else none
+  -- The statement of a theorem is what runs when it is asked.
+  let ofTests := cases.flatMap fun name => match env.find? name with
+    | some (.thmInfo own) => own.type.getUsedConstants.toList
+    | _ => [name]
+  let mains := constants.filterMap fun (name, _) => if name == `main then some name else none
   let asked := comesTo env isHere (mains ++ ofTests)
   let mut found : NameSet := {}
-  for (_, own) in constants fun _ => true do
+  for (_, own) in constants do
     let .thmInfo proved := own | continue
     for name in proved.type.getUsedConstants ++ proved.value.getUsedConstants do
       if isHere name && !asked.contains name then found := found.insert name
@@ -399,7 +401,8 @@ structure File where
   path : String
   module : String
   hasPlaces : Bool
-  isTest : Bool
+  /-- The tests of it that are asked whether they hold. -/
+  cases : List Name
 
 /-- Say what a file has. Gives the number of the next place. -/
 def run (env : Environment) (here : NameSet) (file : File) (first : Nat) : IO Nat := do
@@ -474,13 +477,13 @@ unsafe def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   enableInitializersExecution
   let files ← ((← (← IO.getStdin).readToEnd).splitOn "\n" |>.filter (!·.isEmpty)).mapM fun line => match line.splitOn "\t" with
-    | [path, module, what] => return { path, module, hasPlaces := what == "places", isTest := what == "tests" : Mutate.File }
+    | [path, module, what] => return { path, module, hasPlaces := what == "places", cases := (if what.startsWith "tests " then ((what.drop 6).toString.splitOn " ").map String.toName else []) : Mutate.File }
     | _ => throw (.userError s!"`{line}` is no file with its module")
   let env ← importModules (files.map ({ module := ·.module.toName })).toArray {} (loadExts := true)
   let mut next := 1
   let here : NameSet := files.foldl (fun all file => all.insert file.module.toName) {}
   for file in files do next ← Mutate.run env here file next
-  let ofTheorems := Mutate.ofTheorems env (files.map fun file => (file.module.toName, file.isTest))
+  let ofTheorems := Mutate.ofTheorems env (files.map (·.module.toName)) (files.flatMap (·.cases))
   for name in ofTheorems.toList do
     if let some index := env.getModuleIdxFor? name then
       -- Of what somebody has written, and no proof.

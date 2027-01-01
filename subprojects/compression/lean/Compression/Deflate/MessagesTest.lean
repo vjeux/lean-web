@@ -68,6 +68,36 @@ theorem messages_end_with_their_blocks :
     (message ⟨#[0xF2, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x18]⟩).ended = .error .reservedBlockType := by
   decide +kernel
 
+/-- spec 062 FR12: "Even when only part of the payload is available" (§7.2.1): a message in fragments is that of all of them in their order, with the four octets behind the last one only, and after the window of the one before it. It is a whole one when its last
+block ends where it does, and `used` has the four octets with it. -/
+theorem messages_in_fragments :
+    let hello := "Hello".toUTF8
+    let read (fragments : List ByteArray) (window : ByteArray := .empty) := let d := message.ofFragments fragments (window := window); (d.output, d.used, d.ended)
+    read [⟨#[0xF2, 0x48, 0xCD]⟩, ⟨#[0xC9, 0xC9, 0x07, 0x00]⟩] = (hello, 11, .done) ∧ read [⟨#[0xF2, 0x48]⟩, .empty, ⟨#[0xCD, 0xC9, 0xC9]⟩, ⟨#[0x07]⟩, ⟨#[0x00]⟩] = (hello, 11, .done) ∧
+    read [⟨#[0xF2, 0x00]⟩, ⟨#[0x11, 0x00, 0x00]⟩] hello = (hello, 9, .done) ∧ read [⟨#[0x00]⟩] = (.empty, 5, .done) ∧
+    -- The stored block goes over the end, and the bits behind a block begin another one.
+    read [⟨#[0x00, 0x09, 0x00]⟩, ⟨#[0xF6, 0xFF, 0x48]⟩] = (⟨#[0x48, 0, 0, 0xFF, 0xFF]⟩, 10, .needsInput) ∧ (read [⟨#[0x00, 0x00, 0x00, 0xFF, 0xFF]⟩]).2.2 = .needsInput ∧ (read []).2.2 = .needsInput := by
+  decide +kernel
+
+/-- spec 062 FR12, FR7: a message in fragments that is none ends as the whole payload does: with the error, and with the bytes that are used before it, here six letters of nine bits and one bit of the eighth byte; or with a limit. -/
+theorem errors_in_fragments :
+    let letter : Nat × Nat := (0x1FF, 9)
+    -- The code of 286 behind them: "Literal/length values 286-287 will never actually occur in the compressed data" (RFC 1951 §3.2.6).
+    let payload := Test.stream ([(2, 3)] ++ List.replicate 6 letter ++ [(0x63, 8)])
+    let fragments := [payload.extract 0 3, payload.extract 3 7, payload.extract 7 payload.size]
+    let of (fragments : List ByteArray) (limits : Limits) := let d := message.ofFragments fragments limits; (d.output.size, d.used, d.ended)
+    of fragments {} = (6, 8, .error .literalCode) ∧ of fragments { output := some 2 } = (2, 4, .limit .output) ∧
+    message payload = message.ofFragments fragments ∧ message payload { output := some 2 } = message.ofFragments fragments { output := some 2 } := by
+  decide +kernel
+
+/-- spec 062 FR12: the window after a message has its last bytes and, where it is shorter, those of the one before: "the LZ77 sliding window used to process the last compressed message" (§7.2.2). -/
+theorem windows_have_the_last_bytes :
+    let bytes (from_ count : Nat) : ByteArray := ⟨(Array.range count).map fun i => (from_ + i).toUInt8⟩
+    let next := Agreement.next { windowBits := 3 }
+    next (bytes 0 8) (bytes 8 3) = bytes 3 8 ∧ next (bytes 0 2) (bytes 2 3) = bytes 0 5 ∧ next (bytes 0 8) (bytes 8 9) = bytes 9 8 ∧ next (bytes 0 5) (bytes 5 3) = bytes 0 8 ∧
+    Agreement.next { windowBits := 3, noTakeover := true } (bytes 0 8) (bytes 8 3) = .empty := by
+  decide +kernel
+
 /-! ## Decoders that are wrong (spec 005 FR13) -/
 
 /-- What a decoder of a message in fragments has to say: what it says of all of them as one (`fragments_are_one`). -/

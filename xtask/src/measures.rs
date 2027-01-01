@@ -160,6 +160,11 @@ impl Measures {
         found
     }
 
+    /// Every entry by its name.
+    pub fn entries(&self) -> impl Iterator<Item = (&str, &Measure)> {
+        self.0.iter().map(|(name, measure)| (name.as_str(), measure))
+    }
+
     /// An entry by its name.
     pub fn get_entry(&self, name: &str) -> Result<&Measure> {
         let all = || self.0.keys().map(String::as_str).collect::<Vec<_>>().join(", ");

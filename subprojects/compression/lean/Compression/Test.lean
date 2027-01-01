@@ -33,6 +33,78 @@ def results_are_shown : Bool :=
 
 #guard results_are_shown
 
+/-- spec 062 FR6: what a line can show begins with the space and ends with `~`: a text with a character below or with the one behind is shown by its numbers, and one with characters above all of these isn't. -/
+def texts_are_shown_by_their_characters : Bool :=
+  let output (bytes : List UInt8) := ((shown ⟨bytes.toByteArray, 0, .done⟩).splitOn ", used").head?
+  output [0x20, 0x7E] == some "{ output := \" ~\".toUTF8" && output [0x1F, 0x41] == some "{ output := [31, 65]" && output [0x41, 0x7F] == some "{ output := [65, 127]" &&
+  output [0xC2, 0x80] == some ("{ output := " ++ (repr (String.singleton (Char.ofNat 0x80))).pretty ++ ".toUTF8")
+
+#guard texts_are_shown_by_their_characters
+
+/-- A format in which each bit is a byte, so many times, and whose last element takes none. Its budget is as small as it can be. -/
+def bits (count : Nat) : Format Nat Unit where
+  start := count
+  next left _ := if left = 0 then pure (.last .nothing) else do return .more (.byte (if ← .flag then 1 else 0)) (left - 1)
+  budget left _ := left
+
+/-- spec 062 FR4: a run reads every element up to the last one, also where that takes no bit and every other one takes one: forty of five bytes, and then the end. -/
+theorem runs_read_every_element :
+    let data : ByteArray := ⟨#[0xFF, 0, 0xFF, 0, 0xFF]⟩
+    let of (count pos : Nat) := let stop := (bits count).runFrom {} data pos .empty count; (stop.why, stop.pos, stop.out.size)
+    [of 40 0, of 41 0, of 2 38, of 0 40] = [(.done, 40, 40), (.needsInput, 40, 40), (.done, 40, 2), (.done, 40, 0)] := by
+  decide +kernel
+
+/-- spec 062 FR2: a limit lets through what is just as large as it allows, and says how much that is of what is larger. Of two that are both exceeded the one that allows less says it, and of two that allow the same that of the output. -/
+theorem the_lower_limit_says_it :
+    let of (output ratio : Option Nat) := ({ output, ratio } : Limits).exceeded 10
+    [of none (some 3) 30, of none (some 3) 31, of (some 30) none 30, of (some 30) none 31] = [none, some (.ratio, 30), none, some (.output, 30)] ∧
+    [of (some 25) (some 3) 31, of (some 29) (some 3) 31, of (some 30) (some 3) 31, of (some 31) (some 3) 32, of (some 31) (some 3) 31] =
+      [some (.output, 25), some (.output, 29), some (.output, 30), some (.ratio, 30), some (.ratio, 30)] ∧
+    (({ window := some 8 } : Limits).refuses 8, ({ window := some 8 } : Limits).refuses 9, ({} : Limits).refuses 9) = (false, true, false) := by
+  decide +kernel
+
+/-- spec 062 FR1: a reader asks for the bits that it needs and for no more: at the last bit of the input there is one, and behind it none. Bytes begin at the next byte from a position inside of one, and so does what follows padding. -/
+theorem readers_at_the_end_of_the_input :
+    let data : ByteArray := ⟨#[0x01, 0x80]⟩
+    -- What a reader finds from a position on, with the position after it.
+    let found {α : Type} (r : Reader Unit α) (pos : Nat) : Option (α × Nat) := match r data pos with | .ok a pos => some (a, pos) | _ => none
+    [0, 1, 15, 16].map (found .flag) = [some (true, 1), some (false, 2), some (true, 16), none] ∧ [7, 15, 16].map (bit data) = [false, true, false] ∧
+    (found (.skip 3) 13, found (.skip 3) 14, found (.skip 0) 16, found (.skip 1) 16) = (some ((), 16), none, some ((), 16), none) ∧
+    -- The bits up to the next byte are 0, 0 and no bits at all, and then one is 1.
+    [0, 1, 7, 8, 9, 15].map (found (.zeros ())) = [some ((), 0), some ((), 8), some ((), 8), some ((), 8), none, none] ∧
+    found (.branch (.number 0) (.number 0)) 15 = some (0, 16) ∧ found (.branch (.number 0) (.number 1)) 15 = none ∧ found (.branch (.number 0) (.number 0)) 16 = none ∧
+    found (.bytes 2) 0 = some (data, 16) ∧ [1, 7, 8, 9].map (found (.bytes 1)) = [some (⟨#[0x80]⟩, 16), some (⟨#[0x80]⟩, 16), some (⟨#[0x80]⟩, 16), none] ∧
+    found (.bytes 0) 9 = some (.empty, 16) ∧ [0, 1, 7, 8, 9].map (fun pos => (found .align pos).map (·.2)) = [some 0, some 8, some 8, some 8, some 16] ∧
+    found (.bigEndian 2 0) 0 = some (0x0180, 16) ∧ found (.bigEndian 1 2) 8 = some (0x0280, 16) := by
+  decide +kernel
+
+/-- A literal byte of 144 or more, and a copy of 258 bytes from one before, by the fixed codes of RFC 1951 §3.2.6: 9 bits that are all ones, and 13. -/
+def literal255 : Nat × Nat := (0x1FF, 9)
+def zeros258 : List (Nat × Nat) := [(0xA3, 8), (0, 5)]
+
+/-- spec 062 FR2: `ratio` is for each byte of the input that is used, also one of which only a bit is. After a zero byte and a copy the stream is at the end of its third byte; after four copies it has used eight; and after six copies it has one bit of the twelfth. -/
+def ratios_are_of_the_bytes_that_are_used : Bool :=
+  let bytes (copies : Nat) := stream ([(1, 1), (1, 2), (12, 8)] ++ (List.replicate copies zeros258).flatten ++ [(0, 7)])
+  let of (copies ratio : Nat) := let d := Deflate.decode (bytes copies) { ratio := some ratio }; (d.ended, d.used, d.output.size)
+  of 1 86 == (.limit .ratio, 3, 3 * 86) && of 1 87 == (.done, 4, 259) && of 6 129 == (.limit .ratio, 8, 8 * 129) && of 6 130 == (.done, 12, 1549)
+
+#guard ratios_are_of_the_bytes_that_are_used
+
+/-- spec 062 FR2, FR6: what is used of an input that ends too early is the elements before its end, with the byte that the last one ends in: here, after six literals of 9 bits, one bit of the eighth byte; and a file counts as a stream does. -/
+theorem used_bytes_have_a_bit_that_is :
+    let bytes := stream ([(1, 1), (1, 2)] ++ List.replicate 6 literal255 ++ [(0x7F, 7)])
+    let head : ByteArray := ⟨#[0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 0xFF]⟩
+    let of {ε : Type} (d : Decoded ε) := (d.used, d.output.size, d.ended matches .needsInput)
+    of (Deflate.decode bytes) = (8, 6, true) ∧ of (Gzip.decode (head ++ bytes)) = (18, 6, true) ∧ of (Gzip.decodeFile (head ++ bytes)) = (18, 6, true) := by
+  decide +kernel
+
+/-- spec 062 FR2: a format that doesn't say how large a window its streams ask for is stopped by no limit of that, also where it is 0: DEFLATE and gzip. -/
+theorem formats_without_a_window_have_no_limit_of_it :
+    -- A zero byte, and the end of the block.
+    let zero := stream [(1, 1), (1, 2), (12, 8), (0, 7)]
+    Deflate.decode zero { window := some 0 } = ⟨⟨#[0]⟩, 3, .done⟩ := by
+  decide +kernel
+
 /-- spec 062 FR2: the limits of a gzip file are those of all of it. After a member of nothing in 20 bytes, one of 1,033 zero
 bytes may have 10 for each byte of the file, and not for each of its own; and it may have what fits into the rest of the
 output. -/

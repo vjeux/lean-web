@@ -33,6 +33,15 @@ def deflate_streams_that_nobody_writes : Bool :=
 
 #guard deflate_streams_that_nobody_writes
 
+/-- spec 062 FR3: and it takes what a compressor may write: blocks that are stored, with the fixed codes and with codes of their own. What a length says is looked at with its row: 3 is the first one of row 0, 258 is row 28, and a literal and the end of a block have none. -/
+def deflate_streams_that_are_written : Bool :=
+  let taken (stream : ByteArray) : Bool := let d := decode stream; d.ended == .done && (written (fun _ _ => true) .standard .empty).decode stream == d
+  let length (symbol : Symbol) : Option (Nat × Nat) := match lengthIn fixedCodes (pack (fixedBits symbol)) 0 with | .ok found _ => found | _ => none
+  [store "abc".toUTF8, store .empty, compress "abcabcabc".toUTF8, compress ⟨Array.replicate 300 7⟩, hex "05c0 0109 0000 0000 90ad fe9f 1004"].all taken &&
+  [3, 4, 10, 11, 257, 258].map (fun n => length (.copy n 1)) == [some (0, 3), some (1, 4), some (7, 10), some (8, 11), some (27, 257), some (28, 258)] && length (.literal 97) == none
+
+#guard deflate_streams_that_are_written
+
 /-- spec 062 FR3: no compressor writes a code for literals and lengths that has one symbol: the text lets only distances have a single code of
 one bit (RFC 1951 §3.2.7). -/
 theorem nobody_writes_one_symbol (input : ByteArray) (bits : List Bool) :
@@ -73,6 +82,26 @@ theorem gzip_headers_that_nobody_writes :
   · exact absurd (h ▸ hc.extraFlags) (by decide +kernel)
   · exact absurd (h ▸ hc.system) (by decide +kernel)
   · exact absurd (hc.extra _ h).2 (by decide +kernel)
+
+/-- spec 062 FR3: what a header has when a compressor says nothing of its own: "may set all the other fields in the fixed-length part of the header to default values (255 for OS, 0 for all others)" (RFC 1952 §2.3.1.2); and a member with the text "a" whose header has every part: the text, a time, the
+fastest algorithm, Unix, a subfield, a name, a comment and the check. A decoder reads what was chosen. -/
+theorem gzip_headers_that_are_written :
+    let bits (c : Gzip.Choice) := numberBits 80 c.first
+    let c : Gzip.Choice := { isText := true, time := 0x01020304, extraFlags := 4, system := 3, extra := some (hex "4170 0100 07"), name := some "n".toUTF8, comment := some "c".toUTF8, hasCheck := true }
+    pack (bits {}) = hex "1f8b 0800 0000 0000 00ff" ∧ pack (bits c) = hex "1f8b 081f 0403 0201 0403" ∧
+    [pack (bits { name := some .empty }), pack (bits { comment := some .empty }), pack (bits { extra := some .empty }), pack (bits { hasCheck := true }), pack (bits { isText := true })].map (·[3]!) = [8, 16, 4, 2, 1] ∧
+    (let h := c.start; (h.flags, h.time, h.extraFlags, h.system)) = (31, 0x01020304, 4, 3) := by
+  decide +kernel
+
+/-- spec 062 FR3, FR7: the check of a header is over every byte before it (RFC 1952 §2.3.1): the one that `HeaderBits` has for the header of a member with a name is the one that the decoder wants, and no other. -/
+def checks_of_headers : Bool :=
+  let c : Gzip.Choice := { name := some "ab".toUTF8, hasCheck := true }
+  let h := (({ c.start.after [0x61, 0x62] with name := "ab".toUTF8 } : Gzip.Header).with 1 0)
+  let member (check : Nat) := pack (numberBits 80 c.first ++ bytesBits "ab".toUTF8 ++ numberBits 8 0 ++ numberBits 16 check) ++ Deflate.store .empty ++ ⟨#[0, 0, 0, 0, 0, 0, 0, 0]⟩
+  let check := h.crc.toNat % 65536
+  h.crc == Crc32.of (pack (numberBits 80 c.first) ++ "ab".toUTF8 ++ ⟨#[0]⟩) && Gzip.decode (member check) == ⟨.empty, 28, .done⟩ && (Gzip.decode (member ((check + 1) % 65536))).ended == .error .headerCheck
+
+#guard checks_of_headers
 
 /-! ## Zstandard -/
 
@@ -129,9 +158,18 @@ theorem flushed_messages :
     pack (hello ++ alignment hello.length) = hex "f248 cdc9 c907 0000 00ff ff" ∧ payloadOf hello = hex "f248 cdc9 c907 00" := by
   decide +kernel
 
+/-- spec 062 FR12: such a block from every place in a byte ends where one does, with five bits up to it at most, seven when three bits of the header go over: an empty one is what §7.2.2 puts behind a payload, and a payload that ends with one has the four octets. -/
+theorem blocks_that_align :
+    (List.range 9).map (fun pos => (alignment pos).length) = [40, 39, 38, 37, 36, 35, 42, 41, 40] ∧
+    [0, 3, 6, 7].map (fun pos => pack (List.replicate pos false ++ alignment pos)) = [hex "00 0000 ffff", hex "00 0000 ffff", hex "0000 0000 ffff", hex "0000 0000 ffff"] ∧
+    pack (List.replicate 7 true ++ alignment 7) = hex "7f00 0000 ffff" := by
+  decide +kernel
+
 /-- spec 062 FR12: the compressed data of a zlib stream, and a zlib stream of compressed data. -/
 theorem zlib_and_messages :
     Zlib.remove (hex "789c f348 cdc9 c907 0005 8c01 f5") = hex "f348 cdc9 c907 00" ∧
+  -- A zlib stream says its window: of 256 bytes, and of 32,768.
+    [(0, 256), (0, 257), (7, 32768), (7, 32769)].map (fun (info, distance) => Zlib.reaches info 3 distance) = [true, false, true, false] ∧
     Zlib.complement (hex "f348 cdc9 c907 00") "Hello".toUTF8 = hex "7801 f348 cdc9 c907 0005 8c01 f5" ∧
     ([10, 11, 15].map fun bits => ({ windowBits := bits } : Agreement).isRecommended) = [true, true, true] ∧
     ([8, 9].map fun bits => ({ windowBits := bits } : Agreement).isRecommended) = [false, false] := by

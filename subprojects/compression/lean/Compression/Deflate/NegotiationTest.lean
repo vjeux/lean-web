@@ -49,6 +49,40 @@ theorem clients_take_what_they_can_read :
     supports { serverNoTakeover := true } {} = false := by
   decide +kernel
 
+/-- spec 062 FR12: what each of the four parameters says (§7.1), and that an offer and a response are written with them as they are read: each of them alone, and all together. Nothing is said of one that is absent: "Absence of this extension parameter in an
+extension negotiation offer indicates that the client can decompress a message that the server built using context takeover" (§7.1.1.1). -/
+theorem parameters_are_written_as_they_are_read :
+    let all : Said := { serverNoTakeover := true, clientNoTakeover := true, serverWindowBits := some 10, clientWindowBits := some (some 9) }
+    said? .response [] = some { serverNoTakeover := false, clientNoTakeover := false, serverWindowBits := none, clientWindowBits := none } ∧
+    said? .response [("server_no_context_takeover", none), ("client_no_context_takeover", none), ("server_max_window_bits", some "10"), ("client_max_window_bits", some "9")] = some all ∧
+    ([{}, { serverNoTakeover := true }, { clientNoTakeover := true }, { serverWindowBits := some 15 }, { clientWindowBits := some (some 8) }, all] : List Said).all (fun said =>
+      said? .response said.parameters = some said && said? .offer said.parameters = some said) = true ∧
+    said? .offer ({ clientWindowBits := some none } : Said).parameters = some { clientWindowBits := some none } ∧
+    (all.parameters.map (·.1)) = ["server_no_context_takeover", "client_no_context_takeover", "server_max_window_bits", "client_max_window_bits"] := by
+  decide +kernel
+
+/-- spec 062 FR12: what a server answers: "the same or smaller value as the offer" for its window, its takeover as the client asks, and a window for the client only when the client has said that it takes one, here the value of its hint. It declines "if the server
+doesn't support it" (§7.1.2.1), and by itself it supports both. -/
+theorem servers_answer_what_they_support :
+    let answer (server : Server) (offer : Said) := server.answer offer
+    let both : Said := { serverNoTakeover := true, serverWindowBits := some 10 }
+    answer {} both = some both ∧ answer {} {} = some {} ∧ answer { noTakeover := false, windowBits := false } {} = some {} ∧
+    answer { noTakeover := false } both = none ∧ answer { noTakeover := false } { serverWindowBits := some 10 } = some { serverWindowBits := some 10 } ∧
+    answer { windowBits := false } both = none ∧ answer { windowBits := false } { serverNoTakeover := true } = some { serverNoTakeover := true } ∧
+    answer {} { clientWindowBits := some (some 12), clientNoTakeover := true } = some { clientWindowBits := some (some 12), clientNoTakeover := true } ∧
+    answer {} { clientWindowBits := some none } = some {} := by
+  decide +kernel
+
+/-- spec 062 FR12: what both have agreed on, for the messages of the server and for those of the client, when the client takes the response; "Otherwise, the client MUST use a 32,768-byte LZ77 sliding window" (§7.2.2). -/
+theorem agreements_are_for_each_side :
+    let of (offer response : Said) : Option (Agreement × Agreement) := (agreed offer response).toOption
+    of {} {} = some ({ windowBits := 15, noTakeover := false }, { windowBits := 15, noTakeover := false }) ∧
+    of { serverWindowBits := some 12, clientWindowBits := some none } { serverWindowBits := some 10, serverNoTakeover := true, clientWindowBits := some (some 9) } =
+      some ({ windowBits := 10, noTakeover := true }, { windowBits := 9, noTakeover := false }) ∧
+    of {} { clientNoTakeover := true } = some ({}, { noTakeover := true }) ∧ of { serverWindowBits := some 12 } {} = none ∧
+    (agreed { serverNoTakeover := true } {}) matches .error .notSupported := by
+  decide +kernel
+
 /-! ## Negotiations that are wrong (spec 005 FR13) -/
 
 /-- What `supports_answers` says of a server's answer. -/

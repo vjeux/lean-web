@@ -89,6 +89,12 @@ theorem codes_are_those_of_the_examples :
       Gen.Deflate.Examples.codes.zipIdx.map fun (code, s) => (s, code.length, valueOf (code.map (· = 1))) := by
   decide +kernel
 
+/-- spec 062 FR1: the smallest code of each length by the recursion that the decoders use is next_code of the example, also when a symbol has no code, for "bl_count[0] = 0" (RFC 1951 §3.2.2). -/
+theorem smallest_codes_are_those_of_the_example :
+    smallestCodes Gen.Deflate.Examples.lengths 4 1 0 = Gen.Deflate.Examples.nextCodes.map (·.2) ∧
+    smallestCodes (Gen.Deflate.Examples.lengths ++ [0, 0]) 4 1 0 = Gen.Deflate.Examples.nextCodes.map (·.2) := by
+  decide +kernel
+
 /-- spec 062 FR1: RFC 7932 §3.2 has the examples of RFC 1951 §3.2.2. -/
 theorem both_texts_have_the_same_examples :
     Gen.Brotli.Examples.lengthsByRules = Gen.Deflate.Examples.lengthsByRules ∧
