@@ -212,6 +212,9 @@ def headers : List (List String × ByteArray) := [
   (["glyf#composite-glyph-description:5"], file (byPoints varying ++ [("gvar", gvar [2])])), (["gvar#point-numbers-and-processing-for-composite-glyphs:2", "glyf#composite-glyph-description:5"], file (byPoints varying ++ [("gvar", gvar)])),
   ([], file (varying ++ [("gvar", gvar [0])])),
   (["glyf#composite-glyph-description:1"], file (outlines [square, [], moved 0 3 (-2)] ++ (plain.without "glyf").without "loca")),
+  -- the two flags that say of an offset whether it is scaled, one alone and both
+  ([], file (outlines [square, [], moved 0 0x0803] ++ (plain.without "glyf").without "loca")), ([], file (outlines [square, [], moved 0 0x1003] ++ (plain.without "glyf").without "loca")),
+  (["glyf#composite-glyph-description:7"], file (outlines [square, [], moved 0 0x1803] ++ (plain.without "glyf").without "loca")),
   (["glyphformatcomparison#:1"], file (((plain.without "glyf").without "loca").put "maxp" shortMaxp)),
   (["vhea#overview:1"], file (plain ++ [("vhea", line (extremes := [900, 0, 0, 700])), ("vmtx", words [1000, 0, 900, 0, 800, 0])])),
   (["vhea#overview:2"], file (plain ++ [("vhea", line (extremes := [1000, 1, 0, 700])), ("vmtx", words [1000, 0, 900, 0, 800, 0])])),

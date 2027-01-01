@@ -12,7 +12,8 @@ import Fonts.Woff.Two
 
 `{"unpacked": 1, "of": "<path>", "languages": ["en-US"]}`, or the file itself in hexadecimal digits as `file`: the font in a file of WOFF 1.0 or 2.0: how many bytes it has and their CRC-32, whether the font itself and each of its tables can be read, and what its metadata
 says, or that it has none that counts. `{"packed": 2, "of": "<path>"}` goes the other way round: a font becomes a file, with the compressors of `Compression`, and that file a font again; the answer says which tables the file
-names, which of them are transformed, and whether the font that comes back is the same, bit by bit. A `font` in the answer to the first one, in hexadecimal digits, is there if the request has `bytes`.
+names, which of them are transformed, and whether the font that comes back is the same, bit by bit. A `font` in the answer to the first one, in hexadecimal digits, is there if the request has `bytes`. In the place of a version there can be the type
+of media that a server says, `"font/woff2"`, or what a page writes in `format()`, `"woff2"`.
 -/
 
 namespace Fonts.Run
@@ -50,9 +51,12 @@ private def metadataJson (languages : List String) (metadata? : Option ByteArray
 
 /-- The answers to both requests, for the bytes of a file. -/
 def packedOf (file : ByteArray) (request : Json) : Except String Json := do
-  let version (name : String) : Except String Nat := match (request.field? name).bind Json.nat? with
-    | some 1 => pure 1
-    | some 2 => pure 2
+  let version (name : String) : Except String Nat := match request.field? name with
+    | some (.num 1) => pure 1
+    | some (.num 2) => pure 2
+    | some (.str said) => match (Woff.mediaTypes ++ Woff.faceFormats).lookup said with
+      | some version => pure version
+      | none => throw "neither a type of media nor a format of these files"
     | _ => throw "a version of WOFF is 1 or 2"
   let languages := (((request.field? "languages").bind Json.arr?).getD []).filterMap fun | .str s => some s | _ => none
   let refused (fault : Fault) : Json := .obj [("fault", .str (words fault))]

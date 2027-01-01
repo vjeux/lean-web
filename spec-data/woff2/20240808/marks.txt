@@ -24,12 +24,16 @@ DataTypes-0/table-1 Fonts.Woff.Two.read255, Fonts.Woff.Two.readBase128, Fonts.By
   ‖ Data Types ‖ | UInt8 | 8-bit unsigned integer. | | Int16 | 16-bit
 255UInt16-0/requirement-1 Fonts.Woff.Two.read255, Fonts.Woff.Two.put255
   255UInt16 is a variable-length encoding of an unsigned integer in the
+255UInt16-0/data-1 Fonts.Woff.Two.read255
+  #055295ee9ad4b356
 255UInt16-0/requirement-2 Fonts.Woff.Two.read255, Fonts.Woff.Two.put255
   Note that the encoding is not unique. For example, the value 506 can be
 UIntBase128-0/prose-1 Fonts.Woff.Two.readBase128
   UIntBase128 is a different variable length encoding of unsigned integers,
 UIntBase128-0/requirement-1 Fonts.Woff.Two.readBase128, Fonts.Woff.Two.putBase128
   UIntBase128 encoding format allows a possibility of sub-optimal encoding,
+UIntBase128-0/data-1 Fonts.Woff.Two.readBase128
+  #3bde9e6e83c9574c
 woff20Header-0/prose-1 head
   The WOFF 2.0 header includes an identifying signature and provides the
 woff20Header-0/table-1 Fonts.Woff.Two.Header, Fonts.Woff.Two.Header.read

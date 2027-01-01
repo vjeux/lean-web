@@ -218,6 +218,17 @@ def explore (load : ByteArray → Loaded) (target : Target) : (fuel : Nat) → L
       if after.progress.failed.length = w.progress.failed.length then some { before := w.progress.font, taken := c, after := after.progress.font } else none
     return { rounds := rounds ++ rest.rounds, ends := (steps.flatMap (·.2.2) ++ rest.ends).eraseDups }
 
+/-- The identifiers of all maps that there are on these ways, each map once: those of the font, and those that a patch brings. A patch that invalidates nothing leaves its map as it was, but for the entries that it takes out. -/
+def Explored.identifiers (e : Explored) (font : ByteArray) : Read (List Nat) := do
+  let maps (font : ByteArray) (isOne : Bool → Bool) : Read (List (Bool × ByteArray × Nat)) := do
+    let f ← Font.ofFile font
+    ((← mapsOf f).getD []).filter (isOne ·.1) |>.mapM fun (isSecond, m) => return (isSecond, ((← f.table? (.of (if isSecond then "IFTX" else "IFT "))).getD default).toByteArray, m.compatibilityId)
+  let brought ← e.rounds.mapM fun r => maps r.after fun isSecond => match r.taken.entry.format.invalidation with
+    | .full => true
+    | .partially => isSecond = r.taken.isSecond
+    | .none => false
+  return ((← maps font fun _ => true) ++ brought.flatten).eraseDups.map (·.2.2)
+
 /-- All ways of a font to a target. -/
 def explored (load : ByteArray → Loaded) (font : ByteArray) (target : Target) (mostPatches : Nat := 8) : Read Explored := do
   explore load target (mostPatches + 1) [{ progress := { font }, content := ← contentOf font }]

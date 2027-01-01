@@ -166,6 +166,8 @@ ift-font-coverage/prose-5 Fonts.Incremental.shown
   Any shaping units that passed both checks can be rendered in their
 ift-font-coverage/requirement-3 Fonts.Incremental.supportedSpans
   The client may also wish to know what the font can render at a more
+ift-font-coverage/data-1 Fonts.Incremental.supportedSpans, Fonts.Incremental.supports
+  #5372b669f4d376a3
 ift-font-coverage/requirement-4 Fonts.Incremental.supportedSpans
   Any text from the shaping unit which is not covered by one of the
 fully-expanding-a-font/prose-1 Fonts.Incremental.fullyExpanded

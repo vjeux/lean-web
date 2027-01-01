@@ -1024,6 +1024,7 @@ glyf#composite-glyph-description:1 e8732aa4 Fonts.Rules.ofGlyphs, Fonts.Rules.br
 glyf#composite-glyph-description:4 bf51cd0d Fonts.Rules.ofGlyphs, Fonts.Rules.broken
 glyf#composite-glyph-description:5 c018ab16 Fonts.Rules.ofGlyphs, Fonts.Rules.broken
 glyf#composite-glyph-description:6 6a638b04 Fonts.TrueType.Source.place
+glyf#composite-glyph-description:7 e7fd28c8 Fonts.Rules.ofGlyphs, Fonts.Rules.broken, Fonts.TrueType.Source.offsetOf
 glyphformatcomparison# 44ed02d0 Fonts.Font.outlines
 glyphformatcomparison#:1 66207c0d Fonts.Font.outlines, Fonts.Rules.ofOthers
 glyphformatcomparison#other-cff2-versus-cff-differences c515f3fd Fonts.Font.path

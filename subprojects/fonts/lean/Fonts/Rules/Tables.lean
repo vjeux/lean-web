@@ -64,6 +64,10 @@ def ofGlyphs : List Rule := [
     return (← descriptions g).all fun (_, d) => match d.shape with
       | .composite c => c.components.toList.head?.all fun p => Fonts.has p.flags TrueType.ComponentFlag.ARGS_ARE_XY_VALUES
       | .simple _ => true,
+  .about trueType? "glyf#composite-glyph-description:7" fun _ g => do
+    return (← descriptions g).all fun (_, d) => match d.shape with
+      | .composite c => c.components.toList.all fun p => !(p.scaledComponentOffset && p.unscaledComponentOffset)
+      | .simple _ => true,
   .about (fun f => do return (← trueType? f).bind fun g => (f.glyphVariations?.toOption.join).map (g, ·)) "gvar#point-numbers-and-processing-for-composite-glyphs:2" (fun _ (g, v) => do
     (← descriptions g).allM fun (glyph, d) => do match d.shape with
       | .simple _ => return true

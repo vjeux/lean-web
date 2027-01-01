@@ -652,11 +652,12 @@ def recordsOf (f : Font) : List TableRecord :=
     (records.filter fun r => !isLoca r).flatMap fun r => if r.tableTag = .of "glyf" then r :: records.filter isLoca else [r]
   else records
 
-/-- A WOFF2 file of a font (§3 to §5). `compress` is a compressor of Brotli. -/
-def pack (compress : ByteArray → ByteArray) (file : ByteArray) (metadata? private? : Option ByteArray := none) : Read ByteArray := do
+/-- A WOFF2 file of a font (§3 to §5). `compress` is a compressor of Brotli, and `rewrites` says whether the glyphs and their metrics are written in the way of §5.1 to §5.4, after which a table can have other bytes. -/
+def pack (compress : ByteArray → ByteArray) (file : ByteArray) (metadata? private? : Option ByteArray := none) (rewrites : Bool := true) : Read ByteArray := do
   let f ← Font.ofFile file
   let numGlyphs ← f.numGlyphs
-  let rewritten? ← (← f.glyphs?).mapM fun g => writeGlyf g numGlyphs
+  let glyphs? ← if rewrites then f.glyphs? else pure none
+  let rewritten? ← glyphs?.mapM fun g => writeGlyf g numGlyphs
   let hmtx? ← match rewritten? with
     | some (_, lefts) => do writeHmtx? (← f.horizontalMetrics) (← f.hhea).numberOfHMetrics numGlyphs lefts
     | none => pure none

@@ -189,7 +189,7 @@ def turn (c : Component) (p : Rat × Rat) : Rat × Rat :=
   (unit c.xscale * p.1 + unit c.scale10 * p.2, unit c.scale01 * p.1 + unit c.yscale * p.2)
 
 /-- The offset of a component in the glyph that it is in: `own` is that of the font, and `offset` that of the instance. With both flags it is as with none, which is not to scale
-(`glyf#composite-glyph-description:6`). -/
+(`glyf#composite-glyph-description:6`, `:7`). -/
 def offsetOf (c : Component) (rounding : Rounding) (own : Int × Int) (offset : Rat × Rat) : Rat × Rat := match rounding with
   | .exact => if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then turn c offset else offset
   | .freeType | .skrifa => scaledOffset16 c rounding own offset
