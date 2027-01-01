@@ -32,6 +32,13 @@ inputs = ["harfbuzz", "font-corpus"]
 seconds = 60
 refuses = "wrong_mathematics_are_refused"
 
+# What HarfBuzz and skrifa paint for color glyphs, of fonts that nobody made and of some of HarfBuzz's tests.
+[package.metadata.comparisons.colors]
+runner = "lean-web-fonts"
+inputs = ["harfbuzz", "skrifa"]
+seconds = 60
+refuses = "wrong_paints_are_refused"
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

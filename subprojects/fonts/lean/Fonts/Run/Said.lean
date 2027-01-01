@@ -36,12 +36,33 @@ private def srgbJson (c : Colr.Color) : Json :=
   let (red, green, blue, alpha) := c.toSrgb
   numbers ([red, green, blue, alpha].map fun x => (x * 255 + 1 / 2).floor.toNat)
 
-/-- The color glyph of `COLR` at an instance with a palette: whether it has a box, and its colors at some points of the design grid. -/
+/-- The paints of a color glyph as a tree: a list with what a paint is, its numbers in the units of the font, angles in half turns, colors in 255ths of sRGB with alpha, and the paints below it; null is
+nothing. Of a line each stop has its offset and its color. -/
+private def paintsJson : Colr.Painting → Json
+  | .nothing => .null
+  | .layers all => .arr [.str "layers", .arr (all.attach.map fun ⟨p, _⟩ => paintsJson p)]
+  | .solid c => .arr [.str "solid", color c]
+  | .linear l p₀ p₁ p₂ => gradient "linear" [p₀.x, p₀.y, p₁.x, p₁.y, p₂.x, p₂.y] l
+  | .radial l c₀ r₀ c₁ r₁ => gradient "radial" [c₀.x, c₀.y, r₀, c₁.x, c₁.y, r₁] l
+  | .sweep l center start stop => gradient "sweep" [center.x, center.y, start, stop] l
+  | .clip glyph _ inner => .arr [.str "glyph", .num glyph, paintsJson inner]
+  | .moved t inner => .arr [.str "moved", list [t.a, t.b, t.c, t.d, t.e, t.f], paintsJson inner]
+  | .boxed (xMin, yMin, xMax, yMax) inner => .arr [.str "box", list [xMin, yMin, xMax, yMax], paintsJson inner]
+  | .composite mode source backdrop => .arr [.str "composite", .num mode, paintsJson source, paintsJson backdrop]
+where
+  -- to 2⁻³², for numbers that are no fractions have some hundred digits
+  list (all : List Rat) : Json := .arr (all.map fun x => fraction ((x * 0x100000000 + 1 / 2).floor / 0x100000000))
+  color (c : Colr.Color) : Json := let (red, green, blue, alpha) := c.toSrgb; list ([red, green, blue, alpha].map (· * 255))
+  gradient (kind : String) (numbers : List Rat) (l : Colr.Line) : Json :=
+    .arr [.str kind, list numbers, .num l.extend_, .arr (l.stops.map fun (offset, c) => .arr [list [offset], color c])]
+
+/-- The color glyph of `COLR` at an instance with a palette: its box if it has one, its paints, whether they are bounded, without which a glyph that has no box is not painted, and its colors at some
+points of the design grid. -/
 private def painted? (f : Font) (place : Coordinates) (palette glyph : Nat) (points : List (Rat × Rat)) : Read (Option Json) := do
   let some (s, h) ← Colr.source? f place palette | return none
   let some g ← Colr.glyph? s h glyph | return none
   return some (.obj [("box", optional g.box? fun (xMin, yMin, xMax, yMax) => .arr ([xMin, yMin, xMax, yMax].map fraction)),
-    ("colors", .arr (points.map fun (x, y) => srgbJson (g.color 4 ⟨x, y⟩)))])
+    ("paints", paintsJson g.painting), ("isBounded", .bool g.painting.isBounded), ("colors", .arr (points.map fun (x, y) => srgbJson (g.color 4 ⟨x, y⟩)))])
 
 /-- The document of `SVG ` that has a glyph, as text, and the element that is the glyph (`svg#glyph-identifiers`); the properties that it is drawn with, for black text and the palette that is for
 the background (`svg#color-palettes`); what is ignored in it; and which of some colors it can have (`svg#colors`). -/

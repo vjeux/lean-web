@@ -92,8 +92,8 @@ inductive Painting where
   | linear (line : Line) (p₀ p₁ p₂ : Point)
   | radial (line : Line) (c₀ : Point) (r₀ : Rat) (c₁ : Point) (r₁ : Rat)
   | sweep (line : Line) (center : Point) (start stop : Rat)
-  /-- What is inside of an outline of what is below. -/
-  | clip (outline : Path) (inner : Painting)
+  /-- What is inside of the outline of a glyph, which is given too, of what is below. -/
+  | clip (glyph : Nat) (outline : Path) (inner : Painting)
   /-- What is below, moved. -/
   | moved (t : Transform) (inner : Painting)
   /-- What is inside of a box of another glyph, as left, bottom, right and top. -/
@@ -189,7 +189,7 @@ def build (s : Source) : (depth : Nat) → (path : List Nat) → (place : Place)
       | .paintGlyph t => do
         -- only the outline of the glyph is used, whatever colors it has (`colr#format-10-paintglyph:1,2`); for a glyph that the font has not reading it is a fault
         let (inner, left) ← child t.paintOffset left
-        return (.clip (← s.outline t.glyphID) inner, left)
+        return (.clip t.glyphID (← s.outline t.glyphID) inner, left)
       | .paintColrGlyph t => do
         -- the graph of another glyph (`colr#format-11-paintcolrglyph:1`), cut to the box of that glyph as HarfBuzz and skrifa do: the page says that nothing of a glyph
         -- is drawn outside of its box, and not whether that holds where it is in another one (`docs/open-points.md`)
@@ -292,7 +292,7 @@ def Painting.color (halvings : Nat) : Painting → Point → Color
   | .linear l p₀ p₁ p₂, p => ((linear? p₀ p₁ p₂ p).map l.color).getD .clear
   | .radial l c₀ r₀ c₁ r₁, p => ((radial? c₀ r₀ c₁ r₁ p).map l.color).getD .clear
   | .sweep l center start stop, p => l.swept center start stop p
-  | .clip outline inner, p => if contains outline halvings p then inner.color halvings p else .clear
+  | .clip _ outline inner, p => if contains outline halvings p then inner.color halvings p else .clear
   | .moved t inner, p => match t.inverse? with
     | some back => inner.color halvings (back.apply p)
     | none => .clear
@@ -301,20 +301,31 @@ def Painting.color (halvings : Nat) : Painting → Point → Color
 
 /-! ## Glyphs -/
 
-/-- A color glyph: what is painted, and the box that cuts it. -/
+/-- A color glyph as a font has it: its paints, and the box that cuts them. `ColorGlyph.drawn` is what is painted of it. -/
 structure ColorGlyph where
   painting : Painting
   box? : Option (Rat × Rat × Rat × Rat) := none
 deriving Inhabited
 
-/-- The color of a point of a glyph: nothing outside of its box. -/
-def ColorGlyph.color (g : ColorGlyph) (halvings : Nat) (p : Point) : Color := (match g.box? with
+/-- What is painted of a glyph: its paints in its box. Without a box, and with paints that are not bounded, it is nothing (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5,6`). -/
+def ColorGlyph.drawn (g : ColorGlyph) : Painting := match g.box? with
   | some box => .boxed box g.painting
-  | none => g.painting : Painting).color halvings p
+  | none => if g.painting.isBounded then g.painting else .nothing
+
+/-- spec 064 FR5: whatever a font says, what is painted of a glyph is bounded. -/
+theorem ColorGlyph.isBounded_drawn (g : ColorGlyph) : g.drawn.isBounded = true := by
+  unfold ColorGlyph.drawn
+  split
+  · simp [Painting.isBounded]
+  · split
+    · assumption
+    · simp [Painting.isBounded]
+
+/-- The color of a point of a glyph: nothing outside of its box. -/
+def ColorGlyph.color (g : ColorGlyph) (halvings : Nat) (p : Point) : Color := g.drawn.color halvings p
 
 /-- The colors of a glyph (`colr#mixing-version-0-and-version-1-formats:2,3`): the graph of version 1 if there is one, or else the layers of
-version 0, each an outline with one color, the first at the bottom (`colr#baseglyph-and-layer-records`, `colr#layering`). A graph that is not
-bounded and has no box is not painted (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5,6`). Its advance and its vertical
+version 0, each an outline with one color, the first at the bottom (`colr#baseglyph-and-layer-records`, `colr#layering`). Its advance and its vertical
 origin are those of the glyph itself (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:1,2,3`). `none` is a glyph without colors, which a client draws as its outline. -/
 def glyph? (s : Source) (h : Header) (glyph : Nat) (depth : Nat := 100) : Read (Option ColorGlyph) := do
   let one? ← match s.glyphs? with
@@ -323,8 +334,7 @@ def glyph? (s : Source) (h : Header) (glyph : Nat) (depth : Nat := 100) : Read (
   match one? with
   | some r =>
     let (painting, _) ← build s depth [] r.paintOffset s.mostPaints
-    let box? ← s.boxOf? glyph
-    return some (if box?.isSome || painting.isBounded then { painting, box? } else { painting := .nothing })
+    return some { painting, box? := ← s.boxOf? glyph }
   | none =>
     if h.numBaseGlyphRecords = 0 then return none
     let some r := (← (← h.baseGlyphRecordsOffset.get).toArray).toList.find? (·.glyphID = glyph) | return none
@@ -334,7 +344,7 @@ def glyph? (s : Source) (h : Header) (glyph : Nat) (depth : Nat := 100) : Read (
       -- a layer whose glyph or color the font has not is nothing, as a paint of version 1 is then (`docs/open-points.md`)
       let some color := s.palette.color? l.paletteIndex | return Painting.nothing
       if l.glyphID ≥ s.numGlyphs then return Painting.nothing
-      return Painting.clip (← s.outline l.glyphID) (.solid color)
+      return Painting.clip l.glyphID (← s.outline l.glyphID) (.solid color)
     return some { painting := .layers all }
 
 /-- Rational numbers as they are, with y upwards as in the design grid, where the paints of `COLR` are too (`colr#transformations`). -/

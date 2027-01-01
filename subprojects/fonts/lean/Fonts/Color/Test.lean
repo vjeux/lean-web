@@ -275,7 +275,7 @@ def composites : Bool :=
 is painted, also nothing of version 0, unless it has a clip box (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5,6`), outside of which nothing is drawn
 (`colr#baseglyphlist-layerlist-and-cliplist:6`). -/
 def bounds : Bool :=
-  let (inside, everywhere) : Painting × Painting := (.clip [] .nothing, .solid r)
+  let (inside, everywhere) : Painting × Painting := (.clip 0 [] .nothing, .solid r)
   let modes (source backdrop : Painting) : List Bool := [0, 1, 7, 2, 8, 5, 6, 3, 13, 27, 28].map fun mode => (Painting.composite mode source backdrop).isBounded
   modes everywhere inside = [true, false, false, true, true, true, true, false, false, false, true] && modes inside everywhere = [true, true, true, false, false, true, true, false, false, false, true] &&
   (Painting.layers [inside, .moved {} inside]).isBounded && !(Painting.layers [inside, everywhere]).isBounded && (Painting.boxed (0, 0, 1, 1) everywhere).isBounded &&
@@ -297,7 +297,7 @@ def textOf : Painting → String
   | .linear l p₀ p₁ p₂ => s!"linear {[p₀, p₁, p₂].map point} {line l}"
   | .radial l c₀ r₀ c₁ r₁ => s!"radial {point c₀} {r₀} {point c₁} {r₁} {line l}"
   | .sweep l center start stop => s!"sweep {point center} {start} {stop} {line l}"
-  | .clip outline inner => s!"clip {outline.length} ({textOf inner})"
+  | .clip glyph outline inner => s!"clip {glyph} {outline.length} ({textOf inner})"
   | .moved t inner => s!"moved {[t.a, t.b, t.c, t.d, t.e, t.f].map rounded} ({textOf inner})"
   | .boxed box inner => s!"boxed {box} ({textOf inner})"
   | .composite mode source backdrop => s!"composite {mode} ({textOf source}) ({textOf backdrop})"
@@ -345,7 +345,7 @@ def moves_of_paints : Bool :=
     (moving 24 [0x2000], [0, 1, -1, 0, 0, 0]), (moving 26 [0x2000, 100, 200], [0, 1, -1, 0, 300, 100]),
     (moving 28 [0x1000, 0], [1, 0, -1, 1, 0, 0]), (moving 28 [0, 0x1000], [1, 1, 0, 1, 0, 0]),
     (moving 30 [0x1000, 0, 100, 200], [1, 0, -1, 1, 200, 0]), (moving 30 [0, 0x1000, 100, 200], [1, 1, 0, 1, 0, -100])]
-  all.all fun (paint, matrix) => treeOf paint = some s!"clip 1 (moved {matrix} ({inner}))"
+  all.all fun (paint, matrix) => treeOf paint = some s!"clip 0 1 (moved {matrix} ({inner}))"
 
 #guard moves_of_paints
 
@@ -354,10 +354,10 @@ def moves_of_paints : Bool :=
 def numbers_of_gradients : Bool :=
   let stops := [((0 : Int), 0, (0x4000 : Int), none), (0x2000, 1, 0x2000, none)]
   let line := "line 1 [(0, ([255, 0, 0, 255], 1)), (1/2, ([0, 128, 0, 128], 1/2))]"
-  treeOf (gradient 4 1 [1, 2, 3, 4, 5, 7] stops) = some s!"clip 1 (linear [(1, 2), (3, 4), (5, 7)] {line})" &&
-  treeOf (gradient 6 1 [1, 2, 3, 4, 5, 6] stops) = some s!"clip 1 (radial (1, 2) 3 (4, 5) 6 {line})" &&
-  treeOf (gradient 8 1 [1, 2, 0x1000, -0x2000] stops) = some s!"clip 1 (sweep (1, 2) 5/4 1/2 {line})" &&
-  treeOf (.solid 0 0x1000) = some "clip 1 (solid [64, 0, 0, 64] 1/4)"
+  treeOf (gradient 4 1 [1, 2, 3, 4, 5, 7] stops) = some s!"clip 0 1 (linear [(1, 2), (3, 4), (5, 7)] {line})" &&
+  treeOf (gradient 6 1 [1, 2, 3, 4, 5, 6] stops) = some s!"clip 0 1 (radial (1, 2) 3 (4, 5) 6 {line})" &&
+  treeOf (gradient 8 1 [1, 2, 0x1000, -0x2000] stops) = some s!"clip 0 1 (sweep (1, 2) 5/4 1/2 {line})" &&
+  treeOf (.solid 0 0x1000) = some "clip 0 1 (solid [64, 0, 0, 64] 1/4)"
 
 #guard numbers_of_gradients
 

@@ -367,13 +367,13 @@ colr#re-use-using-paintcolrglyph 3dea38a9 Fonts.Colr.build
 colr#metrics-for-color-glyphs-using-version-0-formats d9ca74a6 Fonts.Colr.glyph?
 colr#metrics-for-color-glyphs-using-version-0-formats:1 ab128c8c out it asks something of authors, and nothing of who reads what they make
 colr#metrics-for-color-glyphs-using-version-0-formats:2 386d27e7 out it asks something of authors, and nothing of who reads what they make
-colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats 11e0493a Fonts.Colr.Painting.isBounded, Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats 11e0493a Fonts.Colr.Painting.isBounded, Fonts.Colr.ColorGlyph.drawn, Fonts.Colr.glyph?
 colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:1 dbe78534 Fonts.Colr.glyph?
 colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:2 0afa2f9c Fonts.Colr.glyph?
 colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:3 3e5ecb41 Fonts.Colr.glyph?
-colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:4 2f01865d Fonts.Colr.Painting.isBounded, Fonts.Colr.glyph?
-colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5 4891e9d8 Fonts.Colr.glyph?
-colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:6 aa7f8124 Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:4 2f01865d Fonts.Colr.Painting.isBounded, Fonts.Colr.ColorGlyph.drawn
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5 4891e9d8 Fonts.Colr.ColorGlyph.drawn
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:6 aa7f8124 Fonts.Colr.ColorGlyph.drawn
 colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:7 85e72808 reader
 colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:8 efaa4511 out it asks something of authors, and nothing of who reads what they make
 colr#color-glyphs-as-a-directed-acyclic-graph 80822328 Fonts.Colr.build
@@ -405,7 +405,7 @@ colr#baseglyphlist-layerlist-and-cliplist:2 1f041260 out it asks something of au
 colr#baseglyphlist-layerlist-and-cliplist:3 ecabd111 reader
 colr#baseglyphlist-layerlist-and-cliplist:4 1653bada out it asks something of authors, and nothing of who reads what they make
 colr#baseglyphlist-layerlist-and-cliplist:5 e9b238bf out it asks something of authors, and nothing of who reads what they make
-colr#baseglyphlist-layerlist-and-cliplist:6 81fd1bbb Fonts.Colr.ColorGlyph.color, Fonts.Colr.Painting.color
+colr#baseglyphlist-layerlist-and-cliplist:6 81fd1bbb Fonts.Colr.ColorGlyph.drawn, Fonts.Colr.Painting.color
 colr#baseglyphlist-layerlist-and-cliplist:7 0dc48fe2 out it asks something of authors, and nothing of who reads what they make
 colr#baseglyphlist-layerlist-and-cliplist:8 efd9c07c out it asks something of authors, and nothing of who reads what they make
 colr#color-references-colorstop-and-colorline f6de5356 Fonts.Colr.Source.line, Fonts.Colr.Source.varLine, Fonts.Colr.Line.color

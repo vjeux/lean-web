@@ -281,7 +281,7 @@ def colorsAt (data : ByteArray) (glyph : Nat) (points : List (Rat × Rat)) : Rea
 -- Except.ok (some [[200, 0, 0, 255], [0, 0, 0, 0]])
 ```
 
-A color glyph is drawn as the glyph itself: it has its advance. Bold or italic that a client makes of a font are for glyphs of one color (`colr#overview:1`). `Fonts.Color.Svg` has what the page `SVG ` says around a document, which the web's SVG draws.
+A color glyph is drawn as the glyph itself: it has its advance. Bold or italic that a client makes of a font are for glyphs of one color (`colr#overview:1`). `drawn` is the glyph as a tree of outlines, colors, gradients, transforms, boxes and modes, for whoever draws it with a library of its own; HarfBuzz and skrifa are asked about that tree in `cargo xtask differential fonts/colors`. `Fonts.Color.Svg` has what the page `SVG ` says around a document, which the web's SVG draws.
 
 **Set a formula.** `MathTable.source?` has what `MATH` says: `values?` its constants by their names, with functions for where the parts of a formula stand (`superscriptShift`, `numeratorShift`, `radicalDegree` and the others of `Fonts.Math.Constants`, each with what the page asks of it as a theorem), the corrections and the kerning of a glyph, and how a glyph grows. An assembly is as long as what is asked for, which is a theorem too; `stretch` does it as web pages do, by MathML Core:
 
