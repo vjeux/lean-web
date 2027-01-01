@@ -70,12 +70,45 @@ def isMarkup (annotation : Annotation) : Bool := Gen.annotationTypes.any fun one
 
 /-! ## Whether it is there -/
 
-/-- Whether an annotation is seen (table 167: 0x00211719, 0xa9c9cc09, 0xe7406e3f; table 166: 0xcf467923, 0xb2fb63d1; 12.5.6.14, 0xc33aa30b):
-on a screen or on paper, by its flags, and by the optional content that it belongs to. -/
+/-- Whether an annotation is seen (table 167: 0x00211719, 0xa9c9cc09; table 166: 0xcf467923, 0xb2fb63d1; 12.5.6.14, 0xc33aa30b):
+on a screen or on paper, by its flags, and by the optional content that it belongs to. One with the flag `ReadOnly` answers a user like any
+other, as in both viewers, though it should not (table 167: 0xbdbaadef, 0xe7406e3f; `docs/spec-issues/pdf-flags-that-lock-annotations.md`). -/
 def isShown (annotation : Annotation) (place : Place) (isPrinting : Bool) (hasAppearance : Bool) (isOn : Bool) : Bool :=
   let has := annotation.has place
   !has .hidden && !(has .invisible && !annotation.isKnown && hasAppearance) && annotation.type != "Popup"
     && (if isPrinting then has .print else !has .noView) && isOn
+
+/-- What a user changes of an annotation: whether it is there, where it is and how it looks, or what it says. -/
+inductive Change where
+  | annotation
+  | contents
+deriving Repr, DecidableEq
+
+/-- Whether a user can change something of an annotation that is no field (table 167): with `Locked` all but its contents stays as it is
+(0x5ff4f6d9, 0xcf3c136a), and with `LockedContents` these (0x730e5873, 0xcfcc2dbc). Firefox's viewer, in which a user can do both, looks at
+the two flags together: one that has both of them can't be changed, and any other can. Chromium's viewer changes none. What a user gives a
+field is another matter (`Session.filled?`, `docs/spec-issues/pdf-flags-that-lock-annotations.md`). -/
+def canChange (annotation : Annotation) (place : Place) (profile : Profile) (change : Change) : Bool :=
+  let has := annotation.has place
+  match profile, change with
+  | .chromium, _ => false
+  | .firefox, _ => !(has .locked && has .lockedContents)
+  | .standard, .annotation => !has .locked
+  | .standard, .contents => !has .lockedContents
+
+/-- The entries of an annotation at another place, so far to the right and up: all that are points of the page go with its rectangle (tables 166,
+176 to 185). Its appearance does so by itself, for it is made to fit the rectangle (12.5.5). -/
+def moved (annotation : Annotation) (place : Place) (dx dy : Rat) : Dictionary :=
+  let shifted (items : List Object) : List Object := items.mapIdx fun i item => match (place.follow item).number? with
+    | some n => .real (n + if i % 2 = 0 then dx else dy)
+    | none => item
+  annotation.entries.map fun (key, object) =>
+    if !["Rect", "QuadPoints", "L", "CL", "Vertices", "InkList", "Path"].contains key then (key, object)
+    else match place.follow object with
+      | .array items => (key, .array ((shifted items).map fun item => match place.follow item with
+        | .array points => .array (shifted points)
+        | _ => item))
+      | _ => (key, object)
 
 /-! ## Its appearance (12.5.5) -/
 
@@ -87,7 +120,8 @@ inductive Touch where
 deriving Repr, DecidableEq
 
 /-- The appearance of an annotation, a form (0xdb004d8f, 0x6928a7ea, 0x01783c11, 0xd4d9e89b; table 166, 0xe4721294): the one for what a user
-does, or else the normal one, and among several that of its state. For a state that has none nothing is shown (0xb1751760). -/
+does, or else the normal one, and among several that of its state. For a state that has none nothing is shown (0xb1751760). That of a screen
+is what is printed, and what is seen while nothing plays there (12.5.6.18, 0x5add3892). -/
 def appearance? (annotation : Annotation) (place : Place) (touch : Touch) : Option (Dictionary × ByteArray) := do
   let all := (← annotation.get place Gen.Annotation.AP).entries
   let get := Gen.Appearance.get place all
@@ -192,11 +226,12 @@ def fixedArea? (annotation : Annotation) (place : Place) (width height : Rat) (t
 
 /-! ## Painting it -/
 
-/-- The marks of an annotation with an appearance, in a group of its own (12.5.5: 0x7010c06e, 0x833a5dd4, 0xbd56c357; table 166: 0x4adcd353,
-0x9cc03130, 0xa865de66): on all that is there, with the blend mode that it says. How it looks is what the appearance says and nothing else
-(12.5.2, 0x683faf5f; table 166: 0x422d3aea, 0x1b319500). -/
-def marks (annotation : Annotation) (context : Context) (state : GraphicsState) (between : Transform) (form : Dictionary × ByteArray)
-    (area : Rectangle) (budget : Nat) : Except Stop (List Mark × Nat) := do
+/-- The marks of an annotation with an appearance, in a group of its own (12.5.5: 0x7010c06e, 0x833a5dd4), on all that is there. How it looks is
+what the appearance says and nothing else (12.5.2, 0x683faf5f; table 166: 0x422d3aea, 0x1b319500). So its `ca` and `CA` don't count, though
+12.5.5 asks for them (0xbd56c357), and neither does its `BM` (table 166: 0x4adcd353, 0x9cc03130, 0xa865de66), which no viewer knows
+(`docs/spec-issues/pdf-opacity-beside-an-appearance.md`). -/
+def marks (context : Context) (state : GraphicsState) (between : Transform) (form : Dictionary × ByteArray) (area : Rectangle)
+    (budget : Nat) : Except Stop (List Mark × Nat) := do
   let place := context.place
   let get := Gen.FormXObject.get place form.1
   let some box := (get Gen.FormXObject.BBox).bind place.rectangle? | throw (.wrong ⟨0, .form⟩)
@@ -205,10 +240,9 @@ def marks (annotation : Annotation) (context : Context) (state : GraphicsState) 
   -- The matrix of the form itself is concatenated when it is painted.
   let own := (state.concatenated between).concatenated (fitting around area)
   let (machine, left) ← Machine.paintForm context context.limits.depth budget { state := own } form.1 form.2
-  let blend := BlendMode.ofNames (GraphicsState.namesOf place ((annotation.get place Gen.Annotation.BM).getD .null))
   match machine.marks with
-  | [.group isIsolated isKnockout space marks look] => return ([.group isIsolated isKnockout space marks { look with blend }], left)
-  | marks => return ([.group false false none marks.reverse { clip := state.clip, blend }], left)
+  | [.group ..] => return (machine.marks, left)
+  | marks => return ([.group false false none marks.reverse { clip := state.clip }], left)
 
 /-! ## An appearance for one that has none -/
 
@@ -337,6 +371,28 @@ def pointsOf : List Rat → List Point
   | x :: y :: rest => ⟨x, y⟩ :: pointsOf rest
   | _ => []
 
+/-- On which side of the line from `p` to `q` a point is: above 0 on the left, below 0 on the right. -/
+def side (p q r : Point) : Rat := (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
+
+/-- Whether two lines cross each other, each between its own ends. -/
+def cross (a b c d : Point) : Bool := side a b c * side a b d < 0 && side c d a * side c d b < 0
+
+/-- The corners of a quadrilateral, against the clock from the edge below its text on (tables 176 and 182: 0xfaacdb1f, 0x1e9f1eac), for its four
+points as a file has them (`docs/spec-issues/pdf-order-of-quad-points.md`). The text has them in this very order, and programs write both above
+the text first and then both below it, each time from the left. Read as the text says, these would cross, and no viewer shows that: then the edge
+that lies lower on the page is the one below the text. Each viewer makes an upright rectangle of any four points: pdf.js around all of them, and
+PDFium between the second and the third, which in the order of the text has no width. -/
+def corners (profile : Profile) (a b c d : Point) : List Point := match profile with
+  | .standard => if !cross b c d a then [a, b, c, d] else if a.y + b.y < c.y + d.y then [a, b, d, c] else [c, d, b, a]
+  | .firefox => ((Rectangle.around [a, b, c, d]).map (·.corners)).getD []
+  | .chromium => ((Rectangle.around [b, c]).map (·.corners)).getD []
+
+/-- The quadrilaterals of an array. -/
+def quadrilaterals (profile : Profile) : List Rat → List (List Point)
+  | x₁ :: y₁ :: x₂ :: y₂ :: x₃ :: y₃ :: x₄ :: y₄ :: rest =>
+    corners profile ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ ⟨x₃, y₃⟩ ⟨x₄, y₄⟩ :: quadrilaterals profile rest
+  | _ => []
+
 /-- `Path` of table 181 and 185: the operands of `m`, `l` and `c`, one array for each (0x91f500d1, 0xad4db8b9, 0x17f4e9f2, 0x1d525188). -/
 def drawn (place : Place) (t : Transform) (items : List Object) : Raster.Path :=
   let path := items.foldl (init := (({} : CurrentPath), true)) fun (path, isFirst) item => match Function.numbers? place item, isFirst with
@@ -376,7 +432,7 @@ def direction (p q : Point) : Rat × Rat :=
 /-- What is drawn for an annotation without an appearance, from its entries, or nothing for a type that a viewer has icons, players or text
 for. Which color a line has without `C` is a choice of ours, black, and yellow for a highlight (`docs/open-points.md`). The constants `CA`
 and `ca` count here (table 166: 0xbe9e9f00, 0xdddbc404, 0xef79d4b8). A border lies inside of the rectangle (12.5.4, 0x3f92757d). -/
-def drawnMarks (annotation : Annotation) (place : Place) (state : GraphicsState) : List Mark :=
+def drawnMarks (annotation : Annotation) (place : Place) (state : GraphicsState) (profile : Profile) : List Mark :=
   let border := annotation.border place
   let number (key : String) : Option Rat := ((place.find? annotation.entries key).map place.follow).bind Object.number?
   let numbers (key : String) : List Rat := ((place.find? annotation.entries key).bind (Function.numbers? place)).getD []
@@ -426,11 +482,10 @@ def drawnMarks (annotation : Annotation) (place : Place) (state : GraphicsState)
     | some (.array items) => items.map fun item => nameIn (some (place.follow item))
     | some (.name name) => [name, "None"]
     | _ => ["None", "None"]
-  -- 12.5.6.10, 0xa56a6380; table 182: 0x32a1b141, 0xfaacdb1f, 0xbf825aa2. The first two points of a quadrilateral are the edge below the
-  -- text.
-  let rec quads : List Rat → List (Point × Point × Point × Point)
-    | x₁ :: y₁ :: x₂ :: y₂ :: x₃ :: y₃ :: x₄ :: y₄ :: rest => (⟨x₁, y₁⟩, ⟨x₂, y₂⟩, ⟨x₃, y₃⟩, ⟨x₄, y₄⟩) :: quads rest
-    | _ => []
+  -- 12.5.6.10, 0xa56a6380; table 182: 0x32a1b141, 0xbf825aa2. The first two points of a quadrilateral are the edge below the text.
+  let quads : List (Point × Point × Point × Point) := (quadrilaterals profile (numbers "QuadPoints")).filterMap fun
+    | [a, b, c, d] => some (a, b, c, d)
+    | _ => none
   let between (p q : Point) (part : Rat) : Point := ⟨p.x + (q.x - p.x) * part, p.y + (q.y - p.y) * part⟩
   match annotation.type with
   -- 12.5.6.6; table 177 and Figure 79: the border of what is left for the text (0x3dcaf0e8), and the callout line from the point that it is
@@ -477,20 +532,18 @@ def drawnMarks (annotation : Annotation) (place : Place) (state : GraphicsState)
     | some (.array items), _ => stroke (drawn place t items)
     | _, some (.array items) => stroke (items.flatMap fun item => polyline (pointsOf ((Function.numbers? place item).getD [])) t false)
     | _, _ => []
-  | "Highlight" => (quads (numbers "QuadPoints")).flatMap fun (a, b, c, d) => fill (polyline [a, b, c, d] t true) lineColor .multiply
-  | "Underline" => (quads (numbers "QuadPoints")).flatMap fun (a, b, _, _) => stroke (polyline [a, b] t false)
-  | "StrikeOut" =>
-    (quads (numbers "QuadPoints")).flatMap fun (a, b, c, d) => stroke (polyline [between a d (1 / 2), between b c (1 / 2)] t false)
-  | "Squiggly" => (quads (numbers "QuadPoints")).flatMap fun (a, b, _, _) =>
+  | "Highlight" => quads.flatMap fun (a, b, c, d) => fill (polyline [a, b, c, d] t true) lineColor .multiply
+  | "Underline" => quads.flatMap fun (a, b, _, _) => stroke (polyline [a, b] t false)
+  | "StrikeOut" => quads.flatMap fun (a, b, c, d) => stroke (polyline [between a d (1 / 2), between b c (1 / 2)] t false)
+  | "Squiggly" => quads.flatMap fun (a, b, _, _) =>
     let (dx, dy) := direction a b
     stroke (polyline ((List.range 33).map fun (i : Nat) => let p := between a b ((i : Rat) / 32); if i % 2 = 0 then p
       else ⟨p.x - dy * border.width, p.y + dx * border.width⟩) t false)
   -- Table 166: a border and nothing else, also where nothing is said of it (12.5.4, 0x85bf27ab). A line below is one below each of its
   -- quadrilaterals (table 176, 0x7b4cd429), inside of them.
   | "Link" =>
-    let all := quads (numbers "QuadPoints")
-    if border.style == "U" && !all.isEmpty && all.all (fun (a, b, c, d) => [a, b, c, d].all annotation.area.has) then
-      all.flatMap fun (a, b, _, d) =>
+    if border.style == "U" && !quads.isEmpty && quads.all (fun (a, b, c, d) => [a, b, c, d].all annotation.area.has) then
+      quads.flatMap fun (a, b, _, d) =>
         let (dx, dy) := direction a d
         stroke (polyline ([a, b].map fun p => ⟨p.x + half * dx, p.y + half * dy⟩) t false)
     else bordered annotation.area

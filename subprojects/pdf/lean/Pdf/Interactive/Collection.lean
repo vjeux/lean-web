@@ -84,6 +84,7 @@ structure Collection where
   columns : List Column
   /-- The file to show first, by its name in the tree, or the document itself (0xfde49599, 0x2d31f07a). -/
   first : Option ByteArray
+  /-- How its files are shown when the document is opened (12.3.5.1, 0x3f27d135). -/
   view : CollectionView
   /-- The columns to sort by, and which of them the other way round (12.3.5.1, 0x6f9a954a; tables 153 and 156: 0xbf76c7c7, 0x4dc8c4a3,
   0x7e0fbb43, 0x5e714693, 0x6772389d). -/
@@ -146,9 +147,9 @@ def read? (file : File) (known : String → Bool := fun _ => false) (limits : Li
     | some (.array items) => items.map fun item => place.follow item != .boolean false
     | _ => []
   let split := ((get Gen.Collection.Split).map Object.entries).getD []
-  let direction := match view with
-    | .hidden => "N"
-    | _ => nameIn (Gen.CollectionSplit.get place split Gen.CollectionSplit.Direction) (if view = .tiles then "V" else "H")
+  let direction := match view, nameIn (get Gen.Collection.View) "D" with
+    | .hidden, _ | _, "H" | _, "C" => "N"
+    | _, _ => nameIn (Gen.CollectionSplit.get place split Gen.CollectionSplit.Direction) (if view = .tiles then "V" else "H")
   let color (entry : Pdf.Entry) : Option (List Rat) :=
     let own := ((get Gen.Collection.Colors).map Object.entries).getD []
     match (Gen.CollectionColors.get place own entry).bind (Function.numbers? place) with
@@ -168,7 +169,8 @@ def read? (file : File) (known : String → Bool := fun _ => false) (limits : Li
     sort := keys.mapIdx fun i key => (key, (ascending[i]?).getD true)
     root := (← foldersFrom place limits (place.find? entries "Folders")).head?
     split :=
-      (direction, if direction == "N" then none else (Gen.CollectionSplit.get place split Gen.CollectionSplit.Position).bind Object.number?)
+      (direction, if direction == "N" then none else
+        ((Gen.CollectionSplit.get place split Gen.CollectionSplit.Position).bind Object.number?).map fun part => max 0 (min 100 part))
     colors := {
       background := color Gen.CollectionColors.Background, card := color Gen.CollectionColors.CardBackground
       border := color Gen.CollectionColors.CardBorder, primary := color Gen.CollectionColors.PrimaryText
@@ -308,7 +310,7 @@ def newId? : List (Int × Int) → Option (Int × List (Int × Int))
   | [] => none
   | (low, high) :: rest => if high < low then newId? rest else some (low, if low = high then rest else (low + 1, high) :: rest)
 
-/-- What a viewer shows first (12.3.5.1, 0x3f27d135; table 153, 0x41785145): the file that is named, the first of the list for a name that
+/-- What a viewer shows first (table 153, 0x41785145): the file that is named, the first of the list for a name that
 is none, or the document itself. -/
 def firstShown (collection : Collection) (files : List (ByteArray × FileSpecification)) : Option (ByteArray × FileSpecification) :=
   match collection.first with

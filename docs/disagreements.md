@@ -886,8 +886,17 @@ What the viewers of Chromium 159.0.8154.112 and Firefox 162.0.2 show otherwise t
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
-| `iso32000-2/angle-between-quarters` | `Rotate` is a multiple of 90 (table 31), and nothing says what a page with another angle looks like | Firefox doesn't turn it, and so it is here. Chromium's viewer takes the multiple next to it in the direction of 0, so that 100 is 90 | `chromium` |
-| `iso32000-2/user-unit` | `UserUnit` says how many points a unit of the page's space has (table 31) | Chromium's viewer takes a unit for a point | `chromium` |
+| `iso32000-2/angle-between-quarters` | `Rotate` is a multiple of 90 (table 31), and nothing says what a page with another angle looks like | Firefox doesn't turn it, and so it is here. Chromium's viewer takes the multiple next to it in the direction of 0, so that 100 is 90 | |
+| `iso32000-2/button-that-is-read-only` | a push button whose field is only to be read doesn't answer a click (table 227) | Firefox's viewer does its action all the same | |
+| `iso32000-2/field-that-must-not-scroll` | a text field with `DoNotScroll` takes no more text when it is full (table 231) | Chromium's viewer finds it full when something of the text is not seen any more, so that one character more is in it. Firefox's takes any text, and only shows no bar to scroll with | |
+| `iso32000-2/field-without-a-name` | an object of the form's `Fields` without `T` is no field but a widget (12.7.4.2) | Firefox's viewer takes it for a field like any other. Chromium's shows no such widget at all | |
+| `iso32000-2/link-beside-its-quad-points` | a link is where its quadrilaterals are (table 176) | Chromium's viewer takes all of its rectangle | |
+| `iso32000-2/quad-points-of-the-text` | the four points of a quadrilateral go around it against the clock ([the page](spec-issues/pdf-order-of-quad-points.md)) | Chromium's viewer takes the rectangle between the second and the third point, which has no width then | |
+| `iso32000-2/quad-points-on-a-corner` | the same, for a quadrilateral whose sides are not along the axes | each viewer makes an upright rectangle of it: Firefox's around all four points, and Chromium's between the second and the third | |
+| `iso32000-2/screen-without-an-appearance` | `I` of a screen's `MK` is what its appearance is made of (table 190), and what is shown without one is the viewer's own | neither viewer shows anything | |
+| `iso32000-2/text-that-is-locked` | what a text field says stays as it is with `LockedContents` (table 167), which no viewer asks for ([the page](spec-issues/pdf-flags-that-lock-annotations.md)) | where `Locked` is there as well, Firefox's viewer shows no such field | |
+| `iso32000-2/user-unit` | `UserUnit` says how many points a unit of the page's space has (table 31) | Chromium's viewer takes a unit for a point | |
+| `iso32000-2/widget-without-a-field` | a widget without a name, which is no field (12.7.4.2), is painted like any other annotation | Chromium's viewer paints a widget only as a part of its field | |
 
 ## Web IDL, DOM, URL, Fetch and HTML's events
 

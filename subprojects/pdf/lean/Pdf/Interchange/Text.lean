@@ -344,7 +344,7 @@ def File.contents (file : File) (reading : Page.Reading)
     let (own, _) ← (page.annotations file).foldlM (init := ([], left)) fun (acc, budget) annotation => do
       match annotation.identifier.filter named.contains, annotation.appearance? context.place .normal with
       | some identifier, some form =>
-        let (drawn, left) ← annotation.marks context machine.state {} form annotation.area budget
+        let (drawn, left) ← Annotation.marks context machine.state {} form annotation.area budget
         return ((identifier, contentsOf drawn) :: acc, left)
       | _, _ => return (acc, budget)
     return some ((page.identifier, contentsOf marks), own.reverse)

@@ -1,0 +1,9 @@
+# A click on a link in its rectangle and outside of its quadrilateral, which is its upper half (table 176). Chromium's viewer takes the whole rectangle for every link.
+
+after [[100,50]] 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 2/Kids[3 0 R 5 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 2 2]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[7 0 R]>> endobj 4 0 obj <</Length 21>> stream 1 0 0 rg 0 0 2 2 re f endstream endobj 5 0 obj <</MediaBox[0 0 2 1]/Parent 2 0 R/Type/Page/Contents 6 0 R>> endobj 6 0 obj <</Length 21>> stream 0 1 0 rg 0 0 2 1 re f endstream endobj 7 0 obj <</Subtype/Link/Rect[0 0 2 2]/Border[0 0 0]/Dest[5 0 R/Fit]/F 4/QuadPoints[0 2 2 2 0 1 2 1]>> endobj
+
+standard, firefox:
+rr
+rr
+chromium:
+gg

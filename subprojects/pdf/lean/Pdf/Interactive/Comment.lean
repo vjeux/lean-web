@@ -1,4 +1,5 @@
 import Pdf.Interactive.Form
+import Pdf.Interactive.Measure
 
 /-!
 # Comments, windows of their own, and what is taken out of a document (ISO 32000-2, 12.5.6)
@@ -17,9 +18,9 @@ namespace Annotation
 
 def value? (annotation : Annotation) (place : Place) (key : String) : Option Object := (place.find? annotation.entries key).map place.follow
 
-/-- What an annotation says (table 172: 0x9a32a00b, 0x5af951ab, 0x76b71fda). A text with a style of its own is in `RC` (`richText?`). -/
+/-- What an annotation says. A text with a style of its own is in `RC` (`richText?`). -/
 def contents (annotation : Annotation) (place : Place) : String := (textOf? (annotation.value? place "Contents")).getD ""
-/-- Who wrote it, which only a markup annotation says: `T` of others is the name of a field, a title, or nothing. -/
+/-- Who wrote it (table 172, 0x5af951ab), which only a markup annotation says: `T` of others is the name of a field, a title, or nothing. -/
 def author (annotation : Annotation) (place : Place) : String :=
   if annotation.isMarkup then (textOf? (Gen.MarkupAnnotation.get place annotation.entries Gen.MarkupAnnotation.T)).getD "" else ""
 
@@ -125,7 +126,8 @@ structure Window where
   isOpen : Bool
 
 /-- The window of an annotation: that of its `Popup`, whose parent says what is in it (12.5.6.14, 0x92ca65b0; table 186: 0xe3296eb9,
-0x2c27ce88). A free text and a watermark have none (12.5.6.6, 0x3833824f; 12.5.6.22, 0x35e51124), nor have links, fields and what plays. -/
+0x2c27ce88) and what stands above it (table 172, 0x9a32a00b). A free text and a watermark have none (12.5.6.6, 0x3833824f; 12.5.6.22,
+0x35e51124), nor have links, fields and what plays. -/
 def window? (annotation : Annotation) (place : Place) (all : List Annotation) : Option Window :=
   if !annotation.isMarkup || ["FreeText", "Sound", "Projection"].contains annotation.type then none
   else
@@ -166,24 +168,38 @@ def fileText (annotation : Annotation) (place : Place) (file : FileSpecification
   | some text => text
   | none => (textOf? (Gen.FileSpecification.get place file.entries Gen.FileSpecification.Desc)).getD ""
 
-/-- What belongs to an annotation from elsewhere, such as a view of a model (table 173: 0xd3881da2, 0xdb07a3b0; 12.5.6.24, 0xd2ceb071), and
-the measure of a line or a polygon (tables 178 and 181: 0xb71e11d5, 0x065a2a19). -/
+/-- What belongs to an annotation from elsewhere, such as a view of a model (table 173: 0xd3881da2, 0xdb07a3b0; 12.5.6.24, 0xd2ceb071). The
+measure of a line or a polygon is `measure?`. -/
 def externalData? (annotation : Annotation) (place : Place) : Option (String × Dictionary) := match annotation.value? place "ExData" with
   | some (.dictionary entries) => some (nameIn ((place.find? entries "Subtype").map place.follow), entries)
   | _ => none
 
+/-- The measure of a line or a polygon, by which it says how long it is or how much it has inside (tables 178 and 181: 0xb71e11d5, 0x065a2a19).
+Its coordinates begin at the corner below on the left of the annotation, where it says no other origin. -/
+def measure? (annotation : Annotation) (place : Place) : Option Measure := do
+  guard (["Line", "Polygon", "PolyLine"].contains annotation.type)
+  let entries := (← annotation.value? place "Measure").entries
+  guard (!isOfEarth place entries)
+  return Measure.read place entries { start := ⟨annotation.area.left, annotation.area.bottom⟩, toRight := true, toTop := true }
+
+/-- What a line or a polygon says of itself by its measure: the length of its way, and for a polygon the area inside. -/
+def measured (annotation : Annotation) (place : Place) : Option String × Option String :=
+  match annotation.measure? place with
+  | none => (none, none)
+  | some measure =>
+    let points := pointsOf (((place.find? annotation.entries (if annotation.type == "Line" then "L" else "Vertices")).bind
+      (Function.numbers? place)).getD [])
+    let isPolygon := annotation.type == "Polygon"
+    ((measure.length? (if isPolygon then points ++ points.take 1 else points)).map (NumberFormat.text measure.distance),
+      if isPolygon then (measure.areaOf? points).map (NumberFormat.text measure.area) else none)
+
 /-! ## Where a link is (table 176: 0x5639097b, 0x9743b186) -/
 
-/-- The quadrilaterals of an array, and whether all of their points are in a rectangle. -/
-def quadrilaterals (numbers : List Rat) : List (List Point) :=
-  let points := pointsOf numbers
-  (List.range (points.length / 4)).map fun i => (points.drop (4 * i)).take 4
-
 /-- Whether a click at a point of the page is one on an annotation: in one of its quadrilaterals, or in its rectangle where it has none that
-are inside of that. -/
-def isHit (annotation : Annotation) (place : Place) (p : Point) : Bool :=
-  let quads := quadrilaterals (((place.find? annotation.entries "QuadPoints").bind (Function.numbers? place)).getD [])
-  if annotation.type == "Link" && !quads.isEmpty && quads.all (·.all annotation.area.has) then quads.any fun quad =>
+are inside of that. Chromium's viewer takes the whole rectangle for every link. -/
+def isHit (annotation : Annotation) (place : Place) (p : Point) (profile : Profile) : Bool :=
+  let quads := quadrilaterals profile (((place.find? annotation.entries "QuadPoints").bind (Function.numbers? place)).getD [])
+  if annotation.type == "Link" && profile != .chromium && !quads.isEmpty && quads.all (·.all annotation.area.has) then quads.any fun quad =>
     Raster.inside .nonzero ((polyline quad {} true).flatten 0) p
   else annotation.area.has p
 
@@ -218,7 +234,7 @@ def attachment? (annotation : Annotation) (place : Place) : Option FileSpecifica
 def title? (annotation : Annotation) (place : Place) : Option String :=
   textOf? (Gen.ScreenAnnotation.get place annotation.entries Gen.ScreenAnnotation.T)
 
-/-- A text with a style of its own, as XHTML (table 172, `RC`), and the style that holds where it says nothing (table 177, 0x51495324). What
+/-- A text with a style of its own, as XHTML (table 172, `RC`, 0x76b71fda), and the style that holds where it says nothing (table 177, 0x51495324). What
 they mean is in the specification of XFA 3.3, and nobody reads that here: a viewer shows the plain text beside it. -/
 def richText? (annotation : Annotation) (place : Place) (limits : Limits := {}) : Except Stop (Option (String × String)) := do
   let some text ← Action.longText? place (place.find? annotation.entries "RC") limits | return none
@@ -243,8 +259,8 @@ def captionPlace? (annotation : Annotation) (place : Place) (width height : Rat)
 /-! ## Taking something out (12.5.6.23) -/
 
 /-- The regions that a redaction takes out of a page: its quadrilaterals, or its rectangle (0x6f47d7b4, 0xf7c4bc47). -/
-def redacted (annotation : Annotation) (place : Place) : List (List Point) :=
-  match quadrilaterals (((place.find? annotation.entries "QuadPoints").bind (Function.numbers? place)).getD []) with
+def redacted (annotation : Annotation) (place : Place) (profile : Profile) : List (List Point) :=
+  match quadrilaterals profile (((place.find? annotation.entries "QuadPoints").bind (Function.numbers? place)).getD []) with
   | [] => [annotation.area.corners]
   | quads => quads
 

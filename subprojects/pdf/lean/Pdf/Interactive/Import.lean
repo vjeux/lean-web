@@ -251,7 +251,7 @@ def withForms (fdf : Fdf) (file : File) (find : FileSpecification → Option Fil
   let (fields, file) ← fdf.fields.foldlM (init := (([] : List FdfField), file)) fun (done, file) own => do
     let (looks, file) ← (fdf.appearancePages own).foldlM (init := (([] : Dictionary), file)) fun (looks, file) (key, named) => do
       let some (source, page) ← named.page? file find | return (looks, file)
-      let some form ← page.asForm? source limits (4 - page.quarters source) | return (looks, file)
+      let some form ← page.asForm? source limits (4 - page.quarters source .standard) | return (looks, file)
       let (form, others) := source.place.copied file.firstFree form
       let file := file.withObjects others
       let number := file.firstFree

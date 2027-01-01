@@ -71,9 +71,11 @@ def ofAnnotation (place : Place) (all : List Annotation) (one : Annotation) : Js
   -- The caption of a line, for a text as wide as a tenth of the annotation and 10 units high.
   let caption : List (String × Json) := if one.type == "Line" then
     [("caption", orNull ofTransform (one.captionPlace? place (one.area.width / 10) 10))] else []
+  let (way, area) := one.measured place
+  let measured : List (String × Json) := (way.map fun way => ("way", Json.str way)).toList ++ (area.map fun area => ("inside", Json.str area)).toList
   let redaction : List (String × Json) := if one.type == "Redact" then
-    [("takes", .arr ((one.redacted place).map ofPoints)), ("puts", ofOverlay (one.overlay place))] else []
-  .obj (whole ++ link ++ attached ++ caption ++ redaction)
+    [("takes", .arr ((one.redacted place reading.profile).map ofPoints)), ("puts", ofOverlay (one.overlay place))] else []
+  .obj (whole ++ link ++ attached ++ caption ++ measured ++ redaction)
 
 /-- A comment with its answers, by the numbers of their places among the annotations of the page. -/
 def ofComment (all : List Annotation) : Annotation.Comment → Json
@@ -88,7 +90,7 @@ def annotations (file : File) (page : Page) : Json :=
   let place := page.place file
   let all := page.annotations file
   orStop id do
-    let ordered ← page.annotationsInTabOrder file limits
+    let ordered ← page.annotationsInTabOrder file reading.profile limits
     return .obj [("all", .arr (ordered.map (ofAnnotation place all))),
       ("comments", .arr ((Annotation.threads place all).map (ofComment all)))]
 
@@ -102,7 +104,7 @@ def pointed (file : File) (page : Page) (events : List Json) : Except String Jso
   -- What is hidden is not there for the pointer either (table 167).
   let isThere (one : Annotation) (p : Point) : Bool :=
     let isOn := (Machine.isVisible context (place.find? one.entries "OC")).toOption.getD false
-    one.isHit place p && one.isShown place false (one.appearance? place .normal).isSome isOn
+    one.isHit place p reading.profile && one.isShown place false (one.appearance? place .normal).isSome isOn
   let topmost (p : Point) : Option Nat := (all.mapIdx fun i one => (i, one)).reverse.findSome? fun (i, one) =>
     if isThere one p then some i else none
   let (_, said) ← events.foldlM (init := (({} : Action.Pointer), ([] : List Json))) fun (pointer, said) event => do
@@ -129,7 +131,7 @@ def imagesIn : List Mark → List (Image × Transform)
 /-- What the redactions of a page do to its images: of each how many of its bytes are others then. -/
 def redactions (file : File) (page : Page) : Json := orStop id do
   let place := page.place file
-  let regions := ((page.annotations file).filter (·.type == "Redact")).flatMap (·.redacted place)
+  let regions := ((page.annotations file).filter (·.type == "Redact")).flatMap (·.redacted place reading.profile)
   if regions.isEmpty then return .null
   let some box := page.shownBox? file | throw (.wrong ⟨0, .node⟩)
   let (_, _, marks, _) ← page.marks file { reading with program := (Program.forText · (cutsMaps := true)) } {} box

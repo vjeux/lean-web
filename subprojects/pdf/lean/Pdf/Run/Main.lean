@@ -1,6 +1,7 @@
 import Compression.Crc32
 import Pdf.Run.Collections
 import Pdf.Run.Document
+import Pdf.Run.Events
 import Pdf.Run.Jpx
 import Pdf.Run.Streams
 import Pdf.Run.Tables
@@ -14,7 +15,8 @@ the pages (`Pdf.Run.Document`), and `{"entry": …}` what the tables of entries 
 for the suites and the comparisons of these filters (`Pdf.Run.Streams`, `Pdf.Run.Jpx`), and `{"collections": …}` is for the codes of Chinese,
 Japanese and Korean (`Pdf.Run.Collections`). `{"print": …}` makes a page for a device that is no screen (`Pdf.Run.Print`), `{"bytes": …}` is
 about how a file lies in its bytes, `{"write": …}` writes it again, `{"send": …}` says what a form of it sends, and `{"data": …}` reads the
-data of a form (`Pdf.Run.Written`).
+data of a form (`Pdf.Run.Written`). `{"after": …}` shows the page that is seen when somebody has done something to the document, and
+`{"fields": …}` has the values of its fields then (`Pdf.Run.Events`).
 -/
 
 namespace Pdf.Run
@@ -152,6 +154,8 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some own := request.field? "write" then return ← Documents.ofWriting own
   if let some own := request.field? "send" then return ← Documents.ofSending own
   if let some own := request.field? "data" then return ← Documents.ofData own
+  if let some own := request.field? "after" then return ← Events.page own
+  if let some own := request.field? "fields" then return ← Events.fields own
   let (path, isWhole) ← match request.field? "file", request.field? "objects" with
     | some (.str path), _ => pure (path, false)
     | _, some (.str path) => pure (path, true)

@@ -173,7 +173,7 @@ def annotations_are_shown : Bool :=
     let all := (← (← file.pages.toOption).head?).annotations file
     let own ← all.find? (·.type == "Link")
     match (← (own.activation? file.place).toOption) with
-    | some (.uri uri _) => return (own.isHit file.place ⟨5, 5⟩, own.isHit file.place ⟨50, 50⟩, uri)
+    | some (.uri uri _) => return (own.isHit file.place ⟨5, 5⟩ .standard, own.isHit file.place ⟨50, 50⟩ .standard, uri)
     | _ => none
   colors 0 [(30, 30), (50, 30), (21, 70), (40, 70), (90, 90)] == some [blue, white, red, green, white]
     && colors 2 [(30, 30), (40, 70)] == some [white, green] && leads == some (true, false, "https://a.example/")

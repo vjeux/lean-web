@@ -168,6 +168,7 @@ def short : Session.Effect → String
   | .transition _ session => s!"transition at {session.page}"
   | .status text => text
   | .openIn frame _ => frame
+  | .endAll => "ends"
   | .other (.script text) => text
   | .other _ => "other"
 

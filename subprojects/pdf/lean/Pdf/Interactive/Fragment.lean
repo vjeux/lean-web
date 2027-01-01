@@ -169,7 +169,7 @@ def after (viewer : Viewer) : List Parameter → Session → Except Stop (Sessio
     let pages ← file.pages
     let some page := pages[session.page]? | return (session, [])
     let some box := page.shownBox? file | throw (.wrong ⟨0, .node⟩)
-    let quarters := page.quarters file
+    let quarters := page.quarters file viewer.reading.profile
     -- A point that is counted from the upper left corner of the page as it is seen (tables O.2, 0x03a18548; 0x34a27df5).
     let fromCorner (x y : Rat) : Point :=
       let seen := box.quarterTurn quarters

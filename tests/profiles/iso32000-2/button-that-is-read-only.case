@@ -1,0 +1,9 @@
+# A click on a push button whose field is only to be read, so that it is not to answer (table 227). Firefox's viewer does its action all the same.
+
+after [[100,100]] 1 0 obj <</Pages 2 0 R/Type/Catalog/AcroForm<</Fields[7 0 R]>>>> endobj 2 0 obj <</Count 2/Kids[3 0 R 5 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 2 2]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[7 0 R]>> endobj 4 0 obj <</Length 21>> stream 1 0 0 rg 0 0 2 2 re f endstream endobj 5 0 obj <</MediaBox[0 0 2 1]/Parent 2 0 R/Type/Page/Contents 6 0 R>> endobj 6 0 obj <</Length 21>> stream 0 1 0 rg 0 0 2 1 re f endstream endobj 7 0 obj <</Subtype/Widget/FT/Btn/Ff 65537/T(a)/Rect[0 0 2 2]/F 4/A<</S/GoTo/D[5 0 R/Fit]>>>> endobj
+
+standard, chromium:
+rr
+rr
+firefox:
+gg

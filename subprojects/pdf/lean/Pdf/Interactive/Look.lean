@@ -170,6 +170,27 @@ def ButtonLook.parts (look : ButtonLook) (width height captionWidth captionHeigh
   | .right => ({ whole with left := width - captionWidth }, { whole with right := width - captionWidth })
   | .left => ({ whole with right := captionWidth }, { whole with left := captionWidth })
 
+/-- An icon that `IF` fits into a part of a rectangle: its name in the resources and how it is painted. -/
+def iconContent? (place : Place) (icon : Object) (fit : Dictionary) (whole : Rectangle) (border : Rat) : Option (Dictionary × ByteArray) := do
+  let entries := (place.follow icon).entries
+  let box ← (Gen.FormXObject.get place entries Gen.FormXObject.BBox).bind place.rectangle?
+  let matrix ← (Gen.FormXObject.get place entries Gen.FormXObject.Matrix).bind place.matrix?
+  let m := iconMatrix place fit (← Annotation.turned box matrix) whole border
+  return ([("XObject", .dictionary [("Icon", icon)])],
+    s!"q {decimal m.a} 0 0 {decimal m.d} {decimal m.e} {decimal m.f} cm /Icon Do Q\n".toUTF8)
+
+/-- What a screen looks like that has no appearance: the icon `I` of its `MK`, which its appearance is made of (table 190: 0x509e09f7, 0x53cd3615).
+What a viewer draws then is its own, and both browsers' viewers draw nothing (`docs/open-points.md`). -/
+def Annotation.screenLook? (annotation : Annotation) (place : Place) : Option (Dictionary × ByteArray) := do
+  let own := (((place.find? annotation.entries "MK").map place.follow).map Object.entries).getD []
+  let get := Gen.AppearanceCharacteristics.get place own
+  let icon ← place.find? own "I"
+  let (_, _, turns) := widgetFrame place annotation.entries
+  let (width, height) := if turns % 2 = 1 then (annotation.area.height, annotation.area.width) else (annotation.area.width, annotation.area.height)
+  let fit := ((get Gen.AppearanceCharacteristics.IF).map Object.entries).getD []
+  let (resources, content) ← iconContent? place icon fit ⟨0, 0, width, height⟩ 0
+  return madeForm resources width height turns content
+
 /-- What a widget says that has no appearance, or whose appearance is to be made anew, on top of its background and its border: a form for
 its rectangle, or nothing where there is nothing to say. `touch` is what a user does with it. The text of a button stands in its middle, and
 that of a check box or a radio button is seen while it is on (`docs/open-points.md`). -/
@@ -204,15 +225,8 @@ def Field.madeLook? (field : Field) (context : Context) (form : Form) (annotatio
       let content ← (Setting.line caption).content context resources { appearance with quadding := 1 } own.width own.height
         (min padding (own.height / 4))
       pure (s!"q 1 0 0 1 {decimal own.left} {decimal own.bottom} cm\n".toUTF8 ++ content ++ "Q\n".toUTF8)
-  let picture := icon.bind fun icon => do
-    let entries := (place.follow icon).entries
-    let box ← (Gen.FormXObject.get place entries Gen.FormXObject.BBox).bind place.rectangle?
-    let matrix ← (Gen.FormXObject.get place entries Gen.FormXObject.Matrix).bind place.matrix?
-    let m := iconMatrix place look.fit (← Annotation.turned box matrix) icons border
-    some (icon, s!"q {decimal m.a} 0 0 {decimal m.d} {decimal m.e} {decimal m.f} cm /Icon Do Q\n".toUTF8)
-  let (resources, content) := match picture with
-    | some (icon, painted) =>
-      (withResources place [("XObject", .dictionary [("Icon", icon)])] resources, painted ++ text)
+  let (resources, content) := match icon.bind (iconContent? place · look.fit icons border) with
+    | some (own, painted) => (withResources place own resources, painted ++ text)
     | none => (resources, text)
   return some (madeForm resources width height turns content)
 
@@ -242,11 +256,10 @@ def markedText? (place : Place) (bytes : ByteArray) (limits : Limits) : (fuel po
       | "EMC", some (start, depth + 1) => markedText? place bytes limits fuel next (some (start, depth))
       | _, _ => markedText? place bytes limits fuel next open'
 
-/-- The document with the looks of some fields made anew after their values have changed (0x023a523b, 0x730fe2c8, 0x7fde5e8f, 0xe8c24332):
+/-- The document with the looks of some fields of its form made anew after their values have changed (0x023a523b, 0x730fe2c8, 0x7fde5e8f, 0xe8c24332):
 in the appearance that a widget has, the text and the resources that it needs, and for one without any the whole form. The buttons have
 their states already, and those of them that look as their values say keep their appearances. -/
-def File.withLooks (file : File) (context : Context) (isChanged : Field → Bool) : Except Stop File := do
-  let some form ← file.form? context.limits | return file
+def File.withLooks (file : File) (context : Context) (form : Form) (isChanged : Field → Bool) : Except Stop File := do
   form.fields.foldlM (init := file) fun file field => do
     if !isChanged field || field.type file.place == "Btn" then return file
     field.widgets.foldlM (init := file) fun file (identifier, widget) => do
@@ -308,16 +321,18 @@ def Annotation.allMarks (annotation : Annotation) (context : Context) (state : G
   let (between, area) := fixed.getD (annotation.unscaled place canvas.quarters canvas.zoom, annotation.area)
   let field := if isWidget then canvas.form.bind fun form => form.fields.find? fun field =>
     field.widgets.any fun (identifier, _) => identifier.isSome && identifier = annotation.identifier else none
+  -- Chromium's viewer paints a widget only as a part of its field.
+  if isWidget && field.isNone && context.profile = .chromium then return ([], budget)
   -- A signature says nothing by itself (12.7.5.5).
   let isMade := isAnew && field.any (·.type place != "Sig")
   match appearance with
-  | some form => if !isMade then return ← annotation.marks context state between form area budget
+  | some form => if !isMade then return ← Annotation.marks context state between form area budget
   | none => pure ()
-  let frame := annotation.drawnMarks place (state.concatenated between)
+  let frame := annotation.drawnMarks place (state.concatenated between) context.profile
   match canvas.form, field, annotation.type with
   | some form, some field, "Widget" => match ← field.madeLook? context form annotation with
     | some made =>
-      let (own, left) ← annotation.marks context state between made area budget
+      let (own, left) ← Annotation.marks context state between made area budget
       return (frame ++ own, left)
     | none => return (frame, budget)
   | form, _, "FreeText" =>
@@ -326,8 +341,11 @@ def Annotation.allMarks (annotation : Annotation) (context : Context) (state : G
     let resources := (form.map (·.resources place)).getD []
     let padding := 2 * (annotation.border place).width
     let content ← (Setting.lines text).content context resources appearance inner.width inner.height padding
-    let (own, left) ← annotation.marks context state between (madeForm resources inner.width inner.height 0 content) inner budget
+    let (own, left) ← Annotation.marks context state between (madeForm resources inner.width inner.height 0 content) inner budget
     return (frame ++ own, left)
+  | _, _, "Screen" => match annotation.screenLook? place, context.profile with
+    | some made, .standard => Annotation.marks context state between made area budget
+    | _, _ => return ([], budget)
   | _, _, _ => return (frame, budget)
 
 end Pdf

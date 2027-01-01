@@ -164,7 +164,7 @@ private def hasJavaScriptInFields (place : Place) (actionFuel : Nat) :
         hasJavaScriptInFields place actionFuel fuel seen actionSeen (kids ++ rest)
       | _ => hasJavaScriptInFields place actionFuel fuel seen actionSeen rest
 
-/-- Whether the document carries an XFA form (`AcroForm` `XFA`, Annex K; spec 070 FR16). -/
+/-- Whether the document carries an XFA form (`AcroForm` `XFA`, table 224, 0xe18443e1, and Annex K; spec 070 FR16). What is in it nobody reads here. -/
 def hasXfa? (file : File) : Bool :=
   let place := file.place
   let catalog := ((place.find? file.trailer "Root").map fun root => (place.follow root).entries).getD []

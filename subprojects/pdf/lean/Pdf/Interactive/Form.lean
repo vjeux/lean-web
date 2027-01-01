@@ -45,10 +45,18 @@ def flags (field : Field) (place : Place) : List Flag := Gen.fieldFlags ++ match
 
 /-- Whether one of its flags is set, by its name in tables 227, 229, 231 and 233 (12.7.5.2.1: 0x4859bbe6, 0xc77811bf; 12.7.5.3,
 0x7a2a7056). What they mean is for whoever shows the field: 1 and 2 (0x80a8e0b7, 0x42404009, 0x1f2bc26d), 3 (0x9bbf4c74), 13 to 26 for text
-(0x20cf32a8, 0x8fafede7, 0xc187ce82, 0xb0eeaa15, 0x61f79a8a, 0x21df691d, 0x018c723a, 0x8183e0de, 0x4d6a19bf, 0x03739d5f), 18 to 27 for a
-choice (0x0c04c7ae, 0xa8cf83a7, 0x9cd36d2b, 0x7c533e8d, 0x271126be, 0x0c96e971, 0x5c90a19a), and 15 for a radio button (0x5cd44884). -/
+(0x20cf32a8, 0x8fafede7, 0xc187ce82, 0xb0eeaa15, 0x61f79a8a, 0x8183e0de, 0x4d6a19bf, 0x03739d5f), 18 to 27 for a choice (0xe12332d7,
+0x9cd36d2b, 0x7c533e8d, 0x0c96e971), and 15 for a radio button (0x5cd44884). -/
 def has (field : Field) (place : Place) (name : String) : Bool :=
   ((field.get place Gen.Field Gen.Field.Ff).bind Object.flags?).any (Flag.isSet (field.flags place) name)
+
+/-- Whether the widgets of a field answer a user, who can't change its value otherwise either (table 227, `ReadOnly`: 0x80a8e0b7,
+0x42404009). In Firefox's viewer a push button does its action all the same. -/
+def canInteract (field : Field) (place : Place) (profile : Profile) : Bool :=
+  !field.has place "ReadOnly" || profile = .firefox && field.type place == "Btn" && field.has place "Pushbutton"
+
+/-- Whether another field is this one: it has the same name, or it is the same object among those without a name. -/
+def isSame (a b : Field) : Bool := a.name == b.name && (a.name != "" || a.identifier == b.identifier)
 
 /-- What is around a widget of a field, for the tables about it: whether that is a button, a push button, or a choice. -/
 def around (field : Field) (place : Place) : Place :=
@@ -63,17 +71,20 @@ def around (field : Field) (place : Place) : Place :=
 
 def value? (field : Field) (place : Place) : Option Object := field.get place Gen.Field Gen.Field.V
 
-/-- What is said to people in place of its name (table 226, 0x74eee228), and what it is called when its value leaves the document
-(0xa06f1d4e). -/
+/-- What is said to people in place of its name (table 226, 0x74eee228). -/
 def shownName (field : Field) (place : Place) : String := (textOf? (field.get place Gen.Field Gen.Field.TU)).getD field.name
+/-- What it is called when its value leaves the document (table 226, 0xa06f1d4e). -/
 def mappingName (field : Field) (place : Place) : String := (textOf? (field.get place Gen.Field Gen.Field.TM)).getD field.name
 
-/-- The fields at and below some objects of the tree (12.7.2), each with the dictionaries above it. What has no `T` of its own below a field
-is a widget of that one (12.7.4.2, 0x092dbcac). -/
-def readFrom (place : Place) (limits : Limits) (above : List Dictionary) (objects : List Object) : Except Stop (List Field) := do
+/-- The fields at and below some objects of the tree (12.7.2), each with the dictionaries above it. What has no `T` of its own is no field but
+a widget (12.7.4.2, 0x092dbcac): below a field it is one of that field, and at the top of the tree it is nobody's. For Firefox's viewer it is a
+field there as well. -/
+def readFrom (place : Place) (limits : Limits) (above : List Dictionary) (objects : List Object) (profile : Profile) :
+    Except Stop (List Field) := do
   let step (around : String × List Dictionary) (object : Object) : Except Stop (Step (String × List Dictionary) (List Field)) := .ok <|
     let (name, above) := around
     let entries := (place.follow object).entries
+    if (place.find? entries "T").isNone && profile != .firefox then .nothing else
     let own := (textOf? ((place.find? entries "T").map place.follow)).getD ""
     let full := if name == "" then own else if own == "" then name else name ++ "." ++ own
     let kids := match (place.find? entries "Kids").map place.follow with | some (.array kids) => kids | _ => []
@@ -94,7 +105,7 @@ structure Form where
   entries : Dictionary
   fields : List Field
 
-/-- Resources for the text of fields (table 224: 0x855a21e0, 0xa26b88ba). An XFA form beside it (0xe18443e1) is not read (Annex K). -/
+/-- Resources for the text of fields (table 224: 0x855a21e0, 0xa26b88ba). -/
 def Form.resources (form : Form) (place : Place) : Dictionary :=
   ((Gen.InteractiveForm.get place form.entries Gen.InteractiveForm.DR).map Object.entries).getD []
 
@@ -108,14 +119,24 @@ def Form.signatures (form : Form) (place : Place) : Bool × Bool :=
   let bits := ((Gen.InteractiveForm.get place form.entries Gen.InteractiveForm.SigFlags).bind Object.flags?).getD 0
   (Flag.isSet Gen.signatureFlags "SignaturesExist" bits, Flag.isSet Gen.signatureFlags "AppendOnly" bits)
 
-def File.form? (file : File) (limits : Limits := {}) : Except Stop (Option Form) := do
+/-- The form of a document, or none where it has no field. A widget on a page can belong to a field that the form doesn't list. Nothing says what
+that is, and both viewers take it for a field like any other (`docs/open-points.md`): so it is one for whoever asks with that page. -/
+def File.form? (file : File) (limits : Limits := {}) (profile : Profile := .standard) (page : Option Page := none) :
+    Except Stop (Option Form) := do
   let place := file.place
-  let some form := Gen.Catalog.get place file.catalog Gen.Catalog.AcroForm | return none
-  let entries := form.entries
+  let form := Gen.Catalog.get place file.catalog Gen.Catalog.AcroForm
+  let entries := (form.map Object.entries).getD []
   let roots := match Gen.InteractiveForm.get place entries Gen.InteractiveForm.Fields with | some (.array items) => items | _ => []
   -- `DA` and `Q` of the form hold for all fields, and nothing else of it does.
   let own := entries.filter fun (key, _) => key == "DA" || key == "Q"
-  return some { entries, fields := ← Field.readFrom place limits [own] roots }
+  let listed := roots.filterMap place.identifier?
+  let others := (← ((page.map (·.annotations file)).getD []).filterMapM fun annotation => do
+    if annotation.type != "Widget" then return none
+    let some (number, generation) := annotation.identifier | return none
+    let top := (← place.chain (fun _ => some "Parent") (some (.reference number generation))).getLast?
+    return (top.bind place.identifier?).filter (!listed.contains ·)).eraseDups.map fun (number, generation) => Object.reference number generation
+  let fields ← Field.readFrom place limits [own] (roots ++ others) profile
+  return if form.isNone && fields.isEmpty then none else some { entries, fields }
 
 namespace Form
 
@@ -144,8 +165,10 @@ namespace Field
 def text? (field : Field) (place : Place) (limits : Limits := {}) : Except Stop (Option String) :=
   Action.longText? place (field.value? place) limits
 
-/-- How many characters its text has at most (table 232, 0x9bc49ec5). -/
-def mostCharacters? (field : Field) (place : Place) : Option Nat := (field.get place Gen.TextField Gen.TextField.MaxLen).bind Object.natural?
+/-- How many characters its text has at most (table 232, 0x9bc49ec5). By the text it can be 0, and then both viewers take any number of them, so
+that is no limit (`docs/spec-issues/pdf-no-characters-at-most.md`). -/
+def mostCharacters? (field : Field) (place : Place) : Option Nat :=
+  ((field.get place Gen.TextField Gen.TextField.MaxLen).bind Object.natural?).filter (0 < ·)
 
 /-- How many cells of the same width the text of a field is laid out in, one for each character (table 231: 0x8183e0de, 0xcee70f51): only
 where it says how many characters it has at most, and is neither of several lines, nor a password, nor the name of a file. -/
@@ -178,6 +201,32 @@ def selected (field : Field) (place : Place) : List Nat :=
     | _ => []
   if !named.isEmpty && named.length = values.length && named.all (fun i => values.any (isIt i)) then named
   else values.filterMap fun value => (List.range options.length).find? (isIt · value)
+
+/-- The value of a choice field after a user has chosen some of its options (12.7.5.4: 0x7b0873a1, 0x1f9700de), by their places: one of them
+unless the field takes more (table 233, `MultiSelect`, 0x271126be), and no value at all where none is chosen (0xe58fe2e1). `I` has the places,
+so that options with the same text are told apart (table 234, 0x12a085d3). -/
+def chosen (field : Field) (place : Place) (which : List Nat) : Dictionary :=
+  let options := field.options place
+  let which := (which.filter (· < options.length)).eraseDups.mergeSort
+  let which := if field.has place "MultiSelect" then which else which.take 1
+  let texts := which.filterMap fun i => (options[i]?).map fun (shown, _) => Write.text shown
+  let value : List (String × Object) := match texts with
+    | [] => []
+    | [text] => [("V", text)]
+    | texts => [("V", .array texts)]
+  value ++ if which.isEmpty then [] else [("I", .array (which.map fun (i : Nat) => .integer i))]
+
+/-- Whether a user can type a text into a field: into one for text, and into a combo box with a place for it (table 233, `Edit`: 0x0c04c7ae,
+0xa8cf83a7; 12.7.5.4, 0x74d2dc36). -/
+def takesText (field : Field) (place : Place) : Bool :=
+  field.type place == "Tx" || field.type place == "Ch" && field.has place "Combo" && field.has place "Edit"
+
+/-- What is left of a text that a user has typed: a field of one line has no line ends (table 231, `Multiline`, 0x20cf32a8), and no field has
+more characters than it says (table 232, 0x9bc49ec5). -/
+def typed (field : Field) (place : Place) (text : String) : String :=
+  let all := text.toList
+  let all := if field.type place == "Tx" && !field.has place "Multiline" then all.filter fun c => c != '\n' && c != '\r' else all
+  .ofList (match field.mostCharacters? place with | some most => all.take most | none => all)
 
 /-! ### Buttons (12.7.5.2) -/
 

@@ -1,0 +1,7 @@
+# Six characters for a field of two, and for one that says that it has none at most, which a `MaxLen` can (table 232). Both viewers take any number for that (docs/spec-issues/pdf-no-characters-at-most.md).
+
+fields [{"in":6,"type":"abcdef"},{"in":7,"type":"abcdef"},"leave"] 1 0 obj <</Pages 2 0 R/Type/Catalog/AcroForm<</DA(0 g /H 10 Tf)/DR<</Font<</H 5 0 R>>>>/Fields[6 0 R 7 0 R]>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 100 100]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[6 0 R 7 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Type1/Type/Font/BaseFont/Helvetica>> endobj 6 0 obj <</Subtype/Widget/FT/Tx/T(a)/Rect[10 60 90 80]/F 4/MaxLen 2>> endobj 7 0 obj <</Subtype/Widget/FT/Tx/T(b)/Rect[10 30 90 50]/F 4/MaxLen 0>> endobj
+
+standard, chromium, firefox:
+a = ab
+b = abcdef

@@ -47,6 +47,17 @@ def withFlag (file : File) (identifier : Nat × Nat) (bit : Nat) (isSet : Bool) 
     file.withEntries identifier (("F", .integer (if isSet then others + 2 ^ (bit - 1) else others : Nat)) :: entries.filter (·.1 != "F"))
   | none => file
 
+/-- The document without an annotation of a page, and without its window (12.5.6.14). Its object stays, since something else can refer to it. -/
+def withoutAnnotation (file : File) (page : Page) (identifier : Nat × Nat) : File :=
+  let place := file.place
+  let popup := (place.find? (file.objects.getD identifier .null).entries "Popup").bind place.identifier?
+  let items := match page.get file Gen.Page.Annots with | some (.array items) => items | _ => []
+  let left := items.filter fun item => match place.identifier? item with
+    | some own => own ≠ identifier && some own ≠ popup
+    | none => true
+  let entries := (file.objects.getD page.identifier (.dictionary page.entries)).entries
+  file.withEntries page.identifier (("Annots", .array left) :: entries.filter (·.1 != "Annots"))
+
 /-- The document with some more annotations on a page, the last ones on top. -/
 def withAnnotations (file : File) (page : Page) (annotations : List Object) : File :=
   let before := match page.get file Gen.Page.Annots with | some (.array items) => items | _ => []

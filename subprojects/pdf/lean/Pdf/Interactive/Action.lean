@@ -388,7 +388,7 @@ def viewAfter (name : String) (last : Option Nat) (default count : Nat) : Nat :=
   | _, _ => default
 
 /-- Whether a rendition action can be done (12.6.4.14, 0x5dc2e75d; 0x1be5d64d is for whoever shows it): its annotation is on the page that
-it names (12.5.6.18: 0xc691ec18, 0x5add3892). -/
+it names (12.5.6.18, 0xc691ec18). -/
 def canPlay (place : Place) (annotation : Nat × Nat) : Bool :=
   let entries := (place.follow (.reference annotation.1 annotation.2)).entries
   let page := ((place.find? entries "P").map place.follow).map Object.entries

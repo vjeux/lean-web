@@ -2189,6 +2189,7 @@ Figure_75 Pdf.overprinting, Pdf.overprinted
 12.3.5.1/2 0dd82df9 reader
 12.3.5.1/3 de7bb9fb Pdf.Collection.read?
 12.3.5.1/5 25309460 Pdf.Collection.filesOf
+12.3.5.1/6 3f27d135 Pdf.Collection.view
 12.3.5.1/7 1425cba9 Pdf.Collection.read?
 12.3.5.1/9 1eeab6be Pdf.Collection.filesOf
 12.3.5.1/11 66a7282c reader
@@ -2290,6 +2291,7 @@ Figure_78 Pdf.Annotation.unscaled, Pdf.Annotation.corner_stays
 12.5.5/14 58aa0a5e Pdf.Annotation.fitting, Pdf.Annotation.appearanceMatrix?
 12.5.5/15 5fefaa04 Pdf.Annotation.unscaled
 12.5.5/17 333530ad reader
+12.5.5/20 bd56c357 issue pdf-opacity-beside-an-appearance
 12.5.5/21 c7aec126 Pdf.Annotation.appearance?
 12.5.5/23 c66a5ade Pdf.Annotation.appearance?
 12.5.5/27 980169c1 head
@@ -2512,7 +2514,7 @@ Figure_84 Pdf.Annotation.quadrilaterals, Pdf.Annotation.drawnMarks
 12.7.5.3/3 4b88a612 head
 12.7.5.3/13 d5dcf5f3 head
 12.7.5.4/2 d2b7681f Pdf.Field.has
-12.7.5.4/5 74d2dc36 Pdf.Field.has
+12.7.5.4/5 74d2dc36 Pdf.Field.takesText
 12.7.5.4/6 a4b3005b head
 12.7.5.4/7 994e03e9 head
 12.7.5.4/10 b5072977 Pdf.Field.selected
@@ -5153,9 +5155,10 @@ table_149/14 9f3c605f Pdf.Fit.window
 table_149/16 19f24939 Pdf.Fit.window
 table_150/1 c437986b Pdf.File.outline
 table_150/2 2ac42032 reader
-table_150/3 1a5a4843 Pdf.OutlineItem.count
-table_150/4 43c3f2e6 Pdf.OutlineItem.count
+table_150/3 1a5a4843 Pdf.OutlineItem.visibleAll
+table_150/4 43c3f2e6 Pdf.OutlineItem.visibleAll
 table_151/2 b5d78b68 reader
+table_151/3 c4e31a54 Pdf.Gen.OutlineItem.Parent
 table_151/4 8dde1bed reader
 table_151/5 7477fab3 Pdf.OutlineItem.readFrom
 table_151/6 955964a8 Pdf.OutlineItem.readFrom
@@ -5280,12 +5283,13 @@ table_167/10 29857c35 head
 table_167/11 a2d0154f Pdf.Annotation.unscaled
 table_167/13 29857c35 head
 table_167/14 c800b9f8 Pdf.Annotation.isShown
-table_167/16 bdbaadef Pdf.Annotation.isHit
-table_167/19 5ff4f6d9 Pdf.AnnotationFlag
-table_167/20 cf3c136a Pdf.AnnotationFlag
+table_167/16 bdbaadef issue pdf-flags-that-lock-annotations
+table_167/17 e7406e3f issue pdf-flags-that-lock-annotations
+table_167/19 5ff4f6d9 Pdf.Annotation.canChange
+table_167/20 cf3c136a Pdf.Annotation.canChange
 table_167/21 8f2a530f Pdf.Annotation.isShown
-table_167/22 730e5873 Pdf.AnnotationFlag
-table_167/23 cfcc2dbc Pdf.AnnotationFlag
+table_167/22 730e5873 Pdf.Annotation.canChange
+table_167/23 cfcc2dbc Pdf.Annotation.canChange
 table_168/1 2770f63d Pdf.Annotation.border
 table_168/3 1ab29273 Pdf.Annotation.border
 table_168/6 66126269 Pdf.Annotation.border
@@ -5354,8 +5358,8 @@ table_176/6 568f7e2a Pdf.highlightOf
 table_176/7 9ee5991d Pdf.highlightOf
 table_176/8 e3dab516 reader
 table_176/9 f3be13c9 reader
-table_176/11 1a968274 Pdf.Annotation.quadrilaterals
-table_176/12 5adc9131 Pdf.Annotation.quadrilaterals
+table_176/11 1a968274 Pdf.Annotation.corners
+table_176/12 5adc9131 Pdf.Annotation.corners
 table_177/3 b444480c Pdf.Annotation.freeText?
 table_177/5 22b9aaaa Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
 table_177/6 3a7939e3 Pdf.Annotation.freeText?, Pdf.Annotation.overlay, Pdf.Field.textAppearance?
@@ -5415,7 +5419,7 @@ table_181/25 6c9c3c9d Pdf.Annotation.drawnMarks
 table_181/26 27af6b26 Pdf.Annotation.drawnMarks
 table_181/27 76913e70 Pdf.Annotation.drawnMarks
 table_182/1 be287f53 Pdf.Annotation.quadrilaterals
-table_182/4 1e9f1eac Pdf.Annotation.quadrilaterals
+table_182/4 1e9f1eac Pdf.Annotation.corners
 table_183/2 86ab4a22 Pdf.Annotation.inside
 table_184/3 69bec2c3 reader
 table_184/6 c8d322e7 Pdf.Annotation.intent
@@ -5432,8 +5436,8 @@ table_188/4 69bec2c3 reader
 table_189/1 adefa018 Pdf.Action.read
 table_189/2 480d284f Pdf.Action.read
 table_189/4 135d37ce Pdf.Annotation.activation?
-table_190/2 509e09f7 Pdf.Annotation.drawnMarks
-table_190/3 53cd3615 Pdf.Annotation.drawnMarks
+table_190/2 509e09f7 Pdf.Annotation.screenLook?
+table_190/3 53cd3615 Pdf.Annotation.screenLook?
 table_190/5 ceb4f86d Pdf.Action.triggered?
 table_191/2 87b92ef4 Pdf.highlightOf
 table_191/3 717ecaa8 Pdf.highlightOf
@@ -5635,6 +5639,7 @@ table_230/1 2df05625 Pdf.Field.exportValue
 table_230/3 58573a92 Pdf.Field.exportValue
 table_230/4 c71d30a2 Pdf.Field.exportValue
 table_231 Pdf.Field.has
+table_232/1 9bc49ec5 issue pdf-no-characters-at-most; Pdf.Field.mostCharacters?
 table_233 Pdf.Field.has
 table_233/1 e12332d7 Pdf.Field.has
 table_233/5 a6a6b4e1 reader

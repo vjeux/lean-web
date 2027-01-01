@@ -1,4 +1,3 @@
-# not yet: chromium
 # A page is turned by 100 degrees, and it may only be turned by a multiple of 90 (table 31). Nothing says what a reader does with such a page. Firefox doesn't turn it, and Chromium's viewer
 # turns it by the multiple that is below the angle.
 

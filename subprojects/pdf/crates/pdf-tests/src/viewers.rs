@@ -2,7 +2,9 @@
 //! leaves something to them (spec 004 FR20, spec 070 FR17).
 //!
 //! The input of a case is `page` with the objects of a file in one line, which begin with the catalog; the file around them is made here. What each profile
-//! gives are the pixels of its first page, one for a unit of its space, from above:
+//! gives are the pixels of its first page, one for a unit of its space, from above. `after` with a list in front of the objects has what somebody does first
+//! (`Pdf.Run.Events`), and then the pixels of the page that is shown; and `fields` with such a list gives each field with its value, `a = abc`, where a field
+//! without a name has the number of its object.
 //!
 //! ```text
 //! page 1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj 2 0 obj …
@@ -62,12 +64,35 @@ impl Suite for Viewers {
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         let is_not_yet = case.expected["notYet"] == true;
-        let found = rows_of(answer).map_or_else(|why| format!("{why:#}"), |rows| rows.join("/"));
+        let rows = if answer.is_array() { values_of(answer) } else { rows_of(answer) };
+        let found = rows.map_or_else(|why| format!("{why:#}"), |rows| rows.join("/"));
         match (Some(found.as_str()) == case.expected["rows"].as_str(), is_not_yet) {
             (true, true) => Verdict::fail("does what is said not to be there yet"),
-            (false, false) => Verdict::fail(format!("another picture: {found}")),
+            (false, false) => Verdict::fail(format!("gives something else: {found}")),
             _ => Verdict::pass(),
         }
+    }
+}
+
+/// What a case asks for: the word in front, what somebody does, and the objects of the file.
+struct Asked<'a> {
+    kind: &'a str,
+    events: Value,
+    objects: &'a str,
+}
+
+impl<'a> Asked<'a> {
+    fn read(input: &'a str) -> Result<Asked<'a>> {
+        let (kind, rest) = input.split_once(' ').with_context(|| format!("`{input}` has no objects"))?;
+        let (events, objects) = match kind {
+            "page" => (json!([]), rest),
+            "after" | "fields" => {
+                let at = rest.find("1 0 obj").with_context(|| format!("`{input}` has no objects"))?;
+                (serde_json::from_str(&rest[..at]).context("what somebody does is no list")?, &rest[at..])
+            }
+            _ => bail!("`{kind}` is none of `page`, `after` and `fields`"),
+        };
+        Ok(Asked { kind, events, objects })
     }
 }
 
@@ -80,25 +105,26 @@ fn of_given(name: &str, given: &Given) -> Result<Vec<Case>> {
         named.join(", "),
         PROFILES.join(", ")
     );
-    let file = file(&given.input)?;
+    let asked = Asked::read(&given.input)?;
+    let file = file(asked.objects)?;
     let of = |(profile, rows): (&String, &Vec<String>)| {
         let width = rows[0].len();
         let is_picture = rows.iter().all(|row| {
             row.len() == width && row.chars().all(|c| COLORS.iter().any(|(letter, _)| *letter == c))
         });
-        ensure!(is_picture, "what `{profile}` gives is no picture");
+        ensure!(asked.kind == "fields" || is_picture, "what `{profile}` gives is no picture");
+        let own = json!({ "data": hexadecimal(&file), "profile": profile, "events": asked.events });
         Ok(Case {
             id: format!("{CASES}/{name}/{profile}"),
-            request: json!({ "page": { "data": hexadecimal(&file), "profile": profile } }),
+            request: json!({ asked.kind: own }),
             expected: json!({ "rows": rows.join("/"), "notYet": given.not_yet.contains(profile) }),
         })
     };
     given.gives.iter().map(of).collect()
 }
 
-/// The file whose objects stand in an input, behind a header and before a table with their places.
-pub fn file(input: &str) -> Result<Vec<u8>> {
-    let objects = input.strip_prefix("page ").with_context(|| format!("`{input}` is no page"))?;
+/// The file whose objects stand in a line, behind a header and before a table with their places.
+fn file(objects: &str) -> Result<Vec<u8>> {
     let mut file = String::from("%PDF-2.0\n");
     let mut places = Vec::new();
     for (own, number) in objects.split_inclusive("endobj").zip(1..) {
@@ -125,7 +151,15 @@ pub fn file(input: &str) -> Result<Vec<u8>> {
 /// Writes the file of a case.
 pub fn write(case: &Path, to: &Path) -> Result<()> {
     let given = Given::read(&std::fs::read_to_string(case)?)?;
-    std::fs::write(to, file(&given.input)?).with_context(|| format!("writing {}", to.display()))
+    let file = file(Asked::read(&given.input)?.objects)?;
+    std::fs::write(to, file).with_context(|| format!("writing {}", to.display()))
+}
+
+/// The fields of a document, each with its value.
+fn values_of(answer: &Value) -> Result<Vec<String>> {
+    let fields: Vec<(String, String)> =
+        serde_json::from_value(answer.clone()).with_context(|| format!("no fields: {answer}"))?;
+    Ok(fields.into_iter().map(|(name, value)| format!("{name} = {value}").trim_end().to_string()).collect())
 }
 
 #[derive(Deserialize)]
@@ -171,7 +205,8 @@ mod tests {
     /// spec 070 FR17: a case has the objects of a file, in their order, and the file leads to each of them.
     #[test]
     fn a_case_is_a_file() {
-        let file = String::from_utf8(file(INPUT).unwrap()).unwrap();
+        let asked = Asked::read(INPUT).unwrap();
+        let file = String::from_utf8(file(asked.objects).unwrap()).unwrap();
         assert!(file.contains("2 0 obj <</Length 3>> stream\nabc\nendstream\nendobj\n"));
         let places: Vec<usize> =
             file.lines().filter_map(|line| line.strip_suffix(" 00000 n ")?.parse().ok()).collect();
@@ -179,10 +214,20 @@ mod tests {
         for (place, number) in places.into_iter().zip(1..) {
             assert!(file[place..].starts_with(&format!("{number} 0 obj")));
         }
-        assert!(
-            super::file("page 2 0 obj <<>> endobj").is_err() && super::file("1 0 obj <<>> endobj").is_err()
-        );
-        assert!(super::file("page 1 0 obj <<>>").is_err());
+        assert!(super::file("2 0 obj <<>> endobj").is_err() && super::file("1 0 obj <<>>").is_err());
+        assert!(Asked::read("sheet 1 0 obj <<>> endobj").is_err() && Asked::read("page").is_err());
+    }
+
+    /// spec 070 FR16, FR17: a case can say what somebody does to the document, and then ask for the page or for the values of the fields.
+    #[test]
+    fn a_case_can_do_something_first() {
+        let asked = Asked::read("fields [[500,1000],\"leave\"] 1 0 obj <<>> endobj").unwrap();
+        assert_eq!((asked.kind, asked.objects), ("fields", "1 0 obj <<>> endobj"));
+        assert_eq!(asked.events, json!([[500, 1000], "leave"]));
+        assert!(Asked::read("fields [ 1 0 obj <<>> endobj").is_err());
+        let values = values_of(&json!([["a", "On"], ["12", ""]])).unwrap();
+        assert_eq!(values, ["a = On", "12 ="]);
+        assert!(values_of(&json!([["a"]])).is_err());
     }
 
     /// spec 070 FR17: a case says what the text gives and what each viewer shows, and the picture has to be that one; where a profile isn't there yet, it has to

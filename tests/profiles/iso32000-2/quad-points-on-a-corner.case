@@ -1,0 +1,26 @@
+# A highlight whose four points are a square that stands on a corner (table 182). Firefox's viewer takes the upright rectangle around it, and Chromium's the one between its second and its
+# third point, the upper right quarter of that.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 6 6]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[5 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Highlight/Rect[1 1 5 5]/C[1 0 0]/QuadPoints[3 1 5 3 3 5 1 3]>> endobj
+
+standard:
+......
+..rr..
+.rrrr.
+.rrrr.
+..rr..
+......
+chromium:
+......
+...rr.
+...rr.
+......
+......
+......
+firefox:
+......
+.rrrr.
+.rrrr.
+.rrrr.
+.rrrr.
+......

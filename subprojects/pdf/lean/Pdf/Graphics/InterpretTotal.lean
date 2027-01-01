@@ -968,7 +968,7 @@ theorem sheet_of_no_depth (page : Page) (file : File) (reading : Reading) (devic
     | .error stop => page.sheet file reading device pixelsPerPoint asPixels = .error stop
     | .ok _ => page.sheet file reading device pixelsPerPoint asPixels = .error nestLimit := by
   have hmarks := marks_of_no_depth page file reading
-    (toDevice box (page.quarters file) (pixelsPerPoint * page.userUnit file)).1 clipBox none hdepth
+    (toDevice box (page.quarters file reading.profile) (pixelsPerPoint * page.userUnit file reading.profile)).1 clipBox none hdepth
   unfold sheet
   cases hc : page.content file reading.limits with
   | error stop =>
@@ -989,7 +989,7 @@ theorem sheet_of_no_budget (page : Page) (file : File) (reading : Reading) (devi
     (hobj : objectsAt bytes 0 false reading.limits.depth = .ok ((operands, .word operator), next)) :
     page.sheet file reading device pixelsPerPoint asPixels = .error operatorLimit := by
   have hmarks := marks_of_no_budget page file reading
-    (toDevice box (page.quarters file) (pixelsPerPoint * page.userUnit file)).1 clipBox none
+    (toDevice box (page.quarters file reading.profile) (pixelsPerPoint * page.userUnit file reading.profile)).1 clipBox none
     bytes operands operator next hcontent hdepth hbudget hobj
   unfold sheet
   simp [hbox, hmarks, Bind.bind, Except.bind]

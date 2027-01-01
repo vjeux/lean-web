@@ -1,0 +1,12 @@
+# A highlight whose four points are two rows from the left, the upper one first, as programs write them, and with their lower one first. In the order of the text both would be a figure that
+# crosses itself (table 182), and no viewer shows that (docs/spec-issues/pdf-order-of-quad-points.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 6 6]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[5 0 R 6 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Highlight/Rect[1 1 5 2]/C[1 0 0]/QuadPoints[1 2 5 2 1 1 5 1]>> endobj 6 0 obj <</Subtype/Highlight/Rect[1 3 5 5]/C[1 0 0]/QuadPoints[1 3 5 3 1 5 5 5]>> endobj
+
+standard, chromium, firefox:
+......
+.rrrr.
+.rrrr.
+......
+.rrrr.
+......

@@ -61,14 +61,15 @@ def shownBox? (page : Page) (file : File) (occasion : OptionalContent.Occasion :
   (page.shownBoxes? file occasion).map (·.1)
 
 /-- How many quarters a page is turned clockwise (table 31: 0x73b2c44e, 0xcfa0255c). An angle between two quarters, which no page may have,
-counts as none (`docs/open-points.md`). -/
-def quarters (page : Page) (file : File) : Nat := match page.get file Gen.Page.Rotate with
-  | some (.integer angle) => if angle % 90 = 0 then ((angle / 90) % 4).toNat else 0
+counts as none, and in Chromium's viewer as the quarter before it (`docs/open-points.md`). -/
+def quarters (page : Page) (file : File) (profile : Profile) : Nat := match page.get file Gen.Page.Rotate with
+  | some (.integer angle) => if angle % 90 = 0 || profile = .chromium then ((angle.tdiv 90) % 4).toNat else 0
   | _ => 0
 
-/-- How many points a unit of its space has, 1 where it says nothing (table 31: 0x21c595e7, 0x863fa783). -/
-def userUnit (page : Page) (file : File) : Rat := match (page.get file Gen.Page.UserUnit).bind Object.number? with
-  | some unit => if 0 < unit then unit else 1
+/-- How many points a unit of its space has, 1 where it says nothing (table 31: 0x21c595e7, 0x863fa783), and always in Chromium's viewer. -/
+def userUnit (page : Page) (file : File) (profile : Profile) : Rat :=
+  match (page.get file Gen.Page.UserUnit).bind Object.number? with
+  | some unit => if 0 < unit && profile != .chromium then unit else 1
   | none => 1
 
 /-- From the space of a box to a device whose y axis goes down, with the upper left corner of the turned box at `(0, 0)` and so many pixels
@@ -116,7 +117,8 @@ structure Reading where
   /-- What becomes of pairs of operators that are not nested: the standards profile refuses them, and a viewer's does what that does (spec
   070 FR4). -/
   pairing : Pairing := .nested
-
+  /-- Who shows it, for all else that the viewers of browsers do in ways of their own (spec 070 FR17). -/
+  profile : Profile := .standard
   hasImages : Bool := true
   limits : Limits := {}
 
@@ -149,8 +151,8 @@ def context (page : Page) (file : File) (reading : Reading) (matrix : Transform)
     predefined := reading.predefined
     optional := (OptionalContent.properties? place file.catalog).map fun properties =>
       (properties, statesFor place properties reading.occasion reading.surroundings reading.byHand)
-    occasion := reading.occasion, elsewhere := reading.elsewhere, pairing := reading.pairing, hasImages := reading.hasImages }
-
+    occasion := reading.occasion, elsewhere := reading.elsewhere, pairing := reading.pairing, profile := reading.profile
+    hasImages := reading.hasImages }
 
 /-- The marks of a page, and how many operators remain in its budget. -/
 def marks (page : Page) (file : File) (reading : Reading) (matrix : Transform) (box : Rectangle) (clip : Option Clip := none) : Except Stop
@@ -176,7 +178,7 @@ def sheet (page : Page) (file : File) (reading : Reading) (device : Device) (pix
     (more : Transform → Rectangle → Machine → Context → (left : Nat) → Except Stop (List Mark × Nat) := fun _ _ _ _ left => .ok ([], left))
     : Except Stop Sheet := do
   let some (box, clip) := page.shownBoxes? file reading.occasion | throw (.wrong ⟨0, .node⟩)
-  let (matrix, width, height) := toDevice box (page.quarters file) (pixelsPerPoint * page.userUnit file)
+  let (matrix, width, height) := toDevice box (page.quarters file reading.profile) (pixelsPerPoint * page.userUnit file reading.profile)
   let (machine, context, marks, left) ← page.marks file reading matrix clip
   let (others, left) ← more matrix clip machine context left
   let group ← Machine.groupOf context context.resources (page.get file Gen.Page.Group)

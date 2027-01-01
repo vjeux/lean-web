@@ -1,0 +1,14 @@
+# More text than fits in a field that must not scroll, of one line and of several (table 231). By the text the field is full then and takes no more. Chromium's viewer finds it full when something of the
+# text is not seen any more, so that one character more is in it, and Firefox's takes all of it. Four of these letters fit in 40 points with any font that looks like Helvetica, and one line in 16.
+
+fields [{"in":6,"type":"MMMMMMMM"},{"in":7,"type":"MMMMMMMM"},"leave"] 1 0 obj <</Pages 2 0 R/Type/Catalog/AcroForm<</DA(0 g /H 10 Tf)/DR<</Font<</H 5 0 R>>>>/Fields[6 0 R 7 0 R]>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 100 100]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[6 0 R 7 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Type1/Type/Font/BaseFont/Helvetica>> endobj 6 0 obj <</Subtype/Widget/FT/Tx/T(a)/Rect[10 70 50 90]/F 4/Ff 8388608/BS<</W 0>>>> endobj 7 0 obj <</Subtype/Widget/FT/Tx/T(b)/Rect[10 30 50 46]/F 4/Ff 8392704/BS<</W 0>>>> endobj
+
+standard:
+a = MMMM
+b = MMMM
+chromium:
+a = MMMMM
+b = MMMMM
+firefox:
+a = MMMMMMMM
+b = MMMMMMMM

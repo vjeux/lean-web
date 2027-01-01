@@ -2616,6 +2616,42 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite pdf/viewers`, `Pdf.PageTest.glyphs_have_resources`.
 
+### A quadrilateral whose points would cross has them in rows (ISO 32000-2, tables 176 and 182)
+
+- **The reference**: the four points of a quadrilateral go around it against the clock, and the first two are the edge below the text.
+- **Here** ([pdf-order-of-quad-points](docs/spec-issues/pdf-order-of-quad-points.md)): where that is a figure that crosses itself, the points stand in two rows, and the row that lies lower on the page is the edge below the text. The profiles of the browsers make an upright rectangle of any four points, each in its own way.
+- **Why**: programs write the points in rows, and both viewers show the whole rectangle for them.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/quad-points-across.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.EventsTest.quadrilaterals_by_profile`.
+
+### The blend mode of an annotation with an appearance doesn't count (ISO 32000-2, 12.5.5)
+
+- **The reference**: such an annotation is composited with its entries `BM`, `ca` and `CA`. Table 166 says of the last two that they are not used when there is an appearance.
+- **Here** ([pdf-opacity-beside-an-appearance](docs/spec-issues/pdf-opacity-beside-an-appearance.md)): none of the three counts beside an appearance.
+- **Why**: both viewers agree against the text about `BM`, and about `ca` and `CA` they agree with the table.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/opacity-beside-an-appearance.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.EventsTest.opacity_beside_an_appearance`.
+
+### A link that is read-only can be clicked, and a locked field can be filled in (ISO 32000-2, table 167)
+
+- **The reference**: an annotation with the flag `ReadOnly` that is no widget doesn't answer a click, and what an annotation with `LockedContents` says, such as the value of a field, can't be changed by a user.
+- **Here** ([pdf-flags-that-lock-annotations](docs/spec-issues/pdf-flags-that-lock-annotations.md)): such a link leads on, and a user can fill in such a field. Where `Locked` is there as well, Firefox's profile has no field for a text or a choice. What the flags say of other annotations holds.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, given the files of `tests/profiles/iso32000-2/link-that-is-read-only.case` and `tests/profiles/iso32000-2/fields-with-locked-contents.case` with clicks and keys on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.EventsTest.what_answers_a_click`, `Pdf.EventsTest.texts_are_typed`.
+
+### A `MaxLen` of 0 is no limit (ISO 32000-2, table 232)
+
+- **The reference**: `MaxLen` is how many characters the text of a field has at most, a number from 0 on.
+- **Here** ([pdf-no-characters-at-most](docs/spec-issues/pdf-no-characters-at-most.md)): a field with 0 takes any number of them.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, given the file of `tests/profiles/iso32000-2/no-characters-at-most.case` with keys on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.EventsTest.texts_are_typed`.
+
 ### The second light of a `CalRGB` space has the other sign (ISO 32000-2, 8.6.5.3)
 
 - **The reference**: a formula for each of the three lights of such a space, by their chromaticities and those of its white. The one for the second light gives it with the wrong sign.

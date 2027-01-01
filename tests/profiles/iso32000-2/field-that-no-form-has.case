@@ -1,0 +1,6 @@
+# A click at a check box of a document that has no form at all. Nothing says whether it is a field (12.7.3), and both viewers take it for one.
+
+fields [[500,500]] 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 100 100]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[6 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Type1/Type/Font/BaseFont/Helvetica>> endobj 6 0 obj <</Subtype/Widget/FT/Btn/T(a)/Rect[0 0 10 10]/F 4/AS/Off/AP<</N<</On 7 0 R/Off 7 0 R>>>>>> endobj 7 0 obj <</Subtype/Form/BBox[0 0 9 9]/Length 3>> stream 1 g endstream endobj
+
+standard, chromium, firefox:
+a = On

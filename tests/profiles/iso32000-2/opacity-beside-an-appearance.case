@@ -1,0 +1,9 @@
+# Two annotations with a red appearance on a blue page. The left one has the blend mode `Multiply`, which makes black of that by the text (12.5.5, table 166), and the right one a `CA` and a
+# `ca` of 0, which make it invisible by 12.5.5 and count for nothing by table 166. Both viewers show both as they are (docs/spec-issues/pdf-opacity-beside-an-appearance.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 5 3]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[5 0 R 6 0 R]>> endobj 4 0 obj <</Length 21>> stream 0 0 1 rg 0 0 5 3 re f endstream endobj 5 0 obj <</Subtype/Stamp/Rect[1 1 2 2]/F 4/BM/Multiply/AP<</N 7 0 R>>>> endobj 6 0 obj <</Subtype/Stamp/Rect[3 1 4 2]/F 4/CA 0/ca 0/AP<</N 7 0 R>>>> endobj 7 0 obj <</Subtype/Form/BBox[0 0 1 1]/Length 21>> stream 1 0 0 rg 0 0 1 1 re f endstream endobj
+
+standard, chromium, firefox:
+bbbbb
+brbrb
+bbbbb

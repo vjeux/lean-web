@@ -10,7 +10,7 @@ import Pdf.Reach
 What a document says of the window that it is in, and which parts of it belong together. A viewer shows this, and what of it a user changes
 is the viewer's.
 
-Told to whoever writes files: 12.3.2.3, 0x0747c9ce; table 151, 0x1cd84d24 of table 150.
+Told to whoever writes files: table 151, 0x1cd84d24 of table 150.
 -/
 
 namespace Pdf
@@ -79,9 +79,11 @@ def File.preferences (file : File) : Preferences :=
     duplex := (get Gen.ViewerPreferences.Duplex).map fun object => nameIn (some object)
     traysBySize := (get Gen.ViewerPreferences.PickTrayByPDFSize).map fun object => flagOf (some object)
     printPages, copies := ((get Gen.ViewerPreferences.NumCopies).bind Object.natural?).getD 1
+    -- Table 148, 0x3fe49b7d: only what has a value of its own, which is not the one that leaves it to the viewer.
     enforced := match get Gen.ViewerPreferences.Enforce with
-      | some (.array names) => (names.map fun name => nameIn (some (place.follow name))).filter
-          fun name => Gen.enforcedPreferences.any (·.name == name)
+      | some (.array names) => (names.map fun name => nameIn (some (place.follow name))).filter fun name =>
+          Gen.enforcedPreferences.any (·.name == name) && (Gen.ViewerPreferences.entry? name).any fun entry =>
+            (place.find? entries name).any fun own => (entry.problems place own).isEmpty && place.follow own != .name "AppDefault"
       | _ => [] }
 
 /-! ## Destinations (12.3.2) -/
@@ -148,7 +150,7 @@ inductive PageName where
   | index (index : Nat)
   /-- The one where the content of a structure element begins (12.3.2.3: 0xb241652c). -/
   | element (identifier : Nat × Nat)
-  /-- The same for an element of another document, by its identifier (table 203, 0x81a5acbe). -/
+  /-- The same for an element of another document, by its identifier (12.3.2.3, 0x0747c9ce; table 203, 0x81a5acbe). -/
   | elementNamed (identifier : ByteArray)
 deriving DecidableEq
 
@@ -248,7 +250,7 @@ def pageIndex? (goTo : GoTo) (file : File) (limits : Limits := {}) : Except Stop
 
 end GoTo
 
-/-- What a document shows first (table 29: 0x0779e66f, 0x8b237f79, 0xbfa4b318; 12.3.2.1, 0xbc624806; 12.6.1, 0x23f0ad91; 12.1, 0x057c037f):
+/-- What a document shows first (table 29: 0x0779e66f, 0x8b237f79, 0xbfa4b318; 12.3.2.1, 0xbc624806; 12.6.1, 0x23f0ad91):
 a destination or an action, and without either of them the beginning of its first page. -/
 def File.opening (file : File) : Except Fault (GoTo ⊕ Dictionary) := do
   let first : GoTo := { page := .index 0, fit := .place none none none }
@@ -270,7 +272,8 @@ namespace OutlineItem
 def isOpen : OutlineItem → Bool | mk _ _ _ _ _ _ _ isOpen _ => isOpen
 def kids : OutlineItem → List OutlineItem | mk _ _ _ _ _ _ _ _ kids => kids
 
-/-- The items of the lists that begin with some, each in the order of its list (0x4618cb88; table 151, 0xc4e31a54). -/
+/-- The items of the lists that begin with some, each in the order of its list (0x4618cb88). What is above an item is the one that leads to it,
+whatever its `Parent` says. -/
 def readFrom (place : Place) (limits : Limits) (first : Option Object) : Except Stop (List OutlineItem) := do
   let list (first : Option Object) : Except Fault (List (Unit × Object)) :=
     return (← place.chain (fun _ => some "Next") first).map ((), ·)
@@ -423,6 +426,7 @@ structure Transition where
   direction : Option Rat
   /-- `SS`, for `Fly`: how large it is at the end that isn't on the page. -/
   scale : Rat
+  /-- `B`, for `Fly`: all of the page flies, and not only what is on it (table 164, 0xe5b7fc07). -/
   isOpaque : Bool
 deriving Repr, DecidableEq
 
@@ -538,7 +542,7 @@ def transitions_begin_and_end : Bool :=
 /-- How long it takes: `R` has no effect, whatever `D` says (table 164, 0x3d60e95b). -/
 def Transition.duration (transition : Transition) : Rat := if transition.style == "R" then 0 else transition.seconds
 
-/-- How large what flies is after a part of the time from 0 to 1 (table 164: 0xed3c43c1, 0xa2066758, 0xe5b7fc07). -/
+/-- How large what flies is after a part of the time from 0 to 1 (table 164: 0xed3c43c1, 0xa2066758). -/
 def Transition.scaleAt (transition : Transition) (part : Rat) : Rat :=
   if transition.isOutward then 1 + part * (transition.scale - 1) else transition.scale + part * (1 - transition.scale)
 

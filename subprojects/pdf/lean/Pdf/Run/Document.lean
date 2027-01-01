@@ -28,13 +28,15 @@ def viewer : Viewer := { reading, width := 816, height := 1056, unicode := Unico
 
 /-! ## What the file says of itself -/
 
-/-- What a document needs, by what a request says that somebody can do, `"can"`: all types of requirements that this program knows are met
-without it. -/
-def requirements (request : Json) (file : File) : Json :=
+/-- Whether somebody can do what a requirement asks for, by what a request says, `"can"`: all types of requirements that this program knows are
+met without it. -/
+def canDo (request : Json) (one : Requirement) : Option Bool :=
   let can := ((request.field? "can").bind Json.arr?).map (·.filterMap Json.str?)
-  let canDo (one : Requirement) : Option Bool :=
-    if !isRequirementType one.type then none else some ((can.map (·.contains one.type)).getD true)
-  let (lacks, goesOn, scripts) := evaluate file.requirements canDo
+  if !isRequirementType one.type then none else some ((can.map (·.contains one.type)).getD true)
+
+/-- What a document needs. -/
+def requirements (request : Json) (file : File) : Json :=
+  let (lacks, goesOn, scripts) := evaluate file.requirements (canDo request)
   .obj [("lacks", .num lacks), ("goesOn", .bool goesOn), ("without", .num scripts.length), ("all", words (file.requirements.map (·.type))),
     ("signature", .arr (file.requirements.filterMap fun one => one.signature.map fun own =>
       let signature := Signature.read file.place own
@@ -184,6 +186,7 @@ def ofEffect : Session.Effect → Json
   | .transition own _ => .obj [("transition", .str own.style), ("seconds", .str (near own.duration))]
   | .status text => .obj [("status", .str text)]
   | .openIn frame _ => .obj [("frame", .str frame)]
+  | .endAll => .obj [("end", .bool true)]
   | .other action => .obj [("action", ofAct action)]
 
 def ofSession (session : Session) (effects : List Session.Effect) : Json :=
@@ -200,8 +203,9 @@ def pointOf : Json → Except String Raster.Point
   | .arr [.num x, .num y] => .ok ⟨(x : Rat) / 100, (y : Rat) / 100⟩
   | _ => .error "a click is `[x, y]`"
 
-/-- The document as it is opened, and after each click. -/
-def opened (file : File) (fragment : String) (clicks : List Raster.Point) : Except Stop Json := do
+/-- The document as it is opened, and after each click. With `"can"` the viewer looks at what the document requires. -/
+def opened (request : Json) (file : File) (fragment : String) (clicks : List Raster.Point) : Except Stop Json := do
+  let viewer := { viewer with meets := (request.field? "can").map fun _ => canDo request }
   let (session, effects) ← Fragment.opened file viewer fragment
   let (_, all) ← clicks.foldlM (init := (session, [ofSession session effects])) fun (session, all) p => do
     let (session, effects) ← session.clicked viewer p
@@ -230,7 +234,8 @@ def presented (file : File) (moves : List String) : Except Stop Json := do
     let frames := transition.map fun one => Json.arr ([0, 1 / 2, 1].map fun part => ofFrame (one.frameAt part))
     return (node, index, Json.obj [("page", .num index), ("changed", .bool page.isSome), ("actions", .num actions.length),
       ("seconds", orNull (fun n => .str (near n)) seconds),
-      ("transition", orNull (fun one => .str one.style) transition), ("sizes", orNull id sizes), ("frames", orNull id frames),
+      ("transition", orNull (fun one => .str one.style) transition), ("opaque", orNull (fun one => .bool one.isOpaque) transition),
+      ("sizes", orNull id sizes), ("frames", orNull id frames),
       ("node", orNull ofObject node)] :: all)
   return .arr all.reverse
 
@@ -268,7 +273,7 @@ def answer (request : Json) : Except String (IO Json) := do
       let pages ← file.pages
       let ofPages := about.filterMap fun name => (ofPage.lookup name).map fun of => (name, .arr (pages.map (of file)))
       let session : List (String × Json) := match request.field? "fragment" with
-        | some (.str fragment) => [("opened", orStop id (opened file fragment clicks))]
+        | some (.str fragment) => [("opened", orStop id (opened request file fragment clicks))]
         | _ => []
       let shown : List (String × Json) := moves.toList.map fun moves => ("presented", orStop id (presented file moves))
       let pointed : List (String × Json) := match pointer, pages.head? with

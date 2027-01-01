@@ -1,0 +1,9 @@
+# Somebody types into a text field with the flag `LockedContents`, and clicks at a check box that has `Locked` as well. By the text the contents of both stay as they are (table 167). Both viewers
+# change them (docs/spec-issues/pdf-flags-that-lock-annotations.md). The last field is only to be read (table 227), and all leave it.
+
+fields [{"in":6,"type":"ab"},[1500,500],{"in":8,"type":"ab"},"leave"] 1 0 obj <</Pages 2 0 R/Type/Catalog/AcroForm<</DA(0 g /H 10 Tf)/DR<</Font<</H 5 0 R>>>>/Fields[6 0 R 7 0 R 8 0 R]>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 100 100]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[6 0 R 7 0 R 8 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Type1/Type/Font/BaseFont/Helvetica>> endobj 6 0 obj <</Subtype/Widget/FT/Tx/T(a)/Rect[10 30 90 50]/F 516>> endobj 7 0 obj <</Subtype/Widget/FT/Btn/T(b)/Rect[10 0 20 10]/F 644/AS/Off/AP<</N<</On 10 0 R/Off 10 0 R>>>>>> endobj 8 0 obj <</Subtype/Widget/FT/Tx/T(c)/Rect[40 0 90 20]/F 4/Ff 1>> endobj 9 0 obj <<>> endobj 10 0 obj <</Subtype/Form/BBox[0 0 9 9]/Length 3>> stream 1 g endstream endobj
+
+standard, chromium, firefox:
+a = ab
+b = On
+c =

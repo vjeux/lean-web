@@ -35,6 +35,9 @@ structure Viewer where
   runsScripts : Bool := false
   /-- Whether the viewer shows XFA forms (spec 070 FR16). -/
   showsXfa : Bool := false
+  /-- Whether it can meet a requirement of a document, and nothing for one that it doesn't know (12.11.3). Where this is not there it looks at no
+  requirement, as the viewers of both browsers, and a viewer doesn't have to (12.11.6, 0x6f237c3f). -/
+  meets : Option (Requirement → Option Bool) := none
 
 /-- What somebody sees of a document now. -/
 structure Session where
@@ -75,10 +78,10 @@ def fitted (session : Session) (viewer : Viewer) (fit : Fit) : Except Stop Sessi
   let file := session.file
   let some page := (← file.pages)[session.page]? | return session
   let some box := page.shownBox? file | throw (.wrong ⟨0, .node⟩)
-  let quarters := page.quarters file
+  let quarters := page.quarters file viewer.reading.profile
   let content ← if fit.isOfContent then page.contentBox? file viewer.reading else pure none
   let window := fit.window (session.window.getD (firstWindow box quarters)) viewer.width viewer.height box (content.getD box) quarters
-    (viewer.resolution / 72 * page.userUnit file)
+    (viewer.resolution / 72 * page.userUnit file viewer.reading.profile)
   return { session with window := some window }
 
 /-- What a destination leads to (12.6.4.2, 0x468cfb43; 12.3.2.1). One whose page the document does not have leads nowhere. -/
@@ -104,23 +107,30 @@ inductive Effect where
   | status (text : String)
   /-- The document that data of a form belong to is opened in the frame of a browser with this name (table 246: 0xa5acff9b, 0x7b7b3c7e). -/
   | openIn (frame : String) (file : Option FileSpecification)
+  /-- Everything ends that plays for this document, which is closed (13.2.6.1, 0xa598207f). -/
+  | endAll
   /-- Another document, a program, something that plays, a view of a model or a script. -/
   | other (action : Action)
 
 /-! ## Forms -/
 
+/-- The form of the document, with the fields of the page that is shown which it doesn't list. -/
+def form? (session : Session) (viewer : Viewer) : Except Stop (Option Form) := do
+  session.file.form? viewer.reading.limits viewer.reading.profile (← session.file.pages)[session.page]?
+
 /-- The document after another state of its form, with the looks of the fields whose values are others (12.7.4.3, 0x4be06282), and the
 scripts that compute further values then, in their order (table 224, 0x5ac81e6b; 12.6.3, 0x07099a0c). -/
 def withForm (session : Session) (viewer : Viewer) (form : Form) : Except Stop (Session × List Effect) := do
   let limits := viewer.reading.limits
-  let before := ((← session.file.form? limits).map (·.fields)).getD []
-  let isChanged (field : Field) : Bool := match before.find? (·.name == field.name) with
+  let before := ((← session.form? viewer).map (·.fields)).getD []
+  let isChanged (field : Field) : Bool := match before.find? (·.isSame field) with
     | some own => own.value? session.file.place != field.value? session.file.place
     | none => true
   let file := session.file.withForm form
-  let file ← match (← file.pages).head? with
-    | none => pure file
-    | some page => file.withLooks (page.context file { viewer.reading with occasion := .view } {} ⟨0, 0, 0, 0⟩) isChanged
+  -- The widgets have their new entries only in the form that is read from the new document.
+  let file ← match (← file.pages)[session.page]?, ← ({ session with file } : Session).form? viewer with
+    | some page, some now => file.withLooks (page.context file { viewer.reading with occasion := .view } {} ⟨0, 0, 0, 0⟩) now isChanged
+    | _, _ => pure file
   let scripts ← (form.calculations file.place).mapM fun (_, object) => Action.read file.place (file.place.follow object).entries limits
   return ({ session with file }, scripts.map .other)
 
@@ -177,7 +187,7 @@ def does (session : Session) (viewer : Viewer) (click : Option (Annotation × Po
     return (session, [.uri file.baseUri? (Action.uriAt uri isMap (click.map fun (annotation, p) => (annotation.area, p)))])
   -- 12.6.4.11, 0xe106bd5d; table 214: 0x48eb9e53, 0x0b6b6d77, 0x947af4ff
   | .hide targets isHidden =>
-    let form ← file.form? limits
+    let form ← session.form? viewer
     let all := targets.flatMap fun
       | .inl identifier => [identifier]
       | .inr name => match form with
@@ -193,10 +203,10 @@ def does (session : Session) (viewer : Viewer) (click : Option (Annotation × Po
     let switched := after.filter fun (group, isOn) => states.any (·.1 = group) || before.lookup group != some isOn
     return ({ session with byHand := switched ++ session.byHand.filter fun (group, _) => (switched.lookup group).isNone }, [])
   | .resetForm entries =>
-    let some form ← file.form? limits | return (session, [])
+    let some form ← session.form? viewer | return (session, [])
     return ← session.withForm viewer (form.reset place entries)
   | .submitForm entries =>
-    let some form ← file.form? limits | return (session, [])
+    let some form ← session.form? viewer | return (session, [])
     return (session, [.submit (← form.submission place entries (click.map fun (annotation, p) => (annotation.area, p)) limits)])
   | .importData other =>
     let data ← match other.embedded, other.target with
@@ -265,17 +275,28 @@ def after (viewer : Viewer) (fuel : Nat) (steps : List Step) (session : Session)
 /-- How many actions follow each other at most. -/
 def most : Nat := 10000
 
+/-- The field of a widget, with its form and the place of the widget among those of the field. -/
+def fieldOf? (session : Session) (viewer : Viewer) (annotation : Annotation) : Except Stop (Option (Form × Field × Nat)) := do
+  return (← session.form? viewer).bind fun form => form.fields.findSome? fun field =>
+    (field.widgets.findIdx? fun (identifier, _) => identifier.isSome && identifier = annotation.identifier).map ((form, field, ·))
+
 /-! ## The beginning, and clicks -/
 
-/-- A document that is opened (table 29: 0x0779e66f, 0x8b237f79; 12.6.1, 0x23f0ad91): the scripts that all others use (12.6.4.17,
-0x6563aba7), what it says to show or to do first, and then what its page and the annotations there do. -/
+/-- A document that is opened (table 29: 0x0779e66f, 0x8b237f79; 12.6.1, 0x23f0ad91). Before any script comes what it requires, if the viewer
+looks at that (12.11.6, 0x6f237c3f; 12.11.1: 0xc2dfa115, 0x5c3469f7): then a document that asks for too much that isn't there goes no further, and
+of its scripts those are left out that only ask for what the viewer knows by itself (tables 273 and 276: 0x8c118a5c, 0x54b572dd). Then come the
+scripts that all others use (12.6.4.17, 0x6563aba7), what it says to show or to do first, and what its page and the annotations there do. -/
 def opened (file : File) (viewer : Viewer) : Except Stop (Session × List Effect) := do
+  let (goesOn, without) := match viewer.meets with
+    | some canDo => (evaluate file.requirements canDo).2
+    | none => (true, [])
+  if !goesOn then throw (.unsupported "what the document requires (12.11)")
   if !viewer.runsScripts then
     if ← file.hasJavaScript? viewer.reading.limits then
       throw (.unsupported "JavaScript (12.6.4.17)")
   if !viewer.showsXfa && file.hasXfa? then
     throw (.unsupported "XFA (Annex K)")
-  let scripts ← file.scripts viewer.reading.limits
+  let scripts := (← file.scripts viewer.reading.limits).filter fun (name, _) => !(without.contains (textOf name))
   let (first, opening) : Session × List Step ← match ← file.opening with
     | .inl goal => do pure (← ({ file } : Session).goTo viewer goal, [])
     | .inr action => pure ({ file }, [.object (.dictionary action) none])
@@ -286,33 +307,35 @@ def opened (file : File) (viewer : Viewer) : Except Stop (Session × List Effect
   let (session, more) ← after viewer most own session
   return (session, scripts.map (.other ·.2) ++ effects ++ more)
 
-/-- The topmost annotation at a point of the page that a user can click. -/
+/-- The topmost annotation at a point of the page that a user can click. One with the flag `ReadOnly` can be clicked like any other, as in both
+viewers (`Annotation.isShown`). A widget whose field is read-only doesn't answer (table 227, 0x42404009), but covers what lies below it. -/
 def hit? (session : Session) (viewer : Viewer) (p : Point) : Except Stop (Option Annotation) := do
   let file := session.file
   let some page := (← file.pages)[session.page]? | return none
   let context := page.context file { viewer.reading with byHand := session.byHand } {} ⟨0, 0, 0, 0⟩
-  (page.annotations file).reverse.findM? fun annotation => do
+  let found ← (page.annotations file).reverse.findM? fun annotation => do
     let isOn ← Machine.isVisible context (context.place.find? annotation.entries "OC")
-    return annotation.isHit context.place p
+    return annotation.isHit context.place p viewer.reading.profile
       && annotation.isShown context.place false (annotation.appearance? context.place .normal).isSome isOn
+  let some annotation := found | return none
+  let field := (← session.fieldOf? viewer annotation).map (·.2.1)
+  return if field.all (·.canInteract context.place viewer.reading.profile) then some annotation else none
 
-/-- What a click at a point of the page does (12.5.6.5, 12.5.6.19): a check box or a radio button changes its state, unless its field can't
-be changed (table 227, 0x80a8e0b7), and the action of the annotation is done. -/
+/-- What a click at a point of the page does (12.5.6.5, 12.5.6.19): a check box or a radio button changes its state, and the action of the
+annotation is done. -/
 def clicked (session : Session) (viewer : Viewer) (p : Point) : Except Stop (Session × List Effect) := do
   let some annotation ← session.hit? viewer p | return (session, [])
   let place := session.file.place
   let limits := viewer.reading.limits
-  let field := (← session.file.form? limits).bind fun form => (form.fields.findSome? fun field =>
-    (field.widgets.findIdx? fun (identifier, _) => identifier.isSome && identifier = annotation.identifier).map ((form, field, ·)))
-  let (session, scripts) ← match field with
+  let (session, scripts) ← match ← session.fieldOf? viewer annotation with
     | some (form, field, which) =>
-      if field.type place == "Btn" && !field.has place "Pushbutton" && !field.has place "ReadOnly" then
+      if field.type place == "Btn" && !field.has place "Pushbutton" then
         let (states, value) := field.clicked place which
         let next : Field := { field with
           entries := ("V", .name value) :: field.entries.filter (·.1 != "V")
           widgets := (field.widgets.zip states).map fun ((identifier, widget), state) =>
             (identifier, ("AS", .name state) :: widget.filter (·.1 != "AS")) }
-        session.withForm viewer { form with fields := form.fields.map fun one => if one.name == field.name then next else one }
+        session.withForm viewer { form with fields := form.fields.map fun one => if one.isSame field then next else one }
       else pure (session, [])
     | none => pure (session, [])
   let click := some (annotation, p)

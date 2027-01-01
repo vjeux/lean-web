@@ -60,7 +60,13 @@ def labelled (format : NumberFormat) (number : String) : String :=
   let label := format.before ++ format.label ++ format.behind
   if format.isPrefix then label ++ number else number ++ label
 
-/-- The last number of a chain, with its fraction (step d). -/
+/-- How many decimal digits a part of a precision needs (table 268, 0x4e678b52): 1 for 10, 2 for 100, 2 for the twentieths of 20, and for one whose
+parts go on without an end, such as 30, as many as it has itself. -/
+def places (precision : Nat) : Nat :=
+  ((List.range (precision.log2 + 1)).find? fun n => 10 ^ n % precision = 0).getD (toString precision).length
+
+/-- The last number of a chain, with its fraction (step d). One that isn't a part of the next lower unit is rounded to the nearest part of the
+precision (0x45e76221, 0x4e678b52), which can be one that is no power of 10. -/
 def last (format : NumberFormat) (x : Rat) : String :=
   match format.fraction with
   | "R" => grouped format.thousands (x + 1 / 2).floor.toNat
@@ -74,22 +80,27 @@ def last (format : NumberFormat) (x : Rat) : String :=
   | _ =>
     let n := (x * format.precision + 1 / 2).floor.toNat
     let (whole, part) := (n / format.precision, n % format.precision)
-    let places := (toString format.precision).length - 1
-    let digits := toString part
+    let places := places format.precision
+    let digits := toString ((part * 10 ^ places + format.precision / 2) / format.precision)
     let all := String.ofList (List.replicate (places - digits.length) '0') ++ digits
     let shown := if format.isFixed then all else String.ofList (all.toList.reverse.dropWhile (· == '0')).reverse
     if shown == "" || places = 0 then grouped format.thousands whole else grouped format.thousands whole ++ format.point ++ shown
 
 /-- A value in some units, the largest first (12.9.2; 12.9.1: 0x2ea36640, 0xfd65a90b, 0xdd060f7b, 0x9922677f): of each unit as many as are
 whole, and of the rest so many of the next one, until nothing is left or no unit is. -/
-def text : List NumberFormat → Rat → String
+def textOfPositive : List NumberFormat → Rat → String
   | [], _ => ""
   | format :: rest, value =>
     let x := value * format.factor
     let whole := x.floor
     if x = whole then format.labelled (grouped format.thousands whole.toNat)
     else if rest.isEmpty then format.labelled (format.last x)
-    else format.labelled (grouped format.thousands whole.toNat) ++ text rest (x - whole)
+    else format.labelled (grouped format.thousands whole.toNat) ++ textOfPositive rest (x - whole)
+
+/-- The same for any value: one below 0, such as the slope of a line that falls, has a minus in front of all of it, which the text doesn't say
+(`docs/open-points.md`). -/
+def text (formats : List NumberFormat) (value : Rat) : String :=
+  if value < 0 && !formats.isEmpty then "-" ++ textOfPositive formats (-value) else textOfPositive formats value
 
 /-- spec 070 FR16: the example of 12.9.2. -/
 theorem miles_and_feet :
@@ -98,6 +109,14 @@ theorem miles_and_feet :
     text [mile, foot] (4505 / 1000) = "4 mi 2,666.4 ft " ∧ text [mile, foot] 3 = "3 mi " ∧ text [mile] (4505 / 1000) = "4.51 mi "
         ∧ text [{ foot with fraction := "F", precision := 8 }] (1 / 5280 * (9 / 4)) = "2 1/4 ft " := by
   decide +kernel
+
+/-- spec 070 FR16: a precision that is a multiple of 10 and no power of it is one all the same (table 268): twentieths, fiftieths, and thirtieths, which have
+no end; and a value below 0 has its sign. -/
+theorem precisions_are_parts :
+    let unit (precision : Nat) (isFixed : Bool) : NumberFormat := ⟨"u", 1, "D", precision, isFixed, ",", ".", "", "", false⟩
+    text [unit 20 false] (3 / 2) = "1.5u" ∧ text [unit 50 false] (3 / 2) = "1.5u" ∧ text [unit 20 true] (27 / 25) = "1.10u"
+        ∧ text [unit 30 false] (1 / 30) = "0.03u" ∧ text [unit 1 false] (3 / 2) = "2u" ∧ text [unit 1000 false] (1 / 16) = "0.063u"
+        ∧ text [unit 100 false] (-5 / 2) = "-2.5u" := by decide +kernel
 
 end NumberFormat
 
@@ -312,10 +331,11 @@ def pointData (place : Place) (object : Object) : List String × List (List Obje
   ((list (get Gen.PointData.Names)).map fun name => nameIn (some (place.follow name)), (list (get Gen.PointData.XPTS)).map fun row =>
     (list (some (place.follow row))).map place.follow)
 
+
 /-! ## What a document needs (12.11) -/
 
-/-- Something that a viewer has to be able to do for a document (12.11.1, 0xabd21828; 12.11.3, 0x3d9c2a90; tables 29 and 273: 0x7ff6e910,
-0xf3c26177). -/
+/-- Something that a viewer has to be able to do for a document (12.1, 0x057c037f; 12.11.1, 0xabd21828; 12.11.3, 0x3d9c2a90; tables 29 and 273:
+0x7ff6e910, 0xf3c26177). -/
 structure Requirement where
   type : String
   /-- A version of PDF or of another thing (12.11.4: 0x51b47f9e, 0x6f9ef619; table 273: 0xa05b17f0, 0x63a955d5; table 275: 0x56331b25,

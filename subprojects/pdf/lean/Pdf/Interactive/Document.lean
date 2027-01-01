@@ -82,12 +82,13 @@ def Page.preferredZoom (page : Page) (file : File) : Rat := ((page.get file Gen.
 
 /-- The annotations of a page in the order in which a key goes from one to the next (12.5.1, 0xa6e86d69): by `Tabs` of the page, the
 direction in which its reader reads (0x5d7983ed, 0x35b311da), its structure, and how it is turned. -/
-def Page.annotationsInTabOrder (page : Page) (file : File) (limits : Limits := {}) : Except Stop (List Annotation) := do
+def Page.annotationsInTabOrder (page : Page) (file : File) (profile : Profile) (limits : Limits := {}) : Except Stop (List Annotation) := do
   let tabs := nameIn (page.get file Gen.Page.Tabs)
   -- The structure is only asked for by a page that goes by it.
   let tree ← if tabs == "S" then file.structure? limits else pure none
   let inStructure := (tree.map Structure.Tree.objectsInOrder).getD []
-  return Annotation.visited tabs file.preferences.isRightToLeft inStructure (page.annotations file) (page.quarters file)
+  return Annotation.visited tabs file.preferences.isRightToLeft inStructure (page.annotations file)
+    (page.quarters file profile)
 
 /-- The groups of optional content that a page refers to (table 99, 0x202b2c55): in what its content can name, in forms, patterns and glyphs
 that have resources of their own too, and in its annotations. -/
@@ -118,7 +119,8 @@ def Page.annotationMarks (page : Page) (file : File) (reading : Page.Reading) (m
   let along := if matrix.a = 0 then matrix.b else matrix.a
   let media := (page.mediaBox? file).getD box
   let canvas : Canvas := {
-    form := ← file.form? reading.limits, quarters := page.quarters file, zoom := if along < 0 then -along else along
+    form := ← file.form? reading.limits reading.profile page, quarters := page.quarters file reading.profile
+    zoom := if along < 0 then -along else along
     isPrinting := reading.occasion = .print
     paper := match reading.occasion, paper with
       | .print, some paper => paper

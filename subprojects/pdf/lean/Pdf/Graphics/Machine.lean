@@ -118,6 +118,14 @@ inductive Pairing where
   | apart
 deriving Repr, DecidableEq, Inhabited
 
+/-- Who shows a document, where the viewers of browsers don't all do the same (spec 070 FR17): one who does as the text says, or the viewer
+of Chromium, which is PDFium, or that of Firefox, pdf.js. What both of them do against the text every profile does (`DIFFERENCES.md`). -/
+inductive Profile where
+  | standard
+  | chromium
+  | firefox
+deriving Repr, DecidableEq, Inhabited
+
 /-- What a content stream is read with. -/
 structure Context where
   place : Place
@@ -141,7 +149,7 @@ structure Context where
   elsewhere : (form : Dictionary) → Transform → Clip → (budget : Nat) → Except Stop (Option (List Mark) × Nat) :=
     fun _ _ _ budget => .ok (none, budget)
   pairing : Pairing := .nested
-
+  profile : Profile := .standard
   /-- Whether images are painted. Who only wants to know what a page says needs none. -/
   hasImages : Bool := true
   /-- The fonts of the document by their objects, each read when the first string is shown in it, and only once. -/

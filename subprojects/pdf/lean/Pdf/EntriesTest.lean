@@ -519,7 +519,7 @@ def annotations_are_visited_in_order : Bool :=
           .dictionary [("Type", name "OBJR"), ("Obj", .reference 10 0), ("Pg", .reference 3 0)],
           .dictionary [("S", name "Annot"), ("K", .dictionary [("Type", name "OBJR"), ("Obj", .reference 11 0), ("Pg", .reference 3 0)])]])])]]
     let page ← (← file.pages.toOption).head?
-    return (← (page.annotationsInTabOrder file).toOption).filterMap fun one => one.identifier.map (·.1)
+    return (← (page.annotationsInTabOrder file .standard).toOption).filterMap fun one => one.identifier.map (·.1)
   let fromRight : Dictionary := [("ViewerPreferences", .dictionary [("Direction", name "R2L")])]
   order "R" == some [10, 11, 12] && order "C" == some [10, 12, 11] && order "A" == some [12, 11, 10] && order "W" == some [12, 10, 11]
     && order "R" [] fromRight == some [11, 10, 12]

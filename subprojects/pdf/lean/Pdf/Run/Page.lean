@@ -23,7 +23,7 @@ open Protocol (Json)
 
 /-- What everything here is shown with: the program of each font, Adobe's names of glyphs and collections of characters, pairs of operators
 that cross each other as Chromium's and Firefox's viewers take them, and a map of a font that is shorter than it says as FreeType and pdf.js
-do. -/
+do. For all else it is the text's reading. -/
 def reading : Page.Reading where
   program := (Program.of · (cutsMaps := true))
   unicode := { Adobe.glyphList with ofCollection? := Adobe.textOfCollection? }
@@ -33,10 +33,12 @@ def reading : Page.Reading where
 /-- The same for one who does as the text says, where that is what none of the viewers does. -/
 def standard : Page.Reading := { reading with pairing := .nested }
 
-/-- What a request wants a page shown with: `"profile": "standard"` is the text, and both browsers' viewers do as `reading`. -/
+/-- What a request wants a page shown with: `"profile"` is `standard`, `chromium` or `firefox`. -/
 def readingOf (request : Json) : Except String Page.Reading := match request.field? "profile" with
+  | none => .ok reading
   | some (.str "standard") => .ok standard
-  | none | some (.str "chromium") | some (.str "firefox") => .ok reading
+  | some (.str "chromium") => .ok { reading with profile := .chromium }
+  | some (.str "firefox") => .ok { reading with profile := .firefox }
   | _ => .error "`profile` is none of `standard`, `chromium` and `firefox`"
 
 /-- A file that is asked for, with its password: `"file"` is where it is, and `"data"` has its bytes as hexadecimal digits. -/
@@ -96,7 +98,8 @@ def answerFor (file : File) (index : Nat) (request : Json) (occasion : OptionalC
   let (annotations, left) ← if has request "bare" then pure ([], left) else page.annotationMarks file reading {} box machine context left
   let marks := own ++ annotations.flatMap (·.2)
   let texts : List (String × Json) := [
-    ("box", ofRectangle box), ("quarters", .num (page.quarters file)), ("userUnit", .str (near (page.userUnit file))),
+    ("box", ofRectangle box), ("quarters", .num (page.quarters file reading.profile)),
+    ("userUnit", .str (near (page.userUnit file reading.profile))),
     ("texts", .arr (marks.flatMap textsOf)), ("tags", .arr ((Structure.contentsOf marks).flatMap tagsOf))]
   -- An image can be transparent by itself, so nobody knows it of a page without them.
   if isTextOnly then return .obj texts

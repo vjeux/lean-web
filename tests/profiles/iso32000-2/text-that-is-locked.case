@@ -1,0 +1,9 @@
+# Somebody types into a text field with both flags `Locked` and `LockedContents`, so that by the text its value stays as it is (table 167). Chromium's viewer lets them, as both viewers do for either flag alone.
+# In Firefox's the field isn't there at all (docs/spec-issues/pdf-flags-that-lock-annotations.md).
+
+fields [{"in":6,"type":"ab"},"leave"] 1 0 obj <</Pages 2 0 R/Type/Catalog/AcroForm<</DA(0 g /H 10 Tf)/DR<</Font<</H 5 0 R>>>>/Fields[6 0 R]>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 100 100]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[6 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Type1/Type/Font/BaseFont/Helvetica>> endobj 6 0 obj <</Subtype/Widget/FT/Tx/T(a)/Rect[10 30 90 50]/F 644>> endobj
+
+standard, chromium:
+a = ab
+firefox:
+a =
