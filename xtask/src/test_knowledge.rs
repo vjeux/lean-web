@@ -34,7 +34,7 @@ use crate::modules::{self, Module};
 use crate::programs::Programs;
 use crate::repo::Repo;
 use crate::tree::{self, Finding, Tree};
-use crate::{deps, differential, fetch, generate, processes, reach, remembered, words};
+use crate::{deps, differential, fetch, gates, generate, processes, reach, remembered, words};
 use processors::in_parallel;
 
 /// Where the exceptions are, each with its origin.
@@ -164,6 +164,9 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
 /// Our own tests, but for what is expected of a suite and the records of `cargo xtask measure`, which our own programs said, and for the scripts that ask the library's operations by the names that these have
 /// there (`tests/operations/README.md`), with what browsers show for them.
 const OWN: (&str, &[&str]) = ("tests/", &["tests/expectations/", "tests/measured/", "tests/operations/"]);
+
+/// The pages beside them are ours too, and no test: they say in our words what a suite has and what we make of it, and a library can have the same words.
+const PAGES: &str = ".md";
 
 /// The exceptions: what comes from an engine, or from a text that is not fetched.
 #[derive(Debug, Default, Deserialize)]
@@ -299,13 +302,17 @@ pub fn test_knowledge(repo: &Repo, args: &Args) -> Result<Verdict> {
 }
 
 /// What is left of what was found where some suites and texts are not here. A literal that the file says at the base too stands there since a landing has judged it with every text: here the one that it comes from can be missing, and no line of
-/// the list is needed for it. What is new may come from a missing one as well, and then whoever wrote it knows from which.
+/// the list is needed for it. That is only so while the tests are those of the base: what a test says that the change brings (`brings`) was never judged beside that literal. What is new may come from a missing text as well, and then whoever wrote it knows from which.
 fn of_this_change(
-    found: Vec<(Literal, Finding)>,
+    found: Vec<Found>,
     at_base: &dyn Fn(&str) -> String,
-) -> Vec<(Literal, Finding)> {
+    brings: &dyn Fn(&str) -> bool,
+) -> Vec<Found> {
     let mut known: BTreeMap<String, BTreeSet<Literal>> = BTreeMap::new();
-    let is_new = |(literal, finding): &(Literal, Finding)| {
+    let is_new = |Found { literal, finding, test }: &Found| {
+        if brings(test) {
+            return true;
+        }
         let own = known.entry(finding.path.clone()).or_insert_with(|| {
             let text = at_base(&finding.path);
             let all = match finding.path.rsplit_once('.') {
@@ -318,6 +325,16 @@ fn of_this_change(
         !own.contains(&without_lines(literal.clone()))
     };
     found.into_iter().filter(is_new).collect()
+}
+
+/// Whether a change since this commit brings a test, by its name here: a file of ours that is another one, or what is of an input with another pin.
+fn brought(repo: &Repo, base: &str) -> Result<impl Fn(&str) -> bool + use<>> {
+    let files: BTreeSet<String> = gates::changed(repo, base)?.into_iter().collect();
+    let inputs = reach::inputs_since(repo, base)?;
+    Ok(move |test: &str| {
+        let is_of_another = || test.split_once('/').is_some_and(|(input, _)| inputs.contains(input));
+        files.contains(test) || is_of_another()
+    })
 }
 
 /// A line that is further down now is no other number.
@@ -345,9 +362,15 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>, lands: 
     let text = std::fs::read_to_string(repo.path(LIST)).with_context(|| format!("reading {LIST}"))?;
     let mut listed = Listed::read(&text).with_context(|| format!("reading {LIST}"))?;
     let lacking = generate::lacking(repo)?;
-    let corpus = Corpus::load(repo, set, base.is_some())?;
+    let mut corpus = Corpus::load(repo, set, base.is_some())?;
     // Without a suite, what it has is seen nowhere else, and what the list says of it cannot be held to it.
     listed.is_whole = lacking.says().is_none() && corpus.gone.is_empty();
+    let base = base.filter(|_| !corpus.gone.is_empty());
+    let brings = base.map(|base| brought(repo, base)).transpose()?;
+    if let Some(brings) = &brings {
+        // What is found is called by the first test that has it: so by one that the change brings only if no other has it.
+        corpus.tests.sort_by_cached_key(|(name, _)| (brings(name), name.clone()));
+    }
     if !corpus.gone.is_empty() {
         let gone = corpus.gone.iter().cloned().collect::<Vec<_>>().join(", ");
         println!(
@@ -363,12 +386,12 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>, lands: 
     let write = |place: &Repo, packages: &[&str]| generate::write_in(&programs, place, packages);
     findings.extend(write_without_tests(repo, &programs, &tree, modules, write)?);
     let mut found = compare(&said, &corpus, &listed)?;
-    if let Some(base) = base.filter(|_| !corpus.gone.is_empty()) {
-        found.0 = of_this_change(found.0, &|path| reach::at(repo, base, path));
+    if let Some((base, brings)) = base.zip(brings) {
+        found.0 = of_this_change(found.0, &|path| reach::at(repo, base, path), &brings);
     }
     let (names, unneeded) = names_of_suites(&says, &corpus.suites, &listed);
     let unneeded = found.1.into_iter().chain(unneeded);
-    findings.extend(found.0.into_iter().map(|(_, finding)| finding).chain(names));
+    findings.extend(found.0.into_iter().map(|found| found.finding).chain(names));
     findings.extend(judged_by_the_cycle(unneeded, lands));
     let verdict = tree::report("test-knowledge", &mut findings);
     if let Some(why) = lacking.says().filter(|_| !without.is_empty()) {
@@ -845,21 +868,29 @@ fn names_of_suites(
 }
 
 /// What is in the tests and in no text, and is not listed; and what is listed and not needed.
-/// What is refused, each with what was said, and the lines of the list that nothing needs.
-type Refused = (Vec<(Literal, Finding)>, Vec<Finding>);
+/// What is refused, and the lines of the list that nothing needs.
+type Refused = (Vec<Found>, Vec<Finding>);
+
+/// Something that a module says and that is in a test, with the name of that.
+struct Found {
+    literal: Literal,
+    finding: Finding,
+    test: String,
+}
 
 fn compare(said: &BTreeMap<Literal, (String, usize)>, corpus: &Corpus, listed: &Listed) -> Result<Refused> {
     let lines = listed.lines();
     let mut needed: HashSet<usize> = HashSet::new();
     let mut findings = Vec::new();
     // A row is a whole module: which line of it is meant depends on what was found there.
-    let mut refuse = |literal: &Literal, at: usize, what: String| {
+    let mut refuse = |literal: &Literal, at: usize, test: &str, what: String| {
         let (path, first) = &said[literal];
         let line = match literal {
             Literal::Row(row) => row.get(at).map_or(*first, |(_, line)| *line),
             _ => *first,
         };
-        findings.push((literal.clone(), Finding::new(path, line, what)));
+        let finding = Finding::new(path, line, what);
+        findings.push(Found { literal: literal.clone(), finding, test: test.to_string() });
     };
     let mut wanted = Wanted::default();
     for literal in said.keys() {
@@ -938,6 +969,7 @@ fn compare(said: &BTreeMap<Literal, (String, usize)>, corpus: &Corpus, listed: &
         refuse(
             literal,
             place.start,
+            test,
             format!(
                 "{shown}{} is in {test} and in no text that this is written from: what a test says has no place in a \
                  library (spec 002 FR17). If it comes from somewhere else, {LIST} says from where",
@@ -1085,9 +1117,10 @@ impl Corpus {
             let said: Vec<String> = said.iter().map(|said| format!("{folder}{said}")).collect();
             if repo.path(&tests).is_dir() {
                 let files = files(&tests, &repo.path(&tests))?;
-                corpus.tests.extend(
-                    files.into_iter().filter(|(name, _)| !said.iter().any(|said| name.starts_with(said))),
-                );
+                let is_test = |(name, _): &Source| {
+                    !name.ends_with(PAGES) && !said.iter().any(|said| name.starts_with(said))
+                };
+                corpus.tests.extend(files.into_iter().filter(is_test));
             }
         }
         for sources in [&mut corpus.tests, &mut corpus.texts, &mut corpus.own_copies] {
@@ -1324,6 +1357,23 @@ impl<'a> Wanted<'a> {
 
     fn index(&self) -> Index<'_> {
         let mut index = Index::of(self.all.iter().flat_map(|sought| &sought.parts).map(|(_, key)| key));
+        // `line 231`, and not `293a4b5c6d`.
+        let has_number = |bytes: &[u8]| {
+            let ends = [bytes.first(), bytes.last()].iter().any(|end| end.is_some_and(u8::is_ascii_digit));
+            ends && bytes.iter().any(|byte| byte.is_ascii_alphabetic() && !byte.is_ascii_hexdigit())
+        };
+        let is_whole = |sought: &Sought<'_>| {
+            sought.is_text && sought.bytes.len() <= PART_OF_A_STRING && has_number(&sought.bytes)
+        };
+        let (whole, others): (Vec<&Sought<'_>>, Vec<&Sought<'_>>) =
+            self.all.iter().partition(|own| is_whole(own));
+        index.numbered = whole.into_iter().map(|sought| &sought.bytes[..]).collect();
+        // The same bytes as a part of something longer, or as a list, can go on with any other.
+        for (_, key) in others.iter().flat_map(|sought| &sought.parts) {
+            if let Key::Bytes(bytes) = key {
+                index.numbered.remove(&bytes[..]);
+            }
+        }
         for sought in self.all.iter().filter(|sought| !matches!(sought.literal, Literal::Row(_))) {
             index.look_inside(sought);
         }
@@ -1412,6 +1462,8 @@ struct Index<'a> {
     numbers: [HashMap<&'a [u8], &'a Key>; 2],
     binary64: HashSet<u64>,
     words: HashMap<&'a [u8], &'a Key>,
+    /// The whole strings that begin or end with a number after words, which is a whole one in a test, too: `line 231` is not in `line 2310`. One that is digits alone, also in hexadecimal, can be a part of any row of them.
+    numbered: HashSet<&'a [u8]>,
 }
 
 const HASH_BITS: u32 = 24;
@@ -1430,6 +1482,7 @@ impl<'a> Index<'a> {
             numbers: Default::default(),
             binary64: HashSet::new(),
             words: HashMap::new(),
+            numbered: HashSet::new(),
         };
         for key in keys.collect::<HashSet<_>>() {
             match key {
@@ -1483,9 +1536,13 @@ impl<'a> Index<'a> {
 
     /// What is in these bytes.
     fn in_bytes(&self, bytes: &[u8], found: &mut HashSet<Key>) {
+        let is_digit = |at: usize| bytes.get(at).is_some_and(u8::is_ascii_digit);
+        let is_cut = |at: usize| at > 0 && is_digit(at - 1) && is_digit(at);
         for (at, _) in bytes.windows(LEAST).enumerate().filter(|(_, start)| self.is_marked(start)) {
-            found
-                .extend(self.sequences.at_the_start_of(&bytes[at..]).map(|whole| Key::Bytes(whole.to_vec())));
+            let here = self.sequences.at_the_start_of(&bytes[at..]);
+            let is_there =
+                |whole: &&[u8]| !self.numbered.contains(whole) || !is_cut(at) && !is_cut(at + whole.len());
+            found.extend(here.filter(is_there).map(|whole| Key::Bytes(whole.to_vec())));
         }
     }
 
@@ -1609,6 +1666,7 @@ fn look(sources: &[Source], index: &Index) -> Result<HashMap<Key, String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::repo::Scratch;
 
     /// spec 002 FR17, spec 003 FR7: what is neither a test nor a text is not looked at, and need not be there. Another
     /// input has to be.
@@ -1718,7 +1776,7 @@ mod tests {
     }
 
     fn all_of((refused, unneeded): Refused) -> Vec<Finding> {
-        refused.into_iter().map(|(_, finding)| finding).chain(unneeded).collect()
+        refused.into_iter().map(|found| found.finding).chain(unneeded).collect()
     }
 
     /// spec 002 FR17, spec 003 FR6: where a text is missing that says where something comes from, what a module says at the base too is judged by a landing, and what a change brings is refused as ever, also beside that.
@@ -1726,19 +1784,71 @@ mod tests {
     fn without_a_text_only_what_is_new_is_judged() {
         let demo = Demo::new("here");
         let old = "def a := \"an odd input\"\ndef b := [16, 17, 18, 0, 8, 7, 9, 6]";
-        let of = |path: &str, now: &str| -> Vec<(usize, String)> {
+        let with = |path: &str, now: &str, brings: &str| -> Vec<(usize, String)> {
             let modules = [Module::new(path, now)];
             let (found, _) = compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap();
             let at_base =
                 |path: &str| if path == "lean/Ecma/A.lean" { old.to_string() } else { String::new() };
-            let found = of_this_change(found, &at_base);
-            found.into_iter().map(|(_, finding)| (finding.line, finding.message)).collect()
+            let found = of_this_change(found, &at_base, &|test| test == brings);
+            found.into_iter().map(|own| (own.finding.line, own.finding.message)).collect()
         };
+        let of = |path: &str, now: &str| with(path, now, "");
         assert!(of("lean/Ecma/A.lean", old).is_empty());
         assert!(of("lean/Ecma/A.lean", &format!("-- a line\n\n{old}")).is_empty());
         assert_eq!(of("lean/Ecma/New.lean", old).len(), 2);
         let found = of("lean/Ecma/A.lean", &format!("{old}\ndef c := \"téléphone\""));
         assert!(found.len() == 1 && found[0].0 == 3 && found[0].1.contains("téléphone"), "{found:?}");
+        // No landing has judged what stands there since before against a test that the change brings.
+        let found = with("lean/Ecma/A.lean", old, JS);
+        assert!(found.len() == 1 && found[0].0 == 1 && found[0].1.contains("an odd input"), "{found:?}");
+    }
+
+    /// spec 002 FR17: what a change brings is what its commits and its checkout have since the base: a file of ours, and the files of an input with another pin.
+    #[test]
+    fn a_test_that_a_change_brings_is_known() {
+        let scratch = Scratch::new("brought");
+        let pin = |name: &str, hash: &str| {
+            format!(
+                "[{name}]\ntitle = \"x\"\nused-by = [\"conformance demo\"]\nlatest = {{ fixed = \"it is one\" }}\n[{name}.versions.1]\nfiles = {{ \"a.txt\" = \"https://example.com/a\" }}\n\
+                 hash = \"sha256:{}\"\nlicense = \"x\"\n",
+                hash.repeat(64)
+            )
+        };
+        let before = pin("old", "1") + &pin("other", "1");
+        let sets = "[latest]\nold = \"1\"\nother = \"1\"\n";
+        let files = [("external.toml", before.as_str()), ("versions.toml", sets), ("tests/a.js", "1")];
+        scratch.commit(&files.map(|(path, text)| (path, Some(text))), "One");
+        let base = scratch.git(&["rev-parse", "HEAD"]).trim().to_string();
+        let now = pin("old", "1") + &pin("other", "2") + &pin("new", "1");
+        let sets = "[latest]\nold = \"1\"\nother = \"1\"\nnew = \"1\"\n";
+        let files = [("external.toml", now.as_str()), ("versions.toml", sets), ("tests/b.js", "1")];
+        scratch.commit(&files.map(|(path, text)| (path, Some(text))), "Two");
+        std::fs::write(scratch.0.path("tests/c.js"), "1").unwrap();
+        let brings = brought(&scratch.0, &base).unwrap();
+        let all = ["tests/a.js", "tests/b.js", "tests/c.js", "old/a.txt", "other/a.txt", "new/a.txt"];
+        assert_eq!(all.map(brings), [false, true, true, false, true, true]);
+    }
+
+    /// spec 002 FR17: a page beside our tests says in our words what a suite has, and is no test.
+    #[test]
+    fn a_page_beside_the_tests_is_no_test() {
+        let repo = Repo::find().unwrap();
+        let corpus = Corpus::load(&repo, versions::DEFAULT_SET, true).unwrap();
+        let own =
+            || corpus.tests.iter().filter(|(name, _)| name.contains("tests/") && repo.path(name).is_file());
+        assert!(own().count() > 100 && own().all(|(name, _)| !name.ends_with(".md")));
+        assert!(repo.path("tests/idl/README.md").is_file());
+    }
+
+    /// spec 002 FR17: a string that begins or ends with a number is in a test when that has the whole number.
+    #[test]
+    fn a_number_at_the_end_of_a_string_is_whole() {
+        let demo = Demo::new("numbered");
+        let is_refused = |text: &str| !demo.refused(&format!("def a := {text:?}"), "").is_empty();
+        assert!(is_refused("Count = 1717986918400123") && !is_refused("Count = 17179869184001"));
+        assert!(is_refused("1717986918400123\nDigits") && !is_refused("6918400123\nDigits = "));
+        // A part of a longer one is cut anywhere.
+        assert!(is_refused("there: Count = 1717986918400123\nDigits = 34323631373430353530, and more"));
     }
 
     /// A directory of its own with the files of a suite and a text, removed at the end.

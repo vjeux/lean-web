@@ -56,6 +56,16 @@ pub fn generators_since(repo: &Repo, tree: &Tree, base: &str, files: Vec<String>
     Differences::of_generators(tree, files, &|path| at(repo, base, path))
 }
 
+/// The inputs that are others than at a commit: by what is pinned of them, and by which versions the sets have.
+pub fn inputs_since(repo: &Repo, base: &str) -> Result<BTreeSet<String>> {
+    let read = |file: &dyn Fn(&str) -> String| {
+        let [external, sets] = PINS.map(file);
+        Versions::parse(Path::new(""), &external, &sets)
+    };
+    let is = read(&|path| std::fs::read_to_string(repo.path(path)).unwrap_or_default())?;
+    Ok(inputs(read(&|path| at(repo, base, path)).ok().as_ref(), &is))
+}
+
 /// A file of a commit; one that it has not, had nothing.
 pub fn at(repo: &Repo, commit: &str, path: &str) -> String {
     repo::output(repo.command("git").args(["show", &format!("{commit}:{path}")])).unwrap_or_default()
