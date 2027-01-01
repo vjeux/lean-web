@@ -1,0 +1,399 @@
+# Which elements the pseudo-classes of HTML match (§4.18). Each is an operation that asks one element; Selectors asks it of the element, or of what
+# it says beside that (its flat tree ancestors, for `:active` and `:hover`).
+
+prose selector-defined: The `:defined` pseudo-class must match any element that is defined.
+
+  operation MatchesDefined(element)
+    if element.[[custom element state]] is one of ("uncustomized", "custom") then return true
+    return false
+
+prose selector-link: All `a` elements that have an `href` attribute, and all `area` elements that have an `href` attribute, must match one of `:link` and `:visited`.
+
+  operation MatchesLinkOrVisited(element)
+    if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true and HasContentAttribute(element, "href") is true then return true
+    return false
+
+prose selector-link: All `a` elements that have an `href` attribute, and all `area` elements that have an `href` attribute, must match one of `:link` and `:visited`.
+
+  operation MatchesLink(element)
+    if MatchesLinkOrVisited(element) is true and WasTheLinkVisited(element) is false then return true
+    return false
+
+prose selector-visited: All `a` elements that have an `href` attribute, and all `area` elements that have an `href` attribute, must match one of `:link` and `:visited`.
+
+  operation MatchesVisited(element)
+    if MatchesLinkOrVisited(element) is true and WasTheLinkVisited(element) is true then return true
+    return false
+
+prose pseudo-classes: To determine whether a particular element is being activated for the purposes of defining the `:active` pseudo-class only, an HTML user agent must use the first relevant entry in the following list.
+
+  operation IsBeingActivated(element)
+    let isInAFormalWay = false
+    if IsAnHTMLElementNamed(element, "button") is true then set isInAFormalWay = true
+    else if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is one of ("submit", "image", "reset", "button") then set isInAFormalWay = true
+    else if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true and HasContentAttribute(element, "href") is true then set isInAFormalWay = true
+    else if IsAFocusableArea(element) is true then set isInAFormalWay = true
+    if isInAFormalWay is true then return IsInAFormalActivationState(element)
+    return IsBeingActivelyPointedAt(element)
+
+prose selector-active: Additionally, any element that is the labeled control of a `label` element that is currently matching `:active`, also matches `:active`. (But, it does not count as being being activated.)
+
+  operation MatchesActive(element)
+    if some own in FlatTreeInclusiveDescendants(element) satisfies (IsBeingActivated(own) is true) then return true
+    if some label in LabelsOf(element) satisfies (some own in FlatTreeInclusiveDescendants(label) satisfies (IsBeingActivated(own) is true)) then return true
+    return false
+
+prose selector-hover: Additionally, any element that is the labeled control of a `label` element that is currently matching `:hover`, also matches `:hover`. (But, it does not count as being designated.)
+
+  operation MatchesHover(element)
+    if some own in FlatTreeInclusiveDescendants(element) satisfies (IsDesignated(own) is true) then return true
+    if some label in LabelsOf(element) satisfies (some own in FlatTreeInclusiveDescendants(label) satisfies (IsDesignated(own) is true)) then return true
+    return false
+
+helper selector-active: “any element that is the labeled control of a `label` element”: the `label` elements whose labeled control an element is
+
+  operation LabelsOf(element)
+    return all label in InclusiveDescendants(Root(element)) satisfying (IsALabelOf(label, element) is true)
+
+helper selector-active: whether a node is a `label` element whose labeled control an element is
+
+  operation IsALabelOf(label, element)
+    if IsAnHTMLElementNamed(label, "label") is true and LabeledControl(label) is element then return true
+    return false
+
+helper selector-active: “Per the definition in Selectors, `:active` also matches flat tree ancestors of elements that are being activated.”
+
+  operation FlatTreeInclusiveDescendants(element)
+    return all node in InclusiveDescendants(Root(element)) satisfying (IsAFlatTreeInclusiveAncestor(element, node) is true)
+
+prose element-has-the-focus: For the purposes of the CSS `:focus` pseudo-class, an element has the focus when:
+
+  operation HasTheFocus(element)
+    if element.[[content navigable]] is not null then return false
+    let navigable = NodeNavigable(element)
+    if navigable is null then return false
+    if CurrentFocusChain(TopLevelTraversableOf(navigable)) contains element then return true
+    let shadowRoot = element.[[shadow root]]
+    if shadowRoot is null then return false
+    if some own in Descendants(shadowRoot) satisfies (own is an Object with slot [[Element]] and HasTheFocus(own) is true) then return true
+    return false
+
+prose selector-focus: For the purposes of the CSS `:focus` pseudo-class, an element has the focus when:
+
+  operation MatchesFocus(element)
+    return HasTheFocus(element)
+
+prose selector-target: For the purposes of the CSS `:target` pseudo-class, the `Document`'s target elements are a list containing the `Document`'s target element, if it is not null, or containing no elements, if it is.
+
+  operation TargetElementsOf(document)
+    if document.[[target element]] is null then return « »
+    return « document.[[target element]] »
+
+prose selector-popover-open: The `:popover-open` pseudo-class is defined to match any HTML element whose `popover` attribute is not in the No Popover state and whose popover visibility state is showing.
+
+  operation MatchesPopoverOpen(element)
+    if element is not an Object with slot [[HTMLElement]] then return false
+    if HasContentAttribute(element, "popover") is true and element.[[popover visibility state]] is ~showing~ then return true
+    return false
+
+prose selector-enabled: The `:enabled` pseudo-class must match any `button`, `input`, `select`, `textarea`, `optgroup`, `option`, `fieldset` element, or form-associated custom element that is not actually disabled.
+
+  operation MatchesEnabled(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "input", "select", "textarea", "optgroup", "option", "fieldset" ») is false and IsFormAssociatedCustomElement(element) is false then return false
+    if IsActuallyDisabled(element) is true then return false
+    return true
+
+prose selector-disabled: The `:disabled` pseudo-class must match any element that is actually disabled.
+
+  operation MatchesDisabled(element)
+    return IsActuallyDisabled(element)
+
+prose selector-checked: The `:checked` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesChecked(element)
+    if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is one of ("checkbox", "radio") and element.[[checkedness]] is true then return true
+    if IsAnHTMLElementNamed(element, "option") is true and element.[[selectedness]] is true then return true
+    return false
+
+prose selector-indeterminate: The `:indeterminate` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesIndeterminate(element)
+    if IsAnHTMLElementNamed(element, "input") is true then
+      if TheStateOfAnInput(element) is "checkbox" and element.[[indeterminateness]] is true then return true
+      if TheStateOfAnInput(element) is "radio" and not (some other in RadioButtonGroup(element) satisfies (other.[[checkedness]] is true)) then return true
+    if IsAnHTMLElementNamed(element, "progress") is true and HasContentAttribute(element, "value") is false then return true
+    return false
+
+prose selector-default: The `:default` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesDefault(element)
+    if IsASubmitButton(element) is true and element.[[form owner]] is not null and DefaultButton(element.[[form owner]]) is element then return true
+    if IsAnHTMLElementNamed(element, "input") is true and DoesItApply(element, "checked") is true and HasContentAttribute(element, "checked") is true then return true
+    if IsAnHTMLElementNamed(element, "option") is true and HasContentAttribute(element, "selected") is true then return true
+    return false
+
+prose selector-placeholder-shown: The `:placeholder-shown` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesPlaceholderShown(element)
+    if IsAnHTMLElementNamedOneOf(element, « "input", "textarea" ») is false or HasContentAttribute(element, "placeholder") is false then return false
+    return IsThePlaceholderPresentedToTheUser(element)
+
+prose selector-valid: The `:valid` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesValid(element)
+    if IsCandidateForConstraintValidation(element) is true and SatisfiesItsConstraints(element) is true then return true
+    if IsAnHTMLElementNamed(element, "form") is true then return IsNoneOfThemInvalid(ElementsWhoseFormOwnerIs(element))
+    if IsAnHTMLElementNamed(element, "fieldset") is true then return IsNoneOfThemInvalid(Descendants(element))
+    return false
+
+prose selector-invalid: The `:invalid` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesInvalid(element)
+    if IsANodeWithoutValidity(element) is true then return true
+    if IsAnHTMLElementNamed(element, "form") is true and IsNoneOfThemInvalid(ElementsWhoseFormOwnerIs(element)) is false then return true
+    if IsAnHTMLElementNamed(element, "fieldset") is true and IsNoneOfThemInvalid(Descendants(element)) is false then return true
+    return false
+
+helper selector-invalid: “are candidates for constraint validation but do not satisfy their constraints”
+
+  operation IsANodeWithoutValidity(node)
+    if node is an Object with slot [[Element]] and IsCandidateForConstraintValidation(node) is true and SatisfiesItsConstraints(node) is false then return true
+    return false
+
+helper selector-valid: “have no descendant elements that themselves are candidates for constraint validation but do not satisfy their constraints”
+
+  operation IsNoneOfThemInvalid(nodes)
+    if some node in nodes satisfies (IsANodeWithoutValidity(node) is true) then return false
+    return true
+
+helper selector-valid: “`form` elements that are not the form owner of any elements that …”
+
+  operation ElementsWhoseFormOwnerIs(form)
+    return all node in InclusiveDescendants(Root(form)) satisfying (IsTheFormOwnerOf(form, node) is true)
+
+helper selector-valid: whether an element has this form owner
+
+  operation IsTheFormOwnerOf(form, node)
+    if node has slot [[form owner]] and node.[[form owner]] is form then return true
+    return false
+
+prose selector-user-valid: The `:user-valid` pseudo-class must match `input`, `textarea`, and `select` elements whose user validity is true, are candidates for constraint validation, and that satisfy their constraints.
+
+  operation MatchesUserValid(element)
+    if IsAnHTMLElementNamedOneOf(element, « "input", "textarea", "select" ») is false or element.[[user validity]] is false then return false
+    if IsCandidateForConstraintValidation(element) is true and SatisfiesItsConstraints(element) is true then return true
+    return false
+
+prose selector-user-invalid: The `:user-invalid` pseudo-class must match `input`, `textarea`, and `select` elements whose user validity is true, are candidates for constraint validation but do not satisfy their constraints.
+
+  operation MatchesUserInvalid(element)
+    if IsAnHTMLElementNamedOneOf(element, « "input", "textarea", "select" ») is false or element.[[user validity]] is false then return false
+    return IsANodeWithoutValidity(element)
+
+prose selector-in-range: The `:in-range` pseudo-class must match all elements that are candidates for constraint validation, have range limitations, and that are neither suffering from an underflow nor suffering from an overflow.
+
+  operation MatchesInRange(element)
+    if IsCandidateForConstraintValidation(element) is false or HasRangeLimitations(element) is false then return false
+    if IsSufferingFromAnUnderflow(element) is true or IsSufferingFromAnOverflow(element) is true then return false
+    return true
+
+prose selector-out-of-range: The `:out-of-range` pseudo-class must match all elements that are candidates for constraint validation, have range limitations, and that are either suffering from an underflow or suffering from an overflow.
+
+  operation MatchesOutOfRange(element)
+    if IsCandidateForConstraintValidation(element) is false or HasRangeLimitations(element) is false then return false
+    if IsSufferingFromAnUnderflow(element) is true or IsSufferingFromAnOverflow(element) is true then return true
+    return false
+
+prose selector-required: The `:required` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesRequired(element)
+    if IsAnHTMLElementNamed(element, "input") is true then return IsRequired(element)
+    if IsAnHTMLElementNamedOneOf(element, « "select", "textarea" ») is true then return HasContentAttribute(element, "required")
+    return false
+
+prose selector-optional: The `:optional` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesOptional(element)
+    if IsAnHTMLElementNamed(element, "input") is true and DoesItApply(element, "required") is true and IsRequired(element) is false then return true
+    if IsAnHTMLElementNamedOneOf(element, « "select", "textarea" ») is true and HasContentAttribute(element, "required") is false then return true
+    return false
+
+prose concept-input-required: The `required` attribute is a boolean attribute. When specified, the element is required.
+
+  operation IsRequired(input)
+    if DoesItApply(input, "required") is false then return false
+    return HasContentAttribute(input, "required")
+
+prose selector-autofill: The `:autofill` and `:-webkit-autofill` pseudo-classes must match `input` elements which have been autofilled by user agent. These pseudo-classes must stop matching if the user edits the autofilled field.
+
+  operation MatchesAutofill(element)
+    if element is an Object with slot [[HTMLInputElement]] and element.[[autofilled]] is true then return true
+    return false
+
+prose selector-webkit-autofill: The `:autofill` and `:-webkit-autofill` pseudo-classes must match `input` elements which have been autofilled by user agent. These pseudo-classes must stop matching if the user edits the autofilled field.
+
+  operation MatchesWebkitAutofill(element)
+    return MatchesAutofill(element)
+
+prose selector-read-write: The `:read-write` pseudo-class must match any element falling into one of the following categories, which for the purposes of Selectors are thus considered user-alterable:
+
+  operation MatchesReadWrite(element)
+    if IsAnHTMLElementNamed(element, "input") is true then
+      if DoesItApply(element, "readonly") is true and IsMutable(element) is true then return true
+      return false
+    if IsAnHTMLElementNamed(element, "textarea") is true then
+      if HasContentAttribute(element, "readonly") is false and IsADisabledFormControl(element) is false then return true
+      return false
+    if IsAnEditingHost(element) is true or IsEditable(element) is true then return true
+    return false
+
+prose selector-read-only: The `:read-only` pseudo-class must match all other HTML elements.
+
+  operation MatchesReadOnly(element)
+    if element is an Object with slot [[HTMLElement]] and MatchesReadWrite(element) is false then return true
+    return false
+
+prose selector-modal: The `:modal` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesModal(element)
+    if IsAnHTMLElementNamed(element, "dialog") is true and element.[[is modal]] is true then return true
+    if IsItsFullscreenFlagSet(element) is true then return true
+    return false
+
+prose selector-ltr: The `:dir(ltr)` pseudo-class must match all elements whose directionality is 'ltr'.
+
+  operation MatchesDirLtr(element)
+    if Directionality(element) is "ltr" then return true
+    return false
+
+prose selector-rtl: The `:dir(rtl)` pseudo-class must match all elements whose directionality is 'rtl'.
+
+  operation MatchesDirRtl(element)
+    if Directionality(element) is "rtl" then return true
+    return false
+
+helper selector-custom: “The `:state(identifier)` pseudo-class must match all custom elements whose states set's set entries contains _identifier_.”
+
+  operation MatchesState(element, identifier)
+    if element.[[custom element state]] is not "custom" or element.[[states set]] is null then return false
+    if element.[[states set]].[[set entries]] contains identifier then return true
+    return false
+
+prose selector-heading: The `:heading` pseudo-class must match all `h1`, `h2`, `h3`, `h4`, `h5`, and `h6` elements.
+
+  operation MatchesHeading(element)
+    return IsAnHTMLElementNamedOneOf(element, « "h1", "h2", "h3", "h4", "h5", "h6" »)
+
+helper selector-heading-functional: “The `:heading(integer#)` pseudo-class must match all `h1`, `h2`, `h3`, `h4`, `h5`, and `h6` elements that have a heading level of _integer_.”
+
+  operation MatchesHeadingOfLevel(element, levels)
+    if MatchesHeading(element) is true and levels contains TheHeadingLevelOf(element) then return true
+    return false
+
+prose selector-playing: The `:playing` pseudo-class must match all media elements whose `paused` attribute is false.
+
+  operation MatchesPlaying(element)
+    if IsAMediaElement(element) is true and element.[[paused]] is false then return true
+    return false
+
+prose selector-paused: The `:paused` pseudo-class must match all media elements whose `paused` attribute is true.
+
+  operation MatchesPaused(element)
+    if IsAMediaElement(element) is true and element.[[paused]] is true then return true
+    return false
+
+prose selector-seeking: The `:seeking` pseudo-class must match all media elements whose `seeking` attribute is true.
+
+  operation MatchesSeeking(element)
+    if IsAMediaElement(element) is true and element.[[seeking]] is true then return true
+    return false
+
+prose selector-buffering: The `:buffering` pseudo-class must match all media elements whose `paused` attribute is false, `networkState` attribute is `NETWORK_LOADING`, and ready state is `HAVE_CURRENT_DATA` or less.
+
+  operation MatchesBuffering(element)
+    if IsAMediaElement(element) is true and element.[[paused]] is false and element.[[networkState]] is 2 and element.[[readyState]] <= 2 then return true
+    return false
+
+prose selector-stalled: The `:stalled` pseudo-class must match all media elements that match the `:buffering` pseudo-class and whose is currently stalled is true.
+
+  operation MatchesStalled(element)
+    if MatchesBuffering(element) is true and element.[[is currently stalled]] is true then return true
+    return false
+
+prose selector-muted: The `:muted` pseudo-class must match all media elements that are muted.
+
+  operation MatchesMuted(element)
+    if IsAMediaElement(element) is true and IsMuted(element) is true then return true
+    return false
+
+prose selector-volume-locked: The `:volume-locked` pseudo-class must match all media elements when the user agent's volume locked is true.
+
+  operation MatchesVolumeLocked(element)
+    if IsAMediaElement(element) is true and IsTheVolumeLocked() is true then return true
+    return false
+
+prose selector-open: The `:open` pseudo-class must match any element falling into one of the following categories:
+
+  operation MatchesOpen(element)
+    if IsAnHTMLElementNamedOneOf(element, « "details", "dialog" ») is true then return HasContentAttribute(element, "open")
+    if IsAnHTMLElementNamed(element, "select") is true and IsADropDownBox(element) is true then return IsThePickerOpen(element)
+    if IsAnHTMLElementNamed(element, "input") is true and SupportsAPicker(element) is true then return IsThePickerOpen(element)
+    return false
+
+# What an element or a document begins with that the pseudo-classes ask for.
+
+prose target-element: There is also a target element for each `Document`, which is used in defining the `:target` pseudo-class and is updated by the above algorithm. It is initially null.
+
+  fields Document
+    [[target element]]: (null | Element) default null
+
+prose is-currently-stalled: A media element has an associated boolean is currently stalled, which is initially false.
+
+  fields HTMLMediaElement
+    [[is currently stalled]]: Boolean default false
+
+prose dom-media-paused: The `paused` attribute represents whether the media element is paused or not. The attribute must initially be true.
+
+  fields HTMLMediaElement
+    [[paused]]: Boolean default true
+
+prose dom-media-seeking: The `seeking` attribute must initially have the value false.
+
+  fields HTMLMediaElement
+    [[seeking]]: Boolean default false
+
+helper dom-media-networkstate: “The element has not yet been initialized. All attributes are in their initial states.”: `NETWORK_EMPTY` and `HAVE_NOTHING`, both 0
+
+  fields HTMLMediaElement
+    [[networkState]]: integer default 0
+    [[readyState]]: integer default 0
+
+open volume-locked: A user agent has an associated volume locked (a boolean). Its value is implementation-defined and determines whether the playback volume takes effect.
+  chosen: false: the three engines let a page set the volume on a desktop
+
+  operation IsTheVolumeLocked()
+    return false
+
+prose states-set: Each custom element has a states set, which is a `CustomStateSet`, initially empty.
+
+  fields HTMLElement
+    [[states set]]: (null | CustomStateSet) default null
+
+helper selector-autofill: “`input` elements which have been autofilled by user agent”: none here, for nothing fills in a form by itself
+
+  fields HTMLInputElement
+    [[autofilled]]: Boolean default false
+
+helper heading-level: “which is given by getting the element's computed heading level”: as long as no step computes it, by the element's name
+
+  operation TheHeadingLevelOf(element)
+    for each level in TheRange(1, 6)
+      if element.[[local name]] is #stringConcat("h", #radixString(level, 10)) then return level
+    return 0
+
+# Case-sensitivity of selectors (4.18.1). The names of elements and attributes are in Selectors' steps (`MatchesTheLocalName`, `MatchesAnAttributeSelector`).
+
+prose case-sensitivity-of-selectors: Attribute selectors on an HTML element in an HTML document must treat the values of attributes with the following names as ASCII case-insensitive:
+
+  operation IsAnAttributeWithAValueWithoutCase(name)
+    if « "accept", "accept-charset", "align", "alink", "axis", "bgcolor", "charset", "checked", "clear", "codetype", "color", "compact", "declare", "defer", "dir", "direction", "disabled", "enctype", "face", "frame", "hreflang", "http-equiv", "lang", "language", "link", "media", "method", "multiple", "nohref", "noresize", "noshade", "nowrap", "readonly", "rel", "rev", "rules", "scope", "scrolling", "selected", "shape", "target", "text", "type", "valign", "valuetype", "vlink" » contains name then return true else return false

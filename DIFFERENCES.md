@@ -2775,6 +2775,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `lean/Web/CssValuesTest.lean`, `asked`.
 
+### `:scope` in a fragment, and `:lang()` (Selectors 4 §7.2, §8.5)
+
+- **The reference**: `:scope` stands for a fragment or a shadow root on which `querySelectorAll()` is called, as the parent of what is in it; `:lang()` compares language tags in their canonical extlang form, so that `:lang(zh)` matches `cmn`; and `:lang("")` matches what has no language.
+- **Here** ([scope-in-a-fragment](docs/spec-issues/scope-in-a-fragment.md), [language-ranges-without-a-canonical-form](docs/spec-issues/language-ranges-without-a-canonical-form.md), [language-range-of-nothing](docs/spec-issues/language-range-of-nothing.md)): `:scope` matches nothing there, tags are compared as they are written, and the empty range matches nothing. The corrections are in `spec-data/selectors-4/20260122/corrections.txt`, and hold in every profile. One more correction there returns the list that 17.3 makes ([list-of-what-matches-in-a-tree](docs/spec-issues/list-of-what-matches-in-a-tree.md)).
+- **Why**: no engine does what the text says. For `:scope` WPT asserts what they do (`css/selectors/scope-selector.html`), and for `:lang()` it is silent.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with `tests/operations/selectors.js` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `operations`, `selectors/…`: a fragment, a shadow tree, tags of one language, languages.
+
 ### What Filter Effects asks for and no browser does (Filter Effects 1 §9.2, §9.5, §9.9, §9.10, §9.17, §9.21, §11.4, §14.3, appendix A)
 
 - **The reference**: `BackgroundImage` and `BackgroundAlpha` are what is behind the element; `no-composite` turns off alpha compositing in `feBlend`; one radius of 0 or less disables `feMorphology`; a spot light has any exponent; a script gets the sum of the kernel for a `divisor` that is not there, and the attribute `in` for the `type` of a transfer function; `feImage` shows a `symbol`, as a `use` does; the formula of `feConvolveMatrix` multiplies `bias` by the opacity; the code of `feTurbulence` leaves out random vectors longer than 1; and of two accumulated filters only the second one is left.

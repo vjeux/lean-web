@@ -3,7 +3,5 @@
 # and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one
 # out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.
 CheckTheUsabilityOfTheImageArgument: stops: nothing gives: [[current request]]
-CheckTheUsabilityOfTheImageArgument: stops: nothing gives: [[readyState]]
-CreateAnImageBitmap: stops: nothing gives: [[networkState]]
 IsASecureContext: stops: nothing gives: [[owner set]]
 IsNotOriginClean: stops: nothing gives: [[current request]]

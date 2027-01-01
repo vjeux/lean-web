@@ -1,0 +1,380 @@
+[closer wins]
+= 0px*3 1px*2
+[closer loses to a specific one]
+= 0px*3 2px 0px
+[limits]
+= 0px 3px 0px*3
+[limits inside]
+= 0px 4px 0px 4px*2
+[the root itself]
+= 0px 5px 0px*2 5px
+[without a scope selector]
+= 0px*2 6px 0px*2
+[with a declaration alone]
+= 0px 7px 0px*2 7px
+[with &]
+= 0px 9px 8px 0px 9px
+[with a combinator]
+= 0px*2 10px 0px*2
+[nested]
+= 0px*3 11px 12px
+[nested with scope]
+= 0px*2 13px*3
+[against none]
+= 0px*3 14px 0px
+[against none, before]
+= 0px*3 14px 0px
+[important]
+= 0px*3 16px 0px
+[bad start]
+= 0px*5
+[no start]
+= 0px*5
+[& has no specificity]
+= 0px 21px 22px*2 21px
+[& has less than a type]
+= 0px 24px 23px 0px 24px
+[& has less than :scope]
+= 0px 27px 0px*2 27px
+[& is only the root]
+= 0px*5
+[& is only the root, with a class]
+= 0px*2 29px 0px*2
+[& in a nested rule of a scope]
+= 0px*2 31px 32px 0px
+[& in the start]
+= 0px*3 33px 0px
+[& in the end]
+= 0px*5
+[a scope in a rule]
+= 0px*2 35px 36px 0px
+[relative in the end]
+= 0px*5
+[relative in the start]
+= 0px*5
+[a list as start]
+= 0px 40px 0px 40px*2
+[a list as end]
+= 0px*5
+[a class of a scope around]
+= 0px*2 42px 0px*2
+[the subject has to be in it]
+= 0px 44px 0px*2 44px
+[the same distance]
+= 0px*2 46px 0px*2
+[a closer one without specificity]
+= 0px*2 48px
+[a document as root]
+= 0px*5
+[a style element in the body]
+= 52px 53px 0px
+[:scope in a nested rule]
+= 0px*5
+[:scope in a nested rule, alone]
+= 0px*5
+[:scope with & in a nested rule]
+= 0px*2 62px 0px*2
+[& with :scope in a nested rule]
+= 0px*5
+[relative in the end, with the root]
+= 0px 64px 0px*2 64px
+[& in the end, with the root]
+= 0px 65px 0px*2 65px
+[:scope in the end, with the root]
+= 0px 66px 0px*2 66px
+[& in the end of a scope in a rule]
+= 0px 67px*2 0px 67px
+[:scope in the start of an inner scope]
+= 68px 0px 68px 0px*2
+[& in the start of an inner scope]
+= 0px 69px 0px*3
+[a relative start of an inner scope]
+= 0px 70px 0px*3
+[an inner scope outside of the outer one]
+= 0px*2 71px 0px*2
+[an inner scope around the outer one]
+= 0px*4 72px
+[an invalid start in a list]
+= 0px*5
+[an invalid end]
+= 0px*5
+[an end alone]
+= 0px*5
+[an empty start]
+= 0px*5
+[something behind]
+= 0px*5
+[declarations in an inner scope]
+= 0px 78px 0px*2 78px
+[declarations with less than a type]
+= 80px*3 0px 79px
+[declarations against a type at the same distance]
+= 0px 81px 0px*2 81px
+[a pseudo-element as start]
+= 0px*5
+[a layer in a scope]
+= 0px 85px 0px*2 85px
+[media in a scope]
+= 0px*5  (chromium)
+= 0px 87px 88px 0px 87px  (firefox, webkit)
+[not in a scope]
+= 0px*2 89px*3
+[is in a scope]
+= 0px 90px 0px 91px 90px
+[has in a scope]
+= 0px*2 93px 0px*2
+[the root with its own class]
+= 0px*4 94px
+[siblings of the root]
+= 0px*3
+[limits of the outer scope]
+= 0px*5
+[limits of the outer scope, with the root of the inner one below]
+= 0px*5
+[limits of the outer scope at the subject]
+= 0px*5
+[an outer scope again]
+= 0px*2 5px 0px*2
+[three scopes]
+= 0px*2 6px 7px 0px
+[a nested rule in an inner scope]
+= 0px*5  (chromium)
+= 0px*3 8px 0px  (firefox, webkit)
+[the specificity of a nested rule in a scope]
+= 0px*2 10px 0px*2
+[the specificity of the scope's start]
+= 14px 0px 13px 0px*2
+[a start in a rule, with what is above]
+= 0px*5
+[a start in a scope, with what is above]
+= 0px*5
+[a start in a rule, the element itself]
+= 0px*4 3px
+[a start in a scope, the element itself]
+= 0px*4 4px
+[a start in a rule, with a combinator]
+= 0px*2 5px 0px*2
+[a start in a rule, outside of it]
+= 0px*5
+[a start in a rule in a scope]
+= 0px*2 7px 0px*2
+[a start with :scope in a rule]
+= 0px*5
+[an end with :is and a combinator]
+= 0px 10px 0px*2 10px
+[an end with what is above]
+= 0px 11px*4
+[an end that is the root]
+= 0px*5
+[an end that is the class of the root]
+= 0px 13px*4
+[a media rule in a scope, with a rule]
+= 0px*2 14px 0px*2
+[a media rule in a scope, with a combinator]
+= 0px*2 15px 0px*2
+[a media rule in a scope, with a declaration]
+= 0px*5  (chromium)
+= 0px 16px 0px*2 16px  (firefox, webkit)
+[a media rule in a rule in a scope]
+= 0px*2 17px 18px 0px
+[a scope in a media rule]
+= 0px 19px 20px 0px 19px
+[a layer in a scope, with a declaration]
+= 0px*5  (chromium)
+= 0px 21px 0px*2 21px  (firefox, webkit)
+[a layer in a rule in a scope]
+= 0px*2 22px 0px*2
+[a layer in a scope, with a combinator]
+= 0px*2 23px 0px*2
+[nested with an invalid one]
+= 0px*3 25px 0px
+[nested with :is and an invalid one]
+= 0px*2 26px 0px*2
+[nested with a type in front]
+= 0px*2 27px 0px*2
+[nested with & and a type]
+= 0px 29px 0px*3
+[nested in a list]
+= 0px*2 30px 0px*2
+[nested with two &]
+= 0px*2 32px 0px*2
+[nested with :not(&)]
+= 0px 33px 0px 33px*2
+[nested with a relative in :has]
+= 0px 34px 0px 35px 0px
+[nested with + and ~]
+= 0px*5
+[nested with declarations behind]
+= 0px 40px 0px*2 40px
+[nested with a pseudo-element around]
+= 0px 41px 42px 0px 41px
+[nested at the top, with &]
+= 0px 43px 0px*2 43px
+[nested at the top, relative]
+= 0px*5
+[deep]
+= 0px*4 45px
+[deep with & behind]
+= 0px*2 47px 0px*2
+[specificity of & in a list]
+= 0px 48px 0px*2 48px
+[specificity of & at the top]
+= 0px 51px 0px*2 51px
+[the order of nested rules]
+= 0px*2 53px 0px*2
+[the order of declarations between]
+= 55px 0px 56px 0px*2
+[layers in a rule]
+= 0px 57px 0px*2 57px
+[nested with :where]
+= 60px 0px 60px 0px*2
+[namespaces: .x { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: *.x { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: *|*.x { padding-left: 1px }]
+= 1px*4
+[namespaces: h|*.x { padding-left: 1px }]
+= 1px 0px*2 1px
+[namespaces: h|a { padding-left: 1px }]
+= 0px*3 1px
+[namespaces: a { padding-left: 1px }]
+= 0px*2 1px 0px
+[namespaces: *|a { padding-left: 1px }]
+= 0px*2 1px*2
+[namespaces: |a { padding-left: 1px }]
+= 0px*4
+[namespaces: :not(.x) { padding-left: 1px }]
+= 0px*4
+[namespaces: :not(a) { padding-left: 1px }]
+= 0px 1px 0px*2
+[namespaces: :is(a) { padding-left: 1px }]
+= 0px*2 1px 0px
+[namespaces: :is(.x) { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: *|*:is(.x) { padding-left: 1px }]
+= 1px*4
+[namespaces: *|*:is(*) { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: *|*:not(*) { padding-left: 1px }]
+= 1px 0px*2 1px
+[namespaces: *|*:not(.x) { padding-left: 1px }]
+= 0px*4
+[namespaces: *|*:is(*|*.x) { padding-left: 1px }]
+= 1px*4
+[namespaces: :where(.x) { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: svg .x { padding-left: 1px }]
+= 0px*2 1px 0px
+[namespaces: h|div .x { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: *|* .x { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: [class] { padding-left: 1px }]
+= 0px 1px*2 0px
+[namespaces: :is(h|p, a) { padding-left: 1px }]
+= 0px*2 1px 0px
+[namespaces: *|*:is(h|p, a) { padding-left: 1px }]
+= 1px 0px 1px 0px
+[namespaces: h|p:not(a) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|a:not(a) { padding-left: 1px }]
+= 0px*3 1px
+[namespaces: h|p:is(.x, a) { padding-left: 1px }]
+= 0px*4  (chromium, webkit)
+= 1px 0px*3  (firefox)
+[namespaces: *|*:nth-child(1 of .x) { padding-left: 1px }]
+= 0px 1px*2 0px  (chromium, webkit)
+= 1px 0px 1px 0px  (firefox)
+[namespaces: *|*:has(.x) { padding-left: 1px }]
+= 0px 1px 0px*2
+[namespaces: h|div:has(a) { padding-left: 1px }]
+= 0px*4
+[namespaces: h|div:has(> .x) { padding-left: 1px }]
+= 0px*4
+[namespaces: & { padding-left: 1px }]
+= 0px*4
+[namespaces: *|*:is(div .x) { padding-left: 1px }]
+= 0px*4
+[namespaces: *|*:is(h|div .x) { padding-left: 1px }]
+= 1px*4
+[namespaces: *|*:is(* > .x) { padding-left: 1px }]
+= 0px*2 1px 0px
+[namespaces: h|p:is(.x) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|p:is(a, .x) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|p:not(a, .y) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|p:is(svg .x, .x) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|p:is(:is(.x)) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|p:is(:not(.y)) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|p:where(.x, a) { padding-left: 1px }]
+= 0px*4  (chromium, webkit)
+= 1px 0px*3  (firefox)
+[namespaces: h|p:nth-child(1 of .x) { padding-left: 1px }]
+= 0px*4  (chromium, webkit)
+= 1px 0px*3  (firefox)
+[namespaces: h|p:nth-child(1 of h|p) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|div > h|p:only-of-type { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: h|p, .x { padding-left: 1px }]
+= 1px*3 0px
+[namespaces: b|p { padding-left: 1px }]
+= 0px*4
+[namespaces: h|p, b|p { padding-left: 1px }]
+= 0px*4
+[namespaces: h|p { & { padding-left: 1px } }]
+= 0px*4
+[namespaces: h|p { .x& { padding-left: 1px } }]
+= 0px*4
+[namespaces: h|p { :is(&) { padding-left: 1px } }]
+= 0px*4
+[namespaces: h|div { .x { padding-left: 1px } }]
+= 0px 1px*2 0px
+[namespaces: h|div { > .x { padding-left: 1px } }]
+= 0px 1px 0px*2
+[namespaces: h|p { @media all { padding-left: 1px } }]
+= 1px 0px*3
+[namespaces: @scope (h|p) { :scope { padding-left: 1px } }]
+= 0px*4
+[namespaces: @scope (h|p) { & { padding-left: 1px } }]
+= 0px*4
+[namespaces: @scope (h|p) { padding-left: 1px }]
+= 1px 0px*3
+[namespaces: @scope (.x) { :scope { padding-left: 1px } }]
+= 0px 1px*2 0px
+[namespaces: @scope (.x) { *|*:scope { padding-left: 1px } }]
+= 0px 1px*2 0px
+[namespaces: @scope (h|div) { .x { padding-left: 1px } }]
+= 0px 1px*2 0px
+[the last declaration of a prefix]
+= 0px*2 2px 0px
+[a namespace behind a rule]
+= 0px*4
+[a namespace with url]
+= 0px*2 2px 0px
+[a namespace with a block]
+= 0px*4
+[a namespace with the empty string]
+= 0px*4
+[a prefix in capital letters]
+= 0px*4
+[an unknown rule before a namespace]
+= 0px*2 2px 0px
+[a layer before a namespace]
+= 0px*2 2px 0px
+[a layer with a block before a namespace]
+= 0px*4
+[a namespace without a name]
+= 0px*4
+[a namespace with too much]
+= 0px*4
+[no namespace for a default one]
+= 0px*4
+[NAMESPACE]
+= 0px*2 2px 0px

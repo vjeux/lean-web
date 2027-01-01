@@ -439,6 +439,17 @@ What the Candidate Recommendation Draft of Oct 1 2026 leaves open, and what hold
 | §5.5, `parser-algorithms`, how it is known what is valid in a context | It “intentionally does not specify how sufficient context should be passed around to enable validity-checking” | No page sees it | A token stream has an algorithm that says it, and without one everything is valid |
 | §9, `serialization/requirement-1`, comments in the stream of tokens | “Implementations may preserve the contents of comments and their location in the token stream” | Not asked | They are not kept; the source of a custom property has them |
 
+## Selectors Level 4
+
+What the Working Draft of Jan 22 2026 leaves open, and what holds here, the same everywhere (spec 022). The same three were asked on Jan 1 2027 with pages made for it and with the script `tests/operations/selectors.js`.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §4.2, `matches`, the old name `:matches()` | “UAs may additionally implement this obsolete name as a legacy selector alias for `:is()`” | Only WebKit has it; Chromium and WebKit have `:-webkit-any()`, Firefox `:-moz-any()`, which the text doesn't name | It is invalid |
+| §8.2, `link`, whether a link was visited | “UAs may treat all links as unvisited links or implement other measures to preserve the user's privacy” | A script sees every link as an unvisited one: `matches(":visited")` is false, and a computed style is that of `:link` | No link is a visited one |
+| §9.4, `focus-visible-pseudo`, when a focus is shown | “UAs only sometimes visibly indicate focus […], instead using a variety of heuristics” | For an element that a script gives the focus Chromium and WebKit show it. Firefox gave no element `:focus` in a window without the focus of the system | It is shown, unless a pointer gave it to an element that takes no text |
+| §15, `specificity-rules`, how large a specificity is | “implementations may have limitations on the size of _A_, _B_, or _C_” | 255 of each in Chromium and WebKit, 1023 in Firefox, and no one runs over into the next | There is no limit |
+
 ## CSS Color 4
 
 What the Candidate Recommendation Draft of Dec 17 2026 leaves open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/colors` and `colors-2`.

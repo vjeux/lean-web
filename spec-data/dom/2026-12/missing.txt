@@ -7,9 +7,6 @@ CurrentHighResolutionTime: Document.createEvent
 GetTrustedTypeCompliantAttributeValue: Element.setAttribute, Element.setAttributeNS, SetAnAttribute, SetAnExistingAttributeValue
 IsAValidCustomElementName: AttachAShadowRoot, CreateAnElement, IsAValidShadowHostName
 IsTheTypeOfAServiceWorkerEvent: AddAnEventListener
-MatchASelectorAgainstATree: ScopeMatchASelectorsString
-MatchASelectorAgainstAnElement: Element.closest, Element.matches, Element.webkitMatchesSelector
-ParseASelector: Element.closest, Element.matches, Element.webkitMatchesSelector, ScopeMatchASelectorsString
 RecordTimingInfoForEventListener: InnerInvoke
 RelativeHighResolutionCoarseTime: InnerEventCreationSteps
 ReportAWarningToTheConsole: AddAnEventListener, RemoveAnEventListener

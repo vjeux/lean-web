@@ -12,7 +12,6 @@ IsAScrollContainer: IsAFocusableElement
 IsAnXMLMIMEType: IsATypeWithADocumentObjectModel
 IsSameOrigin: IsTheDocumentOfAUseElementRestricted
 LayOutAsIfAbsolutelyPositioned: TheCSSLayoutOf
-MatchASelectorAgainstAnElement: DoesAStyleRuleApplyTo
 ParseACSSDeclarationBlock: TheDeclarationsOfTheStyleAttribute
 ParseAnXMLDocument: ParseADocumentFrom
 ResolvedToAnAbsoluteLength: TheLengthInPixelsOf

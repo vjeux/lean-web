@@ -106,7 +106,7 @@ fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has
 skip: no text here declares `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `side`
   window/SVGTextPathElement
 
-skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 40…
+skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 39…
   window/Document
 
 skip: no text here declares `adoptedStyleSheets`, `elementFromPoint`, `elementsFromPoint`, `fullscreenElement`, `getAnimations`, `pointerLockElement`, `styleSheets`
@@ -270,7 +270,6 @@ skip: no text here declares it yet
   window/CSSMediaRule
   window/CSSMozDocumentRule
   window/CSSNamespaceRule
-  window/CSSNestedDeclarations
   window/CSSNumericArray
   window/CSSNumericValue
   window/CSSPageDescriptors
@@ -305,7 +304,6 @@ skip: no text here declares it yet
   window/CSSValue
   window/CSSValueList
   window/CSSVariableReferenceValue
-  window/CSSViewTransitionRule
   window/Cache
   window/CacheStorage
   window/CameraMovedEvent
@@ -701,7 +699,6 @@ skip: no text here declares it yet
   window/VideoTrackConfiguration
   window/ViewTimeline
   window/ViewTransition
-  window/ViewTransitionTypeSet
   window/Viewport
   window/VirtualKeyboard
   window/VirtualKeyboardGeometryChangeEvent
@@ -1015,6 +1012,8 @@ skip: unsupported: CSSGroupingRule, which it inherits from
 
 skip: unsupported: CSSRule, which it inherits from
   window/CSSLayerStatementRule
+  window/CSSNestedDeclarations
+  window/CSSViewTransitionRule
 
 skip: unsupported: HTMLElement.click
   expressions/controls/10
@@ -1036,9 +1035,6 @@ skip: unsupported: InParallel
 
 skip: unsupported: MouseEvent, which it inherits from
   window/DragEvent
-
-skip: unsupported: ParseASelector
-  expressions/nodes/32
 
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry

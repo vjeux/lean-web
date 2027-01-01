@@ -1,0 +1,221 @@
+# What other texts add to Selectors 4: their pseudo-classes and pseudo-elements, by name (CSS Pseudo-Elements 4, CSS Shadow 1, CSS Positioned Layout 4, CSS View Transitions 1 and 2, HTML 4.16 and WebVTT 8.2), and the namespaces of
+# CSS Namespaces 3. What a name that isn't here means no text here says, so it is invalid.
+
+helper pseudo-classes: pseudo-classes without arguments that other texts define: `:host` of CSS Shadow 1, `:heading` of HTML, and that of CSS View Transitions 2
+
+  operation IsAPseudoClassOfAnotherText(name)
+    if « "host", "heading", "active-view-transition" » contains name then return true else return false
+
+helper functional-pseudo-class: the arguments of functional pseudo-classes of other texts: `:host()` and `:host-context()` take one compound selector, `:state()` an identifier, `:heading()` integers, and `:active-view-transition-type()` identifiers
+
+  operation TheArgumentOfAPseudoClassOfAnotherText(name, values, context)
+    if « "host", "host-context" » contains name then return ACompoundSelectorAsAList(values, context)
+    if name is "state" then
+      let given = WithoutWhitespaceAtTheEnds(values)
+      if #listLength(given) is not 1 or given[0].[[type]] is not "ident-token" then return ~failure~
+      return given[0].[[value]]
+    if name is "heading" then return AListThatMatches(values, "<integer>#")
+    if name is "active-view-transition-type" then return AListThatMatches(values, "<custom-ident>#")
+    return ~failure~
+
+helper functional-pseudo-class: what matches a grammar that gives a List
+
+  operation AListThatMatches(values, grammar)
+    return MatchAgainstTheGrammar(values, grammar)
+
+helper functional-pseudo-class: one compound selector as a selector list (CSS Shadow 1, 3.2)
+
+  operation ACompoundSelectorAsAList(values, context)
+    let selector = AComplexSelector(values, context, false)
+    if selector is ~failure~ or #listLength(selector.[[units]]) > 1 or HasAPseudoElement(selector) is true then return ~failure~
+    return « selector »
+
+helper pseudo-element: the pseudo-elements without arguments, by the texts that define them
+
+  operation IsAPseudoElementWithoutArguments(name)
+    if « "before", "after", "first-line", "first-letter", "prefix", "suffix", "selection", "search-text", "target-text", "spelling-error", "grammar-error", "marker", "placeholder", "file-selector-button", "details-content", "backdrop", "view-transition", "cue" » contains name then return true else return false
+
+helper functional-pseudo-element: the arguments of the functional ones: `::highlight()` an identifier, `::part()` identifiers, `::slotted()` one compound selector, `::cue()` a selector list, and those of view transitions a name or an asterisk
+
+  operation TheArgumentOfAPseudoElement(name, values, context)
+    let given = WithoutWhitespaceAtTheEnds(values)
+    if name is "slotted" then return ACompoundSelectorAsAList(values, context)
+    if name is "cue" then return ParseASelectorList(values, context)
+    if name is "highlight" then return MatchAgainstTheGrammar(values, "<custom-ident>")
+    if name is "part" then return AListThatMatches(values, "<ident>+")
+    if « "view-transition-group", "view-transition-image-pair", "view-transition-old", "view-transition-new" » contains name then return AListThatMatches(given, "'*' | <custom-ident>")
+    return ~failure~
+
+helper sub-pseudo-element: `::first-letter::prefix` and `::first-letter::suffix`, a `::marker` of generated content, and what can be in a part (CSS Pseudo-Elements 4, 2.2 and 4.1; CSS Shadow 1, 4.3)
+
+  operation IsASubPseudoElement(name, originating)
+    if « "prefix", "suffix" » contains name then
+      if originating is "first-letter" then return true else return false
+    if name is "marker" then
+      if « "before", "after" » contains originating then return true else return false
+    if originating is "slotted" then
+      if « "before", "after" » contains name then return true else return false
+    if originating is "part" and « "part", "details-content" » does not contain name then return true
+    return false
+
+helper pseudo-element-states: pseudo-classes that another text allows behind a pseudo-element: behind `::part()` and element-backed ones any that isn't structural (CSS Shadow 1, 4.3; CSS Pseudo-Elements 4, 4.2)
+
+  operation IsAPseudoClassOfThePseudoElement(pseudoClass, pseudoElement)
+    if « "part", "details-content", "file-selector-button" » contains pseudoElement and IsAStructuralPseudoClass(pseudoClass) is false and pseudoClass is not "has" then return true else return false
+
+helper specificity: a pseudo-element counts as a type selector, and the ones with a selector add its specificity (CSS Shadow 1, 3.3)
+
+  operation TheSpecificityOfAPseudoElement(pseudoElement)
+    if pseudoElement.[[name]] is "slotted" then return TheSumOfSpecificities(« 0, 0, 1 », TheGreatestSpecificityIn(pseudoElement.[[argument]]))
+    if pseudoElement.[[name]] is "view-transition" then return « 0, 0, 1 »
+    return « 0, 0, 1 »
+
+helper specificity: a pseudo-class counts as a class, and `:host()` and `:host-context()` add the specificity of their argument (CSS Shadow 1, 3.2)
+
+  operation TheSpecificityOfAPseudoClassOfAnotherText(simple)
+    if « "host", "host-context" » contains simple.[[name]] and simple.[[argument]] is not null then return TheSumOfSpecificities(« 0, 1, 0 », TheGreatestSpecificityIn(simple.[[argument]]))
+    return « 0, 1, 0 »
+
+# Shadow trees (CSS Shadow 1, 3.2).
+
+helper featureless: a shadow host is featureless where a selector of its own shadow tree asks for it; a document that is a scoping root, or a fragment, always is
+
+  operation IsAFeaturelessElement(element, context)
+    if element is not an Object with slot [[Element]] then return true
+    if context.[[root]] is not null and context.[[root]].[[host]] is element then return true else return false
+
+helper featureless: the pseudo-classes that match a featureless shadow host
+
+  operation IsDefinedToMatchAFeaturelessElement(name)
+    if « "host", "host-context" » contains name then return true else return false
+
+# Namespaces (CSS Namespaces 3).
+
+helper type-nmsp: the namespace that a style sheet declares for a prefix, the last one where it declares several (CSS Namespaces 3, 3.3); ~none~ where it declares none. While a style sheet is parsed they are ~unknown~, and every prefix is taken: the cascade asks again with those of the whole
+
+  operation TheNamespaceDeclaredFor(prefix, namespaces)
+    if namespaces is ~unknown~ then return ~unknown~
+    let found = ~none~
+    for each one in namespaces
+      if one.[[prefix]] is prefix then set found = one.[[name]]
+    return found
+
+# The host language: HTML (4.18), whose operations answer for one element. An element that isn't HTML's is in none of these states but the last ones.
+
+helper pseudo-class: “as defined by the document language”: what HTML says of each of the other pseudo-classes
+
+  operation IsInTheStateByTheHostLanguage(name, argument, element)
+    if name is "enabled" then return MatchesEnabled(element)
+    if name is "disabled" then return MatchesDisabled(element)
+    if name is "read-write" then return MatchesReadWrite(element)
+    if name is "read-only" then return MatchesReadOnly(element)
+    if name is "placeholder-shown" then return MatchesPlaceholderShown(element)
+    if name is "autofill" then return MatchesAutofill(element)
+    if name is "default" then return MatchesDefault(element)
+    if name is "checked" then return IsInTheCheckedState(element)
+    if name is "unchecked" then return IsInTheUncheckedState(element)
+    if name is "indeterminate" then return MatchesIndeterminate(element)
+    if name is "valid" then return MatchesValid(element)
+    if name is "invalid" then return MatchesInvalid(element)
+    if name is "in-range" then return MatchesInRange(element)
+    if name is "out-of-range" then return MatchesOutOfRange(element)
+    if name is "required" then return MatchesRequired(element)
+    if name is "optional" then return MatchesOptional(element)
+    if name is "user-valid" then return MatchesUserValid(element)
+    if name is "user-invalid" then return MatchesUserInvalid(element)
+    if name is "heading" then
+      if argument is null then return MatchesHeading(element) else return MatchesHeadingOfLevel(element, argument)
+    if name is "state" then return MatchesState(element, argument)
+    return IsInAStateOfItsDisplay(name, argument, element)
+
+helper pseudo-class: the states of media, dialogs, popovers and what is displayed over all else
+
+  operation IsInAStateOfItsDisplay(name, argument, element)
+    if name is "playing" then return MatchesPlaying(element)
+    if name is "paused" then return MatchesPaused(element)
+    if name is "seeking" then return MatchesSeeking(element)
+    if name is "buffering" then return MatchesBuffering(element)
+    if name is "stalled" then return MatchesStalled(element)
+    if name is "muted" then return MatchesMuted(element)
+    if name is "volume-locked" then return MatchesVolumeLocked(element)
+    if name is "open" then return MatchesOpen(element)
+    if name is "popover-open" then return MatchesPopoverOpen(element)
+    if name is "modal" then return MatchesModal(element)
+    if name is "fullscreen" then return IsItsFullscreenFlagSet(element)
+    if name is "picture-in-picture" then return IsInPictureInPicture(element)
+    assert name is one of ("active-view-transition", "active-view-transition-type")
+    return IsTheRootOfAViewTransition(element, argument)
+
+prose checked: If the *"indeterminate"* concept is not mutually exclusive with the *"checked"*/*"unchecked"* concept in a host language (for example, in HTML a checkbox's *"indeterminate"* state is a separate boolean from its *"checked"* state boolean), being indeterminate wins over being checked/unchecked for the purpose of matching these pseudo-classes.
+
+  operation IsInTheCheckedState(element)
+    if MatchesIndeterminate(element) is true then return false
+    return MatchesChecked(element)
+
+prose unchecked-pseudo: Similarly, when such elements are toggled “off”, the:unchecked pseudo-class applies.
+
+  operation IsInTheUncheckedState(element)
+    if MatchesChecked(element) is true or MatchesIndeterminate(element) is true then return false
+    if IsAnHTMLElementNamed(element, "option") is true then return true
+    if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is one of ("checkbox", "radio") then return true
+    return false
+
+helper link: a link, by the host language: HTML's, and `a` of SVG (SVG 2, 16.3)
+
+  operation IsALinkInTheHostLanguage(element)
+    if MatchesLinkOrVisited(element) is true then return true
+    if element.[[namespace]] is "http://www.w3.org/2000/svg" and element.[[local name]] is "a" then return FormsALink(element)
+    return false
+
+helper the-target-pseudo: “For the purposes of the CSS `:target` pseudo-class, the `Document`'s target elements are …” (HTML, 4.18)
+
+  operation TheTargetElementsOf(document)
+    return TargetElementsOf(document)
+
+helper the-defined-pseudo: “all elements in it match :defined” where the host language has no such distinction
+
+  operation IsADefinedElement(element)
+    if element.[[namespace]] is not "http://www.w3.org/1999/xhtml" then return true
+    return MatchesDefined(element)
+
+helper the-dir-pseudo: the directionality by HTML (3.2.6.4)
+
+  operation TheDirectionalityByTheDocumentLanguage(element)
+    return Directionality(element)
+
+helper the-lang-pseudo: the language by HTML (3.2.6.2), the empty string where it is unknown
+
+  operation TheContentLanguageOf(element)
+    let language = Language(element)
+    if language is a String then return language else return ""
+
+# Shadow hosts (CSS Shadow 1, 3.2.1). `:host` is for the style sheets in a shadow tree, and matches nothing outside of one.
+
+helper featureless: “When evaluated in the context of a shadow tree, it matches the shadow tree's shadow host if the shadow host, in its normal context, matches the selector argument.”
+
+  operation MatchesTheHost(element, argument, context)
+    if context.[[root]] is null or context.[[root]].[[host]] is not element then return false
+    if argument is null then return true
+    return MatchesAnyOf(argument, element, AMatchingContext(« », Root(element)))
+
+helper featureless: “if the shadow host or one of its shadow-including ancestors matches the provided <compound-selector>”
+
+  operation MatchesTheHostIn(element, argument, context)
+    if context.[[root]] is null or context.[[root]].[[host]] is not element then return false
+    let at = element
+    while at is not null
+      if at is an Object with slot [[Element]] and MatchesAnyOf(argument, at, AMatchingContext(« », Root(at))) is true then return true
+      if at is an Object with slot [[ShadowRoot]] then set at = at.[[host]] else set at = at.[[parent]]
+    return false
+
+helper attribute-case: “By default case-sensitivity of attribute names and values in selectors depends on the document language”: by HTML, for its elements in an HTML document and attributes without a namespace (4.18.1)
+
+  operation IsAValueWithoutCase(attribute, element)
+    if IsAnHTMLElementInAnHTMLDocument(element) is false or attribute.[[namespace]] is not null then return false
+    return IsAnAttributeWithAValueWithoutCase(attribute.[[local name]])
+
+helper pseudo-class: “displayed in a mode that … is confined to part of the screen while being displayed over other content”: the element that a document or a shadow root shows so (Picture-in-Picture, 4.6)
+
+  operation IsInPictureInPicture(element)
+    let root = Root(element)
+    if root has field [[pictureInPictureElement]] and root.[[pictureInPictureElement]] is element then return true else return false

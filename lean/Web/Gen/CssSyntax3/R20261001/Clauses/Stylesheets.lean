@@ -166,12 +166,20 @@ def «IsAValidStyleRule» : Alg :=
         .let_ 0x02 n%"isNested" (.lit (.bool false)),
         .if_ 0x03
           (.exists_ n%"around" (.var n%"rulesAround")
-            (.isA (.var n%"around") (.record n%"qualified rule")))
-          [.set 0x0300 (.var n%"isNested") (.lit (.bool true))] [],
+            (.or
+              [
+                .isA (.var n%"around") (.record n%"qualified rule"),
+                .is
+                  (.call n%"IsAnASCIICaseInsensitiveMatch"
+                    [.field (.var n%"around") n%"name", .lit (.string u%"scope")])
+                  (.lit (.bool true))])) [.set 0x0300 (.var n%"isNested") (.lit (.bool true))] [],
         .if_ 0x04
           (.is
             (.call n%"ParseTheSelectorsOfAStyleRule"
-              [.field (.var n%"rule") n%"prelude", .var n%"isNested"]) (.lit (.enum n%"failure")))
+              [
+                .field (.var n%"rule") n%"prelude",
+                .var n%"isNested",
+                .call n%"ASelectorContext" [.lit (.enum n%"unknown")]]) (.lit (.enum n%"failure")))
           [.return_ 0x0400 (.lit (.bool false))] [],
         .return_ 0x05 (.lit (.bool true))] }
 

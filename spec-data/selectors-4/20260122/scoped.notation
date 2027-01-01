@@ -1,0 +1,63 @@
+# Selectors with what is around a rule: a scope, a tree, and the rule that it is nested in. The cascade asks with these (CSS Cascade 5, 6.1; 6, 2.5). A scope is a Record `style scope` { [[root]], [[limits]] } or null.
+
+helper match-a-selector-against-an-element: the specificity with which a rule's selectors match an element, or null where none does: for a rule in a scope, `:scope` is its root
+
+  operation TheSpecificityWithWhichTheSelectorsMatch(selectors, element, root, scope)
+    if scope is null then return TheSpecificityWithWhichAListMatches(selectors, element, AMatchingContext(« », root))
+    if IsInScope(element, scope) is false then return null
+    return TheSpecificityWithWhichAListMatches(selectors, element, AMatchingContext(« scope.[[root]] », root))
+
+helper relative-selector: selectors of a rule in a scope, relative to its root: with `:where(:scope)` and the combinator in front, which add nothing to the specificity (CSS Cascade 6, 2.5.2)
+
+  operation TheSelectorsRelativeToTheScope(selectors)
+    let out = « »
+    for each one in selectors
+      if one.[[item]] is not ~valid~ or IsRelativeToTheScope(one) is false then #append(one, out)
+      else
+        let whole = #copy(one)
+        let scope = pseudo-class selector { [[name]]: "scope", [[argument]]: null }
+        let inside = complex selector { [[units]]: « compound selector { [[type]]: ~none~, [[simple]]: « scope », [[default namespace]]: ~none~, [[pseudo-elements]]: « » } », [[combinators]]: « », [[relative]]: ~not relative~, [[item]]: ~valid~ }
+        let first = compound selector { [[type]]: ~none~, [[simple]]: « pseudo-class selector { [[name]]: "where", [[argument]]: « inside » } », [[default namespace]]: ~none~, [[pseudo-elements]]: « » }
+        let combinator = <U+0020 SPACE>
+        if StartsWithACombinator(one) is true then set combinator = one.[[relative]]
+        set whole.[[relative]] = ~not relative~
+        set whole.[[units]] = #listConcat(« first », one.[[units]])
+        set whole.[[combinators]] = #listConcat(« combinator », one.[[combinators]])
+        #append(whole, out)
+    return out
+
+helper relative-selector: whether a selector was written with a combinator in front
+
+  operation StartsWithACombinator(selector)
+    if selector.[[relative]] is one of (<U+003E GREATER-THAN SIGN>, <U+002B PLUS SIGN>, <U+007E TILDE>) then return true else return false
+
+helper the-scope-pseudo: whether a selector has `:scope` in it, also in an argument
+
+  operation ContainsTheScopeSelector(selector)
+    for each unit in selector.[[units]]
+      for each one in unit.[[simple]]
+        if one is a pseudo-class selector and one.[[name]] is "scope" then return true
+        if one is a pseudo-class selector and HasTheScopeSelectorInIt(one.[[argument]]) is true then return true
+    return false
+
+helper the-scope-pseudo: whether an argument is a selector list with `:scope` in it
+
+  operation HasTheScopeSelectorInIt(argument)
+    if argument is a position and argument.[[of]] is not null then return HasTheScopeSelectorInIt(argument.[[of]])
+    if argument is not a List then return false
+    if some one in argument satisfies (one is a complex selector and ContainsTheScopeSelector(one) is true) then return true else return false
+
+helper the-scope-pseudo: whether selectors of an `@scope` rule match an element, where `:scope` and `&` are the root of a scope, or of nothing in none
+
+  operation DoesAScopedSelectorMatch(selectors, element, scope, root)
+    if scope is null then return MatchesAnyOf(selectors, element, AMatchingContext(« », root))
+    return MatchesAnyOf(selectors, element, AMatchingContext(« scope.[[root]] », root))
+
+helper match-against-tree: the elements of a tree, in tree order, with the host of a shadow tree in front
+
+  operation TheElementsOfATree(root)
+    let out = « »
+    if root is an Object with slot [[ShadowRoot]] then #append(root.[[host]], out)
+    for each one in InclusiveDescendants(root)
+      if one is an Object with slot [[Element]] then #append(one, out)
+    return out

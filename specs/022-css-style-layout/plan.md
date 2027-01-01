@@ -39,7 +39,7 @@ An operation has one name in all texts: a program with two texts that both defin
 | `@layer`, `@import`, `@scope` | `layers.notation`, `imports.notation` and `css-cascade-6`'s `cascade.notation` |
 | How long `em`, `ch`, `lh`, `vw` and their like are | `TheUsedLengthOfOne(unit, element, property)` |
 
-`lean/Web/CssSyntaxRun.lean` runs these steps on a text and shows what they give; `CssSyntaxTest.lean` has the cases. `CssValuesRun.lean` and `CssValuesTest.lean` are the same for CSS Values 4, and `CssCascadeRun.lean` and `CssCascadeTest.lean` for the cascade. What the browsers answered to the pages of `tests/profiles/css/` is the suite `css`, `cargo xtask conformance css`: the compiled program `lean-web-css` (`lean/Web/CssMain.lean`) answers it, and a page joins it in `crates/css-tests/src/suite.rs`.
+`lean/Web/CssSyntaxRun.lean` runs these steps on a text and shows what they give; `CssSyntaxTest.lean` has the cases. `CssValuesRun.lean` and `CssValuesTest.lean` are the same for CSS Values 4, and `CssCascadeRun.lean` and `CssCascadeTest.lean` for the cascade. What the browsers answered to the pages of `tests/profiles/css/` is the suite `css`, `cargo xtask conformance css`: the compiled program `lean-web-css` (`lean/Web/CssMain.lean`) answers it, and a page joins it in `crates/css-tests/src/suite.rs`. What asks for a tree of elements goes through DOM and is in `tests/operations/`: `selectors.js` by `querySelectorAll()`, and `cascade.js` by `cascaded(css, markup, name)`, which has the steps of the cascade with one style sheet (`lean/Run/Operations.lean`).
 
 **Not there yet, and called:**
 

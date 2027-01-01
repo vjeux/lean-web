@@ -1,5 +1,23 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+selector steps match-against-element
+  #f7d6a739bcea0f41
+selector-subject steps match-against-element
+  #f7d6a739bcea0f41
+match steps match-against-element
+  #f7d6a739bcea0f41
+compound steps type-selectors, helper:TheSelectorsBetweenCommas
+  #4e9ccc719c9f66ef
+pseudo-compound steps type-selectors, sub-pseudo-elements
+  #9f6a2c73031c9013
+selector-combinator steps grammar, helper:TheElementsRelatedBy
+  #38f374b69c262b24
+complex steps invalid
+  #ab0f2db271d2a766
+list-of-simple-selectors steps invalid
+  #ff7f4f49e8e0e946
+selector-list steps invalid
+  #ff7f4f49e8e0e946
 data-model/requirement-1 reader
   Selectors are evaluated against an element tree such as the DOM. Within
 data-model/requirement-2 head
@@ -18,98 +36,424 @@ document-language reader
   Many of the selectors depend on the semantics of the document language
 host-language reader
   Many of the selectors depend on the semantics of the document language
+featureless-elements/prose-2 steps featureless, featureless-elements
+  #a0a697e647de459a
+featureless-elements/prose-3 steps featureless, featureless-elements
+  #a209f2bae60b2110
+featureless-elements/prose-4 steps featureless, featureless-elements
+  #43f3520a7e46ef18
+featureless-elements/prose-5 steps featureless, featureless-elements
+  #cab9af1cbf0a937e
+featureless-elements/prose-6 steps featureless, featureless-elements
+  #d9d603639b9a2569
+featureless-elements/prose-7 steps featureless, featureless-elements
+  #2a9fcba8c472c69c
+scoped-selector steps match-a-selector-against-an-element, helper:TheScopingRootsIn
+  #2d4526ee02940ed9
+scoping-root steps match-a-selector-against-an-element, helper:TheScopingRootsIn
+  #2d4526ee02940ed9
+scoping/requirement-1 steps match-against-tree, helper:ThoseBelowAScopingRoot
+  #5e7ed755a96bec9a
+relative-selector steps relative-selector, helper:TheSelectorsRelativeToTheScope
+  #f38c2b1aa99737e7
+relative-selector-anchor-elements steps relative-selector, helper:TheSelectorsRelativeToTheScope
+  #f38c2b1aa99737e7
+pseudo-classes/prose-1 steps functional-pseudo-class
+  #cd5ca8d5e580feb1
+pseudo-classes/requirement-1 steps type-selectors
+  #a75feb8c4f3cfb74
+pseudo-element steps functional-pseudo-element
+  #48e0976fec050ebe
+pseudo-elements/prose-1 reader
+  #d91714e97fa3b853
 pseudo-elements/prose-2 reader
   The host language defines which pseudo-elements exist, their type, and
+pseudo-element-syntax/requirement-1 steps grammar
+  #e0ebb3be245c7eda
+pseudo-element-syntax/prose-1 steps functional-pseudo-element
+  #04288d5ecc0f890d
+originating-element steps ultimate-originating-element, match-against-pseudo-element, helper:APseudoElement
+  #71335b4a3eea60ce
+pseudo-element-attachment/prose-1 steps ultimate-originating-element, match-against-pseudo-element, helper:APseudoElement
+  #6fe0c39b2fbba9e7
+pseudo-element-states/requirement-1 steps pseudo-element-states
+  #ca86262779e5c112
+sub-pseudo-element steps type-selectors, sub-pseudo-elements
+  #e02c7f9d2496989f
+originating-pseudo-element steps type-selectors, sub-pseudo-elements
+  #e02c7f9d2496989f
+pseudo-element-structure/requirement-1 steps grammar, sub-pseudo-elements
+  #a069fc7f3ba1d243
 pseudo-element-structure/requirement-2 out it says how standards are to be written
   The children of such pseudo-elements can simultaneously be children of
+case-sensitive/prose-2 reader
+  #fdf313bd3d7f168d
+whitespace text css-syntax-3#whitespace
+  #9d440a714d2b479d
+case-sensitive/requirement-1 text css-syntax-3#consume-an-escaped-code-point
+  #bb42f2fad212824e
 nsdecl out it says how standards are to be written
   Certain selectors support namespace prefixes. The mechanism by which
+invalid-selector steps invalid
+  #42b5267084efe4f0
+invalid/prose-1 steps invalid
+  #72d3b460cd6ee288
+invalid/prose-2 steps type-nmsp
+  #6d13c15a2cc6be0d
+invalid/prose-3 steps invalid
+  #c37712f98226ee4d
+invalid/prose-6 steps match-a-complex-selector-against-an-element
+  #f6aa49c4872a8c14
+grouping/requirement-1 steps match-against-element
+  #7f2d6b8d8b4169a0
+grouping/prose-1 reader
+  #64f17e0cf09b9fbd
+matches-pseudo steps pseudo-class, match-against-element
+  #353c3c0bfd7b7100
+matches/prose-1 steps pseudo-class, match-against-element
+  #825b9326803d5624
+matches/prose-2 steps negation, helper:TheItemsOfAForgivingList
+  #5669a102f2ca0e79
+matches/prose-3 steps matches
+  #896c5a7e6b8464f0
+selectordef-matches choice matches
+  #55d2a8e6100c97d3
+negation-pseudo steps pseudo-class, match-against-element
+  #6e7939cd9f10d98a
+negation/prose-2 steps matches
+  #3759db873d679ed5
+where-pseudo steps pseudo-class, specificity-rules
+  #eafccc34fcb016a9
 zero-matches/prose-1 reader
   This is useful for introducing filters in a selector while keeping the
+has-allowed-pseudo-element steps logical-combination-pseudo-classes
+  #422a17edcc723962
+type-selector steps type-nmsp, case-sensitive
+  #2f3bb3088eda7b13
+universal-selector steps type-nmsp, case-sensitive
+  #3b5d60ff42b47e63
+the-universal-selector/prose-1 steps type-nmsp, case-sensitive
+  #b1b37de4fcefeb0f
+the-universal-selector/prose-2 steps type-nmsp, case-sensitive
+  #88912345616f37dc
+the-universal-selector/requirement-1 steps type-selectors
+  #6b7cb98e0ba444db
+type-nmsp/prose-2 steps type-nmsp
+  #c4209514ba6c6aab
+type-nmsp/prose-4 steps type-nmsp
+  #e7f04e6c8aebb5dc
+type-nmsp/prose-6 steps type-nmsp
+  #a93faddf49d44760
+type-nmsp/prose-9 steps type-selectors, compound
+  #885897f8df5257a7
+defined-pseudo steps helper:IsADefinedElement
+  #aa107ad1d515f61f
+the-defined-pseudo/prose-1 steps helper:IsADefinedElement
+  #e7a646e29bdd671e
 attribute-representation/prose-1 reader
   CSS2 introduced four attribute selectors:
+attribute-representation/prose-3 steps attribute-representation
+  #19f12e3b0b99f45b
+attribute-representation/prose-5 steps attribute-representation
+  #dec6f268875062e9
+attribute-representation/prose-9 steps attribute-representation
+  #3963b51249b531c1
 attribute-substrings/prose-1 head
   Three additional attribute selectors are provided for matching substrings
+attribute-substrings/prose-3 steps attribute-representation
+  #70aa2c6c523a80a2
+attribute-substrings/prose-5 steps attribute-representation
+  #248f7afa14028311
+attribute-substrings/prose-7 steps attribute-representation
+  #c5bc333dd302fcf2
+attribute-substrings/requirement-1 steps attribute-representation
+  #a1dc9522ba1d3309
+attribute-case/prose-1 steps attribute-case, helper:IsAValueWithoutCase
+  #b9703d022afa1bac
+attribute-case/requirement-2 steps attribute-case, helper:IsAValueWithoutCase
+  #9ccedd9b43d7edbd
+attrnmsp/requirement-1 steps attrnmsp
+  #de28e5b34bb64814
+attrnmsp/prose-1 steps type-nmsp
+  #5ac937f0528905c4
+def-values/requirement-1 reader
+  #e32702b6e7be7c1c
+def-values/requirement-2 reader
+  #2322cbd3787e34e4
+def-values/requirement-3 reader
+  #879120accfc821eb
+class-selector steps class-html, grammar
+  #b555901c740e14af
 id-selectors/requirement-1 reader
   Document languages may contain attributes that are declared to be of type
+id-selector steps id-selectors, grammar
+  #dcfa7b40a50b024a
+id-selectors/requirement-2 steps id-selectors
+  #9d3d74949ee71e0e
+dir-pseudo steps the-dir-pseudo, helper:TheDirectionalityByTheDocumentLanguage
+  #032062b04c7b4618
+the-dir-pseudo/prose-1 steps the-dir-pseudo, helper:TheDirectionalityByTheDocumentLanguage
+  #92daad1caff0402e
+the-dir-pseudo/requirement-1 steps the-dir-pseudo, helper:TheDirectionalityByTheDocumentLanguage
+  #054cd2a79f6b2d9b
 the-dir-pseudo/prose-2 reader
   The difference between:dir(C) and [dir=C] is that [dir=C] only performs a
 the-lang-pseudo/prose-1 reader
   For example, in HTML, the content language is determined by a combination
+the-lang-pseudo/requirement-1 steps the-lang-pseudo; issue language-ranges-without-a-canonical-form
+  #8c560547ab71a503
+the-lang-pseudo/prose-2 reader
+  #10ff33e1863971fe
 link-pseudo head
   User agents commonly display unvisited hyperlinks differently from
 visited-pseudo head
   User agents commonly display unvisited hyperlinks differently from
 link/prose-3 reader
   The two states are mutually exclusive.
+link/requirement-2 choice link
+  #3b96b02f0bdedc95
+the-target-pseudo/prose-1 steps target-pseudo, helper:TheTargetElementsOf
+  #0199535535eab6b8
+scope-pseudo steps the-scope-pseudo; issue scope-in-a-fragment
+  #f57c28637d167e27
 user-action-pseudo-class reader
   Interactive user interfaces sometimes change the rendering in response to
 useraction-pseudos/prose-1 reader
   The user action pseudo-classes are not mutually exclusive. An element can
+hover-pseudo steps useraction-pseudos
+  #67dae2fac9ee388f
+the-hover-pseudo/prose-1 steps useraction-pseudos
+  #028e5595c45092d4
 the-hover-pseudo/requirement-1 out it says how standards are to be written
   Document languages may define additional ways in which an element can
+active-pseudo steps useraction-pseudos
+  #8fb6bb32421324f4
+the-active-pseudo/prose-1 steps useraction-pseudos
+  #a5db1093420c4816
+the-active-pseudo/prose-2 steps useraction-pseudos
+  #c12eaea2b2c8c9d4
+focus-pseudo steps useraction-pseudos
+  #4766f7e6c4414b6f
 the-focus-pseudo/requirement-1 out it says how standards are to be written
   There may be document language or implementation specific limits on which
+the-focus-pseudo/requirement-2 steps useraction-pseudos
+  #4bd92812564436c6
+the-focus-visible-pseudo/requirement-1 reader
+  #3228c7c552595cb9
+focus-within-pseudo steps useraction-pseudos
+  #80c03eb03da38b42
 resource-pseudos/prose-1 reader
   The pseudo-classes in this section apply to elements that represent
+selectordef-playing steps helper:IsInAStateOfItsDisplay
+  #cd4ed0ccaa4bad5c
+selectordef-paused steps helper:IsInAStateOfItsDisplay
+  #bf3623fa511fd05e
+selectordef-seeking steps helper:IsInAStateOfItsDisplay
+  #f12a90aef01b180a
+selectordef-buffering steps helper:IsInAStateOfItsDisplay
+  #2529015b0b242496
+selectordef-stalled steps helper:IsInAStateOfItsDisplay
+  #b3adbd365f0c0c79
+selectordef-muted steps helper:IsInAStateOfItsDisplay
+  #714db1112000c295
+selectordef-volume-locked steps helper:IsInAStateOfItsDisplay
+  #dac3fa9e517209f5
+selectordef-open steps helper:IsInAStateOfItsDisplay
+  #d1b2a82db954b0c4
 open-state/prose-1 reader
   Exactly what “open” and “closed” mean is host-language specific,
+selectordef-popover-open steps helper:IsInAStateOfItsDisplay
+  #b4dda221ebd4c42e
 popover-open-state/prose-1 reader
   Exactly what “popover-showing” and “popover-hidden” states mean
+selectordef-modal steps helper:IsInAStateOfItsDisplay
+  #10c5490bf46bda11
+selectordef-fullscreen steps helper:IsInAStateOfItsDisplay
+  #16f73fef7eae83cd
+selectordef-picture-in-picture steps helper:IsInAStateOfItsDisplay
+  #cac6bc4f6de605d1
 input-pseudos/prose-1 reader
   The pseudo-classes in this section mostly apply to elements that take
+enabled-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #37b1c489861f9fcc
+disabled-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #6917a99689d8e2ff
 enableddisabled/prose-1 reader
   What constitutes an enabled state, a disabled state, and a user interface
+read-write-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #5dbcd6159c1b2709
+read-only-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #5dbcd6159c1b2709
 rw-pseudos/prose-1 reader
   For example, in a non-disabled non-readonly `<input>` element
+placeholder-shown-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #8e75085b27f6dcad
+selectordef-autofill steps helper:IsInTheStateByTheHostLanguage
+  #185bb04d6b1ea075
+default-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #93d07e25c10d3e4c
 the-default-pseudo/prose-1 reader
   One example is the default submit button among a set of buttons. Another
 input-value-pseudo-classes reader
   Radio and checkbox elements can be toggled by the user, and some menu
+indeterminate-pseudo steps checked, unchecked-pseudo
+  #10e8d04ab11bccc0
+checked/prose-1 steps checked, unchecked-pseudo
+  #493e4f8e96bc5f67
 checked/prose-2 reader
   While the input value pseudo-classes are dynamic in nature, and can
+valid-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #21446d83069b4069
+invalid-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #21446d83069b4069
+in-range-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #6bbde37b30ab27db
+out-of-range-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #6bbde37b30ab27db
+required-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #594a2267c0d3d93c
+optional-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #594a2267c0d3d93c
+user-invalid-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #ac75dc3c60f88cdd
+user-valid-pseudo steps helper:IsInTheStateByTheHostLanguage
+  #ac75dc3c60f88cdd
+user-pseudos/requirement-1 steps helper:IsInTheStateByTheHostLanguage
+  #6ac251d12aeb187f
+user-pseudos/requirement-2 steps helper:IsInTheStateByTheHostLanguage
+  #a6566f902bd5c763
 structural-pseudo-classes reader
   Selectors introduces the concept of structural pseudo-classes to permit
 the-root-pseudo/prose-1 reader
   For example, in a DOM document, the:root pseudo-class matches the
 child-index/prose-1 reader
   The pseudo-classes defined in this section select elements based on their
+the-nth-child-pseudo/prose-1 text css-syntax-3#anb
+  #ec9137418e8e9120
 the-nth-child-pseudo/prose-2 reader
   For example, this selector could address every other row in a table, and
+nth-last-child-pseudo steps structural-pseudos, nth-child-pseudo
+  #878169e0c776e909
 the-nth-last-child-pseudo/prose-1 reader
   The CSS Syntax Module defines the _An+B_ notation.
+first-child-pseudo steps structural-pseudos, nth-child-pseudo
+  #9ec53e44f66afa11
+last-child-pseudo steps structural-pseudos, nth-child-pseudo
+  #43047e54e026fe48
+only-child-pseudo steps structural-pseudos, nth-child-pseudo
+  #46405f89a2334df2
 typed-child-index/prose-1 reader
   The pseudo-classes in this section are similar to the Child Index
+nth-last-of-type-pseudo steps structural-pseudos, nth-of-type-pseudo
+  #af52fc19198a367a
+first-of-type-pseudo steps structural-pseudos, nth-of-type-pseudo
+  #6ac5c3c7490fa2e1
+last-of-type-pseudo steps structural-pseudos, nth-of-type-pseudo
+  #33dbfe5aa041529c
+only-of-type-pseudo steps structural-pseudos, nth-of-type-pseudo
+  #7a52cfd13163a772
+descendant-combinator steps descendant-combinators, helper:TheElementsRelatedBy
+  #97ddde095be9112d
+descendant-combinators/prose-1 steps grammar
+  #4593aa3238c32d48
+child-combinator steps the-scope-pseudo, helper:TheElementsRelatedBy
+  #469e4d1760811cbb
+selectordef-child steps the-scope-pseudo, helper:TheElementsRelatedBy
+  #469e4d1760811cbb
 child-combinators/prose-1 reader
   For information on selecting the first child of an element, please see
+subsequent-sibling-combinator steps next-sibling-combinator, helper:TheElementsRelatedBy
+  #6b6f5b9ff0069ca4
+selectordef-sibling steps next-sibling-combinator, helper:TheElementsRelatedBy
+  #6b6f5b9ff0069ca4
+specificity-rules/prose-1 steps specificity, specificity-rules
+  #ee48056012f0a970
+specificity-rules/prose-2 steps specificity, specificity-rules
+  #09619c5c02857d1d
+specificity-rules/prose-3 steps specificity, specificity-rules
+  #080f1335926fe62a
+specificity-rules/prose-4 steps specificity, specificity-rules
+  #d5df8ed50b1ce1d2
 specificity-rules/prose-6 head
   A few pseudo-classes provide “evaluation contexts” for other
+specificity-rules/prose-8 steps specificity, specificity-rules
+  #c6796f28a093c1b6
+specificity-rules/prose-9 steps pseudo-class, specificity-rules
+  #4ff985ee323c1cd0
+specificity-rules/requirement-1 choice specificity-rules
+  #9a01067f43f59ec4
 grammar/prose-1 head
   Selectors are parsed according to the following grammar:
 grammar/prose-2 head
   In interpreting the above grammar, the following rules apply:
 grammar/prose-3 head
   White space is forbidden:
+grammar/prose-4 steps type-selectors, grammar
+  #499731c78030f444
+grammar/prose-5 steps type-selectors, grammar
+  #55b0ee657d970521
+grammar/prose-6 steps type-selectors, grammar
+  #b959d8c1c81f6bc7
+grammar/prose-7 steps type-selectors, grammar
+  #9c951e6efef44425
+grammar/prose-9 steps grammar
+  #689bfeb7783fc486
+grammar/prose-10 steps grammar
+  #435c5daf6820e6d8
+grammar/requirement-2 steps id-selectors, grammar
+  #271f6b3826a41eff
 forgiving-selector/prose-1 reader
   For legacy reasons, the general behavior of a selector list is that if
+typedef-forgiving-selector-list steps parse-as-a-forgiving-selector-list, helper:TheItemsOfAForgivingList
+  #d678def102c742c1
+forgiving-selector/prose-2 steps parse-as-a-forgiving-selector-list, helper:TheItemsOfAForgivingList
+  #f8ab4c64cf2a6cce
+forgiving-selector/requirement-1 steps helper:TheGreatestSpecificityIn
+  #59b035a7b049fb85
 api-hooks/prose-1 head
   To aid in the writing of specs that use Selectors concepts, this section
 match-against-element/requirement-1 head
   APIs using this algorithm must provide a _selector_ and an _element_.
 match-against-element/requirement-2 head
   Callers may optionally provide:
+match-against-element/prose-1 steps match-a-selector-against-an-element, helper:TheScopingRootsIn
+  #f1a58f45cda18d12
 match-against-element/prose-2 reader
   This algorithm returns either success or failure.
+match-against-element/prose-4 steps match-against-element, match-a-complex-selector-against-an-element
+  #a9b4e5ac153b6b1b
+match-against-element/prose-5 steps match-against-element, match-a-complex-selector-against-an-element
+  #afa44ee3980a56ea
 match-against-pseudo-element/requirement-1 head
   APIs using this algorithm must provide a _selector_ and a
 match-against-pseudo-element/prose-1 reader
   This algorithm returns success or failure.
+match-against-pseudo-element/prose-2 steps match-against-pseudo-element, match-a-selector-against-a-pseudo-element
+  #b435ef8091bc24f0
+match-against-pseudo-element/requirement-2 steps match-against-pseudo-element, match-a-selector-against-a-pseudo-element
+  #1a9077978d394266
+match-against-pseudo-element/prose-4 steps match-against-pseudo-element, match-a-selector-against-a-pseudo-element
+  #f4c18786d29c3573
+match-against-pseudo-element/prose-5 steps match-against-pseudo-element, match-a-selector-against-a-pseudo-element
+  #1647fd73e68f570f
+match-a-selector-against-a-tree steps match-against-tree
+  #7a777671c9078f4e
+match-against-tree/requirement-1 steps match-against-tree
+  #64976a0f7c34730c
 match-against-tree/requirement-2 head
   They may optionally provide:
+match-against-tree/prose-1 steps match-a-selector-against-an-element, helper:TheScopingRootsIn
+  #9bcf8d62bd5e977f
+match-against-tree/prose-2 steps match-against-tree, helper:ThePseudoElementsOf
+  #37726dbd75d02a5b
 compat/prose-1 out it says how standards are to be written
   This appendix is normative.
 compat/requirement-1 head
   Due to legacy Web-compat constraints, user agents expecting to parse Web
+compat/requirement-2 steps legacy-selector-alias
+  #6d4abd998443c9a2
+compat/requirement-3 steps functional-pseudo-element
+  #9a45cafad2c7ed14
 visited-privacy/prose-1 reader
   Previous attempts to protect user privacy in:visited involved complex
 privacy/prose-1 reader

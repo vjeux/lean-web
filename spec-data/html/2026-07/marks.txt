@@ -2568,6 +2568,8 @@ the-address-element/prose-20 out it asks something of authors, and nothing of wh
   Typically, the `address` element would be included along with other
 the-address-element/requirement-3 out it says what others may consider
   User agents may expose the contact information of a node to the user, or
+heading-level steps helper:TheHeadingLevelOf
+  #70020ac9a4efb650
 headings-and-outlines-2/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
   The outline should be used for generating document outlines, for example
 headings-and-outlines-2/requirement-2 out it asks something of authors, and nothing of who reads what they make
@@ -7150,6 +7152,14 @@ textFieldSelection/prose-1 reader
   The `input` and `textarea` elements define several attributes and methods
 textFieldSelection/prose-2 head
   The `setRangeText()` method uses the following enumeration:
+suffering-from-being-missing steps helper:IsSufferingFromBeingMissing
+  #ba0e7013a2c3b355
+suffering-from-a-type-mismatch steps helper:IsSufferingFromATypeMismatch
+  #f55ee8d54aec2a91
+suffering-from-an-underflow steps the-min-and-max-attributes
+  #0eee4aacb8dba7d3
+suffering-from-an-overflow steps the-min-and-max-attributes
+  #5bef780471ced7e1
 security-forms/requirement-1 out it says what others may consider
   Servers should not rely on client-side validation. Client-side validation
 form-submission head
@@ -8058,10 +8068,202 @@ case-sensitivity-of-the-css-'attr()'-function/prose-1 reader
   CSS Values and Units leaves the case-sensitivity of attribute names for
 case-sensitivity-of-selectors/prose-1 reader
   Selectors leaves the case-sensitivity of element names, attribute names,
+case-sensitivity-of-selectors/requirement-1 text selectors-4#case-sensitive
+  #f65d2294da18fb92
+case-sensitivity-of-selectors/requirement-2 text selectors-4#attribute-selector
+  #347442e64ae783b7
+case-sensitivity-of-selectors/prose-2 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #3c36e458c322a5d9
+case-sensitivity-of-selectors/prose-3 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #9eb649d2ca82be62
+case-sensitivity-of-selectors/prose-4 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #c4f3b6838523234c
+case-sensitivity-of-selectors/prose-5 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #14624383b28b9616
+case-sensitivity-of-selectors/prose-6 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #57133ec08f7b811e
+case-sensitivity-of-selectors/prose-7 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #65801493a13dcef5
+case-sensitivity-of-selectors/prose-8 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #06048e45fed71667
+case-sensitivity-of-selectors/prose-9 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #024a4c5648befcd8
+case-sensitivity-of-selectors/prose-10 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #bce842b2045eaed0
+case-sensitivity-of-selectors/prose-11 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #e308d8a1f018428a
+case-sensitivity-of-selectors/prose-12 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #2b266c551a31d0ea
+case-sensitivity-of-selectors/prose-13 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #4aac0099bc8c0798
+case-sensitivity-of-selectors/prose-14 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #40a43f90574cfc81
+case-sensitivity-of-selectors/prose-15 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #e35675d18a9a464b
+case-sensitivity-of-selectors/prose-16 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #4b38cf12fbcc99da
+case-sensitivity-of-selectors/prose-17 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #1fe82ca982f6d828
+case-sensitivity-of-selectors/prose-18 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #82023d76437f1dbd
+case-sensitivity-of-selectors/prose-19 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #1974c620a0a205a3
+case-sensitivity-of-selectors/prose-20 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #cccd31a937885322
+case-sensitivity-of-selectors/prose-21 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #77c064f793d318cc
+case-sensitivity-of-selectors/prose-22 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #09c9d0de907c41ca
+case-sensitivity-of-selectors/prose-23 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #1bcdbaf51c5851cc
+case-sensitivity-of-selectors/prose-24 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #cab495c243909eed
+case-sensitivity-of-selectors/prose-25 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #9a0869f7ed44acb3
+case-sensitivity-of-selectors/prose-26 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #56275d7fe0f85ca9
+case-sensitivity-of-selectors/prose-27 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #6b64a0831ca4de13
+case-sensitivity-of-selectors/prose-28 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #76b138a72bfc7242
+case-sensitivity-of-selectors/prose-29 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #a5264a0154e74ee1
+case-sensitivity-of-selectors/prose-30 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #3731487a8366bb5b
+case-sensitivity-of-selectors/prose-31 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #d782be19f4489754
+case-sensitivity-of-selectors/prose-32 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #1df49ee0eb8258ff
+case-sensitivity-of-selectors/prose-33 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #85474aba9ac50730
+case-sensitivity-of-selectors/prose-34 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #ea0662c6978aae07
+case-sensitivity-of-selectors/prose-35 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #f896ce9ccf784a8a
+case-sensitivity-of-selectors/prose-36 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #f83eb29ccf2da520
+case-sensitivity-of-selectors/prose-37 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #e3150271e90532e2
+case-sensitivity-of-selectors/prose-38 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #bc90dbf8ed8cd067
+case-sensitivity-of-selectors/prose-39 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #c25b493c606b1496
+case-sensitivity-of-selectors/prose-40 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #27f986cd15f0e4aa
+case-sensitivity-of-selectors/prose-41 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #7b151fac066d4838
+case-sensitivity-of-selectors/prose-42 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #d02a735f51720b66
+case-sensitivity-of-selectors/prose-43 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #d51e2a4c2910cb58
+case-sensitivity-of-selectors/prose-44 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #1a8827ebf46feb05
+case-sensitivity-of-selectors/prose-45 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #86b0ade60ab783f0
+case-sensitivity-of-selectors/prose-46 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #4fdb61a7b8fc1874
+case-sensitivity-of-selectors/prose-47 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #211ddbfdea0712dd
+case-sensitivity-of-selectors/requirement-4 steps case-sensitivity-of-selectors; text selectors-4#attribute-case
+  #f2e2d45483d40296
+case-sensitivity-of-selectors/prose-48 text selectors-4#class-html; text selectors-4#id-selectors
+  #fa6fbe7c5e877a05
+case-sensitivity-of-selectors/prose-49 text selectors-4#case-sensitive; text selectors-4#attribute-selector
+  #5be6f83b054a6e49
+case-sensitivity-of-selectors/prose-50 text selectors-4#case-sensitive; text selectors-4#attribute-selector
+  #8f89a4b9b243f4fd
+case-sensitivity-of-selectors/prose-51 text selectors-4#case-sensitive; text selectors-4#attribute-selector
+  #73aa1aa977dfd35f
+case-sensitivity-of-selectors/prose-52 text selectors-4#case-sensitive; text selectors-4#attribute-selector
+  #eb21d81871a321df
+case-sensitivity-of-selectors/prose-53 text selectors-4#case-sensitive; text selectors-4#attribute-selector
+  #12b89d6326b098f3
 pseudo-classes/prose-1 reader
   There are a number of dynamic selectors that can be used with HTML. This
 pseudo-classes/prose-2 reader
   Other specifications might apply more specific rules regarding how these
+concept-selector-active steps selector-active, pseudo-classes
+  #b088aa5f24c45498
+pseudo-classes/prose-8 steps pseudo-classes
+  #d7bdb84724054282
+pseudo-classes/prose-10 steps pseudo-classes
+  #16aa4f399efd6bd2
+pseudo-classes/prose-13 steps element-has-the-focus
+  #9b12ffdd05f7418f
+pseudo-classes/prose-14 steps element-has-the-focus
+  #436b3cdd081c5442
+pseudo-classes/prose-15 steps element-has-the-focus
+  #019668862bd55e3f
+pseudo-classes/prose-16 steps element-has-the-focus
+  #2f0be7525069d53e
+pseudo-classes/prose-19 steps selector-checked
+  #3b4442605b88e7de
+pseudo-classes/prose-20 steps selector-checked
+  #5ca0f800da35081a
+pseudo-classes/prose-21 steps selector-checked
+  #25214d89bfb240db
+pseudo-classes/prose-22 steps selector-indeterminate
+  #1f22542dc099d8b1
+pseudo-classes/prose-23 steps selector-indeterminate
+  #fc59e54b814f0b51
+pseudo-classes/prose-24 steps selector-indeterminate
+  #2dc1db01a49a5ad8
+pseudo-classes/prose-25 steps selector-default
+  #dabbd96d78da57d1
+pseudo-classes/prose-26 steps selector-default
+  #3815ee6a83999700
+pseudo-classes/prose-27 steps selector-default
+  #4735bbdc78e4f830
+pseudo-classes/prose-28 steps selector-placeholder-shown
+  #c7d1f7d6a6d4ac5e
+pseudo-classes/prose-29 steps selector-placeholder-shown
+  #91639d49633111e2
+pseudo-classes/prose-30 steps selector-valid
+  #4d15fe4e731d7971
+pseudo-classes/prose-31 steps selector-valid
+  #1d5105edbb18e96a
+pseudo-classes/prose-32 steps selector-valid
+  #e6e62d6c40e552e2
+pseudo-classes/prose-33 steps selector-invalid
+  #efac278c9ab18a33
+pseudo-classes/prose-34 steps selector-invalid
+  #a5cc651d2dcf2ff5
+pseudo-classes/prose-35 steps selector-invalid
+  #7e25c73698fe7646
+pseudo-classes/requirement-17 steps selector-required
+  #8a449a06ceadc518
+pseudo-classes/requirement-18 steps selector-required
+  #f6b259018c01297f
+pseudo-classes/requirement-19 steps selector-required
+  #ff54470d76411241
+pseudo-classes/requirement-21 steps selector-optional
+  #256ceb4de526850d
+pseudo-classes/requirement-22 steps selector-optional
+  #51b99ea4627cddd9
+pseudo-classes/requirement-23 steps selector-optional
+  #b3ad302f0051886b
+pseudo-classes/prose-36 steps selector-read-write
+  #7d02454ad20236dd
+pseudo-classes/prose-37 steps selector-read-write
+  #968f0580fa8dbcb5
+pseudo-classes/prose-38 steps selector-read-write
+  #0f30a83b19880ac4
+pseudo-classes/prose-39 steps selector-modal
+  #b25d88c493321993
+pseudo-classes/prose-40 steps selector-modal
+  #184b1b700a631b59
+pseudo-classes/requirement-30 steps helper:MatchesState
+  #55f1188a54aeb879
+pseudo-classes/requirement-32 steps helper:MatchesHeadingOfLevel
+  #93e17f52df637634
+pseudo-classes/prose-41 steps selector-open
+  #3fb717f5f0555042
+pseudo-classes/prose-42 steps selector-open
+  #305c5300cc378896
+pseudo-classes/prose-43 steps selector-open
+  #b168881f1b8c5923
+pseudo-classes/prose-44 steps selector-open
+  #e7a737b182ad8823
 microdata head
   5 Microdata
 the-microdata-model/prose-1 reader

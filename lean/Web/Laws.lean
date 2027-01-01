@@ -610,6 +610,8 @@ theorem good_hostReferences {need : M.Store → Need} (isRequested : Value M) : 
 
 theorem good_unicodeToASCII (domain : M.Str) (flags : Unicode.Idna.Flags) : Good (unicodeToASCII domain flags) := .same fun _ _ _ => .inr ⟨_, _, rfl⟩
 
+theorem good_matchesByExtendedFiltering (tag range : M.Str) : Good (matchesByExtendedFiltering tag range) := .same fun _ _ _ => .inr ⟨_, _, rfl⟩
+
 theorem good_unicodeToUnicode (domain : M.Str) (flags : Unicode.Idna.Flags) : Good (unicodeToUnicode domain flags) := .same fun _ _ _ => .inr ⟨_, _, rfl⟩
 
 theorem good_collectGarbageBetweenTasks {need : M.Store → Need} : Good (M := M) collectGarbageBetweenTasks need where
@@ -679,6 +681,10 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · dsimp only; split
       · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
       · exact .wrong _ _
+  · refine good_named ?_ h
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro p rfl
+    exact good_matchesByExtendedFiltering _ _
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p (rfl | rfl)

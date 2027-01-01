@@ -1,0 +1,19 @@
+# The pseudo-classes of view transitions (CSS View Transitions 2, 3). `IsInAStateOfItsDisplay` of Selectors 4 asks them of an element.
+
+prose the-active-view-transition-pseudo: An:active-view-transition pseudo-class matches the document element when its node document has an non-null active view transition.
+
+  operation IsTheRootOfAViewTransition(element, types)
+    let transition = element.[[node document]].[[active view transition]]
+    if IsTheRootOfTheDocument(element) is false or transition is null then return false
+    if types is null then return true
+    if some type in types satisfies (transition.[[active types]] contains type) then return true else return false
+
+helper active-view-transition-pseudo: “active view transition”, which a `Document` has, “initially null” (CSS View Transitions 1, 6.1)
+
+  fields Document
+    [[active view transition]]: (null | ViewTransition) default null
+
+helper active-view-transition-type-pseudo: “active types”, which a `ViewTransition` has, “a list of strings, initially empty” (1.2)
+
+  fields ViewTransition
+    [[active types]]: List of String default « »

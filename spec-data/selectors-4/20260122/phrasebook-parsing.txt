@@ -1,0 +1,38 @@
+# What the words of Selectors 4's algorithms for parsing and for a tree mean in the steps. Extended filtering (RFC 4647, 3.3.2) is the host's: the library of language tags has it (`Intl.Matching`).
+
+[host]
+the-lang-pseudo: host operation MatchesByExtendedFiltering(tag, range)
+
+[definitions]
+parse-a-selector: operation ParseASelector(source)
+parse-a-relative-selector: operation ParseARelativeSelector(source)
+parse-as-a-forgiving-selector-list: operation ParseAsAForgivingSelectorList(input, context)
+match-a-selector-against-a-tree: operation MatchASelectorAgainstATree(selector, rootElements, optional scopingRoots, optional pseudoElements)
+match-a-selector-against-a-pseudo-element: operation MatchASelectorAgainstAPseudoElement(selector, pseudoElement, optional scopingRoot)
+match-a-complex-selector-against-an-element: operation MatchAComplexSelectorAgainstAnElement(selector, element, scopes)
+
+[line]
+let selector = ParseASelectorList(ParseAListOfComponentValues(source), ASelectorContext(« »)); if selector is ~failure~ then return ~failure~
+  Let _selector_ be the result of parsing _source_ as a <selector-list>. If this returns failure, it's an invalid selector; return failure.
+let selector = ParseARelativeSelectorList(ParseAListOfComponentValues(source), ASelectorContext(« »)); if selector is ~failure~ then return ~failure~
+  Let _selector_ be the result of parsing _source_ as a <relative-selector-list>. If this returns failure, it's an invalid selector; return failure.
+if IsAnInvalidSelector(selector) is true then return ~failure~
+  If _selector_ is an invalid selector for any other reason (such as, for example, containing an undeclared namespace prefix), return failure.
+return selector
+  Otherwise, return _selector_.
+let selectorList = TheItemsOfAForgivingList(input, context)
+  Parse a list of <complex-real-selector>s from _input_, and let _selectorList_ be the result.
+return all item in selectorList satisfying (item is not ~failure~)
+  Remove all failure items from _selectorList_, and all items that are invalid selectors, then return a <selector-list> representing the remaining items in _selectorList_. (This might be empty.)
+let candidateElements = TheElementsBelow(rootElements)
+  Start with a list of _candidateElements_, which are the _rootElements_ and all of their descendant elements, sorted in shadow-including tree order, unless otherwise specified.
+if scopingRoots is present then set candidateElements = ThoseBelowAScopingRoot(candidateElements, TheScopingRootsIn(scopingRoots))
+  If scoping root were provided, then remove from the _candidateElements_ any elements that are not descendants of at least one scoping root.
+let selectorMatchList = « »
+  Initialize the _selectorMatchList_ to empty.
+for each element in candidateElements
+  For each _element_ in the set of _candidateElements_:
+if MatchesAnyOf(selector, element, AMatchingContext(TheScopingRootsIn(scopingRoots), Root(element))) is true then #append(element, selectorMatchList)
+  If the result of match a selector against an element for _element_ and _selector_ is success, add _element_ to the _selectorMatchList_.
+perform AddThePseudoElementsThatMatch(selectorMatchList, selector, element, pseudoElements, scopingRoots)
+  For each possible pseudo-element associated with _element_ that is one of the pseudo-elements allowed to show up in the match list, if the result of match a selector against a pseudo-element for the pseudo-element and _selector_ is success, add the pseudo-element to the _selectorMatchList_.

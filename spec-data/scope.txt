@@ -29,6 +29,7 @@ css-images-4 without the-object-fit: in css-images: no engine takes the two keyw
 css-fonts-4 without font-size-adjust-prop: in css-fonts-5: with the metrics that all engines take
 css-logical-1 without position-properties: in css-position-3: it says that it replaces them
 css-cascade-5 without cascade-sort: in css-cascade-6: the same order with scopes, which all engines have
+selectors-4 without visited-privacy: in selectors-4: one of the measures that its section 8.2 leaves to a user agent; the one here is that no link is a visited one, as scripts see it in all engines
 css-position-3 without abspos-old: in css-position-3: its section 4 replaces this one, which is kept to compare
 
 # CSS 2, by what the newer modules say that they replace

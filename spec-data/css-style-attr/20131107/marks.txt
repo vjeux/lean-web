@@ -1,11 +1,15 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+style-attribute steps syntax, interpret
+  #21803a1081f361a0
 conformance/prose-1 reader
   A document or implementation cannot conform to CSS Style Attributes
 conformance/prose-2 head
   Conformance to CSS Style Attributes is defined for two classes:
 conformance/prose-3 head
   A document represented in a document language that defines a style
+interpreter steps syntax, interpret
+  #ab7ec7ce79f2cf4d
 conformance/prose-4 head
   Someone or something that interprets the semantics of a document and its
 conformance/requirement-1 out it says how standards are to be written
@@ -14,5 +18,11 @@ conformance/prose-5 out it says how standards are to be written
   Examples in this specification are introduced with the words *"for
 conformance/prose-6 out it says how standards are to be written
   Informative notes begin with the word *"Note"* and are set apart from the
+syntax/requirement-1 steps syntax, interpret
+  #5affe9e7a79e1ef6
+interpret/requirement-1 text css-cascade-5#cascade-sort; steps interpret
+  #f56b05503c438451
+interpret/requirement-2 text css-cascade-5#cascade-sort; steps interpret
+  #c8a011c74e5594eb
 interpret/requirement-3 out it says how standards are to be written
   The CSS Working Group strongly recommends that document languages do not

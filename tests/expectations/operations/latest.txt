@@ -18,6 +18,7 @@ run backdrops
 run blending
 run boxes
 run canvas
+run cascade
 run colors
 run document
 run effects
@@ -31,6 +32,7 @@ run paints
 run pointers
 run reflecting
 run scripts
+run selectors
 run shapes
 run smil
 run speculation
@@ -128,6 +130,15 @@ fail: “fillText in a gradient that is made half as wide” shows 255,0,0,255 a
 fail: “fillText of a glyph that is no whole pixels high” shows 0,0,0,51 and not 0,0,0,0 at 0 (chromium), 0,0,0,51 and not 0,0,0,0 at 0 (firefox), 0,0,0,51 and not 0,0,0,0 at 0 (webkit)
   text/68
 
+fail: “pseudo-elements: "p::before:hover"” shows  and not SyntaxError at 0 (chromium),  and not SyntaxError at 0 (firefox),  and not SyntaxError at 0 (webkit)
+  selectors/305
+
+fail: “pseudo-elements: "p::before:not(:hover)"” shows  and not SyntaxError at 0 (chromium),  and not SyntaxError at 0 (firefox),  and not SyntaxError at 0 (webkit)
+  selectors/322
+
+fail: “pseudo-elements: "p::first-letter::prefix"” shows  and not SyntaxError at 0 (chromium),  and not SyntaxError at 0 (firefox),  and not SyntaxError at 0 (webkit)
+  selectors/329
+
 fail: “red and blue in a98-rgb” shows 0.429296 and not 0.426364 at 1 (chromium), 0 and not -0.000184958 at 2 (firefox), 0 and not -0.000185 at 2 (webkit)
   colors/32
 
@@ -149,6 +160,9 @@ fail: “the point at 0 of <circle cx="3" cy="4"/>” shows 3 and not InvalidSta
 fail: “the point at 0 of <rect x="3" y="4"/>” shows 3 and not InvalidStateError at 1 (chromium), 3 and not InvalidStateError at 1 (firefox), 3 and not 0 at 1 (webkit)
   boxes/56
 
+fail: “the state :unchecked” shows h and not SyntaxError at 0 (chromium), h and not SyntaxError at 0 (firefox), h and not SyntaxError at 0 (webkit)
+  selectors/450
+
 fail: “units of lengths” shows 8.000 and not 8.576 at 13 (chromium), 8.000 and not 9.000 at 13 (firefox), 8.000 and not 8.576 at 13 (webkit)
   reflecting/36
 
@@ -160,3 +174,16 @@ fail: “whether a rectangle 0,0,12,12 meets or has one inside” shows true, an
 
 fail: “without alpha” shows {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desynchronized":false,"willReadFrequently":false} and not {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desync…
   canvas/49
+
+skip: unsupported: IsAFocusableArea
+  selectors/440
+
+skip: unsupported: QueueADetailsToggleEventTask
+  selectors/418
+  selectors/419
+
+skip: unsupported: set HTMLInputElement.indeterminate
+  selectors/451
+  selectors/452
+  selectors/453
+  selectors/454

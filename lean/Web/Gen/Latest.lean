@@ -167,6 +167,8 @@ import Web.Gen.CssCascade5.R20220113.Declared
 import Web.Gen.Geometry.R20251204.Declared
 import Web.Gen.CssCascade6.R20240906.Declared
 import Web.Gen.CssMasking.R20210805.Declared
+import Web.Gen.CssNesting1.R20260122.Declared
+import Web.Gen.CssViewTransitions2.R20241113.Declared
 import Web.Gen.FilterEffects.R20181218.Declared
 import Web.Gen.MathmlCore.R20250624.Declared
 import Web.Gen.SvgAnimations.R20261214.Declared
@@ -358,6 +360,8 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.Geometry.R20251204.Declared.declarations,
     Web.Gen.CssCascade6.R20240906.Declared.declarations,
     Web.Gen.CssMasking.R20210805.Declared.declarations,
+    Web.Gen.CssNesting1.R20260122.Declared.declarations,
+    Web.Gen.CssViewTransitions2.R20241113.Declared.declarations,
     Web.Gen.FilterEffects.R20181218.Declared.declarations,
     Web.Gen.MathmlCore.R20250624.Declared.declarations,
     Web.Gen.SvgAnimations.R20261214.Declared.declarations,
@@ -382,6 +386,8 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.Geometry.R20251204.Declared.otherNames,
     Web.Gen.CssCascade6.R20240906.Declared.otherNames,
     Web.Gen.CssMasking.R20210805.Declared.otherNames,
+    Web.Gen.CssNesting1.R20260122.Declared.otherNames,
+    Web.Gen.CssViewTransitions2.R20241113.Declared.otherNames,
     Web.Gen.FilterEffects.R20181218.Declared.otherNames,
     Web.Gen.MathmlCore.R20250624.Declared.otherNames,
     Web.Gen.SvgAnimations.R20261214.Declared.otherNames,
@@ -406,6 +412,8 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.Geometry.R20251204.Declared.firstStates,
     Web.Gen.CssCascade6.R20240906.Declared.firstStates,
     Web.Gen.CssMasking.R20210805.Declared.firstStates,
+    Web.Gen.CssNesting1.R20260122.Declared.firstStates,
+    Web.Gen.CssViewTransitions2.R20241113.Declared.firstStates,
     Web.Gen.FilterEffects.R20181218.Declared.firstStates,
     Web.Gen.MathmlCore.R20250624.Declared.firstStates,
     Web.Gen.SvgAnimations.R20261214.Declared.firstStates,

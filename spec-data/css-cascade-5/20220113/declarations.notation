@@ -9,7 +9,8 @@ prose filtering: In order to find the declared values, implementations must firs
     let out = « »
     for each sheet in TheStyleSheetsThatApplyAround(element)
       let layers = TheLayerOrderOf(sheet, TheStyleSheetsThatApplyAround(element))
-      let walk = cascade walk { [[element]]: element, [[sheet]]: sheet, [[layers]]: layers, [[scopes]]: « null », [[out]]: out }
+      let context = ASelectorContext(TheNamespacesDeclaredBy(sheet.[[rules]]))
+      let walk = cascade walk { [[element]]: element, [[context]]: context, [[sheet]]: sheet, [[layers]]: layers, [[scopes]]: « null », [[out]]: out }
       perform CollectFromTheRules(walk, sheet.[[rules]], sheet.[[layer]], null)
     perform CollectThePresentationalHints(element, out)
     perform CollectFromTheElement(element, out)
@@ -18,22 +19,29 @@ prose filtering: In order to find the declared values, implementations must firs
 helper filtering: the declarations of some rules with those below them, where a condition is true and the selector matches
 
   operation CollectFromTheRules(walk, rules, layer, around)
-    for each rule in rules
+    for each rule in TheRulesIn(rules)
       if rule is an at rule then
         if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "import") is true then perform CollectFromAnImport(walk, rule, layer)
         else if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "layer") is true and rule.[[child rules]] is not ~none~ then perform CollectFromTheRules(walk, rule.[[child rules]], TheLayerNameWithin(layer, TheLayerNameOfABlockRule(rule)), around)
-        else if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "scope") is true then perform CollectFromAScopeRule(walk, rule, layer)
+        else if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "scope") is true then perform CollectFromAScopeRule(walk, rule, layer, around)
         else if IsAConditionalGroupRule(rule) is true and IsTheConditionOfARuleTrue(rule, walk.[[element]]) is true then perform CollectFromTheRules(walk, rule.[[child rules]], layer, around)
       else perform CollectFromAStyleRule(walk, rule, layer, around)
     return ~unused~
+
+helper filtering: the items of a block, where the parser leaves each run of declarations of an at-rule as a List, which is a nested declarations rule (CSS Syntax 3, 5.5.4; CSS Nesting 1, 5)
+
+  operation TheRulesIn(items)
+    if items is ~none~ then return « »
+    return WithNestedDeclarationsRules(items)
 
 prose filtering: It belongs to a style rule whose selector matches the element. (Taking scoping into account, if necessary.)
 
   operation CollectFromAStyleRule(walk, rule, layer, around)
     if rule is a nested declarations rule then
-      let selectors = around
+      if around is null and IsInAScopeRule(walk) is false then return ~unused~
+      let selectors = TheSelectorsOfNestedDeclarations(around)
     else
-      let selectors = TheSelectorsOfAStyleRuleWithin(rule, around)
+      let selectors = TheSelectorsOfAStyleRuleWithin(rule, around, IsInAScopeRule(walk), walk.[[context]])
     for each scope in walk.[[scopes]]
       let specificity = TheSpecificityWithWhichTheSelectorsMatch(selectors, walk.[[element]], walk.[[sheet]].[[root]], scope)
       if specificity is not null then
@@ -98,7 +106,8 @@ prose import-processing: The cascade origin of an imported style sheet is the ca
     if name is ~no layer~ then set name = « »
     let imported = #copy(walk.[[sheet]])
     set imported.[[style sheet]] = sheet
-    let within = cascade walk { [[element]]: walk.[[element]], [[sheet]]: imported, [[layers]]: walk.[[layers]], [[scopes]]: « null », [[out]]: walk.[[out]] }
+    let context = ASelectorContext(TheNamespacesDeclaredBy(TheRulesOfAStyleSheetObject(sheet)))
+    let within = cascade walk { [[element]]: walk.[[element]], [[context]]: context, [[sheet]]: imported, [[layers]]: walk.[[layers]], [[scopes]]: « null », [[out]]: walk.[[out]] }
     perform CollectFromTheRules(within, TheRulesOfAStyleSheetObject(sheet), TheLayerNameWithin(layer, name), null)
     return ~unused~
 

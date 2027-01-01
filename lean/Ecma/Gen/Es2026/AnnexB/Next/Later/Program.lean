@@ -96,6 +96,7 @@ open Ecma.Notation
 
 set_option maxRecDepth 100000
 
+set_option maxRecDepth 100000 in
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"EnumerableOwnProperties" «EnumerableOwnProperties»

@@ -1,0 +1,298 @@
+# Parsing selectors (Selectors 4, 3 to 6, 16 and 18).
+#
+# A selector list is a List of complex selectors. A `complex selector` has its [[units]], a List of compound selectors in the order of the text, and its [[combinators]], the code point between each and the next: one of
+# <U+0020 SPACE>, <U+003E GREATER-THAN SIGN>, <U+002B PLUS SIGN> and <U+007E TILDE>. One that is relative has [[relative]], the combinator in front of its first unit, else ~not relative~; and [[item]] is ~invalid~ for
+# one that a forgiving list keeps because it has `&` in it.
+#
+# A `compound selector` has its [[type]], a `type selector` or ~none~; its [[simple]] selectors, in their order; its [[default namespace]], which elements have to be in because there is no type selector, or ~none~; and its [[pseudo-elements]], a List of `pseudo-element selector` { [[name]], [[argument]], [[classes]] }, where
+# the classes are the pseudo-classes behind it.
+#
+# Simple selectors: `type selector` { [[namespace]], [[name]] } with ~any~ for an asterisk; `ID selector` { [[value]] }; `class selector` { [[value]] };
+# `attribute selector` { [[namespace]], [[name]], [[matcher]], [[value]], [[flag]] }; `pseudo-class selector` { [[name]], [[argument]] } with its name in small letters; and `nesting selector` { [[parent]] }, with the selectors of the parent rule or null (CSS Nesting 1).
+#
+# What is known while parsing is a `selector context`: [[namespaces]], a List of `declared namespace` { [[prefix]], [[name]] } of the style sheet, null for the prefix of the default one; [[nesting]], whether `&` stands for a parent
+# rule; [[within]], which pseudo-classes stand around: a List of their names.
+
+helper parse-a-selector: what is known without a style sheet: no namespace prefix is declared
+
+  operation ASelectorContext(namespaces)
+    return selector context { [[namespaces]]: namespaces, [[within]]: « » }
+
+clause parse-a-selector: This section defines how to parse a selector from a string _source_. It returns either a complex selector list, or failure.
+
+  operation ParseASelector(source)
+    let selector = ParseASelectorList(ParseAListOfComponentValues(source), ASelectorContext(« »)); if selector is ~failure~ then return ~failure~
+    if IsAnInvalidSelector(selector) is true then return ~failure~
+    return selector
+
+clause parse-a-relative-selector: This section defines how to parse a relative selector from a string _source_. It returns either a complex selector list, or failure.
+
+  operation ParseARelativeSelector(source)
+    let selector = ParseARelativeSelectorList(ParseAListOfComponentValues(source), ASelectorContext(« »)); if selector is ~failure~ then return ~failure~
+    if IsAnInvalidSelector(selector) is true then return ~failure~
+    return selector
+
+prose invalid: a selector list containing an invalid selector is invalid.
+
+  operation ParseASelectorList(values, context)
+    return TheSelectorsBetweenCommas(values, context, false)
+
+prose relative: Relative selectors are represented by <relative-selector> in the selectors grammar, and lists of them by <relative-selector-list>.
+
+  operation ParseARelativeSelectorList(values, context)
+    return TheSelectorsBetweenCommas(values, context, true)
+
+helper invalid: each selector of a list; failure where one of them is invalid, or empty
+
+  operation TheSelectorsBetweenCommas(values, context, areRelative)
+    let out = « »
+    for each part in SplitAtCommas(values)
+      let selector = AComplexSelector(part, context, areRelative)
+      if selector is ~failure~ then return ~failure~
+      #append(selector, out)
+    return out
+
+helper grouping: the parts of a list of component values between its commas: one more than it has commas
+
+  operation SplitAtCommas(values)
+    let parts = « »
+    let part = « »
+    for each one in values
+      if one.[[type]] is "comma-token" then
+        #append(part, parts)
+        set part = « »
+      else #append(one, part)
+    #append(part, parts)
+    return parts
+
+clause parse-as-a-forgiving-selector-list: To parse as a forgiving selector list given an input _input_:
+
+  operation ParseAsAForgivingSelectorList(input, context)
+    let selectorList = TheItemsOfAForgivingList(input, context)
+    return all item in selectorList satisfying (item is not ~failure~)
+
+helper forgiving-selector: “parses each selector in the list individually, simply ignoring ones that fail to parse”; with pseudo-elements one is invalid, for the production is of `<complex-real-selector>`s
+
+  operation TheItemsOfAForgivingList(values, context)
+    let out = « »
+    for each part in SplitAtCommas(values)
+      let selector = AComplexSelector(part, context, false)
+      if selector is not ~failure~ and HasAPseudoElement(selector) is true then set selector = ~failure~
+      if selector is ~failure~ and HasTheNestingToken(part) is true then set selector = complex selector { [[units]]: « », [[combinators]]: « », [[relative]]: ~not relative~, [[item]]: part }
+      #append(selector, out)
+    return out
+
+helper forgiving-selector: whether a token `&` is anywhere in some component values (CSS Nesting 1, “contain the nesting selector”)
+
+  operation HasTheNestingToken(values)
+    for each one in values
+      if one.[[type]] is "delim-token" and one.[[value]] is <U+0026 AMPERSAND> then return true
+      if one.[[type]] is one of ("CSS function", "simple block") and HasTheNestingToken(one.[[value]]) is true then return true
+    return false
+
+prose invalid: an empty selector, i.e. one that contains no compound selector, is invalid.
+
+  operation AComplexSelector(values, context, isRelative)
+    let given = WithoutWhitespaceAtTheEnds(values)
+    let units = « »
+    let combinators = « »
+    let relative = ~not relative~
+    let at = 0
+    if isRelative is true then
+      let (first, behind) = TheCombinatorAt(given, 0)
+      if first is not null then
+        set relative = first
+        set at = behind
+      else set relative = <U+0020 SPACE>
+    repeat
+      let (unit, next) = ACompoundSelectorAt(given, at, context)
+      if unit is ~failure~ then return ~failure~
+      #append(unit, units)
+      if next = #listLength(given) then
+        if IsInALogicalCombination(context) is true then set unit.[[default namespace]] = ~none~
+        return complex selector { [[units]]: units, [[combinators]]: combinators, [[relative]]: relative, [[item]]: ~valid~ }
+      let (combinator, behind) = TheCombinatorAt(given, next)
+      if combinator is null or not #isEmpty(unit.[[pseudo-elements]]) then return ~failure~
+      #append(combinator, combinators)
+      set at = behind
+
+helper grammar: a List without the whitespace at both its ends
+
+  operation WithoutWhitespaceAtTheEnds(values)
+    let out = #copy(values)
+    while not #isEmpty(out) and #first(out).[[type]] is "whitespace-token" do #removeFirst(out)
+    while not #isEmpty(out) and #last(out).[[type]] is "whitespace-token" do #removeLast(out)
+    return out
+
+prose grammar: Whitespace is required between two <complex-selector-unit>s if the <combinator> between them is omitted. (This indicates the descendant combinator is being used.)
+
+  operation TheCombinatorAt(values, at)
+    let next = at
+    let found = null
+    while next < #listLength(values) and values[next].[[type]] is "whitespace-token"
+      set found = <U+0020 SPACE>
+      set next = next + 1
+    if next < #listLength(values) and values[next].[[type]] is "delim-token" and values[next].[[value]] is one of (<U+003E GREATER-THAN SIGN>, <U+002B PLUS SIGN>, <U+007E TILDE>) then
+      set found = values[next].[[value]]
+      set next = next + 1
+      while next < #listLength(values) and values[next].[[type]] is "whitespace-token" do set next = next + 1
+    return « found, next »
+
+# Compound selectors (3.1).
+
+prose type-selectors: A type selector is written as a CSS qualified name: an identifier with an optional namespace prefix. (See § 5.3 Namespaces in Elemental Selectors.)
+
+  operation ACompoundSelectorAt(values, at, context)
+    let (type, next) = ATypeSelectorAt(values, at, context)
+    if type is ~failure~ then return « ~failure~, at »
+    let simple = « »
+    let pseudoElements = « »
+    while next < #listLength(values) and values[next].[[type]] is not "whitespace-token" and IsACombinatorSign(values[next]) is false
+      let (one, behind) = ASimpleSelectorAt(values, next, context)
+      if one is ~failure~ then return « ~failure~, at »
+      if one is a pseudo-element selector then
+        if MayStandAt(one, pseudoElements, context) is false then return « ~failure~, at »
+        #append(one, pseudoElements)
+      else if #isEmpty(pseudoElements) then #append(one, simple)
+      else
+        if one is not a pseudo-class selector or IsAllowedBehindAPseudoElement(one, #last(pseudoElements)) is false then return « ~failure~, at »
+        #append(one, #last(pseudoElements).[[classes]])
+      set next = behind
+    if type is ~none~ and #isEmpty(simple) and #isEmpty(pseudoElements) then return « ~failure~, at »
+    let namespace = ~none~
+    if type is ~none~ then set namespace = TheNamespaceDeclaredFor(null, context.[[namespaces]])
+    return « compound selector { [[type]]: type, [[simple]]: simple, [[default namespace]]: namespace, [[pseudo-elements]]: pseudoElements }, next »
+
+prose matches: Default namespace declarations do not affect the compound selector representing the subject of any selector within a:is() pseudo-class, unless that compound selector contains an explicit universal selector or type selector.
+
+  operation IsInALogicalCombination(context)
+    if #isEmpty(context.[[within]]) then return false
+    if « "is", "where", "not" » contains #last(context.[[within]]) then return true else return false
+
+helper grammar: a sign that separates compound selectors
+
+  operation IsACombinatorSign(value)
+    if value.[[type]] is "delim-token" and value.[[value]] is one of (<U+003E GREATER-THAN SIGN>, <U+002B PLUS SIGN>, <U+007E TILDE>) then return true else return false
+
+prose type-nmsp: Type selectors and universal selectors allow an optional namespace component: a namespace prefix that has been previously declared may be prepended to the element name separated by the namespace separator “vertical bar” (`|` U+007C). (See, e.g., for the use of namespaces in XML.) It has the following meaning in each form:
+
+  operation ATypeSelectorAt(values, at, context)
+    let (name, next) = AQualifiedNameAt(values, at, context)
+    if name is null then return « ~none~, at »
+    if name is ~failure~ then return « ~failure~, at »
+    let namespace = name.[[namespace]]
+    if namespace is ~default~ then set namespace = TheNamespaceDeclaredFor(null, context.[[namespaces]])
+    if namespace is ~none~ then set namespace = ~any~
+    return « type selector { [[namespace]]: namespace, [[name]]: name.[[name]] }, next »
+
+prose type-nmsp: A type selector or universal selector containing a namespace prefix that has not been previously declared is an invalid selector.
+
+  operation AQualifiedNameAt(values, at, context)
+    let first = TheNameAt(values, at)
+    if IsAVerticalBarAt(values, at) is true and TheNameAt(values, at + 1) is not null then return « qualified name { [[namespace]]: null, [[name]]: TheNameAt(values, at + 1) }, at + 2 »
+    if first is null then return « null, at »
+    if IsAVerticalBarAt(values, at + 1) is false or TheNameAt(values, at + 2) is null then return « qualified name { [[namespace]]: ~default~, [[name]]: first }, at + 1 »
+    let local = TheNameAt(values, at + 2)
+    if first is ~any~ then return « qualified name { [[namespace]]: ~any~, [[name]]: local }, at + 3 »
+    let namespace = TheNamespaceDeclaredFor(first, context.[[namespaces]])
+    if namespace is ~none~ then return « ~failure~, at »
+    return « qualified name { [[namespace]]: namespace, [[name]]: local }, at + 3 »
+
+helper grammar: an identifier as a String, or ~any~ for an asterisk; null where neither is
+
+  operation TheNameAt(values, at)
+    if at >= #listLength(values) then return null
+    if values[at].[[type]] is "ident-token" then return values[at].[[value]]
+    if values[at].[[type]] is "delim-token" and values[at].[[value]] is <U+002A ASTERISK> then return ~any~
+    return null
+
+helper grammar: whether the separator of a namespace is there. `|=` belongs to an attribute's value
+
+  operation IsAVerticalBarAt(values, at)
+    if at >= #listLength(values) or values[at].[[type]] is not "delim-token" or values[at].[[value]] is not <U+007C VERTICAL LINE> then return false else return true
+
+# Simple selectors (6).
+
+prose grammar: The <pseudo-class-selector> production excludes the <legacy-pseudo-element-selector> production. (That is,:before/etc must never be parsed as a pseudo-class, even if doing so would cause the selector to become valid due to, for example, other simple selectors following it.)
+
+  operation ASimpleSelectorAt(values, at, context)
+    let value = values[at]
+    if value.[[type]] is "hash-token" then
+      if value.[[type flag]] is "id" then return « ID selector { [[value]]: value.[[value]] }, at + 1 » else return « ~failure~, at »
+    if value.[[type]] is "simple block" and value.[[associated token]] is "[-token" then return « AnAttributeSelector(value.[[value]], context), at + 1 »
+    if value.[[type]] is "delim-token" and value.[[value]] is <U+0026 AMPERSAND> then return « nesting selector { [[parent]]: null }, at + 1 »
+    if value.[[type]] is "delim-token" and value.[[value]] is <U+002E FULL STOP> then
+      if at + 1 < #listLength(values) and values[at + 1].[[type]] is "ident-token" then return « class selector { [[value]]: values[at + 1].[[value]] }, at + 2 »
+      return « ~failure~, at »
+    if value.[[type]] is not "colon-token" or at + 1 >= #listLength(values) then return « ~failure~, at »
+    if values[at + 1].[[type]] is "colon-token" then
+      if at + 2 >= #listLength(values) then return « ~failure~, at »
+      return « APseudoElementSelector(values[at + 2], context), at + 3 »
+    if IsALegacyPseudoElement(values[at + 1]) is true then return « APseudoElementSelector(values[at + 1], context), at + 2 »
+    return « APseudoClassSelector(values[at + 1], context), at + 2 »
+
+prose pseudo-element-syntax: Because CSS Level 1 and CSS Level 2 conflated pseudo-elements and pseudo-classes by sharing a single-colon syntax for both, user agents must also accept the previous one-colon notation for the Level 1 & 2 pseudo-elements (::before,::after,::first-line, and::first-letter).
+
+  operation IsALegacyPseudoElement(value)
+    if value.[[type]] is not "ident-token" then return false
+    if « "before", "after", "first-line", "first-letter" » contains AsciiLowercase(value.[[value]]) then return true else return false
+
+# Attribute selectors (6.1 to 6.5).
+
+prose attribute-representation: Attribute values must be <ident-token>s or <string-token>s.
+
+  operation AnAttributeSelector(values, context)
+    let given = WithoutWhitespaceAtTheEnds(values)
+    let (name, next) = AnAttributeNameAt(given, context)
+    if name is null or name is ~failure~ then return ~failure~
+    set next = BehindWhitespace(given, next)
+    if next = #listLength(given) then return attribute selector { [[namespace]]: name.[[namespace]], [[name]]: name.[[name]], [[matcher]]: ~is present~, [[value]]: "", [[flag]]: ~none~ }
+    let (matcher, behind) = TheAttributeMatcherAt(given, next)
+    if matcher is null then return ~failure~
+    set next = BehindWhitespace(given, behind)
+    if next >= #listLength(given) or given[next].[[type]] is not one of ("ident-token", "string-token") then return ~failure~
+    let value = given[next].[[value]]
+    set next = BehindWhitespace(given, next + 1)
+    let flag = ~none~
+    if next < #listLength(given) then
+      set flag = TheAttributeModifierIn(given[next])
+      if flag is ~failure~ or next + 1 is not #listLength(given) then return ~failure~
+    return attribute selector { [[namespace]]: name.[[namespace]], [[name]]: name.[[name]], [[matcher]]: matcher, [[value]]: value, [[flag]]: flag }
+
+prose attrnmsp: The attribute name in an attribute selector is given as a CSS qualified name: a namespace prefix that has been previously declared may be prepended to the attribute name separated by the namespace separator *"vertical bar"* (`|`). In keeping with the Namespaces in the XML recommendation, default namespaces do not apply to attributes, therefore attribute selectors without a namespace component apply only to attributes that have no namespace (equivalent to |attr).
+
+  operation AnAttributeNameAt(values, context)
+    let (name, next) = AQualifiedNameAt(values, 0, context)
+    if name is null or name is ~failure~ then return « name, next »
+    if name.[[name]] is ~any~ then return « ~failure~, 0 »
+    if name.[[namespace]] is ~default~ then set name.[[namespace]] = null
+    return « name, next »
+
+helper grammar: the place behind whitespace
+
+  operation BehindWhitespace(values, at)
+    let next = at
+    while next < #listLength(values) and values[next].[[type]] is "whitespace-token" do set next = next + 1
+    return next
+
+prose grammar: Between the components of an <attr-matcher>.
+
+  operation TheAttributeMatcherAt(values, at)
+    if at >= #listLength(values) or values[at].[[type]] is not "delim-token" then return « null, at »
+    if values[at].[[value]] is <U+003D EQUALS SIGN> then return « ~is~, at + 1 »
+    if at + 1 >= #listLength(values) or values[at + 1].[[type]] is not "delim-token" or values[at + 1].[[value]] is not <U+003D EQUALS SIGN> then return « null, at »
+    if values[at].[[value]] is <U+007E TILDE> then return « ~includes~, at + 2 »
+    if values[at].[[value]] is <U+007C VERTICAL LINE> then return « ~begins with a word~, at + 2 »
+    if values[at].[[value]] is <U+005E CIRCUMFLEX ACCENT> then return « ~begins with~, at + 2 »
+    if values[at].[[value]] is <U+0024 DOLLAR SIGN> then return « ~ends with~, at + 2 »
+    if values[at].[[value]] is <U+002A ASTERISK> then return « ~contains~, at + 2 »
+    return « null, at »
+
+prose attribute-case: Like the rest of Selectors syntax, the `i` and `s` identifiers themselves are ASCII case-insensitive.
+
+  operation TheAttributeModifierIn(value)
+    if value.[[type]] is not "ident-token" then return ~failure~
+    let name = AsciiLowercase(value.[[value]])
+    if name is "i" then return ~i~
+    if name is "s" then return ~s~
+    return ~failure~

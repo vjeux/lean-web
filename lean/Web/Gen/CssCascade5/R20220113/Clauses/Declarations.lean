@@ -20,15 +20,20 @@ def «TheDeclarationsThatApplyTo» : Alg :=
             .let_ 0x0201 n%"layers"
               (.call n%"TheLayerOrderOf"
                 [.var n%"sheet", .call n%"TheStyleSheetsThatApplyAround" [.var n%"element"]]),
-            .let_ 0x0202 n%"walk"
-              (.record n%"cascade walk" [n%"element", n%"sheet", n%"layers", n%"scopes", n%"out"]
+            .let_ 0x0202 n%"context"
+              (.call n%"ASelectorContext"
+                [.call n%"TheNamespacesDeclaredBy" [.field (.var n%"sheet") n%"rules"]]),
+            .let_ 0x0203 n%"walk"
+              (.record n%"cascade walk"
+                [n%"element", n%"context", n%"sheet", n%"layers", n%"scopes", n%"out"]
                 [
                   .var n%"element",
+                  .var n%"context",
                   .var n%"sheet",
                   .var n%"layers",
                   .list [.lit .null],
                   .var n%"out"]),
-            .perform 0x0203
+            .perform 0x0204
               (.call n%"CollectFromTheRules"
                 [
                   .var n%"walk",
@@ -46,7 +51,7 @@ def «CollectFromTheRules» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"rule" (.var n%"rules")
+        .forEach 0x01 n%"rule" (.call n%"TheRulesIn" [.var n%"rules"])
           [
             .if_ 0x0101 (.isA (.var n%"rule") (.record n%"at rule"))
               [
@@ -86,7 +91,7 @@ def «CollectFromTheRules» : Alg :=
                           [
                             .perform 0x01010300
                               (.call n%"CollectFromAScopeRule"
-                                [.var n%"walk", .var n%"rule", .var n%"layer"])]
+                                [.var n%"walk", .var n%"rule", .var n%"layer", .var n%"around"])]
                           [
                             .if_ 0x010104
                               (.and
@@ -111,6 +116,16 @@ def «CollectFromTheRules» : Alg :=
                     [.var n%"walk", .var n%"rule", .var n%"layer", .var n%"around"])]],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
+def «TheRulesIn» : Alg :=
+  { id := n%"TheRulesIn",
+    clause := n%"filtering",
+    params := [{ name := n%"items" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"items") (.lit (.enum n%"none"))) [.return_ 0x0100 (.list [])] [],
+        .return_ 0x02 (.call n%"WithNestedDeclarationsRules" [.var n%"items"])] }
+
 def «CollectFromAStyleRule» : Alg :=
   { id := n%"CollectFromAStyleRule",
     clause := n%"filtering",
@@ -119,10 +134,23 @@ def «CollectFromAStyleRule» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.isA (.var n%"rule") (.record n%"nested declarations rule"))
-          [.let_ 0x0101 n%"selectors" (.var n%"around")]
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .is (.var n%"around") (.lit .null),
+                  .is (.call n%"IsInAScopeRule" [.var n%"walk"]) (.lit (.bool false))])
+              [.return_ 0x010100 (.lit (.enum n%"unused"))] [],
+            .let_ 0x0102 n%"selectors"
+              (.call n%"TheSelectorsOfNestedDeclarations" [.var n%"around"])]
           [
             .let_ 0x0201 n%"selectors"
-              (.call n%"TheSelectorsOfAStyleRuleWithin" [.var n%"rule", .var n%"around"])],
+              (.call n%"TheSelectorsOfAStyleRuleWithin"
+                [
+                  .var n%"rule",
+                  .var n%"around",
+                  .call n%"IsInAScopeRule" [.var n%"walk"],
+                  .field (.var n%"walk") n%"context"])],
         .forEach 0x03 n%"scope" (.field (.var n%"walk") n%"scopes")
           [
             .let_ 0x0301 n%"specificity"
@@ -362,22 +390,29 @@ def «CollectFromAnImport» : Alg :=
           [.set 0x0400 (.var n%"name") (.list [])] [],
         .let_ 0x05 n%"imported" (.call n%"CloneOf" [.field (.var n%"walk") n%"sheet"]),
         .set 0x06 (.field (.var n%"imported") n%"style sheet") (.var n%"sheet"),
-        .let_ 0x07 n%"within"
-          (.record n%"cascade walk" [n%"element", n%"sheet", n%"layers", n%"scopes", n%"out"]
+        .let_ 0x07 n%"context"
+          (.call n%"ASelectorContext"
+            [
+              .call n%"TheNamespacesDeclaredBy"
+                [.call n%"TheRulesOfAStyleSheetObject" [.var n%"sheet"]]]),
+        .let_ 0x08 n%"within"
+          (.record n%"cascade walk"
+            [n%"element", n%"context", n%"sheet", n%"layers", n%"scopes", n%"out"]
             [
               .field (.var n%"walk") n%"element",
+              .var n%"context",
               .var n%"imported",
               .field (.var n%"walk") n%"layers",
               .list [.lit .null],
               .field (.var n%"walk") n%"out"]),
-        .perform 0x08
+        .perform 0x09
           (.call n%"CollectFromTheRules"
             [
               .var n%"within",
               .call n%"TheRulesOfAStyleSheetObject" [.var n%"sheet"],
               .call n%"TheLayerNameWithin" [.var n%"layer", .var n%"name"],
               .lit .null]),
-        .return_ 0x09 (.lit (.enum n%"unused"))] }
+        .return_ 0x0A (.lit (.enum n%"unused"))] }
 
 def «TheLayerOrderOf» : Alg :=
   { id := n%"TheLayerOrderOf",

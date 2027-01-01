@@ -6,6 +6,8 @@ conformance/prose-2 head
   Conformance to CSS Namespaces is defined for two classes:
 conformance/prose-3 head
   A CSS style sheet (or a complete unit of another host language that
+interpreter steps declaration, syntax
+  #ab7ec7ce79f2cf4d
 conformance/prose-4 head
   Someone or something that interprets the semantics of a style sheet. (CSS
 conformance/requirement-1 out it says how standards are to be written
@@ -16,9 +18,27 @@ conformance/prose-6 out it says how standards are to be written
   Informative notes begin with the word *"Note"* and are set apart from the
 terminology/requirement-1 reader
   Besides terms introduced by this specification, CSS Namespaces uses the
+expanded-name text selectors-4#type-nmsp
+  #f622d9a34763c9dd
 syntax/prose-1 head
   The syntax for the @namespace rule is as follows (using the notation from
 syntax/prose-2 head
   with the new token:
+syntax/requirement-2 steps declaration, syntax
+  #a1823fb574016125
+syntax/prose-3 steps declaration, syntax
+  #ff5361e964294209
+scope/prose-1 steps declaration; text css-cascade-5#filtering
+  #579cd40a498398d8
+namespace-prefix text selectors-4#type-nmsp
+  #62933835c3572853
+default-namespace text selectors-4#type-nmsp
+  #7c2cfcc147ba3e0d
+prefixes/requirement-1 text selectors-4#type-nmsp
+  #cfd66042b07edb9b
+css-qualified-name text selectors-4#type-nmsp
+  #a6d4a76914ac6db9
+css-qnames/prose-1 text selectors-4#type-nmsp
+  #fc71fd72acf7751e
 css-qnames/requirement-1 out it says how standards are to be written
   CSS qualified names can be used in (for example) selectors and property

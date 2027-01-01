@@ -66,11 +66,12 @@ prose output-of-the-cascade: The output of the cascade is a (potentially empty) 
     return SortInAscendingOrder(declaredValues, steps(given a, b: if HasPrecedenceOver(a, b) is true then return true else return false))
 
 
-# Scopes (2.5). A scope is a Record `style scope` { [[root]], [[limits]] }: an element or a shadow host, and a List of elements.
+# Scopes (2.5). A scope is a Record `style scope` { [[root]], [[limits]], [[outer]] }: an element or a shadow host, a List of elements, and the scope of the rule around it, or null.
 
 prose in-scope: An element is in scope if:
 
   operation IsInScope(element, scope)
+    if scope.[[outer]] is not null and IsInScope(element, scope.[[outer]]) is false then return false
     if IsAnInclusiveDescendantOf(element, scope.[[root]]) is false then return false
     if some limit in scope.[[limits]] satisfies (IsAnInclusiveDescendantOf(element, limit) is true) then return false else return true
 
@@ -83,17 +84,44 @@ helper in-scope: “It is an inclusive descendant of”, where a shadow host is 
 
 prose scope-limits: For each element matched by <scope-start>, create a scope using that element as the scoping root.
 
-  operation TheScopesOfARule(rule, scopes, root, styleSheet)
-    let (start, end) = TheSelectorsOfAScopeRule(rule)
-    let roots = « »
-    if start is null then #append(TheScopingRootWithoutAStart(root, styleSheet), roots)
-    else
-      for each element in TheElementsOfATree(root)
-        for each outer in scopes
-          if IsInTheOuterScope(element, outer) is true and DoesAScopedSelectorMatch(start, element, outer) is true and roots does not contain element then #append(element, roots)
+  operation TheScopesOfARule(walk, rule, around)
+    let prelude = TheSelectorsOfAScopeRule(rule, around, IsInAScopeRule(walk), walk.[[context]])
+    if prelude is ~failure~ then return « »
+    let (start, end) = prelude
+    let tree = walk.[[sheet]].[[root]]
     let out = « »
-    for each one in roots do #append(AScope(one, end, root), out)
+    for each outer in walk.[[scopes]]
+      if start is null then
+        let root = TheScopingRootWithoutAStart(tree, walk.[[sheet]].[[style sheet]])
+        if IsInTheOuterScope(root, outer) is true then #append(AScope(root, end, tree, outer), out)
+      else
+        for each element in TheElementsOfATree(tree)
+          if IsInTheOuterScope(element, outer) is true and DoesAScopedSelectorMatch(start, element, outer, tree) is true then #append(AScope(element, end, tree, outer), out)
     return out
+
+helper scope-effects: whether the rules that are gone through are those of an `@scope` rule
+
+  operation IsInAScopeRule(walk)
+    if some scope in walk.[[scopes]] satisfies (scope is null) then return false else return true
+
+prose scope-syntax: The syntax of the @scope rule is:
+
+  operation TheSelectorsOfAScopeRule(rule, around, isInAScope, context)
+    let values = all one in rule.[[prelude]] satisfying (one.[[type]] is not "whitespace-token")
+    let start = null
+    if not #isEmpty(values) and IsABlockInParentheses(values[0]) is true then
+      set start = WithoutPseudoElements(TheSelectorsWithin(values[0].[[value]], around, isInAScope, context))
+      if start is ~failure~ then return ~failure~
+      #removeFirst(values)
+    if #isEmpty(values) then return « start, null »
+    if #listLength(values) is not 2 or values[0].[[type]] is not "ident-token" or IsAnASCIICaseInsensitiveMatch(values[0].[[value]], "to") is false or IsABlockInParentheses(values[1]) is false then return ~failure~
+    let end = WithoutPseudoElements(TheSelectorsWithin(values[1].[[value]], null, true, context))
+    if end is ~failure~ then return ~failure~ else return « start, end »
+
+helper scope-syntax: whether a component value is a block in parentheses
+
+  operation IsABlockInParentheses(value)
+    if value.[[type]] is "simple block" and value.[[associated token]] is "(-token" then return true else return false
 
 helper scope-limits: a rule that stands in no other scope has null for the one around it
 
@@ -103,13 +131,13 @@ helper scope-limits: a rule that stands in no other scope has null for the one a
 
 prose scope-limits: For each scope created by a scoping root, its scoping limits are set to all elements that are in scope and that match <scope-end>, interpreting:scope and & exactly as in scoped style rules.
 
-  operation AScope(root, end, tree)
-    let whole = style scope { [[root]]: root, [[limits]]: « » }
+  operation AScope(root, end, tree, outer)
+    let whole = style scope { [[root]]: root, [[limits]]: « », [[outer]]: outer }
     if end is null then return whole
     let limits = « »
     for each element in TheElementsOfATree(tree)
-      if IsInScope(element, whole) is true and DoesAScopedSelectorMatch(end, element, whole) is true then #append(element, limits)
-    return style scope { [[root]]: root, [[limits]]: limits }
+      if IsInScope(element, whole) is true and DoesAScopedSelectorMatch(end, element, whole, tree) is true then #append(element, limits)
+    return style scope { [[root]]: root, [[limits]]: limits, [[outer]]: outer }
 
 prose scope-limits: If no <scope-start> is specified, the scoping root is the parent element of the owner node of the stylesheet where the @scope rule is defined. (If no such element exists and the containing node tree is a shadow tree, then the scoping root is the shadow host. Otherwise, the scoping root is the root of the containing node tree.)
 
@@ -121,9 +149,10 @@ prose scope-limits: If no <scope-start> is specified, the scoping root is the pa
 
 prose scope-effects: The style rules in an @scope <rule-list> are scoped style rules.
 
-  operation CollectFromAScopeRule(walk, rule, layer)
+  operation CollectFromAScopeRule(walk, rule, layer, around)
     let within = #copy(walk)
-    set within.[[scopes]] = TheScopesOfARule(rule, walk.[[scopes]], walk.[[sheet]].[[root]], walk.[[sheet]].[[style sheet]])
+    set within.[[scopes]] = TheScopesOfARule(walk, rule, around)
+    if #isEmpty(within.[[scopes]]) then return ~unused~
     perform CollectFromTheRules(within, rule.[[child rules]], layer, null)
     return ~unused~
 

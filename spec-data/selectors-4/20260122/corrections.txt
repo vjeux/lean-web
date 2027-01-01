@@ -1,0 +1,37 @@
+# What is generated differently from how Selectors 4 writes it (spec 010 FR7). Each has a page in docs/spec-issues/. The transcription itself says what the text says.
+
+correction list-of-what-matches-in-a-tree
+  in match-against-tree MatchASelectorAgainstATree
+  step 4
+    for each element in candidateElements …
+  becomes
+    for each element in candidateElements …
+    return selectorMatchList
+
+correction scope-in-a-fragment
+  in the-scope-pseudo TheParentForSelectors
+  step 6
+    if context.[[scopes]] contains parent then return parent
+  becomes
+    note "no virtual scoping root"
+
+correction language-ranges-without-a-canonical-form
+  in the-lang-pseudo HasOneOfTheLanguages
+  step 1
+    let language = TheExtlangFormOf(TheContentLanguageOf(element))
+  becomes
+    let language = TheContentLanguageOf(element)
+
+correction language-ranges-without-a-canonical-form
+  in the-lang-pseudo HasOneOfTheLanguages
+  step 2
+    if some range in ranges satisfies (MatchesALanguageRange(language, TheExtlangFormOf(range)) is true) then return true else return false
+  becomes
+    if some range in ranges satisfies (MatchesALanguageRange(language, range) is true) then return true else return false
+
+correction language-range-of-nothing
+  in the-lang-pseudo MatchesALanguageRange
+  step 1.1
+    if language is range then return true else return false
+  becomes
+    return false

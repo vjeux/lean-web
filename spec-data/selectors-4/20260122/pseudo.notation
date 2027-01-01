@@ -1,0 +1,145 @@
+# Pseudo-classes and pseudo-elements while parsing (Selectors 4, 3.5, 3.6, 4, 13 and 18). The argument of a pseudo-class is null where it has no parentheses, and else what its grammar gives: a selector list, a List of
+# language ranges, a String for `:dir()`, a `position` { [[step]], [[offset]], [[of]] } for the ones that count, and the component values for one that is not known here.
+
+prose functional-pseudo-class: The syntax of a pseudo-class consists of a *":"* (U+003A COLON) followed by the name of the pseudo-class as a CSS identifier, and, in the case of a functional pseudo-class, a pair of parentheses containing its arguments.
+
+  operation APseudoClassSelector(value, context)
+    if value.[[type]] is "ident-token" then
+      let name = TheStandardNameOf(AsciiLowercase(value.[[value]]))
+      if IsAPseudoClassWithoutArguments(name) is false then return ~failure~
+      return pseudo-class selector { [[name]]: name, [[argument]]: null }
+    if value.[[type]] is not "CSS function" then return ~failure~
+    let name = TheStandardNameOf(AsciiLowercase(value.[[name]]))
+    let argument = TheArgumentOfAPseudoClass(name, value.[[value]], context)
+    if argument is ~failure~ then return ~failure~
+    return pseudo-class selector { [[name]]: name, [[argument]]: argument }
+
+prose legacy-selector-alias: Some selectors have a legacy selector alias. This is a name which, at parse time, is converted to the standard name (and thus does not appear anywhere in any object model representing the selector).
+
+  operation TheStandardNameOf(name)
+    if name is "-webkit-autofill" then return "autofill"
+    if name is "-webkit-any-link" then return "any-link"
+    return name
+
+helper pseudo-classes: the pseudo-classes of this text that take no argument, with those of CSS Shadow 1 and of the host languages
+
+  operation IsAPseudoClassWithoutArguments(name)
+    if « "any-link", "link", "visited", "target", "scope", "hover", "active", "focus", "focus-visible", "focus-within", "playing", "paused", "seeking", "buffering", "stalled", "muted", "volume-locked", "open", "popover-open", "modal", "fullscreen", "picture-in-picture", "enabled", "disabled", "read-write", "read-only", "placeholder-shown", "autofill", "default", "checked", "unchecked", "indeterminate", "valid", "invalid", "in-range", "out-of-range", "required", "optional", "user-invalid", "user-valid", "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type", "defined" » contains name then return true
+    return IsAPseudoClassOfAnotherText(name)
+
+prose logical-combination-pseudo-classes: Selector logic can be manipulated by compounding (logical AND), selector lists (logical OR), and the logical combination pseudo-classes:is(),:where(), and:not(). The logical combination pseudo-classes are allowed anywhere that any other pseudo-classes are allowed, but pass any restrictions to their arguments. (For example, if only compound selectors are allowed, then only compound selectors are valid within an:is().)
+
+  operation TheArgumentOfAPseudoClass(name, values, context)
+    let within = #copy(context)
+    set within.[[within]] = #listConcat(context.[[within]], « name »)
+    if name is one of ("is", "where") then return TheItemsThatAreNoFailures(TheItemsOfAForgivingList(values, within))
+    if name is "not" then return WithoutPseudoElements(ParseASelectorList(values, within))
+    if name is "has" then
+      if context.[[within]] contains "has" then return ~failure~
+      return WithoutPseudoElements(ParseARelativeSelectorList(values, within))
+    if name is one of ("nth-child", "nth-last-child") then return APositionWithSelectors(values, within)
+    if name is one of ("nth-of-type", "nth-last-of-type") then return APositionAmongTheType(values)
+    if name is "dir" then return TheOnlyIdentifierIn(values)
+    if name is "lang" then return TheLanguageRangesIn(values)
+    return TheArgumentOfAPseudoClassOfAnotherText(name, values, within)
+
+helper forgiving-selector: the items of a forgiving list that parsed, and those with `&`
+
+  operation TheItemsThatAreNoFailures(items)
+    return all item in items satisfying (item is not ~failure~)
+
+prose negation: Pseudo-elements cannot be represented by the negation pseudo-class; they are not valid within:not().
+
+  operation WithoutPseudoElements(selectors)
+    if selectors is ~failure~ then return ~failure~
+    if some selector in selectors satisfies (HasAPseudoElement(selector) is true) then return ~failure~
+    return selectors
+
+helper pseudo-elements: whether one of a complex selector's units has a pseudo-element
+
+  operation HasAPseudoElement(selector)
+    if some unit in selector.[[units]] satisfies (not #isEmpty(unit.[[pseudo-elements]])) then return true else return false
+
+prose nth-child-pseudo: The:nth-child(_An+B_ [of _S_]? ) pseudo-class notation represents elements that are among _An+B_th elements from the list composed of their inclusive siblings that match the selector list _S_, which is a <complex-real-selector-list>. If _S_ is omitted, it defaults to *|*.
+
+  operation APositionWithSelectors(values, context)
+    let given = WithoutWhitespaceAtTheEnds(values)
+    let split = #listLength(given)
+    for each i in IndicesOf(given)
+      if split = #listLength(given) and i > 0 and given[i - 1].[[type]] is "whitespace-token" and given[i].[[type]] is "ident-token" and AsciiLowercase(given[i].[[value]]) is "of" then set split = i
+    let position = APositionAmongTheType(TheItemsFromTo(given, 0, split))
+    if position is ~failure~ or split = #listLength(given) then return position
+    let selectors = WithoutPseudoElements(ParseASelectorList(TheItemsFromTo(given, split + 1, #listLength(given)), context))
+    if selectors is ~failure~ then return ~failure~
+    set position.[[of]] = selectors
+    return position
+
+helper nth-child-pseudo: the items of a List from one place up to another one, which it doesn't have any more
+
+  operation TheItemsFromTo(values, from, to)
+    let out = « »
+    for each i in TheExclusiveRange(from, to) do #append(values[i], out)
+    return out
+
+prose nth-of-type-pseudo: The:nth-of-type(_An+B_) pseudo-class notation represents the same elements that would be matched by:nth-child(|An+B| of _S_), where _S_ is a type selector and namespace prefix matching the element in question.
+
+  operation APositionAmongTheType(values)
+    let given = ParseAnAnPlusB(WithoutWhitespaceAtTheEnds(values))
+    if given is ~failure~ then return ~failure~
+    return position { [[step]]: given[0], [[offset]]: given[1], [[of]]: null }
+
+prose the-dir-pseudo: The argument to:dir() must be a single identifier, otherwise the selector is invalid. White space is optionally allowed between the identifier and the parentheses.
+
+  operation TheOnlyIdentifierIn(values)
+    let given = WithoutWhitespaceAtTheEnds(values)
+    if #listLength(given) is not 1 or given[0].[[type]] is not "ident-token" then return ~failure~
+    return AsciiLowercase(given[0].[[value]])
+
+prose lang-pseudo: Each language range in:lang() must be a valid CSS <ident> or <string>. (Thus language ranges containing asterisks, for example, must be either correctly escaped or quoted as strings, e.g.:lang(\*-Latn) or:lang(*"*-Latn"*).)
+
+  operation TheLanguageRangesIn(values)
+    let out = « »
+    for each part in SplitAtCommas(values)
+      let given = WithoutWhitespaceAtTheEnds(part)
+      if #listLength(given) is not 1 or given[0].[[type]] is not one of ("ident-token", "string-token") then return ~failure~
+      #append(given[0].[[value]], out)
+    return out
+
+# Pseudo-elements (3.6).
+
+prose functional-pseudo-element: The syntax of a pseudo-element is *"::"* (two U+003A COLON characters) followed by the name of the pseudo-element as an identifier, and, in the case of a functional pseudo-element, a pair of parentheses containing its arguments. Pseudo-element names are ASCII case-insensitive. No white space is allowed between the two colons, or between the colons and the name.
+
+  operation APseudoElementSelector(value, context)
+    if value.[[type]] is "ident-token" then
+      let name = AsciiLowercase(value.[[value]])
+      if IsAPseudoElementWithoutArguments(name) is false and StartsWith(name, "-webkit-") is false then return ~failure~
+      return pseudo-element selector { [[name]]: name, [[argument]]: null, [[classes]]: « » }
+    if value.[[type]] is not "CSS function" then return ~failure~
+    let name = AsciiLowercase(value.[[name]])
+    let argument = TheArgumentOfAPseudoElement(name, value.[[value]], context)
+    if argument is ~failure~ then return ~failure~
+    return pseudo-element selector { [[name]]: name, [[argument]]: argument, [[classes]]: « » }
+
+prose unknown--webkit--pseudo-elements: All other pseudo-elements whose names begin with the string “-webkit-” (matched ASCII case-insensitively) and that are not functional notations must be treated as valid at parse time. (That is,::-webkit-asdf is valid at parse time, but::-webkit-jkl() is not.) If they're not otherwise recognized and supported, they must be treated as matching nothing, and are unknown -webkit- pseudo-elements.
+
+  operation IsAnUnknownWebkitPseudoElement(name)
+    if StartsWith(AsciiLowercase(name), "-webkit-") is true and IsAPseudoElementWithoutArguments(AsciiLowercase(name)) is false then return true else return false
+
+prose sub-pseudo-elements: Unless the corresponding sub-pseudo-element is explicitly defined to exist in another specification, pseudo-element selectors are not valid when compounded to another pseudo-element selector. So, for example,::before::before is an invalid selector, but::before::marker is valid (in implementations that support the::before::marker sub-pseudo-element).
+
+  operation MayStandAt(pseudoElement, before, context)
+    if not #isEmpty(context.[[within]]) then return false
+    if #isEmpty(before) then return true
+    return IsASubPseudoElement(pseudoElement.[[name]], #last(before).[[name]])
+
+prose pseudo-element-states: This specification allows any pseudo-element to be followed by any combination of the logical combination pseudo-classes and the user action pseudo-classes. Other specifications may allow additional pseudo-classes to be attached to particular pseudo-elements. Combinations that are not explicitly allowed are invalid selectors.
+
+  operation IsAllowedBehindAPseudoElement(pseudoClass, pseudoElement)
+    if pseudoElement.[[name]] is "slotted" then return false
+    if « "is", "where", "not", "hover", "active", "focus", "focus-visible", "focus-within" » contains pseudoClass.[[name]] then return true
+    return IsAPseudoClassOfThePseudoElement(pseudoClass.[[name]], pseudoElement.[[name]])
+
+helper invalid-selector: “an invalid selector for any other reason”: the parser has found all of them already
+
+  operation IsAnInvalidSelector(selector)
+    if selector is ~failure~ or #isEmpty(selector) then return true else return false

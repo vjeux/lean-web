@@ -1,13 +1,35 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+nested-style-rule steps nesting, syntax
+  #c434a7c223060217
 syntax/prose-1 reader
   The contents of style rules now accepts nested style rules and at-rules,
 syntax/prose-2 head
   Nested style rules differ from non-nested rules in the following ways:
 syntax/prose-5 reader
   The precise details of how nested style rules are parsed are defined in.
+syntax/prose-6 text css-syntax-3#consume-a-qualified-rule
+  #f078bcf62dea2b0e
+syntax/prose-7 steps syntax, nest-selector
+  #17ef33208df91a70
+syntax/prose-8 steps contain-the-nesting-selector, helper:TheSelectorsWithTheirParent
+  #329c61428e5f6f7f
+nested-group-rules text css-syntax-3#consume-an-at-rule; steps nesting
+  #23a4722c1b61a8ff
+conditionals/prose-1 text css-syntax-3#consume-an-at-rule; steps nesting
+  #017bb1d79c27745b
+conditionals/prose-3 text css-syntax-3#consume-a-blocks-contents; steps nested-declarations-rule
+  #28ea526678f7a961
 conditionals/prose-4 reader
   The meanings and behavior of such nested group rules is otherwise
+conditionals/prose-5 text css-syntax-3#consume-a-blocks-contents; steps nested-declarations-rule
+  #441a794eb74e293a
+nesting-at-scope/prose-1 steps nesting-at-scope, syntax
+  #f4ab2ea939f7fec6
+mixing/prose-1 text css-syntax-3#consume-a-blocks-contents; steps nested-declarations-rule
+  #1f4a19329abf81fb
+mixing/prose-2 text css-cascade-5#filtering
+  #d85bf2cc02fa4e72
 mixing/prose-3 reader
   For example:
 mixing/prose-4 reader
@@ -16,12 +38,22 @@ mixing/prose-5 reader
   On the other hand, in this example:
 mixing/prose-6 reader
   The:where() pseudoclass reduces the specificity of the nesting selector
+nesting-selector steps syntax, nest-selector
+  #1aeaf8d0801d6a5d
+selectordef- steps syntax, nest-selector
+  #1aeaf8d0801d6a5d
+nest-selector/prose-5 steps nest-selector; text selectors-4#featureless
+  #1e1dd574960f2095
+nest-selector/requirement-1 text selectors-4#type-selectors
+  #0874f072970d659e
 nested-declarations/prose-1 reader
   For somewhat-technical reasons, it's important to be able to distinguish
 nested-declarations/prose-2 reader
   To accomplish this, CSS parsing automatically wraps such properties in a
 nested-declarations/prose-3 reader
   Similarly, child declarations in nested non-style rules need to be
+nested-declarations/prose-4 text css-syntax-3#consume-a-blocks-contents; steps nested-declarations-rule
+  #952d8729236a1725
 the-cssnestrule/prose-1 reader
   The `CSSNestedDeclarations` interface represents a nested declarations
 privacy/prose-1 reader

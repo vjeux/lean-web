@@ -1,0 +1,17 @@
+# The `style` attribute (CSS Style Attributes).
+
+prose syntax: The interpreter must parse the style attribute's value using the same forward-compatible parsing rules that apply to parsing declaration block contents in a normal CSS style sheet.
+
+  operation TheDeclarationsInAStyleAttribute(value)
+    let declarations = « »
+    for each one in ParseABlocksContents(value)
+      if one is a List then
+        for each declaration in one do #append(declaration, declarations)
+    return declarations
+
+prose interpret: The declarations in a style attribute apply to the element to which the attribute belongs.
+
+  operation TheDeclarationsOfTheStyleAttributeOf(element)
+    let attribute = AttributeWith(element, null, "style")
+    if attribute is null then return « »
+    return TheDeclarationsInAStyleAttribute(attribute.[[value]])

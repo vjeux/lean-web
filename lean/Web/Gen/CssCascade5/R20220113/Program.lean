@@ -17,43 +17,44 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf»
-    (.node n%"IsAValidLayerRule" «IsAValidLayerRule»
-      (.node n%"IsOfTheOriginOf" «IsOfTheOriginOf»
-        (.node n%"TheFourSidesOf" «TheFourSidesOf»
-          (.node n%"DeclareALayer" «DeclareALayer»
-            (.node n%"IsAShorthand" «IsAShorthand» (.node n%"HasValues" «HasValues» .leaf .leaf)
-              .leaf) (.node n%"IsTheSameLayer" «IsTheSameLayer» .leaf .leaf))
-          (.node n%"TheTwoValuesOf" «TheTwoValuesOf»
-            (.node n%"TheLayerNameIn" «TheLayerNameIn» .leaf .leaf)
-            (.node n%"AddADeclaration" «AddADeclaration» .leaf .leaf)))
-        (.node n%"IsDefinedInProse" «IsDefinedInProse»
-          (.node n%"TheUsedValueFor" «TheUsedValueFor»
-            (.node n%"TheLayerOrderOf" «TheLayerOrderOf» .leaf .leaf)
-            (.node n%"ExpandAShorthand" «ExpandAShorthand» .leaf .leaf))
-          (.node n%"TheNormalLevelOf" «TheNormalLevelOf»
-            (.node n%"IsInTheSameLayer" «IsInTheSameLayer» .leaf .leaf)
-            (.node n%"ThePlaceOfALayer" «ThePlaceOfALayer» .leaf .leaf))))
-      (.node n%"TheLayerNameWithin" «TheLayerNameWithin»
-        (.node n%"TheCascadedValueIn" «TheCascadedValueIn»
-          (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf»
-            (.node n%"TheLonghandsOfAll" «TheLonghandsOfAll» .leaf .leaf)
-            (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels» .leaf .leaf))
-          (.node n%"TheDefaultValueFor" «TheDefaultValueFor»
-            (.node n%"TheComputedStyleOf" «TheComputedStyleOf» .leaf .leaf)
-            (.node n%"TheInitialValueFor" «TheInitialValueFor» .leaf .leaf)))
-        (.node n%"PutTheComputedValue" «PutTheComputedValue»
-          (.node n%"CollectFromAnImport" «CollectFromAnImport»
-            (.node n%"TheSameValueForAll" «TheSameValueForAll» .leaf .leaf)
-            (.node n%"CollectFromTheRules" «CollectFromTheRules» .leaf .leaf))
-          (.node n%"TheAddressOfAnImport" «TheAddressOfAnImport»
-            (.node n%"TheInheritedValueOf" «TheInheritedValueOf» .leaf .leaf)
-            (.node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor» .leaf .leaf)))))
+  .node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor»
+    (.node n%"ThePlaceOfALayer" «ThePlaceOfALayer»
+      (.node n%"AddADeclaration" «AddADeclaration»
+        (.node n%"IsTheSameLayer" «IsTheSameLayer»
+          (.node n%"IsAShorthand" «IsAShorthand»
+            (.node n%"TheRulesIn" «TheRulesIn» (.node n%"HasValues" «HasValues» .leaf .leaf) .leaf)
+            (.node n%"DeclareALayer" «DeclareALayer» .leaf .leaf))
+          (.node n%"TheLayerNameIn" «TheLayerNameIn»
+            (.node n%"TheFourSidesOf" «TheFourSidesOf» .leaf .leaf)
+            (.node n%"TheTwoValuesOf" «TheTwoValuesOf» .leaf .leaf)))
+        (.node n%"ExpandAShorthand" «ExpandAShorthand»
+          (.node n%"TheLayerOrderOf" «TheLayerOrderOf»
+            (.node n%"IsOfTheOriginOf" «IsOfTheOriginOf» .leaf .leaf)
+            (.node n%"TheUsedValueFor" «TheUsedValueFor» .leaf .leaf))
+          (.node n%"IsInTheSameLayer" «IsInTheSameLayer»
+            (.node n%"IsDefinedInProse" «IsDefinedInProse» .leaf .leaf)
+            (.node n%"TheNormalLevelOf" «TheNormalLevelOf» .leaf .leaf))))
+      (.node n%"TheInitialValueFor" «TheInitialValueFor»
+        (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels»
+          (.node n%"TheLonghandsOfAll" «TheLonghandsOfAll»
+            (.node n%"IsAValidLayerRule" «IsAValidLayerRule» .leaf .leaf)
+            (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf» .leaf .leaf))
+          (.node n%"TheComputedStyleOf" «TheComputedStyleOf»
+            (.node n%"TheCascadedValueIn" «TheCascadedValueIn» .leaf .leaf)
+            (.node n%"TheDefaultValueFor" «TheDefaultValueFor» .leaf .leaf)))
+        (.node n%"CollectFromTheRules" «CollectFromTheRules»
+          (.node n%"TheSameValueForAll" «TheSameValueForAll»
+            (.node n%"TheLayerNameWithin" «TheLayerNameWithin» .leaf .leaf)
+            (.node n%"CollectFromAnImport" «CollectFromAnImport» .leaf .leaf))
+          (.node n%"TheInheritedValueOf" «TheInheritedValueOf»
+            (.node n%"PutTheComputedValue" «PutTheComputedValue» .leaf .leaf)
+            (.node n%"TheAddressOfAnImport" «TheAddressOfAnImport» .leaf .leaf)))))
     (.node n%"TheLayerNameOfABlockRule" «TheLayerNameOfABlockRule»
       (.node n%"MayAnImportStandBehind" «MayAnImportStandBehind»
         (.node n%"CollectFromAStyleRule" «CollectFromAStyleRule»
           (.node n%"TheSpecifiedValueFor" «TheSpecifiedValueFor»
-            (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer» .leaf .leaf)
+            (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer»
+              (.node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf» .leaf .leaf) .leaf)
             (.node n%"WithTheInitialValues" «WithTheInitialValues» .leaf .leaf))
           (.node n%"IsAnInheritedProperty" «IsAnInheritedProperty»
             (.node n%"CollectFromTheElement" «CollectFromTheElement» .leaf .leaf)

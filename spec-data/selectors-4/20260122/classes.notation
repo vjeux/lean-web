@@ -1,0 +1,278 @@
+# What each pseudo-class matches (Selectors 4, 4, 7 to 13), and specificity (17).
+
+prose pseudo-class: Pseudo-classes are simple selectors that permit selection based on information that lies outside of the document tree or that can be awkward or impossible to express using the other simple selectors.
+
+  operation MatchesAPseudoClass(simple, element, context)
+    let name = simple.[[name]]
+    let argument = simple.[[argument]]
+    if name is one of ("is", "where") then return MatchesAnyOf(argument, element, context)
+    if name is "not" then
+      if MatchesAnyOf(argument, element, context) is true then return false else return true
+    if name is "has" then return HasARelativeThatMatches(argument, element, context)
+    if name is "scope" then return MatchesTheScope(element, context)
+    if name is "any-link" then return IsTheSourceAnchorOfAHyperlink(element)
+    if name is "link" then return IsAnUnvisitedLink(element)
+    if name is "visited" then return IsAVisitedLink(element)
+    if name is "target" then return IsATargetElement(element)
+    if name is "defined" then return IsADefinedElement(element)
+    if name is "dir" then return HasTheDirectionality(element, argument)
+    if name is "lang" then return HasOneOfTheLanguages(element, argument)
+    if « "hover", "active", "focus", "focus-visible", "focus-within" » contains name then return MatchesAUserAction(name, element)
+    if IsAStructuralPseudoClass(name) is true then return MatchesAStructuralPseudoClass(name, argument, element, context)
+    if name is "host" then return MatchesTheHost(element, argument, context)
+    if name is "host-context" then return MatchesTheHostIn(element, argument, context)
+    return IsInTheStateByTheHostLanguage(name, argument, element)
+
+# The ones with selectors (4).
+
+prose has-pseudo: The relational pseudo-class,:has(), is a functional pseudo-class taking a <relative-selector-list> as an argument. It represents an element if any of the relative selectors would match at least one element when anchored against this element.
+
+  operation HasARelativeThatMatches(selectors, element, context)
+    for each one in selectors
+      for each candidate in TheElementsThatCanBeRelative(one, element, context)
+        if MatchesRelativeTo(one, #listLength(one.[[units]]) - 1, candidate, element, context) is true then return true
+    return false
+
+prose relative-selector: Relative selectors begin with a combinator, with a selector representing the anchor element implied at the start of the selector. (If no combinator is present, the descendant combinator is implied.)
+
+  operation MatchesRelativeTo(selector, at, element, anchor, context)
+    if MatchesACompoundSelector(selector.[[units]][at], element, context) is false then return false
+    if at = 0 then
+      if TheElementsRelatedBy(selector.[[relative]], element, context) contains anchor then return true else return false
+    for each other in TheElementsRelatedBy(selector.[[combinators]][at - 1], element, context)
+      if MatchesRelativeTo(selector, at - 1, other, anchor, context) is true then return true
+    return false
+
+helper has-pseudo: the elements that a relative selector can have as its subject: those below the anchor, or also its siblings with what is below them where a combinator goes to the next ones; for a host in its own shadow tree the elements of that tree
+
+  operation TheElementsThatCanBeRelative(selector, anchor, context)
+    if IsAFeaturelessElement(anchor, context) is true then return TheDescendantElementsOf(context.[[root]])
+    if selector.[[relative]] is one of (<U+0020 SPACE>, <U+003E GREATER-THAN SIGN>) then return TheDescendantElementsOf(anchor)
+    let out = « »
+    let isBehind = false
+    for each sibling in TheInclusiveElementSiblings(anchor)
+      if isBehind is true then
+        #append(sibling, out)
+        for each one in TheDescendantElementsOf(sibling) do #append(one, out)
+      if sibling is anchor then set isBehind = true
+    return out
+
+helper descendant-combinator: the elements below an element in the document tree, in tree order
+
+  operation TheDescendantElementsOf(element)
+    return all one in Descendants(element) satisfying (one is an Object with slot [[Element]])
+
+# Scopes, links, languages (7 to 9).
+
+prose the-scope-pseudo: If there is no scoping root then:scope represents the root of the tree the element is in (equivalent to:host in a shadow tree, or:root otherwise). Specifications intending for this pseudo-class to match specific elements rather than this tree root element must define their scoping root(s).
+
+  operation MatchesTheScope(element, context)
+    if not #isEmpty(context.[[scopes]]) then
+      if context.[[scopes]] contains element then return true else return false
+    if context.[[root]] is null then return IsTheRootOfTheDocument(element)
+    if context.[[root]].[[host]] is element then return true else return false
+
+prose any-link-pseudo: The:any-link pseudo-class represents an element that acts as the source anchor of a hyperlink. For example, in, any `a` or `area` elements with an `href` attribute are hyperlinks, and thus match `:any-link`. It matches an element if the element would match either:link or:visited, and is equivalent to:is(:link,:visited).
+
+  operation IsTheSourceAnchorOfAHyperlink(element)
+    if IsAnUnvisitedLink(element) is true or IsAVisitedLink(element) is true then return true else return false
+
+prose link: The:link pseudo-class applies to links that have not yet been visited.
+
+  operation IsAnUnvisitedLink(element)
+    if IsALinkInTheHostLanguage(element) is true and IsAVisitedLink(element) is false then return true else return false
+
+prose link: The:visited pseudo-class applies once the link has been visited by the user.
+
+  operation IsAVisitedLink(element)
+    if IsALinkInTheHostLanguage(element) is false then return false
+    return WasTheLinkVisited(element)
+
+open link: After some amount of time, user agents may choose to return a visited link to the (unvisited):link state.
+  ignores element: no link is a visited one
+  chosen: every link is an unvisited one, as scripts see it in all three engines
+
+  operation WasTheLinkVisited(element)
+    return false
+
+prose target-pseudo: The:target pseudo-class matches the document's target elements. If the document's URL has no fragment identifier, then the document has no target elements.
+
+  operation IsATargetElement(element)
+    if TheTargetElementsOf(element.[[node document]]) contains element then return true else return false
+
+prose the-dir-pseudo: Values other than `ltr` and `rtl` are not invalid, but do not match anything.
+
+  operation HasTheDirectionality(element, direction)
+    if direction is not one of ("ltr", "rtl") then return false
+    if TheDirectionalityByTheDocumentLanguage(element) is direction then return true else return false
+
+prose the-lang-pseudo: The element's content language matches a language range if its content language, as represented in BCP 47 syntax, matches the given language range in an extended filtering operation per Matching of Language Tags (section 3.3.2).
+
+  operation HasOneOfTheLanguages(element, ranges)
+    let language = TheExtlangFormOf(TheContentLanguageOf(element))
+    if some range in ranges satisfies (MatchesALanguageRange(language, TheExtlangFormOf(range)) is true) then return true else return false
+
+prose the-lang-pseudo: For this purpose, a wildcard language range (*"*"*) does not match elements whose language is not tagged (e.g. `lang=*""*`), but does match elements whose language is tagged as undetermined (`lang=und`). A language range consisting of an empty string (:lang(*""*)) matches (only) elements whose language is not tagged.
+
+  operation MatchesALanguageRange(language, range)
+    if language is "" or range is "" then
+      if language is range then return true else return false
+    return MatchesByExtendedFiltering(language, range)
+
+# What the user does (9).
+
+prose useraction-pseudos: Specifically, if these match on a given element, they also match on the element's flat tree ancestors, up to and including the first top layer element or the root element, whichever is encountered first.
+
+  operation MatchesAUserAction(name, element)
+    if name is "hover" then return MatchesHover(element)
+    if name is "active" then return MatchesActive(element)
+    if name is "focus" then return MatchesFocus(element)
+    if name is "focus-visible" then
+      if MatchesFocus(element) is true and IsItsFocusIndicated(element) is true then return true else return false
+    if some own in FlatTreeInclusiveDescendants(element) satisfies (MatchesFocus(own) is true) then return true else return false
+
+helper useraction-pseudos: “the element's flat tree ancestors, up to and including the first top layer element or the root element”: whether an element is one of those of a node, or the node
+
+  operation IsAFlatTreeInclusiveAncestor(element, node)
+    if node is not an Object with slot [[Element]] then return false
+    let at = node
+    while at is not null
+      if at is element then return true
+      if IsInTheTopLayer(at) is true then return false
+      set at = TheParentInTheFlatTree(at)
+    return false
+
+helper useraction-pseudos: the parent of an element in the flat tree (CSS Shadow 1, 3.4): its slot, the host of a shadow tree that it is at the top of, or its parent, and null for the root and for a child of a host that no slot takes
+
+  operation TheParentInTheFlatTree(element)
+    if element.[[assigned slot]] is not null then return element.[[assigned slot]]
+    let parent = element.[[parent]]
+    if parent is an Object with slot [[ShadowRoot]] then return parent.[[host]]
+    if parent is not an Object with slot [[Element]] or parent.[[shadow root]] is not null then return null
+    return parent
+
+open focus-visible-pseudo: While the:focus pseudo-class always matches the currently-focused element, UAs only sometimes visibly indicate focus (such as by drawing a “focus ring”), instead using a variety of heuristics to visibly indicate the focus only when it would be most helpful to the user. The:focus-visible pseudo-class matches a focused element (or pseudo-element) in these situations only, allowing authors to change the appearance of the focus indicator without changing when a focus indicator appears.
+  chosen: an element shows that it has the focus, unless a pointer gave it and the element takes no text from the keyboard, which are the first two of the suggestions; Chromium and WebKit show one that a script gives
+
+  operation IsItsFocusIndicated(element)
+    if element.[[node document]].[[focus given by a pointer]] is false then return true
+    return IsAnElementForText(element)
+
+helper focus-visible-pseudo: how the focused element of a document got the focus, which whoever runs the events of a pointer says
+
+  fields Document
+    [[focus given by a pointer]]: Boolean default false
+
+helper focus-visible-pseudo: “If the element supports keyboard input (such as an input element)”
+
+  operation IsAnElementForText(element)
+    if IsAnHTMLElementNamed(element, "textarea") is true then return true
+    if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is not one of ("checkbox", "radio", "submit", "image", "reset", "button", "range", "color", "file") then return true
+    return false
+
+# The place among siblings (13).
+
+helper structural-pseudos: the pseudo-classes of section 13
+
+  operation IsAStructuralPseudoClass(name)
+    if « "root", "empty", "nth-child", "nth-last-child", "first-child", "last-child", "only-child", "nth-of-type", "nth-last-of-type", "first-of-type", "last-of-type", "only-of-type" » contains name then return true else return false
+
+prose structural-pseudos: The structural pseudo-classes only apply to elements in the document tree; they must never match pseudo-elements.
+
+  operation MatchesAStructuralPseudoClass(name, argument, element, context)
+    if name is "root" then return IsTheRootOfTheDocument(element)
+    if name is "empty" then return IsEmpty(element)
+    let siblings = TheInclusiveElementSiblings(element)
+    if EndsWith(name, "-of-type") is true then set siblings = all one in siblings satisfying (HasTheSameTypeAs(one, element) is true)
+    if argument is not null and argument.[[of]] is not null then set siblings = all one in siblings satisfying (MatchesAnyOf(argument.[[of]], one, context) is true)
+    if siblings does not contain element then return false
+    let index = TheIndexAmong(siblings, element)
+    let fromTheEnd = #listLength(siblings) + 1 - index
+    if « "only-child", "only-of-type" » contains name then
+      if #listLength(siblings) = 1 then return true else return false
+    if « "first-child", "first-of-type" » contains name then
+      if index = 1 then return true else return false
+    if « "last-child", "last-of-type" » contains name then
+      if fromTheEnd = 1 then return true else return false
+    if StartsWith(name, "nth-last-") is true then return IsRepresentedByAnPlusB(fromTheEnd, argument.[[step]], argument.[[offset]])
+    return IsRepresentedByAnPlusB(index, argument.[[step]], argument.[[offset]])
+
+helper structural-pseudos: “the index numbering starts at 1”
+
+  operation TheIndexAmong(siblings, element)
+    for each i in IndicesOf(siblings)
+      if siblings[i] is element then return i + 1
+    return 0
+
+helper nth-of-type-pseudo: whether two elements have one type: the same name in the same namespace
+
+  operation HasTheSameTypeAs(one, element)
+    if one.[[local name]] is element.[[local name]] and one.[[namespace]] is element.[[namespace]] then return true else return false
+
+prose root-pseudo: The:root pseudo-class represents an element that is the root of the document.
+
+  operation IsTheRootOfTheDocument(element)
+    if element.[[parent]] is element.[[node document]] then return true else return false
+
+prose empty-pseudo: In terms of the document tree, only element nodes and content nodes (such as text nodes, and entity references) whose data has a non-zero length must be considered as affecting emptiness; comments, processing instructions, and other nodes must not affect whether an element is considered empty or not.
+
+  operation IsEmpty(element)
+    for each child in element.[[children]]
+      if child is an Object with slot [[Element]] then return false
+      if child is an Object with slot [[Text]] and child.[[data]] is not "" then return false
+    return true
+
+# Specificity (17). A specificity is a List of three numbers.
+
+prose specificity: A selector's specificity is calculated for a given element as follows:
+
+  operation TheSpecificityOfAComplexSelector(selector)
+    let sum = « 0, 0, 0 »
+    for each unit in selector.[[units]]
+      if unit.[[type]] is not ~none~ and unit.[[type]].[[name]] is not ~any~ then set sum = TheSumOfSpecificities(sum, « 0, 0, 1 »)
+      for each one in unit.[[simple]] do set sum = TheSumOfSpecificities(sum, TheSpecificityOfASimpleSelector(one))
+      for each one in unit.[[pseudo-elements]]
+        set sum = TheSumOfSpecificities(sum, TheSpecificityOfAPseudoElement(one))
+        for each behind in one.[[classes]] do set sum = TheSumOfSpecificities(sum, TheSpecificityOfASimpleSelector(behind))
+    return sum
+
+prose specificity-rules: The specificity of an:is(),:not(), or:has() pseudo-class is replaced by the specificity of the most specific complex selector in its selector list argument.
+
+  operation TheSpecificityOfASimpleSelector(simple)
+    if simple is an ID selector then return « 1, 0, 0 »
+    if simple is a nesting selector then return TheSpecificityOfTheNestingSelector(simple)
+    if simple is not a pseudo-class selector then return « 0, 1, 0 »
+    if simple.[[name]] is "where" then return « 0, 0, 0 »
+    if « "is", "not", "has" » contains simple.[[name]] then return TheGreatestSpecificityIn(simple.[[argument]])
+    if « "nth-child", "nth-last-child" » contains simple.[[name]] and simple.[[argument]].[[of]] is not null then return TheSumOfSpecificities(« 0, 1, 0 », TheGreatestSpecificityIn(simple.[[argument]].[[of]]))
+    return TheSpecificityOfAPseudoClassOfAnotherText(simple)
+
+prose specificity-rules: If the selector is a selector list, this number is calculated for each selector in the list. For a given matching process against the list, the specificity in effect is that of the most specific selector in the list that matches.
+
+  operation TheSpecificityWithWhichAListMatches(selectors, element, context)
+    let greatest = null
+    for each one in selectors
+      if MatchAComplexSelectorAgainstAnElement(one, element, context) is true then set greatest = TheGreaterSpecificity(greatest, TheSpecificityOfAComplexSelector(one))
+    return greatest
+
+helper specificity-rules: the specificity of “the most specific complex selector” of a list, zero for an empty one. An invalid item has none (18.1)
+
+  operation TheGreatestSpecificityIn(selectors)
+    let greatest = « 0, 0, 0 »
+    for each one in selectors
+      if one.[[item]] is ~valid~ then set greatest = TheGreaterSpecificity(greatest, TheSpecificityOfAComplexSelector(one))
+    return greatest
+
+prose specificity-rules: Specificities are compared by comparing the three components in order: the specificity with a larger _A_ value is more specific; if the two _A_ values are tied, then the specificity with a larger _B_ value is more specific; if the two _B_ values are also tied, then the specificity with a larger _C_ value is more specific; if all the values are tied, the two specificities are equal.
+
+  operation TheGreaterSpecificity(a, b)
+    if a is null then return b
+    for each i in IndicesOf(a)
+      if a[i] > b[i] then return a
+      if a[i] < b[i] then return b
+    return a
+
+helper specificity: two specificities together
+
+  operation TheSumOfSpecificities(a, b)
+    return « a[0] + b[0], a[1] + b[1], a[2] + b[2] »

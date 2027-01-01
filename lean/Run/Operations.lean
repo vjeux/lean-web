@@ -42,7 +42,7 @@ partial interface Element { Element? find(DOMString name); };"
 def ownSlots : List (Name × List Member) :=
   let one (name : Name) (default : Option Lit := some .null) : Member := { name, default }
   [(n%"Element", [one n%"associated CSS style sheet"]),
-   (n%"Document", [one n%"node navigable", one n%"current document readiness" (some (.string u%"complete")), one n%"default document timeline", one n%"selection"]),
+   (n%"Document", [one n%"style sheet of a case", one n%"node navigable", one n%"current document readiness" (some (.string u%"complete")), one n%"default document timeline", one n%"selection"]),
    (n%"ProcessingInstruction", [one n%"associated CSS style sheet"])]
 
 /-- An operation, or the method steps of a member, which end with a completion as those of the texts do. -/
@@ -52,6 +52,8 @@ def step (id : Name) (params : List Name) (steps : List Step) : Alg :=
 /-- The tasks that wait. -/
 def tasks : Expr := .field Host.Test.agentRecord n%"tasks of the shell"
 
+-- A name is a number of eight bits for each letter.
+set_option exponentiation.threshold 1024 in
 /-- The steps of the stand-ins. -/
 def ownSteps : List Alg := [
   /- `svg(markup)`: the root element of a new document with these elements. -/
@@ -174,6 +176,25 @@ def ownSteps : List Alg := [
     .let_ 4 n%"id" (.call n%"AttributeWith" [var n%"found", null, str u%"id"]),
     .if_ 5 (.is (var n%"id") null) [.return_ 0x0500 (at_ n%"found" n%"local name")] [],
     .return_ 6 (at_ n%"id" n%"value")],
+  /- `cascadedValue(element, css, owner, name)`: the value that wins the cascade of CSS Cascade 5 and 6 for an element, when this is the only style sheet of its document and `owner` the element that has it, and the empty string where no declaration
+  applies. What CSSOM, the conditional rules and each property's own text say of it is in the steps behind it, as far as the cases go: media rules apply, and nothing is a shorthand. -/
+  Host.Test.function n%"Operations.cascadedValue" [n%"element", n%"css", n%"owner", n%"name"] [
+    .let_ 1 n%"document" (at_ n%"element" n%"node document"),
+    .set 2 (at_ n%"document" n%"style sheet of a case") (.record n%"cascading style sheet" [n%"rules", n%"origin", n%"context", n%"root", n%"layer", n%"style sheet"]
+      [.field (.call n%"ParseAStylesheet" [var n%"css"]) n%"rules", .lit (.enum n%"author"), .lit (.math 0 1), var n%"document", .list [], var n%"owner"]),
+    .let_ 3 n%"won" (.call n%"TheCascadedValueIn" [.call n%"TheOutputOfTheCascade" [.call n%"TheDeclaredValuesFor" [var n%"element", var n%"name"]]]),
+    .if_ 4 (.is (var n%"won") (.lit (.enum n%"none"))) [.return_ 0x0400 (str u%"")] [],
+    .return_ 5 (.call n%"SerializeACSSValue" [at_ n%"won" n%"value"])],
+  step n%"TheStyleSheetsThatApplyAround" [n%"element"] [.return_ 1 (.list [.field (at_ n%"element" n%"node document") n%"style sheet of a case"])],
+  step n%"TheOwnerNodeOf" [n%"sheet"] [.return_ 1 (var n%"sheet")],
+  step n%"TheDeclaredValuesOfAnimationsOf" [n%"element"] [.return_ 1 (.list [])],
+  step n%"ThePresentationalHintsOf" [n%"element"] [.return_ 1 (.list [])],
+  step n%"TheNumberOfShadowTreesAround" [n%"element"] [.return_ 1 (.lit (.math 0 1))],
+  step n%"IsAConditionalGroupRule" [n%"rule"] [.return_ 1 (.call n%"IsAnASCIICaseInsensitiveMatch" [at_ n%"rule" n%"name", str u%"media"])],
+  step n%"IsAnElementSensitiveRule" [n%"rule"] [.return_ 1 no],
+  step n%"IsTheConditionOfARuleTrue" [n%"rule", n%"element"] [.return_ 1 yes],
+  step n%"TheValueWithoutLegacyAliases" [n%"property", n%"value"] [.return_ 1 (var n%"value")],
+  step n%"TheLonghandsOf" [n%"property"] [.return_ 1 (.list [])],
   /- `style(element, name)`: the text of a computed value. -/
   Host.Test.function n%"Operations.style" [n%"element", n%"name"] [
     .let_ 1 n%"value" (.call n%"TheComputedValueOf" [var n%"element", var n%"name"]),
@@ -670,7 +691,6 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"ThePathOfABasicShape", [shape, box, _] => made (pathOfABasicShape shape box σ)
   | n%"TheFillRuleOfABasicShape", [shape] => value (.enum (match field σ n%"is evenodd" shape with | .bool true => n%"evenodd" | _ => n%"nonzero"))
   | n%"TheColorOfTheBackgroundAt", [_, _] | n%"TheColorOfTheBordersAt", [_, _] | n%"TheColorOfTheContentAt", [_, _, _] => made (make (.l [.n 0, .n 0, .n 0, .n 0]) σ)
-  | n%"MatchASelectorAgainstAnElement", [_, _] => value (.enum n%"failure")
   | _, _ => none
 
 /-- The host: the stand-ins first, then the functions of real numbers, then a page. -/
@@ -694,7 +714,7 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
 /-- The global functions of a case. -/
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
   ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
-      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.wait", u%"wait"),
+      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.cascadedValue", u%"cascadedValue"), (n%"Operations.wait", u%"wait"),
       (n%"Operations.mixed", u%"mixed"), (n%"Operations.languageOf", u%"languageOf"), (n%"Operations.directionOf", u%"directionOf")].filterMap fun (id, name) =>
       (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
   [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])
@@ -707,7 +727,7 @@ structure Ready where
 def ready : Except String Ready := do
   let reals := Web.RealsRun.ofTheHost
   /- CSS Syntax 3 and CSS Values 4 have the steps of “parse something according to a CSS grammar”. They give a keyword as an enum, where many of SVG 2's steps take a String for one of an attribute. Until
-  these take an enum too, the stand-in has the place of the whole. CSS Cascade 5 has the steps of the three others: they need Selectors and CSSOM, which say what style sheets there are and what matches. -/
+  these take an enum too, the stand-in has the place of the whole. CSS Cascade 5 has the steps of the three others: they need CSSOM, which says what style sheets there are, and every property's own text. `cascadedValue` runs them with one style sheet. -/
   let notYet : List Name := [n%"ParseSomethingAccordingToACSSGrammar", n%"TheComputedStyleOf", n%"TheDeclarationThatWinsFor", n%"TheInheritedValueOf"]
   let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.filter fun (id, _) => !notYet.contains id) }
   let isTheTexts (id : Name) : Bool := texts.any (·.algs.contains id)

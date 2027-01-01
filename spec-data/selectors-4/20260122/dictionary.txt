@@ -5,3 +5,29 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+for each $b in $a
+  For each _$b_ in the set of $a:
+if IsAnInvalidSelector($a) is true then return ~failure~
+  If $a is an ⟦invalid selector⟧(#invalid-selector) for any other reason (such as, for example, containing an undeclared namespace prefix), return failure.
+if MatchesAnyOf($b, $a, AMatchingContext(TheScopingRootsIn(scopingRoots), Root($a))) is true then #append($a, $c)
+  If the result of ⟦match a selector against an element⟧(#match-a-selector-against-an-element) for $a and $b is success, add $a to the $c.
+if scopingRoots is present then set $a = ThoseBelowAScopingRoot($a, TheScopingRootsIn(scopingRoots))
+  If ⟦scoping root⟧(#scoping-root) were provided, then remove from the $a any elements that are not ⟦descendants⟧(dom#concept-tree-descendant) of at least one scoping root.
+let $a = « »
+  Initialize the _$a_ to empty.
+let $b = TheElementsBelow($a)
+  Start with a list of _$b_, which are the $a and all of their descendant elements, sorted in ⟦shadow-including tree order⟧(dom#concept-shadow-including-tree-order), unless otherwise specified.
+let $b = TheItemsOfAForgivingList($a, context)
+  ⟦Parse a list⟧(css-syntax-3#css-parse-a-comma-separated-list-according-to-a-css-grammar) of ⟦<complex-real-selector>⟧(#typedef-complex-real-selector)s from $a, and let _$b_ be the result.
+let selector = ParseARelativeSelectorList(ParseAListOfComponentValues($b), ASelectorContext(« »)); if $a is ~failure~ then return ~failure~
+  Let $a be the result of ⟦parsing⟧(css-syntax-3#css-parse-something-according-to-a-css-grammar) $b as a ⟦<relative-selector-list>⟧(#typedef-relative-selector-list). If this returns failure, it's an ⟦invalid selector⟧(#invalid-selector); return failure.
+let selector = ParseASelectorList(ParseAListOfComponentValues($b), ASelectorContext(« »)); if $a is ~failure~ then return ~failure~
+  Let $a be the result of ⟦parsing⟧(css-syntax-3#css-parse-something-according-to-a-css-grammar) $b as a ⟦<selector-list>⟧(#typedef-selector-list). If this returns failure, it's an ⟦invalid selector⟧(#invalid-selector); return failure.
+perform AddThePseudoElementsThatMatch($c, $b, $a, pseudoElements, scopingRoots)
+  For each possible pseudo-element associated with $a that is one of the pseudo-elements allowed to show up in the match list, if the result of ⟦match a selector against a pseudo-element⟧(#match-a-selector-against-a-pseudo-element) for the pseudo-element and $b is success, add the pseudo-element to the $c.
+return $a
+  Otherwise, return $a.
+return all item in $a satisfying (item is not ~failure~)
+  Remove all failure items from $a, and all items that are ⟦invalid selectors⟧(#invalid-selector), then return a ⟦<selector-list>⟧(#typedef-selector-list) representing the remaining items in $a. (This might be empty.)

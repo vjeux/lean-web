@@ -37,6 +37,16 @@ impl Code {
         }
     }
 
+    /// How many calls it has, in the whole of it.
+    fn calls(&self) -> usize {
+        match self {
+            Code::Atom(_) => 0,
+            Code::Apply(_, args) => 1 + args.iter().map(Code::calls).sum::<usize>(),
+            Code::List(items) => items.iter().map(Code::calls).sum(),
+            Code::Fields(fields) => fields.iter().map(|(_, code)| code.calls()).sum(),
+        }
+    }
+
     /// The code on one line.
     pub fn flat(&self, inside: bool) -> String {
         match self {
@@ -294,6 +304,7 @@ pub fn define(name: &str, kind: &str, doc: &str, code: &Code, definitions: &mut 
     if matches!(kind, "NameMap Idl.Missing" | "NameMap Intrinsic")
         || kind == "Alg" && is_long(32)
         || kind.starts_with("List ") && is_long(400)
+        || kind == "NameMap Alg" && code.calls() > 1600
     {
         // Some thousand entries in one tree, or some hundred with their properties, an algorithm with very many steps, and a table with more rows than Lean goes down for one term: the names of characters are 2,231 (HTML §13.5).
         out.push_str("set_option maxRecDepth 100000 in\n");

@@ -9,4 +9,3 @@ IsAValidDescriptor: IsAValidDeclaration
 IsAValidPropertyDeclaration: IsAValidDeclaration
 IsAValidRuleOf: IsAValidStyleRule
 IsAnAtRuleWithoutStyleRules: IsAValidStyleRule
-ParseTheSelectorsOfAStyleRule: IsAValidStyleRule

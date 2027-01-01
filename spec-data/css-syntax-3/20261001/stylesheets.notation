@@ -65,8 +65,8 @@ prose style-rules: The prelude of the qualified rule is parsed as a <selector-li
   operation IsAValidStyleRule(rule, rulesAround)
     if some around in rulesAround satisfies (around is an at rule and IsAnAtRuleWithoutStyleRules(around) is true) then return IsAValidRuleOf(rule, #last(rulesAround))
     let isNested = false
-    if some around in rulesAround satisfies (around is a qualified rule) then set isNested = true
-    if ParseTheSelectorsOfAStyleRule(rule.[[prelude]], isNested) is ~failure~ then return false
+    if some around in rulesAround satisfies (around is a qualified rule or IsAnASCIICaseInsensitiveMatch(around.[[name]], "scope") is true) then set isNested = true
+    if ParseTheSelectorsOfAStyleRule(rule.[[prelude]], isNested, ASelectorContext(~unknown~)) is ~failure~ then return false
     return true
 
 prose style-rule: A style rule is a qualified rule that associates a selector list with a list of property declarations and possibly a list of nested rules. They are also called rule sets in.

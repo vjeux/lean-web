@@ -40,6 +40,13 @@ function later(steps, read) {
   for (const step of steps) { step(); wait(); said.push(read()); }
   return said.join(' | ');
 }
+function cascaded(css, markup, name) {
+  // CSSOM makes a style sheet of a `style` element, and its steps are not written: the element that has the sheet is one of another name here.
+  const html = '<!doctype html><body><div>' + markup.replace('<style>', '<b id=sheet>').replace('</style>', '</b>') + '</div>', parser = new DOMParser(), d = parser.parseFromString(html, 'text/html');
+  let owner = d.getElementById('sheet');
+  if (owner === null) { owner = d.createElement('b'); d.head.append(owner); owner.textContent = css; }
+  return [...d.querySelectorAll('[t]')].map((e) => cascadedValue(e, owner.textContent, owner, name) || '0px').join(' ');
+}
 "
 
 structure Case where

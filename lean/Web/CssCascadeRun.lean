@@ -28,8 +28,10 @@ def stand : List Alg := [
   alg n%"TheDeclaredValuesOfAnimationsOf" [n%"element"] [.return_ 1 (.field (v n%"element") n%"animated")],
   alg n%"ThePresentationalHintsOf" [n%"element"] [.return_ 1 (.list [])],
   alg n%"TheNumberOfShadowTreesAround" [n%"element"] [.return_ 1 (.lit (.math 0 1))],
-  alg n%"TheSelectorsOfAStyleRuleWithin" [n%"rule", n%"around"] [.return_ 1 (.field (v n%"rule") n%"prelude")],
+  alg n%"TheSelectorsOfAStyleRuleWithin" [n%"rule", n%"around", n%"isInAScope", n%"context"] [.return_ 1 (.field (v n%"rule") n%"prelude")],
   alg n%"IsAConditionalGroupRule" [n%"rule"] [.return_ 1 (.lit (.bool false))],
+  alg n%"ASelectorContext" [n%"namespaces"] [.return_ 1 (.lit .null)],
+  alg n%"TheNamespacesDeclaredBy" [n%"rules"] [.return_ 1 (.list [])],
   alg n%"TheSpecificityWithWhichTheSelectorsMatch" [n%"selectors", n%"element", n%"root", n%"scope"] [.return_ 1 (.call n%"SpecificityOf" [v n%"selectors"])],
   alg n%"TheElementToInheritFrom" [n%"element"] [.return_ 1 (.lit .null)],
   alg n%"TheInheritedValueOf" [n%"element", n%"name"] [

@@ -1,0 +1,8 @@
+# What a link leads to that a meaning doesn't call, and why.
+
+MatchASelectorAgainstAnElement: the same is asked with all scoping roots, and not only one
+  if MatchesAnyOf($b, $a, AMatchingContext(TheScopingRootsIn(scopingRoots), Root($a))) is true then #append($a, $c)
+InShadowIncludingTreeOrder: what it gives is in this order already: nobody asks for the elements of a shadow tree, which are in no list of descendants
+  let $b = TheElementsBelow($a)
+ParseACommaSeparatedListAccordingToACSSGrammar: whitespace has a meaning in selectors, which the matching of a grammar leaves out, so they have a parser of their own
+  let $b = TheItemsOfAForgivingList($a, context)

@@ -50,6 +50,18 @@ globalThis.color = (text) => {
   one.remove();
   return value;
 };
+// What a property is for the elements with an attribute `t`, with a style sheet in the head, or with the one in the markup where `css` is null.
+globalThis.cascaded = (css, markup, name) => {
+  const sheet = document.createElement("style"), box = document.createElement("div");
+  sheet.textContent = css ?? "";
+  box.innerHTML = markup;
+  document.head.append(sheet);
+  document.body.append(box);
+  const values = [...box.querySelectorAll("[t]")].map((e) => getComputedStyle(e).getPropertyValue(name)).join(" ");
+  sheet.remove();
+  box.remove();
+  return values;
+};
 globalThis.mixed = (how, first, second) => color(`color-mix(${how}, ${first}, ${second})`);
 globalThis.hit = (root, x, y) => {
   const place = root.getBoundingClientRect();

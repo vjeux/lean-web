@@ -1304,6 +1304,40 @@ What the browsers do otherwise than the Candidate Recommendation Snapshot of Jan
 |---|---|---|---|---|---|
 | – | `revert-layer` in an important declaration of a shadow tree's `:host` takes away the declarations of its own layer (5, §7.3.5), and what wins behind it is another one of the shadow tree when it is important, and the document's else (the six cases of the suite `css`, `cascade/…`, with `:host` and `revert-layer ! IMPORTANT` in which its answer is another one) | as the text says | as the text says | takes the document's | `webkit` |
 
+## Selectors 4, CSS Nesting 1 and CSS Namespaces 3
+
+What the browsers do otherwise than the Working Drafts of Jan 22 2026 and the Recommendation of Mar 20 2014. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran the scripts `selectors.js` and `cascade.js` of `tests/operations/` on Jan 1 2027; in brackets is the name of a case. They agree on 954 of 996. A case is right when it gives what one of the browsers gives, and the steps do what the text says, but for what [DIFFERENCES.md](../DIFFERENCES.md) names.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | A pseudo-class of what a user does can stand behind any pseudo-element, and `:is()`, `:where()` and `:not()` with it (§3.6.3; pseudo-elements: "p::before:hover"). WPT has it so in `css/css-pseudo/hover-on-pseudo-elements.tentative.html` | `::before:hover` and `::before:not(:hover)` are invalid, and in `:is()` it is dropped | as in Chromium | as in Chromium | all three |
+| – | `::first-letter::prefix` and `::first-letter::suffix` are pseudo-elements (CSS Pseudo-Elements 4, §2.2.1; pseudo-elements: "p::first-letter::prefix") | invalid | invalid | invalid | all three |
+| – | `:unchecked` is what can be checked and isn't (§12.2.3; the state :unchecked) | invalid | invalid | invalid | all three |
+| – | `s` in an attribute selector asks for the letters as they are (§6.3; attributes: "[title='One two' s]") | invalid | as the text says | as the text says | `chromium` |
+| – | `[*]` and `[*\|*]` are no attribute selectors (§16; attributes: "[*]") | as the text says | as the text says | valid, and match nothing | `webkit` |
+| – | `of` is a keyword, so its letters can be large (§13.3.1; positions: "li:nth-child(1 OF .x)") | invalid | as the text says | as the text says | `chromium` |
+| – | `:nth-child(1 of ::before)` is invalid (§13.3.1; positions: "li:nth-child(1 of ::before)") | valid, and matches nothing | as the text says | as the text says | `chromium` |
+| – | `:matches()` is invalid, or a name of `:is()` (§4.2; logic: ":matches(p)") | invalid | invalid | a name of `:is()` | `webkit` |
+| – | No text has `:-webkit-any()` (logic: ":-webkit-any(p)") | has it | invalid | has it | `chromium`, `webkit` |
+| – | A language range can be a string (§7.2; languages: ":lang('fr')"), and several of them (":lang(de, fr)") | a string is invalid, and so is a second range | as the text says | as the text says | `chromium` |
+| – | Ranges match by extended filtering, so `de-DE` matches `de-Latn-DE-1996` (§7.2; tags of one language: :lang(de-DE)), and `*` every tag | compares the beginning of the tag | as the text says | as the text says | `chromium` |
+| – | In `de-*-DE` the asterisk is ignored, and a singleton ends the match (RFC 4647 §3.3.2; tags of one language: :lang('de-*-DE')) | invalid | as the text says | it stands for one subtag, also `x` | `chromium`, `webkit` |
+| – | `::after::marker` is a pseudo-element (CSS Pseudo-Elements 4, §4.1; pseudo-elements: "p::after::marker") | as the text says | as the text says | invalid | `webkit` |
+| – | No level that counts here has `:current` and `:past` (names that nobody knows: ":current") | has both | invalid | has `:past` | `chromium`, `webkit` |
+| – | `:host-context()` (CSS Shadow 1, §3.2.3; a shadow tree) | as the text says | invalid | invalid | `firefox`, `webkit` |
+| – | `:heading` and `:heading(1)` (HTML §4.16.3; the state :heading) | invalid | as the text says | as the text says | `chromium` |
+| – | `:picture-in-picture` (§12.1.9; names that nobody knows: ":picture-in-picture") | as the text says | as the text says | invalid | `webkit` |
+| – | An escaped asterisk is a name (CSS Syntax 3, §4.3.7; escapes: "\\*") | as the text says | as the text says | takes it for the universal selector | `webkit` |
+| – | `:optional` is for an `input` to which `required` applies, and for `select` and `textarea` (HTML §4.16.3; the state :optional) | also for buttons and for every other `input` | as the text says | as in Chromium | `chromium`, `webkit` |
+| – | `:user-valid` asks for what the user did (HTML §4.16.3; the state :user-valid) | as the text says | also matches buttons | as the text says | `firefox` |
+| – | What is indeterminate is neither checked nor unchecked (§12.2.3; :checked of a box that is both) | as the text says | also `:checked` | also `:checked` | `firefox`, `webkit` |
+| – | Names are compared as they are where an element isn't HTML's (HTML §4.16.2; lineargradient in HTML with SVG) | `lineargradient` finds the `linearGradient` of SVG in an HTML document, and `[viewbox]` the `viewBox` | as the text says | as the text says | `chromium` |
+| – | `:host:has(> i)` can match, for the compound selector has `:host` in it (§3.2.1; a shadow tree) | as the text says | doesn't match | as the text says | `firefox` |
+| – | The default namespace counts for the subject in `:is()` and `:not()` only where a type stands (§4.2; namespaces: h\|p:is(.x, a)) | counts also for what stands beside a type | as the text says | as in Chromium | `chromium`, `webkit` |
+| – | In `:nth-child(1 of .x)` the default namespace counts (§5.3, which has its exceptions for `:is()` and `:not()` only; namespaces: \*\|\*:nth-child(1 of .x)) | as the text says | doesn't count | as the text says | `firefox` |
+| – | Declarations right in a rule in an `@scope` rule, such as `@media` or `@layer`, are for the root of the scope (CSS Nesting 1, §3.3; a media rule in a scope, with a declaration) | dropped | as the text says | as the text says | `chromium` |
+| – | A style rule in an `@scope` rule is a nested one, so `@scope (& > .a)` in it goes by its selector (CSS Cascade 6, §2.5.5; a nested rule in an inner scope) | nothing matches | as the text says | as the text says | `chromium` |
+
 ## CSS Color 4
 
 What the browsers do otherwise than the Candidate Recommendation Draft of Dec 17 2026. The same three ran `tests/profiles/svg/colors` and `colors-2` on Dec 31 2026.

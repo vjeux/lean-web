@@ -1,0 +1,1667 @@
+[types: "p"]
+= b c j l q
+[types: "P"]
+= b c j l q
+[types: "*"]
+= a b c d e f g h i j k l m n o q
+[types: "*|p"]
+= b c j l q
+[types: "|p"]
+= 
+[types: "ns|p"]
+= SyntaxError
+[types: "p.x"]
+= b
+[types: "p*"]
+= SyntaxError
+[types: "*p"]
+= SyntaxError
+[types: "**"]
+= SyntaxError
+[types: "b, i"]
+= d n o
+[types: "b,"]
+= SyntaxError
+[types: ",b"]
+= SyntaxError
+[types: "b,,i"]
+= SyntaxError
+[types: ""]
+= SyntaxError
+[types: " "]
+= SyntaxError
+[types: " p "]
+= b c j l q
+[types: "/**/p/**/"]
+= b c j l q
+[types: "p/**/.x"]
+= b
+[types: "p /**/ .x"]
+= d
+[types: "p\\62"]
+= 
+[types: "\\70"]
+= b c j l q
+[types: "\\50 "]
+= b c j l q
+[types: "p:not(*)"]
+= 
+[types: "html p"]
+= b c j l q
+[types: "body > div"]
+= a k
+[types: "div/**/ /**/p"]
+= b c j l q
+[classes and IDs: ".x"]
+= a b d g h
+[classes and IDs: ".X"]
+= a b d g h
+[classes and IDs: ".x.y"]
+= a
+[classes and IDs: ".y.x"]
+= a
+[classes and IDs: ".x.x"]
+= a b d g h
+[classes and IDs: ". x"]
+= SyntaxError
+[classes and IDs: "."]
+= SyntaxError
+[classes and IDs: ".1"]
+= SyntaxError
+[classes and IDs: ".\\31"]
+= 
+[classes and IDs: "#a"]
+= a
+[classes and IDs: "#A"]
+= a
+[classes and IDs: "#1"]
+= SyntaxError
+[classes and IDs: "#\\61"]
+= a
+[classes and IDs: "#-a"]
+= 
+[classes and IDs: "#a#a"]
+= a
+[classes and IDs: "#a#k"]
+= 
+[classes and IDs: "#a.x.y"]
+= a
+[classes and IDs: "##a"]
+= SyntaxError
+[classes and IDs: "#"]
+= SyntaxError
+[classes and IDs: ".x-y"]
+= l
+[classes and IDs: ".x-"]
+= 
+[classes and IDs: ".--x"]
+= 
+[classes and IDs: ".-x"]
+= 
+[classes and IDs: ".x\\-y"]
+= l
+[attributes: "[title]"]
+= b k m
+[attributes: "[TITLE]"]
+= b k m
+[attributes: "[title=\"One two\"]"]
+= b
+[attributes: "[title='one two']"]
+= 
+[attributes: "[title='one two' i]"]
+= b
+[attributes: "[title='one two'i]"]
+= b
+[attributes: "[title='One two' s]"]
+= SyntaxError  (chromium)
+= b  (firefox, webkit)
+[attributes: "[title='one two' I]"]
+= b
+[attributes: "[title='One two' x]"]
+= SyntaxError
+[attributes: "[title=One]"]
+= 
+[attributes: "[title~=One]"]
+= b
+[attributes: "[title~=\"One two\"]"]
+= 
+[attributes: "[title~='']"]
+= 
+[attributes: "[title|=one]"]
+= k
+[attributes: "[title|=One]"]
+= 
+[attributes: "[title|='']"]
+= m
+[attributes: "[title^=One]"]
+= b
+[attributes: "[title$=two]"]
+= b k
+[attributes: "[title*=o]"]
+= b k
+[attributes: "[title*='']"]
+= 
+[attributes: "[title^='']"]
+= 
+[attributes: "[title$='']"]
+= 
+[attributes: "[title='']"]
+= m
+[attributes: "[title=]"]
+= SyntaxError
+[attributes: "[title=1]"]
+= SyntaxError
+[attributes: "[ title ]"]
+= b k m
+[attributes: "[ title = 'One two' i ]"]
+= b
+[attributes: "[title~ =One]"]
+= SyntaxError
+[attributes: "[title ~=One]"]
+= b
+[attributes: "[*|title]"]
+= b k m
+[attributes: "[|title]"]
+= b k m
+[attributes: "[ns|title]"]
+= SyntaxError
+[attributes: "[*|*]"]
+= SyntaxError  (chromium, firefox)
+=   (webkit)
+[attributes: "[*]"]
+= SyntaxError  (chromium, firefox)
+=   (webkit)
+[attributes: "[]"]
+= SyntaxError
+[attributes: "[title][title]"]
+= b k m
+[attributes: "[title"]
+= b k m
+[attributes: "[title='One two"]
+= b
+[attributes: "[title]]"]
+= SyntaxError
+[attributes: "[dir=RTL]"]
+= k
+[attributes: "[dir=RTL s]"]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[attributes: "[data-a=a]"]
+= o
+[attributes: "[data-a=a i]"]
+= n o
+[attributes: "[class~=x]"]
+= a b g h
+[attributes: "[id=a]"]
+= a
+[attributes: "[id=A]"]
+= 
+[attributes: "[id=A i]"]
+= a
+[attributes: "[lang=FR]"]
+= c
+[attributes: "[title=\\6fne-two]"]
+= k
+[attributes: "[title=one-two]"]
+= k
+[attributes: "[--x]"]
+= 
+[combinators: "div p"]
+= b c j l q
+[combinators: "div > p"]
+= b c j l q
+[combinators: "div>p"]
+= b c j l q
+[combinators: "div>  p"]
+= b c j l q
+[combinators: "p + p"]
+= c
+[combinators: "p ~ p"]
+= c j q
+[combinators: "p+p"]
+= c
+[combinators: "p~ul"]
+= e
+[combinators: "div + div"]
+= k
+[combinators: "div > > p"]
+= SyntaxError
+[combinators: "> p"]
+= SyntaxError
+[combinators: "p >"]
+= SyntaxError
+[combinators: "+ p"]
+= SyntaxError
+[combinators: "p p"]
+= 
+[combinators: "div * b"]
+= d
+[combinators: "div > * > b"]
+= d
+[combinators: "ul > li + li"]
+= g h i
+[combinators: "ul > li ~ li.z"]
+= h
+[combinators: "div + div p"]
+= l q
+[combinators: "p || p"]
+= SyntaxError
+[combinators: "li:first-child ~ li"]
+= g h i
+[combinators: "div p ~ ul li.x"]
+= g h
+[combinators: "* *"]
+= a b c d e f g h i j k l m n o q
+[combinators: "* > * > * > *"]
+= b c d e f g h i j l m n o q
+[combinators: "b ~ b"]
+= 
+[combinators: "html body div p b"]
+= d
+[combinators: "p >> b"]
+= SyntaxError
+[combinators: ".x .x"]
+= b d g h
+[combinators: ".x > .x"]
+= b
+[positions: "li:first-child"]
+= f
+[positions: "li:last-child"]
+= i
+[positions: ":only-child"]
+= d
+[positions: "p:first-of-type"]
+= b l
+[positions: "p:last-of-type"]
+= j q
+[positions: "p:only-of-type"]
+= 
+[positions: "li:nth-child(1)"]
+= f
+[positions: "li:nth-child(2n)"]
+= g i
+[positions: "li:nth-child(2n+1)"]
+= f h
+[positions: "li:nth-child(odd)"]
+= f h
+[positions: "li:nth-child(EVEN)"]
+= g i
+[positions: "li:nth-child( n )"]
+= f g h i
+[positions: "li:nth-child(-n+2)"]
+= f g
+[positions: "li:nth-child(n+3)"]
+= h i
+[positions: "li:nth-child(+2n - 1)"]
+= f h
+[positions: "li:nth-child(2 n)"]
+= SyntaxError
+[positions: "li:nth-child(2n + -1)"]
+= SyntaxError
+[positions: "li:nth-child(0)"]
+= 
+[positions: "li:nth-child(-1)"]
+= 
+[positions: "li:nth-child()"]
+= SyntaxError
+[positions: "li:nth-child(a)"]
+= SyntaxError
+[positions: "li:nth-child(1.0)"]
+= SyntaxError
+[positions: "li:nth-last-child(1)"]
+= i
+[positions: "li:nth-last-child(2n)"]
+= f h
+[positions: "p:nth-of-type(2)"]
+= c q
+[positions: "p:nth-last-of-type(2)"]
+= c l
+[positions: "li:nth-child(1 of .x)"]
+= g
+[positions: "li:nth-child(2 of .x)"]
+= h
+[positions: "li:nth-child(even of .x, .z)"]
+= h
+[positions: ":nth-child(1 of li.x)"]
+= g
+[positions: "li.x:nth-child(1)"]
+= 
+[positions: "li:nth-last-child(1 of .x)"]
+= h
+[positions: "li:nth-child(1 of)"]
+= SyntaxError
+[positions: "li:nth-child(1of .x)"]
+= SyntaxError
+[positions: "li:nth-child(1 OF .x)"]
+= SyntaxError  (chromium)
+= g  (firefox, webkit)
+[positions: "li:nth-child(1 of .x + .x)"]
+= h
+[positions: "li:nth-child(1 of ::before)"]
+=   (chromium)
+= SyntaxError  (firefox, webkit)
+[positions: "li:nth-child(1 of !)"]
+= SyntaxError
+[positions: "p:nth-of-type(1 of .x)"]
+= SyntaxError
+[positions: "li:nth-child(n of .x)"]
+= g h
+[positions: "li:nth-child(-n + 1 of :not(.x))"]
+= f
+[positions: ":root"]
+= 
+[positions: ":root > body"]
+= 
+[positions: "p:empty"]
+= j q
+[positions: ":empty"]
+= d f g h i j n o q
+[positions: "li:not(:empty)"]
+= 
+[positions: ":root:first-child"]
+= 
+[positions: ":root:nth-child(1)"]
+= 
+[positions: ":root:only-of-type"]
+= 
+[positions: "li:nth-child(calc(1))"]
+= SyntaxError
+[positions: "li:nth-child(1)x"]
+= SyntaxError
+[positions: "li:first-child()"]
+= SyntaxError
+[positions: "li:nth-child"]
+= SyntaxError
+[logic: ":not(p)"]
+= a d e f g h i k m n o
+[logic: "p:not(.x)"]
+= c j l q
+[logic: "p:not(.x, #c)"]
+= j l q
+[logic: "p:not(.x):not(#c)"]
+= j l q
+[logic: ":not()"]
+= SyntaxError
+[logic: ":not(!)"]
+= SyntaxError
+[logic: "p:not(::before)"]
+= SyntaxError
+[logic: "p:not(div p)"]
+= 
+[logic: "p:not(div > .x)"]
+= c j l q
+[logic: ":is(p, b)"]
+= b c d j l q
+[logic: ":is(p, !)"]
+= b c j l q
+[logic: ":is()"]
+= 
+[logic: ":is(!)"]
+= 
+[logic: ":where(p.x, li.x)"]
+= b g h
+[logic: "div :is(p, ul) > *"]
+= d f g h i
+[logic: "p:is(.x, #c)b"]
+= SyntaxError
+[logic: ":is(::before, p)"]
+= b c j l q
+[logic: ":is(div > p)"]
+= b c j l q
+[logic: ":is(p, )"]
+= b c j l q
+[logic: ":is(,p)"]
+= b c j l q
+[logic: ":not(:is())"]
+= a b c d e f g h i j k l m n o q
+[logic: ":not(:not(p))"]
+= b c j l q
+[logic: ":IS(p)"]
+= b c j l q
+[logic: ":is(:not(p), .x):is(li, b)"]
+= d f g h i
+[logic: ":not(:has(b))"]
+= b d e f g h i j k l m n o q
+[logic: ":is(p"]
+= b c j l q
+[logic: ":not(p"]
+= a d e f g h i k m n o
+[logic: ":matches(p)"]
+= SyntaxError  (chromium, firefox)
+= b c j l q  (webkit)
+[logic: ":any(p)"]
+= SyntaxError
+[logic: ":-webkit-any(p)"]
+= b c j l q  (chromium, webkit)
+= SyntaxError  (firefox)
+[logic: ":not(*|*)"]
+= 
+[logic: ":not(ns|p)"]
+= SyntaxError
+[logic: ":is(ns|p, b)"]
+= d
+[logic: ":not(p.x, )"]
+= SyntaxError
+[logic: ":is(&)"]
+= 
+[logic: "&"]
+= 
+[logic: "& p"]
+= b c j l q
+[logic: ":not(&)"]
+= a b c d e f g h i j k l m n o q
+[logic: ":is(&, p)"]
+= b c j l q
+[logic: "&p"]
+= SyntaxError
+[logic: "p&"]
+= 
+[relations: "p:has(b)"]
+= c
+[relations: "div:has(> p)"]
+= a k
+[relations: "div:has(> b)"]
+= 
+[relations: "p:has(+ ul)"]
+= c
+[relations: "p:has(~ p)"]
+= b c l
+[relations: "div:has(p, b)"]
+= a k
+[relations: ":has(#n + #o)"]
+= k m
+[relations: "p:has(+ ul > li.x)"]
+= c
+[relations: "p:has(~ p:empty)"]
+= b c l
+[relations: "div:has(.x.y)"]
+= 
+[relations: "ul:has(.x ~ :last-child)"]
+= e
+[relations: ":has()"]
+= SyntaxError
+[relations: ":has(!)"]
+= SyntaxError
+[relations: ":has(p, !)"]
+= SyntaxError
+[relations: "div:has(:has(b))"]
+= SyntaxError
+[relations: "div:has(:not(:has(b)))"]
+= SyntaxError
+[relations: ":not(:has(*))"]
+= b d f g h i j l n o q
+[relations: "div:has(> p + p)"]
+= a
+[relations: "div:has(> p ~ p:empty)"]
+= a k
+[relations: ":has(> > p)"]
+= SyntaxError
+[relations: "p:has(::before)"]
+= SyntaxError
+[relations: "p:has(> ::before)"]
+= SyntaxError
+[relations: "li:has(+ .x)"]
+= f g
+[relations: "li:has(~ .z):not(.x)"]
+= f
+[relations: "div:has(ul li.x + li.x.z)"]
+= a
+[relations: ":has(:is(b, i))"]
+= a c k m
+[relations: ":has(div b)"]
+= 
+[relations: "p:has(div b)"]
+= 
+[relations: ":has(body b)"]
+= 
+[relations: ":is(:has(b))"]
+= a c
+[relations: ":where(:has(> b))"]
+= c
+[relations: "div:has(+ div)"]
+= a
+[relations: "div:has(+ div p)"]
+= a
+[relations: ":has(:scope)"]
+= 
+[relations: ":has(&)"]
+= 
+[languages: ":lang(fr)"]
+= c d
+[languages: ":lang(FR)"]
+= c d
+[languages: ":lang('fr')"]
+= SyntaxError  (chromium)
+= c d  (firefox, webkit)
+[languages: ":lang(f)"]
+= 
+[languages: ":lang(de, fr)"]
+= SyntaxError  (chromium)
+= c d  (firefox, webkit)
+[languages: ":lang(de,)"]
+= SyntaxError
+[languages: ":lang()"]
+= SyntaxError
+[languages: ":lang('*-fr')"]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[languages: ":lang(\\*)"]
+=   (chromium)
+= c d  (firefox, webkit)
+[languages: ":lang(*)"]
+= SyntaxError
+[languages: ":lang('')"]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[languages: ":lang(fr-FR)"]
+= 
+[languages: ":lang(fr fr)"]
+= SyntaxError
+[languages: "b:lang(fr)"]
+= d
+[languages: ":dir(rtl)"]
+= k l m n o q
+[languages: ":dir(ltr)"]
+= a b c d e f g h i j
+[languages: ":dir(RTL)"]
+= k l m n o q
+[languages: ":dir(x)"]
+= 
+[languages: ":dir()"]
+= SyntaxError
+[languages: ":dir('rtl')"]
+= SyntaxError
+[languages: ":dir(rtl rtl)"]
+= SyntaxError
+[languages: "p:dir( rtl )"]
+= l q
+[scopes: ":scope"]
+= 
+[scopes: ":scope > div"]
+= a k
+[scopes: ":scope p"]
+= b c j l q
+[scopes: ":scope > p"]
+= 
+[scopes: "div:scope"]
+= 
+[scopes: ":scope :scope"]
+= 
+[scopes: "html :scope div"]
+= a k
+[scopes: ":not(:scope)"]
+= a b c d e f g h i j k l m n o q
+[scopes: "body > div"]
+= a k
+[scopes: ":scope + *"]
+= 
+[scopes: ":scope()"]
+= SyntaxError
+[pseudo-elements: "p::before"]
+= 
+[pseudo-elements: "p::first-line"]
+= 
+[pseudo-elements: "p:before"]
+= 
+[pseudo-elements: "p::BEFORE"]
+= 
+[pseudo-elements: "p:first-letter"]
+= 
+[pseudo-elements: "p::foo"]
+= SyntaxError
+[pseudo-elements: "p::-webkit-foo"]
+= 
+[pseudo-elements: "p::-webkit-foo()"]
+= SyntaxError
+[pseudo-elements: "p::-moz-foo"]
+= SyntaxError
+[pseudo-elements: "::before"]
+= 
+[pseudo-elements: "p::before::after"]
+= SyntaxError
+[pseudo-elements: "p::before:hover"]
+= SyntaxError
+[pseudo-elements: "p::before.x"]
+= SyntaxError
+[pseudo-elements: "p::before b"]
+= SyntaxError
+[pseudo-elements: "p::marker"]
+= 
+[pseudo-elements: "p::placeholder"]
+= 
+[pseudo-elements: "p::selection"]
+= 
+[pseudo-elements: "p::part(a)"]
+= 
+[pseudo-elements: "p::part()"]
+= SyntaxError
+[pseudo-elements: "p::slotted(b)"]
+= 
+[pseudo-elements: "p::slotted()"]
+= SyntaxError
+[pseudo-elements: "p::slotted(b i)"]
+= SyntaxError
+[pseudo-elements: "p::highlight(a)"]
+= 
+[pseudo-elements: "p::highlight()"]
+= SyntaxError
+[pseudo-elements: "p::after::marker"]
+=   (chromium, firefox)
+= SyntaxError  (webkit)
+[pseudo-elements: "p::before::before"]
+= SyntaxError
+[pseudo-elements: "p::before:first-child"]
+= SyntaxError
+[pseudo-elements: "p::before:is(:hover)"]
+= 
+[pseudo-elements: "p::before:not(:hover)"]
+= SyntaxError
+[pseudo-elements: "p, p::before"]
+= b c j l q
+[pseudo-elements: "p:::before"]
+= SyntaxError
+[pseudo-elements: "p: :before"]
+= SyntaxError
+[pseudo-elements: "p::backdrop"]
+= 
+[pseudo-elements: "p::file-selector-button"]
+= 
+[pseudo-elements: "p::details-content"]
+= 
+[pseudo-elements: "p::first-letter::prefix"]
+= SyntaxError
+[names that nobody knows: ":foo"]
+= SyntaxError
+[names that nobody knows: ":foo(a)"]
+= SyntaxError
+[names that nobody knows: "p:foo"]
+= SyntaxError
+[names that nobody knows: ":-webkit-foo"]
+= SyntaxError
+[names that nobody knows: ":-moz-foo"]
+= SyntaxError
+[names that nobody knows: ":hover()"]
+= SyntaxError
+[names that nobody knows: ":first"]
+= SyntaxError
+[names that nobody knows: ":left"]
+= SyntaxError
+[names that nobody knows: ":contains(a)"]
+= SyntaxError
+[names that nobody knows: ":nth-column(1)"]
+= SyntaxError
+[names that nobody knows: ":current"]
+=   (chromium)
+= SyntaxError  (firefox, webkit)
+[names that nobody knows: ":past"]
+=   (chromium, webkit)
+= SyntaxError  (firefox)
+[names that nobody knows: ":local-link"]
+= SyntaxError
+[names that nobody knows: ":target-within"]
+= SyntaxError
+[names that nobody knows: ":blank"]
+= SyntaxError
+[names that nobody knows: ":user-error"]
+= SyntaxError
+[names that nobody knows: "p:link(a)"]
+= SyntaxError
+[names that nobody knows: ":state(a)"]
+= 
+[names that nobody knows: ":state()"]
+= SyntaxError
+[names that nobody knows: ":host"]
+= 
+[names that nobody knows: ":host(p)"]
+= 
+[names that nobody knows: ":host p"]
+= 
+[names that nobody knows: ":host-context(p)"]
+=   (chromium)
+= SyntaxError  (firefox, webkit)
+[names that nobody knows: ":defined"]
+= a b c d e f g h i j k l m n o q
+[names that nobody knows: "x-y:defined"]
+= 
+[names that nobody knows: ":heading"]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[names that nobody knows: ":heading(1)"]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[names that nobody knows: ":popover-open"]
+= 
+[names that nobody knows: ":modal"]
+= 
+[names that nobody knows: ":open"]
+= 
+[names that nobody knows: ":fullscreen"]
+= 
+[names that nobody knows: ":picture-in-picture"]
+=   (chromium, firefox)
+= SyntaxError  (webkit)
+[names that nobody knows: ":autofill"]
+= 
+[names that nobody knows: ":-webkit-autofill"]
+= 
+[names that nobody knows: ":-webkit-any-link"]
+=   (chromium, webkit)
+= SyntaxError  (firefox)
+[names that nobody knows: ":-moz-any-link"]
+= SyntaxError
+[names that nobody knows: ":playing"]
+= 
+[names that nobody knows: ":muted"]
+= 
+[names that nobody knows: ":volume-locked"]
+= 
+[names that nobody knows: ":seeking"]
+= 
+[escapes: "#\\000061"]
+= a
+[escapes: "#\\61 "]
+= a
+[escapes: "#\\61\\62"]
+= 
+[escapes: ".\\78"]
+= a b d g h
+[escapes: ".\\78 .y"]
+= a
+[escapes: ".x\\"]
+= 
+[escapes: ".x\\\n"]
+= SyntaxError
+[escapes: "p\\"]
+= 
+[escapes: "#a\\:b"]
+= 
+[escapes: ".x\\.y"]
+= 
+[escapes: "\\*"]
+=   (chromium, firefox)
+= a b c d e f g h i j k l m n o q  (webkit)
+[escapes: "#\\0"]
+= 
+[escapes: "p\u0000"]
+= 
+[escapes: "Pİ"]
+= 
+[escapes: ".İ"]
+= 
+[escapes: "#😀"]
+= 
+[escapes: "p\f.x"]
+= d
+[escapes: "p\r\n.x"]
+= d
+[tags of one language: :lang(cmn)]
+= t0
+[tags of one language: :lang(zh-cmn)]
+= t1
+[tags of one language: :lang(zh)]
+= t1 t2 t10 t13
+[tags of one language: :lang(yue-HK)]
+= t3
+[tags of one language: :lang(iw)]
+= t4
+[tags of one language: :lang(he)]
+= t5
+[tags of one language: :lang(sgn-ase)]
+= 
+[tags of one language: :lang(i-klingon)]
+= t8
+[tags of one language: :lang(de-DD)]
+= t11
+[tags of one language: :lang(de-DE)]
+= t12  (chromium)
+= t12 t14  (firefox, webkit)
+[tags of one language: :lang(de-de-1996)]
+=   (chromium)
+= t14  (firefox, webkit)
+[tags of one language: :lang(de-x-DE)]
+= t15
+[tags of one language: :lang(de-a)]
+= t16
+[tags of one language: :lang(de-De)]
+= t12  (chromium)
+= t12 t14  (firefox, webkit)
+[tags of one language: :lang(de-Latn)]
+= t14
+[tags of one language: :lang(und)]
+= t17
+[tags of one language: :lang(en)]
+= t18
+[tags of one language: :lang(en-US)]
+= t18
+[tags of one language: :lang(english)]
+= t19
+[tags of one language: :lang(x-foo)]
+= 
+[tags of one language: :lang(d)]
+= 
+[tags of one language: :lang('de-DE')]
+= SyntaxError  (chromium)
+= t12 t14  (firefox, webkit)
+[tags of one language: :lang('*-DE')]
+= SyntaxError  (chromium)
+= t12 t14  (firefox, webkit)
+[tags of one language: :lang('de-*-DE')]
+= SyntaxError  (chromium)
+= t12 t14  (firefox)
+= t14 t15 t16  (webkit)
+[tags of one language: :lang('*')]
+= SyntaxError  (chromium)
+= t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 t15 t16 t17 t18 t19  (firefox, webkit)
+[tags of one language: :lang('', en)]
+= SyntaxError  (chromium)
+= t18  (firefox, webkit)
+[tags of one language: :lang('en-')]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[tags of one language: :lang('-en')]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[tags of one language: :lang('*-x')]
+= SyntaxError  (chromium)
+= t15  (firefox, webkit)
+[tags of one language: :lang(' en')]
+= SyntaxError  (chromium)
+=   (firefox, webkit)
+[:open of a details]
+= a
+[details:not(:open) of a details]
+= b
+[the state :any-link]
+= a d
+[the state :link]
+= a d
+[the state :visited]
+= 
+[the state :enabled]
+= f g h i j k l p t v w z E F I J K L M
+[the state :disabled]
+= m n o q r u
+[the state :checked]
+= g j l
+[the state :default]
+= g j l E
+[the state :indeterminate]
+= i x
+[the state :required]
+= z I J
+[the state :optional]
+= f g h i j k p q t u v w E F K L M  (chromium, webkit)
+= f g h i j k t u v w K M  (firefox)
+[the state :read-only]
+= a b c d e g h i j k l m n o p q r s u v x y A D E F I K L M N
+[the state :read-write]
+= f t w z G H J
+[the state :placeholder-shown]
+= w
+[the state :open]
+= N
+[the state :heading]
+= SyntaxError  (chromium)
+= A  (firefox, webkit)
+[the state :target]
+= 
+[the state :defined]
+= a b c d e f g h i j k l m n o p q r s t u v w x y z A D E F G H I J K L M N
+[the state :focus]
+= 
+[the state :focus-within]
+= 
+[the state :hover]
+= 
+[the state :active]
+= 
+[the state :focus-visible]
+= 
+[the state :valid]
+= f g h i j k p r t w D E F
+[the state :invalid]
+= z I J
+[the state :in-range]
+= 
+[the state :out-of-range]
+= 
+[the state :user-valid]
+=   (chromium, webkit)
+= p E F  (firefox)
+[the state :user-invalid]
+= 
+[the state :modal]
+= 
+[the state :popover-open]
+= 
+[the state :unchecked]
+= SyntaxError
+[:checked of a box that is both]
+= c  (chromium)
+= a c  (firefox, webkit)
+[:indeterminate of a box that is both]
+= a b
+[:not(:checked) of a box that is both]
+= a b  (chromium)
+= b  (firefox, webkit)
+[:checked:indeterminate of a box that is both]
+=   (chromium)
+= a  (firefox, webkit)
+[p in XML]
+= c e f
+[P in XML]
+= b
+[lineargradient in XML]
+= 
+[linearGradient in XML]
+= d
+[* in XML]
+= a b c d e f
+[[title] in XML]
+= d
+[[TITLE] in XML]
+= c
+[[title=x] in XML]
+= 
+[[TITLE=X i] in XML]
+= c
+[.k in XML]
+= e f
+[.K in XML]
+= e
+[[lang] in XML]
+= f
+[[*|lang] in XML]
+= d f
+[[|lang] in XML]
+= f
+[:lang(de) in XML]
+= d
+[:lang(fr) in XML]
+= f
+[|p in XML]
+= 
+[*|p in XML]
+= c e f
+[:root in XML]
+= a
+[:root > * in XML]
+= b c d e f
+[#b + * in XML]
+= c
+[[title=X] in XML]
+= d
+[:defined in XML]
+= a b c d e f
+[lineargradient in HTML with SVG]
+= b  (chromium)
+=   (firefox, webkit)
+[linearGradient in HTML with SVG]
+= b
+[LINEARGRADIENT in HTML with SVG]
+= b  (chromium)
+=   (firefox, webkit)
+[[viewbox] in HTML with SVG]
+= a  (chromium)
+=   (firefox, webkit)
+[[viewBox] in HTML with SVG]
+= a
+[foreignobject > P in HTML with SVG]
+= d  (chromium)
+=   (firefox, webkit)
+[foreignObject p in HTML with SVG]
+= d
+[svg * in HTML with SVG]
+= b c d e
+[:link in HTML with SVG]
+= e
+[:any-link in HTML with SVG]
+= e
+[.one without quirks]
+= 
+[.one with quirks]
+= a B
+[.ONE without quirks]
+= B
+[.ONE with quirks]
+= a B
+[#A without quirks]
+= 
+[#A with quirks]
+= a
+[#b without quirks]
+= 
+[#b with quirks]
+= B
+[[class=one] without quirks]
+= 
+[[class=one] with quirks]
+= 
+[[id=b] without quirks]
+= 
+[[id=b] with quirks]
+= 
+[.one:not(.TWO) without quirks]
+= 
+[.one:not(.TWO) with quirks]
+= B
+[matches]
+= false true*3 false true SyntaxError false true false
+[closest]
+= b p div b  p body html div SyntaxError 
+[querySelector]
+= b g  c  
+[below an element only, with what is above]
+= g h / h / 
+[an element without a document]
+= f g h i / g h / false / true / true / true / true / true
+[a fragment]
+= b c /  / c /  / b d / 
+[a shadow tree]
+= s1 s2 / s1 s2 /  /  /  /  /  / s3 / s1 s3 / s1 s2 / s1 s2 /  / s1 s2 / s1 s2 /  / s3 /  /  / s2 /  / s2 /  /  / s3  (chromium)
+= s1 s2 / s1 s2 /  /  /  /  /  / s3 / s1 s3 / s1 s2 / s1 s2 /  / SyntaxError / s1 s2 /  /  /  /  / s2 /  / s2 /  /  / s3  (firefox)
+= s1 s2 / s1 s2 /  /  /  /  /  / s3 / s1 s3 / s1 s2 / s1 s2 /  / SyntaxError / s1 s2 /  / s3 /  /  / s2 /  / s2 /  /  / s3  (webkit)
+[out of a shadow tree]
+=  false true  true
+[text and comments]
+= b d e / a b / b e / b / b
+[i ~ *:not(div:nth-child(odd) ~ li) ~ #k (made by chance)]
+= 
+[li:is(li:nth-last-of-type(2n+1):nth-last-of-type(2n+1)) > div (made by chance)]
+= 
+[[title^=o i] ~ div div (made by chance)]
+= 
+[:nth-last-of-type(1)[class] > *.x (made by chance)]
+= g h
+[*:nth-last-of-type(-n+2) + div > li (made by chance)]
+= 
+[div (made by chance)]
+= a k
+[p:not(:first-child ~ li#k:where(i), li + div:is(p:last-of-type) > *) > p ~ .x (made by chance)]
+= 
+[* *:where(:is(*[title^=o i]:only-child > p > i.z:nth-child(2)) + *:only-child:nth-child(2) ~ p.z:is(.x.X, i:last-child[data-a=A])) (made by chance)]
+= 
+[i:has(~ p):root (made by chance)]
+= 
+[*.y + :nth-child(even of i.z:dir(rtl)) (made by chance)]
+= 
+[li:nth-child(even) ~ li:nth-child(odd):only-child (made by chance)]
+= 
+[li > .y (made by chance)]
+= 
+[li:has(~ :only-child:nth-child(n+2) *) + li:nth-last-of-type(-n+2).z (made by chance)]
+= 
+[li li:nth-child(-n+2 of li:only-child, div ~ div):nth-child(even) (made by chance)]
+= 
+[*:has(~ p:nth-last-of-type(2n+1):nth-last-of-type(1) ~ *#e):not(li:is(:root:last-of-type[class~=x] + :nth-last-of-type(2n+1) i).y > i:nth-last-of-type(2n) ~ i:nth-child(2 of * > div#k).x, :dir(rtl):first-of-type:nth-child(3n+1) ~ .X:nth-last-of-type(-n+2)) ~ div:nth-child(1 of *:nth-child(even), :last-of-type:empty > p):where(p:not(:scope:nth-child(2).z)#e) * (made by chance)]
+= 
+[p (made by chance)]
+= b c j l q
+[i.x:not(:not(div.x:only-child, div:empty):not(i ~ i:first-child):not(.y > li, i + i[class]:nth-child(odd)) [data-a=A]:not(p:nth-last-of-type(1):nth-child(even), *:root.z > *), *:nth-child(odd):not(*#m:nth-last-of-type(-n+2) ~ div:only-child)) (made by chance)]
+= 
+[div li[title^=o i]:not(div:lang(fr) + p > #k) (made by chance)]
+= 
+[*#m ~ i (made by chance)]
+= 
+[:where(:where(div[title]:last-child):last-of-type) li:nth-last-of-type(-n+2):empty > :is(li div):has(+ #e > p[class~=x]) (made by chance)]
+= 
+[li:not(.z:nth-child(even of .X.z:nth-child(n+2) + .x:last-of-type li:last-of-type[id], div:only-child:first-of-type > #a#e#e):not(*:scope:nth-last-of-type(1) + div.z)) (made by chance)]
+= f g h i
+[div ~ *:is(* + :nth-last-of-type(2n+1)[title^=o i], .y:nth-child(even):not(.z:last-child, #m[title^=o i]#m ~ i:only-of-type) + :nth-child(3n+1):nth-child(-n+3):last-of-type p.z) > p:nth-last-of-type(2n) (made by chance)]
+= l
+[li:not(*:not(#k:first-of-type:nth-last-of-type(2n+1) > p:first-child, p.z ~ :only-of-type.x.z)) :not(*.y:not(*.x:nth-last-of-type(1))):last-child (made by chance)]
+= 
+[i > div#e (made by chance)]
+= 
+[* (made by chance)]
+= a b c d e f g h i j k l m n o q
+[i:nth-child(even of *) > :nth-child(1 of * + :last-of-type.z, .z:lang(fr):nth-last-of-type(-n+2)) (made by chance)]
+= 
+[li#e:dir(rtl) (made by chance)]
+= 
+[div:root:has(> i[title]) (made by chance)]
+= 
+[div > li.x > p (made by chance)]
+= 
+[:is([title] ~ div.y#m) ~ div:not(i > :nth-child(2):nth-last-of-type(1):nth-last-of-type(2n+1) + i:not(div > i:only-child)[class]) (made by chance)]
+= 
+[li > li:nth-child(-n+2 of :nth-child(even) *, p:nth-last-of-type(-n+2):first-child) + i:has(~ :nth-last-of-type(2n+1) + #e#k)#k (made by chance)]
+= 
+[:is(li:not(li:last-child:nth-last-of-type(-n+2) + p:nth-child(even)#k).z div > p):has(~ *[class].z div[class~=x]) + :not(p:not(li:lang(fr), li:root ~ *:last-child:nth-last-of-type(2n+1))) p:nth-last-of-type(1):where([title^=o i] ~ p.x) (made by chance)]
+= 
+[#e:nth-child(2 of .x):nth-child(-n+2 of *) ~ li:first-of-type (made by chance)]
+= 
+[*:not(div ~ div#m) :nth-child(3n+1).z (made by chance)]
+= 
+[p > i:nth-child(2 of i) ~ div:has(i.x:only-of-type li):nth-last-of-type(-n+2) (made by chance)]
+= 
+[div:nth-child(-n+3) ~ i:nth-last-of-type(-n+2):last-child :not(div.y .X *:nth-child(n+2):where(div:last-child + li.x)) (made by chance)]
+= 
+[:where(p:nth-child(3n+1):not(li:nth-child(-n+3))) ~ :only-child:not(i.x ~ *#k:nth-child(1 of li.z.x)) (made by chance)]
+= 
+[li:not(i:not(div ~ #m:only-child ~ *.x:nth-child(even))#e + p#e > li):scope > div (made by chance)]
+= 
+[p#m[title^=o i] + li:not(*:is(div:first-child:nth-last-of-type(-n+2) > i) li:only-of-type:where(:root:first-of-type:nth-last-of-type(1) *) > :nth-last-of-type(1)#e:not(li *:nth-child(3n+1)#k ~ .x:nth-child(2):nth-last-of-type(-n+2))) *.y:where(i:empty.y, :nth-child(1 of li:nth-last-of-type(2n+1) :nth-last-of-type(2n):first-child)) (made by chance)]
+= 
+[li:has(> :dir(rtl).X ~ p#m:nth-child(2) ~ p):nth-last-of-type(1) + :not(p + * + *:scope:only-of-type, p > i:nth-child(n+2))[title^=o i]#a > *:is(*#k:not(*:last-of-type, *:lang(fr):last-of-type > *)) (made by chance)]
+= 
+[div:nth-child(n+2) ~ :has(> li:nth-child(n+2) > p):only-child (made by chance)]
+= 
+[*[title] + div:where(i#a > :only-of-type:nth-child(-n+3):first-of-type + [class~=x]#k) (made by chance)]
+= 
+[:where(.y:not(p.z:only-child ~ :first-child.X, p#k), [class~=x].X.y > :root:last-of-type li) > :where(*):where(*.y) (made by chance)]
+= e
+[li.z.z * (made by chance)]
+= 
+[:where(i) (made by chance)]
+= n o
+[div.x:nth-child(n+2) ~ div > i#e:nth-child(2) (made by chance)]
+= 
+[p:has(~ p#e#k):only-child (made by chance)]
+= 
+[*:nth-child(2 of :scope:nth-last-of-type(1):nth-last-of-type(2n+1)):is(i, li:not(div p.x)) + *:not(:nth-child(even of li:first-of-type + div:nth-last-of-type(2n) :nth-last-of-type(2n+1):root, div[id].X ~ *):nth-child(1 of div.x.z li *) :only-child:is(p.X):dir(rtl)):not(i:where([title], li#e:nth-last-of-type(2n+1)).x) ~ :where(p:not(#e:last-of-type ~ #k:first-of-type + p) ~ *:nth-child(even of li.x > :first-child, *:dir(rtl) i.z:only-child ~ *:lang(fr)#a):first-of-type)[class~=x] (made by chance)]
+= 
+[li (made by chance)]
+= f g h i
+[li:nth-child(odd) (made by chance)]
+= f h
+[.X.z:scope + div:nth-last-of-type(-n+2) > :not(div:nth-child(1 of :nth-child(3n+1):only-child, :nth-last-of-type(1):nth-child(-n+3)):last-child ~ *:nth-child(-n+2 of li:first-child)):nth-last-of-type(2n+1)[title^=o i] (made by chance)]
+= 
+[div:is(:where(:nth-child(3n+1):only-child + i#k:lang(fr)):nth-child(-n+2 of p)#e :nth-child(even):nth-child(even of li[class~=x] + *.z:root):not(p > li:only-of-type)):nth-last-of-type(1) *:only-of-type:nth-child(-n+2 of p:nth-last-of-type(2n+1) *[class~=x]:scope) > *:not(:is(*.x[class~=x]) > :root.z:last-child, p.y ~ :not(li:nth-last-of-type(1):last-of-type ~ *):nth-last-of-type(2n+1).x ~ .X:last-of-type):where(i:nth-child(2), i:where(p.y:first-child p.X, div:nth-last-of-type(-n+2):nth-last-of-type(-n+2)) > li) (made by chance)]
+= 
+[p:is(*:where(li:nth-child(2).z, p[title^=o i])):only-child ~ div:nth-child(1 of [class~=x] > .x:dir(rtl):first-child):nth-last-of-type(2n) (made by chance)]
+= 
+[li > :has(+ li:only-child:only-child p):is(.y.y > i:first-child[class~=x]) (made by chance)]
+= 
+[*:not(p.z):not(div) i (made by chance)]
+= n o
+[p[class~=x]:where(:is(li:nth-child(n+2) + *:nth-child(3n+1):nth-last-of-type(1), .y:empty:lang(fr) > div + div:nth-child(odd)):is(li:first-child + div#m.x, .x :nth-last-of-type(2n+1)) div) i:is(*)[id] (made by chance)]
+= 
+[li:nth-child(3n+1):has(~ div.x.z) :dir(rtl).y:only-child (made by chance)]
+= 
+[:not(:not(:nth-child(odd) i.x):last-of-type, :last-child.x:first-child > p.z > :nth-last-of-type(-n+2):is(*.z + i div.z)) ~ i (made by chance)]
+= o
+[p:is(:nth-last-of-type(-n+2) li) (made by chance)]
+= 
+[div#m ~ *.z#k + i (made by chance)]
+= 
+[i:not(li, *):not(.y[class~=x]:root li:is(#m > i.z#m)) .x:where(p.x, p#a li) > div:has(* :nth-last-of-type(2n+1)#a:nth-last-of-type(1)):is(.z:is(i, i + :nth-last-of-type(1):nth-last-of-type(2n))#a ~ i:is(:scope:nth-last-of-type(-n+2), .X:nth-child(even).x + p:only-child).z ~ :where(:nth-child(-n+3) ~ p#m.z, li > i.z:nth-last-of-type(2n)):where(i + :dir(rtl), div + *:nth-child(2)#m):nth-child(-n+2 of li:only-of-type > li)) (made by chance)]
+= 
+[:nth-child(1 of div:nth-last-of-type(1)):where(:nth-child(even of p:nth-child(3n+1) :nth-last-of-type(1):only-of-type *.z, .y:nth-child(-n+3):dir(rtl) + i:nth-child(2).x > p[class]), div ~ li.y):root ~ :is(i:nth-last-of-type(1) > :nth-child(n+2):nth-child(odd) div, li:nth-child(even).x) + i (made by chance)]
+= 
+[i[class~=x] > :dir(rtl):has(~ *) (made by chance)]
+= 
+[:first-of-type:first-child:last-child ~ .x (made by chance)]
+= 
+[p#m ~ div:last-of-type:nth-last-of-type(2n+1) + :not(div, [data-a=A]:is(p, *[title^=o i]) ~ p.y.y):nth-child(n+2):where(li) (made by chance)]
+= 
+[li.X (made by chance)]
+= g h
+[:nth-last-of-type(-n+2):only-of-type.z (made by chance)]
+= e
+[:only-of-type:is(li:nth-child(-n+3):first-of-type p:nth-last-of-type(1)):not(:not(:nth-child(odd) *, #m[class]:nth-last-of-type(2n) + [class~=x]:nth-child(odd):only-of-type):where(*#m.z li)) (made by chance)]
+= 
+[i ~ i:has(> p:scope > div:dir(rtl) + li#m[class]) (made by chance)]
+= 
+[:scope:nth-child(2) + .z:nth-child(1 of li.z:last-child > div#k:first-child li.x) (made by chance)]
+= 
+[li:nth-child(2) > p (made by chance)]
+= 
+[i#m.z + p (made by chance)]
+= 
+[i:has(+ p:first-child#a ~ li):first-of-type > *.z#e (made by chance)]
+= 
+[div ~ li:is([id]:not(p:only-child)):nth-child(2 of i > *) (made by chance)]
+= 
+[:nth-last-of-type(2n+1) div:only-child (made by chance)]
+= 
+[*#e#m + li (made by chance)]
+= 
+[.z (made by chance)]
+= e h
+[*[class~=x] ~ :not(.y) div.z:has(> i:last-of-type i) (made by chance)]
+= 
+[p > *:not(:dir(rtl):only-child) (made by chance)]
+= d
+[:is(:nth-child(even):only-of-type, p:nth-child(1 of i.z[data-a=A], i p + div:empty):only-of-type > div:dir(rtl) > li:nth-child(n+2)) (made by chance)]
+= m
+[li:lang(fr) ~ p:only-of-type :is(div):nth-child(2 of :empty):nth-child(2 of div, *:first-child[title] + *) (made by chance)]
+= 
+[i:where(p) (made by chance)]
+= 
+[li ~ * + :has(*)[class~=x]:is(*:dir(rtl).y) (made by chance)]
+= 
+[*:has(+ li.z + li#k.z) (made by chance)]
+= 
+[div ~ :nth-child(even of i, *:root > *.x:nth-child(2)):first-child:not(i:not(div ~ *#k#k) ~ [title^=o i].X + *:not([id]:nth-child(-n+3):nth-last-of-type(1), :only-child), p) (made by chance)]
+= 
+[li:is(div, *) (made by chance)]
+= f g h i
+[:only-of-type#a.X > :not(div#e#e) (made by chance)]
+= 
+[i:has(~ .z:nth-child(2):last-child * + li):not(i div.x.X) ~ i:not(p) (made by chance)]
+= 
+[:where(li:nth-last-of-type(2n):nth-last-of-type(2n+1) i, *:only-child):has(+ p).x ~ i (made by chance)]
+= 
+[*:lang(fr)[class] > .z:nth-last-of-type(-n+2):nth-last-of-type(-n+2) (made by chance)]
+= 
+[:nth-child(-n+2 of p:empty, i:last-of-type:last-of-type):not([id]:nth-last-of-type(1).y):has(> div[title]) (made by chance)]
+= 
+[p:nth-child(1 of li#a):dir(rtl) (made by chance)]
+= 
+[li ~ :only-child:not(*#k:nth-child(1 of :lang(fr):nth-child(-n+3)#k > p) i#k, li > i :not(i:nth-child(odd):last-child ~ li:nth-child(-n+3).x > i:nth-child(odd):first-of-type)) (made by chance)]
+= 
+[i:is(i:where(li:only-child i#m:nth-child(2) i:last-of-type[title], :last-child:root):nth-child(2 of p:nth-last-of-type(-n+2) > *:only-child:nth-last-of-type(2n) *[id].z), *:where(*.x#m + :last-of-type:nth-child(even):nth-last-of-type(2n+1)))#a + :is(div) > *.X (made by chance)]
+= 
+[div > li:where(:where(:lang(fr).z) div#m ~ :nth-last-of-type(1)) (made by chance)]
+= 
+[*:dir(rtl) + div:not(li.x :not(p.X:lang(fr) > *[data-a=A] #e):not(.x) i.y[title^=o i], div:where(*.x div ~ p:last-child)[class] + [id]:first-of-type):nth-last-of-type(2n+1) (made by chance)]
+= 
+[div > p:has(> *:only-child:root p:first-child ~ .z) li:is(:empty:not(p:lang(fr) > li)#k) (made by chance)]
+= 
+[p:has(~ :nth-child(odd):nth-last-of-type(-n+2).y + i.X).X + i:is(:not(:nth-child(even)):is(:root.x div + div.x.x, li:nth-last-of-type(-n+2)):not(li[data-a=A] + p:first-of-type, li)) li:is(:dir(rtl)):first-child (made by chance)]
+= 
+[* > * (made by chance)]
+= a b c d e f g h i j k l m n o q
+[div:nth-child(-n+2 of [data-a=A].X i, *:nth-child(even) p) > :empty (made by chance)]
+= 
+[:not(:nth-child(1 of .y[class] + i) + *:first-of-type:nth-last-of-type(1))#e[id] + :not(:first-of-type:where(div, i:empty ~ li:empty):not(li)) div.x (made by chance)]
+= 
+[:last-child (made by chance)]
+= d i j k o q
+[i:nth-child(1 of *:nth-last-of-type(2n+1) + i:only-child:nth-last-of-type(2n+1)):nth-last-of-type(1) + i:only-of-type p:is(*) (made by chance)]
+= 
+[p:nth-child(even of .z) (made by chance)]
+= 
+[p:is(* > :where(div):last-of-type ~ #e:where(i:first-child)):is(p#e) (made by chance)]
+= 
+[:last-child:is(div.X + div) (made by chance)]
+= k
+[i ~ :last-of-type:not(.x)#k (made by chance)]
+= 
+[:where(:nth-child(odd):first-of-type > #e[class~=x]:only-of-type > li:only-of-type)#m:nth-last-of-type(2n+1) (made by chance)]
+= 
+[p:only-of-type + li > li:where(i.x > *:not(:nth-child(3n+1).X[title], p.x:lang(fr)), :is(li:nth-last-of-type(-n+2) .z[title^=o i]):not(div:nth-child(even).y, * > li:nth-child(even):last-of-type + *[title]).y + li:first-of-type > div:last-child):not(li[title].y ~ div:nth-child(1 of *.x ~ i, .z ~ *:nth-last-of-type(2n)#m + li.x):nth-child(2 of :last-of-type ~ i:only-child, i + li:first-child + i:empty:lang(fr))) (made by chance)]
+= 
+[p:is(*:is(li:nth-last-of-type(2n+1):first-of-type .z ~ #a), i:not(:scope:first-of-type + i:last-of-type.z) div.y.y div:only-of-type) (made by chance)]
+= 
+[* p#k (made by chance)]
+= 
+[.y:where(*) + li:first-child.z ~ p (made by chance)]
+= 
+[:has(~ *#e:nth-last-of-type(-n+2) ~ :nth-child(2).X.x) > .x[title] (made by chance)]
+= 
+[:dir(rtl):last-of-type:where(div:nth-child(-n+2 of *:nth-last-of-type(2n+1):nth-last-of-type(2n+1), .x) ~ :only-child [title^=o i]) + p (made by chance)]
+= 
+[p:is(.x[id].y > i:nth-child(-n+3)#e):first-of-type + div:nth-child(2 of i:nth-last-of-type(-n+2)[class] li:empty:first-child):not(*) (made by chance)]
+= 
+[div#a (made by chance)]
+= a
+[p:has(> :nth-child(even):dir(rtl).y) ~ *[id]:not(div:dir(rtl)) > * (made by chance)]
+= 
+[i (made by chance)]
+= n o
+[div:first-of-type:nth-last-of-type(-n+2) + i:first-child (made by chance)]
+= 
+[div:last-of-type > li (made by chance)]
+= 
+[p:not(div) (made by chance)]
+= b c j l q
+[li.x ~ :not(p:not(li:only-of-type).z ~ div:not(i .z, i#a:nth-last-of-type(-n+2)):only-child ~ div:not(p:nth-child(3n+1), :scope[id]:only-of-type i):first-child, div:where(.y:nth-child(-n+3), div.x > :only-child.x[id])#m div:root:is(:nth-child(n+2):nth-last-of-type(2n) > *:only-of-type)).x + li[class~=x] (made by chance)]
+= 
+[* ~ li.z:only-child > li (made by chance)]
+= 
+[div:scope (made by chance)]
+= 
+[i:has(~ p:dir(rtl) :last-child):has(*:only-of-type ~ div) li.x (made by chance)]
+= 
+[li.x (made by chance)]
+= g h
+[i:root ~ div:root (made by chance)]
+= 
+[:where(:last-child) > li (made by chance)]
+= 
+[[data-a=A]:last-child ~ li:where(div:where(div#e + li.x, p:last-of-type):not(p:scope + div, p div:scope) > p > p[class~=x]):not(.y) (made by chance)]
+= 
+[p.z:not(div:is(:only-of-type:nth-last-of-type(-n+2)):scope + :lang(fr)) + i:where(li.y + p).x div:nth-child(even of li + li:lang(fr) + p):first-child (made by chance)]
+= 
+[li:nth-last-of-type(-n+2) ~ .x #e:not(li:nth-child(2 of div:nth-last-of-type(2n+1).x, i#m:only-child > .z:nth-last-of-type(2n+1)).x + p:nth-last-of-type(2n+1):is(* :first-of-type:last-of-type, li:scope p:nth-child(3n+1)) + :only-child)#m (made by chance)]
+= 
+[i:nth-child(3n+1) *:nth-last-of-type(1):is(.y:is(li:last-child#e) + *:is(li):not(li + *)) (made by chance)]
+= 
+[*:root (made by chance)]
+= 
+[:lang(fr) (made by chance)]
+= c d
+[li ~ div:only-of-type:nth-last-of-type(2n) > div:has(p.z) (made by chance)]
+= 
+[.x > div:last-of-type:has(~ li#m :scope#k) (made by chance)]
+= 
+[i:scope (made by chance)]
+= 
+[li i:nth-child(even of .x:nth-child(-n+3)) (made by chance)]
+= 
+[i:is(*:not(div:last-of-type + *.z:last-of-type > [title^=o i]:nth-last-of-type(2n+1):root, * + div:nth-last-of-type(2n+1)[title^=o i]) ~ *, #m.X[title^=o i] ~ i:where(*[id].z ~ li > :last-of-type:nth-child(-n+3)):last-of-type) ~ :lang(fr) (made by chance)]
+= 
+[div + li (made by chance)]
+= 
+[* ~ li:nth-child(2 of :lang(fr) + :lang(fr):nth-last-of-type(2n+1)#a) (made by chance)]
+= 
+[[id]:root (made by chance)]
+= 
+[p :where(p.y > .y:not(li:only-of-type > p:nth-last-of-type(1):nth-last-of-type(1), :only-child:last-of-type:lang(fr) ~ :only-child[class]):is(p.x:nth-child(3n+1) ~ li#m) ~ div:nth-child(odd).y)#a:nth-last-of-type(2n) + * (made by chance)]
+= 
+[*:nth-child(-n+2 of *, p > *) (made by chance)]
+= a b c d f g k l m n o
+[p[class]:first-of-type (made by chance)]
+= b l
+[*:dir(rtl) (made by chance)]
+= k l m n o q
+[:nth-child(-n+3):only-of-type ~ div:last-of-type:not([class~=x], i#k) (made by chance)]
+= 
+[i:nth-child(3n+1):nth-child(1 of * :nth-last-of-type(2n+1):empty:nth-last-of-type(1)) > div:nth-child(2):where(li) (made by chance)]
+= 
+[*:nth-last-of-type(1) > :not(:dir(rtl)):has(div + li:nth-last-of-type(1)#k *):not(li:root:last-child > :only-child:where(:nth-last-of-type(1) + :nth-last-of-type(2n+1):nth-last-of-type(2n)[data-a=A])) (made by chance)]
+= 
+[i:last-child:nth-child(-n+2 of i:last-child > :last-child:nth-last-of-type(1), li#k[class]) (made by chance)]
+= 
+[div#k:scope + p:nth-child(n+2):not(:nth-last-of-type(1) *:not(div:dir(rtl).x p#a > li)) + .x (made by chance)]
+= 
+[:is(p.y:first-of-type).X (made by chance)]
+= 
+[div:not(li:nth-child(odd):first-of-type) ~ i.z (made by chance)]
+= 
+[i:only-child:first-child ~ :nth-last-of-type(-n+2).z :nth-last-of-type(2n):nth-child(-n+2 of i:nth-child(2), * > i:nth-child(-n+3)#m):nth-last-of-type(1) (made by chance)]
+= 
+[:not(*:nth-child(1 of *, *#a:only-child).z) (made by chance)]
+= a b c d e f g h i j k l m n o q
+[i#e ~ i:not(:where(:lang(fr)#e li:last-child + p.X, :only-of-type:nth-last-of-type(2n+1):first-of-type):is(i:lang(fr).x, li):last-child, *) (made by chance)]
+= 
+[:nth-child(1 of i#k > [id].z, p:nth-last-of-type(2n) > *[id].x) div:not(*):nth-child(even of :last-child > li:only-child:root) (made by chance)]
+= 
+[i > :where(*:nth-child(1 of :first-of-type:nth-last-of-type(2n+1) i:empty:first-child, :nth-last-of-type(1))[class] i:scope:last-of-type > *.x[id]) + [class~=x]:nth-child(2) (made by chance)]
+= 
+[div:nth-child(n+2):nth-child(odd) (made by chance)]
+= 
+[:not(*:not(div)[title^=o i] + :where(div:lang(fr):nth-last-of-type(2n+1) ~ *:nth-last-of-type(-n+2), *:nth-child(even)) ~ :not(*:nth-child(n+2) + i:last-of-type, :first-child:only-child:nth-last-of-type(-n+2)):scope#m):nth-child(3n+1):is(p:only-of-type) ~ div:not(p.z :only-child:root):not(p > *:is(i.X#e ~ i, [id]:scope ~ div:last-of-type) ~ i:only-of-type, i) (made by chance)]
+= 
+[*.x:where(.X:last-child:only-of-type > *:not(:nth-child(even)#m[data-a=A] > :nth-last-of-type(1))) + div:nth-last-of-type(2n+1) (made by chance)]
+= 
+[div:nth-last-of-type(-n+2) > :first-of-type (made by chance)]
+= b e l m
+[:not(.x:nth-child(2 of p) div ~ #k.y:nth-child(-n+3)) > *:where(:not(p:nth-last-of-type(2n)) > i) (made by chance)]
+= n o
+[:has(~ i ~ p#m) > div.X (made by chance)]
+= 
+[i:last-child + :nth-last-of-type(1) (made by chance)]
+= 
+[.z + i (made by chance)]
+= 
+[*#a:not(p:nth-last-of-type(1) i:only-child:is([title^=o i]:nth-last-of-type(-n+2):first-of-type > *:dir(rtl)) + .y:nth-child(n+2)) + li:dir(rtl):first-of-type li (made by chance)]
+= 
+[i:not(p:nth-child(-n+2 of div :last-of-type.y) ~ :nth-last-of-type(2n+1):where(:first-child:nth-last-of-type(1):only-child > *, .y + li + li.x:first-child):where(li > .z:first-child)):not(i, i) (made by chance)]
+= 
+[:scope#m:nth-last-of-type(1) (made by chance)]
+= 
+[div:last-of-type:scope ~ p:first-child:has(+ [class]) (made by chance)]
+= 
+[:not(div:nth-child(3n+1)):nth-child(3n+1):nth-child(3n+1) > p:where(li.X:is(.y, *:nth-last-of-type(1)) > p:not(.z:dir(rtl)):first-child) ~ li#a:lang(fr) (made by chance)]
+= 
+[i[title^=o i]:not(p:nth-child(even of :lang(fr) ~ i, div#k:nth-last-of-type(2n) > p:only-child:nth-last-of-type(2n)):not(p:first-of-type > li:last-of-type:only-child #k.x)) li (made by chance)]
+= 
+[div:dir(rtl) * (made by chance)]
+= l m n o q
+[i:lang(fr)[title] + p:has(+ [title]:only-child) (made by chance)]
+= 
+[[data-a=A] (made by chance)]
+= n
+[p.z (made by chance)]
+= 
+[:nth-child(-n+3) p li[title^=o i]:has(> p[title] > *:first-child:last-of-type) (made by chance)]
+= 
+[:nth-child(1 of i + i:nth-last-of-type(1):nth-child(odd) + p):not(i:first-child > p:not(:empty):last-of-type):only-of-type > div.x:only-of-type ~ *:nth-child(2 of p:nth-child(2)) (made by chance)]
+= 
+[i > p:not(li[data-a=A] > i:is(p.y i:last-of-type.z)) (made by chance)]
+= 
+[div i + div.x:nth-child(even) (made by chance)]
+= 
+[[class] (made by chance)]
+= a b d e g h l
+[*:has(> :nth-last-of-type(1) > :lang(fr):nth-child(n+2).x):where(p:nth-child(even) > div:where(p :nth-child(n+2), :nth-last-of-type(2n+1):last-of-type > p)) > div:is(:first-child:last-of-type ~ div:is(.X:root:last-child > li:first-child) ~ #a:where(* + p:lang(fr):nth-last-of-type(2n) ~ li)).x (made by chance)]
+= 
+[li:has(> p)#a (made by chance)]
+= 
+[li > :nth-last-of-type(2n+1):first-of-type[class~=x] (made by chance)]
+= 
+[li:only-of-type:not(*:is(p[data-a=A] > :only-child:last-child:root):nth-last-of-type(2n) > i, i:not(li:nth-last-of-type(2n+1)) ~ li:where(i :first-child):scope i) (made by chance)]
+= 
+[div:dir(rtl) > div[class~=x] (made by chance)]
+= 
+[:first-of-type#m (made by chance)]
+= m
+[li ~ i (made by chance)]
+= 
+[li:not(div):not(.z[class]#m > div:not(div ~ li.x:last-child, * > *.X)[data-a=A]) > li:not(div:nth-child(-n+2 of p, p > :last-of-type:scope div) li:nth-child(2 of [class~=x][title] li ~ p):nth-child(-n+2 of i:first-child:nth-child(3n+1))) (made by chance)]
+= 
+[div.x:scope (made by chance)]
+= 
+[:has(+ :nth-child(-n+3)#a.z + [data-a=A]:last-child) (made by chance)]
+= 
+[li:last-child:nth-last-of-type(-n+2) (made by chance)]
+= i
+[:not(*:not(p:nth-last-of-type(1) ~ p:last-child:nth-child(n+2), li:nth-child(n+2):lang(fr) + div.z):is(div[id]:last-child li:nth-child(odd).z ~ :nth-child(-n+3):only-child, *.x:nth-last-of-type(2n+1) ~ div)):only-child:first-of-type > li div.x (made by chance)]
+= 
+[p.y (made by chance)]
+= 
+[:has(li:nth-last-of-type(2n+1):lang(fr) + #e)#e:scope + li (made by chance)]
+= 
+[.x:last-child + div:has(+ p).z ~ li (made by chance)]
+= 
+[i > i (made by chance)]
+= 
+[:nth-child(even) + div > li (made by chance)]
+= 
+[:is(div:is(li:nth-last-of-type(1):only-of-type) > [title]:last-of-type :last-of-type:only-of-type:last-child) div:empty[id] > p:not(:nth-child(n+2).z):root (made by chance)]
+= 
+[p:first-child:nth-last-of-type(1) i:not(i:nth-child(1 of *[class~=x][title^=o i]) .x) (made by chance)]
+= 
+[:not(div:not(div):nth-child(2 of :only-of-type ~ :only-child:root + div:only-child) > p):not(*:is(:first-child ~ p:dir(rtl):only-child, div.z .x)[class], :first-of-type + i:dir(rtl):last-child) > p:where(p.z :nth-last-of-type(-n+2).y:not(:first-of-type)) (made by chance)]
+= 
+[:first-of-type:not(li:nth-last-of-type(2n)) li.y div (made by chance)]
+= 
+[p:first-of-type:where(* + li.x:nth-last-of-type(1), p ~ :last-of-type) div (made by chance)]
+= 
+[div + p.X:not(i[title^=o i]) :is(:not(#k#k:nth-child(2) ~ i) > div ~ :last-of-type.y[class])[title]:not(li:first-of-type:nth-last-of-type(1)) (made by chance)]
+= 
+[i:last-of-type ~ p:last-child.x (made by chance)]
+= 
+[:not(i:is(p:empty > *.X.x, :only-child + i[title^=o i] ~ .x.X):not(*, i:root + :only-of-type :last-child:first-of-type) + p + div):only-of-type (made by chance)]
+= d e m
+[*[class~=x]:nth-last-of-type(2n) li (made by chance)]
+= f g h i
+[p:nth-child(n+2).z ~ .x:nth-child(-n+2 of li:last-child:first-of-type) (made by chance)]
+= 
+[i:not(p:where(div:dir(rtl) *:only-child#e) ~ li.y ~ *, :nth-child(2 of li > :nth-last-of-type(1).x:only-child, .z:nth-last-of-type(1)):lang(fr)) ~ [title]:nth-last-of-type(-n+2) (made by chance)]
+= 
+[li + :where(li[data-a=A] > :last-child:not(* + div:root):is(p#a.z) ~ i.x).x:lang(fr) (made by chance)]
+= 
+[p:scope.z (made by chance)]
+= 
+[div:nth-child(1 of li p:empty) (made by chance)]
+= 
+[.X (made by chance)]
+= a b d g h
+[li:not(*):not(:nth-child(even):scope, *.x.X div:nth-last-of-type(2n+1):is(div ~ li.X, i.z#m ~ i)) > li:first-child (made by chance)]
+= 
+[:scope p + li (made by chance)]
+= 
+[p:is(i:nth-child(odd) div) p:not(:not(li, div.y[class~=x] + div:last-child:last-child ~ :nth-last-of-type(1):scope:nth-last-of-type(1)):nth-child(-n+3):last-of-type).X (made by chance)]
+= 
+[p:is(p > i.y.y) (made by chance)]
+= 
+[i:is(:nth-last-of-type(2n+1)[class~=x] + p:not(div:last-of-type)):not(div ~ i) (made by chance)]
+= 
+[.x:nth-last-of-type(-n+2).x ~ p:not(p:is(div:root.z).x) (made by chance)]
+= 
+[*:scope (made by chance)]
+= 
+[p ~ li:root (made by chance)]
+= 
+[:is(li:is(div:last-child.z > p.x div:nth-child(odd)) *.z + div):nth-last-of-type(1) div#a (made by chance)]
+= 
+[[class~=x]:nth-child(even of li > li:first-of-type):dir(rtl) (made by chance)]
+= 
+[[title^=o i]:not(:last-child:is(:scope[class~=x] + i > li)) (made by chance)]
+= b k
+[div:dir(rtl):only-child (made by chance)]
+= 
+[li:nth-child(2 of p:first-child ~ *.y) > p (made by chance)]
+= 
+[*:is(div ~ [class].x, p[id]:nth-child(odd)):nth-last-of-type(2n+1) *:is(:nth-child(-n+3)):first-child (made by chance)]
+= 
+[i:nth-last-of-type(2n+1):nth-child(1 of i#e#a) * (made by chance)]
+= 
+[.X:is(div:is(p ~ #a:dir(rtl):empty + div.x, * *:only-child p):is(li.x.x + li:first-child:last-of-type))#k (made by chance)]
+= 
+[*:is([title^=o i]:empty.x ~ li):nth-child(2 of li, [id]:scope > div) :is(li:first-of-type:first-child + :nth-child(3n+1), .x#k) (made by chance)]
+= 
+[p:nth-child(odd):last-of-type > *:not(*:not(div:last-of-type):not(li.x + div:root) :where(.x.x, p).y:scope ~ *:nth-last-of-type(1), li:not(div#e):not(:nth-last-of-type(2n+1):nth-last-of-type(1):nth-child(3n+1))) ~ [class] (made by chance)]
+= 
+[*#e li (made by chance)]
+= f g h i
+[li:is(li:nth-child(3n+1) > :nth-child(3n+1)[data-a=A]:scope):is(li ~ :is(li.x:first-of-type + i:nth-last-of-type(2n+1) + *, .x:nth-last-of-type(2n)), p:last-of-type) > div.y.z (made by chance)]
+= 
+[div:where(p:not(p:dir(rtl) + :nth-child(-n+3):only-of-type:nth-last-of-type(-n+2)), li#a):not(:nth-child(odd).y[id] > *:not(:scope:nth-child(n+2).y :only-child, * ~ p:last-child + p):nth-last-of-type(2n+1)) ~ *:has(> p .x:scope.y) (made by chance)]
+= 
+[:nth-last-of-type(2n+1) + *:nth-child(n+2):has(+ p) (made by chance)]
+= 
+[i.z[class] .z.z.y (made by chance)]
+= 
+[*.z:last-child (made by chance)]
+= 
+[:is(:only-of-type.y) > div[title^=o i] + i:has(~ div#k).y (made by chance)]
+= 
+[i > div (made by chance)]
+= 
+[li:has(+ .X.z > :nth-last-of-type(1).y:first-child) (made by chance)]
+= 
+[i.X[class~=x] (made by chance)]
+= 
+[p:nth-last-of-type(2n) + li:empty:has(> p#k:last-child + div:nth-last-of-type(-n+2).x) + :not(:empty + i:where(p[title] #a:last-child)#k li.z:not(li.z:dir(rtl), * + p#a)) (made by chance)]
+= 
+[#m#k (made by chance)]
+= 
+[li.z (made by chance)]
+= h
+[:only-of-type p:nth-child(2 of li ~ p + *) > li:not(.x[title] > :nth-last-of-type(1)) (made by chance)]
+= 
+[li:nth-last-of-type(2n):not(.z + .z:nth-child(n+2):not(i:only-of-type > li#e ~ p:nth-last-of-type(-n+2))) (made by chance)]
+= f h
+[:only-child:dir(rtl):nth-child(-n+2 of [data-a=A]:scope.z, :empty:nth-last-of-type(2n+1)[class] ~ *) i:nth-child(2 of div:last-child:nth-last-of-type(1) + p.y.x) (made by chance)]
+= 
+[div:not(p.x.X i.z:where(i:last-of-type ~ :empty#k)) > :last-of-type:is(p:not(p, i:nth-child(3n+1))#m > div:nth-child(1 of *.x > *#m.y):is(p#k)):last-child (made by chance)]
+= 
+[:lang(fr):last-of-type:not(p:where(p:nth-last-of-type(1)):where(*)) (made by chance)]
+= d
+[p:nth-child(-n+2 of *.z, li:nth-last-of-type(2n):root)[title] ~ p#a > p.x[class~=x] (made by chance)]
+= 
+[:where(div ~ i:not(li[data-a=A], p).z div:where(div:nth-child(3n+1):dir(rtl) > div, p)) + p (made by chance)]
+= 
+[li > div:last-of-type.X :not(p *[title^=o i].x):only-of-type (made by chance)]
+= 
+[*.x:not(li#m:not(i:nth-child(2):only-of-type li.X:nth-last-of-type(1))) ~ *:not(*.x i.y:only-child, *:nth-last-of-type(2n).y) (made by chance)]
+= c e h i j k
+[div ~ [class]:not(p:is(div * + p) + [id] p) :nth-child(even):nth-child(2):is(p:nth-child(1 of * #k.x, li:only-of-type):empty) (made by chance)]
+= 
+[:not(:last-of-type:where(p:nth-last-of-type(-n+2):nth-child(-n+3)) > div[title] :nth-child(n+2)):first-of-type > div:nth-child(2) ~ div (made by chance)]
+= 
+[i:has(+ i.x:nth-child(even) + li ~ p[id][id]) + :only-of-type:not(* > .y) ~ :nth-child(n+2)[title]:has(i.X:only-of-type) (made by chance)]
+= 
+[i:nth-child(even) + :nth-last-of-type(1):last-of-type > :first-of-type (made by chance)]
+= 
+[*:only-of-type:not(.z) ~ li.x:has(+ *:last-child) ~ li:nth-child(n+2) (made by chance)]
+= 
+[p#m ~ li (made by chance)]
+= 
+[:nth-last-of-type(2n+1):not(*.X):has(~ *:nth-child(odd):nth-last-of-type(2n+1) + i#k:nth-last-of-type(2n+1)) (made by chance)]
+= 
+[*:only-child:not(div.x:not(li:lang(fr):nth-child(odd) ~ i#e:nth-child(even), div:last-child)) (made by chance)]
+= d
+[:first-of-type ~ li:nth-child(-n+3) (made by chance)]
+= g h
+[:not(.X *:nth-child(2 of div):nth-last-of-type(2n+1), #m.x:nth-last-of-type(1) + li:nth-last-of-type(2n+1):first-child):nth-last-of-type(2n) :first-child (made by chance)]
+= b d f
+[div#k (made by chance)]
+= k
+[div:not(:nth-child(even of .x:nth-last-of-type(1)#a):nth-child(1 of i + :only-child:first-child:root, #e:only-of-type.X ~ li#m ~ div#e), :where(:nth-child(2):nth-child(2) p + li.x):nth-child(even of :nth-last-of-type(1), li:lang(fr):root + li[data-a=A] + p) > :nth-child(-n+3).y:last-of-type i[id]):not(.y:is(i + li#e + p) + .y.z, p:only-child.y) (made by chance)]
+= a k
+[li.x#e + div (made by chance)]
+= 
+[:not(:where(*.x.z > :first-child)#a i:nth-child(-n+2 of div.X.x), p.y + i) (made by chance)]
+= a b c d e f g h i j k l m n o q
+[:is(*):last-of-type.z (made by chance)]
+= e
+[li.z:is(p > .X) (made by chance)]
+= 
+[i:is(*, li.y:nth-last-of-type(1) ~ [id].y).x (made by chance)]
+= 
+[:only-of-type:nth-last-of-type(-n+2):only-of-type + p (made by chance)]
+= j q
+[:first-child (made by chance)]
+= a b d f l n
+[div[title^=o i]:where(.z > p:first-child li#k:where(p.x)) p[data-a=A] (made by chance)]
+= 
+[i:scope ~ p:not(li + i:nth-child(2 of p.x.x)) (made by chance)]
+= 
+[li:last-of-type:is(.z ~ div:is(div):nth-child(odd)) > p:nth-child(2 of i li:nth-child(n+2):first-of-type):where(#k ~ .y:first-of-type:nth-last-of-type(2n)) + i (made by chance)]
+= 
+[i#m:root > *:not(.y:first-of-type, div) (made by chance)]
+= 
+[i:nth-last-of-type(2n+1):only-of-type ~ :nth-last-of-type(2n):is(:nth-child(2 of *:last-child > p:nth-child(3n+1):nth-last-of-type(2n+1), div:nth-child(odd).z > i#m.x)) (made by chance)]
+= 
+[p:nth-last-of-type(2n+1) (made by chance)]
+= b j q
+[:is(i:only-child[class~=x] > :last-of-type:not(div).X):not(li#m ~ li i):nth-child(1 of li.x:lang(fr) + li:nth-last-of-type(1), div:nth-last-of-type(2n+1):root) > div#a (made by chance)]
+= 
+[i:nth-last-of-type(1)[class] + li:not(:is(:dir(rtl)[title] ~ :first-child):nth-last-of-type(-n+2):only-child, *:nth-child(odd)):is(:is(div.z:only-of-type ~ div:nth-last-of-type(1).y)[data-a=A]) (made by chance)]
+= 
+[*:has(+ *:nth-last-of-type(2n+1) + i:nth-child(even))#a + *:where(:last-of-type:nth-child(-n+3).z > li > i:not(div.z:nth-child(3n+1))):has(~ li ~ :empty:last-of-type ~ *[title^=o i]) (made by chance)]
+= 
+[:not(:nth-last-of-type(2n):nth-last-of-type(1):is(*#m:first-of-type ~ div:nth-last-of-type(-n+2)) + div > *:last-child, li:not(* + p:last-of-type, i[title^=o i]:root + div:last-of-type.x) ~ div) > div (made by chance)]
+= a k
+[*:has(> *:nth-child(3n+1):nth-last-of-type(2n+1) ~ p[title]#m).x (made by chance)]
+= 
+[*:not(p:nth-child(-n+3) i:not(:nth-child(even):first-child#m, i:empty:last-of-type) + [data-a=A]:where(p > div ~ [data-a=A]:last-of-type:only-of-type, .x:last-of-type.z > i:only-of-type), :nth-child(2)):where(p:not(*.x + *)) p > i:has(+ [class]):last-of-type (made by chance)]
+= 
+[i:nth-child(-n+2 of *:scope.z :scope):has(> :nth-child(odd)) > p:nth-child(odd):first-of-type (made by chance)]
+= 
+[#e:scope[id] (made by chance)]
+= 
+[:where(i, [title^=o i]:nth-child(odd):is(p[id] > p > :nth-last-of-type(-n+2)) + :last-child:nth-child(even of i#k#k) + .y).x (made by chance)]
+= 
+[i:not(:is(i:first-child):nth-child(even of div:nth-child(even):first-of-type, [id]:nth-child(even) *):only-child ~ *, * i:not(div):last-child).x + :nth-child(1 of p:lang(fr):nth-last-of-type(2n+1) + div:only-of-type) ~ li.x (made by chance)]
+= 
+[[class]:lang(fr) li (made by chance)]
+= 
+[p:dir(rtl):nth-child(2) (made by chance)]
+= 
+[li:has(~ :last-child ~ :nth-child(odd)) > div:where(div) > i (made by chance)]
+= 
+[:nth-last-of-type(1):dir(rtl) ~ :nth-child(3n+1):only-of-type:has(> i:last-of-type ~ li.z) (made by chance)]
+= 
+[li.X > :nth-last-of-type(1):is(:first-child > [title] + .z:last-child):nth-last-of-type(-n+2) (made by chance)]
+= 
+[div.x:not(:first-child:is(*:last-child:nth-child(n+2), div.x:scope ~ .X:only-child[title^=o i]).x) > :nth-child(2 of :nth-last-of-type(2n))[id] (made by chance)]
+= 
+[i.x:nth-last-of-type(-n+2) (made by chance)]
+= 
+[li + :first-child:only-of-type:has(p:lang(fr)) (made by chance)]
+= 
+[li:not(:nth-last-of-type(2n):nth-child(3n+1) ~ div:nth-last-of-type(2n)) + p.x (made by chance)]
+= 
+[i:nth-child(2) (made by chance)]
+= o
+[li.z + *:root:not(:nth-child(3n+1):not(i:dir(rtl))[title] i, p.x) (made by chance)]
+= 
+[i:where(:where(* > li ~ li, .x[title^=o i]).y > i :nth-child(2)#e:not(:first-child + i.x#e p[data-a=A]), *[class~=x] :is(:lang(fr):first-child ~ :nth-child(-n+3), li.x[id] > [title^=o i].z):nth-child(-n+3) > *:not(* ~ [data-a=A]:nth-last-of-type(1) > li:nth-child(3n+1))) (made by chance)]
+= 

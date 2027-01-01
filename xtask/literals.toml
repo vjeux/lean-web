@@ -8,6 +8,7 @@
 
 [strings]
 " '()+,-./:=?" = "X.680, Table 10: the characters of PrintableString that are no letters and digits; `Crypto.Asn1.characters_of_strings` holds them to the table"
+".!#$%&'*+/=?^_`{|}~-" = "HTML §4.10.5.1.5: the characters of `atext` of RFC 5322 §3.2.3 and the full stop, in the production `email`"
 " { [native code] }" = "how V8 writes the NativeFunction of ECMA-262 §20.2.3.5, as `profiles` sees it (spec 012 FR8)"
 " {\n    [native code]\n}" = "how SpiderMonkey and JavaScriptCore write it"
 "$262.IsHTMLDDA" = "of test262's host, by its INTERPRETING.md (spec 014 FR9)"

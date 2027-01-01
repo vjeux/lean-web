@@ -9,7 +9,9 @@ The examples of RFC 4647, by their sections.
 namespace Intl.Matching
 
 /-- The tags of a list that a range matches. -/
-def found (range : String) (tags : List String) : List String := tags.filter fun tag => matchesExtended (subtags range) (subtags tag)
+def found (range : String) (tags : List String) : List String :=
+  let of (text : String) := subtags (text.toList.map Char.toNat)
+  tags.filter fun tag => matchesExtended (of range) (of tag)
 
 /-- spec 017 FR10 (RFC 4647 §3.3.2): the tags that `de-*-DE` matches and those that it does not, and the same for `de-DE`. -/
 def extendedFiltering : Bool :=

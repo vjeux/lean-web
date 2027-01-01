@@ -1,0 +1,56 @@
+# Namespaces of a style sheet (CSS Namespaces 3). What a style sheet declares is a List of `declared namespace` { [[prefix]], [[name]] }, with null as the prefix of the default namespace and as the name of none. A
+# qualified name in a selector is read by Selectors 4 (`AQualifiedNameAt`).
+
+prose declaration: The @namespace at-rule declares a namespace prefix and associates it with a given namespace name (a string). This namespace prefix can then be used in namespace-qualified names such as the CSS qualified names defined below.
+
+  operation TheNamespacesDeclaredBy(rules)
+    let out = « »
+    for each rule in rules
+      if rule is not an at rule or MayStandBeforeANamespaceRule(rule) is false then return out
+      if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "namespace") is true then
+        let declared = TheNamespaceOfARule(rule)
+        if declared is not ~failure~ then #append(declared, out)
+    return out
+
+prose default-namespace: If in the namespace declaration the namespace prefix is omitted, then the namespace so declared is the default namespace.
+
+  operation TheNamespaceOfARule(rule)
+    let given = all one in rule.[[prelude]] satisfying (one.[[type]] is not "whitespace-token")
+    if rule.[[child rules]] is not ~none~ or #isEmpty(given) or #listLength(given) > 2 then return ~failure~
+    let prefix = null
+    if #listLength(given) = 2 then
+      if given[0].[[type]] is not "ident-token" then return ~failure~
+      set prefix = given[0].[[value]]
+    let name = TheNamespaceNameIn(#last(given))
+    if name is ~failure~ then return ~failure~
+    return declared namespace { [[prefix]]: prefix, [[name]]: name }
+
+prose syntax: A URI string parsed from the `URI` syntax must be treated as a literal string: as with the `STRING` syntax, no URI-specific normalization is applied.
+
+  operation TheNamespaceNameIn(value)
+    let text = ~failure~
+    if value.[[type]] is "string-token" or value.[[type]] is "url-token" then set text = value.[[value]]
+    else if value.[[type]] is "CSS function" and IsAnASCIICaseInsensitiveMatch(value.[[name]], "url") is true and #listLength(value.[[value]]) = 1 and value.[[value]][0].[[type]] is "string-token" then set text = value.[[value]][0].[[value]]
+    if text is ~failure~ then return ~failure~
+    return TheNamespaceWithTheName(text)
+
+prose terminology: In CSS Namespaces a namespace name consisting of the empty string is taken to represent the null namespace or lack of a namespace.
+
+  operation TheNamespaceWithTheName(name)
+    if name is "" then return null else return name
+
+prose syntax: Any @namespace rules must follow all @charset and @import rules and precede all other non-ignored at-rules and style rules in a style sheet.
+
+  operation MayANamespaceRuleStandBehind(rulesBefore)
+    if every rule in rulesBefore satisfies (rule is an at rule and MayStandBeforeANamespaceRule(rule) is true) then return true else return false
+
+helper syntax: what can stand in front of a rule: what can in front of an import, other namespaces, and a rule that is ignored, for the text asks only about “other non-ignored at-rules”
+
+  operation MayStandBeforeANamespaceRule(rule)
+    if IsAnAtRuleThatNothingDefines(rule.[[name]]) is true then return true
+    if MayStandBeforeAnImport(rule) is true or IsAnASCIICaseInsensitiveMatch(rule.[[name]], "namespace") is true then return true else return false
+
+helper syntax: whether no text has an at-rule with this name, so that it is ignored: the ones here are those of the texts of CSS
+
+  operation IsAnAtRuleThatNothingDefines(name)
+    if « "charset", "import", "namespace", "layer", "media", "supports", "supports-condition", "container", "scope", "starting-style", "when", "else", "font-face", "font-feature-values", "font-palette-values", "counter-style", "property", "page", "keyframes", "color-profile", "view-transition", "position-try", "custom-media", "function" » contains AsciiLowercase(name) then return false else return true

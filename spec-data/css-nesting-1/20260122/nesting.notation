@@ -1,0 +1,123 @@
+# Nested style rules (CSS Nesting 1). What selectors a rule has is a List of complex selectors. A nested one has `&` in them, a `nesting selector`, whose [[parent]] is the List of its parent rule.
+
+prose nesting: A nested style rule is exactly like a normal style rule, except that it can use relative selectors, which are implicitly relative to the elements matched by the parent rule.
+
+  operation ParseTheSelectorsOfAStyleRule(prelude, isNested, context)
+    if isNested is true then return ParseARelativeSelectorList(prelude, context)
+    return ParseASelectorList(prelude, context)
+
+prose syntax: A nested style rule accepts a <relative-selector-list> as its prelude (rather than just a <selector-list>). Any relative selectors are relative to the elements represented by the nesting selector.
+
+  operation TheSelectorsOfAStyleRuleWithin(rule, around, isInAScope, context)
+    let selectors = TheSelectorsWithin(rule.[[prelude]], around, isInAScope, context)
+    if selectors is ~failure~ then return « » else return selectors
+
+helper syntax: a selector list as it stands in a rule: with the selectors of the rule around it, or relative to the root of a scope, or by itself
+
+  operation TheSelectorsWithin(values, around, isInAScope, context)
+    if around is null and isInAScope is false then return ParseTheSelectorsOfAStyleRule(values, false, context)
+    let selectors = ParseTheSelectorsOfAStyleRule(values, true, context)
+    if selectors is ~failure~ then return ~failure~
+    if around is null then return TheSelectorsRelativeToTheScope(selectors)
+    let out = « »
+    for each one in selectors do #append(WithItsParent(Absolutized(one), around), out)
+    return out
+
+prose syntax: If a selector in the <relative-selector-list> does not start with a combinator but does contain the nesting selector, it is interpreted as a non-relative selector.
+
+  operation Absolutized(selector)
+    if selector.[[relative]] is ~not relative~ then return selector
+    let whole = #copy(selector)
+    set whole.[[relative]] = ~not relative~
+    if selector.[[relative]] is <U+0020 SPACE> and ContainsTheNestingSelector(selector) is true then return whole
+    let implied = compound selector { [[type]]: ~none~, [[simple]]: « nesting selector { [[parent]]: null } », [[default namespace]]: ~none~, [[pseudo-elements]]: « » }
+    set whole.[[units]] = #listConcat(« implied », selector.[[units]])
+    set whole.[[combinators]] = #listConcat(« selector.[[relative]] », selector.[[combinators]])
+    return whole
+
+prose contain-the-nesting-selector: A selector is said to contain the nesting selector if, when it was parsed as any type of selector, a <delim-token> with the value *"&"* (U+0026 AMPERSAND) was encountered.
+
+  operation ContainsTheNestingSelector(selector)
+    if selector.[[item]] is not ~valid~ then return true
+    for each unit in selector.[[units]]
+      for each one in unit.[[simple]]
+        if one is a nesting selector then return true
+        if one is a pseudo-class selector and HasTheNestingSelectorInIt(one.[[argument]]) is true then return true
+    return false
+
+helper contain-the-nesting-selector: whether an argument is a selector list with such a selector in it, or the position of one among others
+
+  operation HasTheNestingSelectorInIt(argument)
+    if argument is a List then
+      if some one in argument satisfies (one is a complex selector and ContainsTheNestingSelector(one) is true) then return true else return false
+    if argument is a position and argument.[[of]] is not null then return HasTheNestingSelectorInIt(argument.[[of]])
+    return false
+
+prose nest-selector: When used in the selector of a nested style rule, the nesting selector represents the elements matched by the parent rule. When used in any other context, it represents the same elements as:scope in that context (unless otherwise defined).
+
+  operation WithItsParent(selector, parent)
+    if parent is null or ContainsTheNestingSelector(selector) is false or selector.[[item]] is not ~valid~ then return selector
+    let whole = #copy(selector)
+    let units = « »
+    for each unit in selector.[[units]]
+      let own = #copy(unit)
+      let simple = « »
+      for each one in unit.[[simple]] do #append(ASimpleSelectorWithItsParent(one, parent), simple)
+      set own.[[simple]] = simple
+      #append(own, units)
+    set whole.[[units]] = units
+    return whole
+
+helper nest-selector: a simple selector, with the parent rule's selectors in each `&` in it
+
+  operation ASimpleSelectorWithItsParent(simple, parent)
+    if simple is a nesting selector then return nesting selector { [[parent]]: parent }
+    if simple is not a pseudo-class selector or HasTheNestingSelectorInIt(simple.[[argument]]) is false then return simple
+    let own = #copy(simple)
+    if simple.[[argument]] is a position then
+      let position = #copy(simple.[[argument]])
+      set position.[[of]] = TheSelectorsWithTheirParent(simple.[[argument]].[[of]], parent)
+      set own.[[argument]] = position
+    else set own.[[argument]] = TheSelectorsWithTheirParent(simple.[[argument]], parent)
+    return own
+
+helper nest-selector: a selector list, with the parent rule's selectors in each `&` in it
+
+  operation TheSelectorsWithTheirParent(selectors, parent)
+    let out = « »
+    for each one in selectors do #append(WithItsParent(one, parent), out)
+    return out
+
+prose nest-selector: The nesting selector cannot represent pseudo-elements (identical to the behavior of the:is() pseudo-class).
+
+  operation MatchesTheNestingSelector(simple, element, context)
+    if simple.[[parent]] is null then return MatchesTheScope(element, context)
+    return MatchesAnyOf(simple.[[parent]], element, context)
+
+prose nest-selector: The specificity of the nesting selector is equal to the largest specificity among the complex selectors in the parent style rule's selector list (identical to the behavior of:is()), or zero if no such selector list exists.
+
+  operation TheSpecificityOfTheNestingSelector(simple)
+    if simple.[[parent]] is null then return « 0, 0, 0 »
+    return TheGreatestSpecificityIn(simple.[[parent]])
+
+prose conditionals: Style rules are nested style rules, with their nesting selector taking its definition from the nearest ancestor style rule.
+
+  operation TheParentRuleAmong(rulesAround)
+    let found = null
+    for each rule in rulesAround
+      if rule is a qualified rule then set found = rule
+    return found
+
+prose nested-declarations-rule: To address all of these issue, we instead wrap runs of consecutive directly-nested properties in a nested declarations rule.
+
+  operation TheSelectorsOfNestedDeclarations(parent)
+    if parent is not null then return parent
+    return « AComplexSelectorForTheScope() »
+
+helper nesting-at-scope: “The & selector behaves like `:where(:scope)` in @scope rules.”: what declarations right in a `@scope` rule apply to (CSS Cascade 6, 2.5.1)
+
+  operation AComplexSelectorForTheScope()
+    let scope = compound selector { [[type]]: ~none~, [[simple]]: « pseudo-class selector { [[name]]: "scope", [[argument]]: null } », [[default namespace]]: ~none~, [[pseudo-elements]]: « » }
+    let inside = complex selector { [[units]]: « scope », [[combinators]]: « », [[relative]]: ~not relative~, [[item]]: ~valid~ }
+    let whole = compound selector { [[type]]: ~none~, [[simple]]: « pseudo-class selector { [[name]]: "where", [[argument]]: « inside » } », [[default namespace]]: ~none~, [[pseudo-elements]]: « » }
+    return complex selector { [[units]]: « whole », [[combinators]]: « », [[relative]]: ~not relative~, [[item]]: ~valid~ }

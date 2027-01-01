@@ -1,4 +1,5 @@
 import Ecma.Machine.Eval
+import Intl.Matching
 import Web.Assembly.Ops
 import Web.Domains
 import Web.State
@@ -460,6 +461,10 @@ def unicodeToASCII (domain : M.Str) (flags : Unicode.Idna.Flags) : Op M (State M
 which is all that its caller asks. -/
 def unicodeToUnicode (domain : M.Str) (flags : Unicode.Idna.Flags) : Op M (State M) := fun _ σ s => .value (domainOrFailure (Domains.toUnicode flags (M.strUnits domain))) σ s
 
+/-- `MatchesByExtendedFiltering ( tag, range )`: whether extended filtering (RFC 4647 §3.3.2) finds a language tag by a language range (Selectors 4 §7.2). -/
+def matchesByExtendedFiltering (tag range : M.Str) : Op M (State M) := fun _ σ s =>
+  .value (.bool (Intl.Matching.matchesExtended (Intl.Matching.subtags (M.strUnits range)) (Intl.Matching.subtags (M.strUnits tag)))) σ s
+
 /-- `TheBidirectionalCharacterType ( codePoint )`: “bidirectional character type” (HTML §3.2.6.4), the property Bidi_Class of the Unicode Character Database, by its short name. -/
 def theBidirectionalCharacterType (codePoint : Nat) : Op M (State M) := fun _ σ s => .value (.enum (Domains.typeOf codePoint)) σ s
 
@@ -564,6 +569,7 @@ def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=
   match args with
   | [] => named alg noArgs
   | [a] => named alg (oneArg a)
+  | [.str tag, .str range] => named alg [(n%"MatchesByExtendedFiltering", matchesByExtendedFiltering tag range)]
   | [.enum source, a] => named alg [(n%"AppendToTaskQueue", appendToTaskQueue source a), (n%"InParallel", inParallel source a)]
   | [.str destination, .str initiator, method, .str url] =>
     named alg [(n%"LogARequest", logARequest destination initiator method url)]

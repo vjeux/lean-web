@@ -11,24 +11,27 @@ open Ecma Ecma.Notation
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"TheParentOrHostOf" «TheParentOrHostOf»
-    (.node n%"TheRankOfALayer" «TheRankOfALayer»
+    (.node n%"IsFromTheOrigin" «IsFromTheOrigin»
       (.node n%"TheRanksOf" «TheRanksOf»
         (.node n%"IsInScope" «IsInScope» (.node n%"AScope" «AScope» .leaf .leaf) .leaf)
-        (.node n%"IsFromTheOrigin" «IsFromTheOrigin»
-          (.node n%"TheHopsFrom" «TheHopsFrom» .leaf .leaf) .leaf))
-      (.node n%"HasPrecedenceOver" «HasPrecedenceOver»
-        (.node n%"TheScopesOfARule" «TheScopesOfARule»
-          (.node n%"TheRankOfAScope" «TheRankOfAScope» .leaf .leaf) .leaf)
-        (.node n%"IsInTheOuterScope" «IsInTheOuterScope» .leaf .leaf)))
+        (.node n%"IsInAScopeRule" «IsInAScopeRule» (.node n%"TheHopsFrom" «TheHopsFrom» .leaf .leaf)
+          .leaf))
+      (.node n%"TheScopesOfARule" «TheScopesOfARule»
+        (.node n%"TheRankOfAScope" «TheRankOfAScope»
+          (.node n%"TheRankOfALayer" «TheRankOfALayer» .leaf .leaf) .leaf)
+        (.node n%"IsInTheOuterScope" «IsInTheOuterScope»
+          (.node n%"HasPrecedenceOver" «HasPrecedenceOver» .leaf .leaf) .leaf)))
     (.node n%"TheOutputOfTheCascade" «TheOutputOfTheCascade»
       (.node n%"IsRelativeToTheScope" «IsRelativeToTheScope»
         (.node n%"TheRankOfAnOrigin" «TheRankOfAnOrigin»
           (.node n%"TheRankOfAContext" «TheRankOfAContext» .leaf .leaf) .leaf)
-        (.node n%"CollectFromAScopeRule" «CollectFromAScopeRule» .leaf .leaf))
-      (.node n%"TheScopingRootWithoutAStart" «TheScopingRootWithoutAStart»
-        (.node n%"IsAnInclusiveDescendantOf" «IsAnInclusiveDescendantOf»
+        (.node n%"IsABlockInParentheses" «IsABlockInParentheses»
+          (.node n%"CollectFromAScopeRule" «CollectFromAScopeRule» .leaf .leaf) .leaf))
+      (.node n%"IsAnInclusiveDescendantOf" «IsAnInclusiveDescendantOf»
+        (.node n%"TheSelectorsOfAScopeRule" «TheSelectorsOfAScopeRule»
           (.node n%"TheRankOfAnAttachedStyle" «TheRankOfAnAttachedStyle» .leaf .leaf) .leaf)
-        (.node n%"TheRankOfANormalAuthorDeclaration" «TheRankOfANormalAuthorDeclaration» .leaf .leaf)))
+        (.node n%"TheRankOfANormalAuthorDeclaration" «TheRankOfANormalAuthorDeclaration»
+          (.node n%"TheScopingRootWithoutAStart" «TheScopingRootWithoutAStart» .leaf .leaf) .leaf)))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

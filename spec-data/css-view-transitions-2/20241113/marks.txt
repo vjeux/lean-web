@@ -6,6 +6,18 @@ view-transition-rule/requirement-1 reader
   The @view-transition rule is used by a document to indicate that
 view-transition-rule/prose-1 head
   The @view-transition rule has the following syntax:
+active-view-transition-pseudo steps the-active-view-transition-pseudo
+  #d4f037930358a0fb
+the-active-view-transition-pseudo/prose-1 steps the-active-view-transition-pseudo; text selectors-4#specificity-rules
+  #0af97d2c8aaf086c
+the-active-view-transition-pseudo/prose-2 steps the-active-view-transition-pseudo
+  #830b7b2c21ec701b
+active-view-transition-type-pseudo steps the-active-view-transition-pseudo
+  #474a63299695000b
+the-active-view-transition-type-pseudo/prose-1 steps the-active-view-transition-pseudo; text selectors-4#specificity-rules
+  #0e9574c93d5c3de4
+the-active-view-transition-type-pseudo/prose-2 steps the-active-view-transition-pseudo
+  #16200497fbb8b9b7
 view-transitions-extension-types/prose-1 head
   The `ViewTransition` interface is extended as follows:
 view-transition-class-prop/requirement-1 reader

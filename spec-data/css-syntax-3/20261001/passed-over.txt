@@ -12,3 +12,5 @@ TheNextInputCodePoint: the words are about the next code points and not about th
   perform ConsumeTheNextInputCodePoint(stream)
   set $a = Appended($a, ConsumeTheNextInputCodePoint(stream))
   while HasConsumedTheNextInputCodePoint(stream) is true
+TheSelectorsOfNestedDeclarations: the parser makes such a rule, and what it applies to is asked by the cascade
+  else let $d = ConsumeTheBlockOf($a, $c); perform TakeTheFirstDeclarations($c, $b); set $c.[[child rules]] = WithNestedDeclarationsRules($b); if IsValidInTheCurrentContext($a, $c) is true then return $c else return ~invalid rule error~

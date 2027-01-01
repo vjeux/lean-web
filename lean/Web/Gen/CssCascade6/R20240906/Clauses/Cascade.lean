@@ -204,16 +204,22 @@ def «IsInScope» : Alg :=
     body := .steps
       [
         .if_ 0x01
+          (.and
+            [
+              .not (.is (.field (.var n%"scope") n%"outer") (.lit .null)),
+              .is (.call n%"IsInScope" [.var n%"element", .field (.var n%"scope") n%"outer"])
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
           (.is
             (.call n%"IsAnInclusiveDescendantOf"
               [.var n%"element", .field (.var n%"scope") n%"root"]) (.lit (.bool false)))
-          [.return_ 0x0100 (.lit (.bool false))] [],
-        .if_ 0x02
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
           (.exists_ n%"limit" (.field (.var n%"scope") n%"limits")
             (.is (.call n%"IsAnInclusiveDescendantOf" [.var n%"element", .var n%"limit"])
-              (.lit (.bool true)))) [.return_ 0x0200 (.lit (.bool false))]
-          [.return_ 0x0200 (.lit (.bool true))],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+              (.lit (.bool true)))) [.return_ 0x0300 (.lit (.bool false))]
+          [.return_ 0x0300 (.lit (.bool true))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «IsAnInclusiveDescendantOf» : Alg :=
   { id := n%"IsAnInclusiveDescendantOf",
@@ -237,42 +243,155 @@ def «IsAnInclusiveDescendantOf» : Alg :=
 def «TheScopesOfARule» : Alg :=
   { id := n%"TheScopesOfARule",
     clause := n%"scope-limits",
-    params := [{ name := n%"rule" }, { name := n%"scopes" }, { name := n%"root" }, { name := n%"styleSheet" }],
+    params := [{ name := n%"walk" }, { name := n%"rule" }, { name := n%"around" }],
     quantities := true,
     body := .steps
       [
-        .lets 0x01 [n%"start", n%"end"] (.call n%"TheSelectorsOfAScopeRule" [.var n%"rule"]),
-        .let_ 0x02 n%"roots" (.list []),
-        .if_ 0x03 (.is (.var n%"start") (.lit .null))
+        .let_ 0x01 n%"prelude"
+          (.call n%"TheSelectorsOfAScopeRule"
+            [
+              .var n%"rule",
+              .var n%"around",
+              .call n%"IsInAScopeRule" [.var n%"walk"],
+              .field (.var n%"walk") n%"context"]),
+        .if_ 0x02 (.is (.var n%"prelude") (.lit (.enum n%"failure"))) [.return_ 0x0200 (.list [])]
+          [],
+        .lets 0x03 [n%"start", n%"end"] (.var n%"prelude"),
+        .let_ 0x04 n%"tree" (.field (.field (.var n%"walk") n%"sheet") n%"root"),
+        .let_ 0x05 n%"out" (.list []),
+        .forEach 0x06 n%"outer" (.field (.var n%"walk") n%"scopes")
           [
-            .act 0x0300 .append
+            .if_ 0x0601 (.is (.var n%"start") (.lit .null))
               [
-                .call n%"TheScopingRootWithoutAStart" [.var n%"root", .var n%"styleSheet"],
-                .var n%"roots"]]
-          [
-            .forEach 0x0401 n%"element" (.call n%"TheElementsOfATree" [.var n%"root"])
-              [
-                .forEach 0x040101 n%"outer" (.var n%"scopes")
+                .let_ 0x060101 n%"root"
+                  (.call n%"TheScopingRootWithoutAStart"
+                    [.var n%"tree", .field (.field (.var n%"walk") n%"sheet") n%"style sheet"]),
+                .if_ 0x060102
+                  (.is (.call n%"IsInTheOuterScope" [.var n%"root", .var n%"outer"])
+                    (.lit (.bool true)))
                   [
-                    .if_ 0x04010101
+                    .act 0x06010200 .append
+                      [
+                        .call n%"AScope"
+                          [.var n%"root", .var n%"end", .var n%"tree", .var n%"outer"],
+                        .var n%"out"]] []]
+              [
+                .forEach 0x060201 n%"element" (.call n%"TheElementsOfATree" [.var n%"tree"])
+                  [
+                    .if_ 0x06020101
                       (.and
                         [
                           .is (.call n%"IsInTheOuterScope" [.var n%"element", .var n%"outer"])
                             (.lit (.bool true)),
                           .is
                             (.call n%"DoesAScopedSelectorMatch"
-                              [.var n%"start", .var n%"element", .var n%"outer"])
-                            (.lit (.bool true)),
-                          .not
-                            (.is (.call n%"IsAnItemOf" [.var n%"element", .var n%"roots"])
-                              (.lit (.bool true)))])
-                      [.act 0x0401010100 .append [.var n%"element", .var n%"roots"]] []]]],
-        .let_ 0x05 n%"out" (.list []),
-        .forEach 0x06 n%"one" (.var n%"roots")
-          [
-            .act 0x0600 .append
-              [.call n%"AScope" [.var n%"one", .var n%"end", .var n%"root"], .var n%"out"]],
+                              [.var n%"start", .var n%"element", .var n%"outer", .var n%"tree"])
+                            (.lit (.bool true))])
+                      [
+                        .act 0x0602010100 .append
+                          [
+                            .call n%"AScope"
+                              [.var n%"element", .var n%"end", .var n%"tree", .var n%"outer"],
+                            .var n%"out"]] []]]],
         .return_ 0x07 (.var n%"out")] }
+
+def «IsInAScopeRule» : Alg :=
+  { id := n%"IsInAScopeRule",
+    clause := n%"scope-effects",
+    params := [{ name := n%"walk" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.exists_ n%"scope" (.field (.var n%"walk") n%"scopes")
+            (.is (.var n%"scope") (.lit .null))) [.return_ 0x0100 (.lit (.bool false))]
+          [.return_ 0x0100 (.lit (.bool true))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheSelectorsOfAScopeRule» : Alg :=
+  { id := n%"TheSelectorsOfAScopeRule",
+    clause := n%"scope-syntax",
+    params := [
+      { name := n%"rule" },
+      { name := n%"around" },
+      { name := n%"isInAScope" },
+      { name := n%"context" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"values" (.list []),
+        .forEach 0x01 n%"one" (.field (.var n%"rule") n%"prelude")
+          [
+            .if_ 0x01
+              (.not (.is (.field (.var n%"one") n%"type") (.lit (.string u%"whitespace-token"))))
+              [.act 0x01 .append [.var n%"one", .var n%"values"]] []],
+        .let_ 0x02 n%"start" (.lit .null),
+        .if_ 0x03
+          (.and
+            [
+              .not (.is (.call n%"HasNoItems" [.var n%"values"]) (.lit (.bool true))),
+              .is
+                (.call n%"IsABlockInParentheses"
+                  [.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]]) (.lit (.bool true))])
+          [
+            .set 0x0301 (.var n%"start")
+              (.call n%"WithoutPseudoElements"
+                [
+                  .call n%"TheSelectorsWithin"
+                    [
+                      .field (.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]) n%"value",
+                      .var n%"around",
+                      .var n%"isInAScope",
+                      .var n%"context"]]),
+            .if_ 0x0302 (.is (.var n%"start") (.lit (.enum n%"failure")))
+              [.return_ 0x030200 (.lit (.enum n%"failure"))] [],
+            .act 0x0303 .removeFirst [.var n%"values"]] [],
+        .if_ 0x04 (.is (.call n%"HasNoItems" [.var n%"values"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.list [.var n%"start", .lit .null])] [],
+        .if_ 0x05
+          (.or
+            [
+              .not (.is (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 2 1))),
+              .not
+                (.is (.field (.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]) n%"type")
+                  (.lit (.string u%"ident-token"))),
+              .is
+                (.call n%"IsAnASCIICaseInsensitiveMatch"
+                  [
+                    .field (.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]) n%"value",
+                    .lit (.string u%"to")]) (.lit (.bool false)),
+              .is
+                (.call n%"IsABlockInParentheses"
+                  [.call n%"ItemAt" [.var n%"values", .lit (.math 1 1)]]) (.lit (.bool false))])
+          [.return_ 0x0500 (.lit (.enum n%"failure"))] [],
+        .let_ 0x06 n%"end"
+          (.call n%"WithoutPseudoElements"
+            [
+              .call n%"TheSelectorsWithin"
+                [
+                  .field (.call n%"ItemAt" [.var n%"values", .lit (.math 1 1)]) n%"value",
+                  .lit .null,
+                  .lit (.bool true),
+                  .var n%"context"]]),
+        .if_ 0x07 (.is (.var n%"end") (.lit (.enum n%"failure")))
+          [.return_ 0x0700 (.lit (.enum n%"failure"))]
+          [.return_ 0x0700 (.list [.var n%"start", .var n%"end"])],
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
+
+def «IsABlockInParentheses» : Alg :=
+  { id := n%"IsABlockInParentheses",
+    clause := n%"scope-syntax",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.field (.var n%"value") n%"type") (.lit (.string u%"simple block")),
+              .is (.field (.var n%"value") n%"associated token") (.lit (.string u%"(-token"))])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «IsInTheOuterScope» : Alg :=
   { id := n%"IsInTheOuterScope",
@@ -287,12 +406,13 @@ def «IsInTheOuterScope» : Alg :=
 def «AScope» : Alg :=
   { id := n%"AScope",
     clause := n%"scope-limits",
-    params := [{ name := n%"root" }, { name := n%"end" }, { name := n%"tree" }],
+    params := [{ name := n%"root" }, { name := n%"end" }, { name := n%"tree" }, { name := n%"outer" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"whole"
-          (.record n%"style scope" [n%"root", n%"limits"] [.var n%"root", .list []]),
+          (.record n%"style scope" [n%"root", n%"limits", n%"outer"]
+            [.var n%"root", .list [], .var n%"outer"]),
         .if_ 0x02 (.is (.var n%"end") (.lit .null)) [.return_ 0x0200 (.var n%"whole")] [],
         .let_ 0x03 n%"limits" (.list []),
         .forEach 0x04 n%"element" (.call n%"TheElementsOfATree" [.var n%"tree"])
@@ -303,10 +423,12 @@ def «AScope» : Alg :=
                   .is (.call n%"IsInScope" [.var n%"element", .var n%"whole"]) (.lit (.bool true)),
                   .is
                     (.call n%"DoesAScopedSelectorMatch"
-                      [.var n%"end", .var n%"element", .var n%"whole"]) (.lit (.bool true))])
+                      [.var n%"end", .var n%"element", .var n%"whole", .var n%"tree"])
+                    (.lit (.bool true))])
               [.act 0x040100 .append [.var n%"element", .var n%"limits"]] []],
         .return_ 0x05
-          (.record n%"style scope" [n%"root", n%"limits"] [.var n%"root", .var n%"limits"])] }
+          (.record n%"style scope" [n%"root", n%"limits", n%"outer"]
+            [.var n%"root", .var n%"limits", .var n%"outer"])] }
 
 def «TheScopingRootWithoutAStart» : Alg :=
   { id := n%"TheScopingRootWithoutAStart",
@@ -330,22 +452,20 @@ def «TheScopingRootWithoutAStart» : Alg :=
 def «CollectFromAScopeRule» : Alg :=
   { id := n%"CollectFromAScopeRule",
     clause := n%"scope-effects",
-    params := [{ name := n%"walk" }, { name := n%"rule" }, { name := n%"layer" }],
+    params := [{ name := n%"walk" }, { name := n%"rule" }, { name := n%"layer" }, { name := n%"around" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"within" (.call n%"CloneOf" [.var n%"walk"]),
         .set 0x02 (.field (.var n%"within") n%"scopes")
-          (.call n%"TheScopesOfARule"
-            [
-              .var n%"rule",
-              .field (.var n%"walk") n%"scopes",
-              .field (.field (.var n%"walk") n%"sheet") n%"root",
-              .field (.field (.var n%"walk") n%"sheet") n%"style sheet"]),
-        .perform 0x03
+          (.call n%"TheScopesOfARule" [.var n%"walk", .var n%"rule", .var n%"around"]),
+        .if_ 0x03
+          (.is (.call n%"HasNoItems" [.field (.var n%"within") n%"scopes"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
+        .perform 0x04
           (.call n%"CollectFromTheRules"
             [.var n%"within", .field (.var n%"rule") n%"child rules", .var n%"layer", .lit .null]),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «TheHopsFrom» : Alg :=
   { id := n%"TheHopsFrom",
