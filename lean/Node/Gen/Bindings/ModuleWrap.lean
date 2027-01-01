@@ -61,7 +61,7 @@ def «module_wrap.ModuleWrap.prototype.getError» : Alg :=
 
 /-- `node::loader::ModuleWrap::HasAsyncGraph`, set in `src/module_wrap.cc:1627`. -/
 def «module_wrap.ModuleWrap.own.hasAsyncGraph» : Alg :=
-  madeByHost n%"module_wrap.ModuleWrap.own.hasAsyncGraph" n%"src/module_wrap.cc:236"
+  madeByHost n%"module_wrap.ModuleWrap.own.hasAsyncGraph" n%"src/module_wrap.cc:1019"
 
 /-- `node::loader::ModuleWrap::SetImportModuleDynamicallyCallback`, set in `src/module_wrap.cc:1635`. -/
 def «module_wrap.setImportModuleDynamicallyCallback» : Alg :=
@@ -81,7 +81,7 @@ def «module_wrap.createRequiredModuleFacade» : Alg :=
 
 /-- `node::loader::ThrowIfPromiseRejected`, set in `src/module_wrap.cc:1651`. -/
 def «module_wrap.throwIfPromiseRejected» : Alg :=
-  callback n%"module_wrap.throwIfPromiseRejected" n%"src/module_wrap.cc:879"
+  callback n%"module_wrap.throwIfPromiseRejected" n%"src/module_wrap.cc:909"
 
 set_option exponentiation.threshold 16777216 in
 /-- The object that `internalBinding('module_wrap')` gives. -/

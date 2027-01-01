@@ -13,7 +13,7 @@ def «sqlite.Database» : Alg :=
 
 /-- `node::sqlite::Database::Open`, set in `src/node_sqlite.cc:5136`. -/
 def «sqlite.Database.prototype.open» : Alg :=
-  callback n%"sqlite.Database.prototype.open" n%"src/node_sqlite.cc:1663"
+  callback n%"sqlite.Database.prototype.open" n%"src/node_sqlite.cc:2153"
 
 /-- `node::sqlite::Database::Close`, set in `src/node_sqlite.cc:5137`. -/
 def «sqlite.Database.prototype.close» : Alg :=
@@ -149,7 +149,7 @@ def «sqlite.Statement.prototype.setReturnArrays» : Alg :=
 
 /-- `node::sqlite::Statement::Close`, set in `src/node_sqlite.cc:4734`. -/
 def «sqlite.Statement.prototype.close» : Alg :=
-  callback n%"sqlite.Statement.prototype.close" n%"src/node_sqlite.cc:3537"
+  callback n%"sqlite.Statement.prototype.close" n%"src/node_sqlite.cc:3561"
 
 /-- `node::sqlite::Statement::Dispose`, set in `src/node_sqlite.cc:4735`. -/
 def «sqlite.Statement.prototype.Symbol.dispose» : Alg :=

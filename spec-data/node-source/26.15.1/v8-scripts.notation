@@ -1,0 +1,404 @@
+# Scripts, functions and modules from their texts, as V8's compiler makes them.
+
+clause deps/v8/include/v8-message.h
+
+  operation v8::ScriptOrigin::ScriptOrigin(name, line, column, isShared, id, sourceMap, isOpaque, isWasm, isModule, options)
+    return v8::ScriptOrigin Record { [[Name]]: name, [[Line]]: line, [[Column]]: column, [[Id]]: id, [[SourceMap]]: sourceMap, [[IsModule]]: isModule, [[Options]]: options }
+
+  operation v8::ScriptOrigin::ResourceName(origin)
+    return origin.[[Name]]
+
+  operation v8::ScriptOrigin::LineOffset(origin)
+    return origin.[[Line]]
+
+  operation v8::ScriptOrigin::ColumnOffset(origin)
+    return origin.[[Column]]
+
+  operation v8::ScriptOrigin::ScriptId(origin)
+    return origin.[[Id]]
+
+  operation v8::ScriptOrigin::SourceMapUrl(origin)
+    if origin.[[SourceMap]] is ~empty~ then return undefined
+    return origin.[[SourceMap]]
+
+clause deps/v8/include/v8-script.h
+
+  operation v8::ScriptCompiler::CachedData::CachedData(uint8_t*, int32_t, v8::ScriptCompiler::CachedData::BufferPolicy)(cached, data, length, policy)
+    set cached.[[data]] = data
+    set cached.[[length]] = length
+    set cached.[[rejected]] = false
+    set cached.[[buffer_policy]] = policy
+    return ~unused~
+
+  operation v8::ScriptCompiler::Source::Source(v8::Local<v8::String>, v8::ScriptOrigin, v8::ScriptCompiler::CachedData*, v8::ScriptCompiler::ConsumeCodeCacheTask*)(source, text, origin, data, task)
+    set source.[[Text]] = text
+    set source.[[Origin]] = origin
+    set source.[[Cached]] = data
+    return ~unused~
+
+  operation v8::ScriptCompiler::Source::GetCachedData(source)
+    return source.[[Cached]]
+
+  operation v8::ScriptCompiler::CachedDataVersionTag()
+    return 0
+
+# Whoever compiles a text again gets the same, so nothing of it is kept: a cache of ours is empty, and one that is given is refused.
+
+  operation v8::refuseCache(source)
+    let cached = source.[[Cached]]
+    if cached is not ~nullptr~ then perform cxx::store(cxx::forward(cached, 12, 1), 0, ~bool~, true)
+    return ~unused~
+
+  operation v8::ScriptCompiler::CompileFunction(context, source, count, names, extensionCount, extensions, options, reason)
+    let parameters = « »
+    if count > 0 then set parameters = cxx::listAt(names, count, ~value~)
+    for each name in parameters
+      if v8::isIdentifier(name) is false then return ~empty~
+    let objects = « »
+    if extensionCount > 0 then set objects = cxx::listAt(extensions, extensionCount, ~value~)
+    perform v8::refuseCache(source)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::compileFunction(source.[[Text]], source.[[Origin]], parameters, objects))
+
+# `String::IsIdentifier`: unit by unit, so that a character of two units is none, and a reserved word is one. A name with a `\` is one too; no text can
+# have it as a parameter, so a run stops there.
+
+  operation v8::isIdentifier(text)
+    let goal = symbol |IdentifierStartChar|
+    if text is "" then return false
+    for each unit in #codeUnits(text)
+      if #numericValue(unit) != 92 and v8::isUnitOf(unit, goal) is false then return false
+      set goal = symbol |IdentifierPartChar|
+    return true
+
+  operation v8::isUnitOf(unit, goal)
+    let n = #numericValue(unit)
+    if n >= 55296 and n <= 57343 then return false
+    if #isMatchedBy(#toCodePoint(n), goal) then return true
+    return false
+
+  operation v8::compileFunction(text, origin, names, objects): normal(Object) | throw
+    let realm = #currentRealm()
+    let goal = symbol |FunctionBody[~Yield, ~Await]|
+    let parsed = v8::withoutHashbang(text)
+    let body = ParseText(StringToCodePoints(parsed), goal)
+    if body is a List of SyntaxError object then return ThrowCompletion(#first(body))
+    let declared = « »
+    for each name in names
+      #append(v8::declaredAs(name, text, #listLength(declared)), declared)
+    let parameters = ParseText(StringToCodePoints(#join(declared, ",")), symbol |FormalParameters[~Yield, ~Await]|)
+    assert parameters is a Parse Node
+    for each name in BoundNames of parameters
+      if LexicallyDeclaredNames of body contains name then return ThrowCompletion(! v8::newError(%SyntaxError%, #stringConcat("Identifier '", name, "' has already been declared"), ~empty~))
+    if Contains of body with (symbol |SuperProperty|) is true or Contains of body with (symbol |SuperCall|) is true then return ThrowCompletion(! v8::newError(%SyntaxError%, "'super' keyword unexpected here", ~empty~))
+    let script = Script Record { [[Realm]]: realm, [[ECMAScriptCode]]: body, [[LoadedModules]]: « », [[HostDefined]]: v8::originOf(parsed, origin, goal) }
+    let context = #newContext()
+    set #component(context, ~Function~) = null
+    set #component(context, ~Realm~) = realm
+    set #component(context, ~ScriptOrModule~) = script
+    #pushContext(context)
+    let environment = realm.[[GlobalEnv]]
+    for each object in objects
+      set environment = NewObjectEnvironment(object, true, environment)
+    let sourceText = StringToCodePoints(#stringConcat("function (", #join(names, ", "), ") {", <0x000A LINE FEED>, text, <0x000A LINE FEED>, "}"))
+    let function = OrdinaryFunctionCreate(%Function.prototype%, sourceText, parameters, body, ~non-lexical-this~, environment, null)
+    perform SetFunctionName(function, "")
+    perform MakeConstructor(function)
+    #removeContext(context)
+    return function
+
+# A reserved word as the name of a parameter can't be used by any text. Here that parameter has a name that is longer than the whole text, so that nobody
+# can use that one either.
+
+  operation v8::declaredAs(name, text, i)
+    let goal = symbol |BindingIdentifier[~Yield, ~Await]|
+    let parsed = ParseText(StringToCodePoints(name), goal)
+    if parsed is a Parse Node then return name
+    return #cycle("_", #stringLength(text) + i + 1)
+
+# A `#!` at the start of a function's text is a comment, too. With `//` in its place every position stays what it is.
+
+  operation v8::withoutHashbang(text)
+    if #startsWith(text, "#!") then return #stringConcat("//", #substringFrom(text, 2))
+    return text
+
+  operation v8::compileScript(text, origin): normal(anything) | throw
+    let script = ParseScript(StringToCodePoints(text), #currentRealm(), undefined)
+    if script is a List of SyntaxError object then return ThrowCompletion(#first(script))
+    let goal = symbol |Script|
+    return v8::UnboundScript Record { [[Text]]: text, [[Origin]]: v8::originOf(text, origin, goal), [[Code]]: script.[[ECMAScriptCode]] }
+
+  operation v8::ScriptCompiler::CompileUnboundScript(isolate, source, options, reason)
+    perform v8::refuseCache(source)
+    return v8::caught(v8::compileScript(source.[[Text]], source.[[Origin]]))
+
+  operation v8::UnboundScript::BindToCurrentContext(script)
+    return v8::Script Record { [[Unbound]]: script, [[Realm]]: #currentRealm() }
+
+  operation v8::Script::Compile(context, text, origin)
+    let inner = v8::enter(context)
+    if origin is ~nullptr~ then set origin = v8::ScriptOrigin::ScriptOrigin(undefined, 0, 0, false, -1, ~empty~, false, false, false, ~empty~)
+    let script = v8::done(inner, v8::compileScript(text, origin))
+    if script is ~empty~ then return ~empty~
+    return v8::Script Record { [[Unbound]]: script, [[Realm]]: context }
+
+  operation v8::Script::Run(v8::Local<v8::Context>)(script, context)
+    let inner = v8::enter(context)
+    let unbound = script.[[Unbound]]
+    let record = Script Record { [[Realm]]: script.[[Realm]], [[ECMAScriptCode]]: unbound.[[Code]], [[LoadedModules]]: « », [[HostDefined]]: unbound.[[Origin]] }
+    return v8::done(inner, ScriptEvaluation(record))
+
+# `//# sourceMappingURL=x` and `//# sourceURL=x` as V8's scanner reads them: a comment of its own, whose last one with a name counts. A place is outside of
+# every token and every comment when a character that no token has makes the text a wrong one there.
+
+  operation v8::magicComment(text, name, goal)
+    let ending = #stringConcat(name, "=")
+    let from = #stringLength(text)
+    repeat
+      let at = std::basic_string::rfind(text, ending, from)
+      if at = 18446744073709551615 or at < 4 then return undefined
+      if #substring(text, at - 4, at - 1) is one of ("//#", "//@") and v8::isWhiteSpace(#codeUnitAt(text, at - 1)) is true then
+        let marked = #stringConcat(#substring(text, 0, at - 4), "\u0001", #substringFrom(text, at - 4))
+        if ParseText(StringToCodePoints(marked), goal) is a List of SyntaxError object then return v8::magicValue(text, at + #stringLength(ending))
+      set from = at - 1
+
+  operation v8::magicValue(text, start)
+    let from = v8::behindSpace(text, start)
+    let n = #stringLength(text)
+    let end = from
+    while end < n and v8::isSpace(#codeUnitAt(text, end)) is false
+      set end = end + 1
+    let next = v8::behindSpace(text, end)
+    if end = from then return undefined
+    if next < n and v8::isLineTerminator(#codeUnitAt(text, next)) is false then return undefined
+    return #substring(text, from, end)
+
+  operation v8::behindSpace(text, start)
+    let i = start
+    while i < #stringLength(text) and v8::isWhiteSpace(#codeUnitAt(text, i)) is true
+      set i = i + 1
+    return i
+
+  operation v8::isSpace(unit)
+    if v8::isWhiteSpace(unit) is true then return true
+    return v8::isLineTerminator(unit)
+
+  operation v8::isWhiteSpace(unit)
+    let goal = symbol |WhiteSpace|
+    return v8::isUnitOf(unit, goal)
+
+  operation v8::isLineTerminator(unit)
+    let goal = symbol |LineTerminator|
+    return v8::isUnitOf(unit, goal)
+
+# Where the script comes from, with what the comments in its text name.
+
+# The URL of a source map that came with the call goes first, when it says something.
+
+  operation v8::originOf(text, origin, goal)
+    let copy = #copy(origin)
+    if origin.[[SourceMap]] is not a String or origin.[[SourceMap]] is "" then set copy.[[SourceMap]] = v8::magicComment(text, "sourceMappingURL", goal)
+    set copy.[[SourceUrl]] = v8::magicComment(text, "sourceURL", goal)
+    return copy
+
+# `GetScriptOriginForScript`: the name of a text is what the text says of itself, when it does.
+
+  operation v8::originForScript(origin)
+    let said = #copy(origin)
+    if origin has field [[SourceUrl]] and origin.[[SourceUrl]] is not undefined then set said.[[Name]] = origin.[[SourceUrl]]
+    if origin.[[SourceMap]] is ~empty~ then set said.[[SourceMap]] = undefined
+    if origin.[[Name]] is ~empty~ then set said.[[Name]] = undefined
+    return said
+
+  operation v8::UnboundScript::GetSourceMappingURL(script)
+    return v8::ScriptOrigin::SourceMapUrl(script.[[Origin]])
+
+  operation v8::UnboundScript::GetSourceURL(script)
+    return script.[[Origin]].[[SourceUrl]]
+
+  operation v8::UnboundModuleScript::GetSourceMappingURL(script)
+    return v8::ScriptOrigin::SourceMapUrl(script.[[HostDefined]])
+
+  operation v8::UnboundModuleScript::GetSourceURL(script)
+    return script.[[HostDefined]].[[SourceUrl]]
+
+  operation v8::ScriptCompiler::CompileModule(v8::Isolate*, v8::ScriptCompiler::Source*, v8::ScriptCompiler::CompileOptions, v8::ScriptCompiler::NoCacheReason)(isolate, source, options, reason)
+    perform v8::refuseCache(source)
+    let text = source.[[Text]]
+    let module = ParseModule(StringToCodePoints(text), #currentRealm(), undefined)
+    if module is a List of SyntaxError object then return v8::caught(ThrowCompletion(#first(module)))
+    let goal = symbol |Module|
+    set module.[[HostDefined]] = v8::originOf(text, source.[[Origin]], goal)
+    return module
+
+  operation v8::ModuleRequest::GetSpecifier(request)
+    return request.[[Specifier]]
+
+  operation v8::ModuleRequest::GetPhase(request)
+    return 2
+
+  operation v8::ModuleRequest::GetImportAttributes(request)
+    let entries = « »
+    for each attribute in request.[[Attributes]]
+      #append(attribute.[[Key]], entries)
+      #append(attribute.[[Value]], entries)
+      #append(0𝔽, entries)
+    return entries
+
+  operation v8::Module::GetStatus(module)
+    if module is a Synthetic Module Record then
+      if module has field [[Status]] then return module.[[Status]]
+      return 0
+    let status = module.[[Status]]
+    if status is one of (~new~, ~unlinked~) then return 0
+    if status is ~linking~ then return 1
+    if status is ~linked~ then return 2
+    if status is ~evaluating~ then return 3
+    if module.[[EvaluationError]] is not ~empty~ then return 5
+    return 4
+
+  operation v8::Module::GetException(module)
+    if module is a Synthetic Module Record then return module.[[Exception]]
+    return module.[[EvaluationError]].[[Value]]
+
+  operation v8::Module::GetModuleRequests(module)
+    if module is a Synthetic Module Record then return « »
+    return module.[[RequestedModules]]
+
+  operation v8::Module::GetIdentityHash(module)
+    return cxx::address(module)
+
+  operation v8::Module::IsSourceTextModule(module)
+    if module is a Source Text Module Record then return true
+    return false
+
+  operation v8::Module::HasTopLevelAwait(module)
+    if module is a Source Text Module Record then return module.[[HasTLA]]
+    return false
+
+  operation v8::Module::IsGraphAsync(module)
+    return v8::hasAwaitBelow(module, « »)
+
+  operation v8::hasAwaitBelow(module, seen)
+    if module is a Synthetic Module Record or seen contains module then return false
+    #append(module, seen)
+    if module.[[HasTLA]] is true then return true
+    for each request in module.[[RequestedModules]]
+      if v8::hasAwaitBelow(GetImportedModule(module, request), seen) is true then return true
+    return false
+
+  operation v8::Module::GetModuleNamespace(module)
+    return GetModuleNamespace(module)
+
+  operation v8::Module::GetUnboundModuleScript(module)
+    return module
+
+# “Instantiate” is what ECMA-262 calls loading and linking. The callback gives the module for each request.
+
+  operation v8::resolveRequests(module, context, resolve, byIndex, seen)
+    if module is a Synthetic Module Record or seen contains module then return ~unused~
+    #append(module, seen)
+    let i = 0
+    for each request in module.[[RequestedModules]]
+      let isLoaded = false
+      if some record in module.[[LoadedModules]] satisfies (ModuleRequestsEqual(record, request) is true) then set isLoaded = true
+      if isLoaded is false then
+        if byIndex is true then let found = resolve.(context, i, module)
+        else let found = resolve.(context, request.[[Specifier]], v8::ModuleRequest::GetImportAttributes(request), module)
+        if found is ~empty~ then return ~empty~
+        #append(LoadedModuleRequest Record { [[Specifier]]: request.[[Specifier]], [[Attributes]]: request.[[Attributes]], [[Module]]: found }, module.[[LoadedModules]])
+      if v8::resolveRequests(GetImportedModule(module, request), context, resolve, byIndex, seen) is ~empty~ then return ~empty~
+      set i = i + 1
+    if module.[[Status]] is ~new~ then set module.[[Status]] = ~unlinked~
+    return ~unused~
+
+  operation v8::instantiateModule(module, context, resolve, byIndex)
+    if v8::resolveRequests(module, context, resolve, byIndex, « ») is ~empty~ then return ~empty~
+    let inner = v8::enter(context)
+    if v8::done(inner, module.Link()) is ~empty~ then return ~empty~
+    if module is a Synthetic Module Record then set module.[[Status]] = 2
+    return true
+
+  operation v8::Module::InstantiateModule(v8::Local<v8::Context>, v8::MaybeLocal<v8::Module>(v8::Local<v8::Context>, v8::Local<v8::String>, v8::Local<v8::FixedArray>, v8::Local<v8::Module>)*, v8::MaybeLocal<v8::Object>(v8::Local<v8::Context>, v8::Local<v8::String>, v8::Local<v8::FixedArray>, v8::Local<v8::Module>)*)(module, context, resolve, findSource)
+    return v8::instantiateModule(module, context, resolve, false)
+
+  operation v8::Module::InstantiateModule(v8::Local<v8::Context>, v8::MaybeLocal<v8::Module>(v8::Local<v8::Context>, uint64_t, v8::Local<v8::Module>)*, v8::MaybeLocal<v8::Object>(v8::Local<v8::Context>, uint64_t, v8::Local<v8::Module>)*)(module, context, resolve, findSource)
+    return v8::instantiateModule(module, context, resolve, true)
+
+  operation v8::Module::Evaluate(module, context)
+    let inner = v8::enter(context)
+    let promise = module.Evaluate()
+    perform v8::leave(inner)
+    if module is a Synthetic Module Record then
+      if promise.[[PromiseState]] is ~rejected~ then
+        set module.[[Status]] = 5
+        set module.[[Exception]] = promise.[[PromiseResult]]
+      else
+        set module.[[Status]] = 4
+    return promise
+
+  operation v8::Module::CreateSyntheticModule(isolate, name, exportNames, steps)
+    let names = « »
+    for each exportName in exportNames
+      if names does not contain exportName then #append(exportName, names)
+    let evaluation = closure(module)
+      let handlers = #agentRecord().[[Handlers]]
+      #append(~javascript~, handlers)
+      let result = steps.(#currentRealm(), module)
+      #removeLast(handlers)
+      perform ? v8::takePending()
+      return ~unused~
+    return Synthetic Module Record { [[Realm]]: #currentRealm(), [[Environment]]: ~empty~, [[Namespace]]: ~empty~, [[HostDefined]]: undefined, [[ExportNames]]: names, [[EvaluationSteps]]: evaluation }
+
+  operation v8::Module::SetSyntheticModuleExport(module, isolate, name, value)
+    if module.[[ExportNames]] does not contain name then
+      perform v8::threw(v8::Exception::ReferenceErrorOf(name))
+      return ~empty~
+    if module.[[Environment]] is ~empty~ then
+      perform module.Link()
+    perform SetSyntheticModuleExport(module, name, value)
+    return true
+
+  operation v8::Exception::ReferenceErrorOf(name)
+    return ! v8::newError(%ReferenceError%, #stringConcat("Export '", name, "' is not defined in module"), ~empty~)
+
+  operation v8::Module::GetStalledTopLevelAwaitMessages(module, isolate)
+    untranscribed
+
+clause deps/v8/src/execution/isolate.cc
+
+# `import()` and `import.meta`: the module or script that asks has the ScriptOrigin of its text in [[HostDefined]]. What `import()` gives is the promise of
+# the callback itself, not another one that waits for it.
+
+  fill HostLoadImportedModule(referrer, moduleRequest, hostDefined, payload)
+    let agent = #agentRecord()
+    let callback = agent.[[ImportCallback]]
+    let name = undefined
+    let options = ~empty~
+    if referrer is not a Realm Record and referrer.[[HostDefined]] is a v8::ScriptOrigin Record then
+      set name = referrer.[[HostDefined]].[[Name]]
+      set options = referrer.[[HostDefined]].[[Options]]
+    if options is ~empty~ then set options = « »
+    assert callback is not ~nullptr~ and payload is a PromiseCapability Record
+    let attributes = « »
+    for each attribute in moduleRequest.[[Attributes]]
+      #append(attribute.[[Key]], attributes)
+      #append(attribute.[[Value]], attributes)
+    #append(~javascript~, agent.[[Handlers]])
+    let promise = callback.(#currentRealm(), options, name, moduleRequest.[[Specifier]], attributes)
+    #removeLast(agent.[[Handlers]])
+    assert promise is not ~empty~
+    set payload.[[Promise]] = promise
+    return ~unused~
+
+  fill HostGetImportMetaProperties(moduleRecord)
+    return « »
+
+  fill HostFinalizeImportMeta(importMeta, moduleRecord)
+    let agent = #agentRecord()
+    let callback = agent.[[ImportMetaCallback]]
+    if callback is ~nullptr~ then return ~unused~
+    #append(~javascript~, agent.[[Handlers]])
+    perform callback.(#currentRealm(), moduleRecord, importMeta)
+    #removeLast(agent.[[Handlers]])
+    return ~unused~

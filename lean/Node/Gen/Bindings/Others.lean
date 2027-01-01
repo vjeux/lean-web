@@ -33,7 +33,7 @@ def «HandleWrap.prototype.close» : Alg :=
 
 /-- `node::HandleWrap::HasRef`, set in `src/handle_wrap.cc:172`. -/
 def «HandleWrap.prototype.hasRef» : Alg :=
-  callback n%"HandleWrap.prototype.hasRef" n%"src/handle_wrap.h:70"
+  callback n%"HandleWrap.prototype.hasRef" n%"src/handle_wrap.cc:58"
 
 /-- `node::HandleWrap::Ref`, set in `src/handle_wrap.cc:173`. -/
 def «HandleWrap.prototype.ref» : Alg :=
@@ -57,7 +57,7 @@ def «LibuvStreamWrap.prototype.hasPendingRead» : Alg :=
 
 /-- `node::StreamBase::GetFD`, set in `src/stream_base.cc:593`. -/
 def «get LibuvStreamWrap.prototype.fd» : Alg :=
-  callback n%"get LibuvStreamWrap.prototype.fd" n%"src/stream_base.cc:549"
+  callback n%"get LibuvStreamWrap.prototype.fd" n%"src/stream_base.cc:688"
 
 /-- `node::StreamBase::GetExternal`, set in `src/stream_base.cc:593`. -/
 def «get LibuvStreamWrap.prototype._externalStream» : Alg :=

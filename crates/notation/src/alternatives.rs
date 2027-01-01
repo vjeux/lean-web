@@ -2,12 +2,10 @@
 
 use std::collections::BTreeMap;
 
+use crate::grammar::{self, Alternative, Production, Symbol};
 use anyhow::{Context, Result, ensure};
-use notation::grammar::{self, Alternative, Production, Symbol};
 
 use crate::code::{Code, atom, name};
-use crate::edition::Transcribed;
-use crate::file::Item;
 
 /// The alternative that a rule's production is, and what the rule asks of its optional children.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -109,18 +107,13 @@ fn has_arguments(symbol: &Symbol) -> bool {
 }
 
 impl Alternatives {
-    /// The alternatives that the transcription defines.
-    pub fn new(transcribed: &[&Transcribed]) -> Result<Alternatives> {
+    /// The alternatives of these productions.
+    pub fn new<'a>(productions: impl IntoIterator<Item = &'a Production>) -> Result<Alternatives> {
         let (mut all, mut params) = (BTreeMap::new(), BTreeMap::new());
-        for part in transcribed {
-            for item in part.clauses.iter().flat_map(|c| &c.items) {
-                let Item::Grammar(productions) = item else { continue };
-                for p in productions {
-                    let key = (p.name.clone(), p.colons.clone());
-                    ensure!(all.insert(key, p.each()).is_none(), "`{}` is defined twice", p.name);
-                    params.insert(p.name.clone(), p.params.clone());
-                }
-            }
+        for p in productions {
+            let key = (p.name.clone(), p.colons.clone());
+            ensure!(all.insert(key, p.each()).is_none(), "`{}` is defined twice", p.name);
+            params.insert(p.name.clone(), p.params.clone());
         }
         Ok(Alternatives { all, params })
     }

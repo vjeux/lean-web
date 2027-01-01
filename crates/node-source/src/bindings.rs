@@ -102,6 +102,8 @@ pub struct Member {
     /// The condition that it is there under, when it depends on something.
     pub when: Option<String>,
     pub place: Place,
+    /// Where the function is that puts it there.
+    pub by: Place,
 }
 
 /// A class that C++ defines, `FunctionTemplate`.
@@ -169,6 +171,8 @@ pub struct Names {
 
 /// An activation of a function.
 struct Frame {
+    /// Where the function is.
+    place: Place,
     vars: HashMap<String, Val>,
     cx: Cx,
     /// The conditions around the statement that nothing here decides.
@@ -411,7 +415,7 @@ impl<'s> Reader<'s> {
                 vars.insert(name.to_string(), value);
             }
         }
-        let mut frame = Frame { vars, cx, when: vec![], returned: None };
+        let mut frame = Frame { place: f.place, vars, cx, when: vec![], returned: None };
         self.depth += 1;
         if let Some(inits) = &f.inits {
             match initializers(inits, &self.source.types) {
@@ -573,7 +577,7 @@ impl<'s> Reader<'s> {
         if let Some(n) = self.source.number(e, &cx) {
             return Val::Number(n);
         }
-        let mut frame = Frame { vars: HashMap::new(), cx, when: vec![], returned: None };
+        let mut frame = Frame { place: v.place, vars: HashMap::new(), cx, when: vec![], returned: None };
         let value = self.eval(e, &mut frame);
         // A list of values of a class, each written as a list.
         let of = match &ty {
@@ -738,10 +742,12 @@ impl<'s> Reader<'s> {
                 args.iter().map(|a| self.source.argument(a, &frame.cx).to_string()).collect();
             format!("<{}>", shown.join(", "))
         });
-        let place = found.iter().find(|f| f.body.is_some()).map(|f| f.place);
+        let written: Vec<&Rc<Function>> = found.iter().filter(|f| f.body.is_some()).collect();
+        // Of several with one name, V8 is given the one that takes what it hands a callback.
+        let chosen = written.iter().find(|f| takes_a_call(f)).or(written.first()).copied();
         let name = format!("{}{args}", self.source.function_name(&found[0], inst));
-        self.types.insert(name.clone(), self.source.type_of(&found[0], inst));
-        Callback { name, place, receiver: None }
+        self.types.insert(name.clone(), self.source.type_of(chosen.unwrap_or(&found[0]), inst));
+        Callback { name, place: chosen.map(|f| f.place), receiver: None }
     }
 
     fn members(&mut self, holder: &Val) -> Option<&mut Vec<Member>> {
@@ -778,7 +784,7 @@ impl<'s> Reader<'s> {
             return;
         };
         let is_named = !matches!(key, Key::Symbol(_));
-        let member = Member { key: key.clone(), content, attributes, is_named, when, place };
+        let member = Member { key: key.clone(), content, attributes, is_named, when, place, by: frame.place };
         // Set again: the later one is there.
         match members.iter_mut().find(|m| m.key == key && m.when == member.when) {
             Some(before) => *before = member,
@@ -1318,6 +1324,15 @@ fn method_of(class: &Val, method: Val) -> Val {
 
 fn callback_name(v: &Val) -> Option<&str> {
     if let Val::Function(f) = v { Some(&f.name) } else { None }
+}
+
+/// Whether a function takes a call from JavaScript: the frame of a function, or that of a property.
+fn takes_a_call(f: &Function) -> bool {
+    let is_frame = |p: &Param| {
+        let ty = p.ty.to_string();
+        ty.contains("FunctionCallbackInfo") || ty.contains("PropertyCallbackInfo")
+    };
+    f.params.iter().any(is_frame)
 }
 
 /// Whether a value is a part of a binding.

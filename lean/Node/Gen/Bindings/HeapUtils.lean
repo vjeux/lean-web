@@ -17,7 +17,7 @@ def «heap_utils.triggerHeapSnapshot» : Alg :=
 
 /-- `createHeapSnapshotStream( options: Uint8Array, ): InternalHeapUtilsBinding.HeapSnapshotStreamHandle` `node::heap::CreateHeapSnapshotStream`, set in `src/heap_utils.cc:491`. -/
 def «heap_utils.createHeapSnapshotStream» : Alg :=
-  callback n%"heap_utils.createHeapSnapshotStream" n%"src/heap_utils.cc:402"
+  callback n%"heap_utils.createHeapSnapshotStream" n%"src/heap_utils.cc:443"
 
 set_option exponentiation.threshold 16777216 in
 /-- The object that `internalBinding('heap_utils')` gives. -/

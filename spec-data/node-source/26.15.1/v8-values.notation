@@ -1,0 +1,1440 @@
+# What V8's functions about values, objects, functions, promises and buffers do, in the words of ECMA-262: `deps/v8/include/`, as
+# `deps/v8/src/api/api.cc` has them. A handle is the value that it is for, and ~empty~ where there is none. A context is a Realm Record.
+#
+# The clause of a function of V8 is the place of its declaration; the clauses here are for the operations between them.
+
+clause deps/v8/src/api/api-inl.h
+
+  operation v8::enter(context)
+    if context is ~empty~ then return ~unused~
+    if not #contextStackEmpty() and #currentRealm() is context then return ~unused~
+    let inner = #newContext()
+    set #component(inner, ~Function~) = null
+    set #component(inner, ~Realm~) = context
+    set #component(inner, ~ScriptOrModule~) = null
+    #pushContext(inner)
+    return inner
+
+  operation v8::leave(inner)
+    if inner is not ~unused~ then #removeContext(inner)
+    return ~unused~
+
+# What a function of the API gives for a completion: its value, or ~empty~ with the exception where `v8::threw` puts it.
+
+  operation v8::caught(completion)
+    if completion is a normal then return completion.[[Value]]
+    perform v8::threw(completion.[[Value]])
+    return ~empty~
+
+  operation v8::done(inner, completion)
+    perform v8::leave(inner)
+    return v8::caught(completion)
+
+clause deps/v8/src/execution/isolate.cc
+
+# [[Handlers]] of the agent has what would catch an exception, the innermost last: a `v8::TryCatch`, or ~javascript~ where JavaScript called a
+# function of C++. Then the exception waits in [[PendingException]] until that function returns.
+
+  operation v8::threw(exception)
+    let agent = #agentRecord()
+    let handlers = agent.[[Handlers]]
+    if #isEmpty(handlers) then
+      perform v8::report(exception, v8::Exception::CreateMessage(~isolate~, exception))
+      return ~unused~
+    let top = #last(handlers)
+    if top is ~javascript~ then
+      set agent.[[PendingException]] = exception
+      return ~unused~
+    set top.[[Exception]] = exception
+    set top.[[Message]] = v8::Exception::CreateMessage(~isolate~, exception)
+    if top.[[IsVerbose]] is true then perform v8::report(exception, top.[[Message]])
+    return ~unused~
+
+  operation v8::report(exception, message)
+    let agent = #agentRecord()
+    if agent.[[IsReporting]] is true then return ~unused~
+    set agent.[[IsReporting]] = true
+    for each listener in agent.[[MessageListeners]]
+      if v8::has(listener.[[Levels]], message.[[Level]]) is true then
+        let callback = listener.[[Callback]]
+        perform callback.(message, exception)
+    set agent.[[IsReporting]] = false
+    return ~unused~
+
+  operation v8::has(flags, flag)
+    if #floor(flags / flag) modulo 2 = 1 then return true
+    return false
+
+  operation v8::Isolate::ThrowException(isolate, exception)
+    if exception is ~empty~ then set exception = undefined
+    perform v8::threw(exception)
+    return undefined
+
+  operation v8::Isolate::HasPendingException(isolate)
+    if #agentRecord().[[PendingException]] is ~empty~ then return false
+    return true
+
+clause deps/v8/include/v8-exception.h
+
+  operation v8::TryCatch::TryCatch(v8::Isolate*)(handler, isolate)
+    set handler.[[Exception]] = ~empty~
+    set handler.[[Message]] = ~empty~
+    set handler.[[IsVerbose]] = false
+    set handler.[[Rethrows]] = false
+    #append(handler, #agentRecord().[[Handlers]])
+    return ~unused~
+
+  operation v8::TryCatch::~TryCatch(handler)
+    let handlers = #agentRecord().[[Handlers]]
+    assert #last(handlers) is handler
+    #removeLast(handlers)
+    if handler.[[Rethrows]] is true then perform v8::threw(handler.[[Exception]])
+    return ~unused~
+
+  operation v8::TryCatch::HasCaught(handler)
+    if handler.[[Exception]] is ~empty~ then return false
+    return true
+
+  operation v8::TryCatch::CanContinue(handler)
+    if handler.[[Exception]] is ~termination~ then return false
+    return true
+
+  operation v8::TryCatch::HasTerminated(handler)
+    if handler.[[Exception]] is ~termination~ then return true
+    return false
+
+  operation v8::TryCatch::ReThrow(handler)
+    if handler.[[Exception]] is ~empty~ then return ~empty~
+    set handler.[[Rethrows]] = true
+    return undefined
+
+  operation v8::TryCatch::Exception(handler)
+    if handler.[[Exception]] is ~termination~ then return null
+    return handler.[[Exception]]
+
+  operation v8::TryCatch::Message(handler)
+    return handler.[[Message]]
+
+  operation v8::TryCatch::Reset(handler)
+    if handler.[[Rethrows]] is true then return ~unused~
+    set handler.[[Exception]] = ~empty~
+    set handler.[[Message]] = ~empty~
+    return ~unused~
+
+  operation v8::TryCatch::SetVerbose(handler, value)
+    set handler.[[IsVerbose]] = value
+    return ~unused~
+
+  operation v8::TryCatch::IsVerbose(handler)
+    return handler.[[IsVerbose]]
+
+  operation v8::newError(constructor, message, options): normal(Object) | throw
+    if options is one of (~empty~, undefined) then return ? Construct(constructor, « message »)
+    return ? Construct(constructor, « message, options »)
+
+  operation v8::Exception::Error(message, options)
+    return ! v8::newError(%Error%, message, options)
+
+  operation v8::Exception::TypeError(message, options)
+    return ! v8::newError(%TypeError%, message, options)
+
+  operation v8::Exception::RangeError(message, options)
+    return ! v8::newError(%RangeError%, message, options)
+
+  operation v8::Exception::SyntaxError(message, options)
+    return ! v8::newError(%SyntaxError%, message, options)
+
+# The place that a message is about is not known yet: [[Line]] and [[Column]] are those of the start of a text.
+
+  operation v8::Exception::CreateMessage(isolate, exception)
+    return v8::Message Record { [[Exception]]: exception, [[Level]]: 8, [[Origin]]: ~empty~, [[Source]]: "", [[Line]]: 1, [[Column]]: 0, [[EndColumn]]: 1, [[Trace]]: ~empty~ }
+
+  operation v8::Message::Get(message)
+    return #stringConcat("Uncaught ", v8::describe(message.[[Exception]]))
+
+  operation v8::Message::GetSourceLine(message, context)
+    return message.[[Source]]
+
+  operation v8::Message::GetLineNumber(message, context)
+    return message.[[Line]]
+
+  operation v8::Message::GetStartColumn()(message)
+    return message.[[Column]]
+
+  operation v8::Message::GetEndColumn()(message)
+    return message.[[EndColumn]]
+
+  operation v8::Message::ErrorLevel(message)
+    return message.[[Level]]
+
+  operation v8::Message::GetScriptResourceName(message)
+    return v8::Message::GetScriptOrigin(message).[[Name]]
+
+  operation v8::Message::GetScriptOrigin(message)
+    if message.[[Origin]] is ~empty~ then return v8::ScriptOrigin::ScriptOrigin(undefined, 0, 0, false, -1, undefined, false, false, false, ~empty~)
+    return v8::originForScript(message.[[Origin]])
+
+  operation v8::Message::GetStackTrace(message)
+    return message.[[Trace]]
+
+clause deps/v8/src/objects/objects.cc
+
+# `Object::NoSideEffectsToString`: what is said of a value without asking a program anything.
+
+  operation v8::describe(value)
+    if value is a String then return value
+    if value is one of (undefined, null, true, false) or value is a Number or value is a BigInt then return ! ToString(value)
+    if value is a Symbol then
+      if value.[[Description]] is a String then return #stringConcat("Symbol(", v8::shortened(value.[[Description]], 56, 56), ")")
+      return "Symbol()"
+    if value is a Proxy exotic object and value.[[ProxyTarget]] is not null then return v8::describe(value.[[ProxyTarget]])
+    if value is an Object with slot [[ErrorData]] then return v8::describeError(value)
+    if value is a function object then return v8::shortened(v8::sourceOf(value), 111, 2)
+    let toString = v8::dataProperty(value, "toString")
+    if toString is v8::builtin([[ErrorToString]]) then return v8::describeError(value)
+    if toString is v8::builtin([[ObjectToString]]) then
+      let constructor = v8::dataProperty(value, "constructor")
+      if constructor is a function object then
+        let name = v8::dataProperty(constructor, "name")
+        if name is a String and name is not "" then return #stringConcat("#<", name, ">")
+    let tag = v8::dataProperty(value, %Symbol.toStringTag%)
+    if tag is not a String then set tag = v8::className(value)
+    return #stringConcat("[object ", tag, "]")
+
+  operation v8::shortened(text, start, end)
+    let n = #stringLength(text)
+    if n <= 128 then return text
+    return #stringConcat(#substring(text, 0, start), "...<omitted>...", #substring(text, n - end, n))
+
+# `JSReceiver::class_name`
+
+  operation v8::className(object)
+    if IsCallable(object) is true then return "Function"
+    if object is an arguments exotic object or object has slot [[ParameterMap]] then return "Arguments"
+    if object is an Array exotic object then return "Array"
+    if object has slot [[DateValue]] then return "Date"
+    if object has slot [[RegExpMatcher]] then return "RegExp"
+    if object has slot [[ErrorData]] then return "Error"
+    if object has slot [[BooleanData]] then return "Boolean"
+    if object has slot [[StringData]] then return "String"
+    if object has slot [[NumberData]] then return "Number"
+    if object has slot [[BigIntData]] then return "BigInt"
+    if object has slot [[SymbolData]] then return "Symbol"
+    return v8::Object::GetConstructorName(object)
+
+  operation v8::describeError(error)
+    let name = v8::dataProperty(error, "name")
+    let message = v8::dataProperty(error, "message")
+    if name is undefined then set name = "Error"
+    set name = v8::describe(name)
+    if message is undefined then set message = ""
+    set message = v8::describe(message)
+    if name is "" then return message
+    if message is "" then return name
+    return #stringConcat(name, ": ", message)
+
+  operation v8::sourceOf(function)
+    return ! Call(v8::builtin([[FunctionToString]]), function)
+
+# The value of a data property that an object or something in its prototype chain has, without any function being called.
+
+  operation v8::dataProperty(object, key)
+    let holder = object
+    while holder is an Object and holder is not a Proxy exotic object
+      if #hasOwnProperty(holder, key) then
+        let property = #ownProperty(holder, key)
+        if #isDataProperty(property) then return #attribute(property, [[Value]])
+        return undefined
+      set holder = holder.[[Prototype]]
+    return undefined
+
+clause deps/v8/include/v8-value.h
+
+  operation v8::Value::IsFunction(value)
+    return IsCallable(value)
+
+  operation v8::Value::IsExternal(value)
+    if value is an Object with slot [[ExternalValue]] then return true
+    return false
+
+  operation v8::Value::IsInt32(value)
+    if value is an integral Number and value is not -0𝔽 and #toMath(value) >= -2147483648 and #toMath(value) <= 2147483647 then return true
+    return false
+
+  operation v8::Value::IsUint32(value)
+    if value is an integral Number and value is not -0𝔽 and #toMath(value) >= 0 and #toMath(value) <= 4294967295 then return true
+    return false
+
+# The kind of a function is what its text is.
+
+  operation v8::Value::IsAsyncFunction(value)
+    if value is not an ECMAScript function object then return false
+    let code = value.[[ECMAScriptCode]]
+    if code is an |AsyncFunctionBody| or code is an |AsyncConciseBody| or code is an |AsyncGeneratorBody| then return true
+    return false
+
+  operation v8::Value::IsGeneratorFunction(value)
+    if value is not an ECMAScript function object then return false
+    let code = value.[[ECMAScriptCode]]
+    if code is a |GeneratorBody| or code is an |AsyncGeneratorBody| then return true
+    return false
+
+# An arguments object of a strict function is an ordinary one with a [[ParameterMap]] too.
+
+  operation v8::Value::IsArgumentsObject(value)
+    if value is an Object with slot [[ParameterMap]] then return true
+    return false
+
+# The iterators of ECMA-262 are Generators with a brand, and no objects of a generator function.
+
+  operation v8::Value::IsGeneratorObject(value)
+    if value is an Object with slot [[GeneratorBrand]] and value.[[GeneratorBrand]] is ~empty~ then return true
+    return false
+
+  operation v8::Value::IsMapIterator(value)
+    if value is a Generator and value.[[GeneratorBrand]] is "%MapIteratorPrototype%" then return true
+    return false
+
+  operation v8::Value::IsSetIterator(value)
+    if value is a Generator and value.[[GeneratorBrand]] is "%SetIteratorPrototype%" then return true
+    return false
+
+  operation v8::Value::IsArrayBuffer(value)
+    if value is an Object with slot [[ArrayBufferData]] and IsSharedArrayBuffer(value) is false then return true
+    return false
+
+  operation v8::Value::IsSharedArrayBuffer(value)
+    if value is an Object with slot [[ArrayBufferData]] and IsSharedArrayBuffer(value) is true then return true
+    return false
+
+  operation v8::Value::IsArrayBufferView(value)
+    if value is an Object with slot [[ViewedArrayBuffer]] then return true
+    return false
+
+  operation v8::isTypedArrayOf(value, name)
+    if value is an Object with slot [[TypedArrayName]] and value.[[TypedArrayName]] is name then return true
+    return false
+
+  operation v8::Value::IsUint8Array(value)
+    return v8::isTypedArrayOf(value, "Uint8Array")
+
+  operation v8::Value::IsUint32Array(value)
+    return v8::isTypedArrayOf(value, "Uint32Array")
+
+  operation v8::Value::IsFloat64Array(value)
+    return v8::isTypedArrayOf(value, "Float64Array")
+
+  operation v8::Value::IsWasmMemoryObject(value)
+    return false
+
+  operation v8::Value::ToString(value, context)
+    if value is a String then return value
+    let inner = v8::enter(context)
+    return v8::done(inner, ToString(value))
+
+  operation v8::Value::ToDetailString(value, context)
+    return v8::describe(value)
+
+  operation v8::Value::ToObject(value, context)
+    if value is an Object then return value
+    let inner = v8::enter(context)
+    return v8::done(inner, ToObject(value))
+
+  operation v8::Value::ToBoolean(value, isolate)
+    return ToBoolean(value)
+
+  operation v8::Value::BooleanValue(value, isolate)
+    return ToBoolean(value)
+
+  operation v8::Value::ToArrayIndex(value, context)
+    let inner = v8::enter(context)
+    let text = ToString(value)
+    perform v8::leave(inner)
+    if text is not a normal then return v8::caught(text)
+    if text.[[Value]] is an array index then return ! ToNumber(text.[[Value]])
+    return ~empty~
+
+  operation v8::Value::NumberValue(value, context)
+    if value is a Number then return value
+    let inner = v8::enter(context)
+    return v8::done(inner, ToNumber(value))
+
+  operation v8::Value::IntegerValue(value, context)
+    let number = v8::Value::NumberValue(value, context)
+    if number is ~empty~ then return ~empty~
+    if number is NaN𝔽 then return 0
+    if number is +∞𝔽 then return 9223372036854775807
+    if number is -∞𝔽 then return -9223372036854775808
+    return #clamp(#truncate(#toMath(number)), -9223372036854775808, 9223372036854775807)
+
+  operation v8::Value::Int32Value(value, context)
+    let number = v8::Value::NumberValue(value, context)
+    if number is ~empty~ then return ~empty~
+    return #toMath(! ToInt32(number))
+
+  operation v8::Value::Uint32Value(value, context)
+    let number = v8::Value::NumberValue(value, context)
+    if number is ~empty~ then return ~empty~
+    return #toMath(! ToUint32(number))
+
+  operation v8::Value::Equals(value, context, that)
+    let inner = v8::enter(context)
+    return v8::done(inner, IsLooselyEqual(value, that))
+
+  operation v8::Value::StrictEquals(value, that)
+    return IsStrictlyEqual(value, that)
+
+  operation v8::Value::SameValue(value, that)
+    return SameValue(value, that)
+
+  operation v8::Value::TypeOf(value, isolate)
+    if value is undefined then return "undefined"
+    if value is null then return "object"
+    if value is a Boolean then return "boolean"
+    if value is a Number then return "number"
+    if value is a BigInt then return "bigint"
+    if value is a String then return "string"
+    if value is a Symbol then return "symbol"
+    if IsCallable(value) is true then return "function"
+    return "object"
+
+clause deps/v8/include/v8-data.h
+
+  operation v8::Data::IsValue(value)
+    if value is a language value then return true
+    return false
+
+  operation v8::Data::IsModule(value)
+    if value is a Module Record then return true
+    return false
+
+  operation v8::Data::IsPrivate(value)
+    return v8::Value::IsPrivateName(value)
+
+  operation v8::Value::IsPrivateName(value)
+    return false
+
+  operation v8::FixedArray::Length(items)
+    return #listLength(items)
+
+  operation v8::FixedArray::Get(items, i)
+    return items[i]
+
+  operation v8::PrimitiveArray::New(isolate, length)
+    return #replicate(undefined, length)
+
+  operation v8::PrimitiveArray::Set(items, isolate, index, item)
+    set items[index] = item
+    return ~unused~
+
+  operation v8::External::New(v8::Isolate*, void*, uint16_t)(isolate, value, tag)
+    let external = OrdinaryObjectCreate(null, « [[ExternalValue]] »)
+    set external.[[ExternalValue]] = value
+    set external.[[Extensible]] = false
+    return external
+
+  operation v8::External::Value(uint16_t)(external, tag)
+    return external.[[ExternalValue]]
+
+clause deps/v8/include/v8-primitive.h
+
+  operation v8::String::NewFromUtf8(isolate, data, type, length)
+    if length = 0 then return ""
+    if length < 0 then let bytes = cxx::textAt(data) else let bytes = cxx::text(data, length)
+    if #stringLength(bytes) > 536870888 then return ~empty~
+    return v8::decodeUtf8(bytes)
+
+  operation v8::String::NewFromUtf8Literal(isolate, literal, type, length)
+    return v8::decodeUtf8(cxx::text(literal, length))
+
+  operation v8::String::NewFromOneByte(isolate, data, type, length)
+    if length = 0 then return ""
+    if length < 0 then return cxx::textAt(data)
+    if length > 536870888 then return ~empty~
+    return cxx::text(data, length)
+
+  operation v8::String::NewFromTwoByte(isolate, data, type, length)
+    if length = 0 then return ""
+    if length > 536870888 then return ~empty~
+    return cxx::wideText(data, length)
+
+  operation v8::isAscii(string)
+    if #hasCodePointsOtherThan(string, « "\u000a etaoinsrhldcumfpgwybvkxjqzETAOINSRHLDCUMFPGWYBVKXJQZ0123456789_.,()'/-;:=$\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u0008\u0009\u000b\u000c\u000d\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f!\"#%&*+<>?@[\\]^`{|}~\u007f" ») then return false
+    return true
+
+# `Utf8Decoder`: each longest part of a sequence that is not well-formed becomes one U+FFFD.
+
+  operation v8::decodeUtf8(bytes)
+    if v8::isAscii(bytes) is true then return bytes
+    let units = #codeUnits(bytes)
+    let parts = « »
+    let n = #listLength(units)
+    let i = 0
+    while i < n
+      let b = #numericValue(units[i])
+      set i = i + 1
+      let point = b
+      if b >= 128 then
+        let needed = 0
+        let low = 128
+        let high = 191
+        set point = 65533
+        if b >= 194 and b <= 223 then
+          set needed = 1
+          set point = b - 192
+        else if b >= 224 and b <= 239 then
+          set needed = 2
+          set point = b - 224
+          if b = 224 then set low = 160
+          if b = 237 then set high = 159
+        else if b >= 240 and b <= 244 then
+          set needed = 3
+          set point = b - 240
+          if b = 240 then set low = 144
+          if b = 244 then set high = 143
+        while needed > 0
+          let next = 0
+          if i < n then set next = #numericValue(units[i])
+          if next >= low and next <= high then
+            set point = point * 64 + (next - 128)
+            set i = i + 1
+            set needed = needed - 1
+            set low = 128
+            set high = 191
+          else
+            set point = 65533
+            set needed = 0
+      #append(UTF16EncodeCodePoint(#toCodePoint(point)), parts)
+    return #join(parts, "")
+
+# The bytes of a String in UTF-8. Half of a surrogate pair becomes U+FFFD, or three bytes of its own where `replaces` is false.
+
+  operation v8::encodeUtf8(string, replaces)
+    if v8::isAscii(string) is true then return string
+    let bytes = « »
+    for each point in StringToCodePoints(string)
+      let n = #numericValue(point)
+      if n >= 55296 and n <= 57343 and replaces is true then set n = 65533
+      if n < 128 then
+        #append(#toCodeUnit(n), bytes)
+      else if n < 2048 then
+        #append(#toCodeUnit(192 + #floor(n / 64)), bytes)
+        #append(#toCodeUnit(128 + n modulo 64), bytes)
+      else if n < 65536 then
+        #append(#toCodeUnit(224 + #floor(n / 4096)), bytes)
+        #append(#toCodeUnit(128 + #floor(n / 64) modulo 64), bytes)
+        #append(#toCodeUnit(128 + n modulo 64), bytes)
+      else
+        #append(#toCodeUnit(240 + #floor(n / 262144)), bytes)
+        #append(#toCodeUnit(128 + #floor(n / 4096) modulo 64), bytes)
+        #append(#toCodeUnit(128 + #floor(n / 64) modulo 64), bytes)
+        #append(#toCodeUnit(128 + n modulo 64), bytes)
+    return #toString(bytes)
+
+  operation v8::String::Concat(isolate, left, right)
+    if #stringLength(left) + #stringLength(right) > 536870888 then return ~empty~
+    return #stringConcat(left, right)
+
+  operation v8::String::Utf8LengthV2(string, isolate)
+    return #stringLength(v8::encodeUtf8(string, false))
+
+  operation v8::String::ContainsOnlyOneByte(string)
+    if v8::isAscii(string) is true then return true
+    for each unit in #codeUnits(string)
+      if #numericValue(unit) > 255 then return false
+    return true
+
+# Whether a String is kept with a byte or with two for a unit is up to V8. Here it is by what it has in it.
+
+  operation v8::String::IsOneByte(string)
+    return v8::String::ContainsOnlyOneByte(string)
+
+  operation v8::String::WriteV2(string, isolate, offset, length, buffer, flags)
+    let i = 0
+    while i < length
+      perform cxx::store(buffer, i, ~uint16~, #numericValue(#codeUnitAt(string, offset + i)))
+      set i = i + 1
+    if v8::has(flags, 1) is true then perform cxx::store(buffer, length, ~uint16~, 0)
+    return ~unused~
+
+  operation v8::String::WriteOneByteV2(string, isolate, offset, length, buffer, flags)
+    let i = 0
+    while i < length
+      perform cxx::store(buffer, i, ~uint8~, #numericValue(#codeUnitAt(string, offset + i)) modulo 256)
+      set i = i + 1
+    if v8::has(flags, 1) is true then perform cxx::store(buffer, length, ~uint8~, 0)
+    return ~unused~
+
+# `flags`: 1 for a zero at the end, 2 to replace what is not valid. No character is written in part.
+
+  operation v8::String::WriteUtf8V2(string, isolate, buffer, capacity, flags, processed)
+    let hasEnd = v8::has(flags, 1)
+    let room = capacity
+    if hasEnd is true then set room = capacity - 1
+    let bytes = v8::encodeUtf8(string, v8::has(flags, 2))
+    let n = #stringLength(bytes)
+    let read = #stringLength(string)
+    if n > room then
+      set n = 0
+      set read = 0
+      for each point in StringToCodePoints(string)
+        let units = UTF16EncodeCodePoint(point)
+        let size = #stringLength(v8::encodeUtf8(units, true))
+        if n + size > room then set room = 0
+        else if room > 0 then
+          set n = n + size
+          set read = read + #stringLength(units)
+    let i = 0
+    while i < n
+      perform cxx::store(buffer, i, ~uint8~, #numericValue(#codeUnitAt(bytes, i)))
+      set i = i + 1
+    if processed is not ~nullptr~ then perform cxx::store(processed, 0, ~uint64~, read)
+    if hasEnd is true and capacity > 0 then
+      perform cxx::store(buffer, n, ~uint8~, 0)
+      return n + 1
+    return n
+
+  operation v8::Symbol::New(isolate, description)
+    if description is ~empty~ then return #newSymbol(undefined)
+    return #newSymbol(description)
+
+  operation v8::Symbol::GetIterator(isolate)
+    return %Symbol.iterator%
+
+  operation v8::Symbol::GetToStringTag(isolate)
+    return %Symbol.toStringTag%
+
+  operation v8::Symbol::GetDispose(isolate)
+    return %Symbol.dispose%
+
+  operation v8::Private::New(isolate, name)
+    if name is ~empty~ then return #newSymbol(undefined)
+    return #newSymbol(name)
+
+  operation v8::BigInt::New(isolate, value)
+    return #toBigInt(value)
+
+  operation v8::BigInt::NewFromUnsigned(isolate, value)
+    return #toBigInt(value)
+
+  operation v8::BigInt::Uint64Value(value, lossless)
+    let n = #toMath(value) modulo 2 ^ 64
+    if lossless is not ~nullptr~ then
+      if n = #toMath(value) then perform cxx::store(lossless, 0, ~bool~, true) else perform cxx::store(lossless, 0, ~bool~, false)
+    return n
+
+  operation v8::BigInt::Int64Value(value, lossless)
+    let n = cxx::toSigned(#toMath(value), 64)
+    if lossless is not ~nullptr~ then
+      if n = #toMath(value) then perform cxx::store(lossless, 0, ~bool~, true) else perform cxx::store(lossless, 0, ~bool~, false)
+    return n
+
+  operation v8::Name::GetIdentityHash(name)
+    untranscribed
+
+  operation v8::Date::New(context, time)
+    let inner = v8::enter(context)
+    return v8::done(inner, Construct(%Date%, « time »))
+
+clause deps/v8/include/v8-object.h
+
+  operation v8::attributesOf(descriptor)
+    let attributes = 0
+    if descriptor has field [[Writable]] and descriptor.[[Writable]] is false then set attributes = attributes + 1
+    if descriptor.[[Enumerable]] is false then set attributes = attributes + 2
+    if descriptor.[[Configurable]] is false then set attributes = attributes + 4
+    return attributes
+
+  operation v8::descriptorOf(value, attributes)
+    let descriptor = Property Descriptor { [[Value]]: value, [[Writable]]: true, [[Enumerable]]: true, [[Configurable]]: true }
+    if v8::has(attributes, 1) is true then set descriptor.[[Writable]] = false
+    if v8::has(attributes, 2) is true then set descriptor.[[Enumerable]] = false
+    if v8::has(attributes, 4) is true then set descriptor.[[Configurable]] = false
+    return descriptor
+
+  operation v8::setProperty(object, key, value): normal(Boolean) | throw
+    let name = ? ToPropertyKey(key)
+    perform ? object.[[Set]](name, value, object)
+    return true
+
+  operation v8::Object::Set(v8::Local<v8::Context>, v8::Local<v8::Value>, v8::Local<v8::Value>)(object, context, key, value)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::setProperty(object, key, value))
+
+  operation v8::Object::Set(v8::Local<v8::Context>, uint32_t, v8::Local<v8::Value>)(object, context, index, value)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::setProperty(object, ! ToString(#toNumber(index)), value))
+
+  operation v8::Object::CreateDataProperty(v8::Local<v8::Context>, v8::Local<v8::Name>, v8::Local<v8::Value>)(object, context, key, value)
+    let inner = v8::enter(context)
+    return v8::done(inner, CreateDataProperty(object, key, value))
+
+  operation v8::Object::CreateDataProperty(v8::Local<v8::Context>, uint32_t, v8::Local<v8::Value>)(object, context, index, value)
+    let inner = v8::enter(context)
+    return v8::done(inner, CreateDataProperty(object, ! ToString(#toNumber(index)), value))
+
+  operation v8::Object::DefineOwnProperty(object, context, key, value, attributes)
+    let inner = v8::enter(context)
+    return v8::done(inner, object.[[DefineOwnProperty]](key, v8::descriptorOf(value, attributes)))
+
+  operation v8::Object::DefineProperty(object, context, key, descriptor)
+    let inner = v8::enter(context)
+    let asked = #newRecord(~Property Descriptor~)
+    for each entry in #entries(descriptor)
+      #setFieldNamed(asked, entry[0], entry[1])
+    return v8::done(inner, object.[[DefineOwnProperty]](key, asked))
+
+  operation v8::PropertyDescriptor::PropertyDescriptor()(descriptor)
+    return ~unused~
+
+  operation v8::PropertyDescriptor::PropertyDescriptor(v8::Local<v8::Value>)(descriptor, value)
+    set descriptor.[[Value]] = value
+    return ~unused~
+
+  operation v8::PropertyDescriptor::PropertyDescriptor(v8::Local<v8::Value>, bool)(descriptor, value, writable)
+    set descriptor.[[Value]] = value
+    set descriptor.[[Writable]] = writable
+    return ~unused~
+
+  operation v8::PropertyDescriptor::PropertyDescriptor(v8::Local<v8::Value>, v8::Local<v8::Value>)(descriptor, get, set)
+    set descriptor.[[Get]] = get
+    set descriptor.[[Set]] = set
+    return ~unused~
+
+  operation v8::PropertyDescriptor::value(descriptor)
+    if descriptor has field [[Value]] then return descriptor.[[Value]]
+    return ~empty~
+
+  operation v8::PropertyDescriptor::has_value(descriptor)
+    if descriptor has field [[Value]] then return true
+    return false
+
+  operation v8::PropertyDescriptor::get(descriptor)
+    if descriptor has field [[Get]] then return descriptor.[[Get]]
+    return ~empty~
+
+  operation v8::PropertyDescriptor::has_get(descriptor)
+    if descriptor has field [[Get]] then return true
+    return false
+
+  operation v8::PropertyDescriptor::set(descriptor)
+    if descriptor has field [[Set]] then return descriptor.[[Set]]
+    return ~empty~
+
+  operation v8::PropertyDescriptor::has_set(descriptor)
+    if descriptor has field [[Set]] then return true
+    return false
+
+  operation v8::PropertyDescriptor::set_enumerable(descriptor, enumerable)
+    set descriptor.[[Enumerable]] = enumerable
+    return ~unused~
+
+  operation v8::PropertyDescriptor::enumerable(descriptor)
+    return descriptor.[[Enumerable]]
+
+  operation v8::PropertyDescriptor::has_enumerable(descriptor)
+    if descriptor has field [[Enumerable]] then return true
+    return false
+
+  operation v8::PropertyDescriptor::set_configurable(descriptor, configurable)
+    set descriptor.[[Configurable]] = configurable
+    return ~unused~
+
+  operation v8::PropertyDescriptor::configurable(descriptor)
+    return descriptor.[[Configurable]]
+
+  operation v8::PropertyDescriptor::has_configurable(descriptor)
+    if descriptor has field [[Configurable]] then return true
+    return false
+
+  operation v8::PropertyDescriptor::writable(descriptor)
+    return descriptor.[[Writable]]
+
+  operation v8::PropertyDescriptor::has_writable(descriptor)
+    if descriptor has field [[Writable]] then return true
+    return false
+
+  operation v8::getProperty(object, key): normal(language value) | throw
+    let name = ? ToPropertyKey(key)
+    return ? object.[[Get]](name, object)
+
+  operation v8::Object::Get(v8::Local<v8::Context>, v8::Local<v8::Value>)(object, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::getProperty(object, key))
+
+  operation v8::Object::Get(v8::Local<v8::Context>, uint32_t)(object, context, index)
+    let inner = v8::enter(context)
+    return v8::done(inner, Get(object, ! ToString(#toNumber(index))))
+
+  operation v8::Object::GetOwnPropertyDescriptor(object, context, key)
+    let inner = v8::enter(context)
+    let found = object.[[GetOwnProperty]](key)
+    if found is a normal then set found = NormalCompletion(FromPropertyDescriptor(found.[[Value]]))
+    return v8::done(inner, found)
+
+  operation v8::attributes(object, key): normal(anything) | throw
+    let holder = object
+    while holder is not null
+      let found = ? holder.[[GetOwnProperty]](key)
+      if found is not undefined then return v8::attributesOf(found)
+      set holder = ? holder.[[GetPrototypeOf]]()
+    return ~empty~
+
+  operation v8::Object::GetPropertyAttributes(v8::Local<v8::Context>, v8::Local<v8::Value>, v8::PropertyAttribute*)(object, context, key, attributes)
+    let inner = v8::enter(context)
+    let found = v8::done(inner, v8::attributes(object, key))
+    if found is ~empty~ then return false
+    perform cxx::store(attributes, 0, ~int32~, found)
+    return true
+
+  operation v8::hasProperty(object, key): normal(Boolean) | throw
+    return ? HasProperty(object, ? ToPropertyKey(key))
+
+  operation v8::Object::Has(v8::Local<v8::Context>, v8::Local<v8::Value>)(object, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::hasProperty(object, key))
+
+  operation v8::deleteProperty(object, key): normal(Boolean) | throw
+    return ? object.[[Delete]](? ToPropertyKey(key))
+
+  operation v8::Object::Delete(v8::Local<v8::Context>, v8::Local<v8::Value>)(object, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::deleteProperty(object, key))
+
+  operation v8::Object::Delete(v8::Local<v8::Context>, uint32_t)(object, context, index)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::deleteProperty(object, #toNumber(index)))
+
+  operation v8::Object::HasOwnProperty(v8::Local<v8::Context>, v8::Local<v8::Name>)(object, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, HasOwnProperty(object, key))
+
+  operation v8::Object::HasRealNamedProperty(object, context, key)
+    if object is a Proxy exotic object then return ~empty~
+    if #hasOwnProperty(object, key) then return true
+    return false
+
+# What an object has itself, or something in its prototype chain, without a handler of a template being asked.
+
+  operation v8::realHolder(object, key)
+    let holder = object
+    while holder is an Object
+      if holder is a Proxy exotic object then return holder
+      if #hasOwnProperty(holder, key) then return holder
+      set holder = holder.[[Prototype]]
+    return null
+
+  operation v8::realProperty(object, key): normal(anything) | throw
+    let holder = v8::realHolder(object, key)
+    if holder is null then return ~empty~
+    if holder is a Proxy exotic object then return ? holder.[[Get]](key, object)
+    let property = #ownProperty(holder, key)
+    if #isDataProperty(property) then return #attribute(property, [[Value]])
+    let getter = #attribute(property, [[Get]])
+    if getter is undefined then return undefined
+    return ? Call(getter, object)
+
+  operation v8::Object::GetRealNamedProperty(object, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::realProperty(object, key))
+
+  operation v8::Object::GetRealNamedPropertyAttributes(object, context, key)
+    let holder = v8::realHolder(object, key)
+    if holder is null then return ~empty~
+    let inner = v8::enter(context)
+    if holder is a Proxy exotic object then return v8::done(inner, v8::attributes(holder, key))
+    perform v8::leave(inner)
+    return v8::attributesOf(OrdinaryGetOwnProperty(holder, key))
+
+# V8's private symbols are ordinary ones here until the machine has them.
+
+  operation v8::Object::HasPrivate(object, context, key)
+    if #hasOwnProperty(object, key) then return true
+    return false
+
+  operation v8::Object::SetPrivate(object, context, key, value)
+    if #hasOwnProperty(object, key) then
+      #setAttributes(key, object, Property Descriptor { [[Value]]: value })
+    else
+      #createDataProperty(key, object, Property Descriptor { [[Value]]: value, [[Writable]]: true, [[Enumerable]]: false, [[Configurable]]: true })
+    return true
+
+  operation v8::Object::DeletePrivate(object, context, key)
+    if #hasOwnProperty(object, key) then #removeOwnProperty(key, object)
+    return true
+
+  operation v8::Object::GetPrivate(object, context, key)
+    if not #hasOwnProperty(object, key) then return undefined
+    return #attribute(#ownProperty(object, key), [[Value]])
+
+# `KeyAccumulator`: the keys of an object, and of those in its prototype chain where `mode` is 1. `filter` is a `PropertyFilter`.
+
+  operation v8::keysOf(object, mode, filter, indices, conversion): normal(Object) | throw
+    let keys = « »
+    let hidden = « »
+    let holder = object
+    while holder is not null
+      for each key in ? holder.[[OwnPropertyKeys]]()
+        let isTaken = true
+        if key is a String and v8::has(filter, 8) is true then set isTaken = false
+        if key is a Symbol and v8::has(filter, 16) is true then set isTaken = false
+        if key is an array index and indices = 1 then set isTaken = false
+        if hidden contains key then set isTaken = false
+        if isTaken is true then
+          if filter modulo 8 > 0 then
+            let found = ? holder.[[GetOwnProperty]](key)
+            if found is undefined then
+              set isTaken = false
+            else
+              if v8::has(filter, 1) is true and found has field [[Writable]] and found.[[Writable]] is false then set isTaken = false
+              if v8::has(filter, 2) is true and found.[[Enumerable]] is false then set isTaken = false
+              if v8::has(filter, 4) is true and found.[[Configurable]] is false then set isTaken = false
+          #append(key, hidden)
+        if isTaken is true then
+          if key is an array index and conversion = 1 then #append(! ToNumber(key), keys) else #append(key, keys)
+      if mode = 1 then set holder = ? holder.[[GetPrototypeOf]]() else set holder = null
+    return CreateArrayFromList(keys)
+
+  operation v8::Object::GetPropertyNames(v8::Local<v8::Context>, v8::KeyCollectionMode, v8::PropertyFilter, v8::IndexFilter, v8::KeyConversionMode)(object, context, mode, filter, indices, conversion)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::keysOf(object, mode, filter, indices, conversion))
+
+  operation v8::Object::GetOwnPropertyNames(v8::Local<v8::Context>)(object, context)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::keysOf(object, 0, 18, 0, 1))
+
+  operation v8::Object::GetPrototypeV2(object)
+    if object is a Proxy exotic object then return object.[[ProxyTarget]].[[Prototype]]
+    return object.[[Prototype]]
+
+  operation v8::Object::SetPrototypeV2(object, context, prototype)
+    let inner = v8::enter(context)
+    let result = object.[[SetPrototypeOf]](prototype)
+    perform v8::leave(inner)
+    if object is a Proxy exotic object and result is a normal then return true
+    if result is a normal and result.[[Value]] is true then return true
+    return ~empty~
+
+  operation v8::nameOfConstructor(constructor)
+    if constructor is not a function object then return ~empty~
+    let name = v8::dataProperty(constructor, "name")
+    if name is a String and name is not "" and name is not "Object" then return name
+    return ~empty~
+
+  operation v8::Object::GetConstructorName(object)
+    if object is an Object with slot [[Template]] then
+      let name = object.[[Template]].[[ClassName]]
+      if name is not ~empty~ then return name
+    let holder = object
+    while holder is an Object and holder is not a Proxy exotic object
+      if #hasOwnProperty(holder, %Symbol.toStringTag%) then
+        let property = #ownProperty(holder, %Symbol.toStringTag%)
+        if #isDataProperty(property) and #attribute(property, [[Value]]) is a String then return #attribute(property, [[Value]])
+      if #hasOwnProperty(holder, "constructor") then
+        let property = #ownProperty(holder, "constructor")
+        if #isDataProperty(property) then
+          let name = v8::nameOfConstructor(#attribute(property, [[Value]]))
+          if name is not ~empty~ then return name
+      set holder = holder.[[Prototype]]
+    if IsCallable(object) is true then return "Function"
+    return "Object"
+
+# A property that C++ has gets other attributes without a question for its value.
+
+  operation v8::Object::SetIntegrityLevel(object, context, level)
+    let inner = v8::enter(context)
+    if not #isEmpty(v8::nativeDataOf(object)) then
+      set object.[[Extensible]] = false
+      for each key in OrdinaryOwnPropertyKeys(object)
+        let descriptor = Property Descriptor { [[Configurable]]: false }
+        if level = 0 and IsDataDescriptor(OrdinaryGetOwnProperty(object, key)) is true then set descriptor.[[Writable]] = false
+        #setAttributes(key, object, descriptor)
+      return v8::done(inner, NormalCompletion(true))
+    if level = 0 then let result = SetIntegrityLevel(object, ~frozen~) else let result = SetIntegrityLevel(object, ~sealed~)
+    return v8::done(inner, result)
+
+  operation v8::Object::IsConstructor(object)
+    return IsConstructor(object)
+
+  operation v8::Object::New(v8::Isolate*)(isolate)
+    return OrdinaryObjectCreate(%Object.prototype%)
+
+  operation v8::Object::New(v8::Isolate*, v8::Local<v8::Value>, v8::Local<v8::Name>*, v8::Local<v8::Value>*, uint64_t)(isolate, prototype, names, values, length)
+    let object = OrdinaryObjectCreate(prototype)
+    let i = 0
+    while i < length
+      perform ! CreateDataPropertyOrThrow(object, cxx::load(names, i, ~value~), cxx::load(values, i, ~value~))
+      set i = i + 1
+    return object
+
+# The fields that C++ keeps in an object.
+
+  operation v8::Object::InternalFieldCount()(object)
+    return v8::internalFieldCount(object)
+
+  operation v8::internalFieldCount(object)
+    if object is not an Object with slot [[InternalFields]] then return 0
+    return #listLength(object.[[InternalFields]])
+
+  operation v8::Object::SetInternalField(object, index, data)
+    let fields = object.[[InternalFields]]
+    set fields[index] = data
+    return ~unused~
+
+  operation v8::Object::GetInternalField(object, index)
+    return object.[[InternalFields]][index]
+
+  operation v8::Object::SetAlignedPointerInInternalField(object, index, value, tag)
+    let fields = object.[[InternalFields]]
+    set fields[index] = value
+    return ~unused~
+
+  operation v8::Object::GetAlignedPointerFromInternalField(int32_t, uint16_t)(object, index, tag)
+    let value = object.[[InternalFields]][index]
+    if value is undefined then return ~nullptr~
+    return value
+
+  operation v8::Object::GetCreationContext()(object)
+    let realm = GetFunctionRealmOf(object)
+    return realm
+
+  operation v8::Object::GetCreationContextChecked()(object)
+    return GetFunctionRealmOf(object)
+
+  operation GetFunctionRealmOf(object)
+    if object is a function object and object has slot [[Realm]] then return object.[[Realm]]
+    if object is an Object with slot [[CreationRealm]] then return object.[[CreationRealm]]
+    return #currentRealm()
+
+  operation v8::Object::PreviewEntries(object, isKeyValue)
+    if object has slot [[MapData]] then
+      perform cxx::store(isKeyValue, 0, ~bool~, true)
+      return v8::entriesOf(object.[[MapData]], true)
+    if object has slot [[SetData]] then
+      perform cxx::store(isKeyValue, 0, ~bool~, false)
+      return v8::entriesOf(object.[[SetData]], false)
+    if object has slot [[WeakMapData]] then
+      perform cxx::store(isKeyValue, 0, ~bool~, true)
+      return v8::entriesOf(object.[[WeakMapData]], true)
+    if object has slot [[WeakSetData]] then
+      perform cxx::store(isKeyValue, 0, ~bool~, false)
+      return v8::entriesOf(object.[[WeakSetData]], false)
+    if v8::Value::IsMapIterator(object) is true or v8::Value::IsSetIterator(object) is true then return v8::previewIterator(object, isKeyValue)
+    return ~empty~
+
+  operation v8::entriesOf(data, isMap)
+    let items = « »
+    for each entry in data
+      if isMap is true then
+        if entry.[[Key]] is not ~empty~ then
+          #append(entry.[[Key]], items)
+          #append(entry.[[Value]], items)
+      else if entry is not ~empty~ then
+        #append(entry, items)
+    return CreateArrayFromList(items)
+
+# What an iterator still gives is in its suspended steps, which nothing can look into yet.
+
+  operation v8::previewIterator(iterator, isKeyValue)
+    untranscribed
+
+clause deps/v8/include/v8-container.h
+
+  operation v8::Array::Length(array)
+    return #toMath(#attribute(#ownProperty(array, "length"), [[Value]]))
+
+  operation v8::Array::New(v8::Isolate*, int32_t)(isolate, length)
+    return ! ArrayCreate(#max(length, 0))
+
+  operation v8::Array::New(v8::Isolate*, v8::Local<v8::Value>*, uint64_t)(isolate, elements, length)
+    if length = 0 then return ! ArrayCreate(0)
+    return CreateArrayFromList(cxx::listAt(elements, length, ~value~))
+
+  operation v8::Array::New(v8::Local<v8::Context>, uint64_t, std::function<v8::MaybeLocal<v8::Value>()>)(context, length, next)
+    let elements = « »
+    while #listLength(elements) < length
+      let element = next.()
+      if element is ~empty~ then return ~empty~
+      #append(element, elements)
+    return CreateArrayFromList(elements)
+
+  operation v8::Array::Iterate(array, context, callback, data)
+    let i = 0
+    while i < v8::Array::Length(array)
+      let element = algorithm "v8::Object::Get(v8::Local<v8::Context>, uint32_t)".(array, context, i)
+      if element is ~empty~ then return ~empty~
+      let result = callback.(i, element, data)
+      if result = 0 then return ~empty~
+      if result = 1 then return ~unused~
+      set i = i + 1
+    return ~unused~
+
+  operation v8::Map::New(isolate)
+    return ! Construct(%Map%)
+
+  operation v8::Map::Get(map, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, Call(v8::builtin([[MapGet]]), map, « key »))
+
+  operation v8::Map::Set(map, context, key, value)
+    let inner = v8::enter(context)
+    return v8::done(inner, Call(v8::builtin([[MapSet]]), map, « key, value »))
+
+  operation v8::Map::Delete(map, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, Call(v8::builtin([[MapDelete]]), map, « key »))
+
+  operation v8::Set::New(isolate)
+    return ! Construct(%Set%)
+
+  operation v8::Set::Add(set, context, key)
+    let inner = v8::enter(context)
+    return v8::done(inner, Call(v8::builtin([[SetAdd]]), set, « key »))
+
+clause deps/v8/include/v8-function.h
+
+  operation v8::Function::Call(v8::Local<v8::Context>, v8::Local<v8::Value>, int32_t, v8::Local<v8::Value>[])(function, context, receiver, count, arguments)
+    let given = « »
+    if count > 0 then set given = cxx::listAt(arguments, count, ~value~)
+    let inner = v8::enter(context)
+    return v8::done(inner, Call(function, receiver, given))
+
+  operation v8::Function::NewInstance(v8::Local<v8::Context>, int32_t, v8::Local<v8::Value>[])(function, context, count, arguments)
+    let given = « »
+    if count > 0 then set given = cxx::listAt(arguments, count, ~value~)
+    let inner = v8::enter(context)
+    return v8::done(inner, Construct(function, given))
+
+  operation v8::Function::NewInstance(v8::Local<v8::Context>)(function, context)
+    let inner = v8::enter(context)
+    return v8::done(inner, Construct(function))
+
+  operation v8::Function::SetName(function, name)
+    #setAttributes("name", function, Property Descriptor { [[Value]]: name })
+    if function has slot [[InitialName]] then set function.[[InitialName]] = name
+    return ~unused~
+
+  operation v8::Function::New(context, callback, data, length, behavior, sideEffects)
+    let template = v8::FunctionTemplate::New(~isolate~, callback, data, ~empty~, length, behavior, sideEffects, ~nullptr~, 0, 0, 0)
+    return v8::FunctionTemplate::GetFunction(template, context)
+
+  operation v8::Function::GetScriptOrigin(function)
+    if function has slot [[ScriptOrModule]] and function.[[ScriptOrModule]] is not null then
+      let origin = function.[[ScriptOrModule]].[[HostDefined]]
+      if origin is a v8::ScriptOrigin Record then return v8::originForScript(origin)
+    return v8::ScriptOrigin::ScriptOrigin(~empty~, 0, 0, false, -1, ~empty~, false, false, false, ~empty~)
+
+  operation v8::JSON::Stringify(context, object, gap)
+    let inner = v8::enter(context)
+    if gap is ~empty~ then let result = Call(v8::builtin([[JsonStringify]]), undefined, « object »)
+    else let result = Call(v8::builtin([[JsonStringify]]), undefined, « object, undefined, gap »)
+    let text = v8::done(inner, result)
+    if text is undefined then return "undefined"
+    return text
+
+  operation v8::Proxy::GetTarget(proxy)
+    return proxy.[[ProxyTarget]]
+
+  operation v8::Proxy::GetHandler(proxy)
+    return proxy.[[ProxyHandler]]
+
+clause deps/v8/include/v8-promise.h
+
+  operation v8::newPromise()
+    let promise = OrdinaryObjectCreate(%Promise.prototype%, « [[PromiseState]], [[PromiseResult]], [[PromiseFulfillReactions]], [[PromiseRejectReactions]], [[PromiseIsHandled]] »)
+    set promise.[[PromiseState]] = ~pending~
+    set promise.[[PromiseResult]] = ~empty~
+    set promise.[[PromiseFulfillReactions]] = « »
+    set promise.[[PromiseRejectReactions]] = « »
+    set promise.[[PromiseIsHandled]] = false
+    return promise
+
+  operation v8::Promise::Resolver::New(context)
+    let inner = v8::enter(context)
+    let promise = v8::newPromise()
+    perform v8::leave(inner)
+    return promise
+
+  operation v8::Promise::Resolver::GetPromise(resolver)
+    return resolver
+
+  operation v8::Promise::Resolver::Resolve(resolver, context, value)
+    if resolver.[[PromiseState]] is not ~pending~ then return true
+    let inner = v8::enter(context)
+    let functions = CreateResolvingFunctions(resolver)
+    let result = v8::done(inner, Call(functions.[[Resolve]], undefined, « value »))
+    if result is ~empty~ then return ~empty~
+    return true
+
+  operation v8::Promise::Resolver::Reject(resolver, context, value)
+    if resolver.[[PromiseState]] is not ~pending~ then return true
+    let inner = v8::enter(context)
+    perform RejectPromise(resolver, value)
+    perform v8::leave(inner)
+    return true
+
+  operation v8::Promise::Then(v8::Local<v8::Context>, v8::Local<v8::Function>, v8::Local<v8::Function>)(promise, context, onFulfilled, onRejected)
+    let inner = v8::enter(context)
+    let result = v8::newPromise()
+    let functions = CreateResolvingFunctions(result)
+    let capability = PromiseCapability Record { [[Promise]]: result, [[Resolve]]: functions.[[Resolve]], [[Reject]]: functions.[[Reject]] }
+    perform PerformPromiseThen(promise, onFulfilled, onRejected, capability)
+    perform v8::leave(inner)
+    return result
+
+  operation v8::Promise::Result(promise)
+    assert promise.[[PromiseState]] is not ~pending~
+    return promise.[[PromiseResult]]
+
+  operation v8::Promise::State(promise)
+    if promise.[[PromiseState]] is ~pending~ then return 0
+    if promise.[[PromiseState]] is ~fulfilled~ then return 1
+    return 2
+
+  operation v8::Promise::MarkAsHandled(promise)
+    set promise.[[PromiseIsHandled]] = true
+    return ~unused~
+
+  operation v8::Promise::MarkAsSilent(promise)
+    return ~unused~
+
+  operation v8::PromiseRejectMessage::GetPromise(message)
+    return message.[[Promise]]
+
+  operation v8::PromiseRejectMessage::GetEvent(message)
+    return message.[[Event]]
+
+  operation v8::PromiseRejectMessage::GetValue(message)
+    return message.[[Value]]
+
+clause deps/v8/include/v8-array-buffer.h
+
+  operation v8::newBackingStore(block, length, isShared)
+    return v8::BackingStore Record { [[Block]]: block, [[Length]]: length, [[MaxLength]]: length, [[IsShared]]: isShared, [[IsResizable]]: false }
+
+  operation v8::BackingStore::Data(store)
+    return store.[[Block]]
+
+  operation v8::BackingStore::ByteLength(store)
+    return store.[[Length]]
+
+  operation v8::BackingStore::MaxByteLength(store)
+    return store.[[MaxLength]]
+
+  operation v8::BackingStore::IsImmutable(store)
+    return false
+
+  operation v8::BackingStore::IsResizableByUserJavaScript(store)
+    return store.[[IsResizable]]
+
+  operation v8::ArrayBuffer::NewBackingStore(v8::Isolate*, uint64_t, v8::BackingStoreInitializationMode, v8::BackingStoreOnFailureMode)(isolate, length, mode, onFailure)
+    let block = CreateByteDataBlock(length)
+    if block is not a normal then
+      if onFailure = 0 then return ~nullptr~
+      assert block is a normal
+    return v8::newBackingStore(block.[[Value]], length, false)
+
+# Memory that C++ made becomes that of a buffer. It has to be a block of its own, from its start on.
+
+  operation v8::ArrayBuffer::NewBackingStore(void*, uint64_t, void(void*, uint64_t, void*)*, void*)(data, length, deleter, deleterData)
+    if length = 0 then return v8::newBackingStore(! CreateByteDataBlock(0), 0, false)
+    return v8::newBackingStore(cxx::dataBlock(data), length, false)
+
+  operation v8::newArrayBuffer(prototype, store)
+    let slots = « [[ArrayBufferData]], [[ArrayBufferByteLength]], [[ArrayBufferDetachKey]] »
+    if store.[[IsResizable]] is true then
+      if store.[[IsShared]] is true then set slots = « [[ArrayBufferData]], [[ArrayBufferByteLengthData]] »
+      #append([[ArrayBufferMaxByteLength]], slots)
+    let buffer = OrdinaryObjectCreate(prototype, slots)
+    set buffer.[[ArrayBufferData]] = store.[[Block]]
+    if buffer has slot [[ArrayBufferByteLengthData]] then set buffer.[[ArrayBufferByteLengthData]] = store.[[LengthData]]
+    else set buffer.[[ArrayBufferByteLength]] = store.[[Length]]
+    if store.[[IsResizable]] is true then set buffer.[[ArrayBufferMaxByteLength]] = store.[[MaxLength]]
+    return buffer
+
+  operation v8::ArrayBuffer::New(v8::Isolate*, std::shared_ptr<v8::BackingStore>)(isolate, store)
+    return v8::newArrayBuffer(%ArrayBuffer.prototype%, store)
+
+  operation v8::ArrayBuffer::New(v8::Isolate*, uint64_t, v8::BackingStoreInitializationMode)(isolate, length, mode)
+    return v8::newArrayBuffer(%ArrayBuffer.prototype%, v8::newBackingStore(! CreateByteDataBlock(length), length, false))
+
+  operation v8::ArrayBuffer::ByteLength(buffer)
+    if IsDetachedBuffer(buffer) is true then return 0
+    return ArrayBufferByteLength(buffer, ~seq-cst~)
+
+  operation v8::ArrayBuffer::Data(buffer)
+    if buffer.[[ArrayBufferData]] is null then return ~nullptr~
+    return buffer.[[ArrayBufferData]]
+
+  operation v8::storeOf(buffer)
+    if IsDetachedBuffer(buffer) is true then return v8::newBackingStore(! CreateByteDataBlock(0), 0, false)
+    let isShared = IsSharedArrayBuffer(buffer)
+    let store = v8::newBackingStore(buffer.[[ArrayBufferData]], ArrayBufferByteLength(buffer, ~seq-cst~), isShared)
+    if buffer has slot [[ArrayBufferMaxByteLength]] then
+      set store.[[MaxLength]] = buffer.[[ArrayBufferMaxByteLength]]
+      set store.[[IsResizable]] = true
+      if isShared is true then set store.[[LengthData]] = buffer.[[ArrayBufferByteLengthData]]
+    return store
+
+  operation v8::ArrayBuffer::GetBackingStore(buffer)
+    return v8::storeOf(buffer)
+
+  operation v8::ArrayBuffer::IsDetachable(buffer)
+    if buffer has slot [[IsDetachable]] then return buffer.[[IsDetachable]]
+    return true
+
+  operation v8::ArrayBuffer::WasDetached(buffer)
+    return IsDetachedBuffer(buffer)
+
+  operation v8::ArrayBuffer::IsImmutable(buffer)
+    return false
+
+  operation v8::ArrayBuffer::Detach(v8::Local<v8::Value>)(buffer, key)
+    if key is ~empty~ then set key = undefined
+    let result = v8::caught(DetachArrayBuffer(buffer, key))
+    if result is ~empty~ then return ~empty~
+    return true
+
+  operation v8::ArrayBuffer::SetDetachKey(buffer, key)
+    set buffer.[[ArrayBufferDetachKey]] = key
+    return ~unused~
+
+  operation v8::copyOut(buffer, start, count, target, targetStart)
+    let length = v8::ArrayBuffer::ByteLength(buffer)
+    if start >= length then return 0
+    let n = #min(count, length - start)
+    if n > 0 then perform memcpy(cxx::forward(target, targetStart, 1), cxx::forward(buffer.[[ArrayBufferData]], start, 1), n)
+    return n
+
+  operation v8::ArrayBuffer::CopyArrayBufferBytes(buffer, start, count, target, targetStart)
+    return v8::copyOut(buffer, start, count, target, targetStart)
+
+  operation v8::SharedArrayBuffer::CopyArrayBufferBytes(buffer, start, count, target, targetStart)
+    return v8::copyOut(buffer, start, count, target, targetStart)
+
+  operation v8::SharedArrayBuffer::ByteLength(buffer)
+    return ArrayBufferByteLength(buffer, ~seq-cst~)
+
+  operation v8::SharedArrayBuffer::Data(buffer)
+    return buffer.[[ArrayBufferData]]
+
+  operation v8::SharedArrayBuffer::GetBackingStore(buffer)
+    return v8::storeOf(buffer)
+
+  operation v8::SharedArrayBuffer::New(v8::Isolate*, std::shared_ptr<v8::BackingStore>)(isolate, store)
+    return v8::newArrayBuffer(%SharedArrayBuffer.prototype%, store)
+
+  operation v8::SharedArrayBuffer::MaybeNew(isolate, length, mode)
+    let block = CreateSharedByteDataBlock(length)
+    if block is not a normal then return ~empty~
+    return v8::newArrayBuffer(%SharedArrayBuffer.prototype%, v8::newBackingStore(block.[[Value]], length, true))
+
+  operation v8::ArrayBufferView::Buffer(view)
+    return view.[[ViewedArrayBuffer]]
+
+  operation v8::ArrayBufferView::HasBuffer(view)
+    return true
+
+  operation v8::isOutOfBounds(view)
+    if view has slot [[TypedArrayName]] then return IsTypedArrayOutOfBounds(MakeTypedArrayWithBufferWitnessRecord(view, ~seq-cst~))
+    return IsViewOutOfBounds(MakeDataViewWithBufferWitnessRecord(view, ~seq-cst~))
+
+  operation v8::ArrayBufferView::ByteOffset(view)
+    if v8::isOutOfBounds(view) is true then return 0
+    return view.[[ByteOffset]]
+
+  operation v8::ArrayBufferView::ByteLength(view)
+    if v8::isOutOfBounds(view) is true then return 0
+    if view has slot [[TypedArrayName]] then return TypedArrayByteLength(MakeTypedArrayWithBufferWitnessRecord(view, ~seq-cst~))
+    return GetViewByteLength(MakeDataViewWithBufferWitnessRecord(view, ~seq-cst~))
+
+  operation v8::ArrayBufferView::CopyContents(view, target, length)
+    let n = #min(length, v8::ArrayBufferView::ByteLength(view))
+    if n > 0 then perform memcpy(target, cxx::forward(view.[[ViewedArrayBuffer]].[[ArrayBufferData]], view.[[ByteOffset]], 1), n)
+    return n
+
+  operation v8::ArrayBufferView::GetContents(view, storage)
+    untranscribed
+
+clause deps/v8/include/v8-typed-array.h
+
+  operation v8::Value::IsInt8Array(value)
+    return v8::isTypedArrayOf(value, "Int8Array")
+
+  operation v8::Value::IsUint8ClampedArray(value)
+    return v8::isTypedArrayOf(value, "Uint8ClampedArray")
+
+  operation v8::Value::IsInt16Array(value)
+    return v8::isTypedArrayOf(value, "Int16Array")
+
+  operation v8::Value::IsUint16Array(value)
+    return v8::isTypedArrayOf(value, "Uint16Array")
+
+  operation v8::Value::IsInt32Array(value)
+    return v8::isTypedArrayOf(value, "Int32Array")
+
+  operation v8::Value::IsFloat16Array(value)
+    return v8::isTypedArrayOf(value, "Float16Array")
+
+  operation v8::Value::IsFloat32Array(value)
+    return v8::isTypedArrayOf(value, "Float32Array")
+
+  operation v8::Value::IsBigInt64Array(value)
+    return v8::isTypedArrayOf(value, "BigInt64Array")
+
+  operation v8::Value::IsBigUint64Array(value)
+    return v8::isTypedArrayOf(value, "BigUint64Array")
+
+  operation v8::Value::IsDataView(value)
+    if value is an Object with slot [[DataView]] then return true
+    return false
+
+  operation v8::Value::IsNativeError(value)
+    if value is an Object with slot [[ErrorData]] then return true
+    return false
+
+  operation v8::TypedArray::Length(array)
+    if v8::isOutOfBounds(array) is true then return 0
+    return TypedArrayLength(MakeTypedArrayWithBufferWitnessRecord(array, ~seq-cst~))
+
+  operation v8::newTypedArray(constructor, buffer, offset, length)
+    return ! Construct(constructor, « buffer, #toNumber(offset), #toNumber(length) »)
+
+  operation v8::Uint8Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Uint8Array%, buffer, offset, length)
+
+  operation v8::Uint32Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Uint32Array%, buffer, offset, length)
+
+  operation v8::Int32Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Int32Array%, buffer, offset, length)
+
+  operation v8::Int8Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Int8Array%, buffer, offset, length)
+
+  operation v8::Uint8ClampedArray::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Uint8ClampedArray%, buffer, offset, length)
+
+  operation v8::Int16Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Int16Array%, buffer, offset, length)
+
+  operation v8::Uint16Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Uint16Array%, buffer, offset, length)
+
+  operation v8::Float16Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Float16Array%, buffer, offset, length)
+
+  operation v8::Float32Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Float32Array%, buffer, offset, length)
+
+  operation v8::DataView::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return ! Construct(%DataView%, « buffer, #toNumber(offset), #toNumber(length) »)
+
+  operation v8::Float64Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%Float64Array%, buffer, offset, length)
+
+  operation v8::BigInt64Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%BigInt64Array%, buffer, offset, length)
+
+  operation v8::BigUint64Array::New(v8::Local<v8::ArrayBuffer>, uint64_t, uint64_t)(buffer, offset, length)
+    return v8::newTypedArray(%BigUint64Array%, buffer, offset, length)

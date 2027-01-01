@@ -17,7 +17,7 @@ def «icu.icuErrName» : Alg :=
 
 /-- `transcode( input: ArrayBufferView | ArrayBuffer | SharedArrayBuffer, fromEncoding: string, toEncoding: string, ): Buffer | number` `node::i18n::Transcode`, set in `src/node_i18n.cc:695`. -/
 def «icu.transcode» : Alg :=
-  callback n%"icu.transcode" n%"src/node_i18n.cc:144"
+  callback n%"icu.transcode" n%"src/node_i18n.cc:278"
 
 /-- `getConverter(label: string, flags: number): object | undefined` `node::i18n::ConverterObject::Create`, set in `src/node_i18n.cc:708`. -/
 def «icu.getConverter» : Alg :=

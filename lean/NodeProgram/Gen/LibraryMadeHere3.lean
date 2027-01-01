@@ -1328,13 +1328,13 @@ def called.byPointer_Ptr_Unit.from_0_9 (outside : Outside) (through : Through) (
   if f == Ptr.code 788 then
     return (← refused.node_inspector_unnamed_JSBindingsConnection_Dispatch a0)
   if f == Ptr.code 789 then
-    return (← unnamed.JSBindingsConnection_LocalConnection.Disconnect_126 outside a0)
+    return (← refused.node_inspector_unnamed_JSBindingsConnection_Disconnect a0)
   if f == Ptr.code 790 then
     return (← refused.node_inspector_unnamed_JSBindingsConnection_New_2 a0)
   if f == Ptr.code 791 then
     return (← refused.node_inspector_unnamed_JSBindingsConnection_Dispatch_2 a0)
   if f == Ptr.code 792 then
-    return (← unnamed.JSBindingsConnection_MainThreadConnection.Disconnect_126 outside a0)
+    return (← refused.node_inspector_unnamed_JSBindingsConnection_Disconnect_2 a0)
   if f == Ptr.code 793 then
     return (← refused.node_inspector_unnamed_PutNetworkResource a0)
   if f == Ptr.code 795 then

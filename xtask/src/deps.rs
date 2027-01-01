@@ -43,6 +43,7 @@ const GRAPH: &[(&str, &[&str])] = &[
     ("Web", &["Intl", "Fonts", "Images", "Shaders", "Net", "Wasm"]),
     ("Node", &["Intl", "Fonts", "Images", "Shaders", "Net", "Wasm"]),
     ("NodeProgram", &["Node"]),
+    ("NodeHost", &["NodeProgram", "Web"]),
     ("Compiled", &["Web", "Node"]),
     ("Fast", &["EcmaEngine"]),
     ("Closure", &["Compiled", "EcmaParse"]),
@@ -105,10 +106,13 @@ fn check(repo: &Repo, modules: &[Module], external: bool) -> Result<Verdict> {
 }
 
 /// The libraries that no build of everything has, each with why: whoever needs one asks for it by its name, and a landing builds and checks it when the change reaches it.
-const APART: &[(&str, &str)] = &[(
-    "NodeProgram",
-    "what runs Node needs it and nothing else, and it has as much to build as all of `Node` below it",
-)];
+const APART: &[(&str, &str)] = &[
+    (
+        "NodeProgram",
+        "what runs Node needs it and nothing else, and it has as much to build as all of `Node` below it",
+    ),
+    ("NodeHost", "it is V8 for Node's own C++, so it needs all of `NodeProgram`"),
+];
 
 /// Whether a build of everything leaves a library out (spec 003 FR17).
 pub fn is_apart(library: &str) -> bool {
@@ -472,6 +476,7 @@ mod tests {
             ("Web", &environment),
             ("Node", &environment),
             ("NodeProgram", &format!("{environment} Node")),
+            ("NodeHost", &format!("{environment} Node NodeProgram Web")),
             ("Compiled", &format!("{environment} Web Node")),
             ("Fast", "Ecma EcmaEngine Unicode"),
             ("Closure", &closure),
@@ -484,7 +489,7 @@ mod tests {
         ] {
             assert_eq!(allowed(library), may.split_whitespace().collect(), "for {library}");
         }
-        assert_eq!(GRAPH.len(), 32);
+        assert_eq!(GRAPH.len(), 33);
         // What no build of everything has is imported by nothing that such a build has.
         for library in libraries().filter(|library| !is_apart(library)) {
             assert!(!allowed(library).iter().any(|below| is_apart(below)), "{library}");

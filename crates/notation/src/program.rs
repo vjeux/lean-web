@@ -22,7 +22,7 @@ use crate::code::{
 use crate::columns::{self, Rows};
 use crate::constants::Constants;
 use crate::corrections;
-use crate::edition::Transcribed;
+use crate::edition::{Transcribed, productions};
 use crate::file::{self, Clause, Header, Item, Kind, Members, Table};
 use crate::instances;
 use crate::later::{self, Later, Meanings, Part};
@@ -574,7 +574,7 @@ fn readied(target: &Target, book: &Phrasebook, parts: &[&Transcribed]) -> Result
 
 /// What writes the Lean of some parts.
 fn writer<'a>(target: &Target, book: &'a Phrasebook, parts: &[&'a Transcribed]) -> Result<Writer<'a>> {
-    let alternatives = Alternatives::new(parts)?;
+    let alternatives = Alternatives::new(productions(parts))?;
     let mut shorthands = BTreeMap::new();
     let mut errors: BTreeMap<String, Vec<&Term>> = BTreeMap::new();
     for item in parts.iter().flat_map(|t| &t.clauses).flat_map(|c| &c.items) {

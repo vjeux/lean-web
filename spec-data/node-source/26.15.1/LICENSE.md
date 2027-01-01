@@ -3,6 +3,10 @@
 The Lean in `lean/Node/Gen/` is made by `crates/node-source`, and that in `lean/NodeProgram/Gen/` by `crates/node-program`, from the source of [Node 26.15.1](https://github.com/nodejs/node/tree/v26.15.1) and from
 the headers that its files include: each function says from which file and line. The changes: it is written in Lean, with a memory of bytes in the place of the machine's, and it stops where C and C++ give no meaning.
 
+The files `.notation` beside this one say in our own notation what the functions of V8 and of ada do that Node's C++ calls, and each part names the file of V8 or ada that says so; `crates/node-host` makes the
+Lean in `lean/NodeHost/Gen/` from them. From these files they have the names of functions, classes, fields and constants, the texts of some errors, and, in `v8-serializer.notation`, the format of V8's
+`src/objects/value-serializer.cc`, step by step. What they say of ECMA-262 and of the URL Standard is in this project's own words.
+
 What is made from Node's own files, from the libraries in `deps/`, and from the headers of the C++ library that the pinned clang brings, is offered under the licenses of these, all of them word for word. ncrypto
 (`deps/ncrypto`) is Node's own.
 

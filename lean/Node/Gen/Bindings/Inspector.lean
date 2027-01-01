@@ -81,7 +81,7 @@ def «inspector.Connection.prototype.dispatch» : Alg :=
 
 /-- `node::inspector::JSBindingsConnection<node::inspector::LocalConnection>::Disconnect`, set in `src/inspector_js_api.cc:106`. -/
 def «inspector.Connection.prototype.disconnect» : Alg :=
-  callback n%"inspector.Connection.prototype.disconnect" n%"src/inspector_js_api.cc:120"
+  callback n%"inspector.Connection.prototype.disconnect" n%"src/inspector_js_api.cc:126"
 
 /-- `node::inspector::JSBindingsConnection<node::inspector::MainThreadConnection>::New`, set in `src/inspector_js_api.cc:102`. -/
 def «inspector.MainThreadConnection» : Alg :=
@@ -93,7 +93,7 @@ def «inspector.MainThreadConnection.prototype.dispatch» : Alg :=
 
 /-- `node::inspector::JSBindingsConnection<node::inspector::MainThreadConnection>::Disconnect`, set in `src/inspector_js_api.cc:106`. -/
 def «inspector.MainThreadConnection.prototype.disconnect» : Alg :=
-  callback n%"inspector.MainThreadConnection.prototype.disconnect" n%"src/inspector_js_api.cc:120"
+  callback n%"inspector.MainThreadConnection.prototype.disconnect" n%"src/inspector_js_api.cc:126"
 
 set_option exponentiation.threshold 16777216 in
 /-- The object that `internalBinding('inspector')` gives. -/

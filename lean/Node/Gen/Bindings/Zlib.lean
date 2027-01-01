@@ -21,7 +21,7 @@ def «zlib.Zlib.prototype.writeSync» : Alg :=
 
 /-- `node::CompressionStream<node::ZlibContext>::Close`, set in `src/node_zlib.cc:2092`. -/
 def «zlib.Zlib.prototype.close» : Alg :=
-  callback n%"zlib.Zlib.prototype.close" n%"src/node_zlib.cc:518"
+  callback n%"zlib.Zlib.prototype.close" n%"src/node_zlib.cc:533"
 
 /-- `node::ZlibStream::Init`, set in `src/node_zlib.cc:2094`. -/
 def «zlib.Zlib.prototype.init» : Alg :=
@@ -49,7 +49,7 @@ def «zlib.BrotliEncoder.prototype.writeSync» : Alg :=
 
 /-- `node::CompressionStream<node::BrotliEncoderContext>::Close`, set in `src/node_zlib.cc:2092`. -/
 def «zlib.BrotliEncoder.prototype.close» : Alg :=
-  callback n%"zlib.BrotliEncoder.prototype.close" n%"src/node_zlib.cc:518"
+  callback n%"zlib.BrotliEncoder.prototype.close" n%"src/node_zlib.cc:533"
 
 /-- `init(initParamsArray: Uint32Array, writeState: Uint32Array, callback: VoidFunction): boolean` `node::BrotliCompressionStream<node::BrotliEncoderContext>::Init`, set in `src/node_zlib.cc:2094`. -/
 def «zlib.BrotliEncoder.prototype.init» : Alg :=
@@ -77,7 +77,7 @@ def «zlib.BrotliDecoder.prototype.writeSync» : Alg :=
 
 /-- `node::CompressionStream<node::BrotliDecoderContext>::Close`, set in `src/node_zlib.cc:2092`. -/
 def «zlib.BrotliDecoder.prototype.close» : Alg :=
-  callback n%"zlib.BrotliDecoder.prototype.close" n%"src/node_zlib.cc:518"
+  callback n%"zlib.BrotliDecoder.prototype.close" n%"src/node_zlib.cc:533"
 
 /-- `init(initParamsArray: Uint32Array, writeState: Uint32Array, callback: VoidFunction): boolean` `node::BrotliCompressionStream<node::BrotliDecoderContext>::Init`, set in `src/node_zlib.cc:2094`. -/
 def «zlib.BrotliDecoder.prototype.init» : Alg :=
@@ -105,7 +105,7 @@ def «zlib.ZstdCompress.prototype.writeSync» : Alg :=
 
 /-- `node::CompressionStream<node::ZstdCompressContext>::Close`, set in `src/node_zlib.cc:2092`. -/
 def «zlib.ZstdCompress.prototype.close» : Alg :=
-  callback n%"zlib.ZstdCompress.prototype.close" n%"src/node_zlib.cc:518"
+  callback n%"zlib.ZstdCompress.prototype.close" n%"src/node_zlib.cc:533"
 
 /-- `init(initParamsArray: Uint32Array, pledgedSrcSize: number | undefined, writeState: Uint32Array, callback: VoidFunction, dictionary?: ArrayBufferView, rejectGarbageAfterEnd?: boolean): void` `node::ZstdStream<node::ZstdCompressContext>::Init`, set in `src/node_zlib.cc:2094`. -/
 def «zlib.ZstdCompress.prototype.init» : Alg :=
@@ -133,7 +133,7 @@ def «zlib.ZstdDecompress.prototype.writeSync» : Alg :=
 
 /-- `node::CompressionStream<node::ZstdDecompressContext>::Close`, set in `src/node_zlib.cc:2092`. -/
 def «zlib.ZstdDecompress.prototype.close» : Alg :=
-  callback n%"zlib.ZstdDecompress.prototype.close" n%"src/node_zlib.cc:518"
+  callback n%"zlib.ZstdDecompress.prototype.close" n%"src/node_zlib.cc:533"
 
 /-- `init(initParamsArray: Uint32Array, pledgedSrcSize: number | undefined, writeState: Uint32Array, callback: VoidFunction, dictionary?: ArrayBufferView, rejectGarbageAfterEnd?: boolean): void` `node::ZstdStream<node::ZstdDecompressContext>::Init`, set in `src/node_zlib.cc:2094`. -/
 def «zlib.ZstdDecompress.prototype.init» : Alg :=

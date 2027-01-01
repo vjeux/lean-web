@@ -1,0 +1,131 @@
+# What ada does for Node's C++, by the URL Standard, whose algorithms are `spec-data/url` (spec 021 FR13, DEC-12). Texts of C++ are bytes of UTF-8, and come as Strings with a unit for each byte.
+
+clause deps/ada/ada.h
+
+# What a String says in C++'s memory: `url_components`, the places of its parts in the whole text. One that isn't there has 2^32 - 1, which the memory gets.
+
+  operation ada::partsOf(url)
+    let text = ConcatenationOf(« url.[[scheme]], ":" »)
+    let protocolEnd = #stringLength(text)
+    let usernameEnd = protocolEnd
+    let hostStart = protocolEnd
+    let hostEnd = protocolEnd
+    if url.[[host]] is not null then
+      set text = #stringConcat(text, "//")
+      set text = #stringConcat(text, url.[[username]])
+      set usernameEnd = #stringLength(text)
+      if url.[[password]] is not "" then set text = #stringConcat(#stringConcat(text, ":"), url.[[password]])
+      set hostStart = #stringLength(text)
+      if IncludesCredentials(url) is true then set text = #stringConcat(text, "@")
+      set text = #stringConcat(text, HostSerializer(url.[[host]]))
+      set hostEnd = #stringLength(text)
+      if url.[[port]] is not null then set text = #stringConcat(#stringConcat(text, ":"), SerializeAnInteger(url.[[port]]))
+    else if HasAnOpaquePath(url) is false and #listLength(url.[[path]]) > 1 and url.[[path]][0] is "" then set text = #stringConcat(text, "/.")
+    let pathnameStart = #stringLength(text)
+    set text = #stringConcat(text, URLPathSerializer(url))
+    let searchStart = 4294967295
+    if url.[[query]] is not null then
+      set searchStart = #stringLength(text)
+      set text = #stringConcat(#stringConcat(text, "?"), url.[[query]])
+    let hashStart = 4294967295
+    if url.[[fragment]] is not null then
+      set hashStart = #stringLength(text)
+      set text = #stringConcat(#stringConcat(text, "#"), url.[[fragment]])
+    assert text is URLSerializer(url)
+    let port = 4294967295
+    if url.[[port]] is not null then set port = url.[[port]]
+    return « text, protocolEnd, usernameEnd, hostStart, hostEnd, port, pathnameStart, searchStart, hashStart »
+
+# A URL as C++ has it: its parts, with the String of each that `ada::url` has by itself. ~failure~ when there is none.
+
+  operation ada::told(url)
+    if url is ~failure~ then return ~failure~
+    let type = 1
+    if url.[[scheme]] is "http" then set type = 0
+    if url.[[scheme]] is "https" then set type = 2
+    if url.[[scheme]] is "ws" then set type = 3
+    if url.[[scheme]] is "ftp" then set type = 4
+    if url.[[scheme]] is "wss" then set type = 5
+    if url.[[scheme]] is "file" then set type = 6
+    let host = null
+    if url.[[host]] is not null then set host = HostSerializer(url.[[host]])
+    return « type, HasAnOpaquePath(url), ada::partsOf(url), host, URLPathSerializer(url), url.[[query]], url.[[fragment]], url.[[port]], url.[[username]], url.[[password]], url.[[scheme]] »
+
+# `parse`. The base is the serialized one: what a URL says is in its String.
+
+  operation ada::baseOf(text)
+    if text is null then return null
+    let base = BasicURLParser(v8::decodeUtf8(text))
+    assert base is not ~failure~
+    return base
+
+  operation ada::parse(input, base)
+    return ada::told(BasicURLParser(v8::decodeUtf8(input), ada::baseOf(base)))
+
+  operation ada::can_parse(input, base)
+    let of = null
+    if base is not null then
+      set of = BasicURLParser(v8::decodeUtf8(base))
+      if of is ~failure~ then return false
+    if BasicURLParser(v8::decodeUtf8(input), of) is ~failure~ then return false
+    return true
+
+# The setters, by the setter steps of `URL`'s attributes (§6.1). Each gives whether the URL took the value, and the URL. ada says no where the steps end without a change, and where the parser fails.
+
+  operation ada::set(kind, text, value)
+    let url = BasicURLParser(v8::decodeUtf8(text))
+    assert url is not ~failure~
+    let given = v8::decodeUtf8(value)
+    let result = ~unused~
+    if kind is ~href~ then
+      let other = BasicURLParser(given)
+      if other is ~failure~ then return « false, ada::told(url) »
+      return « true, ada::told(other) »
+    if kind is one of (~username~, ~password~, ~port~) and CannotHaveAUsernamePasswordPort(url) is true then return « false, ada::told(url) »
+    if kind is one of (~host~, ~hostname~, ~pathname~) and HasAnOpaquePath(url) is true then return « false, ada::told(url) »
+    if kind is ~username~ then perform SetTheUsername(url, given)
+    if kind is ~password~ then perform SetThePassword(url, given)
+    if kind is ~host~ then set result = BasicURLParser(given, ~not given~, ~not given~, url, ~host state~)
+    if kind is ~hostname~ then set result = BasicURLParser(given, ~not given~, ~not given~, url, ~hostname state~)
+    if kind is ~port~ then
+      if given is "" then set url.[[port]] = null
+      else set result = BasicURLParser(given, ~not given~, ~not given~, url, ~port state~)
+    if kind is ~pathname~ then
+      set url.[[path]] = « »
+      set result = BasicURLParser(given, ~not given~, ~not given~, url, ~path start state~)
+    if kind is ~protocol~ then set result = BasicURLParser(ConcatenationOf(« given, ":" »), ~not given~, ~not given~, url, ~scheme start state~)
+    if kind is ~search~ then
+      if given is "" then set url.[[query]] = null
+      else
+        set url.[[query]] = ""
+        set result = BasicURLParser(WithoutASingleLeading(given, "?"), ~not given~, ~not given~, url, ~query state~)
+    if kind is ~hash~ then
+      if given is "" then set url.[[fragment]] = null
+      else
+        set url.[[fragment]] = ""
+        set result = BasicURLParser(WithoutASingleLeading(given, "#"), ~not given~, ~not given~, url, ~fragment state~)
+    if result is ~failure~ then return « false, ada::told(url) »
+    return « true, ada::told(url) »
+
+# `href_from_file`: a path as the path of a URL with the scheme `file`. What stands for a query or a fragment in a URL is a part of a path here.
+
+  operation ada::href_from_file(path)
+    let url = BasicURLParser("file:///")
+    set url.[[path]] = « »
+    perform BasicURLParser(v8::decodeUtf8(path), ~not given~, ~not given~, url, ~path start state~)
+    return URLSerializer(url)
+
+# `idna::to_ascii` and `idna::to_unicode`.
+
+  operation ada::idna::to_ascii(text)
+    let domain = DomainParser(v8::decodeUtf8(text), false)
+    if domain is ~failure~ then return ""
+    return domain
+
+  operation ada::idna::to_unicode(text)
+    return v8::encodeUtf8(DomainToUnicode(v8::decodeUtf8(text)), true)
+
+# `unicode::percent_decode`: the bytes of a text, each of which is a unit here.
+
+  operation ada::unicode::percent_decode(text)
+    return IsomorphicDecode(PercentDecodeAByteSequence(IsomorphicEncode(text)))

@@ -27,11 +27,8 @@
 //!
 //! Exit status: 0 all is well, 1 something was found, 2 could not run.
 
-mod aliases;
-mod alternatives;
 mod annex;
 mod arguments;
-mod before;
 mod bulk;
 mod calls;
 mod check;
@@ -44,9 +41,7 @@ mod coverage;
 mod dictionary;
 mod draft;
 mod edition;
-mod file;
 mod flow;
-mod given;
 mod idl_grammar;
 mod indexes;
 mod instances;
@@ -55,25 +50,19 @@ mod known;
 mod later;
 mod layers;
 mod layout;
-mod lean;
-mod lex;
-mod loops;
 mod markdown;
 mod marking;
 mod members;
 mod names;
 mod once;
-mod parse;
 mod phrase;
 mod places;
-mod print;
 mod program;
 mod read;
 mod realm;
 mod said;
 mod spec;
 mod suffixes;
-mod term;
 mod terms;
 mod texts;
 mod todo;
@@ -81,6 +70,8 @@ mod trace;
 mod vocabulary;
 mod web;
 mod wording;
+
+use notation::{aliases, alternatives, before, file, lean, loops, parse, print, sorts, term};
 
 use std::collections::BTreeMap;
 use std::os::unix::process::CommandExt as _;

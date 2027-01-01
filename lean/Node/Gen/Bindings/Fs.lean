@@ -237,11 +237,11 @@ def «fs.FSReqCallback.prototype.cancel» : Alg :=
 
 /-- `constructor(fd: number, offset: number, length: number)` `node::fs::FileHandle::New`, set in `src/node_file.cc:5846`. -/
 def «fs.FileHandle» : Alg :=
-  constructor n%"fs.FileHandle" n%"src/node_file.cc:274"
+  constructor n%"fs.FileHandle" n%"src/node_file.cc:292"
 
 /-- `close(): Promise<void>` `node::fs::FileHandle::Close`, set in `src/node_file.cc:5848`. -/
 def «fs.FileHandle.prototype.close» : Alg :=
-  callback n%"fs.FileHandle.prototype.close" n%"src/node_file.cc:380"
+  callback n%"fs.FileHandle.prototype.close" n%"src/node_file.cc:552"
 
 /-- `node::fs::FileHandle::CloseSync`, set in `src/node_file.cc:5849`. -/
 def «fs.FileHandle.prototype.closeSync» : Alg :=
@@ -253,7 +253,7 @@ def «fs.FileHandle.prototype.releaseFD» : Alg :=
 
 /-- `fd: number` `node::StreamBase::GetFD`, set in `src/stream_base.cc:593`. -/
 def «get fs.FileHandle.prototype.fd» : Alg :=
-  callback n%"get fs.FileHandle.prototype.fd" n%"src/stream_base.cc:549"
+  callback n%"get fs.FileHandle.prototype.fd" n%"src/stream_base.cc:688"
 
 /-- `node::StreamBase::GetExternal`, set in `src/stream_base.cc:593`. -/
 def «get fs.FileHandle.prototype._externalStream» : Alg :=

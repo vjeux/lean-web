@@ -1128,3 +1128,14 @@ the order of an `unordered_map` in `process.allowedNodeEnvironmentFlags`, and si
 | [expr.reinterpret.cast], 4, the number that an address becomes | An implementation says which; it's meant not to surprise who knows the addresses of the machine | The address, which is another one in each run | The object with the number `o` begins at 2^62 + 2^32 · `o`, and a function with the number `n` stands at 2^61 + 16 · `n` (`Ptr.number`). A pointer comes back from its number, as paragraph 5 asks (`Ptr.ofNumber_number`) |
 | [vector.capacity], [vector.modifiers], how much memory a vector takes | At least what `reserve` asks for, and an element behind the last one takes the same time on average | Twice as much as before, or as much as it needs | The same: `Open.ofVector` (`a_vector_grows_as_gnus`) |
 | [string.capacity], how much memory a string takes | At least what `reserve` asks for | 15 characters of one byte are in the string itself; then it has twice as much as before, or as much as it needs | The same: `Open.inString`, `Open.ofString` (`a_string_grows_as_gnus`) |
+
+## V8's API
+
+What the comments in V8's headers leave open for the functions that Node's own C++ calls (spec 021 FR26), and what V8 14.6, as in Node 26.15.1, does by its source.
+
+| Where | What the header says | What V8 does | Here |
+|---|---|---|---|
+| `v8::String::IsOneByte` | It doesn't read the String, and can say no of one that has only characters up to 255 | It says how the String is kept | It says what the String has in it, so it's never wrong (`v8-values.notation`) |
+| `v8::HeapStatistics`, `v8::HeapSpaceStatistics` | The numbers' names | It counts what it has; `used_heap_size` and the global handles are never more than what there is of them, and nothing else holds | A choice of the run, as spec 021 FR8 has it (`host::measured`) |
+| `v8::ScriptCompiler::CreateCodeCache` | It gives a cache of the code, and not what is in it | Compiled code, which it can refuse when it comes back | It's empty, for nothing is compiled here, and one that comes back is refused |
+| `v8::Local`, the number in the slot that it leads to | Nothing: only V8 looks at it | An address on V8's heap | The how-manieth value it is that C++ has asked for. A program sees neither |

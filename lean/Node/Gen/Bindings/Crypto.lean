@@ -29,15 +29,15 @@ def «crypto.CipherBase» : Alg :=
 
 /-- `node::crypto::CipherBase::Update`, set in `src/crypto/crypto_cipher.cc:247`. -/
 def «crypto.CipherBase.prototype.update» : Alg :=
-  callback n%"crypto.CipherBase.prototype.update" n%"src/crypto/crypto_cipher.cc:691"
+  callback n%"crypto.CipherBase.prototype.update" n%"src/crypto/crypto_cipher.cc:773"
 
 /-- `node::crypto::CipherBase::Final`, set in `src/crypto/crypto_cipher.cc:248`. -/
 def «crypto.CipherBase.prototype.final» : Alg :=
-  callback n%"crypto.CipherBase.prototype.final" n%"src/crypto/crypto_cipher.cc:818"
+  callback n%"crypto.CipherBase.prototype.final" n%"src/crypto/crypto_cipher.cc:881"
 
 /-- `node::crypto::CipherBase::SetAutoPadding`, set in `src/crypto/crypto_cipher.cc:249`. -/
 def «crypto.CipherBase.prototype.setAutoPadding» : Alg :=
-  callback n%"crypto.CipherBase.prototype.setAutoPadding" n%"src/crypto/crypto_cipher.cc:804"
+  callback n%"crypto.CipherBase.prototype.setAutoPadding" n%"src/crypto/crypto_cipher.cc:810"
 
 /-- `node::crypto::CipherBase::GetAuthTag`, set in `src/crypto/crypto_cipher.cc:250`. -/
 def «crypto.CipherBase.prototype.getAuthTag» : Alg :=
@@ -49,7 +49,7 @@ def «crypto.CipherBase.prototype.setAuthTag» : Alg :=
 
 /-- `node::crypto::CipherBase::SetAAD`, set in `src/crypto/crypto_cipher.cc:252`. -/
 def «crypto.CipherBase.prototype.setAAD» : Alg :=
-  callback n%"crypto.CipherBase.prototype.setAAD" n%"src/crypto/crypto_cipher.cc:631"
+  callback n%"crypto.CipherBase.prototype.setAAD" n%"src/crypto/crypto_cipher.cc:675"
 
 /-- `getSSLCiphers(): string[]` `node::crypto::CipherBase::GetSSLCiphers`, set in `src/crypto/crypto_cipher.cc:255`. -/
 def «crypto.getSSLCiphers» : Alg :=
@@ -61,19 +61,19 @@ def «crypto.getCiphers» : Alg :=
 
 /-- `publicEncrypt: InternalCryptoBinding.PublicKeyCipher` `node::crypto::PublicKeyCipher::Cipher<0, ncrypto::Cipher::encrypt>`, set in `src/crypto/crypto_cipher.cc:258`. -/
 def «crypto.publicEncrypt» : Alg :=
-  callback n%"crypto.publicEncrypt" n%"src/crypto/crypto_cipher.cc:911"
+  callback n%"crypto.publicEncrypt" n%"src/crypto/crypto_cipher.cc:949"
 
 /-- `privateDecrypt: InternalCryptoBinding.PublicKeyCipher` `node::crypto::PublicKeyCipher::Cipher<1, ncrypto::Cipher::decrypt>`, set in `src/crypto/crypto_cipher.cc:263`. -/
 def «crypto.privateDecrypt» : Alg :=
-  callback n%"crypto.privateDecrypt" n%"src/crypto/crypto_cipher.cc:911"
+  callback n%"crypto.privateDecrypt" n%"src/crypto/crypto_cipher.cc:949"
 
 /-- `privateEncrypt: InternalCryptoBinding.PublicKeyCipher` `node::crypto::PublicKeyCipher::Cipher<1, ncrypto::Cipher::sign>`, set in `src/crypto/crypto_cipher.cc:268`. -/
 def «crypto.privateEncrypt» : Alg :=
-  callback n%"crypto.privateEncrypt" n%"src/crypto/crypto_cipher.cc:911"
+  callback n%"crypto.privateEncrypt" n%"src/crypto/crypto_cipher.cc:949"
 
 /-- `publicDecrypt: InternalCryptoBinding.PublicKeyCipher` `node::crypto::PublicKeyCipher::Cipher<0, ncrypto::Cipher::recover>`, set in `src/crypto/crypto_cipher.cc:273`. -/
 def «crypto.publicDecrypt» : Alg :=
-  callback n%"crypto.publicDecrypt" n%"src/crypto/crypto_cipher.cc:911"
+  callback n%"crypto.publicDecrypt" n%"src/crypto/crypto_cipher.cc:949"
 
 /-- `getCipherInfo( nameOrNid: string | number, keyLength?: number, ivLength?: number, ): InternalCryptoBinding.CipherInfo | undefined` `node::crypto::GetCipherInfo`, set in `src/crypto/crypto_cipher.cc:279`. -/
 def «crypto.getCipherInfo» : Alg :=
@@ -233,7 +233,7 @@ def «crypto.Hash» : Alg :=
 
 /-- `node::crypto::Hash::HashUpdate`, set in `src/crypto/crypto_hash.cc:591`. -/
 def «crypto.Hash.prototype.update» : Alg :=
-  callback n%"crypto.Hash.prototype.update" n%"src/crypto/crypto_hash.cc:740"
+  callback n%"crypto.Hash.prototype.update" n%"src/crypto/crypto_hash.cc:748"
 
 /-- `node::crypto::Hash::HashDigest`, set in `src/crypto/crypto_hash.cc:592`. -/
 def «crypto.Hash.prototype.digest» : Alg :=
@@ -273,11 +273,11 @@ def «crypto.Hmac» : Alg :=
 
 /-- `node::crypto::Hmac::HmacInit`, set in `src/crypto/crypto_hmac.cc:48`. -/
 def «crypto.Hmac.prototype.init» : Alg :=
-  callback n%"crypto.Hmac.prototype.init" n%"src/crypto/crypto_hmac.cc:70"
+  callback n%"crypto.Hmac.prototype.init" n%"src/crypto/crypto_hmac.cc:93"
 
 /-- `node::crypto::Hmac::HmacUpdate`, set in `src/crypto/crypto_hmac.cc:49`. -/
 def «crypto.Hmac.prototype.update» : Alg :=
-  callback n%"crypto.Hmac.prototype.update" n%"src/crypto/crypto_hmac.cc:103"
+  callback n%"crypto.Hmac.prototype.update" n%"src/crypto/crypto_hmac.cc:111"
 
 /-- `node::crypto::Hmac::HmacDigest`, set in `src/crypto/crypto_hmac.cc:50`. -/
 def «crypto.Hmac.prototype.digest» : Alg :=
@@ -327,11 +327,11 @@ def «crypto.KeyObjectHandle.prototype.getSymmetricKeySize» : Alg :=
 /-- `getAsymmetricKeyType(): string | undefined` `node::crypto::KeyObjectHandle::GetAsymmetricKeyType`, set in `src/crypto/crypto_keys.cc:1124`. -/
 def «crypto.KeyObjectHandle.prototype.getAsymmetricKeyType» : Alg :=
   callback n%"crypto.KeyObjectHandle.prototype.getAsymmetricKeyType"
-    n%"src/crypto/crypto_keys.cc:1360"
+    n%"src/crypto/crypto_keys.cc:1367"
 
 /-- `checkEcKeyData(): boolean` `node::crypto::KeyObjectHandle::CheckEcKeyData`, set in `src/crypto/crypto_keys.cc:1126`. -/
 def «crypto.KeyObjectHandle.prototype.checkEcKeyData» : Alg :=
-  callback n%"crypto.KeyObjectHandle.prototype.checkEcKeyData" n%"src/crypto/crypto_keys.cc:1375"
+  callback n%"crypto.KeyObjectHandle.prototype.checkEcKeyData" n%"src/crypto/crypto_keys.cc:1387"
 
 /-- `export( format?: number, type?: string | number | null, cipher?: string | null, passphrase?: ByteSource | null, ): string | Buffer` `node::crypto::KeyObjectHandle::Export`, set in `src/crypto/crypto_keys.cc:1128`. -/
 def «crypto.KeyObjectHandle.prototype.export» : Alg :=
@@ -385,7 +385,7 @@ def «crypto.Mac» : Alg :=
 
 /-- `node::crypto::Mac::MacUpdate`, set in `src/crypto/crypto_mac.cc:544`. -/
 def «crypto.Mac.prototype.update» : Alg :=
-  callback n%"crypto.Mac.prototype.update" n%"src/crypto/crypto_mac.cc:501"
+  callback n%"crypto.Mac.prototype.update" n%"src/crypto/crypto_mac.cc:579"
 
 /-- `node::crypto::Mac::MacFinal`, set in `src/crypto/crypto_mac.cc:545`. -/
 def «crypto.Mac.prototype.final» : Alg :=
@@ -615,7 +615,7 @@ def «get crypto.SecureContext.prototype._external» : Alg :=
 
 /-- `getBundledRootCertificates(): string[]` `node::crypto::GetBundledRootCertificates`, set in `src/crypto/crypto_context.cc:1690`. -/
 def «crypto.getBundledRootCertificates» : Alg :=
-  callback n%"crypto.getBundledRootCertificates" n%"src/crypto/crypto_context.cc:897"
+  callback n%"crypto.getBundledRootCertificates" n%"src/crypto/crypto_context.cc:1153"
 
 /-- `getSystemCACertificates(): string[]` `node::crypto::GetSystemCACertificates`, set in `src/crypto/crypto_context.cc:1694`. -/
 def «crypto.getSystemCACertificates» : Alg :=
@@ -623,7 +623,7 @@ def «crypto.getSystemCACertificates» : Alg :=
 
 /-- `getExtraCACertificates(): string[]` `node::crypto::GetExtraCACertificates`, set in `src/crypto/crypto_context.cc:1696`. -/
 def «crypto.getExtraCACertificates» : Alg :=
-  callback n%"crypto.getExtraCACertificates" n%"src/crypto/crypto_context.cc:943"
+  callback n%"crypto.getExtraCACertificates" n%"src/crypto/crypto_context.cc:1305"
 
 /-- `resetRootCertStore(): void` `node::crypto::ResetRootCertStore`, set in `src/crypto/crypto_context.cc:1698`. -/
 def «crypto.resetRootCertStore» : Alg :=
@@ -655,7 +655,7 @@ def «crypto.Sign.prototype.update» : Alg :=
 
 /-- `node::crypto::Sign::SignFinal`, set in `src/crypto/crypto_sig.cc:364`. -/
 def «crypto.Sign.prototype.sign» : Alg :=
-  callback n%"crypto.Sign.prototype.sign" n%"src/crypto/crypto_sig.cc:418"
+  callback n%"crypto.Sign.prototype.sign" n%"src/crypto/crypto_sig.cc:442"
 
 /-- `node::crypto::DeriveBitsJob<node::crypto::SignTraits>::New`, set in `src/crypto/crypto_util.h:497`. -/
 def «crypto.SignJob» : Alg :=
@@ -731,7 +731,7 @@ def «crypto.Verify.prototype.update» : Alg :=
 
 /-- `node::crypto::Verify::VerifyFinal`, set in `src/crypto/crypto_sig.cc:492`. -/
 def «crypto.Verify.prototype.verify» : Alg :=
-  callback n%"crypto.Verify.prototype.verify" n%"src/crypto/crypto_sig.cc:531"
+  callback n%"crypto.Verify.prototype.verify" n%"src/crypto/crypto_sig.cc:560"
 
 /-- `createX509CertificateClass( callback: InternalCryptoBinding.CreateX509CertificateClassCallback, ): [ X509Certificate: InternalCryptoBinding.X509CertificateConstructor, InternalX509Certificate: Interna…` `node::crypto::X509Certificate::CreateX509CertificateClass`, set in `src/crypto/crypto_x509.cc:1789`. -/
 def «crypto.createX509CertificateClass» : Alg :=

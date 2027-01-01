@@ -13,7 +13,7 @@ def «contextify.makeContext» : Alg :=
 
 /-- `node::contextify::ContextifyScript::New`, set in `src/node_contextify.cc:942`. -/
 def «contextify.ContextifyScript» : Alg :=
-  constructor n%"contextify.ContextifyScript" n%"src/node_contextify.cc:960"
+  constructor n%"contextify.ContextifyScript" n%"src/node_contextify.cc:967"
 
 /-- `node::contextify::ContextifyScript::CreateCachedData`, set in `src/node_contextify.cc:946`. -/
 def «contextify.ContextifyScript.prototype.createCachedData» : Alg :=
@@ -46,7 +46,7 @@ def «contextify.measureMemory» : Alg :=
 
 /-- `node::contextify::CompileFunctionForCJSLoader`, set in `src/node_contextify.cc:2031`. -/
 def «contextify.compileFunctionForCJSLoader» : Alg :=
-  callback n%"contextify.compileFunctionForCJSLoader" n%"src/node_contextify.cc:1650"
+  callback n%"contextify.compileFunctionForCJSLoader" n%"src/node_contextify.cc:1740"
 
 /-- `node::contextify::ContainsModuleSyntax`, set in `src/node_contextify.cc:2036`. -/
 def «contextify.containsModuleSyntax» : Alg :=

@@ -195,7 +195,7 @@ def «tls_wrap.TLSWrap.prototype.setPskIdentityHint» : Alg :=
 
 /-- `node::StreamBase::GetFD`, set in `src/stream_base.cc:593`. -/
 def «get tls_wrap.TLSWrap.prototype.fd» : Alg :=
-  callback n%"get tls_wrap.TLSWrap.prototype.fd" n%"src/stream_base.cc:549"
+  callback n%"get tls_wrap.TLSWrap.prototype.fd" n%"src/stream_base.cc:688"
 
 /-- `node::StreamBase::GetExternal`, set in `src/stream_base.cc:593`. -/
 def «get tls_wrap.TLSWrap.prototype._externalStream» : Alg :=

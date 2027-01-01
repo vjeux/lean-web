@@ -102,8 +102,13 @@ impl Clang {
     /// Node's build runs in `out/`, beside `src/`, and names each file from there. So these names are in the program, `../src/node_file.cc:390` where it checks something, and are the same on every
     /// machine: from a directory beside `src/` the same words lead to the same files.
     fn command(&self, args: &[String]) -> Command {
+        self.command_of("clang", args)
+    }
+
+    /// The same for another program of the package, such as its linker.
+    fn command_of(&self, program: &str, args: &[String]) -> Command {
         let mut command = Command::new(&self.program);
-        command.arg("clang").args(args).current_dir(self.source.join(BESIDE));
+        command.arg(program).args(args).current_dir(self.source.join(BESIDE));
         for (name, place) in [("ZIG_GLOBAL_CACHE_DIR", "cache"), ("ZIG_LOCAL_CACHE_DIR", "cache")] {
             command.env(name, self.out.join(place));
         }
@@ -111,8 +116,11 @@ impl Clang {
     }
 
     fn run(&self, args: &[String]) -> Result<Output> {
-        let output =
-            self.command(args).output().with_context(|| format!("starting {}", self.program.display()))?;
+        self.run_it(&mut self.command(args))
+    }
+
+    fn run_it(&self, command: &mut Command) -> Result<Output> {
+        let output = command.output().with_context(|| format!("starting {}", self.program.display()))?;
         ensure!(output.status.success(), "clang: {}", String::from_utf8_lossy(&output.stderr));
         Ok(output)
     }
@@ -207,8 +215,8 @@ impl Clang {
         self.start(&args).with_context(|| format!("the tree of {file}"))
     }
 
-    /// The tree of a file of our own in C++, which includes nothing but the headers of the package.
-    pub fn tree_of_own(&self, file: &Path) -> Result<Written> {
+    /// How a file of our own in C++ is compiled, with the headers of the package.
+    fn of_own(&self) -> Vec<String> {
         let mut args = Clang::target();
         args.push("-nostdinc++".to_string());
         for own in ["libcxx/include", "libcxxabi/include"] {
@@ -216,23 +224,36 @@ impl Clang {
         }
         args.extend(OF_LIBCXX.iter().map(|define| format!("-D{define}")));
         args.extend(self.headers());
-        args.extend(
-            [
-                "-x",
-                "c++",
-                "-std=c++20",
-                "-fno-exceptions",
-                "-fno-rtti",
-                "-w",
-                "-fsyntax-only",
-                "-Xclang",
-                "-ast-dump=json",
-            ]
-            .map(str::to_string),
-        );
+        args.extend(["-x", "c++", "-std=c++20", "-fno-exceptions", "-fno-rtti"].map(str::to_string));
+        args
+    }
+
+    /// The tree of a file of our own in C++, which includes nothing but the headers of the package.
+    pub fn tree_of_own(&self, file: &Path) -> Result<Written> {
+        let mut args = self.of_own();
+        args.extend(["-w", "-fsyntax-only", "-Xclang", "-ast-dump=json"].map(str::to_string));
         let place = file.canonicalize().with_context(|| format!("no {}", file.display()))?;
         args.push(place.display().to_string());
         self.start(&args).with_context(|| format!("the tree of {}", file.display()))
+    }
+
+    /// An addon for the pinned program, from a file of our own and the headers that a release brings: where it is, for `require`.
+    pub fn addon(&self, file: &Path, headers: &Path) -> Result<PathBuf> {
+        let name = file.file_stem().context("the name of an addon")?.to_string_lossy().into_owned();
+        let (object, addon) = (self.out.join(format!("{name}.o")), self.out.join(format!("{name}.node")));
+        let whole = |path: &Path| -> Result<String> {
+            let path = path.canonicalize().with_context(|| format!("no {}", path.display()))?;
+            Ok(path.display().to_string())
+        };
+        let mut args = self.of_own();
+        args.extend(["-O1", "-fPIC", "-DBUILDING_NODE_EXTENSION"].map(str::to_string));
+        args.extend([format!("-DNODE_GYP_MODULE_NAME={name}"), format!("-I{}", whole(headers)?)]);
+        args.extend(["-c".to_string(), "-o".to_string(), object.display().to_string(), whole(file)?]);
+        self.run(&args).with_context(|| format!("compiling {}", file.display()))?;
+        let args = ["-shared", "-o", &addon.display().to_string(), &object.display().to_string()]
+            .map(str::to_string);
+        self.run_it(&mut self.command_of("ld.lld", &args)).with_context(|| format!("linking {name}"))?;
+        Ok(addon)
     }
 
     /// How a source file of the release is compiled.

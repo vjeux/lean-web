@@ -9,7 +9,7 @@ open Ecma Ecma.Notation
 
 /-- `safeGetenv(key: string): string | undefined` `node::credentials::SafeGetenv`, set in `src/node_credentials.cc:501`. -/
 def «credentials.safeGetenv» : Alg :=
-  callback n%"credentials.safeGetenv" n%"src/node_credentials.cc:74"
+  callback n%"credentials.safeGetenv" n%"src/node_credentials.cc:106"
 
 /-- `getTempDir(): string | undefined` `node::credentials::GetTempDir`, set in `src/node_credentials.cc:502`. -/
 def «credentials.getTempDir» : Alg :=

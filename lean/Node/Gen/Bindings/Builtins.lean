@@ -13,7 +13,7 @@ def «get builtins.natives» : Alg :=
 
 /-- `node::builtins::BuiltinLoader::GetBuiltinCategories`, set in `src/node_builtins.cc:887`. -/
 def «get builtins.builtinCategories» : Alg :=
-  callback n%"get builtins.builtinCategories" n%"src/node_builtins.cc:115"
+  callback n%"get builtins.builtinCategories" n%"src/node_builtins.cc:621"
 
 /-- `node::builtins::BuiltinLoader::BuiltinIdsGetter`, set in `src/node_builtins.cc:880`. -/
 def «get builtins.builtinIds» : Alg :=
@@ -41,7 +41,7 @@ def «builtins.setInternalLoaders» : Alg :=
 
 /-- `node::builtins::BuiltinLoader::ImportBuiltinSourceTextModule`, set in `src/node_builtins.cc:906`. -/
 def «builtins.importBuiltinSourceTextModule» : Alg :=
-  callback n%"builtins.importBuiltinSourceTextModule" n%"src/node_builtins.cc:787"
+  callback n%"builtins.importBuiltinSourceTextModule" n%"src/node_builtins.cc:832"
 
 set_option exponentiation.threshold 16777216 in
 /-- The object that `internalBinding('builtins')` gives. -/

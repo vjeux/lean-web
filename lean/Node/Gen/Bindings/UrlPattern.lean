@@ -13,35 +13,35 @@ def «url_pattern.URLPattern» : Alg :=
 
 /-- `protocol: string username: string password: string hostname: string port: string pathname: string search: string hash: string constructor(input: Record<string, string> | string, options?: { ignoreCase…` `node::url_pattern::URLPattern::Protocol`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.protocol» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.protocol" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.protocol" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::Username`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.username» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.username" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.username" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::Password`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.password» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.password" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.password" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::Hostname`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.hostname» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.hostname" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.hostname" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::Port`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.port» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.port" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.port" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::Pathname`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.pathname» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.pathname" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.pathname" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::Search`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.search» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.search" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.search" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::Hash`, set in `src/node_url_pattern.cc:708`. -/
 def «get url_pattern.URLPattern.prototype.hash» : Alg :=
-  callback n%"get url_pattern.URLPattern.prototype.hash" n%"src/node_url_pattern.cc:530"
+  callback n%"get url_pattern.URLPattern.prototype.hash" n%"src/node_url_pattern.cc:656"
 
 /-- `node::url_pattern::URLPattern::HasRegexpGroups`, set in `src/node_url_pattern.cc:712`. -/
 def «get url_pattern.URLPattern.prototype.hasRegExpGroups» : Alg :=
@@ -49,11 +49,11 @@ def «get url_pattern.URLPattern.prototype.hasRegExpGroups» : Alg :=
 
 /-- `exec(input: string | Record<string, string>, baseURL?: string): null | Record<string, unknown>` `node::url_pattern::URLPattern::Exec`, set in `src/node_url_pattern.cc:719`. -/
 def «url_pattern.URLPattern.prototype.exec» : Alg :=
-  callback n%"url_pattern.URLPattern.prototype.exec" n%"src/node_url_pattern.cc:539"
+  callback n%"url_pattern.URLPattern.prototype.exec" n%"src/node_url_pattern.cc:618"
 
 /-- `test(input: string | Record<string, string>, baseURL?: string): boolean` `node::url_pattern::URLPattern::Test`, set in `src/node_url_pattern.cc:720`. -/
 def «url_pattern.URLPattern.prototype.test» : Alg :=
-  callback n%"url_pattern.URLPattern.prototype.test" n%"src/node_url_pattern.cc:551"
+  callback n%"url_pattern.URLPattern.prototype.test" n%"src/node_url_pattern.cc:635"
 
 /-- The object that `internalBinding('url_pattern')` gives. -/
 def «internalBinding.url_pattern» : Intrinsic :=

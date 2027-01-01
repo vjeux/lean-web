@@ -9,11 +9,11 @@ open Ecma Ecma.Notation
 
 /-- `constructor(source: object, sink: object)` `node::StreamPipe::New`, set in `src/stream_pipe.cc:322`. -/
 def «stream_pipe.StreamPipe» : Alg :=
-  constructor n%"stream_pipe.StreamPipe" n%"src/stream_pipe.cc:243"
+  constructor n%"stream_pipe.StreamPipe" n%"src/stream_pipe.cc:275"
 
 /-- `unpipe(): void` `node::StreamPipe::Unpipe`, set in `src/stream_pipe.cc:323`. -/
 def «stream_pipe.StreamPipe.prototype.unpipe» : Alg :=
-  callback n%"stream_pipe.StreamPipe.prototype.unpipe" n%"src/stream_pipe.cc:49"
+  callback n%"stream_pipe.StreamPipe.prototype.unpipe" n%"src/stream_pipe.cc:294"
 
 /-- `start(): void` `node::StreamPipe::Start`, set in `src/stream_pipe.cc:324`. -/
 def «stream_pipe.StreamPipe.prototype.start» : Alg :=

@@ -17,7 +17,7 @@ def «fs_dir.opendirSync» : Alg :=
 
 /-- `node::fs_dir::DirHandle::New`, set in `src/node_dir.cc:424`. -/
 def «fs_dir.DirHandle» : Alg :=
-  constructor n%"fs_dir.DirHandle" n%"src/node_dir.cc:102"
+  constructor n%"fs_dir.DirHandle" n%"src/node_dir.cc:113"
 
 /-- `read(encoding: string, bufferSize: number): string[] | undefined` `node::fs_dir::DirHandle::Read`, set in `src/node_dir.cc:426`. -/
 def «fs_dir.DirHandle.prototype.read» : Alg :=

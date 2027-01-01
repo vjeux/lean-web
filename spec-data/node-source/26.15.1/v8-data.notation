@@ -1,0 +1,392 @@
+# What a value is, and numbers of C++ as values of JavaScript: `v8-data.h`, `v8-value.h` and `v8-primitive.h` say of each of these what it asks, with the words of ECMA-262.
+
+clause deps/v8/include/v8-value.h
+
+  operation v8::Value::IsUndefined(value)
+    if value is undefined then return true
+    return false
+
+  operation v8::Value::IsNull(value)
+    if value is null then return true
+    return false
+
+  operation v8::Value::IsNullOrUndefined(value)
+    if value is one of (null, undefined) then return true
+    return false
+
+  operation v8::Value::FullIsTrue(value)
+    if value is true then return true
+    return false
+
+  operation v8::Value::FullIsFalse(value)
+    if value is false then return true
+    return false
+
+  operation v8::Value::IsString(value)
+    if value is a String then return true
+    return false
+
+  operation v8::Value::IsSymbol(value)
+    if value is a Symbol then return true
+    return false
+
+  operation v8::Value::IsArray(value)
+    if value is an Array then return true
+    return false
+
+  operation v8::Value::IsObject(value)
+    if value is an Object then return true
+    return false
+
+  operation v8::Value::IsBigInt(value)
+    if value is a BigInt then return true
+    return false
+
+  operation v8::Value::IsBoolean(value)
+    if value is a Boolean then return true
+    return false
+
+  operation v8::Value::IsNumber(value)
+    if value is a Number then return true
+    return false
+
+  operation v8::Value::IsProxy(value)
+    if value is a Proxy exotic object then return true
+    return false
+
+  operation v8::Value::IsPromise(value)
+    if value is a Promise then return true
+    return false
+
+  operation v8::Value::IsTypedArray(value)
+    if value is a TypedArray then return true
+    return false
+
+  operation v8::Value::IsMap(value)
+    if value is an Object with slot [[MapData]] then return true
+    return false
+
+  operation v8::Value::IsSet(value)
+    if value is an Object with slot [[SetData]] then return true
+    return false
+
+  operation v8::Value::IsWeakMap(value)
+    if value is an Object with slot [[WeakMapData]] then return true
+    return false
+
+  operation v8::Value::IsWeakSet(value)
+    if value is an Object with slot [[WeakSetData]] then return true
+    return false
+
+  operation v8::Value::IsDate(value)
+    if value is an Object with slot [[DateValue]] then return true
+    return false
+
+  operation v8::Value::IsRegExp(value)
+    if value is an Object with slot [[RegExpMatcher]] then return true
+    return false
+
+  operation v8::Value::IsNumberObject(value)
+    if value is an Object with slot [[NumberData]] then return true
+    return false
+
+  operation v8::Value::IsStringObject(value)
+    if value is an Object with slot [[StringData]] then return true
+    return false
+
+  operation v8::Value::IsBooleanObject(value)
+    if value is an Object with slot [[BooleanData]] then return true
+    return false
+
+  operation v8::Value::IsBigIntObject(value)
+    if value is an Object with slot [[BigIntData]] then return true
+    return false
+
+  operation v8::Value::IsSymbolObject(value)
+    if value is an Object with slot [[SymbolData]] then return true
+    return false
+
+  operation v8::Value::IsModuleNamespaceObject(value)
+    if value is a module namespace exotic object then return true
+    return false
+
+clause deps/v8/include/v8-primitive.h
+
+  operation v8::Boolean::New(isolate, value)
+    return value
+
+  operation v8::Boolean::Value(value)
+    return value
+
+  operation v8::Integer::New(isolate, value)
+    return #toNumber(value)
+
+  operation v8::Integer::NewFromUnsigned(isolate, value)
+    return #toNumber(value)
+
+  operation v8::Integer::Value(value)
+    return #toMath(value)
+
+  operation v8::Int32::Value(value)
+    return #toMath(value)
+
+  operation v8::Uint32::Value(value)
+    return #toMath(value)
+
+  operation v8::Number::New(isolate, value)
+    return value
+
+  operation v8::Number::NewFromInt32(isolate, value)
+    return #toNumber(value)
+
+  operation v8::Number::NewFromUint32(isolate, value)
+    return #toNumber(value)
+
+  operation v8::Number::Value(value)
+    return value
+
+  operation v8::String::Empty(isolate)
+    return ""
+
+  operation v8::String::Length(string)
+    return #stringLength(string)
+
+# The units of a text that somebody else has stay his. Here every String has its own, so no resource is found.
+
+  operation v8::String::GetExternalOneByteStringResource(string)
+    return ~nullptr~
+
+  operation v8::String::GetExternalStringResource(string)
+    return ~nullptr~
+
+clause deps/v8/include/v8-isolate.h
+
+  operation v8::Isolate::GetCurrentContext(isolate)
+    if #contextStackEmpty() then return ~empty~
+    return #currentRealm()
+
+clause deps/v8/include/v8-profiler.h
+
+  operation v8::HeapProfiler::StartTrackingHeapObjects(profiler, records)
+    return ~unused~
+
+  operation v8::HeapProfiler::StopTrackingHeapObjects(profiler)
+    return ~unused~
+
+clause deps/v8/include/v8-initialization.h
+
+# How much address space V8 reserves for a memory of WebAssembly with guards around it: 8 GiB with a guard of 2 GiB before it, twice `max_mem32_bytes` of `wasm-limits.h`.
+
+  operation v8::V8::GetWasmMemoryReservationSizeInBytes(type, size)
+    return 10737418240
+
+clause deps/v8/include/v8-template.h
+
+  operation v8::api_internal::GetFunctionTemplateData(isolate, data)
+    return data
+
+clause deps/v8/include/v8-function-callback.h
+
+# JavaScript calls a function of C++. What C++ gets is a closure with the function's pointer in it, of the kind that says how it's called. `cpp::call` lets it run, and does between two parts of it what it asks.
+
+  operation cpp::function(function, info)
+    set info.[[ReturnValue]] = cpp::call(~function~, « function, info »)
+    return ~unused~
+
+  operation cpp::getter(function, key, info)
+    return cpp::intercepted(~getter~, « function, key, info »)
+
+  operation cpp::setter(function, key, value, info)
+    return cpp::intercepted(~setter~, « function, key, value, info »)
+
+# Those of a property that C++ has by itself: they say nothing of whether there is one.
+
+  operation cpp::nativeGetter(function, key, info)
+    set info.[[ReturnValue]] = cpp::call(~native getter~, « function, key, info »)
+    return ~unused~
+
+  operation cpp::nativeSetter(function, key, value, info)
+    set info.[[ReturnValue]] = cpp::call(~native setter~, « function, key, value, info »)
+    return ~unused~
+
+# What a handler gives back is a List: what it says of the property, 1 for `kNo` and 0 for `kYes` of `v8::Intercepted`, and the value.
+
+  operation cpp::intercepted(kind, arguments)
+    let info = #last(arguments)
+    let result = cpp::call(kind, arguments)
+    set info.[[ReturnValue]] = result[1]
+    return result[0]
+
+  operation cpp::message(function, message, exception)
+    return cpp::call(~message~, « function, message, exception »)
+
+  operation cpp::rejected(function, message)
+    return cpp::call(~rejected~, « function, message »)
+
+  operation cpp::stackTrace(function, context, error, sites)
+    return cpp::call(~stackTrace~, « function, context, error, sites »)
+
+  operation cpp::modifyCode(function, context, source, isCodeLike)
+    let result = cpp::call(~modifyCode~, « function, context, source, isCodeLike »)
+    return v8::ModifyCodeGenerationFromStringsResult { [[codegen_allowed]]: result[0], [[modified_source]]: result[1] }
+
+  operation cpp::import(function, context, options, name, specifier, attributes)
+    return cpp::call(~import~, « function, context, options, name, specifier, attributes »)
+
+  operation cpp::importPhase(function, context, options, name, specifier, phase, attributes)
+    return cpp::call(~importPhase~, « function, context, options, name, specifier, phase, attributes »)
+
+  operation cpp::importMeta(function, context, module, meta)
+    return cpp::call(~importMeta~, « function, context, module, meta »)
+
+  operation cpp::microtask(function, data)
+    return cpp::call(~microtask~, « function, data »)
+
+  operation cpp::iteration(function, index, element, data)
+    return cpp::call(~iteration~, « function, index, element, data »)
+
+  operation cpp::evaluation(function, context, module)
+    return cpp::call(~evaluation~, « function, context, module »)
+
+  operation cpp::resolve(function, context, specifier, attributes, referrer)
+    return cpp::call(~resolve~, « function, context, specifier, attributes, referrer »)
+
+  operation cpp::resolveByIndex(function, context, index, referrer)
+    return cpp::call(~resolveByIndex~, « function, context, index, referrer »)
+
+  operation cpp::next(function, target)
+    return cpp::call(~next~, « function, target »)
+
+  operation cpp::enumerator(function, info)
+    set info.[[ReturnValue]] = cpp::call(~enumerator~, « function, info »)
+    return ~unused~
+
+  operation cpp::definer(function, key, descriptor, info)
+    return cpp::intercepted(~definer~, « function, key, descriptor, info »)
+
+# The steps in which a part of C++ runs: it begins, or begins anew with one more answer, and ends with a question or with what it gives.
+
+  host operation cpp::begin(kind, arguments)
+
+  host operation cpp::go(contexts, agent)
+
+  host operation cpp::entered()
+
+  host operation cpp::ask()
+
+  host operation cpp::reply(value)
+
+  host operation cpp::result()
+
+  operation cpp::call(kind, arguments)
+    perform cpp::begin(kind, arguments)
+    while cpp::go(#executionContexts(), #agentRecord()) is false
+      let entered = cpp::entered()
+      for each context in entered
+        #pushContext(context)
+      let answer = cpp::ask()
+      let left = « »
+      for each context in entered
+        #append(context, left)
+      while not #isEmpty(left)
+        #removeContext(#last(left))
+        #removeLast(left)
+      perform cpp::reply(answer)
+    return cpp::result()
+
+clause deps/v8/include/v8-platform.h
+
+# What C++ asks of the system that can't be done at once: it waits for another thread or for a time, or asks the outside.
+
+  host operation host::system(what, arguments, agent)
+
+  operation cpp::system(what, arguments)
+    return host::system(what, arguments, #agentRecord())
+
+# The process from its beginning, its end, and its threads.
+
+  host operation host::atExit()
+
+  host operation host::exit(code)
+
+  host operation host::never()
+
+  host operation host::endThread()
+
+  operation cpp::main()
+    let code = cpp::call(~main~, « »)
+    return cpp::exit(code)
+
+  operation cpp::exit(code)
+    let function = host::atExit()
+    while function is not ~empty~
+      perform cpp::call(~nothing~, « function »)
+      set function = host::atExit()
+    return cpp::end(code)
+
+  operation cpp::end(code)
+    perform host::exit(code modulo 256)
+    return host::never()
+
+  operation cpp::thread(function, data)
+    perform cpp::call(~thread~, « function, data »)
+    return host::endThread()
+
+clause deps/v8/include/v8-internal.h
+
+# C++'s memory, as V8 reads and writes it.
+
+  host operation cxx::text(place, n)
+
+  host operation cxx::textAt(place)
+
+  host operation cxx::wideText(place, n)
+
+  host operation cxx::load(place, i, kind)
+
+  host operation cxx::store(place, i, kind, value)
+
+  host operation cxx::listAt(place, n, kind)
+
+  host operation cxx::forward(place, n, size)
+
+  host operation cxx::distance(a, b, size)
+
+  host operation cxx::block(kind, items)
+
+  host operation cxx::dataBlock(place)
+
+  host operation memcpy(to, from, n)
+
+  operation cxx::address(value)
+    untranscribed
+
+  operation cxx::unit(n)
+    return #toString(#toCodeUnit(n))
+
+  operation cxx::toSigned(n, bits)
+    let m = n modulo 2 ^ bits
+    if m >= 2 ^ (bits - 1) then return m - 2 ^ bits
+    return m
+
+  operation cxx::units(text, kind)
+    let out = « »
+    for each unit in #codeUnits(text)
+      #append(#numericValue(unit), out)
+    return out
+
+clause basic.string
+
+  operation std::basic_string::ends_with(text, what)
+    let n = #stringLength(text) - #stringLength(what)
+    if n < 0 then return false
+    if #substringFrom(text, n) is what then return true
+    return false
+
+  operation std::basic_string::rfind(text, what, from)
+    let n = #stringLength(what)
+    let at = #min(from, #stringLength(text) - n)
+    while at >= 0
+      if #substring(text, at, at + n) is what then return at
+      set at = at - 1
+    return 18446744073709551615

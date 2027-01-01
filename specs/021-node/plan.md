@@ -10,10 +10,13 @@ Node's own JavaScript runs as it is, so the work is what it gets from C++: 1,505
 | `crates/node-source/src/tree/` | C and C++ as Lean functions (FR25): `json.rs` clang's tree, `program.rs` what a name in it means, `expr.rs`, `object.rs` and `body.rs` what an expression, an object and a statement become, `pieces.rs` loops and long branches as functions of their own, `lower.rs` the classes with their sizes and places, `lean.rs` the modules; `calls.rs`, `runtime.rs` and `search.rs` the comparison with the compiled library |
 | `crates/node-source/src/tree/linked.rs`, `crates/node-program/` | the files of `src/`, libuv, HdrHistogram, ncrypto, merve and nbytes as one program, joined as a linker does it: what has a name for the linker is there once, what one file has for itself stays its own, and what none has comes from outside, by whose it is |
 | `lean/NodeProgram/Gen/` | that program, a module for some functions of each file; only what runs Node builds it (spec 003 FR17) |
+| `spec-data/node-source/26.15.1/v8-*.notation`, `crates/node-host/`, `lean/NodeHost/` | V8 for that program (FR26): its API as algorithms, the pieces between these and the functions that C++ calls, and the world around C++'s memory, where a call is done at once or asked (DEC-14) |
 | `lean/Node/Cpp/` | what that Lean stands on: `Memory.lean` the bytes, `Number.lean` the numbers of C on x86-64, `Library.lean` what C's library does, `Calls.lean` the calls of the comparison |
 | `lean/Node/Gen/` | what it writes: a module for each binding, and `Program.lean`, the program of the notation that they are together; a folder for each library, with a module for each file of its C |
 | `lean/Node/Binding.lean` | how a function of C++ is declared, and what a class of it is |
 | `lean/Node/LinkTest.lean` | the bindings beside ECMA-262 |
+
+What of V8's API stops with its name is in `lean/NodeHost/Gen/to-write.txt`: 108 functions and the calls of 11 kinds of callbacks, on Jan 1 2027.
 
 ## The C and C++, in this order
 

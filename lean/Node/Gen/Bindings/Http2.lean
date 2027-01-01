@@ -53,7 +53,7 @@ def «http2.Http2Stream.prototype.id» : Alg :=
 
 /-- `node::http2::Http2Stream::Destroy`, set in `src/node_http2.cc:3779`. -/
 def «http2.Http2Stream.prototype.destroy» : Alg :=
-  callback n%"http2.Http2Stream.prototype.destroy" n%"src/node_http2.cc:2497"
+  callback n%"http2.Http2Stream.prototype.destroy" n%"src/node_http2.cc:3352"
 
 /-- `node::http2::Http2Stream::Priority`, set in `src/node_http2.cc:3780`. -/
 def «http2.Http2Stream.prototype.priority» : Alg :=
@@ -89,7 +89,7 @@ def «http2.Http2Stream.prototype.consumeInbound» : Alg :=
 
 /-- `node::StreamBase::GetFD`, set in `src/stream_base.cc:593`. -/
 def «get http2.Http2Stream.prototype.fd» : Alg :=
-  callback n%"get http2.Http2Stream.prototype.fd" n%"src/stream_base.cc:549"
+  callback n%"get http2.Http2Stream.prototype.fd" n%"src/stream_base.cc:688"
 
 /-- `node::StreamBase::GetExternal`, set in `src/stream_base.cc:593`. -/
 def «get http2.Http2Stream.prototype._externalStream» : Alg :=
@@ -157,11 +157,11 @@ def «http2.Http2Session» : Alg :=
 
 /-- `node::http2::Http2Session::Origin`, set in `src/node_http2.cc:3804`. -/
 def «http2.Http2Session.prototype.origin» : Alg :=
-  callback n%"http2.Http2Session.prototype.origin" n%"src/node_http2.cc:3449"
+  callback n%"http2.Http2Session.prototype.origin" n%"src/node_http2.cc:3494"
 
 /-- `node::http2::Http2Session::AltSvc`, set in `src/node_http2.cc:3805`. -/
 def «http2.Http2Session.prototype.altsvc» : Alg :=
-  callback n%"http2.Http2Session.prototype.altsvc" n%"src/node_http2.cc:3439"
+  callback n%"http2.Http2Session.prototype.altsvc" n%"src/node_http2.cc:3459"
 
 /-- `node::http2::Http2Session::Ping`, set in `src/node_http2.cc:3806`. -/
 def «http2.Http2Session.prototype.ping» : Alg :=
@@ -169,7 +169,7 @@ def «http2.Http2Session.prototype.ping» : Alg :=
 
 /-- `node::http2::Http2Session::Consume`, set in `src/node_http2.cc:3807`. -/
 def «http2.Http2Session.prototype.consume» : Alg :=
-  callback n%"http2.Http2Session.prototype.consume" n%"src/node_http2.cc:2342"
+  callback n%"http2.Http2Session.prototype.consume" n%"src/node_http2.cc:3158"
 
 /-- `node::http2::Http2Session::Receive`, set in `src/node_http2.cc:3808`. -/
 def «http2.Http2Session.prototype.receive» : Alg :=
@@ -181,7 +181,7 @@ def «http2.Http2Session.prototype.destroy» : Alg :=
 
 /-- `node::http2::Http2Session::Goaway`, set in `src/node_http2.cc:3810`. -/
 def «http2.Http2Session.prototype.goaway» : Alg :=
-  callback n%"http2.Http2Session.prototype.goaway" n%"src/node_http2.cc:3215"
+  callback n%"http2.Http2Session.prototype.goaway" n%"src/node_http2.cc:3241"
 
 /-- `node::http2::Http2Session::HasPendingData`, set in `src/node_http2.cc:3811`. -/
 def «http2.Http2Session.prototype.hasPendingData» : Alg :=

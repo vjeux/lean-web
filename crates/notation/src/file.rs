@@ -9,8 +9,8 @@
 //!     …
 //! ```
 
+use crate::grammar::{self, Production};
 use anyhow::{Context, Result, bail, ensure};
-use notation::grammar::{self, Production};
 
 use crate::parse::{self, Parser};
 use crate::print;

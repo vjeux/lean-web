@@ -37,7 +37,7 @@ def «udp_wrap.UDP.prototype.connect» : Alg :=
 
 /-- `node::UDPWrap::Send`, set in `src/udp_wrap.cc:189`. -/
 def «udp_wrap.UDP.prototype.send» : Alg :=
-  callback n%"udp_wrap.UDP.prototype.send" n%"src/udp_wrap.cc:611"
+  callback n%"udp_wrap.UDP.prototype.send" n%"src/udp_wrap.cc:678"
 
 /-- `node::UDPWrap::Bind6`, set in `src/udp_wrap.cc:190`. -/
 def «udp_wrap.UDP.prototype.bind6» : Alg :=

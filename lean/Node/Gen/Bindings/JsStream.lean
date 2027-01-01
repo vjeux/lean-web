@@ -29,7 +29,7 @@ def «js_stream.JSStream.prototype.emitEOF» : Alg :=
 
 /-- `node::StreamBase::GetFD`, set in `src/stream_base.cc:593`. -/
 def «get js_stream.JSStream.prototype.fd» : Alg :=
-  callback n%"get js_stream.JSStream.prototype.fd" n%"src/stream_base.cc:549"
+  callback n%"get js_stream.JSStream.prototype.fd" n%"src/stream_base.cc:688"
 
 /-- `node::StreamBase::GetExternal`, set in `src/stream_base.cc:593`. -/
 def «get js_stream.JSStream.prototype._externalStream» : Alg :=

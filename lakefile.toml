@@ -71,6 +71,12 @@ name = "NodeProgram"
 srcDir = "lean"
 globs = ["NodeProgram.+"]
 
+# V8 for Node's own C++, over the machine that runs JavaScript (spec 021 FR26). Apart as well, for it needs all of `NodeProgram`: `lake build NodeHost`.
+[[lean_lib]]
+name = "NodeHost"
+srcDir = "lean"
+globs = ["NodeHost.+"]
+
 # L1: one Lean function per spec algorithm, generated, with its equivalence proofs (spec 030).
 [[lean_lib]]
 name = "Compiled"

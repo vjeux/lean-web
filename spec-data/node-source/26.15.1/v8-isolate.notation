@@ -1,0 +1,654 @@
+# The isolate, contexts, microtasks and the hooks of ECMA-262 that V8 asks its embedder about. There is one isolate for an agent, and what V8 keeps
+# for it is in fields of the Agent Record.
+
+clause deps/v8/include/v8-initialization.h
+
+# The flags are the same for all isolates of a process. Nothing here asks for one yet, so each agent keeps those that it has given.
+
+  operation v8::V8::SetFlagsFromString(char*)(text)
+    let agent = #agentRecord()
+    if agent has no field [[Flags]] then set agent.[[Flags]] = « »
+    #append(cxx::textAt(text), agent.[[Flags]])
+    return ~unused~
+
+  operation v8::V8::SetFlagsFromString(char*, uint64_t)(text, length)
+    let agent = #agentRecord()
+    if agent has no field [[Flags]] then set agent.[[Flags]] = « »
+    #append(cxx::text(text, length), agent.[[Flags]])
+    return ~unused~
+
+  operation v8::V8::SetFlagsFromCommandLine(count, arguments, removes)
+    let agent = #agentRecord()
+    if agent has no field [[Flags]] then set agent.[[Flags]] = « »
+    let n = cxx::load(count, 0, ~int32~)
+    let kept = 1
+    let i = 1
+    while i < n
+      let text = cxx::textAt(cxx::load(arguments, i, ~pointer~))
+      if #startsWith(text, "--") and v8::isFlag(text) is true then
+        #append(text, agent.[[Flags]])
+      else
+        perform cxx::store(arguments, kept, ~pointer~, cxx::load(arguments, i, ~pointer~))
+        set kept = kept + 1
+      set i = i + 1
+    perform cxx::store(count, 0, ~int32~, kept)
+    return ~unused~
+
+# The flags that Node gives V8 itself, and those that its manual has. What another one does is not known here, so that Node says of it that it is none.
+
+  operation v8::isFlag(text)
+    let name = text
+    let at = StringIndexOf(text, "=", 0)
+    if at is not ~not-found~ then set name = #substring(text, 0, at)
+    if #startsWith(name, "--no-") then set name = #stringConcat("--", #substringFrom(name, 5))
+    return cxx::isAmong(name, « "--harmony-import-attributes", "--js-source-phase-imports", "--external-memory-max-reasonable-size", "--abort-on-uncaught-exception", "--disallow-code-generation-from-strings", "--enable-etw-stack-walking", "--expose-gc", "--expose_gc", "--harmony-shadow-realm", "--huge-max-old-generation-size", "--interpreted-frames-native-stack", "--jitless", "--max-heap-size", "--max-old-space-size", "--max-semi-space-size", "--perf-basic-prof", "--perf-basic-prof-only-functions", "--perf-prof", "--perf-prof-unwinding-info", "--random-seed", "--stack-size", "--stack-trace-limit", "--use-strict", "--allow-natives-syntax", "--use-largepages" »)
+
+  operation cxx::isAmong(item, items)
+    if items contains item then return true
+    return false
+
+  operation v8::V8::GetVersion()
+    return "14.6.202.34-node.59"
+
+  operation v8::V8::Initialize()()
+    return true
+
+  operation v8::V8::Dispose()
+    return true
+
+  operation v8::V8::InitializePlatform(platform)
+    set #agentRecord().[[Platform]] = platform
+    return ~unused~
+
+  operation v8::V8::DisposePlatform()
+    return ~unused~
+
+  operation v8::V8::SetEntropySource(source)
+    return ~unused~
+
+  operation v8::V8::EnableWebAssemblyTrapHandler(usesDefault)
+    return true
+
+  operation cppgc::InitializeProcess(allocator, size)
+    return ~unused~
+
+  operation cppgc::ShutdownProcess()
+    return ~unused~
+
+  operation v8::Platform::GetPageAllocator(platform)
+    return ~nullptr~
+
+clause deps/v8/include/v8-isolate.h
+
+  operation v8::ResourceConstraints::ConfigureDefaults(constraints, memory, limit)
+    return ~unused~
+
+  operation v8::IsolateGroup::GetDefault()
+    return ~isolate group~
+
+  operation v8::IsolateGroup::CanCreateNewGroups()
+    return false
+
+  operation v8::Isolate::CreateParams::CreateParams()(parameters)
+    set parameters.[[code_event_handler]] = ~nullptr~
+    set parameters.[[constraints]] = v8::ResourceConstraints { [[code_range_size_]]: 0, [[max_old_generation_size_]]: 0, [[max_young_generation_size_]]: 0, [[initial_old_generation_size_]]: 0, [[initial_young_generation_size_]]: 0, [[physical_memory_size_]]: 0, [[stack_limit_]]: ~nullptr~ }
+    set parameters.[[snapshot_blob]] = ~nullptr~
+    set parameters.[[counter_lookup_callback]] = ~nullptr~
+    set parameters.[[create_histogram_callback]] = ~nullptr~
+    set parameters.[[add_histogram_sample_callback]] = ~nullptr~
+    set parameters.[[array_buffer_allocator]] = ~nullptr~
+    set parameters.[[array_buffer_allocator_shared]] = ~nullptr~
+    set parameters.[[external_references]] = ~nullptr~
+    set parameters.[[embedder_wrapper_type_index]] = -1
+    set parameters.[[embedder_wrapper_object_index]] = -1
+    set parameters.[[fatal_error_callback]] = ~nullptr~
+    set parameters.[[oom_error_callback]] = ~nullptr~
+    set parameters.[[cpp_heap]] = ~nullptr~
+    return ~unused~
+
+  operation v8::Isolate::Allocate()()
+    return ~isolate~
+
+  operation v8::Isolate::Allocate(v8::IsolateGroup)(group)
+    return ~isolate~
+
+  operation v8::newMicrotaskQueue(policy)
+    return v8::MicrotaskQueue Record { [[Jobs]]: « », [[IsRunning]]: false, [[Depth]]: 0, [[Policy]]: policy }
+
+# What an isolate keeps: `v8::enter` and the functions that call a program need it.
+
+  operation v8::Isolate::Initialize(isolate, parameters)
+    let agent = #agentRecord()
+    set agent.[[Handlers]] = « »
+    set agent.[[ContextCount]] = 0
+    set agent.[[NativeData]] = « »
+    set agent.[[StackTraces]] = « »
+    set agent.[[PendingException]] = ~empty~
+    set agent.[[MessageListeners]] = « »
+    set agent.[[IsReporting]] = false
+    set agent.[[MicrotaskQueue]] = v8::newMicrotaskQueue(2)
+    set agent.[[ContinuationData]] = undefined
+    set agent.[[PromiseRejectCallback]] = ~nullptr~
+    set agent.[[ImportCallback]] = ~nullptr~
+    set agent.[[ImportMetaCallback]] = ~nullptr~
+    set agent.[[PrepareStackTrace]] = ~nullptr~
+    set agent.[[ModifyCodeGeneration]] = ~nullptr~
+    set agent.[[GlobalTemplate]] = ~empty~
+    return ~unused~
+
+  operation v8::Isolate::Deinitialize(isolate)
+    return ~unused~
+
+  operation v8::Isolate::Free(isolate)
+    return ~unused~
+
+  operation v8::Isolate::DumpAndResetStats(isolate)
+    return ~unused~
+
+  operation v8::Isolate::ClearKeptObjects(isolate)
+    return ClearKeptObjects()
+
+  operation v8::Isolate::InContext(isolate)
+    if #contextStackEmpty() then return false
+    return true
+
+  operation v8::Isolate::GetEnteredOrMicrotaskContext(isolate)
+    if #contextStackEmpty() then return ~empty~
+    return #currentRealm()
+
+  operation v8::Isolate::SetAbortOnUncaughtExceptionCallback(isolate, callback)
+    return ~unused~
+
+  operation v8::Isolate::SetHostImportModuleDynamicallyCallback(isolate, callback)
+    set #agentRecord().[[ImportCallback]] = callback
+    return ~unused~
+
+  operation v8::Isolate::SetHostImportModuleWithPhaseDynamicallyCallback(isolate, callback)
+    set #agentRecord().[[ImportPhaseCallback]] = callback
+    return ~unused~
+
+  operation v8::Isolate::SetHostInitializeImportMetaObjectCallback(isolate, callback)
+    set #agentRecord().[[ImportMetaCallback]] = callback
+    return ~unused~
+
+  operation v8::Isolate::SetHostCreateShadowRealmContextCallback(isolate, callback)
+    return ~unused~
+
+  operation v8::Isolate::SetPrepareStackTraceCallback(isolate, callback)
+    set #agentRecord().[[PrepareStackTrace]] = callback
+    return ~unused~
+
+  operation v8::Isolate::SetPromiseHook(isolate, hook)
+    set #agentRecord().[[PromiseHook]] = hook
+    return ~unused~
+
+  operation v8::Isolate::SetPromiseRejectCallback(isolate, callback)
+    set #agentRecord().[[PromiseRejectCallback]] = callback
+    return ~unused~
+
+  operation v8::Isolate::SetMicrotasksPolicy(isolate, policy)
+    set #agentRecord().[[MicrotaskQueue]].[[Policy]] = policy
+    return ~unused~
+
+  operation v8::Isolate::SetFatalErrorHandler(isolate, handler)
+    return ~unused~
+
+  operation v8::Isolate::SetOOMErrorHandler(void(char*, v8::OOMDetails&)*)(isolate, handler)
+    return ~unused~
+
+  operation v8::Isolate::SetModifyCodeGenerationFromStringsCallback(isolate, callback)
+    set #agentRecord().[[ModifyCodeGeneration]] = callback
+    return ~unused~
+
+  operation v8::Isolate::SetAllowWasmCodeGenerationCallback(isolate, callback)
+    return ~unused~
+
+  operation v8::Isolate::SetWasmStreamingCallback(isolate, callback)
+    return ~unused~
+
+  operation v8::Isolate::AddMessageListenerWithErrorLevel(isolate, callback, levels, data)
+    #append(Record { [[Callback]]: callback, [[Levels]]: levels }, #agentRecord().[[MessageListeners]])
+    return true
+
+  operation v8::Isolate::SetCaptureStackTraceForUncaughtExceptions(isolate, captures, limit, options)
+    return ~unused~
+
+  operation v8::Isolate::SetStackLimit(isolate, limit)
+    return ~unused~
+
+  operation v8::Isolate::SetIdle(isolate, isIdle)
+    return ~unused~
+
+  operation v8::Isolate::AddNearHeapLimitCallback(isolate, callback, data)
+    return ~unused~
+
+  operation v8::Isolate::RemoveNearHeapLimitCallback(isolate, callback, limit)
+    return ~unused~
+
+  operation v8::Isolate::AutomaticallyRestoreInitialHeapLimit(isolate, percent)
+    return ~unused~
+
+  operation v8::Isolate::AddGCPrologueCallback(void(v8::Isolate*, v8::GCType, v8::GCCallbackFlags, void*)*, void*, v8::GCType)(isolate, callback, data, filter)
+    return ~unused~
+
+  operation v8::Isolate::RemoveGCPrologueCallback(void(v8::Isolate*, v8::GCType, v8::GCCallbackFlags, void*)*, void*)(isolate, callback, data)
+    return ~unused~
+
+  operation v8::Isolate::AddGCEpilogueCallback(void(v8::Isolate*, v8::GCType, v8::GCCallbackFlags, void*)*, void*, v8::GCType)(isolate, callback, data, filter)
+    return ~unused~
+
+  operation v8::Isolate::RemoveGCEpilogueCallback(void(v8::Isolate*, v8::GCType, v8::GCCallbackFlags, void*)*, void*)(isolate, callback, data)
+    return ~unused~
+
+  operation v8::Isolate::DateTimeConfigurationChangeNotification(isolate, detection)
+    return ~unused~
+
+  operation v8::Isolate::LowMemoryNotification(isolate)
+    return ~unused~
+
+# Nothing ends the execution of a program from outside.
+
+  operation v8::Isolate::IsExecutionTerminating(isolate)
+    return false
+
+  operation v8::Isolate::CancelTerminateExecution(isolate)
+    return ~unused~
+
+  operation v8::Isolate::GetContinuationPreservedEmbedderDataV2(isolate)
+    return #agentRecord().[[ContinuationData]]
+
+  operation v8::Isolate::SetContinuationPreservedEmbedderDataV2(isolate, data)
+    if data is ~empty~ then set data = undefined
+    set #agentRecord().[[ContinuationData]] = data
+    return ~unused~
+
+# How much memory a program has outside of V8 is nothing that it sees.
+
+  operation v8::ExternalMemoryAccounter::Increase(accounter, isolate, size)
+    return ~unused~
+
+  operation v8::ExternalMemoryAccounter::Decrease(accounter, isolate, size)
+    return ~unused~
+
+  operation v8::ExternalMemoryAccounter::Update(accounter, isolate, delta)
+    return ~unused~
+
+# A handle that is weak keeps nothing alive. Whether what it is for goes is up to the garbage collector, which never has to take it.
+
+  operation v8::PersistentBase::IsWeak(handle)
+    return false
+
+  operation v8::PersistentBase::SetWeak()(handle)
+    return ~unused~
+
+  operation v8::PersistentBase::SetWeak(node::BaseObject*, void(v8::WeakCallbackInfo<node::BaseObject>&)*, v8::WeakCallbackType)(handle, parameter, callback, type)
+    return ~unused~
+
+  operation v8::PersistentBase::SetWeak(node::DestroyParam*, void(v8::WeakCallbackInfo<node::DestroyParam>&)*, v8::WeakCallbackType)(handle, parameter, callback, type)
+    return ~unused~
+
+  operation v8::PersistentBase::SetWeak(node::shadow_realm::ShadowRealm*, void(v8::WeakCallbackInfo<node::shadow_realm::ShadowRealm>&)*, v8::WeakCallbackType)(handle, parameter, callback, type)
+    return ~unused~
+
+  operation v8::api_internal::IndirectHandleBase::IsEmpty(handle)
+    if handle is ~empty~ then return true
+    return false
+
+  operation v8::SourceLocation::Current(place)
+    return ~unused~
+
+clause deps/v8/include/v8-fast-api-calls.h
+
+# What V8 calls instead of a function when it knows the types of what it is given does the same.
+
+  operation v8::CFunction::CFunction(void*, v8::CFunctionInfo*)(function, address, information)
+    set function.[[address_]] = address
+    set function.[[type_info_]] = information
+    return ~unused~
+
+  operation v8::CFunctionInfo::CFunctionInfo(information, returned, count, arguments, representation)
+    set information.[[return_info_]] = returned
+    set information.[[repr_]] = representation
+    set information.[[arg_count_]] = count
+    set information.[[arg_info_]] = arguments
+    return ~unused~
+
+# A fast function is one that V8's compiler may call in the place of the other one. The types of its arguments are for that compiler and are not here, so
+# whoever asks for them stops.
+
+  operation v8::CFunction::ArgUnwrap<R(Args...)*>::Make(function, representation)
+    return v8::CFunction { [[address_]]: function, [[type_info_]]: v8::CFunctionInfo { [[repr_]]: representation } }
+
+clause deps/v8/include/v8-microtask-queue.h
+
+  operation v8::MicrotaskQueue::New(isolate, policy)
+    return v8::newMicrotaskQueue(policy)
+
+  operation v8::MicrotaskQueue::EnqueueMicrotask(v8::Isolate*, v8::Local<v8::Function>)(queue, isolate, function)
+    #append(Record { [[Function]]: function, [[Data]]: #agentRecord().[[ContinuationData]] }, queue.[[Jobs]])
+    return ~unused~
+
+  operation v8::MicrotaskQueue::EnqueueMicrotask(v8::Isolate*, void(void*)*, void*)(queue, isolate, callback, argument)
+    #append(Record { [[Callback]]: callback, [[Argument]]: argument, [[Realm]]: #currentRealm() }, queue.[[Jobs]])
+    return ~unused~
+
+  operation v8::MicrotaskQueue::PerformCheckpoint(queue, isolate)
+    if queue.[[IsRunning]] is true then return ~unused~
+    set queue.[[IsRunning]] = true
+    let jobs = queue.[[Jobs]]
+    let agent = #agentRecord()
+    while not #isEmpty(jobs)
+      let next = #first(jobs)
+      #removeFirst(jobs)
+      let before = agent.[[ContinuationData]]
+      if next has field [[Function]] then
+        set agent.[[ContinuationData]] = next.[[Data]]
+        let inner = v8::enter(GetFunctionRealmOf(next.[[Function]]))
+        let result = Call(next.[[Function]], undefined)
+      else
+        let inner = v8::enter(next.[[Realm]])
+        if next has field [[Job]] then
+          let job = next.[[Job]]
+          let result = job.()
+        else
+          let callback = next.[[Callback]]
+          let result = NormalCompletion(callback.(next.[[Argument]]))
+      if result is an abrupt then perform v8::report(result.[[Value]], v8::Exception::CreateMessage(~isolate~, result.[[Value]]))
+      perform v8::leave(inner)
+      set agent.[[ContinuationData]] = before
+    set queue.[[IsRunning]] = false
+    return ClearKeptObjects()
+
+clause deps/v8/include/v8-context.h
+
+  operation v8::Context::New(isolate, extensions, globalTemplate, globalObject, fieldsDeserializer, queue, dataDeserializer, wrapperDeserializer)
+    let agent = #agentRecord()
+    set agent.[[GlobalTemplate]] = globalTemplate
+    let result = InitializeHostDefinedRealm()
+    set agent.[[GlobalTemplate]] = ~empty~
+    assert result is a normal
+    set agent.[[ContextCount]] = agent.[[ContextCount]] + 1
+    let context = #runningContext()
+    let realm = #currentRealm()
+    #removeContext(context)
+    if queue is ~nullptr~ then set realm.[[MicrotaskQueue]] = agent.[[MicrotaskQueue]] else set realm.[[MicrotaskQueue]] = queue
+    set realm.[[EmbedderData]] = « ~empty~ »
+    set realm.[[SecurityToken]] = realm.[[GlobalObject]]
+    set realm.[[AllowsCode]] = true
+    set realm.[[Builtins]] = v8::builtinsOf(realm)
+    if globalTemplate is not ~empty~ then perform v8::giveHandlers(realm.[[GlobalObject]], globalTemplate)
+    return realm
+
+# The functions that V8's API calls whatever a program has made of the objects that they are properties of: `native_context()->map_get()`.
+
+  operation v8::builtinsOf(realm)
+    let intrinsics = realm.[[Intrinsics]]
+    let map = intrinsics.[[%Map.prototype%]]
+    return Record { [[MapGet]]: v8::dataProperty(map, "get"), [[MapSet]]: v8::dataProperty(map, "set"), [[MapDelete]]: v8::dataProperty(map, "delete"), [[SetAdd]]: v8::dataProperty(intrinsics.[[%Set.prototype%]], "add"), [[ErrorToString]]: v8::dataProperty(intrinsics.[[%Error.prototype%]], "toString"), [[ObjectToString]]: v8::dataProperty(intrinsics.[[%Object.prototype%]], "toString"), [[FunctionToString]]: v8::dataProperty(intrinsics.[[%Function.prototype%]], "toString"), [[JsonStringify]]: v8::dataProperty(intrinsics.[[%JSON%]], "stringify") }
+
+  operation v8::builtin(name)
+    return #fieldNamed(#currentRealm().[[Builtins]], name)
+
+  operation v8::Context::Global(context)
+    return context.[[GlobalObject]]
+
+  operation v8::Context::SetSecurityToken(context, token)
+    set context.[[SecurityToken]] = token
+    return ~unused~
+
+  operation v8::Context::GetSecurityToken(context)
+    return context.[[SecurityToken]]
+
+  operation v8::Context::GetMicrotaskQueue(context)
+    return context.[[MicrotaskQueue]]
+
+  operation v8::Context::GetNumberOfEmbedderDataFields(context)
+    return #listLength(context.[[EmbedderData]])
+
+  operation v8::Context::GetExtrasBindingObject(context)
+    return context.[[ExtrasBinding]]
+
+  operation v8::Context::SetEmbedderData(context, index, value)
+    let data = context.[[EmbedderData]]
+    while #listLength(data) <= index
+      #append(~empty~, data)
+    set data[index] = value
+    return ~unused~
+
+  operation v8::Context::GetEmbedderData(context, index)
+    let data = context.[[EmbedderData]]
+    if index >= #listLength(data) then return undefined
+    return data[index]
+
+  operation v8::Context::SetAlignedPointerInEmbedderData(int32_t, void*, uint16_t)(context, index, value, tag)
+    return v8::Context::SetEmbedderData(context, index, value)
+
+  operation v8::Context::GetAlignedPointerFromEmbedderData(int32_t, uint16_t)(context, index, tag)
+    let value = v8::Context::GetEmbedderData(context, index)
+    if value is one of (~empty~, undefined) then return ~nullptr~
+    return value
+
+  operation v8::Context::AllowCodeGenerationFromStrings(context, allows)
+    set context.[[AllowsCode]] = allows
+    return ~unused~
+
+  operation v8::Context::IsCodeGenerationFromStringsAllowed(context)
+    return context.[[AllowsCode]]
+
+  operation v8::Context::SetPromiseHooks(context, init, before, after, settled)
+    set context.[[PromiseHooks]] = « init, before, after, settled »
+    return ~unused~
+
+  operation v8::Context::Scope::Scope(scope, context)
+    let inner = #newContext()
+    set #component(inner, ~Function~) = null
+    set #component(inner, ~Realm~) = context
+    set #component(inner, ~ScriptOrModule~) = null
+    #pushContext(inner)
+    set scope.[[Context]] = inner
+    return ~unused~
+
+  operation v8::Context::Scope::~Scope(scope)
+    #removeContext(scope.[[Context]])
+    return ~unused~
+
+clause deps/v8/src/execution/isolate.cc
+
+# ECMA-262 asks the host about these. The steps are those of V8.
+
+  fill HostEnqueuePromiseJob(job, realm)
+    if realm is null then set realm = #currentRealm()
+    let queue = #agentRecord().[[MicrotaskQueue]]
+    if realm has field [[MicrotaskQueue]] then set queue = realm.[[MicrotaskQueue]]
+    #append(Record { [[Job]]: job, [[Realm]]: realm }, queue.[[Jobs]])
+    return ~unused~
+
+  fill HostMakeJobCallback(callback)
+    return JobCallback Record { [[Callback]]: callback, [[HostDefined]]: #agentRecord().[[ContinuationData]] }
+
+  fill HostCallJobCallback(jobCallback, value, arguments): normal(language value) | throw
+    let agent = #agentRecord()
+    let before = agent.[[ContinuationData]]
+    set agent.[[ContinuationData]] = jobCallback.[[HostDefined]]
+    let result = Call(jobCallback.[[Callback]], value, arguments)
+    set agent.[[ContinuationData]] = before
+    return ? result
+
+  fill HostPromiseRejectionTracker(promise, operation)
+    let agent = #agentRecord()
+    let callback = agent.[[PromiseRejectCallback]]
+    if callback is ~nullptr~ then return ~unused~
+    if operation is "reject" then
+      let message = v8::PromiseRejectMessage Record { [[Promise]]: promise, [[Event]]: 0, [[Value]]: promise.[[PromiseResult]] }
+    else
+      let message = v8::PromiseRejectMessage Record { [[Promise]]: promise, [[Event]]: 1, [[Value]]: ~empty~ }
+    #append(~javascript~, agent.[[Handlers]])
+    perform callback.(message)
+    #removeLast(agent.[[Handlers]])
+    return ~unused~
+
+  fill HostEnsureCanCompileStrings(realm, parameters, body, isDirect): normal(~unused~) | throw
+    if realm has no field [[AllowsCode]] or realm.[[AllowsCode]] is true then return ~unused~
+    let agent = #agentRecord()
+    let callback = agent.[[ModifyCodeGeneration]]
+    if callback is not ~nullptr~ then
+      let source = body
+      if not #isEmpty(parameters) then set source = #stringConcat("(function anonymous(", #join(parameters, ","), <0x000A LINE FEED>, ") {", <0x000A LINE FEED>, body, <0x000A LINE FEED>, "})")
+      #append(~javascript~, agent.[[Handlers]])
+      let result = callback.(realm, source, false)
+      #removeLast(agent.[[Handlers]])
+      perform ? v8::takePending()
+      assert result.[[modified_source]] is ~empty~
+      if result.[[codegen_allowed]] is true then return ~unused~
+    return ThrowCompletion(! v8::newError(%EvalError%, "Code generation from strings disallowed for this context", ~empty~))
+
+  fill HostHasSourceTextAvailable(function)
+    return true
+
+  fill HostEnsureCanAddPrivateElement(object): normal(~unused~) | throw
+    return ~unused~
+
+  fill HostGetSupportedImportAttributes()
+    return « "type" »
+
+  fill HostRequiresGlobalObject(realm)
+    if #agentRecord().[[GlobalTemplate]] is ~empty~ then return false
+    return true
+
+  fill HostCreateGlobalObject(realm)
+    return ! v8::instantiateObject(#agentRecord().[[GlobalTemplate]], realm, undefined)
+
+  fill HostRequiresGlobalThis(realm)
+    return false
+
+  fill HostEnqueueFinalizationRegistryCleanupJob(registry)
+    let job = job closure()
+      return CleanupFinalizationRegistry(registry)
+    return HostEnqueuePromiseJob(job, registry.[[Realm]])
+
+  fill HostResizeArrayBuffer(buffer, length): normal(~handled~ | ~unhandled~) | throw
+    return ~unhandled~
+
+  fill HostGrowSharedArrayBuffer(buffer, length): normal(~handled~ | ~unhandled~) | throw
+    return ~unhandled~
+
+  fill HostDefineGlobalProperties(global)
+    let error = %Error%
+    perform ! DefinePropertyOrThrow(error, "captureStackTrace", Property Descriptor { [[Value]]: v8::newBuiltin("captureStackTrace", 2, algorithm "v8::Error.captureStackTrace"), [[Writable]]: true, [[Enumerable]]: false, [[Configurable]]: true })
+    perform ! DefinePropertyOrThrow(error, "stackTraceLimit", Property Descriptor { [[Value]]: 10𝔽, [[Writable]]: true, [[Enumerable]]: true, [[Configurable]]: true })
+    let console = OrdinaryObjectCreate(OrdinaryObjectCreate(%Object.prototype%))
+    for each name in « "debug", "error", "info", "log", "warn", "dir", "dirxml", "table", "trace", "group", "groupCollapsed", "groupEnd", "clear", "count", "countReset", "assert", "profile", "profileEnd", "time", "timeLog", "timeEnd", "timeStamp" »
+      perform ! CreateDataPropertyOrThrow(console, name, v8::newBuiltin(name, 0, algorithm "v8::console"))
+    perform ! CreateDataPropertyOrThrow(console, "context", v8::newBuiltin("context", 1, algorithm "v8::console.context"))
+    perform ! CreateDataPropertyOrThrow(console, "createTask", v8::newBuiltin("createTask", 0, algorithm "v8::console.createTask"))
+    perform ! DefinePropertyOrThrow(console, %Symbol.toStringTag%, Property Descriptor { [[Value]]: "console", [[Writable]]: false, [[Enumerable]]: false, [[Configurable]]: true })
+    perform ! DefinePropertyOrThrow(global, "console", v8::descriptorOf(console, 2))
+    let extras = OrdinaryObjectCreate(null)
+    perform ! DefinePropertyOrThrow(extras, "isTraceCategoryEnabled", v8::descriptorOf(v8::newBuiltin("isTraceCategoryEnabled", 1, algorithm "v8::isTraceCategoryEnabled"), 2))
+    perform ! DefinePropertyOrThrow(extras, "trace", v8::descriptorOf(v8::newBuiltin("trace", 5, algorithm "v8::trace"), 2))
+    perform ! DefinePropertyOrThrow(extras, "getContinuationPreservedEmbedderData", v8::descriptorOf(v8::newBuiltin("getContinuationPreservedEmbedderData", 0, algorithm "v8::getContinuationPreservedEmbedderData"), 2))
+    perform ! DefinePropertyOrThrow(extras, "setContinuationPreservedEmbedderData", v8::descriptorOf(v8::newBuiltin("setContinuationPreservedEmbedderData", 1, algorithm "v8::setContinuationPreservedEmbedderData"), 2))
+    perform ! DefinePropertyOrThrow(extras, "console", v8::descriptorOf(console, 2))
+    set #currentRealm().[[ExtrasBinding]] = extras
+    return ~unused~
+
+# `Genesis::InstallExtrasBindings`
+
+  function v8::isTraceCategoryEnabled(category)
+    if category is not a String then throw TypeError
+    return false
+
+  function v8::trace(phase, category, name, id, data)
+    if category is not a String then throw TypeError
+    return false
+
+  function v8::getContinuationPreservedEmbedderData()
+    return #agentRecord().[[ContinuationData]]
+
+  function v8::setContinuationPreservedEmbedderData(data)
+    set #agentRecord().[[ContinuationData]] = data
+    return undefined
+
+  operation v8::newBuiltin(name, length, behaviour)
+    return CreateBuiltinFunction(behaviour, length, name, « »)
+
+  function v8::console()
+    return undefined
+
+# `BUILTIN(ConsoleContext)`: another console, whose name only an inspector sees.
+
+  function v8::console.context(name)
+    if name is present then perform ? ToString(name)
+    let console = OrdinaryObjectCreate(OrdinaryObjectCreate(%Object.prototype%))
+    for each method in « "dir", "dirXml", "table", "groupEnd", "clear", "count", "countReset", "profile", "profileEnd", "debug", "error", "info", "log", "warn", "trace", "group", "groupCollapsed", "assert", "time", "timeLog", "timeEnd", "timeStamp" »
+      perform ! CreateDataPropertyOrThrow(console, method, v8::newBuiltin(method, 0, algorithm "v8::console"))
+    return console
+
+# `V8Console::createTask` and `V8Console::runTask`: the inspector, which is always there, gives them to every console.
+
+  function v8::console.createTask(name)
+    if name is not present or name is not a String or name is "" then return ThrowCompletion(! v8::newError(%Error%, "First argument must be a non-empty string.", ~empty~))
+    let task = OrdinaryObjectCreate(%Object.prototype%, « [[ConsoleTask]] »)
+    set task.[[ConsoleTask]] = true
+    perform ! CreateDataPropertyOrThrow(task, "run", v8::newBuiltin("run", 0, algorithm "v8::console.run"))
+    return task
+
+  function v8::console.run(function)
+    if function is not present or IsCallable(function) is false then return ThrowCompletion(! v8::newError(%Error%, "First argument must be a function.", ~empty~))
+    let task = this
+    if task is not an Object or task has no slot [[ConsoleTask]] then return ThrowCompletion(! v8::newError(%Error%, "'run' called with illegal receiver.", ~empty~))
+    return ? Call(function, undefined)
+
+clause deps/v8/src/builtins/builtins-error.cc
+
+  function v8::Error.captureStackTrace(object, constructor)
+    if object is not an Object or object is a Proxy exotic object then return ThrowCompletion(! v8::newError(%TypeError%, "invalid_argument", ~empty~))
+    let getter = CreateBuiltinFunction(algorithm "v8::Error.stack", 0, "", « »)
+    let setter = CreateBuiltinFunction(algorithm "v8::set Error.stack", 1, "", « »)
+    let trace = v8::traceOf(object)
+    if trace is not ~empty~ then set trace.[[Trace]] = ~empty~
+    else #append(Record { [[Object]]: object, [[Trace]]: ~empty~ }, #agentRecord().[[StackTraces]])
+    perform ? DefinePropertyOrThrow(object, "stack", Property Descriptor { [[Get]]: getter, [[Set]]: setter, [[Enumerable]]: false, [[Configurable]]: true })
+    return undefined
+
+# The frames are not known yet, so the trace has none.
+
+# Which object has a trace is in the agent, as for the properties of `accessors.cc`.
+
+  operation v8::traceOf(object)
+    for each trace in #agentRecord().[[StackTraces]]
+      if trace.[[Object]] is object then return trace
+    return ~empty~
+
+  operation v8::stackHolder(object)
+    let holder = object
+    while holder is an Object and holder is not a Proxy exotic object and v8::traceOf(holder) is ~empty~
+      set holder = holder.[[Prototype]]
+    if holder is an Object and holder is not a Proxy exotic object then return holder
+    return ~empty~
+
+  function v8::Error.stack()
+    let holder = v8::stackHolder(this)
+    if holder is ~empty~ then return undefined
+    let trace = v8::traceOf(holder)
+    if trace.[[Trace]] is ~empty~ then
+      let callback = #agentRecord().[[PrepareStackTrace]]
+      if callback is ~nullptr~ then
+        set trace.[[Trace]] = v8::describeError(holder)
+      else
+        let handlers = #agentRecord().[[Handlers]]
+        #append(~javascript~, handlers)
+        let text = callback.(#currentRealm(), holder, CreateArrayFromList(« »))
+        #removeLast(handlers)
+        perform ? v8::takePending()
+        if text is ~empty~ then set text = undefined
+        set trace.[[Trace]] = text
+    return trace.[[Trace]]
+
+  function v8::set Error.stack(value)
+    let holder = v8::stackHolder(this)
+    if holder is not ~empty~ then
+      let trace = v8::traceOf(holder)
+      set trace.[[Trace]] = value
+    return undefined
+

@@ -37,6 +37,10 @@ const FORMS: &str = "crates/node-source/tests/forms";
 /// Programs of two files each, joined as a linker does it.
 const JOINED: &str = "crates/node-source/tests/joined";
 
+/// Calls of V8 in an addon, and the same calls in Lean with the lines that the addon prints.
+#[cfg(test)]
+const API: [&str; 2] = ["crates/node-source/tests/api.cc", "lean/NodeHost/ApiTest.lean"];
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run(&args) {
@@ -72,7 +76,7 @@ fn run(args: &[String]) -> Result<bool> {
             let program = kept::reached(package, source, &refused, || {
                 functions::reached(&Clang::new(package, source, &scratch)?, source, &refused)
             })?;
-            units::lines(&list, source, &program, &units::places_of_program()?)
+            units::lines(&list, source, &program, &units::places_there()?)
         };
         let lines = lines();
         std::fs::remove_dir_all(&scratch).ok();
@@ -208,6 +212,43 @@ mod tests {
         Some((source, node))
     }
 
+    /// spec 021 FR1, FR24: of several functions with one name, the one that V8 is given takes a call: `New` of the class `BlockList` has two others, which C++ calls. A unit goes by its place, and a member whose
+    /// function is in the program waits for no definition.
+    #[test]
+    fn members_lead_to_their_functions() {
+        let Some((source, _)) = inputs() else { return };
+        let list = List::read(&source).unwrap();
+        let there = units::places_there().unwrap();
+        // V8's headers have a function at each place that is said to be by hand.
+        for ((place, _), own) in units::OF_HEADERS.iter().zip([" TryIntegralToSmi(", " Get("]) {
+            let (file, line) = place.rsplit_once(':').unwrap();
+            let text = std::fs::read_to_string(source.join(file)).unwrap();
+            let line = text.lines().nth(line.parse::<usize>().unwrap() - 1).unwrap();
+            assert!(there.contains(*place) && line.contains(own), "{place}: {line}");
+        }
+        let items = units::items(&list);
+        let text = std::fs::read_to_string(source.join("src/node_sockaddr.cc")).unwrap();
+        let line = text.lines().position(|line| {
+            line.starts_with("void SocketAddressBlockListWrap::New(const FunctionCallbackInfo<Value>&")
+        });
+        let of = |name: &str| items.iter().find(|item| item.name == name).unwrap();
+        let class = of("block_list.BlockList");
+        let place = list.show(class.function.as_ref().unwrap().place.unwrap());
+        assert_eq!(place, format!("src/node_sockaddr.cc:{}", line.unwrap() + 1));
+        // A value that C++ makes goes by the function that puts it into its binding.
+        let made = of("fs.statValues");
+        assert!(there.contains(&list.show(made.by.unwrap())), "{made:?}");
+        // What nobody has made is refused, and nothing else.
+        let is_there = |item: &units::Item| {
+            let place = item.by.or(item.function.as_ref().and_then(|f| f.place));
+            place.is_some_and(|place| there.contains(&list.show(place)))
+        };
+        let others = items.iter().filter(|item| !matches!(item.sort, units::Sort::Constants(_)));
+        let open: Vec<&str> =
+            others.filter(|item| !item.is_refused() && !is_there(item)).map(|item| &*item.name).collect();
+        assert_eq!(open, [""; 0]);
+    }
+
     /// spec 021 FR1, FR24: the bindings that are read from Node's C++ are those of the pinned program, with every name, value and attribute.
     #[test]
     fn bindings_are_the_programs() {
@@ -238,6 +279,30 @@ mod tests {
         assert!(of_this_machine.is_empty(), "{:?}", of_this_machine.first());
         let wrong = generated::check(Path::new(tree::forms::DIRECTORY), &files).unwrap();
         assert_eq!(wrong, Vec::<String>::new(), "`cargo run -p node-source -- forms` writes them");
+    }
+
+    /// spec 021 FR26: V8's functions give C++ in the pinned program what the same calls are held to in Lean (`NodeHost.ApiTest`).
+    #[test]
+    fn the_release_gives_these_lines() {
+        let Some((source, node)) = inputs() else { return };
+        let set = Versions::load(Path::new(".")).unwrap();
+        let Some(package) = set.set("latest").unwrap().if_there(clang::PACKAGE).unwrap() else {
+            eprintln!("not run: `zig` has not been fetched");
+            return;
+        };
+        let scratch = std::env::temp_dir().join(format!("node-source-api-{}", std::process::id()));
+        let clang = Clang::new(&package, &source, &scratch).unwrap();
+        let program = program(&node);
+        let headers = program.parent().unwrap().join("../include/node");
+        let addon = clang.addon(Path::new(API[0]), &headers).unwrap();
+        let script = format!("require({:?}).run()", addon.display().to_string());
+        let output = std::process::Command::new(&program).args(["-e", &script]).output().unwrap();
+        std::fs::remove_dir_all(&scratch).ok();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        let lines: Vec<String> =
+            String::from_utf8(output.stdout).unwrap().lines().map(|line| format!("  {line:?}")).collect();
+        let wanted = format!("def wanted : List String := [\n{}]\n", lines.join(",\n"));
+        assert!(lines.len() > 20 && std::fs::read_to_string(API[1]).unwrap().contains(&wanted), "{wanted}");
     }
 
     /// spec 021 FR25: a function that is said to let the processor only wait has nothing but that instruction on x86-64, as the source has it.

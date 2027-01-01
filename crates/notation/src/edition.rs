@@ -8,11 +8,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
+use notation::grammar::Production;
 use notation::library::in_parallel;
 use versions::Versions;
 
 use crate::corrections::{self, Correction};
-use crate::file::{self, Clause};
+use crate::file::{self, Clause, Item};
 use crate::later::{Instead, defined_in};
 use crate::layout::{Filler, Words};
 use crate::names::{Names, on_one_line};
@@ -122,6 +123,17 @@ pub struct Files {
     pub notation: PathBuf,
     pub layout: PathBuf,
     pub words: PathBuf,
+}
+
+/// The productions that some parts define.
+pub fn productions<'t>(transcribed: &'t [&'t Transcribed]) -> impl Iterator<Item = &'t Production> {
+    let items = transcribed.iter().flat_map(|part| &part.clauses).flat_map(|c| &c.items);
+    items
+        .filter_map(|item| match item {
+            Item::Grammar(productions) => Some(productions),
+            _ => None,
+        })
+        .flatten()
 }
 
 /// A part's transcription.

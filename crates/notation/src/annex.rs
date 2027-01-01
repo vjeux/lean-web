@@ -8,7 +8,7 @@ use anyhow::{Context, Result, bail, ensure};
 use notation::grammar::{self, Alternative, Production, Symbol};
 
 use crate::alternatives::{Alternatives, alternative_id};
-use crate::edition::Transcribed;
+use crate::edition::{Transcribed, productions};
 use crate::file::{Header, Item, Kind};
 use crate::parse;
 use crate::term::{Line, Term};
@@ -358,7 +358,7 @@ fn redefine(main: &mut [Transcribed], annex: &mut [Transcribed]) -> Result<()> {
 /// not in the grammar with the annex, are left out.
 fn override_rules(main: &mut [Transcribed], annex: &[Transcribed], changed: &BTreeSet<String>) -> Result<()> {
     let view: Vec<&Transcribed> = main.iter().chain(annex).collect();
-    let all = Alternatives::new(&view)?;
+    let all = Alternatives::new(productions(&view))?;
     let mut others: BTreeSet<Key> = BTreeSet::new();
     each_rule(annex, |operation, productions| {
         for case in all.cases(productions)? {
@@ -679,7 +679,7 @@ clause sec-b
     fn alternatives_of_the_annex_have_the_rules_of_the_main_text() {
         /// The alternatives that the rules are for, with their operation; early errors have none.
         fn covered(parts: &[&Transcribed]) -> BTreeSet<Key> {
-            let all = Alternatives::new(parts).expect("the grammar reads");
+            let all = Alternatives::new(productions(parts)).expect("the grammar reads");
             let mut out = BTreeSet::new();
             for part in parts {
                 each_rule(std::slice::from_ref(*part), |operation, productions| {

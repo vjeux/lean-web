@@ -15,6 +15,7 @@
 "EcmaEngine" = "Ecma"
 "Host" = "Ecma"
 "Logic" = "of the proofs about programs, which come at the end (spec 051)"
+"NodeHost" = "Node"
 "NodeProgram" = "Node"
 "Protocol" = "how our own programs talk to each other (spec 004 FR18)"
 "Run" = "Ecma"

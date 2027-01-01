@@ -4810,7 +4810,7 @@ mod tests {
             assert!(of(other).0.contains("the standard gives the defaults"), "{other}: {}", of(other).0);
         }
         assert!(crate::file::header("operation Do(x = 1)").is_err(), "it is always given");
-        let alternatives = crate::alternatives::Alternatives::new(&[]).expect("there are none");
+        let alternatives = crate::alternatives::Alternatives::new([]).expect("there are none");
         let (shorthands, errors) = Default::default();
         let writer = crate::lean::Writer {
             shorthands,
@@ -5045,7 +5045,7 @@ mod tests {
     /// to nothing are errors, where the notation is read and in the generator, and what only tells something counts for nothing.
     #[test]
     fn no_step_is_lost_in_the_lean() {
-        let alternatives = crate::alternatives::Alternatives::new(&[]).expect("there are none");
+        let alternatives = crate::alternatives::Alternatives::new([]).expect("there are none");
         let (shorthands, errors) = Default::default();
         let writer = crate::lean::Writer {
             shorthands,

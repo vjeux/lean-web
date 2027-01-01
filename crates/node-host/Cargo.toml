@@ -1,0 +1,22 @@
+[package]
+name = "node-host"
+description = "What V8 does for Node's C++, as Lean: the algorithms written by hand, and between them and each function that the C++ calls what its declaration says (spec 021 FR26)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# It reads the list of what the program in C++ calls of others, which `node-program` writes, and what is written by hand between that and V8.
+[package.metadata.gen]
+writes = "lean/NodeHost/Gen/"
+sees = ["lean/NodeHost/Hand", "lean/NodeProgram/Gen"]
+checks = ["lean/NodeHost/Hand/*.lean", "lean/NodeProgram/Gen/outside.txt"]
+
+[dependencies]
+anyhow.workspace = true
+generated.workspace = true
+notation = { path = "../notation" }
+
+[lints]
+workspace = true

@@ -9,7 +9,7 @@ open Ecma Ecma.Notation
 
 /-- `node::SocketAddressBlockListWrap::New`, set in `src/node_sockaddr.cc:1130`. -/
 def «block_list.BlockList» : Alg :=
-  constructor n%"block_list.BlockList" n%"src/node_sockaddr.cc:815"
+  constructor n%"block_list.BlockList" n%"src/node_sockaddr.cc:846"
 
 /-- `node::SocketAddressBlockListWrap::AddAddress`, set in `src/node_sockaddr.cc:1133`. -/
 def «block_list.BlockList.prototype.addAddress» : Alg :=

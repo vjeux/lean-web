@@ -7,7 +7,7 @@
 use anyhow::{Context, Result, bail, ensure};
 
 use crate::lex::{Tok, tokens};
-use crate::phrase::signature;
+use crate::sorts::signature;
 use crate::term::{SEVERAL, Term, UNTRANSCRIBED};
 
 /// Words that can not be an alias: a condition can start with them, or they are values.

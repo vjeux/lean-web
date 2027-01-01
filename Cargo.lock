@@ -534,6 +534,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "node-host"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "generated",
+ "notation",
+]
+
+[[package]]
 name = "node-program"
 version = "0.0.0"
 dependencies = [

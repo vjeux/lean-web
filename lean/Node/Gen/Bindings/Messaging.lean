@@ -17,11 +17,11 @@ def «messaging.MessagePort» : Alg :=
 
 /-- `postMessage(message: any, transfer?: any[] | null): void` `node::worker::MessagePort::PostMessage`, set in `src/node_messaging.cc:1243`. -/
 def «messaging.MessagePort.prototype.postMessage» : Alg :=
-  callback n%"messaging.MessagePort.prototype.postMessage" n%"src/node_messaging.cc:936"
+  callback n%"messaging.MessagePort.prototype.postMessage" n%"src/node_messaging.cc:1084"
 
 /-- `start(): void` `node::worker::MessagePort::Start`, set in `src/node_messaging.cc:1244`. -/
 def «messaging.MessagePort.prototype.start» : Alg :=
-  callback n%"messaging.MessagePort.prototype.start" n%"src/node_messaging.cc:1117"
+  callback n%"messaging.MessagePort.prototype.start" n%"src/node_messaging.cc:1130"
 
 /-- `node::worker::ExposeLazyDOMExceptionProperty`, set in `src/node_messaging.cc:1738`. -/
 def «messaging.exposeLazyDOMExceptionProperty» : Alg :=
@@ -29,7 +29,7 @@ def «messaging.exposeLazyDOMExceptionProperty» : Alg :=
 
 /-- `stopMessagePort(port: typeof InternalMessagingBinding.MessagePort): void` `node::worker::MessagePort::Stop`, set in `src/node_messaging.cc:1744`. -/
 def «messaging.stopMessagePort» : Alg :=
-  callback n%"messaging.stopMessagePort" n%"src/node_messaging.cc:1125"
+  callback n%"messaging.stopMessagePort" n%"src/node_messaging.cc:1139"
 
 /-- `drainMessagePort(port: typeof InternalMessagingBinding.MessagePort): void` `node::worker::MessagePort::Drain`, set in `src/node_messaging.cc:1745`. -/
 def «messaging.drainMessagePort» : Alg :=
@@ -37,7 +37,7 @@ def «messaging.drainMessagePort» : Alg :=
 
 /-- `receiveMessageOnPort(port: typeof InternalMessagingBinding.MessagePort): any` `node::worker::MessagePort::ReceiveMessage`, set in `src/node_messaging.cc:1746`. -/
 def «messaging.receiveMessageOnPort» : Alg :=
-  callback n%"messaging.receiveMessageOnPort" n%"src/node_messaging.cc:778"
+  callback n%"messaging.receiveMessageOnPort" n%"src/node_messaging.cc:1155"
 
 /-- `moveMessagePortToContext(port: typeof InternalMessagingBinding.MessagePort, context: any): typeof InternalMessagingBinding.MessagePort` `node::worker::MessagePort::MoveToContext`, set in `src/node_messaging.cc:1748`. -/
 def «messaging.moveMessagePortToContext» : Alg :=

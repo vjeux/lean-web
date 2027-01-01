@@ -17,11 +17,11 @@ def «get ffi.DynamicLibrary.prototype.functions» : Alg :=
 
 /-- `close(): void` `node::ffi::DynamicLibrary::Close`, set in `src/node_ffi.cc:1499`. -/
 def «ffi.DynamicLibrary.prototype.close» : Alg :=
-  callback n%"ffi.DynamicLibrary.prototype.close" n%"src/node_ffi.cc:122"
+  callback n%"ffi.DynamicLibrary.prototype.close" n%"src/node_ffi.cc:658"
 
 /-- `node::ffi::DynamicLibrary::Close`, set in `src/node_ffi.cc:1500`. -/
 def «ffi.DynamicLibrary.prototype.Symbol.dispose» : Alg :=
-  callback n%"ffi.DynamicLibrary.prototype.Symbol.dispose" n%"src/node_ffi.cc:122"
+  callback n%"ffi.DynamicLibrary.prototype.Symbol.dispose" n%"src/node_ffi.cc:658"
 
 /-- `getFunction(name: string, signature: FunctionSignature): FFIFunction` `node::ffi::DynamicLibrary::GetFunction`, set in `src/node_ffi.cc:1501`. -/
 def «ffi.DynamicLibrary.prototype.getFunction» : Alg :=

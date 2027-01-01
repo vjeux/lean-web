@@ -6,10 +6,8 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcEnvHeader
-import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -373,37 +371,5 @@ def inspector.unnamed.InspectorEnabled (outside : Outside) (env : Ptr) : M Bool 
   let mut agent : Ptr := t1
   let t2 : Bool ← outside.inspector.node_inspector_Agent_IsActive agent -- :163
   return t2
-
-/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::Disconnect`, src/inspector_js_api.cc:126 -/
-def unnamed.JSBindingsConnection_MainThreadConnection.Disconnect_126 (outside : Outside) (info : Ptr) : M Unit := do
-  let session : Ptr ← alloc 8 -- :127
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :128
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 info
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store session t4
-  let t5 : Ptr ← load Ptr session
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← load Ptr session -- :129
-  refused.node_inspector_unnamed_JSBindingsConnection_Disconnect t6
-
-/-- `node::inspector::(anonymous namespace)::JSBindingsConnection::Disconnect`, src/inspector_js_api.cc:126 -/
-def unnamed.JSBindingsConnection_LocalConnection.Disconnect_126 (outside : Outside) (info : Ptr) : M Unit := do
-  let session : Ptr ← alloc 8 -- :127
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :128
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 info
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store session t4
-  let t5 : Ptr ← load Ptr session
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← load Ptr session -- :129
-  refused.node_inspector_unnamed_JSBindingsConnection_Disconnect_2 t6
 
 end NodeProgram.Gen

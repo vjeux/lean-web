@@ -1,0 +1,966 @@
+# V8's format for values, which `structuredClone`, messages between threads and `v8.serialize` are made with.
+#
+# A serializer has what it has written in [[Bytes]], a List; a deserializer reads its [[Bytes]] from [[Position]] on. Where V8 gives nothing after an error,
+# ~failed~ comes back here, and the exception is where `v8::threw` puts it.
+
+clause deps/v8/include/v8-value-serializer.h
+
+  operation v8::ValueSerializer::ValueSerializer(v8::Isolate*, v8::ValueSerializer::Delegate*)(serializer, isolate, delegate)
+    set serializer.[[Delegate]] = delegate
+    set serializer.[[Bytes]] = « »
+    set serializer.[[Objects]] = « »
+    set serializer.[[Transferred]] = « »
+    set serializer.[[ViewsAreHostObjects]] = false
+    set serializer.[[AsksForHostObjects]] = false
+    if delegate is not ~nullptr~ then set serializer.[[AsksForHostObjects]] = delegate.HasCustomHostObject(isolate)
+    return ~unused~
+
+  operation v8::ValueSerializer::WriteHeader(serializer)
+    perform v8::writeByte(serializer, 255)
+    return v8::writeVarint(serializer, 15)
+
+  operation v8::ValueSerializer::SetTreatArrayBufferViewsAsHostObjects(serializer, mode)
+    set serializer.[[ViewsAreHostObjects]] = mode
+    return ~unused~
+
+  operation v8::ValueSerializer::WriteValue(serializer, context, value)
+    let inner = v8::enter(context)
+    let result = v8::writeValue(serializer, value)
+    perform v8::leave(inner)
+    if result is ~failed~ then return ~empty~
+    return true
+
+  operation v8::ValueSerializer::Release(serializer)
+    let bytes = serializer.[[Bytes]]
+    set serializer.[[Bytes]] = « »
+    if #isEmpty(bytes) then return std::pair Record { [[first]]: ~nullptr~, [[second]]: 0 }
+    return std::pair Record { [[first]]: cxx::block(~uint8~, bytes), [[second]]: #listLength(bytes) }
+
+  operation v8::ValueSerializer::TransferArrayBuffer(serializer, id, buffer)
+    #append(Transferred Record { [[Id]]: id, [[Buffer]]: buffer }, serializer.[[Transferred]])
+    return ~unused~
+
+  operation v8::ValueSerializer::WriteUint32(serializer, value)
+    return v8::writeVarint(serializer, value)
+
+  operation v8::ValueSerializer::WriteUint64(serializer, value)
+    return v8::writeVarint(serializer, value)
+
+  operation v8::ValueSerializer::WriteDouble(serializer, value)
+    #appendAll(#bytesAt(cxx::block(~float64~, « value »), 0, 8), serializer.[[Bytes]])
+    return ~unused~
+
+  operation v8::ValueSerializer::WriteRawBytes(serializer, source, length)
+    let i = 0
+    while i < length
+      #append(cxx::load(source, i, ~uint8~), serializer.[[Bytes]])
+      set i = i + 1
+    return ~unused~
+
+  operation v8::ValueSerializer::~ValueSerializer(serializer)
+    return ~unused~
+
+clause deps/v8/src/api/api.cc
+
+  operation v8::ValueSerializer::Delegate::HasCustomHostObject(delegate, isolate)
+    return false
+
+  operation v8::ValueSerializer::Delegate::IsHostObject(delegate, isolate, object)
+    if v8::internalFieldCount(object) > 0 then return true
+    return false
+
+  operation v8::ValueSerializer::Delegate::WriteHostObject(delegate, isolate, object)
+    perform v8::threw(v8::newDataCloneError(object))
+    return ~empty~
+
+  operation v8::ValueSerializer::Delegate::GetSharedArrayBufferId(delegate, isolate, buffer)
+    perform v8::threw(v8::newDataCloneError(buffer))
+    return ~empty~
+
+  operation v8::ValueSerializer::Delegate::GetWasmModuleTransferId(delegate, isolate, module)
+    return ~empty~
+
+  operation v8::ValueSerializer::Delegate::AdoptSharedValueConveyor(delegate, isolate, conveyor)
+    return false
+
+  operation v8::ValueDeserializer::Delegate::ReadHostObject(delegate, isolate)
+    perform v8::threw(v8::newDeserializationError())
+    return ~empty~
+
+  operation v8::ValueDeserializer::Delegate::GetWasmModuleFromId(delegate, isolate, id)
+    perform v8::threw(v8::newDeserializationError())
+    return ~empty~
+
+  operation v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId(delegate, isolate, id)
+    perform v8::threw(v8::newDeserializationError())
+    return ~empty~
+
+  operation v8::ValueDeserializer::Delegate::GetSharedValueConveyor(delegate, isolate)
+    perform v8::threw(v8::newDeserializationError())
+    return ~nullptr~
+
+clause deps/v8/src/objects/value-serializer.cc
+
+  operation v8::cloneMessage(value)
+    return #stringConcat(v8::describe(value), " could not be cloned.")
+
+  operation v8::newDataCloneError(value)
+    return ! v8::newError(%Error%, v8::cloneMessage(value), ~empty~)
+
+  operation v8::newDeserializationError()
+    return ! v8::newError(%Error%, "Unable to deserialize cloned data.", ~empty~)
+
+# `ThrowDataCloneError`: the delegate throws what it wants to for the message.
+
+  operation v8::failClone(serializer, message)
+    let delegate = serializer.[[Delegate]]
+    if delegate is not ~nullptr~ then
+      perform delegate.ThrowDataCloneError(message)
+    else
+      perform v8::threw(! v8::newError(%Error%, message, ~empty~))
+    return ~failed~
+
+  operation v8::writeByte(serializer, byte)
+    #append(byte, serializer.[[Bytes]])
+    return ~unused~
+
+# `WriteTag`: a tag is a character.
+
+  operation v8::writeTag(serializer, tag)
+    return v8::writeByte(serializer, #numericValue(#codeUnitAt(tag, 0)))
+
+# Seven bits of a number at a time, the least significant first; every byte but the last has the highest bit set.
+
+  operation v8::writeVarint(serializer, n)
+    while n >= 128
+      perform v8::writeByte(serializer, n modulo 128 + 128)
+      set n = #floor(n / 128)
+    return v8::writeByte(serializer, n)
+
+# 0, -1, 1, -2, … as 0, 1, 2, 3, …
+
+  operation v8::writeZigZag(serializer, n)
+    if n < 0 then return v8::writeVarint(serializer, - 2 * n - 1)
+    return v8::writeVarint(serializer, 2 * n)
+
+  operation v8::writeBigInt(serializer, value)
+    let n = #abs(#toMath(value))
+    let digits = « »
+    while n > 0
+      let i = 0
+      while i < 8
+        #append(n modulo 256, digits)
+        set n = #floor(n / 256)
+        set i = i + 1
+    let field = 2 * #listLength(digits)
+    if value < 0ℤ then set field = field + 1
+    perform v8::writeVarint(serializer, field)
+    #appendAll(digits, serializer.[[Bytes]])
+    return ~unused~
+
+  operation v8::writeString(serializer, string)
+    if v8::String::IsOneByte(string) is true then
+      perform v8::writeTag(serializer, "\"")
+      perform v8::writeVarint(serializer, #stringLength(string))
+      #appendAll(cxx::units(string, ~uint8~), serializer.[[Bytes]])
+      return ~unused~
+    let length = 2 * #stringLength(string)
+    let size = 1
+    let rest = #floor(length / 128)
+    while rest > 0
+      set size = size + 1
+      set rest = #floor(rest / 128)
+    if (#listLength(serializer.[[Bytes]]) + 1 + size) modulo 2 = 1 then perform v8::writeByte(serializer, 0)
+    perform v8::writeTag(serializer, "c")
+    perform v8::writeVarint(serializer, length)
+    for each unit in #codeUnits(string)
+      #append(#numericValue(unit) modulo 256, serializer.[[Bytes]])
+      #append(#floor(#numericValue(unit) / 256), serializer.[[Bytes]])
+    return ~unused~
+
+# V8 keeps whole numbers of 32 bits as such, and writes them so.
+
+  operation v8::writeNumber(serializer, value)
+    if v8::Value::IsInt32(value) is true then
+      perform v8::writeTag(serializer, "I")
+      return v8::writeZigZag(serializer, #toMath(value))
+    perform v8::writeTag(serializer, "N")
+    return v8::ValueSerializer::WriteDouble(serializer, value)
+
+  operation v8::writeValue(serializer, value)
+    if value is undefined then return v8::writeTag(serializer, "_")
+    if value is null then return v8::writeTag(serializer, "0")
+    if value is true then return v8::writeTag(serializer, "T")
+    if value is false then return v8::writeTag(serializer, "F")
+    if value is a Number then return v8::writeNumber(serializer, value)
+    if value is a BigInt then
+      perform v8::writeTag(serializer, "Z")
+      return v8::writeBigInt(serializer, value)
+    if value is a String then return v8::writeString(serializer, value)
+    if value is a Symbol then return v8::failClone(serializer, v8::cloneMessage(value))
+    if value has slot [[ViewedArrayBuffer]] and serializer.[[ViewsAreHostObjects]] is false and v8::isWritten(serializer, value) is false then
+      if v8::writeObject(serializer, value.[[ViewedArrayBuffer]]) is ~failed~ then return ~failed~
+    return v8::writeObject(serializer, value)
+
+  operation v8::isWritten(serializer, object)
+    for each other in serializer.[[Objects]]
+      if other is object then return true
+    return false
+
+  operation v8::writeObject(serializer, object)
+    let objects = serializer.[[Objects]]
+    let i = 0
+    for each other in objects
+      if other is object then
+        perform v8::writeTag(serializer, "^")
+        return v8::writeVarint(serializer, i)
+      set i = i + 1
+    #append(object, objects)
+    if IsCallable(object) is true or object is a Proxy exotic object or object is a module namespace exotic object then return v8::failClone(serializer, v8::cloneMessage(object))
+    if object is an Array exotic object then return v8::writeArray(serializer, object)
+    if object has slot [[DateValue]] then
+      perform v8::writeTag(serializer, "D")
+      return v8::ValueSerializer::WriteDouble(serializer, object.[[DateValue]])
+    if object has slot [[BooleanData]] then
+      if object.[[BooleanData]] is true then return v8::writeTag(serializer, "y")
+      return v8::writeTag(serializer, "x")
+    if object has slot [[NumberData]] then
+      perform v8::writeTag(serializer, "n")
+      return v8::ValueSerializer::WriteDouble(serializer, object.[[NumberData]])
+    if object has slot [[BigIntData]] then
+      perform v8::writeTag(serializer, "z")
+      return v8::writeBigInt(serializer, object.[[BigIntData]])
+    if object has slot [[StringData]] then
+      perform v8::writeTag(serializer, "s")
+      return v8::writeString(serializer, object.[[StringData]])
+    if object has slot [[RegExpMatcher]] then
+      perform v8::writeTag(serializer, "R")
+      perform v8::writeString(serializer, EscapeRegExpPattern(object.[[OriginalSource]], object.[[OriginalFlags]]))
+      return v8::writeVarint(serializer, v8::flagsOfRegExp(object.[[OriginalFlags]]))
+    if object has slot [[MapData]] then return v8::writeEntries(serializer, v8::listOfEntries(object.[[MapData]], true), ";", ":")
+    if object has slot [[SetData]] then return v8::writeEntries(serializer, v8::listOfEntries(object.[[SetData]], false), "'", ",")
+    if object has slot [[ArrayBufferData]] then return v8::writeArrayBuffer(serializer, object)
+    if object has slot [[ViewedArrayBuffer]] then return v8::writeView(serializer, object)
+    let isError = v8::Value::IsNativeError(object)
+    if isError is false and v8::isPlainObject(object) is false then return v8::failClone(serializer, v8::cloneMessage(object))
+    let isHost = v8::isHostObject(serializer, object)
+    if isHost is ~failed~ then return ~failed~
+    if isHost is true then return v8::writeHostObject(serializer, object)
+    if isError is true then return v8::writeError(serializer, object)
+    perform v8::writeTag(serializer, "o")
+    let n = v8::writeProperties(serializer, object, v8::keysToWrite(object))
+    if n is ~failed~ then return ~failed~
+    perform v8::writeTag(serializer, "{")
+    return v8::writeVarint(serializer, n)
+
+# The objects that V8 has no kind of its own for: those that a program makes with a literal or a constructor of its own, and those of a template.
+
+  operation v8::isPlainObject(object)
+    if object is an arguments exotic object or object has slot [[ParameterMap]] then return false
+    if object has slot [[PromiseState]] or object has slot [[SymbolData]] or object has slot [[WeakMapData]] or object has slot [[WeakSetData]] or object has slot [[WeakRefTarget]] or object has slot [[Cells]] then return false
+    if object has slot [[GeneratorState]] or object has slot [[AsyncGeneratorState]] or object has slot [[GeneratorBrand]] then return false
+    if object has slot [[IteratedArrayLike]] or object has slot [[Iterated]] or object has slot [[SyncIteratorRecord]] then return false
+    return true
+
+  operation v8::isHostObject(serializer, object)
+    if serializer.[[AsksForHostObjects]] is false then
+      if v8::internalFieldCount(object) > 0 then return true
+      return false
+    let delegate = serializer.[[Delegate]]
+    let answer = delegate.IsHostObject(~isolate~, object)
+    if answer is ~empty~ then return ~failed~
+    return answer
+
+  operation v8::writeHostObject(serializer, object)
+    perform v8::writeTag(serializer, "\\")
+    let delegate = serializer.[[Delegate]]
+    if delegate is ~nullptr~ then
+      perform v8::threw(v8::newDataCloneError(object))
+      return ~failed~
+    if delegate.WriteHostObject(~isolate~, object) is ~empty~ then return ~failed~
+    return ~unused~
+
+# The names of own enumerable properties that are Strings; those that a getter took away meanwhile are not written.
+
+  operation v8::keysToWrite(object)
+    let keys = « »
+    for each key in OrdinaryOwnPropertyKeys(object)
+      if key is a String then
+        let descriptor = ! object.[[GetOwnProperty]](key)
+        if descriptor is not undefined and descriptor.[[Enumerable]] is true then #append(key, keys)
+    return keys
+
+  operation v8::writeProperties(serializer, object, keys)
+    let n = 0
+    for each key in keys
+      let value = v8::caughtFailure(v8::ownValue(object, key))
+      if value is ~failed~ then return ~failed~
+      if value is not ~absent~ then
+        if key is an array index then perform v8::writeKey(serializer, key) else perform v8::writeString(serializer, key)
+        if v8::writeValue(serializer, value) is ~failed~ then return ~failed~
+        set n = n + 1
+    return n
+
+# The name of an element is written as a number: as one with a sign where it fits 31 bits.
+
+  operation v8::writeKey(serializer, key)
+    return v8::writeNumber(serializer, ! ToNumber(key))
+
+  operation v8::ownValue(object, key): normal(anything) | throw
+    let descriptor = ? object.[[GetOwnProperty]](key)
+    if descriptor is undefined then return ~absent~
+    return ? Get(object, key)
+
+  operation v8::caughtFailure(completion)
+    if completion is a normal then return completion.[[Value]]
+    perform v8::threw(completion.[[Value]])
+    return ~failed~
+
+# An array without holes is written as its elements one behind the other. V8 knows whether it had one when it was made, and we look.
+
+  operation v8::writeArray(serializer, array)
+    let length = v8::Array::Length(array)
+    if v8::isDense(array, length) is false then
+      perform v8::writeTag(serializer, "a")
+      perform v8::writeVarint(serializer, length)
+      let n = v8::writeProperties(serializer, array, v8::keysToWrite(array))
+      if n is ~failed~ then return ~failed~
+      perform v8::writeTag(serializer, "@")
+      perform v8::writeVarint(serializer, n)
+      return v8::writeVarint(serializer, length)
+    perform v8::writeTag(serializer, "A")
+    perform v8::writeVarint(serializer, length)
+    let hasOnlyIntegers = v8::hasOnlyIntegers(array, length)
+    let hasOnlyNumbers = v8::hasOnlyNumbers(array, length)
+    let i = 0
+    while i < length
+      let value = v8::caughtFailure(v8::ownValue(array, ! ToString(#toNumber(i))))
+      if value is ~failed~ then return ~failed~
+      if value is ~absent~ then
+        perform v8::writeTag(serializer, "-")
+      else if hasOnlyNumbers is true and hasOnlyIntegers is false then
+        perform v8::writeTag(serializer, "N")
+        perform v8::ValueSerializer::WriteDouble(serializer, value)
+      else if v8::writeValue(serializer, value) is ~failed~ then
+        return ~failed~
+      set i = i + 1
+    let keys = « »
+    for each key in v8::keysToWrite(array)
+      if key is not an array index then #append(key, keys)
+    let n = v8::writeProperties(serializer, array, keys)
+    if n is ~failed~ then return ~failed~
+    perform v8::writeTag(serializer, "$")
+    perform v8::writeVarint(serializer, n)
+    return v8::writeVarint(serializer, length)
+
+  operation v8::isDense(array, length)
+    let i = 0
+    while i < length
+      let key = ! ToString(#toNumber(i))
+      if not #hasOwnProperty(array, key) then return false
+      if not #isDataProperty(#ownProperty(array, key)) then return false
+      set i = i + 1
+    return true
+
+  operation v8::elementAt(array, i)
+    return #attribute(#ownProperty(array, ! ToString(#toNumber(i))), [[Value]])
+
+  operation v8::hasOnlyIntegers(array, length)
+    let i = 0
+    while i < length
+      let value = v8::elementAt(array, i)
+      if value is not a Number or v8::Value::IsInt32(value) is false then return false
+      set i = i + 1
+    return true
+
+  operation v8::hasOnlyNumbers(array, length)
+    let i = 0
+    while i < length
+      if v8::elementAt(array, i) is not a Number then return false
+      set i = i + 1
+    return true
+
+  operation v8::flagsOfRegExp(flags)
+    let bits = 0
+    let i = 0
+    for each letter in « "g", "i", "m", "y", "u", "s", "l", "d", "v" »
+      if flags contains letter then set bits = bits + 2 ^ i
+      set i = i + 1
+    return bits
+
+  operation v8::listOfEntries(data, isMap)
+    let items = « »
+    for each entry in data
+      if isMap is true then
+        if entry.[[Key]] is not ~empty~ then
+          #append(entry.[[Key]], items)
+          #append(entry.[[Value]], items)
+      else if entry is not ~empty~ then
+        #append(entry, items)
+    return items
+
+  operation v8::writeEntries(serializer, items, start, end)
+    perform v8::writeTag(serializer, start)
+    for each item in items
+      if v8::writeValue(serializer, item) is ~failed~ then return ~failed~
+    perform v8::writeTag(serializer, end)
+    return v8::writeVarint(serializer, #listLength(items))
+
+  operation v8::writeArrayBuffer(serializer, buffer)
+    let delegate = serializer.[[Delegate]]
+    if IsSharedArrayBuffer(buffer) is true then
+      if delegate is ~nullptr~ then return v8::failClone(serializer, v8::cloneMessage(buffer))
+      let index = delegate.GetSharedArrayBufferId(~isolate~, buffer)
+      if index is ~empty~ then return ~failed~
+      perform v8::writeTag(serializer, "u")
+      return v8::writeVarint(serializer, index)
+    for each entry in serializer.[[Transferred]]
+      if entry.[[Buffer]] is buffer then
+        perform v8::writeTag(serializer, "t")
+        return v8::writeVarint(serializer, entry.[[Id]])
+    if IsDetachedBuffer(buffer) is true then return v8::failClone(serializer, "An ArrayBuffer is detached and could not be cloned.")
+    let length = ArrayBufferByteLength(buffer, ~seq-cst~)
+    if length > 4294967295 then return v8::failClone(serializer, v8::cloneMessage(buffer))
+    if buffer has slot [[ArrayBufferMaxByteLength]] then
+      if buffer.[[ArrayBufferMaxByteLength]] > 4294967295 then return v8::failClone(serializer, v8::cloneMessage(buffer))
+      perform v8::writeTag(serializer, "~")
+      perform v8::writeVarint(serializer, length)
+      perform v8::writeVarint(serializer, buffer.[[ArrayBufferMaxByteLength]])
+    else
+      perform v8::writeTag(serializer, "B")
+      perform v8::writeVarint(serializer, length)
+    return v8::ValueSerializer::WriteRawBytes(serializer, buffer.[[ArrayBufferData]], length)
+
+  operation v8::viewTags()
+    return « "Int8Array", "b", "Uint8Array", "B", "Uint8ClampedArray", "C", "Int16Array", "w", "Uint16Array", "W", "Int32Array", "d", "Uint32Array", "D", "Float16Array", "h", "Float32Array", "f", "Float64Array", "F", "BigInt64Array", "q", "BigUint64Array", "Q" »
+
+  operation v8::writeView(serializer, view)
+    if serializer.[[ViewsAreHostObjects]] is true then return v8::writeHostObject(serializer, view)
+    perform v8::writeTag(serializer, "V")
+    if v8::isOutOfBounds(view) is true and IsDetachedBuffer(view.[[ViewedArrayBuffer]]) is false then return v8::failClone(serializer, v8::cloneMessage(view))
+    let tag = "?"
+    if view has slot [[TypedArrayName]] then
+      let tags = v8::viewTags()
+      let i = 0
+      while i < #listLength(tags)
+        if tags[i] is view.[[TypedArrayName]] then set tag = tags[i + 1]
+        set i = i + 2
+    perform v8::writeTag(serializer, tag)
+    perform v8::writeVarint(serializer, v8::ArrayBufferView::ByteOffset(view))
+    perform v8::writeVarint(serializer, v8::ArrayBufferView::ByteLength(view))
+    let flags = 0
+    if view.[[ByteLength]] is ~auto~ then set flags = 1
+    let buffer = view.[[ViewedArrayBuffer]]
+    if buffer has slot [[ArrayBufferMaxByteLength]] and IsSharedArrayBuffer(buffer) is false then set flags = flags + 2
+    return v8::writeVarint(serializer, flags)
+
+  operation v8::writeError(serializer, error)
+    let message = v8::caughtFailure(error.[[GetOwnProperty]]("message"))
+    if message is ~failed~ then return ~failed~
+    let cause = v8::caughtFailure(error.[[GetOwnProperty]]("cause"))
+    if cause is ~failed~ then return ~failed~
+    perform v8::writeTag(serializer, "r")
+    let name = v8::caughtFailure(v8::textAt(error, "name"))
+    if name is ~failed~ then return ~failed~
+    let kinds = « "EvalError", "E", "RangeError", "R", "ReferenceError", "F", "SyntaxError", "S", "TypeError", "T", "URIError", "U" »
+    let i = 0
+    while i < #listLength(kinds)
+      if kinds[i] is name then perform v8::writeTag(serializer, kinds[i + 1])
+      set i = i + 2
+    if message is not undefined and IsDataDescriptor(message) is true then
+      let text = v8::caughtFailure(ToString(message.[[Value]]))
+      if text is ~failed~ then return ~failed~
+      perform v8::writeTag(serializer, "m")
+      perform v8::writeString(serializer, text)
+    let stack = v8::caughtFailure(Get(error, "stack"))
+    if stack is ~failed~ then return ~failed~
+    if stack is a String then
+      perform v8::writeTag(serializer, "s")
+      perform v8::writeString(serializer, stack)
+    if cause is not undefined and IsDataDescriptor(cause) is true then
+      perform v8::writeTag(serializer, "c")
+      if v8::writeValue(serializer, cause.[[Value]]) is ~failed~ then return ~failed~
+    return v8::writeTag(serializer, ".")
+
+  operation v8::textAt(object, key): normal(String) | throw
+    return ? ToString(? Get(object, key))
+
+# What is read. A function gives ~none~ where V8 gives nothing: the data are not right, and nobody has thrown an exception yet.
+
+clause deps/v8/include/v8-value-serializer.h
+
+  operation v8::ValueDeserializer::ValueDeserializer(v8::Isolate*, uint8_t*, uint64_t, v8::ValueDeserializer::Delegate*)(deserializer, isolate, data, size, delegate)
+    set deserializer.[[Delegate]] = delegate
+    set deserializer.[[Data]] = data
+    set deserializer.[[Position]] = 0
+    set deserializer.[[End]] = size
+    set deserializer.[[Version]] = 0
+    set deserializer.[[Next]] = 0
+    set deserializer.[[Objects]] = « »
+    set deserializer.[[Transferred]] = « »
+    set deserializer.[[IsBroken]] = false
+    set deserializer.[[HasThrown]] = false
+    return ~unused~
+
+  operation v8::ValueDeserializer::~ValueDeserializer(deserializer)
+    return ~unused~
+
+  operation v8::ValueDeserializer::ReadHeader(deserializer, context)
+    let inner = v8::enter(context)
+    let isRight = true
+    if deserializer.[[Position]] < deserializer.[[End]] and v8::byteAt(deserializer, deserializer.[[Position]]) = 255 then
+      set deserializer.[[Position]] = deserializer.[[Position]] + 1
+      let version = v8::readVarint(deserializer, 32)
+      if version is ~none~ then set isRight = false
+      else
+        set deserializer.[[Version]] = version
+        if version > 15 then set isRight = false
+    if deserializer.[[Version]] < 13 then set isRight = false
+    if isRight is false then perform v8::threw(! v8::newError(%Error%, "Unable to deserialize cloned data due to invalid or unsupported version.", ~empty~))
+    perform v8::leave(inner)
+    if isRight is false then return ~empty~
+    return true
+
+  operation v8::ValueDeserializer::GetWireFormatVersion(deserializer)
+    return deserializer.[[Version]]
+
+  operation v8::ValueDeserializer::TransferArrayBuffer(deserializer, id, buffer)
+    #append(Transferred Record { [[Id]]: id, [[Buffer]]: buffer }, deserializer.[[Transferred]])
+    return ~unused~
+
+  operation v8::ValueDeserializer::TransferSharedArrayBuffer(deserializer, id, buffer)
+    return v8::ValueDeserializer::TransferArrayBuffer(deserializer, id, buffer)
+
+  operation v8::ValueDeserializer::ReadUint32(deserializer, place)
+    let n = v8::readVarint(deserializer, 32)
+    if n is ~none~ then return false
+    perform cxx::store(place, 0, ~uint32~, n)
+    return true
+
+  operation v8::ValueDeserializer::ReadUint64(deserializer, place)
+    let n = v8::readVarint(deserializer, 64)
+    if n is ~none~ then return false
+    perform cxx::store(place, 0, ~uint64~, n)
+    return true
+
+  operation v8::ValueDeserializer::ReadDouble(deserializer, place)
+    let x = v8::readDouble(deserializer)
+    if x is ~none~ then return false
+    perform cxx::store(place, 0, ~float64~, x)
+    return true
+
+  operation v8::ValueDeserializer::ReadRawBytes(deserializer, length, place)
+    if length > deserializer.[[End]] - deserializer.[[Position]] then return false
+    perform cxx::store(place, 0, ~value~, cxx::forward(deserializer.[[Data]], deserializer.[[Position]], 1))
+    set deserializer.[[Position]] = deserializer.[[Position]] + length
+    return true
+
+  operation v8::ValueDeserializer::ReadValue(deserializer, context)
+    let inner = v8::enter(context)
+    assert deserializer.[[Version]] > 0
+    let start = deserializer.[[Position]]
+    set deserializer.[[HasThrown]] = false
+    let value = v8::readValue(deserializer)
+    if value is ~none~ and deserializer.[[Version]] = 13 and deserializer.[[HasThrown]] is false then
+      set deserializer.[[IsBroken]] = true
+      set deserializer.[[Position]] = start
+      set value = v8::readValue(deserializer)
+    if value is ~none~ and deserializer.[[HasThrown]] is false then perform v8::threw(v8::newDeserializationError())
+    perform v8::leave(inner)
+    if value is ~none~ then return ~empty~
+    return value
+
+clause deps/v8/src/objects/value-serializer.cc
+
+  operation v8::byteAt(deserializer, i)
+    return cxx::load(deserializer.[[Data]], i, ~uint8~)
+
+  operation v8::nextByte(deserializer)
+    let at = deserializer.[[Position]]
+    if at >= deserializer.[[End]] then return ~none~
+    set deserializer.[[Position]] = at + 1
+    return v8::byteAt(deserializer, at)
+
+# The next tag, before which there can be zeros. It is a character, or ~none~ at the end.
+
+  operation v8::nextTag(deserializer)
+    repeat
+      let byte = v8::nextByte(deserializer)
+      if byte is ~none~ then return ~none~
+      if byte != 0 then return cxx::unit(byte)
+
+  operation v8::takesTag(deserializer, tag)
+    let before = deserializer.[[Position]]
+    if v8::nextTag(deserializer) is tag then return true
+    set deserializer.[[Position]] = before
+    return false
+
+  operation v8::readVarint(deserializer, bits)
+    let value = 0
+    let shift = 0
+    repeat
+      let byte = v8::nextByte(deserializer)
+      if byte is ~none~ then return ~none~
+      if shift < bits then
+        set value = value + (byte modulo 128) * 2 ^ shift
+        set shift = shift + 7
+      else
+        return value modulo 2 ^ bits
+      if byte < 128 then return value modulo 2 ^ bits
+
+  operation v8::readZigZag(deserializer)
+    let n = v8::readVarint(deserializer, 32)
+    if n is ~none~ then return ~none~
+    if n modulo 2 = 1 then return - (n + 1) / 2
+    return n / 2
+
+  operation v8::readDouble(deserializer)
+    let at = deserializer.[[Position]]
+    if deserializer.[[End]] - at < 8 then return ~none~
+    set deserializer.[[Position]] = at + 8
+    let bytes = « »
+    let i = 0
+    while i < 8
+      #append(v8::byteAt(deserializer, at + i), bytes)
+      set i = i + 1
+    return cxx::load(cxx::block(~uint8~, bytes), 0, ~float64~)
+
+  operation v8::readBytes(deserializer, n)
+    let at = deserializer.[[Position]]
+    if n is ~none~ or n > deserializer.[[End]] - at then return ~none~
+    set deserializer.[[Position]] = at + n
+    return cxx::text(cxx::forward(deserializer.[[Data]], at, 1), n)
+
+  operation v8::readBigInt(deserializer)
+    let field = v8::readVarint(deserializer, 32)
+    if field is ~none~ then return ~none~
+    let bytes = v8::readBytes(deserializer, #floor(field / 2))
+    if bytes is ~none~ then return ~none~
+    let n = 0
+    let i = #stringLength(bytes)
+    while i > 0
+      set i = i - 1
+      set n = n * 256 + #numericValue(#codeUnitAt(bytes, i))
+    if field modulo 2 = 1 then
+      if #stringLength(bytes) = 0 then return ~none~
+      set n = - n
+    return #toBigInt(n)
+
+  operation v8::readTwoByteString(deserializer)
+    let n = v8::readVarint(deserializer, 32)
+    if n is ~none~ or n modulo 2 = 1 then return ~none~
+    let bytes = v8::readBytes(deserializer, n)
+    if bytes is ~none~ then return ~none~
+    return cxx::wideText(cxx::block(~uint8~, cxx::units(bytes, ~uint8~)), n / 2)
+
+  operation v8::readString(deserializer)
+    if deserializer.[[Version]] < 12 then return v8::readUtf8(deserializer)
+    let value = v8::readValue(deserializer)
+    if value is not a String then return ~none~
+    return value
+
+  operation v8::readUtf8(deserializer)
+    let bytes = v8::readBytes(deserializer, v8::readVarint(deserializer, 32))
+    if bytes is ~none~ then return ~none~
+    return v8::decodeUtf8(bytes)
+
+  operation v8::newId(deserializer)
+    let id = deserializer.[[Next]]
+    set deserializer.[[Next]] = id + 1
+    return id
+
+  operation v8::keepObject(deserializer, id, object)
+    let objects = deserializer.[[Objects]]
+    while #listLength(objects) <= id
+      #append(~none~, objects)
+    set objects[id] = object
+    return object
+
+# `ReadObject`: a view stands behind its buffer.
+
+  operation v8::readValue(deserializer)
+    let value = v8::readPart(deserializer)
+    if value is an Object with slot [[ArrayBufferData]] and v8::takesTag(deserializer, "V") is true then return v8::readView(deserializer, value)
+    return value
+
+  operation v8::readPart(deserializer)
+    let start = deserializer.[[Position]]
+    let tag = v8::nextTag(deserializer)
+    if tag is ~none~ then return ~none~
+    if tag is "?" then
+      if v8::readVarint(deserializer, 32) is ~none~ then return ~none~
+      return v8::readValue(deserializer)
+    if tag is "_" then return undefined
+    if tag is "0" then return null
+    if tag is "T" then return true
+    if tag is "F" then return false
+    if tag is "I" or tag is "U" then
+      if tag is "I" then let n = v8::readZigZag(deserializer) else let n = v8::readVarint(deserializer, 32)
+      if n is ~none~ then return ~none~
+      return #toNumber(n)
+    if tag is "N" then return v8::readDouble(deserializer)
+    if tag is "Z" then return v8::readBigInt(deserializer)
+    if tag is "S" then return v8::readUtf8(deserializer)
+    if tag is "\"" then return v8::readBytes(deserializer, v8::readVarint(deserializer, 32))
+    if tag is "c" then return v8::readTwoByteString(deserializer)
+    if tag is "^" then
+      let id = v8::readVarint(deserializer, 32)
+      if id is ~none~ or id >= #listLength(deserializer.[[Objects]]) then return ~none~
+      return deserializer.[[Objects]][id]
+    if tag is "o" then return v8::readObject(deserializer)
+    if tag is "a" then return v8::readSparseArray(deserializer)
+    if tag is "A" then return v8::readDenseArray(deserializer)
+    if tag is "D" then
+      let time = v8::readDouble(deserializer)
+      if time is ~none~ then return ~none~
+      let id = v8::newId(deserializer)
+      return v8::keepObject(deserializer, id, ! Construct(%Date%, « time »))
+    if tag is one of ("y", "x", "n", "z", "s") then return v8::readWrapper(deserializer, tag)
+    if tag is "R" then return v8::readRegExp(deserializer)
+    if tag is ";" then return v8::readMap(deserializer)
+    if tag is "'" then return v8::readSet(deserializer)
+    if tag is one of ("B", "~") then return v8::readArrayBuffer(deserializer, tag)
+    if tag is "t" then
+      let id = v8::newId(deserializer)
+      let transfer = v8::readVarint(deserializer, 32)
+      if transfer is ~none~ then return ~none~
+      for each entry in deserializer.[[Transferred]]
+        if entry.[[Id]] = transfer then return v8::keepObject(deserializer, id, entry.[[Buffer]])
+      return ~none~
+    if tag is "u" then
+      let id = v8::newId(deserializer)
+      let shared = v8::readVarint(deserializer, 32)
+      let delegate = deserializer.[[Delegate]]
+      if shared is ~none~ or delegate is ~nullptr~ then return ~none~
+      return v8::fromDelegate(deserializer, id, delegate.GetSharedArrayBufferFromId(~isolate~, shared))
+    if tag is "r" then return v8::readError(deserializer)
+    if tag is "\\" then return v8::readHostObject(deserializer)
+    if deserializer.[[Version]] < 13 then
+      set deserializer.[[Position]] = start
+      return v8::readHostObject(deserializer)
+    return ~none~
+
+  operation v8::fromDelegate(deserializer, id, object)
+    if object is ~empty~ then
+      set deserializer.[[HasThrown]] = true
+      return ~none~
+    return v8::keepObject(deserializer, id, object)
+
+  operation v8::readHostObject(deserializer)
+    let delegate = deserializer.[[Delegate]]
+    if delegate is ~nullptr~ then return ~none~
+    let id = v8::newId(deserializer)
+    return v8::fromDelegate(deserializer, id, delegate.ReadHostObject(~isolate~))
+
+  operation v8::readObject(deserializer)
+    let object = v8::keepObject(deserializer, v8::newId(deserializer), OrdinaryObjectCreate(%Object.prototype%))
+    let n = v8::readProperties(deserializer, object, "{")
+    if n is ~none~ or v8::readVarint(deserializer, 32) is not n then return ~none~
+    return object
+
+# The pairs up to a tag, and how many they are. A name that is there already is wrong.
+
+  operation v8::readProperties(deserializer, object, end)
+    let n = 0
+    repeat
+      if v8::takesTag(deserializer, end) is true then return n
+      let key = v8::readValue(deserializer)
+      if key is not a String and key is not a Number then return ~none~
+      let value = v8::readValue(deserializer)
+      if value is ~none~ then return ~none~
+      set key = ! ToString(key)
+      if #hasOwnProperty(object, key) then return ~none~
+      perform ! CreateDataPropertyOrThrow(object, key, value)
+      set n = n + 1
+
+  operation v8::readSparseArray(deserializer)
+    let length = v8::readVarint(deserializer, 32)
+    if length is ~none~ then return ~none~
+    let array = v8::keepObject(deserializer, v8::newId(deserializer), ! ArrayCreate(length))
+    return v8::readRestOfArray(deserializer, array, length, "@")
+
+  operation v8::readRestOfArray(deserializer, array, length, end)
+    let n = v8::readProperties(deserializer, array, end)
+    if n is ~none~ or v8::readVarint(deserializer, 32) is not n then return ~none~
+    if v8::readVarint(deserializer, 32) is not length then return ~none~
+    return array
+
+  operation v8::readDenseArray(deserializer)
+    let length = v8::readVarint(deserializer, 32)
+    if length is ~none~ or length > 134217725 or length > deserializer.[[End]] - deserializer.[[Position]] then return ~none~
+    let array = v8::keepObject(deserializer, v8::newId(deserializer), ! ArrayCreate(length))
+    let i = 0
+    while i < length
+      if v8::takesTag(deserializer, "-") is false then
+        let value = v8::readValue(deserializer)
+        if value is ~none~ then return ~none~
+        if deserializer.[[Version]] >= 11 or value is not undefined then perform ! CreateDataPropertyOrThrow(array, ! ToString(#toNumber(i)), value)
+      set i = i + 1
+    return v8::readRestOfArray(deserializer, array, length, "$")
+
+  operation v8::readWrapper(deserializer, tag)
+    let id = v8::newId(deserializer)
+    if tag is "y" then let value = true
+    else if tag is "x" then let value = false
+    else if tag is "n" then let value = v8::readDouble(deserializer)
+    else if tag is "z" then let value = v8::readBigInt(deserializer)
+    else let value = v8::readString(deserializer)
+    if value is ~none~ then return ~none~
+    return v8::keepObject(deserializer, id, ! ToObject(value))
+
+  operation v8::readRegExp(deserializer)
+    let id = v8::newId(deserializer)
+    let pattern = v8::readString(deserializer)
+    if pattern is ~none~ then return ~none~
+    let bits = v8::readVarint(deserializer, 32)
+    if bits is ~none~ or bits >= 512 then return ~none~
+    let flags = ""
+    let i = 0
+    for each letter in « "g", "i", "m", "y", "u", "s", "l", "d", "v" »
+      if #floor(bits / 2 ^ i) modulo 2 = 1 then set flags = #stringConcat(flags, letter)
+      set i = i + 1
+    let regexp = RegExpCreate(pattern, flags)
+    if regexp is not a normal then return ~none~
+    return v8::keepObject(deserializer, id, regexp.[[Value]])
+
+  operation v8::readMap(deserializer)
+    let map = v8::keepObject(deserializer, v8::newId(deserializer), ! Construct(%Map%, « »))
+    let n = 0
+    repeat
+      if v8::takesTag(deserializer, ":") is true then
+        if v8::readVarint(deserializer, 32) is not n then return ~none~
+        return map
+      let key = v8::readValue(deserializer)
+      if key is ~none~ then return ~none~
+      let value = v8::readValue(deserializer)
+      if value is ~none~ then return ~none~
+      perform ! Call(v8::builtin([[MapSet]]), map, « key, value »)
+      set n = n + 2
+
+  operation v8::readSet(deserializer)
+    let set_ = v8::keepObject(deserializer, v8::newId(deserializer), ! Construct(%Set%, « »))
+    let n = 0
+    repeat
+      if v8::takesTag(deserializer, ",") is true then
+        if v8::readVarint(deserializer, 32) is not n then return ~none~
+        return set_
+      let value = v8::readValue(deserializer)
+      if value is ~none~ then return ~none~
+      perform ! Call(v8::builtin([[SetAdd]]), set_, « value »)
+      set n = n + 1
+
+  operation v8::readArrayBuffer(deserializer, tag)
+    let id = v8::newId(deserializer)
+    let length = v8::readVarint(deserializer, 32)
+    if length is ~none~ then return ~none~
+    let most = length
+    if tag is "~" then
+      set most = v8::readVarint(deserializer, 32)
+      if most is ~none~ or length > most then return ~none~
+    let bytes = v8::readBytes(deserializer, length)
+    if bytes is ~none~ then return ~none~
+    if tag is "~" then let buffer = ! AllocateArrayBuffer(%ArrayBuffer%, length, most) else let buffer = ! AllocateArrayBuffer(%ArrayBuffer%, length)
+    #storeBytes(cxx::units(bytes, ~uint8~), buffer.[[ArrayBufferData]], 0)
+    return v8::keepObject(deserializer, id, buffer)
+
+  operation v8::readView(deserializer, buffer)
+    let size = v8::storeOf(buffer).[[Length]]
+    let tag = v8::readVarint(deserializer, 8)
+    if tag is ~none~ then return ~none~
+    let offset = v8::readVarint(deserializer, 32)
+    if offset is ~none~ then return ~none~
+    let length = v8::readVarint(deserializer, 32)
+    if length is ~none~ or offset > size or length > size - offset then return ~none~
+    let flags = 0
+    if deserializer.[[Version]] >= 14 or deserializer.[[IsBroken]] is true then set flags = v8::readVarint(deserializer, 32)
+    if flags is ~none~ then return ~none~
+    let id = v8::newId(deserializer)
+    let isTracking = false
+    if flags modulo 2 = 1 then set isTracking = true
+    let isOnResizable = false
+    if #floor(flags / 2) modulo 2 = 1 then set isOnResizable = true
+    let isResizable = false
+    if buffer has slot [[ArrayBufferMaxByteLength]] then set isResizable = true
+    if (isTracking is true or isOnResizable is true) and isResizable is false then return ~none~
+    if isOnResizable is true and IsSharedArrayBuffer(buffer) is true then return ~none~
+    if isResizable is true and IsSharedArrayBuffer(buffer) is false and isOnResizable is false then return ~none~
+    let arguments = « buffer, #toNumber(offset) »
+    set tag = cxx::unit(tag)
+    if tag is "?" then
+      if isTracking is false then #append(#toNumber(length), arguments)
+      return v8::keepObject(deserializer, id, ! Construct(%DataView%, arguments))
+    let tags = v8::viewTags()
+    let name = ~none~
+    let i = 0
+    while i < #listLength(tags)
+      if tags[i + 1] is tag then set name = tags[i]
+      set i = i + 2
+    if name is ~none~ then return ~none~
+    let constructor = v8::viewConstructor(name)
+    let size = v8::sizeOfElement(name)
+    if offset modulo size != 0 or length modulo size != 0 then return ~none~
+    if isTracking is false then #append(#toNumber(length / size), arguments)
+    return v8::keepObject(deserializer, id, ! Construct(constructor, arguments))
+
+  operation v8::viewConstructor(name)
+    if name is "Int8Array" then return %Int8Array%
+    if name is "Uint8Array" then return %Uint8Array%
+    if name is "Uint8ClampedArray" then return %Uint8ClampedArray%
+    if name is "Int16Array" then return %Int16Array%
+    if name is "Uint16Array" then return %Uint16Array%
+    if name is "Int32Array" then return %Int32Array%
+    if name is "Uint32Array" then return %Uint32Array%
+    if name is "Float16Array" then return %Float16Array%
+    if name is "Float32Array" then return %Float32Array%
+    if name is "Float64Array" then return %Float64Array%
+    if name is "BigInt64Array" then return %BigInt64Array%
+    return %BigUint64Array%
+
+  operation v8::sizeOfElement(name)
+    if name is one of ("Int8Array", "Uint8Array", "Uint8ClampedArray") then return 1
+    if name is one of ("Int16Array", "Uint16Array", "Float16Array") then return 2
+    if name is one of ("Int32Array", "Uint32Array", "Float32Array") then return 4
+    return 8
+
+  operation v8::readError(deserializer)
+    let id = v8::newId(deserializer)
+    let tag = v8::readVarint(deserializer, 8)
+    if tag is ~none~ then return ~none~
+    set tag = cxx::unit(tag)
+    let constructor = %Error%
+    let isNext = true
+    if tag is "E" then set constructor = %EvalError%
+    else if tag is "R" then set constructor = %RangeError%
+    else if tag is "F" then set constructor = %ReferenceError%
+    else if tag is "S" then set constructor = %SyntaxError%
+    else if tag is "T" then set constructor = %TypeError%
+    else if tag is "U" then set constructor = %URIError%
+    else set isNext = false
+    if isNext is true then set tag = v8::nextErrorTag(deserializer)
+    let message = undefined
+    if tag is "m" then
+      set message = v8::readString(deserializer)
+      if message is ~none~ then return ~none~
+      set tag = v8::nextErrorTag(deserializer)
+    let stack = undefined
+    if tag is "s" then
+      set stack = v8::readString(deserializer)
+      if stack is ~none~ then return ~none~
+      set tag = v8::nextErrorTag(deserializer)
+    if tag is ~none~ then return ~none~
+    let error = ! Construct(constructor, « message »)
+    let trace = v8::traceOf(error)
+    if trace is not ~empty~ then set trace.[[Trace]] = stack
+    perform v8::keepObject(deserializer, id, error)
+    if tag is "c" then
+      let cause = v8::readValue(deserializer)
+      if cause is ~none~ then return ~none~
+      perform ! DefinePropertyOrThrow(error, "cause", Property Descriptor { [[Value]]: cause, [[Writable]]: true, [[Enumerable]]: false, [[Configurable]]: true })
+      set tag = v8::nextErrorTag(deserializer)
+    if tag is not "." then return ~none~
+    return error
+
+  operation v8::nextErrorTag(deserializer)
+    let tag = v8::readVarint(deserializer, 8)
+    if tag is ~none~ then return ~none~
+    return cxx::unit(tag)

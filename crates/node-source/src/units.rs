@@ -8,7 +8,7 @@ use anyhow::{Context, Result};
 use units::{Kind, Unit, read_line};
 
 use crate::bindings::{Callback, Content, Id, Member, Val};
-use crate::config::LIBRARIES;
+use crate::config::{LIBRARIES, REFUSED_FUNCTIONS};
 use crate::functions::Program;
 use crate::js::Asked;
 use crate::list::{ASKED_FOR, List, REFUSED, What, callback, within};
@@ -18,12 +18,22 @@ use crate::{config, files};
 /// What a function of C or C++ waits for before it is Lean.
 const NOT_MADE: &str = "its steps from clang's tree";
 
-/// What one waits for that is Lean in the program of Node's own C++: no build of everything has that, so `cargo xtask callers` can't say it (spec 003 FR17, spec 006 FR17).
+/// What one waits for that is Lean in the program of Node's own C++: no build of everything has that, so `cargo xtask callers` can't say it (spec 003 FR17, spec 006 FR17). A member of a binding waits for the
+/// same when its function is there: the functions that put it into its binding are in the program too, and what they ask of V8 is in `lean/NodeHost/Gen`.
 const NOT_USED: &str = "a caller";
 
 /// Where that program is, and in it the places of the functions that it has, as `node-program` writes them.
 const PROGRAM: &str = "lean/NodeProgram/Gen";
 pub const PLACES: &str = "places.txt";
+
+/// What is written by hand between that program and V8, and the functions of V8's headers that are there and not in the program: each with the function that it is or that alone calls it, as the comment on the Lean
+/// names that.
+const BY_HAND: &str = "lean/NodeHost/Hand/V8.lean";
+pub const OF_HEADERS: &[(&str, &str)] = &[
+    // A small number has a form of its own in V8's memory. Here each value has a number.
+    ("deps/v8/include/v8-internal.h:1194", "v8::ReturnValue::Set"),
+    ("deps/v8/include/v8-traced-handle.h:129", "v8::BasicTracedReference::Get"),
+];
 
 /// What everything else waits for.
 const NOT_DEFINED: &str = "a definition in Lean";
@@ -67,6 +77,8 @@ pub struct Item {
     pub function: Option<Callback>,
     /// Where it is registered.
     pub place: Place,
+    /// Where the function is that makes it, of a value that C++ makes: the one that puts it into its binding.
+    pub by: Option<Place>,
     /// The class whose objects a function takes as its `this`.
     pub receiver: Option<String>,
     /// What `length` says of a function.
@@ -111,6 +123,7 @@ impl Walk<'_> {
             receiver: function.and_then(|f| f.receiver).map(|class| self.list.classes[class].clone()),
             function: function.cloned(),
             place,
+            by: None,
             length: 0,
             member: member.to_string(),
         });
@@ -150,6 +163,9 @@ impl Walk<'_> {
                         _ => None,
                     };
                     self.add(name, Sort::Made, made, member.place, &key);
+                    if let Some(last) = self.out.last_mut() {
+                        last.by = Some(member.by);
+                    }
                 }
                 What::Number(_)
                 | What::BigInt(_)
@@ -185,15 +201,23 @@ impl Walk<'_> {
 }
 
 impl Item {
+    /// Whether it is there for something that is refused: by its binding, or by what its function does.
     pub fn is_refused(&self) -> bool {
-        self.binding.as_deref().is_some_and(|b| REFUSED.contains(&b)) && !ASKED_FOR.contains(&&self.name[..])
+        let of_binding = self.binding.as_deref().is_some_and(|b| REFUSED.contains(&b));
+        let is_function =
+            self.function.as_ref().is_some_and(|f| REFUSED_FUNCTIONS.contains(&f.name.as_str()));
+        (of_binding || is_function) && !ASKED_FOR.contains(&&self.name[..])
     }
 
-    fn unit(&self) -> Unit {
+    /// Its unit, with the places of the functions that the program of Node's own C++ has.
+    fn unit(&self, list: &List, there: &BTreeSet<String>) -> Unit {
+        let of_function = self.function.as_ref().and_then(|f| f.place);
+        let place = if self.sort == Sort::Made { self.by } else { of_function }.map(|place| list.show(place));
+        let waits = if place.is_some_and(|place| there.contains(&place)) { NOT_USED } else { NOT_DEFINED };
         let (kind, waits) = match self.sort {
             Sort::Constants(_) => (Kind::Data, vec![]),
-            Sort::Made => (Kind::Structure, vec![NOT_DEFINED.to_string()]),
-            _ => (Kind::Algorithm, vec![NOT_DEFINED.to_string()]),
+            Sort::Made => (Kind::Structure, vec![waits.to_string()]),
+            _ => (Kind::Algorithm, vec![waits.to_string()]),
         };
         let excluded = (self.is_refused() && !waits.is_empty()).then(|| REFUSED_BY.to_string());
         Unit { text: TEXT.to_string(), unit: self.name.clone(), kind, waits, uses: vec![], excluded }
@@ -206,8 +230,17 @@ pub fn refused(list: &List) -> BTreeSet<String> {
     refused.filter_map(|item| Some(list.show(item.function?.place?))).collect()
 }
 
+/// The places of the functions that are Lean and that no build of everything has: those of Node's own program, and those of V8's headers that are written by hand.
+pub fn places_there() -> Result<BTreeSet<String>> {
+    let path = Path::new(BY_HAND);
+    let text = if asked::is_file(path) { asked::read(path)? } else { String::new() };
+    let has = |(_, name): &&(&str, &str)| text.contains(&format!("`{name}`"));
+    let by_hand = OF_HEADERS.iter().filter(has).map(|(place, _)| place.to_string());
+    Ok(places_of_program()?.into_iter().chain(by_hand).collect())
+}
+
 /// The places of the functions that the program of Node's own C++ has, as `places.txt` in it lists them: `src/node_file.cc: 390 401`.
-pub fn places_of_program() -> Result<BTreeSet<String>> {
+fn places_of_program() -> Result<BTreeSet<String>> {
     let path = Path::new(PROGRAM).join(PLACES);
     if !asked::is_file(&path) {
         return Ok(BTreeSet::new());
@@ -231,7 +264,7 @@ pub fn lines(list: &List, source: &Path, program: &Program, there: &BTreeSet<Str
     // What a member does, its function does: the member is one of the bindings' list.
     for item in items(list) {
         *files.entry(file_of(list, &item)?).or_default() += 1;
-        out.push(item.unit().line()?);
+        out.push(item.unit(list, there).line()?);
     }
     let name_of =
         |place: &String| format!("{place} {}", reached[place].names.first().map_or("", String::as_str));

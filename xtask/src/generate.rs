@@ -53,6 +53,15 @@ impl Generator {
         Own { package: &self.package, writes: &self.writes, reads: &self.reads, sees: &self.sees }
     }
 
+    /// Whether it reads what another one writes.
+    fn is_behind(&self, other: &Generator) -> bool {
+        let is_in = |seen: &String, writes: &String| {
+            let seen = format!("{seen}/");
+            writes.starts_with(&seen) || seen.starts_with(writes.as_str())
+        };
+        self.sees.iter().any(|seen| other.writes.iter().any(|writes| is_in(seen, writes)))
+    }
+
     /// What it is asked with to check itself.
     fn check(&self, which: &Which) -> &'static [&'static str] {
         match which {
@@ -339,8 +348,40 @@ impl<'a> ToDo<'a> {
         let (written, writing): (Vec<_>, Vec<_>) =
             open.into_iter().zip(has_written).partition(|(_, has_written)| *has_written);
         let only = |all: Vec<(&'a Generator, bool)>| all.into_iter().map(|(own, _)| own).collect();
-        Ok(ToDo { writing: only(writing), committed, written: only(written), put_back })
+        let (mut writing, mut written): (Vec<&Generator>, Vec<&Generator>) = (only(writing), only(written));
+        let mut committed = committed;
+        add_those_behind(&mut writing, &mut [&mut committed, &mut written]);
+        Ok(ToDo { writing, committed, written, put_back })
     }
+}
+
+/// Those that read what one of these writes have to write too: what they read is another one then, and nobody knows that before it is there.
+fn add_those_behind<'a>(writing: &mut Vec<&'a Generator>, others: &mut [&mut Vec<&'a Generator>]) {
+    loop {
+        let is_behind = |own: &&Generator| writing.iter().any(|other| own.is_behind(other));
+        let found: Vec<&'a Generator> =
+            others.iter().flat_map(|others| others.iter().copied().filter(|own| is_behind(own))).collect();
+        if found.is_empty() {
+            return;
+        }
+        for others in &mut *others {
+            others.retain(|own| !found.iter().any(|found| found.package == own.package));
+        }
+        writing.extend(found);
+    }
+}
+
+/// These in turns, in which all of one write at the same time: one that reads what another one writes comes in a turn behind that one's.
+fn in_turns<'a>(writing: &[&'a Generator]) -> Result<Vec<Vec<&'a Generator>>> {
+    let (mut turns, mut left) = (Vec::new(), writing.to_vec());
+    while !left.is_empty() {
+        let waits = |own: &&Generator| left.iter().any(|other| own.is_behind(other));
+        let (waiting, now): (Vec<_>, Vec<_>) = left.iter().copied().partition(waits);
+        ensure!(!now.is_empty(), "each of these generators reads what another one writes: {}", names(&left));
+        turns.push(now);
+        left = waiting;
+    }
+    Ok(turns)
 }
 
 /// What is not here of what these generators read, by their packages. None of them may write then: its files are committed, and a program that goes on without a text takes away what is made of it. On Jan 1 2027 the
@@ -876,18 +917,22 @@ fn write_these(
             }
         };
         let (mut times, mut have_written) = (Vec::new(), true);
-        for (own, ended) in writing.iter().zip(at_once(&programs, &writing, &|_| &["gen"], &|_| Ok(None))) {
-            let Ended { verdict, said, time } = ended?;
-            have_written &= verdict == Verdict::Pass;
-            print!("{said}");
-            times.push(format!("{} {:.1} s", own.package, time.as_secs_f64()));
+        for now in in_turns(&writing)? {
+            for (own, ended) in now.iter().zip(at_once(&programs, &now, &|_| &["gen"], &|_| Ok(None))) {
+                let Ended { verdict, said, time } = ended?;
+                have_written &= verdict == Verdict::Pass;
+                print!("{said}");
+                times.push(format!("{} {:.1} s", own.package, time.as_secs_f64()));
+            }
+            // What the next ones read is not there.
+            if !have_written {
+                break;
+            }
         }
         println!("gen: written: {}", times.join(", "));
         good &= have_written;
         if have_written {
-            let mut remembered = Remembered::read(repo);
-            writing.iter().try_for_each(|generator| remembered.put(repo, tree, generator.own()))?;
-            remembered.keep(repo)?;
+            remember(repo, tree, &writing)?;
         }
     }
     if !written.is_empty() {
@@ -897,6 +942,16 @@ fn write_these(
         println!("gen: as {} has it: {}", base.name(), names(&committed));
     }
     Ok(Verdict::pass_if(good))
+}
+
+/// Keep what these have read and written. What one of them reads of another one's is as that one has just written it.
+fn remember(repo: &Repo, tree: &Tree, writing: &[&Generator]) -> Result<()> {
+    let is_behind = |own: &&Generator| writing.iter().any(|other| own.is_behind(other));
+    let now = writing.iter().any(is_behind).then(|| Tree::load(repo)).transpose()?;
+    let mut remembered = Remembered::read(repo);
+    let tree = now.as_ref().unwrap_or(tree);
+    writing.iter().try_for_each(|generator| remembered.put(repo, tree, generator.own()))?;
+    remembered.keep(repo)
 }
 
 /// Tell which files somebody else had changed that only a generator writes: what they have there is gone.
@@ -966,13 +1021,13 @@ fn write_unless(
     }
     if !writing.is_empty() {
         let programs = programs(&writing.iter().map(|generator| generator.package.clone()).collect())?;
-        for ended in at_once(&programs, &writing, &|_| &["gen"], &|_| Ok(None)) {
-            let Ended { verdict, said, .. } = ended?;
-            ensure!(verdict == Verdict::Pass, "a generator does not write:\n{said}");
+        for now in in_turns(&writing)? {
+            for ended in at_once(&programs, &now, &|_| &["gen"], &|_| Ok(None)) {
+                let Ended { verdict, said, .. } = ended?;
+                ensure!(verdict == Verdict::Pass, "a generator does not write:\n{said}");
+            }
         }
-        let mut remembered = Remembered::read(repo);
-        writing.iter().try_for_each(|generator| remembered.put(repo, &tree, generator.own()))?;
-        remembered.keep(repo)?;
+        remember(repo, &tree, &writing)?;
     }
     remove_left_over(repo, &self::generators(&tree)?)
 }
@@ -1814,6 +1869,61 @@ mod tests {
         let all = generators(&Tree::of(&[(own.0, &own.1)])).unwrap();
         assert_eq!(all.last().unwrap().writes, ["lean/Intl/Data/Gen/"]);
         assert!(!is_left_over("lean/Intl/Data/Gen/A.lean", &all));
+    }
+
+    /// spec 003 FR8: a generator that reads what another one writes goes behind that one, and writes whenever that one does.
+    #[test]
+    fn what_reads_another_ones_lean_goes_behind_it() {
+        let manifest = |name: &str, writes: &str, sees: &str| {
+            format!(
+                "[package]\nname = \"{name}\"\n[package.metadata.gen]\nwrites = \"{writes}\"\nsees = [\"{sees}\"]\n"
+            )
+        };
+        let all = [
+            ("last", "lean/Net/Gen/Last/", "lean/Net/Gen/Joined"),
+            ("first", "lean/Net/Gen/First/", "lean/Net/Words"),
+            ("joined", "lean/Net/Gen/Joined/", "lean/Net/Gen/First"),
+            ("other", "lean/Net/Gen/Other/", "lean/Net/Gen/Firsts"),
+        ];
+        let all = all.map(|(name, writes, sees)| {
+            (format!("subprojects/net/crates/{name}/Cargo.toml"), manifest(name, writes, sees))
+        });
+        let files: Vec<(&str, &str)> =
+            all.iter().map(|(path, text)| (path.as_str(), text.as_str())).collect();
+        let all = generators(&Tree::of(&files)).unwrap();
+        let of = |name: &str| all.iter().find(|own| own.package == name).unwrap();
+        let named = |some: &[&Generator]| -> String { names(some) };
+        // Nobody else has changed anything, and two others write for what the first one writes.
+        let (mut writing, mut committed, mut written) =
+            (vec![of("first")], vec![of("other"), of("joined")], vec![of("last")]);
+        add_those_behind(&mut writing, &mut [&mut committed, &mut written]);
+        assert_eq!(
+            [named(&writing), named(&committed), named(&written)],
+            ["first, joined, last", "other", ""]
+        );
+        writing.push(of("other"));
+        writing.reverse();
+        let turns = in_turns(&writing).unwrap();
+        assert_eq!(
+            turns.iter().map(|turn| named(turn)).collect::<Vec<_>>(),
+            ["other, first", "joined", "last"]
+        );
+        // Two that read each other's can't be made.
+        let round = ["a", "b"].map(|name| {
+            let other = if name == "a" { "B" } else { "A" };
+            let writes = format!("lean/Net/Gen/{}/", name.to_uppercase());
+            (
+                format!("subprojects/net/crates/{name}/Cargo.toml"),
+                manifest(name, &writes, &format!("lean/Net/Gen/{other}")),
+            )
+        });
+        let files: Vec<(&str, &str)> =
+            round.iter().map(|(path, text)| (path.as_str(), text.as_str())).collect();
+        let all = generators(&Tree::of(&files)).unwrap();
+        let both: Vec<&Generator> =
+            all.iter().filter(|own| ["a", "b"].contains(&own.package.as_str())).collect();
+        let why = in_turns(&both).map(|turns| turns.len()).unwrap_err().to_string();
+        assert!(why.ends_with("reads what another one writes: a, b"), "{why}");
     }
 
     /// spec 003 FR8: a landing holds what a generator has written to a number of what that was made from, where making it again takes too long; the cycle, and who asks for it by its name, have all of it

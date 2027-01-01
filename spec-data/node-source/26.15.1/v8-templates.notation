@@ -1,0 +1,494 @@
+# What V8 makes objects and functions from: templates. `deps/v8/src/api/api-natives.cc` says what an object made from one is, and
+# `deps/v8/src/builtins/builtins-api.cc` what its functions do when they are called.
+
+clause deps/v8/include/v8-template.h
+
+  operation v8::newFunctionTemplate(callback, data, length)
+    return v8::FunctionTemplate Record { [[Callback]]: callback, [[Data]]: data, [[Length]]: length, [[Signature]]: ~empty~, [[HasPrototype]]: true, [[Name]]: ~empty~, [[ClassName]]: ~empty~, [[Properties]]: « », [[PrototypeTemplate]]: ~empty~, [[InstanceTemplate]]: ~empty~, [[Parent]]: ~empty~, [[Functions]]: « » }
+
+  operation v8::FunctionTemplate::New(isolate, callback, data, signature, length, behavior, sideEffects, fast, ofKind, firstReceiver, lastReceiver)
+    if data is ~empty~ then set data = undefined
+    let template = v8::newFunctionTemplate(callback, data, length)
+    set template.[[Signature]] = signature
+    if behavior = 0 then set template.[[HasPrototype]] = false
+    return template
+
+  operation v8::Signature::New(isolate, receiver)
+    return receiver
+
+  operation v8::newObjectTemplate(constructor)
+    return v8::ObjectTemplate Record { [[Constructor]]: constructor, [[Properties]]: « », [[FieldCount]]: 0, [[Named]]: ~empty~, [[Indexed]]: ~empty~ }
+
+  operation v8::ObjectTemplate::New(isolate, constructor)
+    return v8::newObjectTemplate(constructor)
+
+  operation v8::FunctionTemplate::PrototypeTemplate(template)
+    if template.[[PrototypeTemplate]] is ~empty~ then set template.[[PrototypeTemplate]] = v8::newObjectTemplate(~empty~)
+    return template.[[PrototypeTemplate]]
+
+  operation v8::FunctionTemplate::InstanceTemplate(template)
+    if template.[[InstanceTemplate]] is ~empty~ then set template.[[InstanceTemplate]] = v8::newObjectTemplate(template)
+    return template.[[InstanceTemplate]]
+
+  operation v8::ensureConstructor(template)
+    if template.[[Constructor]] is not ~empty~ then return ~unused~
+    let constructor = v8::newFunctionTemplate(~nullptr~, undefined, 0)
+    set constructor.[[InstanceTemplate]] = template
+    set template.[[Constructor]] = constructor
+    return ~unused~
+
+  operation v8::FunctionTemplate::Inherit(template, parent)
+    set template.[[Parent]] = parent
+    return ~unused~
+
+  operation v8::FunctionTemplate::SetClassName(template, name)
+    set template.[[ClassName]] = name
+    return ~unused~
+
+  operation v8::ObjectTemplate::SetInternalFieldCount(template, count)
+    if count > 0 then perform v8::ensureConstructor(template)
+    set template.[[FieldCount]] = count
+    return ~unused~
+
+  operation v8::NamedPropertyHandlerConfiguration::NamedPropertyHandlerConfiguration(v8::Intercepted(v8::Local<v8::Name>, v8::PropertyCallbackInfo<v8::Value>&)*, v8::Intercepted(v8::Local<v8::Name>, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void>&)*, v8::Intercepted(v8::Local<v8::Name>, v8::PropertyCallbackInfo<v8::Integer>&)*, v8::Intercepted(v8::Local<v8::Name>, v8::PropertyCallbackInfo<v8::Boolean>&)*, void(v8::PropertyCallbackInfo<v8::Array>&)*, v8::Intercepted(v8::Local<v8::Name>, v8::PropertyDescriptor&, v8::PropertyCallbackInfo<void>&)*, v8::Intercepted(v8::Local<v8::Name>, v8::PropertyCallbackInfo<v8::Value>&)*, v8::Local<v8::Value>, v8::PropertyHandlerFlags)(handler, getter, setter, query, deleter, enumerator, definer, descriptor, data, flags)
+    return v8::setHandlers(handler, getter, setter, query, deleter, enumerator, definer, descriptor, data, flags)
+
+  operation v8::IndexedPropertyHandlerConfiguration::IndexedPropertyHandlerConfiguration(v8::Intercepted(uint32_t, v8::PropertyCallbackInfo<v8::Value>&)*, v8::Intercepted(uint32_t, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void>&)*, v8::Intercepted(uint32_t, v8::PropertyCallbackInfo<v8::Integer>&)*, v8::Intercepted(uint32_t, v8::PropertyCallbackInfo<v8::Boolean>&)*, void(v8::PropertyCallbackInfo<v8::Array>&)*, v8::Intercepted(uint32_t, v8::PropertyDescriptor&, v8::PropertyCallbackInfo<void>&)*, v8::Intercepted(uint32_t, v8::PropertyCallbackInfo<v8::Value>&)*, v8::Local<v8::Value>, v8::PropertyHandlerFlags)(handler, getter, setter, query, deleter, enumerator, definer, descriptor, data, flags)
+    return v8::setHandlers(handler, getter, setter, query, deleter, enumerator, definer, descriptor, data, flags)
+
+  operation v8::setHandlers(handler, getter, setter, query, deleter, enumerator, definer, descriptor, data, flags)
+    if data is ~empty~ then set data = undefined
+    set handler.[[Getter]] = getter
+    set handler.[[Setter]] = setter
+    set handler.[[Query]] = query
+    set handler.[[Deleter]] = deleter
+    set handler.[[Enumerator]] = enumerator
+    set handler.[[Definer]] = definer
+    set handler.[[Descriptor]] = descriptor
+    set handler.[[Data]] = data
+    set handler.[[Flags]] = flags
+    return ~unused~
+
+  operation v8::ObjectTemplate::SetHandler(v8::NamedPropertyHandlerConfiguration)(template, configuration)
+    perform v8::ensureConstructor(template)
+    set template.[[Named]] = configuration
+    return ~unused~
+
+  operation v8::ObjectTemplate::SetHandler(v8::IndexedPropertyHandlerConfiguration)(template, configuration)
+    perform v8::ensureConstructor(template)
+    set template.[[Indexed]] = configuration
+    return ~unused~
+
+  operation v8::Template::Set(v8::Local<v8::Name>, v8::Local<v8::Data>, v8::PropertyAttribute)(template, name, value, attributes)
+    #append(Record { [[Key]]: name, [[Value]]: value, [[Attributes]]: attributes }, template.[[Properties]])
+    return ~unused~
+
+  operation v8::Template::Set(v8::Isolate*, char*, v8::Local<v8::Data>, v8::PropertyAttribute)(template, isolate, name, value, attributes)
+    #append(Record { [[Key]]: v8::decodeUtf8(cxx::textAt(name)), [[Value]]: value, [[Attributes]]: attributes }, template.[[Properties]])
+    return ~unused~
+
+  operation v8::Template::SetAccessorProperty(template, name, getter, setter, attributes)
+    #append(Record { [[Key]]: name, [[Getter]]: getter, [[Setter]]: setter, [[Attributes]]: attributes }, template.[[Properties]])
+    return ~unused~
+
+  operation v8::DictionaryTemplate::New(isolate, names)
+    let keys = « »
+    for each name in names
+      #append(v8::decodeUtf8(name), keys)
+    return v8::DictionaryTemplate Record { [[Names]]: keys }
+
+  operation v8::DictionaryTemplate::NewInstance(template, context, values)
+    let inner = v8::enter(context)
+    let object = OrdinaryObjectCreate(%Object.prototype%)
+    let i = 0
+    for each name in template.[[Names]]
+      if values[i] is not ~empty~ then perform ! CreateDataPropertyOrThrow(object, name, values[i])
+      set i = i + 1
+    perform v8::leave(inner)
+    return object
+
+clause deps/v8/src/api/api-natives.cc
+
+  operation v8::instantiate(data, realm, name)
+    if data is a v8::FunctionTemplate Record then return v8::instantiateFunction(data, realm, name)
+    if data is a v8::ObjectTemplate Record then return ! v8::instantiateObject(data, realm, undefined)
+    return data
+
+  operation v8::instantiateFunction(template, realm, name)
+    for each made in template.[[Functions]]
+      if made.[[Realm]] is realm then return made.[[Function]]
+    if template.[[Name]] is ~empty~ then
+      if name is a String then set template.[[Name]] = name
+      else if template.[[ClassName]] is not ~empty~ then set template.[[Name]] = template.[[ClassName]]
+      else set template.[[Name]] = ""
+    let prototype = undefined
+    if template.[[HasPrototype]] is true then
+      if template.[[PrototypeTemplate]] is ~empty~ then
+        set prototype = OrdinaryObjectCreate(realm.[[Intrinsics]].[[%Object.prototype%]])
+      else
+        set prototype = ! v8::instantiateObject(template.[[PrototypeTemplate]], realm, undefined)
+      if template.[[Parent]] is not ~empty~ then
+        let parent = v8::instantiateFunction(template.[[Parent]], realm, ~empty~)
+        set prototype.[[Prototype]] = ! Get(parent, "prototype")
+    let slots = « »
+    if template.[[HasPrototype]] is true then set slots = « [[ConstructorKind]] »
+    let function = CreateBuiltinFunction(v8::behaviourOf(template), template.[[Length]], template.[[Name]], slots, realm)
+    if template.[[HasPrototype]] is true then
+      perform ! DefinePropertyOrThrow(prototype, "constructor", Property Descriptor { [[Value]]: function, [[Writable]]: true, [[Enumerable]]: false, [[Configurable]]: true })
+      let isWritable = true
+      if template has field [[IsPrototypeReadOnly]] then set isWritable = false
+      perform MakeConstructor(function, isWritable, prototype)
+    #append(Record { [[Realm]]: realm, [[Function]]: function }, template.[[Functions]])
+    perform v8::configure(function, template, realm)
+    return function
+
+  operation v8::configure(object, template, realm)
+    for each property in template.[[Properties]]
+      if property has field [[Native]] then
+        perform v8::addNativeData(object, property.[[Key]], property.[[Native]], property.[[NativeSetter]], property.[[Data]], property.[[Attributes]], property.[[IsLazy]])
+      else
+        perform v8::configureProperty(object, property, realm)
+    return ~unused~
+
+  operation v8::configureProperty(object, property, realm)
+    let descriptor = v8::descriptorOf(undefined, property.[[Attributes]])
+    if property has field [[Value]] then
+      set descriptor.[[Value]] = v8::instantiate(property.[[Value]], realm, property.[[Key]])
+    else
+      set descriptor = Property Descriptor { [[Get]]: undefined, [[Set]]: undefined, [[Enumerable]]: descriptor.[[Enumerable]], [[Configurable]]: descriptor.[[Configurable]] }
+      if property.[[Getter]] is not ~empty~ then set descriptor.[[Get]] = v8::instantiateFunction(property.[[Getter]], realm, ~empty~)
+      if property.[[Setter]] is not ~empty~ then set descriptor.[[Set]] = v8::instantiateFunction(property.[[Setter]], realm, ~empty~)
+    perform OrdinaryDefineOwnProperty(object, property.[[Key]], descriptor)
+    return ~unused~
+
+  operation v8::instantiateObject(template, realm, newTarget): normal(Object) | throw
+    let constructor = template.[[Constructor]]
+    let slots = « [[InternalFields]], [[Template]], [[Interceptors]], [[CreationRealm]], [[Wrappable]] »
+    if constructor is ~empty~ then
+      let object = OrdinaryObjectCreate(realm.[[Intrinsics]].[[%Object.prototype%]])
+      perform v8::configure(object, template, realm)
+      return object
+    if newTarget is undefined then set newTarget = v8::instantiateFunction(constructor, realm, ~empty~)
+    let object = ? OrdinaryCreateFromConstructor(newTarget, "%Object.prototype%", slots)
+    set object.[[InternalFields]] = #replicate(undefined, template.[[FieldCount]])
+    set object.[[Template]] = constructor
+    set object.[[Interceptors]] = template
+    set object.[[CreationRealm]] = realm
+    set object.[[Wrappable]] = ~nullptr~
+    perform v8::configure(object, template, realm)
+    if realm has field [[Builtins]] then perform v8::giveHandlers(object, template)
+    return object
+
+# The object of a new context gets its handlers behind all that V8 puts into it, which none of them is asked about.
+
+  operation v8::giveHandlers(object, template)
+    if template.[[Named]] is not ~empty~ or template.[[Indexed]] is not ~empty~ then
+      set object.[[GetOwnProperty]] = algorithm "v8::intercepted::GetOwnProperty"
+      set object.[[DefineOwnProperty]] = algorithm "v8::intercepted::DefineOwnProperty"
+      set object.[[HasProperty]] = algorithm "v8::intercepted::HasProperty"
+      set object.[[Get]] = algorithm "v8::intercepted::Get"
+      set object.[[Set]] = algorithm "v8::intercepted::Set"
+      set object.[[Delete]] = algorithm "v8::intercepted::Delete"
+      set object.[[OwnPropertyKeys]] = algorithm "v8::intercepted::OwnPropertyKeys"
+    return ~unused~
+
+  operation v8::FunctionTemplate::GetFunction(template, context)
+    return v8::instantiateFunction(template, context, ~empty~)
+
+  operation v8::ObjectTemplate::NewInstance(template, context)
+    let inner = v8::enter(context)
+    return v8::done(inner, v8::instantiateObject(template, context, undefined))
+
+  operation v8::isMadeFrom(object, template)
+    if object is not an Object with slot [[Template]] then return false
+    let of = object.[[Template]]
+    while of is not ~empty~
+      if of is template then return true
+      set of = of.[[Parent]]
+    return false
+
+  operation v8::FunctionTemplate::HasInstance(template, value)
+    return v8::isMadeFrom(value, template)
+
+clause deps/v8/src/builtins/builtins-api.cc
+
+# A function whose prototype was taken away is no constructor: `ApiNatives::CreateApiFunction` asserts that for `remove_prototype()`.
+
+  operation v8::behaviourOf(template)
+    if template.[[HasPrototype]] is false then
+      let behaviour = closure(rest arguments)
+        return ? v8::invoke(template, this, undefined, arguments)
+      return behaviour
+    let behaviour = closure(rest arguments)
+      return ? v8::invoke(template, this, NewTarget, arguments)
+    return behaviour
+
+  operation v8::invoke(template, thisArgument, newTarget, arguments): normal(language value) | throw
+    let realm = #currentRealm()
+    if newTarget is undefined then
+      if thisArgument is one of (undefined, null) then let receiver = realm.[[GlobalEnv]].[[GlobalThisValue]]
+      else let receiver = ! ToObject(thisArgument)
+      if template.[[Signature]] is not ~empty~ and v8::isMadeFrom(receiver, template.[[Signature]]) is false then throw TypeError
+    else
+      let receiver = ? v8::instantiateObject(v8::FunctionTemplate::InstanceTemplate(template), realm, newTarget)
+    if template.[[Callback]] is ~nullptr~ then return receiver
+    let info = v8::FunctionCallbackInfo Record { [[This]]: receiver, [[NewTarget]]: newTarget, [[Arguments]]: arguments, [[Data]]: template.[[Data]], [[ReturnValue]]: undefined }
+    let callback = template.[[Callback]]
+    let handlers = #agentRecord().[[Handlers]]
+    #append(~javascript~, handlers)
+    perform callback.(info)
+    #removeLast(handlers)
+    perform ? v8::takePending()
+    if newTarget is not undefined and info.[[ReturnValue]] is not an Object then return receiver
+    return info.[[ReturnValue]]
+
+  operation v8::takePending(): normal(~unused~) | throw
+    let agent = #agentRecord()
+    let exception = agent.[[PendingException]]
+    if exception is ~empty~ then return ~unused~
+    set agent.[[PendingException]] = ~empty~
+    return ThrowCompletion(exception)
+
+  operation v8::FunctionCallbackInfo::operator[](info, i)
+    let arguments = info.[[Arguments]]
+    if i < 0 or i >= #listLength(arguments) then return undefined
+    return arguments[i]
+
+clause deps/v8/src/objects/js-objects.cc
+
+# An object whose template has handlers asks them first, and then does what an ordinary object does.
+
+  operation v8::intercept(object, key, name, value): normal(anything) | throw
+    let handlers = object.[[Interceptors]]
+    let isIndex = false
+    if key is an array index then set isIndex = true
+    if isIndex is true then let handler = handlers.[[Indexed]] else let handler = handlers.[[Named]]
+    if handler is ~empty~ then return ~empty~
+    if key is a Symbol and v8::has(handler.[[Flags]], 2) is true then return ~empty~
+    let callback = #fieldNamed(handler, name)
+    if callback is ~nullptr~ then return ~empty~
+    if isIndex is true then set key = #toMath(! ToNumber(key))
+    let info = v8::PropertyCallbackInfo Record { [[This]]: object, [[Data]]: handler.[[Data]], [[ReturnValue]]: undefined }
+    if name is one of ([[Setter]], [[Definer]], [[Deleter]]) then set info.[[ReturnValue]] = true
+    let waiting = #agentRecord().[[Handlers]]
+    #append(~javascript~, waiting)
+    if value is ~empty~ then let result = callback.(key, info) else let result = callback.(key, value, info)
+    #removeLast(waiting)
+    perform ? v8::takePending()
+    if result = 1 then return ~empty~
+    return info
+
+# What a handler says of a property: its attributes, or ~empty~ where it has none.
+
+  operation v8::intercepted::attributes(object, key): normal(anything) | throw
+    let handlers = object.[[Interceptors]]
+    if key is an array index then let handler = handlers.[[Indexed]] else let handler = handlers.[[Named]]
+    if handler is ~empty~ then return ~empty~
+    if handler.[[Query]] is not ~nullptr~ then
+      let info = ? v8::intercept(object, key, [[Query]], ~empty~)
+      if info is ~empty~ then return ~empty~
+      return #toMath(info.[[ReturnValue]])
+    let info = ? v8::intercept(object, key, [[Getter]], ~empty~)
+    if info is ~empty~ then return ~empty~
+    return 2
+
+  operation v8::intercepted::GetOwnProperty(object, key): normal(Property Descriptor | undefined) | throw
+    let described = ? v8::intercept(object, key, [[Descriptor]], ~empty~)
+    if described is not ~empty~ then return ? ToPropertyDescriptor(described.[[ReturnValue]])
+    let attributes = ? v8::intercepted::attributes(object, key)
+    let own = OrdinaryGetOwnProperty(object, key)
+    if attributes is ~empty~ then return own
+    let descriptor = v8::descriptorOf(undefined, attributes)
+    let got = ? v8::intercept(object, key, [[Getter]], ~empty~)
+    if got is not ~empty~ then set descriptor.[[Value]] = got.[[ReturnValue]]
+    else if own is not undefined and own has field [[Value]] then set descriptor.[[Value]] = own.[[Value]]
+    return descriptor
+
+  operation v8::intercepted::HasProperty(object, key): normal(Boolean) | throw
+    let attributes = ? v8::intercepted::attributes(object, key)
+    if attributes is not ~empty~ or #hasOwnProperty(object, key) then return true
+    let parent = object.[[Prototype]]
+    if parent is null then return false
+    return ? parent.[[HasProperty]](key)
+
+  operation v8::intercepted::Get(object, key, receiver): normal(language value) | throw
+    let got = ? v8::intercept(object, key, [[Getter]], ~empty~)
+    if got is not ~empty~ then return got.[[ReturnValue]]
+    let own = OrdinaryGetOwnProperty(object, key)
+    if own is undefined then
+      let parent = object.[[Prototype]]
+      if parent is null then return undefined
+      return ? parent.[[Get]](key, receiver)
+    if own has field [[Value]] then return own.[[Value]]
+    if own.[[Get]] is undefined then return undefined
+    return ? Call(own.[[Get]], receiver)
+
+  operation v8::intercepted::Set(object, key, value, receiver): normal(Boolean) | throw
+    if object is receiver then
+      let set = ? v8::intercept(object, key, [[Setter]], value)
+      if set is not ~empty~ then
+        if set.[[ReturnValue]] is false then return false
+        return true
+    else
+      let attributes = ? v8::intercepted::attributes(object, key)
+      if attributes is not ~empty~ then
+        if v8::has(attributes, 1) is true then return false
+        return ? CreateDataProperty(receiver, key, value)
+    let own = OrdinaryGetOwnProperty(object, key)
+    if own is undefined then
+      let parent = object.[[Prototype]]
+      if parent is not null then return ? parent.[[Set]](key, value, receiver)
+      if object is receiver then return ! OrdinaryDefineOwnProperty(object, key, v8::descriptorOf(value, 0))
+      return ? CreateDataProperty(receiver, key, value)
+    if own has field [[Value]] then
+      if own.[[Writable]] is false then return false
+      if object is receiver then return ValidateAndApplyPropertyDescriptor(object, key, object.[[Extensible]], Property Descriptor { [[Value]]: value }, own)
+      return ? CreateDataProperty(receiver, key, value)
+    if own.[[Set]] is undefined then return false
+    perform ? Call(own.[[Set]], receiver, « value »)
+    return true
+
+  operation v8::intercepted::DefineOwnProperty(object, key, descriptor): normal(Boolean) | throw
+    let current = ? v8::intercepted::GetOwnProperty(object, key)
+    let asked = v8::PropertyDescriptor Record { }
+    for each entry in #entries(descriptor)
+      #setFieldNamed(asked, entry[0], entry[1])
+    let defined = ? v8::intercept(object, key, [[Definer]], asked)
+    if defined is not ~empty~ then
+      if defined.[[ReturnValue]] is false then return false
+      return true
+    return ValidateAndApplyPropertyDescriptor(object, key, object.[[Extensible]], descriptor, OrdinaryGetOwnProperty(object, key))
+
+  operation v8::intercepted::Delete(object, key): normal(Boolean) | throw
+    let deleted = ? v8::intercept(object, key, [[Deleter]], ~empty~)
+    if deleted is not ~empty~ then
+      if deleted.[[ReturnValue]] is false then return false
+      return true
+    let own = OrdinaryGetOwnProperty(object, key)
+    if own is undefined then return true
+    if own.[[Configurable]] is false then return false
+    #removeOwnProperty(key, object)
+    return true
+
+  operation v8::intercepted::OwnPropertyKeys(object): normal(List of property key) | throw
+    let own = OrdinaryOwnPropertyKeys(object)
+    let handlers = object.[[Interceptors]]
+    let keys = « »
+    for each key in own
+      if key is an array index then #append(key, keys)
+    perform ? v8::intercepted::addKeys(object, handlers.[[Indexed]], keys)
+    for each key in own
+      if key is not an array index then #append(key, keys)
+    perform ? v8::intercepted::addKeys(object, handlers.[[Named]], keys)
+    return keys
+
+  operation v8::intercepted::addKeys(object, handler, keys): normal(~unused~) | throw
+    if handler is ~empty~ or handler.[[Enumerator]] is ~nullptr~ then return ~unused~
+    let info = v8::PropertyCallbackInfo Record { [[This]]: object, [[Data]]: handler.[[Data]], [[ReturnValue]]: undefined }
+    let callback = handler.[[Enumerator]]
+    let waiting = #agentRecord().[[Handlers]]
+    #append(~javascript~, waiting)
+    perform callback.(info)
+    #removeLast(waiting)
+    perform ? v8::takePending()
+    if info.[[ReturnValue]] is not an Object then return ~unused~
+    for each key in ? CreateListFromArrayLike(info.[[ReturnValue]])
+      set key = ? ToPropertyKey(key)
+      if keys does not contain key then #append(key, keys)
+    return ~unused~
+
+clause deps/v8/src/builtins/accessors.cc
+
+# A property that C++ gives a value to when it is asked for. It is an own data property. Who gives its value is in the agent, by the
+# object: an object gets no slot after it was made (§6.1.7.2 of ECMA-262), and V8 has a hidden map for it, too.
+
+  operation v8::nativeDataOf(object)
+    for each entry in #agentRecord().[[NativeData]]
+      if entry.[[Object]] is object then return entry.[[Data]]
+    return « »
+
+  operation v8::nativeData(object, key)
+    for each entry in v8::nativeDataOf(object)
+      if entry.[[Key]] is key then return entry
+    return ~empty~
+
+  operation v8::dropNativeData(object, key)
+    let entry = v8::nativeData(object, key)
+    if entry is not ~empty~ then #remove(entry, v8::nativeDataOf(object))
+    return ~unused~
+
+  operation v8::addNativeData(object, name, getter, setter, data, attributes, isLazy)
+    if data is ~empty~ then set data = undefined
+    let isKnown = false
+    for each entry in #agentRecord().[[NativeData]]
+      if entry.[[Object]] is object then set isKnown = true
+    if isKnown is false then
+      #append(Record { [[Object]]: object, [[Data]]: « » }, #agentRecord().[[NativeData]])
+      set object.[[GetOwnProperty]] = algorithm "v8::native::GetOwnProperty"
+      set object.[[DefineOwnProperty]] = algorithm "v8::native::DefineOwnProperty"
+      set object.[[Set]] = algorithm "v8::native::Set"
+      set object.[[Delete]] = algorithm "v8::native::Delete"
+    perform v8::dropNativeData(object, name)
+    perform ValidateAndApplyPropertyDescriptor(object, name, true, v8::descriptorOf(undefined, attributes), OrdinaryGetOwnProperty(object, name))
+    #append(Record { [[Key]]: name, [[Getter]]: getter, [[Setter]]: setter, [[Data]]: data, [[IsLazy]]: isLazy }, v8::nativeDataOf(object))
+    return true
+
+  operation v8::askNativeData(object, entry): normal(language value) | throw
+    let info = v8::PropertyCallbackInfo Record { [[This]]: object, [[Data]]: entry.[[Data]], [[ReturnValue]]: undefined }
+    let getter = entry.[[Getter]]
+    let waiting = #agentRecord().[[Handlers]]
+    #append(~javascript~, waiting)
+    perform getter.(entry.[[Key]], info)
+    #removeLast(waiting)
+    perform ? v8::takePending()
+    return info.[[ReturnValue]]
+
+  operation v8::native::GetOwnProperty(object, key): normal(Property Descriptor | undefined) | throw
+    let own = OrdinaryGetOwnProperty(object, key)
+    let entry = v8::nativeData(object, key)
+    if own is undefined or entry is ~empty~ then return own
+    let value = ? v8::askNativeData(object, entry)
+    if entry.[[IsLazy]] is true and v8::nativeData(object, key) is entry then
+      #remove(entry, v8::nativeDataOf(object))
+      #setAttributes(key, object, Property Descriptor { [[Value]]: value })
+    set own.[[Value]] = value
+    return own
+
+  operation v8::native::DefineOwnProperty(object, key, descriptor): normal(Boolean) | throw
+    let current = ? v8::native::GetOwnProperty(object, key)
+    let defined = ValidateAndApplyPropertyDescriptor(object, key, object.[[Extensible]], descriptor, current)
+    if defined is true then
+      if descriptor has field [[Value]] or IsAccessorDescriptor(descriptor) is true then perform v8::dropNativeData(object, key)
+    return defined
+
+  operation v8::native::Set(object, key, value, receiver): normal(Boolean) | throw
+    let entry = v8::nativeData(object, key)
+    if entry is ~empty~ or object is not receiver then return ? OrdinarySet(object, key, value, receiver)
+    let own = OrdinaryGetOwnProperty(object, key)
+    if own.[[Writable]] is false then return false
+    if entry.[[Setter]] is ~nullptr~ then
+      perform v8::dropNativeData(object, key)
+      #setAttributes(key, object, Property Descriptor { [[Value]]: value })
+      return true
+    let info = v8::PropertyCallbackInfo Record { [[This]]: object, [[Data]]: entry.[[Data]], [[ReturnValue]]: true }
+    let setter = entry.[[Setter]]
+    let waiting = #agentRecord().[[Handlers]]
+    #append(~javascript~, waiting)
+    perform setter.(key, value, info)
+    #removeLast(waiting)
+    perform ? v8::takePending()
+    return true
+
+  operation v8::native::Delete(object, key): normal(Boolean) | throw
+    let own = OrdinaryGetOwnProperty(object, key)
+    if own is undefined then return true
+    if own.[[Configurable]] is false then return false
+    perform v8::dropNativeData(object, key)
+    #removeOwnProperty(key, object)
+    return true
+
+  operation v8::Object::SetNativeDataProperty(object, context, name, getter, setter, data, attributes, getterEffects, setterEffects)
+    return v8::addNativeData(object, name, getter, setter, data, attributes, false)
+
+  operation v8::Object::SetLazyDataProperty(object, context, name, getter, data, attributes, getterEffects, setterEffects)
+    return v8::addNativeData(object, name, getter, ~nullptr~, data, attributes, true)

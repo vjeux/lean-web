@@ -937,7 +937,7 @@ mod tests {
             part("clause sec-a\n\n  operation F(x: String): String\n    set x = \"b\"\n    return x\n");
         let parts = apply(vec![part], text).expect("it fits");
         let Item::Algorithm(_, steps) = &parts[0].clauses[0].items[0] else { panic!("an algorithm") };
-        let alternatives = Alternatives::new(&[]).expect("there are none");
+        let alternatives = Alternatives::new([]).expect("there are none");
         let (shorthands, errors) = Default::default();
         let code = Writer {
             shorthands,

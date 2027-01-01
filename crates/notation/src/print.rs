@@ -506,7 +506,7 @@ pub fn any(term: &Term) -> String {
             _ => name(term),
         };
     };
-    match crate::phrase::signature(head) {
+    match crate::sorts::signature(head) {
         _ if *head == "init" => format!("[[{}]]: {}", name(&parts[0]), expr(&parts[1])),
         _ if *head == "tfield" => format!("[[{}]]: {}", name(&parts[0]), ty(&parts[1])),
         _ if *head == "param" => param(term),

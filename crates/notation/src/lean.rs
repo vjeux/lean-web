@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
+use crate::grammar::{self, Lookahead, Production, Symbol};
 use anyhow::{Context, Result, bail, ensure};
-use notation::grammar::{self, Lookahead, Production, Symbol};
 
 use crate::alternatives::{Alternatives, alternative_id};
 use crate::before::FOLLOWING;

@@ -991,7 +991,8 @@ mod tests {
         assert_eq!(plan.libraries(), ["NodeProgram", "Protocol"]);
         assert!(plan.reaches(apart) && !plan.reaches("NodeProgram.Gen.Other"));
         let plan = of(Modules::All, &[apart, "Protocol.Json"]);
-        assert!(deps::libraries().all(|library| plan.libraries().contains(&library)));
+        let is_asked = |library: &str| !deps::is_apart(library) || library == "NodeProgram";
+        assert!(deps::libraries().all(|library| plan.libraries().contains(&library) == is_asked(library)));
         assert!(
             plan.reaches(apart) && plan.reaches("Ecma.Anything") && !plan.reaches("NodeProgram.Gen.Other")
         );
@@ -1289,12 +1290,15 @@ mod tests {
         };
         // `cldr`, `node-source`, `tzdb` and `wgsl-gen` are built from the library of `notation`, which reads pages and lays out generated Lean, and that from the tables of `unicode`, whose files of the
         // Character Database `cldr` reads, too. `node-program` is built from `node-source`. `heif-texts` reads classes with `boxes`, and that, `icc-texts` and `jxl-texts` the lines of a PDF with `codecs-notation`.
+        // `node-host` writes algorithms with `notation`.
         for (package, path) in generate::sources(&tree) {
             let (generators, libraries) = of(&path);
             let others: BTreeSet<String> = generators.into_iter().filter(|other| *other != package).collect();
             let known = match package.as_str() {
-                "notation" => set(&["cldr", "node-program", "node-source", "tzdb", "wgsl-gen"]),
-                "unicode" => set(&["cldr", "node-program", "node-source", "notation", "tzdb", "wgsl-gen"]),
+                "notation" => set(&["cldr", "node-host", "node-program", "node-source", "tzdb", "wgsl-gen"]),
+                "unicode" => {
+                    set(&["cldr", "node-host", "node-program", "node-source", "notation", "tzdb", "wgsl-gen"])
+                }
                 "node-source" => set(&["node-program"]),
                 "codecs-notation" => set(&["boxes", "heif-texts", "icc-texts", "jxl-texts"]),
                 "boxes" => set(&["heif-texts"]),
@@ -1323,7 +1327,7 @@ mod tests {
             assert_eq!(
                 of(path),
                 (
-                    set(&["cldr", "node-program", "node-source", "notation", "tzdb", "unicode"]),
+                    set(&["cldr", "node-host", "node-program", "node-source", "notation", "tzdb", "unicode"]),
                     "Ecma".to_string()
                 ),
                 "{path}"

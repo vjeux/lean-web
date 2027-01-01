@@ -1,0 +1,380 @@
+# The rest of V8's API that Node uses: private symbols, texts from outside, stack traces, weak and traced handles, lists of values, the platform's trace
+# controller, and what V8 says about its own memory, which no program can count on.
+
+clause deps/v8/include/v8-primitive.h
+
+  operation v8::Undefined(isolate)
+    return undefined
+
+  operation v8::Null(isolate)
+    return null
+
+  operation v8::True(isolate)
+    return true
+
+  operation v8::False(isolate)
+    return false
+
+  operation v8::Symbol::Description(symbol, isolate)
+    return symbol.[[Description]]
+
+  operation v8::Symbol::For(isolate, description)
+    let registry = #symbolRegistry()
+    for each entry in registry
+      if entry.[[Key]] is description then return entry.[[Symbol]]
+    let symbol = #newSymbol(description)
+    #append(GlobalSymbolRegistry Record { [[Key]]: description, [[Symbol]]: symbol }, registry)
+    return symbol
+
+# A text whose units somebody else has. What a program sees is the same String.
+
+# Where the units are, only C++ knows, whose object the resource is.
+
+  operation v8::String::NewExternalOneByte(isolate, resource)
+    untranscribed
+
+  operation v8::String::NewExternalTwoByte(isolate, resource)
+    untranscribed
+
+  operation v8::String::IsExternalOneByte(string)
+    return false
+
+  operation v8::String::IsExternalTwoByte(string)
+    return false
+
+  operation v8::String::ValueView::ValueView(v8::Isolate*, v8::Local<v8::String>)(view, isolate, string)
+    set view.[[String]] = string
+    set view.[[IsOneByte]] = v8::String::IsOneByte(string)
+    set view.[[Units]] = ~empty~
+    return ~unused~
+
+  operation v8::String::ValueView::is_one_byte(view)
+    return view.[[IsOneByte]]
+
+  operation v8::String::ValueView::length(view)
+    return #stringLength(view.[[String]])
+
+  operation v8::String::ValueView::data8(view)
+    if view.[[Units]] is ~empty~ then set view.[[Units]] = cxx::block(~uint8~, cxx::units(view.[[String]], ~uint8~))
+    return view.[[Units]]
+
+  operation v8::String::ValueView::data16(view)
+    if view.[[Units]] is ~empty~ then set view.[[Units]] = cxx::block(~uint16~, cxx::units(view.[[String]], ~uint16~))
+    return view.[[Units]]
+
+clause deps/v8/include/v8-object.h
+
+# `Private::ForApi`: one for each description.
+
+  operation v8::Private::ForApi(isolate, name)
+    let agent = #agentRecord()
+    if agent has no field [[ApiPrivates]] then set agent.[[ApiPrivates]] = « »
+    for each symbol in agent.[[ApiPrivates]]
+      if symbol.[[Description]] is name then return symbol
+    let symbol = #newSymbol(name)
+    #append(symbol, agent.[[ApiPrivates]])
+    return symbol
+
+  operation v8::Object::Wrap(v8::Isolate*, v8::Local<v8::Object>, v8::Object::Wrappable*)(isolate, wrapper, wrappable)
+    set wrapper.[[Wrappable]] = wrappable
+    return ~unused~
+
+  operation v8::Object::Unwrap(isolate, wrapper)
+    if wrapper is an Object with slot [[Wrappable]] then return wrapper.[[Wrappable]]
+    return ~nullptr~
+
+clause deps/v8/include/v8-template.h
+
+  operation v8::Template::SetNativeDataProperty(template, name, getter, setter, data, attributes, getterEffects, setterEffects)
+    #append(Record { [[Key]]: name, [[Native]]: getter, [[NativeSetter]]: setter, [[Data]]: data, [[IsLazy]]: false, [[Attributes]]: attributes }, template.[[Properties]])
+    return ~unused~
+
+  operation v8::Template::SetLazyDataProperty(template, name, getter, data, attributes, getterEffects, setterEffects)
+    #append(Record { [[Key]]: name, [[Native]]: getter, [[NativeSetter]]: ~nullptr~, [[Data]]: data, [[IsLazy]]: true, [[Attributes]]: attributes }, template.[[Properties]])
+    return ~unused~
+
+  operation v8::FunctionTemplate::NewWithCFunctionOverloads(isolate, callback, data, signature, length, behavior, sideEffects, overloads)
+    return v8::FunctionTemplate::New(isolate, callback, data, signature, length, behavior, sideEffects, ~nullptr~, 0, 0, 0)
+
+  operation v8::FunctionTemplate::ReadOnlyPrototype(template)
+    set template.[[IsPrototypeReadOnly]] = true
+    return ~unused~
+
+  operation v8::FunctionTemplate::SetLength(template, length)
+    set template.[[Length]] = length
+    return ~unused~
+
+clause deps/v8/include/v8-local-handle.h
+
+  operation v8::HandleScope::HandleScope(v8::Isolate*)(scope, isolate)
+    return ~unused~
+
+clause deps/v8/include/v8-memory-span.h
+
+# Several values one behind the other: where they are, and how many.
+
+  operation v8::MemorySpan::MemorySpan(span, first, count)
+    set span.[[data]] = first
+    set span.[[size]] = count
+    return ~unused~
+
+  operation v8::MemorySpan::data(span)
+    if span is a List then return span
+    return span.[[data]]
+
+  operation v8::MemorySpan::size(span)
+    if span is a List then return #listLength(span)
+    return span.[[size]]
+
+  operation v8::MemorySpan::begin(span)
+    return v8::MemorySpan::data(span)
+
+  operation v8::MemorySpan::end(span)
+    return cxx::forward(v8::MemorySpan::data(span), v8::MemorySpan::size(span), 1)
+
+  operation v8::MemorySpan::Iterator::operator*(place)
+    return place
+
+  operation v8::MemorySpan::Iterator::operator++()(place)
+    return cxx::forward(place, 1, 1)
+
+  operation v8::MemorySpan::Iterator::operator<=>(a, b)
+    return cxx::distance(a, b, 1)
+
+clause deps/v8/include/v8-array-buffer.h
+
+  operation v8::SharedArrayBuffer::New(v8::Isolate*, uint64_t, v8::BackingStoreInitializationMode)(isolate, length, mode)
+    let result = v8::SharedArrayBuffer::MaybeNew(isolate, length, mode)
+    assert result is not ~empty~
+    return result
+
+clause deps/v8/include/v8-debug.h
+
+# The frames of a trace are not known yet: it has none.
+
+  operation v8::StackTrace::CurrentStackTrace(isolate, limit, options)
+    return v8::StackTrace Record { [[Frames]]: « » }
+
+  operation v8::StackTrace::GetFrameCount(trace)
+    return #listLength(trace.[[Frames]])
+
+  operation v8::StackTrace::GetFrame(trace, isolate, index)
+    return trace.[[Frames]][index]
+
+clause deps/v8/include/v8-isolate.h
+
+  operation v8::Isolate::Scope::Scope(v8::Isolate*)(scope, isolate)
+    return ~unused~
+
+  operation v8::Isolate::RequestInterrupt(isolate, callback, data)
+    return ~unused~
+
+  operation v8::Isolate::GetHeapProfiler(isolate)
+    return ~heap profiler~
+
+  operation v8::Isolate::GetHashSeed(isolate)
+    return 1
+
+  operation v8::Isolate::GetDefaultLocale(isolate)
+    return "en-US"
+
+  operation v8::heapSpaces()
+    return « "read_only_space", "new_space", "old_space", "code_space", "shared_space", "trusted_space", "shared_trusted_space", "new_large_object_space", "large_object_space", "code_large_object_space", "shared_large_object_space", "shared_trusted_large_object_space", "trusted_large_object_space" »
+
+  operation v8::Isolate::NumberOfHeapSpaces(isolate)
+    return #listLength(v8::heapSpaces())
+
+  operation v8::HeapSpaceStatistics::HeapSpaceStatistics(statistics)
+    set statistics.[[space_name_]] = ~nullptr~
+    set statistics.[[space_size_]] = 0
+    set statistics.[[space_used_size_]] = 0
+    set statistics.[[space_available_size_]] = 0
+    set statistics.[[physical_space_size_]] = 0
+    return ~unused~
+
+  operation v8::Isolate::GetHeapSpaceStatistics(isolate, statistics, index)
+    let spaces = v8::heapSpaces()
+    if index >= #listLength(spaces) then return false
+    set statistics.[[space_name_]] = spaces[index]
+    set statistics.[[space_size_]] = 0
+    set statistics.[[space_used_size_]] = 0
+    set statistics.[[space_available_size_]] = 0
+    set statistics.[[physical_space_size_]] = 0
+    if index != 0 then perform v8::sizesOfSpace(statistics, spaces[index])
+    return true
+
+# How much memory V8 has is a choice of the run (FR8), and any numbers are one. Only two relations hold, which `Isolate::GetHeapStatistics` in `api.cc`
+# checks: no more of the heap and of the global handles is used than there is. Others that look as if they had to hold do not: Node 26.15.1 has given
+# more `malloced_memory` than `peak_malloced_memory`. All isolates share the read-only space, so its numbers are 0.
+
+  host operation host::measured(what, count)
+
+  operation v8::sizesOfSpace(statistics, space)
+    let numbers = host::measured(#stringConcat("space ", space), 4)
+    set statistics.[[space_used_size_]] = numbers[0]
+    set statistics.[[space_size_]] = numbers[1]
+    set statistics.[[space_available_size_]] = numbers[2]
+    set statistics.[[physical_space_size_]] = numbers[3]
+    return ~unused~
+
+  operation v8::HeapCodeStatistics::HeapCodeStatistics(statistics)
+    set statistics.[[code_and_metadata_size_]] = 0
+    set statistics.[[bytecode_and_metadata_size_]] = 0
+    set statistics.[[external_script_source_size_]] = 0
+    set statistics.[[cpu_profiler_metadata_size_]] = 0
+    return ~unused~
+
+  operation v8::Isolate::GetHeapStatistics(isolate, statistics)
+    let numbers = host::measured("heap", 12)
+    set statistics.[[used_heap_size_]] = numbers[0]
+    set statistics.[[total_heap_size_]] = numbers[0] + numbers[1]
+    set statistics.[[used_global_handles_size_]] = numbers[2]
+    set statistics.[[total_global_handles_size_]] = numbers[2] + numbers[3]
+    set statistics.[[total_heap_size_executable_]] = numbers[4]
+    set statistics.[[total_physical_size_]] = numbers[5]
+    set statistics.[[total_available_size_]] = numbers[6]
+    set statistics.[[heap_size_limit_]] = numbers[7]
+    set statistics.[[malloced_memory_]] = numbers[8]
+    set statistics.[[peak_malloced_memory_]] = numbers[9]
+    set statistics.[[external_memory_]] = numbers[10]
+    set statistics.[[total_allocated_bytes_]] = numbers[11]
+    set statistics.[[number_of_native_contexts_]] = #agentRecord().[[ContextCount]]
+    return ~unused~
+
+  operation v8::Isolate::GetHeapCodeAndMetadataStatistics(isolate, statistics)
+    let numbers = host::measured("code", 4)
+    set statistics.[[code_and_metadata_size_]] = numbers[0]
+    set statistics.[[bytecode_and_metadata_size_]] = numbers[1]
+    set statistics.[[external_script_source_size_]] = numbers[2]
+    set statistics.[[cpu_profiler_metadata_size_]] = numbers[3]
+    return true
+
+  operation v8::IsolateGroup::Create()
+    return ~isolate group~
+
+clause deps/v8/include/v8-profiler.h
+
+  operation v8::HeapProfiler::AddBuildEmbedderGraphCallback(profiler, callback, data)
+    return ~unused~
+
+  operation v8::HeapProfiler::RemoveBuildEmbedderGraphCallback(profiler, callback, data)
+    return ~unused~
+
+  operation v8::CpuProfiler::UseDetailedSourcePositionsForProfiling(isolate)
+    return ~unused~
+
+clause deps/v8/include/v8-statistics.h
+
+# How much memory V8 has is a choice of the run; it says the same each time here.
+
+  operation v8::HeapStatistics::HeapStatistics(statistics)
+    set statistics.[[total_heap_size_]] = 0
+    set statistics.[[total_heap_size_executable_]] = 0
+    set statistics.[[total_physical_size_]] = 0
+    set statistics.[[total_available_size_]] = 0
+    set statistics.[[used_heap_size_]] = 0
+    set statistics.[[heap_size_limit_]] = 0
+    set statistics.[[malloced_memory_]] = 0
+    set statistics.[[external_memory_]] = 0
+    set statistics.[[peak_malloced_memory_]] = 0
+    set statistics.[[does_zap_garbage_]] = false
+    set statistics.[[number_of_native_contexts_]] = 0
+    set statistics.[[number_of_detached_contexts_]] = 0
+    set statistics.[[total_allocated_bytes_]] = 0
+    return ~unused~
+
+clause deps/v8/include/v8-snapshot.h
+
+# A process starts without a snapshot: `docs/disagreements.md` says what that changes.
+
+clause deps/v8/include/libplatform/v8-tracing.h
+
+# Nothing is traced: no category is enabled (DEC-7).
+
+  operation v8::platform::tracing::TracingController::TracingController()(controller)
+    set controller.[[Disabled]] = cxx::block(~uint8~, « 0 »)
+    return ~unused~
+
+  operation v8::platform::tracing::TracingController::Initialize(controller, buffer)
+    return ~unused~
+
+  operation v8::platform::tracing::TracingController::AddTraceStateObserver(controller, observer)
+    return ~unused~
+
+  operation v8::platform::tracing::TracingController::RemoveTraceStateObserver(controller, observer)
+    return ~unused~
+
+  operation v8::platform::tracing::TracingController::StopTracing(controller)
+    return ~unused~
+
+  operation v8::platform::tracing::TracingController::GetCategoryGroupEnabled(controller, name)
+    return controller.[[Disabled]]
+
+  operation v8::TracingController::GetCategoryGroupEnabled(controller, name)
+    return cxx::block(~uint8~, « 0 »)
+
+  operation v8::TracingController::AddTraceEventWithTimestamp(controller, phase, enabled, name, scope, id, bindId, count, names, types, values, convertables, flags, timestamp)
+    return 0
+
+clause deps/v8/include/cppgc/persistent.h
+
+# A pointer to an object that C++'s garbage collector has: what it is for stays as long as something refers to it.
+
+  operation cppgc::internal::BasicPersistent::BasicPersistent(node::CppgcMixin*, v8::SourceLocation)(handle, object, place)
+    set handle.[[Object]] = object
+    return ~unused~
+
+  operation cppgc::internal::BasicPersistent::Get(handle)
+    return handle.[[Object]]
+
+clause tools/js2c.cc
+
+# Node's own JavaScript, which its build puts into the program. The host has the files, and gives the text of one by its number.
+
+  host operation host::source(file)
+
+  operation cpp::source(file)
+    return host::source(file)
+
+clause deps/v8/include/v8-inspector.h
+
+# Nobody looks into a program (DEC-7): the inspector is there, and what it is told changes nothing.
+
+  operation v8_inspector::V8Inspector::create(isolate, client)
+    return v8_inspector::V8Inspector { }
+
+  operation v8_inspector::V8Inspector::contextCreated(inspector, information)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::contextDestroyed(inspector, context)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::asyncTaskScheduled(inspector, name, task, recurs)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::asyncTaskCanceled(inspector, task)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::asyncTaskStarted(inspector, task)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::asyncTaskFinished(inspector, task)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::allAsyncTasksCanceled(inspector)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::idleStarted(inspector)
+    return ~unused~
+
+  operation v8_inspector::V8Inspector::idleFinished(inspector)
+    return ~unused~
+
+  operation v8_inspector::V8ContextInfo::V8ContextInfo(information, context, group, name)
+    return ~unused~
+
+  operation v8_inspector::StringBuffer::create(view)
+    return v8_inspector::StringBuffer { [[View]]: view }
+
+  operation v8_inspector::StringBuffer::string(buffer)
+    return buffer.[[View]]
