@@ -197,7 +197,7 @@ pub fn open_inputs(tree: &Tree) -> Result<BTreeMap<String, String>> {
     Ok(Ports::of(tree)?.open_inputs)
 }
 
-/// The inputs of `external.toml` under a license that may not be followed, which a generator reads: what it writes is made of their text.
+/// The inputs of `external.toml` under the LGPL or the GPL, which a generator reads: what it writes is made of their text. Words under the MPL are allowed as data, with their notice (FR14).
 pub fn check_inputs(
     tree: &Tree,
     of_generators: &BTreeSet<String>,
@@ -210,7 +210,8 @@ pub fn check_inputs(
         let Some(versions) = entry.get("versions").and_then(toml::Value::as_table) else { continue };
         for (version, own) in versions {
             let license = own.get("license").and_then(toml::Value::as_str).unwrap_or_default();
-            let is_copyleft = ["MPL", "LGPL", "GPL"].iter().any(|word| license.contains(word))
+            // Words of texts under the MPL are allowed as data (FR14's first part), with their notice; the LGPL and the GPL are not.
+            let is_copyleft = ["LGPL", "GPL"].iter().any(|word| license.contains(word))
                 && !license.contains(" or ")
                 && !license.contains(" OR ");
             if is_copyleft && of_generators.contains(input) && !open.contains_key(input) {
@@ -282,13 +283,13 @@ mod tests {
     /// spec 003 FR14: an input under a license that may not be followed and that a generator reads is refused; one that may be taken under another license beside it is not.
     #[test]
     fn a_generator_reads_no_copyleft() {
-        let toml = "[a]\nused-by = [\"gen\"]\n[a.versions.\"1\"]\nlicense = \"MPL-2.0\"\n\n[b]\n[b.versions.\"1\"]\nlicense = \"FTL or GPL-2.0-or-later\"\n";
+        let toml = "[a]\nused-by = [\"gen\"]\n[a.versions.\"1\"]\nlicense = \"LGPL-2.1\"\n\n[b]\n[b.versions.\"1\"]\nlicense = \"FTL or GPL-2.0-or-later\"\n\n[c]\n[c.versions.\"1\"]\nlicense = \"MPL-2.0\"\n";
         let tree = Tree::of(&[("external.toml", toml)]);
         let of = |names: &[&str]| {
             check_inputs(&tree, &names.iter().map(ToString::to_string).collect(), &BTreeMap::new())
         };
         assert_eq!(of(&["a"]).len(), 1);
-        assert!(of(&["b"]).is_empty() && of(&[]).is_empty());
+        assert!(of(&["b"]).is_empty() && of(&["c"]).is_empty() && of(&[]).is_empty());
         let asked = [("a".to_string(), "asked vjeux".to_string())].into();
         assert!(check_inputs(&tree, &["a".to_string()].into(), &asked).is_empty());
     }

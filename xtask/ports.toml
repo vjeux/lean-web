@@ -75,7 +75,7 @@ program = "firefox-compression"
 version = "162.0.2"
 license = "MPL-2.0"
 notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
-open = "asked vjeux, Jan 1 2027"
+open = "Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/compression/lean/Compression/Decoders/Firefox.lean" = ["DecompressionStream.cpp", "FormatZlib.cpp"]
 "subprojects/compression/lean/Compression/Decoders/FirefoxBrotli.lean" = ["BaseAlgorithms.cpp", "FormatBrotli.cpp"]
@@ -86,13 +86,13 @@ program = "firefox-images"
 version = "162.0.2"
 license = "MPL-2.0"
 notice = "subprojects/images/spec-data/firefox-images/162.0.2/LICENSE.md"
-open = "asked vjeux, Jan 1 2027"
+open = "Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Bmp/Browser.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["Decoder.cpp", "GIFImageDecoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
 "subprojects/images/lean/Images/Png/Browser/Color.lean" = ["Swizzle.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["Decoder.cpp", "PNGImageDecoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["PNGImageDecoder.cpp", "SurfaceFilters.h", "nsPNGDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["Decoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["SurfaceFilters.h", "nsPNGDecoder.cpp"]
 
 [[port]]
 program = "fontations-ift"
@@ -146,7 +146,7 @@ program = "libpng"
 version = "1.6"
 license = "libpng-2.0"
 notice = "subprojects/images/spec-data/libpng/1.6/LICENSE.md"
-open = "images writes its notice; its license is libpng-2.0, a zlib-like one that spec 003 FR14 does not name, asked vjeux, Jan 1 2027"
+open = "images writes its notice; its license is libpng-2.0, a zlib-like one that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
 "subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
@@ -274,7 +274,25 @@ notice = "subprojects/images/spec-data/webkit-images/89ba57fa/LICENSE.md"
 open = "images writes its notice, asked Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Bmp/Browser.lean" = ["BMPImageReader.cpp", "ICOImageDecoder.cpp"]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageDecoder.cpp", "GIFImageReader.cpp"]
+
+[[port]]
+program = "webkit-images-gif"
+version = "89ba57fa"
+license = "MPL-1.1/GPL-2.0/LGPL-2.1"
+notice = "subprojects/images/spec-data/webkit-images/89ba57fa/LICENSE.md"
+open = "its header names MPL 1.1, GPL 2.0 and LGPL 2.1; asked vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageReader.cpp"]
+
+[[port]]
+program = "webkit-images-png"
+version = "89ba57fa"
+license = "LGPL-2.0-or-later"
+notice = "subprojects/images/spec-data/webkit-images/89ba57fa/LICENSE.md"
+open = "its header names the LGPL; images writes its notice, asked vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["PNGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["PNGImageDecoder.cpp"]
 
 [[port]]
 program = "wuffs"
@@ -285,6 +303,24 @@ open = "images writes its notice, asked Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Gif/Browser.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
 
+
+[[port]]
+program = "firefox-compression"
+version = "162.0.2-coding"
+license = "MPL-2.0"
+notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
+open = "`buffersOf` follows Firefox's `nsHTTPCompressConv.cpp` by its author's word, which the module does not name; Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/compression/lean/Compression/Coding.lean" = ["nsHTTPCompressConv.cpp"]
+
+[[port]]
+program = "libsoup"
+version = "of WebKit 2026-12-08"
+license = "LGPL-2.1-or-later"
+notice = "subprojects/compression/spec-data/webkit-compression/2026-12-08/LICENSE.md"
+open = "`undoInCalls` follows libsoup's decoder by its author's word; libsoup is under the LGPL: Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/compression/lean/Compression/Coding.lean" = ["soup-content-decoder.c"]
 # Modules that name a source file of a program and follow nothing of it.
 [mentions."lean/NodeHost/Base64.lean"]
 files = ["simdutf.h"]
@@ -319,5 +355,5 @@ why = "a file of our own crate `wasm-gen`"
 
 # Inputs under a license that may not be followed and that a generator reads, each with what is asked of whom.
 [open_inputs]
-public-suffix-list = "a generator reads its list of names, under MPL-2.0: asked vjeux, Jan 1 2027"
+
 zig = "its headers of glibc are under LGPL-2.1-or-later, and the generator of C reads them: asked vjeux, Jan 1 2027"
