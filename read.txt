@@ -1,0 +1,1 @@
+# Who has read a commit of main that said `Read-by: nobody yet` when it landed (spec 002 FR11): `<commit> <lane> <when it was written> <subject>`. `cargo xtask unread --sign <lane> <commit>` writes it.

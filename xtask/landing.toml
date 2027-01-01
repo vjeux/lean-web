@@ -27,7 +27,7 @@
 
 # Text, which the checks that always run read.
 [[rule]]
-paths = ["**.md", "LICENSE", ".gitignore", ".gitattributes"]
+paths = ["**.md", "LICENSE", ".gitignore", ".gitattributes", "read.txt"]
 
 [[rule]]
 paths = [

@@ -73,6 +73,7 @@ mod text;
 mod texts;
 mod tree;
 mod units_first;
+mod unread;
 mod whole;
 mod words;
 mod written;
@@ -307,6 +308,32 @@ pub const COMMANDS: &[Command] = &[
             },
         ],
         run: lanes::next,
+    },
+    Command {
+        name: "unread",
+        summary: "The commits on main that nobody else has read yet, by lane and by lines, the oldest first; `--sign` signs some as read.",
+        serves: &[Req(2, 11)],
+        args: &[
+            Arg::Value { name: "main", value: "rev", help: "what is main; `origin/main` without it" },
+            Arg::Value {
+                name: "since",
+                value: "seconds",
+                help: "the commits from this time on, in seconds since 1970; from Dec 31 2026, 15:00 UTC without it, when commits began to land unread",
+            },
+            Arg::Value {
+                name: "sign",
+                value: "lane",
+                help: "write into read.txt that this lane has read the commits that are named, all of each",
+            },
+            Arg::Positional {
+                name: "commit",
+                help: "with `--sign`: the commits, by their hashes on main",
+                min: 0,
+                max: usize::MAX,
+                one_of: &[],
+            },
+        ],
+        run: unread::unread,
     },
     Command {
         name: "progress",
