@@ -1,0 +1,11 @@
+# What this text is, and what it adds to (docs/notation.md, "Later texts").
+title: Disallow Adding New Private Fields to Non-extensible Objects
+input: tc39-nonextensible-applies-to-private
+file: spec.emu
+edition: es2026
+after: next
+older: sec-runtime-semantics-classdefinitionevaluation
+# In the steps that it shows without `<ins>`, the variables have the names of a later draft (`_ctor_` for `_constructor_`, `_obj_` for `_O_`), two fields of a PrivateElement as well ([[Getter]] and
+# [[Setter]] for [[Get]] and [[Set]]), and one step more asserts that what is no PrivateElement is empty (`class-definition-of-a-later-draft`).
+differs: sec-initializeinstanceelements #1b5fcc1a60174d7f
+differs: sec-runtime-semantics-classdefinitionevaluation #bb91ceeec771bcdb

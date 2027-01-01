@@ -30,9 +30,22 @@ theorem profiles_have_what_their_engines_ship :
       (n%"legacy-features-of-every-match", ["v8", "spidermonkey", "javascriptcore"]), (n%"legacy-features-of-every-object", ["v8", "spidermonkey"]), (n%"legacy-setters-in-v8", ["v8"]),
       (n%"legacy-properties-in-spidermonkey", ["spidermonkey"]), (n%"multiline-in-javascriptcore", ["javascriptcore"]), (n%"replace-one-by-one", ["spidermonkey", "javascriptcore"]),
       (n%"replace-one-by-one-in-javascriptcore", ["javascriptcore"]), (n%"caller-on-the-prototype", ["v8", "spidermonkey", "javascriptcore"]),
-      (n%"arguments-of-another-realm", ["javascriptcore"]), (n%"own-caller-of-a-function", ["test262"])].all
+      (n%"arguments-of-another-realm", ["javascriptcore"]), (n%"own-caller-of-a-function", ["test262"]),
+      (n%"private-elements-of-a-fixed-object", ["v8", "spidermonkey"])].all
       (fun (x, who) => whoHas x == who) = true ∧
     Ecma.Gen.Es2026.AnnexB.Next.corrections.all (fun x => whoHas x != [] && (whoHas x).length < 5) = true := by
+  decide +kernel
+
+/-! ## Private elements -/
+
+/-- spec 010 FR10 (`sec-privatefieldadd`, step 2, and `sec-initializeinstanceelements`, step 2.b, of Disallow Adding New Private Fields to Non-extensible Objects): what adds private elements to an
+object asks first whether it is extensible. PrivateFieldAdd asks for each field, and InitializeInstanceElements once for all methods, for PrivateMethodOrAccessorAdd does not ask. The only other one that
+calls that is a class definition, for a class that was just made. -/
+theorem private_elements_ask :
+    [n%"PrivateFieldAdd", n%"InitializeInstanceElements", n%"PrivateMethodOrAccessorAdd"].map (fun x =>
+      (program.algs.find? x).map fun a => (UsesTest.usesOf a).contains (UsesTest.use .calls n%"IsExtensible")) = [some true, some true, some false] ∧
+    ((algs program).filter fun a => (UsesTest.usesOf a).contains (UsesTest.use .calls n%"PrivateMethodOrAccessorAdd")).map (·.id) =
+      [n%"InitializeInstanceElements", n%"ClassDefinitionEvaluation@ClassTail.1"] := by
   decide +kernel
 
 /-! ## Deferred imports -/

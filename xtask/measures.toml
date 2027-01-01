@@ -19,7 +19,7 @@
 by = "machine"
 texts = [
     "ecma262", "ecma262-draft", "tc39-await-dictionary", "tc39-defer-import-eval", "tc39-dynamic-code-brand-checks", "tc39-error-capturestacktrace", "tc39-error-stack-accessor",
-    "tc39-import-text", "tc39-legacy-function-reflection", "tc39-regexp-buffer-boundaries", "tc39-regexp-legacy-features", "tc39-source-phase-imports",
+    "tc39-import-text", "tc39-legacy-function-reflection", "tc39-nonextensible-applies-to-private", "tc39-regexp-buffer-boundaries", "tc39-regexp-legacy-features", "tc39-source-phase-imports",
 ]
 lean = ["Ecma", "EcmaParse", "EcmaEngine", "Run"]
 

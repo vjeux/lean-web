@@ -981,6 +981,24 @@ Each difference here is a correction in `spec-data/ecma262/<proposal>/correction
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`; `tests/profiles/captured-stacks.js`.
 
+### Private elements on an object that is not extensible, by profile (`sec-privatefieldadd` and `sec-initializeinstanceelements` of Disallow Adding New Private Fields to Non-extensible Objects)
+
+- **The reference**: a private field is not added to an object that is not extensible, nor are private methods and accessors: a *TypeError*.
+- **Here** ([private-elements-of-a-fixed-object](docs/spec-issues/private-elements-of-a-fixed-object.md)): the profiles `v8` and `spidermonkey` add them, as ES2026 does. `javascriptcore` and `test262` follow the proposal.
+- **Why**: each engine profile has what its engine ships turned on.
+- **The engines**: JavaScriptCore alone has it.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `profiles_have_what_their_engines_ship`; `tests/profiles/private-elements-of-a-fixed-object.js`; test262: the tests with the feature `nonextensible-applies-to-private`.
+
+### The assertion of that proposal stands in the steps of ES2026 (`sec-runtime-semantics-classdefinitionevaluation`)
+
+- **The reference**: the proposal shows the whole clause, in the words of a later draft, where the two functions of an accessor are in [[Getter]] and [[Setter]] of a PrivateElement.
+- **Here** ([class-definition-of-a-later-draft](docs/spec-issues/class-definition-of-a-later-draft.md)): the steps of ES2026 stay, with the one assertion that is new.
+- **Why**: nothing else in ES2026 knows these two fields.
+- **All three engines** run such classes, and no program can see an assertion.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`.
+
 ## Temporal
 
 Each difference here is a correction in `spec-data/ecma262/temporal/corrections.txt`, with the name in brackets, of the proposal's text of Dec 21 2026, which all profiles but `strict-spec` have (spec 010 FR10). The words of this text are not in the repository (spec 003 FR14), so its sections are named by their ids and its steps by their numbers. A page in `docs/spec-issues/` has what they say in our words, a small program and what is known about it upstream. “All three engines” are V8 (Node 26.15.1), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main, which ran the page's program on Dec 29 2026.

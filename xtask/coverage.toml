@@ -13,6 +13,7 @@
     "tc39-error-stack-accessor",
     "tc39-import-text",
     "tc39-legacy-function-reflection",
+    "tc39-nonextensible-applies-to-private",
     "tc39-regexp-buffer-boundaries",
     "tc39-regexp-legacy-features",
     "tc39-source-phase-imports",

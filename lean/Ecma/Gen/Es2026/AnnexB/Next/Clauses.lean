@@ -412,6 +412,253 @@ def «EvaluateClassStaticBlockBody@ClassStaticBlockBody.1» : Body :=
       .return_ 0x07 (.call n%"ReturnCompletion" [.lit .undefined])]
 
 set_option exponentiation.threshold 16777216 in
+def «ClassDefinitionEvaluation@ClassTail.1» : Body :=
+  .steps
+    [
+      .let_ 0x01 n%"env"
+        (.prim .component [.prim .runningContext [], .lit (.enum n%"LexicalEnvironment")]),
+      .let_ 0x02 n%"classEnv" (.call n%"NewDeclarativeEnvironment" [.var n%"env"]),
+      .if_ 0x03 (.not (.is (.var n%"classBinding") (.lit .undefined)))
+        [
+          .perform 0x0301
+            (.mustBeNormal
+              (.method (.var n%"classEnv") n%"CreateImmutableBinding"
+                [.var n%"classBinding", .lit (.bool true)]))] [],
+      .let_ 0x04 n%"outerPrivateEnvironment"
+        (.prim .component [.prim .runningContext [], .lit (.enum n%"PrivateEnvironment")]),
+      .let_ 0x05 n%"classPrivateEnvironment"
+        (.call n%"NewPrivateEnvironment" [.var n%"outerPrivateEnvironment"]),
+      .if_ 0x06 (.isPresent (.child n%"ClassBody" 0))
+        [
+          .forEach 0x0601 n%"dn" (.sdo n%"PrivateBoundIdentifiers" (.child n%"ClassBody" 0) [])
+            [
+              .if_ 0x060101
+                (.exists_ n%"pn" (.field (.var n%"classPrivateEnvironment") n%"Names")
+                  (.is (.field (.var n%"pn") n%"Description") (.var n%"dn"))) [.claim 0x06010101]
+                [
+                  .let_ 0x06010201 n%"name" (.prim .newPrivateName [.var n%"dn"]),
+                  .act 0x06010202 .append
+                    [.var n%"name", .field (.var n%"classPrivateEnvironment") n%"Names"]]]] [],
+      .if_ 0x07 (.not (.isPresent (.child n%"ClassHeritage" 0)))
+        [
+          .let_ 0x0701 n%"protoParent" (.lit (.intrinsic n%"Object.prototype")),
+          .let_ 0x0702 n%"constructorParent" (.lit (.intrinsic n%"Function.prototype"))]
+        [
+          .act 0x0801 .setComponent
+            [.prim .runningContext [], .lit (.enum n%"LexicalEnvironment"), .var n%"classEnv"],
+          .note 0x0802,
+          .let_ 0x0803 n%"superclassRef"
+            (.call n%"Completion" [.sdo n%"Evaluation" (.child n%"ClassHeritage" 0) []]),
+          .act 0x0804 .setComponent
+            [.prim .runningContext [], .lit (.enum n%"LexicalEnvironment"), .var n%"env"],
+          .let_ 0x0805 n%"superclass"
+            (.returnIfAbrupt (.call n%"GetValue" [.returnIfAbrupt (.var n%"superclassRef")])),
+          .if_ 0x0806 (.is (.var n%"superclass") (.lit .null))
+            [
+              .let_ 0x080601 n%"protoParent" (.lit .null),
+              .let_ 0x080602 n%"constructorParent" (.lit (.intrinsic n%"Function.prototype"))]
+            [
+              .if_ 0x0807 (.is (.call n%"IsConstructor" [.var n%"superclass"]) (.lit (.bool false)))
+                [.throw_ 0x080701 n%"TypeError"]
+                [
+                  .let_ 0x080801 n%"protoParent"
+                    (.returnIfAbrupt
+                      (.call n%"Get" [.var n%"superclass", .lit (.string u%"prototype")])),
+                  .if_ 0x080802
+                    (.and
+                      [
+                        .not (.isA (.var n%"protoParent") .object),
+                        .not (.is (.var n%"protoParent") (.lit .null))])
+                    [.throw_ 0x08080200 n%"TypeError"] [],
+                  .let_ 0x080803 n%"constructorParent" (.var n%"superclass")]]],
+      .let_ 0x09 n%"proto" (.call n%"OrdinaryObjectCreate" [.var n%"protoParent"]),
+      .if_ 0x0A (.not (.isPresent (.child n%"ClassBody" 0)))
+        [.let_ 0x0A00 n%"constructor" (.lit (.enum n%"empty"))]
+        [.let_ 0x0B00 n%"constructor" (.sdo n%"ConstructorMethod" (.child n%"ClassBody" 0) [])],
+      .act 0x0C .setComponent
+        [.prim .runningContext [], .lit (.enum n%"LexicalEnvironment"), .var n%"classEnv"],
+      .act 0x0D .setComponent
+        [
+          .prim .runningContext [],
+          .lit (.enum n%"PrivateEnvironment"),
+          .var n%"classPrivateEnvironment"],
+      .if_ 0x0E (.is (.var n%"constructor") (.lit (.enum n%"empty")))
+        [
+          .let_ 0x0E01 n%"defaultConstructor"
+            (.closure false [] []
+              [
+                .let_ 0x0E0101 n%"args" (.prim .passedArguments []),
+                .if_ 0x0E0102 (.is .newTarget (.lit .undefined)) [.throw_ 0x0E010200 n%"TypeError"]
+                  [],
+                .let_ 0x0E0103 n%"F" (.prim .activeFunction []),
+                .if_ 0x0E0104
+                  (.is (.field (.var n%"F") n%"ConstructorKind") (.lit (.enum n%"derived")))
+                  [
+                    .note 0x0E010401,
+                    .let_ 0x0E010402 n%"func"
+                      (.mustBeNormal (.internalMethod (.var n%"F") n%"GetPrototypeOf" [])),
+                    .if_ 0x0E010403
+                      (.is (.call n%"IsConstructor" [.var n%"func"]) (.lit (.bool false)))
+                      [.throw_ 0x0E01040300 n%"TypeError"] [],
+                    .let_ 0x0E010404 n%"result"
+                      (.returnIfAbrupt
+                        (.call n%"Construct" [.var n%"func", .var n%"args", .newTarget]))]
+                  [
+                    .note 0x0E010501,
+                    .let_ 0x0E010502 n%"result"
+                      (.returnIfAbrupt
+                        (.call n%"OrdinaryCreateFromConstructor"
+                          [.newTarget, .lit (.string u%"%Object.prototype%")]))],
+                .perform 0x0E0106
+                  (.returnIfAbrupt
+                    (.call n%"InitializeInstanceElements" [.var n%"result", .var n%"F"])),
+                .return_ 0x0E0107 (.call n%"NormalCompletion" [.var n%"result"])]),
+          .let_ 0x0E02 n%"F"
+            (.call n%"CreateBuiltinFunction"
+              [
+                .var n%"defaultConstructor",
+                .lit (.math 0 1),
+                .var n%"className",
+                .list
+                  [
+                    .lit (.field n%"ConstructorKind"),
+                    .lit (.field n%"SourceText"),
+                    .lit (.field n%"PrivateMethods"),
+                    .lit (.field n%"Fields")],
+                .prim .currentRealm [],
+                .var n%"constructorParent"])]
+        [
+          .let_ 0x0F01 n%"constructorInfo"
+            (.mustBeNormal
+              (.sdo n%"DefineMethod" (.var n%"constructor")
+                [.var n%"proto", .var n%"constructorParent"])),
+          .let_ 0x0F02 n%"F" (.field (.var n%"constructorInfo") n%"Closure"),
+          .perform 0x0F03 (.call n%"MakeClassConstructor" [.var n%"F"]),
+          .perform 0x0F04 (.call n%"SetFunctionName" [.var n%"F", .var n%"className"])],
+      .set 0x10 (.field (.var n%"F") n%"SourceText") (.var n%"sourceText"),
+      .perform 0x11 (.call n%"MakeConstructor" [.var n%"F", .lit (.bool false), .var n%"proto"]),
+      .if_ 0x12 (.isPresent (.child n%"ClassHeritage" 0))
+        [.set 0x1200 (.field (.var n%"F") n%"ConstructorKind") (.lit (.enum n%"derived"))] [],
+      .perform 0x13
+        (.mustBeNormal
+          (.call n%"DefineMethodProperty"
+            [.var n%"proto", .lit (.string u%"constructor"), .var n%"F", .lit (.bool false)])),
+      .if_ 0x14 (.not (.isPresent (.child n%"ClassBody" 0))) [.let_ 0x1400 n%"elements" (.list [])]
+        [.let_ 0x1500 n%"elements" (.sdo n%"NonConstructorElements" (.child n%"ClassBody" 0) [])],
+      .let_ 0x16 n%"instancePrivateMethods" (.list []),
+      .let_ 0x17 n%"staticPrivateMethods" (.list []),
+      .let_ 0x18 n%"instanceFields" (.list []),
+      .let_ 0x19 n%"staticElements" (.list []),
+      .forEach 0x1A n%"e" (.var n%"elements")
+        [
+          .if_ 0x1A01 (.is (.sdo n%"IsStatic" (.var n%"e") []) (.lit (.bool false)))
+            [
+              .let_ 0x1A0101 n%"element"
+                (.call n%"Completion"
+                  [.sdo n%"ClassElementEvaluation" (.var n%"e") [.var n%"proto"]])]
+            [
+              .let_ 0x1A0201 n%"element"
+                (.call n%"Completion" [.sdo n%"ClassElementEvaluation" (.var n%"e") [.var n%"F"]])],
+          .if_ 0x1A03 (.isA (.var n%"element") (.completion .abrupt .any))
+            [
+              .act 0x1A0301 .setComponent
+                [.prim .runningContext [], .lit (.enum n%"LexicalEnvironment"), .var n%"env"],
+              .act 0x1A0302 .setComponent
+                [
+                  .prim .runningContext [],
+                  .lit (.enum n%"PrivateEnvironment"),
+                  .var n%"outerPrivateEnvironment"],
+              .return_ 0x1A0303 (.returnIfAbrupt (.var n%"element"))] [],
+          .set 0x1A04 (.var n%"element") (.mustBeNormal (.var n%"element")),
+          .if_ 0x1A05 (.isA (.var n%"element") (.record n%"PrivateElement"))
+            [
+              .assert 0x1A0501
+                (.isOneOf (.field (.var n%"element") n%"Kind")
+                  [.lit (.enum n%"method"), .lit (.enum n%"accessor")]),
+              .if_ 0x1A0502 (.is (.sdo n%"IsStatic" (.var n%"e") []) (.lit (.bool false)))
+                [.let_ 0x1A050200 n%"container" (.var n%"instancePrivateMethods")]
+                [.let_ 0x1A050300 n%"container" (.var n%"staticPrivateMethods")],
+              .if_ 0x1A0504
+                (.exists_ n%"pe" (.var n%"container")
+                  (.is (.field (.var n%"pe") n%"Key") (.field (.var n%"element") n%"Key")))
+                [
+                  .assert 0x1A050401
+                    (.and
+                      [
+                        .is (.field (.var n%"element") n%"Kind") (.lit (.enum n%"accessor")),
+                        .is (.field (.var n%"pe") n%"Kind") (.lit (.enum n%"accessor"))]),
+                  .if_ 0x1A050402 (.is (.field (.var n%"element") n%"Get") (.lit .undefined))
+                    [
+                      .let_ 0x1A05040201 n%"combined"
+                        (.record n%"PrivateElement" [n%"Key", n%"Kind", n%"Get", n%"Set"]
+                          [
+                            .field (.var n%"element") n%"Key",
+                            .lit (.enum n%"accessor"),
+                            .field (.var n%"pe") n%"Get",
+                            .field (.var n%"element") n%"Set"])]
+                    [
+                      .let_ 0x1A05040301 n%"combined"
+                        (.record n%"PrivateElement" [n%"Key", n%"Kind", n%"Get", n%"Set"]
+                          [
+                            .field (.var n%"element") n%"Key",
+                            .lit (.enum n%"accessor"),
+                            .field (.var n%"element") n%"Get",
+                            .field (.var n%"pe") n%"Set"])],
+                  .act 0x1A050404 .replace [.var n%"pe", .var n%"container", .var n%"combined"]]
+                [.act 0x1A050501 .append [.var n%"element", .var n%"container"]]]
+            [
+              .if_ 0x1A06 (.isA (.var n%"element") (.record n%"ClassFieldDefinition Record"))
+                [
+                  .if_ 0x1A0601 (.is (.sdo n%"IsStatic" (.var n%"e") []) (.lit (.bool false)))
+                    [.act 0x1A060100 .append [.var n%"element", .var n%"instanceFields"]]
+                    [.act 0x1A060200 .append [.var n%"element", .var n%"staticElements"]]]
+                [
+                  .if_ 0x1A07
+                    (.isA (.var n%"element") (.record n%"ClassStaticBlockDefinition Record"))
+                    [.act 0x1A0701 .append [.var n%"element", .var n%"staticElements"]] []]]],
+      .act 0x1B .setComponent
+        [.prim .runningContext [], .lit (.enum n%"LexicalEnvironment"), .var n%"env"],
+      .if_ 0x1C (.not (.is (.var n%"classBinding") (.lit .undefined)))
+        [
+          .perform 0x1C01
+            (.mustBeNormal
+              (.method (.var n%"classEnv") n%"InitializeBinding" [.var n%"classBinding", .var n%"F"]))]
+        [],
+      .set 0x1D (.field (.var n%"F") n%"PrivateMethods") (.var n%"instancePrivateMethods"),
+      .set 0x1E (.field (.var n%"F") n%"Fields") (.var n%"instanceFields"),
+      .assert 0x1E (.is (.field (.var n%"F") n%"Extensible") (.lit (.bool true))),
+      .forEach 0x1F n%"method" (.var n%"staticPrivateMethods")
+        [
+          .perform 0x1F01
+            (.mustBeNormal (.call n%"PrivateMethodOrAccessorAdd" [.var n%"F", .var n%"method"]))],
+      .forEach 0x20 n%"elementRecord" (.var n%"staticElements")
+        [
+          .if_ 0x2001 (.isA (.var n%"elementRecord") (.record n%"ClassFieldDefinition Record"))
+            [
+              .let_ 0x200101 n%"result"
+                (.call n%"Completion" [.call n%"DefineField" [.var n%"F", .var n%"elementRecord"]])]
+            [
+              .assert 0x200201
+                (.isA (.var n%"elementRecord") (.record n%"ClassStaticBlockDefinition Record")),
+              .let_ 0x200202 n%"result"
+                (.call n%"Completion"
+                  [.call n%"Call" [.field (.var n%"elementRecord") n%"BodyFunction", .var n%"F"]])],
+          .if_ 0x2003 (.isA (.var n%"result") (.completion .abrupt .any))
+            [
+              .act 0x200301 .setComponent
+                [
+                  .prim .runningContext [],
+                  .lit (.enum n%"PrivateEnvironment"),
+                  .var n%"outerPrivateEnvironment"],
+              .return_ 0x200302 (.returnIfAbrupt (.var n%"result"))] []],
+      .act 0x21 .setComponent
+        [
+          .prim .runningContext [],
+          .lit (.enum n%"PrivateEnvironment"),
+          .var n%"outerPrivateEnvironment"],
+      .return_ 0x22 (.var n%"F")]
+
+set_option exponentiation.threshold 16777216 in
 def «InitializeHostDefinedRealm» : Alg :=
   { id := n%"InitializeHostDefinedRealm",
     clause := n%"sec-initializehostdefinedrealm",
@@ -3738,6 +3985,90 @@ def «ExportEntriesForModule@ExportFromClause.2» : Body :=
           [n%"ModuleRequest", n%"ImportName", n%"LocalName", n%"ExportName"]
           [.var n%"module", .lit (.enum n%"namespace"), .lit .null, .var n%"exportName"]),
       .return_ 0x03 (.list [.var n%"entry"])]
+
+def «PrivateFieldAdd» : Alg :=
+  { id := n%"PrivateFieldAdd",
+    clause := n%"sec-privatefieldadd",
+    params := [
+      { name := n%"O", type := .object },
+      { name := n%"P", type := .kind .privateName },
+      { name := n%"value", type := .kind .languageValue }],
+    returns := .either [.completion .normal (.lit (.enum n%"unused")), .completion .throw_ .any],
+    completion := true,
+    body := .steps
+      [
+        .if_ 0x01 (.pred .hostIsBrowser [])
+          [
+            .perform 0x0101
+              (.returnIfAbrupt (.call n%"HostEnsureCanAddPrivateElement" [.var n%"O"]))] [],
+        .if_ 0x02
+          (.and
+            [
+              .not (.pred .has [.lit (.enum n%"private-elements-of-a-fixed-object")]),
+              .is (.returnIfAbrupt (.call n%"IsExtensible" [.var n%"O"])) (.lit (.bool false))])
+          [.throw_ 0x0200 n%"TypeError"] [],
+        .let_ 0x03 n%"entry" (.call n%"PrivateElementFind" [.var n%"O", .var n%"P"]),
+        .if_ 0x04 (.not (.is (.var n%"entry") (.lit (.enum n%"empty"))))
+          [.throw_ 0x0400 n%"TypeError"] [],
+        .act 0x05 .append
+          [
+            .record n%"PrivateElement" [n%"Key", n%"Kind", n%"Value"]
+              [.var n%"P", .lit (.enum n%"field"), .var n%"value"],
+            .field (.var n%"O") n%"PrivateElements"],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «PrivateMethodOrAccessorAdd» : Alg :=
+  { id := n%"PrivateMethodOrAccessorAdd",
+    clause := n%"sec-privatemethodoraccessoradd",
+    params := [{ name := n%"O", type := .object }, { name := n%"method", type := .record n%"PrivateElement" }],
+    returns := .either [.completion .normal (.lit (.enum n%"unused")), .completion .throw_ .any],
+    completion := true,
+    body := .steps
+      [
+        .assert 0x01
+          (.isOneOf (.field (.var n%"method") n%"Kind")
+            [.lit (.enum n%"method"), .lit (.enum n%"accessor")]),
+        .let_ 0x02 n%"entry"
+          (.call n%"PrivateElementFind" [.var n%"O", .field (.var n%"method") n%"Key"]),
+        .if_ 0x03 (.not (.is (.var n%"entry") (.lit (.enum n%"empty"))))
+          [.throw_ 0x0300 n%"TypeError"] [],
+        .act 0x04 .append [.var n%"method", .field (.var n%"O") n%"PrivateElements"],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «InitializeInstanceElements» : Alg :=
+  { id := n%"InitializeInstanceElements",
+    clause := n%"sec-initializeinstanceelements",
+    params := [
+      { name := n%"obj", type := .object },
+      { name := n%"ctor", type := .either [.kind .ecmaScriptFunction, .kind .builtinFunction] }],
+    returns := .either [.completion .normal (.lit (.enum n%"unused")), .completion .throw_ .any],
+    completion := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"methods" (.field (.var n%"ctor") n%"PrivateMethods"),
+        .if_ 0x02 (.not (.pred .isEmpty [.var n%"methods"]))
+          [
+            .if_ 0x0201 (.pred .hostIsBrowser [])
+              [
+                .perform 0x020101
+                  (.returnIfAbrupt (.call n%"HostEnsureCanAddPrivateElement" [.var n%"obj"]))] [],
+            .if_ 0x0202
+              (.and
+                [
+                  .not (.pred .has [.lit (.enum n%"private-elements-of-a-fixed-object")]),
+                  .is (.returnIfAbrupt (.call n%"IsExtensible" [.var n%"obj"])) (.lit (.bool false))])
+              [.throw_ 0x020200 n%"TypeError"] []] [],
+        .forEach 0x03 n%"method" (.var n%"methods")
+          [
+            .perform 0x0301
+              (.returnIfAbrupt
+                (.call n%"PrivateMethodOrAccessorAdd" [.var n%"obj", .var n%"method"]))],
+        .let_ 0x04 n%"fields" (.field (.var n%"ctor") n%"Fields"),
+        .forEach 0x05 n%"fieldRecord" (.var n%"fields")
+          [
+            .perform 0x0501
+              (.returnIfAbrupt (.call n%"DefineField" [.var n%"obj", .var n%"fieldRecord"]))],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «PerformPromiseAll» : Alg :=
   { id := n%"PerformPromiseAll",

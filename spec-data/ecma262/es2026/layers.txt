@@ -1,6 +1,6 @@
 # Which later texts go together in which program (docs/notation.md, "Later texts"): `<name>: <texts> in <directory>`. The draft of the next
 # edition is under the license of ECMA-262, so a release can have the program with it; none has those with another text (spec 003 FR14).
-Next: next, defer-import-eval, source-phase-imports, regexp-buffer-boundaries, await-dictionary, error-stack-accessor, error-capturestacktrace, regexp-legacy-features, legacy-function-reflection in lean/Ecma/Gen/Es2026/AnnexB/Next
+Next: next, defer-import-eval, source-phase-imports, regexp-buffer-boundaries, await-dictionary, error-stack-accessor, error-capturestacktrace, regexp-legacy-features, legacy-function-reflection, nonextensible-private in lean/Ecma/Gen/Es2026/AnnexB/Next
 Next.Later: temporal, era-monthcode, import-text in lean/Ecma/Gen/Es2026/AnnexB/Next/Later
 Intl: ecma402/13 in lean/Intl/Gen
 Next.Later.Intl: ecma402/13, temporal-intl, era-monthcode-intl in lean/Intl/Gen/Next/Later

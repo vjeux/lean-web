@@ -9320,6 +9320,18 @@ paths = ["LICENSE", "spec.md"]
 hash = "sha256:8f9b523ccdc7f99ff1ff72fed5445ba2b4d0158a121d31075ab8fa18c3ecef91"
 license = "CC0-1.0 (LICENSE)"
 
+[tc39-nonextensible-applies-to-private]
+title = "Disallow Adding New Private Fields to Non-extensible Objects"
+used-by = ["gen", "coverage"]
+latest = { head = "https://github.com/tc39/proposal-nonextensible-applies-to-private" }
+
+[tc39-nonextensible-applies-to-private.versions.2026-10-07]
+git = "https://github.com/tc39/proposal-nonextensible-applies-to-private"
+commit = "a10e22e8b80dd3d3fe9e78ef228a44dd51400444"
+paths = ["LICENSE", "spec.emu"]
+hash = "sha256:0fdc947b3b74b2f3ff776a6acec7699150e69e5f32e8aa1564b243d231063371"
+license = "MIT (LICENSE)"
+
 # The steps of the calendars that Temporal leaves to implementations, and those of ECMA-402 for them.
 [tc39-intl-era-monthcode]
 title = "Intl era and monthCode"

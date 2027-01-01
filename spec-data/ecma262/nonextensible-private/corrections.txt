@@ -1,0 +1,25 @@
+# Steps that are generated differently from how the text writes them (docs/notation.md, "Corrections"; spec 010 FR7).
+
+# V8 and SpiderMonkey do not have it: an object that is not extensible gets private elements like every other one.
+correction private-elements-of-a-fixed-object
+  in sec-privatefieldadd PrivateFieldAdd
+  step 2
+    if ? IsExtensible(O) is false then throw TypeError
+  becomes
+    if not #has(~private-elements-of-a-fixed-object~) and ? IsExtensible(O) is false then throw TypeError
+
+correction private-elements-of-a-fixed-object
+  in sec-initializeinstanceelements InitializeInstanceElements
+  step 2.2
+    if ? IsExtensible(obj) is false then throw TypeError
+  becomes
+    if not #has(~private-elements-of-a-fixed-object~) and ? IsExtensible(obj) is false then throw TypeError
+
+# The clause is written for a later draft, where an accessor's two functions are [[Getter]] and [[Setter]]. What the proposal changes in it is one assertion, and that stands in the steps of ES2026.
+correction class-definition-of-a-later-draft
+  in sec-runtime-semantics-classdefinitionevaluation ClassTail : ClassHeritage? `{` ClassBody? `}`
+  step 30
+    set F.[[Fields]] = instanceFields
+  becomes
+    set F.[[Fields]] = instanceFields
+    assert F.[[Extensible]] is true

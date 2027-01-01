@@ -2072,6 +2072,28 @@ def «sdo BoundNames» : Sdo :=
                              body := «BoundNames@AsyncGeneratorDeclaration.2» } }] .leaf .leaf)
               .leaf)))) }
 
+def «sdo ClassDefinitionEvaluation» : Sdo :=
+  { id := n%"ClassDefinitionEvaluation",
+    clause := n%"sec-runtime-semantics-classdefinitionevaluation",
+    params := [
+      { name := n%"classBinding", type := .either [.string, .undefined] },
+      { name := n%"className", type := .either [.kind .propertyKey, .kind .privateName] },
+      { name := n%"sourceText", type := .kind .sourceText }],
+    returns := .either [.completion .normal (.kind .functionObject), .completion .abrupt .any],
+    completion := true,
+    rules := .node n%"ClassTail.1"
+      [
+        { alg := { id := n%"ClassDefinitionEvaluation@ClassTail.1",
+                   clause := n%"sec-runtime-semantics-classdefinitionevaluation",
+                   params := [
+                     { name := n%"classBinding", type := .either [.string, .undefined] },
+                     { name := n%"className",
+                       type := .either [.kind .propertyKey, .kind .privateName] },
+                     { name := n%"sourceText", type := .kind .sourceText }],
+                   returns := .either [.completion .normal (.kind .functionObject), .completion .abrupt .any],
+                   completion := true,
+                   body := «ClassDefinitionEvaluation@ClassTail.1» } }] .leaf .leaf }
+
 def «sdo CompileAssertion» : Sdo :=
   { id := n%"CompileAssertion",
     clause := n%"sec-compileassertion",

@@ -100,7 +100,7 @@ def v8 : Profile where
   annexB := true
   corrections := [n%"atomics-error-after-a-resize", n%"back-reference-inside-a-pair", n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-two",
     n%"empty-match-inside-a-pair", n%"iterators-of-the-draft", n%"legacy-features-of-every-match", n%"legacy-features-of-every-object", n%"legacy-setters-in-v8",
-    n%"loaded-modules-of-a-realm", n%"no-buffer-boundaries", n%"no-deferred-imports", n%"no-keyed-promises", n%"no-source-phase-imports", n%"no-stack-on-the-prototype", n%"pair-around-last-index", n%"split-in-v8", n%"split-of-a-v-pattern", n%"stack-trace-accessor", n%"temporal-days-in-v8", n%"temporal-days-out-of-order"]
+    n%"loaded-modules-of-a-realm", n%"no-buffer-boundaries", n%"no-deferred-imports", n%"no-keyed-promises", n%"no-source-phase-imports", n%"no-stack-on-the-prototype", n%"pair-around-last-index", n%"private-elements-of-a-fixed-object", n%"split-in-v8", n%"split-of-a-v-pattern", n%"stack-trace-accessor", n%"temporal-days-in-v8", n%"temporal-days-out-of-order"]
   callers := .v8
   nativeTexts := .v8
   mathFunctions := .v8
@@ -123,7 +123,7 @@ def spidermonkey : Profile where
   operatorRoom := .spidermonkey
   annexB := true
   corrections := [n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-two", n%"legacy-features-of-every-match",
-    n%"legacy-features-of-every-object", n%"legacy-properties-in-spidermonkey", n%"limit-of-an-iterator", n%"loaded-modules-of-a-realm", n%"no-deferred-imports",
+    n%"legacy-features-of-every-object", n%"legacy-properties-in-spidermonkey", n%"limit-of-an-iterator", n%"loaded-modules-of-a-realm", n%"no-deferred-imports", n%"private-elements-of-a-fixed-object",
     n%"promise-try-without-a-wrap", n%"replace-one-by-one", n%"stack-in-spidermonkey", n%"temporal-days-in-spidermonkey", n%"temporal-days-out-of-order"]
   callers := .spidermonkey
   nativeTexts := .spidermonkey

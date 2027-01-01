@@ -1,0 +1,1 @@
+# The words that this proposal uses beside those of ES2026 and of the draft after it (docs/notation.md, "Later texts").

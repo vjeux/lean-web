@@ -29,6 +29,7 @@ def corrections : List Name :=
     n%"no-stack-on-the-prototype",
     n%"no-tests-of-captured-stacks",
     n%"own-caller-of-a-function",
+    n%"private-elements-of-a-fixed-object",
     n%"replace-one-by-one",
     n%"replace-one-by-one-in-javascriptcore",
     n%"stack-in-spidermonkey",

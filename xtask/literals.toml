@@ -83,6 +83,7 @@
 "TypedArray.prototype.lastIndexOf" = "an intrinsic of ECMA-262 (§23.2.3.20), by the name that its algorithm has here"
 "WrapForValidIteratorPrototype.return" = "an intrinsic of ECMA-262 (§27.1.3.2.1.1.2), by the name that its algorithm has here"
 "caller-of-a-function" = "the name of one of our corrections (spec 010 FR7), after our own program in `tests/profiles/`, which had it first"
+"private-elements-of-a-fixed-object" = "the name of one of our corrections (spec 010 FR7), which its page in `docs/spec-issues/` and its program in `tests/profiles/` have too"
 "empty-match-inside-a-pair" = "the name of one of our corrections (spec 010 FR7), after our own program in `tests/profiles/`, which had it first"
 "free variables" = "an error message of our own tactic"
 "function ProxyObject" = "how JavaScriptCore writes a function that is a Proxy (ECMA-262 §20.2.3.5), as `profiles` sees it (spec 012 FR8)"
