@@ -60,7 +60,7 @@ def ServerConnection.received (own : ServerConnection) (bytes : Bytes) : Outcome
   | .tls12 own => ServerConnection.old (own.received bytes)
 
 /-- What somebody says of the client's certificates. -/
-def ServerConnection.certified (own : ServerConnection) (said : Except Problem Subject) (now : Nat := 0) : Outcome.OfServer :=
+def ServerConnection.certified (own : ServerConnection) (said : Except Problem Subject) (now : Nat) : Outcome.OfServer :=
   match own with
   | .tls13 own older => ServerConnection.follow older (own.certified said now)
   | .tls12 own => ServerConnection.old (own.certified said)

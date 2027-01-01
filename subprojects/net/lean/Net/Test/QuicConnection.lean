@@ -64,6 +64,8 @@ structure Ways where
   stock : Tls13.Greeting → Tls13.Stock := fun _ => { TlsServer.stock with protocols := ["h3".toUTF8] }
   /-- What the client says of the certificates. -/
   judges : Except Tls13.Problem Tls13.Subject := .ok { key := TlsServer.p256 }
+  /-- The client's certificate, for a server that asks for one. -/
+  own : Option Tls13.Candidate := none
   /-- What the server does with its streams: the answer to all that came on one that is at its end. -/
   answers : Bytes → Bytes := id
   /-- A token that the server takes, with the first ID of the client then. -/
@@ -91,7 +93,7 @@ def World.react (ways : Ways) (own : World) (isServer : Bool) (events : List Con
     match own.of isServer, event with
     | some one, .handshake (.greeted greeting) => said (one.answer (ways.stock greeting) TlsServer.chance own.now)
     | some one, .handshake (.certificate _) => said (one.certified ways.judges own.now)
-    | some one, .handshake (.wanted request) => said (one.identified (Tls13.Identity.of request none) own.now)
+    | some one, .handshake (.wanted request) => said (one.identified (Tls13.Identity.of request ways.own) own.now)
     | some one, .stream (.readable id) =>
       let ((bytes, isLast), one) := one.read id 1000000
       let before := ((own.read.find? fun (is, other, _) => is == isServer && other = id).map (·.2.2)).getD .empty

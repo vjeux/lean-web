@@ -116,9 +116,9 @@ deriving DecidableEq, Repr
 def KnownTicket.age (own : KnownTicket) (now : Nat) : Nat :=
   (now - own.came) / 1000
 
-/-- Whether it is still good for a connection that begins with this version: "Servers MUST validate the originating version of any session ticket or token and not accept one issued from a different version" (RFC 9369, 5), and a client doesn't send such a one. -/
-def KnownTicket.isFor (own : KnownTicket) (version : Version) (now : Nat) : Bool :=
-  own.version = version.number && own.ticket.isAlive (own.age now)
+/-- Whether it is still good for a connection that begins with this version: "Servers MUST validate the originating version of any session ticket or token and not accept one issued from a different version" (RFC 9369, 5), and a client doesn't send such a one. Nor is one good whose keys began more than `most` milliseconds ago, as in `Tls13.takeTicket` and `Tls13.Known.isAlive`. -/
+def KnownTicket.isFor (own : KnownTicket) (version : Version) (now : Nat) (most : Nat := 604800000) : Bool :=
+  own.version = version.number && own.ticket.isAlive (own.age now) && now / 1000 - own.ticket.signedAt ≤ most
 
 /-- What a client does with its tokens and tickets. -/
 structure MemoryChoices where
@@ -159,7 +159,7 @@ def keepTicket (own : Memory) (one : KnownTicket) : Memory :=
 /-- The newest ticket for a connection to this server that begins with this version, which is taken out, for "Clients SHOULD NOT reuse tickets as that allows entities other than the server to correlate connections" (see RFC 9001, 4.5). Those whose time is over are forgotten, and so is a key whose server has signed more than `most` milliseconds ago, as in `Tls13.takeTicket`. -/
 def takeTicket (own : Memory) (server : Option Bytes) (version : Version) (now : Nat) (most : Nat := 604800000) : Option KnownTicket × Memory :=
   let alive := own.tickets.filter fun one => one.ticket.isAlive (one.age now) && now / 1000 - one.ticket.signedAt ≤ most
-  match alive.find? fun one => one.isFor version now && one.ticket.isForServer server true false with
+  match alive.find? fun one => one.isFor version now most && one.ticket.isForServer server true false with
   | none => (none, { own with tickets := alive })
   | some one => (some one, { own with tickets := alive.erase one })
 

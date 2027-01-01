@@ -108,10 +108,10 @@ def Run.step (stock : Stock) (chance : Chance.OfServer) (now : Run) (step : Step
     let old := now.events.length
     let now := now.with (now.own.received record)
     (now.events.drop old).foldl (fun now event => match event with
-      | .handshake (.greeted _) => now.with (now.own.answer stock chance)
+      | .handshake (.greeted _) => now.with (now.own.answer stock chance 0)
       | .handshake (.certificate chain) =>
         -- The client of the fourth connection has a key of 1,024 bits in its certificate.
-        now.with (now.own.certified ((chain.head?.bind fun one => rsaIn one.variant).elim (.error .corrupt) fun key => .ok { key }))
+        now.with (now.own.certified ((chain.head?.bind fun one => rsaIn one.variant).elim (.error .corrupt) fun key => .ok { key }) 0)
       | _ => now) now
   else
     let payload := value step "payload"

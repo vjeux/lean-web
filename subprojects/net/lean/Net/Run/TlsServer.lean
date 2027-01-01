@@ -301,7 +301,7 @@ def Serving.takeNew (own : Serving) (said : SaidByServer) (connection : Tls13.Se
   | .handshake (.greeted greeting) =>
     let (own, stock) := own.stock connection greeting
     let (own, bytes) := own.draw
-    let outcome := connection.answer stock (serverChance bytes)
+    let outcome := connection.answer stock (serverChance bytes) own.now
     -- A ticket that is used is gone, where each is for once only (RFC 9846, 8.1).
     let used := outcome.1.server.chosen.map (·.2)
     let own := if own.told.isOnce then { own with tickets := used.elim own.tickets (own.tickets.use · own.now) } else own

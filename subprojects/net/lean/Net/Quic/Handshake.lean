@@ -335,11 +335,11 @@ where
 
 /-! ## What somebody says -/
 
-/-- What the certificates of the peer are. -/
-def certified (own : Handshake) (said : Except Tls13.Problem Tls13.Subject) : HandshakeStep :=
+/-- What the certificates of the peer are. `now` is in microseconds here and in `answer`, and TLS counts milliseconds. -/
+def certified (own : Handshake) (said : Except Tls13.Problem Tls13.Subject) (now : Nat) : HandshakeStep :=
   match own.engine with
   | .client tls => own.ofClient (tls.certified said)
-  | .server tls => own.ofServer (tls.certified said)
+  | .server tls => own.ofServer (tls.certified said (now / 1000))
 
 /-- The certificate of a client, or that it has none. -/
 def identified (own : Handshake) (identity : Tls13.Identity) : HandshakeStep :=
@@ -348,9 +348,9 @@ def identified (own : Handshake) (identity : Tls13.Identity) : HandshakeStep :=
   | .server _ => .ok (own, [])
 
 /-- What a server has for a client. -/
-def answer (own : Handshake) (stock : Tls13.Stock) (chance : Tls13.Chance.OfServer) : HandshakeStep :=
+def answer (own : Handshake) (stock : Tls13.Stock) (chance : Tls13.Chance.OfServer) (now : Nat) : HandshakeStep :=
   match own.engine with
-  | .server tls => own.ofServer (tls.answer stock chance)
+  | .server tls => own.ofServer (tls.answerAt stock chance (now / 1000))
   | .client _ => .ok (own, [])
 
 /-- A ticket of a server, good for 0-RTT with `isEarly`. -/

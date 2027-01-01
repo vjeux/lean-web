@@ -194,7 +194,8 @@ structure Server where
   peerKey : Option Tls.PeerKey := none
   /-- The client's `CertificateVerify`, until the key is there: what was signed, and the signature. -/
   pending : Option (Bytes × CertificateVerify) := none
-  /-- When the client has signed, in milliseconds, or in which connection before this one. -/
+  /-- When keys began that come of this connection, in milliseconds: with the client's signature, where it has signed, and else with the
+  handshake, or in the connection that it resumes (`Server.answerAt`). -/
   signedAt : Nat := 0
   /-- The contexts of all requests: "The certificate_request_context MUST be unique within the scope of this connection" (RFC 9846,
   4.4.2). -/
@@ -412,5 +413,11 @@ def Server.answer (own : Server) (stock : Stock) (chance : Chance.OfServer) : St
     (encrypted :: request ++ certified ++ [finished]).map (.send .handshake) ++
     [.writeWith .application suite application.server] ++
     if greeting.hasEarly then [.early isEarly] else [])
+
+/-- The same at `now`, in milliseconds. Where no ticket was used, keys begin with this handshake, whose own signature is made here, and what
+comes of them later counts from now (`Known.isAlive`); with one they still count from where its own began. When the client signs too, that
+is the time (`Server.certified`). -/
+def Server.answerAt (own : Server) (stock : Stock) (chance : Chance.OfServer) (now : Nat) : Step.OfServer :=
+  (own.answer stock chance).map fun (own, outputs) => ({ own with signedAt := (own.chosen.map (·.2.signedAt)).getD now }, outputs)
 
 end Net.Tls13

@@ -222,16 +222,17 @@ def ServerConnection.start (choices : RecordChoices) (service : Service) : Optio
   if service.isValid && service.carrier == .records then some { choices, server := { service } } else none
 
 /-- What there is for a ClientHello, and then what has come meanwhile: "servers MUST process the client's ClientHello and then
-immediately send their flight of messages, rather than waiting for the client's EndOfEarlyData message" (RFC 9846, 4.3.11.3). -/
-def ServerConnection.answer (own : ServerConnection) (stock : Stock) (chance : Chance.OfServer) : Outcome.OfServer :=
-  if own.isOver then (own, .empty, []) else andThen (own.follow (own.server.answer stock chance)) (·.received .empty)
+immediately send their flight of messages, rather than waiting for the client's EndOfEarlyData message" (RFC 9846, 4.3.11.3). `now` is the
+time in milliseconds (`Server.answerAt`). -/
+def ServerConnection.answer (own : ServerConnection) (stock : Stock) (chance : Chance.OfServer) (now : Nat) : Outcome.OfServer :=
+  if own.isOver then (own, .empty, []) else andThen (own.follow (own.server.answerAt stock chance now)) (·.received .empty)
 
 /-- What is said of the certificates of the client. -/
-def ServerConnection.certified (own : ServerConnection) (said : Except Problem Subject) (now : Nat := 0) : Outcome.OfServer :=
+def ServerConnection.certified (own : ServerConnection) (said : Except Problem Subject) (now : Nat) : Outcome.OfServer :=
   if own.isOver then (own, .empty, []) else andThen (own.follow (own.server.certified said now)) (·.received .empty)
 
 /-- The same of those that came behind the handshake (`Server.judge`). -/
-def ServerConnection.judge (own : ServerConnection) (context : Bytes) (said : Except Problem Subject) (now : Nat := 0) :
+def ServerConnection.judge (own : ServerConnection) (context : Bytes) (said : Except Problem Subject) (now : Nat) :
     Outcome.OfServer :=
   if own.isOver then (own, .empty, []) else own.follow (own.server.judge context said now)
 

@@ -25,7 +25,7 @@ use ends::{Agreed, Closed, Crash, End, Got, Made, Ours, Theirs};
 use library::Library;
 
 /// When a connection begins, and how long nothing may move before it counts as stuck, in microseconds.
-const START: u64 = 1_000_000;
+const START: u64 = 1_798_761_600_000_000;
 const PATIENCE: u64 = 180_000_000;
 /// How long all is quiet before somebody closes, and how long both have then.
 const QUIET: u64 = 5_000_000;

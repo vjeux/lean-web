@@ -161,6 +161,15 @@ def answers_about_versions_of_tickets : Bool :=
 
 #guard answers_about_versions_of_tickets
 
+/-- spec 069 FR9, FR21: a client goes on with its ticket whenever the clocks began, and for 7 days at most behind the handshake in which its keys began (RFC 9846, 4.7.1). -/
+def answers_about_tickets_by_the_clock : Bool :=
+  [1000000, 1798761600000000].all fun began =>
+    let before := connected (own := { now := began })
+    let isResumed (later : Nat) : Bool := (connected [yes "again"] [yes "again"] { before with now := began + later }).client.connection.any fun own => match own.handshake.engine with | .client tls => tls.chosen.isSome | _ => false
+    before.client.memory.tickets.length == 1 && isResumed 1000000 && !isResumed (605000 * 1000000)
+
+#guard answers_about_tickets_by_the_clock
+
 /-- spec 069 FR9, FR21: a client goes over another path, and its server follows; before the handshake is done it may not (RFC 9000, 9). -/
 def answers_about_paths : Bool :=
   let own := connected

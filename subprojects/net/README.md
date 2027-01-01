@@ -311,7 +311,7 @@ def talk : Option (List String × Nat × Nat) := do
   let (client, hello, _) ← Connection.start {} { protocols := ["h2".toUTF8] } ours [(key, 0)]
   let server ← ServerConnection.start {} {}
   let (server, _, _) := server.received hello
-  let (server, flight, _) := server.answer { protocols := ["h2".toUTF8], known := [(0, key)] } theirs
+  let (server, flight, _) := server.answer { protocols := ["h2".toUTF8], known := [(0, key)] } theirs 0
   let (_, data) ← server.send "hello".toUTF8
   let (_, _, events) := client.received (flight ++ data)
   let said := events.filterMap fun

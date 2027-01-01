@@ -65,7 +65,7 @@ def Both.turn (ways : Ways) (now : Both) : Both :=
   let old := now.theirs.length
   let now := now.withServer (now.server.received bytes)
   let now := (now.theirs.drop old).foldl (fun now event => match event with
-    | .handshake (.greeted greeting) => now.withServer (now.server.answer (ways.stock greeting) chance)
+    | .handshake (.greeted greeting) => now.withServer (now.server.answer (ways.stock greeting) chance ways.now)
     | .handshake (.certificate _) => now.withServer (now.server.certified ways.judges ways.now)
     | .handshake (.answered context (_ :: _)) => now.withServer (now.server.judge context ways.judges ways.now)
     | _ => now) now
@@ -217,13 +217,13 @@ def tickets_of_a_server : Bool :=
   -- A ticket that goes out with the server's own Finished, before that of the client is there, has the same key (4.7.1).
   (do let now ← meet offer {} {} [] none 0
       let now := now.withServer (now.server.received now.toServer)
-      let now := now.withServer (now.server.answer stock chance)
+      let now := now.withServer (now.server.answer stock chance 0)
       guard (now.server.server.stage == .finished)
       let early := (now.withServer (← now.server.ticket "early".toUTF8 5 100)).theirs.findSome? fun | .handshake (.ticket one) => some one | _ => none
       -- Nobody knows the rest of the transcript where a certificate of the client can come.
       let asked ← meet offer {} {} [] none 0
       let asked := asked.withServer (asked.server.received asked.toServer)
-      let asked := asked.withServer (asked.server.answer { stock with wish := some {} } chance)
+      let asked := asked.withServer (asked.server.answer { stock with wish := some {} } chance 0)
       let (_, late, _) ← withTicket
       return (early.map (·.key)) == some late.key && (asked.server.ticket "early".toUTF8 5 100).isNone) == some true &&
   -- As many for a connection as the server says, each with another identity, and with values that mean nothing (RFC 8701, 4.1).
@@ -238,6 +238,25 @@ def tickets_of_a_server : Bool :=
     some true
 
 #guard tickets_of_a_server
+
+/-- spec 069 FR10: a server takes its own ticket back whenever its clock began, and the keys that go from one connection to the next count from the handshake in which they began, or from the client's signature there, for 7 days and no longer (RFC 9846, 4.7.1). -/
+def tickets_by_the_clock : Bool :=
+  let gives (ways : Ways) (offer : Offer := offer) (psks : List (PreShared × Nat) := []) : Option PreShared := do
+    let own ← meet offer {} ways psks
+    let (_, _, events) ← own.server.ticket "a ticket".toUTF8 77 604800
+    events.findSome? fun | .handshake (.ticket one) => some one | _ => none
+  let week := 604800000
+  let isKnown (key : PreShared) (created now : Nat) : Bool := !(Tickets.known [{ key, created }] { keys := { identities := [⟨key.identity, 77⟩], binders := [] } } now).isEmpty
+  [0, 1798761600000].all fun began =>
+    (do let first ← gives { now := began }
+        -- The client has signed too, a second later.
+        let signed ← gives { stock := fun _ => { stock with wish := some {} }, own := some candidate, now := began + 1000 }
+        -- The next connection gives one that is no younger.
+        let second ← gives { knowing first with now := began + week - 1000 } offer [(first, week - 1000)]
+        return first.signedAt == began && signed.signedAt == began + 1000 && second.signedAt == began && isKnown first began (began + 1000) &&
+          isKnown second (began + week - 1000) (began + week) && !isKnown second (began + week - 1000) (began + week + 1)) == some true
+
+#guard tickets_by_the_clock
 
 /-- spec 069 FR10: early data (4.3.10, 8): taken with the first key, its suite and its protocol, as many bytes as the ticket says; passed
 over where somebody says that they are not fresh, where the protocol is another one, and behind a HelloRetryRequest, and the connection

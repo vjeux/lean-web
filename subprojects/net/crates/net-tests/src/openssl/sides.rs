@@ -12,6 +12,8 @@ use crate::sides::{CERTIFICATES, Side, hex, show_hex};
 
 /// What an exporter is asked for at the end of each handshake.
 pub const LABEL: &str = "EXPORTER-net-tests";
+/// When each case begins, in milliseconds since 1970, as the clocks of programs count: the first moment of 2027. With a clock that begins at 0 nobody sees that a time was never set.
+pub const BEGUN: u64 = 1_798_761_600_000;
 
 /// What happens at an end.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -326,7 +328,7 @@ impl<'a> Talk<'a> {
             return Ok(());
         }
         // A second from one connection to the next.
-        request["now"] = json!(1_000 * (1 + self.number));
+        request["now"] = json!(BEGUN + 1_000 * (1 + self.number as u64));
         let Said { out, data, events } = match self.sides.ours.try_ask(&request)? {
             Ok(said) => said,
             Err(why) => {

@@ -5,7 +5,7 @@ use anyhow::{Result, ensure};
 use serde_json::{Value, json};
 
 use super::case::{Case, Change, GROUPS, NEW, OLD, SCHEMES, SUITES, Served, Step};
-use super::sides::{Connection, Event, LABEL, Ran, Reference, References, Said, Serves, Sides};
+use super::sides::{BEGUN, Connection, Event, LABEL, Ran, Reference, References, Said, Serves, Sides};
 use crate::random::Random;
 use crate::sides::show_hex;
 
@@ -47,7 +47,7 @@ fn told(case: &Case, served: &Served, keys: &[Value], own: Option<&Value>, seed:
         .collect();
     let is_spoken = |suite: &u16| versions.contains(if suite >> 8 == 0x13 { &NEW } else { &OLD });
     let mut told = json!({
-        "ask": "serve", "seed": show_hex(seed), "now": 0, "versions": versions,
+        "ask": "serve", "seed": show_hex(seed), "now": BEGUN, "versions": versions,
         "suites": all.into_iter().filter(is_spoken).collect::<Vec<_>>(),
         "groups": numbers(&server.groups, &GROUPS),
         "protocols": server.protocols, "keys": keys.collect::<Vec<_>>(), "known": own.into_iter().collect::<Vec<_>>(),
@@ -140,7 +140,7 @@ impl<'a> Talk<'a> {
         if self.own.crash.is_some() {
             return Ok(());
         }
-        request["now"] = json!(1_000 * (1 + self.number));
+        request["now"] = json!(BEGUN + 1_000 * (1 + self.number as u64));
         match self.sides.ours.try_ask(&request)? {
             Ok(Said { out, data, events }) => {
                 // A server that keeps nothing of the first ClientHello is another one behind its HelloRetryRequest.

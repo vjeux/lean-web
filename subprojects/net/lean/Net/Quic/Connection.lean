@@ -382,7 +382,7 @@ def withHandshake (own : Connection) (next : Handshake → HandshakeStep) (now :
     openStored now own.stored.length own events) now
 
 def certified (own : Connection) (said : Except Tls13.Problem Tls13.Subject) (now : Nat) : Connection × List ConnectionEvent :=
-  own.withHandshake (·.certified said) now
+  own.withHandshake (·.certified said now) now
 
 def identified (own : Connection) (identity : Tls13.Identity) (now : Nat) : Connection × List ConnectionEvent :=
   own.withHandshake (·.identified identity) now
@@ -394,7 +394,7 @@ def giveTicket (own : Connection) (identity : Bytes) (ageAdd lifetime : Nat) (is
 def answer (own : Connection) (stock : Tls13.Stock) (chance : Tls13.Chance.OfServer) (now : Nat) : Connection × List ConnectionEvent :=
   match own.parameters.write with
   | none => own.close ErrorCode.INTERNAL_ERROR false .empty now
-  | some bytes => own.withHandshake (·.answer { stock with others := ⟨.quic_transport_parameters, bytes⟩ :: stock.others.filter (·.extension_type != .quic_transport_parameters) } chance) now
+  | some bytes => own.withHandshake (·.answer { stock with others := ⟨.quic_transport_parameters, bytes⟩ :: stock.others.filter (·.extension_type != .quic_transport_parameters) } chance now) now
 
 /-! ## Paths -/
 

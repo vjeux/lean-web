@@ -81,6 +81,15 @@ def tickets_of_servers : Bool :=
 
 #guard tickets_of_servers
 
+/-- spec 069 FR9: a server takes its ticket back for the version of the connection that had it, and only while its keys began no more than 7 days ago, also where the ticket itself is younger (RFC 9369, 5; RFC 9846, 4.7.1). -/
+def tickets_that_come_back : Bool :=
+  let day := 86400 * 1000
+  let own : KnownTicket := { ticket := { kind := .resumption, identity := "a".toUTF8, key := .empty, lifetime := 604800, signedAt := 1000 }, version := Version.one.number, came := 1000 * (1000 + 5 * day) }
+  let isFor (now : Nat) (version : Version := .one) : Bool := own.isFor version (1000 * now)
+  isFor (1000 + 7 * day) && !isFor (1001 + 7 * day) && isFor (1000 + 6 * day) && !isFor (1000 + 6 * day) .two
+
+#guard tickets_that_come_back
+
 /-- spec 069 FR9: who was sent to this machine from elsewhere doesn't go there (RFC 9000, 21.5.6), and the label of an IPv6 flow has 20 bits, is never 0, and is another one with another connection ID (RFC 9000, 9.7). -/
 def addresses_and_flows : Bool :=
   let (home, home6) := (hex "7f000001", hex "00000000000000000000000000000001")

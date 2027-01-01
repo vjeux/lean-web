@@ -124,6 +124,15 @@ def withTicket (isEarly : Bool := true) : Option (Tls13.PreShared × Parameters 
   guard (own.ours.any (· == .token "next time".toUTF8))
   return (ticket, parameters, own)
 
+/-- spec 069 FR9: a server of QUIC tells TLS in milliseconds when keys begin: when it answers the client, whose first packet takes 10 ms here, or a round trip later with the client's signature (RFC 9846, 4.7.1). -/
+def times_of_keys : Bool :=
+  let signedAt (ways : Ways) : Option Nat := do
+    let own := (← begin ways).run ways 300000
+    match (← own.server).handshake.engine with | .server tls => if own.server.any (·.isConfirmed) then some tls.signedAt else none | _ => none
+  signedAt {} == some 10 && signedAt { stock := fun _ => { TlsServer.stock with protocols := ["h3".toUTF8], wish := some {} }, own := some TlsServer.candidate } == some 30
+
+#guard times_of_keys
+
 /-- The server knows that ticket, and takes early data or not. -/
 def knows (ticket : Tls13.PreShared) (isFresh : Bool) (protocol : String := "h3") : Ways :=
   { stock := fun _ => { TlsServer.stock with protocols := [protocol.toUTF8], known := [(0, ticket)], isFresh } }

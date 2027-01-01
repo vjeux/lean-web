@@ -95,7 +95,7 @@ def Both.serve (ways : Ways) : Nat → Nat → Both → Both
     | none => now
     | some event => Both.serve ways fuel (seen + 1) (match event, now.server with
       | .tls12 (.handshake (.greeted greeting)), .tls12 own => now.withServer (Tls.ServerConnection.old (own.answer (ways.stock greeting) serverChance))
-      | .tls12 (.handshake (.certificate _)), _ => now.withServer (now.server.certified ways.judges)
+      | .tls12 (.handshake (.certificate _)), _ => now.withServer (now.server.certified ways.judges 5000)
       | .tls12 (.handshake (.wantsTicket session)), .tls12 own =>
         let (ticket, lifetime) := ways.ticket session
         now.withServer (Tls.ServerConnection.old (own.issue ticket lifetime))
