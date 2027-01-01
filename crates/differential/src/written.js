@@ -64,6 +64,16 @@ function near(value) {
   return value;
 }
 
+// What `Object.assign` writes to as an assignment does: nothing that has, or inherits, an index with a getter or a setter or one that is read-only, for JavaScriptCore defines an index instead
+// (known: assign-to-an-index), and nothing where an assignment itself looks too far (known: index-found-below-another-one).
+function assignable(value) {
+  const isWritable = (object, key) => String(key >>> 0) !== key || Reflect.getOwnPropertyDescriptor(object, key).writable;
+  for (let object = Object(value); object !== null && !traces.has(object); object = Reflect.getPrototypeOf(object)) {
+    if (!Reflect.ownKeys(object).every((key) => typeof key === 'symbol' || isWritable(object, key))) return {};
+  }
+  return near(value);
+}
+
 // What has the `apply` of a function and can be called: JavaScriptCore reads the arguments before it looks (known: arguments-read-before-the-function-is-looked-at).
 function callable(value) {
   return typeof value === 'object' && value !== null ? Object : value;

@@ -22,6 +22,11 @@ unseen v8 the text of an array that is inside of itself: `join` throws there
 unseen spidermonkey the text of an array that is inside of itself: `join` throws there
 still v8 .join(
 
+assign-to-an-index
+lifted builtin 9 Object.assign($object, $object, $object)
+never javascriptcore Object.assign(‹o u v l m n›,
+still javascriptcore Object.assign(assignable(‹o u v l m n›),
+
 bind-asks-for-the-prototype-last
 lifted function 3 $function.bind($argument*)
 lifted builtin 9 Function.prototype.toString.call($function.bind($argument*))

@@ -220,6 +220,8 @@ struct Scope {
     /// where they are written (known: uninitialized-before-the-value, for-of-an-uninitialized-variable).
     written: BTreeSet<String>,
     /// Names of the places around it that something in here asks for. For SpiderMonkey a pattern among its parameters does not declare them any more (known: parameter-of-a-pattern-without-a-value).
+    /// For JavaScriptCore a function of this scope is not called so afterwards: it would be there from the start, and run before the variables that it writes to have a value
+    /// (known: uninitialized-before-the-value, for-of-an-uninitialized-variable).
     asked: BTreeSet<String>,
     flags: BTreeSet<&'static str>,
     /// What it was entered as.
@@ -486,7 +488,8 @@ impl Writer<'_> {
         let is_taken = |name: &str| {
             self.scopes[from..].iter().any(|scope| scope.names.contains(name))
                 || self.scopes[place].written.contains(name)
-                || of == "parambinding" && self.scopes[place].asked.contains(name)
+                || (of == "parambinding" || sort == "fun" && has("javascriptcore"))
+                    && self.scopes[place].asked.contains(name)
                 || self.soon.iter().any(|(at, soon)| *at == place && soon == name)
         };
         let free = (0..pool.len())
@@ -585,12 +588,12 @@ impl Writer<'_> {
         let at = usize::try_from(self.random.below(names.len().max(1) as u64)).unwrap_or(0);
         // When there is none, something that is there everywhere.
         let name = names.get(at).map_or("undefined".to_string(), |name| name.to_string());
-        let is_for_spidermonkey = is_for("spidermonkey");
+        let is_for_v8 = is_for("v8");
         for scope in self.scopes.iter_mut().rev().take_while(|scope| !scope.names.contains(&name)) {
             if is_written && is_javascriptcore {
                 scope.written.insert(name.clone());
             }
-            if is_for_spidermonkey {
+            if !is_for_v8 {
                 scope.asked.insert(name.clone());
             }
         }
@@ -788,6 +791,15 @@ mod tests {
         };
         assert!(count(inside, "v8", writes_its_own) > 0);
         assert_eq!(count(inside, "javascriptcore", writes_its_own), 0);
+
+        // A function gets no name that was called before in its place: it would be there from the start, and write to what has no value yet.
+        let called = "program 1 function $fun() {} { $[block]let $let = $name(); function $fun() { $[function]$written = 1;$] }$] }\n";
+        let calls_it = |text: &str| {
+            ["f", "g", "h"].iter().any(|name| text.contains(&format!("= {name}(); function {name}(")))
+        };
+        assert!(count(called, "spidermonkey", calls_it) > 0);
+        assert_eq!(count(called, "javascriptcore", calls_it), 0);
+        assert!(count(called, "javascriptcore", |text| text.contains("(); function ")) > 0);
 
         // arguments-inside-of-a-field. `f` is a function in a field, `m` a method of the class, and `n` one of a class in a field.
         let field = "program 1 class A { $[class]$classmember$] }\n\
