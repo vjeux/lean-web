@@ -1,6 +1,7 @@
 import Intl.Behaviour
 import Intl.Collation.Tailored
 import Protocol.Batch
+import Run.LocalesTest
 import Run.Profiles
 
 /-!
@@ -19,6 +20,8 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
 * `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have `-u-co-` and a type at its end, or that of `"rules"` on top of the root. `"settings"` such as `strength 2` hold after those of the rules.
   `{"relations": […]}` says how each string but the first one stands to the one before it: `=`, or `<` or `>` with the level that makes the difference, where `c` is the one for cases and `i` that of the strings themselves. Rules that are none give
   `{"refused": "<why>"}`.
+
+A request `{"held"}` needs no file: it names something of `Run.LocalesTest`, and the answer is whether it `holds`.
 
 The profile is that of test262, with the time zones that it has.
 -/
@@ -136,6 +139,10 @@ abbrev State := Option (String × Intl.Implementation)
 
 /-- The answer to a request, with the data of its file. -/
 def respond (state : State) (request : Json) : Except String (IO (Json × State)) := do
+  if (request.field? "held").isSome then
+    let name ← request.get "held" Json.str?
+    let some holds := Run.LocalesTest.held.lookup name | .error s!"nothing is held under the name `{name}`"
+    return pure (.obj [("holds", .bool (holds ()))], state)
   let file ← request.get "file" Json.str?
   return do
     let I ← match state with

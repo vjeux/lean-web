@@ -42,13 +42,24 @@ const SERVICES: [&str; 8] = [
 /// In how many cases the locales of Intl.Collator are asked about, each of which makes the collators of its own ones. Only the program knows which locales these are.
 const PARTS: usize = 16;
 
+/// What has to be so of a release that is made for it, `held/<name>`: names of `Run.LocalesTest.held`. The program refuses one that isn't there.
+/// spec 017 FR4, spec 005 FR13: the laws about dates notice a locale without formats.
+const HELD: [&str; 1] = ["noticed_in_dates"];
+
 impl Suite for Locales {
     fn name(&self) -> &str {
         "locales"
     }
 
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
-        let mut cases = Vec::new();
+        let mut cases: Vec<Case> = HELD
+            .iter()
+            .map(|name| Case {
+                id: format!("held/{name}"),
+                request: json!({ "held": name }),
+                expected: json!(true),
+            })
+            .collect();
         for (i, (version, release)) in inputs.versions("cldr")?.into_iter().enumerate() {
             let below = below(i);
             let files = data::read(release).with_context(|| format!("version {version}"))?;
@@ -94,8 +105,15 @@ impl Suite for Locales {
         Ok(all.collect())
     }
 
-    fn judge(&self, _case: &Case, answer: &Value) -> Verdict {
+    fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         let said = |status: Status, why: String| Verdict { status, why };
+        if case.id.starts_with("held/") {
+            return match answer["holds"].as_bool() {
+                Some(true) => said(Status::Pass, String::new()),
+                Some(false) => said(Status::Fail, "it is not so".to_string()),
+                None => said(Status::Crash, format!("no answer: {}", excerpt(&answer.to_string()))),
+            };
+        }
         match answer["wrong"].as_array() {
             None => said(Status::Crash, format!("no answer: {}", excerpt(&answer.to_string()))),
             Some(wrong) if wrong.is_empty() => said(Status::Pass, String::new()),

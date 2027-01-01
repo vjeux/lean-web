@@ -15,7 +15,7 @@ subsystem = "Intl"
 inputs = ["cldr"]
 seconds = 600
 megabytes = 1000
-landing = ["all", "NumberFormat/he", "PluralRules", "ListFormat/es", "RelativeTimeFormat/pl", "DurationFormat/fa", "DisplayNames/en"]
+landing = ["held", "all", "NumberFormat/he", "PluralRules", "ListFormat/es", "RelativeTimeFormat/pl", "DurationFormat/fa", "DisplayNames/en"]
 
 [package.metadata.suites.tailorings]
 runner = "lean-web-locales"

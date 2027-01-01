@@ -17,14 +17,14 @@ open IdentifiersTest (small)
 /-- An implementation with the small release and without time zones. -/
 def I : Implementation := Implementation.ofRelease Syntax.latest small (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "he" id
 
-/-- The laws that the data of Hebrew break there, by the services. -/
-def ofHebrew : List (String × List String) := services.map fun s => (s, I.behaviour.wrongIn isDecimal s "he")
+/-- The laws that the data of Hebrew break there, by the services but for dates, which are in `Run.LocalesTest.noticed_in_dates`. -/
+def ofHebrew : List (String × List String) := (services.filter (· != "DateTimeFormat")).map fun s => (s, I.behaviour.wrongIn isDecimal s "he")
 
-/-- spec 017 FR4, spec 005 FR13: a release without numbering systems, and a locale without formats, patterns and lists, break the laws about them. -/
+/-- spec 017 FR4, spec 005 FR13: a release without numbering systems, and a locale without patterns and lists, break the laws about them. -/
 def noticed : Bool :=
   I.behaviour.wrongInAll == ["numbering_systems"] && ofHebrew == [
-    ("DateTimeFormat", ["locale_data", "formats", "date_time_styles"]), ("DisplayNames", []), ("DurationFormat", ["locale_data", "duration_data"]), ("ListFormat", ["list_data"]),
-    ("NumberFormat", ["locale_data", "number_data", "notation_data"]), ("PluralRules", []), ("RelativeTimeFormat", ["locale_data", "relative_time_data"]), ("Segmenter", [])]
+    ("DisplayNames", []), ("DurationFormat", ["locale_data", "duration_data"]), ("ListFormat", ["list_data"]), ("NumberFormat", ["locale_data", "number_data", "notation_data"]), ("PluralRules", []),
+    ("RelativeTimeFormat", ["locale_data", "relative_time_data"]), ("Segmenter", [])]
 
 /-- spec 017 FR4, spec 005 FR13: where a run gets no answer, the laws don't hold either. A tag that no locale has gets no plural category, and what is no identifier has no canonical form. -/
 def withoutAnswers : Bool :=

@@ -22,5 +22,6 @@ run PluralRules
 run RelativeTimeFormat
 run Segmenter
 run all
+run held
 run profiles
 run profiles-2
