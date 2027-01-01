@@ -523,6 +523,35 @@ def ask (certificate issuer : Pkix.Certificate) (key : PrivateKey) (revoked : Li
 -- "Fri, 15 Jan 2027 12:00:00 GMT"
 ```
 
+**Keep a key and its certificate in one file** under a password (PKCS #12, RFC 7292), and open it again. What is drawn, the salt and the vector, is an argument.
+
+```lean
+import Crypto.Pkcs12.File
+
+open Crypto
+open Crypto.Pkcs12
+open Crypto.Pkix (PrivateKey AlgorithmIdentifier nullParameters)
+
+def sha256 : AlgorithmIdentifier := { algorithm := Rsa.DigestAlgorithm.sha256.oid, parameters := some nullParameters }
+
+/-- The file with a key under a password, and its certificate beside it. -/
+def save (key : PrivateKey) (certificate : Pkix.Certificate) (password : String) (salt iv : ByteArray) : Option ByteArray := do
+  let by_ : Encryption := .pbes2 { derivation := .pbkdf2 { salt, iterations := 600000, prf := [1, 2, 840, 113549, 2, 9] }, cipher := .of (.of128 .aes 32) iv }
+  let held ← (shroud key by_ (.of password)).toOption
+  let file ← (make [([(.certificate certificate.encoded, [])], .password by_), ([(held, [])], .open_)] (.mac sha256 salt 600000) (.of password)).toOption
+  file.write.toOption
+
+/-- The key of such a file with its certificate, and the other certificates in it. -/
+def load (file : ByteArray) (password : String) : Option ((PrivateKey × Option Pkix.Certificate) × List Pkix.Certificate) := do
+  let (some pair, others) := (← (openFile file (Password.formsOf (some password))).toOption).pair | none
+  return (pair, others)
+
+#eval (passwordOctets "ab").toList
+-- [0, 97, 0, 98, 0, 0]
+#eval match openFile .empty [.of "secret"] with | .ok _ => "a file" | .error why => why.rule
+-- "X.690, 8.1.1.1"
+```
+
 **Prove something about it:**
 
 ```lean
@@ -538,7 +567,7 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
 
 There are also the message encryption of Web Push (`Crypto.Http.WebPush`) and the content coding it is made of (`Crypto.Http.Aes128Gcm`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), the points of curve25519, edwards448 and their like by themselves, with RFC 7748's maps between them (`Crypto.Curve.Shapes`), RSA (`Crypto.Rsa.Schemes`, and in `Crypto.Rsa.More` decryption that gives another message for a wrong padding, X9.31's signatures and SP 800-56B's RSASVE), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** PKCS #12, timestamps of certificates and TLS; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** timestamps of certificates and TLS; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.

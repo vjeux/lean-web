@@ -42,6 +42,7 @@ run evpmd_ripemd
 run evpmd_sha
 run evpmd_sm3
 run evppbe_pbkdf2
+run evppbe_pkcs12
 run evppbe_scrypt
 run hpke
 run hpke-pq

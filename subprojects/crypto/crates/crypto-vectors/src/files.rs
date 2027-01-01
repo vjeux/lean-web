@@ -73,6 +73,12 @@ pub fn pem(text: &str) -> Result<String> {
     Ok(out)
 }
 
+/// The octets of a file, as digits.
+pub fn hex(path: &Path) -> Result<String> {
+    let own = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    Ok(own.iter().map(|b| format!("{b:02x}")).collect())
+}
+
 /// The files below a directory with their paths from it, in order.
 pub fn below(root: &Path) -> Result<Vec<(String, PathBuf)>> {
     let mut found = Vec::new();

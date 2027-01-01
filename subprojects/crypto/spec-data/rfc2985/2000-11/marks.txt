@@ -56,12 +56,26 @@
   The friendlyName attribute type specifies a user-friendly name of the
 5.5.1/2 reader
   It is referenced in [17].
+5.5.1/4 Crypto.Pkcs12.only
+  As indicated, friendlyName attributes must have a single attribute value.
 5.5.2/1 reader
   The localKeyId attribute type specifies an identifier for a particular
 5.5.2/2 reader
   It is only to be used locally in applications.
 5.5.2/3 reader
   This attribute is referenced in [17].
+5.5.2/5 Crypto.Pkcs12.only
+  As indicated, localKeyId attributes must have a single attribute value.
+5.5.2/6 Crypto.Pkcs12.localKeyIdMatches
+  For two localKeyId values to match, their octet string representation
+6.1/1 Crypto.Pkcs12.caseIgnoreMatches
+  The pkcs9CaseIgnoreMatch rule compares for equality a presented string
+6.1/3 Crypto.Pkcs12.caseIgnoreMatches
+  The rule returns TRUE if the strings are the same length and
+6.1/4 Crypto.Pkcs12.caseIgnoreMatches
+  Where the strings being matched are of different ASN.1 syntax, the
+6.1/5 Crypto.Pkcs12.caseIgnoreMatches
+  Otherwise matching fails.
 A/1 reader
   This appendix includes all of the ASN.1 type and value definitions
 A/5 reader

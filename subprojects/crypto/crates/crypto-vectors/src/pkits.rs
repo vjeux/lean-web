@@ -304,7 +304,7 @@ impl Data {
         let found: Vec<_> =
             self.0.iter().filter(|(name, _)| name.eq_ignore_ascii_case(&format!("data/{wanted}"))).collect();
         let [(_, path)] = found[..] else { bail!("{} files are `{object}`", found.len()) };
-        Ok(std::fs::read(path)?.iter().map(|b| format!("{b:02x}")).collect())
+        files::hex(path)
     }
 }
 
@@ -443,9 +443,7 @@ pub fn left_out(inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
         _ if name.starts_with("data/certpairs/") => {
             Some(("it has certificates of `certs/` as a directory keeps them", Some(NO_TEST)))
         }
-        _ if name.starts_with("data/pkcs12/") => {
-            Some(("the key of a certificate of `certs/`, for whoever makes messages", Some(NO_TEST)))
-        }
+        _ if name.starts_with("data/pkcs12/") => None,
         _ if is_message(name) => None,
         _ if name.starts_with("data/certs/") || name.starts_with("data/crls/") => {
             Some(("no test of clause 4 names it", Some(NO_TEST)))

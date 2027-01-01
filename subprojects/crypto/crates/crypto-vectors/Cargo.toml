@@ -111,6 +111,6 @@ megabytes = 400
 # Paths of certificates (spec 063 FR4, FR10 to FR12): x509-limbo, with the registries of the Public Suffix List for its wildcards, and PKITS, whose tests stand in a PDF.
 [package.metadata.suites.x509]
 runner = "lean-web-crypto"
-inputs = ["x509-limbo", "pkits", "boringssl", "public-suffix-list", "adobe-core14-metrics", "adobe-glyph-list", "encoding"]
+inputs = ["x509-limbo", "pkits", "node", "boringssl", "public-suffix-list", "adobe-core14-metrics", "adobe-glyph-list", "encoding"]
 seconds = 60
 megabytes = 400

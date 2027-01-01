@@ -21,6 +21,7 @@ mod landing;
 mod limbo;
 mod modules;
 mod ocsp;
+mod pkcs12;
 mod pkits;
 mod printed;
 mod response;

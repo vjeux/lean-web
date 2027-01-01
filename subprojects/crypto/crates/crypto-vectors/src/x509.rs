@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::judge::{judge, no_result};
 use crate::landing;
-use crate::{limbo, ocsp, pkits};
+use crate::{limbo, ocsp, pkcs12, pkits};
 
 pub struct X509;
 
@@ -20,6 +20,7 @@ impl Suite for X509 {
         cases.extend(pkits::cases(inputs)?);
         cases.extend(pkits::messages(inputs)?);
         cases.extend(ocsp::cases(inputs)?);
+        cases.extend(pkcs12::cases(inputs)?);
         Ok(cases)
     }
 

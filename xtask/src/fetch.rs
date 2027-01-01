@@ -954,9 +954,14 @@ mod tests {
         let repo = Repo::find().unwrap();
         let versions = Versions::load(&repo.root).unwrap();
         let crypto = of_sub_project(&repo, &versions, "crypto").unwrap();
-        for (input, expected) in
-            [("cavp", true), ("lean", true), ("ecma262", true), ("zlib", false), ("node", false)]
-        {
+        for (input, expected) in [
+            ("cavp", true),
+            ("node", true),
+            ("lean", true),
+            ("ecma262", true),
+            ("zlib", false),
+            ("test262", false),
+        ] {
             assert_eq!(crypto.iter().any(|name| name == input), expected, "{input}");
         }
     }

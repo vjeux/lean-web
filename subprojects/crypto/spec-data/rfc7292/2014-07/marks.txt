@@ -20,6 +20,8 @@
   The most secure of the privacy and integrity modes require the source and
 1/10 reader
   The standard also supports lower- security, password-based privacy and
+1/11 reader
+  This standard should be amenable to both software and hardware
 1/12 reader
   Hardware implementations offer physical security in tamper-resistant
 1/13 reader
@@ -46,6 +48,8 @@
   o A reference was added to NIST SP 800-132 for its recommendations on
 1.1/11 reader
   o Comment included on acronym expansion of PFX: The acronym is sometimes
+1.1/12 reader
+  o In Appendix B, the phrase "no longer recommended" was changed to "not
 2/1 reader
   AlgorithmIdentifier: An ASN.1 type that identifies an algorithm (by an
 2/2 reader
@@ -184,10 +188,14 @@
   The processes of imbuing keys with trust and of verifying trustworthiness
 3.3/14 reader
   Whenever asymmetric keys are discussed in what follows, the public keys
+3.4/1 Crypto.Pkcs12.Pfx.read, Crypto.Pkcs12.make
+  Each compliant platform shall be able to import and export
 3.4/2 reader
   For integrity, the AuthenticatedSafe is either signed (if public-key
 3.4/3 reader
   If the AuthenticatedSafe is signed, then it is accompanied by a digital
+3.4/4 Crypto.Pkcs12.openFile
+  TPSrcSigK must accompany the PFX to the destination platform, where the
 3.4/5 reader
   If the AuthenticatedSafe is MACed, then it is accompanied by a MAC
 3.4/6 reader
@@ -206,6 +214,8 @@
   The raison d'etre for the unencrypted option is that some governments
 3.4/13 reader
   Having several parts in an AuthenticatedSafe keeps implementers' options
+3.4/14 reader
+  For example, it may be the case that strong cryptography can be used to
 3.4/15 reader
   The multi-part AuthenticatedSafe design permits this possibility.
 3.4/16 reader
@@ -228,6 +238,34 @@
   This is the outer integrity wrapper.
 4/7 head
   Instances of PFX contain:
+4/9 Crypto.Pkcs12.Pfx.read
+  A version indicator.
+4/10 Crypto.Pkcs12.Pfx.read
+  The version shall be v3 for this version of this document.
+4/12 Crypto.Pkcs12.Pfx.read
+  A PKCS #7 ContentInfo, whose contentType is signedData in public- key
+4/14 Crypto.Pkcs12.MacData
+  An optional instance of MacData, present only in password integrity.
+4/15 Crypto.Pkcs12.MacData
+  This object, if present, contains a PKCS #7 DigestInfo, which holds the
+4/16 Crypto.Pkcs12.MacData.compute
+  As described in Appendix B, the MAC key is derived from the password, the
+4/17 reader
+  The password and the MAC key are not actually present anywhere in the
+4/18 reader
+  The salt and (to a certain extent) the iteration count thwarts dictionary
+4/19 reader
+  See NIST Special Publication 800-132 [12] about how to choose a
+4.1/1 Crypto.Pkcs12.Pfx.read
+  As mentioned, the contentType field of authSafe shall be of type data or
+4.1/2 Crypto.Pkcs12.Pfx.safe
+  The content field of the authSafe shall, either directly (data case) or
+4.1/4 Crypto.Pkcs12.Pfx.parts
+  An AuthenticatedSafe contains a sequence of ContentInfo values.
+4.1/5 Crypto.Pkcs12.openPart
+  The content field of these ContentInfo values contains either plaintext,
+4.1/6 Crypto.Pkcs12.openPart
+  In the case of encrypted or enveloped data, the plaintext of the data
 4.1/7 reader
   Section 5.1 of this document describes the construction of values of type
 4.2/1 reader
@@ -240,10 +278,16 @@
   Six types of SafeBags are defined in this version of this document:
 4.2/13 reader
   As new bag types become recognized in future versions of this standard,
+4.2.1/1 Crypto.Pkcs12.Held
+  A KeyBag is a PKCS #8 PrivateKeyInfo.
 4.2.1/2 reader
   Note that a KeyBag contains only one private key.
+4.2.2/1 Crypto.Pkcs12.Held
+  A PKCS8ShroudedKeyBag holds a private key, which has been shrouded in
 4.2.2/2 reader
   Note that a PKCS8ShroudedKeyBag holds only one shrouded private key.
+4.2.3/1 Crypto.Pkcs12.Held
+  A CertBag contains a certificate of a certain type.
 4.2.3/2 reader
   Object identifiers are used to distinguish between different certificate
 4.2.4/1 reader
@@ -256,18 +300,72 @@
   Note that a SecretBag contains only one secret.
 4.2.5/5 reader
   Implementers can add values to this set at their own discretion.
+4.2.6/1 Crypto.Pkcs12.Held
+  The sixth type of bag that can be held in a SafeBag is a SafeContents.
+4.2.6/2 Crypto.Pkcs12.Held
+  This recursive structure allows for arbitrary nesting of multiple
 5/1 reader
   This section describes the creation and usage of PFX PDUs.
+5.1/1 Crypto.Pkcs12.make
+  The steps for creating PFX PDUs are as follows.
+5.1/3 Crypto.Pkcs12.make
+  It is somewhat clear from the ASN.1 how to make a number of instances of
+5.1/4 Crypto.Pkcs12.make
+  Let us assume, therefore, a number of instances SC_1, SC_2,..., SC_n of
+5.1/5 Crypto.Pkcs12.make
+  Note that there can be a more or less arbitrary number of instances of
+5.1/6 Crypto.Pkcs12.make
+  As will be seen in step 2, each instance can be encrypted (or not)
+5.1/8 Crypto.Pkcs12.make
+  For each SCI, depending on the chosen encryption option,
+5.1/9 Crypto.Pkcs12.makePart
+  A. If SC_i is not to be encrypted, make a ContentInfo CI_i holding
+5.1/10 Crypto.Pkcs12.makePart
+  The contents of the Data OCTET STRING shall be a BER-encoding of SC_i
+5.1/11 Crypto.Pkcs12.makePart
+  B. If SC_i is to be encrypted with a password, make a ContentInfo CI_i of
+5.1/12 Crypto.Pkcs12.makePart
+  The encryptedContentInfo field of CI_i has its contentType field set to
+5.1/13 Crypto.Pkcs12.makePart
+  C. If SC_i is to be encrypted with a public key, make a ContentInfo CI_i
+5.1/15 Crypto.Pkcs12.make
+  Make an instance of AuthenticatedSafe by stringing together the CI_i's in
+5.1/17 Crypto.Pkcs12.make
+  Make a ContentInfo T holding content type Data.
+5.1/18 Crypto.Pkcs12.make
+  The contents of the Data OCTET STRING shall be a BER-encoding of the
+5.1/20 Crypto.Pkcs12.Integrity
+  For integrity protection,
+5.1/21 Crypto.Pkcs12.make
+  A. If the PFX PDU is to be authenticated with a digital signature, make a
+5.1/22 Crypto.Pkcs12.make
+  The contentInfo field of the SignedData in C has T in it.
+5.1/23 Crypto.Pkcs12.make
+  C is the ContentInfo in the top-level PFX structure.
+5.1/24 Crypto.Pkcs12.Pfx.checkMac
+  B. If the PFX PDU is to be authenticated with HMAC, then an HMAC with
+5.1/25 Crypto.Pkcs12.Pfx.checkMac
+  This is exactly what would be initially digested in step 5A if public-key
+5.2/1 Crypto.Pkcs12.openFile
+  Importation from a PFX is accomplished essentially by reversing the
+5.2/2 Crypto.Pkcs12.Held
+  In general, when an application imports keys, etc., from a PFX, it should
 5.2/3 reader
   At times, it may be appropriate to alert the user to the presence of such
 5.2/4 reader
   Special care may be taken by the application when importing an item in
+5.2/5 out it is about a user interface, which no program can see
+  The behavior of the application when such an item is encountered may
+5.2/6 out it is about a user interface, which no program can see
+  Appropriate behavior may be to ask the user what action should be taken
 6/1 reader
   When using passwords in privacy or integrity mode, it needs to be
 6/2 reader
   While the use of salt and iteration count can increase the complexity of
 6/3 reader
   It is also important that passwords be protected well if stored.
+6/4 out it is for whoever writes a file, and a reader takes any
+  When choosing a salt value in password privacy or integrity mode, the
 6/5 reader
   Ideally, the salt is as long as the output of the hash function being
 A/1 reader
@@ -282,6 +380,18 @@ A/5 reader
   This document uses a particular type of MAC called HMAC [11] [20], which
 A/6 reader
   Note that the specifications in [20] and [11] differ somewhat from the
+A/7 Crypto.Pkcs12.macHashes
+  The hash function HMAC is based on is identified in the MacData, which
+A/8 Crypto.Pkcs12.macKey
+  As indicated in Appendix B.4, this structure implies that the same hash
+A/9 Crypto.Pkcs12.Pfx.checkMac
+  When password integrity mode is used to secure a PFX PDU, an HMAC with
+B/1 Crypto.Pkcs12.Encryption
+  Note that this method for password privacy mode is not recommended and is
+B/2 Crypto.Pkcs12.Encryption
+  The procedures and algorithms defined in PKCS #5 v2.1 [13] [22] should be
+B/3 Crypto.Pkcs12.Encryption
+  Specifically, PBES2 should be used as encryption scheme, with PBKDF2 as
 B/4 reader
   The method presented here is still used to generate the key in password
 B/5 reader
@@ -298,14 +408,32 @@ B.1/4 reader
   (This is not an issue with salt strings, since they are supplied as a
 B.1/5 reader
   PKCS #5 v2.1 says: "[...] a password is considered to be an octet string
+B.1/6 Crypto.Pkcs12.Password
+  In the interest of interoperability, however, it is recommended that
 B.1/7 reader
   ASCII and UTF-8 are two possibilities."
+B.1/8 Crypto.Pkcs12.passwordOctets
+  In this specification, however, all passwords are created from BMPStrings
+B.1/9 Crypto.Pkcs12.passwordOctets
+  This means that each character in the original BMPString is encoded in 2
+B.1/10 Crypto.Pkcs12.passwordOctets
+  There are no Unicode byte order marks.
+B.1/11 Crypto.Pkcs12.passwordOctets
+  The 2 bytes produced from the last character in the BMPString are
+B.1/12 Crypto.Pkcs12.passwordOctets
+  To illustrate with a simple example, if a user enters the 6-character
+B.1/13 Crypto.Pkcs12.passwordOctets
+  0x00 0x42 0x00 0x65 0x00 0x61 0x00 0x76 0x00 0x69 0x00 0x73 0x00 0x00
 B.2/1 head
   Let H be a hash function built around a compression function f:
+B.2/2 Crypto.Pkcs12.derive
+  Z_2^u x Z_2^v -> Z_2^u
 B.2/3 reader
   (that is, H has a chaining variable and output of length u bits, and the
 B.2/4 head
   The values for u and v are as follows:
+B.2/5 Crypto.Pkcs12.derive
+  HASH FUNCTION VALUE u VALUE v MD2, MD5 128 512 SHA-1 160 512 SHA-224 224
 B.2/6 reader
   Furthermore, let r be the iteration count.
 B.2/7 reader
@@ -314,32 +442,114 @@ B.2/8 reader
   In addition, u and v are of course non-zero.
 B.2/9 reader
   For information on security considerations for MD5 [19], see [25] and
+B.2/10 Crypto.Pkcs12.derive
+  The following procedure can be used to produce pseudorandom bits for a
 B.2/11 reader
   The meaning of this ID byte will be discussed later.
+B.2/13 Crypto.Pkcs12.derive
+  Construct a string, D (the "diversifier"), by concatenating v/8 copies of
+B.2/15 Crypto.Pkcs12.filled
+  Concatenate copies of the salt together to create a string S of length
+B.2/16 Crypto.Pkcs12.filled
+  Note that if the salt is the empty string, then so is S.
+B.2/18 Crypto.Pkcs12.filled
+  Concatenate copies of the password together to create a string P of
+B.2/19 Crypto.Pkcs12.filled
+  Note that if the password is the empty string, then so is P.
+B.2/21 Crypto.Pkcs12.derive
+  Set I=S||P to be the concatenation of S and P.
+B.2/22 Crypto.Pkcs12.derive
+  5. Set c=ceiling(n/u).
+B.2/23 Crypto.Pkcs12.derive
+  6. For i=1, 2, ..., c, do the following:
+B.2/24 Crypto.Pkcs12.hashed
+  A. Set A2=H^r(D||I). (i.e., the r-th hash of D||1, H(H(H(... H(D||I))))
+B.2/25 Crypto.Pkcs12.derive
+  B. Concatenate copies of Ai to create a string B of length v bits (the
+B.2/26 Crypto.Pkcs12.advanced
+  C. Treating I as a concatenation I_0, I_1, ..., I_(k-1) of v-bit blocks,
+B.2/28 Crypto.Pkcs12.derive
+  Concatenate A_1, A_2, ..., A_c together to form a pseudorandom bit
+B.2/30 Crypto.Pkcs12.derive
+  Use the first n bits of A as the output of this entire process.
+B.2/31 Crypto.Pkcs12.PbeParameters.cipher
+  If the above process is being used to generate a DES key, the process
+B.2/32 Crypto.Pkcs12.PbeParameters.cipher
+  Similar concerns hold for 2-key and 3-key triple-DES keys, for CDMF keys,
 B.3/1 reader
   This standard specifies 3 different values for the ID byte mentioned
+B.3/3 Crypto.Pkcs12.forKey
+  If ID=1, then the pseudorandom bits being produced are to be used as key
+B.3/5 Crypto.Pkcs12.forIv
+  If ID=2, then the pseudorandom bits being produced are to be used as an
+B.3/7 Crypto.Pkcs12.forMac
+  If ID=3, then the pseudorandom bits being produced are to be used as an
+B.4/1 Crypto.Pkcs12.macKey
+  When password integrity mode is used to protect a PFX PDU, a password and
+B.4/2 Crypto.Pkcs12.macKey
+  As with password privacy mode, the password is a Unicode string, and the
+B.4/3 Crypto.Pkcs12.macKey
+  No particular lengths are prescribed in this standard for either the
+B.4/4 Crypto.Pkcs12.macKey
+  The hash function used to derive MAC keys is whatever hash function is
+B.4/5 Crypto.Pkcs12.macKey
+  The MAC keys that are derived have the same length as the hash function's
+B.4/6 Crypto.Pkcs12.macKey
+  In this version of this standard, SHA-1, SHA-224, SHA-256, SHA384,
 B.4/7 reader
   See Appendix A for more information on MACing.
+C/1 Crypto.Pkcs12.PbeParameters
+  As stated at the start of Appendix B, use of this method for password
+C/2 Crypto.Pkcs12.PbeParameters.cipher
+  When password privacy mode is used to encrypt a PFX PDU, a password
+C/3 Crypto.Pkcs12.PbeParameters.cipher
+  The password is a Unicode string, and as such, each character in it is
+C/4 Crypto.Pkcs12.PbeParameters.cipher
+  The salt is a byte string and so can be represented directly as a
 C/5 reader
   This standard does not prescribe a length for the password.
+C/6 reader
+  As usual, however, too short a password might compromise privacy.
+C/7 reader
+  A particular application might well require a user-entered privacy
 C/8 reader
   This standard does not prescribe a length for the salt either.
+C/9 out it is for whoever writes a file, and a reader takes any
+  Ideally, the salt is as long as the output of the hash function being
+C/10 out it is for whoever writes a file, and a reader takes any
+  The iteration count is recommended to be 1024 or more.
 C/11 reader
   (See [22] and [13] for more information.)
+C/12 Crypto.Pkcs12.schemes
+  The PBES1 encryption scheme defined in PKCS #5 provides a number of
+C/13 Crypto.Pkcs12.schemes
+  As is implied by their names, all of the object identifiers below use the
 C/15 head
   Each of the six PBE object identifiers above has the following ASN.1 type
+C/17 Crypto.Pkcs12.PbeParameters
+  The pkcs-12PbeParams holds the salt that is used to generate the key (and
 C/18 reader
   Note that the first two algorithm identifiers above (the algorithm
 C/19 reader
   This section is here for two reasons: first, to enable backwards
+C/20 reader
+  In order to not use it in password integrity mode, the ASN.1 definitions
+C/21 text rfc9879#4
+  This document recommends that future definitions of the PFX structure
+C/22 reader
+  This change would simplify the requirements for key derivation functions
 D/1 reader
   This appendix documents all ASN.1 types, values, and object sets defined
+D/2 Crypto.Pkcs12.files
+  It does so by providing an ASN.1 module called PKCS-12.
 D/4 reader
   -- PKCS #12 v1.1 ASN.1 Module -- Revised October 27, 2012
 D/5 reader
   -- This module has been checked for conformance with the ASN.1 standard
 D/8 reader
   -- EXPORTS ALL -- All types and values defined in this module are
+D/11 Crypto.Pkcs12.files
+  ATTRIBUTE FROM InformationFramework informationFramework
 D/15 reader
   -- ============================ -- Object identifiers --
 D/18 reader
@@ -354,3 +564,14 @@ E/3 reader
   EMC Corporation makes no representations regarding intellectual property
 E/4 reader
   Such determination is the responsibility of the user.
+G/1 reader
+  The Public-Key Cryptography Standards are specifications produced by RSA
+G/2 reader
+  First published in 1991 as a result of meetings with a small group of
+G/3 reader
+  Contributions from the PKCS series have become part of many formal and de
+G/4 reader
+  Further development of PKCS occurs through the IETF.
+G/5 reader
+  Suggestions for improvement are welcome.
+erratum_4356 Crypto.Pkcs12.hashed

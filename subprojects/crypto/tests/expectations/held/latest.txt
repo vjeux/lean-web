@@ -65,6 +65,9 @@ run other_shapes_hold
 run p521_gives_back
 run password_cases
 run path_search_cases
+run pkcs12_files
+run pkcs12_keys
+run pkcs12_rules
 run pkcs3_keys
 run points_are_a_group
 run primes_of_old_editions

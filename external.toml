@@ -1520,6 +1520,7 @@ used-by = [
   "differential net/http1", "differential net/messages", "differential net/http2", "conformance net/profiles",
   "differential compression/chromium", "differential compression/firefox", "differential compression/webkit",
   "differential wasm/node", "differential wasm/js-api",
+  "conformance crypto/x509",
 ]
 latest = { page = "https://nodejs.org/dist/index.json", pattern = '"version":"v{version}"' }
 

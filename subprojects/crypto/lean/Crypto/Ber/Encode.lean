@@ -240,10 +240,13 @@ def encode (spec : Spec) (rules : Rules) (options : Options) (fuel : Nat) (type 
       | none => bad "X.690, 8.18.1" "there is no type for it"
     | .time, .time own | .date, .time own | .timeOfDay, .time own | .dateTime, .time own | .duration, .time own => one (writeTime type.kind own)
     | .string name, .string own =>
+      -- Only characters of the type have octets (X.690, 8.23.1), as `readCharacters` asks on the way back.
+      if let some code := own.find? (!hasCharacter name ·) then throw ⟨"X.690, 8.23.1", s!"{name} has no character {code}"⟩
       let octets := writeCharacters name own
       if let some why := wrongEscapes options.register rules.isCanonical name options.allowsAnnouncers octets.length (assumedSets name) octets then throw why
       done (writeString rules options tag 4 octets)
     | .useful name, .string own =>
+      if let some code := own.find? (!hasCharacter (usefulString name) ·) then throw ⟨"X.690, 8.23.1", s!"{name} has no character {code}"⟩
       let some own := if rules.isCanonical then canonicalTime name own else some own | bad "X.690, 11.7.1" "there is no UTC for it: a local time, or one that is in a year beyond the type's"
       done (writeString rules options tag 4 (writeCharacters (usefulString name) own))
     -- As if it were one of its own type alone (X.690, 8.1.2.7 and 8.15), or as somebody has encoded it.

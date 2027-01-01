@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use units::Tree;
 use units::sentences::Form;
 
-use crate::{cms, hpke, ocsp};
+use crate::{cms, hpke, ocsp, pkcs12};
 
 /// A text, the sections of its examples, and who reads them.
 type Reader = fn(&Parts) -> Result<Vec<Asked>>;
@@ -46,6 +46,7 @@ const RFCS: &[(&str, &[&str], Reader)] = &[
     ("rfc9180", &["A."], hpke::examples),
     ("rfc9654", &["2.1"], ocsp::nonce),
     ("rfc9861", &["5"], sponges),
+    ("rfc9879", &["A."], pkcs12::with_pbmac1),
     ("rfc9919", &["6", "7.2", "B."], ocsp::lightweight),
     ("rsa-guidance", &["B."], implicit_rejection),
 ];

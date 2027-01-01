@@ -60,6 +60,7 @@ const READ: &[(&str, Reader)] = &[
     ("evpmd_sha", digest),
     ("evpmd_sm3", digest),
     ("evppbe_pbkdf2", password),
+    ("evppbe_pkcs12", password),
     ("evppbe_scrypt", password),
 ];
 
@@ -74,7 +75,6 @@ const LEFT_OUT: &[(&str, &str, Option<&str>)] = &[
     ("evpciph_", "nothing in scope reaches the cipher", Some("spec 063 DEC-3")),
     ("evpkdf_", "nothing in scope reaches the derivation, or NIST's files test it", Some("spec 063 DEC-3")),
     ("evpmd_", "nothing in scope reaches the function", Some("spec 063 DEC-3")),
-    ("evppbe_", "its formats are not there yet (spec 063 FR19)", None),
     ("evppkey_", "the suites of public keys test these algorithms", None),
     ("evprand", "randomness is an argument (spec 063 FR14)", Some("spec 063 DEC-3")),
 ];
@@ -590,6 +590,12 @@ fn password(group: &Group) -> Result<Asked> {
         let hash = hash(group.get("MD")?).context("another hash function")?;
         let request = json!({ "op": "pbkdf2", "hash": hash, "password": hex(group.get("Password")?), "salt": hex(group.get("Salt")?), "iterations": number("iter")?,
                               "size": key.len() / 2 });
+        return Ok(Of(vec![("", request, json!({ "key": key }))]));
+    }
+    if group.get("PBE")? == "pkcs12" {
+        let hash = hash(group.get("MD")?).context("another hash function")?;
+        let request = json!({ "op": "pkcs12 derive", "hash": hash, "id": number("id")?, "password": hex(group.get("Password")?), "salt": hex(group.get("Salt")?),
+                              "iterations": number("iter")?, "size": key.len() / 2 });
         return Ok(Of(vec![("", request, json!({ "key": key }))]));
     }
     ensure!(group.get("PBE")? == "scrypt", "another scheme");
