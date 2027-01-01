@@ -58,19 +58,25 @@ def begin_picture : Function where
     .branch (.between .eq (.name "PictureCount") (.num 0))
       (.forLoop (.assign (.name "s") .is (.num 0)) (.between .le (.name "s") (.num 16)) (.step (.after (.name "s") true))
         (.step (.call "begin_place" [.name "s"]))) .skip,
-    .step (.after (.name "PictureCount") true),
-    .assign (.name "HasOperation5") .is (.num 0),
+    .assign (.name "IsSecond") .is (.call "is_second_field" []),
     .assign (.name "PairOf") .is (.before .minus (.num 1)),
+    .branch (.name "IsSecond")
+      (.block [
+        .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
+          (.branch (.between .and (.at (.name "IsUsed") (.name "s")) (.between .eq (.at (.name "NumberOf") (.name "s")) (.name "PictureCount")))
+            (.assign (.name "PairOf") .is (.name "s")) .skip)])
+      (.step (.after (.name "PictureCount") true)),
+    .assign (.name "HasOperation5") .is (.num 0),
     .assign (.name "ReferenceOfPicture") .is (.name "nal_ref_idc"),
     .assign (.name "IdrFlagOfPicture") .is (.name "IdrPicFlag"),
     .step (.call "begin_place" [.name "CurrPic"]),
     .branch (.between .and (.between .ne (.name "frame_num") (.name "PrevRefFrameNum")) (.between .ne (.name "frame_num") (.between .mod (.paren (.between .plus (.name "PrevRefFrameNum") (.num 1))) (.name "MaxFrameNum"))))
       (.step (.call "process_8_2_5_2" [])) .skip,
     .step (.call "process_8_2_1" []),
-    .assign (.at (.name "HasTop") (.name "CurrPic")) .is (.num 1),
-    .assign (.at (.name "HasBottom") (.name "CurrPic")) .is (.num 1),
-    .assign (.at (.name "TopOf") (.name "CurrPic")) .is (.name "TopFieldOrderCnt"),
-    .assign (.at (.name "BottomOf") (.name "CurrPic")) .is (.name "BottomFieldOrderCnt")]
+    .assign (.at (.name "HasTop") (.name "CurrPic")) .is (.between .or (.before .not (.name "field_pic_flag")) (.before .not (.name "bottom_field_flag"))),
+    .assign (.at (.name "HasBottom") (.name "CurrPic")) .is (.between .or (.before .not (.name "field_pic_flag")) (.name "bottom_field_flag")),
+    .assign (.at (.name "TopOf") (.name "CurrPic")) .is (.choice (.at (.name "HasTop") (.name "CurrPic")) (.name "TopFieldOrderCnt") (.name "BottomFieldOrderCnt")),
+    .assign (.at (.name "BottomOf") (.name "CurrPic")) .is (.choice (.at (.name "HasBottom") (.name "CurrPic")) (.name "BottomFieldOrderCnt") (.name "TopFieldOrderCnt"))]
 
 /-- H264 8, from its words. -/
 def end_picture : Function where
@@ -94,10 +100,14 @@ def end_picture : Function where
     .step (.call "empty_unneeded" []),
     .branch (.between .or (.name "IdrPicFlag") (.name "HasOperation5"))
       (.step (.call "flush" [])) .skip,
+    .branch (.between .ge (.name "PairOf") (.num 0))
+      (.step (.call "store_second" [.name "PairOf"])) .skip,
     .branch (.name "nal_ref_idc")
       (.block [
-        .step (.call "make_room" []),
-        .step (.call "store_current" []),
+        .branch (.between .lt (.name "PairOf") (.num 0))
+          (.block [
+            .step (.call "make_room" []),
+            .step (.call "store_current" [])]) .skip,
         .assign (.name "HasGapBehind") .is (.num 0),
         .assign (.name "FrameNumOfReference") .is (.choice (.name "HasOperation5") (.num 0) (.name "frame_num")),
         .assign (.name "PrevRefHasOperation5") .is (.name "HasOperation5"),
@@ -107,7 +117,11 @@ def end_picture : Function where
           (.block [
             .assign (.name "PrevRefPicOrderCntMsb") .is (.name "PicOrderCntMsb"),
             .assign (.name "PrevRefPicOrderCntLsb") .is (.name "pic_order_cnt_lsb")]) .skip])
-      (.step (.call "store_unreferenced" [])),
+      (.branch (.between .lt (.name "PairOf") (.num 0))
+        (.step (.call "store_unreferenced" [])) .skip),
+    .assign (.name "FirstIsOpen") .is (.between .and (.name "field_pic_flag") (.before .not (.name "IsSecond"))),
+    .assign (.name "FirstIsBottom") .is (.name "bottom_field_flag"),
+    .assign (.name "FirstIsReference") .is (.between .gt (.name "nal_ref_idc") (.num 0)),
     .assign (.name "PrevHasOperation5") .is (.name "HasOperation5"),
     .assign (.name "PrevFrameNum") .is (.choice (.name "HasOperation5") (.num 0) (.name "frame_num")),
     .assign (.name "PrevFrameNumOffset") .is (.name "FrameNumOffset")]

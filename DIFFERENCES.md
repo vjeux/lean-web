@@ -2346,6 +2346,15 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Approval**: coordinator's decision, Jan 1 2027: the suite's own stream has to decode, and the condition goes for these frames alone. vjeux has not seen it yet.
 - **Tests**: `frames_that_stand_in_can_have_the_counts_of_others`.
 
+### A field without the other one of its frame is shown in the size of a frame (H.264 §C.4.5.3)
+
+- **The reference**: a field whose frame never gets its other one is given out by itself, and has half the lines of the other pictures (§C.4.5.3, units 24 and 27).
+- **Here** ([h264-field-alone](docs/spec-issues/h264-field-alone.md)): the same field, each of its lines twice.
+- **Why**: what shows a video needs one size for all of its pictures, and the text doesn't say how a field is shown between frames.
+- **Who does so**: FFmpeg 9.1's own decoder, run on Jan 1 2027, where it shows such a field at all: it leaves out the first two in a row. The JM reference software 19.1 shows each of them, with gray lines between its own.
+- **Approval**: vjeux's rule of Dec 28 2026 for the literal text against what is live. Nobody has decided yet that it covers this case, in which the two programs differ.
+- **Tests**: `two_fields_make_a_frame`; the suite `codecs/examples` with `h264/C.4.5.3/33/1` and `h264/C.4.5.3/36/3`.
+
 ## VP8
 
 The reference is RFC 6386, and in it the program of §20, which defines the format (§1). Each difference is a correction in `subprojects/codecs/spec-data/rfc6386/2011-11/corrections.txt`, by the name of its page, and the generated Lean is from the program with these changes. An erratum that the RFC Editor verified belongs to the text and is no difference (3395).

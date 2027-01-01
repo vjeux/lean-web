@@ -116,6 +116,20 @@ def bits_of_frame_num : Function where
     .give (some (.between .plus (.name "log2_max_frame_num_minus4") (.num 4)))]
 
 /-- H264 7.4.3, from its words. -/
+def is_second_field : Function where
+  name := "is_second_field"
+  «section» := "7.4.3"
+  parameters := []
+  body := [
+    .branch (.between .or (.between .or (.between .or (.between .or (.between .or (.before .not (.name "FirstIsOpen")) (.before .not (.name "field_pic_flag"))) (.between .eq (.name "bottom_field_flag") (.name "FirstIsBottom"))) (.between .ne (.name "frame_num") (.name "PrevFrameNum"))) (.name "IdrPicFlag")) (.between .ne (.paren (.between .gt (.name "nal_ref_idc") (.num 0))) (.name "FirstIsReference")))
+      (.give (some (.num 0))) .skip,
+    .branch (.between .gt (.name "nal_ref_idc") (.num 0))
+      (.forLoop (.assign (.name "n") .is (.num 0)) (.between .lt (.name "n") (.name "OperationCount")) (.step (.after (.name "n") true))
+        (.branch (.between .eq (.at (.name "OperationOf") (.name "n")) (.num 5))
+          (.give (some (.num 0))) .skip)) .skip,
+    .give (some (.num 1))]
+
+/-- H264 7.4.3, from its words. -/
 def bits_of_pic_order_cnt_lsb : Function where
   name := "bits_of_pic_order_cnt_lsb"
   «section» := "7.4.3"

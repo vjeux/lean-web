@@ -22,7 +22,11 @@ def begin_place : Function where
     .assign (.at (.name "FrameNumWrapOf") (.name "s")) .is (.num 0),
     .assign (.at (.name "LongTermFrameIdxOf") (.name "s")) .is (.num 0),
     .assign (.at (.name "NumberOf") (.name "s")) .is (.num 0),
+    .assign (.at (.name "IsOfFields") (.name "s")) .is (.num 0),
     .forget (.at (.name "PlanesOf") (.name "s")),
+    .forget (.at (.name "FieldsOf") (.name "s")),
+    .assign (.at (.name "HasPlanes") (.name "s")) .is (.num 0),
+    .assign (.at (.name "HasFields") (.name "s")) .is (.num 0),
     .step (.call "mark_frame" [.name "s", .num 0])]
 
 /-- H264 C.4.1, from its words. -/
@@ -47,6 +51,27 @@ def empty_place : Function where
         (.give (some (.name "s"))) .skip),
     .require (.num 0),
     .give (some (.num 0))]
+
+/-- H264 C.4.1, from its words. -/
+def keep_samples : Function where
+  name := "keep_samples"
+  «section» := "C.4.1"
+  parameters := ["at"]
+  body := [
+    .assign (.at (.name "IsOfFields") (.name "at")) .is (.name "field_pic_flag"),
+    .assign (.at (.name "HasFields") (.name "at")) .is (.name "field_pic_flag"),
+    .assign (.at (.name "HasPlanes") (.name "at")) .is (.before .not (.name "field_pic_flag")),
+    .branch (.name "field_pic_flag")
+      (.block [
+        .branch (.before .not (.name "IsSecond"))
+          (.forget (.at (.name "FieldsOf") (.name "at"))) .skip,
+        .assign (.at (.at (.name "FieldsOf") (.name "at")) (.name "bottom_field_flag")) .is (.name "S"),
+        .forget (.at (.name "PlanesOf") (.name "at")),
+        .step (.call "keep_motion" [.between .plus (.between .times (.num 2) (.name "at")) (.name "bottom_field_flag")])])
+      (.block [
+        .assign (.at (.name "PlanesOf") (.name "at")) .is (.name "S"),
+        .forget (.at (.name "FieldsOf") (.name "at")),
+        .step (.call "keep_motion" [.between .times (.num 2) (.name "at")])])]
 
 /-- H264 C.4.2, from its words. -/
 def store_missing : Function where
@@ -130,8 +155,23 @@ def store_current : Function where
     .assign (.at (.name "LongTermFrameIdxOf") (.name "at")) .is (.at (.name "LongTermFrameIdxOf") (.name "CurrPic")),
     .assign (.at (.at (.name "MarkOf") (.name "at")) (.num 0)) .is (.at (.at (.name "MarkOf") (.name "CurrPic")) (.num 0)),
     .assign (.at (.at (.name "MarkOf") (.name "at")) (.num 1)) .is (.at (.at (.name "MarkOf") (.name "CurrPic")) (.num 1)),
-    .assign (.at (.name "PlanesOf") (.name "at")) .is (.name "S"),
-    .step (.call "keep_motion" [.name "at"])]
+    .step (.call "keep_samples" [.name "at"])]
+
+/-- H264 C.4.5.1, from its words. -/
+def store_second : Function where
+  name := "store_second"
+  «section» := "C.4.5.1"
+  parameters := ["at"]
+  body := [
+    .assign (.at (.name "HasTop") (.name "at")) .is (.num 1),
+    .assign (.at (.name "HasBottom") (.name "at")) .is (.num 1),
+    .branch (.name "bottom_field_flag")
+      (.assign (.at (.name "BottomOf") (.name "at")) .is (.at (.name "BottomOf") (.name "CurrPic")))
+      (.assign (.at (.name "TopOf") (.name "at")) .is (.at (.name "TopOf") (.name "CurrPic"))),
+    .assign (.at (.at (.name "MarkOf") (.name "at")) (.name "bottom_field_flag")) .is (.at (.at (.name "MarkOf") (.name "CurrPic")) (.name "bottom_field_flag")),
+    .branch (.between .eq (.at (.at (.name "MarkOf") (.name "CurrPic")) (.name "bottom_field_flag")) (.num 2))
+      (.assign (.at (.name "LongTermFrameIdxOf") (.name "at")) .is (.at (.name "LongTermFrameIdxOf") (.name "CurrPic"))) .skip,
+    .step (.call "keep_samples" [.name "at"])]
 
 /-- H264 C.4.5.2, from its words. -/
 def store_unreferenced : Function where

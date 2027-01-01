@@ -8,8 +8,8 @@ import Codecs.H264.Read
 `codecs-notation` makes a program of H.264's specification (spec 068 FR9, FR21). Here its slices are read with their macroblocks, and what comes out is a picture. What is by
 hand is where one picture ends and the next one begins, which units make one slice, and in which order pictures are shown.
 
-There are pictures in frames so far, with slices of all types and both codes, which come out in the order of their counts (§8.2.1, §C.4). Whatever else a stream needs stops as `unsupported`
-with the section of the text that is not here: fields, pairs of macroblocks, and planes that are coded apart.
+There are pictures in frames and in fields so far, with slices of all types and both codes, which come out in the order of their counts (§8.2.1, §C.4). Whatever else a stream needs stops as `unsupported`
+with the section of the text that is not here: pairs of macroblocks, and planes that are coded apart.
 -/
 
 namespace Codecs.H264
@@ -71,6 +71,29 @@ structure Held where
   inter : Option ByteArray := none
 deriving Inhabited
 
+/-- A picture that was decoded: a frame, or one of its two fields while the other one is not there. A field has every other line of its frame, and the bottom field the second one. -/
+inductive Decoded where
+  | frame (own : Frame)
+  | field (isBottom : Bool) (own : Frame)
+
+/-- The lines of two fields by turns, which makes a frame. -/
+def weave (top bottom : Frame) : Frame :=
+  let plane (a b : Plane) : Plane :=
+    let line (y : Nat) : Array UInt16 := (if y % 2 = 0 then a else b).samples.extract (y / 2 * a.width) ((y / 2 + 1) * a.width)
+    { width := a.width, height := 2 * a.height, samples := (2 * a.height).fold (init := Array.emptyWithCapacity (2 * a.samples.size)) fun y _ out => out ++ line y }
+  { top with planes := (Array.range top.planes.size).filterMap fun i => return plane (← top.planes[i]?) (← bottom.planes[i]?) }
+
+/-- Two fields of a frame put together. -/
+def Decoded.with (first second : Decoded) : Decoded := match first, second with
+  | .field false top, .field true bottom => .frame (weave top bottom)
+  | .field true bottom, .field false top => .frame (weave top bottom)
+  | _, _ => second
+
+/-- What is given for it. The specification gives a field by itself where its frame has no other one (§C.4.5.3), and a frame here has all lines: it has each of the field twice. -/
+def Decoded.given : Decoded → Frame
+  | .frame own => own
+  | .field _ own => weave own own
+
 /-- What a decoder keeps from one unit to the next. -/
 structure Decoder where
   own : State
@@ -79,7 +102,9 @@ structure Decoder where
   /-- The slices of that picture that are not decoded yet, from the first one in parts on: the parts of a slice can stand behind other slices (§7.4.1.2.5), so all is there only when the picture ends. -/
   held : List Held := []
   /-- The pictures that were not shown yet, by the numbers that the buffer of pictures has for them (§C.4). -/
-  waiting : List (Int × Frame) := []
+  waiting : List (Int × Decoded) := []
+  /-- A field that was shown before its frame was whole, with its number: it waits for the other one, which would be the next picture. -/
+  half : Option (Int × Decoded) := none
 
 /-- How a run ended. -/
 def ended (s : Notation.State) : End Error := match s.signal, s.why with
@@ -95,19 +120,19 @@ def missing (l : Linked) (s : Notation.State) : Option String :=
   let is (x : String) := (l.number x s).any (· != 0)
   -- A frame here has one depth for all of its planes.
   if is "ChromaArrayType" && l.number "BitDepth_Y" s != l.number "BitDepth_C" s then some "7.4.2.1.1"
-  -- Two fields that make one frame.
-  else if is "field_pic_flag" then some "C.4.5.1"
   -- Pairs of macroblocks, each of a frame or of its two fields.
   else if is "MbaffFrameFlag" then some "6.4.10"
   else if is "separate_colour_plane_flag" then some "8"
   else none
 
-/-- The picture that is decoded, without what is cut off at its edges (§7.4.2.1.1). None when a sample of it was never written. -/
-def picture (l : Linked) (s : Notation.State) : Option Frame := do
+/-- The picture that is decoded, without what is cut off at its edges (§7.4.2.1.1). None when a sample of it was never written. A field has half of the lines, and of those that are cut off. -/
+def picture (l : Linked) (s : Notation.State) : Option Decoded := do
   let number (x : String) := (l.number x s).map (·.toNat)
   let format ← number "ChromaArrayType"
   let (width, height) := (← (number "CroppedWidth").filter (· > 0), ← (number "CroppedHeight").filter (· > 0))
   let (left, top) := ((← number "CropUnitX") * (← number "frame_crop_left_offset"), (← number "CropUnitY") * (← number "frame_crop_top_offset"))
+  let isField := number "field_pic_flag" == some 1
+  let (top, height) := if isField then (top / 2, height / 2) else (top, height)
   let (subX, subY) := (if format = 1 || format = 2 then 1 else 0, if format = 1 then 1 else 0)
   let bitDepth ← number "BitDepth_Y"
   let arrays := l.array "Sprime" s
@@ -125,7 +150,8 @@ def picture (l : Linked) (s : Notation.State) : Option Frame := do
   let place := if number "chroma_loc_info_present_flag" == some 1 then number "chroma_sample_loc_type_top_field" else none
   let signals := { primaries := ← number "colour_primaries", transfer := ← number "transfer_characteristics", matrix := ← number "matrix_coefficients"
                    isFull := number "video_full_range_flag" == some 1, chromaPlace := place }
-  return { bitDepth, subX, subY, planes := #[first] ++ more, signals }
+  let own : Frame := { bitDepth, subX, subY, planes := #[first] ++ more, signals }
+  return if isField then .field (number "bottom_field_flag" == some 1) own else .frame own
 
 /-- A new picture: its order count is known, frames stand in for the numbers that were left out before it (§8.2.1, §8.2.5.2), no sample of it is written yet, and none of its macroblocks is
 decoded. -/
@@ -138,17 +164,28 @@ theorem samples_begin_anew (l : Linked) (s : Notation.State) : l.array "Sprime" 
 /-- spec 068 FR9: and none of its macroblocks was there yet. -/
 theorem macroblocks_begin_anew (l : Linked) (s : Notation.State) : l.array "SliceOf" (beginning_of_picture l s) = .empty := l.array_clear _ _
 
-/-- What the buffer of pictures has shown in this run (§C.4), in its order, and which pictures still wait there. One that is not to be shown any more is in neither. -/
-def fromBuffer (l : Linked) (s : Notation.State) (waiting : List (Int × Frame)) : List Frame × List (Int × Frame) :=
+/-- What the buffer of pictures has shown in this run (§C.4), in its order, and which pictures still wait there. One that is not to be shown any more is in neither. A field that is the last
+picture waits for the next one, which can be the other field of its frame: a picture with another number gives it free, and so does one that is shown after it. -/
+def fromBuffer (l : Linked) (s : Notation.State) (d : Decoder) : List Frame × Decoder :=
   let (used, needed, numbers) := (l.array "IsUsed" s, l.array "IsNeeded" s, l.array "NumberOf" s)
   let isThere (number : Int) : Bool := (List.range 16).any fun (i : Nat) => used.number i = 1 && needed.number i = 1 && numbers.number i = number
-  (s.shown.toList.filterMap fun own => own.1.head?.bind fun number => waiting.lookup number, waiting.filter (isThere ·.1))
+  let last := l.number "PictureCount" s
+  let (before, half) := match d.half with
+    | some (number, own) => if some number == last then ([], d.half) else ([own.given], none)
+    | none => ([], none)
+  let all := s.shown.toList.filterMap fun own => own.1.head?.bind fun number => (d.waiting.lookup number).map fun own => (number, own)
+  let (frames, half) := all.foldl (init := (before, half)) fun (out, half) (number, own) =>
+    let out := if half.any (·.1 != number) then out ++ half.toList.map (·.2.given) else out
+    match own with
+    | .field .. => if some number == last then (out, some (number, own)) else (out ++ [own.given], none)
+    | .frame own => (out ++ [own], none)
+  (frames, { d with waiting := d.waiting.filter (isThere ·.1), half })
 
 /-- Run a function that works on the buffer of pictures: the decoder behind it, with what was shown and how that ended. -/
 def onBuffer (l : Linked) (f : String) (d : Decoder) : Decoder × List Frame × End Error :=
   let s := l.call f [] { d.own.own with signal := .on, why := .none, shown := #[] }
-  let (frames, waiting) := fromBuffer l s d.waiting
-  ({ d with own.own := { s with shown := #[] }, waiting }, frames, ended s)
+  let (frames, d) := fromBuffer l s d
+  ({ d with own.own := { s with shown := #[] } }, frames, ended s)
 
 /-- Decode a slice whose NAL unit was read, from the first bit on of what that carries: its header once more, for now the picture has begun, its data, and the bits behind them. One in parts has the
 two with its levels before it (§8.2.3). -/
@@ -199,7 +236,10 @@ def close (l : Linked) (d : Decoder) : Decoder × List Frame × End Error :=
       let s := l.call "process_8_7" [] d.own.own
       let d := { d with own.own := s }
       if s.signal != .on then (d, [], ended s) else match picture l s, l.number "PictureCount" s with
-        | some own, some number => onBuffer l "end_picture" { d with waiting := (number, own) :: d.waiting }
+        | some own, some number =>
+          -- When the first field of its frame was there before, the second one has its number: that one waits there, or has been shown.
+          let own := ((d.waiting.lookup number).orElse fun _ => d.half.bind fun half => if half.1 == number then some half.2 else none).elim own (·.with own)
+          onBuffer l "end_picture" { d with waiting := (number, own) :: d.waiting.filter (·.1 != number) }
         | _, _ => (d, [], .error (.undefined "picture"))
 
 /-- One NAL unit, and the pictures that come out with it: a slice of another picture ends the one before it, and so does a unit that stands behind a picture. The slices of a picture can come
@@ -240,9 +280,9 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List F
     | some «section» => ({ d with own := s }, frames, .unsupported «section»)
     | none =>
       let own := if isNew then beginning_of_picture l { left with shown := #[] } else left
-      let (more, waiting) := if isNew then fromBuffer l own d.waiting else ([], d.waiting)
+      let (more, d) := if isNew then fromBuffer l own d else ([], d)
       let own := { own with shown := #[] }
-      let d : Decoder := { own := { s with own }, last := some header, held := if isNew then [] else d.held, waiting }
+      let d : Decoder := { d with own := { s with own }, last := some header, held := if isNew then [] else d.held }
       if own.signal != .on then (d, frames ++ more, ended own)
       else if type = 2 || !d.held.isEmpty then
         let number := if type = 2 then l.number "slice_id" own else none
@@ -257,9 +297,8 @@ def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List F
 def finish (l : Linked) (d : Decoder) (before : End Error) : Decoder × List Frame × End Error :=
   let (d, frames, end_) := if before != .done then (d, [], before) else close l d
   -- Before the first picture there is no buffer.
-  if d.waiting.isEmpty then (d, frames, end_) else
-    let (d, rest, _) := onBuffer l "flush" d
-    (d, frames ++ rest, end_)
+  let (d, rest) := if d.waiting.isEmpty then (d, []) else let (d, rest, _) := onBuffer l "flush" d; (d, rest)
+  (d, frames ++ rest ++ d.half.toList.map (·.2.given), end_)
 
 /-- Something made of the pictures of a byte stream, one after the other as they come out, up to the first unit that does not end well. With the program that has the text's conditions, a stream
 that does not keep to one of them ends there; the pictures before that come out all the same. -/

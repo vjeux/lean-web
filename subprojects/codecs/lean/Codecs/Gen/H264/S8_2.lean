@@ -41,6 +41,8 @@ def PicOrderCnt : Function where
   «section» := "8.2.1"
   parameters := ["picX"]
   body := [
+    .branch (.between .ge (.name "picX") (.num 32))
+      (.give (some (.choice (.between .mod (.name "picX") (.num 2)) (.at (.name "BottomOf") (.between .minus (.between .over (.name "picX") (.num 2)) (.num 16))) (.at (.name "TopOf") (.between .minus (.between .over (.name "picX") (.num 2)) (.num 16)))))) .skip,
     .branch (.between .and (.at (.name "HasTop") (.name "picX")) (.at (.name "HasBottom") (.name "picX")))
       (.give (some (.call "Min" [.at (.name "TopOf") (.name "picX"), .at (.name "BottomOf") (.name "picX")]))) .skip,
     .give (some (.choice (.at (.name "HasTop") (.name "picX")) (.at (.name "TopOf") (.name "picX")) (.at (.name "BottomOf") (.name "picX"))))]
@@ -1097,7 +1099,7 @@ def process_8_2_5_4_6 : Function where
     .block [
       .block [
         .require (.between .le (.name "long_term_frame_idx") (.name "MaxLongTermFrameIdx")),
-        .step (.call "free_index" [.name "CurrPic"])]],
+        .step (.call "free_index" [.choice (.between .ge (.name "PairOf") (.num 0)) (.name "PairOf") (.name "CurrPic")])]],
     .block [
       .block [
         .assign (.at (.at (.name "MarkOf") (.name "CurrPic")) (.name "bottom_field_flag")) .is (.num 2),

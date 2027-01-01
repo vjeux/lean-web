@@ -34,11 +34,10 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: fields, pairs of macroblocks, separate planes, and planes with other depths. -/
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: pairs of macroblocks, separate planes, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
-  is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
-    && is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
+  is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
     && is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
 #guard what_is_missing_is_said
@@ -298,5 +297,24 @@ def slices_come_in_parts : Bool :=
     && (samples "229a22b88bc2bc000001248803ff000001238a7afffe").2.2 == some (.error (.refused "7.4.1.2.5/13"))
     && (samples "229a22b88bc2bc000001238a7afffe").1 == 1
 #guard slices_come_in_parts
+
+/-- spec 068 FR9: two fields behind each other are a frame whose lines they have by turns, the top field the first one, whichever comes first (H.264 §C.4.5.1). A frame behind them is predicted from
+both together, and a field from the one that its index names, first those of its own parity (§8.2.4.2.5). A field whose other one never comes is shown with each of its lines twice (§C.4.5.3), and
+in its turn when it is the last one: here between two pictures that came before it. -/
+def two_fields_make_a_frame : Bool :=
+  -- The first samples of the first four lines of each picture.
+  let lines (hex : String) : List (List Nat) × Option (End Error) := match checkedLinked with
+    | .error _ => ([], none)
+    | .ok l =>
+      let (all, e) := decode l (bytes ("000001274d000af6c900000128ce3c8000000125" ++ hex))
+      (all.map fun f => f.planes[0]?.elim [] fun p => (List.range 4).map fun y => (p.samples[y * p.width]?.getD 0).toNat, some e)
+  let (top, both) := ("888502bffff0f5fc", "888502bffff0f5fc0000012188862affffc3d17f")
+  lines both == ([[125, 135, 125, 135]], some .done)
+    && lines "888702bffff0f5fc0000012188842affffc3d17f" == ([[135, 125, 135, 125]], some .done)
+    && lines (both ++ "000001219a2415ffc0") == ([[125, 135, 125, 135], [125, 135, 125, 135]], some .done)
+    && lines (both ++ "000001219a32515bc0000001219a3ad15bc0") == ([[125, 135, 125, 135], [135, 135, 135, 135]], some .done)
+    && lines top == ([[125, 125, 125, 125]], some .done)
+    && lines "888502bffff0f5fc0000012188862affffc3d17f000001219a2815ffc0000001019e52455258" == ([[125, 135, 125, 135], [125, 125, 125, 125], [125, 135, 125, 135]], some .done)
+#guard two_fields_make_a_frame
 
 end Codecs.H264.DecodeTest

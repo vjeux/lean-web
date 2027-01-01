@@ -23,7 +23,7 @@ check 8.5.4 37 process_8_5_4 behind u
 # How many frames are references (8.2.5): never more than the sequence says, behind an operation that makes the picture itself a long-term one, and behind all of them.
 defines 8.2.5.1 16
   references( ) {
-    count = IsReference( CurrPic )
+    count = IsReference( CurrPic ) && !( PairOf >= 0 && IsReference( PairOf ) )
     for ( s = 0; s < 16; s++ )
       count += IsReference( s )
     return count
@@ -33,11 +33,17 @@ check 8.2.5.1 16 process_8_2_5_1 last
 check 8.2.5.4.6 7 process_8_2_5_4_6 last
   require( references( ) <= Max( max_num_ref_frames, 1 ) )
 
-# The numbers of frames (7.4.3). They are held to the pictures before, so they are asked where a picture begins. That two fields can have one number stays open until fields are there.
+# The numbers of frames (7.4.3). They are held to the pictures before, so they are asked where a picture begins.
 check 7.4.3 28 slice_header behind frame_num
   require( !IdrPicFlag || frame_num == 0 )
-check 7.4.3 29 begin_picture first
-  require( IdrPicFlag || field_pic_flag || PictureCount == 0 || frame_num != PrevRefFrameNum )
+# Two fields behind each other can have one number when both are references and have not one parity; that no third one has it is so, for the second of two is no first one. An operation 5 in the
+# second one makes no pair of them (3, 59), and takes nothing away from this.
+defines 7.4.3 32
+  can_have_number_again( ) {
+    return FirstIsOpen && FirstIsReference && nal_ref_idc > 0 && field_pic_flag && bottom_field_flag != FirstIsBottom
+  }
+check 7.4.3 29-31,33-34,36-37 begin_picture first
+  require( IdrPicFlag || PictureCount == 0 || frame_num != PrevRefFrameNum || can_have_number_again( ) )
 check 7.4.3 42 process_8_2_5_2 first
   require( gaps_in_frame_num_value_allowed_flag )
 # No number behind that of the last reference, up to the picture's own, is that of a picture that is still there as a short-term reference: how far behind the last reference each of them is.
@@ -94,6 +100,53 @@ check 7.4.3.3 36 process_8_2_5_4_3 first
 check 7.4.3.3 36 process_8_2_5_4_4 first
   require( !IsReference( CurrPic ) || LongTermFrameIdxOf[ CurrPic ] < max_long_term_frame_idx_plus1 )
 
+# A frame is a long-term reference with both of its fields, by one index (7.4.3.3, 41 to 48). `Awaits[ s ]` is one more than the index that the other field of place `s` has to get in this
+# header, or 0; for the field that is decoded this is the place of the first one.
+given IsFirstBy3 0
+given IndexOfFirst -1
+defines 7.4.3.3 41,44-46,48
+  keeps_waiting( ) {
+    for ( s = 0; s < 16; s++ )
+      if ( Awaits[ s ] > 0 )
+        return 1
+    return 0
+  }
+  index_of_6( ) {
+    for ( n = 0; n < OperationCount; n++ )
+      if ( OperationOf[ n ] == 6 )
+        return LongIndexOf[ n ]
+    return -1
+  }
+note 7.4.3.3 41,44-46,48 process_8_2_5_4 first
+  for ( s = 0; s < 16; s++ )
+    Awaits[ s ] = 0
+  IsFirstBy3 = 0
+# An operation 3 on one field of two that are both short-term ones: the other one comes too, by an operation 3, or by an operation 6 when it is the one that is decoded.
+note 7.4.3.3 41,44-46,48 process_8_2_5_4_3 behind at
+  s = at / 2
+  if ( field_pic_flag ) {
+    if ( s == PairOf )
+      IsFirstBy3 = 1
+    else if ( Awaits[ s ] > 0 )
+      Awaits[ s ] = 0
+    else if ( MarkOf[ s ][ 1 - at % 2 ] == 1 )
+      Awaits[ s ] = long_term_frame_idx + 1
+  }
+check 7.4.3.3 41,44 process_8_2_5_4_3 behind at
+  require( !field_pic_flag || at / 2 == PairOf || MarkOf[ at / 2 ][ 1 - at % 2 ] != 2 || LongTermFrameIdxOf[ at / 2 ] == long_term_frame_idx )
+check 7.4.3.3 41,44 process_8_2_5_4 last
+  require( !keeps_waiting( ) )
+check 7.4.3.3 45 process_8_2_5_4 last
+  require( !IsFirstBy3 || index_of_6( ) >= 0 && index_of_6( ) == LongTermFrameIdxOf[ PairOf ] )
+# When the first field of two is a long-term one, so is the second, by the same index, and where the second one is, the first one is no short-term one any more.
+note 7.4.3.3 46 end_picture last
+  if ( nal_ref_idc )
+    IndexOfFirst = IdrPicFlag ? long_term_reference_flag - 1 : adaptive_ref_pic_marking_mode_flag ? index_of_6( ) : -1
+check 7.4.3.3 46 end_picture first
+  require( !ReferenceOfPicture || PairOf < 0 || IndexOfFirst < 0 || adaptive_ref_pic_marking_mode_flag && index_of_6( ) == IndexOfFirst )
+check 7.4.3.3 48 process_8_2_5_4 last
+  require( PairOf < 0 || index_of_6( ) < 0 || MarkOf[ PairOf ][ !bottom_field_flag ] == 0 || MarkOf[ PairOf ][ !bottom_field_flag ] == 2 && LongTermFrameIdxOf[ PairOf ] == index_of_6( ) )
+
 # The order counts (8.2.1). Of each picture since the last one that began anew the lower and the higher count are kept: that no two fields have one count, and that nothing stands between the two
 # of a frame, is that these pairs don't touch each other. Frames that stand in for
 # others are not among them, though unit 22 has them there for the types 1 and 2: a stream of the conformance suite on ITU's server has such frames with the counts of others
@@ -103,7 +156,11 @@ defines 8.2.1 29
     return v >= -( 1 << 31 ) && v <= ( 1 << 31 ) - 1
   }
 check 8.2.1 29 process_8_2_1 last
-  require( has_32_bits( TopFieldOrderCnt ) && has_32_bits( BottomFieldOrderCnt ) && has_32_bits( PicOrderCntMsb ) && has_32_bits( FrameNumOffset ) )
+  require( ( field_pic_flag && bottom_field_flag || has_32_bits( TopFieldOrderCnt ) ) && ( field_pic_flag && !bottom_field_flag || has_32_bits( BottomFieldOrderCnt ) ) )
+  require( has_32_bits( PicOrderCntMsb ) && has_32_bits( FrameNumOffset ) )
+# How far two pictures are apart by their counts, where that is used.
+check 8.2.1 34 DiffPicOrderCnt first
+  require( PicOrderCnt( picA ) - PicOrderCnt( picB ) >= -32768 && PicOrderCnt( picA ) - PicOrderCnt( picB ) <= 32767 )
 check 8.2.1 12-13 begin_picture last
   require( !IdrPicFlag || PicOrderCnt( CurrPic ) == 0 )
 given Listed_Count 0
@@ -122,8 +179,11 @@ defines 8.2.1 14-28
 check 8.2.1 14-28 begin_picture last
   if ( IdrPicFlag )
     Listed_Count = 0
-  require( !touches_listed( TopOf[ CurrPic ], BottomOf[ CurrPic ] ) )
-  list_counts( TopOf[ CurrPic ], BottomOf[ CurrPic ] )
+  if ( IsSecond )
+    Listed_Count--
+  other = IsSecond ? Listed_Least[ Listed_Count ] : TopOf[ CurrPic ]
+  require( !touches_listed( other, BottomOf[ CurrPic ] ) )
+  list_counts( other, BottomOf[ CurrPic ] )
 check 8.2.1 37 process_8_2_5_4_5 first
   for ( n = 0; n < Listed_Count - 1; n++ )
     require( PicOrderCnt( CurrPic ) > Listed_Least[ n ] )
@@ -252,6 +312,10 @@ check 7.4.3 130 process_8_2_4_2 first
 # list that goes into the decoding has a picture in its last place, and one without is refused, whoever asks for it.
 check 8.2.4.2.1 2 process_8_2_4_2_1 first
   require( HasReference( ) )
+check 8.2.4.2.2 2 process_8_2_4_2_2 first
+  require( HasReference( ) )
+check 8.2.4.2.4 2 process_8_2_4_2_4 first
+  require( HasReference( ) )
 check 7.4.3.1 3 process_8_2_4_2 first
   require( !ref_pic_list_modification_flag_l[ 0 ] || ChangeCount[ 0 ] - 1 <= num_ref_idx_l_active_minus1[ 0 ] + 1 )
 check 7.4.3.1 4 process_8_2_4_3 last
@@ -271,6 +335,8 @@ check 8.2.4.3.1 13 process_8_2_4_3_1 behind picNumL
 check 8.2.5.2 18 process_8_2_4_3_1 behind picNumL
   require( !IsMissing[ place_of( 1, picNumL[ X ] ) / 2 ] )
 check 8.2.5.2 17 take_picture behind entry
+  require( !IsMissing[ entry / 2 ] )
+check 8.2.5.2 17 field_of_picture behind entry
   require( !IsMissing[ entry / 2 ] )
 
 # The elements of a P macroblock (7.4.5.1, 7.4.5.2): which picture, and how far off.
@@ -311,7 +377,7 @@ check 8.2.5.3 9 process_8_2_5_3 behind isFull
 check 8.2.4.2.3 3 process_8_2_4_2_3 first
   require( HasReference( ) )
 check 8.2.5.2 16 process_8_4_1_2_1 behind colPic
-  require( !IsMissing[ colPic ] )
+  require( !IsMissing[ colPic / 2 ] )
 check 8.4.1.2.3 22 process_8_4_1_2_3 behind refIdxL
   require( refIdxL[ 0 ] >= 0 )
 

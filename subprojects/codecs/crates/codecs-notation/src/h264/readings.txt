@@ -1376,6 +1376,8 @@ means 8.2.1 8
     process_8_2_1_3( )
 defines 8.2.1 30-31
   PicOrderCnt( picX ) {
+    if ( picX >= 32 )
+      return picX % 2 ? BottomOf[ picX / 2 - 16 ] : TopOf[ picX / 2 - 16 ]
     if ( HasTop[ picX ] && HasBottom[ picX ] )
       return Min( TopOf[ picX ], BottomOf[ picX ] )
     return HasTop[ picX ] ? TopOf[ picX ] : BottomOf[ picX ]
@@ -1612,7 +1614,7 @@ means 8.2.5.4.5 3
   HasOperation5 = 1
 means 8.2.5.4.6 2
   require( long_term_frame_idx <= MaxLongTermFrameIdx )
-  free_index( CurrPic )
+  free_index( PairOf >= 0 ? PairOf : CurrPic )
 means 8.2.5.4.6 4
   MarkOf[ CurrPic ][ bottom_field_flag ] = 2
   LongTermFrameIdxOf[ CurrPic ] = long_term_frame_idx
@@ -1648,7 +1650,7 @@ defines A.3.1 9
     most = level <= 62 && MaxDpbMbsOf[ level ] > 0 ? Min( MaxDpbMbsOf[ level ] / ( PicWidthInMbs * FrameHeightInMbs ), 16 ) : 16
     return Max( Max( most, max_num_ref_frames ), 1 )
   }
-defines C.4.1 1-7
+defines C.4.1 1,3-7
   begin_place( s ) {
     IsUsed[ s ] = 0
     IsNeeded[ s ] = 0
@@ -1659,7 +1661,11 @@ defines C.4.1 1-7
     FrameNumWrapOf[ s ] = 0
     LongTermFrameIdxOf[ s ] = 0
     NumberOf[ s ] = 0
+    IsOfFields[ s ] = 0
     forget( PlanesOf[ s ] )
+    forget( FieldsOf[ s ] )
+    HasPlanes[ s ] = 0
+    HasFields[ s ] = 0
     mark_frame( s, 0 )
   }
   fullness( ) {
@@ -1750,7 +1756,7 @@ defines C.4.2 5-12
       FrameNumOfGap = frame_num
     }
   }
-defines C.4.5.1 1-11
+defines C.4.5.1 1,5-11
   store_current( ) {
     at = empty_place( )
     IsUsed[ at ] = 1
@@ -1765,8 +1771,39 @@ defines C.4.5.1 1-11
     LongTermFrameIdxOf[ at ] = LongTermFrameIdxOf[ CurrPic ]
     MarkOf[ at ][ 0 ] = MarkOf[ CurrPic ][ 0 ]
     MarkOf[ at ][ 1 ] = MarkOf[ CurrPic ][ 1 ]
-    PlanesOf[ at ] = S
-    keep_motion( at )
+    keep_samples( at )
+  }
+# The second field of two goes to the place of the first one (C.4.5.1, C.4.5.2).
+defines C.4.5.1 2-4
+  store_second( at ) {
+    HasTop[ at ] = 1
+    HasBottom[ at ] = 1
+    if ( bottom_field_flag )
+      BottomOf[ at ] = BottomOf[ CurrPic ]
+    else
+      TopOf[ at ] = TopOf[ CurrPic ]
+    MarkOf[ at ][ bottom_field_flag ] = MarkOf[ CurrPic ][ bottom_field_flag ]
+    if ( MarkOf[ CurrPic ][ bottom_field_flag ] == 2 )
+      LongTermFrameIdxOf[ at ] = LongTermFrameIdxOf[ CurrPic ]
+    keep_samples( at )
+  }
+# The samples of a frame, or of each field by its parity, and the motion of its macroblocks.
+defines C.4.1 2
+  keep_samples( at ) {
+    IsOfFields[ at ] = field_pic_flag
+    HasFields[ at ] = field_pic_flag
+    HasPlanes[ at ] = !field_pic_flag
+    if ( field_pic_flag ) {
+      if ( !IsSecond )
+        forget( FieldsOf[ at ] )
+      FieldsOf[ at ][ bottom_field_flag ] = S
+      forget( PlanesOf[ at ] )
+      keep_motion( 2 * at + bottom_field_flag )
+    } else {
+      PlanesOf[ at ] = S
+      forget( FieldsOf[ at ] )
+      keep_motion( 2 * at )
+    }
   }
 defines C.4.5.2 4-20
   store_unreferenced( ) {
@@ -1783,24 +1820,45 @@ defines C.4.5.2 4-20
   }
 
 # Where a picture begins and where it ends (8, C.4.1). What a unit between its last slice and its end says of itself is of that unit: a parameter set is one that others refer to.
+# Two fields behind each other make a pair when they have one number and not one parity, and both are references or none is (3, 58 and 59). Both have the number of the first one here.
+given FirstIsOpen 0
+given FirstIsBottom 0
+given FirstIsReference 0
+given IsSecond 0
+defines 7.4.3 30-31
+  is_second_field( ) {
+    if ( !FirstIsOpen || !field_pic_flag || bottom_field_flag == FirstIsBottom || frame_num != PrevFrameNum || IdrPicFlag || ( nal_ref_idc > 0 ) != FirstIsReference )
+      return 0
+    if ( nal_ref_idc > 0 )
+      for ( n = 0; n < OperationCount; n++ )
+        if ( OperationOf[ n ] == 5 )
+          return 0
+    return 1
+  }
 defines 8 29
   begin_picture( ) {
     if ( PictureCount == 0 )
       for ( s = 0; s <= 16; s++ )
         begin_place( s )
-    PictureCount++
-    HasOperation5 = 0
+    IsSecond = is_second_field( )
     PairOf = -1
+    if ( IsSecond ) {
+      for ( s = 0; s < 16; s++ )
+        if ( IsUsed[ s ] && NumberOf[ s ] == PictureCount )
+          PairOf = s
+    } else
+      PictureCount++
+    HasOperation5 = 0
     ReferenceOfPicture = nal_ref_idc
     IdrFlagOfPicture = IdrPicFlag
     begin_place( CurrPic )
     if ( frame_num != PrevRefFrameNum && frame_num != ( PrevRefFrameNum + 1 ) % MaxFrameNum )
       process_8_2_5_2( )
     process_8_2_1( )
-    HasTop[ CurrPic ] = 1
-    HasBottom[ CurrPic ] = 1
-    TopOf[ CurrPic ] = TopFieldOrderCnt
-    BottomOf[ CurrPic ] = BottomFieldOrderCnt
+    HasTop[ CurrPic ] = !field_pic_flag || !bottom_field_flag
+    HasBottom[ CurrPic ] = !field_pic_flag || bottom_field_flag
+    TopOf[ CurrPic ] = HasTop[ CurrPic ] ? TopFieldOrderCnt : BottomFieldOrderCnt
+    BottomOf[ CurrPic ] = HasBottom[ CurrPic ] ? BottomFieldOrderCnt : TopFieldOrderCnt
   }
 defines 8 31
   end_picture( ) {
@@ -1820,9 +1878,13 @@ defines 8 31
     empty_unneeded( )
     if ( IdrPicFlag || HasOperation5 )
       flush( )
+    if ( PairOf >= 0 )
+      store_second( PairOf )
     if ( nal_ref_idc ) {
-      make_room( )
-      store_current( )
+      if ( PairOf < 0 ) {
+        make_room( )
+        store_current( )
+      }
       HasGapBehind = 0
       FrameNumOfReference = HasOperation5 ? 0 : frame_num
       PrevRefHasOperation5 = HasOperation5
@@ -1832,8 +1894,11 @@ defines 8 31
         PrevRefPicOrderCntMsb = PicOrderCntMsb
         PrevRefPicOrderCntLsb = pic_order_cnt_lsb
       }
-    } else
+    } else if ( PairOf < 0 )
       store_unreferenced( )
+    FirstIsOpen = field_pic_flag && !IsSecond
+    FirstIsBottom = bottom_field_flag
+    FirstIsReference = nal_ref_idc > 0
     PrevHasOperation5 = HasOperation5
     PrevFrameNum = HasOperation5 ? 0 : frame_num
     PrevFrameNumOffset = FrameNumOffset
@@ -2353,21 +2418,36 @@ means 8.4.1.2 10
     items( )
   }
 
-# The picture, the macroblock and the partition (8.4.1.2.1, Tables 8-6 to 8-8). In frames the picture is the first one of the second list, and the macroblock the one at the same address. Fields
-# and pairs of macroblocks are not here yet, and stop by the name of a function that nobody defines.
+# The picture, the macroblock and the partition (8.4.1.2.1, Tables 8-6 to 8-8). Where the first picture of the second list was decoded as a frame, its macroblocks are looked at, and else those
+# of one of its fields: twice its place, and one more for the bottom field. Pairs of macroblocks are not here yet, and stop by the name of a function that nobody defines.
 means 8.4.1.2.1 3
-  if ( field_pic_flag || MbaffFrameFlag )
+  if ( MbaffFrameFlag )
     place_in_fields( )
   require( RefPicList[ 1 ][ 0 ] >= 0 )
-  colPic = RefPicList[ 1 ][ 0 ] / 2
-  mbAddrCol = CurrMbAddr
-  vertMvScale = One_To_One
-case 8.4.1.2.1 4-5 field_pic_flag||MbaffFrameFlag
-case 8.4.1.2.1 26-32 field_pic_flag||MbaffFrameFlag
-remarks 8.4.1.2.1 6-7,9,11,16-17,20,22-25,33
+  isColOfFields = IsOfFields[ RefPicList[ 1 ][ 0 ] / 2 ]
+  firstRefPicL1Top = 32 + RefPicList[ 1 ][ 0 ] / 2 * 2
+  firstRefPicL1Bottom = firstRefPicL1Top + 1
+  vertMvScale = isColOfFields == field_pic_flag ? One_To_One : field_pic_flag ? Frm_To_Fld : Fld_To_Frm
+  if ( isColOfFields && !field_pic_flag )
+    items( )
+means 8.4.1.2.1 6
+  colPic = RefPicList[ 1 ][ 0 ] / 2 * 2
+  if ( isColOfFields )
+    colPic += field_pic_flag ? RefPicList[ 1 ][ 0 ] % 2 : topAbsDiffPOC >= bottomAbsDiffPOC
+case 8.4.1.2.1 25-32 vertMvScale != One_To_One
+remarks 8.4.1.2.1 7,9,11,16-17,20,22-24,33
 reads-at 8.4.1.2.1 15 35 #1-35 => run [6.4.3] on luma4x4BlkIdx give xCol , yCol .
 means 8.4.1.2.1 34
+  mbAddrCol = CurrMbAddr
   yM = yCol
+  if ( vertMvScale == Frm_To_Fld ) {
+    mbAddrCol = mbAddrCol1
+    yM = ( 2 * yCol ) % 16
+  }
+  if ( vertMvScale == Fld_To_Frm ) {
+    mbAddrCol = mbAddrCol4
+    yM = 8 * ( ( CurrMbAddr / PicWidthInMbs ) % 2 ) + 4 * ( yCol / 8 )
+  }
   mbTypeCol = TypesKept[ colPic ][ mbAddrCol ]
 reads-at 8.4.1.2.1 35 106 #1-106 => run [6.4.13.4] on xCol , yM , mbTypeCol , SubTypesKept[ colPic ] [ mbAddrCol ] give mbPartIdxCol , subMbPartIdxCol .
 reads-at 8.4.1.2.1 38 31 #2-31 => mbTypeCol < 100 || mbTypeCol == 300 , refIdxCol is set equal to - 1 , mvCol[ 1 ] is set equal to 0 , and mvCol[ 0 ] is set equal to 0 .
@@ -2417,22 +2497,32 @@ remarks 8.4.1.2.3 12,37
 reads-at 8.4.1.2.3 7 31 #1-31 => run [8.4.1.2.1] on mbPartIdx , subMbPartIdx as input .
 
 defines 8.4.1.2.3 13
-  index_of_number( number ) {
+  index_of_number( number, parity ) {
     for ( n = 0; n <= num_ref_idx_l_active_minus1[ 0 ]; n++ )
       if ( RefPicList[ 0 ][ n ] >= 0 )
-        if ( NumberOf[ RefPicList[ 0 ][ n ] / 2 ] == number )
+        if ( NumberOf[ RefPicList[ 0 ][ n ] / 2 ] == number && RefPicList[ 0 ][ n ] % 2 == parity )
           return n
     return -1
   }
   MapColToList0( refIdxCol ) {
-    return field_pic_flag || MbaffFrameFlag ? index_in_fields( refIdxCol ) : index_of_number( numberCol )
+    if ( MbaffFrameFlag )
+      return index_in_fields( refIdxCol )
+    return index_of_number( numberCol / 2, !field_pic_flag ? 0 : vertMvScale == Frm_To_Fld ? bottom_field_flag : numberCol % 2 )
+  }
+# A picture is a place of the buffer, and a field of one is 32 more than its entry in a list.
+defines 8.4.1.2.3 11
+  picture_of( entry ) {
+    return field_pic_flag ? 32 + entry : entry / 2
+  }
+  IsMarked( picture, mark ) {
+    return picture >= 32 ? MarkOf[ picture / 2 - 16 ][ picture % 2 ] == mark : IsFrameMarked( picture, mark )
   }
 means 8.4.1.2.3 39
-  if ( field_pic_flag || MbaffFrameFlag )
+  if ( MbaffFrameFlag )
     pictures_in_fields( )
 remarks 8.4.1.2.3 40-45
-reads-at 8.4.1.2.3 46 56 #18-56 => currPicOrField is set equal to CurrPic , pic1 is set equal to RefPicList[ 1 ] [ 0 ] / 2 , and pic0 is set equal to RefPicList[ 0 ] [ refIdxL[ 0 ] ] / 2 .
-reads-at 8.4.1.2.3 51 50 #2-50 => IsFrameMarked( pic0 , 2 ) || DiffPicOrderCnt( pic1 , pic0 ) == 0 , the following applies :
+reads-at 8.4.1.2.3 46 56 #18-56 => currPicOrField is set equal to CurrPic , pic1 is set equal to picture_of( RefPicList[ 1 ] [ 0 ] ) , and pic0 is set equal to picture_of( RefPicList[ 0 ] [ refIdxL[ 0 ] ] ) .
+reads-at 8.4.1.2.3 51 50 #2-50 => IsMarked( pic0 , 2 ) || DiffPicOrderCnt( pic1 , pic0 ) == 0 , the following applies :
 means 8.4.1.2.3 53
   mvL[ 1 ][ 0 ] = 0
   mvL[ 1 ][ 1 ] = 0
@@ -2483,7 +2573,7 @@ means 8.4 65
   FlagsOf[ CurrMbAddr ] = PredFlagL
   for ( X = 0; X < 2; X++ )
     if ( predFlagL[ X ] )
-      NumbersOf[ CurrMbAddr ][ X ][ mbPartIdx ] = NumberOf[ RefPicList[ X ][ refIdxL[ X ] ] / 2 ]
+      NumbersOf[ CurrMbAddr ][ X ][ mbPartIdx ] = 2 * NumberOf[ RefPicList[ X ][ refIdxL[ X ] ] / 2 ] + RefPicList[ X ][ refIdxL[ X ] ] % 2
   for ( X = 0; X < 2; X++ )
     for ( i = ( xP + xS ) / 4; i < ( xP + xS + partWidth ) / 4; i++ )
       for ( j = ( yP + yS ) / 4; j < ( yP + yS + partHeight ) / 4; j++ )
@@ -2521,10 +2611,38 @@ defines 8.4.2.1 2
   take_picture( X ) {
     entry = RefPicList[ X ][ refIdxL[ X ] ]
     require( entry >= 0 )
+    if ( !HasPlanes[ entry / 2 ] )
+      join_fields( entry / 2 )
     refPicL[ X ] = PlanesOf[ entry / 2 ]
   }
   field_of_picture( X ) {
-    require( 0 )
+    entry = RefPicList[ X ][ refIdxL[ X ] ]
+    require( entry >= 0 )
+    if ( !HasFields[ entry / 2 ] )
+      split_frame( entry / 2 )
+    refPicL[ X ] = FieldsOf[ entry / 2 ][ entry % 2 ]
+  }
+# A frame has the lines of its two fields by turns. They are put together, or taken apart, when a slice first asks for them so.
+defines 8.4.2.1 4-5
+  join_fields( s ) {
+    forget( Joined )
+    for ( C = 0; C < ( ChromaArrayType != 0 ? 3 : 1 ); C++ )
+      for ( x = 0; x < ( C == 0 ? PicWidthInSamples_L : PicWidthInSamples_C ); x++ )
+        for ( y = 0; y < ( C == 0 ? PicHeightInSamples_L : PicHeightInSamples_C ); y++ )
+          Joined[ C ][ x ][ y ] = FieldsOf[ s ][ y % 2 ][ C ][ x ][ y / 2 ]
+    PlanesOf[ s ] = Joined
+    HasPlanes[ s ] = 1
+  }
+  split_frame( s ) {
+    for ( f = 0; f < 2; f++ ) {
+      forget( Joined )
+      for ( C = 0; C < ( ChromaArrayType != 0 ? 3 : 1 ); C++ )
+        for ( x = 0; x < ( C == 0 ? PicWidthInSamples_L : PicWidthInSamples_C ); x++ )
+          for ( y = 0; y < ( C == 0 ? PicHeightInSamples_L : PicHeightInSamples_C ); y++ )
+            Joined[ C ][ x ][ y ] = PlanesOf[ s ][ C ][ x ][ 2 * y + f ]
+      FieldsOf[ s ][ f ] = Joined
+    }
+    HasFields[ s ] = 1
   }
 # A field of a frame, for a macroblock of a field and for the planes of a picture in three: not here yet, and each stops by its own name.
 means 8.4.2.1 13
@@ -2631,17 +2749,15 @@ means 8.4.3 18
     weights_for_macroblock( )
 remarks 8.4.3 19-25
 means 8.4.3 26
-  if ( field_pic_flag )
-    weights_for_field( )
-  pic0 = RefPicList[ 0 ][ refIdxL[ 0 ] ] / 2
-  pic1 = RefPicList[ 1 ][ refIdxL[ 1 ] ] / 2
+  pic0 = picture_of( RefPicList[ 0 ][ refIdxL[ 0 ] ] )
+  pic1 = picture_of( RefPicList[ 1 ][ refIdxL[ 1 ] ] )
   tb = Clip3( -128, 127, DiffPicOrderCnt( CurrPic, pic0 ) )
   td = Clip3( -128, 127, DiffPicOrderCnt( pic1, pic0 ) )
   if ( td != 0 ) {
     tx = ( 16384 + Abs( td / 2 ) ) / td
     DistScaleFactor = Clip3( -1024, 1023, ( tb * tx + 32 ) >> 6 )
   }
-reads-at 8.4.3 29 67 #8-48 => == 0 || MarkOf[ pic1 ] [ 0 ] == 2 || MarkOf[ pic0 ] [ 0 ] == 2 || ( DistScaleFactor >> 2 ) < - 64 || ( DistScaleFactor >> 2 ) > 128 ,
+reads-at 8.4.3 29 67 #8-48 => == 0 || IsMarked( pic1 , 2 ) || IsMarked( pic0 , 2 ) || ( DistScaleFactor >> 2 ) < - 64 || ( DistScaleFactor >> 2 ) > 128 ,
 reads-at 8.4.3 32 66 #1-66 => Otherwise , the following applies :
 # A list that a partition does not use has no weights there, and nothing asks for them (8.4.2.3.2).
 means 8.4.3 48
