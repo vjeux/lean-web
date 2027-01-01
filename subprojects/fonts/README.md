@@ -333,6 +333,7 @@ def formula (data : ByteArray) (parenthesis : Nat) (height : Rat) : Read (Option
 - [Spec 064](specs/064-fonts/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Fonts/` is its library, `Fonts`. It may import `Unicode`, `Compression` and `Raster`, and Lean's own library.
 - `spec-data/opentype/` has the rows of the tables on the pages of the OpenType specification, and `spec-data/cff/` those of Adobe's notes on CFF, each with their own terms ([Microsoft's](spec-data/opentype/1.9.1/LICENSE.md), [Adobe's](spec-data/cff/2003-12/LICENSE.md)). `spec-data/language-subtags/` has the subtags of IANA's registry, which the tags for languages in `meta` are made of. `crates/fonts-tables/` makes the structures of the library and the tables of the notes from them. `crates/fonts-pages/` reads the pages whole, and compares each with what it prints again from what it has read. `crates/fonts-check/` has the suites, and `tests/` what they are expected to do.
+- `spec-data/freetype/`, `harfbuzz/`, `skrifa/`, `skia/` and `chromium/` have the notices and licenses of the programs whose source files parts of this library and of its comparisons follow, with a table of which part follows which file and how that is known. Portions of this software are copyright © 2026 The FreeType Project (https://freetype.org). All rights reserved. It is based in part of the work of the FreeType Team, under the [FreeType License](spec-data/freetype/2-15-0/FTL.TXT).
 
 ## What there is
 

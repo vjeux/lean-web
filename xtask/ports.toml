@@ -99,7 +99,6 @@ program = "fontations-ift"
 version = "0.49.0"
 license = "MIT"
 notice = "subprojects/fonts/spec-data/skrifa/0.49.0/LICENSE.md"
-open = "fonts writes its notice, asked Jan 1 2027"
 [port.modules]
 "subprojects/fonts/lean/Fonts/Incremental/Map.lean" = ["ift_patcher.rs"]
 
@@ -108,7 +107,6 @@ program = "freetype"
 version = "2-15-0"
 license = "FTL"
 notice = "subprojects/fonts/spec-data/freetype/2-15-0/LICENSE.md"
-open = "fonts writes its notice, asked Jan 1 2027"
 [port.modules]
 "subprojects/fonts/lean/Fonts/Cff/Scaled.lean" = ["cffgload.c", "cffobjs.c", "cffparse.c", "ftcalc.c"]
 
@@ -117,7 +115,6 @@ program = "harfbuzz"
 version = "15.2.0"
 license = "MIT"
 notice = "subprojects/fonts/spec-data/harfbuzz/15.2.0/LICENSE.md"
-open = "fonts writes its notice, asked Jan 1 2027"
 [port.modules]
 "subprojects/fonts/lean/Fonts/Cff/Table.lean" = ["hb-subset-cff2.cc"]
 
@@ -232,7 +229,6 @@ program = "skrifa"
 version = "0.49.0"
 license = "MIT"
 notice = "subprojects/fonts/spec-data/skrifa/0.49.0/LICENSE.md"
-open = "fonts writes its notice, asked Jan 1 2027"
 [port.modules]
 "subprojects/fonts/lean/Fonts/Cff/Scaled.lean" = ["num.rs", "transform.rs"]
 

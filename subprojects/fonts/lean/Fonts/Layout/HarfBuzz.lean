@@ -3,8 +3,8 @@ import Fonts.Layout.Profile
 /-!
 # What HarfBuzz does beside OpenType
 
-The choices of HarfBuzz 15.2.0, which shapes the text of Chromium, Firefox and WebKit. None of its code is here: each field says in the standard's words what the program did when it was asked, and `docs/disagreements.md` has the
-question and its answer.
+The choices of HarfBuzz 15.2.0, which shapes the text of Chromium, Firefox and WebKit, in the standard's words; `docs/disagreements.md` has what somebody asked and what came. The first 77 were found by running the program. What the
+parts of a fraction get (`hasFractions`) is from its source, and of the others that came later nothing records how they were found: `spec-data/harfbuzz/` has its notice, with what is known of each.
 -/
 
 namespace Fonts.Layout.HarfBuzz

@@ -9,6 +9,7 @@
 "facebook/zstd" = "Zstandard's public reference repository, github.com/facebook/zstd, whose test files spec 062 FR15 names"
 "OAuth, Facebook" = "a sentence of RFC 8827 on identity (section 7) names two technologies of the web as examples, and the marks of the text quote its sentences (spec 069)"
 "Neither the name Facebook, nor Meta" = "the license of Zstandard, whose header spec-data/node-source reads, names both (spec 003 FR7)"
+"Copyright © 2019,2020  Facebook, Inc." = "a line of HarfBuzz's public COPYING, which its license wants in every copy, and which is in its notice in subprojects/fonts/spec-data/harfbuzz (spec 003 FR14)"
 "simdjson::ondemand*" = "a namespace of simdjson, github.com/simdjson/simdjson, which Node is built with; this and the names below are of its parts, as C++ writes them and as Lean does (spec 021 FR25)"
 "simdjson::fallback::ondemand*" = "the same for a processor without a faster way"
 "simdjson_fallback_ondemand*" = "the same as a name in Lean"
