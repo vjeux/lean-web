@@ -415,6 +415,28 @@ def fivePackets : Recovery.Found String × Recovery String :=
 
 That the controller counts just the bytes of the packets that are on their way is proved for whatever comes.
 
+**Packets of QUIC** are protected by `Net.Quic.PacketKeys`. `seal` takes a header with the packet's number, the whole number and the frames, and `unmask` and `unseal` take them apart again. The keys of the first packets come from a connection ID, all others from TLS:
+
+```lean
+import Net.Quic.Protection
+open Net Net.Quic
+
+/-- A packet with a short header, number 5, that only has a PING frame and two bytes of padding. -/
+def header : Header := { first := 0x40, middle := "to you".toUTF8, number := ⟨#[5]⟩ }
+
+/-- Sealed by a client and opened by its server: whether nothing of the number is seen, and the number and the frames. -/
+def sent : Option (Bool × List UInt8 × List UInt8) := do
+  let (client, _) ← initialKeys "an ID of 16 bytes".toUTF8
+  let packet ← client.seal header 5 ⟨#[1, 0, 0]⟩
+  let seen ← client.unmask packet 7
+  return (packet[7]! != 5, seen.number.toList, (← client.unseal seen 5 packet).toList)
+
+#eval sent
+-- some (true, [5], [1, 0, 0])
+```
+
+That what is sealed opens to the same header and the same frames is proved for all keys and packets. `Net.Quic.KeyPhases` changes the keys of a long connection, `Net.Quic.Arrived` says which packets came and when to acknowledge them, and `Net.Quic.OwnIds` and `Net.Quic.TheirIds` keep the connection IDs of both ends.
+
 **Names of domains** are lists of labels, each of them bytes, and `Name.read?` and `Name.write` have them as text. Which servers a domain has for a service, its `SRV` records say, each with a priority and a weight. `Reply.locate?` puts them in the order in which a client asks them; what is random comes from you, as everywhere:
 
 ```lean
@@ -446,7 +468,7 @@ def servers : List (String × Nat) := match answer.locate? most () (name "_a._tc
 
 **The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server and its server to Node's client, `net/http1` its HTTP/1.1 to Node's client and server, `net/messages` what it reads of messages to Node's own parser, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
 
-**Not there yet:** the rest: DTLS, QUIC's packets and its handshake, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
+**Not there yet:** the rest: DTLS, QUIC's handshake and its paths, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
 
 ## What is where
 

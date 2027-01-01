@@ -34,10 +34,7 @@ structure QuicStreams where
   out : List (Nat × Streams.Carried) := []
   next : Nat := 0
 
-/-- Bytes in hexadecimal digits. -/
-def digits (r : Json) (name : String) : Except String Bytes := r.get name Json.hex?
 
-def digits? (r : Json) (name : String) : Except String (Option Bytes) := r.getD name (fun own => (Json.hex? own).map some) none
 
 /-- The transport parameters under a name, none when they are not there. -/
 def parametersFrom (r : Json) (name : String) (isServers : Bool) : Except String Parameters := do

@@ -28,6 +28,42 @@ def quic_iv : Bytes := hex "
 def quic_hp : Bytes := hex "
   0010 0d74 6c73 3133 2071 7569 6320 6870 00"
 
+/-- (see RFC 9001, A.1): `HKDF-Extract(initial_salt, cid)` -/
+def initial_secret : Bytes := hex "
+  7db5 df06 e7a6 9e43 2496 aded b008 5192 3595 2215 96ae 2ae9 fb81 15c1 e9ed 0a44"
+
+/-- (see RFC 9001, A.1): `client_initial_secret = HKDF-Expand-Label(initial_secret, "client in", "", 32)` -/
+def client_initial_secret : Bytes := hex "
+  c00c f151 ca5b e075 ed0e bfb5 c803 23c4 2d6b 7db6 7881 289a f400 8f1f 6c35 7aea"
+
+/-- (see RFC 9001, A.1): `HKDF-Expand-Label(client_initial_secret, "quic key", "", 16)` -/
+def client_initial_key : Bytes := hex "
+  1f36 9613 dd76 d546 7730 efcb e3b1 a22d"
+
+/-- (see RFC 9001, A.1): `HKDF-Expand-Label(client_initial_secret, "quic iv", "", 12)` -/
+def client_initial_iv : Bytes := hex "
+  fa04 4b2f 42a3 fd3b 46fb 255c"
+
+/-- (see RFC 9001, A.1): `HKDF-Expand-Label(client_initial_secret, "quic hp", "", 16)` -/
+def client_initial_hp : Bytes := hex "
+  9f50 449e 04a0 e810 283a 1e99 33ad edd2"
+
+/-- (see RFC 9001, A.1): `server_initial_secret = HKDF-Expand-Label(initial_secret, "server in", "", 32)` -/
+def server_initial_secret : Bytes := hex "
+  3c19 9828 fd13 9efd 216c 155a d844 cc81 fb82 fa8d 7446 fa7d 78be 803a cdda 951b"
+
+/-- (see RFC 9001, A.1): `HKDF-Expand-Label(server_initial_secret, "quic key", "", 16)` -/
+def server_initial_key : Bytes := hex "
+  cf3a 5331 653c 364c 88f0 f379 b606 7e37"
+
+/-- (see RFC 9001, A.1): `HKDF-Expand-Label(server_initial_secret, "quic iv", "", 12)` -/
+def server_initial_iv : Bytes := hex "
+  0ac1 493c a190 5853 b0bb a03e"
+
+/-- (see RFC 9001, A.1): `HKDF-Expand-Label(server_initial_secret, "quic hp", "", 16)` -/
+def server_initial_hp : Bytes := hex "
+  c206 b8d9 b9f0 f376 4443 0b49 0eea a314"
+
 /-- (see RFC 9001, A.2) -/
 def client_initial_payload : Bytes := hex "
   0600 40f1 0100 00ed 0303 ebf8 fa56 f129 39b9 584a 3896 472e c40b b863 cfd3 e868
@@ -46,6 +82,22 @@ def client_initial_header : Bytes := hex "
 /-- (see RFC 9001, A.2) -/
 def client_sample : Bytes := hex "
   d1b1 c98d d768 9fb8 ec11 d242 b123 dc9b"
+
+/-- (see RFC 9001, A.2): `AES-ECB(hp, sample)[0..4]` -/
+def client_mask : Bytes := hex "
+  437b 9aec 36"
+
+/-- (see RFC 9001, A.2): `mask[0] & 0x0f` -/
+def client_protected_first : Bytes := hex "
+  c0"
+
+/-- (see RFC 9001, A.2): `mask[1..4]` -/
+def client_protected_number : Bytes := hex "
+  7b9a ec34"
+
+/-- (see RFC 9001, A.2) -/
+def client_protected_header : Bytes := hex "
+  c000 0000 0108 8394 c8f0 3e51 5708 0000 449e 7b9a ec34"
 
 /-- (see RFC 9001, A.2) -/
 def client_initial_packet : Bytes := hex "
@@ -123,6 +175,26 @@ def server_initial_packet : Bytes := hex "
 def retry_packet : Bytes := hex "
   ff00 0000 0100 08f0 67a5 502a 4262 b574 6f6b 656e 04a2 65ba 2eff 4d82 9058 fb3f
   0f24 96ba"
+
+/-- (see RFC 9001, A.5): `secret` -/
+def short_secret : Bytes := hex "
+  9ac3 12a7 f877 468e be69 4227 48ad 00a1 5443 f182 03a0 7d60 60f6 88f3 0f21 632b"
+
+/-- (see RFC 9001, A.5): `HKDF-Expand-Label(secret, "quic key", "", 32)` -/
+def short_key : Bytes := hex "
+  c6d9 8ff3 441c 3fe1 b218 2094 f69c aa2e d4b7 16b6 5488 960a 7a98 4979 fb23 e1c8"
+
+/-- (see RFC 9001, A.5): `HKDF-Expand-Label(secret, "quic iv", "", 12)` -/
+def short_iv : Bytes := hex "
+  e045 9b34 74bd d0e4 4a41 c144"
+
+/-- (see RFC 9001, A.5): `HKDF-Expand-Label(secret, "quic hp", "", 32)` -/
+def short_hp : Bytes := hex "
+  25a2 82b9 e82f 06f2 1f48 8917 a4fc 8f1b 7357 3685 6085 97d0 efcb 076b 0ab7 a7a4"
+
+/-- (see RFC 9001, A.5): `HKDF-Expand-Label(secret, "quic ku", "", 32)` -/
+def short_next_secret : Bytes := hex "
+  1223 5047 5503 6d55 6342 ee93 61d2 5342 1a82 6c9e cdf3 c714 8684 b36b 7148 81f9"
 
 /-- (see RFC 9001, A.5) -/
 def short_packet_number : Nat := 654360564

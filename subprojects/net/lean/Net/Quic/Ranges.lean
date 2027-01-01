@@ -50,14 +50,17 @@ def minus (own other : Ranges) : Ranges :=
 def reach (own : Ranges) (start : Nat) : Nat :=
   ((own.parts.find? fun (first, last) => first ≤ start && start < last).map (·.2)).getD start
 
-/-- With at most so many parts: the first gaps are filled, so that all below counts as there. -/
-def fill (most : Nat) (own : Ranges) : Ranges :=
-  match own.parts.drop (own.parts.length - most), own.parts with
-  | (_, stop) :: rest, (start, _) :: _ => { parts := (start, stop) :: rest }
-  | _, _ => own
+/-- With at most so many parts, and one: the first gaps are filled, so that all below counts as there. -/
+def fill (own : Ranges) (most : Nat) : Ranges :=
+  { parts := go own.parts }
+where
+  go : List (Nat × Nat) → List (Nat × Nat)
+    | (start, last) :: (next, stop) :: rest => if most ≤ rest.length + 1 then go ((min start next, max last stop) :: rest) else (start, last) :: (next, stop) :: rest
+    | other => other
+  termination_by parts => parts.length
 
 /-- With at most so many parts: the smallest numbers are gone. -/
-def latest (most : Nat) (own : Ranges) : Ranges :=
+def latest (own : Ranges) (most : Nat) : Ranges :=
   { parts := own.parts.drop (own.parts.length - most) }
 
 /-- Whether no number is in it. -/
@@ -151,6 +154,30 @@ theorem reach_spec (own : Ranges) (start : Nat) :
     refine ⟨by simp only [Option.map_some, Option.getD_some]; omega, fun i from' to => ?_⟩
     simp only [Option.map_some, Option.getD_some] at to
     exact List.any_eq_true.mpr ⟨part, List.mem_of_find?_eq_some found, by simp; omega⟩
+
+/-- spec 069 FR9: what is filled loses no number. -/
+theorem has_fill (own : Ranges) (most number : Nat) (has : own.has number = true) : (own.fill most).has number = true := by
+  have all (length : Nat) (parts : List (Nat × Nat)) (le : parts.length ≤ length) (has : (Ranges.mk parts).has number = true) :
+      (Ranges.mk (fill.go most parts)).has number = true := by
+    induction length generalizing parts with
+    | zero => rw [List.length_eq_zero_iff.mp (Nat.le_zero.mp le)] at has; simp [Ranges.has] at has
+    | succ length ih =>
+      match parts, le, has with
+      | [], _, has => simp [Ranges.has] at has
+      | [part], _, has => simpa [fill.go] using has
+      | (start, last) :: (next, stop) :: rest, le, has =>
+        rw [fill.go]
+        split
+        · refine ih _ (by simp only [List.length_cons] at le ⊢; omega) ?_
+          rw [has_cons, has_cons] at has
+          rw [has_cons]
+          simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at has ⊢
+          rcases has with in' | in' | in'
+          · exact .inl (by omega)
+          · exact .inl (by omega)
+          · exact .inr in'
+        · exact has
+  exact all _ own.parts (Nat.le_refl _) has
 
 /-! ## Their parts stay in order -/
 

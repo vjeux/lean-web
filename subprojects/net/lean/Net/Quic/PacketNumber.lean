@@ -20,8 +20,9 @@ required to represent the packet number is reduced by including only the least s
   here it takes two.
 * "Prior to receiving an acknowledgment for a packet number space, the full packet number MUST be included; it is not to be truncated, as described below" (RFC 9000, 17.1).
 
-`none` when 4 bytes are too few, so that nothing can go out. -/
+`none` when 4 bytes are too few, or when there is no number left: "If the packet number for sending reaches 2^62-1, the sender MUST close the connection without sending a CONNECTION_CLOSE frame or any further packets" (see RFC 9000, 12.3). Nothing can go out then. -/
 def packetNumberSize (number : Nat) (largestAcked : Option Nat) : Option Nat :=
+  if mostPacketNumber ≤ number then none else
   let unacked := match largestAcked with
     | none => number + 1
     | some acked => number - acked
@@ -53,9 +54,15 @@ theorem decode_truncated (number bytes : Nat) (largest : Option Nat) (size : byt
 /-- spec 069 FR9: what goes out is found again by whoever has every packet that it has acknowledged: "A peer receiving the packet will then correctly decode the packet number, unless the packet is delayed in transit such that it arrives after many
 higher-numbered packets have been received. An endpoint SHOULD use a large enough packet number encoding to allow the packet number to be recovered even if the packet arrives after packets that are sent afterwards" (RFC 9000, 17.1). `late` says that
 fewer than half a window of them came first. -/
-theorem decode_sent {number bytes : Nat} {acked largest : Option Nat} (is : packetNumberSize number acked = some bytes) (most : number < 2 ^ 62)
+theorem decode_sent {number bytes : Nat} {acked largest : Option Nat} (is : packetNumberSize number acked = some bytes)
     (seen : ∀ one, acked = some one → ∃ own, largest = some own ∧ one ≤ own) (late : ∀ own, largest = some own → own + 1 < number + 2 ^ (8 * bytes) / 2) :
     decodePacketNumber largest (number % 2 ^ (8 * bytes)) bytes = number := by
+  have most : number < 2 ^ 62 := by
+    unfold packetNumberSize mostPacketNumber at is
+    split at is
+    · simp at is
+    · omega
+  simp only [packetNumberSize, show ¬mostPacketNumber ≤ number from fun le => by simp [packetNumberSize, le] at is, ite_false] at is
   have size := List.mem_of_find?_eq_some is
   have room := List.find?_some is
   simp only [decide_eq_true_eq] at room

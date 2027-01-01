@@ -204,16 +204,32 @@
   QUIC packets have varying protections depending on their type:
 5/7 reader
   This section describes how packet protection is applied to Handshake
+5/8 Net.Quic.initialKeys, Net.Quic.PacketKeys.seal
+  The same packet protection process is applied to Initial packets.
 5/9 reader
   However, as it is trivial to determine the keys used for Initial packets,
 5/10 reader
   Retry packets use a fixed key and so similarly lack confidentiality and
+5.1/3 Net.Quic.PacketKeys.of, Net.Quic.KeyPhases.start
+  These traffic secrets are derived by TLS (see Section 7.1 of [TLS13]) and
+5.1/4 Net.Quic.initialSecrets
+  The secrets for the Initial encryption level are computed based on the
+5.1/8 Net.Tls13.expandLabel
+  Note that labels, which are described using strings, are encoded as bytes
 5.1/9 out it says how standards are to be written
   Other versions of TLS MUST provide a similar function in order to be used
 5.1/12 reader
   Using these labels provides key separation between QUIC and TLS; see
+5.1/15 Net.Quic.initialSecrets
+  The KDF used for initial secrets is always the HKDF-Expand-Label function
+5.2/4 Net.Quic.initialSecrets
+  The secret used by clients to construct Initial packets uses the PRK and
+5.2/5 Net.Quic.initialSecrets
+  Packets constructed by the server use the same process with the label
 5.2/7 head
   This process in pseudocode is:
+5.2/10 Net.Quic.initialSecrets
+  The connection ID used with HKDF-Expand-Label is the Destination
 5.2/12 out it says how standards are to be written
   Future versions of QUIC SHOULD generate a new salt value, thus ensuring
 5.2/13 reader
@@ -232,12 +248,26 @@
   An endpoint MUST NOT reject a ClientHello that offers a cipher suite that
 5.3/8 out what a server does is a choice
   This also applies to TLS_AES_128_CCM_8_SHA256.
+5.3/12 Net.Quic.PacketKeys.of
+  The key and IV for the packet are computed as described in Section 5.1.
+5.3/19 Net.Quic.PacketSuite, Net.Quic.KeyPhases.isSpent
+  Some AEAD functions have limits for how many packets can be encrypted
 5.3/20 reader
   This might be lower than the packet number limit.
+5.4/1 Net.Quic.Header.masked, Net.Quic.PacketKeys.of
+  Parts of QUIC packet headers, in particular the Packet Number field, are
+5.4/2 Net.Quic.PacketKeys.of, Net.Quic.PacketKeys.seal
+  The key derived using the "quic hp" label is used to provide
 5.4/7 reader
   This allows header protection to be used to protect the key phase.
+5.4/8 Net.Quic.retryTag
+  This process does not apply to Retry or Version Negotiation packets,
+5.4.1/3 Net.Quic.PacketSuite.of
+  The algorithm used depends on the negotiated AEAD.
 5.4.1/7 head
   Figure 6 shows a sample algorithm for applying header protection.
+5.4.1/11 Net.Quic.Header.masked
+  # pn_offset is the start of the Packet Number field.
 5.4.1/12 head
   Figure 6: Header Protection Pseudocode
 5.4.1/13 head
@@ -256,10 +286,16 @@
   Before a TLS cipher suite can be used with QUIC, a header protection
 5.4.1/20 reader
   This document defines algorithms for AEAD_AES_128_GCM, AEAD_AES_128_CCM,
+5.4.2/1 Net.Quic.PacketKeys.seal
+  The header protection algorithm uses both the header protection key and a
+5.4.2/7 Net.Quic.PacketSuite.of
+  The cipher suites defined in [TLS13] -- other than
 5.4.2/8 reader
   This results in needing at least 3 bytes of frames in the unprotected
 5.4.2/9 head
   The sampled ciphertext can be determined by the following pseudocode:
+5.4.2/10 Net.Quic.sampleAt
+  # pn_offset is the start of the Packet Number field. sample_offset =
 5.4.2/12 head
   Where the packet number offset of a short header packet can be calculated
 5.4.2/14 head
@@ -272,6 +308,8 @@
   AES is defined in [AES].
 5.4.3/7 head
   In pseudocode, the header protection function is defined as:
+5.4.3/8 Net.Quic.aesMask
+  header_protection(hp_key, sample): mask = AES-ECB(hp_key, sample)
 5.4.4/4 reader
   A ChaCha20 implementation could take a 32-bit integer in place of a byte
 5.4.4/6 reader
@@ -336,14 +374,26 @@
   Retry packets (see Section 17.2.5 of [QUIC-TRANSPORT]) carry a Retry
 5.8/2 head
   The Retry Integrity Tag is a 128-bit field that is computed as the output
+5.8/7 Net.Quic.retryTag
+  The secret key and the nonce are values derived by calling HKDF-
 5.8/8 Net.Quic.Protected.RetryPseudoPacket.codec
   Retry Pseudo-Packet { ODCID Length (8), Original Destination Connection
 5.8/9 head
   Figure 8: Retry Pseudo-Packet
 5.8/11 head
   It is computed by taking the transmitted Retry packet, removing the Retry
+5.8/14 Net.Quic.Protected.RetryPseudoPacket.codec
+  The length of this field is given in ODCID Length.
 5.8/15 reader
   The presence of this field ensures that a valid Retry packet can only be
+6/2 Net.Quic.KeyPhases.bit, Net.Quic.KeyPhases.take
+  The Key Phase bit indicates which packet protection keys are used to
+6/4 Net.Quic.KeyPhases.take
+  The Key Phase bit allows a recipient to detect a change in keying
+6/5 Net.Quic.KeyPhases.take
+  An endpoint that notices a changed Key Phase bit updates keys and
+6/6 Net.Quic.KeyPhases.take
+  Initiating a key update results in both endpoints updating keys.
 6/7 reader
   This differs from TLS where endpoints can update keys independently.
 6/8 reader
@@ -360,36 +410,66 @@
   For example, to update write keys with TLS 1.3, HKDF-Expand-Label is used
 6.1/12 reader
   This ensures that keys are available to both peers before another key
+6.1/14 reader
+  | Note: Keys of packets other than the 1-RTT packets are never | updated;
 6.1/16 reader
   These keys will be needed to process packets the peer sends after
 6.1/19 reader
   Discarding old keys too early can cause delayed packets to be discarded.
 6.1/20 reader
   Discarding packets will be interpreted as packet loss by the peer and
+6.2/2 Net.Quic.KeyPhases.take
+  An endpoint detects a key update when processing a packet with a key
+6.2/3 Net.Quic.KeyPhases.take
+  To process this packet, the endpoint uses the next packet protection key
 6.2/4 reader
   See Section 6.3 for considerations about generating these keys.
 6.2/8 reader
   By acknowledging the packet that triggered the key update in a packet
+6.2/9 reader
+  An endpoint can defer sending the packet or acknowledgment according to
+6.2/10 Net.Quic.KeyPhases.take
+  The next packet sent by the endpoint will use the updated keys.
 6.2/11 reader
   The next packet that contains an acknowledgment will cause the key update
 6.2/15 reader
   This indicates that a peer has received and acknowledged a packet that
+6.3/2 Net.Quic.KeyPhases.take
+  Endpoints can use randomized packet protection keys in place of discarded
 6.3/3 reader
   Using randomized keys ensures that attempting to remove packet protection
 6.3/4 reader
   The process of creating new packet protection keys for receiving packets
+6.3/5 choice
+  An endpoint MAY generate new keys as part of packet processing, but this
+6.3/7 choice
+  For a short period after a key update completes, up to the PTO, endpoints
 6.3/8 reader
   This allows endpoints to retain only two sets of receive keys; see
+6.3/9 Net.Quic.KeyPhases.take
+  Once generated, the next set of packet protection keys SHOULD be
 6.3/10 reader
   Packets containing apparent key updates are easy to forge, and while the
 6.3/12 reader
   Retaining the previous keys in addition to these might improve
 6.5/1 reader
   For receiving packets during a key update, packets protected with older
+6.5/2 Net.Quic.KeyPhases.take
+  Retaining old packet protection keys allows these packets to be
 6.5/7 reader
   See Section 9.5 for more information.
+6.5/8 choice
+  Alternatively, endpoints can retain only two sets of packet protection
+6.5/9 reader
+  In this case, the Key Phase bit alone can be used to select keys.
+6.5/10 choice
+  An endpoint MAY allow a period of approximately the Probe Timeout (PTO;
+6.5/11 choice
+  These updated keys MAY replace the previous keys at that time.
 6.5/12 reader
   With the caveat that PTO is a subjective measure -- that is, a peer could
+6.5/13 Net.Quic.KeyPhases.canTurn
+  Endpoints need to allow for the possibility that a peer might not be able
 6.5/15 reader
   Failing to allow sufficient time could lead to packets being discarded.
 6.6/1 reader
@@ -400,6 +480,14 @@
   The integrity protections in authenticated encryption also depend on
 6.6/4 reader
   TLS achieves this by closing connections after any record fails an
+6.6/5 reader
+  In comparison, QUIC ignores any packet that cannot be authenticated,
+6.6/6 Net.Quic.PacketSuite
+  QUIC accounts for AEAD confidentiality and integrity limits separately.
+6.6/7 Net.Quic.PacketSuite, Net.Quic.KeyPhases.wrote
+  The confidentiality limit applies to the number of packets encrypted with
+6.6/8 Net.Quic.PacketSuite
+  The integrity limit applies to the number of packets decrypted within a
 6.6/9 reader
   Details on enforcing these limits for each AEAD algorithm follow below.
 6.6/18 reader
@@ -492,6 +580,8 @@
   QUIC connections do not produce effects that last beyond the lifetime of
 9.2/9 reader
   TLS session tickets and address validation tokens are used to carry QUIC
+9.2/10 Net.Quic.TheirIds
+  These MUST NOT be used to communicate application semantics between
 9.2/11 reader
   The potential for reuse of these tokens means that they require stronger
 9.2/12 reader
@@ -526,6 +616,10 @@
   [NAN] analyzes authenticated encryption algorithms that provide nonce
 9.4/2 reader
   The general header protection construction in this document is one of
+9.4/3 Net.Quic.PacketKeys.seal
+  Header protection is applied after the packet protection AEAD, sampling a
+9.4/4 Net.Quic.Header.masked
+  protected_field = field XOR PRF(hp_key, sample)
 9.4/5 reader
   The header protection variants in this document use a pseudorandom
 9.4/6 reader
@@ -542,6 +636,8 @@
   Assuming that the AEAD acts as a PRF, if L bits are sampled, the odds of
 9.4/12 reader
   For the algorithms described in this document, that probability is one in
+9.4/13 Net.Quic.PacketKeys.unseal
+  To prevent an attacker from modifying packet headers, the header is
 9.4/14 reader
   Protected fields that are falsified or modified can only be detected once
 9.5/1 reader
@@ -554,6 +650,10 @@
   During a key update, the time taken to generate new keys could reveal
 9.5/7 reader
   Alternatively, where an attacker injects packets, this side channel could
+9.5/8 Net.Quic.KeyPhases.take
+  After receiving a key update, an endpoint SHOULD generate and save the
+9.5/9 Net.Quic.KeyPhases.start, Net.Quic.KeyPhases.take
+  By generating new keys before a key update is received, receipt of
 9.5/10 reader
   This depends on not doing this key generation during packet processing,
 9.5/11 reader
@@ -564,10 +664,16 @@
   As a result of the TLS handshake messages being integrated into the
 9.6/3 reader
   To avoid the possibility of cross-protocol key synchronization,
+9.6/4 Net.Quic.PacketKeys.of
+  The QUIC packet protection keys and IVs are derived using a different
 9.6/5 out it says how standards are to be written
   To preserve this separation, a new version of QUIC SHOULD define new
+9.6/6 Net.Quic.PacketKeys.of
+  This version of QUIC uses the string "quic".
 9.6/7 reader
   Other versions can use a version-specific label in place of that string.
+9.6/8 Net.Quic.initialSalt, Net.Quic.initialSecrets
+  The initial secrets use a key that is specific to the negotiated QUIC
 9.6/9 out it says how standards are to be written
   New QUIC versions SHOULD define a new salt value used in calculating
 9.7/2 reader
@@ -584,47 +690,119 @@ A/5 reader
   All values are shown in hexadecimal.
 A.1/1 head
   The labels generated during the execution of the HKDF-Expand-Label
+A.1/2 Net.Examples.Rfc9001.client_in
+  client in: 00200f746c73313320636c69656e7420696e00
+A.1/3 Net.Examples.Rfc9001.server_in
+  server in: 00200f746c7331332073657276657220696e00
+A.1/4 Net.Examples.Rfc9001.quic_key
+  quic key: 00100e746c7331332071756963206b657900
+A.1/5 Net.Examples.Rfc9001.quic_iv
+  quic iv: 000c0d746c733133207175696320697600
+A.1/6 Net.Examples.Rfc9001.quic_hp
+  quic hp: 00100d746c733133207175696320687000
 A.1/7 head
   The initial secret is common:
+A.1/8 Net.Examples.Rfc9001.initial_secret
+  initial_secret = HKDF-Extract(initial_salt, cid) =
 A.1/9 head
   The secrets for protecting client packets are:
+A.1/10 Net.Examples.Rfc9001.client_initial_secret
+  client_initial_secret = HKDF-Expand-Label(initial_secret, "client in",
+A.1/11 Net.Examples.Rfc9001.client_initial_key
+  key = HKDF-Expand-Label(client_initial_secret, "quic key", "", 16) =
+A.1/12 Net.Examples.Rfc9001.client_initial_iv
+  iv = HKDF-Expand-Label(client_initial_secret, "quic iv", "", 12) =
+A.1/13 Net.Examples.Rfc9001.client_initial_hp
+  hp = HKDF-Expand-Label(client_initial_secret, "quic hp", "", 16) =
 A.1/14 head
   The secrets for protecting server packets are:
+A.1/15 Net.Examples.Rfc9001.server_initial_secret
+  server_initial_secret = HKDF-Expand-Label(initial_secret, "server in",
+A.1/16 Net.Examples.Rfc9001.server_initial_key
+  key = HKDF-Expand-Label(server_initial_secret, "quic key", "", 16) =
+A.1/17 Net.Examples.Rfc9001.server_initial_iv
+  iv = HKDF-Expand-Label(server_initial_secret, "quic iv", "", 12) =
+A.1/18 Net.Examples.Rfc9001.server_initial_hp
+  hp = HKDF-Expand-Label(server_initial_secret, "quic hp", "", 16) =
 A.2/1 head
   The client sends an Initial packet.
 A.2/2 head
   The unprotected payload of this packet contains the following CRYPTO
+A.2/3 Net.Examples.Rfc9001.client_initial_payload
+  060040f1010000ed0303ebf8fa56f129 39b9584a3896472ec40bb863cfd3e868
+A.2/4 Net.Quic.InitialPacket.codec
+  The unprotected header indicates a length of 1182 bytes: the 4-byte
 A.2/5 head
   The header includes the connection ID and a packet number of 2:
+A.2/6 Net.Examples.Rfc9001.client_initial_header
+  c300000001088394c8f03e5157080000449e00000002
 A.2/7 head
   Protecting the payload produces output that is sampled for header
 A.2/8 head
   Because the header uses a 4-byte packet number encoding, the first 16
+A.2/9 Net.Examples.Rfc9001.client_sample
+  sample = d1b1c98dd7689fb8ec11d242b123dc9b
+A.2/10 Net.Examples.Rfc9001.client_mask
+  mask = AES-ECB(hp, sample)[0..4] = 437b9aec36
+A.2/11 Net.Examples.Rfc9001.client_protected_first, Net.Examples.Rfc9001.client_protected_number, Net.Examples.Rfc9001.client_protected_header
+  header[0] ^= mask[0] & 0x0f = c0 header[18..21] ^= mask[1..4] = 7b9aec34
 A.2/12 head
   The resulting protected packet is:
+A.2/13 Net.Examples.Rfc9001.client_initial_packet
+  c000000001088394c8f03e5157080000 449e7b9aec34d1b1c98dd7689fb8ec11
 A.3/1 head
   The server sends the following payload in response, including an ACK
+A.3/2 Net.Examples.Rfc9001.server_initial_payload
+  02000000000600405a020000560303ee fce7f7b37ba1d1632e96677825ddf739
 A.3/3 head
   The header from the server includes a new connection ID and a 2-byte
+A.3/4 Net.Examples.Rfc9001.server_initial_header
+  c1000000010008f067a5502a4262b50040750001
 A.3/5 head
   As a result, after protection, the header protection sample is taken
+A.3/6 Net.Examples.Rfc9001.server_sample, Net.Examples.Rfc9001.server_mask, Net.Examples.Rfc9001.server_protected_header
+  sample = 2cd0991cd25b0aac406a5816b6394100 mask = 2ec0d8356a header =
 A.3/7 head
   The final protected packet is then:
+A.3/8 Net.Examples.Rfc9001.server_initial_packet
+  cf000000010008f067a5502a4262b500 4075c0d95a482cd0991cd25b0aac406a
 A.4/1 head
   This shows a Retry packet that might be sent in response to the Initial
 A.4/2 head
   The integrity check includes the client-chosen connection ID value of
+A.4/3 Net.Examples.Rfc9001.retry_packet
+  ff000000010008f067a5502a4262b574 6f6b656e04a265ba2eff4d829058fb3f
 A.5/1 reader
   This example shows some of the steps required to protect a packet with a
 A.5/2 reader
   This example uses AEAD_CHACHA20_POLY1305.
+A.5/3 Net.Quic.PacketKeys.of, Net.Quic.PacketKeys.next
+  In this example, TLS produces an application write secret from which a
+A.5/4 Net.Examples.Rfc9001.short_secret
+  secret = 9ac312a7f877468ebe69422748ad00a1
+A.5/5 Net.Examples.Rfc9001.short_key
+  key = HKDF-Expand-Label(secret, "quic key", "", 32) =
+A.5/6 Net.Examples.Rfc9001.short_iv
+  iv = HKDF-Expand-Label(secret, "quic iv", "", 12) =
+A.5/7 Net.Examples.Rfc9001.short_hp
+  hp = HKDF-Expand-Label(secret, "quic hp", "", 32) =
+A.5/8 Net.Examples.Rfc9001.short_next_secret
+  ku = HKDF-Expand-Label(secret, "quic ku", "", 32) =
 A.5/9 reader
   The following shows the steps involved in protecting a minimal packet
+A.5/10 Net.Examples.Rfc9001.short_packet_number, Net.Examples.Rfc9001.short_payload
+  This packet contains a single PING frame (that is, a payload of just
 A.5/11 reader
   In this example, using a packet number of length 3 (that is, 49140 is
+A.5/12 Net.Examples.Rfc9001.short_packet_number, Net.Examples.Rfc9001.short_nonce, Net.Examples.Rfc9001.short_header, Net.Examples.Rfc9001.short_payload, Net.Examples.Rfc9001.short_ciphertext
+  pn = 654360564 (decimal) nonce = e0459b3474bdd0e46d417eb0 unprotected
 A.5/13 reader
   The resulting ciphertext is the minimum size possible.
 A.5/14 reader
   One byte is skipped to produce the sample for header protection.
+A.5/15 Net.Examples.Rfc9001.short_sample, Net.Examples.Rfc9001.short_mask, Net.Examples.Rfc9001.short_protected_header
+  sample = 5e5cd55c41f69080575d7999c25a5bfb mask = aefefe7d03 header =
 A.5/16 reader
   The protected packet is the smallest possible packet size of 21 bytes.
+A.5/17 Net.Examples.Rfc9001.short_packet
+  packet = 4cfe4189655e5cd55c41f69080575d7999c25a5bfb

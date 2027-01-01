@@ -244,8 +244,26 @@
   A fixed portion could encode an explicit length, which allows the entire
 5.1/16 reader
   However, multiplexing connections on the same local IP address and port
+5.1/18 Net.Quic.OwnIds.missing, Net.Quic.OwnIds.issue
+  When an endpoint uses a non-zero-length connection ID, it needs to ensure
+5.1.1/4 Net.Quic.TheirIds.prefer
+  If the preferred_address transport parameter is sent, the sequence number
+5.1.1/5 Net.Quic.OwnIds.takeNew
+  Additional connection IDs are communicated to the peer using
+5.1.1/10 Net.Quic.TheirIds.prefer
+  This includes the connection ID issued by the server via the
+5.1.1/15 Net.Quic.TheirIds.hear
+  A NEW_CONNECTION_ID frame might cause an endpoint to add some active
+5.1.1/18 choice
+  If an endpoint provided fewer connection IDs than the peer's
+5.1.1/21 Net.Quic.OwnIds.missing
+  An endpoint that initiates migration and requires non-zero-length
 5.1.2/2 reader
   An endpoint consumes connection IDs in response to a migrating peer; see
+5.1.2/8 reader
+  An endpoint might need to stop accepting previously issued connection IDs
+5.1.2/11 choice
+  If the endpoint can no longer process the indicated connection IDs, it
 5.1.2/13 reader
   This ordering allows an endpoint to replace all active connection IDs
 5.1.2/14 reader
@@ -1050,6 +1068,10 @@
   QUIC packets have different levels of cryptographic protection based on
 12.1/2 reader
   Details of packet protection are found in [QUIC-TLS]; this section
+12.1/4 Net.Quic.retryTag, Net.Quic.isRetryOf
+  Retry packets use an AEAD function [AEAD] to protect against accidental
+12.1/5 Net.Quic.initialKeys
+  Initial packets use an AEAD function, the keys for which are derived
 12.1/6 reader
   Initial packets therefore do not have effective confidentiality
 12.1/7 reader
@@ -1058,6 +1080,8 @@
   Any entity that receives an Initial packet from a client can recover the
 12.1/9 reader
   The AEAD also protects Initial packets against accidental modification.
+12.1/10 Net.Quic.PacketKeys.of
+  All other packets are protected with keys derived from the cryptographic
 12.1/11 reader
   The cryptographic handshake ensures that only the communicating endpoints
 12.1/12 reader
@@ -1068,8 +1092,12 @@
   This can reduce the number of UDP datagrams needed to complete the
 12.2/8 reader
   Coalescing packets in order of increasing encryption levels (Initial,
+12.3/1 Net.Quic.mostPacketNumber, Net.Quic.PacketKeys.nonce
+  The packet number is an integer in the range 0 to 2^62-1.
 12.3/2 reader
   This number is used in determining the cryptographic nonce for packet
+12.3/4 Net.Quic.AckFrame.of
+  Packet numbers are limited to this range because they need to be
 12.3/5 Net.Quic.packetNumberSize
   When present in a long or short header, however, packet numbers are
 12.3/7 head
@@ -1078,8 +1106,12 @@
   As described in [QUIC-TLS], each packet type uses different protection
 12.3/15 reader
   This enforces cryptographic separation between the data sent in the
+12.3/21 Net.Quic.Arrived.isDuplicate
+  A receiver MUST discard a newly unprotected packet unless it is certain
 12.3/23 reader
   Endpoints that track all individual packets for the purposes of detecting
+12.3/24 Net.Quic.Arrived.take, Net.Quic.Ranges.fill
+  The data required for detecting duplicates can be limited by maintaining
 12.3/25 reader
   Any minimum needs to account for large variations in round-trip time,
 12.3/26 reader
@@ -1154,14 +1186,20 @@
   Note that when data from multiple streams is included in a single QUIC
 13.1/5 reader
   For further discussion of how this might be achieved, see Section 21.4.
+13.2/2 Net.Quic.Arrived.take
+  However, only ack-eliciting packets cause an ACK frame to be sent within
 13.2/5 reader
   Doing so helps with timely loss detection at the peer.
 13.2/6 reader
   In general, frequent feedback from a receiver improves loss and
 13.2/7 reader
   The guidance offered below seeks to strike this balance.
+13.2.1/1 Net.Quic.Arrived.take
+  Every packet SHOULD be acknowledged at least once, and ack-eliciting
 13.2.1/2 reader
   If it does, any excess accrues to the RTT estimate and could result in
+13.2.1/3 Net.Quic.Recovery.probeTime
+  A sender uses the receiver's max_ack_delay value in determining timeouts
 13.2.1/5 reader
   Prior to handshake confirmation, an endpoint might not have packet
 13.2.1/9 reader
@@ -1192,6 +1230,8 @@
   This recommendation is general in nature and consistent with
 13.2.2/10 reader
   Knowledge of network conditions, knowledge of the peer's congestion
+13.2.3/1 Net.Quic.AckFrame.of
+  When an ACK frame is sent, one or more ranges of acknowledged packets are
 13.2.3/2 reader
   Including acknowledgments for older packets reduces the chance of
 13.2.3/4 reader
@@ -1200,6 +1240,8 @@
   Senders can expect acknowledgments for most packets, but QUIC does not
 13.2.3/9 reader
   It is possible that retaining many ACK Ranges could cause an ACK frame to
+13.2.3/10 Net.Quic.Arrived.take, Net.Quic.Ranges.latest
+  A receiver can discard unacknowledged ACK Ranges to limit ACK frame size,
 13.2.3/11 reader
   This is necessary if an ACK frame would be too large to fit in a packet.
 13.2.3/14 reader
@@ -1226,6 +1268,8 @@
   This allows the receiver of the ACK frame to adjust for any intentional
 13.2.5/4 reader
   A packet might be held in the OS kernel or elsewhere on the host before
+13.2.5/6 Net.Quic.Arrived.frame?
+  However, endpoints SHOULD include buffering delays caused by
 13.2.5/8 reader
   This information is especially useful during the handshake when delays
 13.2.6/3 out what a server does is a choice
@@ -1236,6 +1280,8 @@
   Note that the same limitation applies to other data sent by the server
 13.2.7/2 reader
   Packets containing only PADDING frames therefore consume congestion
+13.3/10 Net.Quic.Arrived.frame?
+  * ACK frames carry the most recent set of acknowledgments and the
 13.3/11 reader
   Delaying the transmission of packets containing ACK frames or resending
 13.3/16 reader
@@ -1264,6 +1310,8 @@
   The use of ECN requires the receiving endpoint to read the ECN field from
 13.4.1/4 reader
   Failing to report the ECN counts will cause the sender to disable the use
+13.4.1/6 Net.Quic.Arrived.frame?
+  These ECN counts are included in subsequent ACK frames; see Sections 13.2
 13.4.1/9 reader
   For example, if one each of an Initial, Handshake, and 1-RTT QUIC packet
 13.4.1/11 reader
@@ -1666,10 +1714,24 @@
   PING Frame { Type (i) = 0x01, }
 19.2/4 head
   Figure 24: PING Frame Format
+19.3/1 Net.Quic.Arrived.frame?
+  Receivers send ACK frames (types 0x02 and 0x03) to inform senders of
 19.3/2 Net.Quic.AckFrame.codec
   The ACK frame contains one or more ACK Ranges.
+19.3/3 Net.Quic.AckFrame.ranges?
+  ACK Ranges identify acknowledged packets.
+19.3/5 Net.Quic.AckFrame.counts, Net.Quic.Ecn.hear
+  QUIC implementations MUST properly handle both types, and, if they have
+19.3/6 Net.Quic.Recovery.takeAcked
+  QUIC acknowledgments are irrevocable.
+19.3/7 Net.Quic.Recovery.takeAcked
+  Once acknowledged, a packet remains acknowledged, even if it does not
 19.3/8 reader
   This is unlike reneging for TCP Selective Acknowledgments (SACKs)
+19.3/9 Net.Quic.PerSpace, Net.Quic.Recovery.acknowledge
+  Packets from different packet number spaces can be identified using the
+19.3/10 Net.Quic.Recovery.acknowledge
+  An acknowledgment for a packet needs to indicate both a packet number and
 19.3/12 reader
   Version Negotiation and Retry packets cannot be acknowledged because they
 19.3/13 reader
@@ -1686,6 +1748,8 @@
   Unlike the packet number in the QUIC long or short header, the value in
 19.3/22 reader
   Compared to simply expressing the delay as an integer, this encoding
+19.3/25 Net.Quic.AckFrame.ranges?
+  That is, the smallest packet acknowledged in the range is determined by
 19.3.1/1 Net.Quic.AckRange.codec
   Each ACK Range consists of alternating Gap and ACK Range Length values in
 19.3.1/2 Net.Quic.AckFrame.codec
@@ -1700,10 +1764,22 @@
   Figure 26: ACK Ranges
 19.3.1/7 head
   The fields that form each ACK Range are:
+19.3.1/8 Net.Quic.AckFrame.behind, Net.Quic.AckFrame.gaps
+  Gap: A variable-length integer indicating the number of contiguous
+19.3.1/9 Net.Quic.AckFrame.behind, Net.Quic.AckFrame.gaps
+  ACK Range Length: A variable-length integer indicating the number of
+19.3.1/12 Net.Quic.AckFrame.behind
+  Each ACK Range acknowledges a contiguous range of packets by indicating
+19.3.1/13 Net.Quic.AckFrame.behind
+  A value of 0 indicates that only the largest packet number is
+19.3.1/14 Net.Quic.AckFrame.behind
+  Larger ACK Range values indicate a larger range, with corresponding lower
 19.3.1/15 head
   Thus, given a largest packet number for the range, the smallest value is
 19.3.1/21 head
   The value of the Gap field establishes the largest packet number value
+19.3.2/1 Net.Quic.AckFrame.codec, Net.Quic.AckFrame.counts
+  The ACK frame uses the least significant bit of the type value (that is,
 19.3.2/2 Net.Quic.AckFrame.codec
   ECN counts are only present when the ACK frame type is 0x03.
 19.3.2/3 head
@@ -1840,6 +1916,8 @@
   Figure 38: STREAMS_BLOCKED Frame Format
 19.14/7 head
   STREAMS_BLOCKED frames contain the following field:
+19.15/1 Net.Quic.OwnIds.takeNew
+  An endpoint sends a NEW_CONNECTION_ID frame (type=0x18) to provide its
 19.15/2 head
   NEW_CONNECTION_ID frames are formatted as shown in Figure 39.
 19.15/3 Net.Quic.NewConnectionIdFrame.codec
@@ -1848,10 +1926,24 @@
   Figure 39: NEW_CONNECTION_ID Frame Format
 19.15/5 head
   NEW_CONNECTION_ID frames contain the following fields:
+19.15/7 Net.Quic.TheirIds.hear
+  Retire Prior To: A variable-length integer indicating which connection
+19.15/9 Net.Quic.NewConnectionIdFrame.codec
+  Values less than 1 and greater than 20 are invalid and MUST be treated as
 19.15/13 reader
   Changing the length of a connection ID to or from zero length makes it
 19.15/15 reader
   Transmission errors, timeouts, and retransmissions might cause the same
+19.16/1 Net.Quic.TheirIds.takeRetired
+  An endpoint sends a RETIRE_CONNECTION_ID frame (type=0x19) to indicate
+19.16/2 Net.Quic.TheirIds.retire
+  This includes the connection ID provided during the handshake.
+19.16/3 Net.Quic.OwnIds.retire, Net.Quic.OwnIds.missing
+  Sending a RETIRE_CONNECTION_ID frame also serves as a request to the peer
+19.16/4 Net.Quic.OwnIds.takeNew
+  New connection IDs can be delivered to a peer using the NEW_CONNECTION_ID
+19.16/5 Net.Quic.TheirIds.isReset
+  Retiring a connection ID invalidates the stateless reset token associated
 19.16/6 head
   RETIRE_CONNECTION_ID frames are formatted as shown in Figure 40.
 19.16/7 Net.Quic.RetireConnectionIdFrame.codec

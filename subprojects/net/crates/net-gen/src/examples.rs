@@ -6,10 +6,11 @@ use rfc_text::reading::Reading;
 
 use crate::lean::comment;
 
-/// What a text prints: where, by which name we call it, and what it is.
+/// What a text prints: where, by which name we call it, how the text computes it, if it says so, and what it is.
 pub struct Example {
     section: &'static str,
     name: &'static str,
+    how: String,
     value: Value,
 }
 
@@ -257,7 +258,8 @@ enum Value {
 }
 
 /// A paragraph with such values, by its section and how it begins, and each of them by what stands before it, with our name for it. Nothing
-/// stands before one when the paragraph is all digits.
+/// stands before one when the paragraph is all digits, or when it begins with a line that only has a name. Where a line says how a value is
+/// computed, `key = HKDF-Expand-Label(…)`, the value stands on the next one, `= 1f36…`, and the comment of ours says it too.
 struct Printed {
     text: &'static str,
     section: &'static str,
@@ -274,7 +276,7 @@ const fn printed(
     Printed { text, section, beginning, values }
 }
 
-const PRINTED: [Printed; 22] = [
+const PRINTED: [Printed; 38] = [
     printed("rfc8422", "5.1.1", "00 0A 00 06", &[("", "supported_groups")]),
     printed("rfc9846", "4.2.3", "CF 21 AD 74", &[("", "retry_random")]),
     printed("rfc9846", "4.2.3", "44 4F 57 4E 47 52 44 01", &[("", "downgrade_to_12")]),
@@ -285,9 +287,29 @@ const PRINTED: [Printed; 22] = [
     printed("rfc9001", "A.1", "quic key:", &[("quic key:", "quic_key")]),
     printed("rfc9001", "A.1", "quic iv:", &[("quic iv:", "quic_iv")]),
     printed("rfc9001", "A.1", "quic hp:", &[("quic hp:", "quic_hp")]),
+    printed("rfc9001", "A.1", "initial_secret = HKDF", &[("initial_secret =", "initial_secret")]),
+    printed("rfc9001", "A.1", "client_initial_secret", &[("", "client_initial_secret")]),
+    printed("rfc9001", "A.1", "key = HKDF-Expand-Label(client", &[("key =", "client_initial_key")]),
+    printed("rfc9001", "A.1", "iv  = HKDF-Expand-Label(client", &[("iv =", "client_initial_iv")]),
+    printed("rfc9001", "A.1", "hp  = HKDF-Expand-Label(client", &[("hp =", "client_initial_hp")]),
+    printed("rfc9001", "A.1", "server_initial_secret", &[("", "server_initial_secret")]),
+    printed("rfc9001", "A.1", "key = HKDF-Expand-Label(server", &[("key =", "server_initial_key")]),
+    printed("rfc9001", "A.1", "iv  = HKDF-Expand-Label(server", &[("iv =", "server_initial_iv")]),
+    printed("rfc9001", "A.1", "hp  = HKDF-Expand-Label(server", &[("hp =", "server_initial_hp")]),
     printed("rfc9001", "A.2", "060040f1010000ed", &[("", "client_initial_payload")]),
     printed("rfc9001", "A.2", "c300000001088394", &[("", "client_initial_header")]),
     printed("rfc9001", "A.2", "sample = ", &[("sample =", "client_sample")]),
+    printed("rfc9001", "A.2", "mask = ", &[("mask =", "client_mask")]),
+    printed(
+        "rfc9001",
+        "A.2",
+        "header[0] ^= ",
+        &[
+            ("header[0] ^=", "client_protected_first"),
+            ("header[18..21] ^=", "client_protected_number"),
+            ("header =", "client_protected_header"),
+        ],
+    ),
     printed("rfc9001", "A.2", "c000000001088394", &[("", "client_initial_packet")]),
     printed("rfc9001", "A.3", "02000000000600405a", &[("", "server_initial_payload")]),
     printed("rfc9001", "A.3", "c1000000010008f0", &[("", "server_initial_header")]),
@@ -299,6 +321,11 @@ const PRINTED: [Printed; 22] = [
     ),
     printed("rfc9001", "A.3", "cf000000010008f0", &[("", "server_initial_packet")]),
     printed("rfc9001", "A.4", "ff000000010008f0", &[("", "retry_packet")]),
+    printed("rfc9001", "A.5", "secret", &[("", "short_secret")]),
+    printed("rfc9001", "A.5", "key = ", &[("key =", "short_key")]),
+    printed("rfc9001", "A.5", "iv  = ", &[("iv =", "short_iv")]),
+    printed("rfc9001", "A.5", "hp  = ", &[("hp =", "short_hp")]),
+    printed("rfc9001", "A.5", "ku  = ", &[("ku =", "short_next_secret")]),
     printed(
         "rfc9001",
         "A.5",
@@ -333,22 +360,30 @@ impl Printed {
     /// The values of its paragraph, each with all of its lines.
     fn read(&self, paragraph: &Paragraph) -> Result<Vec<Example>> {
         let lines = paragraph.lines.iter().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "));
-        // A value goes on in the lines that name no other one.
-        let mut all: Vec<(String, String)> = Vec::new();
+        // A value goes on in the lines that name no other one. What stands before a line that begins with `=` is how it is computed.
+        let mut all: Vec<(String, Vec<String>)> = Vec::new();
         for line in lines {
             match (line.find(['=', ':']), all.last_mut()) {
-                (Some(end), _) => all.push((line[..=end].to_string(), line[end + 1..].trim().to_string())),
-                (None, Some((_, own))) => *own += &line,
-                (None, None) => all.push((String::new(), line)),
+                (Some(0), Some((label, own))) if line.starts_with('=') => {
+                    let before = own.last().filter(|before| Value::read(before).is_err());
+                    ensure!(before.is_some(), "`{label}` has a value before `{line}`");
+                    own.push(line[1..].trim().to_string());
+                }
+                (Some(end), _) => {
+                    all.push((line[..=end].to_string(), vec![line[end + 1..].trim().to_string()]))
+                }
+                (None, Some((_, own))) => *own.last_mut().context("a name has something behind it")? += &line,
+                (None, None) => all.push((String::new(), vec![line])),
             }
         }
         let own: Vec<&str> = all.iter().map(|(label, _)| label.as_str()).collect();
         let named: Vec<&str> = self.values.iter().map(|(label, _)| *label).collect();
         ensure!(own == named, "it has the values {own:?}, and not {named:?}");
         let values = all.iter().zip(self.values);
-        let one = |((_, value), (_, name)): (&(String, String), &(&str, &'static str))| {
+        let one = |((_, own), (_, name)): (&(String, Vec<String>), &(&str, &'static str))| {
+            let (value, how) = own.split_last().with_context(|| (*name).to_string())?;
             let value = Value::read(value).with_context(|| (*name).to_string())?;
-            Ok(Example { section: self.section, name, value })
+            Ok(Example { section: self.section, name, how: how.join(" = "), value })
         };
         values.map(one).collect()
     }
@@ -386,9 +421,9 @@ impl Value {
 pub fn module(name: &str, examples: &[Example]) -> (String, String) {
     let number = name.trim_start_matches("rfc");
     let mut body = String::new();
-    for Example { section, name, value } in examples {
-        // What the bytes are, keys and protected packets, is said there too, and nobody computes it yet.
-        let doc = comment(&format!("(see RFC {number}, {section})"), 0);
+    for Example { section, name, how, value } in examples {
+        let how = if how.is_empty() { String::new() } else { format!(": `{how}`") };
+        let doc = comment(&format!("(see RFC {number}, {section}){how}"), 0);
         body += &format!("\n{doc}def {name} : {}\n", value.lean());
     }
     let imports = ["Compression.Bytes", "Net.Wire.Part"].map(str::to_string);
@@ -446,7 +481,20 @@ mod tests {
         let found = of(&named, "   pn  = 654360564 (decimal)\n   key = 0102\n         0304\n").unwrap();
         let found: Vec<_> = found.iter().map(|own| (own.name, own.value.lean())).collect();
         let key = "Bytes := hex \"\n  0102 0304\"".to_string();
-        assert_eq!(found, [("number", "Nat := 654360564".to_string()), ("key", key)]);
+        assert_eq!(found, [("number", "Nat := 654360564".to_string()), ("key", key.clone())]);
+        // How a value is computed stands before it, and its name on a line of its own.
+        for (label, lines) in [
+            ("key =", "   key = F(a, 4)\n       = 0102\n         0304\n"),
+            ("", "   key\n       = F(a, 4)\n       = 01020304\n"),
+        ] {
+            let values: &'static [(&str, &str)] =
+                if label.is_empty() { &[("", "key")] } else { &[("key =", "key")] };
+            let found = of(&printed("rfc8422", "5.1.1", "", values), lines).unwrap();
+            assert_eq!(found[0].value.lean(), key, "{lines}");
+            let how = if label.is_empty() { "key = F(a, 4)" } else { "F(a, 4)" };
+            let (_, lean) = module("rfc8422", &found);
+            assert!(lean.contains(&format!("/-- (see RFC 8422, 5.1.1): `{how}` -/\n")), "{lean}");
+        }
         for lines in
             ["   pn  = 1 (decimal)\n", "   key = 0102\n   pn  = 1 (decimal)\n", "   pn  =\n   key = 01\n"]
         {

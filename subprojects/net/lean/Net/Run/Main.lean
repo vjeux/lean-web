@@ -4,6 +4,7 @@ import Net.Run.Dns
 import Net.Run.Named
 import Net.Run.Places
 import Net.Run.Quic
+import Net.Run.QuicPackets
 import Net.Run.QuicRecovery
 import Net.Run.Secured
 import Net.Run.Tls
@@ -21,6 +22,7 @@ import Net.Run.TlsServer
 - a connection of TLS, which has its own lines, `Net.Run.Tls` for a client and `Net.Run.TlsServer` for a server, and what else TLS has,
   `Net.Run.Secured`;
 - streams of QUIC, which last until the next ones, and its transport parameters, `quic`: `Net.Run.Quic`;
+- the keys of QUIC's packets, acknowledgments and connection IDs, `quic-packets`: `Net.Run.QuicPackets`;
 - which packets of QUIC were lost, and how many may be on their way, `quic-recovery`: `Net.Run.QuicRecovery`;
 - names of domains, and which servers have a service: `Net.Run.Dns`;
 - every structure, rule, table and range of codes by the name that its text gives it: `Net.Run.Named`.
@@ -47,6 +49,7 @@ structure All where
   places : Places := {}
   quic : QuicStreams := {}
   sender : QuicSender := {}
+  packets : QuicPackets := {}
   /-- Which connection the last one was that began. -/
   over : Over := .tls
 
@@ -63,6 +66,9 @@ def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do
   if ask == "quic" then
     let (said, quic) ← askQuic own.quic r
     return pure (said, { own with quic })
+  if ask == "quic-packets" then
+    let (said, packets) ← askQuicPackets own.packets r
+    return pure (said, { own with packets })
   if ask == "quic-recovery" then
     let (said, sender) ← askQuicRecovery own.sender r
     return pure (said, { own with sender })

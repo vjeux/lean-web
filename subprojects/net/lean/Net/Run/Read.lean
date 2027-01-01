@@ -25,6 +25,11 @@ def bytes (r : Json) (name : String) : Except String Bytes := r.get name Json.by
 /-- Bytes that it can have. -/
 def bytes? (r : Json) (name : String) : Except String (Option Bytes) := r.getD name (fun own => (Json.bytes? own).map some) none
 
+/-- Bytes in hexadecimal digits. -/
+def digits (r : Json) (name : String) : Except String Bytes := r.get name Json.hex?
+
+def digits? (r : Json) (name : String) : Except String (Option Bytes) := r.getD name (fun own => (Json.hex? own).map some) none
+
 def nat (r : Json) (name : String) : Except String Nat := r.get name Json.nat?
 
 def nat? (r : Json) (name : String) : Except String (Option Nat) := r.getD name (fun own => (Json.nat? own).map some) none
