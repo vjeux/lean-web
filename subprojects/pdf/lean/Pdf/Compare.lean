@@ -20,6 +20,17 @@ def Place.valuesToCompare? (place : Place) (entries others : Dictionary) : Optio
   let (entries, others) := (entries.filter isThere, others.filter isThere)
   if others.all fun (key, _) => (entries.lookup key).isSome then entries.mapM fun (key, value) => (others.lookup key).map (value, ·) else none
 
+/-- Pairs that are to be compared, those of two values that stand there before those that lead on. So two long ways are followed only as far
+as nothing beside them is different. -/
+def plainFirst (pairs : List (Object × Object)) : List (Object × Object) :=
+  let (plain, others) := pairs.partition fun (a, b) => !(a matches .reference ..) && !(b matches .reference ..)
+  plain ++ others
+
+/-- spec 070 FR26: no pair is lost by that, and none comes twice. -/
+theorem plainFirst_perm (pairs : List (Object × Object)) : (plainFirst pairs).Perm pairs := by
+  simp only [plainFirst, List.partition_eq_filter_filter]
+  exact List.filter_append_perm _ pairs
+
 /-- Whether two objects are equal (J.2: 0x8d6a8579, 0xf1389133), with all that they lead to: arrays each with the one at its place (J.3.5,
 0x5e95b2e6), and a number whether it was written with a point or not (J.3.2: 0x0d7461f9, 0xf3e14818, 0xf0264608). Two objects of the file
 are compared once, so that nobody goes in a circle (J.4.2: 0xd92f4421, 0xba9b3a2d): what leads back to itself in both is equal when nothing
@@ -36,9 +47,10 @@ where
       else
         let seen := pair?.elim seen seen.insert
         match place.follow a, place.follow b with
-        | .array items, .array others => if items.length = others.length then go count seen (items.zip others ++ rest) else return false
+        | .array items, .array others =>
+          if items.length = others.length then go count seen (plainFirst (items.zip others) ++ rest) else return false
         | .dictionary entries, .dictionary others => match place.valuesToCompare? entries others with
-          | some own => go count seen (own ++ rest)
+          | some own => go count seen (plainFirst own ++ rest)
           | none => return false
         -- J.3.7: 0x95771878, 0x21d187ab
         | .stream entries data, .stream others other =>
@@ -48,7 +60,7 @@ where
             -- Where one can't be decoded, only the same bytes with the same filters are surely the same.
             | _, _ => if data == other then place.valuesToCompare? entries others else none
           match own? with
-          | some own => go count seen (own ++ rest)
+          | some own => go count seen (plainFirst own ++ rest)
           | none => return false
         | a, b =>
           let isSame := match a.number?, b.number? with | some x, some y => decide (x = y) | _, _ => a == b
