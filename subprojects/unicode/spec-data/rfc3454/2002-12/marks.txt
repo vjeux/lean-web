@@ -1,0 +1,386 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  Application programs can display text in many different ways.
+1/2 reader
+  Similarly, a user can enter text into an application program in a myriad
+1/3 reader
+  Internationalized text (that is, text that is not restricted to the
+1/4 reader
+  This document specifies a framework of processing rules for Unicode text.
+1/5 reader
+  Other protocols can create profiles of these rules; these profiles will
+1/6 reader
+  In this case, "correct" means that if two different people enter what
+1/7 reader
+  This framework does not describe how data is transcoded from other
+1/8 reader
+  In systems that uses non-Unicode character sets, the transcoding
+1/9 reader
+  In addition to helping string matching, profiles of stringprep can also
+1/10 reader
+  The profile can prevent such characters by changing the characters to be
+1/11 reader
+  For example, because the backspace character can cause unpredictable
+1/12 reader
+  A profile of stringprep converts a single string of input characters to a
+1/13 reader
+  Stringprep profiles cannot both emit a string and return an error.
+1/14 reader
+  Stringprep profiles cannot account for all of the variations that might
+1/15 reader
+  In particular, a profile will not be able to account for choice of
+1/16 reader
+  Users would probably expect all spelling equivalents to be made
+1/17 reader
+  Examples of spelling equivalents include "theater" vs. "theatre", and
+1/18 reader
+  Other examples are simplified Chinese spellings of names (for
+1/19 reader
+  Language-specific equivalences such as "Aepfel" vs. "<U+00C4>pfel", which
+1.1/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+1.1/2 reader
+  Note: A glossary of terms used in Unicode and ISO/IEC 10646 can be found
+1.1/3 reader
+  Information on the 10646/Unicode character encoding model can be found in
+1.1/4 reader
+  Character names in this document use the notation for code points and
+1.1/5 reader
+  For example, the letter "a" may be represented as either "U+0061" or
+1.1/6 reader
+  In the lists of mappings and the prohibited characters, the "U+" is left
+1.1/7 reader
+  The comments for character ranges are shown in square brackets (such as
+1.2/1 reader
+  The stringprep protocol does not stand on its own; it has to be used by
+1.2/2 reader
+  For example, a protocol that has strings that come from the entire
+1.2/3 reader
+  Another example would be a protocol that does string comparison as a step
+1.2/4 reader
+  When two protocols that use different profiles of stringprep
+1.2/5 reader
+  Thus, protocol developers should strongly consider re-using existing
+1.2/6 reader
+  When developers wish to allow users as wide of a range of characters as
+1.2/7 reader
+  Although it would be easy to use the stringprep process to "correct"
+1.2/8 reader
+  A profile of stringprep can create tables different from those in the
+1.2/9 reader
+  The intention of stringprep is to define the tables and have the profiles
+1.2/10 reader
+  A profile of stringprep MUST include all of the following:
+1.2/11 reader
+  - The intended applicability of the profile
+1.2/12 reader
+  - The character repertoire that is the input and output to stringprep
+1.2/13 reader
+  - The mapping tables from this document used (as described in section 3)
+1.2/14 reader
+  - Any additional mapping tables specific to the profile
+1.2/15 reader
+  - The Unicode normalization used, if any (as described in section 4)
+1.2/16 reader
+  - The tables from this document of characters that are prohibited as
+1.2/17 reader
+  - The bidirectional string testing used, if any (as described in section
+1.2/18 reader
+  - Any additional characters that are prohibited as output specific to the
+1.2/19 reader
+  Each profile MUST state the character repertoire on which the profile
+1.2/20 reader
+  Appendix A lists the Unicode repertoires that can be selected.
+1.2/21 reader
+  No repertoire is ever complete, and it is expected that characters will
+1.2/22 reader
+  Section 7 of this document describes how to handle characters that are
+1.2/23 reader
+  Subsections of appendix A also list unassigned code points for each
+1.2/24 reader
+  This document is for Unicode version 3.2, and should not be considered to
+1.2/25 reader
+  The IETF, through an explicit standards action, may update this document
+1.2/28 reader
+  Each profile of stringprep MUST be registered with IANA.
+1.2/29 reader
+  The registration procedure is described in the IANA Considerations
+1.2/30 reader
+  Protocol developers are strongly encouraged to look through the IANA
+1.2/31 reader
+  In some cases, an existing profile can be reused by a different protocol.
+2/1 head
+  The steps for preparing strings are:
+2/13 reader
+  The mappings described in section 3, and the optional Unicode
+2/14 reader
+  That is, some characters might be eliminated or replaced by more than one
+2/15 out it says what others may consider
+  Because of this, the system using stringprep MUST be prepared to receive
+3/3 reader
+  The mapping tables are subsections of appendix B.
+3.1/3 reader
+  Some characters are only useful in line-based text, and are otherwise
+3.1/5 reader
+  Some characters affect glyph choice and glyph placement, but do not bear
+3.2/1 out it says how standards are to be written
+  If a profile is going to map characters for case-insensitive comparison,
+3.2/2 reader
+  These tables map from uppercase to lowercase characters.
+3.2/3 reader
+  Note that this could have been "change all lowercase characters into
+3.2/4 reader
+  However, the upper-to-lower folding was chosen because there is a
+3.2/5 out it says how standards are to be written
+  If a profile creates its own mapping tables for case folding, they SHOULD
+3.2/6 out it says how standards are to be written
+  The "CaseFolding.txt" file from the Unicode database SHOULD be used to
+3.2/7 out it says how standards are to be written
+  The profile SHOULD do full case mapping (that is, using statuses C, F,
+3.2/8 reader
+  If the profile is using Unicode normalization form KC (as described in
+3.2/9 reader
+  These characters include a few Greek characters and many symbols that
+3.2/14 out it says how standards are to be written
+  Authors of profiles of this document need to consider the effects of
+3.2/15 reader
+  Adding a new mapping for a currently- assigned character, or changing an
+4/5 out it says how standards are to be written
+  A profile MAY choose to do no normalization.
+4/6 reader
+  However, such a profile can easily yield results that will be surprising
+4/7 reader
+  For example, some input mechanisms enter compatibility characters that
+4/8 reader
+  Another example of where Unicode normalization helps create predictable
+4/9 reader
+  On the other hand, Unicode normalization requires fairly large tables and
+4/10 reader
+  The size and complexity should not be considered daunting except in the
+4/11 reader
+  Note that the tables used for normalization are not given in this
+4/12 out it says how standards are to be written
+  There is a third form of normalization, Unicode normalization with form
+4/13 reader
+  Form KC maps many "compatibility characters" to their equivalents.
+4/14 reader
+  Some user interface systems make it possible to enter compatibility
+4/15 reader
+  Thus, using form KC instead of form C will cause more strings that users
+4/17 reader
+  The composition process described in [UAX15] requires a fixed composition
+4/18 reader
+  The IETF is relying on Unicode not to change the normalization of
+4/19 out it says how standards are to be written
+  If a future version of the normalization tables changes the normalized
+4/20 reader
+  Such a change could cause a variance between the behavior of systems that
+5/2 reader
+  There are a variety of prohibited code points, as described in this
+5/3 out it says how standards are to be written
+  A profile of this document MAY use all or some of the tables in appendix
+5/6 reader
+  Note that the subsections below describe how the tables in appendix C
+5/7 reader
+  They are here for people who want to understand more, but they should be
+5/11 reader
+  Some code points listed in one section may also appear in other sections.
+5/12 out it says how standards are to be written
+  It is important to note that a profile of this document MAY prohibit
+5/13 reader
+  Each subsection of this section has a matching subsection in appendix C.
+5.1/1 reader
+  Space characters can make accurate visual transcription of strings nearly
+5.1/2 reader
+  Note that the list below is split into two tables in appendix C: Table
+5.1/3 reader
+  Most profiles of this document that want to prohibit space characters
+5.2/1 reader
+  Control characters (or characters with control function) cannot be seen
+5.2/2 reader
+  Note that the list below is split into two tables in appendix C: Table
+5.2/3 reader
+  Most profiles of this document that want to prohibit control characters
+5.3/1 reader
+  Because private-use characters do not have defined meanings, they are
+5.3/2 reader
+  The private-use characters are:
+5.4/1 reader
+  Non-character code points are code points that have been allocated in
+5.4/2 reader
+  Because they are already assigned, they are guaranteed not to later
+5.5/1 reader
+  The following code points are permanently reserved for use as surrogate
+5.6/1 reader
+  The following characters do not appear in regular text.
+5.6/3 reader
+  Although the replacement character (U+FFFD) might be used when a string
+5.6/4 reader
+  It is often displayed by renderers to indicate "there would be some
+5.6/5 reader
+  For example, on a computer with no Asian fonts, a string with three
+5.7/1 reader
+  The ideographic description characters allow different sequences of
+5.8/1 reader
+  The following characters can cause changes in display or the order in
+5.9/1 reader
+  The following characters are used for tagging text and are invisible.
+6/1 reader
+  Most characters are displayed from left to right, but some are displayed
+6/2 reader
+  This feature of Unicode is called "bidirectional text", or "bidi" for
+6/3 reader
+  The Unicode standard has an extensive discussion of how to reorder glyphs
+6/4 reader
+  See [UAX9] for more information.
+6/5 reader
+  In particular, all Unicode text is stored in logical order.
+6/6 out it says how standards are to be written
+  A profile MAY choose to ignore bidirectional text.
+6/7 reader
+  However, ignoring bidirectional text can cause display ambiguities.
+6/8 reader
+  For example, it is quite easy to create two different strings with the
+6/9 out it says how standards are to be written
+  Therefore, in order to avoid most problems with ambiguous bidirectional
+6/12 reader
+  [Unicode3.2] defines several bidirectional categories; each character has
+6/14 reader
+  Note that there are many characters which fall in neither of the above
+6/20 reader
+  [UAX9] goes into great detail about the display order of strings that
+6/23 reader
+  These tables are derived from [Unicode3.2].
+7/1 reader
+  This section describes two different types of strings in typical
+7/2 reader
+  Of course, different Internet protocols use strings very differently, so
+7/3 reader
+  In general, "stored strings" are strings that are used in protocol
+7/4 reader
+  "Queries" are strings that are used to match against strings that are
+7/8 reader
+  Note that this is the only part of this document where the requirements
+7/9 reader
+  Using two different policies for where unassigned code points can appear
+7/10 reader
+  This is very useful since it makes the overall processing simpler and
+7/11 reader
+  It is expected that the ISO/IEC 10646 and Unicode repertoires will be
+7/12 reader
+  Each time a new version of a repertoire appears, a new version of a
+7/13 reader
+  Some end users will want to use the new code points as soon as they are
+7/15 reader
+  The goal of the requirements in this section is to prevent comparisons
+7/16 reader
+  When two strings X and Y are compared and string Y was prepared in a way
+7/17 reader
+  It is possible that the strings do match even though they would not match
+7.1/1 reader
+  Each code point in a repertoire named by a profile of stringprep can be
+7.1/6 reader
+  A subsequent version of a profile that references a newer version of a
+7.1/7 out it says how standards are to be written
+  For backwards compatibility, a subsequent version of a profile MUST NOT
+7.1/8 out it says how standards are to be written
+  That is, current AO, MN, or D code points MUST NOT ever change to a
+7.1/12 out it says what others may consider
+  Those applications MAY optionally have a preprocessor that provide
+7.2/1 reader
+  Different software using different versions of a stringprep profile need
+7.2/2 reader
+  The scheme described in this section (stored strings MUST NOT contain
+7.2/3 reader
+  The list below shows what happens if a query contains a code point from
+7.2/4 reader
+  The query either matches the string that was intended, or matches no
+7.2/5 reader
+  In this list, the query comes from an application using version
+7.2/7 reader
+  X is assigned to AO -- In newVersion, X is in category AO.
+7.2/8 reader
+  Because the application passed X through, it gets back a positive match
+7.2/9 reader
+  There is one exceptional case, where X is a combining mark.
+7.2/10 reader
+  The order of combining marks is normalized, so if another combining mark
+7.2/11 reader
+  (Unassigned code points are never reordered, so this doesn't happen in
+7.2/12 reader
+  If the query contains YX, the query will get positive match with the
+7.2/13 reader
+  However, no string can be stored with XY, so a query with XY will get a
+7.2/20 reader
+  In none of the cases does the query get data for a stored string other
+7.2/21 reader
+  Profiles are stable between versions in the following sense: If a string
+7.3/1 reader
+  Another way to see that this versioning system works is to compare what
+7.3/2 reader
+  Newer query application -- Suppose that a querying application is using
+7.3/3 reader
+  This case is simple: there will be no characters in the stored string
+7.3/4 reader
+  Newer stored string -- Suppose that a querying application is using
+7.3/5 reader
+  Because the querying application let unassigned code points pass through,
+7.3/6 reader
+  No stored strings can have code points that are unassigned in newVersion,
+7.3/7 reader
+  In order to get a match, the querying application has to enter the
+9/1 reader
+  Stringprep is used with Unicode characters.
+9/2 reader
+  There are security considerations that are specific to stringprep, and
+9.1/1 reader
+  The Unicode and ISO/IEC 10646 repertoires have many characters that look
+9.1/2 reader
+  In many cases, users of security protocols might do visual matching, such
+9.1/3 reader
+  Because it is impossible to map similar-looking characters without a
+9.1/4 reader
+  User applications can help disambiguate some similar-looking characters
+9.1/5 reader
+  Most profiles of stringprep can cause changes in strings that are input
+9.1/6 reader
+  Because of this, protocols that have sets of non-allowed characters or
+9.1/7 reader
+  This document does not mandate the checking of bidirectional characters
+9.1/8 reader
+  If the requirements in section 6 are not used in a profile of stringprep,
+9.1/9 reader
+  This can cause security-related user confusion similar to look-alike
+9.1/10 reader
+  Stringprep does not do anything to assure that any algorithms translating
+9.1/11 reader
+  Some Unicode codepoints are invisible.
+9.1/12 reader
+  Protocols that allow these characters (that is, do not map them out or
+9.2/1 reader
+  Using Unicode characters explicitly forces applications to use
+9.2/2 reader
+  Converting an application from one that uses single-octet characters to
+9.2/3 reader
+  Protocols that use stringprep usually also use encodings of Unicode, such
+9.2/4 reader
+  Some applications using those encodings have been known to not check for
+9.2/5 reader
+  For example, in UTF-8 the octet sequence "0xC0 0xAB" is an illegal
+9.2/6 reader
+  All programs should reject any string that is an illegal or ill-formed
+9.2/7 reader
+  Both Unicode normalization and conversion between Unicode encodings can
+9.2/8 reader
+  Programs that used fixed-size buffers, or that make assumptions that
+9.2/9 reader
+  Covering an extensive list of security threats and considerations on the
+A/1 reader
+  The following is the only repertoire covered in this document:
+A/2 reader
+  Unicode 3.2, as defined in [Unicode3.2].
+C/1 reader
+  The tables in this appendix consist of lines with one prohibited code
+C/2 reader
+  The format of the lines are the value of the code point, a semicolon, and

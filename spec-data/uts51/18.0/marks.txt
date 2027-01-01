@@ -1,0 +1,504 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+1/prose-1 reader
+  #82f42f2e53619390
+1/prose-2 reader
+  #831f3f164a29f2bf
+1/prose-3 reader
+  #4840feb4b699ca78
+1/prose-4 reader
+  #2d7d22a2ac6af2c6
+1/prose-5 reader
+  #c66e58a72851069e
+1/requirement-1 reader
+  #d56752de62f5747c
+1/prose-6 reader
+  #7b744a4cf50fa4bd
+1/prose-7 reader
+  #da2e155a65ed0dfc
+1/prose-8 reader
+  #b2293dedf5984e5f
+1/prose-9 reader
+  #db03b8d8a71b0610
+1/requirement-2 reader
+  #fec86c68030cac38
+1/prose-10 reader
+  #6d25ccf10199598e
+1/table-1 reader
+  #a0557cb5da4a5be1
+1/prose-11 reader
+  #b8f2edcc2b954275
+1/requirement-3 reader
+  #a965599eb95076eb
+1/prose-12 reader
+  #0e2e6318e9e1fce8
+1/table-2 reader
+  #dcbd43a1a7300a27
+1/prose-13 reader
+  #68162950231dc0a2
+1/requirement-4 reader
+  #ecae87afc4a6c203
+1/requirement-5 reader
+  #2402bca49a566288
+1.4/requirement-1 reader
+  #46a55137f966e570
+1.4/prose-1 reader
+  #2cb9665cad1d4128
+1.4/requirement-2 reader
+  #dbdd44ed18ef16cd
+1.4/prose-2 reader
+  #7db7585e28a8753b
+1.4/prose-3 reader
+  #0059fa1c3939df2e
+1.4/prose-4 reader
+  #ba712f9c560d8bff
+1.4.1/prose-1 Unicode.property?
+  #3e9e015dcc9c4666
+1.4.1/prose-2 Unicode.property?
+  #b1cd536f79f42132
+1.4.1/requirement-1 reader
+  #be465d1d2f3f14cd
+1.4.1/prose-3 Unicode.property?
+  #974893a1186d018e
+1.4.1/prose-4 reader
+  #fb1d63219aa5c74d
+1.4.1/prose-6 Unicode.property?
+  #21a8da49293f1d30
+1.4.1/prose-7 reader
+  #83167e26671d0199
+1.4.1/prose-8 reader
+  #a71ef7cac8805730
+1.4.1/prose-9 reader
+  #7377f16d4d369486
+1.4.2/requirement-1 Unicode.property?
+  #3a7797739a3ea395
+1.4.2/prose-1 Unicode.property?
+  #5b61ff8a6dc0eaf8
+1.4.2/prose-2 reader
+  #e96514e6c3e036cc
+1.4.2/requirement-2 Unicode.property?
+  #9d3b7054a3ae717e
+1.4.2/prose-3 Unicode.property?
+  #68882dad4f6225cf
+1.4.2/prose-4 reader
+  #44b3ca479789f958
+1.4.2/prose-5 reader
+  #f3d4af545a1ef40e
+1.4.3/prose-5 Unicode.Database.variation?
+  #3631ad0d4a498f4d
+1.4.3/prose-10 Unicode.Database.variation?
+  #8843cb6686caee64
+1.4.3/prose-11 reader
+  #3c50864f670cf8cc
+1.4.4/prose-1 Unicode.property?
+  #713a52df03c81c3e
+1.4.4/prose-2 Unicode.property?
+  #6a26297f0f61db06
+1.4.4/prose-3 Unicode.property?
+  #a66ddda9a7cc4f19
+1.4.4/prose-4 Unicode.property?
+  #d6f57ed2e5f38a3a
+1.4.4/prose-5 Unicode.property?
+  #029b4253ed7db9ca
+1.4.4/prose-6 Unicode.property?
+  #2b362c6bdc78fd4f
+1.4.4/prose-7 reader
+  #b7c0009d05ab5ea5
+1.4.4/prose-10 reader
+  #9c29f81e506d518d
+1.4.5/prose-10 reader
+  #9d96adf3525d6b5e
+1.4.5/prose-11 reader
+  #99d1d697227e32de
+1.4.5/prose-29 reader
+  #8cb4a8c105f5438a
+1.4.6/requirement-1 reader
+  #d6596900b9381efc
+1.4.6/prose-1 reader
+  #1582a1cea4950e96
+1.4.6/prose-2 Unicode.Database.emojiSequence?
+  #f7a9fd1a5c7ca852
+1.4.6/prose-3 reader
+  #62a2f0fb63a0205c
+1.4.6/requirement-2 out it is about a user interface, which no program can see
+  #776bbae33dd2b609
+1.4.6/prose-5 Unicode.Database.emojiSequence?
+  #e4c0bd0c1e85a461
+1.4.6/requirement-5 reader
+  #ef7c9eb82da6ce9f
+1.4.6/prose-7 Unicode.Database.emojiSequence?
+  #adcb887a457c3117
+1.4.6/requirement-6 reader
+  #aa4c1d848eb843b1
+1.4.6/prose-8 Unicode.Database.emojiSequence?
+  #c75913022f65b028
+1.4.6/requirement-7 reader
+  #f3776421f34e0415
+1.4.6/prose-9 Unicode.Database.emojiSequence?
+  #883f02781195f853
+1.4.6/requirement-8 reader
+  #4301b4e062058ba4
+1.4.6/prose-10 Unicode.Database.emojiSequence?
+  #0e43f2db46ab9864
+1.4.6/requirement-9 reader
+  #538af1ad4e0f893f
+1.4.6/prose-11 reader
+  #e4e2923847feefbf
+1.4.6/prose-12 Unicode.Database.emojiSequence?
+  #2ba65a211fe616ac
+1.4.6/requirement-10 reader
+  #13e2d5968112c4ba
+1.4.6/prose-13 Unicode.Database.emojiSequence?
+  #7581bb11265990b9
+1.4.7/prose-1 reader
+  #3aef5f62c96394a8
+1.4.7/prose-2 reader
+  #e818be9e67633d3d
+1.4.8/prose-1 reader
+  #4ec11169594d62cd
+1.4.9/prose-1 out it says what others may consider
+  #bf9cf2e80fd749cf
+1.4.9/table-1 out it says what others may consider
+  #7b15a02bc7771eda
+1.4.9/requirement-1 out it says what others may consider
+  #30cb54cfeb3117cd
+1.4.9/table-2 out it says what others may consider
+  #f4f34e2885e75a30
+1.5/prose-1 reader
+  #0ed2f9adfc312fb5
+1.5/requirement-1 out it says how standards are to be written
+  #8be9c375c9e3618c
+1.5/requirement-2 reader
+  #0c02984f5c9a77d8
+1.5/requirement-3 out it says how standards are to be written
+  #e263a3092be4c587
+1.5/prose-2 reader
+  #a411939c303fb52d
+1.5/requirement-4 out it says what others may consider
+  #f794470180d207dc
+1.5/prose-3 reader
+  #f709ab6c0c3acf6e
+1.5/prose-4 reader
+  #0e6bd831f877783c
+1.5/requirement-6 out it says what others may consider
+  #d6a3d954c27c7ecb
+1.5/requirement-7 out it says what others may consider
+  #84e6ac53c7e12205
+1.5/prose-5 reader
+  #d79c166032fbfb36
+1.5/prose-6 reader
+  #9da473a5e2657501
+1.5/prose-7 reader
+  #1c9acc9bdc3b9748
+1.5.1/prose-1 reader
+  #e61eb77f3709620c
+1.5.2/prose-1 reader
+  #39cbc662b230b4d3
+1.5.2/prose-2 reader
+  #1eb2f351f36abc77
+1.5.2/table-1 reader
+  #3fec052098a664e9
+1.5.2/prose-3 reader
+  #3042c470f717f750
+1.5.2/prose-4 reader
+  #f4885e193545af6e
+1.5.2/table-2 reader
+  #2cb277ebcb6e9364
+2/prose-1 reader
+  #9136f33a4f9e8b5c
+2/prose-2 reader
+  #717e2c691ff9312e
+2/prose-3 reader
+  #34edbd129fef17ce
+2/prose-4 reader
+  #df5a3403bb7b163f
+2/requirement-1 out it says what others may consider
+  #7cded1c3b16e5d3a
+2/requirement-2 out it says what others may consider
+  #b8cf172fd5136790
+2/requirement-3 out it says what others may consider
+  #f64ee6fc035da378
+2/prose-5 reader
+  #66c5f0f117f6e6cb
+2.2/requirement-1 out it says what others may consider
+  #7c480c314ff70b2b
+2.2/requirement-2 out it says what others may consider
+  #a4f51152f672e21a
+2.2/requirement-3 out it says what others may consider
+  #d14b39df55e7bb95
+2.2/requirement-4 reader
+  #2c02a2da01899aea
+2.2/prose-1 reader
+  #6ed9b9d966077228
+2.2/prose-2 out it says what others may consider
+  #1d3b925013a8d26c
+2.2/prose-3 reader
+  #d4a2582fc5795580
+2.2/prose-4 reader
+  #7eb5be38b798997d
+2.3/requirement-1 reader
+  #fa60f870c85a6285
+2.3/prose-1 reader
+  #8059c0e02cfff20c
+2.3/table-1 reader
+  #422dc4883dd62fa3
+2.3/prose-2 reader
+  #2cff73dbba9aca37
+2.3/prose-3 reader
+  #7b5b542b065b52b9
+2.3/table-2 reader
+  #508989ae3407c7bc
+2.3.1/requirement-1 out it says what others may consider
+  #bc4e03da71d57a48
+2.3.1/prose-1 reader
+  #9c88732e1648a6e8
+2.3.1/table-1 reader
+  #e74a8cc49927ddc1
+2.3.1/prose-2 reader
+  #c47eb05b71555c9c
+2.3.1/prose-3 reader
+  #57bf319315f498a7
+2.4/requirement-1 reader
+  #021a33902a4c05c6
+2.4/prose-1 reader
+  #e3ec38f35153df67
+2.4/prose-2 reader
+  #31c93183cd8084ea
+2.4/prose-3 reader
+  #981eb4120178c6ec
+2.4/prose-4 out it says what others may consider
+  #e16bfb9353895c74
+2.4/requirement-3 out it says what others may consider
+  #d79ebca72bb0b1a9
+2.4/requirement-4 out it says what others may consider
+  #9ec4cac9ac0ba2a0
+2.4/prose-7 reader
+  #c2212ce302e99279
+2.4.1/prose-1 out it says what others may consider
+  #2cfb5e6ee0246c9e
+2.4.1/prose-2 reader
+  #fe74bafdd7796bfc
+2.4.1/table-1 reader
+  #667e15e1d8bb72be
+2.4.1/requirement-2 out it says what others may consider
+  #3cf2a940618deb40
+2.4.1/requirement-3 out it says what others may consider
+  #5493ef31d89d3238
+2.4.1/requirement-4 out it says what others may consider
+  #9f9a62b33e42949c
+2.4.1/requirement-5 out it says what others may consider
+  #a95046d2e2cae14a
+2.4.1/prose-3 reader
+  #46e6df49d632ba53
+2.4.1/table-2 out it says what others may consider
+  #308222529c8d92d5
+2.4.1/requirement-6 out it says what others may consider
+  #4bba4133f8d593c6
+2.5/prose-1 reader
+  #1b730a64098bf8f8
+2.5/prose-2 reader
+  #41cf0034f58df16b
+2.5/prose-3 reader
+  #e11c0430d780c2ed
+2.5/requirement-3 out it says how standards are to be written
+  #8ca34b9ebe17961d
+2.5/prose-4 reader
+  #a9679212ec9f2170
+2.6/requirement-1 reader
+  #98a20a902b5cc0a3
+2.6/prose-1 reader
+  #12ad8b716a858aca
+2.6/table-1 reader
+  #1fb7206dc9d08d05
+2.6/prose-2 reader
+  #2cdc9889e680be16
+2.6/prose-3 reader
+  #b5ed7234bc549793
+2.6/requirement-2 out it says what others may consider
+  #1c8082090a142dbe
+2.6/requirement-3 out it says what others may consider
+  #d0a9a1baf4d446d6
+2.6/prose-4 reader
+  #dccfbaaf43a30c9b
+2.6/prose-5 reader
+  #8ddbf84131b923b5
+2.6/prose-6 reader
+  #23c55ca8bced42b8
+2.6/prose-7 reader
+  #78ec1b3f52b6f781
+2.6.1/prose-1 reader
+  #a4884f679323571d
+2.6.1/requirement-1 out it says what others may consider
+  #39eafe1fada6d7e1
+2.6.1/prose-2 reader
+  #c94a371f5193d857
+2.6.1/table-1 reader
+  #11727cd75a4a6f15
+2.6.1/prose-3 reader
+  #55296b08636872bc
+2.6.1/prose-4 reader
+  #4682a0c60306933f
+2.6.1/table-2 reader
+  #8f5a5bb515ec17d1
+2.6.2/requirement-1 reader
+  #9799d49e571e72e0
+2.6.2/requirement-2 out it is about a user interface, which no program can see
+  #5863ebe307a5e37e
+2.6.2/prose-1 reader
+  #62bde70117df67bf
+2.6.2/prose-2 reader
+  #d30d9c5cb54743d3
+2.6.2/prose-5 reader
+  #3750f39ca2dc2eed
+2.6.2/requirement-3 out it says what others may consider
+  #a24e33b80794e993
+2.6.2/prose-6 reader
+  #63ee775ac56defbb
+2.6.2/prose-7 reader
+  #ff33ecc7117977d5
+2.6.2/prose-9 reader
+  #009eab3599ba52f1
+2.6.2/table-2 reader
+  #6c3e5e93efb5234e
+2.7/prose-1 reader
+  #bbbca25684f47521
+2.7.1/prose-1 reader
+  #9652223ef7058de7
+2.7.2/prose-1 reader
+  #3412da30c11baa2e
+2.8/requirement-1 reader
+  #cb80d4a64031a031
+2.8/prose-1 reader
+  #4b63363ece4f3201
+2.8/prose-2 reader
+  #5210056a50c1a59c
+2.8/prose-3 reader
+  #9079e4a7eceeaa9c
+2.8/prose-4 reader
+  #c13bd1a7a889076c
+2.8/prose-5 reader
+  #7a2247f72008db49
+2.9/requirement-1 reader
+  #d9bfc5567b979485
+2.9/prose-1 reader
+  #8c2528ba0d4840d5
+2.9/prose-2 reader
+  #b330c528de8931c2
+2.9/prose-3 reader
+  #0f78ba96b78b436b
+2.9/requirement-2 out it says what others may consider
+  #18c36ff3c71cb376
+2.9/prose-4 reader
+  #a2bf6346afa4f02f
+2.9/table-1 reader
+  #fd31dc491d600cd3
+2.9/prose-5 reader
+  #93cd8a93ee85bb7f
+2.9/prose-6 reader
+  #76e362c9b3ad7483
+2.10/requirement-1 reader
+  #757bcc16106c1fb3
+2.10/prose-1 reader
+  #b9fa9818a8359aa9
+2.10/table-1 reader
+  #661cfd3da42f8a2e
+2.10/requirement-2 out it says what others may consider
+  #868238062943b751
+2.11/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  #3706c12dae196ceb
+2.11/table-1 out it asks something of authors, and nothing of who reads what they make
+  #0582a3dbf3cdc1ca
+4/prose-1 reader
+  #cba283e02b1bce83
+4/requirement-1 reader
+  #9dcdd81a4923cf1f
+4/requirement-3 reader
+  #83dbc64db812a8c9
+4/prose-2 reader
+  #758214051a3da8e4
+4/requirement-5 reader
+  #2048d410322e4faf
+4/requirement-6 out it says what others may consider
+  #fc20c24cbbf69d36
+4/prose-6 reader
+  #f1bd84645e2a2226
+4/table-1 out it says what others may consider
+  #ba049b2b162f5ce1
+4/requirement-7 reader
+  #fc45597b87c93126
+4.1/requirement-1 out it says what others may consider
+  #b40ee48505ab1ac9
+4.3/prose-1 reader
+  #e7028affab235957
+4.3/prose-4 reader
+  #97b31322fcb86ecd
+4.3/requirement-1 reader
+  #0624873d8a995584
+4.4/prose-1 out it says what others may consider
+  #b03cc0d34b5e6042
+5/prose-1 reader
+  #3d963173ac313e73
+5/prose-2 reader
+  #110fb8123606866d
+5/requirement-1 reader
+  #6f78d03326ee8229
+annex-a/prose-1 reader
+  #df782da757b2588e
+annex-a/prose-2 reader
+  #fba263547c81a857
+annex-a/table-1 Unicode.property?
+  #8341f9e3c6a3ba84
+a.1/prose-1 reader
+  #f9e9e16b623275bf
+a.1/prose-2 reader
+  #ce1c0e3a0f46e6a6
+a.1/table-1 Unicode.Database.variation?, Unicode.Database.emojiSequence?
+  #81bd597882bf2885
+a.1/prose-3 reader
+  #e435a6b183cfaf54
+a.1/requirement-1 reader
+  #976c9acaea540a85
+annex-b/requirement-1 out it says what others may consider
+  #c166b8f84d940aed
+annex-b/prose-3 reader
+  #a3abdb96884a5edb
+annex-b/requirement-2 reader
+  #05cca25b5f6374b7
+annex-b/prose-4 reader
+  #9edbc5e30e461170
+annex-b/requirement-3 reader
+  #53c27bf60ad5ee65
+annex-b/requirement-4 reader
+  #ce132bf394af56b9
+annex-b/prose-5 reader
+  #dda85c121f5cc715
+b.1/requirement-1 out it says what others may consider
+  #8eff591400d812a6
+b.1/requirement-2 out it says what others may consider
+  #7f8dd781f3537cfb
+b.1/prose-1 out it says what others may consider
+  #d036d0fb5685bd87
+b.1/requirement-3 out it says what others may consider
+  #e5ee37970ce9e71b
+b.1/prose-2 out it says what others may consider
+  #29e7020bc74d617f
+b.2/prose-1 out it says what others may consider
+  #d1d49df4a45d8c9c
+annex-c/requirement-2 out it says what others may consider
+  #70c02599def7bb31
+annex-c/table-1 out it says what others may consider
+  #3706882deb8e1f45
+annex-c/prose-2 reader
+  #7e83997cd95a56fb
+c.1.1/requirement-1 out it says what others may consider
+  #79b54e5e17b29f86
+c.1.1/requirement-2 out it says what others may consider
+  #05991fa6894a71d3
+c.1.1/prose-2 reader
+  #aa94ce47fb856d04
+c.1.2/prose-1 reader
+  #2e5ed709c627eff9
+c.1.3/requirement-1 out it says what others may consider
+  #aa464750d8ec9e26
+c.1.3/prose-1 reader
+  #420c7f1587afb487

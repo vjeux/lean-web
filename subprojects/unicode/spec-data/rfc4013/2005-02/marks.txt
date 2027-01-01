@@ -1,0 +1,50 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+Abstract/1 reader
+  This document describes how to prepare Unicode strings representing user
+Abstract/2 reader
+  The document defines the "SASLprep" profile of the "stringprep" algorithm
+Abstract/3 reader
+  This profile is intended to be used by Simple Authentication and Security
+1/1 reader
+  The use of simple user names and passwords in authentication and
+1/2 reader
+  To increase the likelihood that user name and password input and
+1/3 reader
+  For simplicity and implementation ease, a single algorithm is defined for
+1/4 reader
+  The algorithm assumes all strings are comprised of characters from the
+1/5 reader
+  This document defines the "SASLprep" profile of the "stringprep"
+1/6 reader
+  The profile is designed for use in Simple Authentication and Security
+1/7 reader
+  It may be applicable where simple user names and passwords are used.
+1/8 reader
+  This profile is not intended for use in preparing identity strings that
+1/9 reader
+  This document does not alter the technical specification of any existing
+1/10 reader
+  Any specification that wishes to use the algorithm described in this
+2/1 reader
+  This section defines the "SASLprep" profile of the "stringprep" algorithm
+2/2 reader
+  This profile is intended for use in preparing strings representing simple
+2/4 reader
+  Character names in this document use the notation for code points and
+2/5 reader
+  For example, the letter "a" may be represented as either <U+0061> or
+2/6 reader
+  In the lists of mappings and the prohibited characters, the "U+" is left
+2/7 reader
+  The comments for character ranges are shown in square brackets (such as
+2/8 reader
+  Note: A glossary of terms used in Unicode can be found in [Glossary].
+2/9 reader
+  Information on the Unicode character encoding model can be found in
+2.1/1 head
+  This profile specifies:
+2.3/1 head
+  This profile specifies the following characters as prohibited input:
+3/1 reader
+  The following table provides examples of how various character data is

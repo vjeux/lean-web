@@ -133,6 +133,7 @@ import Web.Gen.Uts10.R1800.Program
 import Web.Gen.Uts18.R25.Program
 import Web.Gen.Uts35.R49.Program
 import Web.Gen.Uts46.R1800.Program
+import Web.Gen.Uts51.R180.Program
 import Web.Gen.WaiAria12.R20230606.Program
 import Web.Gen.WaiAria13.R20260604.Program
 import Web.Gen.WasmJsApi.R20261211.Program
@@ -303,6 +304,7 @@ def programs : List Program :=
     Web.Gen.Uts18.R25.program,
     Web.Gen.Uts35.R49.program,
     Web.Gen.Uts46.R1800.program,
+    Web.Gen.Uts51.R180.program,
     Web.Gen.WaiAria12.R20230606.program,
     Web.Gen.WaiAria13.R20260604.program,
     Web.Gen.WasmJsApi.R20261211.program,
