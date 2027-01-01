@@ -473,9 +473,13 @@ impl Jobs<'_> {
         let is_counting = units_first::needs_counts(repo, base, is_counted)?;
         let (processors, memory) = if is_counting { (12, takes::COUNTS) } else { (1, takes::LITTLE) };
         let units_first = self.xtask(&["units-first", "--base", base])?;
-        // What nothing uses is not written, and `callers` finds that.
-        let first = if is_counted { CALLERS } else { COUNTS };
-        jobs.push(job("units first", units_first, &[PROGRAMS], processors, memory).behind(first));
+        // What nothing uses is not written, and `callers` finds that: where it could not say it, nothing can be said of what a commit brings (Jan 1 2027: `units first` said of a right
+        // commit that it brought nothing, behind a build that had failed). Without counts it reads what the base has, and is behind those that read them too.
+        let units_first = match is_counted {
+            true => job("units first", units_first, &[PROGRAMS, CALLERS], processors, memory),
+            false => job("units first", units_first, &[PROGRAMS], processors, memory).behind(COUNTS),
+        };
+        jobs.push(units_first);
         if is_counted {
             // Of all libraries, whichever are built anew, also when no module is another one: a program that is another one can ask for less of any of them, and a mark can name Lean that was
             // there before.
@@ -1110,7 +1114,8 @@ mod tests {
                 "axioms" | "replay" => &[BY_STOCK][..],
                 "readmes" => &[BUILDS],
                 "callers" | "profiles" | "conformance" => &[PROGRAMS, BUILDS],
-                "gen" | "coverage" | "units-first" | "tests" | "words" | "test-knowledge" => &[PROGRAMS],
+                "units-first" => &[PROGRAMS, CALLERS],
+                "gen" | "coverage" | "tests" | "words" | "test-knowledge" => &[PROGRAMS],
                 "build" | "deps" | "fmt" | "clippy" => &[],
                 other => panic!("nobody has said what `{other}` waits for"),
             };
