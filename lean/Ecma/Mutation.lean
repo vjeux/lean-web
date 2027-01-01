@@ -54,8 +54,10 @@ structure Place where
   now : Unit → String
   /-- Whether only a run can tell in which an abrupt completion comes to the step: so it is for `!` in place of `?`. -/
   asksForAbrupt : Bool := false
-  /-- Whether it is the parser that does what stands there, and no step: every run has parsed something, so every run comes to it. -/
+  /-- Whether it is the parser that does what stands there, and no step. A run comes to it when the parser with the change reads one of its texts otherwise (`Run.Texts`). -/
   isOfParser : Bool := false
+  /-- For what the parser does: terminals that every text has which it reads otherwise with the change. -/
+  words : List (List Nat) := []
 
 /-! ## In words -/
 
@@ -221,16 +223,23 @@ structure Met where
   places : List Place := []
   /-- The kinds of those that nothing can tell from the original. -/
   same : List Change := []
+  /-- Whether the walk is in what the parser does. -/
+  isOfParser : Bool := false
 
 abbrev Walk := StateM Met
 
 /-- A place: `old` is there, and `new` when it is the one to change. -/
-def place {α : Type} (change : Change) («at» reached : StepPath) (was now : Unit → String) (old new : α) (asksForAbrupt : Bool := false) (isOfParser : Bool := false) : Walk α := fun m =>
-  let places := { change, «at», reached, was, now, asksForAbrupt, isOfParser } :: m.places
+def place {α : Type} (change : Change) («at» reached : StepPath) (was now : Unit → String) (old new : α) (asksForAbrupt : Bool := false) (words : List (List Nat) := []) : Walk α := fun m =>
+  let places := { change, «at», reached, was, now, asksForAbrupt, isOfParser := m.isOfParser, words } :: m.places
   match m.left with
   | some 0 => (new, { m with left := none, places })
   | some (n + 1) => (old, { m with left := some n, places })
   | none => (old, { m with places })
+
+/-- A walk through something that the parser does, when `is` says so. -/
+def ofParser {α : Type} (is : Bool) (walk : Walk α) : Walk α := fun m =>
+  let (found, n) := walk { m with isOfParser := is }
+  (found, { n with isOfParser := m.isOfParser })
 
 /-- A change that nothing can tell from the original. -/
 def noPlace (change : Change) : Walk Unit := modify fun m => { m with same := change :: m.same }
@@ -392,7 +401,7 @@ def rule (i : Nat) : EarlyRule → Walk EarlyRule
   | .when c r => return .when (← cond i c) (← rule i r)
   | .untranscribed => return .untranscribed
 
-/-- Whether a rule says what a node must cover: the parser finds these errors, for it parses again what is covered (`Lower.ruleStep`). -/
+/-- Whether a rule says what a node must cover, or in which case: the parser finds these errors, for it parses again what is covered (`Lower.ruleStep`). -/
 def isOfCover : EarlyRule → Bool
   | .mustCover _ _ => true
   | .when _ r => isOfCover r
@@ -402,8 +411,7 @@ def isOfCover : EarlyRule → Bool
 def rules : (i : Nat) → List EarlyRule → Walk (List EarlyRule)
   | _, [] => return []
   | i, r :: rs => do
-    let kept ← place .early i i (fun _ => ruleText r) (fun _ => "") true false (isOfParser := isOfCover r)
-    let r ← rule i r
+    let (kept, r) ← ofParser (isOfCover r) do return (← place .early i i (fun _ => ruleText r) (fun _ => "") true false, ← rule i r)
     let rs ← rules (i + 1) rs
     return if kept then r :: rs else rs
 
@@ -456,28 +464,34 @@ def without? : Symbol → Option (List Symbol)
   | .opt (.butNot s _) => some [.opt s]
   | _ => none
 
-/-- The restrictions of a right-hand side, one after the other. -/
-def symbols (i : Nat) (all : List Symbol) : List Symbol → Walk (List Symbol)
+/-- The terminal that some symbols begin with, when they do: a text has it where a parser goes on with them. A semicolon can be inserted instead (§12.10). -/
+def next : List Symbol → List (List Nat)
+  | .terminal cps :: _ => if cps == [0x3B] then [] else [cps]
+  | _ => []
+
+/-- The restrictions of a right-hand side, one after the other. `before` are the terminals in front of these symbols. Up to a restriction a parser goes the same way with and without it, so a text that it makes a difference for has
+all of them. Without it the parser goes on with what stands right behind, and with it it doesn't; what comes after that can be missing, where the text is an error then and was none. -/
+def symbols (i : Nat) (before : List (List Nat)) : List Symbol → Walk (List Symbol)
   | [] => return []
   | s :: ss => do
     let s ← match without? s with
-      | some rest => place .production i i (fun _ => symbolText s) (fun _ => " ".intercalate (symbolsText rest)) [s] rest
+      | some rest => place .production i i (fun _ => symbolText s) (fun _ => " ".intercalate (symbolsText rest)) [s] rest (words := before ++ if rest.isEmpty then next ss else [])
       | none => pure [s]
-    return s ++ (← symbols i all ss)
+    return s ++ (← symbols i (before ++ next s) ss)
 
-/-- The parameters that an alternative asks for, `[+Default]`, are a restriction as well. -/
-def guards (i : Nat) (all : List (Bool × Name)) : List (Bool × Name) → Walk (List (Bool × Name))
+/-- The parameters that an alternative asks for, `[+Default]`, are a restriction as well. `words` is what it begins with. -/
+def guards (i : Nat) (words : List (List Nat)) : List (Bool × Name) → Walk (List (Bool × Name))
   | [] => return []
   | g :: gs => do
-    let kept ← place .production i i (fun _ => s!"[{if g.1 then "+" else "~"}{nameText g.2}]") (fun _ => "") true false
-    let gs ← guards i all gs
+    let kept ← place .production i i (fun _ => s!"[{if g.1 then "+" else "~"}{nameText g.2}]") (fun _ => "") true false (words := words)
+    let gs ← guards i words gs
     return if kept then g :: gs else gs
 
 def alternatives : (i : Nat) → List Alternative → Walk (List Alternative)
   | _, [] => return []
   | i, a :: as => do
-    let gs ← guards i a.guards a.guards
-    let ss ← symbols i a.symbols a.symbols
+    let gs ← guards i (next a.symbols) a.guards
+    let ss ← symbols i [] a.symbols
     return { a with guards := gs, symbols := ss } :: (← alternatives (i + 1) as)
 
 /-! ## A program -/
@@ -487,7 +501,7 @@ inductive Part where
   | alg (a : Alg)
   | rule (a : Alg)
   | early (ids : List AlgId) (c : EarlyCase)
-  /-- The right-hand sides of a production. No run says that it has come to one: each run has parsed something. -/
+  /-- The right-hand sides of a production. -/
   | production (p : Production)
 
 /-- Algorithms that a run goes through under another name: see `known`, and MakeDay (`Lower.everyDay`). -/
@@ -546,7 +560,7 @@ def Part.walk (p : Program) : Part → Walk Program
     let rs ← rules 1 c.rules
     return { p with earlyErrors := p.earlyErrors.mapWith fun _ cases => cases.map fun d => if EarlyCase.isLike d c then { d with rules := rs } else d }
   | .production q => do
-    let alts ← alternatives 1 q.alternatives
+    let alts ← ofParser true (alternatives 1 q.alternatives)
     return { p with productions := p.productions.modify (fun q => { q with alternatives := alts }) q.nt }
 
 /-- The places of a part, in the order of the text, and the kinds of the changes that nothing can tell from the original. -/
@@ -562,12 +576,14 @@ def partsBeyond (before p : Program) : List Part :=
   let known := NameMap.ofEntries ((parts before).map fun part => (part.ids.headD 0, part.words))
   (parts p).filter fun part => known.find? (part.ids.headD 0) != some part.words
 
-/-- The program with the change number `n`, from 0 on, among those of these parts, and the part that has it. -/
-def mutateIn (p : Program) : List Part → Nat → Option (Program × Part)
+/-- The program with the change number `n`, from 0 on, among those of these parts, with its place and the part that this is in. -/
+def mutateIn (p : Program) : List Part → Nat → Option (Program × Part × Place)
   | [], _ => none
   | part :: rest, n =>
-    let count := part.places.1.length
-    if n < count then some ((part.walk p { left := some n }).1, part) else mutateIn p rest (n - count)
+    let places := part.places.1
+    match places[n]? with
+    | some x => some ((part.walk p { left := some n }).1, part, x)
+    | none => mutateIn p rest (n - places.length)
 
 /-! ## Steps that lowering knows the result of
 

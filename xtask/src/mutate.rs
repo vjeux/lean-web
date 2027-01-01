@@ -717,6 +717,7 @@ mod tests {
                     was: "1".into(),
                     now: "2".into(),
                     place: "A.lean:3".into(),
+                    texts: None,
                     broken: broken.map(str::to_string),
                 },
                 units: vec!["rfc1951:3.2.1/4".into()],

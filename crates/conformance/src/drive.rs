@@ -46,6 +46,11 @@ pub trait Runs: Sync {
     fn outside(&self, slices: &[String]) -> Result<Vec<String>>;
 
     fn run(&self, worker: &mut Worker, run: &Self::Run, limits: &Limits) -> Result<Ended>;
+
+    /// The clause that a run is about, by its id, when it says one.
+    fn clause<'a>(&self, _: &'a Self::Run) -> Option<&'a str> {
+        None
+    }
 }
 
 /// What to run, in the order in which it is best run.

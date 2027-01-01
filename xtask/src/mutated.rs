@@ -452,6 +452,7 @@ impl Place {
             now: self.now.clone(),
             place: format!("{}:{}", file_of(&self.module), self.line),
             broken,
+            texts: None,
         }
     }
 }

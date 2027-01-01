@@ -101,10 +101,10 @@ end Notes
 
 /-! ## The places of a text's changes -/
 
-/-- Whether a run with these steps has come to a place of a part. `filled` are the operations that the host has steps for (`Notation.Program.fills`): a run takes those, and never the ones of the text. -/
-def comesTo (filled : List AlgId) (steps : Notes.Steps) (part : Mutation.Part) (x : Mutation.Place) : Bool := match part with
-  | .production _ => true
-  | _ => x.isOfParser || part.ids.any fun id => !filled.contains id && if x.asksForAbrupt then steps.abrupt.contains (id, x.at) else steps.all.contains (id, x.reached)
+/-- Whether a run with these steps has come to a place of a part. `filled` are the operations that the host has steps for (`Notation.Program.fills`): a run takes those, and never the ones of the text. Of what the parser does
+the steps say nothing: a run comes to that by its texts (`Run.Texts`). -/
+def comesTo (filled : List AlgId) (steps : Notes.Steps) (part : Mutation.Part) (x : Mutation.Place) : Bool :=
+  !x.isOfParser && part.ids.any fun id => !filled.contains id && if x.asksForAbrupt then steps.abrupt.contains (id, x.at) else steps.all.contains (id, x.reached)
 
 /-- The numbers of the places that a run has come to, by the steps that it took, where the first place has the number `first`. -/
 def numbersOf (parts : List Mutation.Part) (filled : List AlgId) (first : Nat) (steps : Notes.Steps) : Array Nat := Id.run do
@@ -128,7 +128,7 @@ def unsaid (parts : List Mutation.Part) (filled : List AlgId) (P : Program) : Un
   let steps := (Notes.everything P).steps P
   let isOfHost (id : AlgId) : Bool := filled.contains id || match P.def? id with | some .host => true | _ => false
   parts.foldl (fun found part =>
-    match (part.places.1.filter fun x => !comesTo filled steps part x).length with
+    match (part.places.1.filter fun x => !x.isOfParser && !comesTo filled steps part x).length with
     | 0 => found
     | n => if part.ids.all isOfHost then { found with ofHost := (part.name, n) :: found.ofHost } else { found with mistakes := (part.name, n) :: found.mistakes }) {}
 

@@ -117,8 +117,25 @@ def productions : Program where
     (.production, 3, 3, "[lookahead ∉ { `{`, `l` `[` }]", ""),
     (.production, 3, 3, "Name but not Word opt", "Name opt")])]
 
+/-- "If _x_ is |ObjectLiteral|, it must cover an |AssignmentPattern|. It is a Syntax Error if IsBad(this node) is *true*." -/
+def covering : Part := .early [n%"EarlyErrors@X.1#01"] { early with rules := .when (.isInstanceOf .thisNode [⟨n%"ObjectLiteral", []⟩]) (.mustCover .thisNode n%"AssignmentPattern") :: early.rules }
+
+/-! spec 004 FR13: what a production says and what a node must cover is the parser's to do, with the condition for it; the other rules of the same clause are steps. -/
+
+#guard (parts productions).all fun part => part.places.1.all (·.isOfParser)
+#guard covering.places.1.map (fun x => (x.change, x.at, x.isOfParser)) == [(.early, 1, true), (.condition, 1, true), (.early, 2, false), (.neighbor, 2, false), (.condition, 2, false)]
+#guard algorithm.places.1.all (!·.isOfParser)
+
+/-! For each place there is what every text has that is read otherwise with the change: `r` before the line that must not end, and nothing that is certain for the others. Where a terminal stands right behind, it is there, and
+what comes later need not be; a semicolon may be inserted. -/
+
+def wordsOf (a : Alternative) : List (List (List Nat)) := (Part.production { production with alternatives := [a] }).places.1.map (·.words)
+
+#guard production.alternatives.map wordsOf == [[], [[[114]]], [[], [], []]]
+#guard wordsOf { id := 0, guards := [(true, n%"Default")], symbols := [.terminal [97], .noLineTerminator, .terminal [98], .terminal [99], .lookahead false [], .terminal [0x3B]] } == [[[97]], [[97], [98]], [[97], [98], [99]]]
+
 /-- The right-hand sides with the change number `n`. -/
-def rightHandSides (n : Nat) : Option (List (Nat × List String)) := (mutateIn productions (parts productions) n).map fun (p, _) =>
+def rightHandSides (n : Nat) : Option (List (Nat × List String)) := (mutateIn productions (parts productions) n).map fun (p, _, _) =>
   p.productions.toList.flatMap fun (_, q) => q.alternatives.map fun a => (a.guards.length, a.symbols.map symbolText)
 
 /-! spec 004 FR13: and the change takes out that one alone. -/

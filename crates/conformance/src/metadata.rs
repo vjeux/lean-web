@@ -8,6 +8,8 @@ use anyhow::{Context as _, Result, bail, ensure};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Metadata {
+    /// The clause of the standard that the test is about, by its id.
+    pub esid: Option<String>,
     /// Files of `harness/` to run before the test, after the ones every test gets.
     pub includes: Vec<String>,
     pub flags: BTreeSet<Flag>,
@@ -76,6 +78,7 @@ impl Metadata {
             below.retain(|l| !l.is_empty());
             let read = |what: &str| format!("reading `{what}`");
             match key {
+                "esid" => metadata.esid = Some(plain(value.trim()).with_context(|| read(key))?),
                 "includes" => metadata.includes = list(value, &below).with_context(|| read(key))?,
                 "features" => metadata.features = list(value, &below).with_context(|| read(key))?,
                 "flags" => {
@@ -173,6 +176,7 @@ mod tests {
             negative:\n  phase: parse\n  type: SyntaxError\nlocale: [en]",
         )
         .unwrap();
+        assert_eq!(m.esid.as_deref(), Some("sec-if"));
         assert_eq!(m.includes, ["propertyHelper.js", "compareArray.js"]);
         assert_eq!(m.flags, BTreeSet::from([Flag::Async, Flag::NoStrict]));
         assert_eq!(m.features, Vec::<String>::new());

@@ -119,6 +119,10 @@ impl Runs for Test262 {
         let outcome = worker.ask(&Request { steps: limits.steps, ..run.request.clone() })?;
         Ok(ended(run, &outcome))
     }
+
+    fn clause<'a>(&self, run: &'a Run) -> Option<&'a str> {
+        run.metadata.esid.as_deref()
+    }
 }
 
 /// How a run ended, by what came of its request.

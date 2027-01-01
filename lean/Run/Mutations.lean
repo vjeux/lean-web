@@ -1,6 +1,8 @@
 import Ecma.Mutation
 import EcmaParse.Meta.CompileGrammar
 import Run.LaterPrograms
+import Run.Texts
+import Std.Data.HashMap
 
 /-!
 # `lean-web-mutations`
@@ -10,6 +12,10 @@ import Run.LaterPrograms
 - `lean-web-mutations --places <text> <first number>` writes `places.jsonl`, a line for each change, and on the error output how many changes there are of each kind that nothing can tell from the original.
 - With `LEAN_WEB_TEXT=<text>`, `LEAN_WEB_FIRST=<first number>` and `LEAN_WEB_MUTATION=<number>` it answers as `lean-web-run` does, with the program that has this change.
 - With `LEAN_WEB_REACHED=<file>` in place of the last it answers with the program as it is, and before each answer it adds the numbers of the places to the file that it has come to.
+- A change that the parser makes is in no step; its line in the list has `"texts": true`. With `LEAN_WEB_TEXTS=<directory>` beside `LEAN_WEB_REACHED` the program keeps each text there that its parser was asked for
+  (`Run.Texts`), and adds the names of the files to `<file>.texts`.
+- With `--tells <directory>` behind its arguments, and `LEAN_WEB_MUTATION=<number>` for such a change, it reads names of texts there, a line for each, and writes back at once those that the parser reads otherwise with it. Who asks can
+  stop when there are enough.
 
 Functions that know what some steps return are left out (`Machine.Program.plain`): the steps are what is asked. A change is one of the program of the notation, before linking and lowering (`Ecma.Mutation`).
 -/
@@ -88,6 +94,32 @@ def editionOf (before p : Notation.Program) (module : Prods) : Except String Edi
   let first := CG.firsts lexer.C (PatternParser.size lexer) 16
   return { source, roles := ← roles G, module := ofModules, moduleRoles := ← roles module, texts, patterns := { lexer, asked := (PatternParser.findAsked lexer first masks).1, groups := PatternParser.groupsOf ordered } }
 
+open EcmaParse Es2026.AnnexB.Next.Later in
+/-- The goal symbols whose texts a parser can read otherwise when it has a change in this part. A text that is no source text goes by what its goal symbol leads to. Source text goes by all that it's made of: its tokens, what
+stands between them, and what a cover grammar is parsed again as. -/
+def goalsOf (G : Prods) (part : Mutation.Part) : Name → Bool :=
+  let leads (goals : List Name) : Bool := match part with
+    | .production q => (reached G (2 ^ 16) goals []).any (Nat.beq q.nt)
+    | _ => false
+  let ofSource := match part with
+    | .production _ => leads (n%"HTMLCloseComment" :: (Es2026.lexicalGoals ++ Es2026.laterSourceGoals).map (·.1))
+    | _ => part.isOfParser
+  let ofTexts := (n%"Pattern" :: n%"JSONText" :: allTextGoals.map (·.1)).eraseDups.map fun goal => (goal, leads [goal])
+  fun goal => (ofTexts.lookup goal).getD ofSource
+
+/-- Say of the texts of a directory that somebody names whether a changed parser reads them otherwise, as long as there are names. Only those are parsed that it can read otherwise: with one of these goal symbols, and with all
+of these words in them. -/
+def sayWhichTell (changed : ParserOps) (concerns : Name → Bool) (words : List (List Nat)) (directory : System.FilePath) (input output : IO.FS.Stream) : IO Unit := do
+  let own := EcmaParse.Es2026.AnnexB.Next.Later.edition.ops
+  repeat
+    let name := (← input.getLine).trimAscii.toString
+    if name.isEmpty then return
+    if concerns (Texts.goalOf name) then
+      let some text := Texts.read (← IO.FS.readBinFile (directory / name)) | throw (IO.userError s!"{name} is no text that a run has kept")
+      if words.all (Texts.hasWord text.source) && Texts.tells own changed text then
+        output.putStrLn name
+        output.flush
+
 /-- The operations that the test host has steps for, in place of those that the text has as a default. -/
 def filled : List Name := Host.Test.programOfLaterTexts.fills.map (·.id)
 
@@ -104,13 +136,22 @@ def what (change : Notation.Program → Notation.Program) (parser : ParserOps :=
 
 open Protocol (Json)
 
-def lineOf (number «at» : Nat) (part : Mutation.Part) (x : Mutation.Place) : Json :=
-  .obj [("number", .num number), ("declaration", .str part.name), ("kind", .str x.change.word), ("at", .num «at»), ("was", .str (x.was ())), ("now", .str (x.now ())),
-    ("place", .str (Test262.showStep x.at))]
+/-- The line of a place in the list; `broken` says why there is no program with the change. -/
+def lineOf (number «at» : Nat) (part : Mutation.Part) (x : Mutation.Place) (broken : Option String) : Json :=
+  .obj ([("number", .num number), ("declaration", .str part.name), ("kind", .str x.change.word), ("at", .num «at»), ("was", .str (x.was ())), ("now", .str (x.now ())),
+    ("place", .str (Test262.showStep x.at))] ++ (if x.isOfParser then [("texts", .bool true)] else []) ++ (broken.map fun why => ("broken", Json.str why)).toList)
+
+/-- For each change that the parser makes why it can't be made with it, when it can't. All of them are tried at once: each takes a third of a second. -/
+def brokenOf (parts : List Mutation.Part) : List (Nat × Task (Option String)) :=
+  let all := (parts.flatMap fun part => part.places.1.map (·.isOfParser)).zipIdx
+  (all.filter (·.1)).map fun (_, n) => (n, .spawn fun _ => do
+    let (p, _) ← Mutation.mutateIn standard parts n
+    match editionOf standard p Ecma.Gen.Es2026.Next.productions with | .ok _ => none | .error why => some why)
 
 /-- A line for each place, with which of its kind it is in its part. -/
 def writePlaces (parts : List Mutation.Part) (first : Nat) : IO Unit := do
   let out ← IO.getStdout
+  let broken := Std.HashMap.ofList (brokenOf parts)
   let mut number := first
   let mut same : List Mutation.Change := []
   for part in parts do
@@ -120,7 +161,7 @@ def writePlaces (parts : List Mutation.Part) (first : Nat) : IO Unit := do
     for x in places do
       let n := (counts.lookup x.change).getD 0 + 1
       counts := (x.change, n) :: counts.filter (·.1 != x.change)
-      out.putStrLn (toString (lineOf number n part x))
+      out.putStrLn (toString (lineOf number n part x (broken[number - first]?.bind (·.get))))
       number := number + 1
   for change in [Mutation.Change.step, .condition, .exchange, .neighbor, .bang, .return_, .production, .early] do
     IO.eprintln s!"{change.word}: {same.count change} that nothing can tell from the original"
@@ -134,6 +175,7 @@ def watch (parts : List Mutation.Part) (first : Nat) (file : String) (P : Machin
     if steps.lost != 0 then throw (IO.userError s!"the run came {steps.lost} times to something that the notes have no place for")
     let numbers := Reached.numbersOf parts filled first steps
     IO.FS.withFile file .append fun h => h.putStr (String.join (numbers.toList.map fun n => s!"{n}\n"))
+    if let some directory ← IO.getEnv "LEAN_WEB_TEXTS" then Texts.keep directory (file ++ ".texts")
 
 end Run.Mutations
 
@@ -162,10 +204,14 @@ def main (args : List String) : IO UInt32 := do
     Run.Test262.answerAll Run.Later.readLocales (Run.Mutations.what change parser) args watch
   match ← IO.getEnv "LEAN_WEB_MUTATION", ← IO.getEnv "LEAN_WEB_REACHED" with
   | some n, _ => match n.toNat?.bind fun n => Ecma.Mutation.mutateIn standard parts (n - first) with
-    | some (p, part) => match part.isOfParser, editionOf standard p Ecma.Gen.Es2026.Next.productions with
-      | false, _ => answer (fun _ => p) fun _ => return pure ()
-      | true, .ok edition => answer (fun _ => p) (fun _ => return pure ()) edition.ops
-      | true, .error why => refuse why
+    | some (p, part, x) => match part.isOfParser, editionOf standard p Ecma.Gen.Es2026.Next.productions, args.dropWhile (· != "--tells") with
+      | false, _, "--tells" :: _ => refuse s!"the parser is the same with change number {n}"
+      | false, _, _ => answer (fun _ => p) fun _ => return pure ()
+      | true, .ok edition, ["--tells", directory] => do
+        sayWhichTell edition.ops (goalsOf standard.productions part) x.words directory (← IO.getStdin) (← IO.getStdout)
+        return 0
+      | true, .ok edition, _ => answer (fun _ => p) (fun _ => return pure ()) edition.ops
+      | true, .error why, _ => refuse why
     | none => refuse s!"there is no change number {n}"
-  | none, some file => answer (fun _ => numbered) (watch noted first file)
+  | none, some file => answer (fun _ => numbered) (watch noted first file) (Texts.listening EcmaParse.Es2026.AnnexB.Next.Later.edition.ops)
   | none, none => answer id fun _ => return pure ()
