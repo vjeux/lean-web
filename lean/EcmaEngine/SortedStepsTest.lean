@@ -264,6 +264,7 @@ def program : Machine.Program :=
       { id := n%"HostAsk", clause := n%"test", params := [{ name := n%"pair" }], body := .hostDefined },
       SortTest.passOn n%"SortIndexedProperties" n%"SortItems", SortTest.passOn n%"%Array.prototype.sort%" n%"SortIndexedProperties",
       SortTest.passOn n%"%TypedArray.prototype.sort%" n%"SortIndexedProperties", sorting n%"Array" n%"%Array.prototype.sort%",
+      SortTest.passOn n%"%Array.prototype.toSorted%" n%"SortIndexedProperties", sorting n%"Copy" n%"%Array.prototype.toSorted%",
       sorting n%"Typed" n%"%TypedArray.prototype.sort%"]).map fun (a : Alg) => (a.id, a)) }
     PrimTest.parser
 

@@ -158,13 +158,12 @@ def leftOpen (p : Ecma.Notation.Program) : List (Ecma.Name × Nat) :=
     | _ => none
 
 /-- The operations of ES2026 that are no hook: what a host does for a new realm (§9.3.1), which an environment gives as steps
-in its program; what is implementation-defined about debugging (§14.16.1); and HostReportCleanupError (§9.9.4.1), which is the
+in its program; and HostReportCleanupError (§9.9.4.1), which is the
 host's, but only the default steps of HostEnqueueFinalizationRegistryCleanupJob call it, and a hook takes the place of those.
 A run that calls one that nothing defines stops with its name (spec 004 FR17). -/
 def notHooks : List Ecma.Name :=
   [n%"HostRequiresGlobalObject", n%"HostCreateGlobalObject", n%"HostRequiresGlobalThis",
-   n%"HostCreateGlobalThis", n%"HostDefineGlobalProperties", n%"DebuggerIsEnabled", n%"RunDebugger",
-   n%"DebuggerCompletion", n%"HostReportCleanupError"]
+   n%"HostCreateGlobalThis", n%"HostDefineGlobalProperties", n%"HostReportCleanupError"]
 
 /-- The hooks that came after ES2026, from the draft of the next edition. -/
 def laterHooks : List Ecma.Name := [n%"HostGetCodeForEval"]

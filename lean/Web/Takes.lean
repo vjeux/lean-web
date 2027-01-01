@@ -244,6 +244,7 @@ def table : List String := [
   "pred has [e] = t",
   "pred isBeingJoined [o] = t",
   "pred isSortingTypedArray = t",
+  "pred isSortingCopy = t",
   "pred isDirectEval = t",
   "pred isNestedWithin =",
   "pred isContainedWithin =",

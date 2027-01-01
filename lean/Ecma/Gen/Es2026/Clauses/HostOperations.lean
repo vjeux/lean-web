@@ -42,25 +42,6 @@ def «HostDefineGlobalProperties» : Alg :=
     returns := .lit (.enum n%"unused"),
     body := .hostDefined }
 
-def «DebuggerIsEnabled» : Alg :=
-  { id := n%"DebuggerIsEnabled",
-    clause := n%"sec-debugger-statement-runtime-semantics-evaluation",
-    returns := .boolean,
-    body := .hostDefined }
-
-def «RunDebugger» : Alg :=
-  { id := n%"RunDebugger",
-    clause := n%"sec-debugger-statement-runtime-semantics-evaluation",
-    returns := .lit (.enum n%"unused"),
-    body := .hostDefined }
-
-def «DebuggerCompletion» : Alg :=
-  { id := n%"DebuggerCompletion",
-    clause := n%"sec-debugger-statement-runtime-semantics-evaluation",
-    returns := .record n%"Completion Record",
-    completion := true,
-    body := .hostDefined }
-
 def «HostReportCleanupError» : Alg :=
   { id := n%"HostReportCleanupError",
     clause := n%"sec-weakref-host-hooks",

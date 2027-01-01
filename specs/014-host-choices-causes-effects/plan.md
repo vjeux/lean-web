@@ -36,7 +36,7 @@ Then, each in the hand-off that first needs it (FR20):
 
 | | There | To come |
 |---|---|---|
-| Hooks (Annex A) | all 16 of ES2026 as fields of `Hooks`; the operations of `InitializeHostDefinedRealm` are the test host's; `debugger` stops the run as unsupported in every host | the page's, which HTML's algorithms give (spec 020 FR1); Node's; what `debugger` does; the hooks of proposals |
+| Hooks (Annex A) | all 16 of ES2026 as fields of `Hooks`; the operations of `InitializeHostDefinedRealm` are the test host's; `debugger` does nothing (§14.16.1: its steps are in the phrasebook) | the page's, which HTML's algorithms give (spec 020 FR1); Node's; what `debugger` does; the hooks of proposals |
 | Choices (Annex D) | `nextTask`, `timerFires`, `goesOn`, `response`, `userEvent` (`click`, `input`, `press`, `focus`, `blur`), `now`, `random`, `collect`, `interleave`, `io` (bytes or an error); `openPoint` has a constructor, and nothing asks for it | the others |
 | Effects (Annex E) | `request`, `connection`, `navigation`, `storageWrite` (four areas), `console`, `write`, `fsChange`, `processExit`, `other` | the others |
 | Origins (Annex F) | `load`, `moduleEvaluation`, `userEvent`, `timer`, `response`, `message`, `promiseJob`, `microtask`, `task`, `listener`, `animationFrame`, `io` | the others |

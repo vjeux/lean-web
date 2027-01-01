@@ -482,14 +482,18 @@ def isBeingJoined (P : Program) (o : Ref) (fs : List (Frame M.toSorts)) : Bool :
       | _ => false
     | .resumed .. => false
 
-/-- Whether the innermost call of SortIndexedProperties was made by a function of the TypedArrays. -/
-def isSortingTypedArray : List (Frame M.toSorts) → Bool
+/-- Whether the innermost call of SortIndexedProperties was made by one of these functions. -/
+def isSortingFor (of : Name → Bool) : List (Frame M.toSorts) → Bool
   | [] => false
   | f :: fs => match f, fs with
     | .alg id .., .alg caller .. :: _ => match Nat.beq id n%"SortIndexedProperties" with
-      | true => Nat.beq caller n%"%TypedArray.prototype.sort%" || Nat.beq caller n%"%TypedArray.prototype.toSorted%"
-      | false => isSortingTypedArray fs
-    | _, _ => isSortingTypedArray fs
+      | true => of caller
+      | false => isSortingFor of fs
+    | _, _ => isSortingFor of fs
+
+/-- Whether that was a function of the TypedArrays. -/
+def isSortingTypedArray : List (Frame M.toSorts) → Bool :=
+  isSortingFor fun caller => Nat.beq caller n%"%TypedArray.prototype.sort%" || Nat.beq caller n%"%TypedArray.prototype.toSorted%"
 
 /-! ## Where a List has a value -/
 
@@ -696,6 +700,7 @@ def predicate (E : Env M) (σ : M.Store) : Pred → List (Value M) → Except Fa
   | .has, [.enum x] => .ok (M.has x)
   | .isBeingJoined, [.obj o] => .ok (isBeingJoined E.prog o E.callers)
   | .isSortingTypedArray, [] => .ok (isSortingTypedArray E.callers)
+  | .isSortingCopy, [] => .ok (isSortingFor (Nat.beq n%"%Array.prototype.toSorted%") E.callers)
   | .isDirectEval, [] => .ok (isDirectEval E.prog E.callers)
   | .isNestedWithin, [.node t n, .list r] => aroundIsAny σ t n r ParseNode.nestedWithin
   | .isContainedWithin, [.node t n, .list r] =>

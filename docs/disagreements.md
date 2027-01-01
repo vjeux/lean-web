@@ -124,7 +124,6 @@ Found by comparing the engines with the semantics (spec 004 FR6). The versions a
 | `flags-in-another-order` | the getter `flags` asks for `unicodeSets` before `sticky` (§22.2.6.4) | asks the other way round | `v8` |
 | `options-before-a-length-that-is-too-large` | the length of a new ArrayBuffer is an index before its options are looked at (§25.1.4.1) | asks the options first for a length above 2^53 - 1, which is an error either way | `v8` |
 | `size-of-a-lock-with-a-fraction` | `Atomics.isLockFree` makes an integer of the size (§25.4.8), so 4.5 is as good as 4 | says *false* for every number with a fraction | `v8` |
-| `to-sorted-asks-otherwise-than-sort` | leaves open which pairs a sort asks its comparator about (§23.1.3.30.1) | `sort` inserts fewer than 8 values one by one, and `toSorted` looks first for what is in order already, as both do for more; here both ask the same | `v8` |
 | `escaped-using` | `using` has no escape where it begins a declaration, nor `await` before it (§12.7.2) | takes them with one | `v8` |
 | `setter-with-a-comma` | no comma stands behind the parameter of a setter (§15.4) | takes one | `v8` |
 | `private-name-after-a-question-mark` | an optional chain is no target of an assignment (§13.15.1) | takes one that ends in a private name | `v8` |

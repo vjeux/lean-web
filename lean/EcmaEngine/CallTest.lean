@@ -16,14 +16,14 @@ open Ecma Ecma.Notation Everywhere
 
 /-! ## Every algorithm has steps -/
 
-/-- What the text leaves to somebody else: the abstract operations that a host defines (Annex D), and three for the `debugger` statement (§14.16). -/
+/-- What the text leaves to somebody else: the abstract operations that a host defines (Annex D). -/
 def left : List Name :=
   [n%"HostCallJobCallback", n%"HostCreateGlobalObject", n%"HostCreateGlobalThis", n%"HostDefineGlobalProperties",
     n%"HostEnqueueFinalizationRegistryCleanupJob", n%"HostEnqueueGenericJob", n%"HostEnqueuePromiseJob", n%"HostEnqueueTimeoutJob",
     n%"HostEnsureCanAddPrivateElement", n%"HostEnsureCanCompileStrings", n%"HostFinalizeImportMeta", n%"HostGetImportMetaProperties",
     n%"HostGetSupportedImportAttributes", n%"HostGrowSharedArrayBuffer", n%"HostHasSourceTextAvailable", n%"HostLoadImportedModule",
     n%"HostMakeJobCallback", n%"HostPromiseRejectionTracker", n%"HostReportCleanupError", n%"HostRequiresGlobalObject",
-    n%"HostRequiresGlobalThis", n%"HostResizeArrayBuffer", n%"DebuggerCompletion", n%"DebuggerIsEnabled", n%"RunDebugger"]
+    n%"HostRequiresGlobalThis", n%"HostResizeArrayBuffer"]
 
 /-- Whether an algorithm has steps, or is one of these. -/
 def isThere (a : Alg) : Bool :=

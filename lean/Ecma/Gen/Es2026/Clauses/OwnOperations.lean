@@ -300,6 +300,25 @@ def «DateInLocale» : Alg :=
                   .var n%"half"])] [],
         .return_ 0x07 (.var n%"R")] }
 
+def «DebuggerIsEnabled» : Alg :=
+  { id := n%"DebuggerIsEnabled",
+    clause := n%"sec-debugger-statement-runtime-semantics-evaluation",
+    returns := .boolean,
+    body := .steps [.return_ 0x01 (.lit (.bool false))] }
+
+def «RunDebugger» : Alg :=
+  { id := n%"RunDebugger",
+    clause := n%"sec-debugger-statement-runtime-semantics-evaluation",
+    returns := .lit (.enum n%"unused"),
+    body := .steps [.return_ 0x01 (.lit (.enum n%"unused"))] }
+
+def «DebuggerCompletion» : Alg :=
+  { id := n%"DebuggerCompletion",
+    clause := n%"sec-debugger-statement-runtime-semantics-evaluation",
+    returns := .record n%"Completion Record",
+    completion := true,
+    body := .steps [.return_ 0x01 (.lit (.enum n%"empty"))] }
+
 def «SortItems» : Alg :=
   { id := n%"SortItems",
     clause := n%"sec-sortindexedproperties",
@@ -320,7 +339,14 @@ def «SortItems» : Alg :=
             .set 0x0201 (.var n%"sorted")
               (.returnIfAbrupt (.call n%"SortHalves" [.var n%"sorted", .var n%"SortCompare"]))]
           [
-            .if_ 0x03 (.compare .lt (.prim .listLength [.var n%"sorted"]) (.lit (.math 8 1)))
+            .if_ 0x03
+              (.or
+                [
+                  .compare .lt (.prim .listLength [.var n%"sorted"]) (.lit (.math 2 1)),
+                  .and
+                    [
+                      .compare .lt (.prim .listLength [.var n%"sorted"]) (.lit (.math 8 1)),
+                      .not (.pred .isSortingCopy [])]])
               [
                 .let_ 0x0301 n%"run" (.list []),
                 .perform 0x0302

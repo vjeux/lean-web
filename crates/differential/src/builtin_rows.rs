@@ -170,13 +170,6 @@ const RULES: &[Rule] = &[
         ..V8
     },
     Rule {
-        row: "to-sorted-asks-otherwise-than-sort",
-        of: &["'Array.prototype.toSorted'"],
-        not: &["f(", "p.number"],
-        end: End::SameOfOrders,
-        ..V8
-    },
-    Rule {
         row: "with-initializer-first",
         of: &["with (a)"],
         in_order: false,

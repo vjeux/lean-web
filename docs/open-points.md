@@ -173,7 +173,7 @@ By the sections of its 13th edition. What an answer has to be like is `Intl.Lawf
 
 | Clause | What the standard allows | `v8` | `spidermonkey` | `javascriptcore` | Run |
 |---|---|---|---|---|---|
-| §23.1.3.30.1 SortIndexedProperties, step 4 | Any sequence of calls to the comparator; any order when the comparator is inconsistent | TimSort, with fewer than 8 values by inserting; the values of a TypedArray by halves. `[3,1,2,5,4]` calls it with 1,3 2,3 2,1 5,2 5,3 4,3 4,5 (*seen*: every call for 90 arrays of up to 150 elements; `calls-of-a-sort`) | Merge sort | Merge sort | same everywhere: V8's sequence. The other two engines have the same result for a consistent comparator, and their calls come in another order |
+| §23.1.3.30.1 SortIndexedProperties, step 4 | Any sequence of calls to the comparator; any order when the comparator is inconsistent | TimSort, with fewer than 8 values by inserting, but not for `toSorted`; the values of a TypedArray by halves. `[3,1,2,5,4]` calls it with 1,3 2,3 2,1 5,2 5,3 4,3 4,5, and for `toSorted` with 1,3 2,1 2,3 2,1 5,2 5,3 4,3 4,5 (*seen*: every call for 90 arrays of up to 150 elements; `calls-of-a-sort`) | Merge sort | Merge sort | same everywhere: V8's sequence. The other two engines have the same result for a consistent comparator, and their calls come in another order |
 | §23.1.3.32 Array.prototype.toLocaleString | Any separator | `,` (*seen*) | `,` | `,` | same everywhere: `,` |
 
 ## Agents, jobs and shared memory

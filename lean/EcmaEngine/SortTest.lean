@@ -37,7 +37,9 @@ def program : Machine.Program :=
       passOn n%"SortIndexedProperties" n%"SortItems",
       passOn n%"%Array.prototype.sort%" n%"SortIndexedProperties",
       passOn n%"%TypedArray.prototype.sort%" n%"SortIndexedProperties",
+      passOn n%"%Array.prototype.toSorted%" n%"SortIndexedProperties",
       sorting n%"Five" n%"%Array.prototype.sort%" [3, 1, 2, 5, 4],
+      sorting n%"Copied" n%"%Array.prototype.toSorted%" [3, 1, 2, 5, 4],
       sorting n%"Eight" n%"%Array.prototype.sort%" [3, 1, 2, 5, 4, 9, 7, 8],
       sorting n%"Descending" n%"%Array.prototype.sort%" [9, 8, 7, 6, 5, 4, 3, 2],
       sorting n%"Typed" n%"%TypedArray.prototype.sort%" [5, 3, 9, 1, 7, 2, 8]]).map fun (a : Alg) => (a.id, a)) }
@@ -55,6 +57,10 @@ def result (main : Name) : Option (List Int) :=
 
 /-- spec 012 FR8 (§23.1.3.30.1): fewer than 8 values are inserted one after the other, each by halving what is sorted. -/
 theorem sorts_a_short_array_as_v8 : result n%"Five" = some ([1, 2, 3, 4, 5] ++ [13, 23, 21, 52, 53, 43, 45]) := by
+  decide +kernel
+
+/-- spec 012 FR8 (§23.1.3.30.1, §23.1.3.34): `toSorted` looks for what is in order already also when there are fewer than 8, so the same five values are compared in another sequence. -/
+theorem sorts_a_short_copy_as_v8 : result n%"Copied" = some ([1, 2, 3, 4, 5] ++ [13, 21, 23, 21, 52, 53, 43, 45]) := by
   decide +kernel
 
 /-- spec 012 FR8 (§23.1.3.30.1): from 8 values on, those that are in order already are found first, or in the opposite one. -/

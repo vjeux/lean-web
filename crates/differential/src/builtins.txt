@@ -1100,6 +1100,7 @@ line new Function('"use strict"; return eval("var x = 1; function y() {} [typeof
 line (0, eval)('var V = 1; function F() {} if (true) { function G() {} } [V, delete globalThis.V, typeof F, delete globalThis.F, typeof G, Object.getOwnPropertyDescriptor(globalThis, "G"), delete globalThis.G]')
 line (0, eval)('let L = 1; const C = 2; typeof globalThis.L')
 line (0, eval)('function undefined() {}')
+line (() => { debugger; return [eval('1; debugger;'), eval('debugger'), new Function('debugger; return 2')()]; })()
 tail 1 || f(n - 1)
 tail n ? f(n - 1) : 0
 tail (1, f(n - 1))
