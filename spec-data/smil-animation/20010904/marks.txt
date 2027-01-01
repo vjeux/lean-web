@@ -24,7 +24,7 @@ heading-69/1/item-1 steps heading-69/1
   #bba01958fe20b714
 heading-69/1/item-2 steps heading-69/1
   #6640463d53126e78
-heading-69/1/item-3 steps heading-69/1
+heading-69/1/item-3 issue dots-in-the-id-of-an-animation
   #a88329398347036a
 heading-69/1/item-4 steps heading-69/1
   #b5427c148831d4df
@@ -32,7 +32,7 @@ heading-69/1/item-5 steps heading-69/1
   #4014217fbd539ee8
 heading-69/1/item-6 steps heading-69/1
   #a8f35a4b457edd05
-heading-69/1/item-7 steps heading-69/1
+heading-69/1/item-7 issue dots-in-the-id-of-an-animation
   #91533a17936f42c9
 heading-69/1/item-8 steps heading-69/1
   #85e234afd774902c
@@ -240,6 +240,10 @@ heading-19/prose-5 steps 6.1/requirement-2
   #c228d50f7f8b8fd1
 heading-19/prose-6 steps heading-58/prose-5
   #5742d2b16d2937b0
+heading-19/data-1 issue a-begin-that-is-over-when-it-is-resolved
+  #a9e5c353c841c9ea
+heading-19/data-2 issue a-begin-that-is-over-when-it-is-resolved
+  #88b1668c87bf31f4
 heading-19/prose-7 steps heading-58/prose-5
   #38f4346dfa503c14
 heading-19/prose-8 head
@@ -360,7 +364,7 @@ heading-22/prose-6 reader
   #6deb78596b220a67
 3.2.3/prose-15 steps 3.2.2/requirement-2
   #230da2d7e92eb358
-3.2.3/prose-16 steps 3.2.2/requirement-2
+3.2.3/prose-16 issue keytimes-without-a-duration
   #537f314bfd3862c1
 3.2.3/prose-17 head
   #4dfaf389e13eef53
@@ -382,7 +386,7 @@ heading-22/prose-6 reader
   #bd9efffa4a54ebc9
 3.2.3/requirement-8 steps 3.2.3/requirement-6
   #e9d679376cc97864
-3.2.3/prose-25 steps 3.2.3/prose-20
+3.2.3/prose-25 steps 3.2.3/prose-20; text svg-animations#ValueAttributes
   #fab945e1be4d3b9f
 3.2.3/prose-26 steps 3.2.2/requirement-2
   #dc8fff42b73103bf
@@ -950,9 +954,9 @@ heading-63/requirement-1 reader
   #a6c5ef4a44ea3b53
 3.6.5/prose-3 reader
   #eab515bd2304c3e3
-3.6.5/prose-4 reader
+3.6.5/prose-4 issue the-example-of-links-to-animations
   #351c60ade59a7fed
-3.6.5/prose-5 reader
+3.6.5/prose-5 issue the-example-of-links-to-animations
   #cb0ac10f4c7ffcfb
 3.6.6/requirement-1 steps heading-79/prose-3
   #267b1c9540b3f1ec

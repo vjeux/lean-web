@@ -13,6 +13,9 @@ prose syntax: When any other attribute defined using the CSS Value Definition Sy
     if grammar is ~tokens between spaces~ then return SplitOnASCIIWhitespace(text)
     if grammar is ~tokens between commas~ then return SetOfCommaSeparatedTokens(text)
     let value = ParseSomethingAccordingToACSSGrammar(text, grammar)
+    note "A word counts as it stands, in this spelling and without white space: docs/spec-issues/words-in-attributes.md."
+    if value is a String and value is not text then return ~failure~
+    if name is "preserveAspectRatio" and value is a List and (some word in value satisfies (SplitOnASCIIWhitespace(text) does not contain word)) then return ~failure~
     if value is not ~failure~ and name is "points" then return InPairs(value)
     if value is ~failure~ or name is not "preserveAspectRatio" then return value
     return TheAspectRatioWithTheWords(value)
@@ -466,6 +469,7 @@ prose PresentationAttributes: Since presentation attributes are parsed as CSS va
 
   operation TheDeclarationOfAPresentationAttribute(attribute)
     let value = ParseAPropertyValue(ThePropertyOf(attribute), attribute.[[value]])
+    note "Not the initial value: docs/spec-issues/invalid-presentation-attributes.md."
     if value is ~failure~ then return ~no declaration~
     return Record { [[property]]: ThePropertyOf(attribute), [[value]]: value, [[important]]: false }
 
@@ -558,7 +562,7 @@ prose Sizing: The CSS width and height properties are used for sizing some SVG e
   operation TheUsedValueInUserUnits(element, name)
     if name is one of ("width", "height") and IsAnSVGElementNamedOneOf(element, « "svg", "symbol" ») is true and IsTheInstanceRootOfItsTree(element) is true then return TheUsedSizeOfAnInstanceRoot(element, name)
     let value = TheValueOfAGeometryProperty(name, TheComputedValueOf(element, name))
-    if value is ~auto~ then return TheSizeForAuto(element, name)
+    if value is ~auto~ or value is one of (~stretch~, ~min-content~, ~max-content~, ~fit-content~) then return TheSizeForAuto(element, name)
     return ResolvedToUserUnits(value, element, name)
 
 prose Sizing: The used value of width may be constrained by the value of the max-width and min-width properties. The used value of height may be constrained by the value of the max-height and min-height properties.

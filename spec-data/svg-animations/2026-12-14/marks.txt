@@ -336,7 +336,7 @@ ValueAttributes/prose-19 text smil-animation#3.2.3
   #729bb2ec8e48206b
 ValueAttributes/prose-20 text smil-animation#3.2.3
   #2ea59acd480dc651
-ValueAttributes/prose-21 text smil-animation#3.2.3
+ValueAttributes/prose-21 issue keytimes-without-a-duration
   #c012c040f87dcf83
 ValueAttributes/prose-22 out it asks something of authors, and nothing of who reads what they make
   Because paced animation interpolation is unspecified for some value

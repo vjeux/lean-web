@@ -271,16 +271,20 @@ def «TheGrammarOfAProperty» : Alg :=
           (.isOneOf (.var n%"name")
             [.lit (.string u%"letter-spacing"), .lit (.string u%"word-spacing")])
           [.return_ 0x0500 (.lit (.string u%"normal | <length-percentage>"))] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"baseline-shift")))
+        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"font-weight")))
           [
             .return_ 0x0600
+              (.lit (.string u%"normal | bold | bolder | lighter | <number [1,1000]>"))] [],
+        .if_ 0x07 (.is (.var n%"name") (.lit (.string u%"baseline-shift")))
+          [
+            .return_ 0x0700
               (.lit (.string u%"<length-percentage> | sub | super | top | center | bottom"))] [],
-        .if_ 0x07 (.is (.var n%"name") (.lit (.string u%"font-size-adjust")))
-          [.return_ 0x0700 (.lit (.string u%"none | <number [0,∞]>"))] [],
-        .let_ 0x08 n%"value" (.call n%"TheValueOfAFilterProperty" [.var n%"name"]),
-        .if_ 0x09 (.not (.is (.var n%"value") (.lit (.enum n%"none"))))
-          [.return_ 0x0900 (.var n%"value")] [],
-        .return_ 0x0A (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.var n%"name"])] }
+        .if_ 0x08 (.is (.var n%"name") (.lit (.string u%"font-size-adjust")))
+          [.return_ 0x0800 (.lit (.string u%"none | <number [0,∞]>"))] [],
+        .let_ 0x09 n%"value" (.call n%"TheValueOfAFilterProperty" [.var n%"name"]),
+        .if_ 0x0A (.not (.is (.var n%"value") (.lit (.enum n%"none"))))
+          [.return_ 0x0A00 (.var n%"value")] [],
+        .return_ 0x0B (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.var n%"name"])] }
 
 def «DoesAGrammarHaveAType» : Alg :=
   { id := n%"DoesAGrammarHaveAType",
@@ -336,57 +340,73 @@ def «ParseAnAnimatedValue» : Alg :=
           [
             .return_ 0x0500
               (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"])] [],
-        .let_ 0x06 n%"isProperty" (.call n%"IsAnimatedAsAProperty" [.var n%"target", .var n%"name"]),
-        .if_ 0x07 (.is (.var n%"kind") (.lit (.enum n%"other")))
+        .let_ 0x06 n%"isOfAll" (.lit (.bool false)),
+        .if_ 0x07
+          (.is (.call n%"IsAnimatedAsAProperty" [.var n%"target", .var n%"name"])
+            (.lit (.bool true)))
+          [.set 0x0700 (.var n%"isOfAll") (.call n%"IsAWordOfAllProperties" [.var n%"text"])] [],
+        .if_ 0x08 (.is (.var n%"kind") (.lit (.enum n%"other")))
           [
-            .if_ 0x0701
+            .if_ 0x0801
               (.and
                 [
+                  .is (.var n%"isOfAll") (.lit (.bool false)),
                   .is
                     (.call n%"ParseAnAttributeValue" [.var n%"target", .var n%"name", .var n%"text"])
-                    (.lit (.enum n%"failure")),
-                  .or
-                    [
-                      .is (.var n%"isProperty") (.lit (.bool false)),
-                      .is (.call n%"IsAWordOfAllProperties" [.var n%"text"]) (.lit (.bool false))]])
-              [.return_ 0x070100 (.lit (.enum n%"failure"))] [],
-            .return_ 0x0702 (.var n%"text")] [],
-        .if_ 0x08
-          (.and
-            [
-              .is (.var n%"text") (.lit (.string u%"inherit")),
-              .is (.var n%"isProperty") (.lit (.bool true))])
+                    (.lit (.enum n%"failure"))]) [.return_ 0x080100 (.lit (.enum n%"failure"))] [],
+            .return_ 0x0802 (.var n%"text")] [],
+        .if_ 0x09 (.is (.var n%"isOfAll") (.lit (.bool true)))
           [
-            .return_ 0x0800
+            .let_ 0x0901 n%"word" (.call n%"AsciiLowercase" [.var n%"text"]),
+            .if_ 0x0902 (.is (.var n%"word") (.lit (.string u%"inherit")))
+              [
+                .return_ 0x090200
+                  (.call n%"TheNumbersOfAValue"
+                    [
+                      .var n%"target",
+                      .var n%"name",
+                      .var n%"kind",
+                      .call n%"TheInheritedValueOf" [.var n%"target", .var n%"name"]])] [],
+            .note 0x0903,
+            .if_ 0x0904
+              (.is (.call n%"IsAGeometryPropertyOrAPath" [.var n%"name"]) (.lit (.bool true)))
+              [.return_ 0x090400 (.lit (.enum n%"failure"))] [],
+            .return_ 0x0905
               (.call n%"TheNumbersOfAValue"
                 [
                   .var n%"target",
                   .var n%"name",
                   .var n%"kind",
-                  .call n%"TheInheritedValueOf" [.var n%"target", .var n%"name"]])] [],
-        .note 0x09,
-        .if_ 0x0A
+                  .call n%"TheValueOfAWordOfAllProperties"
+                    [.var n%"target", .var n%"name", .var n%"word"]])] [],
+        .note 0x0A,
+        .if_ 0x0B
           (.and
             [
               .is (.var n%"kind") (.lit (.enum n%"path")),
               .is (.var n%"text") (.lit (.string u%"none"))])
-          [.return_ 0x0A00 (.lit (.enum n%"failure"))] [],
-        .if_ 0x0B (.is (.var n%"kind") (.lit (.enum n%"path")))
+          [.return_ 0x0B00 (.lit (.enum n%"failure"))] [],
+        .if_ 0x0C (.is (.var n%"kind") (.lit (.enum n%"path")))
           [
-            .return_ 0x0B00
+            .return_ 0x0C00
               (.call n%"TheNumbersOfAValue"
                 [.var n%"target", .var n%"name", .var n%"kind", .var n%"text"])] [],
-        .let_ 0x0C n%"value"
+        .let_ 0x0D n%"value"
           (.call n%"ParseAnAttributeValue" [.var n%"target", .var n%"name", .var n%"text"]),
-        .if_ 0x0D (.is (.var n%"value") (.lit (.enum n%"failure")))
-          [.return_ 0x0D00 (.lit (.enum n%"failure"))] [],
-        .if_ 0x0E
+        .if_ 0x0E (.is (.var n%"value") (.lit (.enum n%"failure")))
+          [.return_ 0x0E00 (.lit (.enum n%"failure"))] [],
+        .if_ 0x0F
+          (.and
+            [
+              .is (.call n%"IsAGeometryPropertyOrAPath" [.var n%"name"]) (.lit (.bool true)),
+              .isA (.var n%"value") .string]) [.return_ 0x0F00 (.lit (.enum n%"failure"))] [],
+        .if_ 0x10
           (.and
             [
               .is (.var n%"kind") (.lit (.enum n%"dashes")),
               .is (.call n%"IsAnInvalidDashPattern" [.var n%"value"]) (.lit (.bool true))])
-          [.return_ 0x0E00 (.lit (.enum n%"failure"))] [],
-        .return_ 0x0F
+          [.return_ 0x1000 (.lit (.enum n%"failure"))] [],
+        .return_ 0x11
           (.call n%"TheNumbersOfAValue"
             [.var n%"target", .var n%"name", .var n%"kind", .var n%"value"])] }
 
@@ -405,6 +425,97 @@ def «IsAWordOfAllProperties» : Alg :=
               .lit (.string u%"unset"),
               .lit (.string u%"revert"),
               .lit (.string u%"revert-layer")]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «TheValueOfAWordOfAllProperties» : Alg :=
+  { id := n%"TheValueOfAWordOfAllProperties",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"element" }, { name := n%"name" }, { name := n%"word" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .not (.is (.var n%"word") (.lit (.string u%"initial"))),
+              .is (.call n%"IsInheritedByDefault" [.var n%"name"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"name"])] [],
+        .return_ 0x02
+          (.call n%"ParseAnAttributeValue"
+            [.var n%"element", .var n%"name", .call n%"TheInitialValueOfAProperty" [.var n%"name"]])] }
+
+def «IsInheritedByDefault» : Alg :=
+  { id := n%"IsInheritedByDefault",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"name")
+            [
+              .lit (.string u%"color"),
+              .lit (.string u%"font-size"),
+              .lit (.string u%"font-weight"),
+              .lit (.string u%"font-size-adjust"),
+              .lit (.string u%"letter-spacing"),
+              .lit (.string u%"word-spacing")]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02 (.pred .isInTable [.lit (.enum n%"svg2-properties:2"), .var n%"name"])
+          [
+            .if_ 0x0201
+              (.is (.prim .tableValue [.lit (.enum n%"svg2-properties:2:6"), .var n%"name"])
+                (.lit (.string u%"yes"))) [.return_ 0x020100 (.lit (.bool true))] []] [],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «TheInitialValueOfAProperty» : Alg :=
+  { id := n%"TheInitialValueOfAProperty",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"name") [.lit (.string u%"color"), .lit (.string u%"flood-color")])
+          [.return_ 0x0100 (.lit (.string u%"black"))] [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"lighting-color")))
+          [.return_ 0x0200 (.lit (.string u%"white"))] [],
+        .if_ 0x03
+          (.isOneOf (.var n%"name") [.lit (.string u%"opacity"), .lit (.string u%"flood-opacity")])
+          [.return_ 0x0300 (.lit (.string u%"1"))] [],
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"font-size")))
+          [.return_ 0x0400 (.lit (.string u%"medium"))] [],
+        .if_ 0x05
+          (.isOneOf (.var n%"name")
+            [
+              .lit (.string u%"font-weight"),
+              .lit (.string u%"letter-spacing"),
+              .lit (.string u%"word-spacing")]) [.return_ 0x0500 (.lit (.string u%"normal"))] [],
+        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"font-size-adjust")))
+          [.return_ 0x0600 (.lit (.string u%"none"))] [],
+        .if_ 0x07 (.is (.var n%"name") (.lit (.string u%"baseline-shift")))
+          [.return_ 0x0700 (.lit (.string u%"0"))] [],
+        .return_ 0x08 (.prim .tableValue [.lit (.enum n%"svg2-properties:2:4"), .var n%"name"])] }
+
+def «IsAGeometryPropertyOrAPath» : Alg :=
+  { id := n%"IsAGeometryPropertyOrAPath",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"name")
+            [
+              .lit (.string u%"x"),
+              .lit (.string u%"y"),
+              .lit (.string u%"width"),
+              .lit (.string u%"height"),
+              .lit (.string u%"cx"),
+              .lit (.string u%"cy"),
+              .lit (.string u%"r"),
+              .lit (.string u%"rx"),
+              .lit (.string u%"ry"),
+              .lit (.string u%"d")]) [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
 def «IsAnimatedAsAProperty» : Alg :=
@@ -460,15 +571,22 @@ def «TheNumbersOfAValue» : Alg :=
                   .not (.isA (.var n%"value") (.kind .list)),
                   .is (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)])
                     (.lit (.string u%"none"))]]) [.return_ 0x0300 (.lit (.enum n%"none"))] [],
-        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"points")))
+        .if_ 0x04
+          (.and
+            [
+              .isOneOf (.var n%"name")
+                [.lit (.string u%"letter-spacing"), .lit (.string u%"word-spacing")],
+              .is (.call n%"IsTheWordNormal" [.var n%"value"]) (.lit (.bool true))])
+          [.return_ 0x0400 (.list [.lit (.math 0 1)])] [],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"points")))
           [
-            .let_ 0x0401 n%"coordinates" (.list []),
-            .forEach 0x0402 n%"point" (.var n%"value")
+            .let_ 0x0501 n%"coordinates" (.list []),
+            .forEach 0x0502 n%"point" (.var n%"value")
               [
-                .set 0x040200 (.var n%"coordinates")
+                .set 0x050200 (.var n%"coordinates")
                   (.prim .listConcat [.var n%"coordinates", .var n%"point"])],
-            .return_ 0x0403 (.var n%"coordinates")] [],
-        .if_ 0x05
+            .return_ 0x0503 (.var n%"coordinates")] [],
+        .if_ 0x06
           (.and
             [
               .is (.call n%"TakesASecondNumber" [.record n%"Record" [n%"name"] [.var n%"name"]])
@@ -476,30 +594,45 @@ def «TheNumbersOfAValue» : Alg :=
               .isA (.var n%"value") (.kind .list),
               .compare .eq (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1))])
           [
-            .return_ 0x0500
+            .return_ 0x0600
               (.list
                 [
                   .call n%"ItemAt" [.var n%"value", .lit (.math 0 1)],
                   .call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]])] [],
-        .if_ 0x06 (.isA (.var n%"value") (.kind .list))
+        .if_ 0x07 (.isA (.var n%"value") (.kind .list))
           [
-            .return_ 0x0600
+            .return_ 0x0700
               (.call n%"MappedWith"
                 [
                   .var n%"value",
                   .closure false [{ name := n%"one" }] [n%"element", n%"name"]
                     [
-                      .return_ 0x060000
+                      .return_ 0x070000
                         (.call n%"ANumberOfAValue" [.var n%"element", .var n%"name", .var n%"one"])]])]
           [],
-        .if_ 0x07
+        .if_ 0x08
           (.and
             [
               .not (.isA (.var n%"value") (.kind .record)),
               .not (.isA (.var n%"value") (.kind .mathematicalValue))])
-          [.return_ 0x0700 (.var n%"value")] [],
-        .return_ 0x08
+          [.return_ 0x0800 (.var n%"value")] [],
+        .return_ 0x09
           (.list [.call n%"ANumberOfAValue" [.var n%"element", .var n%"name", .var n%"value"]])] }
+
+def «IsTheWordNormal» : Alg :=
+  { id := n%"IsTheWordNormal",
+    clause := n%"ValueAttributes",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.var n%"value") (.lit (.enum n%"normal")),
+              .is (.var n%"value") (.lit (.string u%"normal"))])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «ANumberOfAValue» : Alg :=
   { id := n%"ANumberOfAValue",
@@ -752,7 +885,30 @@ def «TheAnimatedValueOf» : Alg :=
               .isA (.var n%"animated") (.kind .mathematicalValue)])
           [.return_ 0x0500 (.prim .clamp [.var n%"animated", .lit (.math 0 1), .lit (.math 1 1)])]
           [],
-        .return_ 0x06 (.var n%"animated")] }
+        .if_ 0x06
+          (.and
+            [
+              .is (.call n%"IsNeverNegative" [.var n%"name"]) (.lit (.bool true)),
+              .is (.call n%"IsNegative" [.var n%"animated"]) (.lit (.bool true))])
+          [
+            .if_ 0x0601 (.isA (.var n%"animated") (.kind .mathematicalValue))
+              [.return_ 0x060100 (.lit (.math 0 1))]
+              [.return_ 0x060100 (.call n%"TheUserUnits" [.lit (.math 0 1)])]] [],
+        .return_ 0x07 (.var n%"animated")] }
+
+set_option exponentiation.threshold 16777216 in
+def «IsNeverNegative» : Alg :=
+  { id := n%"IsNeverNegative",
+    clause := n%"AnimationAttributesAndProperties",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"name")
+            [.lit (.string u%"stroke-width"), .lit (.string u%"stroke-miterlimit")])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «IsAnOpacity» : Alg :=
   { id := n%"IsAnOpacity",
@@ -1195,18 +1351,17 @@ def «ParseAPairOfCoordinates» : Alg :=
       [
         .let_ 0x01 n%"numbers"
           (.call n%"ParseSomethingAccordingToACSSGrammar"
-            [.var n%"text", .lit (.string u%"<length> ,? <length>")]),
+            [
+              .var n%"text",
+              .lit
+                (.string
+                  u%"[ <length-percentage> | <number> ] ,? [ <length-percentage> | <number> ]")]),
         .if_ 0x02 (.is (.var n%"numbers") (.lit (.enum n%"failure")))
-          [
-            .set 0x0200 (.var n%"numbers")
-              (.call n%"ParseSomethingAccordingToACSSGrammar"
-                [.var n%"text", .lit (.string u%"<number> ,? <number>")])] [],
-        .if_ 0x03 (.is (.var n%"numbers") (.lit (.enum n%"failure")))
-          [.return_ 0x0300 (.lit (.enum n%"failure"))] [],
-        .let_ 0x04 n%"target" (.call n%"TheTargetElementOf" [.var n%"element"]),
-        .if_ 0x05 (.is (.var n%"target") (.lit .null)) [.return_ 0x0500 (.lit (.enum n%"failure"))]
+          [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
+        .let_ 0x03 n%"target" (.call n%"TheTargetElementOf" [.var n%"element"]),
+        .if_ 0x04 (.is (.var n%"target") (.lit .null)) [.return_ 0x0400 (.lit (.enum n%"failure"))]
           [],
-        .return_ 0x06
+        .return_ 0x05
           (.list
             [
               .call n%"InUserUnits"

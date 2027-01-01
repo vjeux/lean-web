@@ -4,7 +4,7 @@ Cases that go through the operations of SVG 2, SVG Animations, SMIL Animation, C
 
 - `<name>.js` is a script of cases. It calls `test("<name>", <a function>)`, and what the function returns is shown as text. `internal(…)` is a case for our own steps, which no browser has: it asks an operation by its name, `ask("TheUnionOf", …)`, and is right when it comes to its end. Where a text says what has to come out, the case throws when something else does, and then it is wrong (`speculation.js`).
 - `answers/<name>.txt` is what the browsers show, one line for all where they agree. A word that comes several times has its number behind it, and `-` is a pixel without a color.
-- `page.html` and `page.js` run the scripts in a browser. They give them the functions that `lean-web-operations` gives them: `svg(markup)`, `picture(element, width, height)`, `color(text)`, `hit(root, x, y)`, `focusable(element)`, `style(element, property)`, `languageOf(element)` and `directionOf(element)`, and `later(steps, read)`, which takes one step after the other, each in a frame of its own, and reads after each.
+- `page.html` and `page.js` run the scripts in a browser. They give them the functions that `lean-web-operations` gives them: `svg(markup)`, `picture(element, width, height)`, `color(text)`, `hit(root, x, y)`, `focusable(element)`, `activate(link)`, `style(element, property)`, `languageOf(element)` and `directionOf(element)`, and `later(steps, read)`, which takes one step after the other, each in a frame of its own, and reads after each.
 
 The suite has cases `held/<name>`, too: what has to be so of the steps and that no browser is asked, by its name in the tests beside `lean/Run/OperationsMain.lean`. One of them holds when a step that is wrong on purpose is noticed.
 
@@ -32,5 +32,7 @@ cargo run -p operations-tests -- answers <the folder>
 ```
 
 writes `answers/` anew. Chromium was started with `--use-angle=swiftshader --enable-unsafe-swiftshader`, without a graphics card.
+
+Three answers of WebKit change from run to run: in `animation.js` with `a begin="1s;2s" dur="4s"` and `b begin="a.begin"` or `b begin="a.end-3s"`, and with `a begin="1s;4s" dur="2s"`, `b begin="a.end"` and a clock that goes back. Of 13 runs on Jan 1 2027 six to eight gave the one that stands in `answers/`, and the others another one for the second animation.
 
 Chromium and WebKit draw a picture at 45 times its size, and `page.js` takes the middle of each pixel, so that a case says what a drawing covers and not how an engine smooths its edges. The pictures of filters are drawn at their size.

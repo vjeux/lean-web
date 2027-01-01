@@ -90,6 +90,7 @@ helper AnimationAttributesAndProperties: the values of a property, by the table 
     if name is "font-size" then return "<absolute-size> | <relative-size> | <length-percentage [0,∞]> | math"
     if name is one of ("width", "height") then return "auto | <length-percentage> | stretch | min-content | max-content | fit-content"
     if name is one of ("letter-spacing", "word-spacing") then return "normal | <length-percentage>"
+    if name is "font-weight" then return "normal | bold | bolder | lighter | <number [1,1000]>"
     if name is "baseline-shift" then return "<length-percentage> | sub | super | top | center | bottom"
     if name is "font-size-adjust" then return "none | <number [0,∞]>"
     let value = TheValueOfAFilterProperty(name)
@@ -119,16 +120,23 @@ prose ValueAttributes: All three attributes must be parsed using the rules for p
     let target = TheTargetElementOf(element)
     let name = TheAttributeNameOf(element)
     if IsATransformAttribute(name) is true then return ParseAPropertyValue("transform", text)
-    let isProperty = IsAnimatedAsAProperty(target, name)
+    let isOfAll = false
+    if IsAnimatedAsAProperty(target, name) is true then set isOfAll = IsAWordOfAllProperties(text)
     if kind is ~other~ then
-      if ParseAnAttributeValue(target, name, text) is ~failure~ and (isProperty is false or IsAWordOfAllProperties(text) is false) then return ~failure~
+      if isOfAll is false and ParseAnAttributeValue(target, name, text) is ~failure~ then return ~failure~
       return text
-    if text is "inherit" and isProperty is true then return TheNumbersOfAValue(target, name, kind, TheInheritedValueOf(target, name))
+    if isOfAll is true then
+      let word = AsciiLowercase(text)
+      if word is "inherit" then return TheNumbersOfAValue(target, name, kind, TheInheritedValueOf(target, name))
+      note "No geometry property goes to or from another word: docs/spec-issues/words-for-an-animated-size.md."
+      if IsAGeometryPropertyOrAPath(name) is true then return ~failure~
+      return TheNumbersOfAValue(target, name, kind, TheValueOfAWordOfAllProperties(target, name, word))
     note "`none` is no path that is animated: docs/spec-issues/none-for-an-animated-path.md."
     if kind is ~path~ and text is "none" then return ~failure~
     if kind is ~path~ then return TheNumbersOfAValue(target, name, kind, text)
     let value = ParseAnAttributeValue(target, name, text)
     if value is ~failure~ then return ~failure~
+    if IsAGeometryPropertyOrAPath(name) is true and value is a String then return ~failure~
     if kind is ~dashes~ and IsAnInvalidDashPattern(value) is true then return ~failure~
     return TheNumbersOfAValue(target, name, kind, value)
 
@@ -136,6 +144,38 @@ helper ValueAttributes: what every property takes: the keywords of CSS Cascading
 
   operation IsAWordOfAllProperties(text)
     if AsciiLowercase(text) is one of ("inherit", "initial", "unset", "revert", "revert-layer") then return true
+    return false
+
+helper ValueAttributes: `initial` is the initial value and `unset` the inherited one of an inherited property and the initial one of another (CSS Cascading 5, 7.3); nothing is below an animation to go back to, so `revert` and `revert-layer` are as `unset`
+
+  operation TheValueOfAWordOfAllProperties(element, name, word)
+    if word is not "initial" and IsInheritedByDefault(name) is true then return TheInheritedValueOf(element, name)
+    return ParseAnAttributeValue(element, name, TheInitialValueOfAProperty(name))
+
+helper ValueAttributes: the column *"Inherited"* of a property; those of other texts that can be animated as numbers or colors are `color` (CSS Color 4), `font-size`, `font-weight`, `font-size-adjust` (CSS Fonts 4), `letter-spacing` and `word-spacing` (CSS Text 3)
+
+  operation IsInheritedByDefault(name)
+    if name is one of ("color", "font-size", "font-weight", "font-size-adjust", "letter-spacing", "word-spacing") then return true
+    if #isInTable(~svg2-properties~, 2, name) then
+      if #tableValue(~svg2-properties~, 2, name, 6) is "yes" then return true
+    return false
+
+helper ValueAttributes: the column *"Initial"*
+
+  operation TheInitialValueOfAProperty(name)
+    if name is one of ("color", "flood-color") then return "black"
+    if name is "lighting-color" then return "white"
+    if name is one of ("opacity", "flood-opacity") then return "1"
+    if name is "font-size" then return "medium"
+    if name is one of ("font-weight", "letter-spacing", "word-spacing") then return "normal"
+    if name is "font-size-adjust" then return "none"
+    if name is "baseline-shift" then return "0"
+    return #tableValue(~svg2-properties~, 2, name, 4)
+
+helper ValueAttributes: the geometry properties of SVG 2, and `d`
+
+  operation IsAGeometryPropertyOrAPath(name)
+    if name is one of ("x", "y", "width", "height", "cx", "cy", "r", "rx", "ry", "d") then return true
     return false
 
 helper AnimationAttributesAndProperties: a presentation attribute of this element, and not one of another element with the same name, as `x` of a `line` or a `text`
@@ -155,6 +195,7 @@ helper ValueAttributes: the numbers of a value: lengths and angles with the unit
       if value is ~none~ or value is "none" then return « »
       return TheAbsoluteCommandsOf(TheCommandsOf(value))
     if kind is ~dashes~ and (value is not a List or value[0] is "none") then return ~none~
+    if name is one of ("letter-spacing", "word-spacing") and IsTheWordNormal(value) is true then return « 0 »
     if name is "points" then
       let coordinates = « »
       for each point in value do set coordinates = #listConcat(coordinates, point)
@@ -163,6 +204,12 @@ helper ValueAttributes: the numbers of a value: lengths and angles with the unit
     if value is a List then return MappedWith(value, steps(given one: return ANumberOfAValue(element, name, one)))
     if value is not a Record and value is not a mathematical value then return value
     return « ANumberOfAValue(element, name, value) »
+
+helper ValueAttributes: `normal` of `letter-spacing` and `word-spacing` computes to zero (CSS Text 3, 7.1 and 7.2)
+
+  operation IsTheWordNormal(value)
+    if value is ~normal~ or value is "normal" then return true
+    return false
 
 helper ValueAttributes: one number of a value
 
@@ -241,7 +288,15 @@ helper Inheritance: the value that an attribute or a property has with its anima
     if name is "the motion" or IsATransformAttribute(name) is true then return value
     let animated = TheValueWithNumbers(TheKindOfAnAttribute(element, name), value)
     if IsAnOpacity(name) is true and animated is a mathematical value then return #clamp(animated, 0, 1)
+    if IsNeverNegative(name) is true and IsNegative(animated) is true then
+      if animated is a mathematical value then return 0 else return TheUserUnits(0)
     return animated
+
+helper AnimationAttributesAndProperties: “clamp the results to the legal range as late as possible” (SMIL Animation 3.5): properties for which “A negative value is invalid” (SVG 2, StrokeWidth, LineJoin)
+
+  operation IsNeverNegative(name)
+    if name is one of ("stroke-width", "stroke-miterlimit") then return true
+    return false
 
 helper AnimationAttributesAndProperties: a property whose computed value is “clamped to the range [0,1]” (CSS Color 4, `opacity`)
 
@@ -401,8 +456,7 @@ helper AnimateTransformElement: the list of functions that an attribute has with
 prose AnimateMotionElement: If provided, the 'values' attribute must consists of a list of x, y coordinate pairs. Coordinate values are separated by at least one white space character or a comma. Additional white space around the separator is allowed. For example, values=*"10,20;30,20;30,40"* or values=*"10mm,20mm;30mm,20mm;30mm,40mm"*. Each coordinate represents a <length>. Attributes 'from', 'by', 'to' and 'values' specify a shape on the current canvas which represents the motion path.
 
   operation ParseAPairOfCoordinates(element, text)
-    let numbers = ParseSomethingAccordingToACSSGrammar(text, "<length> ,? <length>")
-    if numbers is ~failure~ then set numbers = ParseSomethingAccordingToACSSGrammar(text, "<number> ,? <number>")
+    let numbers = ParseSomethingAccordingToACSSGrammar(text, "[ <length-percentage> | <number> ] ,? [ <length-percentage> | <number> ]")
     if numbers is ~failure~ then return ~failure~
     let target = TheTargetElementOf(element)
     if target is null then return ~failure~

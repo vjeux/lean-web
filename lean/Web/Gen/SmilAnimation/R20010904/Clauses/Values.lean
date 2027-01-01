@@ -47,29 +47,86 @@ def «TheSandwichFor» : Alg :=
                       .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
                   [.act 0x02010100 .append [.var n%"timing", .var n%"layers"]] []]],
         .return_ 0x03
-          (.call n%"SortInAscendingOrder"
+          (.call n%"InTheOrderOfPriority"
             [
-              .var n%"layers",
-              .closure false [{ name := n%"a" }, { name := n%"b" }] []
-                [.return_ 0x0300 (.call n%"IsBelow" [.var n%"a", .var n%"b"])]])] }
+              .call n%"SortInAscendingOrder"
+                [
+                  .var n%"layers",
+                  .closure false [{ name := n%"a" }, { name := n%"b" }] []
+                    [.return_ 0x0300 (.call n%"BeginsEarlier" [.var n%"a", .var n%"b"])]]])] }
 
-def «IsBelow» : Alg :=
-  { id := n%"IsBelow",
+def «BeginsEarlier» : Alg :=
+  { id := n%"BeginsEarlier",
     clause := n%"3.5",
     params := [{ name := n%"a" }, { name := n%"b" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"first" (.field (.call n%"TheShownIntervalOf" [.var n%"a"]) n%"begin"),
-        .let_ 0x02 n%"second" (.field (.call n%"TheShownIntervalOf" [.var n%"b"]) n%"begin"),
-        .if_ 0x03 (.compare .lt (.var n%"first") (.var n%"second"))
-          [.return_ 0x0300 (.lit (.bool true))] [],
-        .if_ 0x04 (.compare .gt (.var n%"first") (.var n%"second"))
-          [.return_ 0x0400 (.lit (.bool false))] [],
-        .if_ 0x05
-          (.is (.call n%"IsATimeDependentOf" [.var n%"b", .var n%"a", .list []]) (.lit (.bool true)))
-          [.return_ 0x0500 (.lit (.bool true))] [],
-        .return_ 0x06 (.lit (.bool false))] }
+        .if_ 0x01
+          (.compare .lt (.field (.call n%"TheShownIntervalOf" [.var n%"a"]) n%"begin")
+            (.field (.call n%"TheShownIntervalOf" [.var n%"b"]) n%"begin"))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «InTheOrderOfPriority» : Alg :=
+  { id := n%"InTheOrderOfPriority",
+    clause := n%"3.5",
+    params := [{ name := n%"layers" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"ordered" (.list []),
+        .let_ 0x02 n%"waiting" (.var n%"layers"),
+        .while_ 0x03 (.not (.is (.call n%"HasNoItems" [.var n%"waiting"]) (.lit (.bool true))))
+          [
+            .let_ 0x0301 n%"next" (.call n%"ItemAt" [.var n%"waiting", .lit (.math 0 1)]),
+            .let_ 0x0302 n%"found" (.lit (.enum n%"searching")),
+            .forEach 0x0303 n%"one" (.var n%"waiting")
+              [
+                .if_ 0x030301
+                  (.and
+                    [
+                      .is (.var n%"found") (.lit (.enum n%"searching")),
+                      .is (.field (.call n%"TheShownIntervalOf" [.var n%"one"]) n%"begin")
+                        (.field (.call n%"TheShownIntervalOf" [.var n%"next"]) n%"begin"),
+                      .is (.call n%"DependsOnOneOf" [.var n%"one", .var n%"waiting"])
+                        (.lit (.bool false))]) [.set 0x03030100 (.var n%"found") (.var n%"one")] []],
+            .if_ 0x0304 (.not (.is (.var n%"found") (.lit (.enum n%"searching"))))
+              [.set 0x030400 (.var n%"next") (.var n%"found")] [],
+            .act 0x0305 .append [.var n%"next", .var n%"ordered"],
+            .set 0x0306 (.var n%"waiting")
+              (.mustBeNormal
+                (.apply
+                  (.closure true [] [n%"next", n%"waiting"]
+                    [
+                      .let_ 0x00 n%"the one there are" (.list []),
+                      .forEach 0x00 n%"one" (.var n%"waiting")
+                        [
+                          .if_ 0x00 (.not (.is (.var n%"one") (.var n%"next")))
+                            [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
+                      .return_ 0x00 (.var n%"the one there are")]) []))],
+        .return_ 0x04 (.var n%"ordered")] }
+
+def «DependsOnOneOf» : Alg :=
+  { id := n%"DependsOnOneOf",
+    clause := n%"3.5",
+    params := [{ name := n%"timing" }, { name := n%"others" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"other" (.var n%"others")
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .not (.is (.var n%"other") (.var n%"timing")),
+                  .is (.field (.call n%"TheShownIntervalOf" [.var n%"other"]) n%"begin")
+                    (.field (.call n%"TheShownIntervalOf" [.var n%"timing"]) n%"begin"),
+                  .is (.call n%"IsATimeDependentOf" [.var n%"timing", .var n%"other", .list []])
+                    (.lit (.bool true)),
+                  .is (.call n%"IsATimeDependentOf" [.var n%"other", .var n%"timing", .list []])
+                    (.lit (.bool false))]) [.return_ 0x010100 (.lit (.bool true))] []],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «IsATimeDependentOf» : Alg :=
   { id := n%"IsATimeDependentOf",
@@ -341,26 +398,24 @@ def «TheAnimationFunctionOf» : Alg :=
               .var n%"mode",
               .lit (.enum n%"none"),
               .lit (.enum n%"none")]),
-        .if_ 0x08
-          (.is (.call n%"TheSimpleDurationOf" [.var n%"element"]) (.lit (.enum n%"indefinite")))
-          [.return_ 0x0800 (.var n%"function")] [],
-        .if_ 0x09 (.not (.is (.var n%"mode") (.lit (.string u%"paced"))))
+        .if_ 0x08 (.not (.is (.var n%"mode") (.lit (.string u%"paced"))))
           [
-            .let_ 0x0901 n%"times" (.call n%"TheKeyTimesOf" [.var n%"element", .var n%"function"]),
-            .if_ 0x0902 (.is (.var n%"times") (.lit (.enum n%"failure")))
-              [.return_ 0x090200 (.lit (.enum n%"no effect"))] [],
-            .set 0x0903 (.field (.var n%"function") n%"key times") (.var n%"times")] [],
-        .if_ 0x0A (.is (.var n%"mode") (.lit (.string u%"spline")))
+            .let_ 0x0801 n%"times" (.call n%"TheKeyTimesOf" [.var n%"element", .var n%"function"]),
+            .note 0x0802,
+            .if_ 0x0803 (.is (.var n%"times") (.lit (.enum n%"failure")))
+              [.return_ 0x080300 (.lit (.enum n%"no effect"))] [],
+            .set 0x0804 (.field (.var n%"function") n%"key times") (.var n%"times")] [],
+        .if_ 0x09 (.is (.var n%"mode") (.lit (.string u%"spline")))
           [
-            .let_ 0x0A01 n%"splines"
+            .let_ 0x0901 n%"splines"
               (.call n%"TheKeySplinesOf"
                 [
                   .var n%"element",
                   .call n%"SizeOf" [.call n%"TheKeyTimesOrEvenOnes" [.var n%"function"]]]),
-            .if_ 0x0A02 (.is (.var n%"splines") (.lit (.enum n%"failure")))
-              [.return_ 0x0A0200 (.lit (.enum n%"no effect"))] [],
-            .set 0x0A03 (.field (.var n%"function") n%"splines") (.var n%"splines")] [],
-        .return_ 0x0B (.var n%"function")] }
+            .if_ 0x0902 (.is (.var n%"splines") (.lit (.enum n%"failure")))
+              [.return_ 0x090200 (.lit (.enum n%"no effect"))] [],
+            .set 0x0903 (.field (.var n%"function") n%"splines") (.var n%"splines")] [],
+        .return_ 0x0A (.var n%"function")] }
 
 def «TheGivenValuesOf» : Alg :=
   { id := n%"TheGivenValuesOf",

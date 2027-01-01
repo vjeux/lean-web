@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,markup").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,attributes,timing,markup").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -60,6 +60,7 @@ globalThis.hit = (root, x, y) => {
 const tags = ["de", "fr", "it", "es", "en", "de-at"];
 globalThis.languageOf = (element) => { const found = tags.filter((tag) => element.matches(`:lang(${tag})`)); return found.length === 0 ? "" : found.at(-1); };
 globalThis.directionOf = (element) => element.matches(":dir(rtl)") ? "rtl" : element.matches(":dir(ltr)") ? "ltr" : "none";
+globalThis.activate = (element) => { element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); };
 globalThis.focusable = (element) => { element.focus(); const has = document.activeElement === element; element.blur(); return has; };
 // What each step gives once its events have come: a browser raises those of an animation some time behind what a script does.
 globalThis.later = async (steps, read) => { const said = []; for (const step of steps) { step(); await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 20))); said.push(read()); } return said.join(" | "); };

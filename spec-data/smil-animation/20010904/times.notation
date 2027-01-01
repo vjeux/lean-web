@@ -45,6 +45,7 @@ prose heading-70: For Timecount values, the default metric suffix is *"s"* (for 
         set factor = metric[1]
     let parts = StrictlySplit(number, <U+002E FULL STOP>)
     if #listLength(parts) > 2 or AreAllDigits(#last(parts)) is false then return ~failure~
+    note "With nothing in front of the point, too, as in all three engines: docs/spec-issues/times-without-a-first-digit.md."
     if #listLength(parts) = 2 and parts[0] is not "" and AreAllDigits(parts[0]) is false then return ~failure~
     return TheDecimalValueOf(number) * factor
 
@@ -89,8 +90,9 @@ prose 3.2.1: A semi-colon separated list of begin values. The interpretation of 
 
   operation ParseAListOfTimes(text)
     let parts = MappedWith(StrictlySplit(text, <U+003B SEMICOLON>), steps(given part: return WithoutWhiteSpaceAround(part)))
-    if #listLength(parts) > 1 and #last(parts) is "" then set parts = #take(parts, #listLength(parts) - 1)
-    return MappedWith(parts, steps(given part: return AConditionOrIndefinite(ParseATimingSpecifier(part))))
+    note "An empty part is no value, as in all three engines (docs/open-points.md)."
+    let values = all part in parts satisfying (part is not "")
+    return MappedWith(values, steps(given part: return AConditionOrIndefinite(ParseATimingSpecifier(part))))
 
 prose heading-18: A time value may conform to the defined syntax but still be invalid (e.g. if an unknown element is referenced by ID in a syncbase value). If there is such an evaluation error in an individual value in the list of begin or end values, the individual value will be will be treated as though *"indefinite"* were specified, and the rest of the list will not be processed normally. If no legal value is specified for a begin or end attribute, the element assumes an *"indefinite"* begin or end time (respectively).
 
@@ -102,6 +104,7 @@ prose heading-69/1: Several of the timing specification values have a similar sy
 
   operation ParseATimingSpecifier(text)
     if text is "indefinite" then return timing condition { [[kind]]: ~indefinite~, [[offset]]: 0 }
+    note "An element can be called wallclock: docs/spec-issues/dots-in-the-id-of-an-animation.md."
     if StartsWith(text, "wallclock(") is true then return ParseAWallclockValue(text)
     note "In capitals or not, as web-platform-tests asserts: docs/spec-issues/access-keys-of-animations.md."
     if StartsWith(AsciiLowercase(text), "accesskey(") is true then return ParseAnAccessKeyValue(text)
@@ -146,7 +149,7 @@ prose heading-69/1: Several of the timing specification values have a similar sy
     if StartsWith(symbol, "repeat(") is true then return ParseARepeatValue(symbol, id, offset)
     return timing condition { [[kind]]: ~event~, [[offset]]: offset, [[id]]: id, [[symbol]]: WithoutTheEscapesIn(symbol) }
 
-helper heading-69: the first “.” separator that no backslash is in front of
+helper heading-69: the first “.” separator that no backslash is in front of: docs/spec-issues/dots-in-the-id-of-an-animation.md
 
   operation ThePositionOfTheDotIn(token)
     for each at in TheExclusiveRange(0, #stringLength(token))
@@ -231,7 +234,9 @@ prose heading-77: Times are expressed in local time, together with a time zone o
     if EndsWith(text, "Z") is true then return Record { [[time]]: CodeUnitSubstringByPositions(text, 0, #stringLength(text) - 1), [[offset]]: 0 }
     let at = ThePositionOfTheSignIn(text)
     if at = #stringLength(text) then return Record { [[time]]: text, [[offset]]: ~local time~ }
-    let offset = ParseATimeOfDay(CodeUnitSubstringToTheEnd(text, at + 1))
+    let zone = CodeUnitSubstringToTheEnd(text, at + 1)
+    let offset = ~failure~
+    if #listLength(StrictlySplit(zone, <U+003A COLON>)) = 2 then set offset = ParseATimeOfDay(zone)
     if offset is not ~failure~ and CodeUnitSubstringByPositions(text, at, at + 1) is "-" then set offset = 0 - offset
     return Record { [[time]]: CodeUnitSubstringByPositions(text, 0, at), [[offset]]: offset }
 

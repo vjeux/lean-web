@@ -17,16 +17,34 @@ prose 3.5: Note that if an animation is restarted (see also Restarting animation
     for each timeline in element.[[node document]].[[animation timelines]]
       for each timing in timeline.[[timings]]
         if DoesAnAnimationElementAffect(timing.[[element]], element) is true and TheAttributeNameOf(timing.[[element]]) is name and HasAnEffectNow(timing) is true then #append(timing, layers)
-    return SortInAscendingOrder(layers, steps(given a, b: return IsBelow(a, b)))
+    return InTheOrderOfPriority(SortInAscendingOrder(layers, steps(given a, b: return BeginsEarlier(a, b))))
 
 prose 3.5: If one animation is a time dependent of another (e.g., it is specified to begin when another begins), then the time dependent is considered to activate after the syncbase element, and so has higher priority. Time dependency is further discussed in Propagating changes to times. This rule applies independent of the timing described for the syncbase element - i.e., it does not matter whether the syncbase element begins on an offset, relative to another syncbase, relative to an event-base, or via hyperlinking. In all cases, the syncbase is begun before any time dependents are begun, and so the syncbase has lower priority than the time dependent.
 
-  operation IsBelow(a, b)
-    let first = TheShownIntervalOf(a).[[begin]]
-    let second = TheShownIntervalOf(b).[[begin]]
-    if first < second then return true
-    if first > second then return false
-    if IsATimeDependentOf(b, a, « ») is true then return true
+  operation BeginsEarlier(a, b)
+    if TheShownIntervalOf(a).[[begin]] < TheShownIntervalOf(b).[[begin]] then return true
+    return false
+
+helper 3.5: those that begin together, in the order of the document, and each behind all that it depends on: docs/spec-issues/priority-of-animations-that-begin-together.md
+
+  operation InTheOrderOfPriority(layers)
+    let ordered = « »
+    let waiting = layers
+    while not #isEmpty(waiting)
+      let next = waiting[0]
+      let found = ~searching~
+      for each one in waiting
+        if found is ~searching~ and TheShownIntervalOf(one).[[begin]] is TheShownIntervalOf(next).[[begin]] and DependsOnOneOf(one, waiting) is false then set found = one
+      if found is not ~searching~ then set next = found
+      #append(next, ordered)
+      set waiting = all one in waiting satisfying (one is not next)
+    return ordered
+
+helper 3.5: one that begins at the same moment; two that depend on each other have no order by this rule
+
+  operation DependsOnOneOf(timing, others)
+    for each other in others
+      if other is not timing and TheShownIntervalOf(other).[[begin]] is TheShownIntervalOf(timing).[[begin]] and IsATimeDependentOf(timing, other, « ») is true and IsATimeDependentOf(other, timing, « ») is false then return true
     return false
 
 helper 3.6.6: “element A is an indirect time dependent of element C”
@@ -111,9 +129,9 @@ prose 3.2.2: The simpler from/to/by syntax provides for several variants. To use
     if some value in given.[[values]] satisfies (value is not a List) then set kind = ~other~
     let mode = TheCalcModeOf(element, kind)
     let function = animation function { [[kind]]: kind, [[form]]: given.[[form]], [[values]]: given.[[values]], [[mode]]: mode, [[key times]]: ~none~, [[splines]]: ~none~ }
-    if TheSimpleDurationOf(element) is ~indefinite~ then return function
     if mode is not "paced" then
       let times = TheKeyTimesOf(element, function)
+      note "Without a simple duration, too: docs/spec-issues/keytimes-without-a-duration.md."
       if times is ~failure~ then return ~no effect~
       set function.[[key times]] = times
     if mode is "spline" then

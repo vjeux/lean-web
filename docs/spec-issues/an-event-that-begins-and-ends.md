@@ -30,9 +30,11 @@ With a click at 2 seconds and one at 3 seconds, there should be no interval afte
 
 With `end="click+1s"` the three differ: Chromium takes the first click for the end, too ([disagreements](../disagreements.md)).
 
+The same without an `end`: for an element that is active and can't restart, 3.6.4 has the event ignored. With `begin="0s;click+3s" dur="4s" restart="whenNotActive"` and a click at 2 seconds, all three begin the element again at 5 seconds (`tests/operations/timing.js`, a click for a later begin while it plays, whenNotActive). Where the click gives a begin at once, as `begin="0s;click"` does, that begin is over before the element can begin again, and nothing is seen of it.
+
 ## What the transcription does
 
-The event gives an end and a begin: `TakeAnEvent` in `spec-data/smil-animation/20010904/timing.notation`. With `restart="always"` it is a begin alone, and an element that does not play has no use for an end.
+The event gives an end and a begin: `TakeAnEvent` in `spec-data/smil-animation/20010904/timing.notation`. With `restart="always"` it is a begin alone, and an element that does not play has no use for an end. With `whenNotActive` an event of `begin` alone gives a begin, too, which counts when it is behind the end.
 
 ## Known elsewhere
 

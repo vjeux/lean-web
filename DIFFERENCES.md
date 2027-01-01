@@ -2769,6 +2769,24 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite operations/paints`.
 
+### What every browser does otherwise with the times and values of animations (SMIL Animation 3.2.3, 3.6.7; SVG Animations 2; SVG 2 §4.2)
+
+- **The reference**: `keyTimes` is ignored when an animation has no duration, also a wrong one; `.5s` is no time; `b.c.begin` is the begin of the element `b.c`, and `wallclock.begin` a wrong date; `initial`, `auto` and the other words of a geometry property are values to go from and to.
+- **Here** ([keytimes-without-a-duration](docs/spec-issues/keytimes-without-a-duration.md), [times-without-a-first-digit](docs/spec-issues/times-without-a-first-digit.md), [dots-in-the-id-of-an-animation](docs/spec-issues/dots-in-the-id-of-an-animation.md), [words-for-an-animated-size](docs/spec-issues/words-for-an-animated-size.md)): `keyTimes` counts as with a duration, and an error there leaves the animation without an effect; `.5s` is half a second; a dot of an ID needs a backslash, and only `wallclock(` begins a date; an animation from or to such a word has no effect. It is in the steps of `spec-data/smil-animation/20010904/` and `spec-data/svg-animations/2026-12-14/`, and holds in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/timing.js`, `animation.js` and `attributes.js` on Jan 1 2027. Web-platform-tests doesn't ask it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/timing`, `operations/animation`, `operations/attributes`.
+
+### An attribute of SVG with a wrong value, or with a word in capitals (SVG 2 §4.2)
+
+- **The reference**: a presentation attribute that is wrong counts as the initial value, and overrides the style sheet of the user agent. The value of every other attribute is read by CSS's syntax, in which `gradientUnits="USERSPACEONUSE"` and `mode=" screen"` are right.
+- **Here** ([invalid-presentation-attributes](docs/spec-issues/invalid-presentation-attributes.md), [words-in-attributes](docs/spec-issues/words-in-attributes.md)): a presentation attribute that is wrong is no declaration. A word of another attribute counts only as it stands in its table. The steps are `TheDeclarationOfAPresentationAttribute` and `ParseAnAttributeValue` in `spec-data/svg2/20261006/types.notation`, and both hold in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/reflecting.js` on Jan 1 2027. Web-platform-tests doesn't ask it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/reflecting`.
+
 ### An interval without a duration is taken once (SMIL Animation 3.6.8)
 
 - **The reference**: the loop that looks for the first interval goes on from the end of one that is over before the document begins. An interval whose begin is its end is found again, and the loop never ends. The text excludes this for an `end` that is equal to the begin, and not for `repeatDur="0"`.

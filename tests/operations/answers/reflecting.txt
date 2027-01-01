@@ -78,8 +78,8 @@
 = 1 9 3 4 5 0 3 10 0 3  (chromium, webkit)
 = 1,9 3,4 5,0 3 10 0 3  (firefox)
 [units of lengths]
-= 1 1.000 1 | 2 0.120 1% | 3 16.000 1em | 4 8.576 1ex | 5 1.000 1px | 6 37.795 1cm | 7 3.780 1mm | 8 96.000 1in | 9 1.333 1pt | 10 16.000 1pc | 0 16.000 1rem | 1 0.000 0  (chromium)
-= 1 1.000 1 | 2 0.120 1% | 3 16.000 1em | 4 9.000 1ex | 5 1.000 1px | 6 37.795 1cm | 7 3.780 1mm | 8 96.000 1in | 9 1.333 1pt | 10 16.000 1pc | 0 16.000 1rem | 1 0.000 0  (firefox, webkit)
+= 1 1.000 1 | 2 0.120 1% | 3 16.000 1em | 4 8.576 1ex | 5 1.000 1px | 6 37.795 1cm | 7 3.780 1mm | 8 96.000 1in | 9 1.333 1pt | 10 16.000 1pc | 0 16.000 1rem | 1 0.000 0  (chromium, webkit)
+= 1 1.000 1 | 2 0.120 1% | 3 16.000 1em | 4 9.000 1ex | 5 1.000 1px | 6 37.795 1cm | 7 3.780 1mm | 8 96.000 1in | 9 1.333 1pt | 10 16.000 1pc | 0 16.000 1rem | 1 0.000 0  (firefox)
 [the size of a picture that nobody gave]
 = 1 0*3
 [numbers and strings]
@@ -162,3 +162,127 @@
 [items of an animated value]
 = NoModificationAllowedError*4 undefined*3 9 2 9 4 9 2 3 4  (chromium, webkit)
 = NoModificationAllowedError*4 undefined*3 9 2 9 4 9,2 3,4  (firefox)
+[linearGradient gradientUnits="userSpaceOnUse"]
+= 1 | 2 | 2 | 2
+[linearGradient spreadMethod="repeat"]
+= 3 | 1 | 1 | 1
+[pattern patternUnits="userSpaceOnUse"]
+= 1 | 2 | 2 | 2
+[pattern patternContentUnits="objectBoundingBox"]
+= 2 | 1 | 1 | 1
+[clipPath clipPathUnits="objectBoundingBox"]
+= 2 | 1 | 1 | 1
+[mask maskUnits="userSpaceOnUse"]
+= 1 | 2 | 2 | 2
+[filter filterUnits="userSpaceOnUse"]
+= 1 | 2 | 2 | 2
+[marker markerUnits="userSpaceOnUse"]
+= 1 | 2 | 2 | 2
+[marker orient="auto"]
+= 1 | 2 | 2 | 2
+[text lengthAdjust="spacingAndGlyphs"]
+= 2 | 1 | 1 | 1
+[textPath method="stretch"]
+= 2 | 1 | 1 | 1
+[textPath spacing="exact"]
+= 2 | 2 | 2 | 2
+[feBlend mode="screen"]
+= 3 | 1 | 1 | 1
+[feColorMatrix type="saturate"]
+= 2 | 1 | 1 | 1
+[feComposite operator="xor"]
+= 5 | 1 | 1 | 1
+[feConvolveMatrix edgeMode="wrap"]
+= 2 | 1 | 1 | 1
+[feConvolveMatrix preserveAlpha="true"]
+= true | false | false | false
+[feMorphology operator="dilate"]
+= 2 | 1 | 1 | 1
+[feTurbulence type="fractalNoise"]
+= 1 | 2 | 2 | 2
+[feTurbulence stitchTiles="stitch"]
+= 1 | 2 | 2 | 2
+[feDisplacementMap xChannelSelector="B"]
+= 3 | 4 | 4 | 4
+[feFuncR type="gamma"]
+= 5 | 1 | 1 | 1
+[marker overflow="invalid"]
+= hidden
+[marker overflow="VISIBLE"]
+= visible
+[marker fill="xyz"]
+= rgb(0, 0, 255)
+[marker color="xyz"]
+= rgb(0, 255, 0)
+[marker visibility="x"]
+= hidden
+[marker stroke-width="-1"]
+= 7px
+[marker stroke-width="x"]
+= 7px
+[marker fill="initial"]
+= rgb(0, 0, 0)
+[marker fill="unset"]
+= rgb(0, 0, 255)
+[marker fill="RED"]
+= rgb(255, 0, 0)
+[marker display="x"]
+= inline
+[marker fill-opacity="x"]
+= 0.5
+[marker stroke-linejoin="miter-clip"]
+= miter
+[marker writing-mode="tb"]
+= vertical-rl
+[marker font-weight="bold"]
+= 700
+[marker stroke-dasharray="1 -1"]
+= 7px
+[marker text-anchor=" END"]
+= end
+[marker opacity="-1"]
+= 0
+[color with values of others]
+= rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 0, 0) | rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 255, 0) | rgb(0, 255, 0)
+[fill with values of others]
+= rgb(0, 0, 255) | rgb(0, 0, 255) | rgb(0, 0, 0) | rgb(0, 0, 255) | rgb(0, 0, 255) | rgb(0, 0, 255) | none | rgb(0, 0, 255) | rgb(0, 0, 255) | rgb(0, 0, 255) | rgb(0, 0, 255) | rgb(0, 0, 255)
+[stroke-width with values of others]
+= 7px | 7px | 1px | 7px | 7px | 7px | 7px | 7px | 7px | 7px | 0px | 50%
+[stroke-linecap with values of others]
+= square | square | butt | square | square | square | square | square | square | square | square | square
+[stroke-miterlimit with values of others]
+= 7 | 7 | 4 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 0 | 7
+[stroke-dasharray with values of others]
+= 7px | 7px | none | 7px | 7px | 1px, 2px | none | 7px | 7px | 7px | 0px | 50%
+[stroke-dashoffset with values of others]
+= 7px | 7px | 0px | 7px | -1px | 7px | 7px | 7px | 7px | 7px | 0px | 50%
+[font-weight with values of others]
+= 300 | 300 | 400 | 300 | 300 | 300 | 300 | 300 | 300 | 300 | 300 | 300
+[visibility with values of others]
+= hidden | hidden | visible | hidden | hidden | hidden | hidden | hidden | hidden | hidden | hidden | hidden
+[fill-rule with values of others]
+= evenodd | evenodd | nonzero | evenodd | evenodd | evenodd | evenodd | evenodd | evenodd | evenodd | evenodd | evenodd
+[opacity with values of others]
+= 1 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 0 | 0.5
+[fill-opacity with values of others]
+= 0.5 | 0.5 | 1 | 0.5 | 0 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0 | 0.5
+[text-anchor with values of others]
+= end | end | start | end | end | end | end | end | end | end | end | end
+[pointer-events with values of others]
+= all | all | auto | all | all | all | none | auto | all | all | all | all
+[shape-rendering with values of others]
+= crispedges | crispedges | auto | crispedges | crispedges | crispedges | crispedges | auto | crispedges | crispedges | crispedges | crispedges
+[display with values of others]
+= inline | inline | inline | inline | inline | inline | none | inline | inline | inline | inline | inline
+[overflow with values of others]
+= visible | visible | visible | visible | visible | visible | visible | auto | visible | visible | visible | visible
+[clip-path with values of others]
+= none | none | none | none | none | none | none | none | none | none | none | none
+[filter with values of others]
+= none | none | none | none | none | none | none | none | none | none | none | none
+[marker-start with values of others]
+= none | none | none | none | none | none | none | none | none | none | none | none
+[letter-spacing with values of others]
+= 7px | 7px | normal | 7px | -1px | 7px | 7px | 7px | 7px | 7px | normal | 50%
+[stop-color with values of others]
+= rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0)

@@ -114,6 +114,11 @@ def ownSteps : List Alg := [
       .forEach 0x0201 n%"place" (.call n%"Operations.ThePlacesOfColorsInAList" [var n%"value"]) [
         .perform 0x020101 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheUsedColorWithoutAnElement" [.call n%"TheColorFor" [at_ n%"place" n%"raw"]]])]] [],
     .return_ 3 (var n%"value")],
+  /- What a declaration says, when CSS Color's steps take the color in it; an invalid one is none. -/
+  step n%"Operations.DeclareWithItsColor" [n%"style", n%"name", n%"text", n%"above"] [
+    .let_ 1 n%"word" (.call n%"Operations.TheColorWordOf" [var n%"name", var n%"text"]),
+    .if_ 2 (.and [.not (.is (var n%"word") null), .is (.call n%"TheColorFor" [var n%"word"]) (.lit (.enum n%"invalid"))]) [.return_ 0x0200 unused] [],
+    .perform 3 (.call n%"Operations.Declare" [var n%"style", var n%"name", var n%"text", var n%"above"])],
   /- The cascade: what an element inherits, its presentation attributes, its `style` attribute. -/
   step n%"Operations.Compute" [n%"element"] [
     .let_ 1 n%"above" null,
@@ -124,7 +129,7 @@ def ownSteps : List Alg := [
       .perform 0x0A01 (.call n%"Operations.Declare" [var n%"style", .index (var n%"rule") (.lit (.math 0 1)), .index (var n%"rule") (.lit (.math 1 1)), var n%"above"])],
     .forEach 5 n%"attribute" (at_ n%"element" n%"attribute list") [
       .if_ 0x0501 (.is (.call n%"IsAPresentationAttributeOf" [var n%"attribute", var n%"element"]) yes) [
-        .perform 0x050101 (.call n%"Operations.Declare" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])] []],
+        .perform 0x050101 (.call n%"Operations.DeclareWithItsColor" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])] []],
     .perform 6 (.call n%"Operations.DeclareTheStyleAttribute" [var n%"style", var n%"element", var n%"above"]),
     .forEach 7 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
       .let_ 0x0701 n%"color" (.call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]),
@@ -159,7 +164,14 @@ def ownSteps : List Alg := [
     .if_ 5 (.is (var n%"id") null) [.return_ 0x0500 (at_ n%"found" n%"local name")] [],
     .return_ 6 (at_ n%"id" n%"value")],
   /- `style(element, name)`: the text of a computed value. -/
-  Host.Test.function n%"Operations.style" [n%"element", n%"name"] [.return_ 1 (.call n%"SerializeACSSValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
+  Host.Test.function n%"Operations.style" [n%"element", n%"name"] [
+    .let_ 1 n%"value" (.call n%"TheComputedValueOf" [var n%"element", var n%"name"]),
+    .if_ 2 (.is (var n%"value") (.lit (.enum n%"currentcolor"))) [.set 0x0200 (var n%"value") (.call n%"ResolvedColor" [var n%"value", var n%"element"])] [],
+    .let_ 3 n%"text" (.call n%"Operations.TheResolvedLengthAsText" [var n%"name", var n%"value"]),
+    .if_ 4 (.is (var n%"text") null) [.return_ 0x0400 (.call n%"SerializeACSSValue" [var n%"value"])] [],
+    .return_ 5 (var n%"text")],
+  /- `activate(element)`: what a click does to a link, whose event a page makes. -/
+  Host.Test.function n%"Operations.activate" [n%"element"] [.perform 1 (.call n%"WhenALinkIsActivated" [var n%"element", str u%"activation"]), .return_ 2 (.lit .undefined)],
   /- `focusable(element)`: whether it can have the focus. -/
   Host.Test.function n%"Operations.focusable" [n%"element"] [.return_ 1 (.call n%"IsAFocusableElement" [var n%"element"])],
   /- `languageOf(element)` and `directionOf(element)`: its language tag, and `ltr` or `rtl` (HTML §3.2.6.2, §3.2.6.4). -/
@@ -189,7 +201,7 @@ def ownAtoms : List Alg := ([
   (n%"Operations.Declare", [n%"style", n%"name", n%"text", n%"above"]), (n%"Operations.DeclareTheStyleAttribute", [n%"style", n%"element", n%"above"]), (n%"Operations.ThePlacesOfColorsIn", [n%"style"]),
   (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.Keep", [n%"element", n%"style"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
   (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
-  (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]),
+  (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]), (n%"Operations.TheColorWordOf", [n%"name", n%"text"]), (n%"Operations.TheResolvedLengthAsText", [n%"name", n%"value"]),
   (n%"DocumentBaseURL", [n%"document"]), (n%"TheDefaultURLSearchVariance", []),
   (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"SerializeACSSValue", [n%"value"]),
   (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]), (n%"EstablishesAStackingContextInCSS", [n%"element"]),
@@ -319,16 +331,28 @@ def beginAStyle (above : Value M) (σ : M.Store) : Value M × M.Store :=
       | none => (done, σ)) (([] : List (Value M × Value M)), σ)
   mapOf entries.reverse σ
 
+def ratOf : Value M → Option Rat
+  | .math x => x.rat?
+  | .num x => (M.numMath x).bind (·.rat?)
+  | _ => none
+
 def declare (style above : Value M) (name text : String) (units : Bool) (σ : M.Store) : M.Store :=
   match entryOf σ style name with
   | none => σ
   | some e =>
-    if text.trimAscii.toString.toLower == "inherit" then match entryOf σ above name with
-      | some up => M.setField σ e n%"value" (M.field σ up n%"value")
-      | none => σ
-    else match propertyValue name text units with
+    let size := ((entryOf σ above "font-size").bind fun up => ratOf (M.field σ up n%"value")).getD 16
+    let take (text : String) (units : Bool) (σ : M.Store) : M.Store := match propertyValue name text units size with
       | some v => let (v, σ) := make v σ; M.setField σ e n%"value" v
       | none => σ
+    let given := properties.find? (·.1 == name)
+    -- The keywords of every property (CSS Cascading 5, §7.3). Nothing of the user agent is below one of them here, so the last two are as `unset`.
+    let word := text.trimAscii.toString.toLower
+    if wordsOfAll.contains word then
+      if word == "inherit" || word != "initial" && given.any (·.2.2.1) then match entryOf σ above name with
+        | some up => M.setField σ e n%"value" (M.field σ up n%"value")
+        | none => given.elim σ fun own => take own.2.1 true σ
+      else given.elim σ fun own => take own.2.1 true σ
+    else take text units σ
 
 /-- Where a value has a color whose steps have not run: the Record with it and the field, for all values of a style. -/
 partial def placesOfColors (σ : M.Store) (holder : Nat) (name : Name) (v : Value M) : List (Nat × Name × Value M) := match v with
@@ -339,11 +363,6 @@ partial def placesOfColors (σ : M.Store) (holder : Nat) (name : Name) (v : Valu
   | _ => []
 
 /-! ### Numbers, bytes and text -/
-
-def ratOf : Value M → Option Rat
-  | .math x => x.rat?
-  | .num x => (M.numMath x).bind (·.rat?)
-  | _ => none
 
 /-- What the animations of an element's document are at: for each of its clocks the time, and for each animation its iteration, where its interval begins and ends and whether it is active; nothing without any. -/
 def momentOf (σ : M.Store) (element : Value M) : List (Option Rat × Bool) :=
@@ -536,6 +555,33 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | _, _ => halt (.stuck alg 0 n%"no place")
   | n%"Operations.Keep", [.obj element, style] => give (.enum n%"unused") σ { s with styles := s.styles.insert element (style, momentOf σ (.obj element)) }
   /- The value is a computed one, or the text of an attribute, which is declared as another one is. -/
+  /- What `getComputedStyle()` shows: a number of a length has the unit that it stands for (SVG 2, §13.5.2), and a `letter-spacing` of zero is `normal` (CSS Text 3, §7.2). -/
+  | n%"Operations.TheResolvedLengthAsText", [name, v] =>
+    let kind := ((properties.find? (·.1 == stringOf name)).map (·.2.2.2)).getD ""
+    -- A length with another unit than pixels is shown by `SerializeACSSValue`.
+    let pixels? (v : Value M) : Option Rat := match v with
+      | .record _ => if stringOf (field σ n%"unit" v) == "px" then ratOf (field σ n%"value" v) else none
+      | v => ratOf v
+    if !["length", "lengths"].contains kind then value .null else
+    match v with
+    | .list _ =>
+      let one (v : Value M) : Option String := match pixels? v with
+        | some q => some (decimal q ++ "px")
+        | none => match v with | .record _ => (ratOf (field σ n%"percentage" v)).map (decimal · ++ "%") | _ => none
+      match (elems σ v).mapM one with
+      | some all => value (.str (M.strLit (.ofString (", ".intercalate all))))
+      | none => value .null
+    | _ => match pixels? v with
+      | some q => value (.str (M.strLit (.ofString (if q == 0 && stringOf name == "letter-spacing" then "normal" else decimal q ++ "px"))))
+      | none => value .null
+  /- What a property with a color has in its place: whether that is one is CSS Color's to say. -/
+  | n%"Operations.TheColorWordOf", [name, text] => match (properties.find? (·.1 == stringOf name)).map (·.2.2.2), tokensOf (stringOf text) with
+    | some kind, [t] =>
+      let isWord := match t with | .ident s => (wordsOfAll ++ if kind == "paint" then ["none", "context-fill", "context-stroke"] else []).contains s.toLower | _ => false
+      if !["color", "paint"].contains kind || isWord then value .null else match color? t with
+        | some v => made (make v σ)
+        | none => value .null
+    | _, _ => value .null
   | n%"Operations.PutTheAnimatedValue", [style, name, v, above] => match entryOf σ style (stringOf name), field σ n%"entries" style with
     | some e, .list l =>
       let (r, σ) := M.alloc σ n%"map entry" [(n%"key", .str (M.strLit (.ofString s!"without animations: {stringOf name}"))), (n%"value", M.field σ e n%"value")]
@@ -579,7 +625,8 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | some v => made (make v σ)
     | none => value (.enum n%"failure")
   | n%"SerializeACSSValue", [v] => match v with
-    | .record r => match ratOf (M.field σ r n%"percentage"), ratOf (M.field σ r n%"value"), M.field σ r n%"space" with
+    | .record r => if (match M.field σ r n%"url function" with | .absent => false | _ => true) then value (.str (M.strLit (.ofString s!"url({stringOf (M.field σ r n%"url function")})"))) else
+      match ratOf (M.field σ r n%"percentage"), ratOf (M.field σ r n%"value"), M.field σ r n%"space" with
       | some q, _, _ => value (.str (M.strLit (.ofString (decimal q ++ "%"))))
       | _, some q, _ => value (.str (M.strLit (.ofString (decimal q ++ stringOf (M.field σ r n%"unit")))))
       | _, _, _ => goOnAs n%"SerializeAColor" [v] σ s
@@ -636,7 +683,7 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
 /-- The global functions of a case. -/
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
   ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
-      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.style", u%"style"), (n%"Operations.wait", u%"wait"),
+      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.wait", u%"wait"),
       (n%"Operations.mixed", u%"mixed"), (n%"Operations.languageOf", u%"languageOf"), (n%"Operations.directionOf", u%"directionOf")].filterMap fun (id, name) =>
       (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
   [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])

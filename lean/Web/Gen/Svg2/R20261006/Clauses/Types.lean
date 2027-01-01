@@ -30,19 +30,34 @@ def «ParseAnAttributeValue» : Alg :=
           [.return_ 0x0500 (.call n%"SetOfCommaSeparatedTokens" [.var n%"text"])] [],
         .let_ 0x06 n%"value"
           (.call n%"ParseSomethingAccordingToACSSGrammar" [.var n%"text", .var n%"grammar"]),
-        .if_ 0x07
+        .note 0x07,
+        .if_ 0x08
+          (.and [.isA (.var n%"value") .string, .not (.is (.var n%"value") (.var n%"text"))])
+          [.return_ 0x0800 (.lit (.enum n%"failure"))] [],
+        .if_ 0x09
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"preserveAspectRatio")),
+              .isA (.var n%"value") (.kind .list),
+              .exists_ n%"word" (.var n%"value")
+                (.not
+                  (.is
+                    (.call n%"IsAnItemOf"
+                      [.var n%"word", .call n%"SplitOnASCIIWhitespace" [.var n%"text"]])
+                    (.lit (.bool true))))]) [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
+        .if_ 0x0A
           (.and
             [
               .not (.is (.var n%"value") (.lit (.enum n%"failure"))),
               .is (.var n%"name") (.lit (.string u%"points"))])
-          [.return_ 0x0700 (.call n%"InPairs" [.var n%"value"])] [],
-        .if_ 0x08
+          [.return_ 0x0A00 (.call n%"InPairs" [.var n%"value"])] [],
+        .if_ 0x0B
           (.or
             [
               .is (.var n%"value") (.lit (.enum n%"failure")),
               .not (.is (.var n%"name") (.lit (.string u%"preserveAspectRatio")))])
-          [.return_ 0x0800 (.var n%"value")] [],
-        .return_ 0x09 (.call n%"TheAspectRatioWithTheWords" [.var n%"value"])] }
+          [.return_ 0x0B00 (.var n%"value")] [],
+        .return_ 0x0C (.call n%"TheAspectRatioWithTheWords" [.var n%"value"])] }
 
 def «TheAspectRatioWithTheWords» : Alg :=
   { id := n%"TheAspectRatioWithTheWords",
@@ -4422,9 +4437,10 @@ def «TheDeclarationOfAPresentationAttribute» : Alg :=
         .let_ 0x01 n%"value"
           (.call n%"ParseAPropertyValue"
             [.call n%"ThePropertyOf" [.var n%"attribute"], .field (.var n%"attribute") n%"value"]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"failure")))
-          [.return_ 0x0200 (.lit (.enum n%"no declaration"))] [],
-        .return_ 0x03
+        .note 0x02,
+        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"failure")))
+          [.return_ 0x0300 (.lit (.enum n%"no declaration"))] [],
+        .return_ 0x04
           (.record n%"Record" [n%"property", n%"value", n%"important"]
             [.call n%"ThePropertyOf" [.var n%"attribute"], .var n%"value", .lit (.bool false)])] }
 
@@ -4725,7 +4741,16 @@ def «TheUsedValueInUserUnits» : Alg :=
         .let_ 0x02 n%"value"
           (.call n%"TheValueOfAGeometryProperty"
             [.var n%"name", .call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]]),
-        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"auto")))
+        .if_ 0x03
+          (.or
+            [
+              .is (.var n%"value") (.lit (.enum n%"auto")),
+              .isOneOf (.var n%"value")
+                [
+                  .lit (.enum n%"stretch"),
+                  .lit (.enum n%"min-content"),
+                  .lit (.enum n%"max-content"),
+                  .lit (.enum n%"fit-content")]])
           [.return_ 0x0300 (.call n%"TheSizeForAuto" [.var n%"element", .var n%"name"])] [],
         .return_ 0x04
           (.call n%"ResolvedToUserUnits" [.var n%"value", .var n%"element", .var n%"name"])] }

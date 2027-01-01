@@ -207,7 +207,7 @@ def typed (type : String) (t : Tok) : Option CV :=
 
 partial def matched (g : G) (ts : List Tok) : List (List CV × List Tok) :=
   match g with
-  | .key k => match ts with | .ident s :: r => if s == k then [([.s k], r)] else [] | _ => []
+  | .key k => match ts with | .ident s :: r => if s.toLower == k.toLower then [([.s k], r)] else [] | _ => []
   | .mark c => match ts, c with | .comma :: r, ',' | .slash :: r, '/' => [([], r)] | _, _ => []
   | .type "transform-list" => matched (.many (.type "transform function") 1 false) ts
   | .type "transform function" => match ts with
@@ -285,6 +285,7 @@ def filterFunction? : Tok → Option CV
   | .fn name args =>
     let value : Tok → Option CV := fun | .num q => some (.n q) | .pct q => some (.pct q) | .dim q u => some (.dim q u) | _ => none
     let name := name.toLower
+    if !["blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate", "invert", "opacity", "saturate", "sepia"].contains name then none else
     if name == "drop-shadow" then
       let lengths := args.filterMap value
       let color := (args.filterMap fun t => match t with | .num _ | .pct _ | .dim .. => none | t => rawColor t).head?.getD (.e "left out")
@@ -332,13 +333,56 @@ def isATransform (units : Bool) : CV → Bool
     (counts.find? (·.1 == name.toLower)).any fun (_, counts) => counts.contains given.length
   | _ => false
 
-/-- The value of a property as its computed value has it, but for colors, which are `raw color { [[raw]] }` until CSS Color's steps have run. `units` says whether a number can stand for pixels. -/
-def propertyValue (name text : String) (units : Bool) : Option CV :=
+/-- The properties whose value is one word, with the words that they take, from the text that defines each (SVG 2, CSS Masking 1, Filter Effects 1, Writing Modes 4, Inline 3, Text 3 and 4, Fonts 4, Images 3, Position 3, Display 4, Overflow 3, UI 4, CSS 2 and SVG 1.1 for `tb`, `lr`, … of `writing-mode`). -/
+def wordsOfAProperty : List (String × String) := [
+  ("fill-rule", "nonzero evenodd"), ("clip-rule", "nonzero evenodd"), ("stroke-linecap", "butt round square"), ("stroke-linejoin", "miter round bevel"), ("mask-type", "luminance alpha"),
+  ("isolation", "auto isolate"), ("visibility", "visible hidden force-hidden collapse"), ("overflow", "visible hidden clip scroll auto"), ("transform-box", "content-box border-box fill-box stroke-box view-box"),
+  ("display", "inline block inline-block contents none flow flow-root flex grid table list-item run-in ruby inline-flex inline-grid inline-table table-row table-cell table-column table-caption table-row-group table-header-group table-footer-group table-column-group"),
+  ("vector-effect", "none non-scaling-stroke non-scaling-size non-rotation fixed-position"), ("color-interpolation", "auto srgb linearrgb"), ("color-interpolation-filters", "auto srgb linearrgb"),
+  ("shape-rendering", "auto optimizespeed crispedges geometricprecision"), ("text-rendering", "auto optimizespeed optimizelegibility geometricprecision"), ("image-rendering", "auto smooth high-quality pixelated crisp-edges optimizequality optimizespeed"),
+  ("pointer-events", "auto bounding-box visiblepainted visiblefill visiblestroke visible painted fill stroke all none"), ("object-fit", "fill contain cover none scale-down"), ("position", "static relative absolute sticky fixed"),
+  ("font-kerning", "auto normal none"), ("font-style", "normal italic left right oblique"), ("text-anchor", "start middle end"), ("text-align", "start end left right center justify match-parent justify-all"), ("text-justify", "auto none inter-word inter-character ruby"),
+  ("text-orientation", "mixed upright sideways"), ("direction", "ltr rtl"), ("unicode-bidi", "normal embed isolate bidi-override isolate-override plaintext"), ("writing-mode", "horizontal-tb vertical-rl vertical-lr sideways-rl sideways-lr lr lr-tb rl rl-tb tb tb-rl"),
+  ("white-space-collapse", "collapse discard preserve preserve-breaks preserve-spaces break-spaces"), ("dominant-baseline", "auto text-bottom alphabetic ideographic middle central mathematical hanging text-top"),
+  ("alignment-baseline", "baseline text-bottom alphabetic ideographic middle central mathematical text-top")]
+
+/-- The words that a property with a length or a number takes beside it (the same texts; CSS Sizing 3 for sizes). -/
+def wordsBesideALength : List (String × String) :=
+  let sizes := "stretch min-content max-content fit-content"
+  [("width", "auto " ++ sizes), ("height", "auto " ++ sizes), ("min-width", "auto " ++ sizes), ("min-height", "auto " ++ sizes), ("max-width", "none " ++ sizes), ("max-height", "none " ++ sizes), ("rx", "auto"), ("ry", "auto"), ("path-length", "none"), ("inline-size", "auto"),
+    ("letter-spacing", "normal"), ("word-spacing", "normal"), ("baseline-shift", "sub super top center bottom"), ("line-height", "normal"), ("stroke-dasharray", "none")]
+
+/-- Whether a property takes a word. One whose words nobody has written down here takes each. -/
+def takesTheWord (name s : String) : Bool :=
+  match wordsOfAProperty.lookup name with
+  | some all => (all.splitOn " ").contains s.toLower
+  | none => match wordsBesideALength.lookup name with
+    | some all => (all.splitOn " ").contains s.toLower
+    | none => !(["x", "y", "cx", "cy", "r", "stroke-width", "stroke-dashoffset", "stroke-miterlimit"].contains name)
+
+/-- The keywords that every property takes (CSS Cascading 5, §7.3). -/
+def wordsOfAll : List String := ["inherit", "initial", "unset", "revert", "revert-layer"]
+
+/-- Properties whose numbers and lengths can't be negative: a declaration of one is invalid (SVG 2, §13.5.2, §13.5.4, §13.5.6; of the geometry properties, §7, a negative one counts as the initial value, which SVG 2's own steps see to). -/
+def isNegative : Tok → Bool
+  | .num q | .pct q | .dim q _ => q < 0
+  | _ => false
+
+/-- The sizes that the words of `font-size` have in all three engines, where `medium` is 16 pixels (CSS Fonts 4, §2.5 says how they are related). -/
+def sizeOfAWord (s : String) (above : Rat) : Option Rat := match s.toLower with
+  | "xx-small" => some 9 | "x-small" => some 10 | "small" => some 13 | "medium" => some 16 | "large" => some 18 | "x-large" => some 24 | "xx-large" => some 32 | "xxx-large" => some 48
+  | "smaller" => some (above * 5 / 6) | "larger" => some (above * 6 / 5)
+  | _ => none
+
+/-- The value of a property as its computed value has it, but for colors, which are `raw color { [[raw]] }` until CSS Color's steps have run. `units` says whether a number can stand for pixels, and `above` is the size of the font above. -/
+def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Option CV :=
   let ts := tokensOf text
   if text.trimAscii.isEmpty then none else
   let word (s : String) : CV := .e s.toLower
   let length : Tok → Option CV := fun
-    | .num q => if units || q == 0 then some (.n q) else none | .pct q => some (.pct q) | .dim q u => some (if u.toLower == "px" then .n q else .dim q u) | .ident s => some (word s) | _ => none
+    | .num q => if units || q == 0 then some (.n q) else none | .pct q => some (.pct q) | .dim q u => some (if u.toLower == "px" then .n q else .dim q u)
+    | .ident s => if takesTheWord name s then some (word s) else none | _ => none
+  if ["stroke-width", "stroke-miterlimit", "stroke-dasharray", "font-size"].contains name && ts.any isNegative then none else
   match (properties.find? (·.1 == name)).map (·.2.2.2) with
   | none => none
   | some kind => match kind, ts with
@@ -346,33 +390,38 @@ def propertyValue (name text : String) (units : Bool) : Option CV :=
       | [.fn "path" (.str s :: _)] => some (.s s)
       | [.ident "none"] => some (.e "none")
       | _ => if units then some (.s text) else none
-    | "word", [.ident s] => some (word s)
+    | "word", [.ident s] =>
+      if !takesTheWord name s then none
+      -- The old words of SVG 1.1 compute to the new ones (CSS Writing Modes 4, §3.2.1.1).
+      else some (if name == "writing-mode" then (if ["lr", "lr-tb", "rl", "rl-tb"].contains s.toLower then .e "horizontal-tb" else if ["tb", "tb-rl"].contains s.toLower then .e "vertical-rl" else word s) else word s)
     | "words", ts => some (.l (ts.filterMap fun | .ident s => some (word s) | _ => none))
     | "string", [.ident s] => some (.s s.toLower)
     | "strings", ts => some (.l (ts.filterMap fun | .ident s | .str s => some (.s s.toLower) | _ => none))
     | "names", [.ident "auto"] => some (.e "auto")
     | "names", ts => some (.l (ts.filterMap fun | .ident s => some (.s s.toLower) | _ => none))
-    | "number", [.num q] => some (.n q)
-    | "opacity", [.num q] => some (.n q)
-    | "opacity", [.pct q] => some (.n (q / 100))
+    | "number", [.num q] => if name == "font-weight" && (q < 1 || 1000 < q) then none else some (.n q)
+    | "number", [.ident s] => if name != "font-weight" then none else match s.toLower with | "normal" => some (.n 400) | "bold" => some (.n 700) | _ => none
+    | "opacity", [.num q] => some (.n (max 0 (min 1 q)))
+    | "opacity", [.pct q] => some (.n (max 0 (min 1 (q / 100))))
     | "length", [t] => length t
-    | "font-size", [.ident _] => some (.n 16)
+    | "font-size", [.ident s] => (sizeOfAWord s above).map .n
     | "font-size", [t] => length t
-    | "lengths", [.ident s] => some (word s)
+    | "lengths", [.ident s] => length (.ident s)
     | "lengths", ts => (ts.filter fun | .comma => false | _ => true).mapM length |>.map .l
     | "pair", [a] => (length a).map fun v => .l [v, .pct 50]
     | "pair", [a, b] => do some (.l [← length a, ← length b])
     | "position", [a, b] => do some (.l [.l [← length a, ← length b]])
     | "color", [t] => rawColor t
-    | "paint", [.ident s] => if ["none", "context-fill", "context-stroke"].contains s.toLower then some (word s) else rawColor (.ident s)
+    | "paint", [.ident s] => if ["none", "context-fill", "context-stroke"].contains s.toLower then some (word s) else if wordsOfAll.contains s.toLower then none else rawColor (.ident s)
     | "paint", [.url u] => some (.r "Record" [("url function", .s u), ("fallback", .e "none")])
     | "paint", [.url u, .ident "none"] => some (.r "Record" [("url function", .s u), ("fallback", .e "none")])
     | "paint", [.url u, t] => (rawColor t).map fun c => .r "Record" [("url function", .s u), ("fallback", c)]
     | "paint", [t] => rawColor t
     | "url", [.ident s] | "clip-path", [.ident s] | "images", [.ident s] =>
-      if s.toLower == "none" then some (if kind == "images" then .l [.e "none"] else .e "none") else if kind == "clip-path" then some (.r "Record" [("shape", .e "none"), ("box", word s)]) else none
+      if s.toLower == "none" then some (if kind == "images" then .l [.e "none"] else .e "none")
+      else if kind == "clip-path" && ["border-box", "padding-box", "content-box", "margin-box", "fill-box", "stroke-box", "view-box"].contains s.toLower then some (.r "Record" [("shape", .e "none"), ("box", word s)]) else none
     | "url", [.url u] | "clip-path", [.url u] => some (.r "Record" [("url function", .s u)])
-    | "clip-path", ts =>
+    | "clip-path", ts => if !ts.any (fun t => match t with | .fn name _ => ["inset", "xywh", "rect", "circle", "ellipse", "polygon", "path", "shape"].contains name.toLower | _ => false) then none else
       let box := (ts.filterMap fun | .ident s => some (word s) | _ => none).head?.getD (.e "none")
       (ts.filterMap fun | .fn name args => some (CV.r "basic shape" [("name", .s name.toLower), ("arguments", .l (args.filterMap length)), ("is evenodd", .b (args.any fun | .ident "evenodd" => true | _ => false))]) | _ => none).head?.map
         fun shape => .r "Record" [("shape", shape), ("box", box)]
@@ -383,7 +432,7 @@ def propertyValue (name text : String) (units : Bool) : Option CV :=
       if (if units then ts.any hasAUnit else ts.any lacksAUnit) then none else
       ((ts.filter fun | .comma => false | _ => true).mapM transformFunction?).bind fun all => if all.all (isATransform units) then some (.l all) else none
     | "order", [.ident "normal"] => some (.e "normal")
-    | "order", ts => some (.l (ts.filterMap fun | .ident s => some (word s) | _ => none))
+    | "order", ts => (ts.mapM fun (t : Tok) => match t with | .ident s => if ["fill", "stroke", "markers"].contains s.toLower then some (word s) else none | _ => none).map .l
     | "clip", [.ident s] => some (word s)
     | "clip", [.fn "rect" args] => match (args.filter fun | .comma => false | _ => true).mapM length with
       | some [t, r, b, l] => some (.r "Record" [("top", t), ("right", r), ("bottom", b), ("left", l)])

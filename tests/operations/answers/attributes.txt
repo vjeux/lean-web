@@ -707,3 +707,354 @@
 = 0,255,0,255*16  (webkit)
 [drawn: maskUnits that isn't there]
 = 0,255,0,255*2 -*6 0,255,0,255*2 -*6
+[set rect width to="auto"]
+= 1*2 2 3  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect width from="auto" to="8"]
+= 1*2 3*2
+[set rect x to="auto"]
+= 2 1 3*2  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect x from="auto" to="8"]
+= 1*2 3*2
+[set circle r to="auto"]
+= -2*2 4*2  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[circle r from="auto" to="8"]
+= -3*2 6*2
+[set ellipse ry to="auto"]
+= -3 -2 6 4  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[ellipse ry from="auto" to="8"]
+= -3*2 6*2
+[set rect width to="-1"]
+= 1*2 0 3  (chromium)
+= 1*2 3*2  (firefox, webkit)
+[rect width from="-1" to="8"]
+= 1*2 1.25 3
+[set rect x to="-1"]
+= -1 1 3*2
+[rect x from="-1" to="8"]
+= 1.25 1 3*2
+[set circle r to="-1"]
+= 0*4  (chromium)
+= -3*2 6*2  (firefox, webkit)
+[circle r from="-1" to="8"]
+= -1.25*2 2.5*2
+[set ellipse ry to="-1"]
+= -3*2 6*2
+[ellipse ry from="-1" to="8"]
+= -3 -1.25 6 2.5
+[set rect width to="initial"]
+= 1*2 2 3  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect width from="initial" to="8"]
+= 1*2 3*2
+[set rect x to="initial"]
+= 2 1 3*2  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect x from="initial" to="8"]
+= 1*2 3*2
+[set circle r to="initial"]
+= -2*2 4*2  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[circle r from="initial" to="8"]
+= -3*2 6*2
+[set ellipse ry to="initial"]
+= -3 -2 6 4  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[ellipse ry from="initial" to="8"]
+= -3*2 6*2
+[set rect width to="inherit"]
+= 1*2 20 3  (chromium)
+= 1*2 3*2  (firefox)
+= 1*2 2 3  (webkit)
+[rect width from="inherit" to="8"]
+= 1*2 17 3  (chromium)
+= 1*2 3*2  (firefox, webkit)
+[set rect x to="inherit"]
+= 0 1 3*2  (chromium)
+= 1*2 3*2  (firefox)
+= 2 1 3*2  (webkit)
+[rect x from="inherit" to="8"]
+= 2 1 3*2  (chromium)
+= 1*2 3*2  (firefox, webkit)
+[set circle r to="inherit"]
+= 0*4  (chromium)
+= -3*2 6*2  (firefox)
+= -2*2 4*2  (webkit)
+[circle r from="inherit" to="8"]
+= -2*2 4*2  (chromium)
+= -3*2 6*2  (firefox, webkit)
+[set ellipse ry to="inherit"]
+= -3 0 6 0  (chromium)
+= -3*2 6*2  (firefox)
+= -3 -2 6 4  (webkit)
+[ellipse ry from="inherit" to="8"]
+= -3 -2 6 4  (chromium)
+= -3*2 6*2  (firefox, webkit)
+[set rect width to="unset"]
+= 1*2 2 3  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect width from="unset" to="8"]
+= 1*2 3*2
+[set rect x to="unset"]
+= 2 1 3*2  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect x from="unset" to="8"]
+= 1*2 3*2
+[set circle r to="unset"]
+= -2*2 4*2  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[circle r from="unset" to="8"]
+= -3*2 6*2
+[set ellipse ry to="unset"]
+= -3 -2 6 4  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[ellipse ry from="unset" to="8"]
+= -3*2 6*2
+[set rect width to="min-content"]
+= 1*2 2 3  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect width from="min-content" to="8"]
+= 1*2 3*2
+[set rect x to="min-content"]
+= 2 1 3*2  (chromium, webkit)
+= 1*2 3*2  (firefox)
+[rect x from="min-content" to="8"]
+= 1*2 3*2
+[set circle r to="min-content"]
+= -2*2 4*2  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[circle r from="min-content" to="8"]
+= -3*2 6*2
+[set ellipse ry to="min-content"]
+= -3 -2 6 4  (chromium, webkit)
+= -3*2 6*2  (firefox)
+[ellipse ry from="min-content" to="8"]
+= -3*2 6*2
+[set rect width to="5PX"]
+= 1*2 5 3
+[rect width from="5PX" to="8"]
+= 1*2 5.75 3
+[set rect x to="5PX"]
+= 5 1 3*2
+[rect x from="5PX" to="8"]
+= 5.75 1 3*2
+[set circle r to="5PX"]
+= -5*2 10*2
+[circle r from="5PX" to="8"]
+= -5.75*2 11.5*2
+[set ellipse ry to="5PX"]
+= -3 -5 6 10
+[ellipse ry from="5PX" to="8"]
+= -3 -5.75 6 11.5
+[set path d to="none"]
+= 0*2 3*2
+[set path d to=""]
+= 0*4
+[set path d to="inherit"]
+= 0*4  (chromium)
+= 0*2 3*2  (firefox, webkit)
+[set path d to="initial"]
+= 0*2 3*2
+[fill="lime" <animate from="initial" to="red"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(64, 0, 0) | rgb(191, 0, 0)  (firefox)
+[fill="lime" <set to="initial"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(0, 0, 0) | rgb(0, 0, 0)  (firefox)
+[fill="lime" <animate from="inherit" to="red"/>]
+= rgb(64, 0, 191) | rgb(191, 0, 64)
+[fill="lime" <set to="inherit"/>]
+= rgb(0, 0, 255) | rgb(0, 0, 255)
+[fill="lime" <animate from="unset" to="red"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(64, 0, 191) | rgb(191, 0, 64)  (firefox)
+[fill="lime" <set to="unset"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(0, 0, 255) | rgb(0, 0, 255)  (firefox)
+[fill="lime" <animate from="revert" to="red"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(64, 0, 191) | rgb(191, 0, 64)  (firefox)
+[fill="lime" <set to="revert"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(0, 0, 255) | rgb(0, 0, 255)  (firefox)
+[fill="lime" <animate from="revert-layer" to="red"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(64, 0, 191) | rgb(191, 0, 64)  (firefox)
+[fill="lime" <set to="revert-layer"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(0, 0, 255) | rgb(0, 0, 255)  (firefox)
+[fill="lime" <animate from="currentColor" to="red"/>]
+= rgb(64, 191, 0) | rgb(191, 64, 0)
+[fill="lime" <set to="currentColor"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)
+[fill="lime" <animate from="INITIAL" to="red"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(64, 0, 0) | rgb(191, 0, 0)  (firefox)
+[fill="lime" <set to="INITIAL"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (chromium, webkit)
+= rgb(0, 0, 0) | rgb(0, 0, 0)  (firefox)
+[fill="lime" <animate from="Red" to="red"/>]
+= rgb(255, 0, 0) | rgb(255, 0, 0)
+[fill="lime" <set to="Red"/>]
+= rgb(255, 0, 0) | rgb(255, 0, 0)
+[fill="lime" <animate from="xyz" to="red"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)
+[fill="lime" <set to="xyz"/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)
+[fill="lime" <animate from="" to="red"/>]
+= rgb(64, 191, 0) | rgb(191, 64, 0)  (chromium, webkit)
+= rgb(0, 255, 0) | rgb(0, 255, 0)  (firefox)
+[fill="lime" <set to=""/>]
+= rgb(0, 255, 0) | rgb(0, 255, 0)
+[stroke-width="3" <animate from="initial" to="9"/>]
+= 3px | 3px  (chromium, webkit)
+= 3px | 7px  (firefox)
+[stroke-width="3" <animate by="initial"/>]
+= 3px | 3px  (chromium, webkit)
+= 3.25px | 3.75px  (firefox)
+[stroke-width="3" <set to="initial"/>]
+= 3px | 3px  (chromium, webkit)
+= 1px | 1px  (firefox)
+[stroke-width="3" <animate from="inherit" to="9"/>]
+= 7.5px | 8.5px
+[stroke-width="3" <animate by="inherit"/>]
+= 4.75px | 8.25px  (chromium, firefox)
+= 3px | 3px  (webkit)
+[stroke-width="3" <set to="inherit"/>]
+= 7px | 7px
+[stroke-width="3" <animate from="unset" to="9"/>]
+= 3px | 3px  (chromium, webkit)
+= 7.5px | 8.5px  (firefox)
+[stroke-width="3" <animate by="unset"/>]
+= 3px | 3px  (chromium, webkit)
+= 4.75px | 8.25px  (firefox)
+[stroke-width="3" <set to="unset"/>]
+= 3px | 3px  (chromium, webkit)
+= 7px | 7px  (firefox)
+[stroke-width="3" <animate from="-1" to="9"/>]
+= 1.5px | 6.5px
+[stroke-width="3" <animate by="-1"/>]
+= 2.75px | 2.25px
+[stroke-width="3" <set to="-1"/>]
+= 3px | 3px  (chromium, webkit)
+= 0px | 0px  (firefox)
+[stroke-width="3" <animate from="x" to="9"/>]
+= 3px | 3px
+[stroke-width="3" <animate by="x"/>]
+= 3px | 3px
+[stroke-width="3" <set to="x"/>]
+= 3px | 3px
+[visibility="collapse" <animate from="initial" to="collapse"/>]
+= visible | collapse
+[visibility="collapse" <set to="initial"/>]
+= visible | visible
+[visibility="collapse" <animate from="inherit" to="collapse"/>]
+= visible | collapse
+[visibility="collapse" <set to="inherit"/>]
+= visible | visible
+[visibility="collapse" <animate from="x" to="collapse"/>]
+= collapse | collapse
+[visibility="collapse" <set to="x"/>]
+= collapse | collapse
+[visibility="collapse" <animate from="HIDDEN" to="collapse"/>]
+= hidden | collapse
+[visibility="collapse" <set to="HIDDEN"/>]
+= hidden | hidden
+[stroke-miterlimit="4" <animate from="-1" to="9"/>]
+= 1.5 | 6.5
+[stroke-miterlimit="4" <animate values="-1"/>]
+= 4 | 4  (chromium, webkit)
+= 0 | 0  (firefox)
+[stroke-miterlimit="4" <animate by="-6"/>]
+= 2.5 | 2.5  (chromium)
+= 2.5 | 0  (firefox)
+= 2.5 | 4  (webkit)
+[opacity="1" <animate from="x" to="0"/>]
+= 1 | 1
+[opacity=".25" <set to="2"/>]
+= 1 | 1
+[opacity=".25" <set to="initial"/>]
+= 0.25 | 0.25  (chromium, webkit)
+= 1 | 1  (firefox)
+[letter-spacing="3px" <animate from="normal" to="8px"/>]
+= 3px | 3px  (chromium, webkit)
+= 2px | 6px  (firefox)
+[letter-spacing="3px" <animate values="normal"/>]
+= 3px | 3px  (chromium, webkit)
+= normal | normal  (firefox)
+[word-spacing="3px" <animate from="normal" to="8px"/>]
+= 3px | 3px  (chromium, webkit)
+= 2px | 6px  (firefox)
+[font-size="10px" <animate from="large" to="40px"/>]
+= 10px | 10px  (chromium, webkit)
+= 23.5px | 34.5px  (firefox)
+[font-size="10px" <animate values="small"/>]
+= 10px | 10px  (chromium, webkit)
+= 13px | 13px  (firefox)
+[font-weight="100" <animate from="bold" to="900"/>]
+= 700 | 900  (chromium, webkit)
+= 750 | 850  (firefox)
+[font-weight="100" <animate from="200" to="600"/>]
+= 200 | 600  (chromium, webkit)
+= 300 | 500  (firefox)
+[baseline-shift="3px" <animate values="super"/>]
+= super | super  (chromium, webkit)
+= 3px | 3px  (firefox)
+[text-anchor="start" <animate values="END"/>]
+= end | end
+[text-anchor="start" <animate from="x" to="end"/>]
+= start | end  (chromium, webkit)
+= start | start  (firefox)
+[fill-rule="nonzero" <animate values="EvenOdd"/>]
+= evenodd | evenodd
+[a motion from="0 0" to="10mm 0"]
+= 0*2  (chromium, webkit)
+= 9.4488 0  (firefox)
+[a motion from="0 0" to="10%,0"]
+= 0*2  (chromium, webkit)
+= 0.5 0  (firefox)
+[a motion from="0,0" to="10px,0"]
+= 0*2  (chromium, webkit)
+= 2.5 0  (firefox)
+[a motion from="0mm 0mm" to="10mm 0mm"]
+= 0*2  (chromium, webkit)
+= 9.4488 0  (firefox)
+[a motion from="0 0" to="8"]
+= 0*2
+[a motion from="0 0" to="8 0 1"]
+= 0*2
+[a motion from="0 0" to="8,,0"]
+= 0*2
+[set color to values of others]
+= rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0) | rgb(0, 0, 0)
+[set stroke-width to values of others]
+= 1px | 1px | 1px | 1px | 1px | 1px | 1px | 0px | 50%  (chromium, webkit)
+= 1px | 1px | 0px | 1px | 1px | 1px | 1px | 0px | 50%  (firefox)
+[set stroke-linecap to values of others]
+= square | square | square | square | square | square | square | square | square
+[set stroke-miterlimit to values of others]
+= 4 | 4 | 4 | 4 | 4 | 4 | 4 | 0 | 4  (chromium, webkit)
+= 4 | 4 | 0 | 4 | 4 | 4 | 4 | 0 | 4  (firefox)
+[set stroke-dasharray to values of others]
+= none | none | none | 1px, 2px | none | none | none | 0px | 50%  (chromium, webkit)
+= none | none | 0px | 1px, 2px | none | none | none | 0px | 50%  (firefox)
+[set font-weight to values of others]
+= 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400
+[set visibility to values of others]
+= hidden | hidden | hidden | hidden | hidden | hidden | hidden | hidden | hidden
+[set opacity to values of others]
+= 1 | 1 | 0 | 1 | 1 | 1 | 1 | 0 | 1  (chromium, webkit)
+= 1 | 1 | 0 | 1 | 1 | 1 | 1 | 0 | 0.5  (firefox)
+[set text-anchor to values of others]
+= end | end | end | end | end | end | end | end | end
+[set display to values of others]
+= inline | inline | inline | inline | none | inline | inline | inline | inline
+[set clip-path to values of others]
+= none | none | none | none | none | none | none | none | none
+[set filter to values of others]
+= none | none | none | none | none | none | none | none | none
+[set letter-spacing to values of others]
+= normal | normal | -1px | normal | normal | normal | normal | normal | 50%

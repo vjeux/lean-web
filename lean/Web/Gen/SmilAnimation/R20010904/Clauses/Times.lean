@@ -147,14 +147,15 @@ def «ParseATimecountValue» : Alg :=
               .compare .gt (.call n%"SizeOf" [.var n%"parts"]) (.lit (.math 2 1)),
               .is (.call n%"AreAllDigits" [.prim .last [.var n%"parts"]]) (.lit (.bool false))])
           [.return_ 0x0500 (.lit (.enum n%"failure"))] [],
-        .if_ 0x06
+        .note 0x06,
+        .if_ 0x07
           (.and
             [
               .compare .eq (.call n%"SizeOf" [.var n%"parts"]) (.lit (.math 2 1)),
               .not (.is (.call n%"ItemAt" [.var n%"parts", .lit (.math 0 1)]) (.lit (.string u%""))),
               .is (.call n%"AreAllDigits" [.call n%"ItemAt" [.var n%"parts", .lit (.math 0 1)]])
-                (.lit (.bool false))]) [.return_ 0x0600 (.lit (.enum n%"failure"))] [],
-        .return_ 0x07 (.prim .mul [.call n%"TheDecimalValueOf" [.var n%"number"], .var n%"factor"])] }
+                (.lit (.bool false))]) [.return_ 0x0700 (.lit (.enum n%"failure"))] [],
+        .return_ 0x08 (.prim .mul [.call n%"TheDecimalValueOf" [.var n%"number"], .var n%"factor"])] }
 
 def «AreAllDigits» : Alg :=
   { id := n%"AreAllDigits",
@@ -249,23 +250,19 @@ def «ParseAListOfTimes» : Alg :=
               .call n%"StrictlySplit" [.var n%"text", .lit (.codePoint 0x003B)],
               .closure false [{ name := n%"part" }] []
                 [.return_ 0x0100 (.call n%"WithoutWhiteSpaceAround" [.var n%"part"])]]),
-        .if_ 0x02
-          (.and
-            [
-              .compare .gt (.call n%"SizeOf" [.var n%"parts"]) (.lit (.math 1 1)),
-              .is (.prim .last [.var n%"parts"]) (.lit (.string u%""))])
+        .note 0x02,
+        .let_ 0x03 n%"values" (.list []),
+        .forEach 0x03 n%"part" (.var n%"parts")
           [
-            .set 0x0200 (.var n%"parts")
-              (.prim .take
-                [.var n%"parts", .prim .sub [.call n%"SizeOf" [.var n%"parts"], .lit (.math 1 1)]])]
-          [],
-        .return_ 0x03
+            .if_ 0x03 (.not (.is (.var n%"part") (.lit (.string u%""))))
+              [.act 0x03 .append [.var n%"part", .var n%"values"]] []],
+        .return_ 0x04
           (.call n%"MappedWith"
             [
-              .var n%"parts",
+              .var n%"values",
               .closure false [{ name := n%"part" }] []
                 [
-                  .return_ 0x0300
+                  .return_ 0x0400
                     (.call n%"AConditionOrIndefinite"
                       [.call n%"ParseATimingSpecifier" [.var n%"part"]])]])] }
 
@@ -295,42 +292,43 @@ def «ParseATimingSpecifier» : Alg :=
             .return_ 0x0100
               (.record n%"timing condition" [n%"kind", n%"offset"]
                 [.lit (.enum n%"indefinite"), .lit (.math 0 1)])] [],
-        .if_ 0x02
+        .note 0x02,
+        .if_ 0x03
           (.is (.call n%"StartsWith" [.var n%"text", .lit (.string u%"wallclock(")])
-            (.lit (.bool true))) [.return_ 0x0200 (.call n%"ParseAWallclockValue" [.var n%"text"])]
+            (.lit (.bool true))) [.return_ 0x0300 (.call n%"ParseAWallclockValue" [.var n%"text"])]
           [],
-        .note 0x03,
-        .if_ 0x04
+        .note 0x04,
+        .if_ 0x05
           (.is
             (.call n%"StartsWith"
               [.call n%"AsciiLowercase" [.var n%"text"], .lit (.string u%"accesskey(")])
-            (.lit (.bool true))) [.return_ 0x0400 (.call n%"ParseAnAccessKeyValue" [.var n%"text"])]
+            (.lit (.bool true))) [.return_ 0x0500 (.call n%"ParseAnAccessKeyValue" [.var n%"text"])]
           [],
-        .if_ 0x05
+        .if_ 0x06
           (.or
             [
               .is (.call n%"HasASign" [.var n%"text"]) (.lit (.bool true)),
               .is (.call n%"DoesANumberBegin" [.var n%"text"]) (.lit (.bool true))])
           [
-            .let_ 0x0501 n%"offset" (.call n%"ParseAnOffsetValue" [.var n%"text"]),
-            .if_ 0x0502 (.is (.var n%"offset") (.lit (.enum n%"failure")))
-              [.return_ 0x050200 (.lit (.enum n%"failure"))] [],
-            .return_ 0x0503
+            .let_ 0x0601 n%"offset" (.call n%"ParseAnOffsetValue" [.var n%"text"]),
+            .if_ 0x0602 (.is (.var n%"offset") (.lit (.enum n%"failure")))
+              [.return_ 0x060200 (.lit (.enum n%"failure"))] [],
+            .return_ 0x0603
               (.record n%"timing condition" [n%"kind", n%"offset"]
                 [.lit (.enum n%"offset"), .var n%"offset"])] [],
-        .let_ 0x06 n%"at" (.call n%"ThePositionOfTheSignIn" [.var n%"text"]),
-        .let_ 0x07 n%"token"
+        .let_ 0x07 n%"at" (.call n%"ThePositionOfTheSignIn" [.var n%"text"]),
+        .let_ 0x08 n%"token"
           (.call n%"WithoutWhiteSpaceAround"
             [.call n%"CodeUnitSubstringByPositions" [.var n%"text", .lit (.math 0 1), .var n%"at"]]),
-        .let_ 0x08 n%"offset" (.lit (.math 0 1)),
-        .if_ 0x09 (.compare .lt (.var n%"at") (.prim .stringLength [.var n%"text"]))
+        .let_ 0x09 n%"offset" (.lit (.math 0 1)),
+        .if_ 0x0A (.compare .lt (.var n%"at") (.prim .stringLength [.var n%"text"]))
           [
-            .set 0x0900 (.var n%"offset")
+            .set 0x0A00 (.var n%"offset")
               (.call n%"ParseAnOffsetValue"
                 [.call n%"CodeUnitSubstringToTheEnd" [.var n%"text", .var n%"at"]])] [],
-        .if_ 0x0A (.is (.var n%"offset") (.lit (.enum n%"failure")))
-          [.return_ 0x0A00 (.lit (.enum n%"failure"))] [],
-        .return_ 0x0B (.call n%"ParseATokenOfATime" [.var n%"token", .var n%"offset"])] }
+        .if_ 0x0B (.is (.var n%"offset") (.lit (.enum n%"failure")))
+          [.return_ 0x0B00 (.lit (.enum n%"failure"))] [],
+        .return_ 0x0C (.call n%"ParseATokenOfATime" [.var n%"token", .var n%"offset"])] }
 
 def «DoesANumberBegin» : Alg :=
   { id := n%"DoesANumberBegin",
@@ -729,12 +727,16 @@ def «TheZoneAtTheEndOf» : Alg :=
             .return_ 0x0300
               (.record n%"Record" [n%"time", n%"offset"]
                 [.var n%"text", .lit (.enum n%"local time")])] [],
-        .let_ 0x04 n%"offset"
-          (.call n%"ParseATimeOfDay"
-            [
-              .call n%"CodeUnitSubstringToTheEnd"
-                [.var n%"text", .prim .add [.var n%"at", .lit (.math 1 1)]]]),
-        .if_ 0x05
+        .let_ 0x04 n%"zone"
+          (.call n%"CodeUnitSubstringToTheEnd"
+            [.var n%"text", .prim .add [.var n%"at", .lit (.math 1 1)]]),
+        .let_ 0x05 n%"offset" (.lit (.enum n%"failure")),
+        .if_ 0x06
+          (.compare .eq
+            (.call n%"SizeOf" [.call n%"StrictlySplit" [.var n%"zone", .lit (.codePoint 0x003A)]])
+            (.lit (.math 2 1)))
+          [.set 0x0600 (.var n%"offset") (.call n%"ParseATimeOfDay" [.var n%"zone"])] [],
+        .if_ 0x07
           (.and
             [
               .not (.is (.var n%"offset") (.lit (.enum n%"failure"))),
@@ -742,8 +744,8 @@ def «TheZoneAtTheEndOf» : Alg :=
                 (.call n%"CodeUnitSubstringByPositions"
                   [.var n%"text", .var n%"at", .prim .add [.var n%"at", .lit (.math 1 1)]])
                 (.lit (.string u%"-"))])
-          [.set 0x0500 (.var n%"offset") (.prim .sub [.lit (.math 0 1), .var n%"offset"])] [],
-        .return_ 0x06
+          [.set 0x0700 (.var n%"offset") (.prim .sub [.lit (.math 0 1), .var n%"offset"])] [],
+        .return_ 0x08
           (.record n%"Record" [n%"time", n%"offset"]
             [
               .call n%"CodeUnitSubstringByPositions" [.var n%"text", .lit (.math 0 1), .var n%"at"],

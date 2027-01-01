@@ -123,18 +123,17 @@
 [what a rectangle 0,0,5,5 has inside]
 = a,u  (chromium)
 = throws TypeError  (firefox)
-=   (webkit)
+= a  (webkit)
 [what a rectangle 0,0,5,5 meets in a group]
 =   (chromium, webkit)
 = throws TypeError  (firefox)
 [whether a rectangle 0,0,5,5 meets or has one inside]
 = true true, false false, false false, false false, false true  (chromium)
 = throws TypeError  (firefox)
-= true false, false false, false false, false false, false*2  (webkit)
+= true true, false false, false false, false false, false*2  (webkit)
 [what a rectangle 2,2,1,1 meets]
-= a  (chromium)
+= a  (chromium, webkit)
 = throws TypeError  (firefox)
-=   (webkit)
 [what a rectangle 2,2,1,1 has inside]
 =   (chromium, webkit)
 = throws TypeError  (firefox)
@@ -142,42 +141,37 @@
 =   (chromium, webkit)
 = throws TypeError  (firefox)
 [whether a rectangle 2,2,1,1 meets or has one inside]
-= true false, false false, false false, false false, false*2  (chromium)
+= true false, false false, false false, false false, false*2  (chromium, webkit)
 = throws TypeError  (firefox)
-= false false, false false, false false, false false, false*2  (webkit)
 [what a rectangle 0,0,12,12 meets]
 = a,b,c,u  (chromium, webkit)
 = throws TypeError  (firefox)
 [what a rectangle 0,0,12,12 has inside]
-= a,b,c,u  (chromium)
+= a,b,c,u  (chromium, webkit)
 = throws TypeError  (firefox)
-= a,b,u  (webkit)
 [what a rectangle 0,0,12,12 meets in a group]
 = b  (chromium, webkit)
 = throws TypeError  (firefox)
 [whether a rectangle 0,0,12,12 meets or has one inside]
 = true true, true false, true true, true true, true*2  (chromium)
 = throws TypeError  (firefox)
-= true true, false false, true true, true false, true*2  (webkit)
+= true true, false false, true true, true true, true*2  (webkit)
 [what a rectangle 6,6,1,1 meets]
-= b  (chromium)
+= b  (chromium, webkit)
 = throws TypeError  (firefox)
-=   (webkit)
 [what a rectangle 6,6,1,1 has inside]
 =   (chromium, webkit)
 = throws TypeError  (firefox)
 [what a rectangle 6,6,1,1 meets in a group]
-= b  (chromium)
+= b  (chromium, webkit)
 = throws TypeError  (firefox)
-=   (webkit)
 [whether a rectangle 6,6,1,1 meets or has one inside]
 = false false, true false, true false, false false, false*2  (chromium)
 = throws TypeError  (firefox)
-= false false, false false, false false, false false, false*2  (webkit)
+= false false, false false, true false, false false, false*2  (webkit)
 [what a rectangle 0,8.8,5,1 meets]
-= c  (chromium)
+= c  (chromium, webkit)
 = throws TypeError  (firefox)
-=   (webkit)
 [what a rectangle 0,8.8,5,1 has inside]
 =   (chromium, webkit)
 = throws TypeError  (firefox)
@@ -185,9 +179,8 @@
 =   (chromium, webkit)
 = throws TypeError  (firefox)
 [whether a rectangle 0,8.8,5,1 meets or has one inside]
-= false false, false false, false false, true false, false*2  (chromium)
+= false false, false false, false false, true false, false*2  (chromium, webkit)
 = throws TypeError  (firefox)
-= false false, false false, false false, false false, false*2  (webkit)
 [what a rectangle 20,20,1,1 meets]
 =   (chromium, webkit)
 = throws TypeError  (firefox)
@@ -201,17 +194,16 @@
 = false false, false false, false false, false false, false*2  (chromium, webkit)
 = throws TypeError  (firefox)
 [what a rectangle 1,1,3,3 meets]
-= a  (chromium)
+= a  (chromium, webkit)
 = throws TypeError  (firefox)
-=   (webkit)
 [what a rectangle 1,1,3,3 has inside]
 = a,u  (chromium)
 = throws TypeError  (firefox)
-=   (webkit)
+= a  (webkit)
 [what a rectangle 1,1,3,3 meets in a group]
 =   (chromium, webkit)
 = throws TypeError  (firefox)
 [whether a rectangle 1,1,3,3 meets or has one inside]
 = true true, false false, false false, false false, false true  (chromium)
 = throws TypeError  (firefox)
-= false false, false false, false false, false false, false*2  (webkit)
+= true true, false false, false false, false false, false*2  (webkit)
