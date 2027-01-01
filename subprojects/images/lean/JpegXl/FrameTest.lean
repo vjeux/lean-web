@@ -26,6 +26,28 @@ def passes_have_their_channels : Bool :=
 
 #guard passes_have_their_channels
 
+/-- A coder that gives 0 again and again, for one context or for more: codes of a single symbol. -/
+def zeros (contexts : Nat) : List (Nat × Nat) := [(0, 1)] ++ (if contexts = 1 then [] else [(1, 1), (0, 2)]) ++ [(1, 1), (15, 4), (0, 1)]
+
+/-- spec 066 FR16: an index behind the end of a palette is a color by the bits that the samples of the image have, also where a group of it has a palette of its own (H.6.4). Here 129 × 1 samples lie in two groups of 128, and each has an
+empty palette with the index 0 everywhere. -/
+def groups_know_the_depth : Bool :=
+  let of (depth : List (Nat × Nat)) : Option (List Float) := do
+    let global := GainTest.packed (GainTest.bits ([(1, 1), (0, 1), (0, 1), (1, 1), (0, 2)] ++ zeros 6 ++ zeros 1))
+    let group := GainTest.packed (GainTest.bits ([(0, 1), (1, 1), (1, 2), (1, 2), (0, 2), (0, 3), (1, 2), (0, 2), (0, 8), (0, 2), (0, 4)] ++ zeros 6 ++ zeros 1))
+    let data := ⟨#[0xff, 0x0a]⟩ ++
+      GainTest.packed (GainTest.bits ([(0, 1), (0, 2), (0, 9), (0, 3), (0, 2), (128, 9), (0, 1), (0, 1)] ++ depth ++ [(1, 1), (0, 2), (0, 1), (1, 1), (0, 2), (1, 1)])) ++
+      GainTest.packed (GainTest.bits [(0, 1), (0, 2), (1, 1), (0, 2), (0, 1), (0, 2), (0, 2), (0, 2), (0, 1), (0, 2), (1, 1), (0, 2), (0, 1), (0, 1), (0, 2), (0, 2), (0, 2), (0, 1)]) ++
+      GainTest.packed (GainTest.bits ([global.size, 0, 0, group.size, group.size].flatMap fun n => [(0, 2), (n, 10)])) ++ global ++ group ++ group
+    let own ← (decode data).toOption
+    let planes := (← own.frames[0]?).planes
+    guard (planes.all fun p => p.width = 129 && p.height = 1)
+    return (planes.toList.take 3).flatMap fun p => [p.at_ 0 0, p.at_ 127 0, p.at_ 128 0]
+  let is (own : Option (List Float)) (v : Float) : Bool := own.any fun all => all.length = 9 && all.all fun w => (w - v).abs < 1e-12
+  is (of [(0, 1), (0, 2)]) (32 / 255) && is (of [(0, 1), (1, 2)]) (128 / 1023) && is (of [(0, 1), (3, 2), (3, 6)]) (2 / 15)
+
+#guard groups_know_the_depth
+
 /-- spec 066 FR16: a color and the transparency that it goes by are mixed by the same frame, also where the channel of transparency itself goes by another one (F.2). -/
 def colors_go_by_the_transparency_of_their_frame : Bool :=
   let kept : Kept := { references := #[#[], #[one 1, one 1, one 1, one 1], #[one 0, one 0, one 0, one 0.25], #[]] }

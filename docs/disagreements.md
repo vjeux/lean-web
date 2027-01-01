@@ -700,6 +700,14 @@ What browsers do otherwise than AVIF 1.2, ISO/IEC 23008-12 (HEIF) and ISO/IEC 23
 | – | pictures of a track can have different depths and sizes, each with its own description (ISO/IEC 14496-12 §8.5.2) (file 304) | Chromium fails at a picture with another depth, and Chromium and Firefox at one with another size (326) | |
 | – | a track can be encrypted, and says so (ISO/IEC 14496-12 §8.12) (file 305) | Firefox shows the bytes as if they weren't | |
 
+## ISO/IEC 18181, JPEG XL
+
+Of the three pinned browsers only Chromium shows these images, with `jxl-rs`.
+
+| File | The text | Chromium 159 |
+|---|---|---|
+| – | a palette goes on behind its end by the bits that the samples of the image have, whatever the channels are for that it is in (18181-1 §H.6.4) | of the numbers of a raw matrix 8 bits are taken, whatever the image has (`decode_quant_table` in `frame/modular/mod.rs`) |
+
 ## AV1 in a media type
 
 What browsers do otherwise than section 5 of AV1's binding to the ISO base media file format (Dec 11 2023), which says what stands behind `codecs=`. Seen in Chromium 159.0.8154.112 and Firefox 162.0.2 on Dec 31 2026 with 100 strings: what `MediaSource.isTypeSupported`, `canPlayType` and `VideoDecoder.isConfigSupported` say. The pinned WebKit has AV1 only in pictures, and says no to all of them. `Codecs.Av1.Parameter.read` does what the text says.

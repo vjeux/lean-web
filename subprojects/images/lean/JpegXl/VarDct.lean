@@ -125,12 +125,12 @@ def lowFactor (header : Header) (q : Quantizer) (factors : Array Float) (c : Nat
   65536 * factors.getD c 0 / Float.ofNat (q.scale * q.low)
 
 /-- `LF coefficients` of a group (G.2.2, I.5.2, I.6). `left` and `top` are in blocks. -/
-def readLow (own : Blocks) (header : Header) (q : Quantizer) (factors : Array Float) (global? : Option Contexts) (stream left top width height : Nat) : M Blocks := do
+def readLow (own : Blocks) (depth : Nat) (header : Header) (q : Quantizer) (factors : Array Float) (global? : Option Contexts) (stream left top width height : Nat) : M Blocks := do
   let extra ← u 2
   let size (c : Nat) : Nat × Nat := (width >>> (header.chromaShift c).1, height >>> (header.chromaShift c).2)
   -- The channels come as Y, X and B.
   let order : List Nat := [1, 0, 2]
-  let read ← readModular (order.toArray.map fun c => { width := (size c).1, height := (size c).2 }) stream global?
+  let read ← readModular depth (order.toArray.map fun c => { width := (size c).1, height := (size c).2 }) stream global?
   let part (c : Nat) : Channel := read.getD (order.findIdx (· = c)) default
   let mut own := own
   for c in [0:3] do
@@ -148,11 +148,11 @@ def readLow (own : Blocks) (header : Header) (q : Quantizer) (factors : Array Fl
   return own
 
 /-- `HF metadata` of a group (G.2.4). -/
-def readMetadata (own : Blocks) (header : Header) (global? : Option Contexts) (stream left top width height : Nat) : M Blocks := do
+def readMetadata (own : Blocks) (depth : Nat) (header : Header) (global? : Option Contexts) (stream left top width height : Nat) : M Blocks := do
   let count := 1 + (← u (ceilLog2 (width * height)))
   must "G.2.4" (count ≤ width * height)
   let tiles : Channel := { width := ceilDiv width 8, height := ceilDiv height 8 }
-  let all ← readModular #[tiles, tiles, { width := count, height := 2 }, { width, height }] stream global?
+  let all ← readModular depth #[tiles, tiles, { width := count, height := 2 }, { width, height }] stream global?
   let one (i : Nat) : Channel := all.getD i default
   let tile (all : Array Int) (from_ : Channel) : Array Int :=
     tiles.height.fold (init := all) fun y _ all => tiles.width.fold (init := all) fun x _ all => all.setIfInBounds ((top / 8 + y) * own.tiles + left / 8 + x) (from_.at_ x y)

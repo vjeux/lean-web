@@ -565,8 +565,8 @@ def Coded.read (own : Coded) (stream : Nat) (isHere : Nat → Channel → Bool) 
 /-- The channels as they were before the transforms. -/
 def Coded.undone (own : Coded) (depth : Nat) : Array Channel := own.transforms.foldr (init := own.channels.all) fun one all => one.undo own.weighted depth all
 
-/-- A whole image that stands by itself (H.2). -/
-def readModular (channels : Array Channel) (stream : Nat) (global? : Option Contexts) (depth : Nat := 8) : M (Array Channel) := do
+/-- A whole image that stands by itself (H.2). `depth` is how many bits the samples of the image have that is decoded, whatever these channels are for: a palette goes by it behind its end (H.6.4). -/
+def readModular (depth : Nat) (channels : Array Channel) (stream : Nat) (global? : Option Contexts) : M (Array Channel) := do
   let own ← readCoded channels global?
   return (← own.read stream fun _ _ => true).undone depth
 

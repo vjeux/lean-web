@@ -120,8 +120,8 @@ def readBands : M (Array (Array Float)) := do
     let all ← many count f16
     return all.modify 0 (· * 64)
 
-/-- Reads how the matrices of a kind are said (I.2.4). `stream` is the index of the image that says each number. -/
-def Encoding.read (index stream : Nat) (global? : Option Contexts) : M Encoding := do
+/-- Reads how the matrices of a kind are said (I.2.4). `stream` is the index of the image that says each number, and `depth` how many bits the samples of the whole image have. -/
+def Encoding.read (depth index stream : Nat) (global? : Option Contexts) : M Encoding := do
   let mode ← u 3
   must "I.2.4" (mode = 0 || 6 ≤ mode || [0, 1, 2, 3, 9, 10].contains index)
   let rows (count : Nat) : M (Array (Array Float)) := many 3 (many count f16)
@@ -137,13 +137,13 @@ def Encoding.read (index stream : Nat) (global? : Option Contexts) : M Encoding 
   | _ =>
     let denominator ← f16
     let (long, short) := matrixSizes.getD index (8, 8)
-    return { mode, denominator, raw := ← readModular (.replicate 3 { width := long, height := short }) stream global? }
+    return { mode, denominator, raw := ← readModular depth (.replicate 3 { width := long, height := short }) stream global? }
 
 /-- How a frame says its own matrices, if it does. -/
-def readEncodings (first : Nat) (global? : Option Contexts) : M (Option (Array Encoding)) := do
+def readEncodings (depth first : Nat) (global? : Option Contexts) : M (Option (Array Encoding)) := do
   if ← bool then return none
   let mut all := #[]
-  for i in [0:17] do all := all.push (← Encoding.read i (first + i) global?)
+  for i in [0:17] do all := all.push (← Encoding.read depth i (first + i) global?)
   return some all
 
 end JpegXl

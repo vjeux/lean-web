@@ -68,8 +68,8 @@ def Coded.first (own : Coded) (group : Nat) : Nat :=
   let all := own.channels.all
   ((List.range all.size).find? fun i => own.channels.meta_ ≤ i && (group < (all.getD i default).width || group < (all.getD i default).height)).getD all.size
 
-/-- Reads the part that a group has of the channels which are still to come, with so many halvings, and puts it into them. -/
-def Coded.readGroup (own : Coded) (global? : Option Contexts) (stream first left top size least most : Nat) : M Coded := do
+/-- Reads the part that a group has of the channels which are still to come, with so many halvings, and puts it into them. `depth` is how many bits the samples of the image have. -/
+def Coded.readGroup (own : Coded) (depth : Nat) (global? : Option Contexts) (stream first left top size least most : Nat) : M Coded := do
   let shiftOf (one : Channel) : Nat := (min one.hshift one.vshift).toNat
   let here := ((List.range own.channels.all.size).drop first).filterMap fun i =>
     let one := own.channels.all.getD i default
@@ -78,7 +78,7 @@ def Coded.readGroup (own : Coded) (global? : Option Contexts) (stream first left
     let (w, d) := (min (size >>> h) (one.width - x), min (size >>> v) (one.height - y))
     if least ≤ shiftOf one && shiftOf one < most && 0 < w && 0 < d then some (i, x, y, ({ width := w, height := d, hshift := one.hshift, vshift := one.vshift } : Channel)) else none
   if here.isEmpty then return own
-  let read ← readModular (here.toArray.map (·.2.2.2)) stream global?
+  let read ← readModular depth (here.toArray.map (·.2.2.2)) stream global?
   let all := (here.zip read.toList).foldl (init := own.channels.all) fun all ((i, x, y, _), piece) => all.modify i fun one => one.paste x y piece
   return { own with channels := { own.channels with all } }
 
@@ -155,9 +155,9 @@ def readSections {σ : Type} (known : Known) (image : Image) (header : Header) (
     let (width, height) := (min group (blocks.width - x), min group (blocks.height - y))
     let (b, c) ← in_ (1 + g) do
       let mut b := blocks
-      if !header.isModular && !header.usesLowFrequencyFrame then b ← b.readLow header global.quantizer global.factors global.contexts? (1 + g) x y width height
-      let c ← coded.readGroup global.contexts? (1 + lowGroups + g) global.first (8 * x) (8 * y) (8 * group) 3 1000
-      if !header.isModular then b ← b.readMetadata header global.contexts? (1 + 2 * lowGroups + g) x y width height
+      if !header.isModular && !header.usesLowFrequencyFrame then b ← b.readLow image.depth.bits header global.quantizer global.factors global.contexts? (1 + g) x y width height
+      let c ← coded.readGroup image.depth.bits global.contexts? (1 + lowGroups + g) global.first (8 * x) (8 * y) (8 * group) 3 1000
+      if !header.isModular then b ← b.readMetadata image.depth.bits header global.contexts? (1 + 2 * lowGroups + g) x y width height
       return (b, c)
     blocks := b
     coded := c
@@ -170,7 +170,7 @@ def readSections {σ : Type} (known : Known) (image : Image) (header : Header) (
       must "I.5.2" !header.isSubsampled
       blocks := blocks.smoothed (Blocks.lowFactor header global.quantizer global.factors)
     let (m, n, p) ← in_ (1 + lowGroups) do
-      let own? ← readEncodings (1 + 3 * lowGroups) global.contexts?
+      let own? ← readEncodings image.depth.bits (1 + 3 * lowGroups) global.contexts?
       let n := (← u (ceilLog2 groups)) + 1
       let all ← many header.passes.count (Pass.read known.orders global.quantizer.contexts.count n)
       return (own?, n, all)
@@ -194,7 +194,7 @@ def readSections {σ : Type} (known : Known) (image : Image) (header : Header) (
         let n ← if header.isModular then pure before
           else readCoefficients blocks header global.quantizer (passes.getD p default) presets (header.passes.shift p) own x y before
         let (least, most) := ranges.getD p (0, 0)
-        return (n, ← coded.readGroup global.contexts? (18 + 3 * lowGroups + p * groups + g) global.first (8 * x) (8 * y) group least most)
+        return (n, ← coded.readGroup image.depth.bits global.contexts? (18 + 3 * lowGroups + p * groups + g) global.first (8 * x) (8 * y) group least most)
       numbers := n
       coded := c
     for block in own do
