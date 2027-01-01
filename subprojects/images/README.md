@@ -181,7 +181,7 @@ def webp : Option ByteArray := leaf.file { transforms := [.predictor 2], cacheBi
 **A bitmap file,** compressed by its runs, and an icon file with the same picture:
 
 ```lean
-import Images.Bmp.Browser
+import Images.Bmp.Browser.Page
 import Images.Bmp.Check
 
 open Images.Bmp
@@ -200,7 +200,7 @@ def bmp : Option ByteArray := flag.file? { bits := 8, compression := .BI_RLE8 }
 -- some [Images.Bmp.Problem.fileSize 70 66, Images.Bmp.Problem.runs]
 
 -- what a page in WebKit has of the file without its last 4 bytes: the row that is there, and nothing above it
-#eval (bmp.bind fun file => Browser.Profile.webkit.bitmap? (file.extract 0 66)) ==
+#eval (bmp.bind fun file => Browser.Webkit.bitmap? (file.extract 0 66)) ==
   some { flag with pixels := .replicate 6 0 ++ .replicate 6 0xff0000ff }
 -- true
 #eval ((Images.Ico.write .cursor [(flag, 2, 1)]).bind fun file => (Images.Ico.read file).toOption).bind (Â·.hotSpot? 0)
@@ -241,25 +241,25 @@ def still (file : ByteArray) (limits : Images.Limits := {}) : Except Stop (Nat Ã
 
 `choose .moving` gives the sequence of a file that has one, with its timeline, how often it is played, and the picture of any sample. `Heif.Source` has the items of a file, and `Heif.propertiesOf` what the file says of each. An item that needs something this library doesn't know is refused, and a group of alternatives goes on to its next one.
 
-**A PNG file as a browser shows it.** The three pinned browsers show some files otherwise than the standard says, damaged ones above all, and each has its own arithmetic for colors. `Images.Png.Browser` has all three, by their sources: this pixel says by numbers of ITU-T H.273 that its primaries are those of BT.2020, and WebKit doesn't look at them.
+**A PNG file as a browser shows it.** The three pinned browsers show some files otherwise than the standard says, damaged ones above all, and each has its own arithmetic for colors. Each has a module for each format, by its sources: `Images.Png.Browser.Chromium`, `Images.Png.Browser.Firefox`, `Images.Png.Browser.Webkit`, and the same for GIF and for bitmaps; `Page` beside them asks the one that you name. This pixel says by numbers of ITU-T H.273 that its primaries are those of BT.2020, and WebKit doesn't look at them.
 
 ```lean
 import Compression.Bytes
-import Images.Png.Browser.Shown
+import Images.Png.Browser.Page
 
-open Images.Png.Browser
+open Images.Browser Images.Png.Browser
 
 def file := Compression.hex "8950 4e47 0d0a 1a0a 0000 000d 4948 4452 0000 0001 0000 0001 0802 0000 0090 7753 de00 0000 0463 4943 5009 0d00 0159 dd13 dd
   00 0000 0f49 4441 5478 0101 0400 fbff 00c8 6432 0356 015f 3a7a aca4 0000 0000 4945 4e44 ae42 6082"
 
 /-- Alpha, red, green and blue of the first pixel. -/
-def first (browser : Profile) : Option (List Nat) := (browser.still? file).map fun p => [24, 16, 8, 0].map fun k => ((p.pixels[0]! >>> k) &&& 255).toNat
+def first (browser : Profile) : Option (List Nat) := (still? browser file).map fun p => [24, 16, 8, 0].map fun k => ((p.pixels[0]! >>> k) &&& 255).toNat
 
 #eval [Profile.chromium, .firefox, .webkit].map first
 -- [some [255, 241, 76, 29], some [255, 241, 76, 29], some [255, 200, 100, 50]]
 ```
 
-`Profile.film?` plays an animation with the times of a browser. An ICC profile in the file goes through the color module of each: skcms, qcms and Little CMS ([`Raster`](../raster/README.md)).
+`film?` plays an animation with the times of a browser. An ICC profile in the file goes through the color module of each: skcms, qcms and Little CMS ([`Raster`](../raster/README.md)).
 
 **What is in a PNG file,** chunk by chunk, each with the fields that the standard gives it:
 

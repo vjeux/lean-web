@@ -2,9 +2,9 @@
 
 These parts of the repository are ported from [Chromium](https://chromium.googlesource.com/chromium/src) 159.0.8154.112, from its files in `third_party/blink/renderer/platform/`. What it has from other projects has notices of its own: [Skia](../../skia/m159/LICENSE.md), [Wuffs](../../wuffs/0.3.3/LICENSE.md) and the crates [`png`](../../png-crate/0.18.1/LICENSE.md) and [`image`](../../image-crate/0.25.10/LICENSE.md).
 
-- `Images.Bmp.Browser`: what is for icons (`Reader.blink`), from `image-decoders/bmp/bmp_image_reader.cc` and `image-decoders/ico/ico_image_decoder.cc`;
-- `Images.Png.Browser.Shown`, `Images.Png.Browser.Frames` and `Images.Gif.Browser`: which frames a page gets, and with which of them each one begins, from `image-decoders/skia/skia_image_decoder_base.cc`;
-- `Images.Png.Browser.Color`: when colors are changed (`Change.ofSkcms`), from `graphics/decoding_image_generator.cc`;
+- `Images.Browser.Chromium`: when colors are changed (`Change.of`), from `graphics/decoding_image_generator.cc`;
+- `Images.Png.Browser.Chromium` and `Images.Gif.Browser.Chromium`: which frames a page gets, and which of them fail, from `image-decoders/skia/skia_image_decoder_base.cc`;
+- `Images.Bmp.Browser.ImageReader`: what is for icons in Chromium (`isBlink`), from `image-decoders/bmp/bmp_image_reader.cc` and `image-decoders/ico/ico_image_decoder.cc`;
 - `Heif.Property`: `Nclx.known`, from `image-decoders/avif/avif_image_decoder.cc`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.

@@ -2,9 +2,13 @@
 
 These parts of the repository are ported from [Skia](https://skia.googlesource.com/skia) at `9512aca3e71f1f5b9d8148e3936b43e7213d3c91` (milestone 159), which is what the Chromium in `external.toml` is built from:
 
-- `Images.Bmp.Browser`: what Chromium makes of a bitmap behind its decoder, from `src/codec/SkBmpRustCodec.cpp`;
-- `Images.Png.Browser.Shown`, `Images.Png.Browser.Color` and `Images.Png.Browser.Frames`: what is for Chromium, from `src/codec/SkPngRustCodec.cpp`, `src/codec/SkPngCodecBase.cpp` and `src/codec/SkCodec.cpp`, and how bright the brightest light of a picture is, from `src/codec/SkHdrAgtm.cpp`; `overPipeline`, from `src/opts/SkRasterPipeline_opts.h`; `overRow`, from `src/opts/SkBlitRow_opts.h`, which Firefox has too; and for both browsers `orientationOf`, from `src/codec/SkExif.cpp`;
-- `Images.Gif.Browser`: what is for Chromium (`Wuffs`), from `src/codec/SkWuffsCodec.cpp` and `src/codec/SkCodec.cpp`.
+- `Images.Browser.Chromium`: when a decoder changes colors, from `src/codec/SkCodec.cpp`;
+- `Images.Browser.Orientation`, which Firefox has too, from `src/codec/SkExif.cpp`;
+- `Images.Png.Browser.Order`: with which frame each one begins, from `src/codec/SkCodec.cpp`;
+- `Images.Png.Browser.Chromium`: what becomes of what the crate `png` reads, from `src/codec/SkPngRustCodec.cpp` and `src/codec/SkPngCodecBase.cpp`, how bright the brightest light of a picture is, from `src/codec/SkHdrAgtm.cpp`, and `overPipeline`, from `src/opts/SkRasterPipeline_opts.h`;
+- `overRow` in `Images.Png.Browser.Firefox`, from `src/opts/SkBlitRow_opts.h`, which Firefox has too;
+- `Images.Gif.Browser.Chromium`: what becomes of what Wuffs reads, from `src/codec/SkWuffsCodec.cpp` and `src/codec/SkCodec.cpp`;
+- `Images.Bmp.Browser.Chromium`: what becomes of a bitmap behind its decoder, from `src/codec/SkBmpRustCodec.cpp`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 

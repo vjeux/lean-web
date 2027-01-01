@@ -2,9 +2,8 @@
 
 These parts of the repository are ported from [`png`](https://github.com/image-rs/image-png) 0.18.1 and [`fdeflate`](https://github.com/image-rs/fdeflate) 0.3.7, with which Chromium 159.0.8154.112 reads PNG files:
 
-- `Images.Png.Browser.Shown`: `isInside`, `Crate` with its functions, `imageRun`, and what `inflate` and `Colors` do for Chromium, from `src/decoder/stream.rs`, `src/decoder/mod.rs`, `src/decoder/unfiltering_buffer.rs` and `src/common.rs`; `givenBefore`, from `src/decompress.rs` of `fdeflate`;
-- `Images.Png.Browser.Embedded`: `crateProfile?`, from `src/decoder/stream.rs`;
-- `Images.Png.Browser.Frames`: `dataRun`, `Run.isPassed`, `Crate.toNext` and `moreFrames`, from `src/decoder/mod.rs`, `src/decoder/read_decoder.rs` and `src/decoder/stream.rs`.
+- `Images.Png.Browser.Crate`: what becomes of each chunk, which chunks a frame has, and how much of the image data is given out, from `src/decoder/stream.rs`, `src/decoder/mod.rs`, `src/decoder/read_decoder.rs`, `src/decoder/unfiltering_buffer.rs` and `src/common.rs`; `givenBefore`, from `src/decompress.rs` of `fdeflate`;
+- `Images.Png.Browser.Chromium`: the color of an index beyond the palette, from `src/decoder/mod.rs`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 

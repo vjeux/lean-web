@@ -10,9 +10,10 @@ import Fonts.Math.Stretch
 import Fonts.Rules.All
 import Fonts.Said
 import Fonts.Woff.Metadata
-import Images.Bmp.Browser
+import Images.Bmp.Browser.Page
+import Images.Gif.Browser.Page
 import Images.Jpeg.Libjpeg.Shown
-import Images.Png.Browser.Frames
+import Images.Png.Browser.Page
 import Images.Webp.Decode
 import Intl.Behaviour
 import Protocol.Meta.Before

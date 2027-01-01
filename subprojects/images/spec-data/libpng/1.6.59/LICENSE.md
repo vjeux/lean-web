@@ -2,9 +2,9 @@
 
 These parts of the repository are ported from [libpng](https://github.com/pnggroup/libpng) 1.6.59 as [Firefox](https://github.com/mozilla-firefox/firefox) 162.0.2 has it, with changes for animations, in `media/libpng/`:
 
-- the namespace `Libpng` of `Images.Png.Browser.Color`, `Images.Png.Browser.Embedded` and `Images.Png.Browser.Inflate`: tables for a gamma, what is looked at in a profile, and how image data are taken apart, from `png.c`, `pngrutil.c` and `pngpread.c`;
-- `Images.Png.Browser.Shown`: `Said.chunk` and `tonesOf`, from `pngrutil.c`, `pngpread.c` and `pngrtran.c`;
-- `Images.Png.Browser.Frames`: `controlOf`, `laterRun` and `framesIn`, from `pngpread.c` and `pngrutil.c`.
+- `Images.Png.Browser.Gamma`: tables for a gamma, from `png.c` and `pngrtran.c`;
+- `Images.Png.Browser.Libpng`: what becomes of each chunk, what is looked at in a profile, and how image data are taken apart, from `png.c`, `pngrutil.c` and `pngpread.c`;
+- `Images.Png.Browser.Firefox`: `controlOf`, `laterRun` and `framesIn`, from `pngpread.c` and `pngrutil.c`.
 
 What only version 1.6.40 does, which WebKit runs with, has [its notice](../1.6.40/LICENSE.md) beside this one.
 

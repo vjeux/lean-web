@@ -1,4 +1,4 @@
-import Images.Bmp.Browser
+import Images.Bmp.Browser.Page
 import Images.Bmp.Check
 import Images.Bmp.Encode
 import Images.Gen.Bmp.Examples
@@ -247,10 +247,10 @@ def icons_break_rules : Bool :=
 
 /-! ## What browsers show -/
 
-open Images.Bmp.Browser (Profile)
+open Images.Browser (Profile)
 
 /-- What each of the three shows: Chromium, Firefox and WebKit. -/
-def seen (data : ByteArray) : List (Option (List UInt32)) := [Profile.chromium, .firefox, .webkit].map fun p => (p.bitmap? data).map (·.pixels.toList)
+def seen (data : ByteArray) : List (Option (List UInt32)) := [Profile.chromium, .firefox, .webkit].map fun p => (Browser.bitmap? p data).map (·.pixels.toList)
 
 /-- Numbers with 32 bits as bytes, the lowest one first. -/
 def words (all : List Nat) : ByteArray := all.foldl (Raster.littleEndianBytes · 4 ·) .empty
@@ -302,7 +302,7 @@ def browsers_choose_an_entry : Bool :=
   let plain (width height : Nat) (color : UInt32) : Picture := { width, height, pixels := .replicate (width * height) color }
   let of (pictures : List Picture) (change : ByteArray → ByteArray := id) : List (Option (Nat × Nat × UInt32)) := match Ico.write .icon (pictures.map fun p => (p, 1, 32)) 32 with
     | none => []
-    | some data => [Profile.chromium, .firefox, .webkit].map fun p => (p.icon? (change data)).map fun q => (q.width, q.height, q.pixels[0]!)
+    | some data => [Profile.chromium, .firefox, .webkit].map fun p => (Browser.icon? p (change data)).map fun q => (q.width, q.height, q.pixels[0]!)
   let (red, green) : UInt32 × UInt32 := (0xffff0000, 0xff00ff00)
   let all (p : Nat × Nat × UInt32) := List.replicate 3 (some p)
   of [plain 4 4 red, plain 8 8 green] = all (8, 8, green) && of [plain 8 8 red, plain 4 4 green] = all (8, 8, red) &&

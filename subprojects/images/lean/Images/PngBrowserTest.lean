@@ -1,4 +1,4 @@
-import Images.Png.Browser.Frames
+import Images.Png.Browser.Page
 import Images.PngAnimationTest
 
 /-!
@@ -9,7 +9,7 @@ Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 were shown each of thes
 
 namespace Images.PngBrowserTest
 
-open Raster Images.Png Images.Gen.Png Images.PngFilesTest Images.Png.Browser
+open Raster Images.Png Images.Gen.Png Images.PngFilesTest Images.Browser
 
 /-- A file with an image whose filtered rows are `rows`, and chunks between its header and its data. -/
 def fileWith (h : Header) (rows : List (List UInt8)) (more : List ChunkData := []) (behind : List ChunkData := []) : ByteArray :=
@@ -81,7 +81,7 @@ def hexOf (p : Images.Bmp.Picture) : String :=
   p.pixels.foldl (init := "") fun out (c : UInt32) => out ++ byte (c >>> 16).toUInt8 ++ byte (c >>> 8).toUInt8 ++ byte c.toUInt8 ++ byte (c >>> 24).toUInt8
 
 /-- What an element shows of a file: its first frame. -/
-def shownIn (profile : Profile) (name : String) : String := match (files.find? (·.1 = name)).bind fun file => profile.film? file.2 with
+def shownIn (profile : Profile) (name : String) : String := match (files.find? (·.1 = name)).bind fun file => Png.Browser.film? profile file.2 with
   | none => "refused"
   | some film => hexOf film.still
 
@@ -139,7 +139,7 @@ def small_animations_are_played_as_by_each_browser : Bool :=
     ("short first frame", [], [], [(500, "323232ff3c3c3cff000000ff000000ff"), (500, "323232ff000000ff000000ff000000ff"), (500, "5a5a5aff636363ff000000ff000000ff")]),
     ("short interlaced frame", [], [], [(500, "050505ff7d7d7dff414141ff848484ff191919ffb9b9b9ffc8c8c8ffc8c8c8ff646464ff646464ff696969ffc8c8c8ffc8c8c8ff646464ff646464ffcdcdcdffc8c8c8ffc8c8c8ff646464ff646464ff2d2d2dffc8c8c8ffc8c8c8ff646464ff646464ff")]),
     ("short behind a cleared one", [], [(500, "0a0a0aff141414ff1e1e1eff282828ff"), (500, "0a0a0aff323232ff3c3c3cff282828ff"), (500, "0a0a0aff464646ff3c3c3cff00000000")], [(500, "0a0a0aff141414ff1e1e1eff282828ff"), (500, "0a0a0aff323232ff3c3c3cff282828ff"), (500, "0a0a0aff464646ff000000ff282828ff")])]
-  let isAs (profile : Profile) (name : String) (frames : List (Nat × String)) : Bool := frames.isEmpty || match (files.find? (·.1 = name)).bind fun file => profile.film? file.2 with
+  let isAs (profile : Profile) (name : String) (frames : List (Nat × String)) : Bool := frames.isEmpty || match (files.find? (·.1 = name)).bind fun file => Png.Browser.film? profile file.2 with
     | some film => film.frames.map (fun one => (one.milliseconds, (one.picture?.map hexOf).getD "")) == frames
     | none => false
   all.all fun (name, chromium, firefox, webkit) => isAs .chromium name chromium && isAs .firefox name firefox && isAs .webkit name webkit
@@ -148,7 +148,7 @@ def small_animations_are_played_as_by_each_browser : Bool :=
 
 /-- spec 066 FR8, FR15: an interlaced file that is cut in its fourth pass: Chromium and WebKit show each pixel in all places that only later passes have. Firefox shows colors between those that it takes for final, which are those of a pass later than the one that is read. -/
 def interlaced_pictures_that_are_cut_are_filled : Bool :=
-  let rows (profile : Profile) : List (List Nat) := match (files.find? (·.1 = "interlaced")).bind fun file => profile.still? file.2 with
+  let rows (profile : Profile) : List (List Nat) := match (files.find? (·.1 = "interlaced")).bind fun file => Png.Browser.still? profile file.2 with
     | some p => (List.range 8).map fun y => (List.range 8).map fun x => ((p.pixels[8 * y + x]?.getD 0) &&& 255).toNat
     | none => []
   rows .chromium == [[0, 0, 30, 30, 60, 60, 90, 90], [0, 0, 30, 30, 60, 60, 90, 90], [0, 0, 30, 30, 60, 60, 90, 90], [0, 0, 30, 30, 60, 60, 90, 90], [64, 64, 94, 94, 124, 124, 154, 154], [64, 64, 94, 94, 124, 124, 154, 154], [64, 64, 94, 94, 124, 124, 154, 154], [64, 64, 94, 94, 124, 124, 154, 154]] && rows .webkit == rows .chromium &&

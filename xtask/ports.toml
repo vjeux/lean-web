@@ -53,11 +53,10 @@ version = "159.0.8154.112"
 license = "BSD-3-Clause"
 notice = "subprojects/images/spec-data/chromium/159.0.8154.112/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["bmp_image_reader.cc", "ico_image_decoder.cc"]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["skia_image_decoder_base.cc"]
-"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["decoding_image_generator.cc"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["skia_image_decoder_base.cc"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["skia_image_decoder_base.cc"]
+"subprojects/images/lean/Images/Bmp/Browser/ImageReader.lean" = ["bmp_image_reader.cc", "ico_image_decoder.cc"]
+"subprojects/images/lean/Images/Browser/Chromium.lean" = ["decoding_image_generator.cc"]
+"subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["skia_image_decoder_base.cc"]
+"subprojects/images/lean/Images/Png/Browser/Chromium.lean" = ["skia_image_decoder_base.cc"]
 "subprojects/images/lean/Heif/Property.lean" = ["avif_image_decoder.cc"]
 
 [[port]]
@@ -97,6 +96,7 @@ notice = "subprojects/raster/spec-data/fdlibm/netbsd-b5abee9b/LICENSE.md"
 "subprojects/raster/lean/Raster/Libm.lean" = ["e_acosf.c", "s_cosf.c"]
 
 # Numbers and choices, no steps: which signature algorithms Firefox takes in a certificate, and its shortest keys.
+
 [[port]]
 program = "firefox"
 version = "162.0.2"
@@ -111,11 +111,10 @@ version = "162.0.2"
 license = "MPL-2.0"
 notice = "subprojects/images/spec-data/firefox/162.0.2/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["Swizzle.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["Decoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["EXIF.cpp", "SurfaceFilters.h", "nsPNGDecoder.cpp"]
+"subprojects/images/lean/Images/Bmp/Browser/Firefox.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
+"subprojects/images/lean/Images/Browser/Firefox.lean" = ["Swizzle.cpp"]
+"subprojects/images/lean/Images/Gif/Browser/Firefox.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["Decoder.cpp", "EXIF.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
 
 [[port]]
 program = "firefox-compression"
@@ -174,6 +173,7 @@ notice = "spec-data/icu/79.1/LICENSE.md"
 "lean/Intl/Zones/Names.lean" = ["icu4c/source/i18n/tzgnames.cpp"]
 
 # No file is named for these modules, for nobody has written down where their rules and numbers come from.
+
 [[port]]
 program = "icu"
 version = "78.3"
@@ -193,7 +193,7 @@ version = "0.25.10"
 license = "MIT"
 notice = "subprojects/images/spec-data/image-crate/0.25.10/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["codecs/bmp/decoder.rs"]
+"subprojects/images/lean/Images/Bmp/Browser/Chromium.lean" = ["codecs/bmp/decoder.rs"]
 
 [[port]]
 program = "jxl-rs"
@@ -250,10 +250,9 @@ version = "1.6.40"
 license = "libpng-2.0"
 notice = "subprojects/images/spec-data/libpng/1.6.40/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
-"subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
-"subprojects/images/lean/Images/Png/Browser/Inflate.lean" = ["pngpread.c"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["png.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Gamma.lean" = ["png.c", "pngrtran.c"]
+"subprojects/images/lean/Images/Png/Browser/Libpng.lean" = ["png.c", "pngpread.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Spaces.lean" = ["png.c", "pngrutil.c"]
 
 [[port]]
 program = "libpng"
@@ -261,11 +260,9 @@ version = "1.6.59"
 license = "libpng-2.0"
 notice = "subprojects/images/spec-data/libpng/1.6.59/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
-"subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["pngpread.c", "pngrutil.c"]
-"subprojects/images/lean/Images/Png/Browser/Inflate.lean" = ["pngpread.c"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["pngpread.c", "pngrtran.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["pngpread.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Gamma.lean" = ["png.c", "pngrtran.c"]
+"subprojects/images/lean/Images/Png/Browser/Libpng.lean" = ["png.c", "pngpread.c", "pngrutil.c"]
 
 [[port]]
 program = "libsoup"
@@ -340,9 +337,8 @@ version = "0.18.1"
 license = "MIT"
 notice = "subprojects/images/spec-data/png-crate/0.18.1/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["decoder/stream.rs"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["decoder/mod.rs", "decoder/read_decoder.rs", "decoder/stream.rs"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["common.rs", "decoder/mod.rs", "decoder/stream.rs", "decoder/unfiltering_buffer.rs", "decompress.rs"]
+"subprojects/images/lean/Images/Png/Browser/Chromium.lean" = ["decoder/mod.rs"]
+"subprojects/images/lean/Images/Png/Browser/Crate.lean" = ["common.rs", "decoder/mod.rs", "decoder/read_decoder.rs", "decoder/stream.rs", "decoder/unfiltering_buffer.rs", "decompress.rs"]
 
 [[port]]
 program = "qcms"
@@ -395,11 +391,13 @@ version = "m159"
 license = "BSD-3-Clause"
 notice = "subprojects/images/spec-data/skia/m159/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["SkBmpRustCodec.cpp"]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["SkCodec.cpp", "SkWuffsCodec.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["SkCodec.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["SkBlitRow_opts.h", "SkCodec.cpp", "SkPngRustCodec.cpp", "SkRasterPipeline_opts.h"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["SkExif.cpp", "SkHdrAgtm.cpp", "SkPngCodecBase.cpp", "SkPngRustCodec.cpp"]
+"subprojects/images/lean/Images/Bmp/Browser/Chromium.lean" = ["SkBmpRustCodec.cpp"]
+"subprojects/images/lean/Images/Browser/Chromium.lean" = ["SkCodec.cpp"]
+"subprojects/images/lean/Images/Browser/Orientation.lean" = ["SkExif.cpp"]
+"subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["SkCodec.cpp", "SkWuffsCodec.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Chromium.lean" = ["SkCodec.cpp", "SkHdrAgtm.cpp", "SkPngCodecBase.cpp", "SkPngRustCodec.cpp", "SkRasterPipeline_opts.h"]
+"subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["SkBlitRow_opts.h"]
+"subprojects/images/lean/Images/Png/Browser/Order.lean" = ["SkCodec.cpp"]
 
 [[port]]
 program = "skrifa"
@@ -438,7 +436,7 @@ version = "2413"
 license = "BSD-3-Clause"
 notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["BMPImageReader.cpp", "ICOImageDecoder.cpp"]
+"subprojects/images/lean/Images/Bmp/Browser/ImageReader.lean" = ["BMPImageReader.cpp", "ICOImageDecoder.cpp"]
 
 [[port]]
 program = "webkit"
@@ -446,9 +444,9 @@ version = "2413"
 license = "BSD-2-Clause"
 notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageDecoder.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["ImageBackingStore.h"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["ImageBackingStore.h"]
+"subprojects/images/lean/Images/Browser/Webkit.lean" = ["ImageBackingStore.h"]
+"subprojects/images/lean/Images/Gif/Browser/Webkit.lean" = ["GIFImageDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Webkit.lean" = ["ImageBackingStore.h"]
 
 [[port]]
 program = "webkit"
@@ -456,7 +454,7 @@ version = "2413"
 license = "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
 notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageReader.cpp"]
+"subprojects/images/lean/Images/Gif/Browser/Webkit.lean" = ["GIFImageReader.cpp"]
 
 [[port]]
 program = "webkit"
@@ -464,8 +462,7 @@ version = "2413"
 license = "MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later"
 notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["PNGImageDecoder.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["PNGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Webkit.lean" = ["PNGImageDecoder.cpp"]
 
 [[port]]
 program = "webkit-compression"
@@ -490,7 +487,7 @@ version = "0.3.3"
 license = "Apache-2.0"
 notice = "subprojects/images/spec-data/wuffs/0.3.3/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
+"subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
 
 # Modules that name a source file of a program and follow nothing of it.
 [mentions."lean/Intl/Zones/Source.lean"]

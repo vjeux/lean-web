@@ -1,6 +1,6 @@
 # Copyright and license of what is taken from the crate `image`
 
-`crate` in `Images.Bmp.Browser`, and what `Reader.crate` stands for there, are ported from [`image`](https://github.com/image-rs/image) 0.25.10 with the patches that Chromium 159.0.8154.112 has for it, with which it reads bitmaps: from `src/codecs/bmp/decoder.rs`.
+`crate` and `way` in `Images.Bmp.Browser.Chromium` are ported from [`image`](https://github.com/image-rs/image) 0.25.10 with the patches that Chromium 159.0.8154.112 has for it, with which it reads bitmaps: from `src/codecs/bmp/decoder.rs`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 

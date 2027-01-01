@@ -2,15 +2,14 @@
 
 These parts of the repository are ported from [Firefox](https://github.com/mozilla-firefox/firefox) 162.0.2. Its copy of libpng has [a notice of its own](../../libpng/1.6.59/LICENSE.md), and so has its copy of [Skia](../../skia/m159/LICENSE.md).
 
-- `Images.Bmp.Browser`: `gecko`, `repeated`, `geckoSize?`, `geckoEntry`, `geckoIcon`, and what `Reader.gecko` stands for, from `image/decoders/nsBMPDecoder.cpp` and `image/decoders/nsICODecoder.cpp`;
-- `Images.Gif.Browser`: the namespace `Gecko`, from `image/decoders/nsGIFDecoder2.cpp`, `image/Decoder.cpp` and `image/SurfaceFilters.h`;
-- `Images.Png.Browser.Color`: `multiplied` and `divided`, from `gfx/2d/Swizzle.cpp`;
-- `Images.Png.Browser.Shown`: `between`, `combined`, `givenOn`, `filtered`, `interpolated` and `nextRow`, from `image/SurfaceFilters.h`, and what `Said.change`, `open_` and `kept` do for Firefox, from `image/decoders/nsPNGDecoder.cpp`; `orientationOf` goes by `image/decoders/EXIF.cpp` as well as by Skia's file;
-- `Images.Png.Browser.Frames`: `firstControl?`, `blankOf`, `alone`, `onCanvas` and `Opened.inFirefox`, from `image/decoders/nsPNGDecoder.cpp`, `image/Decoder.cpp`, `image/SurfaceFilters.h` and `image/imgFrame.cpp`.
+- `Images.Browser.Firefox`: `divided`, from `gfx/2d/Swizzle.cpp`;
+- `Images.Png.Browser.Firefox`, from `image/decoders/nsPNGDecoder.cpp`, `image/Decoder.cpp`, `image/SurfaceFilters.h` and `image/imgFrame.cpp`, and what its pictures have of Exif, from `image/decoders/EXIF.cpp`;
+- `Images.Gif.Browser.Firefox`, from `image/decoders/nsGIFDecoder2.cpp`, `image/Decoder.cpp` and `image/SurfaceFilters.h`;
+- `Images.Bmp.Browser.Firefox`, from `image/decoders/nsBMPDecoder.cpp` and `image/decoders/nsICODecoder.cpp`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 
-The files of the repository with these parts, `lean/Images/Bmp/Browser.lean`, `lean/Images/Gif/Browser.lean`, `lean/Images/Png/Browser/Color.lean`, `lean/Images/Png/Browser/Shown.lean` and `lean/Images/Png/Browser/Frames.lean`, are under the notice and license below, and not under the MIT license of the rest of the repository. What they have from other projects is under the notices of these, too.
+The files of these four modules, `Browser/Firefox.lean`, `Png/Browser/Firefox.lean`, `Gif/Browser/Firefox.lean` and `Bmp/Browser/Firefox.lean` in `lean/Images/`, are under the notice and license below, and not under the MIT license of the rest of the repository. What they have from other projects is under the notices of these, too.
 
 This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this

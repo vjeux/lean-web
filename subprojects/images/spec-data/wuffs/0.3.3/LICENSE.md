@@ -1,6 +1,6 @@
 # Copyright and license of what is taken from Wuffs
 
-The namespace `Wuffs` of `Images.Gif.Browser` is ported from [Wuffs](https://github.com/google/wuffs) 0.3.3, with which Chromium 159.0.8154.112 reads GIF files: from `std/gif/decode_gif.wuffs` and `std/lzw/decode_lzw.wuffs`.
+`Images.Gif.Browser.Chromium` is ported from [Wuffs](https://github.com/google/wuffs) 0.3.3, with which Chromium 159.0.8154.112 reads GIF files: how it reads blocks and codes, from `std/gif/decode_gif.wuffs` and `std/lzw/decode_lzw.wuffs`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 

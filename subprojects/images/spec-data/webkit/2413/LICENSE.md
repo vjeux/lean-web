@@ -4,11 +4,11 @@ These parts of the repository are ported from [WebKit](https://github.com/WebKit
 
 | Here | From | Under |
 |---|---|---|
-| `Images.Bmp.Browser`: `webkit`, `entryBitmap`, `iconOf`, and what `Reader.webkit` stands for | `image-decoders/bmp/BMPImageReader.cpp`, `image-decoders/ico/ICOImageDecoder.cpp` | the first notice |
-| `Images.Gif.Browser`: `drawn` and `frames` of the namespace `Webkit` | `image-decoders/gif/GIFImageDecoder.cpp` | the second |
-| `floored` in `Images.Png.Browser.Shown`, and `overStore` in `Images.Png.Browser.Frames` | `graphics/ImageBackingStore.h` | the third |
-| `Images.Gif.Browser`: `State`, `valuesOf`, `blocks`, `read?` and `fillOf` of the namespace `Webkit` | `image-decoders/gif/GIFImageReader.cpp` | the fourth |
-| `Images.Png.Browser.Frames`: `Store` with its functions and `Opened.inWebkit`; `Images.Png.Browser.Shown`: what `open_`, `kept` and `Opened.still` do for WebKit | `image-decoders/png/PNGImageDecoder.cpp` | the fifth |
+| `Images.Bmp.Browser.ImageReader` | `image-decoders/bmp/BMPImageReader.cpp`, `image-decoders/ico/ICOImageDecoder.cpp` | the first notice |
+| `Images.Gif.Browser.Webkit`: `drawn` and `frames` | `image-decoders/gif/GIFImageDecoder.cpp` | the second |
+| `floored` in `Images.Browser.Webkit`, and `overStore` in `Images.Png.Browser.Webkit` | `graphics/ImageBackingStore.h` | the third |
+| `Images.Gif.Browser.Webkit`: `State`, `valuesOf`, `loops`, `blocks`, `read?` and `fillOf` | `image-decoders/gif/GIFImageReader.cpp` | the fourth |
+| all else of `Images.Png.Browser.Webkit` | `image-decoders/png/PNGImageDecoder.cpp` | the fifth |
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 

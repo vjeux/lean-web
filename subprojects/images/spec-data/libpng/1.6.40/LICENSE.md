@@ -2,8 +2,8 @@
 
 These parts of the repository are ported from [libpng](https://github.com/pnggroup/libpng) 1.6.40, which the WebKit in `external.toml` runs with here, and have what it does otherwise than [version 1.6.59](../1.6.59/LICENSE.md):
 
-- the namespace `Libpng` of `Images.Png.Browser.Embedded`, `Images.Png.Browser.Color` and `Images.Png.Browser.Inflate`: `known` and `isSrgb`, and what `words`, `profile?`, `format` and `rows` do for WebKit, from `png.c`, `pngrutil.c` and `pngpread.c`;
-- `Images.Png.Browser.Shown`: `Together` with its functions, `mulDiv` and `arePoints`, and what `Said.chunk` does for WebKit, from `png.c` and `pngrutil.c`.
+- `Images.Png.Browser.Spaces`, which only WebKit has, from `png.c` and `pngrutil.c`;
+- `Images.Png.Browser.Gamma` and `Images.Png.Browser.Libpng`: what they do for WebKit (`isNew` is false then), from `png.c`, `pngrtran.c`, `pngrutil.c` and `pngpread.c`.
 
 `makepng.rs` in `crates/images-tests/src/` has the pixels that the files of `contrib/testpngs` have to show, by how `contrib/libtests/makepng.c` of libpng fills them, which is under the same license; its copyright is of the years 2013 and 2015 and of John Cunningham Bowler.
 

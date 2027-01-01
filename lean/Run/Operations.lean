@@ -1,4 +1,4 @@
-import Images.Bmp.Browser
+import Images.Bmp.Browser.Page
 import Protocol.Json
 import Run.Interfaces
 import Run.OperationsCss
@@ -944,7 +944,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | none => halt (.unsupported n%"no mixture")
   | n%"DocumentBaseURL", [document] => value (field σ n%"URL" document)
   | n%"TheMediaDataOf", [resource] => match field σ n%"bytes" resource with
-    | .text bytes => match Images.Bmp.Browser.Profile.firefox.bitmap? (ByteArray.mk ((M.strUnits bytes).map (·.toUInt8)).toArray) with
+    | .text bytes => match Images.Bmp.Browser.Firefox.bitmap? (ByteArray.mk ((M.strUnits bytes).map (·.toUInt8)).toArray) with
       | some picture => made (bitmapOf picture σ)
       | none => value (.enum n%"broken")
     | _ => halt (.unsupported alg)

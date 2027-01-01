@@ -10,7 +10,7 @@ what a canvas had of it. The profiles are made here.
 namespace Images.PngColorTest
 
 open Raster (bigEndianBytes)
-open Images.Png Images.Gen.Png Images.PngFilesTest Images.Png.Browser Images.PngBrowserTest
+open Images.Png Images.Gen.Png Images.PngFilesTest Images.PngBrowserTest
 
 /-! ## Profiles -/
 
@@ -61,9 +61,8 @@ def files : List (String × ByteArray) :=
     ("bright", bright [codes 9 16]), ("bright and half transparent", brightHalf [codes 9 16]), ("bright with 16 bits", brightWide [codes 9 16]), ("brighter", bright [codes 9 16, .cLLI ⟨40000000, 0⟩]), ("as bright as white", bright [codes 9 16, .cLLI ⟨2030000, 0⟩]),
     ("as its makers saw it", bright [codes 9 16, .mDCV ⟨#[⟨35400, 14600⟩, ⟨8500, 39850⟩, ⟨6550, 2300⟩], ⟨15635, 16450⟩, 40000000, 50⟩]), ("HLG", bright [codes 9 18]), ("narrow", color [codes 9 13 0]), ("gains", color [profile (rgb 563 [("HAGC", gains)])])]
 
-/-- spec 066 FR9, FR13, FR15: each browser takes what a file says of its colors in its own order, and with its own arithmetic: with a profile and with numbers, where they are broken or there are two, half transparent, in gray and with 16 bits, and where lights are brighter than white. -/
-def colors_are_those_of_each_browser : Bool :=
-  let all : List (String × String × String × String) := [
+/-- What each browser shows of these files, the first pixels as hexadecimal digits. -/
+def shownColors : List (String × String × String × String) := [
     ("a power", "d27741ff0af36dffffffffff", "d27741ff09f36dffffffffff", "d27741ff0af36dffffffffff"),
     ("half transparent", "d37842800af26d4dffffffc8", "d17842800af26d4dffffffc8", "ed81428003ff774dffffffc8"),
     ("16 bits", "d27741ff0af36dff000103ff", "d27742ff09f36dff000103ff", "d27741ff0af36dff000103ff"),
@@ -86,10 +85,17 @@ def colors_are_those_of_each_browser : Bool :=
     ("HLG", "6c5243ff16714affc0765effa6a6a6ff", "5b4537ff105d3dff985c49ff7f7f7fff", "826e5aff5a8c64ffb99678ffb4b4b4ff"),
     ("narrow", "c86432ff0af05affffffffff", "f14c1dff00fd2dffffffffff", "c86432ff0af05affffffffff"),
     ("gains", "91461fff01a73cffa7a7a7ff", "c9642eff02f05affffffffff", "c9642eff03f05affffffffff")]
-  all.length = files.length && all.all fun (name, chromium, firefox, webkit) =>
-    let shown (profile : Png.Browser.Profile) : String := match (files.find? (·.1 = name)).bind fun file => profile.still? file.2 with | none => "refused" | some p => hexOf p
+
+/-- Whether a part of the files, from the `first` one on, are shown so; three parts, so that no command takes stock Lean long. -/
+def colorsFrom (first count : Nat) : Bool :=
+  shownColors.length = files.length && (shownColors.drop first |>.take count).all fun (name, chromium, firefox, webkit) =>
+    let shown (profile : Images.Browser.Profile) : String := match (files.find? (·.1 = name)).bind fun file => Images.Png.Browser.still? profile file.2 with | none => "refused" | some p => hexOf p
     shown .chromium == chromium && shown .firefox == firefox && shown .webkit == webkit
 
+/-- spec 066 FR9, FR13, FR15: each browser takes what a file says of its colors in its own order, and with its own arithmetic: with a profile and with numbers, where they are broken or there are two, half transparent, in gray and with 16 bits, and where lights are brighter than white. -/
+def colors_are_those_of_each_browser : Bool := colorsFrom 0 12
 #guard colors_are_those_of_each_browser
+#guard colorsFrom 12 6
+#guard colorsFrom 18 100
 
 end Images.PngColorTest

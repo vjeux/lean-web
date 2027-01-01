@@ -1,10 +1,10 @@
 import Images.Jpeg.Files
 import Images.Jpeg.Libjpeg.Shown
 import Images.Webp.Decode
-import Images.Bmp.Browser
+import Images.Bmp.Browser.Page
 import Images.Bmp.Check
-import Images.Png.Browser.Frames
-import Images.Gif.Browser
+import Images.Png.Browser.Page
+import Images.Gif.Browser.Page
 import Images.Gif.Check
 import Crypto.Hash.Function
 import Protocol.Batch
@@ -127,13 +127,6 @@ def Said.breaking {α : Type} [Repr α] (own : Said) (rules : List α) : Said :=
   | .obj members => { own with json := .obj (members ++ [("problems", .arr (rules.map (.str <| nameOf ·)))]) }
   | _ => own
 
-/-- A browser by its name. -/
-def profile (name : String) : Except String Browser.Profile := match name with
-  | "chromium" => .ok .chromium
-  | "firefox" => .ok .firefox
-  | "webkit" => .ok .webkit
-  | other => .error s!"no profile `{other}`"
-
 /-- What a page has of a file. -/
 def onPage (hasSum : Bool) (show_ : ByteArray → Option Picture) (data : ByteArray) : Said := (show_ data).elim { json := .obj [("ended", .str "refused")] } (shownOf hasSum)
 
@@ -179,15 +172,8 @@ def shown (limits : Limits) (data : ByteArray) : Said :=
           ("wrong", a.problem.elim .null fun one => .str (nameOf one))])
       bytes }
 
-/-- A browser by its name. -/
-def profile (name : String) : Except String Browser.Profile := match name with
-  | "chromium" => .ok .chromium
-  | "firefox" => .ok .firefox
-  | "webkit" => .ok .webkit
-  | other => .error s!"no profile `{other}`"
-
 /-- What a page has of a file: its picture, and behind that the canvas of each frame, one after the other, with how long it is shown in milliseconds, and how often all are played, which is nothing for without end. A frame that fails is a picture without bytes. -/
-def onPage (hasSum : Bool) (film? : Option Browser.Film) : Said := match film? with
+def onPage (hasSum : Bool) (film? : Option Images.Browser.Film) : Said := match film? with
   | none => { json := .obj [("ended", .str "refused")] }
   | some film =>
     let still := (Bmp.shownOf false film.still).bytes
@@ -196,7 +182,7 @@ def onPage (hasSum : Bool) (film? : Option Browser.Film) : Said := match film? w
     { json := .obj ([("ended", .str "done"), ("width", .num film.still.width), ("height", .num film.still.height)] ++ sums still ++ if shown.isEmpty then [] else framesOf shown film.plays sums)
       bytes := shown.foldl (fun out one => out ++ one.2) still }
 where
-  framesOf (shown : List (Browser.Shown × ByteArray)) (plays : Option Nat) (sums : ByteArray → List (String × Json)) : List (String × Json) :=
+  framesOf (shown : List (Images.Browser.Shown × ByteArray)) (plays : Option Nat) (sums : ByteArray → List (String × Json)) : List (String × Json) :=
     [("plays", plays.elim .null fun n => .num n), ("frames", .arr (shown.map fun (one, bytes) => .obj ([("milliseconds", .num one.milliseconds), ("fails", .bool one.picture?.isNone)] ++ sums bytes)))]
 
 end Png
@@ -224,6 +210,13 @@ def shown (limits : Limits) (asksRules : Bool) (data : ByteArray) : Said := matc
 
 end Gif
 
+/-- A browser by its name. -/
+def profile (name : String) : Except String Images.Browser.Profile := match name with
+  | "chromium" => .ok .chromium
+  | "firefox" => .ok .firefox
+  | "webkit" => .ok .webkit
+  | other => .error s!"no profile `{other}`"
+
 /-- What is said of the bytes of a file, by what the request asks. -/
 def sayer (request : Json) : Except String (ByteArray → Said) := do
   let limits : Limits := { side := ← request.getD "side" (Option.map some ∘ Json.nat?) none, pixels := ← request.getD "pixels" (Option.map some ∘ Json.nat?) none }
@@ -237,12 +230,12 @@ def sayer (request : Json) : Except String (ByteArray → Said) := do
   | "jpeg", other => throw s!"no profile `{other}`"
   | "bmp", "text" => return fun data => Bmp.Said.breaking (Bmp.shown hasSum ofBitmaps data) (if asksRules then ((Images.Bmp.problems data).toOption.getD []) else [])
   | "ico", "text" => return fun data => Bmp.Said.breaking (Bmp.icons hasSum ofBitmaps data) (if asksRules then ((Images.Ico.read data).toOption.map (·.problems ofBitmaps)).getD [] else [])
-  | "bmp", name => return Bmp.onPage hasSum (← Bmp.profile name).bitmap?
-  | "ico", name => return Bmp.onPage hasSum ((← Bmp.profile name).icon? · ofBitmaps)
+  | "bmp", name => return Bmp.onPage hasSum (Images.Bmp.Browser.bitmap? (← profile name))
+  | "ico", name => return Bmp.onPage hasSum (Images.Bmp.Browser.icon? (← profile name) · ofBitmaps)
   | "png", "text" => return Png.shown limits
-  | "png", name => do let profile ← Png.profile name; return fun data => Png.onPage hasSum (profile.film? data)
+  | "png", name => do let profile ← profile name; return fun data => Png.onPage hasSum (Images.Png.Browser.film? profile data)
   | "gif", "text" => return Gif.shown limits asksRules
-  | "gif", name => do let profile ← Png.profile name; return fun data => Png.onPage hasSum (Images.Gif.Browser.film? profile data)
+  | "gif", name => do let profile ← profile name; return fun data => Png.onPage hasSum (Images.Gif.Browser.film? profile data)
   | "webp", profile => return fun data => { json := Webp.shown data limits (profile = "browser") }
   | other, _ => throw s!"no format `{other}`"
 
