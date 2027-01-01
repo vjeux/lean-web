@@ -10,6 +10,7 @@ use serde::Deserialize;
 use versions::Versions;
 
 use crate::cli::{Args, Verdict};
+use crate::commits::Commit;
 use crate::lanes::Lanes;
 use crate::modules::{self, Module};
 use crate::own_suites::{self, OwnSuite};
@@ -18,7 +19,7 @@ use crate::reach::{self, Differences};
 use crate::repo::{self, Repo};
 use crate::steps::{self, Ended, Job, Memory, Share, Steps};
 use crate::suites::{self, Settings};
-use crate::tree::{self, Tree};
+use crate::tree::{self, Finding, Tree};
 use crate::{
     commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
     public_check, pushed, readmes, spec_check, specs, stops, units_first,
@@ -50,22 +51,44 @@ pub fn pre_push(repo: &Repo, args: &Args) -> Result<Verdict> {
     checks(repo, &base, versions::DEFAULT_SET, For::HandOff, steps)
 }
 
+/// What a landing says of the commits since this one: of their messages, and of what they do with files that a message has to say something about.
+fn of_commits(repo: &Repo, base: &str, tree: &Tree) -> Result<(Vec<Commit>, Vec<Finding>)> {
+    let commits = commits::since(repo, base)?;
+    let specs = specs::read(tree).0;
+    let mut findings = commits::check(&commits, &specs);
+    findings.extend(units_first::check_named(repo, base, &commits)?);
+    let messages: Vec<&str> = commits.iter().map(|commit| commit.message.as_str()).collect();
+    findings.extend(spec_check::check_renamed(repo, base, tree, &messages.join("\n"))?);
+    findings.extend(large::check(repo, base, tree)?);
+    findings.extend(going::check(repo, base, tree, &commits)?);
+    findings.extend(stops::check(repo, base, tree, &commits)?);
+    findings.extend(commits::check_read(&commits, &Lanes::of(repo)?.names()));
+    findings.extend(commits::check_requirements(&commits, &specs));
+    Ok((commits, findings))
+}
+
+/// `cargo xtask commits`: these alone, in seconds and before anything is built. The form of messages stopped three checks of a landing on Jan 1 2027, each of which had the whole machine until then.
+pub fn commits(repo: &Repo, args: &Args) -> Result<Verdict> {
+    let base = base(repo, args)?;
+    let (commits, mut findings) = of_commits(repo, &base, &Tree::load(repo)?)?;
+    let verdict = tree::report("commits", &mut findings);
+    println!("{} commits since {base}", commits.len());
+    Ok(verdict)
+}
+
+/// The same for whoever hands them over: a line for each thing that is wrong.
+pub fn wrong_in_commits(repo: &Repo) -> Result<Vec<String>> {
+    let (_, findings) = of_commits(repo, &repo.merge_base()?, &Tree::load(repo)?)?;
+    Ok(findings.iter().map(ToString::to_string).collect())
+}
+
 /// The checks that only read what is committed.
 fn files_and_specs(repo: &Repo, base: &str, steps: &mut Steps) {
     steps.step("files and commits", || {
         let tree = Tree::load(repo)?;
         let mut findings = files::check_repo(repo, &tree)?;
-        let commits = commits::since(repo, base)?;
-        let specs = specs::read(&tree).0;
-        findings.extend(commits::check(&commits, &specs));
-        findings.extend(units_first::check_named(repo, base, &commits)?);
-        let messages: Vec<&str> = commits.iter().map(|commit| commit.message.as_str()).collect();
-        findings.extend(spec_check::check_renamed(repo, base, &tree, &messages.join("\n"))?);
-        findings.extend(large::check(repo, base, &tree)?);
-        findings.extend(going::check(repo, base, &tree, &commits)?);
-        findings.extend(stops::check(repo, base, &tree, &commits)?);
-        findings.extend(commits::check_read(&commits, &Lanes::of(repo)?.names()));
-        findings.extend(commits::check_requirements(&commits, &specs));
+        let (commits, of_commits) = of_commits(repo, base, &tree)?;
+        findings.extend(of_commits);
         let verdict = tree::report("files and commits", &mut findings);
         println!("{} files, {} commits since {base}", tree.files.len() + tree.binary.len(), commits.len());
         if !commits::is_rebased(repo)? {

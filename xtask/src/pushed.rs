@@ -20,7 +20,7 @@ use crate::cli::{Args, Verdict};
 use crate::lanes::{self, Lanes};
 use crate::progress::{HUB, ago};
 use crate::repo::{self, Repo};
-use crate::{clock, commits, counts, fetch};
+use crate::{clock, commits, counts, fetch, gates};
 
 /// The message of the commit that has what is in no other, before the lines that say whose it is.
 const SNAPSHOT: &str = "wip: what is in no commit yet";
@@ -242,11 +242,25 @@ pub fn push(repo: &Repo, args: &Args) -> Result<Verdict> {
         Some(name) => name.to_string(),
         None => place(repo)?.unwrap_or_else(|| HUB.to_string()),
     };
+    if branch.starts_with(HANDED) {
+        can_land(repo)?;
+    }
     let input = File::from(std::io::stdin().as_fd().try_clone_to_owned().context("its input")?);
     let output = File::from(std::io::stdout().as_fd().try_clone_to_owned().context("its output")?);
     let said = push_over(repo, (&remote, branch), args.flag("over"), (input, output), ANSWERS)?;
     eprintln!("{said}");
     Ok(Verdict::Pass)
+}
+
+/// What waits for its landing is refused there for its messages too, and everything of other lanes that is checked with it has waited for that.
+fn can_land(repo: &Repo) -> Result<()> {
+    let found = gates::wrong_in_commits(repo)?;
+    ensure!(
+        found.is_empty(),
+        "no landing takes these commits, and `cargo xtask commits` says it too:\n{}",
+        found.join("\n")
+    );
+    Ok(())
 }
 
 /// Push what is checked out over these streams, and say what is there now.
@@ -543,6 +557,44 @@ mod tests {
             assert!(
                 pushed(&here, &there, name, false).unwrap_err().to_string().contains("the coordinator lands")
             );
+        }
+    }
+
+    /// spec 006 FR10: what is handed over has the messages that a landing wants; here each of four that stopped one, and one that is right.
+    #[test]
+    fn what_no_landing_takes_is_not_handed_over() {
+        let here = Scratch::new("push-messages");
+        let lanes = "[net]\nfree = \"it writes no text here\"\n";
+        let spec = "# Spec 069: Net\n\n## Requirements\n\n- **FR1 — One.** It MUST be.\n";
+        let files = [
+            ("xtask/lanes.toml", Some(lanes)),
+            ("specs/069-net/spec.md", Some(spec)),
+            ("external.toml", Some("")),
+            ("versions.toml", Some("[latest]\n")),
+            ("lean/Ecma.lean", Some("def one := 1\n")),
+        ];
+        here.commit(&files, "One\n\nLane: net");
+        here.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        let end = "Lane: net\nRequirements: spec 069 FR1: complete\nRead-by: nobody yet\nRan: the tests\nNot-run: the cycle";
+        let of = |message: &str| {
+            here.git(&["reset", "--quiet", "--hard", "origin/main"]);
+            here.commit(&[("a.txt", Some(message))], message);
+            can_land(&here.0).err().map(|why| why.to_string()).unwrap_or_default()
+        };
+        assert_eq!(of(&format!("Say one (spec 069 FR1)\n\n{end}")), "");
+        // Written in two parts, or this file would name a spec that is not there.
+        let other = format!("spec {}", 925);
+        for (message, says) in [
+            (format!("Repair: the one was none (spec 069 FR1)\n\n{end}"), "is not `Repair:"),
+            (format!("Say one (spec 069 FR1)\n\nAs {other} has it.\n\n{end}"), other.as_str()),
+            (
+                "Say one (spec 069 FR1)\n\nLane: net\nRequirements: spec 069 FR1: complete".to_string(),
+                "`Ran:`",
+            ),
+            (format!("Say one (spec 069 FR1)\n\n{}", end.replace("Lane: net", "Lane: nobody")), "`nobody`"),
+        ] {
+            let why = of(&message);
+            assert!(why.contains(says), "{message}: {why}");
         }
     }
 

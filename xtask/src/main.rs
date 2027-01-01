@@ -320,6 +320,13 @@ pub const COMMANDS: &[Command] = &[
         run: files::files,
     },
     Command {
+        name: "commits",
+        summary: "Hold the messages of the commits since a base to everything that a landing wants of them, in seconds.",
+        serves: &[Req(2, 11), Req(6, 10), Req(6, 14)],
+        args: &[BASE],
+        run: gates::commits,
+    },
+    Command {
         name: "deps",
         summary: "Check which Lean library imports which; with --external, that only Lean's own library is used.",
         serves: &[Req(3, 2), Req(3, 4)],
