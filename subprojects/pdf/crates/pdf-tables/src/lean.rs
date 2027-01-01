@@ -180,6 +180,24 @@ fn table(name: &str, table: &Table, entries: &[Entry], out: &mut String) -> Resu
     Ok(())
 }
 
+/// An entry as a term in one line, for whoever holds it to its row: without the numbers of its sentences.
+pub fn in_a_line(entry: &Entry) -> String {
+    let some = |name: &str, term: &Option<String>| term.as_ref().map(|term| format!("{name} {term}"));
+    let list =
+        |name: &str, items: &[String]| (!items.is_empty()).then(|| format!("{name} [{}]", items.join(", ")));
+    let refers: Vec<String> = entry.refers.iter().map(Reference::term).collect();
+    let parts = [
+        Some(entry.key.clone()),
+        Some(terms(&entry.kinds).join(" or ")),
+        (!entry.needs.is_empty()).then(|| entry.needs.join(", ")),
+        list(if entry.is_closed { "only" } else { "values" }, &entry.values),
+        some("elements", &entry.items),
+        some("without it", &entry.default),
+        list("refers", &refers),
+    ];
+    parts.into_iter().flatten().collect::<Vec<_>>().join("; ")
+}
+
 /// The name that a key has in Lean, which is the key where it is one of Lean's names.
 fn identifier(key: &str) -> String {
     let name = key.split_once('"').and_then(|(_, rest)| rest.split_once('"')).map(|(name, _)| name);

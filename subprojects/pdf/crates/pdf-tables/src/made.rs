@@ -268,6 +268,84 @@ fn a_text_is_read_from_its_file() {
     assert_eq!(sections, [("", 0), ("7.1", 1), ("7.2", 0)]);
 }
 
+/// spec 006 FR15: who reads what somebody else has written sees the text in its order, with the places of its sentences, and below each the Lean that does it, a declaration once:
+/// by its mark, or by a comment that names it. A note is there and is none. Who asks for a place, a number or nothing sees only that, or what waits.
+#[test]
+fn a_clause_is_shown_with_its_lean() {
+    let parts = [
+        Part::Heading("7.1 Boxes"),
+        Part::Paragraph("A box shall have a lid. It can be red."),
+        Part::Paragraph("NOTE It is often red."),
+        Part::Paragraph("A lid closes it. Every box may be empty."),
+        Part::Heading("7.2 Lids"),
+        Part::Paragraph("A box shall have a lid."),
+        Part::Paragraph("Table 1 - Names"),
+        Part::Table(vec![vec!["Name", "Number"], vec!["A", "one"]]),
+    ];
+    let mut text = read(&parts, &[], NO_ERRATA).unwrap();
+    // No file reads without tables, and the lists of those that there are name the whole text's.
+    text.whole.tables.clear();
+    let placed = crate::coverage::placed(&text).unwrap();
+    let number = |place: &str| said(&placed.iter().find(|own| own.unit == place).unwrap().words);
+    let (lid, closes) = (number("7.1/1"), number("7.1/3"));
+    let module = [
+        "namespace Box\n".to_string(),
+        format!("/-- A box ({lid}, {closes}). -/\nstructure Box where\n  size : Nat\n"),
+        format!("/-- {closes}. -/\ndef close := 1\n\nend Box\n"),
+    ];
+    let module = module.join("\n");
+    let root = std::env::temp_dir().join(format!("lean-web-pdf-shown-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("Box.lean"), &module).unwrap();
+    let cited = crate::coverage::Cited::of(&root, "Box.lean").unwrap();
+    let marks = format!("7.1/4 {} reader\n7.1/2 {} Box.Box\n", &number("7.1/4")[2..], &number("7.1/2")[2..]);
+    let whole = crate::marks::Whole::of(&text, &marks, &module).unwrap();
+    let show = |names: &[&str]| crate::shown::Shown::of(&text, &whole, &cited, names)?.all();
+    let of_box = "    | /-- A box (7.1/1+1, 7.1/3). -/\n    | structure Box where\n    |   size : Nat\n";
+    let second = "waits for a second reader";
+    let wanted = [
+        format!("\n== 7.1 Boxes\n7.1/1 ({second}) A box shall have a lid.\n    the same words: 7.2/1\n"),
+        format!("    @ Box.lean:3, Box.Box\n{of_box}"),
+        format!("7.1/2 ({second}) It can be red.\n    = Box.Box\n  ~ NOTE It is often red.\n"),
+        format!(
+            "7.1/3 ({second}) A lid closes it.\n    @ Box.lean:3, Box.Box\n    @ Box.lean:7, Box.close\n"
+        ),
+        "    | /-- 7.1/3. -/\n    | def close := 1\n".to_string(),
+        format!("7.1/4 ({second} of what asks for nothing) Every box may be empty.\n    = reader\n"),
+    ];
+    assert_eq!(show(&["7.1"]).unwrap(), wanted.concat());
+    // By a place, and by the number of a sentence, which is at all its places; and a name that the text has not is refused.
+    assert_eq!(show(&["7.1/4"]).unwrap(), format!("\n== 7.1 Boxes\n{}", wanted[5]));
+    let of_lid = show(&[lid.as_str()]).unwrap();
+    assert!(of_lid.contains("\n7.1/1 ") && of_lid.contains("\n7.2/1 ") && !of_lid.contains("\n7.1/2 "));
+    assert!(show(&["7.1", "9.4"]).unwrap_err().to_string().contains("9.4"));
+    // Without a name all that a second agent has to read, and no notes.
+    let waiting = show(&[]).unwrap();
+    assert!(
+        waiting.contains("\n7.1/1 ") && waiting.contains("\n7.2/1 ") && !waiting.contains('~'),
+        "{waiting}"
+    );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+/// spec 006 FR15: a row of a table stands beside the term that is made of it, with a sign for each sentence that the term leaves over and that stands below it, and for a note.
+#[test]
+fn a_row_is_shown_with_its_term() {
+    let text = read(&small(), &[], NO_ERRATA).unwrap();
+    let table = &text.whole.tables[0];
+    let entries = crate::entries::entries(table, &text.phrases).unwrap();
+    let rows: Vec<String> = table
+        .rows
+        .iter()
+        .zip(&entries)
+        .map(|(row, own)| {
+            format!("{} := {}", crate::shown::cells(row, &own.prose, &own.notes), crate::lean::in_a_line(own))
+        })
+        .collect();
+    assert_eq!(rows[2], "Size | number | (Free) … := .name \"Size\"; .number; .optional", "{rows:?}");
+    assert!(rows[0].ends_with(".name \"Lid\"; .dictionary; .required; refers [.table \"2\"]"), "{}", rows[0]);
+}
+
 /// spec 070 FR3: corrections are in what is read, those that say what to do by the list, and a remark can bring a row.
 #[test]
 fn corrections_are_in_what_is_read() {

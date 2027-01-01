@@ -15,12 +15,12 @@
 //! | `out <reason>` | It is not to be done, for a reason of the project's list. |
 //!
 //! A mark counts when a second agent has read it, which `readings.txt` keeps with a number for the words, the mark and the Lean: when one of them
-//! changes, it has to be read again. The same goes for a sentence or a figure that a comment names, with the Lean beside that (`coverage::Cited`). `read marks` prints them with their words and their Lean, and
-//! `sign --by <lane>` says that they are right: all, those whose names start so, or those of a clause with all below it, but for those behind
-//! `--but`. `read waiting` says how many wait in each clause, and `read waiting 7.5` prints these.
+//! changes, it has to be read again. The same goes for a sentence or a figure that a comment names, with the Lean beside that (`coverage::Cited`).
+//! Who reads them asks as for any other text: `cargo xtask coverage --show iso32000-2 7.5` prints all of a clause and of those below it (`Shown`), and
+//! `--sign iso32000-2 --by <lane> 7.5 --but 7.5.4/3` says that they are right, but for that one. `read waiting` says how many wait in each clause.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use units::beside::Accounted;
@@ -33,7 +33,7 @@ use crate::coverage::{Cited, Placed, clauses, is_below, marked_things, placed, p
 use crate::entries::said;
 
 /// Where the marks and the readings are, in the tree that is counted: its marks name its own Lean, and another commit has others.
-const DIRECTORY: &str = "subprojects/pdf/crates/pdf-tables/src";
+const DIRECTORY: &str = "subprojects/pdf/spec-data/iso32000-2/2020-ec3";
 const MARKS: &str = "marks.txt";
 
 /// The libraries whose Lean a mark can name.
@@ -42,16 +42,24 @@ const LIBRARIES: [&str; 2] = ["subprojects/pdf/lean", "subprojects/raster/lean"]
 /// The words at the top of `marks.txt`.
 const HEAD_OF_MARKS: &str = "\
 # What makes true here what ISO 32000-2 says, where no comment of the library names it: a line for each clause or table (for its sentences in which no word binds), sentence,
-# figure or correction, with a number for the words of a sentence, and its mark (`marks.rs` has what there is). `pdf-tables read marks <name>` prints it with its words, from
-# the copy of whoever has the text, and with the Lean that it names; `pdf-tables mark <file>` writes this file.
+# figure or correction, with a number for the words of a sentence, and its mark (`marks.rs` of `pdf-tables` has what there is). `cargo xtask coverage --show iso32000-2 <clause>`
+# prints each with its words, from the copy of whoever has the text, and with the Lean that it names; `pdf-tables mark <file>` writes this file.
 ";
 
 /// The words at the top of `readings.txt`.
 const HEAD: &str = "\
 # The units, figures and sentences of ISO 32000-2 that a second agent has read, with their mark (`marks.txt`) or beside the comments that name them: the
-# name, the number of the words, the mark and the Lean there, and the lane of the reader. `pdf-tables sign --by <lane> <name> …` writes it. When the
+# name, the number of the words, the mark and the Lean there, and the lane of the reader. `cargo xtask coverage --sign iso32000-2 --by <lane> <clause> …` writes it. When the
 # number of one changes, it has to be read again.
 ";
+
+/// Where they were until Dec 31 2026. The landing check counts main by this reader, too, and puts an empty file at their new place there, as for any text that has got its first
+/// marks: so the old place goes before the new one. When main has them at the new one, this can go, and so can its directory in `sees` of the manifest.
+const BEFORE: &str = "subprojects/pdf/crates/pdf-tables/src";
+
+fn directory() -> &'static Path {
+    Path::new(if Path::new(BEFORE).join(MARKS).is_file() { BEFORE } else { DIRECTORY })
+}
 
 /// A thing as the files name it.
 fn name_of(thing: &str) -> String {
@@ -60,24 +68,7 @@ fn name_of(thing: &str) -> String {
 
 /// Who has read what, a mark or the Lean beside the comments that name a sentence.
 pub fn readings() -> Result<Readings> {
-    let read = Readings::at(&PathBuf::from(DIRECTORY))?;
-    let mut own = Readings::default();
-    let all: Vec<&str> = read.names().collect();
-    for name in all {
-        if let Some(number) = read.number(name) {
-            own.add(&today(name), number, read.by(name, number).unwrap_or_default());
-        }
-    }
-    Ok(own)
-}
-
-/// What the files called a table without a caption before each sentence was a unit is `table_C.1-1` now, and was `table_C.1/1`. The landing check counts main by this reader, too:
-/// when that has the new names, this can go.
-fn today(name: &str) -> String {
-    match name.strip_prefix("table_").and_then(|rest| rest.split_once('/')) {
-        Some((clause, at)) => format!("table_{clause}-{at}"),
-        None => name.to_string(),
-    }
+    Readings::at(directory())
 }
 
 /// All that comments account for and that has no mark, each with its words: what a second agent reads beside the marks.
@@ -95,8 +86,8 @@ pub struct Marked {
 }
 
 /// The marks with all that a second agent reads: the words, and what the Lean says.
-struct Whole {
-    marks: BTreeMap<String, String>,
+pub struct Whole {
+    pub marks: BTreeMap<String, String>,
     /// By its name in the files, the words of a thing.
     things: BTreeMap<String, String>,
     lean: Declarations,
@@ -104,12 +95,21 @@ struct Whole {
 }
 
 impl Whole {
-    fn read(text: &Text) -> Result<Whole> {
+    /// These marks and this Lean for a text, as a test has them.
+    #[cfg(test)]
+    pub fn of(text: &Text, marks: &str, module: &str) -> Result<Whole> {
+        let mut lean = Declarations::default();
+        lean.add(module);
+        let things = marked_things(text)?.into_iter().map(|(name, words)| (name_of(&name), words)).collect();
+        Ok(Whole { marks: parse(marks)?.0, things, lean, readings: Readings::default() })
+    }
+
+    pub fn read(text: &Text) -> Result<Whole> {
         let mut lean = Declarations::default();
         LIBRARIES.iter().try_for_each(|library| lean.read(Path::new(library)))?;
         text.made()?.iter().for_each(|(_, module)| lean.add(module));
         let things = marked_things(text)?.into_iter().map(|(name, words)| (name_of(&name), words)).collect();
-        let path = Path::new(DIRECTORY).join(MARKS);
+        let path = directory().join(MARKS);
         let marks = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
         let readings = readings()?;
         let (marks, places) = parse(&marks)?;
@@ -132,21 +132,22 @@ impl Whole {
     fn number(&self, name: &str) -> Result<u64> {
         let mark = &self.marks[name];
         let mut said = format!("{}\n{mark}", self.things[name]);
-        self.lean_of(mark).with_context(|| format!("the mark of {name}"))?.iter().for_each(|lean| {
+        self.lean_of(mark).with_context(|| format!("the mark of {name}"))?.iter().for_each(|(_, lean)| {
             said += &format!("\n{lean}");
         });
         Ok(number_of(&said))
     }
 
-    /// What the Lean says that a mark names.
-    fn lean_of(&self, mark: &str) -> Result<Vec<&str>> {
+    /// The Lean that a mark names, each declaration with what it says.
+    pub fn lean_of(&self, mark: &str) -> Result<Vec<(String, &str)>> {
         let mut out = Vec::new();
         for mark in marks(mark)? {
             match mark {
                 Mark::Lean(names) => {
                     for name in names {
                         let said = self.lean.said(&name);
-                        out.push(said.with_context(|| format!("no `{name}` in the library"))?);
+                        let said = said.with_context(|| format!("no `{name}` in the library"))?;
+                        out.push((name, said));
                     }
                 }
                 Mark::Issue(pages) => {
@@ -161,6 +162,19 @@ impl Whole {
             }
         }
         Ok(out)
+    }
+
+    /// How far each mark is.
+    pub fn marked(&self) -> Result<Marked> {
+        let (mut read, mut without) = (BTreeSet::new(), BTreeMap::new());
+        for (name, mark) in &self.marks {
+            let number = self.number(name)?;
+            if self.readings.has(name, number) {
+                read.insert(name.clone());
+            }
+            without.extend(nothing(&marks(mark)?).map(|why| (name.clone(), why)));
+        }
+        Ok(Marked { by_name: self.marks.clone(), read, nothing: without })
     }
 
     /// What waits for a second reader, each with its number: a mark, and what comments name.
@@ -178,6 +192,12 @@ impl Whole {
     }
 }
 
+/// Whether a name begins with another one, or with a word that several do: `Figure_5` does with `Figure`, and `Figure_52` does not with `Figure_5`.
+pub fn begins_with(name: &str, asked: &str) -> bool {
+    let is_digit = |c: char| c.is_ascii_digit();
+    name.strip_prefix(asked).is_some_and(|rest| !(asked.ends_with(is_digit) && rest.starts_with(is_digit)))
+}
+
 /// Which things somebody means by a clause, or by how their names start.
 struct Places {
     /// By their names in the files, the clauses in which things stand.
@@ -186,7 +206,8 @@ struct Places {
 
 impl Places {
     fn read(text: &Text) -> Result<Places> {
-        let own = places(text)?.into_iter().map(|(name, clauses)| (name_of(&name), clauses));
+        let in_words = |clauses: BTreeSet<String>| clauses.iter().map(|clause| name_of(clause)).collect();
+        let own = places(text)?.into_iter().map(|(name, clauses)| (name_of(&name), in_words(clauses)));
         Ok(Places { clauses: own.collect() })
     }
 
@@ -195,7 +216,7 @@ impl Places {
         let is_in = |clauses: &BTreeSet<String>| clauses.iter().any(|clause| is_below(clause, asked));
         match self.clauses.values().any(is_in) {
             true => self.clauses.get(name).is_some_and(is_in),
-            false => name.starts_with(asked),
+            false => begins_with(name, asked),
         }
     }
 
@@ -215,16 +236,7 @@ impl Marked {
     }
 
     pub fn read(text: &Text) -> Result<Marked> {
-        let whole = Whole::read(text)?;
-        let (mut read, mut without) = (BTreeSet::new(), BTreeMap::new());
-        for (name, mark) in &whole.marks {
-            let number = whole.number(name)?;
-            if whole.readings.has(name, number) {
-                read.insert(name.clone());
-            }
-            without.extend(nothing(&marks(mark)?).map(|why| (name.clone(), why)));
-        }
-        Ok(Marked { by_name: whole.marks, read, nothing: without })
+        Whole::read(text)?.marked()
     }
 
     pub fn has(&self, thing: &str) -> bool {
@@ -250,25 +262,13 @@ impl Marked {
     }
 }
 
-/// Print the marks that are meant (`Places`), or all, with their words and what their Lean says; and behind them the sentences and figures that comments name, those that wait for a second agent, or
-/// all that are meant.
-pub fn show(text: &Text, asked: &[&str]) -> Result<()> {
-    let whole = Whole::read(text)?;
-    let places = Places::read(text)?;
-    let is_asked = |name: &str| asked.is_empty() || places.is_one_of(name, asked);
-    print(whole, text, &is_asked, asked.is_empty())
-}
-
-/// The same for all that waits in these clauses; and without any how many wait in each clause of the first two levels, where a sentence that stands in several counts in the first one.
-pub fn show_waiting(text: &Text, asked: &[&str]) -> Result<()> {
+/// How many things wait for a second agent in each clause of the first two levels, where a sentence that stands in several counts in the first one.
+pub fn show_waiting(text: &Text) -> Result<()> {
     let whole = Whole::read(text)?;
     let places = Places::read(text)?;
     let cited = Cited::read()?;
     let waits = whole.waiting(&cited, &accounted(text, &cited, &whole)?)?;
     let waits: BTreeSet<String> = waits.into_iter().map(|(name, _)| name).collect();
-    if !asked.is_empty() {
-        return print(whole, text, &|name| waits.contains(name) && places.is_one_of(name, asked), false);
-    }
     let mut counts: BTreeMap<(u32, String), usize> = BTreeMap::new();
     for name in &waits {
         let clause =
@@ -285,29 +285,13 @@ pub fn show_waiting(text: &Text, asked: &[&str]) -> Result<()> {
     Ok(())
 }
 
-fn print(whole: Whole, text: &Text, is_asked: &dyn Fn(&str) -> bool, is_all: bool) -> Result<()> {
-    for name in whole.marks.keys().filter(|name| is_asked(name)) {
-        let is_read = whole.readings.has(name, whole.number(name)?);
-        println!("== {name}: {}{}", whole.marks[name], if is_read { " (read)" } else { "" });
-        println!("{}", whole.things[name]);
-        for said in whole.lean_of(&whole.marks[name])? {
-            said.lines().for_each(|line| println!("  | {line}"));
-        }
-    }
-    let cited = Cited::read()?;
-    let all = accounted(text, &cited, &whole)?;
-    let is_asked = |own: &&Accounted| !is_all && is_asked(&name_of(&own.name));
-    let names: Vec<&str> = all.iter().filter(is_asked).map(|own| own.name.as_str()).collect();
-    if is_all || !names.is_empty() {
-        print!("{}", cited.beside.answer(whole.readings, &all, &[&["show"], &names[..]].concat())?);
-    }
-    Ok(())
-}
-
-/// Say that a lane has read the marks and the sentences and figures that comments name, those that are meant (`Places`), or all; but for those that are meant behind `--but`.
-pub fn sign(text: &Text, lane: &str, asked: &[&str]) -> Result<usize> {
+/// The file of the readings when a lane has read the marks and the sentences and figures that comments name, those that are meant (`Places`), or all; but for those that are
+/// meant behind `--but`.
+pub fn sign(text: &Text, lane: &str, asked: &[&str]) -> Result<String> {
     let mut whole = Whole::read(text)?;
-    let signed = Signed::of(asked)?;
+    let asked: Vec<String> = asked.iter().map(|name| name_of(name)).collect();
+    let asked: Vec<&str> = asked.iter().map(String::as_str).collect();
+    let signed = Signed::of(&asked)?;
     let places = Places::read(text)?;
     let cited = Cited::read()?;
     let all = accounted(text, &cited, &whole)?;
@@ -320,13 +304,11 @@ pub fn sign(text: &Text, lane: &str, asked: &[&str]) -> Result<usize> {
         "nothing that waits for a second reader stands there or has a name that starts so"
     );
     let (read, _) = signed.of_waiting(&waits, is_named)?;
-    let count = read.len();
     whole.readings.sign(read, lane);
     // What nobody accounts for any more has a reading of nothing.
     let there = whole.marks.keys().cloned().chain(all.iter().map(|own| name_of(&own.name))).collect();
     whole.readings.keep(&there);
-    whole.readings.write_with(Path::new(DIRECTORY), HEAD)?;
-    Ok(count)
+    Ok(whole.readings.show(HEAD))
 }
 
 /// The marks of `marks.txt` by the names of what they are for, `0x1a2b3c4d` for a sentence, and the places that the file says of the sentences: a line has the unit, for a
@@ -340,7 +322,7 @@ fn parse(text: &str) -> Result<(BTreeMap<String, String>, BTreeMap<String, Strin
         });
         let (name, mark) = match number {
             Some((number, mark)) => (format!("0x{number}"), mark),
-            None => (today(unit), rest),
+            None => (unit.to_string(), rest),
         };
         marks(mark).with_context(|| format!("the mark of {unit}"))?;
         if number.is_some() {
@@ -543,7 +525,8 @@ mod tests {
     /// spec 004 FR25: every mark of the list has a form that the project knows.
     #[test]
     fn the_marks_of_pdf_are_read() {
-        assert!(!parse(include_str!("marks.txt")).unwrap().0.is_empty());
+        let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..").join(DIRECTORY).join(MARKS);
+        assert!(!parse(&std::fs::read_to_string(file).unwrap()).unwrap().0.is_empty());
     }
 
     /// spec 004 FR25: a sentence has its place and the number of its words, one that stands at several places has one mark, and several are marked with a line.

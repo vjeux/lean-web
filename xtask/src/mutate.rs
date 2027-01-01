@@ -227,6 +227,9 @@ fn units_by_lean(repo: &Repo) -> Result<BTreeMap<String, Vec<String>>> {
         let ["spec-data", of, _, "marks.txt"] = inside[..] else { continue };
         for line in text.lines().filter(|line| !line.starts_with(['#', ' '])) {
             let Some((unit, mark)) = line.split_once(' ') else { continue };
+            // ISO 32000-2's have a number for the words of a sentence in front.
+            let is_number = |word: &str| word.len() == 8 && word.bytes().all(|byte| byte.is_ascii_hexdigit());
+            let mark = mark.split_once(' ').filter(|(first, _)| is_number(first)).map_or(mark, |own| own.1);
             for mark in units::marks::marks(mark).unwrap_or_default() {
                 let units::marks::Mark::Lean(names) = mark else { continue };
                 names

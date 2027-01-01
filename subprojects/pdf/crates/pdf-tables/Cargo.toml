@@ -15,7 +15,7 @@ reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "iso32000-2"]
 [package.metadata.coverage]
 inputs = ["iso32000-2"]
 reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding"]
-sees = ["docs/spec-issues", "subprojects/pdf/crates/pdf-tables/src", "subprojects/pdf/lean"]
+sees = ["docs/spec-issues", "subprojects/pdf/crates/pdf-tables/src", "subprojects/pdf/lean", "subprojects/pdf/spec-data/iso32000-2", "subprojects/raster/lean"]
 takes = { megabytes = 1_536 }
 cites = true
 

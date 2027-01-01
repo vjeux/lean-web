@@ -1,6 +1,6 @@
 # What makes true here what ISO 32000-2 says, where no comment of the library names it: a line for each clause or table (for its sentences in which no word binds), sentence,
-# figure or correction, with a number for the words of a sentence, and its mark (`marks.rs` has what there is). `pdf-tables read marks <name>` prints it with its words, from
-# the copy of whoever has the text, and with the Lean that it names; `pdf-tables mark <file>` writes this file.
+# figure or correction, with a number for the words of a sentence, and its mark (`marks.rs` of `pdf-tables` has what there is). `cargo xtask coverage --show iso32000-2 <clause>`
+# prints each with its words, from the copy of whoever has the text, and with the Lean that it names; `pdf-tables mark <file>` writes this file.
 2 reader
 
 # 2

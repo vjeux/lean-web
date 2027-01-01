@@ -50,9 +50,6 @@ pub const LATER: &str = "callers.txt";
 /// The marks of AV1's text, which have a form of their own.
 const OF_AV1: &str = "subprojects/codecs/crates/codecs-notation/src/marks.txt";
 
-/// The marks of PDF's text.
-const OF_PDF: &str = "subprojects/pdf/crates/pdf-tables/src/marks.txt";
-
 /// What asks for a declaration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -219,7 +216,7 @@ impl Has {
                         found.add_line_of_av1(line).with_context(|| format!("{path}: `{line}`"))?;
                     }
                 }
-                _ if path == OF_PDF => lines.for_each(|line| found.add_mark("iso32000-2", line)),
+
                 ["spec-data", of, _, "marks.txt"] => lines.for_each(|line| found.add_mark(of, line)),
                 _ => {}
             }
@@ -1285,7 +1282,7 @@ mod tests {
         let lines = tree.files[OF_AV1].lines().filter(|line| !line.is_empty() && !line.starts_with('#'));
         let mut all = Has::default();
         lines.for_each(|line| all.add_line_of_av1(line).unwrap());
-        assert!(all.0.len() > 200 && tree.files.contains_key(OF_PDF), "{}", all.0.len());
+        assert!(all.0.len() > 200, "{}", all.0.len());
     }
 
     /// spec 006 FR17: what a `main` uses is asked for, all the way down and also through what is compiled for a recursive definition; a test's use, a theorem and a definition that only its own

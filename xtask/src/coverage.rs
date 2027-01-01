@@ -730,13 +730,14 @@ impl Known {
     }
 
     /// Whether a reader has a command about one text: it has all of them from `units::run`, and so has one that reads texts whole, from `Units::answer` of `rfc-text`. Another one without marks has `show` and
-    /// `sign` from `Beside::answer`. An older one has others, and what it says of these explains nothing.
+    /// `sign` from `Beside::answer` or its own in place of them. An older one has others, and what it says of these explains nothing.
     fn has_the_command(&self, reader: &Reader, command: &str, name: &str) -> Result<()> {
         let sources = self.tree.under(&reader.directory, ".rs");
         let is_for_a_reader = ["show", "sign"].contains(&command);
         let has_it = |text: &str| {
             ["units::run", "units::of_reading("].iter().any(|call| text.contains(call))
-                || is_for_a_reader && text.contains("beside.answer(")
+                || is_for_a_reader
+                    && ["beside.answer(", "(\"show\" | \"sign\")"].iter().any(|own| text.contains(own))
         };
         let has_them = sources.into_iter().any(|(_, text)| has_it(text));
         let others = match reader.package.as_str() {

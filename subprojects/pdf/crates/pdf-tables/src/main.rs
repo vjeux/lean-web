@@ -7,8 +7,9 @@
 //!   accounts for, each with its place, and `read phrases` prints `phrases.txt` with the words that stand at its places. They print the text,
 //!   which is for the eyes of whoever has it.
 //! - `mark <file>` puts marks into `marks.txt`, those of a file with lines such as `7.5.4/3-9 Pdf.Foo`.
-//! - `read waiting` says how many things of each clause wait for a second reader, `read waiting 7.5` prints those of a clause and of all below
-//!   it with their Lean, and `sign --by <lane> 7.5 --but <name> …` says that a lane has read them (`marks.rs`).
+//! - `read waiting` says how many things of each clause wait for a second reader, `show iso32000-2 7.5` prints a clause and all below it with its Lean
+//!   (`shown.rs`), and `sign iso32000-2 <lane> 7.5 --but <name> …` prints the file of the readings when a lane has read them (`marks.rs`). `cargo xtask
+//!   coverage --show` and `--sign` ask for these two, as of any other text.
 //! - `places <file>` takes such a list with words, changed by whoever has the text, and prints it with places, as `phrases.txt` has to be.
 //! - `try <file> [<errata>]` shows every table of entries of another tagged PDF whose tables have this form, with what is said of its corrections
 //!   in a file like `errata.txt`; one that has none needs none.
@@ -26,6 +27,7 @@ mod made;
 mod marks;
 mod phrases;
 mod rows;
+mod shown;
 mod text;
 mod words;
 
@@ -77,19 +79,20 @@ fn run(arguments: &[&str]) -> Result<bool> {
             print!("{}", phrases::plain(PHRASES, &paragraphs(&Text::read()?.whole))?);
             Ok(true)
         }
-        ["read", "marks", starts @ ..] => {
-            marks::show(&Text::read()?, starts)?;
+        ["read", "waiting"] => {
+            marks::show_waiting(&Text::read()?)?;
             Ok(true)
         }
-        ["read", "waiting", clauses @ ..] => {
-            marks::show_waiting(&Text::read()?, clauses)?;
+        [command @ ("show" | "sign"), coverage::TEXT, ..] => {
+            let (text, others) = coverage::text_of(&arguments[2..])?;
+            let others: Vec<&str> = others.iter().map(String::as_str).collect();
+            match (*command, &others[..]) {
+                ("sign", [lane, names @ ..]) => print!("{}", marks::sign(&text, lane, names)?),
+                ("show", names) => print!("{}", shown::show(&text, names)?),
+                _ => bail!("`sign iso32000-2 <lane> [<unit> …] [--but <unit> …]` says who has read them"),
+            }
             Ok(true)
         }
-        ["sign", "--by", lane, starts @ ..] => {
-            println!("{lane} has read {} marks", marks::sign(&Text::read()?, lane, starts)?);
-            Ok(true)
-        }
-
         ["mark", file] => {
             let given = std::fs::read_to_string(file).with_context(|| format!("reading {file}"))?;
             println!("{} marks", marks::mark(&Text::read()?, &given)?);
@@ -130,9 +133,8 @@ fn run(arguments: &[&str]) -> Result<bool> {
                 .try_for_each(|table| show(table, &text))?;
             Ok(true)
         }
-        ["coverage", ..] => {
-            let rest: Vec<String> = arguments[1..].iter().map(|argument| (*argument).to_string()).collect();
-            coverage::print_units(&rest)?;
+        ["coverage", rest @ ..] => {
+            coverage::print_units(rest)?;
             Ok(true)
         }
         ["places", list] => {
@@ -228,6 +230,9 @@ impl Text {
 
     /// The tables of entries: all that have a name, and these are all that look like one.
     fn of_entries(&self) -> Result<Vec<(&Table, Vec<Entry>)>> {
+        if self.is_made_without_tables() {
+            return Ok(Vec::new());
+        }
         let names = lean::names()?;
         let mut found = Vec::new();
         for table in self.whole.tables.iter().filter(|table| !table.number.is_empty()) {
@@ -246,6 +251,11 @@ impl Text {
         Ok(found)
     }
 
+    /// Whether it is a small text of a test that has no tables, where the whole one has each of a list.
+    fn is_made_without_tables(&self) -> bool {
+        cfg!(test) && self.whole.tables.is_empty()
+    }
+
     fn has(&self, reference: &Reference) -> bool {
         match reference {
             Reference::Table(number) => self.whole.tables.iter().any(|table| table.number == *number),
@@ -255,6 +265,9 @@ impl Text {
 
     /// The other tables, by the lines of `rows.txt`, which has one for each: those that are read, with their rows.
     fn of_rows(&self) -> Result<Vec<(Form, Vec<Row>)>> {
+        if self.is_made_without_tables() {
+            return Ok(Vec::new());
+        }
         let forms = rows::forms()?;
         let entries = lean::names()?;
         let named = |table: &&Table| !table.number.is_empty() && !entries.contains_key(table.number.as_str());

@@ -38,13 +38,19 @@ const TABLE: &str = "a table";
 const FIGURE: &str = "a figure";
 const CORRECTION: &str = "a correction";
 
-pub fn print_units(arguments: &[String]) -> Result<()> {
-    use std::io::Write as _;
-    let (inputs, others) = units::inputs(arguments)?;
-    ensure!(others.is_empty(), "no option {}", others.join(" "));
+/// The text from the inputs that are given, and the other arguments. Without any input it is the one that the version set pins.
+pub fn text_of(arguments: &[&str]) -> Result<(Text, Vec<String>)> {
+    let arguments: Vec<String> = arguments.iter().map(|argument| (*argument).to_string()).collect();
+    let (inputs, others) = units::inputs(&arguments)?;
     let inputs: BTreeMap<String, PathBuf> = inputs.into_iter().collect();
     let directory = |name: &str| inputs.get(name).cloned().with_context(|| format!("no `--input {name}=…`"));
-    let text = Text::with(directory, listed)?;
+    Ok((if inputs.is_empty() { Text::read()? } else { Text::with(directory, listed)? }, others))
+}
+
+pub fn print_units(arguments: &[&str]) -> Result<()> {
+    use std::io::Write as _;
+    let (text, others) = text_of(arguments)?;
+    ensure!(others.is_empty(), "no option {}", others.join(" "));
     let marked = Marked::read(&text)?;
     let cited = Cited::read()?;
     let found = units(&text, &cited, &marked)?;
@@ -77,6 +83,29 @@ impl Placed {
     }
 }
 
+/// What stands below a heading, in the order of the text.
+pub enum Part {
+    /// A sentence. All of them have a place by their order, also one that is only the number of an item and no unit.
+    Sentence(Vec<Word>),
+    /// The caption of a figure, with its name.
+    Figure(String, Vec<Word>),
+    /// A note, an example, code, or what stands in a figure: nothing of it asks for something.
+    Beside(Vec<Word>),
+}
+
+pub fn parts(section: &Section) -> Vec<Part> {
+    let mut found = Vec::new();
+    for paragraph in &section.paragraphs {
+        let all = words(&paragraph.letters);
+        match figure(&all).filter(|_| paragraph.form != Form::Figure) {
+            Some(name) => found.push(Part::Figure(name, all)),
+            None if paragraph.form == Form::Figure || is_beside(paragraph) => found.push(Part::Beside(all)),
+            None => found.extend(sentences(&all).into_iter().map(|one| Part::Sentence(one.to_vec()))),
+        }
+    }
+    found
+}
+
 /// All sentences that count, in the order of the text and behind them those of the tables: what is in front of clause 1 is about the text and not about PDF, and
 /// notes, examples and code are beside it (`is_beside`). What a table says as a term is no sentence any more, and the number of an item is none, though it has a place.
 pub fn placed(text: &Text) -> Result<Vec<Placed>> {
@@ -89,12 +118,11 @@ pub fn placed(text: &Text) -> Result<Vec<Placed>> {
         }));
     };
     for section in counted(text) {
-        let own = section.paragraphs.iter().filter(|own| own.form != Form::Figure && !is_beside(own));
-        let of = |paragraph: &Paragraph| {
-            let words = words(&paragraph.letters);
-            sentences(&words).into_iter().map(|one| (None, one.to_vec())).collect::<Vec<_>>()
-        };
-        add(&name_of(section), &name_of(section), own.flat_map(of).collect());
+        let own = parts(section).into_iter().filter_map(|part| match part {
+            Part::Sentence(words) => Some((None, words)),
+            Part::Figure(..) | Part::Beside(_) => None,
+        });
+        add(&name_of(section), &name_of(section), own.collect());
     }
     for (table, entries) in text.of_entries()? {
         let own = entries
@@ -121,7 +149,7 @@ pub fn clauses(text: &Text) -> Vec<(String, Vec<String>)> {
 }
 
 /// The clauses and the pages of corrections that count.
-fn counted(text: &Text) -> impl Iterator<Item = &Section> {
+pub fn counted(text: &Text) -> impl Iterator<Item = &Section> {
     let of_pdf = |section: &&Section| !section.clause.is_empty() && !section.clause.starts_with("0.");
     text.whole.sections.iter().filter(of_pdf).chain(&text.whole.corrections)
 }
@@ -150,7 +178,7 @@ pub fn show_open(text: &Text, clause: &str) -> Result<()> {
 }
 
 /// The name of the unit that a section is: its clause, or the title of a page of corrections.
-fn name_of(section: &Section) -> String {
+pub fn name_of(section: &Section) -> String {
     let title = || print(&words(&section.title)).to_lowercase();
     if section.clause.is_empty() { title() } else { section.clause.clone() }
 }
@@ -176,7 +204,9 @@ pub fn places(text: &Text) -> Result<BTreeMap<String, BTreeSet<String>>> {
         table.map_or(String::new(), |table| table.clause.clone())
     };
     for table in &whole.tables {
-        add(format!("table {}", table.number), &table.clause);
+        let name = format!("table {}", table.number);
+        add(name.clone(), &table.clause);
+        add(name.clone(), &name.replace(' ', "_"));
         below(table).iter().for_each(|sentence| add(said(sentence), &table.clause));
     }
     for (table, entries) in text.of_entries()? {
@@ -246,6 +276,18 @@ pub fn marked_things(text: &Text) -> Result<BTreeMap<String, String>> {
     Ok(found)
 }
 
+/// What accounts for a sentence.
+pub enum By<'a> {
+    /// The mark with this name, its own.
+    Mark(String),
+    /// Comments at these places.
+    Comments(&'a BTreeSet<String>),
+    /// The mark of its clause or its table.
+    Whole(&'a str),
+    /// Nothing, and then it waits for this.
+    Nothing(&'static str),
+}
+
 /// What the comments of the library name, each with where these stand, `<path>:<line>`. A generated module has the numbers of sentences as data, and in no comment.
 #[derive(Default)]
 pub struct Cited {
@@ -260,6 +302,16 @@ pub struct Cited {
 }
 
 impl Cited {
+    /// The comments of one module in this directory, as a test has them.
+    #[cfg(test)]
+    pub fn of(root: &Path, module: &str) -> Result<Cited> {
+        let mut found = Cited { beside: Beside::of(root), ..Cited::default() };
+        for comment in lean::split(&std::fs::read_to_string(root.join(module))?).comments {
+            found.add(&comment.text, &format!("{module}:{}", comment.line));
+        }
+        Ok(found)
+    }
+
     /// Those of the repository, from its root.
     pub fn read() -> Result<Cited> {
         let mut found =
@@ -333,26 +385,40 @@ impl Cited {
         }
     }
 
-    /// What a sentence waits for, and why it needs nothing, where a mark says so. Its own mark goes before the comments that name it, and these before the mark of its whole
-    /// clause or table, which is only for the sentences in which no word binds.
-    fn state(&self, own: &Placed, marked: &Marked) -> (Option<&'static str>, Option<&'static str>) {
+    /// What accounts for a sentence. Its own mark goes before the comments that name it, and these before the mark of its whole clause or table, which is only for the
+    /// sentences in which no word binds.
+    pub fn accounts<'a>(&'a self, own: &'a Placed, marked: &Marked) -> By<'a> {
         let (name, binding) = (said(&own.words), binds(&own.words));
         if marked.has(&name) {
-            return (marked.waits(&name, PROSE), marked.nothing(&name));
+            return By::Mark(name);
         }
-        if let Some(by) = self.sentences.get(&number(&own.words)) {
-            return ((!self.is_read(&name, &print(&own.words), by)).then_some(SECOND), None);
-        }
-        match binding {
-            None if marked.has(own.whole()) => {
-                (marked.waits(own.whole(), PROSE), marked.nothing(own.whole()))
-            }
-            _ => (Some(binding.unwrap_or(PROSE)), None),
+        match (self.sentences.get(&number(&own.words)), binding) {
+            (Some(by), _) => By::Comments(by),
+            (None, None) if marked.has(own.whole()) => By::Whole(own.whole()),
+            (None, binding) => By::Nothing(binding.unwrap_or(PROSE)),
         }
     }
 
-    /// The same for a figure.
-    fn waits_for(&self, figure: &str, words: &str, marked: &Marked) -> Option<&'static str> {
+    /// What a sentence waits for, and why it needs nothing, where a mark says so.
+    pub fn state(&self, own: &Placed, marked: &Marked) -> (Option<&'static str>, Option<&'static str>) {
+        match self.accounts(own, marked) {
+            By::Mark(name) => (marked.waits(&name, PROSE), marked.nothing(&name)),
+            By::Comments(by) => {
+                let is_read = self.is_read(&said(&own.words), &print(&own.words), by);
+                ((!is_read).then_some(SECOND), None)
+            }
+            By::Whole(name) => (marked.waits(name, PROSE), marked.nothing(name)),
+            By::Nothing(waits) => (Some(waits), None),
+        }
+    }
+
+    /// Where comments name a figure.
+    pub fn of_a_figure(&self, figure: &str) -> Option<&BTreeSet<String>> {
+        self.figures.get(figure)
+    }
+
+    /// What a figure waits for.
+    pub fn waits_for(&self, figure: &str, words: &str, marked: &Marked) -> Option<&'static str> {
         match self.figures.get(figure).filter(|_| !marked.has(figure)) {
             Some(by) => (!self.is_read(figure, words, by)).then_some(SECOND),
             None => marked.waits(figure, FIGURE),
