@@ -48,6 +48,11 @@ pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
     let mut before = coverage::listed_as_here(repo, &base, before)?;
     // What nothing uses is not written (spec 006 FR17). In a landing `callers` has just said it of this commit.
     let [unused_before, unused_now] = Unused::between(repo, &base, "HEAD")?;
+    if let Some(unused) = &unused_now
+        && let Some(what) = of_another_commit(repo, unused, &commits)?
+    {
+        println!("{what}");
+    }
     unused_before.iter().for_each(|unused| unused.say_of(&mut before.units));
     let texts = Texts::of(repo)?;
     let mut subsystems: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
@@ -119,6 +124,21 @@ fn entries_of(commits: &[Commit]) -> BTreeSet<String> {
         records.map(str::to_string).chain(unlocks).collect::<Vec<_>>()
     };
     commits.iter().flat_map(of).collect()
+}
+
+/// What to say when nobody knows of this commit what nothing uses, and some of its commits change Lean: what one of them ties to what runs is not counted then. A theorem that took 23 lines out of `callers.txt` was told that it writes no
+/// unit, for `callers` had been asked for one text, and that is not kept (Jan 1 2027).
+fn of_another_commit(repo: &Repo, unused: &Unused, commits: &[Commit]) -> Result<Option<String>> {
+    let has_lean = commits.iter().flat_map(|commit| &commit.changed).any(|path| path.ends_with(".lean"));
+    if !has_lean
+        || repo.tree_of(&unused.commit).is_ok_and(|tree| repo.tree_of("HEAD").is_ok_and(|own| own == tree))
+    {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "what nothing uses is known of {}, and not of this commit: a unit that a caller or a theorem ties here for the first time does not count before `cargo xtask callers` has run on it, without the name of a text and with nothing that is in no commit",
+        unused.commit.get(..11).unwrap_or(&unused.commit)
+    )))
 }
 
 /// The texts that some commits work on, each with the last commit that does: by a file of its transcription or its marks, `spec-data/css-values-4/20240312/marks.txt`, or by a
@@ -907,6 +927,7 @@ mod tests {
     use super::*;
     use crate::measures::Gate;
     use crate::measures::tests as measures;
+    use crate::repo::Scratch;
 
     fn commit(hash: &str, message: &str, changed: &[&str]) -> Commit {
         Commit {
@@ -993,6 +1014,24 @@ mod tests {
     fn with(line: &str) -> Vec<&str> {
         let place = line.split_once(' ').unwrap().0;
         BEFORE.iter().map(|own| if own.starts_with(&format!("{place} ")) { line } else { *own }).collect()
+    }
+
+    /// spec 006 FR14, FR17: what a theorem ties to what runs counts once `callers` knows it of this commit, and where that is known of another one only, somebody hears it. A commit without Lean ties nothing, and one with the same files is the same.
+    #[test]
+    fn a_hand_off_without_its_callers_says_so() {
+        let scratch = Scratch::new("without-callers");
+        let repo = &scratch.0;
+        let known = scratch.commit(&[("lean/A.lean", Some("def a := 1"))], "One");
+        let mut unused = Unused::default();
+        unused.commit.clone_from(&known);
+        let of =
+            |changed: &str| of_another_commit(repo, &unused, &[commit("0", "Prove it", &[changed])]).unwrap();
+        assert_eq!(of("lean/A.lean"), None);
+        scratch.commit(&[], "The same files");
+        assert_eq!(of("lean/A.lean"), None);
+        scratch.commit(&[("lean/A.lean", Some("theorem b : 1 = 1 := rfl"))], "Prove it");
+        assert!(of("lean/A.lean").unwrap().contains(&known));
+        assert_eq!(of("README.md"), None);
     }
 
     /// spec 006 FR14: a commit that proves a theorem which a requirement asked for by name lands though it writes no unit, and carries no other commit.
