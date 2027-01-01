@@ -17,7 +17,7 @@ use versions::Versions;
 use crate::cli::Verdict;
 use crate::large::Held;
 use crate::modules::{self, Module};
-use crate::processes::{self, Size};
+use crate::processes::{self, Ended, Room, Size};
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};
 use crate::{fetch, generate, lake, large};
@@ -330,6 +330,29 @@ impl Stock {
         done
     }
 
+    /// Have stock Lean take the source of each of these modules, set up as Lake has set it up for a build in this directory.
+    fn try_each(&self, repo: &Repo, modules: &[Module], build: &Path, place: &Path) -> Result<Vec<Ended>> {
+        let made = place.join("made");
+        std::fs::create_dir_all(&made).with_context(|| format!("creating {}", made.display()))?;
+        let sources: BTreeMap<&str, &str> =
+            modules.iter().map(|module| (module.name.as_str(), module.path.as_str())).collect();
+        let command = |module: &str| {
+            let mut command = self.toolchain.on(repo, &self.program("lean"), &build.join(lake::MODULES));
+            command.arg(repo.path(sources[module]));
+            command.arg("-o").arg(made.join(format!("{module}.olean")));
+            // A warning fails a build, as in a landing.
+            command.arg("-DwarningAsError=true");
+            command
+                .arg("--setup")
+                .arg(build.join("ir").join(module.replace('.', "/")).with_extension("setup.json"));
+            command
+        };
+        let names = modules.iter().map(|module| module.name.clone()).collect();
+        let done = processes::each(names, Room::here(lake::PROCESS), place, command);
+        let _ = std::fs::remove_dir_all(&made);
+        done
+    }
+
     /// The same, on Lean generated just now.
     fn build_generated(&self, repo: &Repo, libraries: &[&str]) -> Result<Verdict> {
         if generate::write_for(repo, libraries)? == Verdict::Fail {
@@ -361,6 +384,58 @@ pub fn build(repo: &Repo, libraries: &[&str], from_nothing: bool, times: Times) 
         return Ok(Verdict::Fail);
     }
     Ok(Verdict::pass_if(stock.build(repo, libraries, lake::processes_of_stock(), times)?))
+}
+
+/// What stock Lean says sooner than a landing does, in the log of `build --stock --changed` and of `pre-push`: how long the slowest modules took it.
+const NAMED: usize = 5;
+
+/// Beside how many seconds of a processor a module is named that somebody has changed.
+const WORTH_NAMING: u64 = 20;
+
+/// `cargo xtask build --stock --changed <rev>`: stock Lean takes the sources of the modules that differ from a commit, each by itself, on what slean has built of the modules that they import. Nothing of it
+/// stays, and it judges nothing: a landing has stock Lean build them on its own modules. But what stock Lean refuses, such as a proof for which it has no more time, is known before a hand-off: of 40 landings of Jan 1
+/// 2027 three failed by that, each with the work of others.
+pub fn try_changed(repo: &Repo, base: &str) -> Result<Verdict> {
+    let stock = Stock::find(repo)?;
+    let changed: BTreeSet<String> = crate::gates::changed(repo, base)?.into_iter().collect();
+    let modules: Vec<Module> =
+        modules::present(repo)?.into_iter().filter(|module| changed.contains(&module.path)).collect();
+    if modules.is_empty() {
+        println!("no module is another one than at {base}");
+        return Ok(Verdict::Pass);
+    }
+    let names: BTreeSet<String> = modules.iter().map(|module| module.name.clone()).collect();
+    if lake::build_modules(repo, &names)? == Verdict::Fail {
+        return Ok(Verdict::Fail);
+    }
+    println!("stock Lean: {}", stock.identity);
+    let place = repo.path(OUTPUT).join("changed");
+    let done = stock.try_each(repo, &modules, &repo.path(lake::BUILD), &place)?;
+    Ok(Verdict::pass_if(tell(&done)))
+}
+
+/// Say what stock Lean refuses, and what took it long. Whether it takes all of them.
+fn tell(done: &[Ended]) -> bool {
+    for end in done {
+        if let Err(why) = &end.result {
+            println!("{}: stock Lean does not build it, and no landing takes it:\n{why}", end.job);
+        }
+    }
+    let mut slow: Vec<(u64, &str)> =
+        done.iter().filter_map(|end| Some((end.size?.milliseconds / 1_000, end.job.as_str()))).collect();
+    slow.sort_by(|one, other| other.cmp(one));
+    for (seconds, module) in slow.iter().filter(|(seconds, _)| *seconds >= WORTH_NAMING).take(NAMED) {
+        println!(
+            "{module} takes stock Lean {seconds} s of a processor, and every landing that reaches it as long (spec 003 FR17)"
+        );
+    }
+    let refused = done.iter().filter(|end| end.result.is_err()).count();
+    println!(
+        "{} of {} changed modules are built by stock Lean, on what slean has built of the others",
+        done.len() - refused,
+        done.len()
+    );
+    refused == 0
 }
 
 /// `cargo xtask build --times`: measure by themselves the modules of these libraries that took too long beside others when stock Lean built them, and nobody has measured since. Nothing is built that stays.
@@ -524,6 +599,46 @@ mod tests {
         ] {
             assert_eq!(is_kept(name), expected, "{name}");
         }
+    }
+
+    /// spec 004 FR10, spec 005 FR11: before a hand-off stock Lean takes each module that has changed, set up as Lake sets it up, and says what it refuses: a proof, a warning, or one for which it has no more time.
+    #[test]
+    fn what_has_changed_is_tried_by_stock_lean() {
+        let repo = Repo::find().unwrap();
+        let stock = Stock::find(&repo).unwrap();
+        let place = std::env::temp_dir().join(format!("lean-web-changed-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&place);
+        let build = place.join("build");
+        std::fs::create_dir_all(build.join("ir")).unwrap();
+        std::fs::create_dir_all(build.join(lake::MODULES)).unwrap();
+        let texts = [
+            ("Right", "theorem right : 1 + 1 = 2 := rfl\n"),
+            ("Wrong", "theorem wrong : 1 + 1 = 3 := rfl\n"),
+            ("Warns", "theorem warns : 1 + 1 = 3 := sorry\n"),
+            (
+                "Slow",
+                "set_option maxHeartbeats 1 in\ntheorem slow : ((List.range 300).map (· + 1)).length = 300 := by simp\n",
+            ),
+        ];
+        let modules = texts.map(|(name, text)| {
+            let source = place.join(format!("{name}.lean"));
+            std::fs::write(&source, text).unwrap();
+            let setup = format!("{{\"plugins\": [], \"package\": \"x\", \"options\": {{}}, \"name\": \"{name}\", \"isModule\": false, \"importArts\": {{}}, \"dynlibs\": []}}");
+            std::fs::write(build.join("ir").join(format!("{name}.setup.json")), setup).unwrap();
+            Module { path: source.to_str().unwrap().to_string(), name: name.to_string(), text: text.to_string() }
+        });
+        let done = stock.try_each(&repo, &modules, &build, &place.join("tried")).unwrap();
+        let why = |name: &str| {
+            done.iter().find(|end| end.job == name).unwrap().result.clone().err().unwrap_or_default()
+        };
+        assert_eq!(why("Right"), "");
+        for (name, says) in [("Wrong", "3"), ("Warns", "sorry"), ("Slow", "heartbeats")] {
+            assert!(why(name).contains(says), "{name}: {}", why(name));
+        }
+        assert!(
+            !tell(&done) && tell(&done.iter().filter(|end| end.job == "Right").cloned().collect::<Vec<_>>())
+        );
+        std::fs::remove_dir_all(&place).unwrap();
     }
 
     /// spec 005 FR11: what judges is stock Lean, file by file as it is pinned. slean in its place says the same version, and is

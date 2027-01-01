@@ -223,7 +223,9 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
     if what == For::Landing {
         println!("public-check is not part of this: whoever pushes the change runs it (spec 006 FR10)");
     } else if plan.has_lean() {
-        println!("left to the landing: stock Lean's build of these modules, and `replay`");
+        println!(
+            "left to the landing: stock Lean's build of what depends on the modules that have changed, and `replay`"
+        );
     }
     let verdict = finish(steps);
     // Whoever takes this commit needs what it has of its texts, and nobody has to think of giving it away. Of a machine that takes others' counts it is no landing.
@@ -311,6 +313,8 @@ const BUILDS: &str = "lean: slean builds";
 
 /// The step that makes what the theorems are judged by.
 const BY_STOCK: &str = "lean: stock Lean builds";
+/// The modules that a hand-off changes, by stock Lean on what slean has built.
+const CHANGED: &str = "lean: stock Lean takes what has changed";
 
 /// The step in which stock Lean's kernel looks at that once more.
 const REPLAY: &str = "lean: replay";
@@ -392,6 +396,8 @@ pub mod takes {
     pub const BUILD: u64 = 34_000;
     /// Stock Lean's: with more than this it is not quicker.
     pub const MOST_OF_STOCK: u64 = 100_000;
+    /// Its processes for the modules that a hand-off changes, of which few are large.
+    pub const CHANGED_BY_STOCK: u64 = 24_000;
     /// `replay` of everything, all modules of which take 405 GB one after the other (Jan 1 2027): with 140 GB in all it takes 107 s and with 70 it takes 116, and everything else waits for what it keeps.
     pub const MOST_OF_REPLAY: u64 = 75_000;
 }
@@ -445,6 +451,12 @@ impl Jobs<'_> {
             // Each of the two gets a third. Stock Lean, with a process for each module, takes 189 s with a thread for each of 174 processors, 139 s
             // with 87, and 144 s with 58.
             jobs.push(job(BUILDS, build, &[], processors::all() / 3, takes::BUILD));
+        }
+        if plan.has_lean() && !is_landing {
+            // What no landing takes is known before others wait for it: only these, and not what depends on them.
+            let changed = self.xtask(&["build", "--stock", "--changed", base])?;
+            let memory = Memory::Fills(takes::CHANGED_BY_STOCK);
+            jobs.push(of_memory(CHANGED, changed, &[BUILDS], processors::all() / 3, memory));
         }
         if plan.has_lean() && is_landing {
             // Nothing else has to wait for it but what it is judged by: in most landings slean is done in a third of the time.
@@ -1208,6 +1220,12 @@ mod tests {
             let names = |steps: &[(String, Vec<String>)]| {
                 steps.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>()
             };
+            // In the place of its build stock Lean takes the modules that have changed, each by itself.
+            let (changed, hand_off): (Vec<_>, Vec<_>) =
+                hand_off.into_iter().partition(|(name, _)| name == CHANGED);
+            let [(_, changed)] = &changed[..] else { panic!("{changed:?}") };
+            assert_eq!(changed[..], ["build", "--stock", "--changed", "HEAD"]);
+            assert!(matches!(crate::cli::parse(crate::COMMANDS, changed), Ok(crate::cli::Request::Run(..))));
             let of_stock = [BY_STOCK, REPLAY];
             let others: Vec<String> =
                 names(&landing).into_iter().filter(|name| !of_stock.contains(&name.as_str())).collect();

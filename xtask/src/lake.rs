@@ -46,6 +46,13 @@ fn build_what(repo: &Repo, args: &Args) -> Result<Verdict> {
         );
         return programs::build(repo, &args.positional);
     }
+    if let Some(base) = args.value("changed") {
+        ensure!(
+            args.flag("stock") && targets.is_empty() && !is_of_slean && !args.flag("from-nothing"),
+            "`--changed <rev>` goes with `--stock` alone"
+        );
+        return stock::try_changed(repo, base);
+    }
     if args.flag("stock") {
         ensure!(!args.flag("allow-warnings"), "what judges the theorems takes no warnings");
         ensure!(!is_of_slean, "`--also` and `--no-library` are for slean's build: what runs is built by it");
@@ -232,7 +239,7 @@ pub const THREADS: &str = "LEAN_NUM_THREADS";
 const MODULE: u64 = 1_536;
 
 /// What a process of stock Lean's is counted with (Dec 30 2026). With all modules of tests to build, 53 processes took 82 GB at the most and 20 took 45.
-const PROCESS: u64 = 2_048;
+pub const PROCESS: u64 = 2_048;
 
 #[cfg(test)]
 mod tests {

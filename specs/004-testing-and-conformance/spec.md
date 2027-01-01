@@ -188,6 +188,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `what_a_crate_reads_runs_its_tests` | integration, unit |
 | FR10 | `what_begins_alike_goes_to_few_runners` | integration, unit |
 | FR10 | `what_fills_up_stands_in_nobodys_way` | integration, unit |
+| FR10 | `what_has_changed_is_tried_by_stock_lean` | integration, unit |
 | FR10 | `what_no_commit_broke_is_told_apart` | integration, unit |
 | FR10 | `what_reads_all_of_the_pins_reads_every_word` | integration, unit |
 | FR10 | `what_takes_longest_starts_first` | integration, unit |

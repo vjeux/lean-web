@@ -514,6 +514,11 @@ pub const COMMANDS: &[Command] = &[
                 help: "build with stock Lean, in a place of its own: what judges the theorems looks at that",
             },
             Arg::Flag { name: "from-nothing", help: "with `--stock`: build everything again" },
+            Arg::Value {
+                name: "changed",
+                value: "rev",
+                help: "with `--stock`: only have it take the modules that differ from a commit, each on what slean has built of the others: what it refuses there no landing takes",
+            },
             Arg::Flag {
                 name: "times-later",
                 help: "with `--stock`: leave it to `--times` to measure by themselves the modules that took too long beside others",
