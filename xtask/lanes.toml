@@ -90,3 +90,11 @@ steps = ["PDF: *"]
 
 [node]
 steps = ["node-source"]
+
+[c-cpp]
+# Its steps come with its spec and the readers of its two texts, C first and whole (spec 060 DEC-8).
+free = "writes its spec and the readers of its two texts, before which nobody can count a unit of them"
+
+[rust]
+# Its steps come with its spec and the readers of its two texts (spec 060 DEC-9).
+free = "writes its spec and the readers of its two texts, before which nobody can count a unit of them"
