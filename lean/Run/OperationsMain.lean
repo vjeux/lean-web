@@ -142,13 +142,20 @@ def main (args : List String) : IO UInt32 := do
   let R ← match ready with
     | .ok R => pure R
     | .error why => IO.eprintln why; return 2
+  -- A runner of the suite that is asked for what is held alone needs no realm.
+  if args.isEmpty then
+    return ← Protocol.serveFrom (none : Option (Live × Kept)) fun before request => do
+      if let some said := ← held? request then return pure (said, before)
+      let (begun, kept) ← match before with
+        | some before => pure before
+        | none => (Live.new R).map fun (begun, _) => (begun, [])
+      let answered ← answer R request begun kept
+      return do
+        let (said, kept) ← answered
+        return (said, some (begun, kept))
   let (begun, enteredAtFirst) ← match Live.new R with
     | .ok r => pure r
     | .error why => IO.eprintln why; return 2
-  if args.isEmpty then
-    return ← Protocol.serveFrom ([] : Kept) fun kept request => do
-      if let some said := ← held? request then return pure (said, kept)
-      answer R request begun kept
   -- the scripts, each in the realm as it was
   let mut all : List (Case × Live) := []
   for file in files do

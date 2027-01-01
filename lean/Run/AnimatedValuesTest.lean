@@ -118,7 +118,7 @@ def animated_values_are_those_of_the_text (_ : Unit) : Bool :=
   (paths 0).length == 484 && wrongPaths program == some 0 && wrongBetween program == some 0 && wrongDashes program == some 0
 
 /-- How many cases each of four wrong steps changes: a vertical line that is moved by x, the radii of an arc taken for coordinates, a flag that is 1 only once nothing of the 0 is left, and a pattern that is cut at the longer one. -/
-def wrongCounts : List (Option Nat) :=
+def wrongCounts (_ : Unit) : List (Option Nat) :=
   let moved (isMoved down : Cond) : Alg := DrawingTest.alg n%"MovedParameters" [n%"letter", n%"parameters", n%"x", n%"y"] [
     .let_ 1 n%"moved" (.list []),
     .forEach 2 n%"place" (.call n%"TheExclusiveRange" [int 0, .call n%"SizeOf" [x n%"parameters"]]) [
@@ -143,7 +143,7 @@ def wrongCounts : List (Option Nat) :=
   [wrongPaths (program [byX]), wrongPaths (program [radii]), wrongBetween (program [fraction]), wrongDashes (program [cut])]
 
 /-- spec 023 FR11, spec 005 FR13: each of the four is noticed by another number. -/
-def wrong_animated_values_are_noticed (_ : Unit) : Bool := wrongCounts.all fun count => count.any (0 < ·)
+def wrong_animated_values_are_noticed (_ : Unit) : Bool := (wrongCounts ()).all fun count => count.any (0 < ·)
 
 /-- What the program answers for by its name, as those of `Run.DrawingTest`. -/
 def all : List (String × (Unit → Bool)) := [("animated_values_are_those_of_the_text", animated_values_are_those_of_the_text), ("wrong_animated_values_are_noticed", wrong_animated_values_are_noticed)]

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
 use crate::stock::{self, Toolchain};
-use crate::{deps, generate, processes, programs, pushed};
+use crate::{deps, generate, processes, programs, pushed, starts, tree};
 
 /// Every Lean library, warnings refused.
 pub fn build_all(repo: &Repo) -> Result<Verdict> {
@@ -67,7 +67,11 @@ fn build_what(repo: &Repo, args: &Args) -> Result<Verdict> {
             true => also.iter().map(ToString::to_string).collect(),
             false => with_programs(repo, &targets, &also)?,
         };
-        return lake(repo, STRICT, &targets.iter().map(String::as_str).collect::<Vec<_>>());
+        if lake(repo, STRICT, &targets.iter().map(String::as_str).collect::<Vec<_>>())? == Verdict::Fail {
+            return Ok(Verdict::Fail);
+        }
+        // Others start these programs for every processor.
+        return Ok(tree::report("starts", &mut starts::check(repo, &also.into_iter().collect::<Vec<_>>())?));
     }
     let options: &[&str] = if args.flag("allow-warnings") { &[] } else { &["--wfail"] };
     lake(repo, options, &targets)

@@ -529,6 +529,11 @@ fn own_memory(pid: u32) -> Option<u64> {
     own_memory_in(&fs::read_to_string(format!("/proc/{pid}/status")).ok()?)
 }
 
+/// How long processors have worked for a process that is there, all of its threads together.
+pub fn worked(pid: u32) -> Option<Duration> {
+    own_time(pid).map(Duration::from_millis)
+}
+
 /// How long a process has been running on a processor, all of its threads together, in milliseconds.
 fn own_time(pid: u32) -> Option<u64> {
     own_time_in(&fs::read_to_string(format!("/proc/{pid}/stat")).ok()?)
