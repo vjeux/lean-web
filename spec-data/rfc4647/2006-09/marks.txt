@@ -1,21 +1,5 @@
 # What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
-1/1 reader
-  Human beings on our planet have, past and present, used a number of
-1/2 reader
-  There are many reasons why one would want to identify the language used
-1/3 reader
-  Applications, protocols, or specifications that use language identifiers,
-1/4 reader
-  This document defines a syntax (called a language range (Section 2)) for
-1/5 reader
-  Applications, protocols, or specifications will have varying needs and
-1/6 reader
-  This document describes how to indicate a user's preferences using
-1/7 reader
-  This document, in combination with [RFC4646], replaces [RFC3066], which
-1/8 reader
-  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 2/1 reader
   Language tags [RFC4646] are used to help identify languages, whether
 2/2 reader
@@ -32,9 +16,9 @@
   There are different types of language range, whose specific attributes
 2/8 Intl.Matching.Subtags
   Language ranges are similar to language tags: they consist of a sequence
-2/9 Intl.Matching.isExtendedRange; Intl.Matching.ranges
+2/9 Intl.Matching.matchesExtended
   In a language range, each subtag MUST either be a sequence of ASCII
-2/10 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+2/10 Intl.Matching.matchesExtended
   The character '*' is a "wildcard" that matches any sequence of subtags.
 2/11 reader
   The meaning and uses of wildcards vary according to the type of language
@@ -42,13 +26,13 @@
   Language tags and thus language ranges are to be treated as case-
 2/13 Intl.Matching.sameSubtag
   Matching of language tags to language ranges MUST be done in a case-
-2.1/1 Intl.Matching.isBasicRange; Intl.Matching.ranges
+2.1/1 Net.Grammar.LanguageRange.language_range
   A "basic language range" has the same syntax as an [RFC3066] language tag
 2.1/2 reader
   The basic language range was originally described by HTTP/1.1 [RFC2616]
-2.1/3 Intl.Matching.isBasicRange; Intl.Matching.ranges
+2.1/3 Net.Grammar.LanguageRange.language_range
   It is defined by the following ABNF [RFC4234]:
-2.1/5 Intl.Matching.isBasicRange; Intl.Matching.ranges
+2.1/5 Net.Grammar.LanguageRange.language_range
   A basic language range differs from the language tags defined in
 2.1/6 reader
   Such ill-formed ranges will probably not match anything.
@@ -56,46 +40,22 @@
   Note that the ABNF [RFC4234] in [RFC2616] is incorrect, since it
 2.2/1 reader
   Occasionally, users will wish to select a set of language tags based on
-2.2/2 Intl.Matching.isExtendedRange; Intl.Matching.ranges
+2.2/2 Intl.Matching.matchesExtended
   An "extended language range" describes a user's language preference as an
 2.2/3 reader
   For example, a user might wish to select all language tags that contain
 2.2/4 reader
   Extended language ranges are useful for specifying a particular sequence
-2.2/5 Intl.Matching.isExtendedRange; Intl.Matching.ranges
+2.2/5 Intl.Matching.matchesExtended
   An extended language range can be represented by the following ABNF:
-2.2/6 Intl.Matching.isExtendedRange; Intl.Matching.ranges
+2.2/6 Intl.Matching.matchesExtended
   extended-language-range = (1*8ALPHA / "*") *("-" (1*8alphanum / "*"))
-2.2/7 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+2.2/7 Intl.Matching.matchesExtended
   The wildcard subtag '*' can occur in any position in the extended
-2.2/8 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+2.2/8 Intl.Matching.matchesExtended
   However, wildcards outside the first position are ignored by Extended
-2.2/9 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+2.2/9 Intl.Matching.matchesExtended
   The use or absence of one or more wildcards cannot be taken to imply that
-2.3/1 reader
-  A user's language preferences will often need to specify more than one
-2.3/2 reader
-  This is especially true for speakers of minority languages.
-2.3/3 reader
-  A speaker of Breton in France, for example, can specify "br" followed by
-2.3/4 reader
-  It can get more complex: a different user might want to fall back from
-2.3/5 Intl.Matching.lookup; Intl.Matching.lookups
-  A "language priority list" is a prioritized or weighted list of language
-2.3/6 reader
-  One well-known example of such a list is the "Accept-Language" header
-2.3/7 reader
-  The various matching operations described in this document include
-2.3/8 reader
-  This document does not define the syntax for a language priority list;
-2.3/9 reader
-  When given as examples in this document, language priority lists will be
-2.3/10 Intl.Matching.lookup; Intl.Matching.lookups
-  A simple list of ranges is considered to be in descending order of
-2.3/11 out what a server does is a choice
-  Other language priority lists provide "quality weights" for the language
-2.3/12 out what a server does is a choice
-  An example of this is the use of "q" values in the syntax of the
 3/1 reader
   Matching language ranges to language tags can be done in many different
 3/2 reader
@@ -114,7 +74,13 @@
   Sometimes, different styles of matching are suited to different kinds of
 3.1/3 reader
   This document describes three matching schemes:
-3.1/10 Intl.Matching.filterTags
+3.1/5 reader
+  Basic Filtering (Section 3.3.1) matches a language priority list
+3.1/7 reader
+  Extended Filtering (Section 3.3.2) matches a language priority list
+3.1/9 reader
+  Lookup (Section 3.4) matches a language priority list consisting of basic
+3.1/10 reader
   Filtering can be used to produce a set of results (such as a collection
 3.1/11 reader
   For example, when performing a search, filtering can be used to limit the
@@ -122,11 +88,11 @@
   Filtering can also be used when deciding whether to perform a
 3.1/13 reader
   For example, a process might cause paragraphs whose language tag matched
-3.1/14 Intl.Matching.lookup; Intl.Matching.lookups
+3.1/14 reader
   Lookup produces the single result that best matches the user's
 3.1/15 reader
   For example, if a process were to insert a human- readable error message
-3.1/16 Intl.Matching.lookup; Intl.Matching.lookups
+3.1/16 reader
   Since the process can return only one item, it is forced to choose a
 3.2/1 reader
   Language tag matching is a tool, and does not by itself specify a
@@ -142,7 +108,7 @@
   o For lookup, what the default item is (or the sequence of operations or
 3.2/7 out it says how standards are to be written
   For instance, a protocol might define the result as failure of the
-3.2/8 Intl.Matching.matchesExtended; Intl.Matching.lookup
+3.2/8 Intl.Matching.matchesExtended
   Applications, protocols, and specifications are not required to validate
 3.2/9 reader
   This simplifies implementation.
@@ -156,13 +122,13 @@
   For example, an implementation that canonicalizes the language range
 3.2/14 reader
   Applications, protocols, or specifications that use basic ranges might
-3.2/15 Intl.Matching.toBasic; Intl.Matching.basicRanges
+3.2/15 out nothing that a browser or Node does reaches it
   An application, protocol, or specification MUST choose to a) map extended
 3.2/16 out it says how standards are to be written
   b) reject any extended language ranges in the language priority list that
-3.2/17 Intl.Matching.toBasic; Intl.Matching.basicRanges
+3.2/17 out nothing that a browser or Node does reaches it
   An extended language range is mapped to a basic language range as
-3.2/18 Intl.Matching.toBasic; Intl.Matching.basicRanges
+3.2/18 out nothing that a browser or Node does reaches it
   For example, the extended language range "en-*-US" maps to "en-US"
 3.2/19 out it says what others may consider
   Applications, protocols, or specifications, in addressing their
@@ -174,19 +140,19 @@
   Or perhaps a user would want to associate requests for the range
 3.2/23 out it says what others may consider
   Documentation on how the ranges or tags are altered, prioritized, or
-3.3/1 Intl.Matching.filterTags
+3.3/1 reader
   Filtering is used to select the set of language tags that matches a given
-3.3/2 Intl.Matching.filterTags
+3.3/2 reader
   It is called "filtering" because this set might contain no items at all
-3.3/3 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
+3.3/3 Intl.Matching.matchesExtended
   In filtering, each language range represents the least specific language
-3.3/4 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
+3.3/4 Intl.Matching.matchesExtended
   All of the language tags in the matching set of tags will have an equal
-3.3/5 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
+3.3/5 Intl.Matching.matchesExtended
   Every non-wildcard subtag in the language range will appear in every one
-3.3/6 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
+3.3/6 Intl.Matching.matchesExtended
   For example, if the language priority list consists of the range "de-CH"
-3.3/7 Intl.Matching.filterTags
+3.3/7 reader
   If the language priority list (see Section 2.3) contains more than one
 3.3/8 reader
   Some examples of applications where filtering might be appropriate
@@ -202,47 +168,67 @@
   Filtering seems to imply that there is a semantic relationship between
 3.3/14 reader
   While this is often the case, it is not always true: the language tags
-3.3.1/1 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
-  Basic filtering compares basic language ranges to language tags.
-3.3.1/2 Intl.Matching.filterTags
-  Each basic language range in the language priority list is considered in
-3.3.1/3 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
-  A language range matches a particular language tag if, in a
-3.3.1/4 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
-  For example, the language-range "de-de" (German as used in Germany)
-3.3.1/5 Intl.Matching.matchesBasic; Intl.Matching.basicFiltering
-  The special range "*" in a language priority list matches any tag.
-3.3.1/6 out what a server does is a choice
-  A protocol that uses language ranges MAY specify additional rules about
-3.3.1/7 reader
-  Basic filtering is identical to the type of matching described in
-3.3.2/1 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/1 Intl.Matching.matchesExtended
   Extended filtering compares extended language ranges to language tags.
-3.3.2/2 Intl.Matching.filterTags
+3.3.2/2 reader
   Each extended language range in the language priority list is considered
-3.3.2/3 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/3 Intl.Matching.matchesExtended
   A language range matches a particular language tag if each respective
-3.3.2/4 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/4 Intl.Matching.matchesExtended
   To determine a match:
-3.3.2/21 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/6 Intl.Matching.subtags
+  Split both the extended language range and the language tag being
+3.3.2/7 Intl.Matching.matchesExtended; Intl.Matching.matchesRest; Intl.Matching.sameSubtag
+  Two subtags match if either they are the same when compared
+3.3.2/9 Intl.Matching.matchesExtended
+  Begin with the first subtag in each list.
+3.3.2/10 Intl.Matching.matchesExtended
+  If the first subtag in the range does not match the first subtag in the
+3.3.2/11 Intl.Matching.matchesExtended
+  Otherwise, move to the next subtag in both the range and the tag.
+3.3.2/13 Intl.Matching.matchesRest
+  While there are more subtags left in the language range's list:
+3.3.2/14 Intl.Matching.matchesRest
+  A. If the subtag currently being examined in the range is the wildcard
+3.3.2/15 Intl.Matching.matchesRest
+  B. Else, if there are no more subtags in the language tag's list, the
+3.3.2/16 Intl.Matching.matchesRest
+  C. Else, if the current subtag in the range's list matches the current
+3.3.2/17 Intl.Matching.matchesRest
+  D. Else, if the language tag's subtag is a "singleton" (a single letter
+3.3.2/18 Intl.Matching.matchesRest
+  E. Else, move to the next subtag in the language tag's list and continue
+3.3.2/20 Intl.Matching.matchesRest
+  When the language range's list has no more subtags, the match succeeds.
+3.3.2/21 Intl.Matching.matchesExtended
   Subtags not specified, including those at the end of the language range,
-3.3.2/22 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/22 Intl.Matching.matchesExtended
   Much like basic filtering, extended filtering selects content with
-3.3.2/23 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/23 Intl.Matching.matchesExtended
   In addition, extended filtering selects language tags that contain any
-3.3.2/24 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/24 Intl.Matching.matchesExtended
   For example, the extended language range "de-*-DE" (or its synonym
-3.3.2/25 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/25 Intl.Matching.matchesExtended
   de-DE (German, as used in Germany)
-3.3.2/26 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/26 Intl.Matching.matchesExtended
   de-de (German, as used in Germany)
-3.3.2/28 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/27 Intl.Matching.matchesExtended
+  de-Latn-DE (Latin script)
+3.3.2/28 Intl.Matching.matchesExtended
   de-Latf-DE (Fraktur variant of Latin script)
-3.3.2/32 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/29 Intl.Matching.matchesExtended
+  de-DE-x-goethe (private-use subtag)
+3.3.2/30 Intl.Matching.matchesExtended
+  de-Latn-DE-1996 (orthography of 1996)
+3.3.2/31 Intl.Matching.matchesExtended
+  de-Deva-DE (Devanagari script)
+3.3.2/32 Intl.Matching.matchesExtended
   The same range does not match any of the following tags for the reasons
-3.3.2/34 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/33 Intl.Matching.matchesExtended
+  de (missing 'DE')
+3.3.2/34 Intl.Matching.matchesExtended
   de-x-DE (singleton 'x' occurs before 'DE')
-3.3.2/35 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/35 Intl.Matching.matchesExtended
   de-Deva ('Deva' not equal to 'DE')
 3.3.2/36 reader
   Note: [RFC4646] defines each type of subtag (language, script, region,
@@ -252,211 +238,5 @@
   For example, a subtag such as 'Latn' is always a script subtag (unless it
 3.3.2/39 reader
   Two-letter subtags in the initial position have a different type
-3.3.2/40 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
+3.3.2/40 Intl.Matching.matchesExtended
   This is the reason why a wildcard in the extended language range is
-3.4/1 Intl.Matching.lookup; Intl.Matching.lookups
-  Lookup is used to select the single language tag that best matches the
-3.4/2 Intl.Matching.lookup; Intl.Matching.lookups
-  When performing lookup, each language range in the language priority list
-3.4/3 Intl.Matching.lookup; Intl.Matching.lookups
-  By contrast with filtering, each language range represents the most
-3.4/4 Intl.Matching.lookup; Intl.Matching.lookups
-  The first matching tag found, according to the user's priority, is
-3.4/5 Intl.Matching.lookupRange; Intl.Matching.truncated
-  For example, if the language range is "de-ch", a lookup operation can
-3.4/6 Intl.Matching.lookup; Intl.Matching.lookups
-  If no language tag matches the request, the "default" value is returned.
-3.4/7 reader
-  For example, if an application inserts some dynamic content into a
-3.4/8 reader
-  Instead, the application "falls back" until it finds a matching language
-3.4/9 reader
-  Some applications of lookup include:
-3.4/10 reader
-  o Selection of a template containing the text for an automated email
-3.4/11 reader
-  o Selection of an item containing some text for inclusion in a particular
-3.4/12 reader
-  o Selection of a string of text for inclusion in an error log.
-3.4/13 reader
-  o Selection of an audio file to play as a prompt in a phone system.
-3.4/14 Intl.Matching.lookupRange; Intl.Matching.truncated
-  In the lookup scheme, the language range is progressively truncated from
-3.4/15 Intl.Matching.lookupRange; Intl.Matching.truncated
-  Single letter or digit subtags (including both the letter 'x', which
-3.4/16 Intl.Matching.lookupRange; Intl.Matching.truncated
-  For example, starting with the range "zh-Hant-CN-x-private1-private2"
-3.4/17 Intl.Matching.lookupRange; Intl.Matching.truncated
-  Example of a Lookup Fallback Pattern
-3.4/18 Intl.Matching.lookupRange; Intl.Matching.truncated
-  Range to match: zh-Hant-CN-x-private1-private2 1.
-3.4/19 reader
-  (default) This fallback behavior allows some flexibility in finding a
-3.4/20 reader
-  Without fallback, the default content would be returned immediately if
-3.4/21 reader
-  With fallback, a result more closely matching the user request can be
-3.4/22 Intl.Matching.lookupRange; Intl.Matching.truncated
-  Extensions and unrecognized private-use subtags might be unrelated to a
-3.4/23 Intl.Matching.lookupRange; Intl.Matching.truncated
-  Since these subtags come at the end of the subtag sequence, they are
-3.4/24 out it says what others may consider
-  However, an implementation MAY remove these from ranges prior to
-3.4/25 Intl.Matching.lookupRange; Intl.Matching.truncated
-  Such modification is internal to the implementation and applications,
-3.4/26 Intl.Matching.lookup; Intl.Matching.lookups
-  The special language range "*" matches any language tag.
-3.4/27 Intl.Matching.lookup; Intl.Matching.lookups
-  In the lookup scheme, this range does not convey enough information by
-3.4/28 Intl.Matching.lookup; Intl.Matching.lookups
-  If the language range "*" is followed by other language ranges, it is
-3.4/29 Intl.Matching.lookup; Intl.Matching.lookups
-  If the language range "*" is the only one in the language priority list
-3.4/30 reader
-  In some cases, the language priority list can contain one or more
-3.4/31 reader
-  Wildcard values in an extended language range normally match any value
-3.4/32 reader
-  Since only one item can be returned for any given lookup request,
-3.4/33 Intl.Matching.toBasic; Intl.Matching.basicRanges
-  Applications, protocols, or specifications that accept extended language
-3.4/34 Intl.Matching.toBasic; Intl.Matching.basicRanges
-  For example, an implementation could map the extended language ranges to
-3.4/35 reader
-  Another possibility would be for an implementation to return the matching
-3.4/36 reader
-  If the language range were "*-CH" ('CH' represents Switzerland) and the
-3.4.1/1 out it says how standards are to be written
-  Each application, protocol, or specification that uses lookup MUST define
-3.4.1/2 reader
-  What this action consists of strongly depends on how lookup is being
-3.4.1/3 head
-  Some examples of defaulting behavior include:
-3.4.1/4 out it says what others may consider
-  o return an item with no language tag or an item of a non-linguistic
-3.4.1/5 out it says what others may consider
-  o return a null string as the language tag value, in cases where the
-3.4.1/6 out it says what others may consider
-  o return a particular language tag designated for the operation
-3.4.1/7 out it says what others may consider
-  o return the language tag "i-default" (see [RFC2277])
-3.4.1/8 out it says what others may consider
-  o return an error condition or error message
-3.4.1/9 out it says what others may consider
-  o return a list of available languages for the user to select from
-3.4.1/10 Intl.Matching.lookup; Intl.Matching.lookups
-  When performing lookup using a language priority list, the progressive
-3.4.1/11 out it says what others may consider
-  The default value MAY be calculated or include additional searching or
-3.4.1/12 out it says what others may consider
-  Applications, protocols, or specifications can specify different ways in
-3.4.1/13 out it says what others may consider
-  One common way to provide for a default is to allow a specific language
-3.4.1/14 Intl.Matching.lookup; Intl.Matching.lookups
-  If this approach is chosen, this language range MUST be treated as if it
-3.4.1/15 out it says how standards are to be written
-  The application, protocol, or specification MUST also define the
-3.4.1/16 Intl.Matching.lookup; Intl.Matching.lookups
-  For example, if a particular user's language priority list is "fr-FR,
-3.4.1/17 Intl.Matching.lookup; Intl.Matching.lookups
-  1. fr-FR
-3.4.1/18 Intl.Matching.lookup; Intl.Matching.lookups
-  2. fr
-3.4.1/19 Intl.Matching.lookup; Intl.Matching.lookups
-  3. zh-Hant // next language
-3.4.1/20 Intl.Matching.lookup; Intl.Matching.lookups
-  4. zh
-3.4.1/22 Intl.Matching.lookup; Intl.Matching.lookups
-  6. ja
-3.4.1/23 Intl.Matching.lookup; Intl.Matching.lookups
-  7. (implementation defined default)
-4/1 reader
-  When working with language ranges and matching schemes, there are some
-4.1/1 reader
-  Users indicate their language preferences via the choice of a language
-4.1/2 reader
-  The type of matching affects what the best choice is for a user.
-4.1/3 reader
-  Most matching schemes make no attempt to process the semantic meaning of
-4.1/4 Intl.Matching.sameSubtag
-  The language range is compared, in a case- insensitive manner, to each
-4.1/5 out it is for whoever writes a file, and a reader takes any
-  Users SHOULD select language ranges that are well-formed, valid language
-4.1/6 out it says what others may consider
-  Applications are encouraged to canonicalize language tags and ranges by
-4.1/7 reader
-  If the user is working with content that might use the older form, the
-4.1/8 reader
-  For example, the tag "art-lojban" is deprecated.
-4.1/9 reader
-  The subtag 'jbo' is supposed to be used instead, so the user might use it
-4.1/10 reader
-  Or the user might include both in a language priority list: "jbo,
-4.1/11 out it is for whoever writes a file, and a reader takes any
-  Users SHOULD avoid subtags that add no distinguishing value to a language
-4.1/12 reader
-  When filtering, the fewer the number of subtags that appear in the
-4.1/13 reader
-  For example, the range "de-Latn-DE" returns content tagged "de" instead
-4.1/14 reader
-  Whether a subtag adds distinguishing value can depend on the context of
-4.1/15 reader
-  For example, a user who reads both Simplified and Traditional Chinese,
-4.1/16 out it is for whoever writes a file, and a reader takes any
-  On the other hand, content in this case ought to be labeled as "zh-Hans"
-4.1/17 reader
-  Note that the user can create a language priority list "zh-Hans, zh" that
-4.1/18 out it is for whoever writes a file, and a reader takes any
-  If the user cannot be sure which scheme is being used (or if more than
-4.1/19 reader
-  Many languages are written predominantly in a single script.
-4.1/20 reader
-  This is usually recorded in the Suppress-Script field in that language
-4.1/21 out it is for whoever writes a file, and a reader takes any
-  For these languages, script subtags SHOULD NOT be used to form a language
-4.1/22 reader
-  Thus, the language range "en-Latn" is inappropriate in most cases
-4.1/23 reader
-  When working with tags and ranges, note that extensions and most
-4.1/24 out it is for whoever writes a file, and a reader takes any
-  Users SHOULD avoid using these subtags in language ranges, since they
-4.1/25 reader
-  When used in language tags (as opposed to ranges), these subtags normally
-4.1/26 out it says what others may consider
-  Lookup (Section 3.4) implementations are advised to ignore unrecognized
-4.2/1 reader
-  Selecting language tags using language ranges requires some understanding
-4.2/2 Intl.Matching.matchesExtended; Intl.Matching.extendedFiltering
-  The meanings of the various subtags in a language range are identical to
-4.3/1 reader
-  Private agreement is necessary between the parties that intend to use or
-4.3/2 out it is for whoever writes a file, and a reader takes any
-  Great caution SHOULD be used in employing private-use subtags in content
-4.3/3 reader
-  Private-use subtags are simply useless for information exchange without
-4.3/4 reader
-  The value and semantic meaning of private-use tags and of the subtags
-4.3/5 reader
-  Matching private- use tags using language ranges or extended language
-4.4/1 reader
-  Language ranges are very similar to language tags in terms of content and
-4.4/2 reader
-  The same types of restrictions on length that can be applied to language
-4.4/3 reader
-  See [RFC4646] Section 4.3 (Length Considerations).
-5/1 reader
-  Language ranges used in content negotiation might be used to infer the
-5/2 reader
-  In addition, unique or highly unusual language ranges or combinations of
-5/3 reader
-  This is a special case of the general problem that anything you send is
-5/4 reader
-  It is useful to be aware that such concerns can exist in some cases.
-5/5 reader
-  The evaluation of the exact magnitude of the threat, and any possible
-6/1 reader
-  Language tags permit only the characters A-Z, a-z, 0-9, and HYPHEN- MINUS
-6/2 reader
-  Language ranges also use the character ASTERISK (%x2A).
-6/3 reader
-  These characters are present in most character sets, so presentation or

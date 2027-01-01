@@ -1,4 +1,5 @@
 import Intl.Syntax.Tree
+import Intl.Text
 import Unicode.Normalization.Forms
 
 /-!
@@ -131,10 +132,20 @@ def ofGroup (db : Unicode.Database) (group : String) (c : Nat) : Bool :=
 def ofCategory (db : Unicode.Database) (value : String) : Option (Nat → Bool) :=
   (Unicode.Named.ofLooseName? Unicode.GeneralCategory value).map fun category => ofGroup db ((Unicode.Named.names category).headD "")
 
+/-- A number as the files of the database write one, `7`, `-0.5` or `1/2`. Those with one value are the same (UAX #44 §5.9.1, UAX44-LM1). -/
+def readRational (s : String) : Option Rat := do
+  let (sign, s) : Int × String := if s.startsWith "-" then (-1, (s.drop 1).toString) else (1, s)
+  match s.splitOn "/", s.splitOn "." with
+  | [n, d], _ => some (mkRat (sign * Int.ofNat (← readNumber n)) (← readNumber d))
+  | _, [n] => some (sign * Int.ofNat (← readNumber n) : Int)
+  | _, [n, part] => some (mkRat (sign * Int.ofNat (← readNumber (n ++ part))) (10 ^ part.length))
+  | _, _ => none
+
 /-- The code points with a property that has a value. An age stands for all characters that a version has, those of earlier versions too (UTS #18 §1.2.7). -/
 def ofValue (db : Unicode.Database) (name value : String) : Option (Nat → Bool) := do
   let p ← Unicode.propertyByLooseName? name
   if p.names.contains "General_Category" then ofCategory db value
+  else if p.names.contains "Numeric_Value" then (readRational value).map fun n c => p.value db c == .number (some n)
   else
     let i ← p.values.findIdx? (·.any fun own => Unicode.looseName own = Unicode.looseName value)
     let isAge := p.names.contains "Age" && i + 1 < p.values.length
@@ -144,14 +155,29 @@ def ofValue (db : Unicode.Database) (name value : String) : Option (Nat → Bool
       | .set all => all.contains i
       | _ => false
 
+/-- The names that POSIX has for sets of characters, as UTS #18 recommends them for Unicode (Annex C, the column "Standard"). The other names there are names of the database, too: `alpha`, `lower`, `upper`, `punct`, `digit`,
+`cntrl` and `space`. ICU has all of them but `word`. -/
+def ofCompatibleName (db : Unicode.Database) (name : String) : Option (Nat → Bool) :=
+  let is (own : String) : Bool := Unicode.looseName name = Unicode.looseName own
+  let has (c : Nat) (categories : List Unicode.GeneralCategory) : Bool := categories.contains (db.generalCategory c)
+  let blank (c : Nat) : Bool := has c [.Zs] || c == 9
+  let graph (c : Nat) : Bool := !db.isWhiteSpace c && !has c [.Cc, .Cs, .Cn]
+  if is "xdigit" then some fun c => has c [.Nd] || db.isHexDigit c
+  else if is "alnum" then some fun c => db.isAlphabetic c || has c [.Nd]
+  else if is "blank" then some blank
+  else if is "graph" then some graph
+  else if is "print" then some fun c => (graph c || blank c) && !has c [.Cc]
+  else if is "word" then some fun c => db.isAlphabetic c || has c [.Mn, .Mc, .Me, .Nd, .Pc] || db.isJoinControl c
+  else none
+
 /-- What a name without a value stands for: a category of characters, a script, or a property that a code point has or has not. Three such properties are not in the database: `Any`, `Assigned` and `ASCII`
-(UTS #18, "General Category Property"). -/
+(UTS #18, "General Category Property"), and neither are some of POSIX's names. -/
 def ofBareName (db : Unicode.Database) (name : String) : Option (Nat → Bool) :=
   let is (own : String) : Bool := Unicode.looseName name = Unicode.looseName own
   if is "Any" then some fun _ => true
   else if is "Assigned" then some fun c => db.generalCategory c != .Cn
   else if is "ASCII" then some (· ≤ 0x7F)
-  else ofCategory db name <|> ofValue db "Script" name <|> ofValue db name "Yes"
+  else ofCategory db name <|> ofValue db "Script" name <|> ofValue db name "Yes" <|> ofCompatibleName db name
 
 /-- `[:gc=L:]`, `\p{gc=L}` and their negations by `^`, by `\P` and by `≠`. -/
 def propertySet (reading : Reading) (t : Tree) : Option CharSet := do

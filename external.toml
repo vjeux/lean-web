@@ -1347,7 +1347,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [uts18]
 title = "UTS #18, Unicode Regular Expressions"
-used-by = ["coverage"]
+used-by = ["coverage", "gen"]
 latest = { page = "https://www.unicode.org/reports/tr18/", pattern = "Version</td>\n\t\t\t\t<td>{version}</td>" }
 
 [uts18.versions.23]

@@ -1,0 +1,322 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+0.1/prose-1 reader
+  #9afb229c7bef3422
+0.1/table-1 reader
+  #6e220edd290e449c
+0.1/prose-2 head
+  #7664fc775bf69c02
+0.1/table-2 reader
+  #d6e1ed8852fca395
+0.1/prose-3 Intl.Syntax.CharSet.complement
+  #3aa75df941f110e7
+0.1/requirement-1 reader
+  #f505696ec4252302
+0.1.1/requirement-1 Intl.Syntax.CharSet
+  #811f11bb42534778
+0.1.1/table-1 reader
+  #af9cf103e0cab4ee
+0.1.1/prose-1 reader
+  #c181e2351a063ba6
+0.1.1/prose-2 reader
+  #976e540bc068dba5
+0.1.1/prose-3 Intl.Syntax.CharSet.complement
+  #2fe79b73e5411aa9
+0.1.1/prose-4 reader
+  #f64c5955689f5b9e
+0.1.1/prose-5 reader
+  #eb153ac9d4c669e0
+0.1.1/prose-6 reader
+  #7ed791dc2164bdb4
+0.1.1/prose-7 reader
+  #4a3439271518beec
+0.1.1/prose-8 reader
+  #6250dafe4bf4f2c1
+0.1.1/prose-9 head
+  #f2e5f31075879bb0
+0.1.1/table-2 Intl.Syntax.readSet
+  #2d1b0966c0894a0d
+0.1.1/prose-10 reader
+  #a408f39e222babce
+0.1.1/prose-11 head
+  #994b961eadcf11f0
+0.1.1/table-3 reader
+  #1c832f06a97706d8
+0.1.1/prose-12 reader
+  #3b855e0e8defbed5
+0.1.2/prose-1 reader
+  #178c836c69e82da9
+1/prose-1 reader
+  #ed9c42d5f6a29fe6
+1.1/requirement-1 reader
+  #77635c769c204edc
+1.1/table-1 Intl.Syntax.escapedPoints
+  #3cfe6e15d8c7cd05
+1.1/requirement-2 Intl.Syntax.escapedPoints
+  #4626ed63234ee41c
+1.1/prose-1 reader
+  #ca2f75ae3908c339
+1.1/table-2 Intl.Syntax.escapedPoints
+  #3a1a7c0ca7e45456
+1.1/prose-2 out it says what others may consider
+  #c42c776231161797
+1.1/prose-3 head
+  #cf4b6144575bb9ce
+1.1/table-3 Intl.Syntax.readSet
+  #7767bf4b1f14aadf
+1.1/prose-4 reader
+  #4f551598a6f4988e
+1.1/prose-5 head
+  #134c8580bfe4274c
+1.1/table-4 reader
+  #f597ad7cea6d5228
+1.1/prose-6 reader
+  #3f482c072ad15041
+1.1.1/prose-1 reader
+  #aa612df2ccbeb837
+1.1.1/table-1 reader
+  #ee175259dc755e73
+1.1.1/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  #80e99866d5deddb8
+1.1.1/requirement-2 out it says what others may consider
+  #26858d21c9bf1d5c
+1.2/prose-1 reader
+  #b63c66eacf2b956b
+1.2/requirement-1 reader
+  #d1e5bc0104966893
+1.2/prose-2 reader
+  #62ce45c239d2b3d2
+1.2.1/prose-1 reader
+  #acc18f861fd6f352
+1.2.1/prose-2 reader
+  #176cddb3611c5910
+1.2.1/prose-3 reader
+  #4c78f1bf6fae1746
+1.2.1/requirement-1 out it says what others may consider
+  #340c06474d38c3ec
+1.2.2/prose-1 reader
+  #11919d71e0d35907
+1.2.2/requirement-1 Unicode.Named.ofLooseName?
+  #a3ef50313b0eebbc
+1.2.2/prose-2 reader
+  #7ba286500a8d96f2
+1.2.2/prose-3 reader
+  #463edd952ce1bfce
+1.2.3/prose-1 head
+  #7f765fc44a37aa8c
+1.2.3/prose-2 head
+  #827701844fcdc513
+1.2.3/table-1 reader
+  #c07e276788e18188
+1.2.3/prose-3 Intl.Syntax.ofValue
+  #5081929ae33db63f
+1.2.3/requirement-1 Intl.Syntax.ofValue
+  #f5e4c183a0449c63
+1.2.3/requirement-2 out nothing that a browser or Node does reaches it
+  #fe18c1321235cba2
+1.2.3/prose-4 head
+  #ab6bd8dbfbcda7df
+1.2.3/table-2 reader
+  #cdacfc4bde37e91c
+1.2.3/prose-5 reader
+  #a399bfbc040a579d
+1.2.4/requirement-1 Unicode.propertyByLooseName?; Unicode.Named.ofLooseName?; Unicode.looseName
+  #aafd0da244711fda
+1.2.4/requirement-2 out it says what others may consider
+  #293de7347ab3c5e7
+1.2.4/prose-1 reader
+  #4e89d32376ccf5d8
+1.2.4/table-1 Intl.Syntax.propertySet
+  #79b1104fbba9be53
+1.2.4/prose-2 head
+  #81d787a52ffbc7b0
+1.2.4/table-2 reader
+  #2332e5f21b4108df
+1.2.4/requirement-3 Intl.Syntax.ofBareName
+  #1fc789a28667de20
+1.2.4/prose-3 Intl.Syntax.ofBareName; Intl.Syntax.ofValue
+  #222466d01c80b598
+1.2.4/requirement-4 Intl.Syntax.ofBareName
+  #f9b8c9dab74a26d7
+1.2.4/table-3 Intl.Syntax.ofBareName; Intl.Syntax.ofValue; Intl.Syntax.ofCompatibleName
+  #344ec102a9e8e793
+1.2.4/requirement-5 Intl.Syntax.Reading; Intl.Syntax.ofValue
+  #c9e0063518e74421
+1.2.4/requirement-6 out it says what others may consider
+  #1065d0c887b8ed7c
+1.2.4/requirement-7 Unicode.looseName
+  #51bd49df3b93654c
+1.2.4/prose-4 reader
+  #20099d4017537cc0
+1.2.4/prose-5 out it says what others may consider
+  #b5bf07f377d3c6bd
+1.2.5/prose-1 reader
+  #4226a4c3918c8376
+1.2.5/prose-2 reader
+  #839709b54e648a47
+1.2.5/requirement-1 Unicode.looseName; Intl.Syntax.readRational
+  #c68127edc7836962
+1.2.5/prose-3 head
+  #0673fb2fb28affc2
+1.2.5/table-1 Intl.Syntax.ofGroup; Intl.Syntax.ofCategory
+  #fac8a0a3ce69f5ee
+heading-20/prose-1 head
+  #0b31cbb7aec1619c
+heading-20/table-1 Intl.Syntax.ofBareName
+  #83b059913ea77d70
+1.2.6/requirement-1 Intl.Syntax.ofValue
+  #ffd831726644e8b7
+1.2.6/prose-1 Intl.Syntax.ofValue
+  #f83cd43c5d3c3c5c
+1.2.6/table-1 reader
+  #565e62dd472dc6d6
+1.2.6/prose-2 Intl.Syntax.ofValue
+  #4ef05c2c9c5c54e7
+1.2.6/table-2 reader
+  #dcc53fc64d34fbd7
+1.2.6/prose-3 reader
+  #f045319e497870e3
+1.2.6/prose-4 Intl.Syntax.ofValue
+  #cd2c33823592d925
+1.2.6/prose-5 Intl.Syntax.ofValue
+  #f3a93043d9c801ee
+1.2.6/requirement-2 reader
+  #8c59a8a5aee438cd
+1.2.7/prose-1 reader
+  #e65e0d18f9fc5f72
+1.2.7/prose-2 Intl.Syntax.ofValue
+  #18c042c408ab733b
+1.2.8/requirement-1 Intl.Syntax.ofBareName; Intl.Syntax.ofValue
+  #afaa927ef41ccef1
+1.3/requirement-1 reader
+  #ec29e9502b3450ae
+1.3/table-1 Intl.Syntax.CharSet.contains_union; Intl.Syntax.CharSet.contains_inter; Intl.Syntax.CharSet.contains_diff; Intl.Syntax.setOfSeq
+  #4d44beaeb115b699
+1.3/prose-1 head
+  #4939b13e4843eadb
+1.3/table-2 reader
+  #3e7c776805905055
+1.3/prose-2 reader
+  #661968beac984b42
+1.3/prose-3 head
+  #80f87c4118504ac7
+1.3/prose-4 reader
+  #92857c6c91251386
+1.3/prose-5 reader
+  #048cb08aa4eb80a9
+1.3/prose-6 reader
+  #910415922bce2dd3
+1.3/table-3 Intl.Syntax.CharSet.diff; Intl.Syntax.CharSet.complement
+  #64338d26e180e183
+1.3/prose-7 Intl.Syntax.CharSet.complement
+  #d29e0fb8fb337e2b
+1.3/prose-8 reader
+  #f64c5955689f5b9e
+1.3/prose-9 out it says what others may consider
+  #4eda896bca15c846
+1.3/prose-10 reader
+  #cbfee9acfe9d1655
+1.3/prose-11 reader
+  #ba8e3b4522ac5b76
+1.3/requirement-2 reader
+  #1da504f09fbb41f6
+1.3/table-4 reader
+  #30fb377f55afbe8b
+1.3/prose-12 reader
+  #1ac20d14b6742e31
+1.3/prose-13 head
+  #7d145b0acb8f61cc
+1.3/table-5 reader
+  #54f179c6e20d1e4d
+1.3/prose-14 reader
+  #c5f1ffba82755572
+1.3/prose-15 reader
+  #7e1dfba693a58492
+1.3/prose-16 reader
+  #c27dae128965181d
+annex-c/requirement-1 Intl.Syntax.ofCompatibleName; Intl.Syntax.ofBareName
+  #dd07ccfdc28171a5
+annex-c/prose-1 reader
+  #733f44d475930bc4
+annex-c/table-1 Intl.Syntax.ofCompatibleName; Intl.Syntax.ofBareName
+  #ab520790c2f7cee8
+annex-d/prose-1 reader
+  #73c56b5b38bd1d11
+annex-d/prose-2 reader
+  #8dfa24f5b26ee7e8
+annex-d/prose-3 reader
+  #18160b70802e3440
+annex-d/prose-4 reader
+  #0216fd321a9c32dc
+annex-d/prose-5 reader
+  #affaf69dcdff1e68
+annex-d/prose-6 reader
+  #f251f6cf07175516
+annex-d/prose-7 reader
+  #4b53ffcddc4a2440
+annex-d/prose-8 reader
+  #8e9cbd4cd6b65ab3
+annex-d/prose-9 reader
+  #27dc4a841cdc50f9
+annex-d/prose-10 reader
+  #3821cd728a5fb191
+annex-d/prose-11 reader
+  #7c26f0b2c5e2383d
+annex-d/prose-12 Intl.Syntax.CharSet.complement
+  #3a84913edb04da73
+annex-d/prose-13 Intl.Syntax.CharSet.complement
+  #d351ddfe70d437aa
+annex-d/prose-14 Intl.Syntax.CharSet.complement
+  #707b42603795ef94
+annex-d/prose-15 Intl.Syntax.CharSet.complement
+  #4c1b38354b28fb0a
+annex-d/requirement-1 out it says what others may consider
+  #7f7e2b378381dc89
+annex-d/prose-16 out it says what others may consider
+  #93fd06769dca2805
+annex-d/table-1 out it says what others may consider
+  #94a5c50c891ba83c
+annex-d/prose-17 out it says what others may consider
+  #ba4f5498234bb263
+annex-d/prose-18 out it says what others may consider
+  #4a1c2a113672ff43
+annex-d/prose-19 out it says what others may consider
+  #6f7cc5a8dfbfafe2
+annex-d/prose-20 out it says what others may consider
+  #ed72f737a96e77c2
+annex-d/prose-21 out it says what others may consider
+  #ac176b67814a94b0
+annex-d/prose-22 out it says what others may consider
+  #74b2079d66786051
+annex-d/prose-23 out it says what others may consider
+  #ee5d2518270aac08
+annex-d/prose-24 out it says what others may consider
+  #d0615dcd778348f5
+annex-d/prose-25 out it says what others may consider
+  #b0a5905ac57d3f76
+annex-d/prose-26 out it says what others may consider
+  #d5c3b5b2a5834989
+annex-d/prose-27 out it says what others may consider
+  #6bcf4fa5a754be00
+annex-d/prose-28 out it says what others may consider
+  #4d4e461e55fb7882
+annex-d/prose-29 out it says what others may consider
+  #b596b699c38d72f2
+annex-d/prose-30 out it says what others may consider
+  #17e6feb800074ac4
+annex-d/prose-31 out it says what others may consider
+  #dfa27b9b2ddd2abd
+annex-d/prose-32 out it says what others may consider
+  #c6d1dc65cddd5561
+heading-45/prose-1 out it says what others may consider
+  #9b0c3760a95ea4e5
+heading-45/prose-2 out it says what others may consider
+  #5dbdcc83ffb0a6bc
+heading-45/prose-3 out it says what others may consider
+  #9e793801bc8932bd
+heading-46/prose-1 out it says what others may consider
+  #bb06d8a85e59390f
+heading-46/table-1 out it says what others may consider
+  #e5912b9065ac15b6
+heading-46/prose-2 out it says what others may consider
+  #33da2e93caa2a30b

@@ -1,0 +1,4 @@
+# UTS #18 has no operations in the sense of the texts of the web: what looks like a list of steps is told item by item in `marks.txt`, or is in a section that does not count (`spec-data/scope.txt`).
+
+[definitions]
+1.5/1: no steps

@@ -154,121 +154,121 @@ FILES/3 out it is for whoever writes a file, and a reader takes any
   The input text's encoding is typically UTF-8 or ASCII; it should have a
 FILES/4 out it is for whoever writes a file, and a reader takes any
   Non-PPCS characters typically occur only in comments.
-FILES/5 Intl.Zones.fields?; Intl.Zones.lineFields
+FILES/5 Intl.Zones.fields?
   Input lines are made up of fields.
-FILES/6 Intl.Zones.fields?; Intl.Zones.lineFields
+FILES/6 Intl.Zones.fields?
   Fields are separated from one another by one or more white space
-FILES/7 Intl.Zones.fields?; Intl.Zones.lineFields
+FILES/7 Intl.Zones.fields?
   The white space characters are space, form feed, carriage return,
-FILES/8 Intl.Zones.fields?; Intl.Zones.lineFields
+FILES/8 Intl.Zones.fields?
   Leading and trailing white space on input lines is ignored.
-FILES/9 Intl.Zones.fields?; Intl.Zones.lineFields
+FILES/9 Intl.Zones.fields?
   An unquoted sharp character (#) in the input introduces a comment which
-FILES/10 Intl.Zones.fields?; Intl.Zones.lineFields
+FILES/10 Intl.Zones.fields?
   White space characters and sharp characters may be enclosed in double
-FILES/11 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/11 Intl.Zones.Lines.addLine
   Any line that is blank (after comment stripping) is ignored.
-FILES/12 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/12 Intl.Zones.Lines.addLine
   Nonblank lines are expected to be of one of three types: rule lines, zone
-FILES/13 Intl.Zones.keyword; Intl.Zones.keywords
+FILES/13 Intl.Zones.keyword
   Keywords are in English and are case insensitive.
-FILES/14 Intl.Zones.keyword; Intl.Zones.keywords
+FILES/14 Intl.Zones.keyword
   They are not reserved words.
-FILES/15 Intl.Zones.keyword; Intl.Zones.keywords
+FILES/15 Intl.Zones.keyword
   They appear in several contexts, and include month and weekday names and
-FILES/16 Intl.Zones.keyword; Intl.Zones.keywords
+FILES/16 Intl.Zones.keyword
   A keyword can be abbreviated by omitting all but an initial prefix; any
-FILES/17 Intl.Zones.readRule; Intl.Zones.lines
+FILES/17 Intl.Zones.readRule
   A rule line has the form
-FILES/18 Intl.Zones.readRule; Intl.Zones.lines
+FILES/18 Intl.Zones.readRule
   Rule NAME FROM TO - IN ON AT SAVE LETTER/S
-FILES/19 Intl.Zones.readRule; Intl.Zones.lines
+FILES/19 Intl.Zones.readRule
   For example:
-FILES/20 Intl.Zones.readRule; Intl.Zones.lines
+FILES/20 Intl.Zones.readRule
   Rule US 1967 1973 - Apr lastSun 2:00w 1:00d D
-FILES/21 Intl.Zones.readRule; Intl.Zones.lines
+FILES/21 Intl.Zones.readRule
   The fields that make up a rule line are:
-FILES/22 Intl.Zones.readRule; Intl.Zones.lines
+FILES/22 Intl.Zones.readRule
   NAME: Gives the name of the rule set that contains this line.
-FILES/23 Intl.Zones.isRuleName; Intl.Zones.lines
+FILES/23 Intl.Zones.isRuleName
   The name must start with a character that is neither an ASCII digit nor
 FILES/24 out it is for whoever writes a file, and a reader takes any
   To allow for future extensions, an unquoted name should not contain
-FILES/25 Intl.Zones.readRule; Intl.Zones.lines
+FILES/25 Intl.Zones.readRule
   FROM: Gives the first year in which the rule applies.
 FILES/26 Intl.Zones.daysFromCivil; Intl.Zones.readRule
   Any signed integer year can be supplied; the proleptic Gregorian calendar
 FILES/27 Intl.Zones.daysFromCivil; Intl.Zones.readRule
   Rules can describe times that are not representable as time values, with
-FILES/28 Intl.Zones.readRule; Intl.Zones.lines
+FILES/28 Intl.Zones.readRule
   TO: Gives the final year in which the rule applies.
-FILES/29 Intl.Zones.readRule; Intl.Zones.lines
+FILES/29 Intl.Zones.readRule
   The word maximum (or an abbreviation) means the indefinite future, and
-FILES/30 Intl.Zones.readRule; Intl.Zones.lines
+FILES/30 Intl.Zones.readRule
   -: Is a reserved field and should always contain “-” for
-FILES/31 Intl.Zones.readRule; Intl.Zones.lines
+FILES/31 Intl.Zones.readRule
   It was previously known as the TYPE field, which could contain values to
-FILES/32 Intl.Zones.readMonth; Intl.Zones.keywords
+FILES/32 Intl.Zones.readMonth
   IN: Names the month in which the rule takes effect.
-FILES/33 Intl.Zones.readMonth; Intl.Zones.keywords
+FILES/33 Intl.Zones.readMonth
   Month names may be abbreviated as mentioned previously; for example,
-FILES/34 Intl.Zones.readDay; Intl.Zones.keywords; Intl.Zones.days
+FILES/34 Intl.Zones.readDay
   ON: Gives the day on which the rule takes effect.
-FILES/35 Intl.Zones.readDay; Intl.Zones.keywords; Intl.Zones.days
+FILES/35 Intl.Zones.readDay
   Recognized forms include:
-FILES/36 Intl.Zones.readDay; Intl.Zones.keywords; Intl.Zones.days
+FILES/36 Intl.Zones.readDay
   5 the fifth of the month lastSun the last Sunday in the month lastMon the
-FILES/37 Intl.Zones.readDay; Intl.Zones.keywords; Intl.Zones.days
+FILES/37 Intl.Zones.readDay
   A weekday name (e.g., Sunday) or a weekday name preceded by “last”
-FILES/38 Intl.Zones.readDay; Intl.Zones.keywords; Intl.Zones.days
+FILES/38 Intl.Zones.readDay
   There must be no white space characters within the ON field.
-FILES/39 Intl.Zones.Day.days; Intl.Zones.days
+FILES/39 Intl.Zones.Day.days
   The “<=” and “>=” constructs can result in a day in the
-FILES/40 Intl.Zones.readTime; Intl.Zones.readAmount; Intl.Zones.times
+FILES/40 Intl.Zones.readTime; Intl.Zones.readAmount
   AT: Gives the time of day at which the rule takes effect, relative to
-FILES/41 Intl.Zones.readTime; Intl.Zones.readAmount; Intl.Zones.times
+FILES/41 Intl.Zones.readTime; Intl.Zones.readAmount
   Recognized forms include:
-FILES/42 Intl.Zones.readTime; Intl.Zones.readAmount; Intl.Zones.times
+FILES/42 Intl.Zones.readTime; Intl.Zones.readAmount
   2 time in hours 2:00 time in hours and minutes 01:28:14 time in hours,
-FILES/43 Intl.Zones.readSeconds; Intl.Zones.times
+FILES/43 Intl.Zones.readSeconds
   Although zic rounds times to the nearest integer second (breaking ties to
-FILES/44 Intl.Zones.readSeconds; Intl.Zones.times
+FILES/44 Intl.Zones.readSeconds
   The source format does not specify any maximum precision.
-FILES/45 Intl.Zones.readTime; Intl.Zones.readAmount; Intl.Zones.times
+FILES/45 Intl.Zones.readTime; Intl.Zones.readAmount
   Any of these forms may be followed by the letter w if the given time is
-FILES/46 Intl.Zones.instant; Intl.Zones.zurich
+FILES/46 Intl.Zones.instant
   These forms ignore leap seconds; for example, if a leap second occurs at
-FILES/47 Intl.Zones.instant; Intl.Zones.zurich
+FILES/47 Intl.Zones.instant
   The intent is that a rule line describes the instants when a
-FILES/48 Intl.Zones.readSave; Intl.Zones.times
+FILES/48 Intl.Zones.readSave
   SAVE: Gives the amount of time to be added to local standard time when
-FILES/49 Intl.Zones.readSave; Intl.Zones.times
+FILES/49 Intl.Zones.readSave
   This field has the same format as the AT field except with a different
-FILES/50 Intl.Zones.readSave; Intl.Zones.times
+FILES/50 Intl.Zones.readSave
   The suffix letter is typically omitted, and defaults to s if the offset
-FILES/51 Intl.Zones.readSave; Intl.Zones.times
+FILES/51 Intl.Zones.readSave
   Negative offsets are allowed; in Ireland, for example, daylight saving
-FILES/52 Intl.Zones.apply; Intl.Zones.zurich
+FILES/52 Intl.Zones.apply
   The offset is merely added to standard time; for example, zic does not
-FILES/53 Intl.Zones.nameOf; Intl.Zones.formats
+FILES/53 Intl.Zones.nameOf
   LETTER/S: Gives the “variable part” (for example, the “S” or
-FILES/54 Intl.Zones.nameOf; Intl.Zones.formats
+FILES/54 Intl.Zones.nameOf
   If this field is “-”, the variable part is null.
-FILES/55 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/55 Intl.Zones.Lines.addLine
   A zone line has the form
-FILES/56 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/56 Intl.Zones.Lines.addLine
   Zone NAME STDOFF RULES FORMAT [UNTIL]
-FILES/57 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/57 Intl.Zones.Lines.addLine
   For example:
-FILES/58 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/58 Intl.Zones.Lines.addLine
   Zone Asia/Amman 2:00 Jordan EE%sT 2017 Oct 27 01:00
-FILES/59 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/59 Intl.Zones.Lines.addLine
   The fields that make up a zone line are:
-FILES/60 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/60 Intl.Zones.Lines.addLine
   NAME: The name of the timezone.
-FILES/61 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/61 Intl.Zones.Lines.addLine
   This is the name used in creating the time conversion information file
-FILES/62 Intl.Zones.isZoneName; Intl.Zones.lines
+FILES/62 Intl.Zones.isZoneName
   It should not contain a file name component that is empty or is “.”
 FILES/63 reader
   Names can be further restricted by the operating system or file system.
@@ -276,23 +276,23 @@ FILES/64 reader
   Most systems reject a name A/B if there is another name A, some reject
 FILES/65 out it is for whoever writes a file, and a reader takes any
   Other software will work better if names are limited to the restricted
-FILES/66 Intl.Zones.readEra; Intl.Zones.lines
+FILES/66 Intl.Zones.readEra
   STDOFF: The amount of time to add to UT to get standard time, without any
-FILES/67 Intl.Zones.readEra; Intl.Zones.lines
+FILES/67 Intl.Zones.readEra
   This field has the same format as the AT and SAVE fields of rule lines,
 FILES/68 Intl.Zones.Saving; Intl.Zones.readEra
   RULES: The name of the rules that apply in the timezone or,
-FILES/69 Intl.Zones.Era.transitions; Intl.Zones.zurich
+FILES/69 Intl.Zones.Era.transitions
   Standard time applies if this field is - or for timestamps occurring
-FILES/70 Intl.Zones.Era.transitions; Intl.Zones.zurich
+FILES/70 Intl.Zones.Era.transitions
   When an amount of time is given, only the sum of standard time and this
-FILES/71 Intl.Zones.nameOf; Intl.Zones.formats
+FILES/71 Intl.Zones.nameOf
   FORMAT: The format for time zone abbreviations.
-FILES/72 Intl.Zones.nameOf; Intl.Zones.formats
+FILES/72 Intl.Zones.nameOf
   The pair of characters %s shows where to put the time zone abbreviation's
-FILES/73 Intl.Zones.nameOf; Intl.Zones.formats
+FILES/73 Intl.Zones.nameOf
   Alternatively, a format can use the pair of characters %z to stand for
-FILES/74 Intl.Zones.nameOf; Intl.Zones.formats
+FILES/74 Intl.Zones.nameOf
   Alternatively, a slash (/) separates standard and daylight abbreviations.
 FILES/75 out it is for whoever writes a file, and a reader takes any
   To conform to POSIX, a time zone abbreviation should contain only
@@ -306,53 +306,53 @@ FILES/79 Intl.Zones.readUntil; Intl.Zones.Until.instant
   If this is specified, the time zone information is generated from the
 FILES/80 Intl.Zones.readUntil; Intl.Zones.Until.instant
   The month, day, and time of day have the same format as the IN, ON, and
-FILES/81 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/81 Intl.Zones.Lines.addLine
   The next line must be a “continuation” line; this has the same form
-FILES/82 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/82 Intl.Zones.Lines.addLine
   Continuation lines may contain “until” information, just as zone
-FILES/83 Intl.Zones.apply; Intl.Zones.lines
+FILES/83 Intl.Zones.apply
   If a zone changes at the same instant that a rule would otherwise take
-FILES/84 Intl.Zones.Era.transitions; Intl.Zones.zurich
+FILES/84 Intl.Zones.Era.transitions
   A zone or continuation line L with a named rule set starts with standard
-FILES/85 Intl.Zones.Lines.isSound; Intl.Zones.database
+FILES/85 Intl.Zones.Lines.isSound
   In a single zone it is an error if two rules take effect at the same
-FILES/86 Intl.Zones.addTransition; Intl.Zones.oneChange
+FILES/86 Intl.Zones.addTransition
   If a continuation line subtracts N seconds from the UT offset after a
-FILES/87 Intl.Zones.addTransition; Intl.Zones.oneChange
+FILES/87 Intl.Zones.addTransition
   For example:
-FILES/88 Intl.Zones.addTransition; Intl.Zones.oneChange
+FILES/88 Intl.Zones.addTransition
   # Rule NAME FROM TO - IN ON AT SAVE LETTER/S Rule US 1967 2006 - Oct
-FILES/89 Intl.Zones.addTransition; Intl.Zones.oneChange
+FILES/89 Intl.Zones.addTransition
   Here, an incorrect reading would be there were two clock changes on
-FILES/90 Intl.Zones.addTransition; Intl.Zones.oneChange
+FILES/90 Intl.Zones.addTransition
   However, zic interprets this more sensibly as a single transition from
-FILES/91 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/91 Intl.Zones.Lines.addLine
   A link line has the form
-FILES/92 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/92 Intl.Zones.Lines.addLine
   Link TARGET LINK-NAME
-FILES/93 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/93 Intl.Zones.Lines.addLine
   where TARGET and LINK-NAME both have the same syntax as a zone line's
-FILES/94 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/94 Intl.Zones.Lines.addLine
   For example:
-FILES/95 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/95 Intl.Zones.Lines.addLine
   Link Europe/Istanbul Asia/Istanbul
-FILES/96 Intl.Zones.Lines.isSound; Intl.Zones.database
+FILES/96 Intl.Zones.Lines.isSound
   The TARGET field should appear as the NAME field in some zone line or as
-FILES/97 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/97 Intl.Zones.Lines.addLine
   The LINK-NAME field is an alternative name for that zone.
-FILES/98 Intl.Zones.Lines.isSound; Intl.Zones.database
+FILES/98 Intl.Zones.Lines.isSound
   Links can chain together, although the behavior is unspecified if a chain
-FILES/99 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/99 Intl.Zones.Lines.addLine
   A link line can appear before the line that defines the link target.
-FILES/100 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/100 Intl.Zones.Lines.addLine
   For example:
-FILES/101 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/101 Intl.Zones.Lines.addLine
   Link Greenwich G_M_T Link Etc/GMT Greenwich Zone Etc/GMT 0 - GMT
-FILES/102 Intl.Zones.Lines.addLine; Intl.Zones.links
+FILES/102 Intl.Zones.Lines.addLine
   The two links are chained together, and G_M_T, Greenwich, and Etc/GMT all
-FILES/103 Intl.Zones.Lines.addLine; Intl.Zones.lines
+FILES/103 Intl.Zones.Lines.addLine
   Except for continuation lines, lines may appear in any order in the
-FILES/104 Intl.Zones.Lines.isSound; Intl.Zones.database
+FILES/104 Intl.Zones.Lines.isSound
   However, the behavior is unspecified if multiple zone or link lines
 FILES/105 out nothing that a browser or Node does reaches it
   The file that describes leap seconds can have leap lines.
@@ -386,33 +386,33 @@ FILES/120 out nothing that a browser or Node does reaches it
   The ignored expiration line, if present, begins with the word
 EXTENDED-EXAMPLE/1 head
   Here is an extended example of zic input, intended to illustrate many of
-EXTENDED-EXAMPLE/2 Intl.Zones.zurich
+EXTENDED-EXAMPLE/2 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   # Rule NAME FROM TO - IN ON AT SAVE LETTER/S Rule Swiss 1941 1942 - May
-EXTENDED-EXAMPLE/3 Intl.Zones.zurich
+EXTENDED-EXAMPLE/3 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   # Zone NAME STDOFF RULES FORMAT [UNTIL] Zone Europe/Zurich 0:34:08 - LMT
-EXTENDED-EXAMPLE/4 Intl.Zones.zurich
+EXTENDED-EXAMPLE/4 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   Link Europe/Zurich Europe/Vaduz
-EXTENDED-EXAMPLE/5 Intl.Zones.zurich
+EXTENDED-EXAMPLE/5 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   In this example, the EU rules are for the European Union and for its
-EXTENDED-EXAMPLE/6 Intl.Zones.zurich
+EXTENDED-EXAMPLE/6 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   The timezone is named Europe/Zurich and it has the alias Europe/Vaduz.
-EXTENDED-EXAMPLE/7 Intl.Zones.zurich
+EXTENDED-EXAMPLE/7 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   This example says that Zurich was 34 minutes and 8 seconds east of UT
-EXTENDED-EXAMPLE/8 Intl.Zones.zurich
+EXTENDED-EXAMPLE/8 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   After 1894-06-01 at 00:00 the UT offset became one hour and Swiss
-EXTENDED-EXAMPLE/9 Intl.Zones.zurich
+EXTENDED-EXAMPLE/9 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   From 1981 to the present, EU daylight saving rules have applied, and the
-EXTENDED-EXAMPLE/10 Intl.Zones.zurich
+EXTENDED-EXAMPLE/10 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   In 1941 and 1942, daylight saving time applied from the first Monday in
-EXTENDED-EXAMPLE/11 Intl.Zones.zurich
+EXTENDED-EXAMPLE/11 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   The pre-1981 EU daylight-saving rules have no effect here, but are
-EXTENDED-EXAMPLE/12 Intl.Zones.zurich
+EXTENDED-EXAMPLE/12 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   Since 1981, daylight saving has begun on the last Sunday in March at
-EXTENDED-EXAMPLE/13 Intl.Zones.zurich
+EXTENDED-EXAMPLE/13 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   Until 1995 it ended the last Sunday in September at 01:00 UTC, but this
-EXTENDED-EXAMPLE/14 Intl.Zones.zurich
+EXTENDED-EXAMPLE/14 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   For purposes of display, “LMT” and “BMT” were initially used,
-EXTENDED-EXAMPLE/15 Intl.Zones.zurich
+EXTENDED-EXAMPLE/15 Intl.Zones.Zone.transitions; Intl.Zones.transitionAt
   Since Swiss rules and later EU rules were applied, the time zone
 FILES.2/1 out nothing that a browser or Node does reaches it
   /etc/localtime: Default local timezone file.
@@ -420,7 +420,7 @@ FILES.2/2 out nothing that a browser or Node does reaches it
   /usr/share/zoneinfo: Default timezone information directory.
 NOTES/1 out it is for whoever writes a file, and a reader takes any
   For areas with more than two types of local time, you may need to use
-NOTES/2 Intl.Zones.addTransition; Intl.Zones.oneChange
+NOTES/2 Intl.Zones.addTransition
   If, for a particular timezone, a clock advance caused by the start of
 NOTES/3 out it is for whoever writes a file, and a reader takes any
   To get separate transitions use multiple zone continuation lines

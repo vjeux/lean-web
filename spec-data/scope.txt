@@ -199,3 +199,18 @@ tzdb without abbreviations: people do it: how those who maintain the database ch
 tzdb without functions, POSIX.1-2017, POSIX.1-2024, POSIX-extensions, vestigial, other-portability: nothing that a browser or Node does reaches it: functions of C, and rules in place of a name
 tzdb without leapsec, leapseconds, leap-seconds.list: nothing that a browser or Node does reaches it: a time value has no leap seconds (ECMA-262 §21.4.1.1)
 tzdb without zone1970.tab.lines, zone1970.tab.remarks, zonenow.tab, iso3166.tab: nothing that a browser or Node does reaches it: ECMA-402 §6.5.1 reads `zone.tab` and `backzone`
+
+# Matching of language tags. `:lang()` asks for extended filtering alone (Selectors 4), and no other text of a browser or of Node goes to a section of RFC 4647 but ECMA-402, whose steps are its own.
+rfc4647 without 1, 4, 5, 6: it only introduces, compares or registers
+rfc4647 without 3.3.1: only a server or an intermediary does it: basic filtering is for what `Accept-Language` asks for
+rfc4647 without 2.3, 3.4: in ecma402: `LookupMatchingLocaleByPrefix` has the steps of a lookup, for a list of tags without `*`
+
+# Regular expressions of Unicode (UTS #18). ECMA-262 has steps and lists of properties of its own, and UTS #35 takes from here what determines a set of characters: Level 1 and names (`Unicode_Sets`, `Backslash_Escapes`). Asked on
+# Dec 31 2026: V8, SpiderMonkey and JavaScriptCore refuse `\X`, `\R`, `\b{g}`, `\N{BEL}`, `\m{RGI_Emoji}`, `\p{name=BEL}`, `\p{Block=Greek}`, `\p{Age=3.0}` and `\p{alnum}`. In CLDR 48.1, 48.2 and 49.1 no set names a character or has a
+# string, but for `transforms`, which nothing reaches, and none asks for a property that UTS #18 has only at Level 2 and the Unicode Character Database has not.
+uts18 without start, heading-2/table-1..1, heading-3, heading-4, 0/prose-1..8, 0/requirement-1..5, 0.2, 3, annex-a, annex-b, annex-f, heading-49, heading-50, heading-51, heading-52, heading-53, heading-54: it only introduces, compares or registers
+uts18 without 1.4, 1.5, 1.6, 1.7: in ecma262: matching by words, case, lines and code points has steps there
+uts18 without 2, annex-e: nothing that a browser or Node does reaches it: what Level 2 adds for matching no engine takes, and what it adds for sets no data has
+
+# The database of Han characters (UAX #38). Asked on Dec 31 2026: V8, SpiderMonkey and JavaScriptCore refuse `\p{kRSUnicode}`, `\p{kTotalStrokes}`, `\p{kMandarin}`, `\p{kIICore}` and `\p{kPrimaryNumeric=1}`.
+uax38 only -: nothing that a browser or Node does reaches it: the order by radical and stroke comes with the data of the root collation (UTS #35 Part 5), and the values of Han numbers with those of the Unicode Character Database (UAX #44)

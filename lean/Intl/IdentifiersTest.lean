@@ -63,6 +63,18 @@ def setsOfProperties : Bool :=
     are "[:Assigned:]" [0x41, 0xE000] [0x378, 0xFDD0] && are "[:^Assigned:]" [0x378, 0xFDD0] [0x41] && are "[:ASCII:]" [0x41, 0x7F] [0x80, 0x378] && are "\\P{ascii}" [0x80] [0x7F] &&
     are "[:Any:]" [0x41, 0x378, 0x10FFFF] [] && has "[:Any=Yes:]" 0x41 == none
 
+/-- spec 061 FR12 (UTS #18 §1.2.4, §1.2.6 and Annex C, the column "Standard"; UAX #44 §5.9.1): the names of POSIX, numbers by their value, and scripts with and without the characters that several have. Each is held to how many of the
+first 2,048 code points ICU 78.3 has in the set and to their sum, with the data of the same version of Unicode. ICU knows neither `word` nor the fraction `1/2`, which the files write. -/
+def setsOfPosix : Bool :=
+  let sum (pattern : String) : Option (Nat × Nat) := (Unicode.edition? "17.0.0").bind fun database =>
+    (Syntax.readSet Syntax.latest.sets { database } (s!"[:{pattern}:]".toList.map (·.toNat))).map fun set => (List.range 0x800).foldl (fun (n, sum) c => if set.has c then (n + 1, sum + c) else (n, sum)) (0, 0)
+  [("alpha", some (1540, 1604368)), ("lower", some (590, 449554)), ("upper", some (468, 359166)), ("punct", some (76, 76505)), ("digit", some (40, 54580)), ("xdigit", some (52, 55582)), ("alnum", some (1580, 1658948)),
+    ("space", some (8, 380)), ("blank", some (3, 201)), ("cntrl", some (65, 5215)), ("graph", some (1924, 2002219)), ("print", some (1926, 2002411)), ("nv=0.5", some (1, 189)), ("nv=7", some (4, 5468)),
+    ("Numeric Value=7.0", some (4, 5468)), ("nv=", none), ("nv=x", none), ("sc=Greek", some (117, 111314)), ("scx=Greek", some (127, 118698)), ("blk=Greek", some (144, 137016)), ("nt=De", some (40, 54580)),
+    ("gc=LC", some (1042, 797176))].all (fun (name, both) => sum name == both) && sum "nv=1/2" == sum "nv=0.5" &&
+    let has (c : Nat) : Bool := (Syntax.readSet Syntax.latest.sets { database := Unicode.reference } ("[:word:]".toList.map (·.toNat))).any (·.has c)
+    [0x41, 0x5F, 0x300, 0x660, 0x200D, 0x4E00].all has && [0x20, 0x2D, 0x2C6F0 + 0x100000].all (!has ·)
+
 /-- spec 017 FR17 (UTS #35 Part 2, `#Context_Transform_Elements`): the first letter of a name gets the capital of its language. The answers are ICU's names of Italian and of the Latin script at the beginning of a
 sentence. -/
 def capitals : Bool :=
@@ -142,6 +154,7 @@ open Intl.IdentifiersTest
 #guard hebrewWords
 #guard numbersWithEleven
 #guard setsOfProperties
+#guard setsOfPosix
 #guard capitals
 #guard firstDays
 #guard hourCycles

@@ -21,6 +21,7 @@ import Web.Gen.SvgPaths.R20150709.Program
 import Web.Gen.Svg11.R20110816.Program
 import Web.Gen.Svg2.R20261006.Program
 import Web.Gen.Uts10.R1800.Program
+import Web.Gen.Uts18.R25.Program
 import Web.Gen.Uts35.R49.Program
 import Web.Gen.Uts46.R1800.Program
 import Web.Gen.WasmJsApi.R20261211.Program
@@ -76,6 +77,7 @@ def programs : List Program :=
     Web.Gen.Svg11.R20110816.program,
     Web.Gen.Svg2.R20261006.program,
     Web.Gen.Uts10.R1800.program,
+    Web.Gen.Uts18.R25.program,
     Web.Gen.Uts35.R49.program,
     Web.Gen.Uts46.R1800.program,
     Web.Gen.WasmJsApi.R20261211.program,

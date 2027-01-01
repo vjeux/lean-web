@@ -1970,6 +1970,8 @@ Legacy_Variants/table-1 Intl.Locale.withoutPosix; Intl.Locale.rulesOf
   #ec0a4bfae5873c2c
 Legacy_Variants/prose-2 head
   #a954eeeb6cd96c04
+Legacy_Variants/prose-3 Intl.Locale.withoutPosix
+  #bbf1cb606d13f6d5
 Legacy_Variants/prose-4 out nothing that a browser or Node does reaches it
   #8b8fb4a666195d8e
 Legacy_Variants/prose-5 Intl.Locale.withoutPosix
